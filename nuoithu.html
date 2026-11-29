@@ -377,7 +377,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div class="card"><h2>🛡️ Đang đeo</h2><div class="nt-eqs" id="ntGearSlots"></div>
       <div class="nt-sets" id="ntGearSet"></div></div>
     <div class="card"><div class="nt-gxu" id="ntGearXu"></div><div class="nt-gtabs" id="ntGearTabs"></div><div class="nt-items" id="ntGearList"></div>
-      <p class="mu" style="margin:12px 0 0">🎁 Làm bài tốt (được sao) có cơ hội nhận rương: mỗi bài 8%, tối đa 2 rương/ngày; 10 bài tốt liền chưa có rương thì bài thứ 10 chắc chắn có. Hạng 1 đấu trường tuần (cả 6 bạn) được rương đồ từ Hiếm trở lên, hạng 2 được rương đồ Thường. Rơi trùng món thì đổi thành 🔩 mảnh rèn.</p></div>
+      <p class="mu" style="margin:12px 0 0">🎁 Làm bài tốt (được sao) có cơ hội nhận rương: mỗi bài 8%, tối đa 2 rương/ngày; 10 bài tốt liền chưa có rương thì bài thứ 10 chắc chắn có. Xếp hạng đấu trường tuần (cả 6 bạn, từ 50 điểm) đều có rương đồ: hạng 1 Sử thi đến Huyền thoại, hạng 2 và 3 Hiếm đến Huyền thoại, hạng 4, 5, 6 Thường đến Hiếm. Rơi trùng món thì đổi thành 🔩 mảnh rèn.</p></div>
   </section>
   <!-- chọn đối thủ -->
   <section id="ntArena" class="hide">
@@ -950,7 +950,7 @@ function dgIn(x,o){return Math.min(FIGHT.dgMax,Math.min(30,x.st.dg||FIGHT.dodge)
 function stageOf(sp,g){var L=T.SPECIES[sp]?T.SPECIES[sp].L:null,i=0;if(!L)return 0;for(var j=0;j<L.length;j++)if(g>=L[j][0])i=j;return i}
 /* ---------- TRANG BỊ: 80 món = 4 nhóm × 5 lối mạnh × 4 độ hiếm (hình bố mẹ vẽ bằng Gemini, img/do/<nhóm>_<lối>_<bậc>.webp) ----------
    Đồ không bán: chỉ rơi khi con học tốt (mỗi dòng sao nhận được từ việc học = 1 "bài tốt").
-   Rơi 8% mỗi bài tốt, tối đa 2 món/ngày; 10 bài tốt liền chưa rơi thì bài thứ 10 chắc chắn rơi; hạng 1 đấu trường tuần (cả 6 bạn) tặng 1 rương từ Hiếm trở lên, hạng 2 tặng 1 rương Thường (bố mẹ chốt 22/11/2026; cúp hai anh em từ tuần 16/11 không còn tặng rương riêng).
+   Rơi 8% mỗi bài tốt, tối đa 2 món/ngày; 10 bài tốt liền chưa rơi thì bài thứ 10 chắc chắn rơi; rương theo hạng đấu trường tuần (cả 6 bạn): từ tuần 23/11 hạng 1 Sử thi–Huyền thoại, hạng 2–3 Hiếm–Huyền thoại, hạng 4–6 Thường–Hiếm (bố mẹ chốt 29/11/2026); tuần 16/11 hạng 1 từ Hiếm, hạng 2 Thường (chốt 22/11; cúp hai anh em từ tuần 16/11 không còn tặng rương riêng).
    Rơi trùng món đã có → đổi thành mảnh rèn. Rèn +1…+5 bằng xu (+3 trở lên cần thêm mảnh). Đeo đủ 4 món cùng lối → hiệu ứng bộ. */
 var DROP={rate:.08,perDay:2,pity:10,rar:[60,28,10,2],cupMin:2,dupShard:[1,2,4,8]};
 var GRP=[{k:'vk',n:'Vũ khí',e:'⚔️',p:{a:3}},{k:'gi',n:'Áo giáp',e:'🛡️',p:{d:2,h:12}},{k:'gy',n:'Giày',e:'👟',p:{s:2}},{k:'bu',n:'Bùa',e:'🔮',p:{c:2}}];
@@ -1018,9 +1018,12 @@ function learnEvents(){var E=[];
 function rollItem(seed,minR,maxR){var u=hash(seed+'r')*100,acc=0,r=1;for(var i=0;i<4;i++){acc+=DROP.rar[i];if(u<acc){r=i+1;break}}if(minR&&r<minR)r=minR;if(maxR&&r>maxR)r=maxR;
   return itId(GRP[Math.floor(hash(seed+'g')*4)].k,LOI[Math.floor(hash(seed+'l')*5)].k,r)}
 function RK_FROM(){return (T&&T.RULE&&T.RULE.RK_FROM)||'2026-11-16'}
-/* rương theo hạng đấu trường tuần (cả 6 bạn): hạng 1 → 1 món từ Hiếm trở lên, hạng 2 → 1 món Thường; mỗi tuần một lần (S.rkGot) */
+function RK_NEW(){return (T&&T.RULE&&T.RULE.RK_NEW)||'2026-11-23'}
+/* rương theo hạng đấu trường tuần (cả 6 bạn), mỗi tuần một lần (S.rkGot). Độ hiếm [thấp nhất, cao nhất] (0 = không chặn trên):
+   từ tuần 23/11 (bố mẹ chốt 29/11): hạng 1 Sử thi–Huyền thoại, hạng 2–3 Hiếm–Huyền thoại, hạng 4–6 Thường–Hiếm; tuần 16/11: hạng 1 từ Hiếm, hạng 2 Thường */
+function rkRange(wk,r){if(wk<RK_NEW())return r===1?[2,0]:[1,1];return r===1?[3,0]:r<=3?[2,0]:[1,2]}
 function rankDrops(){var got=[];try{var L=T&&T.rankChests?T.rankChests(KID):[],rg=S.rkGot||(S.rkGot={});
-  L.forEach(function(x){if(rg[x.wk])return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk;got.push(giveItem(x.r===1?rollItem(seed,2):rollItem(seed,1,1),x.r===1?'r1':'r2'))});
+  L.forEach(function(x){if(rg[x.wk]||x.r>6)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,q=rkRange(x.wk,x.r);got.push(giveItem(rollItem(seed,q[0],q[1]),'r'+x.r))});
   if(got.length)save()}catch(e){}return got}
 function checkDrops(){bagOf(S);if(!S.sp)return[];var E=learnEvents();
   if(S.dropT==null){S.dropT=E.length?E[E.length-1].t:Date.now();S.dropK=E.filter(function(e){return e.t===S.dropT}).map(function(e){return e.key});S.pity=0;S.dropDay={};save();return rankDrops().concat(giftDrops())}   // lần đầu mở: chỉ tính các bài từ nay về sau
@@ -1035,7 +1038,7 @@ function checkDrops(){bagOf(S);if(!S.sp)return[];var E=learnEvents();
   if(ch)save();return rankDrops().concat(got,giftDrops())}
 var DLSRC=0;   // nguồn ghi vào nhật ký nhặt đồ: 'b' rương được bố mẹ buff, 'g' rương bố mẹ tặng (con không thấy khác)
 function giveItem(id,cup){var o=bagOf(S),dup=o.bag[id]!=null,r=itParse(id).r;o.col[id]=1;
-  var dl=S.dlog||(S.dlog=[]);try{nk('do','🎁 Nhặt đồ: '+itName(id)+' ('+(RAR[r-1]||'')+')'+(dup?' — trùng, đổi thành mảnh':'')+({r1:' · rương hạng 1 tuần',r2:' · rương hạng 2 tuần',g:' · bố mẹ tặng',b:' · rương có chỉnh (bí mật)',1:' · rương cúp'}[DLSRC||cup]||' · rương học tốt'))}catch(e){}dl.push([Date.now(),id,DLSRC||cup||0,dup?1:0]);DLSRC=0;if(dl.length>120)S.dlog=dl.slice(-120);   // nhật ký nhặt đồ cho bố mẹ xem (Góc bố mẹ → Quản lý đấu thú)
+  var dl=S.dlog||(S.dlog=[]);try{nk('do','🎁 Nhặt đồ: '+itName(id)+' ('+(RAR[r-1]||'')+')'+(dup?' — trùng, đổi thành mảnh':'')+({r1:' · rương hạng 1 tuần',r2:' · rương hạng 2 tuần',r3:' · rương hạng 3 tuần',r4:' · rương hạng 4 tuần',r5:' · rương hạng 5 tuần',r6:' · rương hạng 6 tuần',g:' · bố mẹ tặng',b:' · rương có chỉnh (bí mật)',1:' · rương cúp'}[DLSRC||cup]||' · rương học tốt'))}catch(e){}dl.push([Date.now(),id,DLSRC||cup||0,dup?1:0]);DLSRC=0;if(dl.length>120)S.dlog=dl.slice(-120);   // nhật ký nhặt đồ cho bố mẹ xem (Góc bố mẹ → Quản lý đấu thú)
   if(dup)o.shard+=DROP.dupShard[r-1];else{o.bag[id]=0;var g=itParse(id).g;if(!o.eqp[g])o.eqp[g]=id}
   return{id:id,dup:dup,cup:cup||0,sh:dup?DROP.dupShard[r-1]:0}}
 /* BUFF ẨN của bố mẹ (Góc bố mẹ → ⚔️ Quản lý đấu thú → 🎁 Cân bằng đồ): ADM.buff[bé]={id,n,minR,g,l,fresh,gift}.
@@ -1053,7 +1056,7 @@ function giftDrops(){var z=buffNow(),got=[];if(!z)return got;var n=+z.b.gift||0;
 /* mở rương: lần lượt từng món */
 function showChests(list,done){if(!list.length){done&&done();return}var x=list.shift(),r=itParse(x.id).r,st=itStats(x.id,0);
   var w=document.createElement('div');w.className='nt-dlg';
-  w.innerHTML='<div class="nt-chest r'+r+'"><div class="cbox">'+(x.cup==='r1'?'🏆 Quà vô địch đấu trường tuần!':x.cup==='r2'?'🥈 Quà hạng nhì đấu trường tuần!':x.cup?'🏆 Quà cúp vô địch tuần!':'🎁 Con học tốt nên nhận được rương!')+'</div><div class="cimg">'+itImg(x.id)+'</div>'+
+  w.innerHTML='<div class="nt-chest r'+r+'"><div class="cbox">'+(x.cup==='r1'?'🏆 Quà vô địch đấu trường tuần!':x.cup==='r2'?'🥈 Quà hạng nhì đấu trường tuần!':x.cup==='r3'?'🥉 Quà hạng ba đấu trường tuần!':/^r[456]$/.test(x.cup)?'🎖️ Quà hạng '+x.cup.slice(1)+' đấu trường tuần! Cố lên con nhé!':x.cup?'🏆 Quà cúp vô địch tuần!':'🎁 Con học tốt nên nhận được rương!')+'</div><div class="cimg">'+itImg(x.id)+'</div>'+
     '<div class="crar" style="color:'+RCOL[r-1]+'">'+RAR[r-1]+'</div><div class="cnm">'+esc(itName(x.id))+'</div><div class="mu">'+stTxt(st)+'</div>'+
     (x.dup?'<div class="cdup">Con đã có món này rồi → đổi thành <b>'+x.sh+' 🔩 mảnh rèn</b></div>':'')+
     '<button class="nt-btn ok">'+(list.length?'Mở rương tiếp ('+list.length+')':'Tuyệt vời!')+'</button></div>';
