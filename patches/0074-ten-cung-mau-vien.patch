@@ -1,0 +1,71 @@
+diff --git a/bank.js b/bank.js
+index 0f6283f..a864826 100644
+--- a/bank.js
++++ b/bank.js
+@@ -213,6 +213,14 @@
+     '.np.f7{border:3px solid transparent;margin-top:12px;background:linear-gradient(135deg,#FFF7ED,#FDF4FF) padding-box,linear-gradient(90deg,#EF4444,#F59E0B,#EAB308,#22C55E,#3B82F6,#8B5CF6,#EC4899,#EF4444) border-box;background-size:100% 100%,300% 100%;animation:npShift 3s linear infinite;color:#4C1D95;box-shadow:0 0 16px rgba(236,72,153,.5)}' +
+     '.np.f7::before{content:"👑";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:18px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.np.f7.L::before{font-size:24px;top:-24px}' +
+-    '@keyframes npShift{to{background-position:0 0,300% 0}}@keyframes npSweep{0%{left:-60%}60%,100%{left:130%}}@keyframes npTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}' +
+-    '@media (prefers-reduced-motion:reduce){.np,.np::after,.np::before{animation:none!important}}' +
++    /* tên cùng màu với viền khung (bố mẹ yêu cầu 30/11/2026): màu đậm hơn viền một chút cho dễ đọc; khung lấp lánh thì tên cũng lấp lánh */
++    '.np.f1 .npN>b{color:#64748B}.np.f2 .npN>b{color:#A9662E}.np.f3 .npN>b{color:#64748B}.np.f4 .npN>b{color:#B45309}.np.f5 .npN>b{color:#FEF3C7;text-shadow:0 1px 0 #78350F,0 0 2px #78350F,0 0 1px #78350F}.np.f6 .npN>b{color:#0369A1}.np.f7 .npN>b{color:#BE185D}' +
++    '@supports ((-webkit-background-clip:text) or (background-clip:text)){.np.f3 .npN>b,.np.f4 .npN>b,.np.f5 .npN>b,.np.f6 .npN>b,.np.f7 .npN>b{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;padding-bottom:.08em}' +
++    '.np.f3 .npN>b{background-image:linear-gradient(135deg,#475569,#94A3B8 40%,#475569 62%,#64748B)}' +
++    '.np.f4 .npN>b{background-image:linear-gradient(90deg,#B45309,#E8900C,#B45309,#D97706,#B45309);background-size:300% 100%;animation:npTx 4s linear infinite}' +
++    '.np.f5 .npN>b{background-image:linear-gradient(90deg,#FFFBEB,#FDE68A,#FFFFFF,#FDE68A,#FFFBEB);background-size:300% 100%;animation:npTx 4s linear infinite;filter:drop-shadow(0 1px 0 #78350F) drop-shadow(0 0 .6px #78350F) drop-shadow(0 0 .6px #78350F)}' +
++    '.np.f6 .npN>b{background-image:linear-gradient(90deg,#0284C7,#7C3AED,#0891B2,#6366F1,#0284C7);background-size:300% 100%;animation:npTx 5s linear infinite}' +
++    '.np.f7 .npN>b{background-image:linear-gradient(90deg,#DC2626,#EA580C,#CA8A04,#16A34A,#2563EB,#7C3AED,#DB2777,#DC2626);background-size:300% 100%;animation:npTx 3s linear infinite}}' +
++    '@keyframes npShift{to{background-position:0 0,300% 0}}@keyframes npTx{to{background-position:300% 0}}@keyframes npSweep{0%{left:-60%}60%,100%{left:130%}}@keyframes npTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}' +
++    '@media (prefers-reduced-motion:reduce){.np,.np::after,.np::before,.np .npN>b{animation:none!important}}' +
+     '.np>.npN{overflow:hidden;max-width:100%}.np .npN>small{overflow:hidden;text-overflow:ellipsis;max-width:100%}.np>.npT,.np>.npB{flex:none}' +
+     '@media (max-width:520px){.np.S .npB{display:none}.np.L{font-size:19px}}';
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 76a756e..bee594e 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 30/11 | 0074 | Bố mẹ yêu cầu: **tên các bạn cùng màu với viền khung tên** cho hấp dẫn hơn (mọi chỗ có khung tên: trang chọn bạn, trang của bé, thanh trên cùng, đấu trường tuần, Huy hiệu / Trang trí tên). Trơn → tên xám, Viền đồng → tên màu đồng, Viền bạc → tên bạc ánh kim, Vàng lấp lánh → tên vàng lấp lánh chạy, Nền vàng tỏa sáng → tên vàng sáng viền nâu, Kim cương xanh → tên xanh–tím chạy, Cầu vồng → tên cầu vồng chạy. Màu chữ đậm hơn viền một chút để bé dễ đọc; máy tắt hiệu ứng chuyển động thì tên đứng yên (CSS `.np.fN .npN>b`, `@keyframes npTx` trong `NP_CSS`, `bank.js`). |
+ | 29/11 | 0073 | **Rương đồ theo hạng đấu trường tuần** (bố mẹ chốt, bảng xếp hạng giữ nguyên): nay **cả hạng 1–6** (từ 50 điểm, bằng điểm cùng hạng) đều có 1 rương — hạng 1 **Sử thi–Huyền thoại**, hạng 2 và 3 **Hiếm–Huyền thoại**, hạng 4, 5, 6 **Thường–Hiếm**. Áp dụng từ tuần 23/11–29/11 (`RK_NEW`); tuần 16/11–22/11 giữ luật cũ, không trao bù. Cách rơi trong khoảng như cũ (quay theo tỉ lệ chung rồi nâng lên mức thấp nhất / hạ xuống mức cao nhất): hạng 1 ≈ 98% Sử thi, 2% Huyền thoại; hạng 2–3 ≈ 88% Hiếm, 10% Sử thi, 2% Huyền thoại; hạng 4–6 ≈ 60% Thường, 40% Hiếm (`rkRange` trong `nuoithu.html`). Hộp mở rương có lời riêng cho hạng 3 (🥉) và hạng 4–6 (🎖️); Góc bố mẹ → nhật ký nhặt đồ ghi "Hạng 3…6 tuần". |
+ | 25/11 | 0072 | Bố mẹ yêu cầu: trang của bé thay thanh **💬 Sân chơi chung** bằng **một ô vừa phải luôn hiện 3 câu trò chuyện mới nhất** (hình thú, tên, câu nói tối đa 2 dòng, giờ; mới nhất ở dưới), số bạn đang ở Sân chơi, **chấm đỏ số tin mới** (dùng chung mốc đã xem với Sân chơi), dòng 📣 bản tin mới nhất (đêm 22–6 giờ báo Sân chơi nghỉ). Chạm vào ô mới mở Sân chơi đầy đủ. Tin cập nhật trực tiếp (15 tin gần nhất), số bạn đang ở đây hỏi lại mỗi 20 giây (`chatSub`, `chatPaint`, `chatPeek`, CSS `.chatbox` trong `index.html`). iPhone: tiêu đề + nút trên một dòng, các nhãn xuống dòng dưới. |
+diff --git a/docs/SUA-NOI-DUNG.md b/docs/SUA-NOI-DUNG.md
+index b2b1e02..3f4da1c 100644
+--- a/docs/SUA-NOI-DUNG.md
++++ b/docs/SUA-NOI-DUNG.md
+@@ -107,5 +107,5 @@ Hằng số ở đầu tệp:
+ | `SPECIES`, `PNAMES` | 9 cấp | Linh vật = thú trong 🐾 Nuôi thú. Học được **xu** (= năng lượng cũ: ngày xong tiếng Anh +10, đạt mục tiêu môn lớp +5, rương báu +3, mỗi cúp +20; `THIDUA.xu`). Thú lớn theo **điểm lớn** từ việc cho ăn (`base`+`grow` trong `thu-cung/<bé>`), mốc 0, 40, 100, 200, 350, 550, 800, 1100, 1500. |
+ 
+-Danh hiệu và khung tên (7 cấp, khung `f1`→`f7`) do Từ vựng tính từ điểm huy hiệu và lưu ở `vocab_title_v1`; `bank.js` chỉ vẽ (`BANK.nameplate`).
++Danh hiệu và khung tên (7 cấp, khung `f1`→`f7`) do Từ vựng tính từ điểm huy hiệu và lưu ở `vocab_title_v1`; `bank.js` chỉ vẽ (`BANK.nameplate`). Từ bản 0074 (bố mẹ yêu cầu 30/11/2026) chữ tên cùng màu với viền khung: `f1` xám, `f2` đồng, `f3` bạc ánh kim, `f4` vàng lấp lánh chạy, `f5` vàng sáng viền nâu, `f6` xanh–tím chạy, `f7` cầu vồng chạy (CSS `.np.fN .npN>b` trong `NP_CSS`).
+ 
+ ## 6. Nuôi thú (`nuoithu.html`)
+diff --git a/index.html b/index.html
+index f234169..f06d961 100644
+--- a/index.html
++++ b/index.html
+@@ -159,7 +159,7 @@ h2{font-size:19px;margin:24px 2px 10px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=75"></script>
+-<script src="bank.js?v=75"></script>
+-<script src="thidua.js?v=75"></script>
++<script src="claude-shim.js?v=76"></script>
++<script src="bank.js?v=76"></script>
++<script src="thidua.js?v=76"></script>
+ <link rel="manifest" href="manifest.json">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+diff --git a/sw.js b/sw.js
+index 78e57d1..571a246 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v75';
++const V = 'hoc-tap-v76';
+ const IMG = 'hoc-tap-hinh-v1';
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=75', 'bank.js?v=75', 'thidua.js?v=75', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=76', 'bank.js?v=76', 'thidua.js?v=76', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
