@@ -212,8 +212,16 @@
     '.np.f6::before,.np.f6::after{content:"✦";position:absolute;color:#38BDF8;font-size:12px;animation:npTw 1.6s ease-in-out infinite}.np.f6::before{top:-9px;left:14%}.np.f6::after{bottom:-9px;right:12%;animation-delay:.8s;color:#A78BFA}' +
     '.np.f7{border:3px solid transparent;margin-top:12px;background:linear-gradient(135deg,#FFF7ED,#FDF4FF) padding-box,linear-gradient(90deg,#EF4444,#F59E0B,#EAB308,#22C55E,#3B82F6,#8B5CF6,#EC4899,#EF4444) border-box;background-size:100% 100%,300% 100%;animation:npShift 3s linear infinite;color:#4C1D95;box-shadow:0 0 16px rgba(236,72,153,.5)}' +
     '.np.f7::before{content:"👑";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:18px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.np.f7.L::before{font-size:24px;top:-24px}' +
-    '@keyframes npShift{to{background-position:0 0,300% 0}}@keyframes npSweep{0%{left:-60%}60%,100%{left:130%}}@keyframes npTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}' +
-    '@media (prefers-reduced-motion:reduce){.np,.np::after,.np::before{animation:none!important}}' +
+    /* tên cùng màu với viền khung (bố mẹ yêu cầu 30/11/2026): màu đậm hơn viền một chút cho dễ đọc; khung lấp lánh thì tên cũng lấp lánh */
+    '.np.f1 .npN>b{color:#64748B}.np.f2 .npN>b{color:#A9662E}.np.f3 .npN>b{color:#64748B}.np.f4 .npN>b{color:#B45309}.np.f5 .npN>b{color:#FEF3C7;text-shadow:0 1px 0 #78350F,0 0 2px #78350F,0 0 1px #78350F}.np.f6 .npN>b{color:#0369A1}.np.f7 .npN>b{color:#BE185D}' +
+    '@supports ((-webkit-background-clip:text) or (background-clip:text)){.np.f3 .npN>b,.np.f4 .npN>b,.np.f5 .npN>b,.np.f6 .npN>b,.np.f7 .npN>b{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;padding-bottom:.08em}' +
+    '.np.f3 .npN>b{background-image:linear-gradient(135deg,#475569,#94A3B8 40%,#475569 62%,#64748B)}' +
+    '.np.f4 .npN>b{background-image:linear-gradient(90deg,#B45309,#E8900C,#B45309,#D97706,#B45309);background-size:300% 100%;animation:npTx 4s linear infinite}' +
+    '.np.f5 .npN>b{background-image:linear-gradient(90deg,#FFFBEB,#FDE68A,#FFFFFF,#FDE68A,#FFFBEB);background-size:300% 100%;animation:npTx 4s linear infinite;filter:drop-shadow(0 1px 0 #78350F) drop-shadow(0 0 .6px #78350F) drop-shadow(0 0 .6px #78350F)}' +
+    '.np.f6 .npN>b{background-image:linear-gradient(90deg,#0284C7,#7C3AED,#0891B2,#6366F1,#0284C7);background-size:300% 100%;animation:npTx 5s linear infinite}' +
+    '.np.f7 .npN>b{background-image:linear-gradient(90deg,#DC2626,#EA580C,#CA8A04,#16A34A,#2563EB,#7C3AED,#DB2777,#DC2626);background-size:300% 100%;animation:npTx 3s linear infinite}}' +
+    '@keyframes npShift{to{background-position:0 0,300% 0}}@keyframes npTx{to{background-position:300% 0}}@keyframes npSweep{0%{left:-60%}60%,100%{left:130%}}@keyframes npTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}' +
+    '@media (prefers-reduced-motion:reduce){.np,.np::after,.np::before,.np .npN>b{animation:none!important}}' +
     '.np>.npN{overflow:hidden;max-width:100%}.np .npN>small{overflow:hidden;text-overflow:ellipsis;max-width:100%}.np>.npT,.np>.npB{flex:none}' +
     '@media (max-width:520px){.np.S .npB{display:none}.np.L{font-size:19px}}';
   function npCss() { if (document.getElementById('npCss')) return; var st = document.createElement('style'); st.id = 'npCss'; st.textContent = NP_CSS; document.head.appendChild(st); }

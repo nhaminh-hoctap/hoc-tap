@@ -106,7 +106,7 @@ Hằng số ở đầu tệp:
 | `NEWW` | 5 | Rương báu: học xong bài từ mới được giao hôm nay (mặc định 5 từ, Hưng 3) (cả bước kiểm tra từ mới) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài nghe & nói trọn vẹn → ngẫu nhiên 5–10 sao |
 | `SPECIES`, `PNAMES` | 9 cấp | Linh vật = thú trong 🐾 Nuôi thú. Học được **xu** (= năng lượng cũ: ngày xong tiếng Anh +10, đạt mục tiêu môn lớp +5, rương báu +3, mỗi cúp +20; `THIDUA.xu`). Thú lớn theo **điểm lớn** từ việc cho ăn (`base`+`grow` trong `thu-cung/<bé>`), mốc 0, 40, 100, 200, 350, 550, 800, 1100, 1500. |
 
-Danh hiệu và khung tên (7 cấp, khung `f1`→`f7`) do Từ vựng tính từ điểm huy hiệu và lưu ở `vocab_title_v1`; `bank.js` chỉ vẽ (`BANK.nameplate`).
+Danh hiệu và khung tên (7 cấp, khung `f1`→`f7`) do Từ vựng tính từ điểm huy hiệu và lưu ở `vocab_title_v1`; `bank.js` chỉ vẽ (`BANK.nameplate`). Từ bản 0074 (bố mẹ yêu cầu 30/11/2026) chữ tên cùng màu với viền khung: `f1` xám, `f2` đồng, `f3` bạc ánh kim, `f4` vàng lấp lánh chạy, `f5` vàng sáng viền nâu, `f6` xanh–tím chạy, `f7` cầu vồng chạy (CSS `.np.fN .npN>b` trong `NP_CSS`).
 
 ## 6. Nuôi thú (`nuoithu.html`)
 
