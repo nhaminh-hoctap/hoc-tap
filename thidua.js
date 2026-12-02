@@ -226,7 +226,7 @@
   SPECIES.unicorn.S = ['#E0E7FF,#A5B4FC', '#E0E7FF,#818CF8', '#DBEAFE,#93C5FD', '#E0F2FE,#60A5FA', '#EDE9FE,#8B5CF6', '#C7D2FE,#4F46E5', '#BFDBFE,#1D4ED8', '#312E81,#1E1B4B', '#4C1D95,#0F172A'];
   /* hình của một cấp: mã 'sp:<loài>:<cấp>' thành ảnh, còn lại là biểu tượng chữ */
   function picOf(e, sz) { var m = /^sp:(\w+):(\d)$/.exec(String(e)); if (!m) return e; sz = sz || '1em';
-    return '<img src="img/thu/' + m[1] + m[2] + '.webp" alt="" draggable="false" style="width:' + sz + ';height:' + sz + ';object-fit:contain;vertical-align:middle">'; }
+    return '<img src="img/thu/' + m[1] + m[2] + '.webp" alt="" draggable="false"' + (m[2] === '9' ? ' onerror="this.onerror=null;this.src=\'img/thu/' + m[1] + '8.webp\'"' : '') + ' style="width:' + sz + ';height:' + sz + ';object-fit:contain;vertical-align:middle">'; }
   function spOf(kid) { var s = tcOf(kid).sp; return SPECIES[s] ? s : (kid === 'anhphong' ? 'dino' : 'egg'); }
   function petsOf(kid) { return SPECIES[spOf(kid)].L; }
   function sceneOf(kid, i) { return SPECIES[spOf(kid)].S[i]; }
@@ -416,10 +416,15 @@
       '<div>' + petsOf(kid).map(function (x, i) { return '<span style="opacity:' + (i <= p.i ? 1 : .35) + '">' + (i <= p.i ? picOf(x[1], '1.4em') : '❔') + '</span>'; }).join(' → ') + '</div></details></div>';
   }
 
+  /* ✨ Thức tỉnh (02/12/2026): sau 1.800 điểm lớn, mỗi sao cần thêm 500, 600, 700, 800, 1.000 điểm (giữ khớp AWK trong nuoithu.html) */
+  var AWK = { base: 1800, need: [500, 600, 700, 800, 1000] };
+  function awOf(g) { g = +g || 0; if (g < AWK.base) return 0; var c = AWK.base; for (var i = 0; i < 5; i++) { if (g >= c + AWK.need[i]) c += AWK.need[i]; else return i; } return 5; }
+  function awake(kid) { var o = tcOf(kid) || {}; return awOf((+o.base || 0) + (+o.grow || 0)); }
   function petScene(kid, px) {
-    var p = pet(kid); if (!p) return ''; css(); px = px || 140;
-    return '<div class="pet-scene' + (p.i === p.n - 1 ? ' top' : '') + '" style="width:' + px + 'px;height:' + px + 'px;background:linear-gradient(160deg,' + sceneOf(kid, p.i) + ')">' +
-      '<span class="pet-e" style="font-size:' + Math.round(px * (0.42 + p.i * 0.03)) + 'px">' + picOf(p.e, Math.round(px * 0.86) + 'px') + '</span>' + (p.acc ? '<span class="pet-a a1">' + p.acc + '</span>' + (p.i >= 6 ? '<span class="pet-a a2">✨</span>' : '') : '') + '</div>';
+    var p = pet(kid); if (!p) return ''; css(); px = px || 140; var aw = awake(kid);
+    if (aw >= 5 && p.i >= 8) p = Object.assign({}, p, { e: String(p.e).replace(/:8$/, ':9') });
+    return '<div class="pet-scene' + (p.i === p.n - 1 ? ' top' : '') + (aw ? ' paw paw' + aw : '') + '" style="width:' + px + 'px;height:' + px + 'px;background:linear-gradient(160deg,' + sceneOf(kid, p.i) + ')">' +
+      '<span class="pet-e" style="font-size:' + Math.round(px * (0.42 + p.i * 0.03)) + 'px">' + picOf(p.e, Math.round(px * 0.86) + 'px') + '</span>' + (p.acc ? '<span class="pet-a a1">' + p.acc + '</span>' + (p.i >= 6 ? '<span class="pet-a a2">✨</span>' : '') : '') + (aw ? '<span class="pet-aw">' + '★'.repeat(aw) + '</span>' : '') + '</div>';
   }
   function petLine(kid) {
     var p = D && pet(kid); if (!p) return ''; css();
@@ -748,9 +753,16 @@
 
   window.THIDUA = {
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
-    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
+    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
     streak: streak, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }
   };
 })();
+/* ✨ Thức tỉnh trên ảnh đại diện thú (trang của bé): viền sáng theo sao (02/12/2026) */
+(function () { try { var st = document.createElement('style'); st.textContent =
+  '.pet-scene.paw{position:relative}.pet-scene .pet-aw{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:15px;font-weight:900;letter-spacing:1px;white-space:nowrap;padding:1px 8px;border-radius:99px;background:rgba(15,23,42,.55);color:#FDE68A;line-height:1.3}' +
+  '.pet-scene.paw1{box-shadow:0 0 0 4px #E2E8F0,0 0 18px 4px #fff!important}.pet-scene.paw2{box-shadow:0 0 0 4px #7DD3FC,0 0 18px 4px #38BDF8!important}.pet-scene.paw3{box-shadow:0 0 0 4px #C084FC,0 0 20px 5px #A855F7!important}' +
+  '.pet-scene.paw4{box-shadow:0 0 0 4px #FDE047,0 0 22px 6px #F59E0B!important}.pet-scene.paw5{box-shadow:0 0 0 4px #fff,0 0 0 7px #F0ABFC,0 0 26px 8px #818CF8!important;animation:pawHue 4s linear infinite}' +
+  '@keyframes pawHue{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #67E8F9,0 0 26px 8px #F472B6}}@media (prefers-reduced-motion:reduce){.pet-scene.paw5{animation:none}}';
+  (document.head || document.documentElement).appendChild(st); } catch (e) { } })();

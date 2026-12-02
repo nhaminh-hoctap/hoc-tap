@@ -223,7 +223,12 @@
     '@keyframes npShift{to{background-position:0 0,300% 0}}@keyframes npTx{to{background-position:300% 0}}@keyframes npSweep{0%{left:-60%}60%,100%{left:130%}}@keyframes npTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}' +
     '@media (prefers-reduced-motion:reduce){.np,.np::after,.np::before,.np .npN>b{animation:none!important}}' +
     '.np>.npN{overflow:hidden;max-width:100%}.np .npN>small{overflow:hidden;text-overflow:ellipsis;max-width:100%}.np>.npT,.np>.npB{flex:none}' +
-    '@media (max-width:520px){.np.S .npB{display:none}.np.L{font-size:19px}}';
+    '@media (max-width:520px){.np.S .npB{display:none}.np.L{font-size:19px}}' +
+    '.np.aw5.np{border:0;border-radius:0;color:#fff;overflow:visible;padding:.62em 2.1em;background:url(img/thu/khung5.webp) center/100% 100% no-repeat,linear-gradient(135deg,#1E1B4B,#4C1D95 55%,#831843) center/71% 64% no-repeat;box-shadow:none;animation:npGl5 2.4s ease-in-out infinite}' +
+    '@keyframes npGl5{0%,100%{filter:drop-shadow(0 0 3px rgba(217,70,239,.55))}50%{filter:drop-shadow(0 0 9px rgba(56,189,248,.8))}}' +
+    '.np.aw5.np::before,.np.aw5.np::after{content:none;display:none}' +
+    '.np.aw5 .npAw{font-size:1em;line-height:1;color:#FDE047;text-shadow:0 0 6px #F0ABFC;flex:none}.np.aw5 .npN>small{color:#FBCFE8;opacity:1}' +
+    '.np.aw5.np .npN>b{color:#fff;-webkit-text-fill-color:currentColor;background:none;text-shadow:0 0 6px #F0ABFC,0 0 12px #818CF8;filter:none;animation:none}';
   function npCss() { if (document.getElementById('npCss')) return; var st = document.createElement('style'); st.id = 'npCss'; st.textContent = NP_CSS; document.head.appendChild(st); }
   /* size: 'L' (thẻ lớn: danh hiệu trên tên), 'M', 'S' (thanh tiêu đề) ; data: ghi đè dữ liệu (ứng dụng Từ vựng truyền thẳng) */
   /* biểu tượng nhỏ cạnh tên: theo loài thú bé đã chọn trong 🐾 Nuôi thú (chưa có thì dùng biểu tượng mặc định) */
@@ -236,8 +241,10 @@
     npCss(); opt = opt || {};
     var k = B.kid(kid), name = k ? k.name : '', t = data || B.title(kid), sh = t && t.show || {};
     var f = +sh.f || 1, te = sh.e || '', tn = sh.n || '', bd = (sh.b || []).join('');
+    /* ✨ thú Thức tỉnh ★5: khung tên Thức tỉnh riêng, đè lên khung danh hiệu (02/12/2026) */
+    var aw5 = false; try { aw5 = !!(window.THIDUA && THIDUA.awake && THIDUA.awake(kid) >= 5); } catch (x) { }
     function e(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-    return '<span class="np ' + (size || 'M') + ' f' + f + '"' + (tn ? ' title="' + e(tn) + '"' : '') + '>' + (te ? '<span class="npT">' + te + '</span>' : (opt.av && k ? '<span class="npT">' + B.avOf(kid) + '</span>' : '')) +
+    return '<span class="np ' + (size || 'M') + ' f' + f + (aw5 ? ' aw5' : '') + '"' + (tn ? ' title="' + e(tn) + '"' : '') + '>' + (aw5 ? '<span class="npAw">✦</span>' : '') + (te ? '<span class="npT">' + te + '</span>' : (opt.av && k ? '<span class="npT">' + B.avOf(kid) + '</span>' : '')) +
       '<span class="npN">' + (tn && size !== 'S' ? '<small>' + e(tn) + '</small>' : '') + '<b>' + e(name) + '</b></span>' + (bd && !opt.noBadges ? '<span class="npB">' + bd + '</span>' : '') + '</span>';
   };
 
