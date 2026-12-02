@@ -81,6 +81,7 @@
       KIDS.forEach(function (k) { n.sj[k] = subjDays(k, n); n.goal[k] = k === 'thanhnghi' ? ((n.l6 && n.l6.cfg && +n.l6.cfg.goal) || 20) : 20; });
       n.partial = RD_BAD > bad0;   // có tài liệu đọc lỗi / chỉ có bản cũ: số liệu có thể thiếu → không dùng để báo tụt
       D = n; AT = Date.now(); LOADING = null;
+      if (db) try { tcKeep(n); } catch (e) { }
       if (n.partial && db && RETRY_N < 3) { RETRY_N++; setTimeout(function () { load(true).catch(function () { }); }, 4000 * RETRY_N); } else if (!n.partial) RETRY_N = 0;   // sửa 0064: tải thiếu thì tự tải lại (số sao, xu hiện đúng như máy khác)
       try { await finalize(); } catch (e) { console.error(e); }
       if (db) setTimeout(function () { snapLog().catch(function (e) { console.error(e); }); }, 1500);
@@ -216,7 +217,11 @@
   /* loài bé đã chọn: kho (thu-cung/<bé>) hoặc bản trên máy; chưa chọn thì Anh Phong mặc định khủng long, Thanh Nghị là quả trứng bí ẩn */
   /* tiến độ thú chỉ tăng (giống prog trong nuoithu.html): bản nào cao hơn thì đúng hơn, bằng nhau mới so giờ lưu (sửa 23/11/2026) */
   function tcProg(o) { o = o || {}; var f = o.fw || {}; return (+o.base || 0) + (+o.grow || 0) + (+o.xuSpent || 0) + (+o.xuWin || 0) + (+f.w || 0) + (+f.l || 0) + (+o.adj || 0) * 100000; }
-  function tcOf(kid) { var a = lsGet('thu_cung_v1', {})[kid] || null, b = D && D.tc && D.tc[kid] || null; if (!(a && b)) return a || b || {}; var pa = tcProg(a), pb = tcProg(b); return pa !== pb ? (pa > pb ? a : b) : ((+a.t || 0) >= (+b.t || 0) ? a : b); }
+  /* 02/12/2026: thêm bản ghi nhớ thú lấy từ kho lần trước (thu_hien_v1, chỉ để hiện hình, không gửi lên kho)
+     → mở trang là thấy ngay thú hiện nay, không hiện thú cũ của máy này 1–2 giây rồi mới đổi */
+  function tcPick(a, b) { if (!(a && b)) return a || b || null; var pa = tcProg(a), pb = tcProg(b); return pa !== pb ? (pa > pb ? a : b) : ((+a.t || 0) >= (+b.t || 0) ? a : b); }
+  function tcOf(kid) { var a = lsGet('thu_cung_v1', {})[kid] || null, b = D && D.tc && D.tc[kid] || null; if (!b) b = lsGet('thu_hien_v1', {})[kid] || null; return tcPick(a, b) || {}; }
+  function tcKeep(n) { var o = {}; KIDS.forEach(function (k) { if (n.tc[k]) o[k] = n.tc[k]; }); if (Object.keys(o).length) lsSet('thu_hien_v1', Object.assign(lsGet('thu_hien_v1', {}), o)); }
   /* Tên các cấp và hình vẽ (img/thu/<loài><cấp>.webp, bố mẹ tạo bằng Gemini 20/11/2026) */
   var PNAMES = { dino: ['Trứng khủng long', 'Khủng long sơ sinh', 'Khủng long tập đi', 'Khủng long chạy nhảy', 'Khủng long khiên lá', 'Khủng long phiêu lưu', 'Khủng long gầm vang', 'Hiệp sĩ khủng long', 'Vua khủng long'],
     dragon: ['Trứng rồng', 'Rồng sơ sinh', 'Rồng con tập bay', 'Rồng con phun lửa', 'Rồng cưỡi mây', 'Rồng giữ ngọc', 'Rồng sấm sét', 'Hiệp sĩ rồng', 'Long vương'],
