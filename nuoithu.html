@@ -1264,7 +1264,7 @@ function renderArena(){var p=pet(),md=missionDone(),l=fightsLeft(),r=fightRec(),
   var lk=arenaLock();if(lk)$('ntArInfo').className='nt-pinfo';
   $('ntArInfo').innerHTML=!ok?'🥚 Trứng chưa nở nên chưa đấu được. Cho thú ăn để trứng nở nhé!':lk?lk:!md?'🔒 Con làm xong <b>🎯 Nhiệm vụ hôm nay</b> rồi mới vào đấu trường nhé!':
     l?'⚡ Năng lượng còn <b>'+l+'/'+fightCap()+'</b>, mỗi trận dùng 1 ⚡. '+lvLine()+' '+lcTag(myLc()):'😴 Thú hết ⚡ năng lượng rồi. Mai năng lượng đầy lại, đấu tiếp nhé!';
-  var bgx=myBg()&&BGFX[myBg()];$('ntArRec').innerHTML=(bgx?'<span>🏞️ Sân nhà '+esc(DECO.bg.filter(function(b){return b.id===myBg()})[0].n)+': '+bgx.t+'</span>':'')+'<span>🏆 Thắng '+r.w+'</span><span>💪 Thua '+r.l+'</span><span>🤜 Với các bạn: '+r.sw+' thắng · '+r.sl+' thua</span>';
+  var bgx=myBg()&&BGFX[myBg()];$('ntArRec').innerHTML=(bgx?'<span>🏞️ Sân nhà '+esc(DECO.bg.filter(function(b){return b.id===myBg()})[0].n)+': '+bgx.t+'</span>':'')+'<span>🏆 Thắng '+r.w+'</span><span>💪 Thua '+r.l+'</span><span>🤜 Với các bạn: '+(+r.sw||0)+' thắng · '+(+r.sl||0)+' thua</span>';
   var can=ok&&md&&l>0,o=otherFighter(),h='';
   h+='<div class="nt-fhd">🤜 Đấu với thú của các bạn <small>'+(sibOk()?'bạn ngang sức xếp lên đầu · thắng +'+FIGHT.win.sib+' 🪙, thú cấp cao hơn con +'+FIGHT.win.sibUp+' 🪙 · máy điều khiển thú của bạn':'bố mẹ đang tạm tắt, con đấu với quái nhé')+'</small></div>';
   var lc0=myLc(),FR=FRIENDS.slice().sort(function(a,b){var x=otherFighter(a),y=otherFighter(b);return (x?Math.abs(lcOf(x.st)-lc0):1e9)-(y?Math.abs(lcOf(y.st)-lc0):1e9)});
@@ -1345,7 +1345,7 @@ function sibTag(me,o,wid){var d=o.st.lv-me.lv,n=((S.play[today()]||{}).vsx||{})[
   return d>=FIGHT.far?'<small class="ftag up">💪 Mạnh hơn nhiều · thắng +'+FIGHT.win.sibUp+' 🪙, thua vẫn +'+FIGHT.brave+' 🪙</small>':d>0?'<small class="ftag up">⬆ Mạnh hơn · thắng +'+FIGHT.win.sibUp+' 🪙</small>':d<=-FIGHT.far?'<small class="ftag lo">Yếu hơn nhiều · thắng +'+FIGHT.sibLow+' 🪙</small>':'<small class="ftag eq">🤝 Ngang sức · thắng +'+FIGHT.win.sib+' 🪙</small>'}
 function finish(w,timeUp,why){if(!BT||BT.over)return;BT.over=true;BT.busy=true;bars();var win=w==='me',r=fightRec(),gain=BT.kind==='sib'?sibGain(win,BT.me,BT.fo,BT.fo.wid||''):win?FIGHT.win[BT.kind]||0:0;
   if(BT.kind==='sib'&&gain){var dd0=S.play[today()]||(S.play[today()]={}),vx=dd0.vsx||(dd0.vsx={});vx[BT.fo.wid||'']=(vx[BT.fo.wid||'']||0)+1}
-  usePlay('fight');if(win){r.w++;if(BT.kind==='sib')r.sw++}else{r.l++;if(BT.kind==='sib')r.sl++}
+  usePlay('fight');if(win){r.w++;if(BT.kind==='sib')r.sw=(+r.sw||0)+1}else{r.l++;if(BT.kind==='sib')r.sl=(+r.sl||0)+1}
   if(!r.log)r.log=[];r.log.push([Date.now(),BT.kind,BT.kind==='sib'?(BT.fo.wid||''):BT.fo.name,win?1:0,gain,BT.me.st.lv,BT.fo.st.lv]);if(r.log.length>40)r.log=r.log.slice(-40);
   if(BT.kind==='sib'&&BT.fo.wid){var vv=r.vs[BT.fo.wid]||(r.vs[BT.fo.wid]={w:0,l:0});if(win)vv.w++;else vv.l++}
   if(gain)S.xuWin=(+S.xuWin||0)+gain;setHap(hapNow()+(win?15:8));nk('dau','⚔️ '+(win?'Thắng':'Thua')+' '+(BT.kind==='sib'?'thú của '+((B&&B.kid&&B.kid(BT.fo.wid)||{}).name||BT.fo.wid||'bạn'):BT.fo.name)+' (Lv '+BT.me.st.lv+' đấu Lv '+BT.fo.st.lv+')'+(gain?' +'+gain+' 🪙':''));save();
