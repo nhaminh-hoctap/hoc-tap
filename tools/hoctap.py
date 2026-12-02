@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KIDS = ('anhphong', 'thanhnghi')
-VERSIONED = ('claude-shim.js', 'bank.js', 'thidua.js')
+VERSIONED = ('claude-shim.js', 'bank.js', 'thidua.js', 'monhoc.js')
 HTML_APPS = ('index.html', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html')
 
 OK, WARN, ERR = '✅', '⚠️ ', '❌'
@@ -114,7 +114,7 @@ def check_js():
 
 
 def current_version():
-    m = re.findall(r'(claude-shim|bank|thidua)\.js\?v=(\d+)', read('index.html'))
+    m = re.findall(r'(claude-shim|bank|thidua|monhoc)\.js\?v=(\d+)', read('index.html'))
     return sorted({int(v) for _, v in m}), {n for n, _ in m}
 
 
@@ -123,7 +123,7 @@ def check_version():
     sw = read('sw.js')
     swv = re.findall(r"hoc-tap-v(\d+)", sw)
     core = re.findall(r"\?v=(\d+)", sw)
-    if len(vs) != 1 or names != {'claude-shim', 'bank', 'thidua'}:
+    if len(vs) != 1 or names != {'claude-shim', 'bank', 'thidua', 'monhoc'}:
         say(ERR, f'index.html: ba tệp {VERSIONED} phải cùng một số ?v=, đang là {vs}')
         return
     v = vs[0]
