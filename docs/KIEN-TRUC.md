@@ -18,6 +18,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 | `claude-shim.js` | Cầu nối Firebase: đọc mã gia đình từ link, đăng nhập ẩn danh, bọc Firestore để mọi đường dẫn tự thêm tiền tố `families/<mã>/`. `user.id()` luôn trả `gia-dinh`. |
 | `bank.js` | `window.BANK`: kho Sao thưởng chung, quy tắc sao Toán / Tiếng Việt / Ngữ văn (`RULES`), khung tên & danh hiệu (`nameplate`), cửa sổ chúc mừng nhận sao. |
 | `thidua.js` | `window.THIDUA`: đấu trường tuần, điểm ngày/tuần, linh vật lớn lên, khiên giữ chuỗi, rương báu, nhiệm vụ hôm nay, cảnh báo bố mẹ, Cách chơi, báo cáo tuần. |
+| `monhoc.js` | `window.MONHOC`: huy chương Toán (20) và Tiếng Việt / Ngữ văn (20) cho cả 6 bạn: chặng theo mục lục SGK, điều kiện, đếm từ dữ liệu `THIDUA` (`MONHOC.defs`, `MONHOC.ready`). Từ vựng nối vào `badgeDefs`. |
 | `tuvung.html` | Ứng dụng Học từ vựng tiếng Anh (cả 2 bé). Cũng là nơi chạy **Sao thưởng**, **Huy hiệu** và các mục bố mẹ: chấm sao, báo cáo, cài đặt từ vựng. |
 | `words.json` | Danh sách 3.000 từ của mỗi bé, đúng thứ tự học. |
 | `lop2.html` | "Vở Vui Lớp 2": Toán 2 và Tiếng Việt 2 (SGK Kết nối tri thức), bài giảng, luyện tập, kiểm tra, cộng trừ nhanh, bảng cửu chương. |
@@ -32,7 +33,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 
 ## Trang chạy như thế nào
 
-1. `index.html` nạp Firebase compat 10.14.1 từ `www.gstatic.com`, rồi `claude-shim.js`, `bank.js`, `thidua.js` (cùng số `?v=N`).
+1. `index.html` nạp Firebase compat 10.14.1 từ `www.gstatic.com`, rồi `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` (cùng số `?v=N`).
 2. Chưa có mã gia đình trên máy → hiện màn nhập mã (`#pFam`). Có mã → `BANK.ready` kết nối Firestore; trạng thái `BANK.state`: `loading` → `ok` (đã đồng bộ) / `off` (chỉ trên máy này) / `err`.
 3. Các màn của trang chính (chỉ một màn hiện, hàm `show(id)`):
    - `#pWho` chọn bé · `#pKid` trang của bé (linh vật, 3 ô: sao / chuỗi ngày / điểm tuần, nhiệm vụ hôm nay, ô vào học, đấu trường)
@@ -68,7 +69,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 
 ## Số phiên bản
 
-Ba tệp `claude-shim.js`, `bank.js`, `thidua.js` được nạp kèm `?v=N`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`) để iPad bỏ bản cũ và tải bản mới. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
+Bốn tệp `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp kèm `?v=N`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`) để iPad bỏ bản cũ và tải bản mới. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
 
 ## Bản đồ dữ liệu Firestore (dưới `families/<mã>/`)
 
