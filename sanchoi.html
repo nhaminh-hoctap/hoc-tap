@@ -159,6 +159,8 @@ function bad(x){var s=norm(x);for(var i=0;i<BAD.length;i++)if(s.indexOf(' '+BAD[
 function clean(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,100)}
 
 /* ---------- điều kiện mở ---------- */
+/* bố mẹ chốt 02/12/2026: đấu thú chỉ cần xong 4 việc tiếng Anh hôm nay (Toán / Tiếng Việt không bắt buộc) */
+function enDone(id){var t=(T&&T.tasks?T.tasks(id||KID):[]).filter(function(x){return !x.bonus&&x.app==='tuvung'});return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function missionDone(id){var t=(T&&T.tasks?T.tasks(id||KID):[]).filter(function(x){return !x.bonus});return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function hourOpen(){var h=new Date().getHours();return h>=OPEN_H&&h<CLOSE_H}
 function used(){var d=today(),n=DEM.d===d?+DEM.n||0:0,l=lsGet('sc_dem_v1',{})[KID];if(l&&l.d===d)n=Math.max(n,+l.n||0);
@@ -299,7 +301,7 @@ function admKid(id){return (ADM.kids&&ADM.kids[id])||{}}
 function fightCheck(){var p=T&&T.pet?T.pet(KID):null;
   if(!T||!T.data())return 'Đang tải dữ liệu, con chờ chút nhé.';
   if(!p||p.i<1)return '🥚 Trứng của con chưa nở nên chưa đấu được. Vào 🐾 Nuôi thú cho thú ăn nhé!';
-  if(!missionDone())return '🎯 Con làm xong Nhiệm vụ hôm nay rồi mới đấu được nhé!';
+  if(!enDone())return '📘 Con học xong bài tiếng Anh hôm nay rồi mới đấu được nhé!';
   if(ADM.on===false||admKid(KID).on===false)return '🔒 Bố mẹ đang tạm đóng đấu trường.';
   if(ADM.sib===false)return '🔒 Bố mẹ đang tắt đấu với thú của các bạn.';
   if(ADM.from&&ADM.to){var n=pad(new Date().getHours())+':'+pad(new Date().getMinutes());if(n<ADM.from||n>=ADM.to)return '⏰ Đấu trường mở từ '+ADM.from+' đến '+ADM.to+'.'}
