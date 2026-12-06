@@ -2808,7 +2808,7 @@ function present(f,D){const full=`${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}`;
   if(f.fm==='find'){const t=rnd(0,1),o=opSym(f.op);
     if(f.op==='x')return t?{...f,f,full,html:`▢ ${o} ${f.b} = ${f.ans}`,ans:f.a,miss:true,find:'xa'}:{...f,f,full,html:`${f.a} ${o} ▢ = ${f.ans}`,ans:f.b,miss:true,find:'xb'};
     return t?{...f,f,full,html:`▢ : ${f.b} = ${f.ans}`,ans:f.a,miss:true,find:'da'}:{...f,f,full,html:`${f.a} : ▢ = ${f.ans}`,ans:f.b,miss:true,find:'db'};}
-  if(D.mode==='free'&&f.op==='x'&&Math.random()<0.15)return {...f,f,full,html:`${f.a} ${TIMES} ▢ = ${f.ans}`,ans:f.b,miss:true};
+  if(D.mode==='free'&&f.op==='x'&&f.a<=9&&f.b<=10&&!f.fm&&Math.random()<0.15)return {...f,f,full,html:`${f.a} ${TIMES} ▢ = ${f.ans}`,ans:f.b,miss:true};
   if(D.mode==='free'&&f.op==='+'&&D.kind==='as'&&f.ans<=20&&Math.random()<0.12)return {...f,f,full,html:`${f.a} + ▢ = ${f.ans}`,ans:f.b,miss:true};
   return {...f,f,full,html:`${f.a} ${opSym(f.op)} ${f.b} = ▢`,ans:f.ans,miss:false};}
 function hintFor(q){
@@ -2923,7 +2923,7 @@ function finishDrill(){const D=drill;if(!D||D.done)return;D.done=true;clearInter
   const sp=D.count?ms/1000/D.count:0,psp=pd?pd.ms/1000/pd.n:0;
   const passedNow=D.kind==='nc'&&NL&&D.mode==='c60'&&!D.cfg.weak&&D.correct>=NL.target&&(prev===undefined||prev<NL.target);
   D.result={ms,stars,newBest,prev,streakBest,full,sp,psp:D.count>=10&&D.correct>=D.count*0.8?psp:0,passedNow,goal:D.mode==='c60'&&NL?Math.max(NL.target,Math.max(prev||0,D.correct)+1):0};
-  D.earned=[];if(window.BANK&&FAM&&newBest&&BANK.capLeft(KID2,'drill')>0){const e=BANK.add(KID2,{v:BANK.RULES[KID2].drill.v,r:'🧮 Phá kỉ lục '+kindName(D.kind).toLowerCase()+': '+D.label,src:'toan',k:'drill'});if(e)D.earned.push(e);}
+  D.earned=[];if(window.BANK&&FAM&&newBest&&BANK.RULES[KID2]&&BANK.RULES[KID2].drill&&BANK.capLeft(KID2,'drill')>0){const e=BANK.add(KID2,{v:BANK.RULES[KID2].drill.v,r:'🧮 Phá kỉ lục '+kindName(D.kind).toLowerCase()+': '+D.label,src:'toan',k:'drill'});if(e)D.earned.push(e);}
   saveDrillSeg(D,full?D.mode:'free',full?stars:0,full?ms:Date.now()-D.seg.t0);
   try{D.xu=tnAward(D);}catch(e){D.xu=[];}
   go({name:'dresult'});if(stars>=2||newBest||streakBest||passedNow)confetti();}

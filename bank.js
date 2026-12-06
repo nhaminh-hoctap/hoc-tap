@@ -31,10 +31,10 @@
   /* 🏅 Luyện thi Toán ITMC của Anh Phong (itmc.html, bố mẹ chốt 06/12/2026, "mức vừa"): luật riêng, KHÔNG tính vào giới hạn
      hằng ngày của Toán / Tiếng Việt; xu tính trong thidua.js (xpParts) theo xu[k]. Thưởng đến hết ngày thi end, sau đó vẫn luyện nhưng không thưởng.
      k: ir = luyện 10 câu, it = thi thử 30 câu (điểm theo cách chấm ITMC, % trên 175), ip = xong việc lộ trình trong ngày (key itmc|plan|ngày) */
-  /* 🧮 Xu tính nhanh (cộng trừ nhanh, bảng cửu chương, nhân chia nhanh) của Anh Phong (lop2) và Mun (lop3), bố mẹ chốt 06/12/2026.
+  /* 🧮 Xu tính nhanh (cộng trừ nhanh, bảng cửu chương, nhân chia nhanh / tính nhanh) cho cả 6 bạn (bố mẹ chốt 06/12/2026; Anh Phong, Mun trước, cả nhóm cùng ngày).
      Chỉ xu, KHÔNG có sao (dòng ghi v = 0, src 'tn'); số xu nằm trong k: 'tnd<xu>' = thưởng hằng ngày (cộng chung tối đa cap xu/ngày),
      'tnm<xu>' = mốc một lần (key riêng, không trùng). Xu tính trong thidua.js (tnXu). Mốc đạt từ trước ngày bật vẫn trả một lần. */
-  var TN = { kids: ['anhphong', 'moon'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
+  var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   var ITMC = {
     end: '2026-12-20',
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
@@ -385,7 +385,7 @@
     var it = '';
     it += '<div style="font-weight:700;margin:10px 0 4px">🧮 Tính nhanh (chỉ xu, không có sao, tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
       '<li><b>Làm tốt</b> (một lượt từ 20 câu, đúng từ 90%): +' + TN.good + ' 🪙 · <b>Rất tốt</b> (đúng hết 20 câu hoặc đạt mục tiêu Thử thách 1 phút): +' + TN.great + ' 🪙 · <b>Phá kỉ lục</b>: +' + TN.rec + ' 🪙 <span style="opacity:.7">(tối đa ' + TN.cap + ' 🪙/ngày)</span></li>' +
-      '<li><b>Thuộc chắc một bảng nhân</b> hoặc <b>một bảng chia</b>: +' + TN.table + ' 🪙 · đủ 8 bảng nhân và chia 2–9: thêm +' + TN.all + ' 🪙 · <b>vượt một mức Cộng trừ nhanh</b>: +' + TN.level + ' 🪙 (mỗi mốc một lần)</li></ul>';
+      '<li><b>Thuộc chắc một bảng nhân</b> hoặc <b>một bảng chia</b>: +' + TN.table + ' 🪙 · đủ 8 bảng nhân và chia 2–9: thêm +' + TN.all + ' 🪙 · <b>vượt một mức Cộng trừ nhanh</b>' + (kid === 'anhphong' ? '' : ' hoặc <b>một chặng Tính nhanh</b>') + ': +' + TN.level + ' 🪙 (mỗi mốc một lần)</li></ul>';
     if (kid === 'anhphong' && ymd() <= ITMC.end) {   /* 🏅 Luyện thi ITMC (06/12/2026) */
       var p = ITMC.end.split('-');
       it = '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện thi Toán ITMC (đến hết ' + p[2] + '/' + p[1] + ', tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +

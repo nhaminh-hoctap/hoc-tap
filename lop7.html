@@ -499,6 +499,12 @@ svg text{fill:currentColor;font-family:var(--body)}
 @media (max-width:560px){.pers{grid-template-columns:1fr}.ptabs b{font-size:18px}.ptabs small{font-size:12px}}
 
 /* ===== luyện nhanh & bảng cửu chương ===== */
+.nc-path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px}
+.nc-step{min-width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-size:22px;font-weight:800;border:3px solid #C9CDE3;background:#fff;color:var(--ink2)}
+.nc-step.ok{background:var(--green);border-color:var(--ink);color:var(--ink)}.nc-step.cur{background:var(--yellow);border-color:var(--ink);color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.nc-today{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--yellow-s);border:3px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--ink);padding:14px 18px;margin-bottom:18px}
+.nc-today>div:not(.mini-mascot){flex:1 1 280px}.nc-today h2{margin:0 0 4px;font-size:25px}.nc-today p{margin:0;font-size:17px;color:var(--ink2)}
+.lv-ok{font-size:14px;font-weight:800;color:#2B8A3E}.lv-cur{font-size:14px;font-weight:800;color:#C2410C}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:26px}
 .tool-card{display:flex;flex-direction:column;gap:6px;background:var(--cs);border:3px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--ink);padding:14px 16px}
 .tool-card .ic{width:64px;height:64px}
@@ -1828,7 +1834,9 @@ const CLOUDS=`<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMin slice" w
 
 /* ================= LƯU TIẾN ĐỘ & ĐỒNG BỘ GIỮA CÁC MÁY ================= */
 const $app=document.getElementById('app');
-const LS='vovui-lop7-v1',LS2='vovui-lop7-sync-v4';
+/* ⚡ Chế độ "Tính nhanh" của Thanh Nghị (bố mẹ yêu cầu 06/12/2026): mở cùng tệp này từ ô "tinhnhanh" ở trang chính, chỉ hiện các bài tính nhanh, lưu riêng (tài liệu tinhnhanh), không đụng dữ liệu lớp 7 của Khôi */
+const TNM=!!(window.PORTAL&&PORTAL.app==='tinhnhanh');
+const LS=TNM?'vovui-tinhnhanh-v1':'vovui-lop7-v1',LS2=TNM?'vovui-tinhnhanh-sync-v4':'vovui-lop7-sync-v4';
 const DEF=()=>({v:3,name:'',totalStars:0,rounds:0,topics:{},history:[],settings:{n:20,sound:true,autoRead:false},updatedAt:0});
 function normSettings(s){const st={...DEF().settings,...(s&&typeof s==='object'?s:{})};if(![10,20,30].includes(st.n))st.n=20;st.sound=st.sound!==false;st.autoRead=!!st.autoRead;return {n:st.n,sound:st.sound,autoRead:st.autoRead};}
 function normalize(p){const d=DEF();p=p&&typeof p==='object'?p:{};const st={...d.settings,...(p.settings||{})};if((p.v||1)<3&&st.n===10)st.n=20;return {...d,...p,v:3,settings:normSettings(st),topics:p.topics&&typeof p.topics==='object'?p.topics:{},history:Array.isArray(p.history)?p.history:[]};}
@@ -1958,7 +1966,7 @@ function syncNow(){if(!sync.ref)return;if(hasPending())return scheduleFlush(0);s
   const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   if(!db||!user)return setSync('local');
   const uid=await user.id();if(!uid)return setSync('local');
-  sync.ref=db.doc('data/users/'+uid+'/lop7');sync.legacyRef=db.doc('data/users/'+uid+'/lop7-cu');
+  sync.ref=db.doc('data/users/'+uid+(TNM?'/tinhnhanh':'/lop7'));sync.legacyRef=db.doc('data/users/'+uid+(TNM?'/tinhnhanh-cu':'/lop7-cu'));
   setSync('connecting');
   sync.loadTimer=setTimeout(()=>{if(sync.state==='connecting')setSync('offline');},10000);
   sync.ref.onSnapshot(s=>applySnap(s,true),e=>{clearTimeout(sync.loadTimer);setSync(e&&e.code==='revoked'?'local':'error');});
@@ -2008,7 +2016,7 @@ function allWeeks(){return UNITS.filter(u=>!u.review).flatMap(u=>u.weeks);}
 
 function render(){
   stopSpeak();
-  ({learn:renderLearn,home:renderHome,toan:renderToan,chapter:renderChapter,tv:renderTV,quiz:renderQuiz,result:renderResult,parent:renderParent,tsetup:renderTSetup,tresult:renderTResult,speed:renderSpeed,mul:renderMul,mtable:renderMTable,drill:renderDrill,dresult:renderDResult})[view.name]();
+  ({learn:renderLearn,home:renderHome,toan:renderToan,chapter:renderChapter,tv:renderTV,quiz:renderQuiz,result:renderResult,parent:renderParent,tsetup:renderTSetup,tresult:renderTResult,speed:renderSpeed,fast:renderNC,mul:renderMul,mtable:renderMTable,drill:renderDrill,dresult:renderDResult})[view.name]();
   renderModal();
 }
 function go(v){view=v;render();window.scrollTo({top:0});}
@@ -2106,6 +2114,12 @@ function perParentTable(){const cell=(s,i)=>{const a=perStats(s,i),pct=a.max?Mat
 
 /* --- trang chủ --- */
 function renderHome(){
+  if(TNM){$app.className='app';const inBar=!!document.getElementById('pbar');
+  $app.innerHTML=(inBar?`<header class="top top-lite"><div class="brand"><div style="width:72px;height:72px;flex:none">${mascot('happy')}</div><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div><button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></header>`:`<header class="top"><div class="brand">${window.PORTAL&&PORTAL.homeBtnHtml?PORTAL.homeBtnHtml('width:58px;height:58px;font-size:26px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)'):''}<div style="width:96px;height:96px">${mascot('happy')}</div><div><h1>Vở ôn luyện Lớp 7</h1><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span data-sync-chip>${syncChipHTML()}</span>${window.BANK?`<div class="pill" aria-label="Sao thưởng: ${BANK.total(KID2)}" title="Sao thưởng (chung mọi môn)">${starSVG(true)}<span>${BANK.total(KID2)}</span><small style="font-size:14px;font-weight:700;margin-left:2px">sao thưởng</small></div>`:`<div class="pill" aria-label="Tổng số sao: ${P.totalStars}">${starSVG(true)}<span>${P.totalStars}</span></div>`}<button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></div></header>`)+`
+  <section class="t-intro" style="margin-bottom:18px"><div class="mini-mascot">${mascot('happy')}</div><p><b>Tính nhanh</b>: luyện cộng, trừ, nhân, chia nền tảng mỗi ngày một chút, em sẽ tính nhẩm nhanh và chắc hơn. Mỗi lượt làm tốt đều được xu nuôi thú!</p></section>
+  ${toolCards()}
+  <footer class="foot"><button class="btn" data-act="parent">Góc phụ huynh</button></footer>`;return;}
   const ls=allToanLessons(),ws=allWeeks();const ts=ls.reduce((a,l)=>a+stat(l.id).best,0),vs=ws.reduce((a,w)=>a+stat(w.id).best,0);
   $app.className='app';
   const inBar=!!document.getElementById('pbar');
@@ -2369,10 +2383,33 @@ function asRandom(level,ops){const op=ops==='as'?pick(['+','-']):ops==='a'?'+':'
 function mtFactSet(tables,ops){const F=[];for(const n of tables)for(let b=1;b<=10;b++){if(ops.includes('m'))F.push(mkFact(n,b,'x'));}
   if(ops.includes('d'))for(const n of tables)for(let b=1;b<=10;b++)F.push(mkFact(n*b,n,':'));return F;}
 function present(f,D){const full=`${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}`;
-  if(D.mode==='free'&&f.op==='x'&&Math.random()<0.15)return {...f,f,full,html:`${f.a} ${TIMES} ▢ = ${f.ans}`,ans:f.b,miss:true};
+  if(f.fm==='sq')return {...f,f,full:`${f.a}² = ${f.ans}`,html:`${f.a}² = ▢`,ans:f.ans,miss:false};
+  if(f.fm==='gap')return {...f,f,full:`Gấp ${f.a} lên ${f.b} lần được ${f.ans}`,html:`Gấp ${f.a} lên ${f.b} lần: ▢`,ans:f.ans,miss:false};
+  if(f.fm==='giam')return {...f,f,full:`Giảm ${f.a} đi ${f.b} lần được ${f.ans}`,html:`Giảm ${f.a} đi ${f.b} lần: ▢`,ans:f.ans,miss:false};
+  if(f.fm==='find'){const t=rnd(0,1),o=opSym(f.op);
+    if(f.op==='x')return t?{...f,f,full,html:`▢ ${o} ${f.b} = ${f.ans}`,ans:f.a,miss:true,find:'xa'}:{...f,f,full,html:`${f.a} ${o} ▢ = ${f.ans}`,ans:f.b,miss:true,find:'xb'};
+    return t?{...f,f,full,html:`▢ : ${f.b} = ${f.ans}`,ans:f.a,miss:true,find:'da'}:{...f,f,full,html:`${f.a} : ▢ = ${f.ans}`,ans:f.b,miss:true,find:'db'};}
+  if(D.mode==='free'&&f.op==='x'&&f.a<=9&&f.b<=10&&!f.fm&&Math.random()<0.15)return {...f,f,full,html:`${f.a} ${TIMES} ▢ = ${f.ans}`,ans:f.b,miss:true};
   if(D.mode==='free'&&f.op==='+'&&D.kind==='as'&&f.ans<=20&&Math.random()<0.12)return {...f,f,full,html:`${f.a} + ▢ = ${f.ans}`,ans:f.b,miss:true};
   return {...f,f,full,html:`${f.a} ${opSym(f.op)} ${f.b} = ▢`,ans:f.ans,miss:false};}
 function hintFor(q){
+  if(q.find==='xa'||q.find==='xb')return `Muốn tìm thừa số chưa biết, lấy tích chia cho thừa số đã biết: ${q.f.ans} : ${q.find==='xa'?q.f.b:q.f.a} = ${q.ans}.`;
+  if(q.find==='da')return `Muốn tìm số bị chia, lấy thương nhân với số chia: ${q.f.ans} ${TIMES} ${q.f.b} = ${q.ans}.`;
+  if(q.find==='db')return `Muốn tìm số chia, lấy số bị chia chia cho thương: ${q.f.a} : ${q.f.ans} = ${q.ans}.`;
+  if(q.fm==='ab2'&&q.op==='+'){const ta=q.a-q.a%10,tb=q.b-q.b%10;return `Cộng chục với chục: ${ta} + ${tb} = ${ta+tb}. Cộng đơn vị: ${q.a%10} + ${q.b%10} = ${q.a%10+q.b%10}. Rồi ${ta+tb} + ${q.a%10+q.b%10} = ${q.ans}.`;}
+  if(q.fm==='ab2'&&q.op==='-'){const r=q.b-q.b%10+10,d=r-q.b;return `Trừ tròn chục rồi bù lại: ${q.a} ${MINUS} ${r} = ${q.a-r}, rồi ${q.a-r} + ${d} = ${q.ans}.`;}
+  if(q.fm==='tc')return `Tính theo chục: ${q.a/10} chục ${q.op==='+'?'+':MINUS} ${q.b/10} chục = ${q.ans/10} chục = ${q.ans}.`;
+  if(q.fm==='z'){const n=String(q.b).length-1;return q.op==='x'?`Nhân với ${q.b}: thêm ${n} chữ số 0 vào bên phải ${q.a}, được ${q.ans}.`:`Chia cho ${q.b}: bớt ${n} chữ số 0 ở bên phải ${q.a}, được ${q.ans}.`;}
+  if(q.fm==='m5')return `Nhân với 5 = nhân với 10 rồi chia 2: ${q.a} ${TIMES} 10 = ${q.a*10}, ${q.a*10} : 2 = ${q.ans}.`;
+  if(q.fm==='m25')return `Nhân với 25 = nhân với 100 rồi chia 4: ${q.a} ${TIMES} 100 = ${q.a*100}, ${q.a*100} : 4 = ${q.ans}.`;
+  if(q.fm==='m11'){const t=Math.floor(q.a/10),u=q.a%10;return `Nhân với 11: viết ${t} và ${u}, ở giữa là ${t} + ${u} = ${t+u}, được ${q.ans}.`;}
+  if(q.fm==='sq'||q.fm==='x2'){const u=q.b%10;return `${q.a} ${TIMES} ${q.b} = ${q.a} ${TIMES} 10 + ${q.a} ${TIMES} ${u} = ${q.a*10} + ${q.a*u} = ${q.ans}.`;}
+  if(q.fm==='gap')return `Muốn gấp một số lên nhiều lần, ta lấy số đó nhân với số lần: ${q.a} ${TIMES} ${q.b} = ${q.ans}.`;
+  if(q.fm==='giam')return `Muốn giảm một số đi nhiều lần, ta lấy số đó chia cho số lần: ${q.a} : ${q.b} = ${q.ans}.`;
+  if(q.op==='x'&&q.b<10&&q.a>=10){if(q.a%10===0){const z=q.a%100===0?100:10,u=z===100?'trăm':'chục';return `${q.a} là ${q.a/z} ${u}. ${q.a/z} ${u} ${TIMES} ${q.b} = ${q.a/z*q.b} ${u}, vậy ${q.a} ${TIMES} ${q.b} = ${q.ans}.`;}
+    const t=q.a-q.a%10,u=q.a%10;return `Tách ${q.a} = ${t} + ${u}. ${t} ${TIMES} ${q.b} = ${t*q.b}, ${u} ${TIMES} ${q.b} = ${u*q.b}, rồi ${t*q.b} + ${u*q.b} = ${q.ans}.`;}
+  if(q.op===':'&&q.ans>10){if(q.ans%10===0){const z=q.ans%100===0?100:10,u=z===100?'trăm':'chục';return `${q.a} là ${q.a/z} ${u}. ${q.a/z} ${u} : ${q.b} = ${q.ans/z} ${u}, vậy ${q.a} : ${q.b} = ${q.ans}.`;}
+    const hi=(q.ans-q.ans%10)*q.b,lo=q.a-hi;return `Tách ${q.a} = ${hi} + ${lo}. ${hi} : ${q.b} = ${hi/q.b}, ${lo} : ${q.b} = ${lo/q.b}, rồi ${hi/q.b} + ${lo/q.b} = ${q.ans}.`;}
   if(q.op==='x'){const s=[];for(let k=1;k<=q.b;k++)s.push(q.a*k);return `Đếm thêm ${q.a}, đếm ${q.b} lần: ${s.join(', ')}.`;}
   if(q.op===':')return `Nhớ bảng nhân ${q.b}: ${q.b} ${TIMES} ${q.ans} = ${q.a}, nên ${q.a} : ${q.b} = ${q.ans}.`;
   if(q.op==='+'&&q.miss)return `Lấy ${q.a+q.b} ${MINUS} ${q.a} = ${q.b}.`;
@@ -2382,20 +2419,55 @@ function hintFor(q){
 function nextFact(D){
   if(D.retry.length&&D.retry[0].due<=D.count)return D.retry.shift().f;
   if(D.mode==='ord'){const f=D.facts[D.ordI%D.facts.length];D.ordI++;return f;}
-  if(!D.facts)return D.gen();
+  if(!D.facts)return D.gen(D);
   let tot=0;const ws=D.facts.map(f=>{if(D.recent.includes(f.key))return 0;const lv=P.facts[f.key];let w=lv===undefined?4:[7,6,5,2,1.2,1][lv]||1;const s=D.sess[f.key];if(s)w/=1+s[0];tot+=w;return w;});
   if(tot<=0)return pick(D.facts);
   let r=Math.random()*tot;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return D.facts[i];}return D.facts[D.facts.length-1];}
 const lvCls=k=>{const v=P.facts[k];return v===undefined?'l-new':v>=3?'l-ok':'l-mid';};
 function tableMastery(n){let m=0,d=0;for(let b=1;b<=10;b++){if((P.facts[`${n}x${b}`]??-1)>=3)m++;if((P.facts[`${n*b}:${n}`]??-1)>=3)d++;}return {m,d};}
 function factSetMastery(F){return F?F.filter(f=>(P.facts[f.key]??-1)>=3).length:0;}
-function weakFacts(kind){return Object.entries(P.facts).filter(([k,v])=>v<=2&&(P.fmiss[k]||0)>0&&(kind==='as'?/[+\-]/.test(k):/[x:]/.test(k))).sort((a,b)=>a[1]-b[1]).map(([k])=>parseKey(k)).filter(Boolean);}
+const isTableFact=f=>f.op==='x'?f.a>=2&&f.a<=9&&f.b<=10:f.op===':'&&f.b>=2&&f.b<=9&&f.ans<=10;
+function weakFacts(kind){return Object.entries(P.facts).filter(([k,v])=>v<=2&&(P.fmiss[k]||0)>0&&(kind==='as'?/[+\-]/.test(k):/[x:]/.test(k))).sort((a,b)=>a[1]-b[1]).map(([k])=>parseKey(k)).filter(f=>f&&(kind!=='mt'||isTableFact(f)));}
 const bestKey=(kind,cfg,mode)=>`${kind}|${cfg}|${mode}`;
 const bestFor=(kind,cfg,mode)=>P.dbest[bestKey(kind,cfg,mode)];
 function bestTxt(mode,v){return v===undefined?'':mode==='c60'?`${v} câu`:dur(v/1000);}
+/* --- Tính nhanh lớp 5, 6, 7 (bố mẹ yêu cầu 06/12/2026): luyện NỀN TẢNG cộng, trừ, nhân, chia trong 2–3 chữ số, nhân trong 2 chữ số,
+   không phức tạp để các bạn hứng thú; 9 chặng khó dần. Chặng "đạt" khi kỉ lục Thử thách 1 phút ≥ mục tiêu.
+   "Luyện hôm nay" tự trộn phép hay sai + chặng đang luyện + ôn chặng cũ. Xu theo BANK.TN (bank.js). --- */
+const rndPick=a=>a[Math.floor(Math.random()*a.length)];
+const NC_LV=[
+ {id:'T1',name:'Bảng nhân 2 đến 9',ex:`7 ${TIMES} 8 · 6 ${TIMES} 9`,note:'Nền tảng của mọi phép tính',target:20,col:'green',set:()=>mtFactSet([2,3,4,5,6,7,8,9],'m').filter(f=>f.b>=2&&f.b<=9)},
+ {id:'T2',name:'Bảng chia 2 đến 9',ex:'56 : 7 · 54 : 9',note:'Nhớ bảng nhân là chia nhanh',target:18,col:'teal',set:()=>mtFactSet([2,3,4,5,6,7,8,9],'d').filter(f=>f.ans>=2&&f.ans<=9)},
+ {id:'T3',name:'Cộng, trừ số có hai chữ số',ex:`47 + 38 · 83 ${MINUS} 29`,note:'Có nhớ, tính nhẩm',target:12,col:'blue',gen:()=>{for(let g=0;g<60;g++){if(Math.random()<0.5){const a=rnd(12,89),b=rnd(12,99-a);if(b<11||(a%10)+(b%10)<10)continue;return {...mkFact(a,b,'+'),fm:'ab2'};}const a=rnd(31,98),b=rnd(12,a-11);if(b%10<=a%10)continue;return {...mkFact(a,b,'-'),fm:'ab2'};}return mkFact(47,38,'+');}},
+ {id:'T4',name:'Cộng, trừ số tròn chục đến 1 000',ex:`350 + 270 · 620 ${MINUS} 180`,note:'Đếm theo chục cho nhanh',target:12,col:'purple',gen:()=>{for(let g=0;g<60;g++){const a=rnd(11,89)*10,b=rnd(11,89)*10;if(Math.random()<0.5){if(a+b>1000)continue;return {...mkFact(a,b,'+'),fm:'tc'};}if(b>=a)continue;return {...mkFact(a,b,'-'),fm:'tc'};}return mkFact(350,270,'+');}},
+ {id:'T5',name:'Nhân, chia với 10, 100, 1 000',ex:`45 ${TIMES} 100 · 3 600 : 10`,note:'Thêm hoặc bớt chữ số 0',target:15,col:'orange',gen:()=>{const z=rndPick([10,100,1000]),a=z===1000?rnd(2,9):z===100?rnd(2,99):rnd(2,999);return Math.random()<0.5?{...mkFact(a,z,'x'),fm:'z'}:{...mkFact(a*z,z,':'),fm:'z'};}},
+ {id:'T6',name:'Nhân số có hai chữ số với số có một chữ số',ex:`36 ${TIMES} 4 · 58 ${TIMES} 3`,note:'Tách chục và đơn vị',target:10,col:'pink',gen:()=>{for(let g=0;g<60;g++){const a=rnd(12,98),b=rnd(2,9);if(a%10===0||a*b>500)continue;return mkFact(a,b,'x');}return mkFact(36,4,'x');}},
+ {id:'T7',name:'Chia cho số có một chữ số',ex:'84 : 4 · 252 : 6',note:'Chia hết, thương có hai chữ số',target:8,col:'red',gen:()=>{for(let g=0;g<60;g++){const b=rnd(2,9),q=rnd(11,99);if(q%10===0||q*b>500)continue;return mkFact(q*b,b,':');}return mkFact(84,4,':');}},
+ {id:'T8',name:'Nhân nhẩm với 5, 25, 11',ex:`48 ${TIMES} 5 · 16 ${TIMES} 25 · 23 ${TIMES} 11`,note:'Mẹo tính nhanh',target:10,col:'yellow',gen:()=>{const k=rndPick([5,25,11]);const a=k===5?rnd(6,49)*2:k===25?rnd(2,24)*4:rnd(11,45);if(k===11&&(a%10)+Math.floor(a/10)>9)return {...mkFact(rnd(1,4)*10+rnd(1,5),11,'x'),fm:'m11'};return {...mkFact(a,k,'x'),fm:'m'+k};}},
+ {id:'T9',name:'Nhân hai số có hai chữ số',ex:`13 ${TIMES} 14 · 15² = 225`,note:'Từ 11 đến 25, bình phương 11–20',target:6,col:'blue',gen:()=>{if(Math.random()<0.35){const a=rnd(11,20);return {...mkFact(a,a,'x'),fm:'sq'};}const a=rnd(11,25),b=rnd(11,19);return {...mkFact(a,b,'x'),fm:'x2'};}}];
+const ncCfg={level:null,mode:'c60'};
+const ncLv=id=>NC_LV.find(L=>L.id===id);
+const ncTarget=L=>L.target;
+const ncPassed=L=>(bestFor('nc',L.id,'c60')||0)>=L.target;
+function ncCurrent(){return NC_LV.find(L=>!ncPassed(L))||NC_LV[NC_LV.length-1];}
+function ncSpeed(cfg){/* tốc độ (giây mỗi câu) các buổi làm từ 10 câu, đúng từ 80% */
+  const ok=P.drills.filter(d=>d.kind==='nc'&&d.cfg===cfg&&d.n>=10&&d.c>=d.n*0.8&&d.ms>0);
+  if(!ok.length)return null;const sp=ok.map(d=>d.ms/1000/d.n);return {last:sp[0],best:Math.min(...sp)};}
+const secTxt=s=>s.toFixed(1).replace('.',',');
+function ncDoneToday(){const d=new Date();return P.drills.some(x=>x.kind==='nc'&&x.n>=10&&new Date(x.t).toDateString()===d.toDateString());}
+function ncTodayGen(){const cur=ncCurrent(),ci=NC_LV.indexOf(cur),weak=weakFacts('nc'),prev=NC_LV.slice(0,ci);
+  let pool=null;if(cur.set){const F=cur.set();pool=F.filter(f=>(P.facts[f.key]??-1)<3);if(pool.length<6)pool=F;}
+  const fromLv=L=>L.set?pick(L.set()):L.gen();
+  return D=>{for(let g=0;g<6;g++){const r=Math.random();let f;
+    if(weak.length&&r<0.3)f=pick(weak);else if(prev.length&&r<0.45)f=fromLv(pick(prev));else f=pool?pick(pool):cur.gen();
+    if(!D||!D.recent.includes(f.key))return f;}
+    return pool?pick(pool):cur.gen();};}
+const kindName=k=>k==='as'?'Cộng trừ nhanh':k==='nc'?'Tính nhanh':'Bảng cửu chương',kindPage=k=>k==='as'?'speed':k==='nc'?'fast':'mul';
 function startDrill(kind,mode,cfg){clearInterval(dTimer);clearTimeout(dNext);
   let facts=null,gen=null,label,cfgKey;
   if(cfg.weak){facts=cfg.weak.map(parseKey).filter(Boolean);label='Các phép tính hay sai';cfgKey='weak';}
+  else if(kind==='nc'&&cfg.today){gen=ncTodayGen();label='Bài luyện hôm nay';cfgKey='today';}
+  else if(kind==='nc'){const L=ncLv(cfg.level);if(L.set)facts=L.set();else gen=L.gen;label=`Chặng ${NC_LV.indexOf(L)+1}: ${L.name}`;cfgKey=L.id;}
   else if(kind==='as'){facts=asFactSet(cfg.level,cfg.ops);if(!facts)gen=()=>asRandom(cfg.level,cfg.ops);label=`${SPEED_LV.find(x=>x.id===cfg.level).name} · ${OPS_AS[cfg.ops]}`;cfgKey=`${cfg.level}|${cfg.ops}`;}
   else{const ts=[...cfg.tables].sort((a,b)=>a-b);facts=mtFactSet(ts,cfg.ops);label=`Bảng ${ts.join(', ')} · ${OPS_MT[cfg.ops]}`;cfgKey=`${ts.join(',')}|${cfg.ops}`;}
   if(facts&&!facts.length)return;
@@ -2417,7 +2489,7 @@ function dKey(k){const D=drill;if(!D||D.done)return;
 function answerDrill(){const D=drill,q=D.q,ok=parseInt(D.input,10)===q.ans;
   D.count++;D.seg.n++;
   const rec=(o)=>{const s=o[q.key]||(o[q.key]=[0,0,'+']);if(ok)s[0]++;else s[1]++;s[2]=ok?'+':'-';};
-  rec(D.sess);if(D.facts)rec(D.seg.f);
+  rec(D.sess);if(D.facts||D.kind==='nc')rec(D.seg.f);
   if(ok){D.correct++;D.seg.c++;D.streak++;D.bestStreak=Math.max(D.bestStreak,D.streak);D.seg.sm=Math.max(D.seg.sm,D.streak);
     D.msg=D.streak>=5&&D.streak%5===0?`Chuỗi ${D.streak} câu đúng liền!`:pick(['Đúng rồi!','Giỏi quá!','Chính xác!','Nhanh lắm!','Tuyệt!']);D.flash='ok';D.hint='';}
   else{D.streak=0;D.flash='no';D.wrongs.push({full:q.full,given:D.input,key:q.key});D.hint=D.mode==='c60'?'':hintFor(q);D.retry.push({f:q.f,due:D.count+3});}
@@ -2427,22 +2499,49 @@ function answerDrill(){const D=drill,q=D.q,ok=parseInt(D.input,10)===q.ans;
   if(ok||D.mode==='c60'||D.mode==='q20'){clearTimeout(dNext);dNext=setTimeout(()=>{if(drill!==D||D.done)return;if(end)finishDrill();else nextDrillQ();},ok?320:(D.mode==='c60'?900:1600));}
   else D.waitTap=true;}
 function nextDrillQ(){const D=drill;if(!D||D.done)return;D.q=present(nextFact(D),D);D.input='';D.flash=null;D.lock=false;D.waitTap=false;D.hint='';render();}
-function factsStr(f){let e=Object.entries(f);if(e.length>60)e=e.sort((a,b)=>b[1][1]-a[1][1]).slice(0,60);return e.map(([k,[r,w,l]])=>`${k}=${r}.${w}${l}`).join(';');}
-function saveDrillSeg(D,mode,stars,ms){if(!D.seg.n)return;addDrill([D.kind,D.cfgKey,mode,D.seg.c,D.seg.n,ms,D.seg.sm,D.facts?factsStr(D.seg.f):'',stars]);D.seg={c:0,n:0,sm:0,f:{},t0:Date.now()};}
+function factsStr(f){let e=Object.entries(f).filter(([k])=>/^\d+[+\-x:]\d+$/.test(k));if(e.length>60)e=e.sort((a,b)=>b[1][1]-a[1][1]).slice(0,60);return e.map(([k,[r,w,l]])=>`${k}=${r}.${w}${l}`).join(';');}
+function saveDrillSeg(D,mode,stars,ms){if(!D.seg.n)return;addDrill([D.kind,D.cfgKey,mode,D.seg.c,D.seg.n,ms,D.seg.sm,D.facts||D.kind==='nc'?factsStr(D.seg.f):'',stars]);D.seg={c:0,n:0,sm:0,f:{},t0:Date.now()};}
 function finishDrill(){const D=drill;if(!D||D.done)return;D.done=true;clearInterval(dTimer);clearTimeout(dNext);
   const ms=Date.now()-D.t0,full=D.mode==='c60'||(D.mode==='q20'&&D.count>=D.total);
   const prev=full?bestFor(D.kind,D.cfgKey,D.mode):undefined,prevStreak=P.dbest['streak|'+D.kind]||0;
-  let stars=0,newBest=false;
-  if(D.mode==='c60'){const L=SPEED_LV.find(x=>x.id===D.cfg.level);const tgt=D.kind==='as'&&L&&!D.cfg.weak?L.target:15;const acc=D.count?D.correct/D.count:0;
+  let stars=0,newBest=false;const NL=D.kind==='nc'&&!D.cfg.today&&!D.cfg.weak&&ncLv(D.cfg.level);
+  if(D.mode==='c60'){const L=SPEED_LV.find(x=>x.id===D.cfg.level);const tgt=D.kind==='as'&&L&&!D.cfg.weak?L.target:NL&&!D.cfg.weak?NL.target:15;const acc=D.count?D.correct/D.count:0;
     stars=D.correct>=tgt?3:D.correct>=Math.ceil(tgt*0.7)?2:D.correct>=Math.ceil(tgt*0.4)?1:0;if(acc<0.7)stars=Math.min(stars,1);newBest=D.correct>0&&(prev===undefined||D.correct>prev);}
   else if(D.mode==='q20'&&full){stars=starsFor(D.correct,D.total);newBest=D.correct>=18&&(prev===undefined||ms<prev);}
   const streakBest=D.bestStreak>=5&&D.bestStreak>prevStreak;
-  D.result={ms,stars,newBest,prev,streakBest,full};
-  D.earned=[];if(window.BANK&&FAM&&newBest&&BANK.capLeft(KID2,'drill')>0){const e=BANK.add(KID2,{v:BANK.RULES[KID2].drill.v,r:'🧮 Phá kỉ lục '+(D.kind==='as'?'cộng trừ nhanh':'bảng cửu chương')+': '+D.label,src:'toan',k:'drill'});if(e)D.earned.push(e);}
+  const pd=P.drills.find(x=>x.kind===D.kind&&x.cfg===D.cfgKey&&x.mode===D.mode&&x.n>=5);
+  const sp=D.count?ms/1000/D.count:0,psp=pd?pd.ms/1000/pd.n:0;
+  const passedNow=D.kind==='nc'&&NL&&D.mode==='c60'&&!D.cfg.weak&&D.correct>=NL.target&&(prev===undefined||prev<NL.target);
+  D.result={ms,stars,newBest,prev,streakBest,full,sp,psp:D.count>=10&&D.correct>=D.count*0.8?psp:0,passedNow,goal:D.mode==='c60'&&NL?Math.max(NL.target,Math.max(prev||0,D.correct)+1):0};
+  D.earned=[];if(window.BANK&&FAM&&newBest&&BANK.RULES[KID2]&&BANK.RULES[KID2].drill&&BANK.capLeft(KID2,'drill')>0){const e=BANK.add(KID2,{v:BANK.RULES[KID2].drill.v,r:'🧮 Phá kỉ lục '+kindName(D.kind).toLowerCase()+': '+D.label,src:'toan',k:'drill'});if(e)D.earned.push(e);}
   saveDrillSeg(D,full?D.mode:'free',full?stars:0,full?ms:Date.now()-D.seg.t0);
-  go({name:'dresult'});if(stars>=2||newBest||streakBest)confetti();}
-function stopDrillNoScore(){const D=drill;if(!D)return;D.done=true;clearInterval(dTimer);clearTimeout(dNext);saveDrillSeg(D,'free',0,Date.now()-D.seg.t0);go({name:D.kind==='as'?'speed':'mul'});}
+  try{D.xu=tnAward(D);}catch(e){D.xu=[];}
+  go({name:'dresult'});if(stars>=2||newBest||streakBest||passedNow)confetti();}
+function stopDrillNoScore(){const D=drill;if(!D)return;D.done=true;clearInterval(dTimer);clearTimeout(dNext);saveDrillSeg(D,'free',0,Date.now()-D.seg.t0);go({name:kindPage(D.kind)});}
 document.addEventListener('visibilitychange',()=>{const D=drill;if(document.visibilityState==='hidden'&&D&&!D.done&&(D.mode==='free'||D.mode==='ord')&&D.seg.n)saveDrillSeg(D,D.mode,0,Date.now()-D.seg.t0);});
+/* --- 🧮 Xu tính nhanh (bố mẹ chốt 06/12/2026, chung Anh Phong và Mun; chỉ xu, không thêm sao): luật ở BANK.TN (bank.js) --- */
+const tnKind=k=>typeof kindName==='function'?kindName(k):k==='as'?'Cộng trừ nhanh':k==='nc'?'Nhân chia nhanh':'Bảng cửu chương';
+function tnMiles(){if(!window.BANK||!BANK.tnAdd||!BANK.TN)return [];const T=BANK.TN,out=[],push=e=>{if(e)out.push(e);};let all=true;
+  for(let n=2;n<=9;n++){const t=tableMastery(n);
+    if(t.m>=10)push(BANK.tnAdd(KID2,'m',T.table,`✖️ Thuộc chắc bảng nhân ${n}`,'tn|bn|'+n));else all=false;
+    if(t.d>=10)push(BANK.tnAdd(KID2,'m',T.table,`➗ Thuộc chắc bảng chia ${n}`,'tn|bc|'+n));else all=false;}
+  if(all)push(BANK.tnAdd(KID2,'m',T.all,'🏅 Thuộc chắc cả 8 bảng nhân và chia 2–9','tn|all'));
+  SPEED_LV.forEach(L=>{if((bestFor('as',`${L.id}|as`,'c60')||0)>=L.target)push(BANK.tnAdd(KID2,'m',T.level,`⚡ Vượt mức Cộng trừ nhanh: ${L.name}`,'tn|ct|'+L.id));});
+  if(typeof NC_LV!=='undefined')NC_LV.forEach((L,i)=>{if(ncPassed(L))push(BANK.tnAdd(KID2,'m',T.level,`🚀 Vượt chặng ${i+1} ${tnKind('nc')}: ${L.name}`,'tn|nc|'+L.id));});
+  return out;}
+function tnAward(D){if(!window.BANK||!BANK.tnAdd||!BANK.TN)return [];const T=BANK.TN,out=[],push=e=>{if(e)out.push(e);};
+  const acc=D.count?D.correct/D.count:0,R=D.result||{},kn=tnKind(D.kind);let tgt=15;
+  if(D.kind==='as'&&!D.cfg.weak){const L=SPEED_LV.find(x=>x.id===D.cfg.level);if(L)tgt=L.target;}
+  else if(D.kind==='nc'&&!D.cfg.weak&&!D.cfg.today&&typeof ncLv==='function'){const L=ncLv(D.cfg.level);if(L)tgt=L.target;}
+  const great=(D.mode==='q20'&&R.full&&D.correct>=D.total)||(D.mode==='c60'&&D.correct>=tgt&&acc>=0.8),good=D.count>=20&&acc>=0.9;
+  if(great||good||R.newBest)D.tnFull=BANK.tnToday(KID2)>=T.cap;
+  if(great)push(BANK.tnAdd(KID2,'d',T.great,`🌟 Rất tốt · ${kn}: ${D.label}`));else if(good)push(BANK.tnAdd(KID2,'d',T.good,`👍 Làm tốt · ${kn}: ${D.label}`));
+  if(R.newBest)push(BANK.tnAdd(KID2,'d',T.rec,`🏆 Phá kỉ lục · ${kn}: ${D.label}`));
+  try{return out.concat(tnMiles());}catch(e){return out;}}
+function tnBoxHTML(D){const L=D.xu||[];if(!L.length)return D.tnFull?`<div class="bank-box off"><div class="bb-l">🪙 Hôm nay em đã nhận đủ ${BANK.TN.cap} xu tính nhanh rồi. Vẫn giỏi lắm!</div></div>`:'';
+  const tot=L.reduce((a,e)=>a+(+(/(\d+)$/.exec(e.k)||[0,0])[1]),0);
+  return `<div class="bank-box"><div class="bb-big">🪙 +${tot} xu nuôi thú</div>${L.map(e=>`<div class="bb-l">${esc(e.r)}</div>`).join('')}</div>`;}
+if(window.BANK&&BANK.ready&&BANK.tnAdd)BANK.ready.then(()=>setTimeout(()=>{try{tnMiles();}catch(e){}},4000));   // mốc đạt từ trước: trả một lần
 /* --- màn luyện --- */
 function renderDrill(){const D=drill,q=D.q;$app.className='app s-toan drill-app';
   const box=`<span class="dbox ${D.flash||''}">${D.input?esc(D.input):'&nbsp;'}</span>`;
@@ -2456,7 +2555,7 @@ function renderDrill(){const D=drill,q=D.q;$app.className='app s-toan drill-app'
     :`<div class="dfb idle">Gõ kết quả bằng bàn phím số. Gõ đủ chữ số là máy tự chấm.</div>`;
   const keys=[1,2,3,4,5,6,7,8,9].map(k=>`<button class="btn key" data-act="dkey" data-k="${k}">${k}</button>`).join('')+`<button class="btn key" data-act="dkey" data-k="del" aria-label="Xóa">⌫</button><button class="btn key" data-act="dkey" data-k="0">0</button><button class="btn key okkey" data-act="dkey" data-k="ok" aria-label="Chấm">✓</button>`;
   $app.innerHTML=`<div class="quizbar"><button class="icon-btn" data-act="dexit" aria-label="Dừng">${UI.close}</button>${top}</div>
-  <p class="qtopic">${D.kind==='as'?'Cộng trừ nhanh':'Bảng cửu chương'} · ${esc(D.label)} · ${DMODES[D.mode].name}</p>
+  <p class="qtopic">${kindName(D.kind)} · ${esc(D.label)} · ${DMODES[D.mode].name}</p>
   <div class="dwrap"><section class="dcard ${D.flash||''}"><div class="dstats"><span class="pill-s">Đúng <b>${D.correct}</b>/${D.count}</span><span class="pill-s dstreak${D.streak>=3?' hot':''}">Chuỗi đúng <b>${D.streak}</b></span></div>
     <div class="dexpr" aria-live="polite">${expr}</div>${fb}</section>
    <div class="dpad"><div class="keypad dkeys" role="group" aria-label="Bàn phím số">${keys}</div>${D.mode==='free'||D.mode==='ord'?`<button class="btn dstop" data-act="dexit">Dừng và xem kết quả</button>`:''}</div></div>`;}
@@ -2469,11 +2568,11 @@ function renderDResult(){const D=drill,R=D.result;$app.className='app s-toan';
     mast=`<div class="review"><h2 class="rv-h">Mức thuộc bảng</h2>${ts.map(n=>{const t=tableMastery(n);return `<div class="weak"><div class="wk"><b>Bảng ${n}</b><span>Nhân: thuộc ${t.m}/10 phép · Chia: thuộc ${t.d}/10 phép</span><span class="mdots">${[1,2,3,4,5,6,7,8,9,10].map(b=>`<i class="${lvCls(`${n}x${b}`)}"></i>`).join('')}</span></div><button class="btn go" data-act="mtable" data-n="${n}">Xem bảng ${n}</button></div>`;}).join('')}</div>`;}
   else if(D.facts&&!D.cfg.weak){mast=`<div class="review"><h2 class="rv-h">Mức thuộc</h2><div class="weak"><div class="wk"><b>${esc(D.label)}</b><span>Đã thuộc ${factSetMastery(D.facts)}/${D.facts.length} phép tính</span></div></div></div>`;}
   const recLine=R.newBest?`<div class="newbest">${icon('star',34)} Kỉ lục mới!${R.prev!==undefined?` (trước: ${bestTxt(D.mode,R.prev)})`:''}</div>`:R.full&&R.prev!==undefined?`<p class="tmeta">Kỉ lục của em: ${bestTxt(D.mode,R.prev)}</p>`:'';
-  $app.innerHTML=`<section class="result"><p class="qtopic">${D.kind==='as'?'Cộng trừ nhanh':'Bảng cửu chương'} · ${esc(D.label)} · ${DMODES[D.mode].name}</p><h1>${title}</h1>
-   ${recLine}${R.streakBest?`<div class="newbest">Chuỗi đúng dài nhất từ trước đến nay: ${D.bestStreak} câu!</div>`:''}
+  $app.innerHTML=`<section class="result"><p class="qtopic">${kindName(D.kind)} · ${esc(D.label)} · ${DMODES[D.mode].name}</p><h1>${title}</h1>
+   ${R.passedNow?`<div class="newbest">${icon('star',34)} Em đã vượt qua chặng này! ${NC_LV.indexOf(ncLv(D.cfg.level))<NC_LV.length-1?'Chặng mới đã mở.':'Em đã đi hết 9 chặng!'}</div>`:''}${recLine}${R.psp&&R.sp?`<p class="comment">${R.sp<R.psp-0.05?`Nhanh hơn lần trước ${secTxt(R.psp-R.sp)} giây mỗi câu. Em tiến bộ rồi!`:`Lần trước: ${secTxt(R.psp)} giây mỗi câu. Lần này: ${secTxt(R.sp)} giây.`}</p>`:''}${R.goal?`<p class="tmeta">Mục tiêu lần sau: <b>${R.goal} câu</b> trong 1 phút</p>`:''}${R.streakBest?`<div class="newbest">Chuỗi đúng dài nhất từ trước đến nay: ${D.bestStreak} câu!</div>`:''}
    <div class="dsum"><div><b>${D.correct}</b><span>câu đúng / ${D.count} câu</span></div><div><b>${dur(R.ms/1000)}</b><span>thời gian</span></div><div><b>${avg?avg.toFixed(1).replace('.',','):'—'}</b><span>giây mỗi câu</span></div><div><b>${D.bestStreak}</b><span>chuỗi đúng dài nhất</span></div></div>
    ${R.full?`<div class="rstars" aria-label="Được ${R.stars} sao">${starRow(R.stars)}</div><p class="comment">${R.stars?`Em được ${R.stars} sao!`:'Cố thêm chút nữa nhé!'}</p>`:`<p class="comment">${D.count>=10&&D.correct>=D.count*0.9?'Giỏi lắm! Em nhớ rất tốt.':'Luyện đều mỗi ngày là sẽ thuộc nhé!'}</p>`}
-   ${starBoxHTML(D.earned,"")}<div class="actions"><button class="btn primary" data-act="dagain">Luyện lại</button><button class="btn" data-act="${D.kind==='as'?'speed':'mul'}">Đổi bài</button><button class="btn" data-act="home">Trang chủ</button></div>
+   ${FAM?starBoxHTML(D.earned,""):''}${tnBoxHTML(D)}<div class="actions"><button class="btn primary" data-act="dagain">Luyện lại</button><button class="btn" data-act="${kindPage(D.kind)}">Đổi bài</button><button class="btn" data-act="home">Trang chủ</button></div>
    ${wr.length?`<div class="review"><h2 class="rv-h">Phép tính cần nhớ lại</h2><div class="wchips">${wr.map(w=>`<span class="wchip">${esc(w.full)}</span>`).join('')}</div></div>`:''}${mast}</section>`;}
 /* --- trang Cộng trừ nhanh --- */
 function renderSpeed(){$app.className='app s-toan';const c=spCfg;
@@ -2490,6 +2589,28 @@ function renderSpeed(){$app.className='app s-toan';const c=spCfg;
    <div class="actions"><button class="btn primary go-test go-green" data-act="spstart">${icon('play',40)} Bắt đầu</button></div>
    ${wk.length>=3?`<div class="tfield"><h2>Phép tính hay sai</h2><div class="wchips">${wk.slice(0,16).map(f=>`<span class="wchip">${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}</span>`).join('')}</div><div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn go" data-act="spweak">Ôn ${wk.length} phép hay sai</button></div></div>`:''}
   </section>`;}
+/* --- trang Tính nhanh --- */
+function renderNC(){$app.className='app s-toan';const cur=ncCurrent(),c=ncCfg;if(!c.level)c.level=cur.id;
+  const path=NC_LV.map((L,i)=>`<span class="nc-step ${ncPassed(L)?'ok':L===cur?'cur':''}" title="Chặng ${i+1}: ${L.name}">${ncPassed(L)?'✓':i+1}</span>`).join('');
+  const lv=NC_LV.map((L,i)=>{const F=L.set?L.set():null,b=bestFor('nc',L.id,'c60'),sp=ncSpeed(L.id);
+    return `<button class="lvl-card" style="${cv(L.col)}" data-act="nclv" data-l="${L.id}" aria-pressed="${c.level===L.id}"><span class="lv-n">${i+1}. ${L.name}</span><span class="lv-ex">${L.ex}</span><span class="lv-note">${L.note} · mục tiêu ${L.target} câu/phút</span>${ncPassed(L)?'<span class="lv-ok">✓ Đã vượt chặng</span>':L===cur?'<span class="lv-cur">★ Chặng em đang luyện</span>':''}${F?`<span class="lv-m"><span class="mbar"><i style="width:${Math.round(factSetMastery(F)/F.length*100)}%"></i></span>thuộc ${factSetMastery(F)}/${F.length}</span>`:''}<span class="lv-rec">${b!==undefined?`Kỉ lục 1 phút: <b>${b} câu</b>`:'Chưa có kỉ lục'}${sp?` · nhanh nhất <b>${secTxt(sp.best)} giây</b>/câu`:''}</span></button>`;}).join('');
+  const L=ncLv(c.level),md=['c60','q20','free'].map(m=>{const b=bestFor('nc',c.level,m);return `<button class="mode-card" data-act="ncmode" data-m="${m}" aria-pressed="${c.mode===m}">${icon(DMODES[m].ic,44)}<span><b>${DMODES[m].name}</b><small>${DMODES[m].desc}</small>${b!==undefined&&m!=='free'?`<small class="rec">Kỉ lục: ${bestTxt(m,b)}</small>`:''}</span></button>`;}).join('');
+  const wk=weakFacts('nc'),done=ncDoneToday();
+  $app.innerHTML=`<div class="pagehead"><button class="icon-btn" data-act="home" aria-label="Về trang chủ">${UI.back}</button><h1>Tính nhanh</h1></div>
+  <section class="nc-today"><div class="mini-mascot">${mascot('happy')}</div><div><h2>${done?'✓ Hôm nay em đã luyện rồi!':'Bài luyện hôm nay'}</h2><p>20 câu trộn sẵn: phép em hay sai, chặng ${NC_LV.indexOf(cur)+1} đang luyện và ôn lại chặng cũ. Mỗi ngày một bài, em sẽ tính nhanh dần lên!</p></div><button class="btn primary go-test go-green" data-act="nctoday">${icon('play',40)} ${done?'Luyện thêm':'Bắt đầu'}</button></section>
+  <section class="tsetup">
+   <div class="tfield"><h2>Hành trình 9 chặng</h2><div class="nc-path">${path}</div><p class="hint">Đạt mục tiêu ở <b>Thử thách 1 phút</b> là vượt chặng. Chặng sau khó hơn một chút.</p></div>
+   <div class="tfield"><h2><span class="stepn">1</span>Chọn chặng</h2><div class="lvls">${lv}</div></div>
+   <div class="tfield"><h2><span class="stepn">2</span>Cách luyện</h2><div class="modes">${md}</div></div>
+   <div class="actions"><button class="btn primary go-test go-green" data-act="ncstart">${icon('play',40)} Luyện chặng ${NC_LV.indexOf(L)+1}</button></div>
+   ${wk.length>=3?`<div class="tfield"><h2>Phép tính hay sai</h2><div class="wchips">${wk.slice(0,16).map(f=>`<span class="wchip">${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}</span>`).join('')}</div><div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn go" data-act="ncweak">Ôn ${wk.length} phép hay sai</button></div></div>`:''}
+  </section>`;}
+function ncParentHTML(){
+  const rows=NC_LV.map((L,i)=>{const b=bestFor('nc',L.id,'c60'),t=bestFor('nc',L.id,'q20'),sp=ncSpeed(L.id),F=L.set?L.set():null;
+    return `<tr><td>${i+1}. ${L.name}</td><td class="num">${b!==undefined?b:'—'} / ${L.target} câu${ncPassed(L)?' ✓':''}</td><td class="num">${t!==undefined?dur(t/1000):'—'}</td><td class="num">${sp?`${secTxt(sp.last)} giây (nhanh nhất ${secTxt(sp.best)})`:'—'}</td><td class="num">${F?`${factSetMastery(F)}/${F.length}`:'—'}</td></tr>`;}).join('');
+  const days=new Set(P.drills.filter(d=>d.kind==='nc'&&d.n>=10&&Date.now()-d.t<7*864e5).map(d=>new Date(d.t).toDateString())).size;
+  return `<h3 class="sub-h">Tính nhanh (9 chặng · đang ở chặng ${NC_LV.indexOf(ncCurrent())+1} · luyện ${days}/7 ngày qua)</h3><div class="tablewrap"><table class="stat-table"><thead><tr><th>Chặng</th><th>Kỉ lục 1 phút / mục tiêu</th><th>Kỉ lục 20 câu</th><th>Tốc độ mỗi câu (gần nhất)</th><th>Đã thuộc</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="muted" style="margin:8px 0 0">Tốc độ chỉ tính các buổi làm từ 10 câu, đúng từ 80%. Chuỗi đúng dài nhất: ${P.dbest['streak|nc']||0} câu.</p>`;}
 /* --- trang Bảng cửu chương --- */
 function mtCard(n){const t=tableMastery(n);
   return `<button class="mt-card" style="${cv(TCOL[n])}" data-act="mtable" data-n="${n}"><span class="mt-top"><span class="mt-n">${TIMES}${n}</span><span class="badge ${n===2||n===5?'b2':'b3'}">${n===2||n===5?'Ôn lớp 2':'Lớp 3'}</span></span><span class="mt-t">Bảng ${n}</span>
@@ -2528,13 +2649,14 @@ const sayFact=(n,k,op)=>op==='m'?`${words(n)} nhân ${words(k)} bằng ${words(n
 function toolCards(){const lt=P.tests[0];const bs=Math.max(0,...SPEED_LV.map(L=>Math.max(bestFor('as',`${L.id}|as`,'c60')||0,bestFor('as',`${L.id}|a`,'c60')||0,bestFor('as',`${L.id}|s`,'c60')||0)));
   const mm=[2,3,4,5,6,7,8,9].reduce((a,n)=>{const t=tableMastery(n);return a+t.m+t.d;},0);
   return `<div class="tools">
-  <section class="tool-card" style="${cv('pink')}"><div class="ic">${icon('test')}</div><h2>Bài kiểm tra</h2><p>Làm cả bài rồi mới chấm điểm, như trên lớp.</p><p class="last">${lt?`Gần nhất: ${subjName(lt.subj)} · <b>${lt.score} điểm</b>`:'Chưa làm bài nào'}</p><button class="btn primary" data-act="tsetup">Làm bài kiểm tra</button></section>
+  ${TNM?'':`<section class="tool-card" style="${cv('pink')}"><div class="ic">${icon('test')}</div><h2>Bài kiểm tra</h2><p>Làm cả bài rồi mới chấm điểm, như trên lớp.</p><p class="last">${lt?`Gần nhất: ${subjName(lt.subj)} · <b>${lt.score} điểm</b>`:'Chưa làm bài nào'}</p><button class="btn primary" data-act="tsetup">Làm bài kiểm tra</button></section>`}
   <section class="tool-card" style="${cv('blue')}"><div class="ic">${icon('bolt')}</div><h2>Cộng trừ nhanh</h2><p>Tính nhẩm phép cộng, phép trừ thật nhanh.</p><p class="last">${bs?`Kỉ lục 1 phút: <b>${bs} câu</b>`:'Chưa có kỉ lục'}</p><button class="btn primary" data-act="speed">Luyện tính nhanh</button></section>
-  ${SHOW_MUL?`<section class="tool-card" style="${cv('purple')}"><div class="ic">${icon('times')}</div><h2>Bảng cửu chương</h2><p>Học thuộc bảng nhân, bảng chia 2 đến 9.</p><p class="last">Đã thuộc <b>${mm}/160</b> phép</p><button class="btn primary" data-act="mul">Học bảng cửu chương</button></section>`:''}</div>`;}
+  ${SHOW_MUL?`<section class="tool-card" style="${cv('purple')}"><div class="ic">${icon('times')}</div><h2>Bảng cửu chương</h2><p>Học thuộc bảng nhân, bảng chia 2 đến 9.</p><p class="last">Đã thuộc <b>${mm}/160</b> phép</p><button class="btn primary" data-act="mul">Học bảng cửu chương</button></section>`:''}
+  <section class="tool-card" style="${cv('orange')}"><div class="ic">${icon('clock')}</div><h2>Tính nhanh</h2><p>9 chặng cộng, trừ, nhân, chia nền tảng, nhanh dần mỗi ngày.</p><p class="last">${ncDoneToday()?'✓ Hôm nay đã luyện · ':''}Đang ở <b>chặng ${NC_LV.indexOf(ncCurrent())+1}/9</b></p><button class="btn primary" data-act="fast">Luyện tính nhanh</button></section></div>`;}
 function drillParentHTML(){
   const trows=[2,3,4,5,6,7,8,9].map(n=>{const t=tableMastery(n);return `<tr><td>Bảng ${n}${n===2||n===5?' <span class="muted">(lớp 2)</span>':''}</td><td><span class="mdots">${[1,2,3,4,5,6,7,8,9,10].map(b=>`<i class="${lvCls(`${n}x${b}`)}"></i>`).join('')}</span> ${t.m}/10</td><td><span class="mdots">${[1,2,3,4,5,6,7,8,9,10].map(b=>`<i class="${lvCls(`${n*b}:${n}`)}"></i>`).join('')}</span> ${t.d}/10</td></tr>`;}).join('');
   const recs=SPEED_LV.map(L=>{const v=Math.max(0,...['as','a','s'].map(o=>bestFor('as',`${L.id}|${o}`,'c60')||0));const t=Math.min(...['as','a','s'].map(o=>bestFor('as',`${L.id}|${o}`,'q20')||Infinity));const F=asFactSet(L.id,'as');return `<tr><td>${L.name}</td><td class="num">${v?v+' câu':'—'}</td><td class="num">${isFinite(t)?dur(t/1000):'—'}</td><td class="num">${F?`${factSetMastery(F)}/${F.length}`:'—'}</td></tr>`;}).join('');
-  const recent=P.drills.slice(0,10).map(d=>{const dt=new Date(d.t);const lab=d.cfg==='weak'?'Phép hay sai':d.kind==='as'?(SPEED_LV.find(L=>d.cfg.startsWith(L.id))||{name:''}).name:'Bảng '+d.cfg.split('|')[0];return `<tr><td class="num">${dt.toLocaleDateString('vi-VN')} ${pad2t(dt.getHours())}:${pad2t(dt.getMinutes())}</td><td>${d.kind==='as'?'Cộng trừ':'Cửu chương'}</td><td>${esc(lab)}</td><td>${DMODES[d.mode]?DMODES[d.mode].name:''}</td><td class="num">${d.c}/${d.n}</td><td class="num">${dur(d.ms/1000)}</td><td class="t-st">${d.mode==='c60'||d.mode==='q20'?starRow(d.s):''}</td></tr>`;}).join('');
+  const recent=P.drills.slice(0,10).map(d=>{const dt=new Date(d.t);const lab=d.cfg==='weak'?'Phép hay sai':d.kind==='nc'?(d.cfg==='today'?'Bài luyện hôm nay':(ncLv(d.cfg)||{name:''}).name):d.kind==='as'?(SPEED_LV.find(L=>d.cfg.startsWith(L.id))||{name:''}).name:'Bảng '+d.cfg.split('|')[0];return `<tr><td class="num">${dt.toLocaleDateString('vi-VN')} ${pad2t(dt.getHours())}:${pad2t(dt.getMinutes())}</td><td>${d.kind==='as'?'Cộng trừ':d.kind==='nc'?'Nhân chia':'Cửu chương'}</td><td>${esc(lab)}</td><td>${DMODES[d.mode]?DMODES[d.mode].name:''}</td><td class="num">${d.c}/${d.n}</td><td class="num">${dur(d.ms/1000)}</td><td class="t-st">${d.mode==='c60'||d.mode==='q20'?starRow(d.s):''}</td></tr>`;}).join('');
   return `<h3 class="sub-h">Bảng cửu chương (chấm xanh: đã thuộc · cam: đang nhớ · xám: chưa học)</h3><div class="tablewrap"><table class="stat-table"><thead><tr><th>Bảng</th><th>Nhân</th><th>Chia</th></tr></thead><tbody>${trows}</tbody></table></div>
   <h3 class="sub-h">Cộng trừ nhanh</h3><div class="tablewrap"><table class="stat-table"><thead><tr><th>Mức</th><th>Kỉ lục 1 phút</th><th>Kỉ lục 20 câu</th><th>Đã thuộc</th></tr></thead><tbody>${recs}</tbody></table></div>
   <p class="muted" style="margin:8px 0 0">Chuỗi đúng dài nhất: cộng trừ ${P.dbest['streak|as']||0} câu, cửu chương ${P.dbest['streak|mt']||0} câu.</p>
@@ -2562,7 +2684,7 @@ function renderParent(){$app.className='app';
   <section class="panel"><h2>Tiến độ theo chủ đề</h2><p class="muted" style="margin:0 0 8px">Một bài (tuần) được tính là đạt khi có lượt đúng từ 80% (2 sao).</p><div class="tablewrap"><table class="stat-table"><thead><tr><th>Chủ đề</th><th>Đã đạt</th><th></th></tr></thead><tbody>${chapRows}</tbody></table></div></section>
   <section class="panel"><h2>Tiến độ theo giai đoạn</h2>${perParentTable()}</section>
   <section class="panel"><h2>Kết quả kiểm tra</h2>${P.tests.length?testTable(P.tests.slice(0,12)):'<p class="muted">Bé chưa làm bài kiểm tra nào.</p>'}</section>
-  <section class="panel"><h2>Luyện tính nhanh và bảng cửu chương</h2>${drillParentHTML()}</section>
+  <section class="panel"><h2>Luyện tính nhanh và bảng cửu chương</h2>${drillParentHTML()}${ncParentHTML()}</section>
   <section class="panel"><h2>Cài đặt</h2>
    <div class="field"><label for="kidName">Tên của bé</label><input type="text" id="kidName" maxlength="24" value="${esc(P.name)}" placeholder="Ví dụ: Anh Phong"><button class="btn" data-act="save-name">Lưu tên</button></div>
    <div class="field"><label>Số câu mỗi lượt</label><div class="tabs" role="group">${[10,20,30].map(n=>`<button data-act="setn" data-n="${n}" aria-pressed="${P.settings.n===n}">${n} câu</button>`).join('')}</div></div>
@@ -2628,6 +2750,12 @@ document.addEventListener('click',e=>{
     case 'exit':if(round&&round.test){if(round.test.done)go({name:'tresult'});else{modal={kind:'texit'};renderModal();}}else if(round&&round.results.length){modal={kind:'exit'};renderModal();}else go(backTarget());break;
     case 'speed':go({name:'speed'});break;
     case 'mul':go({name:'mul'});break;
+    case 'fast':go({name:'fast'});break;
+    case 'nclv':ncCfg.level=b.dataset.l;render();break;
+    case 'ncmode':ncCfg.mode=b.dataset.m;render();break;
+    case 'ncstart':startDrill('nc',ncCfg.mode,{level:ncCfg.level||ncCurrent().id});break;
+    case 'nctoday':startDrill('nc','q20',{today:true});break;
+    case 'ncweak':startDrill('nc','free',{weak:weakFacts('nc').map(f=>f.key)});break;
     case 'splv':spCfg.level=b.dataset.l;render();break;
     case 'spops':spCfg.ops=b.dataset.o;render();break;
     case 'spmode':spCfg.mode=b.dataset.m;render();break;

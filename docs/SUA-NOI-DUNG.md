@@ -40,6 +40,7 @@ Các khối chính (tìm theo tiêu đề chú thích `/* ===== … ===== */`):
 | `DANH MỤC THEO SGK` | `CHAPTERS` (Toán, 14 chủ đề) và `UNITS` (Tiếng Việt, 35 tuần). |
 | `GIAI ĐOẠN` | `PERIODS`: Giữa kì 1 · Học kì 1 · Giữa kì 2 · Học kì 2. |
 | `LUYỆN TÍNH NHANH & BẢNG CỬU CHƯƠNG` | Cộng trừ nhanh, bảng nhân / chia 2–9, kỉ lục. |
+| `lop5.html`, `lop7.html` → `NC_LV` (mã `T1`…`T9`) | Tính nhanh nền tảng lớp 5–7 (Pi, Khôi; Thanh Nghị dùng `lop7.html` chế độ `TNM`, ô `tinhnhanh` trong `index.html`). |
 | `bank.js` → `TN` | Xu tính nhanh (Anh Phong, Mun): làm tốt +2, rất tốt +4, phá kỉ lục +2, trần 10/ngày; thuộc chắc bảng +10, đủ 8 bảng +30, vượt mức/chặng +10. |
 | `lop3.html` → `NC_LV` (trong khối trên) | Nhân chia nhanh lớp 3: 9 chặng, mục tiêu câu/phút (`target`), bài luyện hôm nay (`ncTodayGen`). Thêm chặng: chỉ nối vào cuối, giữ mã `N1`…`N9`. |
 | `GÓC PHỤ HUYNH` | Số câu mỗi lượt (10 / 20 / 30), tự đọc đề, kết quả. |

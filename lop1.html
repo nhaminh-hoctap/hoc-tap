@@ -2438,11 +2438,35 @@ function finishDrill(){const D=drill;if(!D||D.done)return;D.done=true;clearInter
   else if(D.mode==='q20'&&full){stars=starsFor(D.correct,D.total);newBest=D.correct>=18&&(prev===undefined||ms<prev);}
   const streakBest=D.bestStreak>=5&&D.bestStreak>prevStreak;
   D.result={ms,stars,newBest,prev,streakBest,full};
-  D.earned=[];if(window.BANK&&FAM&&newBest&&BANK.capLeft(KID2,'drill')>0){const e=BANK.add(KID2,{v:BANK.RULES[KID2].drill.v,r:'🧮 Phá kỉ lục '+(D.kind==='as'?'cộng trừ nhanh':'bảng cửu chương')+': '+D.label,src:'toan',k:'drill'});if(e)D.earned.push(e);}
+  D.earned=[];if(window.BANK&&FAM&&newBest&&BANK.RULES[KID2]&&BANK.RULES[KID2].drill&&BANK.capLeft(KID2,'drill')>0){const e=BANK.add(KID2,{v:BANK.RULES[KID2].drill.v,r:'🧮 Phá kỉ lục '+(D.kind==='as'?'cộng trừ nhanh':'bảng cửu chương')+': '+D.label,src:'toan',k:'drill'});if(e)D.earned.push(e);}
   saveDrillSeg(D,full?D.mode:'free',full?stars:0,full?ms:Date.now()-D.seg.t0);
+  try{D.xu=tnAward(D);}catch(e){D.xu=[];}
   go({name:'dresult'});if(stars>=2||newBest||streakBest)confetti();}
 function stopDrillNoScore(){const D=drill;if(!D)return;D.done=true;clearInterval(dTimer);clearTimeout(dNext);saveDrillSeg(D,'free',0,Date.now()-D.seg.t0);go({name:D.kind==='as'?'speed':'mul'});}
 document.addEventListener('visibilitychange',()=>{const D=drill;if(document.visibilityState==='hidden'&&D&&!D.done&&(D.mode==='free'||D.mode==='ord')&&D.seg.n)saveDrillSeg(D,D.mode,0,Date.now()-D.seg.t0);});
+/* --- 🧮 Xu tính nhanh (bố mẹ chốt 06/12/2026, chung Anh Phong và Mun; chỉ xu, không thêm sao): luật ở BANK.TN (bank.js) --- */
+const tnKind=k=>typeof kindName==='function'?kindName(k):k==='as'?'Cộng trừ nhanh':k==='nc'?'Nhân chia nhanh':'Bảng cửu chương';
+function tnMiles(){if(!window.BANK||!BANK.tnAdd||!BANK.TN)return [];const T=BANK.TN,out=[],push=e=>{if(e)out.push(e);};let all=true;
+  for(let n=2;n<=9;n++){const t=tableMastery(n);
+    if(t.m>=10)push(BANK.tnAdd(KID2,'m',T.table,`✖️ Thuộc chắc bảng nhân ${n}`,'tn|bn|'+n));else all=false;
+    if(t.d>=10)push(BANK.tnAdd(KID2,'m',T.table,`➗ Thuộc chắc bảng chia ${n}`,'tn|bc|'+n));else all=false;}
+  if(all)push(BANK.tnAdd(KID2,'m',T.all,'🏅 Thuộc chắc cả 8 bảng nhân và chia 2–9','tn|all'));
+  SPEED_LV.forEach(L=>{if((bestFor('as',`${L.id}|as`,'c60')||0)>=L.target)push(BANK.tnAdd(KID2,'m',T.level,`⚡ Vượt mức Cộng trừ nhanh: ${L.name}`,'tn|ct|'+L.id));});
+  if(typeof NC_LV!=='undefined')NC_LV.forEach((L,i)=>{if(ncPassed(L))push(BANK.tnAdd(KID2,'m',T.level,`🚀 Vượt chặng ${i+1} ${tnKind('nc')}: ${L.name}`,'tn|nc|'+L.id));});
+  return out;}
+function tnAward(D){if(!window.BANK||!BANK.tnAdd||!BANK.TN)return [];const T=BANK.TN,out=[],push=e=>{if(e)out.push(e);};
+  const acc=D.count?D.correct/D.count:0,R=D.result||{},kn=tnKind(D.kind);let tgt=15;
+  if(D.kind==='as'&&!D.cfg.weak){const L=SPEED_LV.find(x=>x.id===D.cfg.level);if(L)tgt=L.target;}
+  else if(D.kind==='nc'&&!D.cfg.weak&&!D.cfg.today&&typeof ncLv==='function'){const L=ncLv(D.cfg.level);if(L)tgt=L.target;}
+  const great=(D.mode==='q20'&&R.full&&D.correct>=D.total)||(D.mode==='c60'&&D.correct>=tgt&&acc>=0.8),good=D.count>=20&&acc>=0.9;
+  if(great||good||R.newBest)D.tnFull=BANK.tnToday(KID2)>=T.cap;
+  if(great)push(BANK.tnAdd(KID2,'d',T.great,`🌟 Rất tốt · ${kn}: ${D.label}`));else if(good)push(BANK.tnAdd(KID2,'d',T.good,`👍 Làm tốt · ${kn}: ${D.label}`));
+  if(R.newBest)push(BANK.tnAdd(KID2,'d',T.rec,`🏆 Phá kỉ lục · ${kn}: ${D.label}`));
+  try{return out.concat(tnMiles());}catch(e){return out;}}
+function tnBoxHTML(D){const L=D.xu||[];if(!L.length)return D.tnFull?`<div class="bank-box off"><div class="bb-l">🪙 Hôm nay em đã nhận đủ ${BANK.TN.cap} xu tính nhanh rồi. Vẫn giỏi lắm!</div></div>`:'';
+  const tot=L.reduce((a,e)=>a+(+(/(\d+)$/.exec(e.k)||[0,0])[1]),0);
+  return `<div class="bank-box"><div class="bb-big">🪙 +${tot} xu nuôi thú</div>${L.map(e=>`<div class="bb-l">${esc(e.r)}</div>`).join('')}</div>`;}
+if(window.BANK&&BANK.ready&&BANK.tnAdd)BANK.ready.then(()=>setTimeout(()=>{try{tnMiles();}catch(e){}},4000));   // mốc đạt từ trước: trả một lần
 /* --- màn luyện --- */
 function renderDrill(){const D=drill,q=D.q;$app.className='app s-toan drill-app';
   const box=`<span class="dbox ${D.flash||''}">${D.input?esc(D.input):'&nbsp;'}</span>`;
@@ -2473,7 +2497,7 @@ function renderDResult(){const D=drill,R=D.result;$app.className='app s-toan';
    ${recLine}${R.streakBest?`<div class="newbest">Chuỗi đúng dài nhất từ trước đến nay: ${D.bestStreak} câu!</div>`:''}
    <div class="dsum"><div><b>${D.correct}</b><span>câu đúng / ${D.count} câu</span></div><div><b>${dur(R.ms/1000)}</b><span>thời gian</span></div><div><b>${avg?avg.toFixed(1).replace('.',','):'—'}</b><span>giây mỗi câu</span></div><div><b>${D.bestStreak}</b><span>chuỗi đúng dài nhất</span></div></div>
    ${R.full?`<div class="rstars" aria-label="Được ${R.stars} sao">${starRow(R.stars)}</div><p class="comment">${R.stars?`Em được ${R.stars} sao!`:'Cố thêm chút nữa nhé!'}</p>`:`<p class="comment">${D.count>=10&&D.correct>=D.count*0.9?'Giỏi lắm! Em nhớ rất tốt.':'Luyện đều mỗi ngày là sẽ thuộc nhé!'}</p>`}
-   ${starBoxHTML(D.earned,"")}<div class="actions"><button class="btn primary" data-act="dagain">Luyện lại</button><button class="btn" data-act="${D.kind==='as'?'speed':'mul'}">Đổi bài</button><button class="btn" data-act="home">Trang chủ</button></div>
+   ${FAM?starBoxHTML(D.earned,""):''}${tnBoxHTML(D)}<div class="actions"><button class="btn primary" data-act="dagain">Luyện lại</button><button class="btn" data-act="${D.kind==='as'?'speed':'mul'}">Đổi bài</button><button class="btn" data-act="home">Trang chủ</button></div>
    ${wr.length?`<div class="review"><h2 class="rv-h">Phép tính cần nhớ lại</h2><div class="wchips">${wr.map(w=>`<span class="wchip">${esc(w.full)}</span>`).join('')}</div></div>`:''}${mast}</section>`;}
 /* --- trang Cộng trừ nhanh --- */
 function renderSpeed(){$app.className='app s-toan';const c=spCfg;
