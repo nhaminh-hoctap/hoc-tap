@@ -22,6 +22,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 | `tuvung.html` | Ứng dụng Học từ vựng tiếng Anh (cả 2 bé). Cũng là nơi chạy **Sao thưởng**, **Huy hiệu** và các mục bố mẹ: chấm sao, báo cáo, cài đặt từ vựng. |
 | `words.json` | Danh sách 3.000 từ của mỗi bé, đúng thứ tự học. |
 | `lop2.html` | "Vở Vui Lớp 2": Toán 2 và Tiếng Việt 2 (SGK Kết nối tri thức), bài giảng, luyện tập, kiểm tra, cộng trừ nhanh, bảng cửu chương. |
+| `itmc.html` | "🏅 Luyện thi Toán ITMC" (app `itmc`, từ 0080, chỉ Anh Phong): luyện đề thi Toán quốc tế ITMC lớp 2 vòng Quốc gia (20/12/2026): 6 đề / phiếu bố mẹ tìm (190 câu), 7 chủ đề × đề sinh tự động, thi thử 90 phút chấm điểm như ITMC, lộ trình 14 ngày, sổ câu sai, từ vựng tiếng Anh của đề. Một tệp duy nhất (mã đề, bộ sinh câu, nội dung gộp sẵn); hình đề trong `img/itmc/`. Thưởng ⭐ và 🪙 riêng (`src: 'itmc'`, xem `SUA-NOI-DUNG.md`). |
 | `lop6.html` | "Vở ôn luyện lớp 6": Toán 6 và Ngữ văn 6 (SGK Kết nối tri thức), bài giảng, Hỏi thầy, luyện tập, sổ lỗi sai, ôn đến hạn, luyện viết, kiểm tra. |
 | `nuoithu.html` | "🐾 Nuôi thú" (app `thu`): chọn trứng, mua thức ăn bằng xu hoặc sao, cho ăn thì thú lớn, đặt tên, lễ nở trứng / lên cấp, 5 trò chơi (chưa xong tiếng Anh hôm nay thì cả Nuôi thú khoá; học xong tiếng Anh mới chơi, 5 lượt/ngày, chỉ tính khi chơi hết ván), phông nền, thăm thú của anh/em, âm thanh. Không cộng sao hay điểm. Mua bằng sao = `BANK.add` dòng sao âm (`k: petfood`). |
 | `sanchoi.html` | "💬 Sân chơi chung" (app `chat`, từ 0068): phòng trò chuyện chung 6 bạn (10 câu/ngày, xong Nhiệm vụ thêm 10 câu, 6:00–22:00, lọc từ, 🎤 nói thành chữ, 🔊 đọc to), 📣 bản tin tự động, ⚔️ thách đấu trực tiếp (nhận lời rồi `PORTAL.open('thu','live:<mã>')` mở trận trong `nuoithu.html`); chế độ bố mẹ (`parent`) = Quản lý Sân chơi. |
@@ -54,6 +55,8 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 | Bố mẹ: Báo cáo học từ vựng | `tuvung.html` | `parent-report` |
 | Bố mẹ: Cài đặt Học từ vựng | `tuvung.html` | `parent-set` |
 | Bố mẹ: Cài đặt Lớp 2 / Lớp 6 | `lop2.html` / `lop6.html` | `parent` |
+| Luyện thi ITMC (chỉ Anh Phong) | `itmc.html` | `learn` |
+| Bố mẹ: Luyện thi ITMC · Anh Phong | `itmc.html` | `parent` (mở thẳng màn Tiến độ) |
 
 ### Thanh trên cùng chung và nút Quay lại
 
@@ -79,6 +82,7 @@ Bốn tệp `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp
 | `bankx/<bé>/e/<id>` | `bank.js` | Mỗi lần nhận sao Toán / Tiếng Việt / Ngữ văn / cúp tuần là **một tài liệu riêng** `{id, t, v, r, src, k, key, day, void?}` để nhiều máy ghi cùng lúc không đè nhau. Huỷ một dòng = đặt `void: true`. |
 | `league/<thứ Hai yyyy-mm-dd>` | `thidua.js` | Kết quả tuần `{wk, s:{bé: điểm}, win, good, sh, at}`; tự chốt khi mở trang vào tuần sau. |
 | `data/users/gia-dinh/sync` | Lớp 2 | Tiến độ Lớp 2 (các lượt luyện, bài kiểm tra, luyện nhanh, cài đặt), lưu dạng `{json: "<chuỗi JSON>", t}` vì Firestore không nhận mảng lồng mảng. `…/progress` là bản cũ. |
+| `data/users/gia-dinh/itmc-anhphong` | `itmc.html` | Tiến độ Luyện thi ITMC của Anh Phong `{upd, json: "<chuỗi>", t}`: từng ngày, từng chủ đề, sổ câu sai, các lần thi thử, việc lộ trình đã xong. Hai máy cùng học thì gộp (không đè). Bản Artifact riêng trên Claude lưu chỗ khác, không chung tiến độ. |
 | `tien-do/hoc-sinh` | Lớp 6 | Tiến độ Lớp 6. `data/users/gia-dinh/tien-do` là vị trí cũ, chỉ đọc. |
 | `thu-cung/<bé>` | `nuoithu.html` | Nuôi thú `{json: "<chuỗi>", t}`: loài `sp`, tên `name`, cấp đã xem `seen`, điểm lớn `base`+`grow`, xu đã tiêu `xuSpent` (mốc `xu0`), túi thức ăn `inv`, no bụng / vui vẻ, lượt mua bằng sao, lượt chơi, phông nền. `thidua.js` đọc để vẽ linh vật. Thêm (bản 0054): lực chiến `lc`, nhật ký nhặt đồ `dlog` `[lúc, món, nguồn, trùng]`, buff đã dùng `bu`. |
 | `thu-cung/_admin` | `index.html` (Góc bố mẹ → ⚔️ Quản lý đấu thú) | Cài đặt đấu thú của bố mẹ `{json, t}`: mở/đóng, năng lượng, giờ, `kids` (cho đấu, ⚡ thêm), `buff[bé]` = cân bằng đồ bí mật `{id, n, gift, minR, g, l, fresh}`. `nuoithu.html` đọc khi mở. |

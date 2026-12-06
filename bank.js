@@ -25,7 +25,18 @@
     tv: { e: '📖', n: 'Tiếng Việt' },
     van: { e: '📚', n: 'Ngữ văn' },
     home: { e: '🏠', n: 'Bố mẹ thưởng / đổi quà' },
-    cup: { e: '🏆', n: 'Đấu trường tuần' }
+    cup: { e: '🏆', n: 'Đấu trường tuần' },
+    itmc: { e: '🏅', n: 'Luyện thi ITMC' }
+  };
+  /* 🏅 Luyện thi Toán ITMC của Anh Phong (itmc.html, bố mẹ chốt 06/12/2026, "mức vừa"): luật riêng, KHÔNG tính vào giới hạn
+     hằng ngày của Toán / Tiếng Việt; xu tính trong thidua.js (xpParts) theo xu[k]. Thưởng đến hết ngày thi end, sau đó vẫn luyện nhưng không thưởng.
+     k: ir = luyện 10 câu, it = thi thử 30 câu (điểm theo cách chấm ITMC, % trên 175), ip = xong việc lộ trình trong ngày (key itmc|plan|ngày) */
+  var ITMC = {
+    end: '2026-12-20',
+    round: { steps: [[100, 2], [90, 1]], cap: 4 },
+    exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
+    plan: { v: 2 },
+    xu: { ir: 2, it: 10, ip: 10 }
   };
   /* Quy tắc nhận sao cho Toán – Tiếng Việt – Ngữ văn.
      cap: số lần tối đa có sao trong một ngày (tính chung các môn của ứng dụng đó) */
@@ -74,7 +85,7 @@
 
   var listeners = [], PIN = null;
   var B = {
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ymd: ymd, stepStars: stepStars,
     db: null, state: 'loading', pinSet: false,
     pin: function () { return PIN; },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
@@ -359,7 +370,15 @@
       else t = '+' + r.v;
       rows.push('<li><b>' + r.label + '</b>: ' + t + (r.cap != null ? ' <span style="opacity:.7">(tối đa ' + r.cap + ' lần/ngày)</span>' : '') + '</li>');
     });
-    return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>';
+    var it = '';
+    if (kid === 'anhphong' && ymd() <= ITMC.end) {   /* 🏅 Luyện thi ITMC (06/12/2026) */
+      var p = ITMC.end.split('-');
+      it = '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện thi Toán ITMC (đến hết ' + p[2] + '/' + p[1] + ', tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
+        '<li><b>Luyện 10 câu</b>: ' + steps(ITMC.round.steps) + ', kèm +' + ITMC.xu.ir + ' 🪙 <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span></li>' +
+        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + steps(ITMC.exam.steps) + ', kèm +' + ITMC.xu.it + ' 🪙 <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span></li>' +
+        '<li><b>Xong việc lộ trình trong ngày</b>: +' + ITMC.plan.v + ', kèm +' + ITMC.xu.ip + ' 🪙</li></ul>';
+    }
+    return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };
 
   window.BANK = B;
