@@ -1,0 +1,53 @@
+diff --git a/bank.js b/bank.js
+index 358125f..b323181 100644
+--- a/bank.js
++++ b/bank.js
+@@ -58,5 +58,6 @@
+       lesson: { v: 3, label: 'Hoàn thành một bài học (lần đầu)' },
+       test: { min: 20, steps: [[98, 5], [94, 3], [90, 1]], cap: 1, label: 'Bài kiểm tra (từ 20 câu)' },
+-      write: { min: 2, max: 10, label: 'Bài viết được bố mẹ chấm' }
++      write: { min: 2, max: 10, label: 'Bài viết được bố mẹ chấm' },
++      drill: { v: 1, cap: 2, label: 'Phá kỉ lục tính nhanh' }   // bố mẹ chốt 06/12/2026: như Anh Phong
+     }
+   };
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index bda81fc..ef6c79c 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 06/12 | 0085 | Bố mẹ chốt: **Thanh Nghị phá kỉ lục tính nhanh +1 sao**, tối đa 2 lần/ngày, như Anh Phong (`RULES.thanhnghi.drill` trong `bank.js`); dòng sao này cũng tính là bài làm tốt Toán (+2 xu, chung giới hạn 2 bài/ngày) như Anh Phong. |
+ | 06/12 | 0084 | Bố mẹ yêu cầu: **tính nhanh cho cả 6 bạn**, giữ tính nền tảng (cộng, trừ, nhân, chia trong 2–3 chữ số, nhân trong 2 chữ số), không phức tạp. **⚡ Tính nhanh** 9 chặng cho **Pi (lớp 5), Khôi (lớp 7)** (ô mới trong trang học) và **Thanh Nghị (lớp 6)** (ô mới "⚡ Tính nhanh" ở trang của bé, mở `lop7.html` ở chế độ `TNM`, lưu riêng tài liệu `tinhnhanh`): bảng nhân 2–9, bảng chia 2–9, cộng trừ số có hai chữ số (có nhớ), cộng trừ số tròn chục đến 1 000, nhân chia với 10/100/1 000, nhân số có hai chữ số với số có một chữ số, chia cho số có một chữ số (thương hai chữ số), nhân nhẩm với 5/25/11, nhân hai số có hai chữ số và bình phương 11–20; mục tiêu 20, 18, 12, 12, 15, 10, 8, 10, 6 câu/phút; có gợi ý mẹo nhẩm. **Hưng (lớp 1)** dùng Cộng trừ nhanh sẵn có. **Xu tính nhanh** (bản 0083) mở cho cả 6 bạn (`BANK.TN.kids`). Thanh Nghị: phá kỉ lục chưa có sao (chờ bố mẹ chốt). |
+ | 06/12 | 0083 | Bố mẹ chốt 06/12: **🪙 xu tính nhanh** cho **Anh Phong và Mun** (chỉ xu, không thêm sao; sao phá kỉ lục của Anh Phong giữ nguyên). Mốc một lần: thuộc chắc một bảng nhân +10, một bảng chia +10, đủ 8 bảng 2–9 thêm +30, vượt một mức Cộng trừ nhanh (lần đầu đạt mục tiêu 1 phút, cả cộng và trừ) +10, vượt một chặng Nhân chia nhanh (Mun) +10; mốc đạt từ trước trả một lần khi mở ứng dụng. Hằng ngày (riêng, không chung giới hạn bài làm tốt Toán/TV): lượt từ 20 câu đúng từ 90% +2, rất tốt (đúng hết 20 câu hoặc đạt mục tiêu 1 phút) +4, phá kỉ lục +2, tối đa 10 xu/ngày. Luật ở `BANK.TN` (`bank.js`), ghi dòng `src:'tn'` v=0, xu trong `k` (`tnd<xu>`, `tnm<xu>`), tính ở `tnXu` (`thidua.js`); ứng dụng gọi `tnAward`/`tnMiles` (`lop2.html`, `lop3.html`). |
+diff --git a/index.html b/index.html
+index f64abbc..5cc0bc0 100644
+--- a/index.html
++++ b/index.html
+@@ -162,8 +162,8 @@ h2{font-size:19px;margin:24px 2px 10px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=86"></script>
+-<script src="bank.js?v=86"></script>
+-<script src="thidua.js?v=86"></script>
+-<script src="monhoc.js?v=86"></script>
++<script src="claude-shim.js?v=87"></script>
++<script src="bank.js?v=87"></script>
++<script src="thidua.js?v=87"></script>
++<script src="monhoc.js?v=87"></script>
+ <link rel="manifest" href="manifest.json">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+diff --git a/sw.js b/sw.js
+index 4ab4e5e..767a4ed 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v86';
++const V = 'hoc-tap-v87';
+ const IMG = 'hoc-tap-hinh-v2';   // 02/12/2026: ảnh thú cắt lại, thêm ảnh Thức tỉnh → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=86', 'bank.js?v=86', 'thidua.js?v=86', 'monhoc.js?v=86', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=87', 'bank.js?v=87', 'thidua.js?v=87', 'monhoc.js?v=87', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
