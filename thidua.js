@@ -32,7 +32,7 @@
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   var dayDone = function (r) { return !!(r && (r.done || (r.newDone && r.reviewDone))); };
 
-  /* Rương báu: đủ số từ mới trong ngày (5; Hưng lớp 1: 3) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài nghe & nói trọn vẹn */
+  /* Rương báu: đủ số từ mới trong ngày (5; Hưng lớp 1: 3) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài luyện nghe trọn vẹn (06/12/2026: bài nói đổi thành bài nghe) */
   function newN(kid) { var b = window.BANK && BANK.kid(kid); return (b && b.nw) || NEWW; }   // số từ mới mỗi ngày (Hưng 3, các bạn khác 5)
   function chestCheck(r, plog, k, kid) {
     var base = kid ? newN(kid) : NEWW;
@@ -346,7 +346,7 @@
     if (tc.sp) o.g = (+tc.base || 0) + (+tc.grow || 0);
     return o;
   }
-  var SNAP_F = { xu: ['🪙', 'Xu còn lại', 1e9], xuk: ['🪙', 'Xu đã kiếm được', 30], xut: ['🛒', 'Xu đã tiêu', 0], sao: ['⭐', 'Tổng sao', 1e9], saoc: ['⭐', 'Sao đã cộng', 60], saot: ['➖', 'Sao đã trừ / đã đổi', 60], en: ['📘', 'Ngày học xong tiếng Anh', 0], lt: ['🎯', 'Bài luyện thêm / nghe nói làm trọn', 0], cau: ['🧮', 'Câu môn lớp đã làm', 0], g: ['🌱', 'Điểm lớn của thú', 0] };
+  var SNAP_F = { xu: ['🪙', 'Xu còn lại', 1e9], xuk: ['🪙', 'Xu đã kiếm được', 30], xut: ['🛒', 'Xu đã tiêu', 0], sao: ['⭐', 'Tổng sao', 1e9], saoc: ['⭐', 'Sao đã cộng', 60], saot: ['➖', 'Sao đã trừ / đã đổi', 60], en: ['📘', 'Ngày học xong tiếng Anh', 0], lt: ['🎯', 'Bài luyện thêm / luyện nghe làm trọn', 0], cau: ['🧮', 'Câu môn lớp đã làm', 0], g: ['🌱', 'Điểm lớn của thú', 0] };
   async function snapLog() {
     var db = BANK.db; if (!db || !D || D.partial || D.ahead || !window.BANK || !BANK.log || Date.now() - SNAP_AT < 60000) return; SNAP_AT = Date.now();   // sửa 0064: lần tải thiếu/cũ, hoặc máy này còn phần học chưa gửi lên kho (ahead) thì không so — tránh máy khác thấy "tụt" nhầm
     var day = today();
@@ -484,7 +484,7 @@
         if (!got) {
           if (key === 'sub' || key === 'more') hint = ' (' + p.sq + '/' + (key === 'more' ? p.goal * 2 : p.goal) + ' câu)';
           if (key === 'acc') hint = p.q >= 20 ? ' (đang ' + p.pct + '%)' : ' (cần làm từ 20 câu)';
-          if (key === 'chest') hint = ' (' + Math.min(p.ch.nw, p.ch.need) + '/' + p.ch.need + ' từ · ' + (p.ch.rv ? 'ôn ✓' : 'chưa ôn') + ' · ' + Math.min(p.ch.pr, 2) + '/2 luyện · ' + Math.min(p.ch.ls, 1) + '/1 nói)';
+          if (key === 'chest') hint = ' (' + Math.min(p.ch.nw, p.ch.need) + '/' + p.ch.need + ' từ · ' + (p.ch.rv ? 'ôn ✓' : 'chưa ôn') + ' · ' + Math.min(p.ch.pr, 2) + '/2 luyện · ' + Math.min(p.ch.ls, 1) + '/1 nghe)';
         }
         return '<span class="' + (got ? 'ok' : '') + '">' + (got ? '✅ ' : '') + L[0] + ' ' + L[1] + ' <b>' + (got ? '+' + got : '+' + L[2]) + '</b>' + hint + '</span>';
       }).join('') + '</div>' + (mode === 'compact' ? '' : '<div class="lg-meta">Hôm nay con đã được <b>' + p.t + '/15</b> điểm.</div>');
@@ -523,7 +523,7 @@
       { ic: '📘', t: 'Học ' + ch.need + ' từ mới', sub: ch.part ? 'Còn bước kiểm tra từ mới, làm nốt nhé!' : '', n: Math.min(ch.nw, ch.need), of: ch.need, app: 'tuvung' },
       { ic: '🔁', t: 'Ôn tập từ cũ', n: ch.rv ? 1 : 0, of: 1, app: 'tuvung' },
       { ic: '🎯', t: '2 bài luyện thêm', n: Math.min(ch.pr, 2), of: 2, app: 'tuvung' },
-      { ic: '🗣️', t: '1 bài nghe & nói', n: Math.min(ch.ls, 1), of: 1, app: 'tuvung' },
+      { ic: '🎧', t: '1 bài luyện nghe', n: Math.min(ch.ls, 1), of: 1, app: 'tuvung' },
       subApp ? { ic: subIc(kid), t: g + ' câu ' + sub, n: Math.min(sj.q, g), of: g, app: subApp } : null,
       { ic: r.chest ? '🪙' : '🎁', t: 'Mở rương báu', n: r.chest ? 1 : 0, of: 1, app: 'tuvung', bonus: true, lock: !ch.ok && !r.chest }
     ].filter(Boolean);
@@ -668,7 +668,7 @@
         '<p>Hết Chủ nhật, ai nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) được <b>cúp +' + CUP + ' sao</b>. Không thắng nhưng đạt từ ' + GOOD_MIN + ' điểm vẫn được <b>+' + GOOD + ' sao</b>.</p></div>' +
       '</div>' +
       '<h2 class="hw-sub">🎈 Quà thêm cho con chăm chỉ</h2><div class="hw-ex">' +
-      '<div class="hw-x"><span class="ic">🎁</span><div><b>Rương báu mỗi ngày</b><span>Làm xong 4 việc tiếng Anh (' + newN(kid) + ' từ mới, ôn tập, 2 bài luyện thêm, 1 bài nghe và nói) thì mở được rương, nhận ngẫu nhiên 5 đến 10 sao.</span></div></div>' +
+      '<div class="hw-x"><span class="ic">🎁</span><div><b>Rương báu mỗi ngày</b><span>Làm xong 4 việc tiếng Anh (' + newN(kid) + ' từ mới, ôn tập, 2 bài luyện thêm, 1 bài luyện nghe) thì mở được rương, nhận ngẫu nhiên 5 đến 10 sao.</span></div></div>' +
       '<div class="hw-x"><span class="ic">🛡️</span><div><b>Khiên giữ chuỗi</b><span>Tuần nào đạt từ ' + SHIELD_MIN + ' điểm, con được 1 khiên (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học cho con.</span></div></div>' +
       '<div class="hw-x"><span class="ic">' + mas + '</span><div><b>Nuôi thú</b><span>Học được xu 🪙: học đủ tiếng Anh +15, đạt mục tiêu ' + subN(kid, 0) + ' +10, mở rương +5…+10, mỗi bài làm tốt +2, lần đầu làm tốt một bài +2, học liền 7 ngày +20, xếp hạng tuần +50/+40/+30/+20/+20/+20, thắng thú của bạn +2, thắng quái +1. Vào 🐾 Nuôi thú dùng xu mua thức ăn, cho ăn thì ' + mn + ' lớn lên (9 cấp). Học xong Nhiệm vụ hôm nay được chơi 5 lượt trò chơi cùng thú.</span></div></div>' +
       '<div class="hw-x"><span class="ic">🏅</span><div><b>Huy hiệu và danh hiệu</b><span>Học từ vựng chăm sẽ mở khóa huy hiệu. Đủ điểm huy hiệu thì con lên cấp danh hiệu (7 cấp) và được trang trí khung tên.</span></div></div>' +
@@ -742,7 +742,7 @@
         '<div class="wr-stats"><div><b>' + o.act + '/' + o.days + '</b><small>ngày có học</small></div><div><b>' + o.en + '</b><small>ngày đủ tiếng Anh</small></div><div><b>' + o.newW.length + '</b><small>từ mới</small></div>' +
         '<div><b>' + (o.plus ? '+' + o.plus : 0) + (o.minus ? ' / ' + o.minus : '') + '</b><small>sao trong tuần</small></div></div>' +
         '<h4>📘 Tiếng Anh</h4><ul><li>' + (o.vq ? o.vq + ' câu, đúng <b>' + pctTxt(o.vc, o.vq) + '</b>' + (o.sec ? ', khoảng ' + Math.round(o.sec / 60) + ' phút' : '') : 'Chưa làm câu nào') + '</li>' +
-        '<li>Luyện thêm <b>' + o.pr + '</b> bài · Nghe và nói <b>' + o.ls + '</b> bài' + (o.part ? ' · <span class="wr-warn">làm dở ' + o.part + ' bài</span>' : '') + '</li>' +
+        '<li>Luyện thêm <b>' + o.pr + '</b> bài · Luyện nghe <b>' + o.ls + '</b> bài' + (o.part ? ' · <span class="wr-warn">làm dở ' + o.part + ' bài</span>' : '') + '</li>' +
         (words.length ? '<li>Từ mới: ' + words.join(', ') + '</li>' : '') + (wr.length ? '<li>Hay sai: ' + wr.join(', ') + '</li>' : '') + '</ul>' +
         '<h4>' + subIc(k) + ' ' + sub + '</h4><ul><li>' + (o.sq ? o.sq + ' câu, đúng <b>' + pctTxt(o.sc, o.sq) + '</b> · đạt mục tiêu ' + D.goal[k] + ' câu: <b>' + o.goalDays + '/' + o.days + '</b> ngày' : 'Chưa làm bài') + '</li>' +
         (o.tests.length ? '<li>Kiểm tra: ' + o.tests.map(function (t) { return t.s + ' ' + t.c + '/' + t.n + ' (' + dm(t.d) + ')'; }).join(' · ') + '</li>' : '') + '</ul>' +
