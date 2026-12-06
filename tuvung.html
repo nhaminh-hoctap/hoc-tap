@@ -1231,7 +1231,7 @@ const pracStars=c=>c>=49?5:c>=47?3:c>=45?1:0;   // luyện thêm 50 câu (bố m
 function ownStars(kd){const a=store.get('vocab_stars_v1',{});return a[kd.id]||{bal:0,led:[]}}
 // Sao chung: sao Từ vựng + sao Toán / Tiếng Việt / Ngữ văn (kho Sao thưởng chung)
 function starsOf(kd){const o=ownStars(kd);const B=window.BANK;if(!B)return o;
-  const ext=B.extList(kd.id).map(e=>({t:e.t,v:e.v,r:e.r,k:'x',x:e.id,src:e.src}));
+  const ext=B.extList(kd.id).filter(e=>e.v).map(e=>({t:e.t,v:e.v,r:e.r,k:'x',x:e.id,src:e.src}));
   return {bal:(+o.bal||0)+B.extSum(kd.id),led:ext.length?[...o.led,...ext].sort((a,b)=>b.t-a.t):o.led,paidB:o.paidB,paidM:o.paidM}}
 function addStars(kd,v,reason,k,m){if(!v)return 0;const a=store.get('vocab_stars_v1',{});const s=a[kd.id]||(a[kd.id]={bal:0,led:[]});
   s.bal=s.bal+v;s.led.unshift({t:Date.now(),v,r:reason,k:k||'auto',m:m||0});s.led=s.led.slice(0,500);store.set('vocab_stars_v1',a);

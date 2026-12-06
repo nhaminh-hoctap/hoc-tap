@@ -31,6 +31,10 @@
   /* 🏅 Luyện thi Toán ITMC của Anh Phong (itmc.html, bố mẹ chốt 06/12/2026, "mức vừa"): luật riêng, KHÔNG tính vào giới hạn
      hằng ngày của Toán / Tiếng Việt; xu tính trong thidua.js (xpParts) theo xu[k]. Thưởng đến hết ngày thi end, sau đó vẫn luyện nhưng không thưởng.
      k: ir = luyện 10 câu, it = thi thử 30 câu (điểm theo cách chấm ITMC, % trên 175), ip = xong việc lộ trình trong ngày (key itmc|plan|ngày) */
+  /* 🧮 Xu tính nhanh (cộng trừ nhanh, bảng cửu chương, nhân chia nhanh) của Anh Phong (lop2) và Mun (lop3), bố mẹ chốt 06/12/2026.
+     Chỉ xu, KHÔNG có sao (dòng ghi v = 0, src 'tn'); số xu nằm trong k: 'tnd<xu>' = thưởng hằng ngày (cộng chung tối đa cap xu/ngày),
+     'tnm<xu>' = mốc một lần (key riêng, không trùng). Xu tính trong thidua.js (tnXu). Mốc đạt từ trước ngày bật vẫn trả một lần. */
+  var TN = { kids: ['anhphong', 'moon'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   var ITMC = {
     end: '2026-12-20',
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
@@ -85,7 +89,7 @@
 
   var listeners = [], PIN = null;
   var B = {
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, ymd: ymd, stepStars: stepStars,
     db: null, state: 'loading', pinSet: false,
     pin: function () { return PIN; },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
@@ -119,10 +123,10 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || !o.v || !cache[kid]) return null;
+      if (!o || (!o.v && o.src !== 'tn') || !cache[kid]) return null;
       var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCache(); B._emit(); B._flush();
-      B.log(kid, 'sao', (B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     void: function (kid, id) {
@@ -355,6 +359,14 @@
     }
     return out;
   };
+  /* 🧮 ghi xu tính nhanh: kind 'd' (hằng ngày, tự cắt theo trần TN.cap) hoặc 'm' (mốc một lần, cần key) */
+  B.tnToday = function (kid) { var d = ymd(), n = 0; B.extList(kid).forEach(function (e) { var m = e.src === 'tn' && /^tnd(\d+)$/.exec(e.k || ''); if (m && ymd(e.t) === d) n += +m[1]; }); return n; };
+  B.tnAdd = function (kid, kind, xu, r, key) {
+    if (TN.kids.indexOf(kid) < 0 || !(xu > 0)) return null;
+    if (kind === 'm') { if (!key || B.has(kid, key)) return null; }
+    else { xu = Math.min(xu, TN.cap - B.tnToday(kid)); if (!(xu > 0)) return null; }
+    return B.add(kid, { v: 0, r: r + ' (+' + xu + ' 🪙)', src: 'tn', k: 'tn' + kind + xu, key: key || '' });
+  };
   B.capLeft = function (kid, kind) { var r = RULES[kid] && RULES[kid][kind]; if (!r || r.cap == null) return Infinity; return Math.max(0, r.cap - B.countToday(kid, kind)); };
 
   /* Danh sách quy tắc để hiện cho bé và bố mẹ */
@@ -371,6 +383,9 @@
       rows.push('<li><b>' + r.label + '</b>: ' + t + (r.cap != null ? ' <span style="opacity:.7">(tối đa ' + r.cap + ' lần/ngày)</span>' : '') + '</li>');
     });
     var it = '';
+    it += '<div style="font-weight:700;margin:10px 0 4px">🧮 Tính nhanh (chỉ xu, không có sao, tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
+      '<li><b>Làm tốt</b> (một lượt từ 20 câu, đúng từ 90%): +' + TN.good + ' 🪙 · <b>Rất tốt</b> (đúng hết 20 câu hoặc đạt mục tiêu Thử thách 1 phút): +' + TN.great + ' 🪙 · <b>Phá kỉ lục</b>: +' + TN.rec + ' 🪙 <span style="opacity:.7">(tối đa ' + TN.cap + ' 🪙/ngày)</span></li>' +
+      '<li><b>Thuộc chắc một bảng nhân</b> hoặc <b>một bảng chia</b>: +' + TN.table + ' 🪙 · đủ 8 bảng nhân và chia 2–9: thêm +' + TN.all + ' 🪙 · <b>vượt một mức Cộng trừ nhanh</b>: +' + TN.level + ' 🪙 (mỗi mốc một lần)</li></ul>';
     if (kid === 'anhphong' && ymd() <= ITMC.end) {   /* 🏅 Luyện thi ITMC (06/12/2026) */
       var p = ITMC.end.split('-');
       it = '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện thi Toán ITMC (đến hết ' + p[2] + '/' + p[1] + ', tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
