@@ -57,7 +57,8 @@
       fix: { min: 5, v: 1, cap: 1, label: 'Sửa đúng từ 5 câu trong Sổ lỗi sai' },
       lesson: { v: 3, label: 'Hoàn thành một bài học (lần đầu)' },
       test: { min: 20, steps: [[98, 5], [94, 3], [90, 1]], cap: 1, label: 'Bài kiểm tra (từ 20 câu)' },
-      write: { min: 2, max: 10, label: 'Bài viết được bố mẹ chấm' }
+      write: { min: 2, max: 10, label: 'Bài viết được bố mẹ chấm' },
+      drill: { v: 1, cap: 2, label: 'Phá kỉ lục tính nhanh' }   // bố mẹ chốt 06/12/2026: như Anh Phong
     }
   };
   function stepStars(steps, pct) { for (var i = 0; i < steps.length; i++) if (pct >= steps[i][0]) return steps[i][1]; return 0; }
