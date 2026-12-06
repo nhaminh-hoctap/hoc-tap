@@ -318,9 +318,20 @@ def cmd_trinhduyet(a):
 
         for view in VIEWS:
             run('trang-chinh', view, lambda pg: None)
+        def vao_be(pg, kid):
+            # bản 0086: bé nhập mật khẩu 4 số (máy thử chưa có gì: 1111 rồi tự chọn 2580, nhập lại 2580)
+            pg.click(f'.whoBtn.{kid}')
+            pg.wait_for_selector('#pKp:not(.hide)', timeout=10000)
+            for grp in ('1111', '2580', '2580'):
+                for d in grp:
+                    pg.wait_for_selector(f'#pKpPad button[data-d="{d}"]:not([disabled])', timeout=5000)
+                    pg.click(f'#pKpPad button[data-d="{d}"]')
+                pg.wait_for_timeout(400)
+            pg.wait_for_selector('#pKid:not(.hide)', timeout=5000)
+
         for kid, app in FLOWS:
             def steps(pg, kid=kid, app=app):
-                pg.click(f'.whoBtn.{kid}')
+                vao_be(pg, kid)
                 pg.wait_for_selector(f'[data-app="{app}"]', timeout=10000)
                 pg.click(f'[data-app="{app}"]')
                 pg.wait_for_selector('#pbar', timeout=15000)
