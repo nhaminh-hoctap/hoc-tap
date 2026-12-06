@@ -1,0 +1,272 @@
+diff --git a/docs/KIEN-TRUC.md b/docs/KIEN-TRUC.md
+index 349353c..f854900 100644
+--- a/docs/KIEN-TRUC.md
++++ b/docs/KIEN-TRUC.md
+@@ -86,4 +86,5 @@ Bốn tệp `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp
+ | `tien-do/hoc-sinh` | Lớp 6 | Tiến độ Lớp 6. `data/users/gia-dinh/tien-do` là vị trí cũ, chỉ đọc. |
+ | `thu-cung/<bé>` | `nuoithu.html` | Nuôi thú `{json: "<chuỗi>", t}`: loài `sp`, tên `name`, cấp đã xem `seen`, điểm lớn `base`+`grow`, xu đã tiêu `xuSpent` (mốc `xu0`), túi thức ăn `inv`, no bụng / vui vẻ, lượt mua bằng sao, lượt chơi, phông nền. `thidua.js` đọc để vẽ linh vật. Thêm (bản 0054): lực chiến `lc`, nhật ký nhặt đồ `dlog` `[lúc, món, nguồn, trùng]`, buff đã dùng `bu`. |
++| `thu-cung/_matkhau` | `index.html` (màn mật khẩu `#pKp`, Góc bố mẹ → 🔐 Mật khẩu của các con) | Mật khẩu 4 số từng bạn (bản 0086) `{<bé>: {p, doi, by: be/bm, t}}`, ghi gộp theo từng bé. Chưa có = `1111` và `doi:false` (lần vào tới bắt đổi). Bản trên máy `portal_mk_v1`; bé vừa nhập đúng `portal_kid_ok {k, t}` (60 phút không dùng thì hỏi lại). Khoá cho trẻ nhỏ, không phải bảo mật thật. |
+ | `thu-cung/_admin` | `index.html` (Góc bố mẹ → ⚔️ Quản lý đấu thú) | Cài đặt đấu thú của bố mẹ `{json, t}`: mở/đóng, năng lượng, giờ, `kids` (cho đấu, ⚡ thêm), `buff[bé]` = cân bằng đồ bí mật `{id, n, gift, minR, g, l, fresh}`. `nuoithu.html` đọc khi mở. |
+ | `sanchoi/_cfg`, `sanchoi/tin/m/<mã>`, `sanchoi/on/k/<bé>`, `sanchoi/dem_<bé>`, `sanchoi/moc_<bé>`, `sanchoi/tran/t/<mã trận>` (+ `/v/<bé>`, `/m/<n>`) | `sanchoi.html`, `nuoithu.html`, `index.html` | Sân chơi chung (0068): cài đặt bố mẹ `{on, khoa}`; tin `{k, x, t, ty: tin/bt, an}` (bố mẹ nhắn `k=_pm`); đang ở Sân chơi `{t, hb}`; số câu hôm nay `{d, n}`; mốc bản tin; trận đấu trực tiếp `{a, b, t, st: moi/nhan/tuchoi/huy/xong, w}`, chỉ số thú + nhịp báo từng bạn, từng nước đi `{n, by, a, ok}`. |
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index ef6c79c..eea85b1 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 06/12 | 0086 | Bố mẹ yêu cầu: **🔐 mật khẩu 4 số** cho cả 6 bạn khi vào trang của mình (bàn phím số to `#pKp` trong `index.html`). Mặc định **1111**; lần đầu vào bé nhập 1111 rồi **tự chọn mật khẩu mới** (nhập 2 lần, không được chọn 1111). Máy nhớ bé vừa vào **60 phút** không dùng (`portal_kid_ok`, chỉ trên máy đó), vào ứng dụng rồi về không phải nhập lại; bấm **Đổi bạn khác** là khoá ngay. Góc bố mẹ có mục **🔐 Mật khẩu của các con**: xem mật khẩu từng bạn, **Đặt số khác** (bé vào luôn) hoặc **Về 1111** (bé chọn lại). Lưu ở `thu-cung/_matkhau` (có trong bản sao lưu). Không đụng dữ liệu học. |
+ | 06/12 | 0085 | Bố mẹ chốt: **Thanh Nghị phá kỉ lục tính nhanh +1 sao**, tối đa 2 lần/ngày, như Anh Phong (`RULES.thanhnghi.drill` trong `bank.js`); dòng sao này cũng tính là bài làm tốt Toán (+2 xu, chung giới hạn 2 bài/ngày) như Anh Phong. |
+ | 06/12 | 0084 | Bố mẹ yêu cầu: **tính nhanh cho cả 6 bạn**, giữ tính nền tảng (cộng, trừ, nhân, chia trong 2–3 chữ số, nhân trong 2 chữ số), không phức tạp. **⚡ Tính nhanh** 9 chặng cho **Pi (lớp 5), Khôi (lớp 7)** (ô mới trong trang học) và **Thanh Nghị (lớp 6)** (ô mới "⚡ Tính nhanh" ở trang của bé, mở `lop7.html` ở chế độ `TNM`, lưu riêng tài liệu `tinhnhanh`): bảng nhân 2–9, bảng chia 2–9, cộng trừ số có hai chữ số (có nhớ), cộng trừ số tròn chục đến 1 000, nhân chia với 10/100/1 000, nhân số có hai chữ số với số có một chữ số, chia cho số có một chữ số (thương hai chữ số), nhân nhẩm với 5/25/11, nhân hai số có hai chữ số và bình phương 11–20; mục tiêu 20, 18, 12, 12, 15, 10, 8, 10, 6 câu/phút; có gợi ý mẹo nhẩm. **Hưng (lớp 1)** dùng Cộng trừ nhanh sẵn có. **Xu tính nhanh** (bản 0083) mở cho cả 6 bạn (`BANK.TN.kids`). Thanh Nghị: phá kỉ lục chưa có sao (chờ bố mẹ chốt). |
+diff --git a/index.html b/index.html
+index 5cc0bc0..b52ad83 100644
+--- a/index.html
++++ b/index.html
+@@ -84,4 +84,29 @@ h2{font-size:19px;margin:24px 2px 10px}
+ .pinBox .err{color:#B91C1C;font-size:14px;min-height:18px}
+ .btnp{background:#334155;color:#fff;border:0;border-radius:14px;padding:11px 22px;font-weight:700;font-size:17px}
++/* 🔐 mật khẩu 4 số của các con (bản 0086) */
++.kpBox{background:#fff;border-radius:26px;padding:18px 20px 22px;max-width:440px;margin:14px auto;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.12)}
++.kpTop{display:flex;justify-content:flex-start}
++.kpAv{width:92px;height:92px;margin:4px auto 6px;border-radius:28px;display:grid;place-items:center;font-size:56px;color:#fff;overflow:hidden}
++.kpNm{margin:0 0 6px;font-size:26px}
++.kpMsg{font-size:18px;line-height:1.45;color:var(--ink);font-weight:600;min-height:52px;margin:0 6px}
++.kpDots{display:flex;justify-content:center;gap:18px;margin:16px 0 8px}
++.kpDots i{width:26px;height:26px;border-radius:50%;border:3px solid #94A3B8;background:#fff;transition:background .12s,transform .12s}
++.kpDots i.on{background:var(--kp,#334155);border-color:var(--kp,#334155);transform:scale(1.08)}
++.kpDots.bad{animation:kpShake .4s}.kpDots.bad i{border-color:#DC2626}.kpDots.ok i{background:#16A34A;border-color:#16A34A}
++@keyframes kpShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
++.kpErr{min-height:26px;font-size:17px;font-weight:700;color:#B91C1C}.kpErr.ok{color:#15803D}
++.kpPad{display:grid;grid-template-columns:repeat(3,84px);gap:14px;justify-content:center;margin:8px 0 10px}
++.kpPad button{width:84px;height:84px;border-radius:50%;border:2px solid var(--line);background:#F8FAFC;font-size:34px;font-weight:800;color:var(--ink);box-shadow:0 4px 0 var(--line);touch-action:manipulation;-webkit-user-select:none;user-select:none}
++.kpPad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line);background:#E2E8F0}
++.kpPad button.fn{font-size:18px;background:#fff}.kpPad button:disabled{opacity:.4}
++.kpHint{font-size:15px;color:var(--ink2);margin-top:4px}.kpHint.hot{color:#7C2D12;font-weight:700}
++@media (min-width:700px){.kpPad{grid-template-columns:repeat(3,96px)}.kpPad button{width:96px;height:96px;font-size:38px}}
++.mkList{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:8px}
++.mkRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid var(--line)}.mkRow:first-child{border-top:0}
++.mkRow .mkN{flex:1;min-width:150px;font-size:17px}.mkRow .mkN b{display:block}.mkRow .mkN small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px}
++.mkRow .mkP{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;letter-spacing:.15em;min-width:86px;text-align:center;background:#F1F5F9;border-radius:12px;padding:4px 8px}
++.mkRow button{min-height:46px;touch-action:manipulation}
++.mkRow input{font-size:24px;letter-spacing:.25em;text-align:center;width:120px;padding:6px;border-radius:12px;border:2px solid var(--line)}
++.mkMsg:empty{display:none}.mkMsg{border-radius:14px;padding:10px 14px;margin:0 0 10px;font-weight:700;background:#DCFCE7;color:#166534}.mkMsg.err{background:#FEF3C7;color:#92400E}
+ .kidsum{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ @media (max-width:520px){.kidsum{grid-template-columns:1fr}}
+@@ -162,8 +187,8 @@ h2{font-size:19px;margin:24px 2px 10px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=87"></script>
+-<script src="bank.js?v=87"></script>
+-<script src="thidua.js?v=87"></script>
+-<script src="monhoc.js?v=87"></script>
++<script src="claude-shim.js?v=88"></script>
++<script src="bank.js?v=88"></script>
++<script src="thidua.js?v=88"></script>
++<script src="monhoc.js?v=88"></script>
+ <link rel="manifest" href="manifest.json">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+@@ -197,4 +222,14 @@ h2{font-size:19px;margin:24px 2px 10px}
+     <div style="display:flex;gap:10px;justify-content:center"><button class="btnp" id="pPinOk">Vào</button><button class="ghost" id="pPinCancel">Quay lại</button></div></div></section>
+ 
++  <section id="pKp" class="hide"><div class="kpBox">
++    <div class="kpTop"><button class="backBtn" id="pKpBack">⬅ Quay lại</button></div>
++    <div class="kpAv" id="pKpAv"></div><h2 class="kpNm" id="pKpNm"></h2>
++    <div class="kpMsg" id="pKpMsg"></div>
++    <div class="kpDots" id="pKpDots"><i></i><i></i><i></i><i></i></div>
++    <div class="kpErr" id="pKpErr"></div>
++    <div class="kpPad" id="pKpPad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="fn" data-d="c" aria-label="Xoá hết">Xoá hết</button><button data-d="0">0</button><button class="fn" data-d="b" aria-label="Xoá một số">⌫</button></div>
++    <div class="kpHint" id="pKpHint">Quên mật khẩu? Con nhờ bố mẹ đặt lại trong Góc bố mẹ nhé.</div>
++  </div></section>
++
+   <section id="pPar" class="hide">
+     <div style="display:flex;align-items:center;gap:12px;margin:6px 0 14px"><button class="backBtn" id="pParBack" aria-label="Quay lại">⬅ Quay lại</button><h1 style="font-size:26px;margin:0">👨‍👩‍👧 Góc bố mẹ</h1></div>
+@@ -206,4 +241,7 @@ h2{font-size:19px;margin:24px 2px 10px}
+     <div class="tiles" id="pParStar"></div>
+     <div id="pParLeague"></div>
++    <h2>🔐 Mật khẩu của các con</h2>
++    <div class="mkMsg" id="pParMkMsg"></div>
++    <div class="mkList" id="pParMk"></div>
+     <h2>⚙️ Cài đặt các ứng dụng</h2>
+     <div class="setList" id="pParSet"></div>
+@@ -284,4 +322,5 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return JSON.st
+ var P=window.PORTAL={kid:null,app:null,mode:null,
+   home:function(){ // về trang chính (giữ bé đang chọn)
++    if(!P.parent)kidTouch(P.kid);
+     lsSet(NAV_KEY,{app:'',kid:P.parent?null:P.kid,parent:!!P.parent,t:Date.now()});
+     try{history.replaceState(P.parent?{p:'par'}:{p:'kid',kid:P.kid},'',location.pathname+location.search)}catch(e){}
+@@ -306,5 +345,5 @@ function showLoading(){var l=$('pLoading');if(l)l.classList.remove('hide')}
+ async function mount(app,kid,mode){
+   var A=APPS[app];if(!A)return;
+-  P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':'learn');P.parent=/^parent/.test(P.mode);
++  P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
+   showLoading();
+   var html;
+@@ -434,5 +473,5 @@ function renderWho(){
+ }
+ function petE(k){var T=window.THIDUA,p=T&&T.pet(k.id);return p?(T.picOf?T.picOf(p.e,'1em'):p.e):BANK.avOf(k.id)}
+-function openKid(id,fromPop){if(!fromPop)pushNav({p:'kid',kid:id});
++function openKid(id,fromPop){if(!kidOk(id)){askPass(id,fromPop);return}kidTouch(id);if(!fromPop)pushNav({p:'kid',kid:id});
+   CUR=id;P.kid=id;var k=kidById(id);
+   document.documentElement.style.setProperty('--kid',k.color);
+@@ -497,4 +536,75 @@ function renderKid(){
+   if(has)T.celebrate(CUR);if(T)T.load();
+ }
++/* ---------- 🔐 Mật khẩu 4 số của từng bạn (bản 0086, bố mẹ yêu cầu 06/12/2026) ----------
++   Lưu ở thu-cung/_matkhau {<bé>:{p:'4 số', doi:true/false, by:'be'|'bm', t}} (gộp theo từng bé, không đè bạn khác).
++   Chưa có = 1111 và doi:false → lần vào tới bé nhập 1111 rồi phải tự chọn mật khẩu mới.
++   Máy nhớ bé vừa nhập đúng trong 60 phút không dùng (portal_kid_ok, chỉ trên máy đó);
++   bấm "Đổi bạn khác" hoặc quay về màn "Ai đang học" là khoá lại ngay. Đây là khoá cho trẻ nhỏ, không phải bảo mật thật. */
++var MK=lsGet('portal_mk_v1')||{},MKS=0,MKOK=false,MK_TTL=36e5,MKED=null,KP={kid:null,st:'in',a:'',n1:'',pop:false,bad:0,at:0,busy:false};
++function mkSub(){if(MKS||!BANK.db)return;MKS=1;
++  try{BANK.db.doc('thu-cung/_matkhau').onSnapshot(function(sn){var fc=!!(sn&&sn.metadata&&sn.metadata.fromCache);
++      if(sn&&sn.exists){var x=sn.data()||{},o={};Object.keys(x).forEach(function(k){if(x[k]&&typeof x[k]==='object')o[k]=x[k]});MK=o;lsSet('portal_mk_v1',MK)}
++      else if(!fc){MK={};lsSet('portal_mk_v1',MK)}
++      if(!fc)MKOK=true;
++      if(PARENT)renderMkAdm();kpPaint()},function(){MKS=0})}catch(e){MKS=0}}
++function mkOf(k){var r=MK[k];return r&&/^\d{4}$/.test(String(r.p))?r:{p:'1111',doi:false}}
++function mkSave(k,p,doi,by){var r={p:String(p),doi:!!doi,by:by,t:Date.now()};MK[k]=r;lsSet('portal_mk_v1',MK);
++  if(!BANK.db)return Promise.resolve(false);var o={};o[k]=r;
++  try{var w=BANK.db.doc('thu-cung/_matkhau').set(o,{merge:true}).then(function(){return true},function(){return false});return Promise.race([w,new Promise(function(r){setTimeout(function(){r(false)},5000)})])}catch(e){return Promise.resolve(false)}}
++function mkReady(){return MKOK||!BANK.db||BANK.state==='off'||BANK.state==='err'||Date.now()-KP.at>8000}
++function kidOk(k){var o=lsGet('portal_kid_ok');return !!(o&&o.k===k&&Date.now()-(+o.t||0)<MK_TTL)}
++function kidTouch(k){var o=lsGet('portal_kid_ok');if(k&&o&&o.k===k)lsSet('portal_kid_ok',{k:k,t:Date.now()})}
++function kidLock(){try{localStorage.removeItem('portal_kid_ok')}catch(e){}}
++function askPass(id,fromPop){var k=kidById(id);if(!k)return;mkSub();
++  CUR=null;KP={kid:id,st:'in',a:'',n1:'',pop:!!fromPop,bad:0,at:Date.now(),busy:false};
++  document.documentElement.style.setProperty('--soft',k.soft||'#FFF7ED');
++  $('pKpAv').style.background='linear-gradient(160deg,'+(k.light||k.color)+','+k.color+')';$('pKpAv').innerHTML=petE(k);
++  $('pKpNm').textContent=k.name;$('pKpDots').style.setProperty('--kp',k.color);$('pKpErr').textContent='';$('pKpErr').className='kpErr';$('pKpHint').className='kpHint';
++  show('pKp');kpPaint();window.scrollTo(0,0);
++  if(!mkReady())setTimeout(kpPaint,8200)}
++function kpPaint(){if(!KP.kid||!$('pKp')||$('pKp').classList.contains('hide'))return;
++  var ready=mkReady(),m=KP.st==='in'?(ready?'Con nhập mật khẩu 4 số của mình nhé 🔐':'⏳ Đang tải mật khẩu, con đợi một chút nhé…')
++    :KP.st==='n1'?'🎉 Đúng rồi! Lần đầu vào, con hãy <b>tự chọn mật khẩu mới</b> gồm 4 số. Chọn số con dễ nhớ và giữ bí mật nhé!'
++    :KP.st==='n2'?'👍 Con nhập lại mật khẩu mới <b>một lần nữa</b> cho chắc nhé.':'';
++  $('pKpMsg').innerHTML=m;
++  $('pKpDots').querySelectorAll('i').forEach(function(d,i){d.classList.toggle('on',i<KP.a.length)});
++  $('pKpPad').querySelectorAll('button').forEach(function(b){b.disabled=!ready||KP.busy})}
++function kpErr(t,ok){var e=$('pKpErr');e.textContent=t;e.className='kpErr'+(ok?' ok':'')}
++function kpBad(t){var d=$('pKpDots');KP.busy=true;d.classList.add('bad');kpErr(t);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}
++  setTimeout(function(){d.classList.remove('bad');KP.a='';KP.busy=false;kpPaint()},500)}
++function kpKey(d){if(!KP.kid||KP.busy||!mkReady())return;
++  if(d==='b'){KP.a=KP.a.slice(0,-1);kpPaint();return}if(d==='c'){KP.a='';kpPaint();return}
++  if(!/^\d$/.test(d)||KP.a.length>=4)return;KP.a+=d;if(KP.a.length===1)kpErr('');kpPaint();
++  if(KP.a.length===4)setTimeout(kpDone,150)}
++function kpDone(){var v=KP.a,id=KP.kid,cur=mkOf(id);
++  if(KP.st==='in'){
++    if(v!==cur.p){KP.bad++;if(KP.bad>=3)$('pKpHint').className='kpHint hot';kpBad(KP.bad>=3?'Chưa đúng rồi. Con nhờ bố mẹ xem giúp nhé!':'Chưa đúng rồi, con thử lại nhé!');return}
++    if(!cur.doi){KP.st='n1';KP.a='';kpErr('');kpPaint();return}
++    kpPass(id,'');return}
++  if(KP.st==='n1'){if(v==='1111'){kpBad('Con chọn số khác 1111 nhé!');return}KP.n1=v;KP.st='n2';KP.a='';kpErr('');kpPaint();return}
++  if(KP.st==='n2'){if(v!==KP.n1){KP.st='n1';KP.n1='';kpBad('Hai lần nhập chưa giống nhau, con chọn lại nhé!');return}
++    KP.busy=true;mkSave(id,v,true,'be');kpPass(id,'✅ Xong rồi! Từ nay con vào bằng mật khẩu mới nhé.')}}
++function kpPass(id,msg){KP.busy=true;$('pKpDots').classList.add('ok');kpErr(msg||'🎉 Chào con!',true);kpPaint();
++  lsSet('portal_kid_ok',{k:id,t:Date.now()});
++  setTimeout(function(){$('pKpDots').classList.remove('ok');var pop=KP.pop;KP.kid=null;KP.busy=false;openKid(id,pop)},msg?1400:450)}
++function kpBind(){var pad=$('pKpPad');if(!pad)return;
++  pad.querySelectorAll('button').forEach(function(b){b.onclick=function(){kpKey(b.dataset.d)}});
++  $('pKpBack').onclick=function(){KP.kid=null;document.documentElement.style.setProperty('--soft','#FFF7ED');show('pWho');renderWho()}}
++document.addEventListener('keydown',function(e){var s=$('pKp');if(!s||s.classList.contains('hide')||P.app)return;
++  if(/^\d$/.test(e.key))kpKey(e.key);else if(e.key==='Backspace')kpKey('b')});
++/* Góc bố mẹ: xem và đặt lại mật khẩu từng bạn */
++function renderMkAdm(){var box=$('pParMk');if(!box||MKED)return;mkSub();
++  box.innerHTML=BANK.KIDS.map(function(k){var r=mkOf(k.id),st=!r.doi?'Chưa đổi (mặc định). Lần vào tới con sẽ tự chọn mật khẩu mới':r.by==='bm'?'Bố mẹ đặt':'Con đã tự chọn';
++    return '<div class="mkRow" data-k="'+k.id+'"><span class="mkN"><b>'+esc(k.name)+' <small style="display:inline">· '+esc(k.grade||'')+'</small></b><small>'+st+'</small></span><span class="mkP">'+esc(r.p)+'</span>'+
++      '<button class="ghost" data-mk="set">✏️ Đặt số khác</button><button class="ghost" data-mk="reset">↺ Về 1111</button></div>'}).join('')+
++    '<div class="mkRow" style="background:#F8FAFC"><small style="color:var(--ink2);font-size:14px">"Về 1111": con vào bằng 1111 rồi tự chọn mật khẩu mới. "Đặt số khác": con vào luôn bằng số bố mẹ đặt. '+(MKOK||!BANK.db?'':'⏳ Đang tải mật khẩu mới nhất…')+'</small></div>';
++  box.querySelectorAll('button[data-mk]').forEach(function(b){b.onclick=function(){var row=b.closest('.mkRow'),k=row.dataset.k,nm=(kidById(k)||{}).name||k;
++    if(b.dataset.mk==='reset'){mkSave(k,'1111',false,'bm').then(function(ok){mkMsg(ok||!BANK.db?'Đã đặt lại mật khẩu của '+nm+' về 1111. Lần vào tới con sẽ chọn mật khẩu mới.':'Đã đặt lại trên máy này, sẽ gửi lên khi có mạng.',!ok&&!!BANK.db)});renderMkAdm();return}
++    MKED=k;row.innerHTML='<span class="mkN"><b>'+esc(nm)+'</b><small>Nhập mật khẩu mới gồm 4 số</small></span><input id="pMkIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><button class="btnp" id="pMkOk">Lưu</button><button class="ghost" id="pMkNo">Huỷ</button>';
++    var inp=$('pMkIn');inp.focus();
++    var save=function(){var v=inp.value.trim();if(!/^\d{4}$/.test(v)){mkMsg('Mật khẩu cần đúng 4 chữ số.',true);inp.focus();return}
++      MKED=null;mkSave(k,v,true,'bm').then(function(ok){mkMsg(ok||!BANK.db?'Đã đặt mật khẩu mới cho '+nm+': '+v+'.':'Đã đặt trên máy này, sẽ gửi lên khi có mạng.',!ok&&!!BANK.db)});renderMkAdm()};
++    $('pMkOk').onclick=save;inp.onkeydown=function(e){if(e.key==='Enter')save()};$('pMkNo').onclick=function(){MKED=null;renderMkAdm()}}})}
++function mkMsg(t,bad){var m=$('pParMkMsg');if(!m)return;m.textContent=t;m.className='mkMsg'+(bad?' err':'');clearTimeout(mkMsg.t);mkMsg.t=setTimeout(function(){m.textContent=''},6000)}
+ /* ---------- Cách chơi ---------- */
+ function openHow(fromPop){if(!CUR)return;if(!fromPop)pushNav({p:'how',kid:CUR});show('pHow');renderHow();window.scrollTo(0,0)}
+@@ -518,5 +628,5 @@ window.addEventListener('popstate',function(e){var st=e.state;
+   else if(st&&st.p==='nk'&&PARENT){openNk(true)}
+   else if(st&&st.p==='how'&&st.kid){CUR=st.kid;openHow(true)}
+-  else{PARENT=false;CUR=null;document.documentElement.style.setProperty('--soft','#FFF7ED');show('pWho');renderWho()}});
++  else{if(CUR)kidLock();PARENT=false;CUR=null;document.documentElement.style.setProperty('--soft','#FFF7ED');show('pWho');renderWho()}});
+ /* ---------- Bảng: các con đã học gì 3 ngày qua ---------- */
+ var RECENT={at:0,html:''};
+@@ -790,5 +900,5 @@ async function doBackup(){var btn=$('pBkBtn');if(!btn||btn.disabled)return;btn.d
+ /* ---------- Góc bố mẹ ---------- */
+ var PARENT=false;
+-function show(id){['pWho','pKid','pPin','pPar','pHow','pArAdm','pNk'].forEach(function(x){$(x).classList.toggle('hide',x!==id)});if(id!=='pKid')document.body.classList.remove('kbg')}
++function show(id){['pWho','pKid','pKp','pPin','pPar','pHow','pArAdm','pNk'].forEach(function(x){$(x).classList.toggle('hide',x!==id)});if(id!=='pKid')document.body.classList.remove('kbg')}
+ var KBG={co:1,bien:1,rung:1,tuyet:1,nui:1,den:1,vutru:1,lau:1};
+ function kidBg(id){var T=window.THIDUA,tc=T&&T.tcOf?T.tcOf(id):null,b=tc&&tc.deco&&tc.deco.bg,on=!!(b&&KBG[b])&&!$('pKid').classList.contains('hide');
+@@ -797,10 +907,10 @@ function okPin(v){var pin='5789';try{var x=BANK.pin&&BANK.pin();if(x)pin=x}catch
+ function openPin(){show('pPin');$('pPinIn').value='';$('pPinErr').textContent='';setTimeout(function(){var i=$('pPinIn');if(i)i.focus()},50)}
+ function tryPin(){var v=$('pPinIn').value.trim();if(okPin(v)){P.pin=v;try{sessionStorage.setItem('portal_pin',v)}catch(e){}openParent()}else{$('pPinErr').textContent='Mã chưa đúng';$('pPinIn').value=''}}
+-function openParent(fromPop){if(!fromPop)pushNav({p:'par'});PARENT=true;CUR=null;P.kid=null;document.documentElement.style.setProperty('--soft','#F1F5F9');document.documentElement.style.setProperty('--kid','#334155');show('pPar');renderParent();window.scrollTo(0,0)}
++function openParent(fromPop){if(!fromPop)pushNav({p:'par'});PARENT=true;MKED=null;CUR=null;P.kid=null;document.documentElement.style.setProperty('--soft','#F1F5F9');document.documentElement.style.setProperty('--kid','#334155');show('pPar');renderParent();window.scrollTo(0,0)}
+ function renderParent(){if(!PARENT)return;
+   /* 23/11/2026: bố mẹ bỏ 6 ô màu của các con, Góc bố mẹ bắt đầu từ "Các con đã học gì 3 ngày qua" */
+   var TD=window.THIDUA;if(TD){if(TD.data()){renderLeagueFold();$('pParAlert').innerHTML=TD.alertsHtml();renderWeek()}TD.load()}
+   renderBkLast();renderSnapInfo();
+-  renderRecent();renderNkAlert();
++  renderRecent();renderNkAlert();renderMkAdm();
+   var T=function(app,ic,t,sub,cls){return '<button class="tile '+(cls||'par')+'" data-app="'+app+'"><span class="ic">'+ic+'</span><span class="t">'+t+'</span><span class="s">'+sub+'</span><span class="go">Mở →</span></button>'};
+   $('pParStar').innerHTML=T('p-sao','⭐','Thưởng · Phạt · Tiêu sao','Chấm sao việc nhà, việc tốt; phạt; đổi quà; hủy dòng sao nhầm. Xem lịch sử sao của cả hai con.','star')+
+@@ -830,10 +940,11 @@ function restorePortal(){
+   bindPortal();renderSync();if(P.parent){P.parent=false;openParent()}else if(P.kid)openKid(P.kid);else renderWho();window.scrollTo(0,0);
+ }
+-function bindPortal(){$('pPinOk').onclick=tryPin;$('pPinIn').onkeydown=function(e){if(e.key==='Enter')tryPin()};$('pPinCancel').onclick=function(){show('pWho');renderWho()};
++function bindPortal(){kpBind();$('pPinOk').onclick=tryPin;$('pPinIn').onkeydown=function(e){if(e.key==='Enter')tryPin()};$('pPinCancel').onclick=function(){show('pWho');renderWho()};
+   $('pParBack').onclick=function(){$('pParOut').onclick()};
+   $('pParOut').onclick=function(){PARENT=false;P.pin=null;try{sessionStorage.removeItem('portal_pin')}catch(e){}document.documentElement.style.setProperty('--soft','#FFF7ED');show('pWho');renderWho()};
+   $('pBkBtn').onclick=doBackup;$('pArBack').onclick=function(){history.back()};$('pNkBack').onclick=function(){history.back()};$('pHowBack').onclick=function(){if(CUR)openKid(CUR,true)};$('pHowSay').onclick=function(){var T=window.THIDUA;if(T&&CUR)T.say(T.howSpeech(CUR))};
+-  $('pSwitch').onclick=function(){CUR=null;document.documentElement.style.setProperty('--soft','#FFF7ED');show('pWho');renderWho()}}
++  $('pSwitch').onclick=function(){kidLock();CUR=null;document.documentElement.style.setProperty('--soft','#FFF7ED');show('pWho');renderWho()}}
+ bindPortal();P._restore=restorePortal;
++if(BANK.ready&&BANK.ready.then)BANK.ready.then(mkSub,function(){});
+ function renderSync(){var s=BANK.state;if(s==='off'&&window.__fbError){$('pSync').textContent='⚠️ Lỗi kết nối dữ liệu';$('pSync').title=String(window.__fbError);return}$('pSync')&&($('pSync').textContent=s==='ok'?'☁️ Đã đồng bộ':s==='off'?'💾 Chỉ trên máy này':s==='err'?'⚠️ Chưa đồng bộ':'☁️ Đang kết nối…')}
+ if(window.THIDUA)THIDUA.onUpdate(function(){if(P.app)return;if(PARENT)renderParent();else if(!$('pHow').classList.contains('hide'))renderHow();else if(CUR)renderKid();else if(!$('pWho').classList.contains('hide'))renderWho()});
+@@ -844,5 +955,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventLi
+ /* ---------- Khởi động ---------- */
+ if(!(window.WEB_FAMILY&&WEB_FAMILY.get())){
+-  ['pWho','pKid','pPin','pPar','pHow'].forEach(function(x){$(x).classList.add('hide')});$('pFam').classList.remove('hide');
++  ['pWho','pKid','pKp','pPin','pPar','pHow'].forEach(function(x){$(x).classList.add('hide')});$('pFam').classList.remove('hide');
+   $('pFamOk').onclick=function(){var v=$('pFamIn').value.trim(),mm=/ma=([a-z0-9]{16,64})/i.exec(v);v=(mm?mm[1]:v).toLowerCase();if(!/^[a-z0-9]{16,64}$/.test(v)){$('pFamErr').textContent='Mã chưa đúng (ít nhất 16 chữ hoặc số)';return}WEB_FAMILY.set(v);location.reload()};
+   return;}
+diff --git a/sw.js b/sw.js
+index 767a4ed..4b8e70a 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v87';
++const V = 'hoc-tap-v88';
+ const IMG = 'hoc-tap-hinh-v2';   // 02/12/2026: ảnh thú cắt lại, thêm ảnh Thức tỉnh → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=87', 'bank.js?v=87', 'thidua.js?v=87', 'monhoc.js?v=87', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=88', 'bank.js?v=88', 'thidua.js?v=88', 'monhoc.js?v=88', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tools/hoctap.py b/tools/hoctap.py
+index 5157990..92d97f1 100644
+--- a/tools/hoctap.py
++++ b/tools/hoctap.py
+@@ -319,7 +319,18 @@ def cmd_trinhduyet(a):
+         for view in VIEWS:
+             run('trang-chinh', view, lambda pg: None)
++        def vao_be(pg, kid):
++            # bản 0086: bé nhập mật khẩu 4 số (máy thử chưa có gì: 1111 rồi tự chọn 2580, nhập lại 2580)
++            pg.click(f'.whoBtn.{kid}')
++            pg.wait_for_selector('#pKp:not(.hide)', timeout=10000)
++            for grp in ('1111', '2580', '2580'):
++                for d in grp:
++                    pg.wait_for_selector(f'#pKpPad button[data-d="{d}"]:not([disabled])', timeout=5000)
++                    pg.click(f'#pKpPad button[data-d="{d}"]')
++                pg.wait_for_timeout(400)
++            pg.wait_for_selector('#pKid:not(.hide)', timeout=5000)
++
+         for kid, app in FLOWS:
+             def steps(pg, kid=kid, app=app):
+-                pg.click(f'.whoBtn.{kid}')
++                vao_be(pg, kid)
+                 pg.wait_for_selector(f'[data-app="{app}"]', timeout=10000)
+                 pg.click(f'[data-app="{app}"]')
