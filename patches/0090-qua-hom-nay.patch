@@ -1,0 +1,167 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 574b615..1599950 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 07/12 | 0090 | Bố mẹ yêu cầu (chọn phương án D, đã xem trên bản thử 60): **🎁 nút Quà hôm nay** ở góc dưới trang của bé (số đỏ = việc chính còn lại). Bấm ra danh sách việc có thưởng kèm sao/xu từng việc: việc chính (từ mới, ôn, 2 luyện thêm, luyện nghe, Toán/TV đủ câu, rương báu) và việc thêm (tính nhanh, Lịch sử, ITMC cho Anh Phong đến 20/12, đấu thú, Thủ thành); trên cùng là sao, xu, điểm đấu trường hôm nay; bạn không có sao chỉ thấy xu. Bấm việc là vào thẳng: từ mới, ôn tập, mở rương bấm luôn nút bắt đầu; luyện thêm, luyện nghe, tính nhanh mở đúng chỗ và làm sáng thẻ. Mã: `thidua.js` (`gifts`, `giftsHtml`, chữ thưởng lấy theo luật đang có, đổi luật thì sửa chữ ở đây) và `index.html` (`giftBtn`, `openGifts`, `goGift`). Không đổi con số sao, xu. |
+ | 07/12 | 0089 | Bố mẹ yêu cầu (06–07/12): **📜 Lịch sử Việt Nam** cho cả 6 bạn (`lichsu.html`, nội dung ở `lichsu-data.js`, bám SGK Lịch sử và Địa lí 4–8 Kết nối tri thức): 16 thời kỳ, 37 bài, 551 câu hỏi; đoạn giảng và câu hỏi chia 3 mức theo lớp (lớp 1–2, 3–5, 6–7). Mỗi bài 5 câu hỏi nhanh, đúng từ 3 là xong; thử thách giai đoạn 10 câu (lớp 1–2) / 12 câu, tối đa 3 lượt/ngày; huy chương Đồng/Bạc/Vàng 60/75/90%, đủ 16 Vàng = Huyền thoại. **Thưởng riêng, ngoài bài học và Nhiệm vụ hằng ngày (bố mẹ chốt):** bài xong +5 xu; Đồng +20, lên Bạc +15, lên Vàng +15 xu và +2 mảnh rèn; mỗi 10 bài rương Thường–Hiếm; 4/8/12 giai đoạn Vàng +50/80/100 xu kèm rương từ Hiếm/Sử thi/Sử thi; Huyền thoại +300 xu + rương Huyền thoại; không có sao. Ghi bằng dòng BANK src `ls` (v 0, k `lsx<xu>`, `lsr<thấp><cao>`, `lsm<mảnh>`); `thidua.js` cộng xu (`lsXu`), Nuôi thú mở rương/cộng mảnh khi bé vào (`lsDrops`, `S.lsGot`). Tiến độ: `data/users/gia-dinh/lichsu-<bé>`. Góc bố mẹ có mục xem tiến độ cả 6 bạn. Chỉ thêm dữ liệu mới, không đụng dữ liệu cũ. |
+ | 07/12 | 0088 | Bố mẹ yêu cầu: **viền 👑 Quán Quân Tuần chỉ cho bạn đứng nhất tuần đó**; sang tuần sau không còn nhất thì tự mất viền, tên tự về khung cấp cao nhất bé đang có (trước đây viền cũ còn hiện ở trang chủ, đấu trường cho tới khi bé mở Từ vựng). Kiểm tra mỗi lần vẽ thẻ tên (`BANK.weekChamp` trong `bank.js`). Không đổi sao, xu. |
+diff --git a/index.html b/index.html
+index 86fea96..92779d9 100644
+--- a/index.html
++++ b/index.html
+@@ -183,12 +183,19 @@ h2{font-size:19px;margin:24px 2px 10px}
+ @media (min-width:700px){.wrap{padding-top:28px}.tile .t{font-size:22px}}
+ .ar-msg:empty{display:none}.ar-msg{border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:700}.ar-msg.ok{background:#DCFCE7;color:#166534}.ar-msg.err{background:#FEF3C7;color:#92400E}.ar-card{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}.ar-row{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid var(--line);min-height:64px;flex-wrap:wrap}.ar-row:first-child{border-top:0}.ar-row>span:first-child{flex:1;min-width:220px}.ar-row b{display:block;font-size:17px}.ar-row small{display:block;color:var(--ink2);font-size:14px}.ar-row input[type=text]{flex:1;min-width:240px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px}.ar-sw{appearance:none;-webkit-appearance:none;width:56px;height:32px;border-radius:99px;background:#CBD5E1;position:relative;flex:none;cursor:pointer;transition:background .15s}.ar-sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.ar-sw:checked{background:#22C55E}.ar-sw:checked::after{left:27px}.ar-step{display:flex;align-items:center;gap:10px}.ar-step button{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#F8FAFC;font-size:24px;font-weight:800;touch-action:manipulation}.ar-step b{font-size:24px;min-width:32px;text-align:center}.ar-time{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ar-time input{font:inherit;font-size:17px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;min-height:46px}.ar-time .ghost{min-height:46px}.ar-act{padding:12px 18px;border-top:1px solid var(--line);background:#F8FAFC}.ar-act .btnp{min-height:52px}.ar-kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.ar-kid{background:#fff;border:2px solid var(--line);border-left:8px solid var(--kc);border-radius:18px;padding:12px 14px}.ar-kh{display:flex;align-items:center;gap:10px}.ar-pe{font-size:38px}.ar-kh>span:nth-child(2){flex:1;min-width:0}.ar-kh b{display:block;font-size:18px}.ar-kh small{color:var(--ink2);font-size:14px}.ar-lv{background:#EEF2FF;color:#3730A3;border-radius:99px;padding:1px 8px;font-weight:700}.ar-mini{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;flex:none}.ar-st{display:grid;gap:3px;margin:10px 0;font-size:15px}.ar-bt{display:flex;gap:8px;flex-wrap:wrap}.ar-bt .ghost{min-height:44px;font-size:15px}.mu2{color:var(--ink2);font-size:14px}.ar-tw{overflow-x:auto;background:#fff;border:2px solid var(--line);border-radius:18px}.ar-tb{border-collapse:collapse;width:100%;font-size:15px}.ar-tb th,.ar-tb td{padding:9px 10px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}.ar-tb tr:first-child th{border-top:0;background:#F8FAFC}.ar-tb td.x{color:#CBD5E1}.ar-log td{text-align:left}.ar-tb small{color:var(--ink2)}.ar-sel{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;min-height:46px;background:#fff;max-width:100%}.ar-warn{color:#B45309;font-weight:800}.ar-okc{color:#15803D;font-weight:800}.ar-bf{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:8px}.ar-bf label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}.ar-bf .ar-step button{width:44px;height:44px;font-size:22px}.ar-bf .ar-step b{font-size:20px}.ar-on{background:#FFF7ED;border:2px solid #FDBA74;border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;color:#9A3412}
++/* 🎁 Quà hôm nay (07/12/2026, bố mẹ chọn phương án D): nút nổi góc dưới trang của bé, mở danh sách việc có thưởng */
++.gift-fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:800;display:flex;align-items:center;gap:8px;min-height:64px;padding:0 22px 0 16px;border-radius:99px;border:3px solid #fff;background:linear-gradient(135deg,#FBBF24,#F97316);color:#fff;font:800 19px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 18px rgba(234,88,12,.45),0 3px 0 #C2410C;cursor:pointer;touch-action:manipulation;text-shadow:0 1px 2px rgba(0,0,0,.2)}
++.gift-fab:active{transform:translateY(2px);box-shadow:0 3px 10px rgba(234,88,12,.4),0 1px 0 #C2410C}.gift-fab .gi{font-size:32px;line-height:1}
++.gift-fab.has .gi{animation:gfWig 4s ease-in-out infinite}.gift-fab .gb{position:absolute;top:-8px;right:-6px;min-width:28px;height:28px;border-radius:99px;background:#EF4444;border:2px solid #fff;font-size:15px;display:grid;place-items:center;padding:0 6px}
++@keyframes gfWig{0%,82%,100%{transform:none}86%{transform:rotate(-14deg) scale(1.1)}90%{transform:rotate(12deg) scale(1.1)}94%{transform:rotate(-6deg)}}
++@media (prefers-reduced-motion:reduce){.gift-fab.has .gi{animation:none}}
++#pKid{padding-bottom:90px}@media (max-width:520px){.gift-fab{min-height:58px;font-size:17px;padding:0 18px 0 12px}.gift-fab .gi{font-size:28px}}
+ </style>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=91"></script>
+-<script src="bank.js?v=91"></script>
+-<script src="thidua.js?v=91"></script>
+-<script src="monhoc.js?v=91"></script>
++<script src="claude-shim.js?v=92"></script>
++<script src="bank.js?v=92"></script>
++<script src="thidua.js?v=92"></script>
++<script src="monhoc.js?v=92"></script>
+ <link rel="manifest" href="manifest.json">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+@@ -508,4 +515,25 @@ async function chatPeek(){chatSub();chatPaint();if(!BANK.db||Date.now()-PEEK.t<2
+   try{var on=0,now=Date.now(),qs=await BANK.db.collection('sanchoi/on/k').get();qs.docs.forEach(function(x){var v=x.data()||{};if(x.id!==CUR&&v.t&&now-v.t<45000)on++});PEEK.on=on;chatPaint()}catch(err){}}
+ setInterval(function(){if(CUR&&!P.app&&$('pChat')&&!document.hidden){var k=$('pKid');if(k&&!k.classList.contains('hide'))chatPeek()}},20000);
++/* ---------- 🎁 Quà hôm nay (07/12/2026): nút nổi trên trang của bé → danh sách việc có thưởng; bấm việc nào thì vào thẳng việc đó ---------- */
++var GIFT=null;
++function giftBtn(){var T=window.THIDUA;if(!CUR||!T||!T.giftsHtml||!T.data())return;var G=T.giftsHtml(CUR);if(!G)return;
++  var b=$('pGift');if(!b){b=document.createElement('button');b.id='pGift';b.type='button';b.className='gift-fab';b.setAttribute('aria-label','Quà hôm nay');$('pKid').appendChild(b);b.onclick=openGifts}
++  b.classList.toggle('has',G.left>0);b.innerHTML='<span class="gi">🎁</span><span>Quà hôm nay</span>'+(G.left?'<span class="gb">'+G.left+'</span>':'')}
++function closeGifts(){var o=$('pGiftS');if(o)o.remove();GIFT=null}
++function openGifts(){var T=window.THIDUA;if(!CUR||!T||!T.giftsHtml)return;var G=T.giftsHtml(CUR);if(!G)return;closeGifts();GIFT=G;
++  var o=document.createElement('div');o.id='pGiftS';o.className='gf-sh';o.innerHTML=G.html;document.body.appendChild(o);
++  o.onclick=function(e){if(e.target===o||e.target.closest('[data-gx]')){closeGifts();return}
++    var it=e.target.closest('[data-gi]');if(!it||!GIFT)return;var x=GIFT.rows[+it.dataset.gi];closeGifts();if(x&&x.app)goGift(x.app,x.ok?null:x.jump)}}
++document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('pGiftS'))closeGifts()});
++/* mở ứng dụng rồi tìm đúng nút / thẻ của việc đó: click = bấm luôn (học từ mới, ôn tập, mở rương); còn lại cuộn tới và làm sáng thẻ để bé chọn dạng bài */
++function goGift(app,j){pushNav({p:'app',app:app});mount(app,CUR);if(!j)return;
++  var t0=Date.now(),de=document.documentElement,iv=setInterval(function(){if(Date.now()-t0>9000){clearInterval(iv);return}
++    if(de.classList.contains('pmount')||!document.getElementById('pbar'))return;
++    var re=j.text?new RegExp(j.text,'i'):null,els=[].slice.call(document.querySelectorAll(j.sel)).filter(function(e){return e.offsetParent&&(!re||re.test(e.textContent))});
++    if(!els.length)return;clearInterval(iv);
++    if(j.click&&!els[0].disabled){setTimeout(function(){els[0].click()},350);return}
++    if(!document.getElementById('gfGlow')){var st=document.createElement('style');st.id='gfGlow';st.textContent='.gf-glow{outline:4px solid #F59E0B!important;outline-offset:4px;animation:gfGlow 1.1s ease-in-out 4}@keyframes gfGlow{50%{box-shadow:0 0 0 12px rgba(245,158,11,.35)}}';document.head.appendChild(st)}
++    var box=els.map(function(e){return j.card?(e.closest(j.card)||e):e});box.forEach(function(b){b.classList.add('gf-glow')});
++    setTimeout(function(){box[0].scrollIntoView({behavior:'smooth',block:'center'})},150);setTimeout(function(){box.forEach(function(b){b.classList.remove('gf-glow')})},6000)},200)}
+ function renderKid(){
+   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
+@@ -535,4 +563,5 @@ function renderKid(){
+   document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
+   var sy=document.querySelector('#pMission .ms-say');if(sy)sy.onclick=function(){T.say(T.missionSpeech(CUR))};
++  giftBtn();   /* 🎁 Quà hôm nay */
+   if(has)T.celebrate(CUR);if(T)T.load();
+ }
+diff --git a/sw.js b/sw.js
+index e43b386..f775c97 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v91';
++const V = 'hoc-tap-v92';
+ const IMG = 'hoc-tap-hinh-v2';   // 02/12/2026: ảnh thú cắt lại, thêm ảnh Thức tỉnh → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=91', 'bank.js?v=91', 'thidua.js?v=91', 'monhoc.js?v=91', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=92', 'bank.js?v=92', 'thidua.js?v=92', 'monhoc.js?v=92', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 70cf54f..93d9517 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -557,4 +557,71 @@
+     return 'Chào ' + nm + '. Hôm nay con còn ' + L.length + ' việc: ' + L.map(function (x) { return x.t.replace('/', ' và '); }).join('. ') + '.';
+   }
++  /* ---------- 🎁 Quà hôm nay (07/12/2026, bố mẹ chọn phương án D, làm trên bản thử trước) ----------
++     Nút trên trang của bé mở danh sách việc có thưởng; bấm việc nào thì vào thẳng việc đó (index.html → goGift).
++     Chỉ HIỂN THỊ các mức thưởng đang có, không đổi con số: STAR trong tuvung.html, RULES / ITMC / TN trong bank.js,
++     XU ở trên, FIGHT / TDC trong nuoithu.html. Đổi luật ở các chỗ đó thì sửa lại chữ ở đây cho khớp. */
++  function gifts(kid) {
++    var t = today(), fam = famOf(kid), L = tasks(kid), app = appOf(kid), B = window.BANK || {}, R = (B.RULES && B.RULES[kid]) || null, g = D.goal[kid];
++    var S = function (v) { return fam ? { v: v, u: '⭐' } : null; }, X = function (v) { return { v: v, u: '🪙', c: 'xu' }; };
++    var nw = L[0], rv = L[1], pr = L[2], ls = L[3], sb = app ? L[4] : null, ch = L[L.length - 1];
++    var en4 = [nw, rv, pr, ls].every(function (x) { return x.n >= x.of; });
++    var rs = R && R.round ? R.round.steps.map(function (x) { return x[1]; }) : [2, 1];
++    function row(o) { o.pills = (o.pills || []).filter(Boolean); o.ok = o.of ? o.n >= o.of : !!o.ok; return o; }
++    var main = [
++      row({ ic: '📘', t: nw.t, n: nw.n, of: nw.of, pills: [S('+2'), X('+' + XU.good)], note: nw.sub || 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#nGo', click: 1 } }),
++      row({ ic: '🔁', t: 'Ôn tập từ cũ', n: rv.n, of: 1, pills: [S('+1…+2'), X('+' + XU.en)], note: (fam ? 'Ôn xong +1 ⭐, đúng ngay từ 90% thêm +1 ⭐. ' : '') + 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#rGo', click: 1 } }),
++      row({ ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +5 mỗi bài'), X('+' + XU.good)], note: (fam ? 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +3 ⭐, 49–50 +5 ⭐. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
++      row({ ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+2…+4'), X('+' + XU.good)], note: (fam ? 'Đúng 80–90% +2 ⭐, từ 91% +4 ⭐. ' : '') + 'Con chọn dạng bài nghe mình thích nhé', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
++    ];
++    if (sb) main.push(row({ ic: sb.ic, t: sb.t, n: sb.n, of: sb.of, pills: [X('+' + XU.sub), S('+' + Math.min.apply(null, rs) + '…+' + Math.max.apply(null, rs) + ' mỗi bài')],
++      note: 'Đủ ' + g + ' câu hôm nay: +' + XU.sub + ' 🪙. ' + (fam ? 'Mỗi bài 10 câu đúng từ 90% +1 ⭐, đúng hết +2 ⭐ (tối đa ' + (R && R.round ? R.round.cap : 4) + ' bài). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodSub + ' bài), lần đầu làm tốt một bài thêm +' + XU.first + ' 🪙', app: app }));
++    main.push(row({ ic: '🎁', t: 'Mở rương báu', ok: ch.n >= ch.of, lock: !en4 && !(ch.n >= ch.of), pills: [S('+5…+10'), X('+' + XU.chest[0] + '…+' + XU.chest[1])], note: ch.n >= ch.of ? 'Con đã mở rương hôm nay rồi' : en4 ? 'Rương đã mở được, vào lấy quà nào!' : 'Làm xong 4 việc tiếng Anh ở trên là mở được rương, mở luôn 🐾 Nuôi thú', app: 'tuvung', jump: { sel: '#chestGo', click: 1, card: '.chestcard' } }));
++    var extra = [];
++    if (B.TN && B.TN.kids.indexOf(kid) >= 0) { var tx = tnXu(kid, t), cap = B.TN.cap;
++      extra.push(row({ ic: '⚡', t: kid === 'thanhnghi' ? 'Tính nhanh' : app === 'lop1' ? 'Cộng trừ nhanh' : app === 'lop2' ? 'Cộng trừ nhanh, bảng cửu chương' : 'Tính nhanh, bảng cửu chương', ok: tx >= cap, prog: tx + '/' + cap + ' 🪙',
++        pills: [X('tới +' + cap), R && R.drill ? S('kỉ lục +' + R.drill.v) : null], note: 'Lượt làm tốt +' + B.TN.good + ', rất tốt +' + B.TN.great + ', phá kỉ lục +' + B.TN.rec + ' 🪙 (tối đa ' + cap + ' 🪙 mỗi ngày). Thuộc chắc một bảng nhân hoặc bảng chia, vượt một mức: +' + B.TN.table + ' 🪙',
++        app: kid === 'thanhnghi' ? 'tinhnhanh' : app, jump: kid === 'thanhnghi' ? null : { sel: '.tool-card', text: 'nhanh|cửu chương' } })); }
++    var lx = lsXu(kid, t);
++    extra.push(row({ ic: '📜', t: 'Lịch sử Việt Nam', prog: lx ? '+' + lx + ' 🪙' : '', pills: [X('+5 mỗi bài')], note: 'Huy chương mỗi thời kỳ: Đồng +20, Bạc +15, Vàng +15 🪙 và 2 mảnh rèn; cứ 10 bài có rương đồ', app: 'lichsu' }));
++    if (kid === 'anhphong' && B.ITMC && t <= B.ITMC.end) { var ix = itmcXu(kid, t);
++      extra.push(row({ ic: '🏅', t: 'Luyện thi Toán ITMC', prog: ix ? '+' + ix + ' 🪙' : '', pills: [S('tới +2 mỗi lượt'), X('+' + B.ITMC.xu.ir)], note: 'Luyện 10 câu: đúng 9 câu +1 ⭐, đúng hết +2 ⭐, kèm +' + B.ITMC.xu.ir + ' 🪙 (tối đa 4 lượt). Thi thử: tới +5 ⭐ và +' + B.ITMC.xu.it + ' 🪙. Xong lộ trình hôm nay: +2 ⭐ +' + B.ITMC.xu.ip + ' 🪙', app: 'itmc' })); }
++    extra.push(row({ ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !en4, pills: [X('+1…+3 mỗi trận thắng')], note: (en4 ? '' : 'Mở khi xong 4 việc tiếng Anh. ') + '5 trận mỗi ngày: thắng thú của bạn +2 🪙 (thú cấp cao hơn +3), thắng quái +1 🪙. Thủ thành 2 lượt, mỗi lượt tới +3 🪙', app: 'thu' }));
++    var st = 0; try { var o = B.todayBySrc(kid); Object.keys(o).forEach(function (k) { if (o[k] > 0) st += o[k]; }); } catch (e) { }
++    var left = main.filter(function (x) { return !x.ok; }).length;
++    return { fam: fam, main: main, extra: extra, star: st, xu: xpToday(kid), pts: dayPts(kid, t).t, left: left };
++  }
++  var GIFT_CSS = '.gf-sh{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));animation:gfIn .18s ease-out}' +
++    '.gf-p{background:#fff;border-radius:26px;width:min(680px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(15,23,42,.35);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.3}' +
++    '.gf-h{display:flex;align-items:flex-start;gap:12px}.gf-h h3{margin:0;font-size:24px}.gf-h p{margin:4px 0 0;color:#475569;font-size:16px}.gf-x{margin-left:auto;flex:none;width:48px;height:48px;border-radius:14px;border:2px solid #E2E8F0;background:#fff;font-size:22px;cursor:pointer;touch-action:manipulation}' +
++    '.gf-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.gf-box.b2{grid-template-columns:repeat(2,1fr)}.gf-box div{background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:10px 6px;text-align:center}.gf-box b{display:block;font-size:26px}.gf-box small{font-size:13px;color:#64748B;font-weight:700}' +
++    '.gf-sec{font-size:14px;font-weight:900;color:#9A3412;margin:14px 2px 6px;letter-spacing:.03em}' +
++    '.gf-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #E2E8F0;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit;min-height:64px;touch-action:manipulation;box-shadow:0 3px 0 #E2E8F0}' +
++    '.gf-it:active{transform:translateY(2px);box-shadow:0 1px 0 #E2E8F0}.gf-it .ic{font-size:28px;flex:none;width:36px;text-align:center}.gf-it .tx{flex:1;min-width:0}.gf-it .tx b{font-size:18px;display:block}.gf-it .tx small{display:block;font-size:13.5px;color:#64748B;margin-top:3px}' +
++    '.gf-it .rw{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.gf-pl{font-size:13.5px;font-weight:800;border-radius:99px;padding:3px 10px;background:#FEF9C3;color:#A16207;border:1px solid #FDE047;white-space:nowrap}.gf-pl.xu{background:#FFF7ED;color:#C2410C;border-color:#FDBA74}' +
++    '.gf-it .go{flex:none;font-weight:800;font-size:15px;color:#fff;background:#EA580C;border-radius:12px;padding:9px 12px;white-space:nowrap}.gf-it .pg{flex:none;font-weight:800;color:#64748B;font-size:15px}' +
++    '.gf-it.ok{background:#F0FDF4;border-color:#86EFAC;box-shadow:0 3px 0 #BBF7D0}.gf-it.ok .tx b{color:#15803D}.gf-it.ok .gf-pl{opacity:.6}.gf-it.ok .go{background:#22C55E}' +
++    '.gf-it.lock{background:#F8FAFC}.gf-it.lock .go{background:#94A3B8}.gf-ft{text-align:center;color:#64748B;font-size:13.5px;margin-top:8px}' +
++    '@keyframes gfIn{from{opacity:0}to{opacity:1}}@media (max-width:520px){.gf-sh{align-items:flex-end;padding:0}.gf-p{border-radius:24px 24px 0 0;max-height:92vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.gf-it .go{display:none}.gf-box b{font-size:22px}}';
++  function giftsHtml(kid) {
++    var G = gifts(kid), i = 0;
++    if (!document.getElementById('gfCss')) { var s = document.createElement('style'); s.id = 'gfCss'; s.textContent = GIFT_CSS; document.head.appendChild(s); }
++    function pills(x) { return x.pills.length ? '<span class="rw">' + x.pills.map(function (p) { return '<span class="gf-pl' + (p.c ? ' ' + p.c : '') + '">' + p.v + ' ' + p.u + '</span>'; }).join('') + '</span>' : ''; }
++    function it(x) {
++      var r = '<button type="button" class="gf-it' + (x.ok ? ' ok' : '') + (x.lock ? ' lock' : '') + '" data-gi="' + (i++) + '"><span class="ic">' + (x.ok ? '✅' : x.lock ? '🔒' : x.ic) + '</span><span class="tx"><b>' + esc(x.t) + '</b>' + pills(x) + '<small>' + esc(x.note || '') + '</small></span>' +
++        (x.of > 1 ? '<span class="pg">' + Math.min(x.n, x.of) + '/' + x.of + '</span>' : x.prog ? '<span class="pg">' + x.prog + '</span>' : '') +
++        '<span class="go">' + (x.ok ? 'Xem' : x.lock ? 'Xem' : 'Làm →') + '</span></button>';
++      return r;
++    }
++    var all = G.main.concat(G.extra);
++    var h = '<div class="gf-p" role="dialog" aria-label="Quà hôm nay"><div class="gf-h"><div><h3>🎁 Quà hôm nay</h3><p>' +
++      (G.left ? 'Còn <b>' + G.left + ' việc chính</b> đang chờ quà. Bấm vào việc nào là làm ngay việc đó nhé!' : 'Con đã xong hết việc chính rồi, giỏi quá! 🎉 Vẫn còn việc thêm có quà bên dưới.') + '</p></div>' +
++      '<button type="button" class="gf-x" data-gx aria-label="Đóng">✕</button></div>' +
++      '<div class="gf-box' + (G.fam ? '' : ' b2') + '">' + (G.fam ? '<div><b style="color:#A16207">' + G.star + ' ⭐</b><small>sao hôm nay</small></div>' : '') +
++      '<div><b style="color:#C2410C">' + G.xu + ' 🪙</b><small>xu hôm nay</small></div><div><b style="color:#7E22CE">' + G.pts + '/15 🏆</b><small>điểm đấu trường</small></div></div>' +
++      '<div class="gf-sec">VIỆC CHÍNH MỖI NGÀY</div>' + G.main.map(it).join('') +
++      '<div class="gf-sec">VIỆC THÊM (KHÔNG BẮT BUỘC, VẪN CÓ QUÀ)</div>' + G.extra.map(it).join('') +
++      '<div class="gf-ft">Sao và xu tự cộng khi con làm xong. Chăm chỉ mỗi ngày để giữ chuỗi 🔥 nhé!</div></div>';
++    return { html: h, rows: all, left: G.left };
++  }
+   function say(text) {
+     try {
+@@ -781,5 +848,5 @@
+   window.THIDUA = {
+     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
+-    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
++    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
+     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
+     streak: streak, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
