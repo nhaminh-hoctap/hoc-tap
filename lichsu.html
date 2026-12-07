@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<!-- 📜 Lịch sử Việt Nam (cả 6 bạn) · bài giảng ngắn có giọng đọc, câu hỏi theo lớp, huy chương từng giai đoạn, thưởng xu và rương đồ riêng.
+     Nội dung ở lichsu-data.js (bám SGK Lịch sử và Địa lí 4–8 Kết nối tri thức). -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* ===== ÂM THANH TRÊN iPAD, iPHONE: vẫn phát tiếng khi máy đang để chế độ im lặng ===== */
+(function(){function set(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}}
+set();var done=false;function unlock(){set();if(done)return;done=true;
+try{if(!navigator.audioSession){var a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=');a.setAttribute('playsinline','');var p=a.play();if(p&&p.catch)p.catch(function(){done=false;});}}catch(e){done=false;}}
+['touchend','click','keydown'].forEach(function(t){document.addEventListener(t,unlock,{capture:true,passive:true});});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)set();});})();</script>
+<title>Lịch sử Việt Nam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Lịch sử Việt Nam: giấy dó vàng ngà, mực nâu, đỏ son, vàng đồng (trống đồng Đông Sơn). iPad trước: chữ 18–20px, nút ≥ 52px. */
+:root{color-scheme:light;--bg:#fbf4e4;--paper:#fffdf7;--ink:#2b1d10;--ink2:#6e5a44;--line:#e8d9b8;--red:#a8231c;--red2:#fbe3df;--gold:#b7862b;--gold2:#fdf0cf;--ok:#16794a;--okbg:#e2f4e9;--bad:#c0392b;--badbg:#fdeaea;--blue:#1f5fa8}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);background-image:radial-gradient(rgba(150,110,40,.08) 1.2px,transparent 1.3px);background-size:22px 22px;color:var(--ink);font:18px/1.6 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:980px;margin:0 auto;padding:14px max(3.5vw,12px) 60px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 3px 0 rgba(120,80,20,.08)}
+.mu{color:var(--ink2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 22px;border-radius:16px;font-weight:800;font-size:19px;background:var(--red);color:#fff;box-shadow:0 4px 0 #6e1410}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #6e1410}
+.btn.gold{background:var(--gold);box-shadow:0 4px 0 #7a5716}
+.btn.ghost{background:var(--paper);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.wide{width:100%}
+.spk{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:6px 14px;border-radius:999px;background:var(--gold2);border:2px solid #ecd59b;font-weight:800;font-size:16px;color:#6a4a0c;flex:none}
+.spk .e{font-size:20px}
+.spk.on{background:var(--gold);color:#fff;border-color:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:6px 16px;border-radius:14px;background:var(--paper);border:2px solid var(--line);font-weight:800;margin-bottom:12px}
+/* đầu trang hành trình */
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 20px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#c0782a);box-shadow:0 5px 0 #5a100b}
+.hero h1{font-size:clamp(28px,5vw,40px)}
+.hero .drum{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;opacity:.16;background:repeating-radial-gradient(circle,#fff 0 3px,transparent 3px 16px)}
+.hero .drum::after{content:"✸";position:absolute;inset:0;display:grid;place-items:center;font-size:90px}
+.hero p{margin:6px 0 0;font-size:18px;opacity:.95}
+.lvchip{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:800;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.stats>div{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 6px;text-align:center}
+.stats b{display:block;font:800 26px/1.1 "Baloo 2",Nunito,sans-serif}
+.stats small{font-size:14px;opacity:.95}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.quick button{display:flex;align-items:center;gap:12px;text-align:left;min-height:72px;padding:12px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.quick .i{font-size:34px}
+.quick b{display:block;font-size:18px}
+.quick small{display:block;color:var(--ink2);font-size:15px}
+/* con đường các giai đoạn */
+.road{position:relative;margin-top:8px;padding-left:34px}
+.road::before{content:"";position:absolute;left:15px;top:10px;bottom:10px;width:6px;border-radius:3px;background:repeating-linear-gradient(#d9c08a 0 14px,transparent 14px 22px)}
+.node{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.node::before{content:"";position:absolute;left:-27px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--paper);border:4px solid #d9c08a}
+.node.done::before{background:var(--gold);border-color:#8a6418}
+.node.cur{border-color:var(--red);box-shadow:0 4px 0 #e7b0a8}
+.node.cur::before{background:var(--red);border-color:#6e1410}
+.node.lock{opacity:.55}
+.node .ic{flex:none;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--gold2)}
+.node .tx{flex:1;min-width:0}
+.node .nm,.node .yr,.node .pg{display:block}
+.node .nm{font:800 20px/1.2 "Baloo 2",Nunito,sans-serif}
+.node .yr{font-size:15px;color:var(--ink2);font-weight:700}
+.node .pg{font-size:14px;color:var(--ink2)}
+.node .md{flex:none;font-size:40px;line-height:1}
+.node .md.no{filter:grayscale(1);opacity:.35}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;background:var(--red2);color:var(--red);margin-left:6px;vertical-align:middle}
+/* trang giai đoạn */
+.phead{border-radius:24px;padding:18px 20px;color:#fff;background:linear-gradient(135deg,var(--c1,#7a1610),var(--c2,#c0782a));box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.phead .big{font-size:52px;line-height:1}
+.phead h2{font-size:clamp(24px,4.4vw,34px);margin-top:6px}
+.phead .yr{font-weight:800;opacity:.95}
+.phead p{margin:8px 0 0}
+.tl{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin:14px 0 4px;scroll-snap-type:x mandatory}
+.tl>div{flex:none;width:200px;scroll-snap-align:start;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 12px;font-size:15px;line-height:1.4}
+.tl b{display:block;color:var(--red);font:800 18px "Baloo 2",Nunito,sans-serif}
+.lessons{display:grid;gap:12px;margin:12px 0}
+.les{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:14px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);min-height:76px}
+.les .ic{font-size:34px;flex:none;width:52px;text-align:center}
+.les b{display:block;font-size:19px}
+.les small{color:var(--ink2)}
+.les .ck{margin-left:auto;flex:none;font-size:15px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--gold2);color:#6a4a0c}
+.les .ck.ok{background:var(--okbg);color:var(--ok)}
+.chal{margin-top:6px;border-radius:22px;padding:18px;background:linear-gradient(135deg,#fff7e0,#fde7b0);border:2px solid #e9c66f}
+.chal h3{font-size:24px}
+.medals3{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+.medals3>div{flex:1;min-width:120px;text-align:center;padding:8px;border-radius:16px;background:rgba(255,255,255,.7);border:2px solid #ecd59b;font-size:14px}
+.medals3 .m{font-size:34px;display:block}
+.medals3 .got{border-color:var(--gold);background:#fff}
+.medals3 .no .m{filter:grayscale(1);opacity:.35}
+.rw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.rw span{padding:4px 12px;border-radius:999px;background:#fff;border:2px solid #ecd59b;font-weight:800;font-size:15px}
+/* bài giảng */
+.lhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lhead .ic{font-size:46px}
+.lhead h2{font-size:clamp(24px,4.4vw,32px);flex:1}
+.para{position:relative;margin:14px 0;padding:14px 16px 14px 18px;border-radius:18px;background:var(--paper);border:2px solid var(--line);font-size:20px;line-height:1.7}
+.para.l2{border-left:6px solid #e0b860}
+.para.l3{border-left:6px solid #c46a5f}
+.para .lvt{display:block;font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:2px}
+.para b{color:var(--red)}
+.nho{margin:16px 0;padding:16px 18px;border-radius:20px;background:var(--gold2);border:2px dashed #d8b45c}
+.nho h3{font-size:22px;margin-bottom:6px}
+.nho ul{margin:0;padding-left:24px}
+.nho li{margin:4px 0}
+.src{font-size:14px;color:var(--ink2);margin-top:10px}
+/* câu hỏi */
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar{flex:1;height:14px;border-radius:7px;background:#efe2c4;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:7px;transition:width .3s}
+.qcard{padding:20px}
+.qn{font-weight:800;color:var(--ink2);font-size:15px}
+.qq{font:700 clamp(21px,3.6vw,27px)/1.4 Nunito,sans-serif;margin:6px 0 14px}
+.opts{display:grid;gap:12px}
+@media (min-width:760px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:64px;padding:12px 16px;border-radius:18px;background:#fff;border:3px solid var(--line);font-size:20px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.opt .L{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold2);font-weight:800;color:#6a4a0c}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok .L{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .L{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.fb{margin-top:14px;padding:14px 16px;border-radius:18px;font-size:19px}
+.fb.ok{background:var(--okbg);border:2px solid #9fd8b8}
+.fb.bad{background:var(--badbg);border:2px solid #f2b2ab}
+.fb b{display:block;font-size:21px}
+.next{margin-top:14px}
+/* kết quả, huy chương */
+.res{text-align:center;padding:26px 18px}
+.res .bigm{font-size:96px;line-height:1;display:inline-block;animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.15) rotate(6deg)}100%{transform:none;opacity:1}}
+.res h2{font-size:clamp(26px,5vw,36px);margin-top:10px}
+.res .sc{font:800 44px "Baloo 2",Nunito,sans-serif;color:var(--red)}
+.gain{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
+.gain span{padding:8px 16px;border-radius:999px;background:var(--gold2);border:2px solid #ecd59b;font-weight:800;font-size:18px}
+.gain span.ch{background:#efe4ff;border-color:#cdb6f5;color:#4b2a8a}
+.hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.hall>div{text-align:center;padding:12px 8px;border-radius:18px;background:var(--paper);border:2px solid var(--line)}
+.hall .m{font-size:46px;display:block;line-height:1.1}
+.hall .no .m{filter:grayscale(1);opacity:.3}
+.hall small{display:block;color:var(--ink2);font-size:14px;line-height:1.3}
+.legend{margin-top:16px;padding:22px;border-radius:24px;text-align:center;color:#fff;background:radial-gradient(circle at 30% 20%,#ffe27a,#d18f12 45%,#7a1610);box-shadow:0 5px 0 #5a100b}
+.legend.no{background:linear-gradient(135deg,#6b5a45,#3f3428);box-shadow:0 5px 0 #2b231b}
+.legend.no .m{filter:grayscale(1);opacity:.6}
+.legend .m{font-size:80px;line-height:1}
+.legend h3{font-size:28px}
+table.tb{width:100%;border-collapse:collapse;font-size:16px}
+table.tb th,table.tb td{padding:8px 6px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
+table.tb th{font-size:14px;color:var(--ink2)}
+.note{font-size:15px;color:var(--ink2);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#2b1d10;color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"><div class="card" style="text-align:center;margin-top:30px">📜 Đang mở Lịch sử Việt Nam…</div></div>
+<script>
+/* ================================================================
+   📜 LỊCH SỬ VIỆT NAM — cả 6 bạn
+   - Mức theo lớp: lớp 1–2 = mức 1 (🌱 Nhà thám hiểm nhí), lớp 3–5 = mức 2 (🔎 Nhà khám phá), lớp 6–7 = mức 3 (📜 Nhà sử học trẻ).
+     Bài giảng hiện các đoạn có lv ≤ mức của bé; câu hỏi chọn trong các câu lv ≤ mức, ưu tiên đúng mức.
+   - Mỗi bài: đọc (có nút 🔊), 5 câu hỏi nhanh; đúng từ 3/5 là xong bài (07/12/2026: trước là 3 câu, đúng 2).
+   - Xong mọi bài của một giai đoạn thì mở Thử thách giai đoạn (mức 1: 8 câu, mức 2–3: 10 câu), tối đa LS_RW.tries lượt/ngày.
+     Đạt 60% Đồng, 75% Bạc, 90% Vàng (giữ kết quả cao nhất). Xong giai đoạn trước (từ Đồng) mới mở giai đoạn sau.
+   - Huy chương Huyền thoại: cả 16 giai đoạn đạt Vàng.
+   - Thưởng (bản thử, chờ bố mẹ chốt con số): xu và rương đồ cho thú, NẰM NGOÀI bài học hằng ngày (không tính vào giới hạn xu hằng ngày,
+     điểm tuần hay Nhiệm vụ). Mỗi phần thưởng là một dòng BANK (src 'ls', v 0): k 'lsx<xu>' = xu, k 'lsm<số>' = mảnh rèn đồ, k 'lsr<thấp><cao>' = rương độ hiếm
+     từ <thấp> đến <cao> (0 = không chặn trên). key riêng từng mốc nên không trả trùng. Xu cộng trong thidua.js (lsXu), rương mở trong nuoithu.html (lsDrops).
+   - Tiến độ: localStorage lichsu-v1-<bé> + Firestore data/users/gia-dinh/lichsu-<bé> {upd, json, t}, hai máy thì gộp (không mất bài).
+   ================================================================ */
+(function(){
+"use strict";
+const PT=window.PORTAL&&window.PORTAL.app==="lichsu"?window.PORTAL:null;
+const KID=PT?PT.kid:(new URLSearchParams(location.search).get("be")||"");
+const PAR=!!(PT&&PT.parent);
+const BK=window.BANK&&window.BANK.add?window.BANK:null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=t=>{const d=t?new Date(t):new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const today=()=>ymd();
+
+/* ---------- Thưởng (ĐỀ XUẤT, bố mẹ chưa chốt; bản thử dùng số này) ---------- */
+const LS_RW={
+  lesson:5,                                  // xong một bài lần đầu
+  tier:[0,20,35,50],                         // tổng xu theo huy chương giai đoạn: Đồng 20, Bạc 35, Vàng 50 (lên hạng trả phần chênh)
+  pct:[0,60,75,90],                          // % đúng để đạt Đồng / Bạc / Vàng
+  goldShard:2,                               // lần đầu đạt Vàng một giai đoạn: +2 mảnh rèn đồ (bố mẹ đổi 07/12/2026, bỏ rương Hiếm–Sử thi)
+  lessonChest:{every:10,r:[1,2]},            // mỗi 10 bài học xong: rương Thường–Hiếm
+  miles:[{n:4,xu:50,r:[2,0]},{n:8,xu:80,r:[3,0]},{n:12,xu:100,r:[3,0]}],   // số giai đoạn đạt Vàng: thêm xu + rương
+  legend:{xu:300,r:[4,4]},                   // Huyền thoại (16 giai đoạn Vàng): 300 xu + rương Huyền thoại
+  tries:3                                    // lượt Thử thách giai đoạn mỗi ngày (mỗi giai đoạn)
+};
+const RAR=["","Thường","Hiếm","Sử thi","Huyền thoại"];
+const MED=["","🥉","🥈","🥇"],MEDN=["","Đồng","Bạc","Vàng"];
+const rrTxt=r=>r[1]===r[0]?RAR[r[0]]:r[1]?RAR[r[0]]+"–"+RAR[r[1]]:"từ "+RAR[r[0]];
+
+/* ---------- Bé và mức ---------- */
+function kidInfo(id){try{return (BK&&BK.kid(id))||null}catch(e){return null}}
+function gradeOf(id){const k=kidInfo(id);const m=k&&/(\d+)/.exec(k.grade||"");return m?+m[1]:({anhphong:2,thanhnghi:6,hung:1,moon:3,bi:5,khoi:7}[id]||6)}
+const lvOfGrade=g=>g<=2?1:g<=5?2:3;
+const LVN=["","🌱 Nhà thám hiểm nhí","🔎 Nhà khám phá","📜 Nhà sử học trẻ"];
+const LV=lvOfGrade(gradeOf(KID));
+const kidName=()=>{const k=kidInfo(KID);return k?k.name:""};
+
+/* ---------- Dữ liệu bài ---------- */
+let D=null,PER=[],LES={};
+function prep(){D=window.LS_DATA;PER=D.periods;LES={};PER.forEach((p,pi)=>{p.i=pi;p.bai.forEach((b,bi)=>{b.p=p;b.i=bi;LES[b.id]=b;(b.hoi||[]).forEach((q,qi)=>{q.id=b.id+":"+qi;q.b=b;if(q.a==null)q.a=0})})})}
+const paras=b=>(b.doan||[]).filter(x=>(x.lv||1)<=LV);
+const qsOf=(b,lv)=>(b.hoi||[]).filter(q=>(q.lv||1)<=lv);
+
+/* ---------- Trạng thái và lưu ---------- */
+const KEY="lichsu-v1-"+(KID||"khach");
+const DEF=()=>({v:1,upd:0,b:{},p:{},last:""});
+let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
+function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
+let DREF=null,wT=null,writing=false,pend=false;
+function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.upd,b.upd);n.last=(a.upd||0)>=(b.upd||0)?a.last:b.last;
+  [a,b].forEach(z=>{for(const k in z.b||{}){const x=n.b[k],y=z.b[k];n.b[k]=x?{ok:mx(x.ok,y.ok),at:Math.min(x.at||9e15,y.at||9e15),best:mx(x.best,y.best)}:Object.assign({},y)}
+    for(const k in z.p||{}){const x=n.p[k],y=z.p[k];if(!x){n.p[k]=JSON.parse(JSON.stringify(y));continue}
+      x.best=mx(x.best,y.best);x.tier=mx(x.tier,y.tier);x.n=mx(x.n,y.n);x.gold=x.gold&&y.gold?Math.min(x.gold,y.gold):(x.gold||y.gold||0);x.day=x.day||{};for(const d in y.day||{})x.day[d]=mx(x.day[d],y.day[d])}});
+  for(const k in n.p){const dd=n.p[k].day||{};Object.keys(dd).sort().slice(0,-7).forEach(d=>delete dd[d])}
+  return n}
+async function initSync(){
+  try{const CL=window.claude;if(!CL||!CL.use||!KID)return;
+    const [db,user]=await Promise.all([CL.use("db"),CL.use("user")]);if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc("data/users/"+id+"/lichsu-"+KID);
+    let snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),10000))]);
+    if(snap&&snap.metadata&&snap.metadata.fromCache){try{snap=await ref.get({source:"server"})}catch(e){}}
+    if(snap&&snap.metadata&&snap.metadata.fromCache)return;   // chỉ có bản cũ trong máy: chưa ghi đè lên mạng
+    DREF=ref;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}
+    if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&!V.busy)render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
+    else if(S.upd)queueSync(true);
+    payAll()}catch(e){}}
+function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:2000)}
+async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{await DREF.set({upd:S.upd,json:JSON.stringify(S),t:Date.now()})}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
+window.__beforeHome=function(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()};
+
+/* ---------- Tính tiến độ ---------- */
+const lesDone=b=>!!(S.b[b.id]&&S.b[b.id].ok);
+const perLesDone=p=>p.bai.filter(lesDone).length;
+const tierOf=p=>(S.p[p.id]&&S.p[p.id].tier)||0;
+const bestOf=p=>(S.p[p.id]&&S.p[p.id].best)||0;
+const unlocked=p=>p.i===0||tierOf(PER[p.i-1])>=1;
+const chalOpen=p=>unlocked(p)&&perLesDone(p)===p.bai.length;
+const triesToday=p=>{const x=S.p[p.id];return x&&x.day?(+x.day[today()]||0):0};
+const nLes=()=>Object.keys(S.b).filter(k=>S.b[k].ok&&LES[k]).length;
+const nTier=t=>PER.filter(p=>tierOf(p)>=t).length;
+const isLegend=()=>PER.length>0&&nTier(3)===PER.length;
+function curPer(){for(const p of PER)if(tierOf(p)<1)return p;return null}
+
+/* ---------- Thưởng: so mốc đã đạt với các dòng BANK đã ghi, thiếu thì ghi thêm (không trùng nhờ key) ---------- */
+const rwOn=()=>!!(BK&&KID&&!PAR&&PT);
+function give(key,xu,r,why,sh){if(!rwOn())return null;const out=[];
+  try{if(xu&&!BK.has(KID,key)){if(BK.add(KID,{v:0,src:"ls",k:"lsx"+xu,key,r:"📜 Lịch sử: "+why+" (+"+xu+" xu)"}))out.push(["xu",xu])}
+    if(r&&!BK.has(KID,key+"|r")){if(BK.add(KID,{v:0,src:"ls",k:"lsr"+r[0]+r[1],key:key+"|r",r:"📜 Lịch sử: "+why+" (rương "+rrTxt(r)+")"}))out.push(["r",r])}
+    if(sh&&!BK.has(KID,key+"|m")){if(BK.add(KID,{v:0,src:"ls",k:"lsm"+sh,key:key+"|m",r:"📜 Lịch sử: "+why+" (+"+sh+" mảnh rèn)"}))out.push(["m",sh])}}catch(e){}
+  return out}
+function payAll(){if(!rwOn()||!D)return [];let g=[];const add=x=>{if(x)g=g.concat(x)};
+  try{
+    PER.forEach(p=>{p.bai.forEach(b=>{if(lesDone(b))add(give("ls|b|"+b.id,LS_RW.lesson,null,"học xong bài "+b.ten))});
+      const t=tierOf(p);for(let k=1;k<=t;k++)add(give("ls|m|"+p.id+"|"+k,LS_RW.tier[k]-LS_RW.tier[k-1],null,"huy chương "+MEDN[k]+" "+p.ten,k===3?LS_RW.goldShard:0))});
+    const nl=nLes();for(let k=LS_RW.lessonChest.every;k<=nl;k+=LS_RW.lessonChest.every)add(give("ls|nb|"+k,0,LS_RW.lessonChest.r,"học xong "+k+" bài"));
+    const ng=nTier(3);LS_RW.miles.forEach(m=>{if(ng>=m.n)add(give("ls|v|"+m.n,m.xu,m.r,m.n+" giai đoạn đạt Vàng"))});
+    if(isLegend())add(give("ls|ht",LS_RW.legend.xu,LS_RW.legend.r,"🏆 Huy chương Huyền thoại"));
+  }catch(e){}
+  return g}
+function lsEarned(){let xu=0,ch=0,sh=0;const seen={};try{BK.extList(KID).forEach(e=>{if(!e||e.src!=="ls"||seen[e.key])return;seen[e.key]=1;const m=/^lsx(\d+)$/.exec(e.k||"");if(m)xu+=+m[1];if(/^lsr/.test(e.k||""))ch++;const s=/^lsm(\d+)$/.exec(e.k||"");if(s)sh+=+s[1]})}catch(e){}return{xu,ch,sh}}
+function gainHtml(g){const xu=g.filter(x=>x[0]=="xu").reduce((s,x)=>s+x[1],0),rs=g.filter(x=>x[0]=="r");
+  return (xu?`<span>🪙 +${xu} xu</span>`:"")+rs.map(x=>`<span class="ch">🎁 Rương ${rrTxt(x[1])}</span>`).join("")+g.filter(x=>x[0]=="m").map(x=>`<span class="ch">🔩 +${x[1]} mảnh rèn đồ</span>`).join("")}
+
+/* ---------- Giọng đọc ---------- */
+const SS=window.speechSynthesis||null;let viV=null,SPB=null,SPN=0;const SB=[];
+function loadV(){try{const vs=SS?SS.getVoices():[];viV=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null}catch(e){}}
+try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV}}catch(e){}
+const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h).replace(/<br\s*\/?>/g,". ").replace(/<\/(li|div|p|h3)>/g,". ");return (d.textContent||"").replace(/\s+/g," ").trim()};
+function viSay(t){return plain(t).replace(/\bTCN\b/g,"trước Công nguyên").replace(/\bCN\b/g,"Công nguyên").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 đến ").replace(/\bTK\b/g,"thế kỉ").replace(/\s*→\s*/g,", ").replace(/[“”"]/g,"").replace(/\s+/g," ").trim()}
+function speak(list,btn){stopSpeak();if(!SS||!list)return;const my=++SPN,L=[];
+  [].concat(list).forEach(t=>{viSay(t).replace(/([.!?;:])\s+(?=\S)/g,"$1\n").split("\n").forEach(c=>{c=c.trim();if(/[A-Za-z0-9À-ỹ]/.test(c))L.push(c)})});if(!L.length)return;
+  if(btn){SPB=btn;btn.classList.add("on")}
+  L.forEach((c,i)=>{try{const u=new SpeechSynthesisUtterance(c);if(viV)u.voice=viV;u.lang=viV?viV.lang:"vi-VN";u.rate=LV===1?0.9:0.97;if(i==L.length-1)u.onend=u.onerror=()=>{if(my==SPN)spkOff()};SS.speak(u)}catch(e){}})}
+function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
+function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
+function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}
+
+/* ---------- Màn hình ---------- */
+const V={view:"home",pid:null,bid:null,quiz:null,busy:false,res:null};
+function go(v){stopSpeak();Object.assign(V,v);S.last=V.view+"|"+(V.pid||"")+"|"+(V.bid||"");render();window.scrollTo(0,0)}
+function toast(t){const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+const backBtn=(to,txt)=>`<button class="back" data-act="back" data-to="${to}">⬅ ${txt}</button>`;
+
+function render(){SB.length=0;const A=$("#app");if(!D){A.innerHTML='<div class="card">Đang tải bài học…</div>';return}
+  if(PAR){A.innerHTML=parentView();return}
+  const f={home:homeView,per:perView,les:lesView,quiz:quizView,res:resView,hall:hallView,rules:rulesView}[V.view]||homeView;A.innerHTML=f()}
+
+function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsEarned():{xu:0,ch:0},cp=curPer();
+  return `<div class="hero"><div class="drum" aria-hidden="true"></div><h1>📜 Lịch sử Việt Nam</h1>
+   <p>${kidName()?esc(kidName())+" ơi, ":""}cùng đi qua hơn 4.000 năm dựng nước và giữ nước của ông cha ta nhé!</p>
+   <span class="lvchip">${LVN[LV]}</span>
+   <div class="stats"><div><b>${nTier(1)}/${PER.length}</b><small>giai đoạn xong</small></div><div><b>${nl}/${tot}</b><small>bài đã học</small></div><div><b>${nTier(3)}</b><small>huy chương Vàng</small></div><div><b>🪙 ${e.xu}</b><small>xu từ Lịch sử</small></div></div></div>
+  <div class="quick">
+   <button data-act="cont"><span class="i">▶️</span><span><b>${cp?"Học tiếp":"Ôn lại"}</b><small>${cp?esc(cp.ten):"Con đã đi hết hành trình!"}</small></span></button>
+   <button data-act="hall"><span class="i">🏅</span><span><b>Phòng huy chương</b><small>${nTier(1)} huy chương · ${isLegend()?"đã có Huyền thoại!":"Huyền thoại đang chờ"}</small></span></button>
+  </div>
+  <button class="quick" data-act="rules" style="display:block;width:100%;margin:-4px 0 14px;padding:0"><span class="card" style="display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px"><span style="font-size:30px">🎁</span><span><b>Phần thưởng đặc biệt</b><small class="mu">Xu và rương đồ cho thú, thêm ngoài bài học hằng ngày. Đã nhận ${e.ch} rương.</small></span></span></button>
+  <h2 style="font-size:26px;margin:6px 0 10px">🗺️ Hành trình qua các thời kỳ</h2>
+  <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p;
+    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`}).join("")}</div>`}
+
+function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();const lk=!unlocked(p),t=tierOf(p),co=chalOpen(p),tr=triesToday(p);
+  const intro=(p.tom||"");
+  return `${backBtn("home","Hành trình")}
+  <div class="phead" style="--c1:${p.c1||"#7a1610"};--c2:${p.c2||"#c0782a"}"><div class="row"><span class="big">${p.ic}</span><span style="flex:1"></span>${spk([p.ten+". "+p.nam+".",intro],"Nghe")}</div><h2>${esc(p.ten)}</h2><div class="yr">${esc(p.nam)}</div><p>${esc(intro)}</p></div>
+  ${(p.moc||[]).filter(m=>(m[2]||1)<=LV).length?`<div class="tl" aria-label="Các mốc thời gian">${p.moc.filter(m=>(m[2]||1)<=LV).map(m=>`<div><b>${esc(m[0])}</b>${esc(m[1])}</div>`).join("")}</div>`:""}
+  ${lk?`<div class="card" style="margin-top:12px">🔒 Con hoàn thành giai đoạn <b>${esc(PER[p.i-1].ten)}</b> (từ huy chương Đồng) để mở giai đoạn này nhé! Bài học vẫn xem trước được.</div>`:""}
+  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?"✓ Đã học":"Chưa học"}</span></button>`}).join("")}</div>
+  <div class="chal"><h3>⚔️ Thử thách giai đoạn</h3>
+   <p style="margin:6px 0">${co?`${nQ()} câu hỏi về cả giai đoạn. Đúng từ ${LS_RW.pct[1]}% được huy chương Đồng, ${LS_RW.pct[2]}% Bạc, ${LS_RW.pct[3]}% Vàng.`:`Học xong ${p.bai.length} bài ở trên (mỗi bài trả lời đúng từ 2/3 câu hỏi nhanh) để mở thử thách.`}</p>
+   <div class="medals3">${[1,2,3].map(k=>`<div class="${t>=k?"got":"no"}"><span class="m">${MED[k]}</span><b>${MEDN[k]}</b><br>🪙 +${LS_RW.tier[k]-LS_RW.tier[k-1]}${k===3?"<br>🔩 +"+LS_RW.goldShard+" mảnh rèn":""}</div>`).join("")}</div>
+   ${t?`<p class="mu" style="margin:4px 0">Kết quả tốt nhất: <b>${bestOf(p)}%</b> ${MED[t]}</p>`:""}
+   <button class="btn gold wide" data-act="chal" data-p="${p.id}" ${co&&!lk&&tr<LS_RW.tries?"":"disabled"}>${t===3?"Thử lại cho vui":"Bắt đầu thử thách"} ${co&&!lk?`(${Math.max(0,LS_RW.tries-tr)}/${LS_RW.tries} lượt hôm nay)`:""}</button>
+  </div>`}
+
+function lesView(){const b=LES[V.bid];if(!b)return homeView();const P=paras(b),nho=(b.nho||[]).filter(x=>typeof x==="string"||(x[1]||1)<=LV).map(x=>typeof x==="string"?x:x[0]);
+  const all=[b.ten+"."].concat(P.map(x=>x.t)).concat(nho.length?["Ghi nhớ."].concat(nho):[]);
+  return `${backBtn("per",b.p.ten)}
+  <div class="lhead"><span class="ic">${b.ic||"📖"}</span><h2>${esc(b.ten)}</h2>${spk(all,"Nghe cả bài")}</div>
+  ${P.map(x=>`<div class="para l${x.lv||1}">${(x.lv||1)>1&&LV>1?`<span class="lvt">${x.lv==2?"🔎 Tìm hiểu thêm":"📜 Hiểu sâu hơn"}</span>`:""}${x.t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}<div style="text-align:right;margin-top:4px">${spk([x.t],"")}</div></div>`).join("")}
+  ${nho.length?`<div class="nho"><h3>⭐ Ghi nhớ</h3><ul>${nho.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+  ${b.nguon?`<div class="src">Nguồn: ${esc(b.nguon)}</div>`:""}
+  <button class="btn wide" style="margin-top:8px" data-act="lq" data-b="${b.id}">✏️ Trả lời ${LES_N} câu hỏi nhanh</button>`}
+
+/* ---------- Câu hỏi ---------- */
+const LES_N=5,LES_PASS=3;   // câu hỏi nhanh mỗi bài, số câu đúng để xong bài
+const nQ=()=>LV===1?10:12;
+function shuffle(a,seed){a=a.slice();let s=seed||Date.now()%2147483647;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickQs(pool,n){const ex=shuffle(pool.filter(q=>(q.lv||1)===LV)),lo=shuffle(pool.filter(q=>(q.lv||1)<LV));let L=ex.slice(0,Math.ceil(n*0.6));L=L.concat(lo.slice(0,n-L.length));if(L.length<n)L=L.concat(ex.slice(L.length).filter(q=>L.indexOf(q)<0).slice(0,n-L.length));return shuffle(L).map(q=>{const ord=shuffle(q.o.map((_,i)=>i));return{q,ord}})}
+function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
+  if(!pool.length){toast("Bài này chưa có câu hỏi");return}
+  V.quiz={kind,id,L:pickQs(pool,n),i:0,ok:0,ans:null};if(kind==="per"){const x=S.p[id]||(S.p[id]={best:0,tier:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;save()}
+  go({view:"quiz",busy:true});if(LV===1)sayQ()}
+function qParts(z){return [z.q.q].concat(z.ord.map((oi,k)=>"Đáp án "+"ABCD"[k]+": "+z.q.o[oi]+"."))}
+function sayQ(){const Z=V.quiz;if(!Z)return;const z=Z.L[Z.i];speak(qParts(z),document.querySelector("[data-act=say]"))}
+function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.L.length,a=Z.ans,q=z.q;
+  const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
+  return `<div class="qtop"><button class="back" style="margin:0" data-act="qexit">✖ Dừng</button><div class="bar"><i style="width:${Math.round(Z.i/n*100)}%"></i></div><b>${Z.i+1}/${n}</b></div>
+  <div class="card qcard"><div class="row"><span class="qn" style="flex:1">${esc(title)}</span>${spk(qParts(z),"Nghe câu hỏi")}</div>
+  <div class="qq">${esc(q.q)}</div>
+  <div class="opts${z.ord.every(i=>String(q.o[i]).length<26)?" two":""}">${z.ord.map((oi,k)=>{let c="";if(a!=null){if(oi===q.a)c=" ok";else if(oi===a)c=" bad";else c=" dim"}return `<button class="opt${c}" data-act="ans" data-o="${oi}" ${a!=null?"disabled":""}><span class="L">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span></button>`}).join("")}</div>
+  ${a!=null?`<div class="fb ${a===q.a?"ok":"bad"}"><b>${a===q.a?pick(["Chính xác! 🎉","Giỏi quá! 🌟","Đúng rồi! 👏","Tuyệt vời! 💪"]):"Chưa đúng rồi, không sao! 💪"}</b>${a!==q.a?`Đáp án đúng: <b>${esc(q.o[q.a])}</b>. `:""}${esc(q.g||"")}</div>
+   <button class="btn wide next" data-act="nextq">${Z.i+1<n?"Câu tiếp theo ➜":"Xem kết quả 🏁"}</button>`:""}</div>`}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;Z.ans=oi;if(oi===q.a)Z.ok++;render();
+  const f=document.querySelector(".fb");if(LV===1||oi!==q.a)speak([(oi===q.a?"Chính xác! ":"Chưa đúng rồi. Đáp án đúng là: "+q.o[q.a]+". ")+(q.g||"")],null);if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);if(LV===1)sayQ();return}finishQuiz()}
+function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false};
+  if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
+  else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
+  save();r.gain=payAll();V.quiz=null;V.res=r;go({view:"res",busy:false});
+  const say=r.kind==="les"?(r.pass?"Con đã học xong bài này! ":"Con đúng "+r.ok+" trên "+r.n+" câu. Đọc lại bài rồi thử lại nhé!"):(r.up?"Chúc mừng con nhận huy chương "+MEDN[r.up]+"!":"Con đúng "+r.ok+" trên "+r.n+" câu.");speak([say],null)}
+function resView(){const r=V.res;if(!r)return homeView();
+  if(r.kind==="les"){const b=LES[r.id],p=b.p,nx=p.bai[b.i+1];
+    return `<div class="card res"><span class="bigm">${r.pass?"🎉":"📖"}</span><h2>${r.pass?"Con đã học xong bài!":"Cố lên một chút nữa!"}</h2><div class="sc">${r.ok}/${r.n}</div>
+     <p>${r.pass?(r.first?"Bài <b>"+esc(b.ten)+"</b> đã được đánh dấu xong.":"Con ôn lại bài rất tốt!"):"Con cần đúng từ "+LES_PASS+"/"+LES_N+" câu. Đọc lại bài rồi thử lại nhé, con làm được mà!"}</p>
+     <div class="gain">${gainHtml(r.gain)}</div>
+     <div class="row" style="justify-content:center">${r.pass?(nx?`<button class="btn" data-act="les" data-b="${nx.id}">Bài tiếp: ${esc(nx.ten)} ➜</button>`:`<button class="btn gold" data-act="per" data-p="${p.id}">⚔️ Đến Thử thách giai đoạn</button>`):`<button class="btn" data-act="les" data-b="${b.id}">📖 Đọc lại bài</button><button class="btn ghost" data-act="lq" data-b="${b.id}">Thử lại</button>`}
+     <button class="btn ghost" data-act="per" data-p="${p.id}">Về giai đoạn</button></div></div>`}
+  const p=PER.find(x=>x.id===r.id),nx=PER[p.i+1],t=r.tier;
+  return `<div class="card res"><span class="bigm">${t?MED[t]:"💪"}</span><h2>${r.up?"Huy chương "+MEDN[r.up]+"!":t?"Con giữ vững phong độ!":"Gần được rồi!"}</h2><div class="sc">${r.pct}%</div><p>Đúng <b>${r.ok}/${r.n}</b> câu · ${esc(p.ten)}</p>
+   ${r.up?`<p>${r.from?"Con đã nâng từ "+MEDN[r.from]+" lên "+MEDN[r.up]+". ":""}${r.up<3?"Đạt "+LS_RW.pct[3]+"% để có huy chương Vàng và "+LS_RW.goldShard+" mảnh rèn đồ nhé!":"Tuyệt vời! Một bước nữa tới huy chương Huyền thoại."}</p>`:t?"":`<p>Cần đúng từ ${LS_RW.pct[1]}% để có huy chương. Đọc lại các bài rồi thử lại nhé!</p>`}
+   <div class="gain">${gainHtml(r.gain)}</div>${r.gain.some(x=>x[0]=="r")?'<p class="mu">🎁 Rương đồ đang chờ con trong 🐾 Nuôi thú!</p>':""}
+   ${isLegend()&&r.up===3?`<div class="legend"><div class="m">🏆</div><h3>HUY CHƯƠNG HUYỀN THOẠI</h3><p>Con đã chinh phục cả ${PER.length} giai đoạn lịch sử với huy chương Vàng!</p></div>`:""}
+   <div class="row" style="justify-content:center;margin-top:10px">${t&&nx?`<button class="btn" data-act="per" data-p="${nx.id}">Giai đoạn tiếp: ${esc(nx.ten)} ➜</button>`:""}<button class="btn ghost" data-act="per" data-p="${p.id}">Về giai đoạn</button><button class="btn ghost" data-act="back" data-to="home">Hành trình</button></div></div>`}
+function hallView(){const L=isLegend();
+  return `${backBtn("home","Hành trình")}<h2 style="font-size:28px">🏅 Phòng huy chương</h2><p class="mu">Mỗi giai đoạn một huy chương. Đủ ${PER.length} huy chương Vàng để nhận huy chương Huyền thoại!</p>
+  <div class="legend${L?"":" no"}"><div class="m">🏆</div><h3>Huy chương Huyền thoại</h3><p>${L?"Con đã là Huyền thoại Lịch sử Việt Nam!":"Vàng "+nTier(3)+"/"+PER.length+" giai đoạn"}</p><p>🪙 +${LS_RW.legend.xu} xu · 🎁 rương ${rrTxt(LS_RW.legend.r)}</p></div>
+  <div class="hall">${PER.map(p=>{const t=tierOf(p);return `<div class="${t?"":"no"}"><span class="m">${t?MED[t]:"🥇"}</span><b>${esc(p.ten)}</b><small>${t?"Tốt nhất "+bestOf(p)+"%":"Chưa có"}</small></div>`}).join("")}</div>`}
+function rulesView(){const tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsEarned():{xu:0,ch:0};
+  return `${backBtn("home","Hành trình")}<h2 style="font-size:28px">🎁 Phần thưởng đặc biệt của Lịch sử</h2>
+  <p>Học Lịch sử là phần <b>thêm</b>, ngoài bài học và Nhiệm vụ hằng ngày. Xu và rương ở đây cộng riêng, không tính vào giới hạn hằng ngày.</p>
+  <div class="card"><table class="tb"><tr><th>Việc con làm</th><th>Phần thưởng</th></tr>
+   <tr><td>Học xong một bài (đúng từ ${LES_PASS}/${LES_N} câu hỏi nhanh)</td><td>🪙 +${LS_RW.lesson}</td></tr>
+   <tr><td>Mỗi ${LS_RW.lessonChest.every} bài học xong</td><td>🎁 rương ${rrTxt(LS_RW.lessonChest.r)}</td></tr>
+   <tr><td>Huy chương 🥉 Đồng một giai đoạn (từ ${LS_RW.pct[1]}%)</td><td>🪙 +${LS_RW.tier[1]}</td></tr>
+   <tr><td>Lên 🥈 Bạc (từ ${LS_RW.pct[2]}%)</td><td>🪙 +${LS_RW.tier[2]-LS_RW.tier[1]}</td></tr>
+   <tr><td>Lên 🥇 Vàng (từ ${LS_RW.pct[3]}%)</td><td>🪙 +${LS_RW.tier[3]-LS_RW.tier[2]} · 🔩 +${LS_RW.goldShard} mảnh rèn đồ</td></tr>
+   ${LS_RW.miles.map(m=>`<tr><td>${m.n} giai đoạn đạt Vàng</td><td>🪙 +${m.xu} · 🎁 rương ${rrTxt(m.r)}</td></tr>`).join("")}
+   <tr><td><b>🏆 Huyền thoại</b>: cả ${PER.length} giai đoạn đạt Vàng</td><td>🪙 +${LS_RW.legend.xu} · 🎁 rương ${rrTxt(LS_RW.legend.r)}</td></tr></table>
+   <p class="note">Cả hành trình (${tot} bài, ${PER.length} giai đoạn): khoảng 🪙 ${maxXu()} xu, ${maxCh()} rương đồ và ${PER.length*LS_RW.goldShard} mảnh rèn. Thử thách mỗi giai đoạn tối đa ${LS_RW.tries} lượt mỗi ngày.</p></div>
+  <p class="mu">Con đã nhận: 🪙 ${e.xu} xu · 🎁 ${e.ch} rương · 🔩 ${e.sh} mảnh rèn.</p>`}
+function maxXu(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return tot*LS_RW.lesson+PER.length*LS_RW.tier[3]+LS_RW.miles.reduce((s,m)=>s+m.xu,0)+LS_RW.legend.xu}
+function maxCh(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return Math.floor(tot/LS_RW.lessonChest.every)+LS_RW.miles.length+1}
+
+/* ---------- Góc bố mẹ: tiến độ 6 bạn ---------- */
+let PDATA=null;
+async function loadParent(){PDATA={};try{const CL=window.claude;const [db,user]=await Promise.all([CL.use("db"),CL.use("user")]);const id=await user.id();
+  const ids=(BK&&BK.KIDS?BK.KIDS.map(k=>k.id):["anhphong","thanhnghi","hung","moon","bi","khoi"]);
+  await Promise.all(ids.map(async k=>{try{const s=await db.doc("data/users/"+id+"/lichsu-"+k).get();PDATA[k]=s.exists&&s.data().json?JSON.parse(s.data().json):DEF()}catch(e){PDATA[k]=null}}))}catch(e){}render()}
+function parentView(){if(!PDATA){loadParent();return '<div class="card">Đang tải tiến độ các bạn…</div>'}
+  const ids=Object.keys(PDATA),tot=PER.reduce((s,p)=>s+p.bai.length,0);
+  return `<h2 style="font-size:28px;margin-bottom:8px">📜 Lịch sử Việt Nam · tiến độ các bạn</h2>
+  <div class="card"><table class="tb"><tr><th>Bạn</th><th>Mức</th><th>Bài đã học</th><th>Huy chương</th><th>Đang học</th></tr>
+  ${ids.map(k=>{const s=PDATA[k],ki=kidInfo(k);if(!s)return `<tr><td>${esc(ki?ki.name:k)}</td><td colspan="4">Không đọc được</td></tr>`;
+    const nb=Object.keys(s.b||{}).filter(x=>s.b[x].ok&&LES[x]).length,t=[1,2,3].map(i=>PER.filter(p=>s.p&&s.p[p.id]&&s.p[p.id].tier===i).length),cur=PER.find(p=>!(s.p&&s.p[p.id]&&s.p[p.id].tier>=1));
+    return `<tr><td><b>${esc(ki?ki.name:k)}</b></td><td>${LVN[lvOfGrade(gradeOf(k))]}</td><td>${nb}/${tot}</td><td>🥇${t[2]} 🥈${t[1]} 🥉${t[0]}</td><td>${cur?esc(cur.ten):"🏆 Xong hết"}</td></tr>`}).join("")}</table></div>
+  <div class="card" style="margin-top:14px"><h3>Nội dung</h3><p>${PER.length} giai đoạn, ${tot} bài, ${PER.reduce((s,p)=>s+p.bai.reduce((a,b)=>a+(b.hoi||[]).length,0),0)} câu hỏi. Nguồn: ${esc(D.nguon||"")}</p>
+  <p class="note">Mức theo lớp: lớp 1–2 mức 1, lớp 3–5 mức 2, lớp 6–7 mức 3. Bài giảng mức cao hiện thêm đoạn "Tìm hiểu thêm", "Hiểu sâu hơn".</p></div>`}
+
+/* ---------- Bấm ---------- */
+document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");if(!el||el.disabled)return;const a=el.dataset.act;
+  if(a==="say"){const L=SB[+el.dataset.i];if(el.classList.contains("on")){stopSpeak();return}speak(L,el);return}
+  if(a==="back"){const to=el.dataset.to;if(to==="per"){const b=LES[V.bid];go({view:"per",pid:b?b.p.id:V.pid})}else go({view:"home"});return}
+  if(a==="per"){go({view:"per",pid:el.dataset.p});return}
+  if(a==="les"){const b=LES[el.dataset.b];go({view:"les",bid:b.id,pid:b.p.id});return}
+  if(a==="lq"){startQuiz("les",el.dataset.b);return}
+  if(a==="chal"){startQuiz("per",el.dataset.p);return}
+  if(a==="ans"){answer(+el.dataset.o);return}
+  if(a==="nextq"){nextQ();return}
+  if(a==="qexit"){const Z=V.quiz;V.quiz=null;V.busy=false;if(Z&&Z.kind==="les")go({view:"les",bid:Z.id});else go({view:"per",pid:Z?Z.id:V.pid});return}
+  if(a==="cont"){const p=curPer();if(!p){go({view:"hall"});return}const b=p.bai.find(x=>!lesDone(x));if(b&&unlocked(p))go({view:"les",bid:b.id,pid:p.id});else go({view:"per",pid:p.id});return}
+  if(a==="hall"){go({view:"hall"});return}
+  if(a==="rules"){go({view:"rules"});return}
+});
+
+/* ---------- Khởi động: tải nội dung (no-cache để luôn có bài mới nhất) ---------- */
+async function boot(){
+  try{if(!window.LS_DATA){const r=await fetch("lichsu-data.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
+  if(!window.LS_DATA){$("#app").innerHTML='<div class="card">Chưa tải được bài học. Kiểm tra mạng rồi mở lại nhé.</div>';return}
+  prep();render();
+  if(BK&&BK.ready){try{await BK.ready}catch(e){}}
+  initSync();payAll()}
+boot();
+window.LS_APP={S:()=>S,V,payAll,LS_RW,lsEarned};   // để thử nghiệm
+})();
+</script>
+</body>
+</html>
