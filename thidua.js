@@ -556,6 +556,73 @@
     if (!L.length) return 'Chào ' + nm + '. Hôm nay con đã làm xong hết nhiệm vụ rồi. Giỏi quá!';
     return 'Chào ' + nm + '. Hôm nay con còn ' + L.length + ' việc: ' + L.map(function (x) { return x.t.replace('/', ' và '); }).join('. ') + '.';
   }
+  /* ---------- 🎁 Quà hôm nay (07/12/2026, bố mẹ chọn phương án D, làm trên bản thử trước) ----------
+     Nút trên trang của bé mở danh sách việc có thưởng; bấm việc nào thì vào thẳng việc đó (index.html → goGift).
+     Chỉ HIỂN THỊ các mức thưởng đang có, không đổi con số: STAR trong tuvung.html, RULES / ITMC / TN trong bank.js,
+     XU ở trên, FIGHT / TDC trong nuoithu.html. Đổi luật ở các chỗ đó thì sửa lại chữ ở đây cho khớp. */
+  function gifts(kid) {
+    var t = today(), fam = famOf(kid), L = tasks(kid), app = appOf(kid), B = window.BANK || {}, R = (B.RULES && B.RULES[kid]) || null, g = D.goal[kid];
+    var S = function (v) { return fam ? { v: v, u: '⭐' } : null; }, X = function (v) { return { v: v, u: '🪙', c: 'xu' }; };
+    var nw = L[0], rv = L[1], pr = L[2], ls = L[3], sb = app ? L[4] : null, ch = L[L.length - 1];
+    var en4 = [nw, rv, pr, ls].every(function (x) { return x.n >= x.of; });
+    var rs = R && R.round ? R.round.steps.map(function (x) { return x[1]; }) : [2, 1];
+    function row(o) { o.pills = (o.pills || []).filter(Boolean); o.ok = o.of ? o.n >= o.of : !!o.ok; return o; }
+    var main = [
+      row({ ic: '📘', t: nw.t, n: nw.n, of: nw.of, pills: [S('+2'), X('+' + XU.good)], note: nw.sub || 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#nGo', click: 1 } }),
+      row({ ic: '🔁', t: 'Ôn tập từ cũ', n: rv.n, of: 1, pills: [S('+1…+2'), X('+' + XU.en)], note: (fam ? 'Ôn xong +1 ⭐, đúng ngay từ 90% thêm +1 ⭐. ' : '') + 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#rGo', click: 1 } }),
+      row({ ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +5 mỗi bài'), X('+' + XU.good)], note: (fam ? 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +3 ⭐, 49–50 +5 ⭐. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
+      row({ ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+2…+4'), X('+' + XU.good)], note: (fam ? 'Đúng 80–90% +2 ⭐, từ 91% +4 ⭐. ' : '') + 'Con chọn dạng bài nghe mình thích nhé', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
+    ];
+    if (sb) main.push(row({ ic: sb.ic, t: sb.t, n: sb.n, of: sb.of, pills: [X('+' + XU.sub), S('+' + Math.min.apply(null, rs) + '…+' + Math.max.apply(null, rs) + ' mỗi bài')],
+      note: 'Đủ ' + g + ' câu hôm nay: +' + XU.sub + ' 🪙. ' + (fam ? 'Mỗi bài 10 câu đúng từ 90% +1 ⭐, đúng hết +2 ⭐ (tối đa ' + (R && R.round ? R.round.cap : 4) + ' bài). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodSub + ' bài), lần đầu làm tốt một bài thêm +' + XU.first + ' 🪙', app: app }));
+    main.push(row({ ic: '🎁', t: 'Mở rương báu', ok: ch.n >= ch.of, lock: !en4 && !(ch.n >= ch.of), pills: [S('+5…+10'), X('+' + XU.chest[0] + '…+' + XU.chest[1])], note: ch.n >= ch.of ? 'Con đã mở rương hôm nay rồi' : en4 ? 'Rương đã mở được, vào lấy quà nào!' : 'Làm xong 4 việc tiếng Anh ở trên là mở được rương, mở luôn 🐾 Nuôi thú', app: 'tuvung', jump: { sel: '#chestGo', click: 1, card: '.chestcard' } }));
+    var extra = [];
+    if (B.TN && B.TN.kids.indexOf(kid) >= 0) { var tx = tnXu(kid, t), cap = B.TN.cap;
+      extra.push(row({ ic: '⚡', t: kid === 'thanhnghi' ? 'Tính nhanh' : app === 'lop1' ? 'Cộng trừ nhanh' : app === 'lop2' ? 'Cộng trừ nhanh, bảng cửu chương' : 'Tính nhanh, bảng cửu chương', ok: tx >= cap, prog: tx + '/' + cap + ' 🪙',
+        pills: [X('tới +' + cap), R && R.drill ? S('kỉ lục +' + R.drill.v) : null], note: 'Lượt làm tốt +' + B.TN.good + ', rất tốt +' + B.TN.great + ', phá kỉ lục +' + B.TN.rec + ' 🪙 (tối đa ' + cap + ' 🪙 mỗi ngày). Thuộc chắc một bảng nhân hoặc bảng chia, vượt một mức: +' + B.TN.table + ' 🪙',
+        app: kid === 'thanhnghi' ? 'tinhnhanh' : app, jump: kid === 'thanhnghi' ? null : { sel: '.tool-card', text: 'nhanh|cửu chương' } })); }
+    var lx = lsXu(kid, t);
+    extra.push(row({ ic: '📜', t: 'Lịch sử Việt Nam', prog: lx ? '+' + lx + ' 🪙' : '', pills: [X('+5 mỗi bài')], note: 'Huy chương mỗi thời kỳ: Đồng +20, Bạc +15, Vàng +15 🪙 và 2 mảnh rèn; cứ 10 bài có rương đồ', app: 'lichsu' }));
+    if (kid === 'anhphong' && B.ITMC && t <= B.ITMC.end) { var ix = itmcXu(kid, t);
+      extra.push(row({ ic: '🏅', t: 'Luyện thi Toán ITMC', prog: ix ? '+' + ix + ' 🪙' : '', pills: [S('tới +2 mỗi lượt'), X('+' + B.ITMC.xu.ir)], note: 'Luyện 10 câu: đúng 9 câu +1 ⭐, đúng hết +2 ⭐, kèm +' + B.ITMC.xu.ir + ' 🪙 (tối đa 4 lượt). Thi thử: tới +5 ⭐ và +' + B.ITMC.xu.it + ' 🪙. Xong lộ trình hôm nay: +2 ⭐ +' + B.ITMC.xu.ip + ' 🪙', app: 'itmc' })); }
+    extra.push(row({ ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !en4, pills: [X('+1…+3 mỗi trận thắng')], note: (en4 ? '' : 'Mở khi xong 4 việc tiếng Anh. ') + '5 trận mỗi ngày: thắng thú của bạn +2 🪙 (thú cấp cao hơn +3), thắng quái +1 🪙. Thủ thành 2 lượt, mỗi lượt tới +3 🪙', app: 'thu' }));
+    var st = 0; try { var o = B.todayBySrc(kid); Object.keys(o).forEach(function (k) { if (o[k] > 0) st += o[k]; }); } catch (e) { }
+    var left = main.filter(function (x) { return !x.ok; }).length;
+    return { fam: fam, main: main, extra: extra, star: st, xu: xpToday(kid), pts: dayPts(kid, t).t, left: left };
+  }
+  var GIFT_CSS = '.gf-sh{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));animation:gfIn .18s ease-out}' +
+    '.gf-p{background:#fff;border-radius:26px;width:min(680px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(15,23,42,.35);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.3}' +
+    '.gf-h{display:flex;align-items:flex-start;gap:12px}.gf-h h3{margin:0;font-size:24px}.gf-h p{margin:4px 0 0;color:#475569;font-size:16px}.gf-x{margin-left:auto;flex:none;width:48px;height:48px;border-radius:14px;border:2px solid #E2E8F0;background:#fff;font-size:22px;cursor:pointer;touch-action:manipulation}' +
+    '.gf-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.gf-box.b2{grid-template-columns:repeat(2,1fr)}.gf-box div{background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:10px 6px;text-align:center}.gf-box b{display:block;font-size:26px}.gf-box small{font-size:13px;color:#64748B;font-weight:700}' +
+    '.gf-sec{font-size:14px;font-weight:900;color:#9A3412;margin:14px 2px 6px;letter-spacing:.03em}' +
+    '.gf-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #E2E8F0;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit;min-height:64px;touch-action:manipulation;box-shadow:0 3px 0 #E2E8F0}' +
+    '.gf-it:active{transform:translateY(2px);box-shadow:0 1px 0 #E2E8F0}.gf-it .ic{font-size:28px;flex:none;width:36px;text-align:center}.gf-it .tx{flex:1;min-width:0}.gf-it .tx b{font-size:18px;display:block}.gf-it .tx small{display:block;font-size:13.5px;color:#64748B;margin-top:3px}' +
+    '.gf-it .rw{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.gf-pl{font-size:13.5px;font-weight:800;border-radius:99px;padding:3px 10px;background:#FEF9C3;color:#A16207;border:1px solid #FDE047;white-space:nowrap}.gf-pl.xu{background:#FFF7ED;color:#C2410C;border-color:#FDBA74}' +
+    '.gf-it .go{flex:none;font-weight:800;font-size:15px;color:#fff;background:#EA580C;border-radius:12px;padding:9px 12px;white-space:nowrap}.gf-it .pg{flex:none;font-weight:800;color:#64748B;font-size:15px}' +
+    '.gf-it.ok{background:#F0FDF4;border-color:#86EFAC;box-shadow:0 3px 0 #BBF7D0}.gf-it.ok .tx b{color:#15803D}.gf-it.ok .gf-pl{opacity:.6}.gf-it.ok .go{background:#22C55E}' +
+    '.gf-it.lock{background:#F8FAFC}.gf-it.lock .go{background:#94A3B8}.gf-ft{text-align:center;color:#64748B;font-size:13.5px;margin-top:8px}' +
+    '@keyframes gfIn{from{opacity:0}to{opacity:1}}@media (max-width:520px){.gf-sh{align-items:flex-end;padding:0}.gf-p{border-radius:24px 24px 0 0;max-height:92vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.gf-it .go{display:none}.gf-box b{font-size:22px}}';
+  function giftsHtml(kid) {
+    var G = gifts(kid), i = 0;
+    if (!document.getElementById('gfCss')) { var s = document.createElement('style'); s.id = 'gfCss'; s.textContent = GIFT_CSS; document.head.appendChild(s); }
+    function pills(x) { return x.pills.length ? '<span class="rw">' + x.pills.map(function (p) { return '<span class="gf-pl' + (p.c ? ' ' + p.c : '') + '">' + p.v + ' ' + p.u + '</span>'; }).join('') + '</span>' : ''; }
+    function it(x) {
+      var r = '<button type="button" class="gf-it' + (x.ok ? ' ok' : '') + (x.lock ? ' lock' : '') + '" data-gi="' + (i++) + '"><span class="ic">' + (x.ok ? '✅' : x.lock ? '🔒' : x.ic) + '</span><span class="tx"><b>' + esc(x.t) + '</b>' + pills(x) + '<small>' + esc(x.note || '') + '</small></span>' +
+        (x.of > 1 ? '<span class="pg">' + Math.min(x.n, x.of) + '/' + x.of + '</span>' : x.prog ? '<span class="pg">' + x.prog + '</span>' : '') +
+        '<span class="go">' + (x.ok ? 'Xem' : x.lock ? 'Xem' : 'Làm →') + '</span></button>';
+      return r;
+    }
+    var all = G.main.concat(G.extra);
+    var h = '<div class="gf-p" role="dialog" aria-label="Quà hôm nay"><div class="gf-h"><div><h3>🎁 Quà hôm nay</h3><p>' +
+      (G.left ? 'Còn <b>' + G.left + ' việc chính</b> đang chờ quà. Bấm vào việc nào là làm ngay việc đó nhé!' : 'Con đã xong hết việc chính rồi, giỏi quá! 🎉 Vẫn còn việc thêm có quà bên dưới.') + '</p></div>' +
+      '<button type="button" class="gf-x" data-gx aria-label="Đóng">✕</button></div>' +
+      '<div class="gf-box' + (G.fam ? '' : ' b2') + '">' + (G.fam ? '<div><b style="color:#A16207">' + G.star + ' ⭐</b><small>sao hôm nay</small></div>' : '') +
+      '<div><b style="color:#C2410C">' + G.xu + ' 🪙</b><small>xu hôm nay</small></div><div><b style="color:#7E22CE">' + G.pts + '/15 🏆</b><small>điểm đấu trường</small></div></div>' +
+      '<div class="gf-sec">VIỆC CHÍNH MỖI NGÀY</div>' + G.main.map(it).join('') +
+      '<div class="gf-sec">VIỆC THÊM (KHÔNG BẮT BUỘC, VẪN CÓ QUÀ)</div>' + G.extra.map(it).join('') +
+      '<div class="gf-ft">Sao và xu tự cộng khi con làm xong. Chăm chỉ mỗi ngày để giữ chuỗi 🔥 nhé!</div></div>';
+    return { html: h, rows: all, left: G.left };
+  }
   function say(text) {
     try {
       var ss = window.speechSynthesis; if (!ss) return; ss.cancel();
@@ -780,7 +847,7 @@
 
   window.THIDUA = {
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
-    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
+    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
     streak: streak, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }
