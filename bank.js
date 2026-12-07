@@ -312,10 +312,22 @@
     try { if (T && T.SPECIES && T.spOf) { var sp = T.SPECIES[T.spOf(kid)]; if (sp && sp.e) return sp.e; } } catch (x) { }
     return k ? k.av : '';
   };
+  /* 👑 viền Quán Quân Tuần (bố mẹ chốt 07/12/2026): chỉ bạn hạng 1 đấu trường tuần vừa chốt được đeo trong tuần này.
+     Trả về true / false; null khi chưa có dữ liệu thi đua hoặc tuần trước chưa chốt (giữ nguyên như đã lưu). */
+  B.weekChamp = function (kid) {
+    try {
+      var T = window.THIDUA, D = T && T.data && T.data(); if (!D || !D.lg || !T.monday || !T.rankChests) return null;
+      var d = new Date(T.monday() + 'T00:00:00'); d.setDate(d.getDate() - 7); var w = ymd(d.getTime());
+      if (!D.lg[w]) return null;
+      return T.rankChests(kid).some(function (x) { return x.wk === w && x.r === 1; });
+    } catch (x) { return null; }
+  };
   B.nameplate = function (kid, size, data, opt) {
     npCss(); opt = opt || {};
     var k = B.kid(kid), name = k ? k.name : '', t = data || B.title(kid), sh = t && t.show || {};
     var f = typeof sh.f === 'string' && /^x[a-z0-9]{1,4}$/.test(sh.f) ? sh.f : (+sh.f || 1), te = sh.e || '', tn = sh.n || '', bd = (sh.b || []).join('');
+    /* sang tuần mới mà không còn hạng 1 thì tự bỏ viền Quán Quân, về khung cấp cao nhất của bé; giành lại hạng 1 thì viền tự quay lại (nếu bé vẫn đang chọn) */
+    if (t && t.rank) { var qq = (f === 'xqq' || (t && t.sel && t.sel.f === 'xqq')) ? B.weekChamp(kid) : null; if (f === 'xqq' && qq === false) f = Math.max(1, Math.min(12, +t.rank || 1)); else if (f !== 'xqq' && qq === true) f = 'xqq'; }
     var img = f === 11 || f === 12 || /^x(bt|ct|vr|cp|kl|kg|gs|te)$/.test(f);   // khung bằng ảnh
     /* ✨ thú Thức tỉnh ★5: khung tên Thức tỉnh riêng, đè lên khung danh hiệu (02/12/2026); bé chọn viền đặc biệt hoặc khung cấp 11, 12 thì giữ khung đã chọn */
     var aw5 = false; if (typeof f === 'number' && f < 11) try { aw5 = !!(window.THIDUA && THIDUA.awake && THIDUA.awake(kid) >= 5); } catch (x) { }
