@@ -193,10 +193,10 @@ h2{font-size:19px;margin:24px 2px 10px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=92"></script>
-<script src="bank.js?v=92"></script>
-<script src="thidua.js?v=92"></script>
-<script src="monhoc.js?v=92"></script>
+<script src="claude-shim.js?v=93"></script>
+<script src="bank.js?v=93"></script>
+<script src="thidua.js?v=93"></script>
+<script src="monhoc.js?v=93"></script>
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -540,11 +540,11 @@ function renderKid(){
   $('pAv').innerHTML=T&&T.pet(CUR)?T.petScene(CUR,150):'<span style="font-size:80px">'+BANK.avOf(k.id)+'</span>';$('pAv').style.cursor='pointer';$('pAv').title='Vào chuồng nuôi thú';$('pAv').onclick=function(){go('thu')};
   $('pHi').innerHTML=BANK.nameplate(CUR,'L');$('pGr').textContent='· '+k.grade;
   $('pPetLine').innerHTML=has?T.petLine(CUR):'';
-  var tdS=Object.keys(td).reduce(function(a,s){return a+(td[s]>0?td[s]:0)},0),stk=has?T.streak(CUR):null,shN=has?T.shieldHave(CUR):0,wp=has?T.weekPts(CUR):null;
+  var tdS=Object.keys(td).reduce(function(a,s){return a+(td[s]>0?td[s]:0)},0),stk=has?T.streak(CUR):null,shG=has&&T.shieldGap?T.shieldGap(CUR):0,shN=has?Math.max(0,T.shieldHave(CUR)-shG):0,wp=has?T.weekPts(CUR):null;
   var fam=BANK.fam(CUR);
   $('pBig3').className='b3'+(fam?' b4':'');
   $('pBig3').innerHTML=(fam?'<div class="b3i'+(tot<0?' neg':'')+'" id="pBal"><span class="e">⭐</span><b>'+tot+'</b><small>sao thưởng</small><i>'+(tdS?'hôm nay +'+tdS:'')+'</i></div><div class="b3i"><span class="e">🪙</span><b>'+xuOf(CUR)+'</b><small>xu nuôi thú</small><i></i></div>':'<div class="b3i" id="pBal"><span class="e">🪙</span><b>'+xuOf(CUR)+'</b><small>xu nuôi thú</small><i></i></div>')+
-    '<div class="b3i"><span class="e">🔥</span><b>'+(stk==null?'…':stk)+'</b><small>ngày liên tiếp</small><i>'+(shN?'🛡️ '+shN+' khiên':'')+'</i></div>'+
+    '<div class="b3i"><span class="e">🔥</span><b>'+(stk==null?'…':stk)+'</b><small>ngày liên tiếp</small><i>'+(shG?'🛡️ khiên giữ chuỗi':shN?'🛡️ '+shN+' khiên':'')+'</i></div>'+
     '<div class="b3i"><span class="e">🏆</span><b>'+(wp==null?'…':wp)+'</b><small>điểm tuần /105</small><i>'+(has?T.leadTxt(CUR):'')+'</i></div>';
   var sub=APPS[k.app];
   $('pTiles').innerHTML=[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',itmcTile()]]:[]).concat([['lichsu',APPS.lichsu]]).map(function(x){return '<button class="tile'+(x[0]==='itmc'||x[0]==='lichsu'?' wide':'')+'" data-app="'+x[0]+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+x[1].t+'</span><span class="s">'+x[1].s+'</span><span class="go">Vào học →</span></button>'}).join('');

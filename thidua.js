@@ -702,9 +702,18 @@
   }
 
   /* ---------- chuỗi ngày học (tính cả ngày đã dùng khiên) ---------- */
-  function streak(kid) {
+  /* số khiên sắp dùng: sáng sau ngày lỡ nghỉ, khiên chỉ được ghi khi bé mở Từ vựng; trang chính tính trước để không hiện 🔥0 */
+  function shieldGap(kid) {
     if (!D) return 0; var vd = D.vd[kid] || {}, u = (D.sh[kid] && D.sh[kid].used) || {};
-    var ok = function (d) { return dayDone(vd[d]) || !!u[d]; }, d = today(), n = 0;
+    var ok = function (d) { return dayDone(vd[d]) || !!u[d]; }, t = today(), y = addD(t, -1);
+    if (ok(y)) return 0;
+    var gap = [y], d = addD(t, -2);
+    while (!ok(d) && gap.length < SHIELD_MAX) { gap.push(d); d = addD(d, -1); }
+    return ok(d) && shieldHave(kid) >= gap.length ? gap.length : 0;
+  }
+  function streak(kid) {
+    if (!D) return 0; var vd = D.vd[kid] || {}, u = (D.sh[kid] && D.sh[kid].used) || {}, g = shieldGap(kid), t0 = today();
+    var ok = function (d) { return dayDone(vd[d]) || !!u[d] || (g && d < t0 && d >= addD(t0, -g)); }, d = today(), n = 0;
     if (!ok(d)) d = addD(d, -1);
     while (ok(d) && n < 3650) { n++; d = addD(d, -1); }
     return n;
@@ -849,7 +858,7 @@
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
     chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
-    streak: streak, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
+    streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }
   };
 })();

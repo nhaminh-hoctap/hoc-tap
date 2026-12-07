@@ -792,6 +792,10 @@ function foodPrice(){var p=pet();return p&&p.i>=CFG.fromN7?CFG.priceN7:CFG.price
 function buyXu(k){k='n';var price=foodPrice();
   if(xuNow()<price){dlg('Con chưa đủ xu. Học bài để có thêm xu nhé! 💪',[['Đồng ý',null,'ok']]);return}
   S.xuSpent+=price;S.inv[k]=(S.inv[k]||0)+1;nk('mua','Mua 1 phần ăn (−'+price+' 🪙)');save();snd('buy');render();say('Có thêm 1 phần ăn rồi! Cho tớ ăn nhé 🥰')}
+/* bảng báo quà phụ (mảnh rèn…): chờ bảng đang mở (rương quà, bảng khác) đóng hết rồi mới hiện, lần lượt từng bảng (sửa 08/12/2026: không còn chồng nhau) */
+var DLQ=[],DLT=0;
+function dlgLater(html,btns){DLQ.push([html,btns]);if(!DLT)DLT=setTimeout(dlgNext,900)}
+function dlgNext(){DLT=0;if(!DLQ.length)return;if(document.querySelector('.nt-dlg')){DLT=setTimeout(dlgNext,400);return}var x=DLQ.shift();dlg(x[0],x[1]);if(DLQ.length)DLT=setTimeout(dlgNext,400)}
 function dlg(html,btns){var w=document.createElement('div');w.className='nt-dlg';w.innerHTML='<div>'+html+'<div class="row2">'+btns.map(function(b,i){return '<button class="nt-btn '+(b[2]||'')+'" data-i="'+i+'">'+b[0]+'</button>'}).join('')+'</div></div>';
   document.body.appendChild(w);w.querySelectorAll('button').forEach(function(x){x.onclick=function(){w.remove();var f=btns[+x.dataset.i][1];if(f)f()}})}
 
@@ -1205,12 +1209,12 @@ function rankDrops(){var got=[];try{var L=T&&T.rankChests?T.rankChests(KID):[],r
   if(got.length)save()}catch(e){}rankShards();return got}
 /* 🔩 lên cấp danh hiệu 8–12: mỗi cấp +2 mảnh rèn (bố mẹ chốt 02/12/2026); S.rkSh = cấp cao nhất đã thưởng */
 function rankShards(){try{var r=Math.min(12,rank()),had=Math.max(7,+S.rkSh||0);if(r<=had)return;var n=(r-had)*2;bagOf(S).shard+=n;S.rkSh=r;save();
-  nk('do','🔩 Lên cấp danh hiệu '+r+': +'+n+' mảnh rèn');setTimeout(function(){dlg('<div class="big">🔩</div>Con đã lên <b>cấp danh hiệu '+r+'</b>!<br>Thưởng <b>+'+n+' mảnh rèn</b> để rèn đồ cho thú.',[['Tuyệt quá!',null,'ok']])},900)}catch(e){}}
+  nk('do','🔩 Lên cấp danh hiệu '+r+': +'+n+' mảnh rèn');dlgLater('<div class="big">🔩</div>Con đã lên <b>cấp danh hiệu '+r+'</b>!<br>Thưởng <b>+'+n+' mảnh rèn</b> để rèn đồ cho thú.',[['Tuyệt quá!',null,'ok']])}catch(e){}}
 /* 📜 rương Lịch sử Việt Nam (lichsu.html): dòng BANK src 'ls', k 'lsr<thấp nhất><cao nhất>' (0 = không chặn trên); mỗi key mở một lần (S.lsGot) */
 function lsDrops(){var got=[],sh=0;try{var gt=S.lsGot||(S.lsGot={});(B&&B.extList?B.extList(KID):[]).forEach(function(e){if(!e||e.src!=='ls'||!e.key||gt[e.key])return;
   var s=/^lsm(\d+)$/.exec(e.k||'');if(s){gt[e.key]=1;sh+=+s[1];return}   // 🔩 mảnh rèn khi đạt huy chương Vàng (bố mẹ đổi 07/12/2026)
   var m=/^lsr(\d)(\d)$/.exec(e.k||'');if(!m)return;gt[e.key]=1;got.push(giveItem(rollItem(KID+'|'+e.key,+m[1],+m[2]),'ls'))});
-  if(sh){bagOf(S).shard+=sh;nk('do','🔩 Lịch sử: huy chương Vàng +'+sh+' mảnh rèn');setTimeout(function(){dlg('<div class="big">🔩</div>Con đạt <b>huy chương Vàng Lịch sử</b>!<br>Thưởng <b>+'+sh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])},900)}
+  if(sh){bagOf(S).shard+=sh;nk('do','🔩 Lịch sử: huy chương Vàng +'+sh+' mảnh rèn');dlgLater('<div class="big">🔩</div>Con đạt <b>huy chương Vàng Lịch sử</b>!<br>Thưởng <b>+'+sh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
   if(got.length||sh)save()}catch(e){}return got}
 function checkDrops(){bagOf(S);if(!S.sp)return[];var E=learnEvents();
   if(S.dropT==null){S.dropT=E.length?E[E.length-1].t:Date.now();S.dropK=E.filter(function(e){return e.t===S.dropT}).map(function(e){return e.key});S.pity=0;S.dropDay={};save();return rankDrops().concat(lsDrops(),giftDrops())}   // lần đầu mở: chỉ tính các bài từ nay về sau
@@ -1572,7 +1576,8 @@ function tdMapIdx(){var d=new Date(),n=Math.floor((d.getTime()-d.getTimezoneOffs
 function srcOf(e){var m=/src="([^"]+)"/.exec(PIC(e));return m?m[1]:''}
 var TDI={},TD=null;
 function tdImg(k,src){if(!src)return null;if(!TDI[k]){var im=new Image();im.src=src;TDI[k]=im}var x=TDI[k];return x.complete&&x.naturalWidth?x:null}
-function renderTD(){var p=pet(),w=tdWhy(),st=p&&p.i>=1?myStats():null,K=KIND[S.sp]||KIND.quai,mi=tdMapIdx(),M=TDC.maps[mi],ranged=S.sp==='dragon'||S.sp==='phoenix';
+function renderTD(){document.querySelectorAll('#tdWrap .td-end').forEach(function(e){e.remove()});   /* sửa: bảng kết quả lượt trước không còn che lượt mới */
+var p=pet(),w=tdWhy(),st=p&&p.i>=1?myStats():null,K=KIND[S.sp]||KIND.quai,mi=tdMapIdx(),M=TDC.maps[mi],ranged=S.sp==='dragon'||S.sp==='phoenix';
   $('tdPlay').classList.add('hide');$('tdIntro').classList.remove('hide');
   $('tdIntro').innerHTML='<div class="nt-pinfo'+(w?'':' ok')+'">'+(w||'🏰 Hôm nay con còn <b>'+tdLeft()+'/'+TDC.perDay+'</b> lượt giữ thành. Bản đồ lượt này: <b>'+esc(M.n)+'</b>.')+'</div>'+
     '<div class="td-in"><div class="card td-hero" style="margin-top:0">'+(st?'<div class="td-hp">'+PIC(p.e)+'</div><div><div class="nt-name">'+esc(S.name||p.name)+'</div><div class="nt-lv">Tướng giữ thành · '+(ranged?'đánh xa, chặn 1 quái':S.sp==='dino'?'đánh gần, chặn 3 quái':'đánh gần, chặn 2 quái')+'</div>'+
@@ -1586,7 +1591,7 @@ function renderTD(){var p=pet(),w=tdWhy(),st=p&&p.i>=1?myStats():null,K=KIND[S.s
       '<p class="mu" style="margin:8px 0 0">Mỗi ngày '+TDC.perDay+' lượt'+(TDC.needMission?' (học xong bài tiếng Anh hôm nay mới chơi)':'')+'. Bắt đầu đợt quái đầu tiên là tính một lượt, thoát giữa chừng vẫn mất lượt đó.</p></div></div>'+
     '<button class="nt-btn td-go" id="tdGo"'+(w?' disabled':'')+'>▶ Vào trận</button>';
   $('tdGo').onclick=function(){if(!tdWhy())tdStart()}}
-function tdStart(){var p=pet(),st=myStats(),mi=tdMapIdx();TD={P:[],lg:null,shk:0,G:tdNew(st,S.sp,SMALL,mi),spd:1,pause:false,last:0,sel:null,id:Math.random(),used:false,flag:null,done:false};
+function tdStart(){document.querySelectorAll('#tdWrap .td-end').forEach(function(e){e.remove()});var p=pet(),st=myStats(),mi=tdMapIdx();TD={P:[],lg:null,shk:0,G:tdNew(st,S.sp,SMALL,mi),spd:1,pause:false,last:0,sel:null,id:Math.random(),used:false,flag:null,done:false};
   var G=TD.G,M=G.M;TD.pet=srcOf(p.e);TD.deco=tdDeco(G);
   $('tdIntro').classList.add('hide');$('tdPlay').classList.remove('hide');$('tdPop').classList.add('hide');
   $('tdHead').innerHTML='🏰 Thủ thành · '+esc(M.n);

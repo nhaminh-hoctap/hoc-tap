@@ -768,8 +768,8 @@ function renderHome(){
   $('tabs').innerHTML=KIDS.map((k,i)=>{const b=starsOf(k).bal;return `<button class="tab ${i===KI?'on':''}" data-i="${i}"><span class="tname">${esc(k.name)}<span class="kstar ${b<0?'neg':''}">⭐ ${b}</span></span><small>${esc(k.note)}</small></button>`}).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{KI=+b.dataset.i;saveSettings();renderHome()});
   const L=learned(kd),N=kd.words.length;
-  $('sStreak').textContent=`🔥 ${streakOf(kd)} ngày liên tiếp`+(shieldHave(kd)?` · 🛡️×${shieldHave(kd)}`:'');
-  renderChest(kd);if(!PORTAL_PARENT())loadLeague().then(()=>{if(kid()!==kd)return;applyShields(kd);$('sStreak').textContent=`🔥 ${streakOf(kd)} ngày liên tiếp`+(shieldHave(kd)?` · 🛡️×${shieldHave(kd)}`:'')});
+  $('sStreak').textContent=streakTxt(kd);
+  renderChest(kd);if(!PORTAL_PARENT())loadLeague().then(()=>{if(kid()!==kd)return;applyShields(kd);$('sStreak').textContent=streakTxt(kd)});
   $('sLearned').textContent=`Đã học ${L}/${N} từ`;
   $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3).length} từ`;$('sBar').style.width=(L/N*100).toFixed(1)+'%';
   const days=logOf(kd).days,shu=shUsed(kd);let dots='';for(let i=6;i>=0;i--){const dd=addDays(today(),-i),r=days[dd];dots+=`<i class="${dayDone(r)?'on':shu[dd]?'sh':(r&&(r.newDone||r.reviewDone))?'half':''}" title="${dd}${shu[dd]?' · khiên giữ chuỗi':''}"></i>`}$('sDots').innerHTML=dots;
@@ -2182,7 +2182,8 @@ function medal(b,big){const t=TIER[b.t];const lock=!b.ok;
   return `<div class="medal ${t.c} ${lock?'lock':''} ${big?'big':''}"><div class="ring"><div class="core">${lock&&b.secret?'❓':b.e}</div></div><div class="rib"></div></div>`}
 // kiểm tra & trao huy hiệu mới
 let BQ=[];
-function checkBadges(kd,silent){
+function checkBadges(kd,silent){if(!kd||!canDecorate0(kd))return; // sửa: chỉ xét, chúc mừng huy chương của đúng bạn đang mở (máy mới / máy dùng chung từng hiện nhầm huy chương Anh Phong)
+
   const a=store.get('vocab_badges_v1',{}),got=a[kd.id]||(a[kd.id]={}),first=!got._i;
   const mhOn=!!(window.MONHOC&&MONHOC.ready(kd.id)),mh0=mhOn&&!got._mh,isMH=b=>/^m[tv]_/.test(b.id);
   const news=[];badgeDefs(kd).forEach(b=>{if(isMH(b)&&!mhOn)return;if(b.ok&&!got[b.id]){got[b.id]=today();news.push(b)}});
@@ -2400,6 +2401,13 @@ function shieldHave(kd){const ev=[];
   Object.keys(LEAGUE.docs).forEach(w=>{if((LEAGUE.docs[w].sh||[]).includes(kd.id))ev.push([addDays(w,7),0])});
   const u=shUsed(kd);Object.keys(u).forEach(d=>ev.push([String(u[d]).length===10?u[d]:d,1]));
   ev.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);let h=0;ev.forEach(e=>{h=e[1]?Math.max(0,h-1):Math.min(SHIELD_MAX,h+1)});return h}
+function shieldGap(kd){ // khiên sắp dùng (chưa ghi): để chuỗi 🔥 không hiện 0 trước khi khiên kịp ghi
+  const days=logOf(kd).days,u=shUsed(kd),t=today(),ok=d=>dayDone(days[d])||!!u[d],y=addDays(t,-1);if(ok(y))return 0;
+  const gap=[y];let d=addDays(t,-2);while(!ok(d)&&gap.length<SHIELD_MAX){gap.push(d);d=addDays(d,-1)}
+  return ok(d)&&shieldHave(kd)>=gap.length?gap.length:0}
+function streakTxt(kd){const g=shieldGap(kd);let n=streakOf(kd);
+  if(g){const days=logOf(kd).days,u=shUsed(kd),t=today(),ok=d=>dayDone(days[d])||!!u[d]||(d<t&&d>=addDays(t,-g));let d=t;n=0;if(!ok(d))d=addDays(d,-1);while(ok(d)){n++;d=addDays(d,-1)}}
+  const h=shieldHave(kd)-g;return `🔥 ${n} ngày liên tiếp`+(h>0?` · 🛡️×${h}`:'')}
 function applyShields(kd){
   if(!LEAGUE.at||!syncLoaded||SYNC.hold)return; // chỉ dùng khiên khi đã chắc dữ liệu mới nhất
   const days=logOf(kd).days,u=shUsed(kd),t=today(),ok=d=>dayDone(days[d])||!!u[d];
