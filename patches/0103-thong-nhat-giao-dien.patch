@@ -1,0 +1,477 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 674c402..c9ffdbf 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 08/12 | 0103 | Bố mẹ chọn phương án A **"Khung chung, màu riêng"** thống nhất giao diện các môn (không đổi luật sao, xu): một bộ phông Baloo 2 (tiêu đề) + Nunito (chữ) cho mọi trang (bỏ Lexend, Mali, chữ hệ thống; giữ chữ viết tay trong bài lớp 2); tên ngắn trên thanh đầu (`APPS.bt`); khung chung `HN_CSS` trong index.html (khối "Hôm nay" `.hn`, nút to `.hn-go` ▶ Học tiếp / ⏯ Làm tiếp, bước `.hn-st`, hàng nút cuối `.hn-ft`, màu môn `--hc`) dùng ở Tiếng Anh, ITMC, Lịch sử; lớp 1–7 thêm nhãn "Hôm nay · n/20 câu". ITMC trong Góc học tập: bỏ thanh tiêu đề thứ hai ở màn chính (Giấy nháp, Tiến độ xuống cuối màn), nền tím nhạt không chấm, không tự chuyển nền tối, chữ phụ ≥15px. "ⓘ Cách nhận sao/Xem giải thích" → "ⓘ Cách nhận quà". |
+ | 08/12 | 0102 | 🎁 Quà hôm nay: trong mỗi nhóm (việc chính, việc thêm) việc chưa xong lên trên, việc đang khoá ở giữa, việc đã xong xuống dưới (`giftsHtml` trong thidua.js). Bố mẹ yêu cầu. |
+ | 08/12 | 0101 | Bố mẹ chọn phương án A cho màn chính **Học tiếng Anh** (gọn, không đổi luật sao, xu): thẻ to "Việc tiếp theo · k/4" (việc đầu tiên chưa xong trong 4 việc của rương báu, bấm là vào bài; xong 4 việc thì Mở rương, rồi Luyện thêm); 4 việc thành 4 dòng gọn mỗi dòng một nút; Luyện nghe bấm Dễ / Khó là vào bài luôn; rương báu một dòng; chữ giải thích, chọn số từ mỗi ngày, Lịch sử vào nút ⓘ Xem giải thích / 📜 Lịch sử bài làm cuối trang (`renderNext`, lớp `#home.cmp`, `.xd`). Màn bố mẹ giữ như cũ. Nhiệm vụ 🎧 nay chỉ sáng dòng Luyện nghe. |
+diff --git a/index.html b/index.html
+index adc544a..057baea 100644
+--- a/index.html
++++ b/index.html
+@@ -15,5 +15,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ :root{--ink:#1E293B;--ink2:#64748B;--line:#E2E8F0;--kid:#EA580C;--soft:#FFF7ED;--gold:#B45309}
+ *{box-sizing:border-box}
+-html,body{margin:0;background:var(--soft);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
++html,body{margin:0;background:var(--soft);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+ body{min-height:100vh;transition:background .2s}
+ /* phông nền đã chọn trong 🐾 Nuôi thú hiện làm nền trang của bạn (chưa chọn thì nền mặc định) */
+@@ -224,8 +224,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=104"></script>
+-<script src="bank.js?v=104"></script>
+-<script src="thidua.js?v=104"></script>
+-<script src="monhoc.js?v=104"></script>
++<script src="claude-shim.js?v=105"></script>
++<script src="bank.js?v=105"></script>
++<script src="thidua.js?v=105"></script>
++<script src="monhoc.js?v=105"></script>
++<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+@@ -346,11 +347,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ 'use strict';
+ var APPS={
+-  tuvung:{file:'tuvung.html',ic:'📘',t:'Tiếng Anh: Học từ vựng',s:'Học từ mới, ôn tập, luyện thêm, luyện nghe'},
+-  lop2:{file:'lop2.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 2',s:'Bài học dễ hiểu, luyện tập, tính nhẩm, kiểm tra'},
+-  lop1:{file:'lop1.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 1',s:'Học âm, vần, đếm số, cộng trừ — có đọc to câu hỏi'},
+-  lop3:{file:'lop3.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 3',s:'Bài học dễ hiểu, luyện tập, bảng cửu chương, kiểm tra'},
+-  lop5:{file:'lop5.html',ic:'📐',t:'Toán & Tiếng Việt lớp 5',s:'Bài học, luyện tập, kiểm tra theo sách Kết nối tri thức'},
+-  lop7:{file:'lop7.html',ic:'📐',t:'Toán & Ngữ văn lớp 7',s:'Tóm tắt kiến thức, luyện tập, kiểm tra theo sách Kết nối tri thức'},
+-  lop6:{file:'lop6.html',ic:'📐',t:'Toán & Ngữ văn lớp 6',s:'Bài giảng, Hỏi thầy, luyện tập, sổ lỗi sai, kiểm tra'},
++  tuvung:{bt:'Tiếng Anh',file:'tuvung.html',ic:'📘',t:'Tiếng Anh: Học từ vựng',s:'Học từ mới, ôn tập, luyện thêm, luyện nghe'},
++  lop2:{bt:'Toán · Tiếng Việt 2',file:'lop2.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 2',s:'Bài học dễ hiểu, luyện tập, tính nhẩm, kiểm tra'},
++  lop1:{bt:'Toán · Tiếng Việt 1',file:'lop1.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 1',s:'Học âm, vần, đếm số, cộng trừ — có đọc to câu hỏi'},
++  lop3:{bt:'Toán · Tiếng Việt 3',file:'lop3.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 3',s:'Bài học dễ hiểu, luyện tập, bảng cửu chương, kiểm tra'},
++  lop5:{bt:'Toán · Tiếng Việt 5',file:'lop5.html',ic:'📐',t:'Toán & Tiếng Việt lớp 5',s:'Bài học, luyện tập, kiểm tra theo sách Kết nối tri thức'},
++  lop7:{bt:'Toán · Ngữ văn 7',file:'lop7.html',ic:'📐',t:'Toán & Ngữ văn lớp 7',s:'Tóm tắt kiến thức, luyện tập, kiểm tra theo sách Kết nối tri thức'},
++  lop6:{bt:'Toán · Ngữ văn 6',file:'lop6.html',ic:'📐',t:'Toán & Ngữ văn lớp 6',s:'Bài giảng, Hỏi thầy, luyện tập, sổ lỗi sai, kiểm tra'},
+   sao:{file:'tuvung.html',ic:'⭐',t:'Sao thưởng',s:'Xem sao của mọi môn, bố mẹ chấm sao, đổi quà'},
+   huyhieu:{file:'tuvung.html',ic:'🏅',t:'Huy hiệu',s:'Bộ sưu tập huy hiệu học từ vựng'},
+@@ -358,6 +359,6 @@ var APPS={
+   chat:{file:'sanchoi.html',ic:'💬',t:'Sân chơi chung',s:'Trò chuyện, bản tin, thách đấu trực tiếp'},   /* bản thử 24/11/2026 */
+   tinhnhanh:{file:'lop7.html',ic:'⚡',t:'Tính nhanh',s:'Cộng, trừ, nhân, chia nền tảng, nhanh dần mỗi ngày',kids:['thanhnghi']},   /* 06/12/2026: Thanh Nghị luyện tính nhanh (lop7.html ở chế độ TNM, lưu riêng tài liệu tinhnhanh) */
+-  lichsu:{file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
+-  itmc:{file:'itmc.html',ic:'🏅',t:'Luyện thi Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình 14 ngày',kids:['anhphong'],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026) */
++  lichsu:{bt:'Lịch sử',file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
++  itmc:{bt:'Toán ITMC',file:'itmc.html',ic:'🏅',t:'Luyện thi Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình 14 ngày',kids:['anhphong'],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026) */
+ };
+ var NAV_KEY='portal_nav_v1';
+@@ -406,5 +407,5 @@ async function mount(app,kid,mode){
+   sty.textContent='@media (max-width:480px){.top .brand .portal-np{display:none!important}}.portal-home{font-size:20px;line-height:1;width:44px;height:44px;border-radius:14px;border:2px solid rgba(0,0,0,.12);background:#fff;cursor:pointer;display:inline-grid;place-items:center;padding:0;flex:none;vertical-align:middle;box-shadow:0 2px 0 rgba(0,0,0,.08)}';
+   document.head.appendChild(sty);
+-  var bsty=document.createElement('style');bsty.textContent=BAR_CSS;document.head.appendChild(bsty);
++  var bsty=document.createElement('style');bsty.textContent=BAR_CSS+HN_CSS;document.head.appendChild(bsty);
+   [].slice.call(doc.body.attributes).forEach(function(a){document.body.setAttribute(a.name,a.value)});
+   document.body.innerHTML='';
+@@ -431,4 +432,19 @@ async function mount(app,kid,mode){
+ 
+ /* ---------- Thanh trên cùng chung cho cả ba ứng dụng ---------- */
++/* ===== Khung chung các môn (bố mẹ chọn phương án A "khung chung, màu riêng" 08/12/2026) =====
++   Mỗi ứng dụng đặt --hc (màu môn). .hn = khối "Hôm nay": nhãn .hn-k, tên việc .hn-t, nút to .hn-go (▶ Học tiếp), các bước .hn-st; .hn-ft = hàng nút nhỏ cuối màn (ⓘ Cách nhận quà …) */
++var HN_CSS='.hn{background:#fff;color:#1F2937;border-radius:22px;padding:14px 16px 16px;box-shadow:0 3px 0 rgba(0,0,0,.06);margin:12px 0;text-align:left;font-family:Nunito,system-ui,sans-serif}'+
++  '.hn-h{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}'+
++  '.hn-k{font:900 13px/1.3 Nunito,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--hc,#EA580C)}'+
++  '.hn-t{font:800 23px/1.25 "Baloo 2",Nunito,system-ui,sans-serif;margin:2px 0 0;color:#1F2937}'+
++  '.hn-s{font:700 15.5px/1.4 Nunito,system-ui,sans-serif;color:#64748B;margin-top:2px}'+
++  '.hn-go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:12px;border:0;border-radius:18px;background:var(--hc,#EA580C);color:#fff;font:900 22px/1.2 Nunito,system-ui,sans-serif;padding:14px 18px;min-height:62px;box-shadow:0 4px 0 rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;text-align:center;text-decoration:none}'+
++  '.hn-go small{display:block;font-size:14.5px;font-weight:700;opacity:.93;margin-top:2px}.hn-go:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}.hn-go:disabled{background:#E2E8F0;color:#64748B;box-shadow:none}'+
++  '.hn-st{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}'+
++  '.hn-st>*{font:800 14.5px/1.2 Nunito,system-ui,sans-serif;border-radius:999px;padding:8px 13px;background:#F1F5F9;color:#475569;border:0;min-height:38px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}'+
++  '.hn-st>.ok{background:#DCFCE7;color:#15803D}.hn-st>.now{background:var(--hc,#EA580C);color:#fff}.hn-st>.rw{background:#FEF3C7;color:#92400E;cursor:default}'+
++  '.hn-ft{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px}'+
++  '.hn-ft>button,.hn-ft>a{border:0;background:rgba(255,255,255,.85);color:#475569;font:800 15.5px/1.2 Nunito,system-ui,sans-serif;border-radius:999px;padding:11px 18px;min-height:46px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.06);text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}'+
++  '@media (max-width:520px){.hn-t{font-size:20px}.hn-go{font-size:19px;min-height:56px}}';
+ var BAR_CSS='html.pmount body>*:not(#pbar){visibility:hidden!important}html.pmount body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#64748B}'+
+   '#pbar{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:12px;min-height:68px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));'+
+@@ -470,5 +486,5 @@ var BAR_CSS='html.pmount body>*:not(#pbar){visibility:hidden!important}html.pmou
+ function barTitle(){var m=P.mode,a=P.app;
+   if(m==='parent-sao')return['⭐','Thưởng · Phạt · Tiêu sao'];if(m==='parent-report')return['📊','Báo cáo học từ vựng'];if(m==='parent-set')return['📘','Cài đặt Học từ vựng'];
+-  if(m==='parent')return a==='chat'?['💬','Quản lý Sân chơi']:a==='lop2'?['🧮','Cài đặt Lớp 2']:a==='itmc'?['🏅','Luyện thi ITMC · Anh Phong']:a==='lichsu'?['📜','Lịch sử · tiến độ các bạn']:['📐','Cài đặt Lớp 6'];var A=APPS[a]||{ic:'',t:''};return[A.ic,A.t]}
++  if(m==='parent')return a==='chat'?['💬','Quản lý Sân chơi']:a==='lop2'?['🧮','Cài đặt Lớp 2']:a==='itmc'?['🏅','Luyện thi ITMC · Anh Phong']:a==='lichsu'?['📜','Lịch sử · tiến độ các bạn']:['📐','Cài đặt Lớp 6'];var A=APPS[a]||{ic:'',t:''};return[A.ic,A.bt||A.t]} /* 08/12/2026: tên ngắn trên thanh đầu (bố mẹ chọn A thống nhất giao diện) */
+ /* 🪙 (đồng xu) không có trên Windows 10 và iPad đời cũ (hiện ô vuông): thay mọi chữ 🪙 trên trang bằng hình đồng xu 3D */
+ (function(){var SRC='img/fe/1fa99.webp',C='🪙',SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|OPTION|INPUT)$/;
+diff --git a/itmc.html b/itmc.html
+index acacf66..8b27d02 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -21,6 +21,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+    COLOUR/TYPE: giấy xanh nhạt, mực lam cobalt, đỏ san hô cho câu sai, 4 màu phần thi; Baloo 2 cho tiêu đề và số, Nunito cho chữ.
+    LAYOUT: một cột trên điện thoại/iPad dọc, hai cột từ 860px; nút to 48px cho ngón tay. */
+-:root{color-scheme:light dark;--bg:#f3f6ff;--dot:rgba(36,70,216,.08);--paper:#fff;--ink:#1c2147;--ink2:#5d6390;--line:#d8def2;--pri:#2446d8;--pri2:#e8edff;--onpri:#fff;--red:#e0393e;--ok:#11815a;--okbg:#e3f5ec;--badbg:#fdebec;--gold:#f0a500;--p1:#2563eb;--p2:#7c3aed;--p3:#0f9d74;--p4:#db2777;--c1:#2563eb;--c2:#e8590c;--c3:#7c3aed;--c4:#0f9d74;--c5:#db2777;--c6:#0891b2;--c7:#a16207;--fA:rgba(36,70,216,.12);--fB:rgba(232,89,12,.85);--sh:0 1px 2px rgba(30,40,110,.06),0 6px 18px rgba(30,40,110,.07)}
+-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12152b;--dot:rgba(150,170,255,.07);--paper:#1c2042;--ink:#eef0ff;--ink2:#a7acd8;--line:#343a68;--pri:#8ea2ff;--pri2:#272d5e;--onpri:#12152b;--red:#ff7b7f;--ok:#4fd08b;--okbg:#173a2b;--badbg:#46222b;--gold:#ffc23d;--p1:#6ea0ff;--p2:#b294ff;--p3:#46d6ad;--p4:#ff7ab0;--c1:#6ea0ff;--c2:#ff9a5c;--c3:#b294ff;--c4:#46d6ad;--c5:#ff7ab0;--c6:#4cc9e6;--c7:#e0b44a;--fA:rgba(142,162,255,.2);--fB:rgba(255,154,92,.85);--sh:none}}
++:root{color-scheme:light;--bg:#f3f6ff;--dot:rgba(36,70,216,.08);--paper:#fff;--ink:#1c2147;--ink2:#5d6390;--line:#d8def2;--pri:#2446d8;--pri2:#e8edff;--onpri:#fff;--red:#e0393e;--ok:#11815a;--okbg:#e3f5ec;--badbg:#fdebec;--gold:#f0a500;--p1:#2563eb;--p2:#7c3aed;--p3:#0f9d74;--p4:#db2777;--c1:#2563eb;--c2:#e8590c;--c3:#7c3aed;--c4:#0f9d74;--c5:#db2777;--c6:#0891b2;--c7:#a16207;--fA:rgba(36,70,216,.12);--fB:rgba(232,89,12,.85);--sh:0 1px 2px rgba(30,40,110,.06),0 6px 18px rgba(30,40,110,.07)}
++@media (prefers-color-scheme:dark){:root[data-theme=auto]:not([data-theme=light]){--bg:#12152b;--dot:rgba(150,170,255,.07);--paper:#1c2042;--ink:#eef0ff;--ink2:#a7acd8;--line:#343a68;--pri:#8ea2ff;--pri2:#272d5e;--onpri:#12152b;--red:#ff7b7f;--ok:#4fd08b;--okbg:#173a2b;--badbg:#46222b;--gold:#ffc23d;--p1:#6ea0ff;--p2:#b294ff;--p3:#46d6ad;--p4:#ff7ab0;--c1:#6ea0ff;--c2:#ff9a5c;--c3:#b294ff;--c4:#46d6ad;--c5:#ff7ab0;--c6:#4cc9e6;--c7:#e0b44a;--fA:rgba(142,162,255,.2);--fB:rgba(255,154,92,.85);--sh:none}}
+ :root[data-theme=dark]{color-scheme:dark;--bg:#12152b;--dot:rgba(150,170,255,.07);--paper:#1c2042;--ink:#eef0ff;--ink2:#a7acd8;--line:#343a68;--pri:#8ea2ff;--pri2:#272d5e;--onpri:#12152b;--red:#ff7b7f;--ok:#4fd08b;--okbg:#173a2b;--badbg:#46222b;--gold:#ffc23d;--p1:#6ea0ff;--p2:#b294ff;--p3:#46d6ad;--p4:#ff7ab0;--c1:#6ea0ff;--c2:#ff9a5c;--c3:#b294ff;--c4:#46d6ad;--c5:#ff7ab0;--c6:#4cc9e6;--c7:#e0b44a;--fA:rgba(142,162,255,.2);--fB:rgba(255,154,92,.85);--sh:none}
+ :root[data-theme=light]{color-scheme:light}
+@@ -216,4 +216,7 @@ details.rv[open]{padding-bottom:14px}
+ .dlg{z-index:1000}
+ /* trong Góc học tập: thanh chung #pbar đã có nút Quay lại, sao, xu */
++/* 08/12/2026 thống nhất giao diện (bố mẹ chọn A): trong Góc học tập luôn nền sáng tím nhạt của môn, không chấm, không tự chuyển tối; màu môn --hc chàm */
++html.pbar{--bg:#F5F3FF;--hc:#4F46E5}html.pbar body{background-image:none}
++html.pbar .ih-b small{font-size:15px}html.pbar .ih-tr b{font-size:15px}html.pbar .hn-st>.s{font-size:14.5px}
+ html.pbar .top{position:static}html.pbar .top [data-act="back"]{display:none}
+ html.pbar .exbar{top:78px}@media(min-width:900px){html.pbar .side{top:160px}}
+@@ -1097,13 +1100,13 @@ function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItm
+  const di=tp?PLAN.indexOf(tp)+1:0,isT=tp&&tp.d==today(),nx=tp?tp.tasks.findIndex((t,i)=>t.a!="note"&&!S.pd[tp.d+"#"+i]):-1,allDn=tp&&tp.tasks.every((t,i)=>S.pd[tp.d+"#"+i]);
+  const on=RW&&rwOn(),ir=on?BK0.countToday(KID,"ir"):0,it=on?BK0.countToday(KID,"it"):0;
+- return top("Luyện ITMC lớp 2","Vòng Quốc gia · 30 câu · 90 phút · bằng tiếng Anh")+`<main class="wrap ih">
++ /* 08/12/2026 thống nhất giao diện (bố mẹ chọn A): trong Góc học tập bỏ thanh tiêu đề thứ hai ở màn chính (thanh trên cùng đã có tên); Nháp, Tiến độ xuống hàng nút cuối màn */
++ return (PT?"":top("Luyện ITMC lớp 2","Vòng Quốc gia · 30 câu · 90 phút · bằng tiếng Anh"))+`<main class="wrap ih">
+  <div class="ih-cd"><span class="num">${dl>0?dl:dl==0?"0":"✓"}</span><span><b>${dl>0?"ngày nữa đến vòng Quốc gia":dl==0?"Hôm nay thi vòng Quốc gia!":"Vòng Quốc gia đã diễn ra"}</b>${PT&&kidName()?`Chào ${esc(kidName())}! `:S.name?`Chào ${esc(S.name)}! `:""}Chủ nhật 20/12/2026 · con cố lên nhé! 💪</span></div>
+  ${S.name||PT?"":`<div class="nm"><input id="nmIn" placeholder="Tên của con" maxlength="24" aria-label="Tên của con"><button class="btn" data-act="name-save">Lưu</button></div>`}
+  ${cur?`<button class="btn red wide lft" data-act="ex-resume" style="margin-top:12px"><span><b>Làm tiếp bài thi đang dở</b><small>${cur.kind=="set"?SI[cur.sid].name:"Đề tự sinh"} · đã làm ${Object.values(cur.ans).filter(a=>!blank(a)).length}/${cur.specs.length} câu</small></span></button>`:""}
+- ${tp?`<section class="card ih-day"><div class="ih-dh"><div><h2>🎯 ${isT?"Buổi luyện hôm nay":"Buổi luyện tiếp theo ("+dmy(tp.d)+")"} · Ngày ${di}/${PLAN.length}</h2><div class="muted">Chủ đề: ${esc(tp.t)}</div></div>${spk([[(PT&&kidName()?"Chào "+kidName()+"! ":"Chào con! ")+"","vi"],...planParts()],"Nghe")}</div>
+-  ${allDn?`<div class="ih-go done"><span class="gi">🎉</span><span><b>Con đã xong buổi luyện hôm nay!</b><small>Giỏi lắm! Muốn luyện thêm thì bấm 🎯 Luyện thêm bên dưới nhé.</small></span></div>`
+-   :nx>=0?`<button class="ih-go" data-act="task" data-d="${tp.d}" data-i="${nx}"><span class="gi">▶</span><span><b>${tp.tasks.slice(0,nx).some((t,i)=>S.pd[tp.d+"#"+i])?"Làm tiếp":"Bắt đầu buổi luyện"}</b><small>Bước ${nx+1}: ${esc(tp.tasks[nx].l)}</small></span><span class="ga">→</span></button>`:""}
+-  <div class="ih-st">${tp.tasks.map((t,i)=>{const k=tp.d+"#"+i,dn=!!S.pd[k];return t.a=="note"?`<span class="s${dn?" ok":""}">${taskH(tp,i)}</span>`:`<button class="s${dn?" ok":i==nx?" now":""}" data-act="task" data-d="${tp.d}" data-i="${i}">${dn?"✓ ":""}${i+1} · ${esc(t.l)}</button>`}).join("")}${on?`<span class="s rw">🎁 Xong cả buổi: +${RW.plan.v} ⭐ +${RW.xu.ip} 🪙</span>`:""}</div>
+-  <div class="ih-all"><button class="btn go" data-act="go" data-to="plan">📅 Xem cả lộ trình</button></div></section>`:`<section class="card ih-day"><h2>🎉 Con đã đi hết lộ trình rồi. Giỏi lắm!</h2></section>`}
++ ${tp?`<section class="hn ih-day"><div class="hn-h"><div><div class="hn-k">${isT?"Hôm nay":"Buổi tiếp theo · "+dmy(tp.d)} · ngày ${di}/${PLAN.length}</div><div class="hn-t">${esc(tp.t)}</div></div>${spk([[(PT&&kidName()?"Chào "+kidName()+"! ":"Chào con! ")+"","vi"],...planParts()],"Nghe")}</div>
++  ${allDn?`<div class="hn-s" style="margin-top:8px;font-size:17px;color:#15803D">🎉 Con đã xong buổi luyện hôm nay! Muốn luyện thêm thì bấm 🎯 Luyện thêm bên dưới nhé.</div>`
++   :nx>=0?`<button class="hn-go" data-act="task" data-d="${tp.d}" data-i="${nx}"><span>${tp.tasks.slice(0,nx).some((t,i)=>S.pd[tp.d+"#"+i])?"⏯ Làm tiếp":"▶ Học tiếp"}<small>Bước ${nx+1}: ${esc(tp.tasks[nx].l)}</small></span></button>`:""}
++  <div class="hn-st">${tp.tasks.map((t,i)=>{const k=tp.d+"#"+i,dn=!!S.pd[k];return t.a=="note"?`<span class="s${dn?" ok":""}">${taskH(tp,i)}</span>`:`<button class="s${dn?" ok":i==nx?" now":""}" data-act="task" data-d="${tp.d}" data-i="${i}">${dn?"✓ ":""}${i+1} · ${esc(t.l)}</button>`}).join("")}${on?`<span class="s rw">🎁 Xong cả buổi: +${RW.plan.v} ⭐ +${RW.xu.ip} 🪙</span>`:""}<button class="s" data-act="go" data-to="plan">📅 Cả lộ trình</button></div></section>`:`<section class="hn ih-day"><h2>🎉 Con đã đi hết lộ trình rồi. Giỏi lắm!</h2></section>`}
+  <div class="ih-3">
+   <button class="ih-b" data-act="go" data-to="setsx"><span class="i">📝</span><b>Thi thử</b><small>30 câu · 90 phút</small></button>
+@@ -1111,7 +1114,8 @@ function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItm
+   <button class="ih-b" data-act="go" data-to="kho"><span class="i">📚</span><b>Kho luyện tập</b><small>Đề, chủ đề, câu sai (${S.mis.length})</small></button>
+  </div>
+- ${RW?`<details class="ih-rw"><summary>⭐ ${on?`Hôm nay: luyện 10 câu ${ir}/${RW.round.cap} lượt có sao · thi thử ${it}/${RW.exam.cap}`:"Thưởng luyện thi đã kết thúc"}<span class="ih-i">ⓘ Cách nhận sao</span></summary>${rwCard()}</details>`:""}
++ ${RW?`<details class="ih-rw"><summary>⭐ ${on?`Hôm nay: luyện 10 câu ${ir}/${RW.round.cap} lượt có sao · thi thử ${it}/${RW.exam.cap}`:"Thưởng luyện thi đã kết thúc"}<span class="ih-i">ⓘ Cách nhận quà</span></summary>${rwCard()}</details>`:""}
+  <section class="card ih-tp"><h2>📈 Con đang giỏi dần</h2>${TOPICS.map(t=>{const m=topicM(t.id);return `<button class="ih-tr" data-act="topic" data-t="${t.id}"><span>${t.vi}</span><span class="bar"><i style="width:${m}%"></i></span><b>${m}%</b></button>`}).join("")}</section>
+  ${e?`<details class="card ih-sh"><summary>📝 Phiếu lần thi thử gần nhất: <b>${fmtP(e.pts)}/${MAXP} điểm</b></summary>${sheetH()}</details>`:""}
++  ${PT?`<div class="hn-ft"><button data-act="scratch">✏️ Giấy nháp</button><button data-act="go" data-to="stats">📊 Tiến độ</button></div>`:""}
+  </main>`}
+ /* 📚 Kho luyện tập: đề của bố mẹ, đề tự sinh, 7 chủ đề, góc ôn tập (trước 08/12 nằm ở màn chính) */
+diff --git a/lichsu.html b/lichsu.html
+index d0c79b8..c631efe 100644
+--- a/lichsu.html
++++ b/lichsu.html
+@@ -18,5 +18,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <style>
+ /* Lịch sử Việt Nam: giấy dó vàng ngà, mực nâu, đỏ son, vàng đồng (trống đồng Đông Sơn). iPad trước: chữ 18–20px, nút ≥ 52px. */
+-:root{color-scheme:light;--bg:#fbf4e4;--paper:#fffdf7;--ink:#2b1d10;--ink2:#6e5a44;--line:#e8d9b8;--red:#a8231c;--red2:#fbe3df;--gold:#b7862b;--gold2:#fdf0cf;--ok:#16794a;--okbg:#e2f4e9;--bad:#c0392b;--badbg:#fdeaea;--blue:#1f5fa8}
++:root{color-scheme:light;--hc:#B91C1C;--bg:#fbf4e4;--paper:#fffdf7;--ink:#2b1d10;--ink2:#6e5a44;--line:#e8d9b8;--red:#a8231c;--red2:#fbe3df;--gold:#b7862b;--gold2:#fdf0cf;--ok:#16794a;--okbg:#e2f4e9;--bad:#c0392b;--badbg:#fdeaea;--blue:#1f5fa8}
+ *{box-sizing:border-box;min-width:0}
+ html{-webkit-text-size-adjust:100%}
+@@ -309,9 +309,12 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
+    <span class="lvchip">${LVN[LV]}</span>
+    <div class="stats"><div><b>${nTier(1)}/${PER.length}</b><small>giai đoạn xong</small></div><div><b>${nl}/${tot}</b><small>bài đã học</small></div><div><b>${nTier(3)}</b><small>huy chương Vàng</small></div><div><b>🪙 ${e.xu}</b><small>xu từ Lịch sử</small></div></div></div>
++  ${(()=>{/* 08/12/2026 thống nhất giao diện (bố mẹ chọn A): khối "Hôm nay" chung với nút to ▶ Học tiếp */
++    const nb=cp&&unlocked(cp)?cp.bai.find(x=>!lesDone(x)):null;
++    return `<section class="hn"><div class="hn-k">Hôm nay · ${cp?"giai đoạn "+(PER.indexOf(cp)+1)+"/"+PER.length:"đã đi hết hành trình"}</div><div class="hn-t">${cp?esc(cp.ten):"🎉 Con đã đi hết hành trình!"}</div>${nb?`<div class="hn-s">Bài tiếp theo: ${esc(nb.ten||"")}</div>`:cp?`<div class="hn-s">Làm thử thách để lấy huy chương nhé</div>`:""}
++    <button class="hn-go" data-act="cont">${cp?"▶ Học tiếp":"🏅 Xem phòng huy chương"}</button></section>`})()}
+   <div class="quick">
+-   <button data-act="cont"><span class="i">▶️</span><span><b>${cp?"Học tiếp":"Ôn lại"}</b><small>${cp?esc(cp.ten):"Con đã đi hết hành trình!"}</small></span></button>
+    <button data-act="hall"><span class="i">🏅</span><span><b>Phòng huy chương</b><small>${nTier(1)} huy chương · ${isLegend()?"đã có Huyền thoại!":"Huyền thoại đang chờ"}</small></span></button>
++   <button data-act="rules"><span class="i">🎁</span><span><b>Phần thưởng đặc biệt</b><small>Xu và rương đồ cho thú · đã nhận ${e.ch} rương</small></span></button>
+   </div>
+-  <button class="quick" data-act="rules" style="display:block;width:100%;margin:-4px 0 14px;padding:0"><span class="card" style="display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px"><span style="font-size:30px">🎁</span><span><b>Phần thưởng đặc biệt</b><small class="mu">Xu và rương đồ cho thú, thêm ngoài bài học hằng ngày. Đã nhận ${e.ch} rương.</small></span></span></button>
+   <h2 style="font-size:26px;margin:6px 0 10px">🗺️ Hành trình qua các thời kỳ</h2>
+   <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p;
+diff --git a/lop1.html b/lop1.html
+index 8a893c1..988095c 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -13,5 +13,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
++<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+ <style>
+ :root{
+@@ -34,5 +34,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+   --pink:#F06595; --pink-s:#FFE7F0;
+   --display:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+-  --body:"Lexend","Segoe UI",system-ui,sans-serif;
++  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+   --hand:"Patrick Hand","Comic Sans MS",cursive;
+   color-scheme:light;
+@@ -2134,5 +2134,5 @@ function todayBand(){let g=null;try{const T=window.THIDUA;g=T&&T.tasks?T.tasks(K
+   let top='';
+   if(g&&g.of){const n=Math.min(g.n,g.of),pct=Math.round(n/g.of*100),done=n>=g.of;
+-    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'🎯 Mục tiêu hôm nay: '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
++    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'<span class="hn-k" style="display:block;font-family:Nunito,sans-serif">Hôm nay · '+n+'/'+g.of+' câu</span>Mục tiêu '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
+   else top=`<div class="td-h">⭐ Hôm nay con học tiếp nhé!</div>`;
+   return `<section class="td-band" aria-label="Hôm nay con học">${top}${go('toan','toan','🧮','Toán')}${(typeof HAS_TV==='undefined'||HAS_TV)?go('tv','tv','📖','Tiếng Việt'):''}</section>`;}
+diff --git a/lop2.html b/lop2.html
+index 865f2ba..89965a9 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -13,5 +13,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
++<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+ <style>
+ :root{
+@@ -34,5 +34,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+   --pink:#F06595; --pink-s:#FFE7F0;
+   --display:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+-  --body:"Lexend","Segoe UI",system-ui,sans-serif;
++  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+   --hand:"Patrick Hand","Comic Sans MS",cursive;
+   color-scheme:light;
+@@ -2244,5 +2244,5 @@ function todayBand(){let g=null;try{const T=window.THIDUA;g=T&&T.tasks?T.tasks(K
+   let top='';
+   if(g&&g.of){const n=Math.min(g.n,g.of),pct=Math.round(n/g.of*100),done=n>=g.of;
+-    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'🎯 Mục tiêu hôm nay: '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
++    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'<span class="hn-k" style="display:block;font-family:Nunito,sans-serif">Hôm nay · '+n+'/'+g.of+' câu</span>Mục tiêu '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
+   else top=`<div class="td-h">⭐ Hôm nay con học tiếp nhé!</div>`;
+   return `<section class="td-band" aria-label="Hôm nay con học">${top}${go('toan','toan','🧮','Toán')}${(typeof HAS_TV==='undefined'||HAS_TV)?go('tv','tv','📖','Tiếng Việt'):''}</section>`;}
+diff --git a/lop3.html b/lop3.html
+index bdd1809..afe14bf 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -13,5 +13,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
++<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+ <style>
+ :root{
+@@ -34,5 +34,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+   --pink:#F06595; --pink-s:#FFE7F0;
+   --display:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+-  --body:"Lexend","Segoe UI",system-ui,sans-serif;
++  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+   --hand:"Patrick Hand","Comic Sans MS",cursive;
+   color-scheme:light;
+@@ -2568,5 +2568,5 @@ function todayBand(){let g=null;try{const T=window.THIDUA;g=T&&T.tasks?T.tasks(K
+   let top='';
+   if(g&&g.of){const n=Math.min(g.n,g.of),pct=Math.round(n/g.of*100),done=n>=g.of;
+-    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'🎯 Mục tiêu hôm nay: '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
++    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'<span class="hn-k" style="display:block;font-family:Nunito,sans-serif">Hôm nay · '+n+'/'+g.of+' câu</span>Mục tiêu '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
+   else top=`<div class="td-h">⭐ Hôm nay con học tiếp nhé!</div>`;
+   return `<section class="td-band" aria-label="Hôm nay con học">${top}${go('toan','toan','🧮','Toán')}${(typeof HAS_TV==='undefined'||HAS_TV)?go('tv','tv','📖','Tiếng Việt'):''}</section>`;}
+diff --git a/lop5.html b/lop5.html
+index ca09baa..48f251c 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -13,5 +13,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
++<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+ <style>
+ :root{
+@@ -34,5 +34,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+   --pink:#F06595; --pink-s:#FFE7F0;
+   --display:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+-  --body:"Lexend","Segoe UI",system-ui,sans-serif;
++  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+   --hand:"Patrick Hand","Comic Sans MS",cursive;
+   color-scheme:light;
+@@ -2182,5 +2182,5 @@ function todayBand(){let g=null;try{const T=window.THIDUA;g=T&&T.tasks?T.tasks(K
+   let top='';
+   if(g&&g.of){const n=Math.min(g.n,g.of),pct=Math.round(n/g.of*100),done=n>=g.of;
+-    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'🎯 Mục tiêu hôm nay: '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
++    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'<span class="hn-k" style="display:block;font-family:Nunito,sans-serif">Hôm nay · '+n+'/'+g.of+' câu</span>Mục tiêu '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
+   else top=`<div class="td-h">⭐ Hôm nay con học tiếp nhé!</div>`;
+   return `<section class="td-band" aria-label="Hôm nay con học">${top}${go('toan','toan','🧮','Toán')}${(typeof HAS_TV==='undefined'||HAS_TV)?go('tv','tv','📖','Tiếng Việt'):''}</section>`;}
+diff --git a/lop6.html b/lop6.html
+index 3f1a82c..81a7b3b 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -14,5 +14,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Mali:wght@500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
++<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap&subset=vietnamese" rel="stylesheet">
+ <style>
+ :root{
+@@ -35,6 +35,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+   --radius-s:6px;
+   --radius-m:12px;
+-  --hand:"Mali","Lexend",system-ui,sans-serif;
+-  --body:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
++  --hand:"Baloo 2","Nunito",system-ui,sans-serif;
++  --body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ }
+ *{box-sizing:border-box}
+diff --git a/lop7.html b/lop7.html
+index ba9c3f3..61685bc 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -13,5 +13,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
++<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+ <style>
+ :root{
+@@ -34,5 +34,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+   --pink:#F06595; --pink-s:#FFE7F0;
+   --display:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+-  --body:"Lexend","Segoe UI",system-ui,sans-serif;
++  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+   --hand:"Patrick Hand","Comic Sans MS",cursive;
+   color-scheme:light;
+@@ -2142,5 +2142,5 @@ function todayBand(){let g=null;try{const T=window.THIDUA;g=T&&T.tasks?T.tasks(K
+   let top='';
+   if(g&&g.of){const n=Math.min(g.n,g.of),pct=Math.round(n/g.of*100),done=n>=g.of;
+-    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'🎯 Mục tiêu hôm nay: '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
++    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'<span class="hn-k" style="display:block;font-family:Nunito,sans-serif">Hôm nay · '+n+'/'+g.of+' câu</span>Mục tiêu '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
+   else top=`<div class="td-h">⭐ Hôm nay con học tiếp nhé!</div>`;
+   return `<section class="td-band" aria-label="Hôm nay con học">${top}${go('toan','toan','🧮','Toán')}${(typeof HAS_TV==='undefined'||HAS_TV)?go('tv','tv','📖','Ngữ văn'):''}</section>`;}
+diff --git a/nuoithu.html b/nuoithu.html
+index 720890a..cfc2dcf 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -2,4 +2,5 @@
+ <html lang="vi">
+ <head>
++<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+@@ -7,5 +8,5 @@
+ <style>
+ /* ===== Nuôi thú: giao diện ===== */
+-#nt{--ink:#1E293B;--mut:#64748B;--line:#E2E8F0;max-width:980px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 40px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
++#nt{--ink:#1E293B;--mut:#64748B;--line:#E2E8F0;max-width:980px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 40px;font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--ink)}
+ #nt *{box-sizing:border-box}
+ #nt button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+@@ -208,5 +209,5 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
+ .nt-ar .ulfx.on{animation:cFlash .7s ease-out}
+ .nt-ar .nt-msg{z-index:7}
+-.nt-dlg{--ink:#1E293B;--mut:#64748B;--line:#E2E8F0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B}
++.nt-dlg{--ink:#1E293B;--mut:#64748B;--line:#E2E8F0;font-family:Nunito,system-ui,-apple-system,sans-serif;color:#1E293B}
+ .nt-dlg .mu{color:#64748B}
+ .nt-ar .bolt{position:absolute;font-size:64px;pointer-events:none;z-index:4;transition:all .55s cubic-bezier(.4,.1,.7,1)}
+@@ -264,5 +265,5 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
+ .nt-fhd{grid-column:1/-1;font-weight:900;font-size:18px;margin:6px 2px 0}.nt-fhd small{font-weight:700;color:var(--mut);font-size:13px;margin-left:6px}
+ .nt-foe.fr{border-color:var(--fc);box-shadow:0 4px 0 var(--fc);background:linear-gradient(180deg,#fff,#F8FAFC)}.nt-foe.fr .im{font-size:80px}
+-.nt-xtlock{position:fixed;inset:0;z-index:9000;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0F172A;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:20px}.nt-xtlock .bx{background:#fff;border-radius:26px;max-width:440px;width:100%;padding:26px 22px;text-align:center;font-size:18px;border:3px solid #A78BFA}.nt-xtlock b{font-size:23px;display:block;margin:6px 0}.nt-xtlock p{color:#475569;margin:8px 0 16px}.nt-xtlock .nt-btn{min-height:54px;font-size:19px;padding:0 26px;margin:0 auto;background:#22C55E;color:#fff;border-color:#16A34A;box-shadow:0 4px 0 #16A34A;font-family:inherit}
++.nt-xtlock{position:fixed;inset:0;z-index:9000;font-family:Nunito,system-ui,-apple-system,sans-serif;color:#0F172A;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:20px}.nt-xtlock .bx{background:#fff;border-radius:26px;max-width:440px;width:100%;padding:26px 22px;text-align:center;font-size:18px;border:3px solid #A78BFA}.nt-xtlock b{font-size:23px;display:block;margin:6px 0}.nt-xtlock p{color:#475569;margin:8px 0 16px}.nt-xtlock .nt-btn{min-height:54px;font-size:19px;padding:0 26px;margin:0 auto;background:#22C55E;color:#fff;border-color:#16A34A;box-shadow:0 4px 0 #16A34A;font-family:inherit}
+ /* ---------- điện thoại (bản sửa 0053): bảng hỏi tuyệt chiêu, rương, hộp thoại không tràn màn hình; điện thoại xoay ngang ---------- */
+ .nt-dlg,.nt-dlg *{box-sizing:border-box}
+diff --git a/sanchoi.html b/sanchoi.html
+index 5377023..27c5cda 100644
+--- a/sanchoi.html
++++ b/sanchoi.html
+@@ -2,4 +2,5 @@
+ <html lang="vi">
+ <head>
++<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+@@ -7,5 +8,5 @@
+ <style>
+ /* ===== 💬 Sân chơi chung: giao diện (bản thử 24/11/2026) ===== */
+-#sc{--ink:#1E293B;--mut:#64748B;--line:#E2E8F0;max-width:900px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);box-sizing:border-box}
++#sc{--ink:#1E293B;--mut:#64748B;--line:#E2E8F0;max-width:900px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 0;font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--ink);box-sizing:border-box}
+ #sc *{box-sizing:border-box}
+ #sc button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+@@ -73,5 +74,5 @@
+ .sc-closed .big{font-size:90px}
+ /* hộp thoại */
+-.sc-dlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:950;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
++.sc-dlg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;z-index:950;padding:16px;font-family:Nunito,system-ui,-apple-system,sans-serif}
+ .sc-dlg>div{background:#fff;border-radius:26px;padding:22px;max-width:440px;width:100%;text-align:center;font-size:19px;font-weight:700;line-height:1.45;color:#1E293B;max-height:calc(100dvh - 32px);overflow-y:auto}
+ .sc-dlg .big{font-size:64px;line-height:1.1}
+@@ -85,5 +86,5 @@
+ .sc-dlg .row2 button.red{background:#DC2626;border-color:#B91C1C;color:#fff;box-shadow:0 4px 0 #991B1B}
+ .sc-dlg .mu{color:#64748B;font-size:15px}
+-.sc-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1E293B;color:#fff;font-weight:800;font-size:17px;padding:12px 20px;border-radius:16px;z-index:960;max-width:90vw;text-align:center;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
++.sc-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1E293B;color:#fff;font-weight:800;font-size:17px;padding:12px 20px;border-radius:16px;z-index:960;max-width:90vw;text-align:center;font-family:Nunito,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+ /* Góc bố mẹ */
+ .sc-pcard{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+diff --git a/sw.js b/sw.js
+index 04151d6..99bdcdc 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v104';
++const V = 'hoc-tap-v105';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=104', 'bank.js?v=104', 'thidua.js?v=104', 'monhoc.js?v=104', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=105', 'bank.js?v=105', 'thidua.js?v=105', 'monhoc.js?v=105', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tuvung.html b/tuvung.html
+index 61c6101..62032ef 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -12,10 +12,11 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
+ <title>Học từ vựng có phát âm</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
++<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <style>
+ :root{--bg:#FFF8EE;--card:#fff;--ink:#2B2340;--muted:#7A7290;--line:#EFE6D8;
+   --new:#FF7A45;--newd:#D9551F;--rev:#3B82F6;--revd:#1D4ED8;--ok:#22A06B;--okbg:#E3F7EC;--bad:#E5484D;--badbg:#FDE8E8}
+ *{box-sizing:border-box}
+-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;font-size:18px}
++html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:18px}
++h1,h2,h3,.num{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
+ button{font-family:inherit;cursor:pointer;color:inherit}
+ button:disabled{opacity:.5;cursor:default}
+@@ -301,15 +302,7 @@ html[data-kid="thanhnghi"]{--kbg:#E2F6E8;--kc:#16A34A;--ksoft:#BBF7D0}
+ .kidchip:empty{display:none}
+ /* ===== Màn chính gọn (bố mẹ chọn phương án A 08/12/2026): 1 thẻ "Việc tiếp theo" + danh sách 4 việc gọn, giải thích vào ⓘ ===== */
+-.nxcard{margin-top:12px;border-radius:22px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#FF8A50,#EA580C);box-shadow:0 6px 0 rgba(0,0,0,.08)}
+-.nxcard .nxk{font-size:.8rem;font-weight:900;letter-spacing:.06em;opacity:.92;text-transform:uppercase}
+-.nxcard .nxt{font-size:1.55rem;font-weight:900;margin:2px 0;line-height:1.2}
+-.nxcard .nxs{font-weight:700;opacity:.95;font-size:.98rem}
+-.nxcard .nxgo{display:block;width:100%;margin-top:12px;border:0;border-radius:16px;background:#fff;color:#C2410C;font:inherit;font-weight:900;font-size:1.3rem;padding:14px;min-height:56px;box-shadow:0 4px 0 rgba(0,0,0,.18);touch-action:manipulation;cursor:pointer}
+-.nxcard .nxgo:active{transform:translateY(2px)}.nxcard .nxgo:disabled{opacity:.7}
+-.nxcard.c-rev{background:linear-gradient(135deg,#4F8FF7,#2563EB)}.nxcard.c-rev .nxgo{color:#1D4ED8}
+-.nxcard.c-prac{background:linear-gradient(135deg,#2DD4BF,#0D9488)}.nxcard.c-prac .nxgo{color:#0F766E}
+-.nxcard.c-ls{background:linear-gradient(135deg,#A26BF5,#7C3AED)}.nxcard.c-ls .nxgo{color:#6D28D9}
+-.nxcard.c-chest{background:linear-gradient(135deg,#FBBF24,#D97706)}.nxcard.c-chest .nxgo{color:#B45309}
+-.nxcard.c-done{background:linear-gradient(135deg,#34D399,#059669)}.nxcard.c-done .nxgo{color:#047857}
++.nxcard{--hc:#EA580C;margin-top:12px;border-radius:22px;padding:14px 16px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.06)}
++.nxcard.c-rev{--hc:#2563EB}.nxcard.c-prac{--hc:#0D9488}.nxcard.c-ls{--hc:#7C3AED}.nxcard.c-chest{--hc:#D97706}.nxcard.c-done{--hc:#059669}
++#home.cmp>.card:first-child{background:linear-gradient(135deg,#FFF1E6,#FFDDC2);border:2px solid #FDBA74} /* thẻ đầu mang màu môn (thống nhất giao diện 08/12) */
+ #home.cmp .parts{grid-template-columns:1fr;gap:0}
+ #home.cmp .part:not(.phon){--c:#EA580C;background:#fff;color:var(--ink);min-height:0;padding:10px 12px 10px 14px;margin-top:8px!important;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;border-radius:18px;border-left:7px solid var(--c);box-shadow:0 2px 0 rgba(0,0,0,.05)}
+@@ -348,5 +341,5 @@ html[data-kid="thanhnghi"]{--kbg:#E2F6E8;--kc:#16A34A;--ksoft:#BBF7D0}
+ @media (max-width:600px){#home.cmp .part:not(.phon) h2{font-size:1.02rem}#home.cmp .part:not(.phon) .go{font-size:.95rem;padding:8px 12px;max-width:44vw;min-height:48px}
+   #home.cmp .part:not(.phon) .go:disabled{font-size:.85rem}#home.cmp .part:not(.phon) .stp{width:24px;height:24px;font-size:.85rem;margin-right:5px}
+-  #home.cmp .lsg button{padding:6px 10px;font-size:.98rem}.nxcard .nxt{font-size:1.35rem}}
++  #home.cmp .lsg button{padding:6px 10px;font-size:.98rem}}
+ .stp{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--ink);font-size:1rem;font-weight:900;margin-right:8px;vertical-align:2px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+ .stp.ok{background:#22C55E;color:#fff}
+@@ -495,5 +488,5 @@ details.ldday .led .d{min-width:52px}
+   </div>
+   <div class="card chestcard" id="chestCard"></div>
+-  <div class="hmfoot"><button id="hmInfo">ⓘ Xem giải thích</button><button id="hmHist">📜 Lịch sử bài làm</button></div>
++  <div class="hmfoot hn-ft"><button id="hmInfo">ⓘ Cách nhận quà</button><button id="hmHist">📜 Lịch sử bài làm</button></div>
+ 
+ </section>
+@@ -2557,18 +2550,19 @@ function renderChest(kd){const box=$('chestCard');if(!box)return;if(PORTAL_PAREN
+ function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').classList.contains('cmp');box.classList.toggle('hide',!on);if(!on)return;
+   const st=chestState(kd),done=[st.nw>=st.need,st.rv,st.pr>=2,st.ls>=1],nd=done.filter(Boolean).length,lv=lsLevel(kd),rs=$('pResume');
+-  const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:'▶ Bắt đầu học'},
+-    {c:'rev',t:'🔁 Ôn tập',s:'Ôn lại những từ đến hạn hôm nay',b:'rGo',g:'▶ Ôn ngay'},
+-    {c:'prac',t:`🎯 Luyện thêm · bài ${Math.min(st.pr+1,2)}/2`,s:'Máy chọn những từ con cần luyện',b:rs&&!rs.classList.contains('hide')?'pResume':'pGo',g:rs&&!rs.classList.contains('hide')?'⏯ Làm tiếp bài đang dở':'▶ Làm bài'},
+-    {c:'ls',t:`🎧 Luyện nghe · bài ${lv==='hard'?'Khó':'Dễ'}`,s:`${LS_Q} câu: nghe rồi chọn hình, nghĩa, từ`,b:'lsGo',g:'▶ Nghe ngay'}];
++  const rsOn=rs&&!rs.classList.contains('hide');
++  const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp'},
++    {c:'rev',t:'🔁 Ôn tập',s:'Ôn lại những từ đến hạn hôm nay',b:'rGo',g:'▶ Học tiếp'},
++    {c:'prac',t:`🎯 Luyện thêm · bài ${Math.min(st.pr+1,2)}/2`,s:'Máy chọn những từ con cần luyện',b:rsOn?'pResume':'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Học tiếp'},
++    {c:'ls',t:`🎧 Luyện nghe · bài ${lv==='hard'?'Khó':'Dễ'}`,s:`${LS_Q} câu: nghe rồi chọn hình, nghĩa, từ`,b:'lsGo',g:'▶ Học tiếp'}];
+   const ok=k=>{const b=$(T[k].b);return b&&!b.disabled};
+   let i=done.findIndex((d,k)=>!d&&ok(k)),h;
+-  if(i>=0){const x=T[i];h={c:x.c,k:`Việc tiếp theo · ${nd+1}/4`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()}}
+-  else if(st.ok&&!st.opened)h={c:'chest',k:'Xong cả 4 việc rồi!',t:'🎁 Mở rương báu',s:`Được 5–10 ${NF(kd)?'🪙 xu':'⭐'}`,g:'🎁 Mở rương!',f:()=>openChest(kd)};
+-  else if(nd>=4)h={c:'done',k:'Hôm nay con giỏi lắm!',t:'🎉 Xong hết việc hôm nay',s:'Muốn nhớ chắc hơn thì luyện thêm một bài nhé',g:'🎯 Luyện thêm',f:()=>$('pGo').click(),dis:$('pGo').disabled};
+-  else{const x=T[done.findIndex(d=>!d)];h={c:x.c,k:`Việc tiếp theo · ${nd+1}/4`,t:x.t,s:($(x.b).textContent||'').replace(/^[▶✓]\s*/,'')}}
+-  box.className='nxcard c-'+h.c;
+-  box.innerHTML=`<div class="nxk">${h.k}</div><div class="nxt">${h.t}</div><div class="nxs">${h.s}</div>`+(h.g?`<button class="nxgo" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
++  if(i>=0){const x=T[i];h={c:x.c,k:`Hôm nay · việc ${nd+1}/4`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()}}
++  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả 4 việc!',t:'🎁 Mở rương báu',s:`Được 5–10 ${NF(kd)?'🪙 xu':'⭐'}`,g:'🎁 Mở rương!',f:()=>openChest(kd)};
++  else if(nd>=4)h={c:'done',k:'Hôm nay · con giỏi lắm!',t:'🎉 Xong hết việc hôm nay',s:'Muốn nhớ chắc hơn thì luyện thêm một bài nhé',g:'🎯 Luyện thêm',f:()=>$('pGo').click(),dis:$('pGo').disabled};
++  else{const x=T[done.findIndex(d=>!d)];h={c:x.c,k:`Hôm nay · việc ${nd+1}/4`,t:x.t,s:($(x.b).textContent||'').replace(/^[▶✓]\s*/,'')}}
++  box.className='nxcard hn c-'+h.c; // khung chung "Hôm nay" (index.html HN_CSS), màu theo việc
++  box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
+   if(h.g)$('nxGo').onclick=h.f}
+-$('hmInfo').onclick=()=>{const o=$('home').classList.toggle('xo');$('hmInfo').textContent=o?'ⓘ Ẩn giải thích':'ⓘ Xem giải thích'};
++$('hmInfo').onclick=()=>{const o=$('home').classList.toggle('xo');$('hmInfo').textContent=o?'ⓘ Ẩn giải thích':'ⓘ Cách nhận quà'};
+ $('hmHist').onclick=()=>$('pHist').click();
+ function chXu(kd){try{return window.THIDUA&&THIDUA.chestXu?THIDUA.chestXu(kd.id,today()):0}catch(e){return 0}}
