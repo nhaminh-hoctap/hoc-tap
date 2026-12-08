@@ -542,7 +542,7 @@
   }
   /* 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": nút to "Học tiếp" dẫn vào việc kế tiếp + hàng bước tròn.
      Bước tròn vẫn là .ms-it[data-app] để index.html gắn việc bấm như cũ. */
-  var MS_JUMP = { '📘': { sel: '#nGo', click: 1 }, '🔁': { sel: '#rGo', click: 1 }, '🎯': { sel: '#pGo', card: '.part' }, '🎧': { sel: '#lsGo', card: '.part' } };
+  var MS_JUMP = { '📘': { sel: '#nGo', click: 1 }, '🔁': { sel: '#rGo', click: 1 }, '🎯': { sel: '#pGo', card: '.part' }, '🎧': { sel: '.part.ls' } };
   function msJ(x) { var j = x.n >= x.of || x.lock ? null : x.bonus ? { sel: '#chestGo', click: 1, card: '.chestcard' } : x.app === 'tuvung' ? MS_JUMP[x.ic] : null; return j ? ' data-j="' + esc(JSON.stringify(j)) + '"' : ''; }
   function missionHtml(kid) {
     if (!D) return ''; css();
