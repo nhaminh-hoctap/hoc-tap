@@ -74,6 +74,10 @@ header h1{font-size:1.3rem;margin:0}
 .part.prac .go{color:#0F766E}
 .part.prac input[type=number]{border-color:rgba(255,255,255,.7);width:90px;font-weight:700}
 .ghostw{border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:.95rem;white-space:nowrap}
+.psmart{background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;color:#fff;font-weight:700;line-height:1.45}
+.psmart .pt{font-weight:900;font-size:1.05rem;margin-bottom:6px}
+.psmart .pc{display:flex;flex-wrap:wrap;gap:6px}
+.psmart .pc span{background:rgba(255,255,255,.92);color:#0F766E;border-radius:999px;padding:5px 11px;font-weight:800;font-size:.95rem}
 .seg{display:inline-flex;background:rgba(255,255,255,.2);border-radius:14px;padding:4px;gap:4px;align-self:flex-start}
 .seg button{border:none;background:transparent;color:#fff;border-radius:10px;padding:6px 14px;font-weight:800;font-size:.95rem}
 .seg button.on{background:#fff;color:#0F766E}
@@ -403,13 +407,10 @@ body.parent #kidChip::after{content:' ⇄';opacity:.8}
 
   <div class="part prac" style="margin-top:14px;min-height:0">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h2><span class="stp" id="st3">3</span>🎯 Luyện thêm theo ý mình <span class="sst" id="ss3"></span></h2><div class="sub" id="pLast"></div><div class="sub" id="pOut" style="font-weight:800"></div></div>
+      <div><h2><span class="stp" id="st3">3</span>🎯 Luyện thêm 50 câu <span class="sst" id="ss3"></span></h2><div class="sub" id="pLast"></div><div class="sub" id="pOut" style="font-weight:800"></div></div>
       <button class="ghostw" id="pHist">📜 Lịch sử</button>
     </div>
-    <div class="seg" id="pSeg"><button data-v="range" class="on">📚 Khoảng từ</button><button data-v="weak">❗ Từ hay sai</button></div>
-    <select id="pSrc" class="hide"><option value="range">Khoảng từ</option><option value="weak">Từ hay sai</option></select>
-    <div class="row" id="pRange"><span class="sub">Từ số</span><input type="number" id="pFrom" min="1"> <span class="sub">đến</span><input type="number" id="pTo" min="1"></div>
-    <div class="sub hide" id="pWeakNote">Lấy các từ bé hay sai trong phần Ôn tập.</div>
+    <div class="psmart" id="pSmart"></div>
     <input type="hidden" id="pType" value="mix">
     <button class="go hide" id="pResume" style="margin-bottom:8px;background:#FEF3C7"></button>
     <button class="go" id="pGo">▶ Bắt đầu 50 câu</button>
@@ -820,25 +821,79 @@ function renderHome(){
   applyKidTheme();
   ['nGo','rGo','pGo','lsGo'].forEach(id=>{const b=$(id);if(b&&!b.disabled&&!b.querySelector('.who'))b.insertAdjacentHTML('beforeend',`<span class="who">${kidAv(kd)} ${esc(kd.name)}</span>`)});
 }
-// Khoảng luyện thêm luôn theo số từ đã học: "đến" tự nhảy lên khi bé học thêm, không vượt quá số từ đã học
-function prangeAll(){return store.get('vocab_prange_v1',{})}
-function syncPracticeRange(kd){
-  const L=learned(kd),a=prangeAll(),st=a[kd.id]||{};
-  let from=st.from||1,to=st.to||L;
-  if(st.L!==L||!st.to){ if(!st.L||st.to>=st.L||!st.to) to=L; } // đang chọn tới hết từ đã học -> tự nhảy theo
-  to=Math.min(to,L);from=Math.min(Math.max(1,from),Math.max(1,to));
-  a[kd.id]={from,to,L};store.set('vocab_prange_v1',a);
-  $('pFrom').value=L?from:'';$('pTo').value=L?to:'';$('pFrom').max=$('pTo').max=Math.max(1,L);
-  $('pFrom').disabled=$('pTo').disabled=!L;
-  const weakN=Object.values(srsOf(kd)).filter(s=>(s.l||0)>0).length;
-  const weak=$('pSrc').value==='weak';
-  $('pGo').disabled=weak?!weakN:!L;
-  $('pGo').textContent=weak?(weakN?`▶ Bắt đầu ${prN(kd)} câu (${weakN} từ hay sai)`:'Chưa có từ hay sai 🎉'):(L?`▶ Bắt đầu ${prN(kd)} câu (từ ${from}–${to})`:'Học từ mới trước nhé');
-  try{if(!weak&&L&&to>=from){const o=practiceOutlook(kd,kd.words.slice(from-1,to));$('pOut').textContent=o.up?`📈 Bài này: ${o.up} từ có thể lên mức nhớ`+(o.near?` · ${o.near} từ sắp thuộc chắc 🏆`:''):'Hôm nay các từ trong khoảng này đã được tính rồi — vẫn luyện được nhưng không lên mức thêm'}else $('pOut').textContent=''}catch(e){}
+/* ===== Luyện thêm: chọn từ thông minh (bố mẹ yêu cầu 08/12/2026) =====
+   Không còn chọn khoảng từ / từ hay sai: máy lấy trong TẤT CẢ từ đã học và tự chọn bài 50 câu:
+   - ưu tiên từ hay sai (Luyện thêm, Ôn tập, Luyện nghe), từ chờ học lại, từ đến hạn / quá hạn ôn, từ lâu chưa gặp,
+     từ mới học và từ chưa thuộc chắc (mức nhớ thấp, sắp thuộc chắc);
+   - luôn trộn khoảng 15% từ đã thuộc chắc lâu chưa gặp để giữ trí nhớ;
+   - tránh lặp: từ đã gặp trong bài luyện thêm trước hôm nay / hôm qua bị đẩy xuống; mỗi bài khoảng 40 từ khác nhau,
+     từ khó nhất được hỏi lại lần 2 cách xa lần 1 (ít từ thì lặp theo vòng, hai lần cùng một từ luôn cách nhau). */
+let PSMART=null; // bài đã chọn sẵn cho lần bấm "Bắt đầu" (khớp với bảng xem trước)
+function smartPick(kd,N){
+  const L=learned(kd),pool=kd.words.slice(0,L);if(!pool.length)return null;
+  const srs=srsOf(kd),ps=pstatOf(kd),sp=lstatOf(kd),t=today();
+  const ago=d=>d?Math.max(0,dayDiff(d,t)):99;
+  const rows=pool.map(w=>{const s=srs[w.n],p=ps[w.n],k=sp[w.n];
+    const err=p&&p.s?p.w/p.s:0,lastP=ago(p&&p.d),last=Math.min(lastP,ago(s&&s.r),ago(s&&s.pt));
+    const known=!!(s&&s.b>=3&&!s.rq&&s.d>t);   // đã thuộc chắc, chưa đến hạn ôn
+    const weak=err>=0.25||!!(s&&((s.l||0)>0&&s.b<3||s.rq))||!!(k&&(k.lb||0)>(k.lo||0));
+    const due=!!(s&&s.d<=t&&s.pt!==t);
+    let sc;
+    if(known){sc=Math.min(6,last*0.3)+Math.random()*2+err*3}
+    else{
+      sc=Math.random()*1.5+err*6;
+      if(s&&(s.l||0)>0)sc+=Math.min(3,s.l*0.8);
+      if(s&&s.rq)sc+=4;
+      if(k&&(k.lb||0)>(k.lo||0))sc+=1;
+      if(due)sc+=5+Math.min(3,dayDiff(s.d,t)*0.3);
+      if(!s)sc+=3;else if(s.b===2)sc+=4;else if(s.b<=1)sc+=3;
+      if(L-w.n<15)sc+=1.5;                       // mới học gần đây
+      sc+=Math.min(3,last*0.25);                 // lâu chưa gặp
+      if(!canLevel(s,t))sc-=3;                   // hôm nay đã được tính rồi
+    }
+    if(lastP===0)sc-=4;else if(lastP===1)sc-=1.5; // tránh lặp với bài trước
+    if(p&&p.s)sc-=Math.min(p.s,20)*0.05;          // luyện quá nhiều rồi thì nhường chỗ
+    return {w,sc,known,weak,due,lev:!known&&canLevel(s,t),near:!!(s&&s.b===2&&!s.rq)}});
+  // chia chỗ theo nhóm để bài luôn đủ loại: hay sai ~30% · cần ôn ~30% · chưa thuộc chắc ~25% · đã thuộc ~15%
+  for(const r of rows)r.g=r.known?'keep':r.weak?'weak':r.due?'due':'learn';
+  const D=Math.min(pool.length,40),by=(a,b)=>b.sc-a.sc,G={weak:[],due:[],learn:[],keep:[]};
+  rows.forEach(r=>G[r.g].push(r));Object.values(G).forEach(g=>g.sort(by));
+  const want={weak:Math.round(D*.3),due:Math.round(D*.3),learn:Math.round(D*.25)};want.keep=pool.length>=12?D-want.weak-want.due-want.learn:0;
+  const pickd=new Set();for(const g of ['weak','due','learn','keep'])G[g].slice(0,want[g]).forEach(r=>pickd.add(r));
+  for(const r of rows.filter(r=>!pickd.has(r)).sort((a,b)=>(a.known-b.known)||by(a,b))){if(pickd.size>=D)break;pickd.add(r)} // nhóm nào thiếu thì lấy bù từ cần luyện nhất
+  const main=[...pickd].filter(r=>!r.known).sort(by),keep=[...pickd].filter(r=>r.known);
+  const chosen=[...main,...keep];
+  // số lần hỏi mỗi từ: 1 lần, phần còn lại dành cho từ cần luyện nhất (hỏi lại lần 2, ít từ thì lần 3, 4…)
+  const cnt=new Map(chosen.map(r=>[r,1]));let extra=N-chosen.length;const order=[...main,...keep];
+  while(extra>0&&order.length){for(const r of order){if(extra<=0)break;cnt.set(r,cnt.get(r)+1);extra--}}
+  // xếp câu: cùng một từ cách nhau xa nhất có thể
+  const gap=Math.min(8,Math.max(1,Math.floor(chosen.length/2))),lastAt=new Map(),seq=[];
+  for(let i=0;i<N;i++){
+    const left=chosen.filter(r=>cnt.get(r)>0);if(!left.length)break;
+    let cand=left.filter(r=>!lastAt.has(r)||i-lastAt.get(r)>gap);
+    if(!cand.length)cand=left.filter(r=>!lastAt.has(r)||i-lastAt.get(r)>1);
+    if(!cand.length)cand=left;
+    const mx=Math.max(...cand.map(r=>cnt.get(r)));cand=cand.filter(r=>cnt.get(r)===mx);
+    const r=cand[Math.floor(Math.random()*cand.length)];seq.push(r.w);cnt.set(r,cnt.get(r)-1);lastAt.set(r,i)}
+  const info={L,distinct:chosen.length,weak:0,due:0,learn:0,keep:0,up:0,near:0};
+  for(const r of chosen){info[r.g]++;if(r.lev){info.up++;if(r.near)info.near++}}
+  return {kid:kd.id,day:t,L,seq,info};
 }
-function savePracticeRange(){const kd=kid(),L=learned(kd);let from=Math.max(1,+$('pFrom').value||1),to=Math.min(L,Math.max(1,+$('pTo').value||L));
-  if(from>to)from=to;const a=prangeAll();a[kd.id]={from,to,L};store.set('vocab_prange_v1',a);syncPracticeRange(kd)}
-$('pFrom').onchange=savePracticeRange;$('pTo').onchange=savePracticeRange;
+function syncPracticeRange(kd){
+  const L=learned(kd),N=prN(kd);
+  PSMART=L?smartPick(kd,N):null;
+  $('pGo').disabled=!L;
+  $('pGo').textContent=L?`▶ Bắt đầu ${N} câu`:'Học từ mới trước nhé';
+  const box=$('pSmart');
+  if(!PSMART){box.innerHTML='🧠 Học vài từ mới trước, rồi máy sẽ chọn từ để con luyện thêm nhé!';$('pOut').textContent='';return}
+  const f=PSMART.info,c=[];
+  if(f.weak)c.push(`❗ ${f.weak} từ hay sai`);
+  if(f.due)c.push(`⏰ ${f.due} từ cần ôn`);
+  if(f.learn)c.push(`🌱 ${f.learn} từ chưa thuộc chắc`);
+  if(f.keep)c.push(`⭐ ${f.keep} từ đã thuộc (giữ nhớ)`);
+  box.innerHTML=`<div class="pt">🧠 Máy chọn giúp con ${f.distinct} từ trong ${L} từ đã học</div><div class="pc">${c.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  $('pOut').textContent=f.up?`📈 Bài này: ${f.up} từ có thể lên mức nhớ`+(f.near?` · ${f.near} từ sắp thuộc chắc 🏆`:''):'Hôm nay các từ đã được tính rồi — vẫn luyện được để nhớ lâu hơn 💪';
+}
 
 // ================= SESSION ENGINE =================
 // S.items: [{w, t:type, ph:'new'|'review'|'retry'|'practice'}]
@@ -968,9 +1023,6 @@ function srsAnswer(w,ok,hinted){
 // Trộn: Anh Phong chỉ 3 dạng cơ bản; Thanh Nghị đủ các dạng (hình/câu chỉ dùng khi từ đã có)
 // Luyện thêm: chỉ trộn 3 dạng cơ bản (cả hai bé); từ chưa có hình thì dùng 2 dạng còn lại
 function mixTypes(kd,w){return ['listen','vi2en']}
-$('pSrc').onchange=()=>{const weak=$('pSrc').value==='weak';$('pRange').classList.toggle('hide',weak);$('pWeakNote').classList.toggle('hide',!weak);
-  $('pSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===$('pSrc').value));syncPracticeRange(kid())};
-$('pSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('pSrc').value=b.dataset.v;$('pSrc').onchange()});
 const PRACTICE_N=50;
 /* bố mẹ chốt 21/11: bé mới học ít từ thì bài luyện thêm ngắn lại — 4 câu cho mỗi từ đã học, ít nhất 12, nhiều nhất 50 */
 const prN=kd=>Math.min(PRACTICE_N,Math.max(12,learned(kd)*4));
@@ -979,7 +1031,7 @@ const TYPE_LABEL={ls:'🎧 Luyện nghe',mix:'🔀 Trộn',listen:'🎧 Nghe →
 // --- Ưu tiên ngầm: từ chưa luyện lần nào và từ hay sai được chọn trước ---
 function pstatOf(kd){return store.get('vocab_pstat_v1',{})[kd.id]||{}}
 function pstatRecord(kd,w,ok){const a=store.get('vocab_pstat_v1',{});const s=a[kd.id]||(a[kd.id]={});const r=s[w.n]||(s[w.n]={s:0,w:0});
-  r.s++;if(!ok)r.w++;else if(r.w>0&&r.s>3)r.w=Math.max(0,r.w-0.5);store.set('vocab_pstat_v1',a)}
+  r.s++;r.d=today();if(!ok)r.w++;else if(r.w>0&&r.s>3)r.w=Math.max(0,r.w-0.5);store.set('vocab_pstat_v1',a)}
 // Chọn 50 từ để mỗi câu đúng đều giúp bé tiến tới “thuộc chắc”:
 //  ưu tiên từ sắp thuộc chắc (mức 2, đã đủ giãn cách) → từ đến hạn ôn → từ cũ chưa có lịch → từ chờ học lại → từ mức thấp đủ giãn cách;
 //  từ vừa được tính hôm nay / chưa đủ giãn cách chỉ dùng để lấp chỗ trống.
@@ -1023,21 +1075,17 @@ async function startPractice(ws,type,meta){
       try{for(let i=0;i<need.length&&i<48;i+=12)await enrich(kd,need.slice(i,i+12))}finally{$('pGo').disabled=false}}
     if(type==='cloze'){ws=ws.filter(w=>sentOf(w));if(!ws.length){toast('Chưa có câu ví dụ cho các từ này (cần cho phép Claude soạn câu)');return}}
   }
-  const seq=build50(ws,PN);
+  const seq=(meta&&meta.src==='smart')?ws.slice(0,PN):build50(ws,PN);
   prSet(kd,null); // bắt đầu bài mới thì bỏ bài làm dở
   S.meta=Object.assign({type,start:Date.now(),words:new Set(seq.map(w=>w.n)).size,n:PN},meta);
   const srsT=srsOf(kd);
   startSession('practice',seq.map(w=>({w,t:type==='mix'?((srsT[w.n]&&srsT[w.n].b===2)?'vi2en':pick(mixTypes(kd,w))):type,ph:'practice'})));
 }
 $('pGo').onclick=async()=>{
-  const kd=kid(),N=Math.max(1,learned(kd));let a=Math.max(1,Math.min(N,+$('pFrom').value||1)),b=Math.max(a,Math.min(N,+$('pTo').value||a));
-  let ws=kd.words.slice(a-1,b);const type=$('pType').value,src=$('pSrc').value;
-  if(src==='weak'){const srs=srsOf(kd);
-    ws=kd.words.filter(w=>srs[w.n]&&(srs[w.n].l||0)>0).sort((x,y)=>(srs[y.n].l-srs[x.n].l)||(srs[x.n].b-srs[y.n].b));
-    if(!ws.length){toast('Chưa có từ nào bé làm sai trong phần Ôn tập 🎉');return}
-    ws=ws.slice(0,PRACTICE_N);}
-  if(type==='flash'){S.newWords=ws.slice(0,PRACTICE_N);S.fi=0;S.practiceFlash=true;$('fLine').textContent=src==='weak'?'Xem thẻ · từ hay sai':`Xem thẻ · từ ${a}–${b}`;show('flash');renderFlash();return}
-  await startPractice(ws,type,{src,from:a,to:b});
+  const kd=kid(),L=learned(kd);if(!L){toast('Học từ mới trước nhé');return}
+  if(!PSMART||PSMART.kid!==kd.id||PSMART.day!==today()||PSMART.L!==L||PSMART.seq.length!==prN(kd))PSMART=smartPick(kd,prN(kd));
+  const plan=PSMART;PSMART=null;
+  await startPractice(plan.seq,$('pType').value,{src:'smart',from:1,to:L});
 };
 // flash in practice mode ends at home
 const _fNext=$('fNext').onclick;
@@ -1550,9 +1598,9 @@ function renderHistory(){
   const full=L.filter(e=>e.done===e.total);const avg=full.length?full.reduce((s,e)=>s+e.score,0)/full.length:0;
   const wk=L.filter(e=>Date.now()-e.t<7*864e5).length;
   $('hSum').innerHTML=`<span class="pill">📝 ${L.length} lần luyện</span><span class="pill">🎯 Điểm TB ${full.length?avg.toFixed(1):'–'}/50</span><span class="pill">📅 7 ngày qua: ${wk} lần</span>`;
-  if(!L.length){$('hList').innerHTML='<p class="hint">Chưa có lần luyện nào. Hãy bắt đầu ở mục “Luyện thêm theo ý mình”.</p>';return}
+  if(!L.length){$('hList').innerHTML='<p class="hint">Chưa có lần luyện nào. Hãy bắt đầu ở mục “Luyện thêm 50 câu”.</p>';return}
   $('hList').innerHTML=L.map((e,i)=>{
-    const p=e.done?e.score/e.done:0;const src=e.src==='ls'?`${lsName(e.level)} · ${e.words} từ đã học`:e.src==='weak'?'❗ Từ hay sai':e.src==='redo'?'🔁 Từ sai lần trước':`Từ ${e.from}–${e.to}`;
+    const p=e.done?e.score/e.done:0;const src=e.src==='ls'?`${lsName(e.level)} · ${e.words} từ đã học`:e.src==='weak'?'❗ Từ hay sai':e.src==='redo'?'🔁 Từ sai lần trước':e.src==='smart'?`🧠 Chọn thông minh · ${e.words} từ`:`Từ ${e.from}–${e.to}`;
     const wrongs=Object.entries(e.wrong||{}).sort((a,b)=>b[1]-a[1]);
     return `<div class="hrow" data-i="${i}"><div class="hh">
       <span class="when">${fmtWhen(e.t)}</span>
