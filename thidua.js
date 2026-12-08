@@ -627,14 +627,16 @@
         '<span class="go">' + (x.ok ? 'Xem' : x.lock ? 'Xem' : 'Làm →') + '</span></button>';
       return r;
     }
-    var all = G.main.concat(G.extra);
+    /* bố mẹ yêu cầu 08/12/2026: việc chưa xong lên trên, việc đang khoá ở giữa, việc đã xong xuống dưới (giữ thứ tự gốc trong từng nhóm) */
+    function srt(a) { var w = function (x) { return x.ok ? 2 : x.lock ? 1 : 0; }; return a.map(function (x, k) { return [x, k]; }).sort(function (p, q) { return w(p[0]) - w(q[0]) || p[1] - q[1]; }).map(function (p) { return p[0]; }); }
+    var mainS = srt(G.main), extraS = srt(G.extra), all = mainS.concat(extraS);
     var h = '<div class="gf-p" role="dialog" aria-label="Quà hôm nay"><div class="gf-h"><div><h3>🎁 Quà hôm nay</h3><p>' +
       (G.left ? 'Còn <b>' + G.left + ' việc chính</b> đang chờ quà. Bấm vào việc nào là làm ngay việc đó nhé!' : 'Con đã xong hết việc chính rồi, giỏi quá! 🎉 Vẫn còn việc thêm có quà bên dưới.') + '</p></div>' +
       '<button type="button" class="gf-x" data-gx aria-label="Đóng">✕</button></div>' +
       '<div class="gf-box' + (G.fam ? '' : ' b2') + '">' + (G.fam ? '<div><b style="color:#A16207">' + G.star + ' ⭐</b><small>sao hôm nay</small></div>' : '') +
       '<div><b style="color:#C2410C">' + G.xu + ' 🪙</b><small>xu hôm nay</small></div><div><b style="color:#7E22CE">' + G.pts + '/15 🏆</b><small>điểm đấu trường</small></div></div>' +
-      '<div class="gf-sec">VIỆC CHÍNH MỖI NGÀY</div>' + G.main.map(it).join('') +
-      '<div class="gf-sec">VIỆC THÊM (KHÔNG BẮT BUỘC, VẪN CÓ QUÀ)</div>' + G.extra.map(it).join('') +
+      '<div class="gf-sec">VIỆC CHÍNH MỖI NGÀY</div>' + mainS.map(it).join('') +
+      '<div class="gf-sec">VIỆC THÊM (KHÔNG BẮT BUỘC, VẪN CÓ QUÀ)</div>' + extraS.map(it).join('') +
       '<div class="gf-ft">Sao và xu tự cộng khi con làm xong. Chăm chỉ mỗi ngày để giữ chuỗi 🔥 nhé!</div></div>';
     return { html: h, rows: all, left: G.left };
   }
