@@ -211,10 +211,10 @@ h2{font-size:19px;margin:24px 2px 10px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=97"></script>
-<script src="bank.js?v=97"></script>
-<script src="thidua.js?v=97"></script>
-<script src="monhoc.js?v=97"></script>
+<script src="claude-shim.js?v=98"></script>
+<script src="bank.js?v=98"></script>
+<script src="thidua.js?v=98"></script>
+<script src="monhoc.js?v=98"></script>
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1001,7 +1001,7 @@ function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDU
     if(k.fam===false){var tx=!has?'Đang tải…':!t.main.length?'—':t.done>=t.main.length?'xong hết ✓':t.done||t.main.some(function(x){return x.n>0})?'xong '+t.done+'/'+t.main.length+' việc':'chưa học';
       mini+='<div class="'+(has&&t.main.length&&t.done>=t.main.length?'ok':'')+'"><b>'+esc(k.av)+' '+esc(k.name)+'</b><small>'+esc(k.grade)+' · '+tx+'</small></div>';return}
     var src=BANK.todayBySrc?BANK.todayBySrc(k.id):{},td=Object.keys(src).reduce(function(s,x){return s+(+src[x]||0)},0);
-    var chips=has?t.all.map(function(x){var ok=x.n>=x.of,hf=!ok&&x.n>0;return '<span class="'+(ok?'ok':hf?'hf':'')+'">'+(ok?'✓ ':'')+x.ic+' '+esc(x.t)+(x.of>1&&!ok?' '+x.n+'/'+x.of:'')+'</span>'}).join(''):'<span>Đang tải việc hôm nay…</span>';
+    var chips=has?t.all.filter(function(x){return !x.bonus}).map(function(x){var ok=x.n>=x.of,hf=!ok&&x.n>0;return '<span class="'+(ok?'ok':hf?'hf':'')+'">'+(ok?'✓ ':'')+x.ic+' '+esc(x.t)+(x.of>1&&!ok?' '+x.n+'/'+x.of:'')+'</span>'}).join('')+todayExtra(k.id):'<span>Đang tải việc hôm nay…</span>';
     var pc=t.main.length?Math.round(t.done*100/t.main.length):0,r=rank[k.id];
     var app=k.id==='anhphong'?['p-lop2','🧮 Toán, TV']:k.id==='thanhnghi'?['p-lop6','📐 Toán, Văn']:null;
     big+='<div class="tdk"><div class="tdk-h"><span class="av">'+esc(k.av)+'</span><b>'+esc(k.name)+'</b><span class="g">'+esc(k.grade)+'</span><span class="st">⭐ '+showTotal(k.id)+' sao · hôm nay +'+td+'</span></div>'+
@@ -1011,6 +1011,24 @@ function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDU
   box.innerHTML=big+(mini?'<div class="tdm-h">👫 Các bạn học cùng</div><div class="tdm">'+mini+'</div>':'');
   box.querySelectorAll('.tdk-b button').forEach(function(b){b.onclick=function(){lsSet('portal_last_kid',b.dataset.k);goParent(b.dataset.a)}});
 }
+/* 08/12/2026 bố mẹ yêu cầu: thẻ Hôm nay bỏ "Mở rương báu", thêm 🏅 Toán ITMC (Anh Phong) và 📜 Lịch sử Việt Nam (không tính vào số việc hôm nay) */
+var TDX={at:0,d:{}};
+function tdxRead(db,path,lsKey){var loc=lsGet(lsKey);if(!db)return Promise.resolve(loc);
+  return db.doc(path).get().then(function(sn){var x=sn.exists?sn.data()||{}:{},r=null;try{r=typeof x.json==='string'?JSON.parse(x.json):x.state||null}catch(e){}
+    return r&&loc?((+loc.upd||0)>(+r.upd||0)?loc:r):(r||loc)},function(){return loc})}
+function tdxLoad(){if(Date.now()-TDX.at<20000)return;TDX.at=Date.now();
+  Promise.resolve(BANK.ready).then(function(){var db=BANK.db;
+    return Promise.all([tdxRead(db,'data/users/gia-dinh/itmc-anhphong','itmc-lop2-v1-anhphong'),tdxRead(db,'data/users/gia-dinh/lichsu-anhphong','lichsu-v1-anhphong'),tdxRead(db,'data/users/gia-dinh/lichsu-thanhnghi','lichsu-v1-thanhnghi')])})
+  .then(function(R){var o={anhphong:{itmc:R[0],ls:R[1]},thanhnghi:{ls:R[2]}},ch=JSON.stringify(o)!==JSON.stringify(TDX.d);TDX.d=o;if(ch&&PARENT)renderToday()},function(){})}
+function todayExtra(id){tdxLoad();var X=TDX.d[id]||{},t=ymdL(new Date()),out='';
+  function chip(ok,hf,txt){return '<span class="'+(ok?'ok':hf?'hf':'')+'">'+(ok?'✓ ':'')+txt+'</span>'}
+  var end=APPS.itmc&&APPS.itmc.exam||'2026-12-20';
+  if(id==='anhphong'&&t<=end){var I=X.itmc||{},dd=(I.days||{})[t]||[0,0],ex=(I.ex||[]).filter(function(e){return e&&e.d===t}).length;
+    out+=chip(dd[0]>=10||ex>0,dd[0]>0,'🏅 Toán ITMC'+(dd[0]?' '+dd[0]+' câu, đúng '+dd[1]:'')+(ex?' · thi thử '+ex+' lần':''))}
+  var L=X.ls||{},nb=Object.keys(L.b||{}).filter(function(k){var b=L.b[k];return b&&b.at&&ymdL(new Date(b.at))===t}).length,
+    nc=Object.keys(L.p||{}).reduce(function(s,k){var p=L.p[k];return s+(p&&p.day?+p.day[t]||0:0)},0);
+  out+=chip(nb>0||nc>0,false,'📜 Lịch sử'+(nb?' '+nb+' bài':'')+(nc?' · '+nc+' thử thách':''));
+  return out}
 function mgFlag(on){try{on?sessionStorage.setItem('portal_mg','1'):sessionStorage.removeItem('portal_mg')}catch(e){}}
 function openMg(fromPop){if(!PARENT)return;if(!fromPop)pushNav({p:'parmg'});mgFlag(true);show('pParMg');renderMkAdm();window.scrollTo(0,0)}
 /* bố mẹ chốt 23/11/2026: Đấu trường tuần thu gọn, chỉ một dòng người dẫn đầu; bấm vào mới hiện bảng đầy đủ */
