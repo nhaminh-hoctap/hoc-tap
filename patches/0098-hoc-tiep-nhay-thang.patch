@@ -1,0 +1,92 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index fb1e925..ccc8dc3 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 08/12 | 0098 | Bố mẹ dặn thêm: trang của bé đưa **💬 Sân chơi chung xuống dưới 📚 Học thêm**; nút **▶ Học tiếp** và các bước tròn của Nhiệm vụ **nhảy thẳng vào đúng việc** như 🎁 Quà hôm nay: Học từ mới, Ôn tập, Mở rương báu bấm luôn nút bắt đầu; Luyện thêm, Luyện nghe cuộn tới và làm sáng thẻ để bé chọn dạng / Dễ – Khó; Toán mở vào ứng dụng môn. Mã: `MS_JUMP`, `msJ` trong `thidua.js` (thuộc tính `data-j`), `goGift` trong `index.html`. |
+ | 08/12 | 0097 | Bố mẹ chọn phương án A **"Con đường hôm nay"** cho trang của các bé: 🎯 Nhiệm vụ hôm nay lên ngay dưới thẻ thú, có nút to **▶ Học tiếp** dẫn vào việc kế tiếp (xong hết thì Mở rương báu, rồi Thăm thú cưng) và hàng bước tròn bấm được; 💬 Sân chơi chung (vẫn hiện 3 tin mới nhất) chuyển xuống dưới Nhiệm vụ; "Vào học" thành **📚 Học thêm** 4 ô gọn (3 ô với bạn không có ITMC / Tính nhanh); **🎁 Phần thưởng của con** một hàng (bạn không có sao: chỉ Huy hiệu và Nuôi thú, không có ô sao); 🏆 Đấu trường tuần thu gọn một dòng (hạng, điểm), bấm mới mở bảng; nút 🎁 Quà hôm nay lên thanh trên cùng (hết che chữ ô Toán). Không đổi luật sao, xu. Mã: `missionHtml` trong `thidua.js`, `renderKid` trong `index.html`. |
+ | 08/12 | 0096 | Bố mẹ yêu cầu: thẻ **Hôm nay** của hai con trong Góc bố mẹ **bỏ "Mở rương báu"**, **thêm 🏅 Toán ITMC** (Anh Phong, đến hết ngày thi: số câu đã luyện, số câu đúng, số lần thi thử hôm nay; xanh khi từ 10 câu hoặc có thi thử) và **📜 Lịch sử** (số bài xong, số lần thử thách hôm nay). Hai mục này không tính vào "Xong …/5 việc". Mã: `todayExtra`, `tdxLoad` trong `index.html` (đọc `itmc-anhphong`, `lichsu-<bé>`). |
+diff --git a/index.html b/index.html
+index 84a8da4..216510b 100644
+--- a/index.html
++++ b/index.html
+@@ -224,8 +224,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=99"></script>
+-<script src="bank.js?v=99"></script>
+-<script src="thidua.js?v=99"></script>
+-<script src="monhoc.js?v=99"></script>
++<script src="claude-shim.js?v=100"></script>
++<script src="bank.js?v=100"></script>
++<script src="thidua.js?v=100"></script>
++<script src="monhoc.js?v=100"></script>
+ <link rel="manifest" href="manifest.json">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+@@ -329,5 +329,5 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+     </div>
+ 
+-    <!-- 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": Nhiệm vụ lên đầu, Sân chơi (3 tin mới nhất) ngay dưới, môn học thành ô gọn, phần thưởng một hàng, đấu trường thu gọn -->
++    <!-- 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": Nhiệm vụ lên đầu, Sân chơi (3 tin mới nhất) dưới Học thêm (bố mẹ dặn thêm), môn học thành ô gọn, phần thưởng một hàng, đấu trường thu gọn -->
+     <div id="pMission"></div>
+     <h2>📚 Học thêm</h2>
+@@ -600,5 +600,5 @@ function renderKid(){
+     '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?'🔒 Học xong tiếng Anh để mở':'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
+   if(fam)$('pMini').className='mini2 m3';
+-  if(!$('pChat'))$('pMission').insertAdjacentHTML('afterend','<button class="chatbox" id="pChat" data-app="chat" aria-label="Mở Sân chơi chung"><span class="cb-h"><span class="ci">💬</span><b>Sân chơi chung</b><span class="cb-on" id="pChatOn">…</span><span class="cb-nb" id="pChatNb"></span><span class="cb-br"></span><span class="cb-go">Trò chuyện →</span></span><span class="cb-l" id="pChatL"><span class="cb-e">⏳ Đang tải tin nhắn…</span></span><span class="cb-f" id="pChatF"></span></button>');
++  if(!$('pChat'))$('pTiles').insertAdjacentHTML('afterend','<button class="chatbox" id="pChat" data-app="chat" aria-label="Mở Sân chơi chung"><span class="cb-h"><span class="ci">💬</span><b>Sân chơi chung</b><span class="cb-on" id="pChatOn">…</span><span class="cb-nb" id="pChatNb"></span><span class="cb-br"></span><span class="cb-go">Trò chuyện →</span></span><span class="cb-l" id="pChatL"><span class="cb-e">⏳ Đang tải tin nhắn…</span></span><span class="cb-f" id="pChatF"></span></button>');
+   chatPeek();
+   document.querySelectorAll('#pTiles .tile,#pMini button[data-app],#pChat').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
+@@ -608,5 +608,5 @@ function renderKid(){
+   else $('pLeague').innerHTML='';
+   $('pMission').innerHTML=has?T.missionHtml(CUR):'';
+-  document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
++  document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){var j=null;try{j=b.dataset.j?JSON.parse(b.dataset.j):null}catch(e){}if(j)goGift(b.dataset.app,j);else go(b.dataset.app)}});   /* 08/12/2026: Học tiếp / bước tròn nhảy thẳng vào đúng việc (như 🎁 Quà hôm nay) */
+   var sy=document.querySelector('#pMission .ms-say');if(sy)sy.onclick=function(){T.say(T.missionSpeech(CUR))};
+   giftBtn();   /* 🎁 Quà hôm nay */
+diff --git a/sw.js b/sw.js
+index b0b8ea1..c02eb3b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v99';
++const V = 'hoc-tap-v100';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=99', 'bank.js?v=99', 'thidua.js?v=99', 'monhoc.js?v=99', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=100', 'bank.js?v=100', 'thidua.js?v=100', 'monhoc.js?v=100', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 5a152ad..5cb6146 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -543,4 +543,6 @@
+   /* 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": nút to "Học tiếp" dẫn vào việc kế tiếp + hàng bước tròn.
+      Bước tròn vẫn là .ms-it[data-app] để index.html gắn việc bấm như cũ. */
++  var MS_JUMP = { '📘': { sel: '#nGo', click: 1 }, '🔁': { sel: '#rGo', click: 1 }, '🎯': { sel: '#pGo', card: '.part' }, '🎧': { sel: '#lsGo', card: '.part' } };
++  function msJ(x) { var j = x.n >= x.of || x.lock ? null : x.bonus ? { sel: '#chestGo', click: 1, card: '.chestcard' } : x.app === 'tuvung' ? MS_JUMP[x.ic] : null; return j ? ' data-j="' + esc(JSON.stringify(j)) + '"' : ''; }
+   function missionHtml(kid) {
+     if (!D) return ''; css();
+@@ -552,14 +554,14 @@
+       (done ? 'Giỏi lắm! ' : '') + 'Còn <b>' + (main.length - done) + ' việc</b> nữa' + (ch && ch.lock && en ? ', xong ' + en + ' việc tiếng Anh là mở được rương báu 🎁' : '') + '.';
+     var go = allDone ? { ic: '🐾', t: 'Thăm thú cưng của con', s: 'Hôm nay xong hết rồi, con chơi cùng thú nhé', app: 'thu' }
+-      : !nx ? { ic: '🎁', t: 'Mở rương báu', s: fam ? 'Vào lấy sao nào!' : 'Vào lấy xu nào!', app: 'tuvung' }
+-      : { ic: nx.ic, t: 'Học tiếp: ' + nx.t, s: (nx.of > 1 ? 'Đã làm ' + nx.n + '/' + nx.of + '. ' : '') + (nx.sub || 'Bấm vào đây để học ngay'), app: nx.app };
++      : !nx ? { ic: '🎁', t: 'Mở rương báu', s: fam ? 'Vào lấy sao nào!' : 'Vào lấy xu nào!', app: 'tuvung', j: msJ(ch) }
++      : { ic: nx.ic, t: 'Học tiếp: ' + nx.t, s: (nx.of > 1 ? 'Đã làm ' + nx.n + '/' + nx.of + '. ' : '') + (nx.sub || 'Bấm vào đây để học ngay'), app: nx.app, j: msJ(nx) };
+     return '<div class="td-card ms ms2"><div class="ms-h"><div class="ms-ring" style="--p:' + pct + '"><b>' + done + '/' + main.length + '</b></div><div class="ms-ht"><h3>🎯 Nhiệm vụ hôm nay</h3><div class="ms-sub">' + sub + '</div></div>' +
+       '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>' +
+-      '<button class="ms-it ms-go" type="button" data-app="' + go.app + '"><span class="ms-gi">' + go.ic + '</span><span class="ms-gt">' + esc(go.t) + '<small>' + go.s + '</small></span><span class="ms-ga">▶</span></button>' +
++      '<button class="ms-it ms-go" type="button" data-app="' + go.app + '"' + (go.j || '') + '><span class="ms-gi">' + go.ic + '</span><span class="ms-gt">' + esc(go.t) + '<small>' + go.s + '</small></span><span class="ms-ga">▶</span></button>' +
+       '<div class="ms-path">' + L.map(function (x) {
+         var ok = x.n >= x.of, now = !ok && (nx ? x === nx : x.bonus && chOpen);
+         var lab = x.bonus ? (fam ? 'Rương báu' : 'Rương xu') : x.app === 'tuvung' ? x.t.replace(/^Học /, '').replace(/^1 bài /, '').replace(/^2 bài /, '').replace(/ từ cũ$/, ' từ cũ') : x.t.replace(/ \/ .*$/, '');
+         lab = lab.charAt(0).toUpperCase() + lab.slice(1);
+-        return '<button class="ms-it ms-st' + (ok ? ' ok' : '') + (now ? ' now' : '') + (x.lock ? ' lock' : '') + '" type="button" data-app="' + x.app + '"><span class="ms-dot">' + (ok ? '✓' : x.lock ? '🔒' : x.ic) + '</span><span class="ms-lb">' + esc(lab) + (x.of > 1 && !ok ? ' <i>' + x.n + '/' + x.of + '</i>' : '') + '</span></button>';
++        return '<button class="ms-it ms-st' + (ok ? ' ok' : '') + (now ? ' now' : '') + (x.lock ? ' lock' : '') + '" type="button" data-app="' + x.app + '"' + msJ(x) + '><span class="ms-dot">' + (ok ? '✓' : x.lock ? '🔒' : x.ic) + '</span><span class="ms-lb">' + esc(lab) + (x.of > 1 && !ok ? ' <i>' + x.n + '/' + x.of + '</i>' : '') + '</span></button>';
+       }).join('') + '</div></div>';
+   }
