@@ -206,6 +206,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 .setList button:first-child{border-top:0}.setList button:active{background:#F8FAFC}
 .setList .si{font-size:30px;width:40px;text-align:center}.setList b{display:block;font-size:17px}.setList small{display:block;color:var(--ink2);font-size:14px}.setList .ar{margin-left:auto;font-size:22px;color:#94A3B8}
 .kidsum .ks{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.petsay{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px 10px 14px;border:0;border-radius:18px;background:#fff;color:#1E293B;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;min-height:54px;box-shadow:0 4px 0 rgba(15,23,42,.12);animation:psIn .35s ease-out}
+.petsay:before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:#fff}
+.petsay .ps-t{flex:1;min-width:0;font-size:17px;line-height:1.3;font-weight:700}.petsay .ps-t small{display:block;font-size:13px;font-weight:800;color:#9A3412;letter-spacing:.02em;margin-bottom:2px}
+.petsay .ps-go{flex:none;font-weight:800;font-size:15px;color:#fff;background:#EA580C;border-radius:12px;padding:9px 12px;white-space:nowrap}.petsay.done .ps-go{background:#22C55E}.petsay.lock .ps-go{background:#94A3B8}
+.petsay:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(15,23,42,.12)}.petsay.sw .ps-t{animation:psIn .35s ease-out}
+@keyframes psIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.petsay:before{left:50%;top:-9px;margin:0 0 0 -9px;border:9px solid transparent;border-top:0;border-bottom-color:#fff}.petsay .ps-t{font-size:16px}}
 @media (max-width:640px){.hero{flex-direction:column;text-align:center}.hero .av{width:120px;height:120px}.hrow{justify-content:center}.mini2{grid-template-columns:1fr}.tiles.learn .tile{min-height:0}}
 @media (max-width:520px){.tiles{grid-template-columns:1fr}.tile{min-height:0}.whoBtn .av{font-size:58px}.whoBtn .nm{font-size:22px}.hero .av{font-size:52px}.hero h1{font-size:23px}}
 /* Điện thoại: thẻ chọn bé xếp dọc, ảnh bên trái, tên bên phải */
@@ -223,10 +230,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=107"></script>
-<script src="bank.js?v=107"></script>
-<script src="thidua.js?v=107"></script>
-<script src="monhoc.js?v=107"></script>
+<script src="claude-shim.js?v=108"></script>
+<script src="bank.js?v=108"></script>
+<script src="thidua.js?v=108"></script>
+<script src="monhoc.js?v=108"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -592,6 +599,22 @@ function goGift(app,j){pushNav({p:'app',app:app});mount(app,CUR);if(!j)return;
     if(!document.getElementById('gfGlow')){var st=document.createElement('style');st.id='gfGlow';st.textContent='.gf-glow{outline:4px solid #F59E0B!important;outline-offset:4px;animation:gfGlow 1.1s ease-in-out 4}@keyframes gfGlow{50%{box-shadow:0 0 0 12px rgba(245,158,11,.35)}}';document.head.appendChild(st)}
     var box=els.map(function(e){return j.card?(e.closest(j.card)||e):e});box.forEach(function(b){b.classList.add('gf-glow')});
     setTimeout(function(){box[0].scrollIntoView({behavior:'smooth',block:'center'})},150);setTimeout(function(){box.forEach(function(b){b.classList.remove('gf-glow')})},6000)},200)}
+/* ---------- 🐾 Thú nhắc việc còn được xu (08/12/2026, bố mẹ yêu cầu): bong bóng lời thú trên trang của bé ----------
+   Lời nhắc lấy từ THIDUA.petNudge (việc nhiều xu nói trước). Cứ 9 giây đổi sang việc kế tiếp; bấm vào là vào thẳng việc đó (như 🎁 Quà hôm nay). */
+var PT={i:0,key:''};
+function petTalk(sw){var T=window.THIDUA,el=$('pPetSay');
+  if(!CUR||!T||!T.petNudge||!T.data()||!T.pet(CUR)){if(el)el.remove();return}
+  var N=T.petNudge(CUR);if(!N)return;var L=N.list.slice(0,4);
+  if(!L.length&&!N.all){if(el)el.remove();return}
+  if(!el){el=document.createElement('button');el.id='pPetSay';el.type='button';el.className='petsay';var hi=document.querySelector('#pKid .hinfo');if(!hi)return;hi.insertBefore(el,hi.firstChild);
+    el.onclick=function(){var x=PT.cur;if(x&&x.app)goGift(x.app,x.lock?null:x.jump);else go('thu')}}
+  var key=CUR+'|'+L.map(function(x){return x.k}).join(',');if(key!==PT.key){PT.key=key;PT.i=0}
+  var x=L.length?L[PT.i%L.length]:null,txt;
+  if(x&&x.k===(PT.cur&&PT.cur.k)&&!sw&&PT.txt)txt=PT.txt;else txt=x?x.text:(N.hi||'Hôm nay con giỏi quá! Chơi với tớ nhé 💖');
+  PT.cur=x;PT.txt=txt;
+  el.className='petsay'+(x?(x.lock?' lock':''):' done')+(sw?' sw':'');
+  el.innerHTML='<span class="ps-t"><small>🐾 '+esc(N.name||'Thú cưng')+' nói</small>'+esc(txt)+'</span><span class="ps-go">'+(x?(x.lock?'Xem':'Làm ngay →'):'Chơi với thú')+'</span>'}
+setInterval(function(){if(!CUR||P.app||document.hidden||!$('pPetSay'))return;var k=$('pKid');if(!k||k.classList.contains('hide'))return;PT.i++;petTalk(1)},9000);
 function renderKid(){
   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
   $('pAv').innerHTML=T&&T.pet(CUR)?T.petScene(CUR,150):'<span style="font-size:80px">'+BANK.avOf(k.id)+'</span>';$('pAv').style.cursor='pointer';$('pAv').title='Vào chuồng nuôi thú';$('pAv').onclick=function(){go('thu')};
@@ -626,6 +649,7 @@ function renderKid(){
   document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){var j=null;try{j=b.dataset.j?JSON.parse(b.dataset.j):null}catch(e){}if(j)goGift(b.dataset.app,j);else go(b.dataset.app)}});   /* 08/12/2026: Học tiếp / bước tròn nhảy thẳng vào đúng việc (như 🎁 Quà hôm nay) */
   var sy=document.querySelector('#pMission .ms-say');if(sy)sy.onclick=function(){T.say(T.missionSpeech(CUR))};
   giftBtn();   /* 🎁 Quà hôm nay */
+  petTalk();   /* 🐾 thú nhắc việc còn được xu */
   if(has)T.celebrate(CUR);if(T)T.load();
 }
 /* ---------- 🔐 Mật khẩu 4 số của từng bạn (bản 0086, bố mẹ yêu cầu 06/12/2026) ----------

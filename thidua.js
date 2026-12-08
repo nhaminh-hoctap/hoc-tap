@@ -583,24 +583,24 @@
     var rs = R && R.round ? R.round.steps.map(function (x) { return x[1]; }) : [2, 1];
     function row(o) { o.pills = (o.pills || []).filter(Boolean); o.ok = o.of ? o.n >= o.of : !!o.ok; return o; }
     var main = [
-      row({ ic: '📘', t: nw.t, n: nw.n, of: nw.of, pills: [S('+2'), X('+' + XU.good)], note: nw.sub || 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#nGo', click: 1 } }),
-      row({ ic: '🔁', t: 'Ôn tập từ cũ', n: rv.n, of: 1, pills: [S('+1…+2'), X('+' + XU.en)], note: (fam ? 'Ôn xong +1 ⭐, đúng ngay từ 90% thêm +1 ⭐. ' : '') + 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#rGo', click: 1 } }),
-      row({ ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +5 mỗi bài'), X('+' + XU.good)], note: (fam ? 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +3 ⭐, 49–50 +5 ⭐. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
-      row({ ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+2…+6'), X('+' + XU.good + '…+' + (XU.good + XU.hardLs))], note: (fam ? 'Bài Dễ: đúng 80–90% +2 ⭐, từ 91% +4 ⭐. Bài Khó: +3 ⭐ / +6 ⭐. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙, bài Khó +' + (XU.good + XU.hardLs) + ' 🪙', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
+      row({ k: 'nw', ic: '📘', t: nw.t, n: nw.n, of: nw.of, pills: [S('+2'), X('+' + XU.good)], note: nw.sub || 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#nGo', click: 1 } }),
+      row({ k: 'rv', ic: '🔁', t: 'Ôn tập từ cũ', n: rv.n, of: 1, pills: [S('+1…+2'), X('+' + XU.en)], note: (fam ? 'Ôn xong +1 ⭐, đúng ngay từ 90% thêm +1 ⭐. ' : '') + 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#rGo', click: 1 } }),
+      row({ k: 'pr', ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +5 mỗi bài'), X('+' + XU.good)], note: (fam ? 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +3 ⭐, 49–50 +5 ⭐. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
+      row({ k: 'ls', ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+2…+6'), X('+' + XU.good + '…+' + (XU.good + XU.hardLs))], note: (fam ? 'Bài Dễ: đúng 80–90% +2 ⭐, từ 91% +4 ⭐. Bài Khó: +3 ⭐ / +6 ⭐. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙, bài Khó +' + (XU.good + XU.hardLs) + ' 🪙', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
     ];
-    if (sb) main.push(row({ ic: sb.ic, t: sb.t, n: sb.n, of: sb.of, pills: [X('+' + XU.sub), S('+' + Math.min.apply(null, rs) + '…+' + Math.max.apply(null, rs) + ' mỗi bài')],
+    if (sb) main.push(row({ k: 'sb', ic: sb.ic, t: sb.t, n: sb.n, of: sb.of, pills: [X('+' + XU.sub), S('+' + Math.min.apply(null, rs) + '…+' + Math.max.apply(null, rs) + ' mỗi bài')],
       note: 'Đủ ' + g + ' câu hôm nay: +' + XU.sub + ' 🪙. ' + (fam ? 'Mỗi bài 10 câu đúng từ 90% +1 ⭐, đúng hết +2 ⭐ (tối đa ' + (R && R.round ? R.round.cap : 4) + ' bài). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodSub + ' bài), lần đầu làm tốt một bài thêm +' + XU.first + ' 🪙', app: app }));
-    main.push(row({ ic: '🎁', t: 'Mở rương báu', ok: ch.n >= ch.of, lock: !en4 && !(ch.n >= ch.of), pills: [S('+5…+10'), X('+' + XU.chest[0] + '…+' + XU.chest[1])], note: ch.n >= ch.of ? 'Con đã mở rương hôm nay rồi' : en4 ? 'Rương đã mở được, vào lấy quà nào!' : 'Làm xong 4 việc tiếng Anh ở trên là mở được rương, mở luôn 🐾 Nuôi thú', app: 'tuvung', jump: { sel: '#chestGo', click: 1, card: '.chestcard' } }));
+    main.push(row({ k: 'ch', ic: '🎁', t: 'Mở rương báu', ok: ch.n >= ch.of, lock: !en4 && !(ch.n >= ch.of), pills: [S('+5…+10'), X('+' + XU.chest[0] + '…+' + XU.chest[1])], note: ch.n >= ch.of ? 'Con đã mở rương hôm nay rồi' : en4 ? 'Rương đã mở được, vào lấy quà nào!' : 'Làm xong 4 việc tiếng Anh ở trên là mở được rương, mở luôn 🐾 Nuôi thú', app: 'tuvung', jump: { sel: '#chestGo', click: 1, card: '.chestcard' } }));
     var extra = [];
     if (B.TN && B.TN.kids.indexOf(kid) >= 0) { var tx = tnXu(kid, t), cap = B.TN.cap;
-      extra.push(row({ ic: '⚡', t: kid === 'thanhnghi' ? 'Tính nhanh' : app === 'lop1' ? 'Cộng trừ nhanh' : app === 'lop2' ? 'Cộng trừ nhanh, bảng cửu chương' : 'Tính nhanh, bảng cửu chương', ok: tx >= cap, prog: tx + '/' + cap + ' 🪙',
+      extra.push(row({ k: 'tn', tx: tx, cap: cap, ic: '⚡', t: kid === 'thanhnghi' ? 'Tính nhanh' : app === 'lop1' ? 'Cộng trừ nhanh' : app === 'lop2' ? 'Cộng trừ nhanh, bảng cửu chương' : 'Tính nhanh, bảng cửu chương', ok: tx >= cap, prog: tx + '/' + cap + ' 🪙',
         pills: [X('tới +' + cap), R && R.drill ? S('kỉ lục +' + R.drill.v) : null], note: 'Lượt làm tốt +' + B.TN.good + ', rất tốt +' + B.TN.great + ', phá kỉ lục +' + B.TN.rec + ' 🪙 (tối đa ' + cap + ' 🪙 mỗi ngày). Thuộc chắc một bảng nhân hoặc bảng chia, vượt một mức: +' + B.TN.table + ' 🪙',
         app: kid === 'thanhnghi' ? 'tinhnhanh' : app, jump: kid === 'thanhnghi' ? null : { sel: '.tool-card', text: 'nhanh|cửu chương' } })); }
     var lx = lsXu(kid, t);
-    extra.push(row({ ic: '📜', t: 'Lịch sử Việt Nam', prog: lx ? '+' + lx + ' 🪙' : '', pills: [X('+5 mỗi bài')], note: 'Huy chương mỗi thời kỳ: Đồng +20, Bạc +15, Vàng +15 🪙 và 2 mảnh rèn; cứ 10 bài có rương đồ', app: 'lichsu' }));
+    extra.push(row({ k: 'hs', ic: '📜', t: 'Lịch sử Việt Nam', prog: lx ? '+' + lx + ' 🪙' : '', pills: [X('+5 mỗi bài')], note: 'Huy chương mỗi thời kỳ: Đồng +20, Bạc +15, Vàng +15 🪙 và 2 mảnh rèn; cứ 10 bài có rương đồ', app: 'lichsu' }));
     if (kid === 'anhphong' && B.ITMC && t <= B.ITMC.end) { var ix = itmcXu(kid, t);
-      extra.push(row({ ic: '🏅', t: 'Luyện thi Toán ITMC', prog: ix ? '+' + ix + ' 🪙' : '', pills: [S('tới +2 mỗi lượt'), X('+' + B.ITMC.xu.ir)], note: 'Luyện 10 câu: đúng 9 câu +1 ⭐, đúng hết +2 ⭐, kèm +' + B.ITMC.xu.ir + ' 🪙 (tối đa 4 lượt). Thi thử: tới +5 ⭐ và +' + B.ITMC.xu.it + ' 🪙. Xong lộ trình hôm nay: +2 ⭐ +' + B.ITMC.xu.ip + ' 🪙', app: 'itmc' })); }
-    extra.push(row({ ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !en4, pills: [X('+1…+3 mỗi trận thắng')], note: (en4 ? '' : 'Mở khi xong 4 việc tiếng Anh. ') + '5 trận mỗi ngày: thắng thú của bạn +2 🪙 (thú cấp cao hơn +3), thắng quái +1 🪙. Thủ thành 2 lượt, mỗi lượt tới +3 🪙', app: 'thu' }));
+      extra.push(row({ k: 'it', ic: '🏅', t: 'Luyện thi Toán ITMC', prog: ix ? '+' + ix + ' 🪙' : '', pills: [S('tới +2 mỗi lượt'), X('+' + B.ITMC.xu.ir)], note: 'Luyện 10 câu: đúng 9 câu +1 ⭐, đúng hết +2 ⭐, kèm +' + B.ITMC.xu.ir + ' 🪙 (tối đa 4 lượt). Thi thử: tới +5 ⭐ và +' + B.ITMC.xu.it + ' 🪙. Xong lộ trình hôm nay: +2 ⭐ +' + B.ITMC.xu.ip + ' 🪙', app: 'itmc' })); }
+    extra.push(row({ k: 'fi', ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !en4, pills: [X('+1…+3 mỗi trận thắng')], note: (en4 ? '' : 'Mở khi xong 4 việc tiếng Anh. ') + '5 trận mỗi ngày: thắng thú của bạn +2 🪙 (thú cấp cao hơn +3), thắng quái +1 🪙. Thủ thành 2 lượt, mỗi lượt tới +3 🪙', app: 'thu' }));
     var st = 0; try { var o = B.todayBySrc(kid); Object.keys(o).forEach(function (k) { if (o[k] > 0) st += o[k]; }); } catch (e) { }
     var left = main.filter(function (x) { return !x.ok; }).length;
     return { fam: fam, main: main, extra: extra, star: st, xu: xpToday(kid), pts: dayPts(kid, t).t, left: left };
@@ -639,6 +639,36 @@
       '<div class="gf-sec">VIỆC THÊM (KHÔNG BẮT BUỘC, VẪN CÓ QUÀ)</div>' + extraS.map(it).join('') +
       '<div class="gf-ft">Sao và xu tự cộng khi con làm xong. Chăm chỉ mỗi ngày để giữ chuỗi 🔥 nhé!</div></div>';
     return { html: h, rows: all, left: G.left };
+  }
+  /* ---------- 🐾 Thú nhắc việc còn được xu (08/12/2026, bố mẹ yêu cầu) ----------
+     Thú cưng nói câu (xưng "tớ") nhắc bé những việc hôm nay CHƯA làm mà còn được xu, việc nhiều xu nhắc trước,
+     việc đang khoá xếp sau. Chỉ nói về xu (cả 6 bạn), không đổi con số: lấy đúng mức thưởng như 🎁 Quà hôm nay (gifts).
+     Dùng ở bong bóng lời thú trên trang của bé (index.html → petTalk) và trong chuồng Nuôi thú (nuoithu.html). */
+  function petNudge(kid) {
+    var G = gifts(kid), nm = nameOf(kid), p = pet(kid), B = window.BANK || {}, done = {};
+    G.main.concat(G.extra).forEach(function (x) { done[x.k] = x.ok; });
+    var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+    var NX = {
+      nw: function () { return [XU.good + XU.en, done.rv ? nm + ' ơi, còn học từ mới nữa thôi! Xong là được +' + (XU.en + XU.good) + ' 🪙 cho tớ ăn no đó!' : pick([nm + ' ơi, mình học từ mới nhé! Xong cả từ mới và ôn tập là được +' + XU.en + ' 🪙 đó!', 'Tớ đói bụng rồi… ' + nm + ' học từ mới rồi ôn tập là có +' + XU.en + ' 🪙 mua đồ ăn cho tớ nha! 🥺'])]; },
+      rv: function () { return [XU.en, done.nw ? 'Còn ôn tập từ cũ nữa thôi! Ôn xong là +' + XU.en + ' 🪙 ngay, ' + nm + ' cố lên! 💪' : pick(['Ôn lại từ cũ với tớ không? Xong cả từ mới và ôn tập là +' + XU.en + ' 🪙 đó!', nm + ' ôn từ cũ cho nhớ lâu nha, tớ chờ +' + XU.en + ' 🪙 nè!'])]; },
+      pr: function (x) { var n = 2 - x.n; return [n * XU.good, pick(['Làm ' + (n > 1 ? '2 bài' : 'thêm 1 bài') + ' luyện thêm nhé! Bài nào làm tốt là +' + XU.good + ' 🪙 đó!', nm + ' ơi, còn ' + n + ' bài luyện thêm, làm tốt mỗi bài +' + XU.good + ' 🪙 cho tớ nha!'])]; },
+      ls: function () { return [XU.good + XU.hardLs, pick(['Mình nghe tiếng Anh một bài nha! Làm tốt +' + XU.good + ' 🪙, bài Khó tới +' + (XU.good + XU.hardLs) + ' 🪙 lận! 🎧', 'Tai tớ vểnh lên rồi nè! ' + nm + ' làm 1 bài luyện nghe để được xu nhé 🎧'])]; },
+      sb: function (x) { return [XU.sub + XU.good * XU.goodSub, 'Còn ' + Math.max(0, x.of - x.n) + ' câu ' + String(x.t).replace(/^\d+ câu /, '').replace(/ lớp \d+$/, '').replace(' / ', ' hoặc ') + ' nữa là đủ mục tiêu, được +' + XU.sub + ' 🪙! ' + pick(['Tớ tin ' + nm + ' làm được! 💪', 'Cố lên ' + nm + ' ơi! ✨'])]; },
+      ch: function (x) { return [XU.chest[1], x.lock ? 'Làm xong 4 việc tiếng Anh là mở được rương báu, tới +' + XU.chest[1] + ' 🪙 đó! 🎁' : pick(['Rương báu mở được rồi kìa! Vào lấy +' + XU.chest[0] + ' đến +' + XU.chest[1] + ' 🪙 đi ' + nm + ' ơi! 🎁', 'Ơ kìa, rương báu đang chờ ' + nm + ' đó! Mở nhanh lấy xu nào! 🎁'])]; },
+      tn: function (x) { var r = Math.max(0, (x.cap || 0) - (x.tx || 0)); return [r, 'Chơi ' + String(x.t).toLowerCase() + ' với tớ không? Hôm nay còn được tới +' + r + ' 🪙 đó! ⚡']; },
+      hs: function () { var lx = lsXu(kid, today()); return [lx ? 3 : 5, lx ? 'Kể tớ nghe thêm một chuyện Lịch sử nữa đi! Mỗi bài +5 🪙 đó 📜' : pick(['Hôm nay mình học một bài Lịch sử nha! Mỗi bài +5 🪙 📜', nm + ' kể tớ nghe chuyện ngày xưa đi! Học một bài Lịch sử được +5 🪙 nè 📜'])]; },
+      it: function () { var ix = itmcXu(kid, today()), X = (B.ITMC && B.ITMC.xu) || { ir: 2, ip: 10 }; return [ix ? 3 : X.ir + X.ip, ix ? 'Luyện ITMC thêm một lượt nữa nhé, mỗi lượt +' + X.ir + ' 🪙! 🏅' : 'Mình luyện thi Toán ITMC đi! Xong lộ trình hôm nay được +' + X.ip + ' 🪙 đó! 🏅']; },
+      fi: function (x) { return [x.lock ? 0 : 4, x.lock ? '' : pick(['Tớ muốn ra đấu trường! Thắng mỗi trận được +2 🪙 đó ⚔️', 'Cho tớ đi đấu với thú của các bạn đi! Thắng là có xu ⚔️'])]; }
+    };
+    var L = [];
+    G.main.concat(G.extra).forEach(function (x) {
+      if (x.ok || !NX[x.k]) return; var r = NX[x.k](x); if (!r[1] || !(r[0] > 0)) return;
+      L.push({ k: x.k, xu: r[0], lock: !!x.lock, text: r[1], app: x.app, jump: x.jump || null, row: x });
+    });
+    L.sort(function (a, b) { return (a.lock - b.lock) || (b.xu - a.xu); });
+    var all = !G.main.some(function (x) { return !x.ok; });
+    var hi = all ? pick(['Hôm nay ' + nm + ' làm xong hết việc chính rồi, giỏi quá! 🎉', 'Tớ tự hào về ' + nm + ' lắm! Xong hết việc chính rồi 💖']) : '';
+    return { name: p ? p.name : '', list: L, all: all, hi: hi };
   }
   function say(text) {
     try {
@@ -873,7 +903,7 @@
 
   window.THIDUA = {
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
-    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
+    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
     streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }

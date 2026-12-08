@@ -767,7 +767,7 @@ function render(){
   show('ntHome');
   checkLevel(p);
   var dg=checkDrops();if(dg.length){setTimeout(function(){showChests(dg,function(){var h=$('ntHome');if(h&&!h.classList.contains('hide'))render()})},700);return} // sửa 02/12/2026: bé vừa vào đấu/Thủ thành thì đóng rương không kéo về chuồng
-  if(h<30)say('Chơi với tớ một chút nhé!');else say(['Chào '+nm()+'! 👋','Hôm nay con học chăm chưa?','Tớ thích được vuốt ve lắm!'][Math.floor(Math.random()*3)]);
+  if(h<30)say('Chơi với tớ một chút nhé!');else if(!(Math.random()<.75&&nudge()))say(['Chào '+nm()+'! 👋','Hôm nay con học chăm chưa?','Tớ thích được vuốt ve lắm!'][Math.floor(Math.random()*3)]);
 }
 function renderChoose(){
   var cur=KID==='anhphong'?'dino':'';
@@ -777,7 +777,9 @@ function renderChoose(){
 
 /* ---------- hành động ---------- */
 var bubT=0;
-function say(t){var b=$('ntBub');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(function(){b.classList.remove('on')},2600)}
+function say(t,ms){var b=$('ntBub');if(!b)return;b.textContent=t;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(function(){b.classList.remove('on')},ms||2600)}
+/* 🐾 08/12/2026 bố mẹ yêu cầu: thú nhắc việc hôm nay chưa làm mà còn được xu (việc nhiều xu trước), lời lấy từ THIDUA.petNudge */
+var NUDGE_I=0;function nudge(){try{var N=T&&T.petNudge&&T.data&&T.data()?T.petNudge(KID):null;if(!N)return false;var L=N.list.filter(function(x){return x.k!=='fi'});if(!L.length)return false;var x=L[NUDGE_I++%Math.min(3,L.length)];say(x.text,6500);return true}catch(e){return false}}
 function petPos(){var sc=$('ntScene'),pe=$('ntPet');if(!sc||!pe)return[50,45];var a=sc.getBoundingClientRect(),b=pe.getBoundingClientRect();return[(b.left+b.width/2-a.left)/a.width*100,(b.top+b.height*.4-a.top)/a.height*100]}
 function fx(em,n){var sc=$('ntScene');if(!sc)return;var pp=petPos();for(var i=0;i<(n||1);i++){var e=document.createElement('span');e.className='nt-fx';e.textContent=em;
   e.style.left=Math.max(4,Math.min(90,pp[0]-12+Math.random()*24))+'%';e.style.top=(40+Math.random()*20)+'%';e.style.animationDelay=(i*0.12)+'s';sc.appendChild(e);setTimeout(function(x){return function(){x.remove()}}(e),1600)}}
@@ -808,7 +810,7 @@ function life(){if(LGEN!==window.NT_GEN||!$('nt'))return;
   else if(r<.88){var fc=$('ntFace');fc.classList.toggle('l');setTimeout(function(){var x=$('ntFace');if(x)x.classList.toggle('l')},1000)}
   else act(base);
   if(Math.random()<.12&&h>=50)fx(h>=80?'💖':'✨',1);
-  if(Math.random()<.07&&!egg)say(THINK[Math.floor(Math.random()*THINK.length)]);
+  if(Math.random()<.07&&!egg){if(!(Math.random()<.5&&nudge()))say(THINK[Math.floor(Math.random()*THINK.length)])}
   nextT(next)}
 function pat(){var d=today(),c=S.pat[d]||0;jump();fx('💖',2);snd('pat');
   if(c<CFG.patPerDay){S.pat[d]=c+1;setHap(hapNow()+CFG.hapPat);save();refreshBars()}
