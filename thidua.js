@@ -423,7 +423,7 @@
     '.ms-it:active{transform:translateY(2px);box-shadow:0 1px 0 #E2E8F0}.ms-ck{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid #CBD5E1;display:grid;place-items:center;font-weight:900;color:#fff;font-size:16px}' +
     '.ms-it.ok{background:#F0FDF4;border-color:#86EFAC;box-shadow:0 3px 0 #86EFAC}.ms-it.ok .ms-ck{background:#22C55E;border-color:#22C55E}.ms-it.ok .ms-t{color:#166534}' +
     '.ms-ic{font-size:26px;flex:none}.ms-t{flex:1;font-size:17px;font-weight:700;line-height:1.25}.ms-t small{display:block;font-weight:600;font-size:13.5px;color:#64748B}.ms-n{font-weight:800;font-size:16px;color:#475569;flex:none}' +
-    '.ms-it.bonus{grid-column:1/-1;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#FCD34D;box-shadow:0 3px 0 #FCD34D}.ms-it.lock{opacity:.75}.ms-it.lock .ms-ck{border:0;font-size:18px}' +
+    '.ms-it.bonus{grid-column:1/-1;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#FCD34D;box-shadow:0 3px 0 #FCD34D}.ms-it.lock{opacity:.75}.ms2 .ms-go{display:flex;width:100%;margin-top:14px;min-height:76px;padding:12px 18px;gap:14px;border:0;border-radius:20px;background:var(--kid,#EA580C);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}.ms2 .ms-go:active{box-shadow:0 2px 0 rgba(0,0,0,.18)}.ms-gi{font-size:34px;flex:none}.ms-gt{flex:1;font-size:21px;font-weight:800;line-height:1.25;text-align:left}.ms-gt small{display:block;font-size:14.5px;font-weight:600;opacity:.92;margin-top:2px}.ms-ga{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:20px}.ms-path{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}.ms2 .ms-st{flex:1 1 0;min-width:84px;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;padding:8px 4px;border:0;box-shadow:none;background:none;text-align:center}.ms2 .ms-st:active{transform:none;box-shadow:none}.ms-dot{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:#F1F5F9;border:3px solid #E2E8F0;font-weight:900;color:#fff}.ms-lb{font-size:13.5px;font-weight:700;color:#475569;line-height:1.2}.ms-lb i{font-style:normal;color:#94A3B8;display:block}.ms2 .ms-st.ok{background:none}.ms2 .ms-st.ok .ms-dot{background:#22C55E;border-color:#22C55E}.ms2 .ms-st.ok .ms-lb{color:#166534}.ms2 .ms-st.now .ms-dot{background:#fff;border-color:var(--kid,#EA580C);box-shadow:0 0 0 5px rgba(0,0,0,.06)}.ms2 .ms-st.now .ms-lb{color:#0F172A}.ms2 .ms-st.lock .ms-dot{opacity:.65;font-size:20px}.ms2 .ms-st.lock{opacity:1}.ms-it.lock .ms-ck{border:0;font-size:18px}' +
     '.al h3{margin-bottom:10px}.al-it{display:flex;gap:8px;align-items:flex-start;font-size:15.5px;line-height:1.5;padding:8px 12px;border-radius:12px;margin-top:6px}.al-it.warn{background:#FEF2F2;color:#7F1D1D}.al-it.info{background:#EFF6FF;color:#1E3A8A}.al-it.good{background:#F0FDF4;color:#14532D}' +
     '.td-box p .pm-row{display:flex;gap:12px;align-items:center;text-align:left;background:#FFFBEB;border-radius:14px;padding:8px 12px}.pm-ic{font-size:34px;flex:none}.td-box p small{font-size:14px;color:#475569}' +
     '@media (max-width:640px){.ms-list{grid-template-columns:1fr}}' +
@@ -540,17 +540,27 @@
       { ic: r.chest ? '🪙' : '🎁', t: 'Mở rương báu', n: r.chest ? 1 : 0, of: 1, app: 'tuvung', bonus: true, lock: !ch.ok && !r.chest }
     ].filter(Boolean);
   }
+  /* 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": nút to "Học tiếp" dẫn vào việc kế tiếp + hàng bước tròn.
+     Bước tròn vẫn là .ms-it[data-app] để index.html gắn việc bấm như cũ. */
   function missionHtml(kid) {
     if (!D) return ''; css();
     var L = tasks(kid), main = L.filter(function (x) { return !x.bonus; }), done = main.filter(function (x) { return x.n >= x.of; }).length;
-    var pct = Math.round(done / main.length * 100);
-    return '<div class="td-card ms"><div class="ms-h"><div class="ms-ring" style="--p:' + pct + '"><b>' + done + '/' + main.length + '</b></div><div class="ms-ht"><h3>🎯 Nhiệm vụ hôm nay</h3><div class="ms-sub">' +
-      (done === main.length ? 'Con đã làm xong hết! Giỏi quá! 🎉' : 'Còn <b>' + (main.length - done) + ' việc</b> nữa. Bấm vào việc nào là làm việc đó nhé!') + '</div></div>' +
-      '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div><div class="ms-list">' +
-      L.map(function (x) {
-        var ok = x.n >= x.of;
-        return '<button class="ms-it' + (ok ? ' ok' : '') + (x.bonus ? ' bonus' : '') + (x.lock ? ' lock' : '') + '" data-app="' + x.app + '"><span class="ms-ck">' + (ok ? '✓' : x.lock ? '🔒' : '') + '</span><span class="ms-ic">' + x.ic + '</span><span class="ms-t">' + x.t + (x.sub && !ok ? ' <small>' + x.sub + '</small>' : '') +
-          (x.bonus ? ' <small>' + (ok ? 'đã mở' : x.lock ? 'làm xong 4 việc tiếng Anh để mở' : (famOf(kid) ? 'đã mở được rồi, vào lấy sao nào!' : 'đã mở được rồi, vào lấy xu nào!')) + '</small>' : '') + '</span><span class="ms-n">' + (x.of > 1 ? x.n + '/' + x.of : ok ? 'Xong' : '') + '</span></button>';
+    var pct = Math.round(done / main.length * 100), fam = famOf(kid), ch = L.filter(function (x) { return x.bonus; })[0];
+    var nx = main.filter(function (x) { return x.n < x.of; })[0], chOpen = ch && !ch.lock && ch.n < ch.of, allDone = !nx && (!ch || ch.n >= ch.of);
+    var en = main.filter(function (x) { return x.app === 'tuvung' && x.n < x.of; }).length;
+    var sub = allDone ? 'Con đã làm xong hết! Giỏi quá! 🎉' : !nx ? 'Xong hết rồi! Vào mở rương báu nào 🎁' :
+      (done ? 'Giỏi lắm! ' : '') + 'Còn <b>' + (main.length - done) + ' việc</b> nữa' + (ch && ch.lock && en ? ', xong ' + en + ' việc tiếng Anh là mở được rương báu 🎁' : '') + '.';
+    var go = allDone ? { ic: '🐾', t: 'Thăm thú cưng của con', s: 'Hôm nay xong hết rồi, con chơi cùng thú nhé', app: 'thu' }
+      : !nx ? { ic: '🎁', t: 'Mở rương báu', s: fam ? 'Vào lấy sao nào!' : 'Vào lấy xu nào!', app: 'tuvung' }
+      : { ic: nx.ic, t: 'Học tiếp: ' + nx.t, s: (nx.of > 1 ? 'Đã làm ' + nx.n + '/' + nx.of + '. ' : '') + (nx.sub || 'Bấm vào đây để học ngay'), app: nx.app };
+    return '<div class="td-card ms ms2"><div class="ms-h"><div class="ms-ring" style="--p:' + pct + '"><b>' + done + '/' + main.length + '</b></div><div class="ms-ht"><h3>🎯 Nhiệm vụ hôm nay</h3><div class="ms-sub">' + sub + '</div></div>' +
+      '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>' +
+      '<button class="ms-it ms-go" type="button" data-app="' + go.app + '"><span class="ms-gi">' + go.ic + '</span><span class="ms-gt">' + esc(go.t) + '<small>' + go.s + '</small></span><span class="ms-ga">▶</span></button>' +
+      '<div class="ms-path">' + L.map(function (x) {
+        var ok = x.n >= x.of, now = !ok && (nx ? x === nx : x.bonus && chOpen);
+        var lab = x.bonus ? (fam ? 'Rương báu' : 'Rương xu') : x.app === 'tuvung' ? x.t.replace(/^Học /, '').replace(/^1 bài /, '').replace(/^2 bài /, '').replace(/ từ cũ$/, ' từ cũ') : x.t.replace(/ \/ .*$/, '');
+        lab = lab.charAt(0).toUpperCase() + lab.slice(1);
+        return '<button class="ms-it ms-st' + (ok ? ' ok' : '') + (now ? ' now' : '') + (x.lock ? ' lock' : '') + '" type="button" data-app="' + x.app + '"><span class="ms-dot">' + (ok ? '✓' : x.lock ? '🔒' : x.ic) + '</span><span class="ms-lb">' + esc(lab) + (x.of > 1 && !ok ? ' <i>' + x.n + '/' + x.of + '</i>' : '') + '</span></button>';
       }).join('') + '</div></div>';
   }
   function missionSpeech(kid) {

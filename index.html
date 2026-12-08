@@ -189,6 +189,18 @@ h2{font-size:19px;margin:24px 2px 10px}
 .mgBtn{margin-top:18px}.mgBtn button{min-height:80px}.mgBtn b{font-size:19px!important}
 #pParLeague,#pParWeek{margin-bottom:10px}
 @media (max-width:640px){.tdm,.qk{grid-template-columns:repeat(2,minmax(0,1fr))}.tdk-h .st{margin-left:0}.tdk-b{grid-template-columns:1fr 1fr}.tdk-b button.pri{grid-column:1/-1}.pdate{display:none}}
+/* Trang của bé · phương án A (08/12/2026) */
+#pKid .backrow{display:flex;align-items:center;gap:10px}
+.gift-fab.gift-top{position:relative;right:auto;bottom:auto;margin-left:auto;min-height:54px;font-size:18px;padding:0 18px 0 12px;box-shadow:0 4px 0 #C2410C;border-width:2px;z-index:1}.gift-fab.gift-top .gi{font-size:28px}
+#pKid{padding-bottom:30px}
+.learn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.learn4.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.learn4 .ln4{min-height:0;align-items:center;text-align:center;padding:16px 8px 14px;gap:4px}.learn4 .ln4 .ic{font-size:46px}.learn4 .ln4 .t{font-size:19px}.learn4 .ln4 .s{font-size:14px}
+#pKid .chatbox{margin-top:14px}
+details.klg{margin-top:16px;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
+details.klg>summary{list-style:none;cursor:pointer;padding:15px 18px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:56px}
+details.klg>summary::-webkit-details-marker{display:none}details.klg>summary small{font-size:14.5px;font-weight:600;color:var(--ink2)}details.klg>summary:after{content:'›';margin-left:auto;font-size:24px;color:#94A3B8;transition:transform .2s}details.klg[open]>summary:after{transform:rotate(90deg)}
+details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+@media (max-width:640px){.learn4{grid-template-columns:repeat(2,minmax(0,1fr))}.learn4.c3 .ln4:last-child{grid-column:1/-1}.gift-fab.gift-top span:not(.gi):not(.gb){display:none}.gift-fab.gift-top{padding:0 14px}}
 .setList{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
 .setList button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 18px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left}
 .setList button:first-child{border-top:0}.setList button:active{background:#F8FAFC}
@@ -211,10 +223,10 @@ h2{font-size:19px;margin:24px 2px 10px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=98"></script>
-<script src="bank.js?v=98"></script>
-<script src="thidua.js?v=98"></script>
-<script src="monhoc.js?v=98"></script>
+<script src="claude-shim.js?v=99"></script>
+<script src="bank.js?v=99"></script>
+<script src="thidua.js?v=99"></script>
+<script src="monhoc.js?v=99"></script>
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -316,9 +328,11 @@ h2{font-size:19px;margin:24px 2px 10px}
       </div>
     </div>
 
+    <!-- 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": Nhiệm vụ lên đầu, Sân chơi (3 tin mới nhất) ngay dưới, môn học thành ô gọn, phần thưởng một hàng, đấu trường thu gọn -->
     <div id="pMission"></div>
-    <h2>📚 Vào học</h2>
-    <div class="tiles learn" id="pTiles"></div>
+    <h2>📚 Học thêm</h2>
+    <div class="learn4" id="pTiles"></div>
+    <h2>🎁 Phần thưởng của con</h2>
     <div class="mini2" id="pMini"></div>
     <div id="pLeague"></div>
 
@@ -544,7 +558,7 @@ setInterval(function(){if(CUR&&!P.app&&$('pChat')&&!document.hidden){var k=$('pK
 /* ---------- 🎁 Quà hôm nay (07/12/2026): nút nổi trên trang của bé → danh sách việc có thưởng; bấm việc nào thì vào thẳng việc đó ---------- */
 var GIFT=null;
 function giftBtn(){var T=window.THIDUA;if(!CUR||!T||!T.giftsHtml||!T.data())return;var G=T.giftsHtml(CUR);if(!G)return;
-  var b=$('pGift');if(!b){b=document.createElement('button');b.id='pGift';b.type='button';b.className='gift-fab';b.setAttribute('aria-label','Quà hôm nay');$('pKid').appendChild(b);b.onclick=openGifts}
+  var b=$('pGift');if(!b){b=document.createElement('button');b.id='pGift';b.type='button';b.className='gift-fab gift-top';b.setAttribute('aria-label','Quà hôm nay');$('pKid').querySelector('.backrow').appendChild(b);b.onclick=openGifts}
   b.classList.toggle('has',G.left>0);b.innerHTML='<span class="gi">🎁</span><span>Quà hôm nay</span>'+(G.left?'<span class="gb">'+G.left+'</span>':'')}
 function closeGifts(){var o=$('pGiftS');if(o)o.remove();GIFT=null}
 function openGifts(){var T=window.THIDUA;if(!CUR||!T||!T.giftsHtml)return;var G=T.giftsHtml(CUR);if(!G)return;closeGifts();GIFT=G;
@@ -574,18 +588,24 @@ function renderKid(){
     '<div class="b3i"><span class="e">🔥</span><b>'+(stk==null?'…':stk)+'</b><small>ngày liên tiếp</small><i>'+(shG?'🛡️ khiên giữ chuỗi':shN?'🛡️ '+shN+' khiên':'')+'</i></div>'+
     '<div class="b3i"><span class="e">🏆</span><b>'+(wp==null?'…':wp)+'</b><small>điểm tuần /105</small><i>'+(has?T.leadTxt(CUR):'')+'</i></div>';
   var sub=APPS[k.app];
-  $('pTiles').innerHTML=[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',itmcTile()]]:[]).concat([['lichsu',APPS.lichsu]]).map(function(x){return '<button class="tile'+(x[0]==='itmc'||x[0]==='lichsu'?' wide':'')+'" data-app="'+x[0]+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+x[1].t+'</span><span class="s">'+x[1].s+'</span><span class="go">Vào học →</span></button>'}).join('');
-  if(!k.app)$('pTiles').insertAdjacentHTML('beforeend','<div class="tile" style="opacity:.6;cursor:default"><span class="ic">🧮</span><span class="t">Toán & Tiếng Việt '+(k.grade||'').toLowerCase()+'</span><span class="s">Đang soạn bài theo sách Kết nối tri thức, sắp có nhé!</span></div>');
+  var SHORT={tuvung:['Tiếng Anh','Học từ vựng'],lop1:['Toán · TV','Lớp 1'],lop2:['Toán · TV','Lớp 2'],lop3:['Toán · TV','Lớp 3'],lop5:['Toán · TV','Lớp 5'],lop6:['Toán · Văn','Lớp 6'],lop7:['Toán · Văn','Lớp 7'],tinhnhanh:['Tính nhanh','Cộng trừ nhân chia'],lichsu:['Lịch sử','Việt Nam']};
+  var itS=function(){var A=APPS.itmc,p=A.exam.split('-'),d=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);return d>0?'còn '+d+' ngày':d===0?'thi hôm nay!':'luyện tập'};
+  var LT=[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat([['lichsu',APPS.lichsu]]);
+  $('pTiles').className='learn4'+(LT.length<4?' c3':'');
+  $('pTiles').innerHTML=LT.map(function(x){var sh=x[0]==='itmc'?['Toán ITMC',itS()]:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
   var ti=BANK.title(CUR);
   $('pMini').className='mini2';
   $('pMini').innerHTML=(fam?'<button class="star" data-app="sao"><span class="mi">⭐</span><span><b>Sao thưởng</b><small>Xem sao, đổi quà</small></span></button>':'')+
     '<button data-app="huyhieu"><span class="mi">🏅</span><span><b>Huy hiệu</b><small>'+(ti&&ti.rank?'Cấp '+ti.rank+'/12 · '+(ti.pts||0)+' điểm':'Bộ sưu tập, trang trí tên')+'</small></span></button>'+
     '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?'🔒 Học xong tiếng Anh để mở':'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
   if(fam)$('pMini').className='mini2 m3';
-  if(!$('pChat'))$('pMission').insertAdjacentHTML('beforebegin','<button class="chatbox" id="pChat" data-app="chat" aria-label="Mở Sân chơi chung"><span class="cb-h"><span class="ci">💬</span><b>Sân chơi chung</b><span class="cb-on" id="pChatOn">…</span><span class="cb-nb" id="pChatNb"></span><span class="cb-br"></span><span class="cb-go">Trò chuyện →</span></span><span class="cb-l" id="pChatL"><span class="cb-e">⏳ Đang tải tin nhắn…</span></span><span class="cb-f" id="pChatF"></span></button>');
+  if(!$('pChat'))$('pMission').insertAdjacentHTML('afterend','<button class="chatbox" id="pChat" data-app="chat" aria-label="Mở Sân chơi chung"><span class="cb-h"><span class="ci">💬</span><b>Sân chơi chung</b><span class="cb-on" id="pChatOn">…</span><span class="cb-nb" id="pChatNb"></span><span class="cb-br"></span><span class="cb-go">Trò chuyện →</span></span><span class="cb-l" id="pChatL"><span class="cb-e">⏳ Đang tải tin nhắn…</span></span><span class="cb-f" id="pChatF"></span></button>');
   chatPeek();
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app],#pChat').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
-  $('pLeague').innerHTML=has?T.leagueHtml(CUR,false,'compact'):'';
+  var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
+  if(has){var KS=BANK.KIDS.map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
+    $('pLeague').innerHTML='<details class="klg"'+(lgOpen?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(rk===1?'con đang dẫn đầu':rk?'con đang hạng '+rk:'con chưa có điểm tuần này')+' · '+wp+'/105 điểm · bấm để xem</small></summary>'+T.leagueHtml(CUR,false,'compact')+'</details>'}
+  else $('pLeague').innerHTML='';
   $('pMission').innerHTML=has?T.missionHtml(CUR):'';
   document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var sy=document.querySelector('#pMission .ms-say');if(sy)sy.onclick=function(){T.say(T.missionSpeech(CUR))};
