@@ -17,7 +17,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Lịch sử Việt Nam: giấy dó vàng ngà, mực nâu, đỏ son, vàng đồng (trống đồng Đông Sơn). iPad trước: chữ 18–20px, nút ≥ 52px. */
-:root{color-scheme:light;--bg:#fbf4e4;--paper:#fffdf7;--ink:#2b1d10;--ink2:#6e5a44;--line:#e8d9b8;--red:#a8231c;--red2:#fbe3df;--gold:#b7862b;--gold2:#fdf0cf;--ok:#16794a;--okbg:#e2f4e9;--bad:#c0392b;--badbg:#fdeaea;--blue:#1f5fa8}
+:root{color-scheme:light;--hc:#B91C1C;--bg:#fbf4e4;--paper:#fffdf7;--ink:#2b1d10;--ink2:#6e5a44;--line:#e8d9b8;--red:#a8231c;--red2:#fbe3df;--gold:#b7862b;--gold2:#fdf0cf;--ok:#16794a;--okbg:#e2f4e9;--bad:#c0392b;--badbg:#fdeaea;--blue:#1f5fa8}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);background-image:radial-gradient(rgba(150,110,40,.08) 1.2px,transparent 1.3px);background-size:22px 22px;color:var(--ink);font:18px/1.6 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -308,11 +308,14 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
    <p>${kidName()?esc(kidName())+" ơi, ":""}cùng đi qua hơn 4.000 năm dựng nước và giữ nước của ông cha ta nhé!</p>
    <span class="lvchip">${LVN[LV]}</span>
    <div class="stats"><div><b>${nTier(1)}/${PER.length}</b><small>giai đoạn xong</small></div><div><b>${nl}/${tot}</b><small>bài đã học</small></div><div><b>${nTier(3)}</b><small>huy chương Vàng</small></div><div><b>🪙 ${e.xu}</b><small>xu từ Lịch sử</small></div></div></div>
+  ${(()=>{/* 08/12/2026 thống nhất giao diện (bố mẹ chọn A): khối "Hôm nay" chung với nút to ▶ Học tiếp */
+    const nb=cp&&unlocked(cp)?cp.bai.find(x=>!lesDone(x)):null;
+    return `<section class="hn"><div class="hn-k">Hôm nay · ${cp?"giai đoạn "+(PER.indexOf(cp)+1)+"/"+PER.length:"đã đi hết hành trình"}</div><div class="hn-t">${cp?esc(cp.ten):"🎉 Con đã đi hết hành trình!"}</div>${nb?`<div class="hn-s">Bài tiếp theo: ${esc(nb.ten||"")}</div>`:cp?`<div class="hn-s">Làm thử thách để lấy huy chương nhé</div>`:""}
+    <button class="hn-go" data-act="cont">${cp?"▶ Học tiếp":"🏅 Xem phòng huy chương"}</button></section>`})()}
   <div class="quick">
-   <button data-act="cont"><span class="i">▶️</span><span><b>${cp?"Học tiếp":"Ôn lại"}</b><small>${cp?esc(cp.ten):"Con đã đi hết hành trình!"}</small></span></button>
    <button data-act="hall"><span class="i">🏅</span><span><b>Phòng huy chương</b><small>${nTier(1)} huy chương · ${isLegend()?"đã có Huyền thoại!":"Huyền thoại đang chờ"}</small></span></button>
+   <button data-act="rules"><span class="i">🎁</span><span><b>Phần thưởng đặc biệt</b><small>Xu và rương đồ cho thú · đã nhận ${e.ch} rương</small></span></button>
   </div>
-  <button class="quick" data-act="rules" style="display:block;width:100%;margin:-4px 0 14px;padding:0"><span class="card" style="display:flex;gap:12px;align-items:center;text-align:left;padding:12px 16px"><span style="font-size:30px">🎁</span><span><b>Phần thưởng đặc biệt</b><small class="mu">Xu và rương đồ cho thú, thêm ngoài bài học hằng ngày. Đã nhận ${e.ch} rương.</small></span></span></button>
   <h2 style="font-size:26px;margin:6px 0 10px">🗺️ Hành trình qua các thời kỳ</h2>
   <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p;
     return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`}).join("")}</div>`}

@@ -14,7 +14,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)set(
 <style data-shell>
 :root{--ink:#1E293B;--ink2:#64748B;--line:#E2E8F0;--kid:#EA580C;--soft:#FFF7ED;--gold:#B45309}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--soft);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--soft);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;transition:background .2s}
 /* phông nền đã chọn trong 🐾 Nuôi thú hiện làm nền trang của bạn (chưa chọn thì nền mặc định) */
 body.kbg{isolation:isolate}body.kbg::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.58)),var(--kbg) center/cover no-repeat;pointer-events:none}
@@ -223,10 +223,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=104"></script>
-<script src="bank.js?v=104"></script>
-<script src="thidua.js?v=104"></script>
-<script src="monhoc.js?v=104"></script>
+<script src="claude-shim.js?v=105"></script>
+<script src="bank.js?v=105"></script>
+<script src="thidua.js?v=105"></script>
+<script src="monhoc.js?v=105"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -345,20 +346,20 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 (function(){
 'use strict';
 var APPS={
-  tuvung:{file:'tuvung.html',ic:'📘',t:'Tiếng Anh: Học từ vựng',s:'Học từ mới, ôn tập, luyện thêm, luyện nghe'},
-  lop2:{file:'lop2.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 2',s:'Bài học dễ hiểu, luyện tập, tính nhẩm, kiểm tra'},
-  lop1:{file:'lop1.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 1',s:'Học âm, vần, đếm số, cộng trừ — có đọc to câu hỏi'},
-  lop3:{file:'lop3.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 3',s:'Bài học dễ hiểu, luyện tập, bảng cửu chương, kiểm tra'},
-  lop5:{file:'lop5.html',ic:'📐',t:'Toán & Tiếng Việt lớp 5',s:'Bài học, luyện tập, kiểm tra theo sách Kết nối tri thức'},
-  lop7:{file:'lop7.html',ic:'📐',t:'Toán & Ngữ văn lớp 7',s:'Tóm tắt kiến thức, luyện tập, kiểm tra theo sách Kết nối tri thức'},
-  lop6:{file:'lop6.html',ic:'📐',t:'Toán & Ngữ văn lớp 6',s:'Bài giảng, Hỏi thầy, luyện tập, sổ lỗi sai, kiểm tra'},
+  tuvung:{bt:'Tiếng Anh',file:'tuvung.html',ic:'📘',t:'Tiếng Anh: Học từ vựng',s:'Học từ mới, ôn tập, luyện thêm, luyện nghe'},
+  lop2:{bt:'Toán · Tiếng Việt 2',file:'lop2.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 2',s:'Bài học dễ hiểu, luyện tập, tính nhẩm, kiểm tra'},
+  lop1:{bt:'Toán · Tiếng Việt 1',file:'lop1.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 1',s:'Học âm, vần, đếm số, cộng trừ — có đọc to câu hỏi'},
+  lop3:{bt:'Toán · Tiếng Việt 3',file:'lop3.html',ic:'🧮',t:'Toán & Tiếng Việt lớp 3',s:'Bài học dễ hiểu, luyện tập, bảng cửu chương, kiểm tra'},
+  lop5:{bt:'Toán · Tiếng Việt 5',file:'lop5.html',ic:'📐',t:'Toán & Tiếng Việt lớp 5',s:'Bài học, luyện tập, kiểm tra theo sách Kết nối tri thức'},
+  lop7:{bt:'Toán · Ngữ văn 7',file:'lop7.html',ic:'📐',t:'Toán & Ngữ văn lớp 7',s:'Tóm tắt kiến thức, luyện tập, kiểm tra theo sách Kết nối tri thức'},
+  lop6:{bt:'Toán · Ngữ văn 6',file:'lop6.html',ic:'📐',t:'Toán & Ngữ văn lớp 6',s:'Bài giảng, Hỏi thầy, luyện tập, sổ lỗi sai, kiểm tra'},
   sao:{file:'tuvung.html',ic:'⭐',t:'Sao thưởng',s:'Xem sao của mọi môn, bố mẹ chấm sao, đổi quà'},
   huyhieu:{file:'tuvung.html',ic:'🏅',t:'Huy hiệu',s:'Bộ sưu tập huy hiệu học từ vựng'},
   thu:{file:'nuoithu.html',ic:'🐾',t:'Nuôi thú',s:'Cho thú ăn, vuốt ve, chơi cùng thú'},
   chat:{file:'sanchoi.html',ic:'💬',t:'Sân chơi chung',s:'Trò chuyện, bản tin, thách đấu trực tiếp'},   /* bản thử 24/11/2026 */
   tinhnhanh:{file:'lop7.html',ic:'⚡',t:'Tính nhanh',s:'Cộng, trừ, nhân, chia nền tảng, nhanh dần mỗi ngày',kids:['thanhnghi']},   /* 06/12/2026: Thanh Nghị luyện tính nhanh (lop7.html ở chế độ TNM, lưu riêng tài liệu tinhnhanh) */
-  lichsu:{file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
-  itmc:{file:'itmc.html',ic:'🏅',t:'Luyện thi Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình 14 ngày',kids:['anhphong'],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026) */
+  lichsu:{bt:'Lịch sử',file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
+  itmc:{bt:'Toán ITMC',file:'itmc.html',ic:'🏅',t:'Luyện thi Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình 14 ngày',kids:['anhphong'],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026) */
 };
 var NAV_KEY='portal_nav_v1';
 var SHELL={style:document.querySelector('style[data-shell]').cloneNode(true),body:document.body.innerHTML};
@@ -405,7 +406,7 @@ async function mount(app,kid,mode){
   var sty=document.createElement('style');
   sty.textContent='@media (max-width:480px){.top .brand .portal-np{display:none!important}}.portal-home{font-size:20px;line-height:1;width:44px;height:44px;border-radius:14px;border:2px solid rgba(0,0,0,.12);background:#fff;cursor:pointer;display:inline-grid;place-items:center;padding:0;flex:none;vertical-align:middle;box-shadow:0 2px 0 rgba(0,0,0,.08)}';
   document.head.appendChild(sty);
-  var bsty=document.createElement('style');bsty.textContent=BAR_CSS;document.head.appendChild(bsty);
+  var bsty=document.createElement('style');bsty.textContent=BAR_CSS+HN_CSS;document.head.appendChild(bsty);
   [].slice.call(doc.body.attributes).forEach(function(a){document.body.setAttribute(a.name,a.value)});
   document.body.innerHTML='';
   /* Từ vựng (Học, Sao thưởng, Huy hiệu, Cài đặt) tải dữ liệu xong mới tự chọn đúng màn: che tạm nội dung để không chớp trang có đủ 4 thẻ */
@@ -430,6 +431,21 @@ async function mount(app,kid,mode){
 }
 
 /* ---------- Thanh trên cùng chung cho cả ba ứng dụng ---------- */
+/* ===== Khung chung các môn (bố mẹ chọn phương án A "khung chung, màu riêng" 08/12/2026) =====
+   Mỗi ứng dụng đặt --hc (màu môn). .hn = khối "Hôm nay": nhãn .hn-k, tên việc .hn-t, nút to .hn-go (▶ Học tiếp), các bước .hn-st; .hn-ft = hàng nút nhỏ cuối màn (ⓘ Cách nhận quà …) */
+var HN_CSS='.hn{background:#fff;color:#1F2937;border-radius:22px;padding:14px 16px 16px;box-shadow:0 3px 0 rgba(0,0,0,.06);margin:12px 0;text-align:left;font-family:Nunito,system-ui,sans-serif}'+
+  '.hn-h{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}'+
+  '.hn-k{font:900 13px/1.3 Nunito,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--hc,#EA580C)}'+
+  '.hn-t{font:800 23px/1.25 "Baloo 2",Nunito,system-ui,sans-serif;margin:2px 0 0;color:#1F2937}'+
+  '.hn-s{font:700 15.5px/1.4 Nunito,system-ui,sans-serif;color:#64748B;margin-top:2px}'+
+  '.hn-go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:12px;border:0;border-radius:18px;background:var(--hc,#EA580C);color:#fff;font:900 22px/1.2 Nunito,system-ui,sans-serif;padding:14px 18px;min-height:62px;box-shadow:0 4px 0 rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;text-align:center;text-decoration:none}'+
+  '.hn-go small{display:block;font-size:14.5px;font-weight:700;opacity:.93;margin-top:2px}.hn-go:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}.hn-go:disabled{background:#E2E8F0;color:#64748B;box-shadow:none}'+
+  '.hn-st{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}'+
+  '.hn-st>*{font:800 14.5px/1.2 Nunito,system-ui,sans-serif;border-radius:999px;padding:8px 13px;background:#F1F5F9;color:#475569;border:0;min-height:38px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}'+
+  '.hn-st>.ok{background:#DCFCE7;color:#15803D}.hn-st>.now{background:var(--hc,#EA580C);color:#fff}.hn-st>.rw{background:#FEF3C7;color:#92400E;cursor:default}'+
+  '.hn-ft{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px}'+
+  '.hn-ft>button,.hn-ft>a{border:0;background:rgba(255,255,255,.85);color:#475569;font:800 15.5px/1.2 Nunito,system-ui,sans-serif;border-radius:999px;padding:11px 18px;min-height:46px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.06);text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}'+
+  '@media (max-width:520px){.hn-t{font-size:20px}.hn-go{font-size:19px;min-height:56px}}';
 var BAR_CSS='html.pmount body>*:not(#pbar){visibility:hidden!important}html.pmount body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#64748B}'+
   '#pbar{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:12px;min-height:68px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));'+
   'background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:3px solid var(--pbk,#CBD5E1);box-shadow:0 2px 12px rgba(15,23,42,.07);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.2;box-sizing:border-box}'+
@@ -469,7 +485,7 @@ var BAR_CSS='html.pmount body>*:not(#pbar){visibility:hidden!important}html.pmou
   'html.pbar .btn.small{min-height:44px}html.pbar .icon-btn{min-width:48px;min-height:48px}';
 function barTitle(){var m=P.mode,a=P.app;
   if(m==='parent-sao')return['⭐','Thưởng · Phạt · Tiêu sao'];if(m==='parent-report')return['📊','Báo cáo học từ vựng'];if(m==='parent-set')return['📘','Cài đặt Học từ vựng'];
-  if(m==='parent')return a==='chat'?['💬','Quản lý Sân chơi']:a==='lop2'?['🧮','Cài đặt Lớp 2']:a==='itmc'?['🏅','Luyện thi ITMC · Anh Phong']:a==='lichsu'?['📜','Lịch sử · tiến độ các bạn']:['📐','Cài đặt Lớp 6'];var A=APPS[a]||{ic:'',t:''};return[A.ic,A.t]}
+  if(m==='parent')return a==='chat'?['💬','Quản lý Sân chơi']:a==='lop2'?['🧮','Cài đặt Lớp 2']:a==='itmc'?['🏅','Luyện thi ITMC · Anh Phong']:a==='lichsu'?['📜','Lịch sử · tiến độ các bạn']:['📐','Cài đặt Lớp 6'];var A=APPS[a]||{ic:'',t:''};return[A.ic,A.bt||A.t]} /* 08/12/2026: tên ngắn trên thanh đầu (bố mẹ chọn A thống nhất giao diện) */
 /* 🪙 (đồng xu) không có trên Windows 10 và iPad đời cũ (hiện ô vuông): thay mọi chữ 🪙 trên trang bằng hình đồng xu 3D */
 (function(){var SRC='img/fe/1fa99.webp',C='🪙',SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|OPTION|INPUT)$/;
   function css(){if(document.getElementById('xuIcCss'))return;var st=document.createElement('style');st.id='xuIcCss';st.textContent='img.xu-ic{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;margin:0 .04em;object-fit:contain}';(document.head||document.documentElement).appendChild(st)}
