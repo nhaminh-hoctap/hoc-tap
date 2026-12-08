@@ -74,6 +74,20 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .node .pg{font-size:14px;color:var(--ink2)}
 .node .md{flex:none;font-size:40px;line-height:1}
 .node .md.no{filter:grayscale(1);opacity:.35}
+/* 🏆 Đại khảo (08/12/2026) */
+.gate{position:relative;display:block;width:100%;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#c0782a);box-shadow:0 5px 0 #5a100b;border:0}
+.gate::before{content:"🏆";position:absolute;left:-36px;top:50%;margin-top:-16px;font-size:26px}
+.gate.fin{background:linear-gradient(135deg,#78350f,#b45309 50%,#eab308);box-shadow:0 5px 0 #5b2a08}.gate.fin::before{content:"👑"}
+.gate.lk{background:#d9ccb4;color:#5b4a36;box-shadow:0 5px 0 #b8ab92}.gate.lk::before{filter:grayscale(1);opacity:.5}
+.gate .gt{display:block;font:800 21px/1.25 "Baloo 2",Nunito,sans-serif}.gate .gs{display:block;font-size:15px;font-weight:700;opacity:.95;margin-top:2px}
+.gate .tag{font:800 13px Nunito,sans-serif;background:#fff;color:#15803D;border-radius:99px;padding:2px 9px;vertical-align:3px}
+.dkrw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dkrw span{background:rgba(255,255,255,.95);color:#78350F;border-radius:14px;padding:6px 11px;font-size:14.5px;font-weight:700}
+.dkrw span.got{background:#DCFCE7;color:#166534}.gate.lk .dkrw span{background:rgba(255,255,255,.6)}
+.dkrw.big{flex-direction:column}.dkrw.big span{font-size:18px;padding:10px 14px;background:var(--gold2);border:2px solid #ecd59b}.dkrw.big span.got{border-color:#86efac}
+.dkhero.fin{background:linear-gradient(135deg,#78350f,#b45309 50%,#eab308)}
+.dkru{font-size:16.5px;line-height:1.55;padding-left:22px}
+.opt.pick{outline:4px solid var(--gold);background:var(--gold2)}
+.dkrev{text-align:left;margin-top:16px}.dkrev .it{border-top:1px solid var(--line);padding:10px 0;font-size:16px;line-height:1.5}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;background:var(--red2);color:var(--red);margin-left:6px;vertical-align:middle}
 /* trang giai đoạn */
 .phead{border-radius:24px;padding:18px 20px;color:#fff;background:linear-gradient(135deg,var(--c1,#7a1610),var(--c2,#c0782a));box-shadow:0 4px 0 rgba(0,0,0,.18)}
@@ -198,8 +212,17 @@ const LS_RW={
   lessonChest:{every:10,r:[1,2]},            // mỗi 10 bài học xong: rương Thường–Hiếm
   miles:[{n:4,xu:50,r:[2,0]},{n:8,xu:80,r:[3,0]},{n:12,xu:100,r:[3,0]}],   // số giai đoạn đạt Vàng: thêm xu + rương
   legend:{xu:300,r:[4,4]},                   // Huyền thoại (16 giai đoạn Vàng): 300 xu + rương Huyền thoại
-  tries:3                                    // lượt Thử thách giai đoạn mỗi ngày (mỗi giai đoạn)
+  tries:3,                                   // lượt Thử thách giai đoạn mỗi ngày (mỗi giai đoạn)
+  /* 🏆 Đại khảo (bố mẹ chốt 08/12/2026): bài kiểm tra tổng quát, khó, nhiều câu, mỗi bài 1 lượt/ngày, xem đáp án cuối bài.
+     Mỗi mức nhận một lần; đạt 95% ở bất kì lần nào cũng nhận mức Xuất sắc (anh dặn 08/12, không cần lần đầu); lần đó chưa nhận mức Đạt thì nhận luôn cả hai. Không có sao. */
+  dk:{pass:80,top:95,tries:1,
+    chang:{n:40,r1:{xu:40,r:[2,3]},r2:{xu:50,r:[3,3]}},                     // 4 bài chặng: 40 câu; Đạt 80% +40 xu + rương Hiếm–Sử thi; Xuất sắc 95% +50 xu + rương Sử thi
+    final:{n:80,r1:{xu:100,r:[3,3]},r2:{xu:200,r:[4,4]}}}                   // Đại khảo 4.000 năm: 80 câu; 80% +100 xu + rương Sử thi; 95% +200 xu + rương Huyền thoại + danh hiệu Sử Gia Huyền Thoại (tuvung SPECIALS sp_ls)
 };
+/* 4 chặng (theo số thứ tự giai đoạn, từ 0) + bài cuối; KHÔNG đổi id (tiến độ nhớ theo id) */
+const DK=[{id:"c1",ic:"🏆",ten:"Dựng nước và giữ nước",a:0,b:2},{id:"c2",ic:"🏆",ten:"Đại Việt Lý – Trần – Hồ – Lê sơ",a:3,b:6},
+  {id:"c3",ic:"🏆",ten:"Chia cắt và thống nhất",a:7,b:11},{id:"c4",ic:"🏆",ten:"Thế kỉ XX đến nay",a:12,b:15},
+  {id:"f",ic:"👑",ten:"Hành trình 4.000 năm",a:0,b:15,fin:1}];
 const RAR=["","Thường","Hiếm","Sử thi","Huyền thoại"];
 const MED=["","🥉","🥈","🥇"],MEDN=["","Đồng","Bạc","Vàng"];
 const rrTxt=r=>r[1]===r[0]?RAR[r[0]]:r[1]?RAR[r[0]]+"–"+RAR[r[1]]:"từ "+RAR[r[0]];
@@ -220,7 +243,7 @@ const qsOf=(b,lv)=>(b.hoi||[]).filter(q=>(q.lv||1)<=lv);
 
 /* ---------- Trạng thái và lưu ---------- */
 const KEY="lichsu-v1-"+(KID||"khach");
-const DEF=()=>({v:1,upd:0,b:{},p:{},last:""});
+const DEF=()=>({v:1,upd:0,b:{},p:{},dk:{},last:""});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 let DREF=null,wT=null,writing=false,pend=false;
@@ -228,6 +251,9 @@ function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.up
   [a,b].forEach(z=>{for(const k in z.b||{}){const x=n.b[k],y=z.b[k];n.b[k]=x?{ok:mx(x.ok,y.ok),at:Math.min(x.at||9e15,y.at||9e15),best:mx(x.best,y.best)}:Object.assign({},y)}
     for(const k in z.p||{}){const x=n.p[k],y=z.p[k];if(!x){n.p[k]=JSON.parse(JSON.stringify(y));continue}
       x.best=mx(x.best,y.best);x.tier=mx(x.tier,y.tier);x.n=mx(x.n,y.n);x.gold=x.gold&&y.gold?Math.min(x.gold,y.gold):(x.gold||y.gold||0);x.day=x.day||{};for(const d in y.day||{})x.day[d]=mx(x.day[d],y.day[d])}});
+  [a,b].forEach(z=>{for(const k in z.dk||{}){const x=n.dk[k],y=z.dk[k];if(!x){n.dk[k]=JSON.parse(JSON.stringify(y));continue}
+      x.best=mx(x.best,y.best);x.lvl=mx(x.lvl,y.lvl);x.n=mx(x.n,y.n);if((+y.sat||0)>(+x.sat||0)){x.seen=(y.seen||[]).slice();x.sat=y.sat}x.day=x.day||{};for(const d in y.day||{})x.day[d]=mx(x.day[d],y.day[d])}});
+  for(const k in n.dk){const dd=n.dk[k].day||{};Object.keys(dd).sort().slice(0,-7).forEach(d=>delete dd[d])}
   for(const k in n.p){const dd=n.p[k].day||{};Object.keys(dd).sort().slice(0,-7).forEach(d=>delete dd[d])}
   return n}
 async function initSync(){
@@ -258,6 +284,17 @@ const nLes=()=>Object.keys(S.b).filter(k=>S.b[k].ok&&LES[k]).length;
 const nTier=t=>PER.filter(p=>tierOf(p)>=t).length;
 const isLegend=()=>PER.length>0&&nTier(3)===PER.length;
 function curPer(){for(const p of PER)if(tierOf(p)<1)return p;return null}
+/* ---------- 🏆 Đại khảo ---------- */
+const dkOf=id=>DK.find(x=>x.id===id);
+const dkSt=c=>(S.dk&&S.dk[c.id])||{};
+const dkLvl=c=>+dkSt(c).lvl||0;                       // 0 chưa đạt, 1 Đạt (≥80%), 2 Xuất sắc (≥95%)
+const dkPers=c=>PER.slice(c.a,c.b+1);
+const dkOpen=c=>c.fin?DK.filter(x=>!x.fin).every(x=>dkLvl(x)>=1):dkPers(c).every(p=>tierOf(p)>=1);
+const dkTries=c=>{const d=dkSt(c).day;return d?(+d[today()]||0):0};
+const dkCfg=c=>c.fin?LS_RW.dk.final:LS_RW.dk.chang;
+const xuL=x=>`🪙 ${x.xu} xu + 🎁 rương ${rrTxt(x.r)}`;
+function dkRwHtml(c,big){const C=dkCfg(c),l=dkLvl(c);
+  return `<div class="dkrw${big?" big":""}"><span class="${l>=1?"got":""}">${l>=1?"✅":"🥈"} <b>Đạt ${LS_RW.dk.pass}%</b>: ${xuL(C.r1)}</span><span class="${l>=2?"got":""}">${l>=2?"✅":"🥇"} <b>Xuất sắc ${LS_RW.dk.top}%</b>: ${xuL(C.r2)}${c.fin?" + 🏯 danh hiệu <b>Sử Gia Huyền Thoại</b>":""}</span></div>`}
 
 /* ---------- Thưởng: so mốc đã đạt với các dòng BANK đã ghi, thiếu thì ghi thêm (không trùng nhờ key) ---------- */
 const rwOn=()=>!!(BK&&KID&&!PAR&&PT);
@@ -273,6 +310,9 @@ function payAll(){if(!rwOn()||!D)return [];let g=[];const add=x=>{if(x)g=g.conca
     const nl=nLes();for(let k=LS_RW.lessonChest.every;k<=nl;k+=LS_RW.lessonChest.every)add(give("ls|nb|"+k,0,LS_RW.lessonChest.r,"học xong "+k+" bài"));
     const ng=nTier(3);LS_RW.miles.forEach(m=>{if(ng>=m.n)add(give("ls|v|"+m.n,m.xu,m.r,m.n+" giai đoạn đạt Vàng"))});
     if(isLegend())add(give("ls|ht",LS_RW.legend.xu,LS_RW.legend.r,"🏆 Huy chương Huyền thoại"));
+    DK.forEach(c=>{const l=dkLvl(c),C=dkCfg(c),nm=(c.fin?"Đại khảo ":"Đại khảo chặng ")+c.ten;
+      if(l>=1)add(give("ls|dk|"+c.id+"|1",C.r1.xu,C.r1.r,nm+" · Đạt"));
+      if(l>=2)add(give("ls|dk|"+c.id+"|2",C.r2.xu,C.r2.r,nm+" · Xuất sắc"))});
   }catch(e){}
   return g}
 function lsEarned(){let xu=0,ch=0,sh=0;const seen={};try{BK.extList(KID).forEach(e=>{if(!e||e.src!=="ls"||seen[e.key])return;seen[e.key]=1;const m=/^lsx(\d+)$/.exec(e.k||"");if(m)xu+=+m[1];if(/^lsr/.test(e.k||""))ch++;const s=/^lsm(\d+)$/.exec(e.k||"");if(s)sh+=+s[1]})}catch(e){}return{xu,ch,sh}}
@@ -294,14 +334,14 @@ function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
 function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}
 
 /* ---------- Màn hình ---------- */
-const V={view:"home",pid:null,bid:null,quiz:null,busy:false,res:null};
+const V={view:"home",pid:null,bid:null,cid:null,quiz:null,busy:false,res:null};
 function go(v){stopSpeak();Object.assign(V,v);S.last=V.view+"|"+(V.pid||"")+"|"+(V.bid||"");render();window.scrollTo(0,0)}
 function toast(t){const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const backBtn=(to,txt)=>`<button class="back" data-act="back" data-to="${to}">⬅ ${txt}</button>`;
 
 function render(){SB.length=0;const A=$("#app");if(!D){A.innerHTML='<div class="card">Đang tải bài học…</div>';return}
   if(PAR){A.innerHTML=parentView();return}
-  const f={home:homeView,per:perView,les:lesView,quiz:quizView,res:resView,hall:hallView,rules:rulesView}[V.view]||homeView;A.innerHTML=f()}
+  const f={home:homeView,per:perView,les:lesView,quiz:quizView,res:resView,hall:hallView,rules:rulesView,dk:dkView}[V.view]||homeView;A.innerHTML=f()}
 
 function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsEarned():{xu:0,ch:0},cp=curPer();
   return `<div class="hero"><div class="drum" aria-hidden="true"></div><h1>📜 Lịch sử Việt Nam</h1>
@@ -317,9 +357,21 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
    <button data-act="rules"><span class="i">🎁</span><span><b>Phần thưởng đặc biệt</b><small>Xu và rương đồ cho thú · đã nhận ${e.ch} rương</small></span></button>
   </div>
   <h2 style="font-size:26px;margin:6px 0 10px">🗺️ Hành trình qua các thời kỳ</h2>
-  <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p;
-    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`}).join("")}</div>`}
+  <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p,g=DK.find(c=>!c.fin&&c.b===p.i);
+    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`+(g?gateHtml(g):"")}).join("")}${gateHtml(DK.find(c=>c.fin))}</div>`}
 
+function gateHtml(c){const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c);
+  return `<button class="gate${c.fin?" fin":""}${op?"":" lk"}${l?" ok":""}" data-act="dk" data-c="${c.id}"><span class="gt">${op?c.ic:"🔒"} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)+":"} ${esc(c.ten)}${l?` <span class="tag">${l>=2?"Xuất sắc":"Đạt"} · ${st.best}%</span>`:""}</span>
+   <span class="gs">${C.n} câu khó · ${c.fin?"cả "+PER.length+" giai đoạn":"giai đoạn "+(c.a+1)+"–"+(c.b+1)} · ${op?LS_RW.dk.tries+" lượt mỗi ngày":c.fin?"mở khi Đạt cả 4 chặng":"mở khi có huy chương cả "+(c.b-c.a+1)+" giai đoạn"}</span>
+   ${dkRwHtml(c)}</button>`}
+function dkView(){const c=dkOf(V.cid);if(!c)return homeView();const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c),tr=dkTries(c),left=Math.max(0,LS_RW.dk.tries-tr);
+  return `${backBtn("home","Hành trình")}<div class="hero dkhero${c.fin?" fin":""}"><h1>${c.ic} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)}</h1><p style="font-size:20px;font-weight:800">${esc(c.ten)}</p>
+   <p>${C.n} câu hỏi khó về ${c.fin?"cả "+PER.length+" giai đoạn":"các giai đoạn "+dkPers(c).map(p=>esc(p.ten)).join(", ")}. ${LV===1?"Có câu bẫy dễ nhầm, con đọc kĩ cả bốn đáp án nhé!":LV===2?"Có câu khó hơn mức của con và câu bẫy dễ nhầm.":"Có câu khó hơn mức của con, câu bẫy và câu về các mốc năm."}</p></div>
+   <div class="card"><h3 style="margin-top:0">🎁 Phần thưởng lớn</h3>${dkRwHtml(c,1)}
+   <ul class="dkru"><li>Mỗi ngày <b>${LS_RW.dk.tries} lượt</b>, bấm bắt đầu là tính lượt. Làm từ từ, đọc kĩ từng câu nhé!</li><li>Chọn xong là sang câu tiếp, <b>làm hết bài mới xem đáp án</b> và lời giải.</li><li>Chưa đạt thì hôm sau thi lại, <b>đề sẽ khác</b>. Lần nào đạt ${LS_RW.dk.top}% cũng nhận thưởng Xuất sắc (mỗi mức thưởng nhận một lần).</li></ul>
+   ${st.best?`<p class="mu">Kết quả tốt nhất của con: <b>${st.best}%</b>${l?" · "+(l>=2?"🥇 Xuất sắc":"🥈 Đạt"):""}</p>`:""}
+   ${op?`<button class="btn gold wide" data-act="dkgo" data-c="${c.id}" ${left?"":"disabled"}>${left?(l>=2?"Thi lại cho vui":"▶ Bắt đầu Đại khảo")+` (${left}/${LS_RW.dk.tries} lượt hôm nay)`:"Hôm nay con đã thi rồi, mai thi tiếp nhé!"}</button>`
+      :`<p class="note">🔒 ${c.fin?"Đạt cả 4 bài Đại khảo chặng để mở bài cuối.":"Có huy chương (từ Đồng) ở cả các giai đoạn "+(c.a+1)+"–"+(c.b+1)+" để mở."}</p>`}</div>`}
 function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();const lk=!unlocked(p),t=tierOf(p),co=chalOpen(p),tr=triesToday(p);
   const intro=(p.tom||"");
   return `${backBtn("home","Hành trình")}
@@ -352,10 +404,40 @@ function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=
   if(!pool.length){toast("Bài này chưa có câu hỏi");return}
   V.quiz={kind,id,L:pickQs(pool,n),i:0,ok:0,ans:null};if(kind==="per"){const x=S.p[id]||(S.p[id]={best:0,tier:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;save()}
   go({view:"quiz",busy:true});if(LV===1)sayQ()}
+/* Câu hỏi Đại khảo: lấy câu mức của con và mức trên một bậc (lớp 1–2: mức 1–2; lớp 3 trở lên: mức 2–3), chia đều các giai đoạn,
+   thêm khoảng 1/5 câu tự tạo từ các mốc năm: "Sự kiện nào xảy ra sớm nhất?", "Mốc … gắn với sự kiện nào?" */
+const YR=/\d{3,4}|TCN|thế kỉ/i,YQ=/năm nào|năm bao nhiêu|ngày nào|thời gian nào|thứ tự đúng/i,hasYr=q=>YQ.test(q.q)||q.o.some(o=>YR.test(o)); // câu hỏi mốc năm: đáp án là năm/ngày, hoặc hỏi "năm nào"
+let DKB=null;function dkBank(){if(DKB)return DKB;DKB={};const B=window.LS_DK||{};for(const k in B)DKB[k]=(B[k]||[]).map((q,i)=>Object.assign({},q,{id:"dk:"+k+":"+i,a:0,lv:q.lv||1}));return DKB}
+/* Nhóm câu của một bài Đại khảo: câu bài học từng giai đoạn + ngân hàng câu riêng (lichsu-dk.js).
+   Lớp 1–2: hỏi sự kiện (bỏ câu có năm); lớp 3–5: mức 1–2 ngân hàng + mức 2–3 bài học (bỏ câu năm ở mức 3); lớp 6–7: mức 2–3, có câu mốc năm. */
+function dkPool(c){const B=dkBank(),keys=c.fin?DK.filter(x=>!x.fin).map(x=>x.id):[c.id],G=[];
+  const okL=q=>{const l=q.lv||1;if(LV===1)return l<=2&&!hasYr(q);if(LV===2)return l>=2&&(l<3||!hasYr(q));return l>=2},
+    okB=q=>LV===1?q.lv===1&&!hasYr(q):LV===2?q.lv<=2:q.lv>=2;
+  dkPers(c).forEach(p=>{let a=[];p.bai.forEach(b=>a=a.concat((b.hoi||[]).filter(okL)));if(a.length)G.push(a)});
+  keys.forEach(k=>{const a=(B[k]||[]).filter(okB);if(a.length)G.push(a)});return G}
+function mocQs(c,n){const hi=LV===1?2:3,M=[];dkPers(c).forEach(p=>(p.moc||[]).forEach((m,k)=>{if((m[2]||1)<=hi)M.push({y:m[0],e:m[1],o:p.i*100+k,p})}));
+  const out=[],vague=/xa xưa|khoảng|^thế kỉ/i,used={};let guard=0;
+  while(out.length<n&&guard++<200&&M.length>=4){const four=shuffle(M).slice(0,4);if(new Set(four.map(x=>x.e)).size<4)continue;
+    if(out.length%2===0){const s4=four.slice().sort((x,y)=>x.o-y.o),k="t"+s4.map(x=>x.o).join(",");if(used[k])continue;used[k]=1;
+      out.push({lv:hi,q:"Trong các sự kiện sau, sự kiện nào xảy ra SỚM NHẤT?",o:[s4[0].e,s4[1].e,s4[2].e,s4[3].e],a:0,g:"Thứ tự đúng: "+s4.map(x=>x.y+": "+x.e).join(" → ")+".",gen:1})}
+    else{const m=four[0];if(vague.test(m.y)||used["y"+m.o])continue;used["y"+m.o]=1;
+      out.push({lv:hi,q:"Mốc “"+m.y+"” gắn với sự kiện nào?",o:[m.e].concat(four.slice(1).map(x=>x.e)),a:0,g:m.y+": "+m.e+" ("+m.p.ten+").",gen:1})}}
+  return out}
+/* Chọn đề: chia đều các nhóm; câu con chưa gặp ở 2 lần thi gần nhất được ưu tiên, nên thi lại sẽ ra đề khác */
+function dkPick(c){const n=dkCfg(c).n,x=(S.dk||{})[c.id]||{},seen=new Set(x.seen||[]),ord=a=>shuffle(a.filter(q=>!seen.has(q.id))).concat(shuffle(a.filter(q=>seen.has(q.id))));
+  const nm=LV===3?Math.round(n/5):0,pools=dkPool(c).map(ord),tot=pools.reduce((s,a)=>s+a.length,0),need=n-nm;if(!tot)return [];
+  let L=[];pools.forEach(a=>L=L.concat(a.slice(0,Math.max(1,Math.round(need*a.length/tot)))));
+  const inL=new Set(L);let rest=pools.flat().filter(q=>!inL.has(q));rest=ord(rest);L=L.concat(rest).slice(0,need);
+  if(nm)L=L.concat(mocQs(c,nm));if(L.length<n){const s2=new Set(L);L=L.concat(ord(pools.flat().filter(q=>!s2.has(q))).slice(0,n-L.length))}
+  return shuffle(L.slice(0,n)).map(q=>({q,ord:shuffle(q.o.map((_,i)=>i))}))}
+function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=LS_RW.dk.tries)return;
+  const L=dkPick(c);if(!L.length){toast("Chưa có câu hỏi");return}
+  S.dk=S.dk||{};const x=S.dk[c.id]||(S.dk[c.id]={best:0,lvl:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;const ids=L.map(z=>z.q.id).filter(Boolean);x.seen=ids.concat((x.seen||[]).filter(i=>ids.indexOf(i)<0)).slice(0,ids.length*2);x.sat=Date.now();save();
+  V.quiz={kind:"dk",id:c.id,L,i:0,ok:0,ans:null,rec:[]};go({view:"quiz",busy:true});if(LV===1)sayQ()}
 function qParts(z){return [z.q.q].concat(z.ord.map((oi,k)=>"Đáp án "+"ABCD"[k]+": "+z.q.o[oi]+"."))}
 function sayQ(){const Z=V.quiz;if(!Z)return;const z=Z.L[Z.i];speak(qParts(z),document.querySelector("[data-act=say]"))}
 function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.L.length,a=Z.ans,q=z.q;
-  const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
+  const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:Z.kind==="dk"?"🏆 Đại khảo · "+dkOf(Z.id).ten+" · đúng "+Z.ok+" câu":"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
   return `<div class="qtop"><button class="back" style="margin:0" data-act="qexit">✖ Dừng</button><div class="bar"><i style="width:${Math.round(Z.i/n*100)}%"></i></div><b>${Z.i+1}/${n}</b></div>
   <div class="card qcard"><div class="row"><span class="qn" style="flex:1">${esc(title)}</span>${spk(qParts(z),"Nghe câu hỏi")}</div>
   <div class="qq">${esc(q.q)}</div>
@@ -363,15 +445,26 @@ function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.
   ${a!=null?`<div class="fb ${a===q.a?"ok":"bad"}"><b>${a===q.a?pick(["Chính xác! 🎉","Giỏi quá! 🌟","Đúng rồi! 👏","Tuyệt vời! 💪"]):"Chưa đúng rồi, không sao! 💪"}</b>${a!==q.a?`Đáp án đúng: <b>${esc(q.o[q.a])}</b>. `:""}${esc(q.g||"")}</div>
    <button class="btn wide next" data-act="nextq">${Z.i+1<n?"Câu tiếp theo ➜":"Xem kết quả 🏁"}</button>`:""}</div>`}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;Z.ans=oi;if(oi===q.a)Z.ok++;render();
+function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
+  if(Z.kind==="dk"){Z.ans=oi;if(oi===q.a)Z.ok++;else Z.rec.push({q,oi});const b=document.querySelector('[data-act=ans][data-o="'+oi+'"]');if(b)b.classList.add("pick");
+    stopSpeak();setTimeout(nextQ,350);return} // Đại khảo: không hiện đúng/sai từng câu, xem lại cuối bài
+  Z.ans=oi;if(oi===q.a)Z.ok++;render();
   const f=document.querySelector(".fb");if(LV===1||oi!==q.a)speak([(oi===q.a?"Chính xác! ":"Chưa đúng rồi. Đáp án đúng là: "+q.o[q.a]+". ")+(q.g||"")],null);if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);if(LV===1)sayQ();return}finishQuiz()}
 function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false};
-  if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
+  if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;r.rec=Z.rec;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
+  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
   save();r.gain=payAll();V.quiz=null;V.res=r;go({view:"res",busy:false});
-  const say=r.kind==="les"?(r.pass?"Con đã học xong bài này! ":"Con đúng "+r.ok+" trên "+r.n+" câu. Đọc lại bài rồi thử lại nhé!"):(r.up?"Chúc mừng con nhận huy chương "+MEDN[r.up]+"!":"Con đúng "+r.ok+" trên "+r.n+" câu.");speak([say],null)}
+  const say=r.kind==="dk"?(r.up?"Chúc mừng con! Con đã "+(r.up>=2?"đạt Xuất sắc":"vượt qua")+" bài Đại khảo!":"Con đúng "+r.ok+" trên "+r.n+" câu. Ôn lại rồi mai thi tiếp nhé!"):r.kind==="les"?(r.pass?"Con đã học xong bài này! ":"Con đúng "+r.ok+" trên "+r.n+" câu. Đọc lại bài rồi thử lại nhé!"):(r.up?"Chúc mừng con nhận huy chương "+MEDN[r.up]+"!":"Con đúng "+r.ok+" trên "+r.n+" câu.");speak([say],null)}
 function resView(){const r=V.res;if(!r)return homeView();
+  if(r.kind==="dk"){const c=dkOf(r.id),l=r.lvl;
+    return `<div class="card res"><span class="bigm">${l>=2?"👑":l?"🏆":"💪"}</span><h2>${r.up?(r.up>=2?"XUẤT SẮC! Con đã chinh phục Đại khảo!":"Con đã vượt qua Đại khảo!"):l?"Con giữ vững phong độ!":"Gần được rồi, cố lên!"}</h2><div class="sc">${r.pct}%</div><p>Đúng <b>${r.ok}/${r.n}</b> câu · ${esc(c.ten)}</p>
+     ${l<2?`<p>${l?"Đạt "+LS_RW.dk.top+"% để nhận thêm phần thưởng Xuất sắc nhé!":"Cần đúng từ "+LS_RW.dk.pass+"% để nhận thưởng. Ôn lại các bài, mai thi tiếp nhé!"}</p>`:""}
+     <div class="gain">${gainHtml(r.gain)}</div>${r.gain.some(x=>x[0]=="r")?'<p class="mu">🎁 Rương đồ đang chờ con trong 🐾 Nuôi thú!</p>':""}
+     ${c.fin&&r.up>=2?`<div class="legend"><div class="m">🏯</div><h3>SỬ GIA HUYỀN THOẠI</h3><p>Danh hiệu mới! Vào 🏅 Huy hiệu › Trang trí tên để đeo nhé.</p></div>`:""}
+     ${r.rec&&r.rec.length?`<div class="dkrev"><h3>📖 Xem lại ${r.rec.length} câu chưa đúng</h3>${r.rec.map((x,k)=>`<div class="it"><b>${k+1}. ${esc(x.q.q)}</b><div>❌ Con chọn: ${esc(x.q.o[x.oi])}</div><div>✅ Đáp án: <b>${esc(x.q.o[x.q.a])}</b></div>${x.q.g?`<div class="mu">${esc(x.q.g)}</div>`:""}</div>`).join("")}</div>`:""}
+     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" data-act="dk" data-c="${c.id}">Về Đại khảo</button><button class="btn ghost" data-act="back" data-to="home">Hành trình</button></div></div>`}
   if(r.kind==="les"){const b=LES[r.id],p=b.p,nx=p.bai[b.i+1];
     return `<div class="card res"><span class="bigm">${r.pass?"🎉":"📖"}</span><h2>${r.pass?"Con đã học xong bài!":"Cố lên một chút nữa!"}</h2><div class="sc">${r.ok}/${r.n}</div>
      <p>${r.pass?(r.first?"Bài <b>"+esc(b.ten)+"</b> đã được đánh dấu xong.":"Con ôn lại bài rất tốt!"):"Con cần đúng từ "+LES_PASS+"/"+LES_N+" câu. Đọc lại bài rồi thử lại nhé, con làm được mà!"}</p>
@@ -398,11 +491,15 @@ function rulesView(){const tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsE
    <tr><td>Lên 🥈 Bạc (từ ${LS_RW.pct[2]}%)</td><td>🪙 +${LS_RW.tier[2]-LS_RW.tier[1]}</td></tr>
    <tr><td>Lên 🥇 Vàng (từ ${LS_RW.pct[3]}%)</td><td>🪙 +${LS_RW.tier[3]-LS_RW.tier[2]} · 🔩 +${LS_RW.goldShard} mảnh rèn đồ</td></tr>
    ${LS_RW.miles.map(m=>`<tr><td>${m.n} giai đoạn đạt Vàng</td><td>🪙 +${m.xu} · 🎁 rương ${rrTxt(m.r)}</td></tr>`).join("")}
-   <tr><td><b>🏆 Huyền thoại</b>: cả ${PER.length} giai đoạn đạt Vàng</td><td>🪙 +${LS_RW.legend.xu} · 🎁 rương ${rrTxt(LS_RW.legend.r)}</td></tr></table>
-   <p class="note">Cả hành trình (${tot} bài, ${PER.length} giai đoạn): khoảng 🪙 ${maxXu()} xu, ${maxCh()} rương đồ và ${PER.length*LS_RW.goldShard} mảnh rèn. Thử thách mỗi giai đoạn tối đa ${LS_RW.tries} lượt mỗi ngày.</p></div>
+   <tr><td><b>🏆 Huyền thoại</b>: cả ${PER.length} giai đoạn đạt Vàng</td><td>🪙 +${LS_RW.legend.xu} · 🎁 rương ${rrTxt(LS_RW.legend.r)}</td></tr>
+   <tr><td><b>🏆 Đại khảo chặng</b> (4 bài, ${LS_RW.dk.chang.n} câu) · Đạt ${LS_RW.dk.pass}%</td><td>🪙 +${LS_RW.dk.chang.r1.xu} · 🎁 rương ${rrTxt(LS_RW.dk.chang.r1.r)}</td></tr>
+   <tr><td>Đại khảo chặng · Xuất sắc ${LS_RW.dk.top}%</td><td>🪙 +${LS_RW.dk.chang.r2.xu} · 🎁 rương ${rrTxt(LS_RW.dk.chang.r2.r)}</td></tr>
+   <tr><td><b>👑 Đại khảo 4.000 năm</b> (${LS_RW.dk.final.n} câu) · Đạt ${LS_RW.dk.pass}%</td><td>🪙 +${LS_RW.dk.final.r1.xu} · 🎁 rương ${rrTxt(LS_RW.dk.final.r1.r)}</td></tr>
+   <tr><td>Đại khảo 4.000 năm · Xuất sắc ${LS_RW.dk.top}%</td><td>🪙 +${LS_RW.dk.final.r2.xu} · 🎁 rương ${rrTxt(LS_RW.dk.final.r2.r)} · 🏯 danh hiệu Sử Gia Huyền Thoại</td></tr></table>
+   <p class="note">Cả hành trình (${tot} bài, ${PER.length} giai đoạn): khoảng 🪙 ${maxXu()} xu, ${maxCh()} rương đồ và ${PER.length*LS_RW.goldShard} mảnh rèn. Thử thách mỗi giai đoạn tối đa ${LS_RW.tries} lượt mỗi ngày, Đại khảo ${LS_RW.dk.tries} lượt mỗi ngày mỗi bài.</p></div>
   <p class="mu">Con đã nhận: 🪙 ${e.xu} xu · 🎁 ${e.ch} rương · 🔩 ${e.sh} mảnh rèn.</p>`}
-function maxXu(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return tot*LS_RW.lesson+PER.length*LS_RW.tier[3]+LS_RW.miles.reduce((s,m)=>s+m.xu,0)+LS_RW.legend.xu}
-function maxCh(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return Math.floor(tot/LS_RW.lessonChest.every)+LS_RW.miles.length+1}
+function maxXu(){const tot=PER.reduce((s,p)=>s+p.bai.length,0),K=LS_RW.dk;return tot*LS_RW.lesson+PER.length*LS_RW.tier[3]+LS_RW.miles.reduce((s,m)=>s+m.xu,0)+LS_RW.legend.xu+4*(K.chang.r1.xu+K.chang.r2.xu)+K.final.r1.xu+K.final.r2.xu}
+function maxCh(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return Math.floor(tot/LS_RW.lessonChest.every)+LS_RW.miles.length+1+10}
 
 /* ---------- Góc bố mẹ: tiến độ 6 bạn ---------- */
 let PDATA=null;
@@ -412,10 +509,10 @@ async function loadParent(){PDATA={};try{const CL=window.claude;const [db,user]=
 function parentView(){if(!PDATA){loadParent();return '<div class="card">Đang tải tiến độ các bạn…</div>'}
   const ids=Object.keys(PDATA),tot=PER.reduce((s,p)=>s+p.bai.length,0);
   return `<h2 style="font-size:28px;margin-bottom:8px">📜 Lịch sử Việt Nam · tiến độ các bạn</h2>
-  <div class="card"><table class="tb"><tr><th>Bạn</th><th>Mức</th><th>Bài đã học</th><th>Huy chương</th><th>Đang học</th></tr>
-  ${ids.map(k=>{const s=PDATA[k],ki=kidInfo(k);if(!s)return `<tr><td>${esc(ki?ki.name:k)}</td><td colspan="4">Không đọc được</td></tr>`;
+  <div class="card"><table class="tb"><tr><th>Bạn</th><th>Mức</th><th>Bài đã học</th><th>Huy chương</th><th>Đại khảo</th><th>Đang học</th></tr>
+  ${ids.map(k=>{const s=PDATA[k],ki=kidInfo(k);if(!s)return `<tr><td>${esc(ki?ki.name:k)}</td><td colspan="5">Không đọc được</td></tr>`;
     const nb=Object.keys(s.b||{}).filter(x=>s.b[x].ok&&LES[x]).length,t=[1,2,3].map(i=>PER.filter(p=>s.p&&s.p[p.id]&&s.p[p.id].tier===i).length),cur=PER.find(p=>!(s.p&&s.p[p.id]&&s.p[p.id].tier>=1));
-    return `<tr><td><b>${esc(ki?ki.name:k)}</b></td><td>${LVN[lvOfGrade(gradeOf(k))]}</td><td>${nb}/${tot}</td><td>🥇${t[2]} 🥈${t[1]} 🥉${t[0]}</td><td>${cur?esc(cur.ten):"🏆 Xong hết"}</td></tr>`}).join("")}</table></div>
+    return `<tr><td><b>${esc(ki?ki.name:k)}</b></td><td>${LVN[lvOfGrade(gradeOf(k))]}</td><td>${nb}/${tot}</td><td>🥇${t[2]} 🥈${t[1]} 🥉${t[0]}</td><td>${DK.map(c=>{const x=s.dk&&s.dk[c.id];return x&&x.best?(c.fin?"👑":"C"+c.id.slice(1))+" "+x.best+"%"+(x.lvl>=2?"⭐":x.lvl?"✓":""):""}).filter(Boolean).join(" · ")||"–"}</td><td>${cur?esc(cur.ten):"🏆 Xong hết"}</td></tr>`}).join("")}</table></div>
   <div class="card" style="margin-top:14px"><h3>Nội dung</h3><p>${PER.length} giai đoạn, ${tot} bài, ${PER.reduce((s,p)=>s+p.bai.reduce((a,b)=>a+(b.hoi||[]).length,0),0)} câu hỏi. Nguồn: ${esc(D.nguon||"")}</p>
   <p class="note">Mức theo lớp: lớp 1–2 mức 1, lớp 3–5 mức 2, lớp 6–7 mức 3. Bài giảng mức cao hiện thêm đoạn "Tìm hiểu thêm", "Hiểu sâu hơn".</p></div>`}
 
@@ -427,9 +524,11 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");
   if(a==="les"){const b=LES[el.dataset.b];go({view:"les",bid:b.id,pid:b.p.id});return}
   if(a==="lq"){startQuiz("les",el.dataset.b);return}
   if(a==="chal"){startQuiz("per",el.dataset.p);return}
+  if(a==="dk"){go({view:"dk",cid:el.dataset.c});return}
+  if(a==="dkgo"){startDk(el.dataset.c);return}
   if(a==="ans"){answer(+el.dataset.o);return}
   if(a==="nextq"){nextQ();return}
-  if(a==="qexit"){const Z=V.quiz;V.quiz=null;V.busy=false;if(Z&&Z.kind==="les")go({view:"les",bid:Z.id});else go({view:"per",pid:Z?Z.id:V.pid});return}
+  if(a==="qexit"){const Z=V.quiz;V.quiz=null;V.busy=false;if(Z&&Z.kind==="dk"){go({view:"dk",cid:Z.id});return}if(Z&&Z.kind==="les")go({view:"les",bid:Z.id});else go({view:"per",pid:Z?Z.id:V.pid});return}
   if(a==="cont"){const p=curPer();if(!p){go({view:"hall"});return}const b=p.bai.find(x=>!lesDone(x));if(b&&unlocked(p))go({view:"les",bid:b.id,pid:p.id});else go({view:"per",pid:p.id});return}
   if(a==="hall"){go({view:"hall"});return}
   if(a==="rules"){go({view:"rules"});return}
@@ -438,6 +537,7 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");
 /* ---------- Khởi động: tải nội dung (no-cache để luôn có bài mới nhất) ---------- */
 async function boot(){
   try{if(!window.LS_DATA){const r=await fetch("lichsu-data.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
+  try{if(!window.LS_DK){const r=await fetch("lichsu-dk.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
   if(!window.LS_DATA){$("#app").innerHTML='<div class="card">Chưa tải được bài học. Kiểm tra mạng rồi mở lại nhé.</div>';return}
   prep();render();
   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
