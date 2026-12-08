@@ -1,0 +1,509 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index c9ffdbf..c8122ec 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 08/12 | 0104 | **Đại khảo Lịch sử** (bố mẹ chốt số 08/12): 4 Đại khảo chặng (giai đoạn 1–3, 4–7, 8–12, 13–16; 40 câu; mở khi cả chặng có Đồng; Đạt 80% +40 xu + rương Hiếm–Sử thi; Xuất sắc 95% +50 xu + rương Sử thi) và Đại khảo Hành trình 4.000 năm (80 câu; mở khi đạt cả 4 chặng; 80% +100 xu + rương Sử thi; 95% +200 xu + rương Huyền thoại + danh hiệu 🏯 Sử Gia Huyền Thoại `sp_ls`). 1 lượt/ngày, không báo đúng sai từng câu, xem lại câu sai cuối bài. Mỗi mức nhận một lần, đạt 95% lần nào cũng nhận (không cần lần đầu). Ngân hàng câu riêng `lichsu-dk.js` (194 câu, chỉ nối cuối, đáp án đúng để đầu); lớp 1–2 chỉ hỏi sự kiện có đáp án bẫy, không hỏi năm; lớp 6–7 thêm câu mốc năm (1/5 câu tự tạo từ mốc); thi lại ưu tiên câu chưa gặp ở 2 lần gần nhất (`S.dk[id].seen`). Cổng Đại khảo trên con đường sau mỗi chặng. Không có sao. |
+ | 08/12 | 0103 | Bố mẹ chọn phương án A **"Khung chung, màu riêng"** thống nhất giao diện các môn (không đổi luật sao, xu): một bộ phông Baloo 2 (tiêu đề) + Nunito (chữ) cho mọi trang (bỏ Lexend, Mali, chữ hệ thống; giữ chữ viết tay trong bài lớp 2); tên ngắn trên thanh đầu (`APPS.bt`); khung chung `HN_CSS` trong index.html (khối "Hôm nay" `.hn`, nút to `.hn-go` ▶ Học tiếp / ⏯ Làm tiếp, bước `.hn-st`, hàng nút cuối `.hn-ft`, màu môn `--hc`) dùng ở Tiếng Anh, ITMC, Lịch sử; lớp 1–7 thêm nhãn "Hôm nay · n/20 câu". ITMC trong Góc học tập: bỏ thanh tiêu đề thứ hai ở màn chính (Giấy nháp, Tiến độ xuống cuối màn), nền tím nhạt không chấm, không tự chuyển nền tối, chữ phụ ≥15px. "ⓘ Cách nhận sao/Xem giải thích" → "ⓘ Cách nhận quà". |
+ | 08/12 | 0102 | 🎁 Quà hôm nay: trong mỗi nhóm (việc chính, việc thêm) việc chưa xong lên trên, việc đang khoá ở giữa, việc đã xong xuống dưới (`giftsHtml` trong thidua.js). Bố mẹ yêu cầu. |
+diff --git a/index.html b/index.html
+index 057baea..e445b3a 100644
+--- a/index.html
++++ b/index.html
+@@ -224,8 +224,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=105"></script>
+-<script src="bank.js?v=105"></script>
+-<script src="thidua.js?v=105"></script>
+-<script src="monhoc.js?v=105"></script>
++<script src="claude-shim.js?v=106"></script>
++<script src="bank.js?v=106"></script>
++<script src="thidua.js?v=106"></script>
++<script src="monhoc.js?v=106"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lichsu-dk.js b/lichsu-dk.js
+new file mode 100644
+index 0000000..1dfba58
+--- /dev/null
++++ b/lichsu-dk.js
+@@ -0,0 +1,220 @@
++/* Ngân hàng câu riêng cho Đại khảo Lịch sử (lichsu.html).
++   c1: giai đoạn 1–3, c2: 4–7, c3: 8–12, c4: 13–16.
++   lv 1: lớp 1–2 (hỏi sự kiện, có đáp án bẫy, không hỏi năm); lv 2: lớp 3–5; lv 3: lớp 6–7 (có mốc năm).
++   Quy tắc sửa: CHỈ nối thêm vào cuối mỗi mảng (id câu theo vị trí); đáp án đúng luôn để đầu (app tự xáo). */
++window.LS_DK = {
++c1: [
++/* ---- mức 1: sự kiện, nhân vật, có đáp án bẫy (không hỏi năm) ---- */
++{ lv: 1, q: 'Truyền thuyết “Con Rồng cháu Tiên” kể về cha mẹ của người Việt là ai?', o: ['Lạc Long Quân và Âu Cơ', 'An Dương Vương và Mị Châu', 'Sơn Tinh và Thủy Tinh', 'Thánh Gióng và mẹ'], g: 'Lạc Long Quân và Âu Cơ sinh bọc trăm trứng. Mị Châu là con gái An Dương Vương, dễ nhầm.' },
++{ lv: 1, q: 'Nhà nước đầu tiên của người Việt tên là gì?', o: ['Văn Lang', 'Âu Lạc', 'Vạn Xuân', 'Đại Cồ Việt'], g: 'Văn Lang của các Vua Hùng là đầu tiên. Âu Lạc có sau, do An Dương Vương lập.' },
++{ lv: 1, q: 'Ai là người xây thành Cổ Loa?', o: ['An Dương Vương', 'Vua Hùng', 'Ngô Quyền', 'Lý Thái Tổ'], g: 'An Dương Vương xây thành Cổ Loa hình xoắn ốc. Ngô Quyền sau này cũng đóng đô ở Cổ Loa, đừng nhầm.' },
++{ lv: 1, q: 'Theo truyền thuyết, vì sao nước Âu Lạc mất vào tay Triệu Đà?', o: ['Mất cảnh giác, để lộ bí mật nỏ thần', 'Vì không có quân lính', 'Vì thành Cổ Loa bị lụt', 'Vì vua bỏ trốn ra biển từ đầu'], g: 'Trọng Thủy lấy cắp lẫy nỏ thần. Bài học: không được mất cảnh giác với kẻ thù.' },
++{ lv: 1, q: 'Bánh chưng, bánh giầy gắn với truyền thuyết về ai?', o: ['Lang Liêu', 'Thánh Gióng', 'Mai An Tiêm', 'Chử Đồng Tử'], g: 'Lang Liêu làm bánh chưng, bánh giầy dâng vua cha. Mai An Tiêm gắn với quả dưa hấu.' },
++{ lv: 1, q: 'Cậu bé lớn nhanh như thổi, cưỡi ngựa sắt đánh giặc Ân là ai?', o: ['Thánh Gióng', 'Sơn Tinh', 'Lang Liêu', 'Lý Ông Trọng'], g: 'Thánh Gióng đánh giặc Ân rồi bay về trời ở núi Sóc.' },
++{ lv: 1, q: 'Hai Bà Trưng khởi nghĩa để đánh đuổi quân nào?', o: ['Quân Hán', 'Quân Tống', 'Quân Minh', 'Quân Nguyên'], g: 'Thời Hai Bà Trưng là nhà Hán đô hộ. Tống, Nguyên, Minh là những kẻ thù về sau.' },
++{ lv: 1, q: 'Hai Bà Trưng tên là gì?', o: ['Trưng Trắc và Trưng Nhị', 'Trưng Trắc và Triệu Thị Trinh', 'Trưng Nhị và Bùi Thị Xuân', 'Trưng Trắc và Lê Chân'], g: 'Bà Triệu tên là Triệu Thị Trinh, là một người khác. Lê Chân là nữ tướng của Hai Bà.' },
++{ lv: 1, q: '“Tôi muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ…” là câu nói của ai?', o: ['Bà Triệu', 'Bà Trưng Trắc', 'Âu Cơ', 'Mị Châu'], g: 'Đây là lời Bà Triệu (Triệu Thị Trinh) khi quyết đánh giặc Ngô.' },
++{ lv: 1, q: 'Lý Bí lập ra nước nào sau khi đánh đuổi quân Lương?', o: ['Vạn Xuân', 'Văn Lang', 'Đại Việt', 'Đại Cồ Việt'], g: 'Lý Bí lên ngôi là Lý Nam Đế, đặt tên nước Vạn Xuân, mong đất nước bền vững muôn đời.' },
++{ lv: 1, q: 'Ai được dân gọi là “Bố Cái Đại Vương”?', o: ['Phùng Hưng', 'Mai Thúc Loan', 'Lý Bí', 'Khúc Thừa Dụ'], g: 'Phùng Hưng khởi nghĩa chống nhà Đường, dân tôn là Bố Cái Đại Vương (vua cha mẹ). Mai Thúc Loan là Mai Hắc Đế.' },
++{ lv: 1, q: 'Ngô Quyền đánh tan quân Nam Hán trên dòng sông nào?', o: ['Sông Bạch Đằng', 'Sông Như Nguyệt', 'Sông Hồng', 'Sông Gianh'], g: 'Trận Bạch Đằng của Ngô Quyền. Sông Như Nguyệt là nơi Lý Thường Kiệt đánh Tống, dễ nhầm.' },
++{ lv: 1, q: 'Ngô Quyền dùng cách nào để đánh thắng thuyền chiến Nam Hán?', o: ['Cắm cọc nhọn dưới lòng sông, nhử giặc khi nước lên', 'Dùng nỏ thần bắn một lần nhiều mũi tên', 'Đắp đê ngăn nước lũ', 'Dùng voi chiến tấn công'], g: 'Cọc gỗ đầu bịt sắt cắm dưới sông, nước rút thuyền giặc mắc cọc, vỡ tan. Nỏ thần là của An Dương Vương.' },
++{ lv: 1, q: 'Chiến thắng Bạch Đằng của Ngô Quyền có ý nghĩa gì?', o: ['Chấm dứt hơn 1.000 năm Bắc thuộc', 'Lập ra nước Văn Lang', 'Dời đô về Thăng Long', 'Đánh tan quân Nguyên lần thứ ba'], g: 'Sau chiến thắng này, nước ta giành lại độc lập lâu dài. Đánh quân Nguyên là chuyện thời Trần.' },
++{ lv: 1, q: 'Ai dẹp loạn 12 sứ quân, thống nhất đất nước?', o: ['Đinh Bộ Lĩnh', 'Ngô Quyền', 'Lê Hoàn', 'Lý Công Uẩn'], g: 'Đinh Bộ Lĩnh (Đinh Tiên Hoàng) thống nhất đất nước. Lê Hoàn là người đánh quân Tống sau đó.' },
++{ lv: 1, q: 'Hồi nhỏ, Đinh Bộ Lĩnh hay chơi trò gì với bạn chăn trâu?', o: ['Lấy bông lau làm cờ, tập trận giả', 'Thả diều trên đê', 'Đánh cờ người', 'Đua thuyền trên sông'], g: 'Cờ lau tập trận là chuyện nổi tiếng về tuổi nhỏ của Đinh Bộ Lĩnh ở Hoa Lư.' },
++{ lv: 1, q: 'Đinh Tiên Hoàng đặt tên nước là gì?', o: ['Đại Cồ Việt', 'Đại Việt', 'Vạn Xuân', 'Đại Nam'], g: 'Đại Cồ Việt nghĩa là nước Việt lớn. Tên Đại Việt có từ thời Lý.' },
++{ lv: 1, q: 'Kinh đô của nhà Đinh và nhà Tiền Lê ở đâu?', o: ['Hoa Lư', 'Thăng Long', 'Cổ Loa', 'Phú Xuân'], g: 'Hoa Lư (Ninh Bình). Cổ Loa là kinh đô thời An Dương Vương và Ngô Quyền.' },
++{ lv: 1, q: 'Lê Hoàn lãnh đạo quân dân đánh thắng quân xâm lược nào?', o: ['Quân Tống', 'Quân Nam Hán', 'Quân Thanh', 'Quân Minh'], g: 'Lê Hoàn đánh tan quân Tống. Quân Nam Hán bị Ngô Quyền đánh bại trước đó.' },
++{ lv: 1, q: 'Trong các nhân vật sau, ai sống ở thời Hùng Vương?', o: ['Thánh Gióng', 'Bà Triệu', 'Ngô Quyền', 'Lê Hoàn'], g: 'Thánh Gióng là truyền thuyết thời Hùng Vương. Bà Triệu, Ngô Quyền, Lê Hoàn sống muộn hơn nhiều.' },
++{ lv: 1, q: 'Trống đồng nổi tiếng nhất của người Việt cổ tên là gì?', o: ['Trống đồng Đông Sơn (Ngọc Lũ)', 'Trống cơm', 'Trống trường', 'Trống đồng Thăng Long'], g: 'Trống đồng Đông Sơn, tiêu biểu là trống Ngọc Lũ, thể hiện tài giỏi của người Việt cổ.' },
++{ lv: 1, q: 'Người Việt thời Văn Lang sống chủ yếu bằng nghề gì?', o: ['Trồng lúa nước', 'Buôn bán bằng tàu biển lớn', 'Khai thác dầu mỏ', 'Làm máy móc'], g: 'Người Văn Lang trồng lúa nước, đánh cá, làm đồ đồng.' },
++{ lv: 1, q: 'Ai là người đầu tiên xưng Hoàng đế ở nước ta (Lý Nam Đế)?', o: ['Lý Bí', 'Lý Thái Tổ', 'Lý Thường Kiệt', 'Lý Chiêu Hoàng'], g: 'Lý Bí xưng là Lý Nam Đế. Lý Thái Tổ là vua đầu nhà Lý, sau hơn 400 năm. Tên giống nhau nên dễ nhầm!' },
++{ lv: 1, q: 'Mai Thúc Loan được nhân dân gọi là gì?', o: ['Mai Hắc Đế (vua da đen)', 'Bố Cái Đại Vương', 'Dạ Trạch Vương', 'Vạn Thắng Vương'], g: 'Mai Thúc Loan có nước da ngăm đen, dân gọi là Mai Hắc Đế. Vạn Thắng Vương là Đinh Bộ Lĩnh.' },
++{ lv: 1, q: 'Chuyện cái chết của Mị Châu nhắc chúng ta điều gì?', o: ['Phải luôn cảnh giác, giữ bí mật quốc gia', 'Phải chăm chỉ học bài', 'Phải ăn uống điều độ', 'Phải biết bơi giỏi'], g: 'Mị Châu tin chồng là con Triệu Đà, để lộ bí mật nỏ thần, nước mất.' },
++/* ---- mức 2: hiểu nguyên nhân, kết quả, so sánh ---- */
++{ lv: 2, q: 'Vì sao người Việt gọi nhau là “đồng bào”?', o: ['Vì cùng sinh ra từ một bọc trứng của mẹ Âu Cơ', 'Vì cùng sống trên một con sông', 'Vì cùng làm nghề trồng lúa', 'Vì cùng một vua'], g: '“Đồng” là cùng, “bào” là bọc: anh em một nhà.' },
++{ lv: 2, q: 'Nhà nước Âu Lạc được hình thành từ sự hợp nhất của những người nào?', o: ['Người Lạc Việt và người Âu Việt', 'Người Lạc Việt và người Hán', 'Người Chăm và người Khmer', 'Người Kinh và người Pháp'], g: 'Thục Phán (An Dương Vương) hợp nhất Âu Việt với Lạc Việt, lập nước Âu Lạc.' },
++{ lv: 2, q: 'Cuộc khởi nghĩa nào giành được độc lập và giữ được lâu nhất trong thời Bắc thuộc?', o: ['Khởi nghĩa Lý Bí (nước Vạn Xuân)', 'Khởi nghĩa Bà Triệu', 'Khởi nghĩa Mai Thúc Loan', 'Khởi nghĩa Phùng Hưng'], g: 'Nước Vạn Xuân tồn tại khoảng 60 năm. Các cuộc khởi nghĩa khác giữ được thời gian ngắn hơn.' },
++{ lv: 2, q: 'Khúc Thừa Dụ có công gì?', o: ['Giành quyền tự chủ, mở đầu cho thời kì độc lập', 'Đánh tan quân Nam Hán trên sông Bạch Đằng', 'Dời đô ra Thăng Long', 'Lập nước Văn Lang'], g: 'Họ Khúc giành quyền tự chủ đầu thế kỉ X, đặt nền cho Ngô Quyền giành độc lập hoàn toàn.' },
++{ lv: 2, q: 'Sau chiến thắng Bạch Đằng, Ngô Quyền xưng vương và chọn kinh đô ở đâu?', o: ['Cổ Loa', 'Hoa Lư', 'Thăng Long', 'Mê Linh'], g: 'Ngô Quyền chọn Cổ Loa, kinh đô xưa của An Dương Vương, để khẳng định nối tiếp truyền thống.' },
++{ lv: 2, q: 'Vì sao sau khi Ngô Quyền mất, đất nước rơi vào loạn 12 sứ quân?', o: ['Các thủ lĩnh địa phương tranh giành quyền lực', 'Quân Nam Hán quay lại xâm lược', 'Lũ lụt phá hết làng mạc', 'Vua chia đất cho 12 người con'], g: 'Triều Ngô suy yếu, các thế lực địa phương cát cứ, đánh lẫn nhau.' },
++{ lv: 2, q: 'Vì sao Lê Hoàn được các tướng tôn lên làm vua?', o: ['Để có người tài giỏi chỉ huy chống quân Tống', 'Vì Lê Hoàn là con của Đinh Tiên Hoàng', 'Vì Lê Hoàn thắng cuộc thi văn', 'Vì quân Tống chọn Lê Hoàn'], g: 'Vua Đinh còn nhỏ, giặc Tống sắp sang, triều đình tôn Lê Hoàn – người chỉ huy giỏi – lên ngôi.' },
++{ lv: 2, q: 'Ý nghĩa lớn nhất của các cuộc khởi nghĩa thời Bắc thuộc là gì?', o: ['Thể hiện tinh thần không chịu khuất phục, giữ gìn tiếng nói, phong tục Việt', 'Giúp nước ta mở rộng lãnh thổ sang phương Bắc', 'Đưa đạo Phật vào nước ta', 'Lập ra 12 sứ quân'], g: 'Dù nhiều lần thất bại, người Việt vẫn giữ tiếng nói, phong tục và ý chí độc lập.' },
++{ lv: 2, q: 'Nỏ thần trong truyền thuyết An Dương Vương nói lên điều gì về người Âu Lạc?', o: ['Có kĩ thuật làm vũ khí giỏi', 'Biết làm súng thần công', 'Biết đóng tàu biển lớn', 'Biết làm thuốc súng'], g: 'Khảo cổ tìm thấy hàng vạn mũi tên đồng ở Cổ Loa: người Âu Lạc làm vũ khí rất giỏi.' },
++{ lv: 2, q: 'Nhà nước Văn Lang chia thành bao nhiêu bộ?', o: ['15 bộ', '12 bộ', '18 bộ', '64 bộ'], g: 'Văn Lang có 15 bộ. Con số 18 là số đời Hùng Vương theo truyền thuyết, 12 là số sứ quân: dễ nhầm!' },
++{ lv: 2, q: 'Trong các cuộc khởi nghĩa sau, cuộc nào do một người phụ nữ lãnh đạo?', o: ['Khởi nghĩa Bà Triệu', 'Khởi nghĩa Lý Bí', 'Khởi nghĩa Phùng Hưng', 'Khởi nghĩa Mai Thúc Loan'], g: 'Bà Triệu (và trước đó Hai Bà Trưng) là những nữ anh hùng lãnh đạo khởi nghĩa.' },
++{ lv: 2, q: 'Đâu là thứ tự đúng các triều đại sau khi giành độc lập?', o: ['Ngô → Đinh → Tiền Lê', 'Đinh → Ngô → Tiền Lê', 'Tiền Lê → Đinh → Ngô', 'Ngô → Tiền Lê → Đinh'], g: 'Ngô Quyền → Đinh Bộ Lĩnh → Lê Hoàn (Tiền Lê), rồi mới đến nhà Lý.' },
++/* ---- mức 3: lớp 6–7, có mốc năm ---- */
++{ lv: 3, q: 'Khởi nghĩa Hai Bà Trưng bùng nổ vào năm nào?', o: ['Năm 40', 'Năm 248', 'Năm 542', 'Năm 938'], g: '40: Hai Bà Trưng; 248: Bà Triệu; 542: Lý Bí; 938: Ngô Quyền.' },
++{ lv: 3, q: 'Năm 248 gắn với cuộc khởi nghĩa nào?', o: ['Bà Triệu', 'Hai Bà Trưng', 'Lý Bí', 'Phùng Hưng'], g: 'Bà Triệu khởi nghĩa năm 248 chống quân Ngô.' },
++{ lv: 3, q: 'Lý Bí lập nước Vạn Xuân vào năm nào?', o: ['Năm 544', 'Năm 40', 'Năm 938', 'Năm 968'], g: 'Khởi nghĩa năm 542, lên ngôi đặt tên nước Vạn Xuân năm 544.' },
++{ lv: 3, q: 'Chiến thắng Bạch Đằng của Ngô Quyền diễn ra năm nào?', o: ['Năm 938', 'Năm 981', 'Năm 1288', 'Năm 1077'], g: '938: Ngô Quyền; 981: Lê Hoàn đánh Tống; 1077: Như Nguyệt; 1288: Bạch Đằng thời Trần.' },
++{ lv: 3, q: 'Năm 968 gắn với sự kiện nào?', o: ['Đinh Bộ Lĩnh lên ngôi, đặt tên nước Đại Cồ Việt', 'Ngô Quyền xưng vương', 'Lê Hoàn đánh tan quân Tống', 'Lý Công Uẩn dời đô'], g: 'Năm 968 Đinh Tiên Hoàng lên ngôi, đóng đô ở Hoa Lư.' },
++{ lv: 3, q: 'Lê Hoàn đánh tan quân Tống xâm lược vào năm nào?', o: ['Năm 981', 'Năm 938', 'Năm 1009', 'Năm 1075'], g: 'Năm 981, trận Chi Lăng – Bạch Đằng đánh bại quân Tống.' },
++{ lv: 3, q: 'Năm 905, Khúc Thừa Dụ làm gì?', o: ['Giành quyền tự chủ, xưng Tiết độ sứ', 'Đánh tan quân Nam Hán', 'Lập nước Vạn Xuân', 'Dẹp loạn 12 sứ quân'], g: 'Khúc Thừa Dụ nhân nhà Đường suy yếu, chiếm Tống Bình, tự xưng Tiết độ sứ.' },
++{ lv: 3, q: 'Năm 179 TCN gắn với sự kiện nào?', o: ['Triệu Đà chiếm Âu Lạc, bắt đầu thời Bắc thuộc', 'An Dương Vương lập nước Âu Lạc', 'Hai Bà Trưng khởi nghĩa', 'Ngô Quyền giành độc lập'], g: 'Năm 179 TCN Âu Lạc rơi vào tay Triệu Đà, mở đầu hơn 1.000 năm Bắc thuộc.' },
++{ lv: 3, q: 'Từ năm 179 TCN đến năm 938, thời kì Bắc thuộc kéo dài khoảng bao lâu?', o: ['Hơn 1.000 năm', 'Khoảng 100 năm', 'Khoảng 500 năm', 'Hơn 2.000 năm'], g: '179 + 938 = 1.117 năm: hơn một nghìn năm.' },
++{ lv: 3, q: 'Sắp xếp đúng thứ tự thời gian các cuộc khởi nghĩa:', o: ['Hai Bà Trưng → Bà Triệu → Lý Bí → Mai Thúc Loan', 'Bà Triệu → Hai Bà Trưng → Lý Bí → Mai Thúc Loan', 'Lý Bí → Hai Bà Trưng → Mai Thúc Loan → Bà Triệu', 'Hai Bà Trưng → Lý Bí → Bà Triệu → Mai Thúc Loan'], g: '40 → 248 → 542 → 713 (Mai Thúc Loan).' },
++{ lv: 3, q: 'Vì sao trận Bạch Đằng năm 938 được xem là trận thủy chiến lẫy lừng?', o: ['Lợi dụng thủy triều và bãi cọc, tiêu diệt gần hết thủy quân địch', 'Vì có hàng nghìn voi chiến', 'Vì đánh ở trên núi cao', 'Vì dùng súng thần công'], g: 'Ngô Quyền biết lợi dụng con nước thủy triều: một nghệ thuật quân sự rất độc đáo.' },
++{ lv: 3, q: 'Câu nào nói SAI về nhà nước Văn Lang?', o: ['Kinh đô đặt ở Cổ Loa', 'Đứng đầu là Vua Hùng', 'Giúp vua có Lạc hầu, Lạc tướng', 'Chia làm 15 bộ'], g: 'Văn Lang đóng đô ở Phong Châu. Cổ Loa là kinh đô của Âu Lạc.' },
++{ lv: 3, q: 'Câu nào nói SAI về Ngô Quyền?', o: ['Là người dẹp loạn 12 sứ quân', 'Đánh tan quân Nam Hán năm 938', 'Xưng vương, đóng đô ở Cổ Loa', 'Mở ra thời kì độc lập lâu dài'], g: 'Dẹp loạn 12 sứ quân là Đinh Bộ Lĩnh, sau khi Ngô Quyền mất.' }
++],
++c2: [
++/* ---- mức 1 ---- */
++{ lv: 1, q: 'Ai là vua dời đô từ Hoa Lư ra Thăng Long?', o: ['Lý Công Uẩn (Lý Thái Tổ)', 'Lý Thường Kiệt', 'Trần Thái Tông', 'Lê Lợi'], g: 'Lý Công Uẩn dời đô. Lý Thường Kiệt là danh tướng nhà Lý, cùng họ Lý nên dễ nhầm.' },
++{ lv: 1, q: 'Khi dời đô, Lý Công Uẩn thấy rồng bay lên nên đặt tên kinh đô mới là gì?', o: ['Thăng Long', 'Hoa Lư', 'Phú Xuân', 'Tây Đô'], g: 'Thăng Long nghĩa là rồng bay lên. Tây Đô là thành nhà Hồ.' },
++{ lv: 1, q: 'Bài thơ “Nam quốc sơn hà” gắn với ai?', o: ['Lý Thường Kiệt', 'Trần Hưng Đạo', 'Nguyễn Trãi', 'Lê Lợi'], g: '“Nam quốc sơn hà” vang lên trong trận chống Tống trên sông Như Nguyệt thời Lý.' },
++{ lv: 1, q: 'Lý Thường Kiệt chặn đánh quân Tống ở phòng tuyến trên sông nào?', o: ['Sông Như Nguyệt (sông Cầu)', 'Sông Bạch Đằng', 'Sông Gianh', 'Sông Hương'], g: 'Như Nguyệt là sông Cầu. Bạch Đằng là trận của Ngô Quyền và nhà Trần.' },
++{ lv: 1, q: 'Văn Miếu ở Thăng Long được xây dựng dưới triều đại nào?', o: ['Nhà Lý', 'Nhà Trần', 'Nhà Nguyễn', 'Nhà Hồ'], g: 'Văn Miếu xây thời Lý (1070), Quốc Tử Giám mở năm 1076.' },
++{ lv: 1, q: 'Nhà Trần ba lần đánh thắng quân xâm lược nào?', o: ['Quân Mông – Nguyên', 'Quân Tống', 'Quân Minh', 'Quân Thanh'], g: 'Ba lần kháng chiến chống Mông – Nguyên. Quân Tống là kẻ thù thời Lý.' },
++{ lv: 1, q: 'Vị tướng tài viết “Hịch tướng sĩ” là ai?', o: ['Trần Hưng Đạo (Trần Quốc Tuấn)', 'Trần Quốc Toản', 'Lý Thường Kiệt', 'Nguyễn Trãi'], g: 'Trần Quốc Tuấn viết Hịch tướng sĩ. Nguyễn Trãi viết Bình Ngô đại cáo.' },
++{ lv: 1, q: 'Cậu bé bóp nát quả cam vì không được bàn việc nước là ai?', o: ['Trần Quốc Toản', 'Trần Hưng Đạo', 'Thánh Gióng', 'Đinh Bộ Lĩnh'], g: 'Trần Quốc Toản, lá cờ “Phá cường địch, báo hoàng ân”.' },
++{ lv: 1, q: 'Hội nghị Diên Hồng nhà Trần mời những ai đến bàn việc đánh giặc?', o: ['Các bô lão (người già) trong cả nước', 'Chỉ các tướng giỏi', 'Sứ giả nhà Nguyên', 'Các học trò nhỏ'], g: 'Các bô lão đồng thanh hô “Đánh!”: cả nước đoàn kết.' },
++{ lv: 1, q: 'Quân dân nhà Trần lần thứ ba đánh tan quân Nguyên ở trận nào nổi tiếng?', o: ['Trận Bạch Đằng', 'Trận Chi Lăng', 'Trận Đống Đa', 'Trận Như Nguyệt'], g: 'Trần Hưng Đạo lại dùng bãi cọc trên sông Bạch Đằng như Ngô Quyền. Đống Đa là của Quang Trung.' },
++{ lv: 1, q: 'Hồ Quý Ly cho xây tòa thành đá rất kiên cố tên là gì?', o: ['Thành Tây Đô (thành nhà Hồ)', 'Thành Cổ Loa', 'Hoàng thành Thăng Long', 'Kinh thành Huế'], g: 'Thành Tây Đô ở Thanh Hóa, xây bằng những khối đá lớn.' },
++{ lv: 1, q: 'Nhà Hồ phát hành loại tiền gì rất mới lạ?', o: ['Tiền giấy', 'Tiền vàng', 'Tiền đồng xu có lỗ vuông lần đầu', 'Tiền nhựa'], g: 'Hồ Quý Ly cho in tiền giấy, rất mới vào thời đó.' },
++{ lv: 1, q: 'Nhà Hồ bị quân xâm lược nào đánh bại?', o: ['Quân Minh', 'Quân Nguyên', 'Quân Tống', 'Quân Xiêm'], g: 'Năm 1407 nhà Hồ thất bại trước quân Minh. Quân Xiêm là kẻ thù về sau (bị Tây Sơn đánh).' },
++{ lv: 1, q: 'Ai lãnh đạo khởi nghĩa Lam Sơn?', o: ['Lê Lợi', 'Lê Hoàn', 'Lê Thánh Tông', 'Lý Bí'], g: 'Lê Lợi khởi nghĩa ở Lam Sơn (Thanh Hóa). Lê Hoàn là vua Tiền Lê đánh Tống, cùng họ Lê nên dễ nhầm.' },
++{ lv: 1, q: 'Người mưu sĩ giỏi giúp Lê Lợi, viết “Bình Ngô đại cáo” là ai?', o: ['Nguyễn Trãi', 'Trần Hưng Đạo', 'Lê Văn Hưu', 'Chu Văn An'], g: 'Nguyễn Trãi viết Bình Ngô đại cáo. Chu Văn An là thầy giáo nổi tiếng thời Trần.' },
++{ lv: 1, q: 'Người đã đóng giả Lê Lợi, hi sinh để cứu chủ tướng là ai?', o: ['Lê Lai', 'Lê Lợi', 'Nguyễn Trãi', 'Trần Bình Trọng'], g: 'Lê Lai liều mình cứu Lê Lợi. Trần Bình Trọng là tướng thời Trần, nói “Ta thà làm ma nước Nam…”.' },
++{ lv: 1, q: 'Truyền thuyết Hồ Gươm kể rằng Lê Lợi trả gươm cho ai?', o: ['Rùa Vàng', 'Rồng xanh', 'Thánh Gióng', 'Vua Thủy Tề'], g: 'Sau khi thắng giặc Minh, Lê Lợi trả gươm thần cho Rùa Vàng ở hồ Lục Thủy, nay là Hồ Gươm.' },
++{ lv: 1, q: '“Ta thà làm ma nước Nam chứ không thèm làm vương đất Bắc” là câu nói của ai?', o: ['Trần Bình Trọng', 'Trần Quốc Toản', 'Lê Lai', 'Lý Thường Kiệt'], g: 'Trần Bình Trọng bị giặc Nguyên bắt, khảng khái không chịu đầu hàng.' },
++{ lv: 1, q: 'Tên nước Đại Việt có từ triều đại nào?', o: ['Nhà Lý', 'Nhà Đinh', 'Nhà Nguyễn', 'Nhà Ngô'], g: 'Năm 1054 nhà Lý đổi tên nước là Đại Việt. Nhà Đinh đặt tên Đại Cồ Việt.' },
++{ lv: 1, q: 'Vị vua nhà Lê sơ nổi tiếng với bộ luật Hồng Đức là ai?', o: ['Lê Thánh Tông', 'Lê Lợi', 'Lê Hoàn', 'Lê Thái Tông'], g: 'Lê Thánh Tông, thời Lê sơ thịnh trị nhất.' },
++{ lv: 1, q: 'Trong các trận sau, trận nào là của nghĩa quân Lam Sơn?', o: ['Chi Lăng – Xương Giang', 'Bạch Đằng năm 938', 'Như Nguyệt', 'Đống Đa'], g: 'Chi Lăng – Xương Giang (1427) diệt viện binh Minh. Các trận khác thuộc thời khác.' },
++{ lv: 1, q: 'Thăng Long ngày nay là thành phố nào?', o: ['Hà Nội', 'Huế', 'Thành phố Hồ Chí Minh', 'Hải Phòng'], g: 'Kinh đô Thăng Long nay là Hà Nội.' },
++{ lv: 1, q: 'Hai chữ “Sát Thát” quân Trần thích lên cánh tay nghĩa là gì?', o: ['Giết giặc Mông Cổ', 'Yêu nước thương nhà', 'Học hành chăm chỉ', 'Đoàn kết một lòng'], g: 'Thát là chỉ giặc Thát Đát (Mông Cổ). Thể hiện quyết tâm đánh giặc.' },
++{ lv: 1, q: 'Cách đánh “vườn không nhà trống” của nhà Trần là gì?', o: ['Rút hết người và lương thực, để giặc vào thành không có gì ăn', 'Xây thật nhiều nhà mới', 'Trồng cây khắp nơi', 'Mời giặc vào ở'], g: 'Giặc đói, mệt, quân ta phản công: một cách đánh rất thông minh.' },
++{ lv: 1, q: 'Ai là vị vua đầu tiên của nhà Trần?', o: ['Trần Thái Tông (Trần Cảnh)', 'Trần Hưng Đạo', 'Trần Nhân Tông', 'Trần Thủ Độ'], g: 'Trần Cảnh lên ngôi là Trần Thái Tông. Trần Hưng Đạo là tướng, không làm vua.' },
++/* ---- mức 2 ---- */
++{ lv: 2, q: 'Vì sao Lý Công Uẩn chọn Đại La (Thăng Long) làm kinh đô?', o: ['Ở trung tâm đất nước, đất rộng bằng phẳng, thuận đường thủy bộ', 'Vì có nhiều núi đá hiểm trở để phòng thủ', 'Vì gần biên giới phía Bắc', 'Vì là quê hương của vua'], g: 'Hoa Lư hiểm trở nhưng chật hẹp. Đại La là nơi “trung tâm trời đất”, thuận lợi phát triển.' },
++{ lv: 2, q: 'Cách đánh của Lý Thường Kiệt năm 1075 có gì đặc biệt?', o: ['“Tiến công trước để tự vệ”: đánh vào nơi tập trung quân lương của Tống', 'Chờ giặc vào rồi mới đánh', 'Cầu hòa ngay từ đầu', 'Dùng nỏ thần'], g: 'Đánh trước vào châu Ung, châu Khâm, châu Liêm để phá thế chuẩn bị của giặc.' },
++{ lv: 2, q: 'Nhà Trần có câu “Vua tôi đồng lòng, anh em hòa mục”. Điều đó giúp gì?', o: ['Cả nước đoàn kết, ba lần thắng giặc Mông – Nguyên', 'Giúp nhà Trần dời đô', 'Giúp mở rộng đất ra biển', 'Giúp in tiền giấy'], g: 'Sức mạnh đoàn kết là nguyên nhân quan trọng nhất của chiến thắng.' },
++{ lv: 2, q: 'Vì sao cải cách của Hồ Quý Ly không cứu được đất nước?', o: ['Không được lòng dân, không đoàn kết được toàn dân chống giặc', 'Vì không có thành lũy', 'Vì quân Minh không đánh', 'Vì nhà Hồ không có quân'], g: 'Nhà Hồ có thành đá vững chắc nhưng “không sợ đánh, chỉ sợ lòng dân không theo”.' },
++{ lv: 2, q: 'Nghĩa quân Lam Sơn đã làm gì để vây hãm thành Đông Quan?', o: ['Vây thành, đánh viện binh ở Chi Lăng – Xương Giang', 'Đắp đê ngăn sông', 'Dùng voi phá cổng ngay ngày đầu', 'Cắm cọc ở sông Bạch Đằng'], g: 'Diệt viện binh Liễu Thăng, Mộc Thạnh khiến quân Minh trong thành phải xin hàng.' },
++{ lv: 2, q: 'Hội thề Đông Quan (1427) có kết quả gì?', o: ['Quân Minh rút về nước, kết thúc 20 năm đô hộ', 'Nhà Trần lên ngôi', 'Quân Nguyên đầu hàng', 'Nhà Hồ thành lập'], g: 'Vương Thông xin hàng, quân Minh rút về nước.' },
++{ lv: 2, q: 'Vì sao Văn Miếu – Quốc Tử Giám được gọi là “trường đại học đầu tiên”?', o: ['Quốc Tử Giám là nơi dạy học cho con vua quan và người tài', 'Vì là nơi vua ở', 'Vì là nơi đúc tiền', 'Vì là nơi luyện quân'], g: 'Quốc Tử Giám mở năm 1076, sau này có bia Tiến sĩ ghi tên người đỗ đạt.' },
++{ lv: 2, q: 'Trong các câu sau, câu nào ĐÚNG về nhà Trần?', o: ['Có Hội nghị Diên Hồng và Bình Than', 'Dời đô ra Thăng Long', 'Bị quân Minh đánh bại', 'Viết Bình Ngô đại cáo'], g: 'Dời đô là nhà Lý; thua quân Minh là nhà Hồ; Bình Ngô đại cáo là thời Lê sơ.' },
++{ lv: 2, q: 'Đâu là thứ tự đúng các triều đại?', o: ['Lý → Trần → Hồ → Lê sơ', 'Trần → Lý → Hồ → Lê sơ', 'Lý → Hồ → Trần → Lê sơ', 'Lê sơ → Lý → Trần → Hồ'], g: 'Lý (1009) → Trần (1226) → Hồ (1400) → Lê sơ (1428).' },
++{ lv: 2, q: 'Chiếc bia đá ở Văn Miếu ghi điều gì?', o: ['Tên những người đỗ Tiến sĩ', 'Tên các trận đánh', 'Tên các vua nhà Nguyễn', 'Luật lệ của làng'], g: '82 bia Tiến sĩ ghi tên người đỗ đạt, khuyến khích việc học.' },
++{ lv: 2, q: 'Nhà Trần lập ra chức “Hà đê sứ” để làm gì?', o: ['Trông coi, đắp đê phòng lụt', 'Chỉ huy thủy quân', 'Dạy học', 'Đúc tiền'], g: 'Nhà Trần rất chú ý đắp đê, gọi là đê “quai vạc”.' },
++/* ---- mức 3 ---- */
++{ lv: 3, q: 'Lý Công Uẩn dời đô ra Thăng Long năm nào?', o: ['Năm 1010', 'Năm 1009', 'Năm 1054', 'Năm 1075'], g: '1009 Lý Công Uẩn lên ngôi; 1010 dời đô; 1054 đổi tên Đại Việt. Rất dễ nhầm 1009 với 1010!' },
++{ lv: 3, q: 'Trận phòng tuyến sông Như Nguyệt diễn ra năm nào?', o: ['Năm 1077', 'Năm 1075', 'Năm 1288', 'Năm 938'], g: '1075 Lý Thường Kiệt đánh sang đất Tống; 1077 chặn giặc ở sông Như Nguyệt.' },
++{ lv: 3, q: 'Ba lần kháng chiến chống Mông – Nguyên diễn ra vào các năm nào?', o: ['1258, 1285, 1287–1288', '1075, 1077, 1288', '1407, 1418, 1427', '938, 981, 1077'], g: 'Lần 1: 1258; lần 2: 1285; lần 3: 1287–1288.' },
++{ lv: 3, q: 'Năm 1288 gắn với sự kiện nào?', o: ['Chiến thắng Bạch Đằng của nhà Trần', 'Chiến thắng Bạch Đằng của Ngô Quyền', 'Lê Lợi lên ngôi', 'Nhà Hồ thành lập'], g: 'Có hai trận Bạch Đằng: 938 (Ngô Quyền) và 1288 (Trần Hưng Đạo).' },
++{ lv: 3, q: 'Nhà Trần được thành lập năm nào?', o: ['Năm 1226', 'Năm 1010', 'Năm 1400', 'Năm 1428'], g: '1226: Lý Chiêu Hoàng nhường ngôi cho Trần Cảnh.' },
++{ lv: 3, q: 'Hồ Quý Ly lập ra nhà Hồ năm nào, đặt tên nước là gì?', o: ['Năm 1400, nước Đại Ngu', 'Năm 1400, nước Đại Việt', 'Năm 1407, nước Đại Nam', 'Năm 1428, nước Đại Ngu'], g: 'Năm 1400, tên nước Đại Ngu (“Ngu” nghĩa là yên vui).' },
++{ lv: 3, q: 'Khởi nghĩa Lam Sơn kéo dài trong khoảng thời gian nào?', o: ['1418 – 1427', '1407 – 1418', '1427 – 1442', '1258 – 1288'], g: 'Lê Lợi dựng cờ năm 1418, thắng lợi năm 1427, lên ngôi năm 1428.' },
++{ lv: 3, q: 'Năm 1428 gắn với sự kiện nào?', o: ['Lê Lợi lên ngôi, lập nhà Lê sơ', 'Hội thề Đông Quan', 'Nhà Hồ thất bại', 'Khởi nghĩa Lam Sơn bùng nổ'], g: '1427: Hội thề Đông Quan; 1428: Lê Lợi lên ngôi, Nguyễn Trãi viết Bình Ngô đại cáo.' },
++{ lv: 3, q: 'Văn Miếu được xây năm nào và Quốc Tử Giám mở năm nào?', o: ['1070 và 1076', '1010 và 1054', '1076 và 1070', '1226 và 1258'], g: 'Văn Miếu 1070, Quốc Tử Giám 1076 (thời vua Lý Thánh Tông và Lý Nhân Tông).' },
++{ lv: 3, q: '“Nam quốc sơn hà” được coi là gì trong lịch sử Việt Nam?', o: ['Bản tuyên ngôn độc lập đầu tiên', 'Bộ luật đầu tiên', 'Bài hát quốc ca đầu tiên', 'Cuốn sử đầu tiên'], g: 'Bình Ngô đại cáo được gọi là bản tuyên ngôn độc lập thứ hai.' },
++{ lv: 3, q: 'Bộ luật Hồng Đức ra đời dưới thời vua nào?', o: ['Lê Thánh Tông', 'Lý Thái Tông', 'Trần Nhân Tông', 'Lê Thái Tổ'], g: 'Thời Lê Thánh Tông (1460–1497), luật có điều bảo vệ quyền lợi phụ nữ.' },
++{ lv: 3, q: 'Câu nào SAI về nhà Lý?', o: ['Ba lần đánh thắng quân Mông – Nguyên', 'Dời đô ra Thăng Long', 'Đổi tên nước là Đại Việt', 'Xây Văn Miếu'], g: 'Ba lần đánh Mông – Nguyên là nhà Trần.' },
++{ lv: 3, q: 'Câu nào SAI về khởi nghĩa Lam Sơn?', o: ['Kết thúc bằng trận Bạch Đằng', 'Do Lê Lợi lãnh đạo', 'Có Nguyễn Trãi tham mưu', 'Đánh đuổi quân Minh'], g: 'Lam Sơn kết thúc với Chi Lăng – Xương Giang và Hội thề Đông Quan.' }
++],
++c3: [
++/* ---- mức 1 ---- */
++{ lv: 1, q: 'Ai lập ra nhà Mạc?', o: ['Mạc Đăng Dung', 'Mạc Đĩnh Chi', 'Lê Lợi', 'Nguyễn Hoàng'], g: 'Mạc Đăng Dung lập nhà Mạc. Mạc Đĩnh Chi là trạng nguyên thời Trần, cùng họ Mạc nên dễ nhầm.' },
++{ lv: 1, q: 'Thời Trịnh – Nguyễn phân tranh, đất nước bị chia làm hai miền gọi là gì?', o: ['Đàng Ngoài và Đàng Trong', 'Miền Nam và miền Bắc như năm 1954', 'Miền xuôi và miền núi', 'Thăng Long và Hoa Lư'], g: 'Chúa Trịnh ở Đàng Ngoài, chúa Nguyễn ở Đàng Trong.' },
++{ lv: 1, q: 'Con sông lấy làm ranh giới chia đôi đất nước thời Trịnh – Nguyễn là sông nào?', o: ['Sông Gianh', 'Sông Bến Hải', 'Sông Hồng', 'Sông Bạch Đằng'], g: 'Sông Gianh (Quảng Bình). Sông Bến Hải là giới tuyến năm 1954, rất dễ nhầm!' },
++{ lv: 1, q: 'Ba anh em nhà Tây Sơn là ai?', o: ['Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Lữ', 'Nguyễn Huệ, Nguyễn Ánh, Nguyễn Trãi', 'Nguyễn Nhạc, Nguyễn Hoàng, Nguyễn Du', 'Lê Lợi, Lê Lai, Lê Hoàn'], g: 'Nguyễn Ánh là người lập nhà Nguyễn, kẻ thù của Tây Sơn.' },
++{ lv: 1, q: 'Nguyễn Huệ lên ngôi Hoàng đế lấy niên hiệu là gì?', o: ['Quang Trung', 'Gia Long', 'Minh Mạng', 'Lê Thánh Tông'], g: 'Nguyễn Huệ là vua Quang Trung. Gia Long là Nguyễn Ánh.' },
++{ lv: 1, q: 'Vua Quang Trung đánh tan quân Thanh vào dịp nào?', o: ['Tết Kỷ Dậu, mùa xuân', 'Mùa hè nóng nực', 'Giữa mùa thu', 'Đêm Giáng sinh'], g: 'Quân Tây Sơn hành quân thần tốc, đánh tan quân Thanh dịp Tết, vào Thăng Long mùng 5 Tết.' },
++{ lv: 1, q: 'Trận đánh nổi tiếng của vua Quang Trung ở Thăng Long là trận nào?', o: ['Ngọc Hồi – Đống Đa', 'Chi Lăng – Xương Giang', 'Bạch Đằng', 'Điện Biên Phủ'], g: 'Gò Đống Đa ở Hà Nội. Chi Lăng – Xương Giang là của Lê Lợi.' },
++{ lv: 1, q: 'Quân Tây Sơn đánh tan quân Xiêm ở trận nào?', o: ['Rạch Gầm – Xoài Mút', 'Ngọc Hồi – Đống Đa', 'Như Nguyệt', 'Chi Lăng'], g: 'Rạch Gầm – Xoài Mút trên sông Tiền (Tiền Giang) diệt quân Xiêm.' },
++{ lv: 1, q: 'Ai lập ra nhà Nguyễn?', o: ['Nguyễn Ánh (vua Gia Long)', 'Nguyễn Huệ', 'Nguyễn Trãi', 'Nguyễn Du'], g: 'Nguyễn Ánh lên ngôi là Gia Long. Nguyễn Huệ là vua Quang Trung của Tây Sơn.' },
++{ lv: 1, q: 'Kinh đô của nhà Nguyễn ở đâu?', o: ['Phú Xuân (Huế)', 'Thăng Long (Hà Nội)', 'Hoa Lư', 'Gia Định'], g: 'Kinh thành Huế là di sản thế giới.' },
++{ lv: 1, q: 'Tên nước ta thời vua Minh Mạng là gì?', o: ['Đại Nam', 'Đại Việt', 'Đại Cồ Việt', 'Vạn Xuân'], g: 'Gia Long đặt tên Việt Nam, Minh Mạng đổi thành Đại Nam.' },
++{ lv: 1, q: 'Thực dân nào xâm lược nước ta vào thế kỉ XIX?', o: ['Thực dân Pháp', 'Đế quốc Mỹ', 'Quân Thanh', 'Phát xít Nhật lần đầu'], g: 'Năm 1858 Pháp nổ súng ở Đà Nẵng. Mỹ là kẻ thù sau năm 1954.' },
++{ lv: 1, q: 'Người được dân tôn là “Bình Tây Đại nguyên soái” là ai?', o: ['Trương Định', 'Nguyễn Trung Trực', 'Phan Đình Phùng', 'Hoàng Hoa Thám'], g: 'Trương Định lãnh đạo nghĩa quân ở Gò Công (Nam Kì).' },
++{ lv: 1, q: 'Nguyễn Trung Trực nổi tiếng với chiến công nào?', o: ['Đốt cháy tàu chiến Pháp trên sông Nhật Tảo', 'Đánh tan quân Thanh', 'Xây thành Tây Đô', 'Khởi nghĩa Yên Thế'], g: '“Hỏa hồng Nhật Tảo oanh thiên địa”. Khởi nghĩa Yên Thế là của Hoàng Hoa Thám.' },
++{ lv: 1, q: 'Ai được gọi là “Hùm thiêng Yên Thế”?', o: ['Hoàng Hoa Thám (Đề Thám)', 'Phan Đình Phùng', 'Trương Định', 'Tôn Thất Thuyết'], g: 'Đề Thám lãnh đạo khởi nghĩa Yên Thế gần 30 năm.' },
++{ lv: 1, q: 'Vị vua trẻ ra chiếu Cần Vương kêu gọi đánh Pháp là ai?', o: ['Vua Hàm Nghi', 'Vua Gia Long', 'Vua Quang Trung', 'Vua Bảo Đại'], g: 'Tôn Thất Thuyết đưa vua Hàm Nghi ra Tân Sở, ra chiếu Cần Vương năm 1885.' },
++{ lv: 1, q: 'Truyện Kiều là tác phẩm của ai?', o: ['Nguyễn Du', 'Nguyễn Trãi', 'Hồ Xuân Hương', 'Nguyễn Đình Chiểu'], g: 'Nguyễn Du sống cuối thời Lê – đầu thời Nguyễn. Nguyễn Đình Chiểu viết Lục Vân Tiên.' },
++{ lv: 1, q: 'Người được gọi là “Ông tổ nghề in” hay “Lương Thế Vinh” giỏi môn gì?', o: ['Lương Thế Vinh giỏi Toán', 'Lương Thế Vinh giỏi vẽ', 'Lương Thế Vinh giỏi bơi', 'Lương Thế Vinh giỏi hát'], g: 'Lương Thế Vinh, Trạng Lường, nổi tiếng giỏi Toán thời Lê sơ – nhân vật được dân gian nhắc nhiều.' },
++{ lv: 1, q: 'Vì sao vua Quang Trung được nhân dân yêu quý?', o: ['Đánh tan quân xâm lược, thống nhất và chăm lo cho dân', 'Vì nhà vua rất giàu', 'Vì vua đi biển giỏi', 'Vì vua xây nhiều cung điện'], g: 'Quang Trung đánh tan quân Xiêm, quân Thanh, khuyến khích nông nghiệp, dùng chữ Nôm.' },
++{ lv: 1, q: 'Trong các vị anh hùng sau, ai thuộc phong trào chống Pháp?', o: ['Hoàng Hoa Thám', 'Lê Lợi', 'Trần Hưng Đạo', 'Ngô Quyền'], g: 'Hoàng Hoa Thám chống Pháp. Lê Lợi chống Minh, Trần Hưng Đạo chống Nguyên, Ngô Quyền chống Nam Hán.' },
++{ lv: 1, q: 'Khi Pháp đến, nhà Nguyễn đã làm gì?', o: ['Từng bước kí hiệp ước nhượng đất cho Pháp', 'Đánh thắng Pháp ngay lập tức', 'Dời đô ra Thăng Long', 'Liên minh với quân Thanh đánh Pháp thắng lợi'], g: 'Triều Nguyễn kí nhiều hiệp ước, cuối cùng nước ta thành thuộc địa của Pháp.' },
++{ lv: 1, q: '“Bao giờ người Tây nhổ hết cỏ nước Nam thì mới hết người Nam đánh Tây” là câu nói của ai?', o: ['Nguyễn Trung Trực', 'Nguyễn Huệ', 'Mạc Đăng Dung', 'Nguyễn Ánh'], g: 'Câu nói khẳng khái của Nguyễn Trung Trực trước khi bị giặc Pháp xử chém.' },
++/* ---- mức 2 ---- */
++{ lv: 2, q: 'Phong trào Tây Sơn bùng nổ ở đâu?', o: ['Tây Sơn (Bình Định)', 'Lam Sơn (Thanh Hóa)', 'Yên Thế (Bắc Giang)', 'Hoa Lư (Ninh Bình)'], g: 'Ấp Tây Sơn, Bình Định. Lam Sơn là quê Lê Lợi.' },
++{ lv: 2, q: 'Phong trào Tây Sơn có công lao gì lớn nhất?', o: ['Lật đổ chính quyền chúa Nguyễn, chúa Trịnh, vua Lê; đánh tan quân Xiêm, quân Thanh', 'Dời đô ra Thăng Long', 'Đánh thắng quân Mông – Nguyên', 'Đuổi được thực dân Pháp'], g: 'Tây Sơn xóa bỏ chia cắt, bước đầu thống nhất đất nước và bảo vệ độc lập.' },
++{ lv: 2, q: 'Quang Trung đã chọn cách nào để làm quân Thanh bất ngờ?', o: ['Hành quân thần tốc, đánh vào dịp Tết khi giặc chủ quan', 'Chờ quân Thanh rút về', 'Đắp đê ngăn sông', 'Xin quân Pháp giúp'], g: 'Từ Phú Xuân ra Thăng Long rất nhanh, giặc không kịp trở tay.' },
++{ lv: 2, q: 'Vì sao thời Trịnh – Nguyễn đất nước bị chia cắt?', o: ['Các tập đoàn phong kiến tranh giành quyền lực', 'Vì quân Pháp chia đôi', 'Vì lũ lụt chia cắt', 'Vì nhân dân muốn chia đôi'], g: 'Sau nhà Mạc, họ Trịnh và họ Nguyễn đánh nhau, lấy sông Gianh làm ranh giới.' },
++{ lv: 2, q: 'Chúa Nguyễn ở Đàng Trong có công gì với đất nước?', o: ['Khai phá vùng đất phía Nam (Nam Bộ ngày nay)', 'Đánh tan quân Thanh', 'Viết Bình Ngô đại cáo', 'Xây thành Cổ Loa'], g: 'Các chúa Nguyễn mở đất phương Nam, xác lập chủ quyền Hoàng Sa, Trường Sa.' },
++{ lv: 2, q: 'Đội Hoàng Sa thời chúa Nguyễn có nhiệm vụ gì?', o: ['Ra quần đảo Hoàng Sa khai thác sản vật, đo đạc, khẳng định chủ quyền', 'Đánh quân Thanh', 'Canh giữ kinh thành', 'Dạy học'], g: 'Bằng chứng chủ quyền của Việt Nam ở Hoàng Sa, Trường Sa từ rất sớm.' },
++{ lv: 2, q: 'Phong trào Cần Vương nghĩa là gì?', o: ['Giúp vua đánh Pháp', 'Giúp dân trồng lúa', 'Học chữ Quốc ngữ', 'Đi buôn bán xa'], g: '“Cần Vương” là giúp vua cứu nước, theo chiếu của vua Hàm Nghi.' },
++{ lv: 2, q: 'Đâu là thứ tự đúng?', o: ['Nhà Mạc → Trịnh – Nguyễn phân tranh → Tây Sơn → Nhà Nguyễn', 'Tây Sơn → Nhà Mạc → Nhà Nguyễn → Trịnh – Nguyễn', 'Nhà Nguyễn → Tây Sơn → Nhà Mạc → Trịnh – Nguyễn', 'Trịnh – Nguyễn → Nhà Mạc → Nhà Nguyễn → Tây Sơn'], g: 'Mạc (1527) → Trịnh – Nguyễn → Tây Sơn (1771) → Nguyễn (1802).' },
++{ lv: 2, q: 'Cuộc khởi nghĩa nào kéo dài lâu nhất chống Pháp cuối thế kỉ XIX?', o: ['Khởi nghĩa Yên Thế', 'Khởi nghĩa Ba Đình', 'Khởi nghĩa Bãi Sậy', 'Khởi nghĩa Hương Khê'], g: 'Yên Thế kéo dài khoảng 30 năm (1884–1913).' },
++{ lv: 2, q: 'Vua Quang Trung chủ trương dùng chữ gì trong giấy tờ, thi cử?', o: ['Chữ Nôm', 'Chữ Quốc ngữ', 'Chữ Pháp', 'Chữ Latinh'], g: 'Quang Trung đề cao chữ Nôm, chữ của người Việt.' },
++/* ---- mức 3 ---- */
++{ lv: 3, q: 'Nhà Mạc được thành lập năm nào?', o: ['Năm 1527', 'Năm 1428', 'Năm 1771', 'Năm 1802'], g: '1527 Mạc Đăng Dung lên ngôi.' },
++{ lv: 3, q: 'Phong trào Tây Sơn bùng nổ năm nào?', o: ['Năm 1771', 'Năm 1785', 'Năm 1789', 'Năm 1802'], g: '1771 khởi nghĩa; 1785 Rạch Gầm – Xoài Mút; 1789 Ngọc Hồi – Đống Đa; 1802 nhà Nguyễn.' },
++{ lv: 3, q: 'Năm 1785 gắn với sự kiện nào?', o: ['Chiến thắng Rạch Gầm – Xoài Mút', 'Chiến thắng Ngọc Hồi – Đống Đa', 'Nhà Nguyễn thành lập', 'Pháp nổ súng ở Đà Nẵng'], g: 'Nguyễn Huệ đánh tan 5 vạn quân Xiêm năm 1785.' },
++{ lv: 3, q: 'Chiến thắng Ngọc Hồi – Đống Đa diễn ra năm nào?', o: ['Năm 1789', 'Năm 1785', 'Năm 1771', 'Năm 1802'], g: 'Tết Kỷ Dậu 1789.' },
++{ lv: 3, q: 'Nhà Nguyễn được thành lập năm nào?', o: ['Năm 1802', 'Năm 1789', 'Năm 1858', 'Năm 1884'], g: 'Nguyễn Ánh lên ngôi năm 1802, lấy hiệu Gia Long.' },
++{ lv: 3, q: 'Thực dân Pháp nổ súng xâm lược nước ta lần đầu ở đâu, năm nào?', o: ['Đà Nẵng, năm 1858', 'Gia Định, năm 1802', 'Hà Nội, năm 1873', 'Huế, năm 1885'], g: '1/9/1858 liên quân Pháp – Tây Ban Nha tấn công bán đảo Sơn Trà, Đà Nẵng.' },
++{ lv: 3, q: 'Chiếu Cần Vương được ban ra năm nào?', o: ['Năm 1885', 'Năm 1858', 'Năm 1884', 'Năm 1913'], g: 'Sau cuộc phản công ở kinh thành Huế (7/1885), vua Hàm Nghi ra chiếu Cần Vương.' },
++{ lv: 3, q: 'Hiệp ước nào (năm 1884) đánh dấu nước ta hoàn toàn thành thuộc địa của Pháp?', o: ['Hiệp ước Pa-tơ-nốt', 'Hiệp ước Nhâm Tuất', 'Hiệp định Giơ-ne-vơ', 'Hiệp định Pa-ri'], g: 'Pa-tơ-nốt 1884. Giơ-ne-vơ (1954) và Pa-ri (1973) là của thế kỉ XX.' },
++{ lv: 3, q: 'Câu nào SAI về vua Quang Trung?', o: ['Lập ra nhà Nguyễn năm 1802', 'Đánh tan quân Thanh năm 1789', 'Đánh tan quân Xiêm năm 1785', 'Đề cao chữ Nôm'], g: 'Nhà Nguyễn do Nguyễn Ánh lập năm 1802.' },
++{ lv: 3, q: 'Khởi nghĩa Hương Khê do ai lãnh đạo?', o: ['Phan Đình Phùng', 'Hoàng Hoa Thám', 'Nguyễn Thiện Thuật', 'Đinh Công Tráng'], g: 'Hương Khê (Hà Tĩnh): Phan Đình Phùng, Cao Thắng. Bãi Sậy: Nguyễn Thiện Thuật; Ba Đình: Đinh Công Tráng.' },
++{ lv: 3, q: 'Thứ tự đúng các sự kiện:', o: ['Tây Sơn khởi nghĩa → Rạch Gầm → Đống Đa → nhà Nguyễn', 'Rạch Gầm → Tây Sơn khởi nghĩa → nhà Nguyễn → Đống Đa', 'Đống Đa → Rạch Gầm → Tây Sơn khởi nghĩa → nhà Nguyễn', 'Nhà Nguyễn → Đống Đa → Rạch Gầm → Tây Sơn khởi nghĩa'], g: '1771 → 1785 → 1789 → 1802.' },
++{ lv: 3, q: 'Kinh thành Huế được UNESCO công nhận là di sản văn hóa thế giới năm nào?', o: ['Năm 1993', 'Năm 1802', 'Năm 2010', 'Năm 1975'], g: 'Quần thể di tích Cố đô Huế được công nhận năm 1993.' }
++],
++c4: [
++/* ---- mức 1 ---- */
++{ lv: 1, q: 'Ai là người sáng lập Đảng Cộng sản Việt Nam?', o: ['Nguyễn Ái Quốc (Bác Hồ)', 'Phan Bội Châu', 'Võ Nguyên Giáp', 'Phan Châu Trinh'], g: 'Nguyễn Ái Quốc là tên của Bác Hồ thời trẻ. Phan Bội Châu, Phan Châu Trinh là các nhà yêu nước đi trước.' },
++{ lv: 1, q: 'Năm 1941, Bác Hồ về nước và sống, làm việc ở đâu?', o: ['Hang Pác Bó (Cao Bằng)', 'Phủ Chủ tịch (Hà Nội)', 'Bến Nhà Rồng (Sài Gòn)', 'Làng Sen (Nghệ An)'], g: 'Bác về Pác Bó, Cao Bằng. Bến Nhà Rồng là nơi Bác ra đi tìm đường cứu nước năm 1911; Làng Sen là quê nội của Bác.' },
++{ lv: 1, q: 'Bác Hồ ra đi tìm đường cứu nước từ đâu?', o: ['Bến Nhà Rồng', 'Hang Pác Bó', 'Quảng trường Ba Đình', 'Cảng Hải Phòng'], g: 'Năm 1911, Bác đi tàu từ Bến Nhà Rồng (Sài Gòn).' },
++{ lv: 1, q: 'Con suối ở Pác Bó được Bác Hồ đặt tên là gì?', o: ['Suối Lê-nin', 'Suối Mơ', 'Suối Vàng', 'Suối Hồng'], g: 'Bác đặt tên suối Lê-nin và núi Các Mác.' },
++{ lv: 1, q: 'Mặt trận do Bác Hồ thành lập năm 1941 để đoàn kết toàn dân đánh giặc tên là gì?', o: ['Mặt trận Việt Minh', 'Mặt trận Tổ quốc', 'Mặt trận Điện Biên', 'Mặt trận Trường Sơn'], g: 'Tên đầy đủ: Việt Nam Độc lập Đồng minh, gọi tắt Việt Minh.' },
++{ lv: 1, q: 'Đội Việt Nam Tuyên truyền Giải phóng quân do ai chỉ huy?', o: ['Võ Nguyên Giáp', 'Trần Hưng Đạo', 'Lê Lợi', 'Nguyễn Huệ'], g: 'Đại tướng Võ Nguyên Giáp. Đây là tiền thân của Quân đội nhân dân Việt Nam (ngày 22/12).' },
++{ lv: 1, q: 'Cuộc cách mạng giành chính quyền trên cả nước năm 1945 gọi là gì?', o: ['Cách mạng tháng Tám', 'Cách mạng tháng Mười', 'Khởi nghĩa Lam Sơn', 'Phong trào Đồng khởi'], g: 'Cách mạng tháng Tám năm 1945. Cách mạng tháng Mười là ở nước Nga, dễ nhầm!' },
++{ lv: 1, q: 'Bác Hồ đọc Tuyên ngôn Độc lập ở đâu?', o: ['Quảng trường Ba Đình (Hà Nội)', 'Hang Pác Bó (Cao Bằng)', 'Dinh Độc Lập (Sài Gòn)', 'Kinh thành Huế'], g: 'Ngày 2/9/1945 tại Quảng trường Ba Đình. Dinh Độc Lập gắn với ngày 30/4/1975.' },
++{ lv: 1, q: 'Ngày Bác Hồ đọc Tuyên ngôn Độc lập sau này trở thành ngày lễ gì?', o: ['Quốc khánh', 'Tết Nguyên đán', 'Ngày Nhà giáo', 'Ngày Thống nhất'], g: 'Ngày 2/9 là Quốc khánh. Ngày Thống nhất là 30/4.' },
++{ lv: 1, q: 'Bản Tuyên ngôn Độc lập khai sinh ra nước nào?', o: ['Việt Nam Dân chủ Cộng hòa', 'Đại Việt', 'Đại Cồ Việt', 'Văn Lang'], g: 'Nước Việt Nam Dân chủ Cộng hòa, nay là Cộng hòa xã hội chủ nghĩa Việt Nam.' },
++{ lv: 1, q: '“Không có gì quý hơn độc lập, tự do” là lời của ai?', o: ['Bác Hồ', 'Trần Hưng Đạo', 'Lý Thường Kiệt', 'Nguyễn Trãi'], g: 'Câu nói nổi tiếng của Chủ tịch Hồ Chí Minh.' },
++{ lv: 1, q: 'Lời kêu gọi Toàn quốc kháng chiến năm 1946 là chống lại quân nào?', o: ['Thực dân Pháp', 'Đế quốc Mỹ', 'Quân Nguyên Mông', 'Quân Thanh'], g: 'Pháp quay lại xâm lược, Bác kêu gọi cả nước đứng lên chống Pháp.' },
++{ lv: 1, q: '“Thà hi sinh tất cả, chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ” nằm trong lời kêu gọi nào?', o: ['Lời kêu gọi Toàn quốc kháng chiến', 'Tuyên ngôn Độc lập', 'Bình Ngô đại cáo', 'Hịch tướng sĩ'], g: 'Lời kêu gọi Toàn quốc kháng chiến của Bác Hồ (19/12/1946). Hịch tướng sĩ là của Trần Hưng Đạo.' },
++{ lv: 1, q: 'Chiến thắng lừng lẫy năm châu, kết thúc kháng chiến chống Pháp là chiến thắng nào?', o: ['Điện Biên Phủ', 'Bạch Đằng', 'Đống Đa', 'Chi Lăng'], g: 'Điện Biên Phủ (1954). Bạch Đằng, Đống Đa, Chi Lăng là các trận đánh thời xưa.' },
++{ lv: 1, q: 'Ai là Tổng chỉ huy chiến dịch Điện Biên Phủ?', o: ['Đại tướng Võ Nguyên Giáp', 'Vua Quang Trung', 'Trần Hưng Đạo', 'Phan Đình Phùng'], g: 'Đại tướng Võ Nguyên Giáp chỉ huy chiến dịch.' },
++{ lv: 1, q: 'Anh hùng nào lấy thân mình lấp lỗ châu mai ở Điện Biên Phủ?', o: ['Phan Đình Giót', 'Tô Vĩnh Diện', 'Kim Đồng', 'Lý Tự Trọng'], g: 'Phan Đình Giót lấp lỗ châu mai. Tô Vĩnh Diện lấy thân mình chèn pháo. Kim Đồng là đội viên thiếu niên đầu tiên.' },
++{ lv: 1, q: 'Anh hùng Tô Vĩnh Diện hi sinh khi làm việc gì?', o: ['Lấy thân mình chèn pháo', 'Lấp lỗ châu mai', 'Cắm cờ trên nóc hầm', 'Đánh xe tăng'], g: 'Tô Vĩnh Diện chèn pháo để khẩu pháo không lao xuống vực. Lấp lỗ châu mai là Phan Đình Giót.' },
++{ lv: 1, q: 'Sau năm 1954, đất nước tạm chia cắt ở con sông nào?', o: ['Sông Bến Hải', 'Sông Gianh', 'Sông Hồng', 'Sông Cửu Long'], g: 'Sông Bến Hải (vĩ tuyến 17). Sông Gianh là ranh giới thời Trịnh – Nguyễn, rất dễ nhầm!' },
++{ lv: 1, q: 'Con đường chi viện từ miền Bắc vào miền Nam trong kháng chiến chống Mỹ gọi là gì?', o: ['Đường Trường Sơn', 'Đường Quốc lộ 1 thời bình', 'Con đường tơ lụa', 'Đường sắt Bắc – Nam'], g: 'Đường Trường Sơn, còn gọi là đường Hồ Chí Minh.' },
++{ lv: 1, q: 'Trận “Điện Biên Phủ trên không” diễn ra ở đâu?', o: ['Bầu trời Hà Nội', 'Thung lũng Điện Biên', 'Đèo Hải Vân', 'Thành phố Huế'], g: 'Cuối năm 1972, quân dân Hà Nội bắn rơi nhiều máy bay B-52. Gọi là “Điện Biên Phủ trên không” vì chiến thắng lớn như Điện Biên Phủ.' },
++{ lv: 1, q: 'Ngày 30 – 4 – 1975, xe tăng quân giải phóng húc đổ cổng nơi nào?', o: ['Dinh Độc Lập', 'Phủ Chủ tịch', 'Kinh thành Huế', 'Văn Miếu'], g: 'Xe tăng húc đổ cổng Dinh Độc Lập ở Sài Gòn.' },
++{ lv: 1, q: 'Chiến dịch giải phóng Sài Gòn mùa xuân 1975 được mang tên ai?', o: ['Chiến dịch Hồ Chí Minh', 'Chiến dịch Điện Biên Phủ', 'Chiến dịch Quang Trung', 'Chiến dịch Trần Hưng Đạo'], g: 'Chiến dịch Hồ Chí Minh, để nhớ ơn Bác.' },
++{ lv: 1, q: 'Sau năm 1975, thành phố Sài Gòn được đổi tên là gì?', o: ['Thành phố Hồ Chí Minh', 'Thành phố Thống Nhất', 'Thành phố Gia Định', 'Thành phố Độc Lập'], g: 'Năm 1976, Sài Gòn – Gia Định được đổi tên là Thành phố Hồ Chí Minh.' },
++{ lv: 1, q: 'Thời bao cấp, mỗi nhà phải dùng thứ gì để mua gạo, thịt, vải?', o: ['Tem phiếu, sổ gạo', 'Thẻ ngân hàng', 'Điện thoại thông minh', 'Vỏ sò'], g: 'Thời bao cấp, hàng hóa được phân phối theo tem phiếu.' },
++{ lv: 1, q: 'Công cuộc làm cho đất nước thay đổi, giàu mạnh hơn bắt đầu năm 1986 gọi là gì?', o: ['Đổi mới', 'Bao cấp', 'Duy tân', 'Cách mạng tháng Tám'], g: 'Công cuộc Đổi mới. Duy tân là phong trào đầu thế kỉ XX.' },
++{ lv: 1, q: 'Quần đảo Hoàng Sa và Trường Sa nằm ở đâu?', o: ['Biển Đông', 'Vịnh Thái Lan', 'Hồ Tây', 'Sông Mê Kông'], g: 'Hai quần đảo nằm trên Biển Đông, là một phần lãnh thổ Việt Nam.' },
++{ lv: 1, q: 'Năm 2010, Thủ đô Hà Nội tổ chức đại lễ gì?', o: ['1.000 năm Thăng Long – Hà Nội', '100 năm Hà Nội', '4.000 năm dựng nước', '50 năm thống nhất'], g: 'Năm 1010 vua Lý Thái Tổ dời đô ra Thăng Long, nên năm 2010 tròn 1.000 năm.' },
++/* ---- mức 2 ---- */
++{ lv: 2, q: 'Đảng Cộng sản Việt Nam được thành lập năm nào?', o: ['Năm 1930', 'Năm 1945', 'Năm 1911', 'Năm 1954'], g: 'Ngày 3/2/1930 tại Hương Cảng (Trung Quốc). 1911 là năm Bác ra đi tìm đường cứu nước.' },
++{ lv: 2, q: 'Cách mạng tháng Tám thành công ở Hà Nội ngày nào?', o: ['19 – 8 – 1945', '2 – 9 – 1945', '30 – 4 – 1975', '7 – 5 – 1954'], g: 'Ngày 19/8/1945 khởi nghĩa ở Hà Nội; ngày 2/9 Bác đọc Tuyên ngôn.' },
++{ lv: 2, q: 'Năm 1945, nhân dân ta giành chính quyền từ tay ai?', o: ['Phát xít Nhật', 'Đế quốc Mỹ', 'Nhà Thanh', 'Quân Xiêm'], g: 'Tháng 3/1945 Nhật hất cẳng Pháp; tháng 8/1945 Nhật đầu hàng Đồng minh, ta giành chính quyền.' },
++{ lv: 2, q: 'Chiến dịch Điện Biên Phủ kéo dài bao nhiêu ngày đêm?', o: ['56 ngày đêm', '12 ngày đêm', '5 ngày đêm', '100 ngày đêm'], g: '56 ngày đêm (13/3 – 7/5/1954). 12 ngày đêm là “Điện Biên Phủ trên không”, dễ nhầm!' },
++{ lv: 2, q: 'Hiệp định nào năm 1954 chấm dứt chiến tranh ở Đông Dương?', o: ['Hiệp định Giơ-ne-vơ', 'Hiệp định Pa-ri', 'Hòa ước Nhâm Tuất', 'Hiệp định Sơ bộ'], g: 'Giơ-ne-vơ (1954). Hiệp định Pa-ri (1973) là thời chống Mỹ.' },
++{ lv: 2, q: 'Hiệp định Pa-ri năm 1973 buộc nước nào rút quân khỏi Việt Nam?', o: ['Mỹ', 'Pháp', 'Nhật', 'Anh'], g: 'Mỹ ký Hiệp định Pa-ri, rút quân về nước.' },
++{ lv: 2, q: 'Phong trào Đồng khởi năm 1960 nổ ra mạnh mẽ nhất ở tỉnh nào?', o: ['Bến Tre', 'Hà Nội', 'Cao Bằng', 'Điện Biên'], g: 'Đồng khởi Bến Tre, gắn với nữ tướng Nguyễn Thị Định.' },
++{ lv: 2, q: 'Năm 1995, Việt Nam gia nhập tổ chức nào của các nước Đông Nam Á?', o: ['ASEAN', 'WTO', 'Liên hợp quốc', 'APEC'], g: 'ASEAN năm 1995; WTO năm 2007; Liên hợp quốc năm 1977.' },
++{ lv: 2, q: 'Chiến thắng nào năm 1947 làm thất bại cuộc tấn công lên căn cứ địa của ta?', o: ['Việt Bắc thu – đông', 'Biên giới thu – đông', 'Điện Biên Phủ', 'Đồng khởi'], g: 'Việt Bắc thu – đông 1947. Biên giới thu – đông là năm 1950.' },
++{ lv: 2, q: 'Câu nào ĐÚNG về đường Trường Sơn?', o: ['Đi qua núi rừng, chở người và vũ khí vào Nam', 'Là đường cao tốc đầu tiên của nước ta', 'Được mở sau năm 1975', 'Chỉ đi được bằng tàu thuỷ'], g: 'Đường Trường Sơn mở năm 1959, xuyên rừng núi để chi viện cho miền Nam.' },
++{ lv: 2, q: 'Câu nào SAI về Cách mạng tháng Tám?', o: ['Diễn ra sau khi Mỹ rút quân', 'Giành chính quyền trên cả nước', 'Do Đảng và Bác Hồ lãnh đạo', 'Diễn ra năm 1945'], g: 'Mỹ rút quân năm 1973, rất lâu sau Cách mạng tháng Tám.' },
++{ lv: 2, q: 'Đâu là thành tựu của công cuộc Đổi mới?', o: ['Từ thiếu gạo, nước ta trở thành nước xuất khẩu gạo lớn', 'Phải dùng tem phiếu để mua gạo', 'Đất nước bị chia cắt', 'Đóng cửa không buôn bán với nước ngoài'], g: 'Sau Đổi mới, đời sống khá lên, nước ta xuất khẩu gạo nhiều trên thế giới.' },
++/* ---- mức 3 ---- */
++{ lv: 3, q: 'Đảng Cộng sản Việt Nam được thành lập ở đâu?', o: ['Hương Cảng (Trung Quốc)', 'Pác Bó (Cao Bằng)', 'Pa-ri (Pháp)', 'Hà Nội'], g: 'Hội nghị hợp nhất ngày 3/2/1930 ở Hương Cảng (Hồng Kông).' },
++{ lv: 3, q: 'Đội Việt Nam Tuyên truyền Giải phóng quân thành lập ngày nào?', o: ['22 – 12 – 1944', '19 – 12 – 1946', '19 – 8 – 1945', '3 – 2 – 1930'], g: '22/12 nay là Ngày thành lập Quân đội nhân dân Việt Nam. 19/12/1946 là ngày Toàn quốc kháng chiến.' },
++{ lv: 3, q: 'Chiến dịch nào năm 1950 khai thông biên giới Việt – Trung?', o: ['Biên giới thu – đông 1950', 'Việt Bắc thu – đông 1947', 'Điện Biên Phủ 1954', 'Hồ Chí Minh 1975'], g: 'Chiến dịch Biên giới 1950 đưa ta giành thế chủ động.' },
++{ lv: 3, q: 'Chiến dịch Điện Biên Phủ mở màn ngày nào?', o: ['13 – 3 – 1954', '7 – 5 – 1954', '21 – 7 – 1954', '19 – 12 – 1946'], g: 'Mở màn 13/3, toàn thắng 7/5, Hiệp định Giơ-ne-vơ 21/7/1954.' },
++{ lv: 3, q: 'Theo Hiệp định Giơ-ne-vơ, giới tuyến quân sự tạm thời là vĩ tuyến bao nhiêu?', o: ['Vĩ tuyến 17', 'Vĩ tuyến 16', 'Vĩ tuyến 38', 'Vĩ tuyến 10'], g: 'Vĩ tuyến 17, dọc sông Bến Hải (Quảng Trị). Vĩ tuyến 38 là ở Triều Tiên.' },
++{ lv: 3, q: 'Đường Trường Sơn (đường Hồ Chí Minh) được mở năm nào?', o: ['Năm 1959', 'Năm 1945', 'Năm 1975', 'Năm 1930'], g: 'Tháng 5/1959, đoàn 559 được thành lập để mở đường.' },
++{ lv: 3, q: '“Điện Biên Phủ trên không” diễn ra vào thời gian nào?', o: ['Tháng 12 – 1972', 'Tháng 5 – 1954', 'Tháng 4 – 1975', 'Tháng 8 – 1945'], g: '12 ngày đêm cuối tháng 12/1972, buộc Mỹ ký Hiệp định Pa-ri đầu năm 1973.' },
++{ lv: 3, q: 'Hiệp định Pa-ri về Việt Nam được ký ngày nào?', o: ['27 – 1 – 1973', '21 – 7 – 1954', '30 – 4 – 1975', '2 – 9 – 1945'], g: '27/1/1973. 21/7/1954 là Hiệp định Giơ-ne-vơ.' },
++{ lv: 3, q: 'Thứ tự đúng các sự kiện:', o: ['Đảng ra đời → Cách mạng tháng Tám → Điện Biên Phủ → Giải phóng miền Nam', 'Cách mạng tháng Tám → Đảng ra đời → Giải phóng miền Nam → Điện Biên Phủ', 'Điện Biên Phủ → Đảng ra đời → Cách mạng tháng Tám → Giải phóng miền Nam', 'Đảng ra đời → Điện Biên Phủ → Cách mạng tháng Tám → Giải phóng miền Nam'], g: '1930 → 1945 → 1954 → 1975.' },
++{ lv: 3, q: 'Thứ tự đúng các sự kiện:', o: ['Đổi mới → gia nhập ASEAN → gia nhập WTO → 1.000 năm Thăng Long', 'Gia nhập WTO → Đổi mới → gia nhập ASEAN → 1.000 năm Thăng Long', 'Gia nhập ASEAN → gia nhập WTO → Đổi mới → 1.000 năm Thăng Long', '1.000 năm Thăng Long → Đổi mới → gia nhập WTO → gia nhập ASEAN'], g: '1986 → 1995 → 2007 → 2010.' },
++{ lv: 3, q: 'Việt Nam gia nhập Tổ chức Thương mại Thế giới (WTO) năm nào?', o: ['Năm 2007', 'Năm 1995', 'Năm 1986', 'Năm 2010'], g: 'WTO năm 2007; ASEAN năm 1995.' },
++{ lv: 3, q: 'Câu nào SAI về kháng chiến chống Mỹ?', o: ['Kết thúc bằng chiến thắng Điện Biên Phủ năm 1954', 'Có phong trào Đồng khởi năm 1960', 'Có trận “Điện Biên Phủ trên không” năm 1972', 'Kết thúc ngày 30 – 4 – 1975'], g: 'Điện Biên Phủ 1954 kết thúc kháng chiến chống Pháp, không phải chống Mỹ.' }
++],
++};
+diff --git a/lichsu.html b/lichsu.html
+index c631efe..e6d0513 100644
+--- a/lichsu.html
++++ b/lichsu.html
+@@ -75,4 +75,18 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+ .node .md{flex:none;font-size:40px;line-height:1}
+ .node .md.no{filter:grayscale(1);opacity:.35}
++/* 🏆 Đại khảo (08/12/2026) */
++.gate{position:relative;display:block;width:100%;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#c0782a);box-shadow:0 5px 0 #5a100b;border:0}
++.gate::before{content:"🏆";position:absolute;left:-36px;top:50%;margin-top:-16px;font-size:26px}
++.gate.fin{background:linear-gradient(135deg,#78350f,#b45309 50%,#eab308);box-shadow:0 5px 0 #5b2a08}.gate.fin::before{content:"👑"}
++.gate.lk{background:#d9ccb4;color:#5b4a36;box-shadow:0 5px 0 #b8ab92}.gate.lk::before{filter:grayscale(1);opacity:.5}
++.gate .gt{display:block;font:800 21px/1.25 "Baloo 2",Nunito,sans-serif}.gate .gs{display:block;font-size:15px;font-weight:700;opacity:.95;margin-top:2px}
++.gate .tag{font:800 13px Nunito,sans-serif;background:#fff;color:#15803D;border-radius:99px;padding:2px 9px;vertical-align:3px}
++.dkrw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dkrw span{background:rgba(255,255,255,.95);color:#78350F;border-radius:14px;padding:6px 11px;font-size:14.5px;font-weight:700}
++.dkrw span.got{background:#DCFCE7;color:#166534}.gate.lk .dkrw span{background:rgba(255,255,255,.6)}
++.dkrw.big{flex-direction:column}.dkrw.big span{font-size:18px;padding:10px 14px;background:var(--gold2);border:2px solid #ecd59b}.dkrw.big span.got{border-color:#86efac}
++.dkhero.fin{background:linear-gradient(135deg,#78350f,#b45309 50%,#eab308)}
++.dkru{font-size:16.5px;line-height:1.55;padding-left:22px}
++.opt.pick{outline:4px solid var(--gold);background:var(--gold2)}
++.dkrev{text-align:left;margin-top:16px}.dkrev .it{border-top:1px solid var(--line);padding:10px 0;font-size:16px;line-height:1.5}
+ .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;background:var(--red2);color:var(--red);margin-left:6px;vertical-align:middle}
+ /* trang giai đoạn */
+@@ -199,6 +213,15 @@ const LS_RW={
+   miles:[{n:4,xu:50,r:[2,0]},{n:8,xu:80,r:[3,0]},{n:12,xu:100,r:[3,0]}],   // số giai đoạn đạt Vàng: thêm xu + rương
+   legend:{xu:300,r:[4,4]},                   // Huyền thoại (16 giai đoạn Vàng): 300 xu + rương Huyền thoại
+-  tries:3                                    // lượt Thử thách giai đoạn mỗi ngày (mỗi giai đoạn)
++  tries:3,                                   // lượt Thử thách giai đoạn mỗi ngày (mỗi giai đoạn)
++  /* 🏆 Đại khảo (bố mẹ chốt 08/12/2026): bài kiểm tra tổng quát, khó, nhiều câu, mỗi bài 1 lượt/ngày, xem đáp án cuối bài.
++     Mỗi mức nhận một lần; đạt 95% ở bất kì lần nào cũng nhận mức Xuất sắc (anh dặn 08/12, không cần lần đầu); lần đó chưa nhận mức Đạt thì nhận luôn cả hai. Không có sao. */
++  dk:{pass:80,top:95,tries:1,
++    chang:{n:40,r1:{xu:40,r:[2,3]},r2:{xu:50,r:[3,3]}},                     // 4 bài chặng: 40 câu; Đạt 80% +40 xu + rương Hiếm–Sử thi; Xuất sắc 95% +50 xu + rương Sử thi
++    final:{n:80,r1:{xu:100,r:[3,3]},r2:{xu:200,r:[4,4]}}}                   // Đại khảo 4.000 năm: 80 câu; 80% +100 xu + rương Sử thi; 95% +200 xu + rương Huyền thoại + danh hiệu Sử Gia Huyền Thoại (tuvung SPECIALS sp_ls)
+ };
++/* 4 chặng (theo số thứ tự giai đoạn, từ 0) + bài cuối; KHÔNG đổi id (tiến độ nhớ theo id) */
++const DK=[{id:"c1",ic:"🏆",ten:"Dựng nước và giữ nước",a:0,b:2},{id:"c2",ic:"🏆",ten:"Đại Việt Lý – Trần – Hồ – Lê sơ",a:3,b:6},
++  {id:"c3",ic:"🏆",ten:"Chia cắt và thống nhất",a:7,b:11},{id:"c4",ic:"🏆",ten:"Thế kỉ XX đến nay",a:12,b:15},
++  {id:"f",ic:"👑",ten:"Hành trình 4.000 năm",a:0,b:15,fin:1}];
+ const RAR=["","Thường","Hiếm","Sử thi","Huyền thoại"];
+ const MED=["","🥉","🥈","🥇"],MEDN=["","Đồng","Bạc","Vàng"];
+@@ -221,5 +244,5 @@ const qsOf=(b,lv)=>(b.hoi||[]).filter(q=>(q.lv||1)<=lv);
+ /* ---------- Trạng thái và lưu ---------- */
+ const KEY="lichsu-v1-"+(KID||"khach");
+-const DEF=()=>({v:1,upd:0,b:{},p:{},last:""});
++const DEF=()=>({v:1,upd:0,b:{},p:{},dk:{},last:""});
+ let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
+ function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
+@@ -229,4 +252,7 @@ function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.up
+     for(const k in z.p||{}){const x=n.p[k],y=z.p[k];if(!x){n.p[k]=JSON.parse(JSON.stringify(y));continue}
+       x.best=mx(x.best,y.best);x.tier=mx(x.tier,y.tier);x.n=mx(x.n,y.n);x.gold=x.gold&&y.gold?Math.min(x.gold,y.gold):(x.gold||y.gold||0);x.day=x.day||{};for(const d in y.day||{})x.day[d]=mx(x.day[d],y.day[d])}});
++  [a,b].forEach(z=>{for(const k in z.dk||{}){const x=n.dk[k],y=z.dk[k];if(!x){n.dk[k]=JSON.parse(JSON.stringify(y));continue}
++      x.best=mx(x.best,y.best);x.lvl=mx(x.lvl,y.lvl);x.n=mx(x.n,y.n);if((+y.sat||0)>(+x.sat||0)){x.seen=(y.seen||[]).slice();x.sat=y.sat}x.day=x.day||{};for(const d in y.day||{})x.day[d]=mx(x.day[d],y.day[d])}});
++  for(const k in n.dk){const dd=n.dk[k].day||{};Object.keys(dd).sort().slice(0,-7).forEach(d=>delete dd[d])}
+   for(const k in n.p){const dd=n.p[k].day||{};Object.keys(dd).sort().slice(0,-7).forEach(d=>delete dd[d])}
+   return n}
+@@ -259,4 +285,15 @@ const nTier=t=>PER.filter(p=>tierOf(p)>=t).length;
+ const isLegend=()=>PER.length>0&&nTier(3)===PER.length;
+ function curPer(){for(const p of PER)if(tierOf(p)<1)return p;return null}
++/* ---------- 🏆 Đại khảo ---------- */
++const dkOf=id=>DK.find(x=>x.id===id);
++const dkSt=c=>(S.dk&&S.dk[c.id])||{};
++const dkLvl=c=>+dkSt(c).lvl||0;                       // 0 chưa đạt, 1 Đạt (≥80%), 2 Xuất sắc (≥95%)
++const dkPers=c=>PER.slice(c.a,c.b+1);
++const dkOpen=c=>c.fin?DK.filter(x=>!x.fin).every(x=>dkLvl(x)>=1):dkPers(c).every(p=>tierOf(p)>=1);
++const dkTries=c=>{const d=dkSt(c).day;return d?(+d[today()]||0):0};
++const dkCfg=c=>c.fin?LS_RW.dk.final:LS_RW.dk.chang;
++const xuL=x=>`🪙 ${x.xu} xu + 🎁 rương ${rrTxt(x.r)}`;
++function dkRwHtml(c,big){const C=dkCfg(c),l=dkLvl(c);
++  return `<div class="dkrw${big?" big":""}"><span class="${l>=1?"got":""}">${l>=1?"✅":"🥈"} <b>Đạt ${LS_RW.dk.pass}%</b>: ${xuL(C.r1)}</span><span class="${l>=2?"got":""}">${l>=2?"✅":"🥇"} <b>Xuất sắc ${LS_RW.dk.top}%</b>: ${xuL(C.r2)}${c.fin?" + 🏯 danh hiệu <b>Sử Gia Huyền Thoại</b>":""}</span></div>`}
+ 
+ /* ---------- Thưởng: so mốc đã đạt với các dòng BANK đã ghi, thiếu thì ghi thêm (không trùng nhờ key) ---------- */
+@@ -274,4 +311,7 @@ function payAll(){if(!rwOn()||!D)return [];let g=[];const add=x=>{if(x)g=g.conca
+     const ng=nTier(3);LS_RW.miles.forEach(m=>{if(ng>=m.n)add(give("ls|v|"+m.n,m.xu,m.r,m.n+" giai đoạn đạt Vàng"))});
+     if(isLegend())add(give("ls|ht",LS_RW.legend.xu,LS_RW.legend.r,"🏆 Huy chương Huyền thoại"));
++    DK.forEach(c=>{const l=dkLvl(c),C=dkCfg(c),nm=(c.fin?"Đại khảo ":"Đại khảo chặng ")+c.ten;
++      if(l>=1)add(give("ls|dk|"+c.id+"|1",C.r1.xu,C.r1.r,nm+" · Đạt"));
++      if(l>=2)add(give("ls|dk|"+c.id+"|2",C.r2.xu,C.r2.r,nm+" · Xuất sắc"))});
+   }catch(e){}
+   return g}
+@@ -295,5 +335,5 @@ function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="s
+ 
+ /* ---------- Màn hình ---------- */
+-const V={view:"home",pid:null,bid:null,quiz:null,busy:false,res:null};
++const V={view:"home",pid:null,bid:null,cid:null,quiz:null,busy:false,res:null};
+ function go(v){stopSpeak();Object.assign(V,v);S.last=V.view+"|"+(V.pid||"")+"|"+(V.bid||"");render();window.scrollTo(0,0)}
+ function toast(t){const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+@@ -302,5 +342,5 @@ const backBtn=(to,txt)=>`<button class="back" data-act="back" data-to="${to}">
+ function render(){SB.length=0;const A=$("#app");if(!D){A.innerHTML='<div class="card">Đang tải bài học…</div>';return}
+   if(PAR){A.innerHTML=parentView();return}
+-  const f={home:homeView,per:perView,les:lesView,quiz:quizView,res:resView,hall:hallView,rules:rulesView}[V.view]||homeView;A.innerHTML=f()}
++  const f={home:homeView,per:perView,les:lesView,quiz:quizView,res:resView,hall:hallView,rules:rulesView,dk:dkView}[V.view]||homeView;A.innerHTML=f()}
+ 
+ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsEarned():{xu:0,ch:0},cp=curPer();
+@@ -318,7 +358,19 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
+   </div>
+   <h2 style="font-size:26px;margin:6px 0 10px">🗺️ Hành trình qua các thời kỳ</h2>
+-  <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p;
+-    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`}).join("")}</div>`}
++  <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p,g=DK.find(c=>!c.fin&&c.b===p.i);
++    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`+(g?gateHtml(g):"")}).join("")}${gateHtml(DK.find(c=>c.fin))}</div>`}
+ 
++function gateHtml(c){const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c);
++  return `<button class="gate${c.fin?" fin":""}${op?"":" lk"}${l?" ok":""}" data-act="dk" data-c="${c.id}"><span class="gt">${op?c.ic:"🔒"} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)+":"} ${esc(c.ten)}${l?` <span class="tag">${l>=2?"Xuất sắc":"Đạt"} · ${st.best}%</span>`:""}</span>
++   <span class="gs">${C.n} câu khó · ${c.fin?"cả "+PER.length+" giai đoạn":"giai đoạn "+(c.a+1)+"–"+(c.b+1)} · ${op?LS_RW.dk.tries+" lượt mỗi ngày":c.fin?"mở khi Đạt cả 4 chặng":"mở khi có huy chương cả "+(c.b-c.a+1)+" giai đoạn"}</span>
++   ${dkRwHtml(c)}</button>`}
++function dkView(){const c=dkOf(V.cid);if(!c)return homeView();const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c),tr=dkTries(c),left=Math.max(0,LS_RW.dk.tries-tr);
++  return `${backBtn("home","Hành trình")}<div class="hero dkhero${c.fin?" fin":""}"><h1>${c.ic} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)}</h1><p style="font-size:20px;font-weight:800">${esc(c.ten)}</p>
++   <p>${C.n} câu hỏi khó về ${c.fin?"cả "+PER.length+" giai đoạn":"các giai đoạn "+dkPers(c).map(p=>esc(p.ten)).join(", ")}. ${LV===1?"Có câu bẫy dễ nhầm, con đọc kĩ cả bốn đáp án nhé!":LV===2?"Có câu khó hơn mức của con và câu bẫy dễ nhầm.":"Có câu khó hơn mức của con, câu bẫy và câu về các mốc năm."}</p></div>
++   <div class="card"><h3 style="margin-top:0">🎁 Phần thưởng lớn</h3>${dkRwHtml(c,1)}
++   <ul class="dkru"><li>Mỗi ngày <b>${LS_RW.dk.tries} lượt</b>, bấm bắt đầu là tính lượt. Làm từ từ, đọc kĩ từng câu nhé!</li><li>Chọn xong là sang câu tiếp, <b>làm hết bài mới xem đáp án</b> và lời giải.</li><li>Chưa đạt thì hôm sau thi lại, <b>đề sẽ khác</b>. Lần nào đạt ${LS_RW.dk.top}% cũng nhận thưởng Xuất sắc (mỗi mức thưởng nhận một lần).</li></ul>
++   ${st.best?`<p class="mu">Kết quả tốt nhất của con: <b>${st.best}%</b>${l?" · "+(l>=2?"🥇 Xuất sắc":"🥈 Đạt"):""}</p>`:""}
++   ${op?`<button class="btn gold wide" data-act="dkgo" data-c="${c.id}" ${left?"":"disabled"}>${left?(l>=2?"Thi lại cho vui":"▶ Bắt đầu Đại khảo")+` (${left}/${LS_RW.dk.tries} lượt hôm nay)`:"Hôm nay con đã thi rồi, mai thi tiếp nhé!"}</button>`
++      :`<p class="note">🔒 ${c.fin?"Đạt cả 4 bài Đại khảo chặng để mở bài cuối.":"Có huy chương (từ Đồng) ở cả các giai đoạn "+(c.a+1)+"–"+(c.b+1)+" để mở."}</p>`}</div>`}
+ function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();const lk=!unlocked(p),t=tierOf(p),co=chalOpen(p),tr=triesToday(p);
+   const intro=(p.tom||"");
+@@ -353,8 +405,38 @@ function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=
+   V.quiz={kind,id,L:pickQs(pool,n),i:0,ok:0,ans:null};if(kind==="per"){const x=S.p[id]||(S.p[id]={best:0,tier:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;save()}
+   go({view:"quiz",busy:true});if(LV===1)sayQ()}
++/* Câu hỏi Đại khảo: lấy câu mức của con và mức trên một bậc (lớp 1–2: mức 1–2; lớp 3 trở lên: mức 2–3), chia đều các giai đoạn,
++   thêm khoảng 1/5 câu tự tạo từ các mốc năm: "Sự kiện nào xảy ra sớm nhất?", "Mốc … gắn với sự kiện nào?" */
++const YR=/\d{3,4}|TCN|thế kỉ/i,YQ=/năm nào|năm bao nhiêu|ngày nào|thời gian nào|thứ tự đúng/i,hasYr=q=>YQ.test(q.q)||q.o.some(o=>YR.test(o)); // câu hỏi mốc năm: đáp án là năm/ngày, hoặc hỏi "năm nào"
++let DKB=null;function dkBank(){if(DKB)return DKB;DKB={};const B=window.LS_DK||{};for(const k in B)DKB[k]=(B[k]||[]).map((q,i)=>Object.assign({},q,{id:"dk:"+k+":"+i,a:0,lv:q.lv||1}));return DKB}
++/* Nhóm câu của một bài Đại khảo: câu bài học từng giai đoạn + ngân hàng câu riêng (lichsu-dk.js).
++   Lớp 1–2: hỏi sự kiện (bỏ câu có năm); lớp 3–5: mức 1–2 ngân hàng + mức 2–3 bài học (bỏ câu năm ở mức 3); lớp 6–7: mức 2–3, có câu mốc năm. */
++function dkPool(c){const B=dkBank(),keys=c.fin?DK.filter(x=>!x.fin).map(x=>x.id):[c.id],G=[];
++  const okL=q=>{const l=q.lv||1;if(LV===1)return l<=2&&!hasYr(q);if(LV===2)return l>=2&&(l<3||!hasYr(q));return l>=2},
++    okB=q=>LV===1?q.lv===1&&!hasYr(q):LV===2?q.lv<=2:q.lv>=2;
++  dkPers(c).forEach(p=>{let a=[];p.bai.forEach(b=>a=a.concat((b.hoi||[]).filter(okL)));if(a.length)G.push(a)});
++  keys.forEach(k=>{const a=(B[k]||[]).filter(okB);if(a.length)G.push(a)});return G}
++function mocQs(c,n){const hi=LV===1?2:3,M=[];dkPers(c).forEach(p=>(p.moc||[]).forEach((m,k)=>{if((m[2]||1)<=hi)M.push({y:m[0],e:m[1],o:p.i*100+k,p})}));
++  const out=[],vague=/xa xưa|khoảng|^thế kỉ/i,used={};let guard=0;
++  while(out.length<n&&guard++<200&&M.length>=4){const four=shuffle(M).slice(0,4);if(new Set(four.map(x=>x.e)).size<4)continue;
++    if(out.length%2===0){const s4=four.slice().sort((x,y)=>x.o-y.o),k="t"+s4.map(x=>x.o).join(",");if(used[k])continue;used[k]=1;
++      out.push({lv:hi,q:"Trong các sự kiện sau, sự kiện nào xảy ra SỚM NHẤT?",o:[s4[0].e,s4[1].e,s4[2].e,s4[3].e],a:0,g:"Thứ tự đúng: "+s4.map(x=>x.y+": "+x.e).join(" → ")+".",gen:1})}
++    else{const m=four[0];if(vague.test(m.y)||used["y"+m.o])continue;used["y"+m.o]=1;
++      out.push({lv:hi,q:"Mốc “"+m.y+"” gắn với sự kiện nào?",o:[m.e].concat(four.slice(1).map(x=>x.e)),a:0,g:m.y+": "+m.e+" ("+m.p.ten+").",gen:1})}}
++  return out}
++/* Chọn đề: chia đều các nhóm; câu con chưa gặp ở 2 lần thi gần nhất được ưu tiên, nên thi lại sẽ ra đề khác */
++function dkPick(c){const n=dkCfg(c).n,x=(S.dk||{})[c.id]||{},seen=new Set(x.seen||[]),ord=a=>shuffle(a.filter(q=>!seen.has(q.id))).concat(shuffle(a.filter(q=>seen.has(q.id))));
++  const nm=LV===3?Math.round(n/5):0,pools=dkPool(c).map(ord),tot=pools.reduce((s,a)=>s+a.length,0),need=n-nm;if(!tot)return [];
++  let L=[];pools.forEach(a=>L=L.concat(a.slice(0,Math.max(1,Math.round(need*a.length/tot)))));
++  const inL=new Set(L);let rest=pools.flat().filter(q=>!inL.has(q));rest=ord(rest);L=L.concat(rest).slice(0,need);
++  if(nm)L=L.concat(mocQs(c,nm));if(L.length<n){const s2=new Set(L);L=L.concat(ord(pools.flat().filter(q=>!s2.has(q))).slice(0,n-L.length))}
++  return shuffle(L.slice(0,n)).map(q=>({q,ord:shuffle(q.o.map((_,i)=>i))}))}
++function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=LS_RW.dk.tries)return;
++  const L=dkPick(c);if(!L.length){toast("Chưa có câu hỏi");return}
++  S.dk=S.dk||{};const x=S.dk[c.id]||(S.dk[c.id]={best:0,lvl:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;const ids=L.map(z=>z.q.id).filter(Boolean);x.seen=ids.concat((x.seen||[]).filter(i=>ids.indexOf(i)<0)).slice(0,ids.length*2);x.sat=Date.now();save();
++  V.quiz={kind:"dk",id:c.id,L,i:0,ok:0,ans:null,rec:[]};go({view:"quiz",busy:true});if(LV===1)sayQ()}
+ function qParts(z){return [z.q.q].concat(z.ord.map((oi,k)=>"Đáp án "+"ABCD"[k]+": "+z.q.o[oi]+"."))}
+ function sayQ(){const Z=V.quiz;if(!Z)return;const z=Z.L[Z.i];speak(qParts(z),document.querySelector("[data-act=say]"))}
+ function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.L.length,a=Z.ans,q=z.q;
+-  const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
++  const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:Z.kind==="dk"?"🏆 Đại khảo · "+dkOf(Z.id).ten+" · đúng "+Z.ok+" câu":"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
+   return `<div class="qtop"><button class="back" style="margin:0" data-act="qexit">✖ Dừng</button><div class="bar"><i style="width:${Math.round(Z.i/n*100)}%"></i></div><b>${Z.i+1}/${n}</b></div>
+   <div class="card qcard"><div class="row"><span class="qn" style="flex:1">${esc(title)}</span>${spk(qParts(z),"Nghe câu hỏi")}</div>
+@@ -364,13 +446,24 @@ function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.
+    <button class="btn wide next" data-act="nextq">${Z.i+1<n?"Câu tiếp theo ➜":"Xem kết quả 🏁"}</button>`:""}</div>`}
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+-function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;Z.ans=oi;if(oi===q.a)Z.ok++;render();
++function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
++  if(Z.kind==="dk"){Z.ans=oi;if(oi===q.a)Z.ok++;else Z.rec.push({q,oi});const b=document.querySelector('[data-act=ans][data-o="'+oi+'"]');if(b)b.classList.add("pick");
++    stopSpeak();setTimeout(nextQ,350);return} // Đại khảo: không hiện đúng/sai từng câu, xem lại cuối bài
++  Z.ans=oi;if(oi===q.a)Z.ok++;render();
+   const f=document.querySelector(".fb");if(LV===1||oi!==q.a)speak([(oi===q.a?"Chính xác! ":"Chưa đúng rồi. Đáp án đúng là: "+q.o[q.a]+". ")+(q.g||"")],null);if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
+ function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);if(LV===1)sayQ();return}finishQuiz()}
+ function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false};
+-  if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
++  if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;r.rec=Z.rec;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
++  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
+   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
+   save();r.gain=payAll();V.quiz=null;V.res=r;go({view:"res",busy:false});
+-  const say=r.kind==="les"?(r.pass?"Con đã học xong bài này! ":"Con đúng "+r.ok+" trên "+r.n+" câu. Đọc lại bài rồi thử lại nhé!"):(r.up?"Chúc mừng con nhận huy chương "+MEDN[r.up]+"!":"Con đúng "+r.ok+" trên "+r.n+" câu.");speak([say],null)}
++  const say=r.kind==="dk"?(r.up?"Chúc mừng con! Con đã "+(r.up>=2?"đạt Xuất sắc":"vượt qua")+" bài Đại khảo!":"Con đúng "+r.ok+" trên "+r.n+" câu. Ôn lại rồi mai thi tiếp nhé!"):r.kind==="les"?(r.pass?"Con đã học xong bài này! ":"Con đúng "+r.ok+" trên "+r.n+" câu. Đọc lại bài rồi thử lại nhé!"):(r.up?"Chúc mừng con nhận huy chương "+MEDN[r.up]+"!":"Con đúng "+r.ok+" trên "+r.n+" câu.");speak([say],null)}
+ function resView(){const r=V.res;if(!r)return homeView();
++  if(r.kind==="dk"){const c=dkOf(r.id),l=r.lvl;
++    return `<div class="card res"><span class="bigm">${l>=2?"👑":l?"🏆":"💪"}</span><h2>${r.up?(r.up>=2?"XUẤT SẮC! Con đã chinh phục Đại khảo!":"Con đã vượt qua Đại khảo!"):l?"Con giữ vững phong độ!":"Gần được rồi, cố lên!"}</h2><div class="sc">${r.pct}%</div><p>Đúng <b>${r.ok}/${r.n}</b> câu · ${esc(c.ten)}</p>
++     ${l<2?`<p>${l?"Đạt "+LS_RW.dk.top+"% để nhận thêm phần thưởng Xuất sắc nhé!":"Cần đúng từ "+LS_RW.dk.pass+"% để nhận thưởng. Ôn lại các bài, mai thi tiếp nhé!"}</p>`:""}
++     <div class="gain">${gainHtml(r.gain)}</div>${r.gain.some(x=>x[0]=="r")?'<p class="mu">🎁 Rương đồ đang chờ con trong 🐾 Nuôi thú!</p>':""}
++     ${c.fin&&r.up>=2?`<div class="legend"><div class="m">🏯</div><h3>SỬ GIA HUYỀN THOẠI</h3><p>Danh hiệu mới! Vào 🏅 Huy hiệu › Trang trí tên để đeo nhé.</p></div>`:""}
++     ${r.rec&&r.rec.length?`<div class="dkrev"><h3>📖 Xem lại ${r.rec.length} câu chưa đúng</h3>${r.rec.map((x,k)=>`<div class="it"><b>${k+1}. ${esc(x.q.q)}</b><div>❌ Con chọn: ${esc(x.q.o[x.oi])}</div><div>✅ Đáp án: <b>${esc(x.q.o[x.q.a])}</b></div>${x.q.g?`<div class="mu">${esc(x.q.g)}</div>`:""}</div>`).join("")}</div>`:""}
++     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" data-act="dk" data-c="${c.id}">Về Đại khảo</button><button class="btn ghost" data-act="back" data-to="home">Hành trình</button></div></div>`}
+   if(r.kind==="les"){const b=LES[r.id],p=b.p,nx=p.bai[b.i+1];
+     return `<div class="card res"><span class="bigm">${r.pass?"🎉":"📖"}</span><h2>${r.pass?"Con đã học xong bài!":"Cố lên một chút nữa!"}</h2><div class="sc">${r.ok}/${r.n}</div>
+@@ -399,9 +492,13 @@ function rulesView(){const tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsE
+    <tr><td>Lên 🥇 Vàng (từ ${LS_RW.pct[3]}%)</td><td>🪙 +${LS_RW.tier[3]-LS_RW.tier[2]} · 🔩 +${LS_RW.goldShard} mảnh rèn đồ</td></tr>
+    ${LS_RW.miles.map(m=>`<tr><td>${m.n} giai đoạn đạt Vàng</td><td>🪙 +${m.xu} · 🎁 rương ${rrTxt(m.r)}</td></tr>`).join("")}
+-   <tr><td><b>🏆 Huyền thoại</b>: cả ${PER.length} giai đoạn đạt Vàng</td><td>🪙 +${LS_RW.legend.xu} · 🎁 rương ${rrTxt(LS_RW.legend.r)}</td></tr></table>
+-   <p class="note">Cả hành trình (${tot} bài, ${PER.length} giai đoạn): khoảng 🪙 ${maxXu()} xu, ${maxCh()} rương đồ và ${PER.length*LS_RW.goldShard} mảnh rèn. Thử thách mỗi giai đoạn tối đa ${LS_RW.tries} lượt mỗi ngày.</p></div>
++   <tr><td><b>🏆 Huyền thoại</b>: cả ${PER.length} giai đoạn đạt Vàng</td><td>🪙 +${LS_RW.legend.xu} · 🎁 rương ${rrTxt(LS_RW.legend.r)}</td></tr>
++   <tr><td><b>🏆 Đại khảo chặng</b> (4 bài, ${LS_RW.dk.chang.n} câu) · Đạt ${LS_RW.dk.pass}%</td><td>🪙 +${LS_RW.dk.chang.r1.xu} · 🎁 rương ${rrTxt(LS_RW.dk.chang.r1.r)}</td></tr>
++   <tr><td>Đại khảo chặng · Xuất sắc ${LS_RW.dk.top}%</td><td>🪙 +${LS_RW.dk.chang.r2.xu} · 🎁 rương ${rrTxt(LS_RW.dk.chang.r2.r)}</td></tr>
++   <tr><td><b>👑 Đại khảo 4.000 năm</b> (${LS_RW.dk.final.n} câu) · Đạt ${LS_RW.dk.pass}%</td><td>🪙 +${LS_RW.dk.final.r1.xu} · 🎁 rương ${rrTxt(LS_RW.dk.final.r1.r)}</td></tr>
++   <tr><td>Đại khảo 4.000 năm · Xuất sắc ${LS_RW.dk.top}%</td><td>🪙 +${LS_RW.dk.final.r2.xu} · 🎁 rương ${rrTxt(LS_RW.dk.final.r2.r)} · 🏯 danh hiệu Sử Gia Huyền Thoại</td></tr></table>
++   <p class="note">Cả hành trình (${tot} bài, ${PER.length} giai đoạn): khoảng 🪙 ${maxXu()} xu, ${maxCh()} rương đồ và ${PER.length*LS_RW.goldShard} mảnh rèn. Thử thách mỗi giai đoạn tối đa ${LS_RW.tries} lượt mỗi ngày, Đại khảo ${LS_RW.dk.tries} lượt mỗi ngày mỗi bài.</p></div>
+   <p class="mu">Con đã nhận: 🪙 ${e.xu} xu · 🎁 ${e.ch} rương · 🔩 ${e.sh} mảnh rèn.</p>`}
+-function maxXu(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return tot*LS_RW.lesson+PER.length*LS_RW.tier[3]+LS_RW.miles.reduce((s,m)=>s+m.xu,0)+LS_RW.legend.xu}
+-function maxCh(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return Math.floor(tot/LS_RW.lessonChest.every)+LS_RW.miles.length+1}
++function maxXu(){const tot=PER.reduce((s,p)=>s+p.bai.length,0),K=LS_RW.dk;return tot*LS_RW.lesson+PER.length*LS_RW.tier[3]+LS_RW.miles.reduce((s,m)=>s+m.xu,0)+LS_RW.legend.xu+4*(K.chang.r1.xu+K.chang.r2.xu)+K.final.r1.xu+K.final.r2.xu}
++function maxCh(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return Math.floor(tot/LS_RW.lessonChest.every)+LS_RW.miles.length+1+10}
+ 
+ /* ---------- Góc bố mẹ: tiến độ 6 bạn ---------- */
+@@ -413,8 +510,8 @@ function parentView(){if(!PDATA){loadParent();return '<div class="card">Đang t
+   const ids=Object.keys(PDATA),tot=PER.reduce((s,p)=>s+p.bai.length,0);
+   return `<h2 style="font-size:28px;margin-bottom:8px">📜 Lịch sử Việt Nam · tiến độ các bạn</h2>
+-  <div class="card"><table class="tb"><tr><th>Bạn</th><th>Mức</th><th>Bài đã học</th><th>Huy chương</th><th>Đang học</th></tr>
+-  ${ids.map(k=>{const s=PDATA[k],ki=kidInfo(k);if(!s)return `<tr><td>${esc(ki?ki.name:k)}</td><td colspan="4">Không đọc được</td></tr>`;
++  <div class="card"><table class="tb"><tr><th>Bạn</th><th>Mức</th><th>Bài đã học</th><th>Huy chương</th><th>Đại khảo</th><th>Đang học</th></tr>
++  ${ids.map(k=>{const s=PDATA[k],ki=kidInfo(k);if(!s)return `<tr><td>${esc(ki?ki.name:k)}</td><td colspan="5">Không đọc được</td></tr>`;
+     const nb=Object.keys(s.b||{}).filter(x=>s.b[x].ok&&LES[x]).length,t=[1,2,3].map(i=>PER.filter(p=>s.p&&s.p[p.id]&&s.p[p.id].tier===i).length),cur=PER.find(p=>!(s.p&&s.p[p.id]&&s.p[p.id].tier>=1));
+-    return `<tr><td><b>${esc(ki?ki.name:k)}</b></td><td>${LVN[lvOfGrade(gradeOf(k))]}</td><td>${nb}/${tot}</td><td>🥇${t[2]} 🥈${t[1]} 🥉${t[0]}</td><td>${cur?esc(cur.ten):"🏆 Xong hết"}</td></tr>`}).join("")}</table></div>
++    return `<tr><td><b>${esc(ki?ki.name:k)}</b></td><td>${LVN[lvOfGrade(gradeOf(k))]}</td><td>${nb}/${tot}</td><td>🥇${t[2]} 🥈${t[1]} 🥉${t[0]}</td><td>${DK.map(c=>{const x=s.dk&&s.dk[c.id];return x&&x.best?(c.fin?"👑":"C"+c.id.slice(1))+" "+x.best+"%"+(x.lvl>=2?"⭐":x.lvl?"✓":""):""}).filter(Boolean).join(" · ")||"–"}</td><td>${cur?esc(cur.ten):"🏆 Xong hết"}</td></tr>`}).join("")}</table></div>
+   <div class="card" style="margin-top:14px"><h3>Nội dung</h3><p>${PER.length} giai đoạn, ${tot} bài, ${PER.reduce((s,p)=>s+p.bai.reduce((a,b)=>a+(b.hoi||[]).length,0),0)} câu hỏi. Nguồn: ${esc(D.nguon||"")}</p>
+   <p class="note">Mức theo lớp: lớp 1–2 mức 1, lớp 3–5 mức 2, lớp 6–7 mức 3. Bài giảng mức cao hiện thêm đoạn "Tìm hiểu thêm", "Hiểu sâu hơn".</p></div>`}
+@@ -428,7 +525,9 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");
+   if(a==="lq"){startQuiz("les",el.dataset.b);return}
+   if(a==="chal"){startQuiz("per",el.dataset.p);return}
++  if(a==="dk"){go({view:"dk",cid:el.dataset.c});return}
++  if(a==="dkgo"){startDk(el.dataset.c);return}
+   if(a==="ans"){answer(+el.dataset.o);return}
+   if(a==="nextq"){nextQ();return}
+-  if(a==="qexit"){const Z=V.quiz;V.quiz=null;V.busy=false;if(Z&&Z.kind==="les")go({view:"les",bid:Z.id});else go({view:"per",pid:Z?Z.id:V.pid});return}
++  if(a==="qexit"){const Z=V.quiz;V.quiz=null;V.busy=false;if(Z&&Z.kind==="dk"){go({view:"dk",cid:Z.id});return}if(Z&&Z.kind==="les")go({view:"les",bid:Z.id});else go({view:"per",pid:Z?Z.id:V.pid});return}
+   if(a==="cont"){const p=curPer();if(!p){go({view:"hall"});return}const b=p.bai.find(x=>!lesDone(x));if(b&&unlocked(p))go({view:"les",bid:b.id,pid:p.id});else go({view:"per",pid:p.id});return}
+   if(a==="hall"){go({view:"hall"});return}
+@@ -439,4 +538,5 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");
+ async function boot(){
+   try{if(!window.LS_DATA){const r=await fetch("lichsu-data.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
++  try{if(!window.LS_DK){const r=await fetch("lichsu-dk.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
+   if(!window.LS_DATA){$("#app").innerHTML='<div class="card">Chưa tải được bài học. Kiểm tra mạng rồi mở lại nhé.</div>';return}
+   prep();render();
+diff --git a/sw.js b/sw.js
+index 99bdcdc..c9a3754 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v105';
++const V = 'hoc-tap-v106';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=105', 'bank.js?v=105', 'thidua.js?v=105', 'monhoc.js?v=105', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=106', 'bank.js?v=106', 'thidua.js?v=106', 'monhoc.js?v=106', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tuvung.html b/tuvung.html
+index 62032ef..f40f7e7 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -2441,5 +2441,6 @@ const SPECIALS=[
+   {id:'sp_3',e:'🌟',n:'Tam Tài',d:'Có huy hiệu, huy chương Vàng trở lên ở cả tiếng Anh, Toán và Tiếng Việt / Ngữ văn',ok:(E,B)=>B.some(b=>b.g!=='toan'&&b.g!=='tv'&&b.t>=3&&E[b.id])&&['toan','tv'].every(g=>B.some(b=>b.g===g&&b.t>=3&&E[b.id]))},
+   {id:'sp_aw5',e:'🐉',n:'Chủ Nhân Thần Thú',d:'Thú của con Thức tỉnh ★5',ok:(E,B,kd)=>petAw(kd)>=5},
+-  {id:'sp_td',e:'🏰',n:'Người Giữ Thành Bất Bại',d:'Thắng Thủ thành mà lâu đài còn đủ 10 tim, 10 lần',ok:(E,B,kd)=>tdPerfect(kd)>=10}];
++  {id:'sp_td',e:'🏰',n:'Người Giữ Thành Bất Bại',d:'Thắng Thủ thành mà lâu đài còn đủ 10 tim, 10 lần',ok:(E,B,kd)=>tdPerfect(kd)>=10},
++  {id:'sp_ls',e:'🏯',n:'Sử Gia Huyền Thoại',d:'Đạt Xuất sắc (từ 95%) bài Đại khảo Hành trình 4.000 năm của Lịch sử Việt Nam',ok:(E,B,kd)=>{try{return !!(window.BANK&&BANK.has(kd.id,'ls|dk|f|2'))}catch(e){return false}}}];
+ function petAw(kd){try{return window.THIDUA&&THIDUA.awake?THIDUA.awake(kd.id):0}catch(e){return 0}}
+ function tdPerfect(kd){try{const r=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).tdr||{};return +r.p||0}catch(e){return 0}}
