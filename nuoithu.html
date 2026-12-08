@@ -96,6 +96,12 @@
 .nt-dlg .big{font-size:56px}
 .nt-dlg .row2{display:flex;gap:10px;margin-top:14px}.nt-dlg .row2 .nt-btn{flex:1}
 .nt-dlg .ok{background:#22C55E;border-color:#16A34A;color:#fff;box-shadow:0 4px 0 #15803D}
+.nt-pick{overflow:auto;place-items:start center}.nt-pick>div{max-width:760px;margin:auto}
+.nt-pick .pk-h{text-align:left;margin:12px 0 6px;font-size:17px}.nt-pick .pk-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pk-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:3px solid;border-radius:16px;background:#FFFBEB;font:inherit;color:var(--ink);touch-action:manipulation;min-height:44px}
+.pk-it img{width:100%;max-width:84px;aspect-ratio:1;object-fit:contain}.pk-n{font-size:13px;line-height:1.2}.pk-l{font-size:12px;font-weight:800}
+.pk-big{width:130px;height:130px;object-fit:contain}.pk-it.had{opacity:.6}.pk-had{position:absolute;top:4px;right:4px;background:#64748B;color:#fff;font-size:11px;border-radius:8px;padding:1px 6px}
+@media (max-width:560px){.nt-pick .pk-row{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){.nt-top{grid-template-columns:1fr}.nt-scene{min-height:270px}.nt-food{grid-template-columns:1fr}}
 @media (max-width:420px){.nt-bar{grid-template-columns:96px 1fr 40px;font-size:14px}.nt-acts button{font-size:15px}.nt-ch button{min-height:140px}}
 @media (prefers-reduced-motion:reduce){.nt-scene .pe.bob{animation:none}}
@@ -1238,9 +1244,21 @@ function rankShards(){try{var r=Math.min(12,rank()),had=Math.max(7,+S.rkSh||0);i
 /* 📜 rương Lịch sử Việt Nam (lichsu.html): dòng BANK src 'ls', k 'lsr<thấp nhất><cao nhất>' (0 = không chặn trên); mỗi key mở một lần (S.lsGot) */
 function lsDrops(){var got=[],sh=0;try{var gt=S.lsGot||(S.lsGot={});(B&&B.extList?B.extList(KID):[]).forEach(function(e){if(!e||e.src!=='ls'||!e.key||gt[e.key])return;
   var s=/^lsm(\d+)$/.exec(e.k||'');if(s){gt[e.key]=1;sh+=+s[1];return}   // 🔩 mảnh rèn khi đạt huy chương Vàng (bố mẹ đổi 07/12/2026)
+  var c=/^lsc(\d)$/.exec(e.k||'');if(c){lsChoose(e,+c[1]);return}   // 👑 rương tự chọn món (Đại khảo 4.000 năm lần đầu đạt 95%, bố mẹ chốt 08/12/2026): đánh dấu nhận khi con chọn xong
   var m=/^lsr(\d)(\d)$/.exec(e.k||'');if(!m)return;gt[e.key]=1;got.push(giveItem(rollItem(KID+'|'+e.key,+m[1],+m[2]),'ls'))});
   if(sh){bagOf(S).shard+=sh;nk('do','🔩 Lịch sử: huy chương Vàng +'+sh+' mảnh rèn');dlgLater('<div class="big">🔩</div>Con đạt <b>huy chương Vàng Lịch sử</b>!<br>Thưởng <b>+'+sh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
   if(got.length||sh)save()}catch(e){}return got}
+/* 👑 rương tự chọn món: hiện bảng 20 món (4 loại đồ × 5 lối) ở độ hiếm r khi không còn bảng nào đang mở; chưa chọn thì lần sau vào Nuôi thú hiện lại */
+var LSCH=0;
+function lsChoose(e,r){if(LSCH)return;LSCH=1;(function wait(){if(document.querySelector('.nt-dlg')){setTimeout(wait,500);return}
+  var o=bagOf(S),w=document.createElement('div');w.className='nt-dlg nt-pick';
+  w.innerHTML='<div><div class="big">👑</div><b>Rương '+RAR[r-1]+' của Lịch sử!</b><div class="mu">Con được <b>tự chọn một món</b> mình thích. Chạm vào món để chọn nhé!</div>'+
+    GRP.map(function(G){return '<div class="pk-h">'+G.e+' '+G.n+'</div><div class="pk-row">'+LOI.map(function(L){var id=itId(G.k,L.k,r),had=o.bag[id]!=null;
+      return '<button class="pk-it'+(had?' had':'')+'" data-id="'+id+'" style="border-color:'+L.col+'">'+itImg(id)+'<span class="pk-n">'+esc(itName(id))+'</span><span class="pk-l" style="color:'+L.col+'">'+L.e+' '+L.n+'</span>'+(had?'<span class="pk-had">Đã có</span>':'')+'</button>'}).join('')+'</div>'}).join('')+'</div>';
+  document.body.appendChild(w);
+  w.querySelectorAll('.pk-it').forEach(function(b){b.onclick=function(){var id=b.dataset.id,had=o.bag[id]!=null,st=itStats(id,0);
+    dlg(itImg(id,'pk-big')+'<br><b>'+esc(itName(id))+'</b><div class="mu">'+stTxt(st)+'</div>'+(had?'<div class="cdup">Con đã có món này rồi, chọn nữa sẽ đổi thành mảnh rèn.</div>':'')+'Con chọn món này nhé?',
+      [['Xem món khác',null],['Chọn món này',function(){var gt=S.lsGot||(S.lsGot={});if(gt[e.key])return;gt[e.key]=1;w.remove();LSCH=0;var it=giveItem(id,'ls');save();showChests([it],function(){var h=$('ntHome');if(h&&!h.classList.contains('hide'))render()})},'ok']])}})})()}
 function checkDrops(){bagOf(S);if(!S.sp)return[];var E=learnEvents();
   if(S.dropT==null){S.dropT=E.length?E[E.length-1].t:Date.now();S.dropK=E.filter(function(e){return e.t===S.dropT}).map(function(e){return e.key});S.pity=0;S.dropDay={};save();return rankDrops().concat(lsDrops(),giftDrops())}   // lần đầu mở: chỉ tính các bài từ nay về sau
   var got=[],dd=S.dropDay||(S.dropDay={});

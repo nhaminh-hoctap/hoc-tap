@@ -3,9 +3,9 @@
    - Thư viện Firebase: dùng bản đã lưu, cập nhật ngầm
    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
-const V = 'hoc-tap-v106';
+const V = 'hoc-tap-v107';
 const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
-const CORE = ['./', 'index.html', 'claude-shim.js?v=106', 'bank.js?v=106', 'thidua.js?v=106', 'monhoc.js?v=106', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+const CORE = ['./', 'index.html', 'claude-shim.js?v=107', 'bank.js?v=107', 'thidua.js?v=107', 'monhoc.js?v=107', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
