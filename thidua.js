@@ -542,6 +542,8 @@
   }
   /* 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": nút to "Học tiếp" dẫn vào việc kế tiếp + hàng bước tròn.
      Bước tròn vẫn là .ms-it[data-app] để index.html gắn việc bấm như cũ. */
+  var MS_JUMP = { '📘': { sel: '#nGo', click: 1 }, '🔁': { sel: '#rGo', click: 1 }, '🎯': { sel: '#pGo', card: '.part' }, '🎧': { sel: '#lsGo', card: '.part' } };
+  function msJ(x) { var j = x.n >= x.of || x.lock ? null : x.bonus ? { sel: '#chestGo', click: 1, card: '.chestcard' } : x.app === 'tuvung' ? MS_JUMP[x.ic] : null; return j ? ' data-j="' + esc(JSON.stringify(j)) + '"' : ''; }
   function missionHtml(kid) {
     if (!D) return ''; css();
     var L = tasks(kid), main = L.filter(function (x) { return !x.bonus; }), done = main.filter(function (x) { return x.n >= x.of; }).length;
@@ -551,16 +553,16 @@
     var sub = allDone ? 'Con đã làm xong hết! Giỏi quá! 🎉' : !nx ? 'Xong hết rồi! Vào mở rương báu nào 🎁' :
       (done ? 'Giỏi lắm! ' : '') + 'Còn <b>' + (main.length - done) + ' việc</b> nữa' + (ch && ch.lock && en ? ', xong ' + en + ' việc tiếng Anh là mở được rương báu 🎁' : '') + '.';
     var go = allDone ? { ic: '🐾', t: 'Thăm thú cưng của con', s: 'Hôm nay xong hết rồi, con chơi cùng thú nhé', app: 'thu' }
-      : !nx ? { ic: '🎁', t: 'Mở rương báu', s: fam ? 'Vào lấy sao nào!' : 'Vào lấy xu nào!', app: 'tuvung' }
-      : { ic: nx.ic, t: 'Học tiếp: ' + nx.t, s: (nx.of > 1 ? 'Đã làm ' + nx.n + '/' + nx.of + '. ' : '') + (nx.sub || 'Bấm vào đây để học ngay'), app: nx.app };
+      : !nx ? { ic: '🎁', t: 'Mở rương báu', s: fam ? 'Vào lấy sao nào!' : 'Vào lấy xu nào!', app: 'tuvung', j: msJ(ch) }
+      : { ic: nx.ic, t: 'Học tiếp: ' + nx.t, s: (nx.of > 1 ? 'Đã làm ' + nx.n + '/' + nx.of + '. ' : '') + (nx.sub || 'Bấm vào đây để học ngay'), app: nx.app, j: msJ(nx) };
     return '<div class="td-card ms ms2"><div class="ms-h"><div class="ms-ring" style="--p:' + pct + '"><b>' + done + '/' + main.length + '</b></div><div class="ms-ht"><h3>🎯 Nhiệm vụ hôm nay</h3><div class="ms-sub">' + sub + '</div></div>' +
       '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>' +
-      '<button class="ms-it ms-go" type="button" data-app="' + go.app + '"><span class="ms-gi">' + go.ic + '</span><span class="ms-gt">' + esc(go.t) + '<small>' + go.s + '</small></span><span class="ms-ga">▶</span></button>' +
+      '<button class="ms-it ms-go" type="button" data-app="' + go.app + '"' + (go.j || '') + '><span class="ms-gi">' + go.ic + '</span><span class="ms-gt">' + esc(go.t) + '<small>' + go.s + '</small></span><span class="ms-ga">▶</span></button>' +
       '<div class="ms-path">' + L.map(function (x) {
         var ok = x.n >= x.of, now = !ok && (nx ? x === nx : x.bonus && chOpen);
         var lab = x.bonus ? (fam ? 'Rương báu' : 'Rương xu') : x.app === 'tuvung' ? x.t.replace(/^Học /, '').replace(/^1 bài /, '').replace(/^2 bài /, '').replace(/ từ cũ$/, ' từ cũ') : x.t.replace(/ \/ .*$/, '');
         lab = lab.charAt(0).toUpperCase() + lab.slice(1);
-        return '<button class="ms-it ms-st' + (ok ? ' ok' : '') + (now ? ' now' : '') + (x.lock ? ' lock' : '') + '" type="button" data-app="' + x.app + '"><span class="ms-dot">' + (ok ? '✓' : x.lock ? '🔒' : x.ic) + '</span><span class="ms-lb">' + esc(lab) + (x.of > 1 && !ok ? ' <i>' + x.n + '/' + x.of + '</i>' : '') + '</span></button>';
+        return '<button class="ms-it ms-st' + (ok ? ' ok' : '') + (now ? ' now' : '') + (x.lock ? ' lock' : '') + '" type="button" data-app="' + x.app + '"' + msJ(x) + '><span class="ms-dot">' + (ok ? '✓' : x.lock ? '🔒' : x.ic) + '</span><span class="ms-lb">' + esc(lab) + (x.of > 1 && !ok ? ' <i>' + x.n + '/' + x.of + '</i>' : '') + '</span></button>';
       }).join('') + '</div></div>';
   }
   function missionSpeech(kid) {

@@ -223,10 +223,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=99"></script>
-<script src="bank.js?v=99"></script>
-<script src="thidua.js?v=99"></script>
-<script src="monhoc.js?v=99"></script>
+<script src="claude-shim.js?v=100"></script>
+<script src="bank.js?v=100"></script>
+<script src="thidua.js?v=100"></script>
+<script src="monhoc.js?v=100"></script>
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -328,7 +328,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
       </div>
     </div>
 
-    <!-- 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": Nhiệm vụ lên đầu, Sân chơi (3 tin mới nhất) ngay dưới, môn học thành ô gọn, phần thưởng một hàng, đấu trường thu gọn -->
+    <!-- 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": Nhiệm vụ lên đầu, Sân chơi (3 tin mới nhất) dưới Học thêm (bố mẹ dặn thêm), môn học thành ô gọn, phần thưởng một hàng, đấu trường thu gọn -->
     <div id="pMission"></div>
     <h2>📚 Học thêm</h2>
     <div class="learn4" id="pTiles"></div>
@@ -599,7 +599,7 @@ function renderKid(){
     '<button data-app="huyhieu"><span class="mi">🏅</span><span><b>Huy hiệu</b><small>'+(ti&&ti.rank?'Cấp '+ti.rank+'/12 · '+(ti.pts||0)+' điểm':'Bộ sưu tập, trang trí tên')+'</small></span></button>'+
     '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?'🔒 Học xong tiếng Anh để mở':'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
   if(fam)$('pMini').className='mini2 m3';
-  if(!$('pChat'))$('pMission').insertAdjacentHTML('afterend','<button class="chatbox" id="pChat" data-app="chat" aria-label="Mở Sân chơi chung"><span class="cb-h"><span class="ci">💬</span><b>Sân chơi chung</b><span class="cb-on" id="pChatOn">…</span><span class="cb-nb" id="pChatNb"></span><span class="cb-br"></span><span class="cb-go">Trò chuyện →</span></span><span class="cb-l" id="pChatL"><span class="cb-e">⏳ Đang tải tin nhắn…</span></span><span class="cb-f" id="pChatF"></span></button>');
+  if(!$('pChat'))$('pTiles').insertAdjacentHTML('afterend','<button class="chatbox" id="pChat" data-app="chat" aria-label="Mở Sân chơi chung"><span class="cb-h"><span class="ci">💬</span><b>Sân chơi chung</b><span class="cb-on" id="pChatOn">…</span><span class="cb-nb" id="pChatNb"></span><span class="cb-br"></span><span class="cb-go">Trò chuyện →</span></span><span class="cb-l" id="pChatL"><span class="cb-e">⏳ Đang tải tin nhắn…</span></span><span class="cb-f" id="pChatF"></span></button>');
   chatPeek();
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app],#pChat').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
@@ -607,7 +607,7 @@ function renderKid(){
     $('pLeague').innerHTML='<details class="klg"'+(lgOpen?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(rk===1?'con đang dẫn đầu':rk?'con đang hạng '+rk:'con chưa có điểm tuần này')+' · '+wp+'/105 điểm · bấm để xem</small></summary>'+T.leagueHtml(CUR,false,'compact')+'</details>'}
   else $('pLeague').innerHTML='';
   $('pMission').innerHTML=has?T.missionHtml(CUR):'';
-  document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
+  document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){var j=null;try{j=b.dataset.j?JSON.parse(b.dataset.j):null}catch(e){}if(j)goGift(b.dataset.app,j);else go(b.dataset.app)}});   /* 08/12/2026: Học tiếp / bước tròn nhảy thẳng vào đúng việc (như 🎁 Quà hôm nay) */
   var sy=document.querySelector('#pMission .ms-say');if(sy)sy.onclick=function(){T.say(T.missionSpeech(CUR))};
   giftBtn();   /* 🎁 Quà hôm nay */
   if(has)T.celebrate(CUR);if(T)T.load();
