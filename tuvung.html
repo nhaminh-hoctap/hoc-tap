@@ -1230,8 +1230,8 @@ function finishSession(){
     btns+=`<button class="btn blue" id="rbExtra">🔁 Ôn thêm ${EXTRA_N} từ nữa</button>`;
     {const l=pracStarLeft(kd);btns+=`<button class="btn" style="background:#0F9488" id="rbPrac">🎯 Luyện thêm ${prN(kd)} câu${l?` (còn ${l} bài được sao)`:''}</button>`}
   } else if(S.kind==='ls'){
-    {const p=firstTry?right/firstTry:0;const v=p>=0.91?STAR.lsPerfect:p>=0.8?STAR.lsGood:0;
-     if(v){if(starFlag(kd,'ls')<STAR.lsPerDay)addStars(kd,v,`🎧 Luyện nghe đúng ${right}/${firstTry}`);else S.starNote='Hôm nay đã nhận đủ sao phần Luyện nghe.'}}
+    {const p=firstTry?right/firstTry:0;const hard=S.meta&&S.meta.level==='hard',v=p>=0.91?(hard?STAR.lsHardPerfect:STAR.lsPerfect):p>=0.8?(hard?STAR.lsHardGood:STAR.lsGood):0; // bố mẹ chốt 08/12: bài Khó +3 / +6
+     if(v){if(starFlag(kd,'ls')<STAR.lsPerDay)addStars(kd,v,`🎧 Luyện nghe${hard?' Khó':''} đúng ${right}/${firstTry}`);else S.starNote='Hôm nay đã nhận đủ sao phần Luyện nghe.'}}
     savePracticeLog(false);
     $('rTitle').textContent=`🎧 Luyện nghe: ${right}/${firstTry}`;
     $('rMsg').textContent=S.wrong.length?'Các từ cần nghe thêm (bấm để nghe lại):':'Đôi tai của bé thính quá! 🎉';
@@ -1279,7 +1279,7 @@ function finishSession(){
 }
 
 // ================= SAO THƯỞNG =================
-const STAR={block:50,blockLow:0,blockStars:150,bigStars:300,newDone:2,extra:1,revDone:1,revAcc:1,streak7:10,streak30:50,lsGood:2,lsPerfect:4,pracMinWords:20,pracPerDay:4,lsPerDay:2};
+const STAR={block:50,blockLow:0,blockStars:150,bigStars:300,newDone:2,extra:1,revDone:1,revAcc:1,streak7:10,streak30:50,lsGood:2,lsPerfect:4,lsHardGood:3,lsHardPerfect:6,pracMinWords:20,pracPerDay:4,lsPerDay:2};
 const pracDoneToday=kd=>plogOf(kd).filter(e=>e.type!=='ls'&&e.total>0&&e.done>=e.total&&ymd(new Date(e.t))===today()).length; // số bài luyện thêm làm trọn vẹn hôm nay
 const pracStarGot=kd=>{const d=today();return Math.max((((recToday(kd).st)||{}).prac||0),ownStars(kd).led.filter(e=>e.v>0&&String(e.r).startsWith('🎯 Luyện thêm')&&ymd(new Date(e.t))===d).length)};
 const pracStarLeft=kd=>Math.max(0,STAR.pracPerDay-pracStarGot(kd));
@@ -1316,7 +1316,7 @@ function renderStars(){
     T('🔁 Ôn tập',`+${STAR.revDone} ⭐ / ngày`,`Đúng ngay ≥ 90%: +${STAR.revAcc}`)+
     T('🔥 Học liên tục',`+${STAR.streak7} ⭐ / 7 ngày`,`Mỗi 30 ngày: +${STAR.streak30}`)+
     T('🎯 Luyện thêm 50 câu','+1 · +3 · +5 ⭐',`45–46 · 47–48 · 49–50 câu đúng<br>≥ ${STAR.pracMinWords} từ khác nhau · tối đa ${STAR.pracPerDay} bài/ngày`)+
-    T('🎧 Luyện nghe',`+${STAR.lsGood} · +${STAR.lsPerfect} ⭐`,`Đúng 80–90% · 91–100%<br>tối đa ${STAR.lsPerDay} bài/ngày`)+
+    T('🎧 Luyện nghe',`Dễ +${STAR.lsGood} · +${STAR.lsPerfect} ⭐<br>Khó +${STAR.lsHardGood} · +${STAR.lsHardPerfect} ⭐`,`Đúng 80–90% · 91–100%<br>tối đa ${STAR.lsPerDay} bài/ngày`)+
     T('🎯 Mục tiêu tuần',`+${STAR2.week} ⭐ / tuần`,`Học đủ bài ${STAR2.weekDays}/7 ngày trong tuần (thứ Hai – Chủ nhật)`)+
     (PHON_ON&&kd.young?T('🔤 Phonics',`+${STAR2.phon} ⭐ / bài`,'Qua bài lần đầu (đúng ≥ 80%)'):'')+
     (window.BANK?`<div class="rl wide"><span class="rh">${kd.young?'🧮 Toán · 📖 Tiếng Việt lớp 2':'🧮 Toán · 📚 Ngữ văn lớp 6'}</span><span class="rs">${BANK.rulesHtml(kd.id)}</span></div>`:'');
@@ -1549,7 +1549,7 @@ function renderLsCard(){
   const kd=kid(),L=learned(kd),lv=lsLevel(kd),st=lstatOf(kd);
   const good=Object.values(st).filter(goodEar).length;
   $('lsSub').textContent=`Dùng ${L} từ bé đã học · 👂 Nghe tốt: ${good} từ`;
-  $('lsLv').innerHTML=['easy','hard'].map(k=>`<button class="${k===lv?'on':''}" data-k="${k}"><span class="ic">${LS_BY[k].ic}</span><span>${k==='easy'?'Dễ':'Khó'}<small>${k==='easy'?'Nghe và chọn, khởi động nhẹ nhàng':'Nghe thật kỹ, thử thách hơn'}</small></span></button>`).join('');
+  $('lsLv').innerHTML=['easy','hard'].map(k=>`<button class="${k===lv?'on':''}" data-k="${k}"><span class="ic">${LS_BY[k].ic}</span><span>${k==='easy'?'Dễ':'Khó'}<small>${k==='easy'?`Nhẹ nhàng · +${STAR.lsGood}…+${STAR.lsPerfect} ⭐`:`Thử thách · +${STAR.lsHardGood}…+${STAR.lsHardPerfect} ⭐ · +3 🪙`}</small></span></button>`).join('');
   $('lsLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=store.get('vocab_ls_lv',{});s[kd.id]=b.dataset.k;store.set('vocab_ls_lv',s);renderHome()});
   $('lsDesc').textContent=`🧠 Máy chọn ${LS_WORDS} từ con cần luyện nghe · mỗi từ nghe 3 lần, khó dần: `+lsPlan(kd,lv).map(k=>LS_BY[k].n).join(' → ');
   $('lsGo').disabled=L<4;$('lsGo').textContent=L<4?'Học ít nhất 4 từ trước nhé':`▶ Bắt đầu bài ${lv==='hard'?'Khó':'Dễ'} · ${LS_Q} câu`;
