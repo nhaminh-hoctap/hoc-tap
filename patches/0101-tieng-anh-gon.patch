@@ -1,0 +1,209 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 4a99a75..f8efa80 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 08/12 | 0101 | Bố mẹ chọn phương án A cho màn chính **Học tiếng Anh** (gọn, không đổi luật sao, xu): thẻ to "Việc tiếp theo · k/4" (việc đầu tiên chưa xong trong 4 việc của rương báu, bấm là vào bài; xong 4 việc thì Mở rương, rồi Luyện thêm); 4 việc thành 4 dòng gọn mỗi dòng một nút; Luyện nghe bấm Dễ / Khó là vào bài luôn; rương báu một dòng; chữ giải thích, chọn số từ mỗi ngày, Lịch sử vào nút ⓘ Xem giải thích / 📜 Lịch sử bài làm cuối trang (`renderNext`, lớp `#home.cmp`, `.xd`). Màn bố mẹ giữ như cũ. Nhiệm vụ 🎧 nay chỉ sáng dòng Luyện nghe. |
+ | 08/12 | 0100 | Bố mẹ chọn phương án A cho 4 màn (không đổi luật sao, xu): (1) **Toán · Tiếng Việt lớp 1, 2, 3, 5, 7** màn đầu có khung "Hôm nay con học": vòng mục tiêu câu hôm nay (theo THIDUA.tasks) + 2 nút to Học tiếp Toán / Tiếng Việt (Ngữ văn) vào thẳng bài kế tiếp (`todayBand()`, `nxLab()`); Tiến độ theo giai đoạn gấp thành một dòng (`perFold()`). (2) **Nuôi thú** chuồng gọn: thú và chỉ số cạnh nhau cả khi iPad dọc, 3 nút to (Cho ăn + Mua, Đấu trường thú, Thủ thành), hàng 4 ô nhỏ (Chơi, Túi đồ, Phông nền, Thăm thú), "Cách kiếm xu" gấp lại (`.nt-acts2`, `.nt-acts3`, `.nt-howxu`). (3) **Sao thưởng** (tuvung.html `#stars`): 3 ô hôm nay / 7 ngày qua / đã tiêu, biểu đồ 7 ngày, dòng "đổi được gì" (1 sao = 3 phút game/TV hoặc 1.000đ), lịch sử gom theo ngày (`starWeekHtml()`, `details.ldday`, giữ nút ✕ hủy dòng). (4) **Lớp 6** màn Hôm nay: nút to Học tiếp (Ôn tập đến hạn nếu có, không thì bài Toán kế tiếp), dòng sao hôm nay từ Toán, Ngữ văn, chữ và nút to hơn, "Cách học để nhớ lâu" gấp lại. |
+ | 08/12 | 0099 | Bố mẹ chọn phương án A **"Buổi luyện hôm nay"** cho Luyện thi ITMC (màn chính gọn lại): đếm ngược; thẻ 🎯 Buổi luyện hôm nay có một nút to Bắt đầu / Làm tiếp đưa vào đúng bước kế tiếp của lộ trình ngày, các bước bấm được, dòng thưởng xong buổi; 3 nút to 📝 Thi thử · 🎯 Luyện thêm · 📚 Kho luyện tập; một dòng sao hôm nay, luật thưởng thu vào ⓘ Cách nhận sao; 📈 tiến bộ 7 chủ đề; phiếu trả lời chỉ hiện khi đã thi thử. Đề của bố mẹ, đề tự sinh, 7 chủ đề, Góc ôn tập chuyển vào màn mới **Kho luyện tập** (`khoV`, quay lại từ đề / chủ đề về Kho). Luật thưởng giữ nguyên. |
+diff --git a/index.html b/index.html
+index 494743d..384842d 100644
+--- a/index.html
++++ b/index.html
+@@ -224,8 +224,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=102"></script>
+-<script src="bank.js?v=102"></script>
+-<script src="thidua.js?v=102"></script>
+-<script src="monhoc.js?v=102"></script>
++<script src="claude-shim.js?v=103"></script>
++<script src="bank.js?v=103"></script>
++<script src="thidua.js?v=103"></script>
++<script src="monhoc.js?v=103"></script>
+ <link rel="manifest" href="manifest.json">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+diff --git a/sw.js b/sw.js
+index b27bea8..c9c8471 100644
+--- a/sw.js
++++ b/sw.js
+@@ -4,7 +4,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v102';
++const V = 'hoc-tap-v103';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=102', 'bank.js?v=102', 'thidua.js?v=102', 'monhoc.js?v=102', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=103', 'bank.js?v=103', 'thidua.js?v=103', 'monhoc.js?v=103', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 5cb6146..295bba5 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -543,5 +543,5 @@
+   /* 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": nút to "Học tiếp" dẫn vào việc kế tiếp + hàng bước tròn.
+      Bước tròn vẫn là .ms-it[data-app] để index.html gắn việc bấm như cũ. */
+-  var MS_JUMP = { '📘': { sel: '#nGo', click: 1 }, '🔁': { sel: '#rGo', click: 1 }, '🎯': { sel: '#pGo', card: '.part' }, '🎧': { sel: '#lsGo', card: '.part' } };
++  var MS_JUMP = { '📘': { sel: '#nGo', click: 1 }, '🔁': { sel: '#rGo', click: 1 }, '🎯': { sel: '#pGo', card: '.part' }, '🎧': { sel: '.part.ls' } };
+   function msJ(x) { var j = x.n >= x.of || x.lock ? null : x.bonus ? { sel: '#chestGo', click: 1, card: '.chestcard' } : x.app === 'tuvung' ? MS_JUMP[x.ic] : null; return j ? ' data-j="' + esc(JSON.stringify(j)) + '"' : ''; }
+   function missionHtml(kid) {
+diff --git a/tuvung.html b/tuvung.html
+index b40f2d0..61c6101 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -300,4 +300,53 @@ html[data-kid="thanhnghi"]{--kbg:#E2F6E8;--kc:#16A34A;--ksoft:#BBF7D0}
+ .kidchip{border:none;border-radius:999px;padding:3px 12px 3px 8px;font-weight:800;font-size:.95rem;background:var(--kc,#999);color:#fff;vertical-align:middle;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+ .kidchip:empty{display:none}
++/* ===== Màn chính gọn (bố mẹ chọn phương án A 08/12/2026): 1 thẻ "Việc tiếp theo" + danh sách 4 việc gọn, giải thích vào ⓘ ===== */
++.nxcard{margin-top:12px;border-radius:22px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#FF8A50,#EA580C);box-shadow:0 6px 0 rgba(0,0,0,.08)}
++.nxcard .nxk{font-size:.8rem;font-weight:900;letter-spacing:.06em;opacity:.92;text-transform:uppercase}
++.nxcard .nxt{font-size:1.55rem;font-weight:900;margin:2px 0;line-height:1.2}
++.nxcard .nxs{font-weight:700;opacity:.95;font-size:.98rem}
++.nxcard .nxgo{display:block;width:100%;margin-top:12px;border:0;border-radius:16px;background:#fff;color:#C2410C;font:inherit;font-weight:900;font-size:1.3rem;padding:14px;min-height:56px;box-shadow:0 4px 0 rgba(0,0,0,.18);touch-action:manipulation;cursor:pointer}
++.nxcard .nxgo:active{transform:translateY(2px)}.nxcard .nxgo:disabled{opacity:.7}
++.nxcard.c-rev{background:linear-gradient(135deg,#4F8FF7,#2563EB)}.nxcard.c-rev .nxgo{color:#1D4ED8}
++.nxcard.c-prac{background:linear-gradient(135deg,#2DD4BF,#0D9488)}.nxcard.c-prac .nxgo{color:#0F766E}
++.nxcard.c-ls{background:linear-gradient(135deg,#A26BF5,#7C3AED)}.nxcard.c-ls .nxgo{color:#6D28D9}
++.nxcard.c-chest{background:linear-gradient(135deg,#FBBF24,#D97706)}.nxcard.c-chest .nxgo{color:#B45309}
++.nxcard.c-done{background:linear-gradient(135deg,#34D399,#059669)}.nxcard.c-done .nxgo{color:#047857}
++#home.cmp .parts{grid-template-columns:1fr;gap:0}
++#home.cmp .part:not(.phon){--c:#EA580C;background:#fff;color:var(--ink);min-height:0;padding:10px 12px 10px 14px;margin-top:8px!important;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;border-radius:18px;border-left:7px solid var(--c);box-shadow:0 2px 0 rgba(0,0,0,.05)}
++#home.cmp .part.rev{--c:#2563EB}#home.cmp .part.prac{--c:#0D9488}#home.cmp .part.ls{--c:#7C3AED}
++#home.cmp .part:not(.phon)>*{grid-column:1/-1}
++#home.cmp .part:not(.phon)>h2,#home.cmp .part:not(.phon)>.row{grid-column:1;grid-row:1}
++#home.cmp .part:not(.phon)>.go,#home.cmp .part.ls>.lsg{grid-column:2;grid-row:1;margin:0}
++#home.cmp .part:not(.phon) h2{font-size:1.15rem}
++#home.cmp .part:not(.phon) .stp{background:var(--c);color:#fff;width:28px;height:28px}
++#home.cmp .part:not(.phon) .stp.ok{background:#22C55E}
++#home.cmp .part:not(.phon) .sst{background:#F1F5F9;color:#475569}#home.cmp .part:not(.phon) .sst.ok{background:#DCFCE7;color:#15803D}
++#home.cmp .part:not(.phon) .go{background:var(--c);color:#fff;padding:10px 16px;font-size:1.05rem;min-height:50px;max-width:46vw;line-height:1.2;box-shadow:0 3px 0 rgba(0,0,0,.2)}
++#home.cmp .part:not(.phon) .go:disabled{background:#EEF2F7;color:#64748B;box-shadow:none;font-size:.95rem}
++#home.cmp #pResume{grid-column:1/-1;grid-row:auto;max-width:none;background:#FEF3C7!important;color:#92400E!important}
++#home.cmp .who{display:none}
++#home.cmp:not(.xo) .xd{display:none!important}
++#home.cmp .part:not(.phon) .sub{color:var(--muted)}
++#home.cmp .part:not(.phon) .done{background:#F1F5F9}
++#home.cmp .part:not(.phon) .num{font-size:1.6rem;color:var(--c)}
++#home.cmp .pc button{border-color:#CBD5E1;background:#F8FAFC;color:var(--ink)}#home.cmp .pc button.on{background:var(--c);color:#fff;border-color:var(--c)}
++#home.cmp .psmart{background:#F0FDFA;color:#0F766E}#home.cmp .psmart .pc span{background:#CCFBF1}
++#home.cmp .ghostw{border-color:#99F6E4;background:#F0FDFA;color:#0F766E}
++#home.cmp .lsg{grid-template-columns:auto auto;gap:6px}
++#home.cmp .lsg button{min-height:50px;background:#F5F3FF;color:#6D28D9;padding:6px 14px;font-size:1.05rem;box-shadow:0 3px 0 #DDD6FE}
++#home.cmp .lsg button.on{background:#F5F3FF;color:#6D28D9}
++#home.cmp .lsg button small{display:none}#home.cmp .lsg button .ic{font-size:1.25rem}
++#home.cmp .part.ls:not(.lk)>#lsGo{display:none}#home.cmp .part.ls.lk>.lsg{display:none}
++#home.cmp .chestcard{padding:10px 12px;margin-top:8px;flex-wrap:nowrap}
++#home.cmp .chestcard .chIc{font-size:36px}#home.cmp .chestcard .btn{width:auto}
++#home.cmp:not(.xo) .chestcard .chL{display:none}
++.hmfoot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
++.hmfoot button{border:0;background:rgba(255,255,255,.7);color:var(--muted);font:inherit;font-weight:800;font-size:.95rem;border-radius:999px;padding:10px 16px;min-height:44px;touch-action:manipulation;cursor:pointer}
++#home:not(.cmp) .hmfoot{display:none}
++#home.cmp.xo .part:not(.phon)>.go,#home.cmp.xo .part.ls>.lsg{grid-column:1/-1;grid-row:auto;max-width:none}
++#home.cmp .part:not(.phon) .go:disabled{opacity:1}
++@media (max-width:600px){#home.cmp .part:not(.phon) h2{font-size:1.02rem}#home.cmp .part:not(.phon) .go{font-size:.95rem;padding:8px 12px;max-width:44vw;min-height:48px}
++  #home.cmp .part:not(.phon) .go:disabled{font-size:.85rem}#home.cmp .part:not(.phon) .stp{width:24px;height:24px;font-size:.85rem;margin-right:5px}
++  #home.cmp .lsg button{padding:6px 10px;font-size:.98rem}.nxcard .nxt{font-size:1.35rem}}
+ .stp{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--ink);font-size:1rem;font-weight:900;margin-right:8px;vertical-align:2px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+ .stp.ok{background:#22C55E;color:#fff}
+@@ -402,16 +451,17 @@ details.ldday .led .d{min-width:52px}
+     <div class="journey" id="sJourney"></div>
+   </div>
++  <div class="nxcard hide" id="nxCard"></div>
+ 
+   <div class="parts">
+     <div class="part new">
+       <h2><span class="stp" id="st1">1</span>📘 Học từ mới <span class="sst" id="ss1"></span></h2>
+-      <div id="nBody"></div>
+-      <div class="pc">Mỗi ngày: <span id="nPer"></span></div>
++      <div id="nBody" class="xd"></div>
++      <div class="pc xd">Mỗi ngày: <span id="nPer"></span></div>
+       <button class="go" id="nGo"></button>
+     </div>
+     <div class="part rev">
+       <h2><span class="stp" id="st2">2</span>🔁 Ôn tập <span class="sst" id="ss2"></span></h2>
+-      <div id="rBody"></div>
+-      <div class="pc rv hide" id="rOldWrap">Từ cũ mỗi ngày: <span id="rOld"></span></div>
++      <div id="rBody" class="xd"></div>
++      <div class="pc rv hide xd" id="rOldWrap">Từ cũ mỗi ngày: <span id="rOld"></span></div>
+       <button class="plgo hide" id="plGo"></button>
+       <button class="go" id="rGo"></button>
+@@ -427,8 +477,8 @@ details.ldday .led .d{min-width:52px}
+   <div class="part prac" style="margin-top:14px;min-height:0">
+     <div class="row" style="justify-content:space-between;align-items:flex-start">
+-      <div><h2><span class="stp" id="st3">3</span>🎯 Luyện thêm 50 câu <span class="sst" id="ss3"></span></h2><div class="sub" id="pLast"></div><div class="sub" id="pOut" style="font-weight:800"></div></div>
+-      <button class="ghostw" id="pHist">📜 Lịch sử</button>
++      <div><h2><span class="stp" id="st3">3</span>🎯 Luyện thêm 50 câu <span class="sst" id="ss3"></span></h2><div class="sub xd" id="pLast"></div><div class="sub xd" id="pOut" style="font-weight:800"></div></div>
++      <button class="ghostw xd" id="pHist">📜 Lịch sử</button>
+     </div>
+-    <div class="psmart" id="pSmart"></div>
++    <div class="psmart xd" id="pSmart"></div>
+     <input type="hidden" id="pType" value="mix">
+     <button class="go hide" id="pResume" style="margin-bottom:8px;background:#FEF3C7"></button>
+@@ -438,11 +488,12 @@ details.ldday .led .d{min-width:52px}
+   <div class="part ls" style="margin-top:14px;min-height:0">
+     <div class="row" style="justify-content:space-between;align-items:flex-start">
+-      <div><h2><span class="stp" id="st4">4</span>🎧 Luyện nghe <span class="sst" id="ss4"></span></h2><div class="sub" id="lsSub"></div></div>
++      <div><h2><span class="stp" id="st4">4</span>🎧 Luyện nghe <span class="sst" id="ss4"></span></h2><div class="sub xd" id="lsSub"></div></div>
+     </div>
+     <div class="lsg" id="lsLv"></div>
+-    <div class="sub" id="lsDesc"></div>
++    <div class="sub xd" id="lsDesc"></div>
+     <button class="go" id="lsGo">▶ Bắt đầu</button>
+   </div>
+   <div class="card chestcard" id="chestCard"></div>
++  <div class="hmfoot"><button id="hmInfo">ⓘ Xem giải thích</button><button id="hmHist">📜 Lịch sử bài làm</button></div>
+ 
+ </section>
+@@ -787,4 +838,5 @@ function renderHome(){
+   prefetchEnrich();
+   const kd=kid();
++  $('home').classList.toggle('cmp',!PORTAL_PARENT());
+   $('tabs').innerHTML=KIDS.map((k,i)=>{const b=starsOf(k).bal;return `<button class="tab ${i===KI?'on':''}" data-i="${i}"><span class="tname">${esc(k.name)}<span class="kstar ${b<0?'neg':''}">⭐ ${b}</span></span><small>${esc(k.note)}</small></button>`}).join('');
+   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{KI=+b.dataset.i;saveSettings();renderHome()});
+@@ -840,4 +892,5 @@ function renderHome(){
+    if(r){b.innerHTML=`⏯ Làm tiếp bài đang dở · câu ${r.i+1}/${r.items.length} · đúng ${r.score}`;$('pGo').textContent=$('pGo').textContent.replace('▶ Bắt đầu','▶ Bắt đầu bài mới')}}
+   applyKidTheme();
++  try{renderNext(kd)}catch(e){console.warn(e)}
+   ['nGo','rGo','pGo','lsGo'].forEach(id=>{const b=$(id);if(b&&!b.disabled&&!b.querySelector('.who'))b.insertAdjacentHTML('beforeend',`<span class="who">${kidAv(kd)} ${esc(kd.name)}</span>`)});
+ }
+@@ -1588,5 +1641,7 @@ function renderLsCard(){
+   $('lsSub').textContent=`Dùng ${L} từ bé đã học · 👂 Nghe tốt: ${good} từ`;
+   $('lsLv').innerHTML=['easy','hard'].map(k=>`<button class="${k===lv?'on':''}" data-k="${k}"><span class="ic">${LS_BY[k].ic}</span><span>${k==='easy'?'Dễ':'Khó'}<small>${k==='easy'?`Nhẹ nhàng · +${STAR.lsGood}…+${STAR.lsPerfect} ⭐`:`Thử thách · +${STAR.lsHardGood}…+${STAR.lsHardPerfect} ⭐ · +3 🪙`}</small></span></button>`).join('');
+-  $('lsLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=store.get('vocab_ls_lv',{});s[kd.id]=b.dataset.k;store.set('vocab_ls_lv',s);renderHome()});
++  $('lsLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=store.get('vocab_ls_lv',{});s[kd.id]=b.dataset.k;store.set('vocab_ls_lv',s);renderHome();
++    if($('home').classList.contains('cmp')&&L>=4)startLS()}); // màn gọn: bấm Dễ / Khó là vào bài luôn
++  $('lsGo').closest('.part').classList.toggle('lk',L<4);
+   $('lsDesc').textContent=`🧠 Máy chọn ${LS_WORDS} từ con cần luyện nghe · mỗi từ nghe 3 lần, khó dần: `+lsPlan(kd,lv).map(k=>LS_BY[k].n).join(' → ');
+   $('lsGo').disabled=L<4;$('lsGo').textContent=L<4?'Học ít nhất 4 từ trước nhé':`▶ Bắt đầu bài ${lv==='hard'?'Khó':'Dễ'} · ${LS_Q} câu`;
+@@ -2495,8 +2550,26 @@ function renderChest(kd){const box=$('chestCard');if(!box)return;if(PORTAL_PAREN
+     const a=$('st'+(i+1)),b=$('ss'+(i+1));if(!a)return;a.classList.toggle('ok',!!ok);a.textContent=ok?'✓':String(i+1);b.textContent=ok?'Xong':t;b.classList.toggle('ok',!!ok)});
+   box.className='card chestcard '+(st.opened?'open':st.ok?'ready':'');
+-  box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· làm xong 4 bước để mở, được 5–10 ${NF(kd)?'🪙 xu':'⭐'}</span><div class="chL">${items.join('')}</div>
++  box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">làm xong 4 bước để mở, </span>được 5–10 ${NF(kd)?'🪙 xu':'⭐'}</span><div class="chL">${items.join('')}</div>
+     </div>
+     <button class="btn" id="chestGo" ${st.opened||!st.ok?'disabled':''}>${st.opened?(NF(kd)?`Đã mở: +${chXu(kd)} 🪙`:`Đã mở: +${st.opened} ⭐`):st.ok?'🎁 Mở rương!':`Còn ${left} việc`}</button>`;
+-  $('chestGo').onclick=()=>openChest(kd)}
++  $('chestGo').onclick=()=>openChest(kd);try{renderNext(kd)}catch(e){}}
++/* thẻ "Việc tiếp theo" (màn gọn, bố mẹ chọn 08/12/2026): việc đầu tiên chưa xong trong 4 việc của rương báu; bấm là vào đúng bài */
++function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').classList.contains('cmp');box.classList.toggle('hide',!on);if(!on)return;
++  const st=chestState(kd),done=[st.nw>=st.need,st.rv,st.pr>=2,st.ls>=1],nd=done.filter(Boolean).length,lv=lsLevel(kd),rs=$('pResume');
++  const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:'▶ Bắt đầu học'},
++    {c:'rev',t:'🔁 Ôn tập',s:'Ôn lại những từ đến hạn hôm nay',b:'rGo',g:'▶ Ôn ngay'},
++    {c:'prac',t:`🎯 Luyện thêm · bài ${Math.min(st.pr+1,2)}/2`,s:'Máy chọn những từ con cần luyện',b:rs&&!rs.classList.contains('hide')?'pResume':'pGo',g:rs&&!rs.classList.contains('hide')?'⏯ Làm tiếp bài đang dở':'▶ Làm bài'},
++    {c:'ls',t:`🎧 Luyện nghe · bài ${lv==='hard'?'Khó':'Dễ'}`,s:`${LS_Q} câu: nghe rồi chọn hình, nghĩa, từ`,b:'lsGo',g:'▶ Nghe ngay'}];
++  const ok=k=>{const b=$(T[k].b);return b&&!b.disabled};
++  let i=done.findIndex((d,k)=>!d&&ok(k)),h;
++  if(i>=0){const x=T[i];h={c:x.c,k:`Việc tiếp theo · ${nd+1}/4`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()}}
++  else if(st.ok&&!st.opened)h={c:'chest',k:'Xong cả 4 việc rồi!',t:'🎁 Mở rương báu',s:`Được 5–10 ${NF(kd)?'🪙 xu':'⭐'}`,g:'🎁 Mở rương!',f:()=>openChest(kd)};
++  else if(nd>=4)h={c:'done',k:'Hôm nay con giỏi lắm!',t:'🎉 Xong hết việc hôm nay',s:'Muốn nhớ chắc hơn thì luyện thêm một bài nhé',g:'🎯 Luyện thêm',f:()=>$('pGo').click(),dis:$('pGo').disabled};
++  else{const x=T[done.findIndex(d=>!d)];h={c:x.c,k:`Việc tiếp theo · ${nd+1}/4`,t:x.t,s:($(x.b).textContent||'').replace(/^[▶✓]\s*/,'')}}
++  box.className='nxcard c-'+h.c;
++  box.innerHTML=`<div class="nxk">${h.k}</div><div class="nxt">${h.t}</div><div class="nxs">${h.s}</div>`+(h.g?`<button class="nxgo" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
++  if(h.g)$('nxGo').onclick=h.f}
++$('hmInfo').onclick=()=>{const o=$('home').classList.toggle('xo');$('hmInfo').textContent=o?'ⓘ Ẩn giải thích':'ⓘ Xem giải thích'};
++$('hmHist').onclick=()=>$('pHist').click();
+ function chXu(kd){try{return window.THIDUA&&THIDUA.chestXu?THIDUA.chestXu(kd.id,today()):0}catch(e){return 0}}
+ function openChest(kd){const st=chestState(kd);if(!st.ok||st.opened)return;
