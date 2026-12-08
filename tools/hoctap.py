@@ -342,8 +342,15 @@ def cmd_trinhduyet(a):
                     pg.click('#pParBtn')
                     pg.fill('#pPinIn', pin)
                     pg.click('#pPinOk')
-                    pg.wait_for_selector(f'#pPar [data-app="{app}"]', timeout=10000)
-                    pg.click(f'#pPar [data-app="{app}"]')
+                    # bản 0092: các mục cài đặt nằm trong ⚙️ Quản lý và cài đặt (#pParMg)
+                    if app == 'p-sao':  # nút ⭐ Sao · đổi quà ở bảng Hôm nay
+                        pg.wait_for_selector('#pPar [data-q="p-sao"]', timeout=10000)
+                        pg.click('#pPar [data-q="p-sao"]')
+                    else:
+                        pg.wait_for_selector('#pParMgBtn', timeout=10000)
+                        pg.click('#pParMgBtn')
+                        pg.wait_for_selector(f'#pParMg [data-app="{app}"]', timeout=10000)
+                        pg.click(f'#pParMg [data-app="{app}"]')
                     pg.wait_for_selector('#pbar', timeout=15000)
                 run(f'bo-me-{app}', 'ipad-ngang', steps)
         br.close()

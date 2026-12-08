@@ -38,7 +38,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 2. Chưa có mã gia đình trên máy → hiện màn nhập mã (`#pFam`). Có mã → `BANK.ready` kết nối Firestore; trạng thái `BANK.state`: `loading` → `ok` (đã đồng bộ) / `off` (chỉ trên máy này) / `err`.
 3. Các màn của trang chính (chỉ một màn hiện, hàm `show(id)`):
    - `#pWho` chọn bé · `#pKid` trang của bé (linh vật, 3 ô: sao / chuỗi ngày / điểm tuần, nhiệm vụ hôm nay, ô vào học, đấu trường)
-   - `#pPin` nhập mã bố mẹ · `#pPar` Góc bố mẹ · `#pHow` Cách chơi
+   - `#pPin` nhập mã bố mẹ · `#pPar` Góc bố mẹ (bảng Hôm nay `renderToday()`, 4 nút to, Tuần này) · `#pParMg` ⚙️ Quản lý và cài đặt (đấu thú, Sân chơi, mật khẩu, cài đặt từng môn, sao lưu; từ bản 0095) · `#pHow` Cách chơi
 4. Bấm vào một ô học → `go(app)` → `mount(app, kid, mode)`:
    - tải tệp ứng dụng bằng `fetch(…, {cache:'no-cache'})`, tách bằng `DOMParser`, chép `<style>` vào `<head>`, thay toàn bộ `<body>`, chạy lại từng `<script>`;
    - tạm "giả" sự kiện `DOMContentLoaded`/`load` để mã khởi động của ứng dụng chạy ngay;
@@ -85,8 +85,8 @@ Bốn tệp `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp
 | `data/users/gia-dinh/itmc-anhphong` | `itmc.html` | Tiến độ Luyện thi ITMC của Anh Phong `{upd, json: "<chuỗi>", t}`: từng ngày, từng chủ đề, sổ câu sai, các lần thi thử, việc lộ trình đã xong. Hai máy cùng học thì gộp (không đè). Bản Artifact riêng trên Claude lưu chỗ khác, không chung tiến độ. |
 | `tien-do/hoc-sinh` | Lớp 6 | Tiến độ Lớp 6. `data/users/gia-dinh/tien-do` là vị trí cũ, chỉ đọc. |
 | `thu-cung/<bé>` | `nuoithu.html` | Nuôi thú `{json: "<chuỗi>", t}`: loài `sp`, tên `name`, cấp đã xem `seen`, điểm lớn `base`+`grow`, xu đã tiêu `xuSpent` (mốc `xu0`), túi thức ăn `inv`, no bụng / vui vẻ, lượt mua bằng sao, lượt chơi, phông nền. `thidua.js` đọc để vẽ linh vật. Thêm (bản 0054): lực chiến `lc`, nhật ký nhặt đồ `dlog` `[lúc, món, nguồn, trùng]`, buff đã dùng `bu`. |
-| `thu-cung/_matkhau` | `index.html` (màn mật khẩu `#pKp`, Góc bố mẹ → 🔐 Mật khẩu của các con) | Mật khẩu 4 số từng bạn (bản 0086) `{<bé>: {p, doi, by: be/bm, t}}`, ghi gộp theo từng bé. Chưa có = `1111` và `doi:false` (lần vào tới bắt đổi). Bản trên máy `portal_mk_v1`; bé vừa nhập đúng `portal_kid_ok {k, t}` (60 phút không dùng thì hỏi lại). Khoá cho trẻ nhỏ, không phải bảo mật thật. |
-| `thu-cung/_admin` | `index.html` (Góc bố mẹ → ⚔️ Quản lý đấu thú) | Cài đặt đấu thú của bố mẹ `{json, t}`: mở/đóng, năng lượng, giờ, `kids` (cho đấu, ⚡ thêm), `buff[bé]` = cân bằng đồ bí mật `{id, n, gift, minR, g, l, fresh}`. `nuoithu.html` đọc khi mở. |
+| `thu-cung/_matkhau` | `index.html` (màn mật khẩu `#pKp`, Góc bố mẹ → ⚙️ Quản lý và cài đặt → 🔐 Mật khẩu của các con) | Mật khẩu 4 số từng bạn (bản 0086) `{<bé>: {p, doi, by: be/bm, t}}`, ghi gộp theo từng bé. Chưa có = `1111` và `doi:false` (lần vào tới bắt đổi). Bản trên máy `portal_mk_v1`; bé vừa nhập đúng `portal_kid_ok {k, t}` (60 phút không dùng thì hỏi lại). Khoá cho trẻ nhỏ, không phải bảo mật thật. |
+| `thu-cung/_admin` | `index.html` (Góc bố mẹ → ⚙️ Quản lý và cài đặt → ⚔️ Quản lý đấu thú) | Cài đặt đấu thú của bố mẹ `{json, t}`: mở/đóng, năng lượng, giờ, `kids` (cho đấu, ⚡ thêm), `buff[bé]` = cân bằng đồ bí mật `{id, n, gift, minR, g, l, fresh}`. `nuoithu.html` đọc khi mở. |
 | `sanchoi/_cfg`, `sanchoi/tin/m/<mã>`, `sanchoi/on/k/<bé>`, `sanchoi/dem_<bé>`, `sanchoi/moc_<bé>`, `sanchoi/tran/t/<mã trận>` (+ `/v/<bé>`, `/m/<n>`) | `sanchoi.html`, `nuoithu.html`, `index.html` | Sân chơi chung (0068): cài đặt bố mẹ `{on, khoa}`; tin `{k, x, t, ty: tin/bt, an}` (bố mẹ nhắn `k=_pm`); đang ở Sân chơi `{t, hb}`; số câu hôm nay `{d, n}`; mốc bản tin; trận đấu trực tiếp `{a, b, t, st: moi/nhan/tuchoi/huy/xong, w}`, chỉ số thú + nhịp báo từng bạn, từng nước đi `{n, by, a, ok}`. |
 
 Các khóa Từ vựng quan trọng: `vocab_progress_v1` (đã học đến từ số mấy), `vocab_srs_v1` (lịch ôn, **khóa theo số thứ tự từ**), `vocab_daily_v1` (nhật ký từng ngày), `vocab_practice_log_v1` (các bài luyện thêm, nghe nói), `vocab_stars_v1` (sổ sao Từ vựng + sao bố mẹ chấm + `paidB` các khối đã thưởng), `vocab_badges_v1`, `vocab_title_v1` (danh hiệu, khung tên), `vocab_shield_v1` (khiên đã dùng), `vocab_pin` (mã bố mẹ).
@@ -110,7 +110,7 @@ Firestore bật bộ nhớ đệm trên máy (`enablePersistence`): khi mất m�
 
 ## Sao lưu
 
-Góc bố mẹ → **Sao lưu**: gom mọi tài liệu `sync`, `league`, `bankx/*/e`, tiến độ Lớp 2, Lớp 6 thành tệp `sao-luu-hoc-tap-YYYY-MM-DD.json` (`{app:'goc-hoc-tap', ver:1, at, docs:{đường dẫn: dữ liệu}}`). Chưa có nút khôi phục toàn bộ; nếu cần, viết công cụ đọc tệp này rồi ghi lại từng `docs[đường dẫn]`.
+Góc bố mẹ → ⚙️ Quản lý và cài đặt → **Sao lưu**: gom mọi tài liệu `sync`, `league`, `bankx/*/e`, tiến độ Lớp 2, Lớp 6 thành tệp `sao-luu-hoc-tap-YYYY-MM-DD.json` (`{app:'goc-hoc-tap', ver:1, at, docs:{đường dẫn: dữ liệu}}`). Chưa có nút khôi phục toàn bộ; nếu cần, viết công cụ đọc tệp này rồi ghi lại từng `docs[đường dẫn]`.
 
 ## An toàn
 
