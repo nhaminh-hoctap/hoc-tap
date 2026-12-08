@@ -355,6 +355,25 @@ body.parent #kidChip::after{content:' ⇄';opacity:.8}
 .rl .rh{font-weight:700}.rl .rv{font-weight:800;color:#B45309}.rl .rs{color:var(--mut,#64748B);font-size:.85rem}
 .rl.wide{grid-template-columns:1fr}.rl.wide .rs ul{margin:2px 0 0;padding-left:18px}
 @media (max-width:560px){.rl{grid-template-columns:1fr auto}.rl .rs{grid-column:1/-1}}
+/* 08/12/2026 Sao thưởng "Tuần của con" */
+.stwk{padding:16px 18px}
+.stk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stk3>div{background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:10px 6px;text-align:center}
+.stk3 b{display:block;font-size:1.7rem;line-height:1.1;color:#B45309}.stk3 small{font-size:.85rem;color:var(--muted);font-weight:700}
+.stcan{margin-top:10px;background:#F0FDF4;border:2px solid #BBF7D0;border-radius:14px;padding:10px 12px;font-size:1rem;line-height:1.45}
+.stch{display:flex;align-items:flex-end;gap:10px;height:170px;margin-top:12px;padding:0 4px}
+.stch>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.stch i{display:block;width:100%;max-width:56px;min-height:4px;border-radius:10px 10px 0 0;background:#FBBF24}
+.stch .td i{background:#F59E0B}
+.stch .n{font-size:.85rem;font-weight:800;color:#B45309;margin-bottom:3px}.stch .w{font-size:.85rem;font-weight:700;color:var(--muted);margin-top:5px}
+.stch .td .w{color:#B45309}
+details.ldday{border-bottom:1px solid var(--line)}
+details.ldday>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-weight:800;font-size:1.05rem;list-style:none;touch-action:manipulation}
+details.ldday>summary::-webkit-details-marker{display:none}
+details.ldday>summary::before{content:'▸';color:var(--muted);width:14px}
+details.ldday[open]>summary::before{content:'▾'}
+.ldd{flex:1}.ldv{font-size:1.05rem}
+details.ldday .led .d{min-width:52px}
 </style>
 </head>
 <body>
@@ -555,7 +574,8 @@ body.parent #kidChip::after{content:' ⇄';opacity:.8}
       </div>
     </div>
   </div>
-  <div class="card"><b style="font-size:1.1rem">🧾 Lịch sử sao</b>
+  <div class="card stwk" id="stWeek"></div>
+  <div class="card"><b style="font-size:1.1rem">🧾 Lịch sử sao theo ngày</b> <span class="hint">(chạm vào ngày để xem chi tiết)</span>
     <div class="confirm hide" id="undoBox"><div id="undoTxt"></div><div class="row" style="margin-top:6px">
       <input type="password" id="undoPin" inputmode="numeric" maxlength="6" placeholder="Mã bố mẹ" style="width:130px;font-family:inherit;font-size:1rem;padding:6px 10px;border-radius:10px;border:2px solid var(--line)">
       <button class="btn" style="background:#E5484D;box-shadow:0 4px 0 #A61B20" id="undoOk">Hủy dòng này</button><button class="btn ghost" id="undoCancel">Thôi</button></div></div>
@@ -1303,6 +1323,20 @@ function checkStreakStars(kd){const st=streakOf(kd);if(!st)return;
   updRec(kd,r=>{if(r.streakPaid)return;r.streakPaid=1;
     if(st%30===0)addStars(kd,STAR.streak30,`🔥 Chuỗi ${st} ngày học liên tiếp`);else if(st%7===0)addStars(kd,STAR.streak7,`🔥 Chuỗi ${st} ngày học liên tiếp`)})}
 function renderStarPill(){}
+/* ===== 08/12/2026 Sao thưởng "Tuần của con" (bố mẹ chọn A): 3 ô, biểu đồ 7 ngày, đổi được gì; không đổi luật sao ===== */
+const ST_WD=['CN','T2','T3','T4','T5','T6','T7'],ST_WDL=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+function stDayName(t){const d=new Date(t),td=today(),yd=ymd(new Date(Date.now()-864e5)),k=ymd(d);return (k===td?'Hôm nay · ':k===yd?'Hôm qua · ':'')+ST_WDL[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+function stHM(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function starWeekHtml(s){const now=new Date(),days=[];for(let k=6;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);days.push({k:ymd(d),w:ST_WD[d.getDay()],p:0})}
+  const idx={};days.forEach((d,i)=>idx[d.k]=i);let earn=0,spend=0;
+  s.led.forEach(e=>{const i=idx[ymd(new Date(e.t))];if(i==null||String(e.r).startsWith('📌'))return;if(e.v>0){days[i].p+=e.v;earn+=e.v}else if(String(e.r).startsWith('🎁'))spend+=e.v});
+  const td=days[6].p,mx=Math.max(1,...days.map(d=>d.p));
+  /* đổi được gì: theo đúng mục Tiêu sao của gia đình (1 sao = 3 phút game/TV, 1 sao = 1.000đ) */
+  const b=s.bal,mins=b*3,hm=mins>=60?Math.floor(mins/60)+' giờ'+(mins%60?' '+(mins%60)+' phút':''):mins+' phút';
+  const can=b>0?`🎁 ${b} sao đổi được khoảng <b>${hm}</b> chơi game / xem TV, hoặc <b>${b.toLocaleString('vi-VN')}.000đ</b> mua đồ`:b<0?`💪 Con đang nợ <b>${-b} sao</b>. Học chăm thêm vài hôm là trả xong ngay!`:'⭐ Học bài hôm nay để có sao đầu tiên nhé!';
+  return `<div class="stk3"><div><b>+${td}</b><small>hôm nay</small></div><div><b>+${earn}</b><small>7 ngày qua</small></div><div><b style="color:#E5484D">${spend||0}</b><small>đã tiêu 7 ngày qua</small></div></div>
+  <div class="stcan">${can}</div>
+  <div class="stch" aria-label="Sao kiếm được 7 ngày qua">${days.map((d,i)=>`<div class="${i===6?'td':''}"><span class="n">${d.p?'+'+d.p:''}</span><i style="height:${Math.round(d.p/mx*120)}px"></i><span class="w">${i===6?'Nay':d.w}</span></div>`).join('')}</div>`}
 function renderStars(){
   const kd=kid(),s=starsOf(kd);$('stKid').textContent=kd.name;$('stBal').textContent=s.bal;$('stBal').style.color=s.bal<0?'#7F1D1D':'';
   $('stToday').textContent=`Hôm nay: +${todayStars(kd)} sao`;
@@ -1321,7 +1355,10 @@ function renderStars(){
     (PHON_ON&&kd.young?T('🔤 Phonics',`+${STAR2.phon} ⭐ / bài`,'Qua bài lần đầu (đúng ≥ 80%)'):'')+
     (window.BANK?`<div class="rl wide"><span class="rh">${kd.young?'🧮 Toán · 📖 Tiếng Việt lớp 2':'🧮 Toán · 📚 Ngữ văn lớp 6'}</span><span class="rs">${BANK.rulesHtml(kd.id)}</span></div>`:'');
   $('undoBox').classList.add('hide');
-  $('stLedger').innerHTML=s.led.length?s.led.slice(0,120).map((e,i)=>`<div class="led"><span class="d">${fmtWhen(e.t)}</span><span class="r">${esc(e.r)}</span><span class="v" style="color:${e.v>0?'#B45309':'#E5484D'}">${e.v>0?'+':''}${e.v} ⭐</span>${/^(📌|🏆)/.test(String(e.r))?'':`<button class="ux" data-i="${i}" title="Bố mẹ hủy dòng này">✕</button>`}</div>`).join(''):'<p class="hint">Chưa có sao nào. Học và ôn đều đặn để nhận sao nhé!</p>';
+  $('stWeek').innerHTML=starWeekHtml(s);
+  /* 08/12/2026 bố mẹ chọn A "Tuần của con": lịch sử gom theo ngày, mỗi ngày một dòng tổng, chạm mới mở chi tiết (vẫn giữ nút ✕ hủy dòng cho bố mẹ) */
+  const L=s.led.slice(0,120),G=[];L.forEach((e,i)=>{const d=ymd(new Date(e.t));let g=G[G.length-1];if(!g||g.d!==d){g={d,t:e.t,p:0,m:0,rows:[]};G.push(g)}if(e.v>0)g.p+=e.v;else g.m+=e.v;g.rows.push([e,i])});
+  $('stLedger').innerHTML=L.length?G.map((g,gi)=>`<details class="ldday"${gi<2?' open':''}><summary><span class="ldd">${stDayName(g.t)}</span><span class="ldv">${g.p?`<b style="color:#15803D">+${g.p}</b>`:''}${g.m?` <b style="color:#E5484D">${g.m}</b>`:''} ⭐</span></summary>${g.rows.map(([e,i])=>`<div class="led"><span class="d">${stHM(e.t)}</span><span class="r">${esc(e.r)}</span><span class="v" style="color:${e.v>0?'#B45309':'#E5484D'}">${e.v>0?'+':''}${e.v} ⭐</span>${/^(📌|🏆)/.test(String(e.r))?'':`<button class="ux" data-i="${i}" title="Bố mẹ hủy dòng này">✕</button>`}</div>`).join('')}</details>`).join(''):'<p class="hint">Chưa có sao nào. Học và ôn đều đặn để nhận sao nhé!</p>';
 }
 // ===== Quy tắc tích / phạt / tiêu sao của gia đình (file "Quy tắc tích sao – V3" trên NotebookLM) =====
 // q: ô nhập số lượng {lbl, calc(qty) -> số sao}; only: chỉ áp dụng cho bé có id này; both: trừ cả 2 anh em

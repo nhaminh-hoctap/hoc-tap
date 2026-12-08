@@ -435,6 +435,19 @@ details.mau .a p{margin:8px 0;text-indent:1.5em;line-height:1.65}
 .starpill{font-weight:800;color:#B45309;background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:99px;padding:4px 11px;margin-right:8px;white-space:nowrap}
 .dialog .in.wide{max-width:680px;width:calc(100% - 24px)}
 .nx-band{background:#fff;border:2px solid #CBD5E1;border-radius:18px;padding:14px 16px;margin:0 0 16px}.nx-band h2{margin:0 0 10px;font-size:20px}.nx-item{display:flex;align-items:center;gap:12px;min-height:54px;text-decoration:none;color:inherit;border:2px solid #E2E8F0;border-radius:14px;background:#F8FAFC;padding:10px 14px;margin-top:8px;font-size:17px;font-weight:600;touch-action:manipulation}.nx-item.first{background:#E2F0EB;border-color:var(--board);font-size:19px;font-weight:700}.nx-band.van .nx-item.first{background:#FFF4E0;border-color:#D97706}.nx-go{width:22px;flex:none}.nx-t{flex:1;min-width:0}.nx-tag{flex:none;font-size:14px;font-weight:600;background:#fff;border:1px solid #CBD5E1;border-radius:99px;padding:3px 10px}.nx-tag.new{background:#DCFCE7}@media (max-width:560px){.nx-item{flex-wrap:wrap}.nx-tag{margin-left:34px}}
+/* 08/12/2026 lớp 6 (bố mẹ chọn A): nút Học tiếp to, chữ việc hôm nay to hơn, Cách học gấp lại */
+.gonext{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;min-height:72px;border:0;border-radius:18px;padding:12px 18px;background:var(--board,#1E5A45);color:#fff;text-decoration:none;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.gonext.rv{background:#3B2A86}
+.gonext:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.gonext .e{font-size:30px;flex:none}.gonext .t{flex:1;min-width:0;font-size:20px;font-weight:700;line-height:1.25}.gonext .t small{display:block;font-size:15px;font-weight:500;opacity:.92;margin-top:2px}
+.gonext .a{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:18px}
+.todo .tx b{font-size:18px}.todo .tx span{font-size:15.5px}
+.todo .btn.small{min-height:48px;min-width:72px;font-size:16.5px}
+.today p{font-size:17px}
+details.howto{margin-top:18px;border:2px solid var(--grid-strong,#CBD5E1);border-radius:16px;padding:6px 14px;background:#fff}
+details.howto>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;font-size:18px;touch-action:manipulation}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto .i{border-radius:99px;background:#F1F5F9;padding:5px 12px;font-size:14.5px;font-weight:700}
 </style>
 </head>
 <body>
@@ -4380,16 +4393,22 @@ function vHome() {
   var hi = hour < 11 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
   var msg = d.q >= S.cfg.goal ? 'Em đã xong mục tiêu hôm nay. Làm thêm vài câu ôn để nhớ lâu hơn nhé.' : d.q > 0 ? 'Còn ' + (S.cfg.goal - d.q) + ' câu nữa là đạt mục tiêu hôm nay.' : 'Mỗi ngày ' + S.cfg.goal + ' câu, đều đặn là giỏi lên rất nhanh.';
   var todo = '';
-  todo += '<li><span class="ic">' + ICON.review + '</span><span class="tx"><b>Ôn tập đến hạn</b><span>' + (due.length ? due.length + ' câu cần ôn hôm nay — làm trước khi học bài mới' : 'Chưa có câu nào đến hạn ôn') + '</span></span>' + (due.length ? '<button class="btn small" data-act="review">Ôn ngay</button>' : '') + '</li>';
+  if (!due.length) todo += '<li><span class="ic">' + ICON.review + '</span><span class="tx"><b>Ôn tập đến hạn</b><span>' + (due.length ? due.length + ' câu cần ôn hôm nay — làm trước khi học bài mới' : 'Chưa có câu nào đến hạn ôn') + '</span></span>' + (due.length ? '<button class="btn small" data-act="review">Ôn ngay</button>' : '') + '</li>';
   todo += '<li><span class="ic" style="background:#E2F0EB;color:var(--board)">' + ICON.toan + '</span><span class="tx"><b>Toán: ' + esc(lname(nt)) + '</b><span>' + lessonStatus(nt.id) + '</span></span><a class="btn small board" href="#bai-' + nt.id + '">Học</a></li>';
   todo += '<li><span class="ic">' + ICON.van + '</span><span class="tx"><b>Ngữ văn: ' + esc(lname(nv)) + '</b><span>' + lessonStatus(nv.id) + '</span></span><a class="btn small" href="#bai-' + nv.id + '">Học</a></li>';
   if (S.mistakes.length) todo += '<li><span class="ic" style="background:var(--red-soft);color:var(--red)">' + ICON.pen + '</span><span class="tx"><b>Sổ lỗi sai</b><span>' + S.mistakes.length + ' câu từng làm sai đang chờ sửa</span></span><a class="btn small ghost" href="#soloi">Xem</a></li>';
+  /* 08/12/2026 bố mẹ chọn A: nút to "Học tiếp" vào đúng việc đầu tiên, dòng sao hôm nay của môn, Cách học gấp lại */
+  var goNext = due.length ? '<button class="gonext rv" data-act="review"><span class="e">🔁</span><span class="t">Học tiếp: Ôn tập đến hạn<small>' + due.length + ' câu cần ôn hôm nay, làm trước khi học bài mới</small></span><span class="a">▶</span></button>'
+    : '<a class="gonext" href="#bai-' + nt.id + '"><span class="e">🧮</span><span class="t">Học tiếp Toán: ' + esc(lname(nt)) + '<small>' + lessonStatus(nt.id) + '</small></span><span class="a">▶</span></a>';
+  var starLine = '';
+  try { if (window.BANK && BANK.todayBySrc && (function () { return true; })()) { var k6 = (window.PORTAL && PORTAL.kid) || 'thanhnghi'; if (BANK.fam && !BANK.fam(k6)) throw 0; var bs = BANK.todayBySrc(k6); starLine = '<p class="streak">⭐ Hôm nay từ Toán, Ngữ văn: <b>+' + ((bs.toan || 0) + (bs.van || 0)) + ' sao</b> · xong mục tiêu được +10 🪙 xu</p>'; } } catch (e) { }
   return '<div class="homegrid"><div class="hl"><p class="hello">' + hi + ', ' + esc(S.name) + '!</p>' +
-    '<div class="today">' + ring(d.q, S.cfg.goal) + '<div><p style="margin:0 0 6px">' + msg + '</p><p class="streak">' + (st ? 'Chuỗi học liên tục: <b>' + st + '</b> ngày' : 'Học hôm nay để bắt đầu chuỗi ngày học liên tục.') + '</p></div></div>' +
+    '<div class="today">' + ring(d.q, S.cfg.goal) + '<div><p style="margin:0 0 6px">' + msg + '</p><p class="streak">' + (st ? 'Chuỗi học liên tục: <b>' + st + '</b> ngày' : 'Học hôm nay để bắt đầu chuỗi ngày học liên tục.') + '</p>' + starLine + '</div></div>' +
+    goNext +
     '<h2>Việc nên làm hôm nay</h2><ul class="todo">' + todo + '</ul></div><div class="hr">' +
     '<div class="subjects"><a class="subj toan" href="#toan"><div class="t">Toán 6</div><div class="s">43 bài · 9 chương</div><div class="bar"><i style="width:' + (pt.done / pt.total * 100) + '%"></i></div><div class="pc">Thành thạo ' + pt.done + '/' + pt.total + ' bài</div></a>' +
     '<a class="subj van" href="#van"><div class="t">Ngữ văn 6</div><div class="s">10 bài học · 2 tập</div><div class="bar"><i style="width:' + (pv.done / pv.total * 100) + '%"></i></div><div class="pc">Thành thạo ' + pv.done + '/' + pv.total + ' phần</div></a></div>' +
-    '<h2>Cách học để nhớ lâu</h2><ol class="small" style="padding-left:20px;margin-top:4px"><li>Đọc <b>Ghi nhớ</b> và tự làm <b>Ví dụ</b> trước khi mở lời giải.</li><li><b>Luyện tập</b> đến khi bài được 8 điểm trở lên.</li><li>Mỗi ngày làm phần <b>Ôn tập đến hạn</b>: câu sai sẽ quay lại sau 1 ngày, câu đúng giãn dần 2, 4, 8, 16 ngày.</li><li>Cuối tuần làm một đề <b>Kiểm tra</b> trộn nhiều bài để xem mình nhớ bài đến đâu.</li></ol></div></div>';
+    '<details class="howto"><summary><b>💡 Cách học để nhớ lâu</b><span class="i">ⓘ Xem</span></summary><ol class="small" style="padding-left:20px;margin-top:8px"><li>Đọc <b>Ghi nhớ</b> và tự làm <b>Ví dụ</b> trước khi mở lời giải.</li><li><b>Luyện tập</b> đến khi bài được 8 điểm trở lên.</li><li>Mỗi ngày làm phần <b>Ôn tập đến hạn</b>: câu sai sẽ quay lại sau 1 ngày, câu đúng giãn dần 2, 4, 8, 16 ngày.</li><li>Cuối tuần làm một đề <b>Kiểm tra</b> trộn nhiều bài để xem mình nhớ bài đến đâu.</li></ol></details></div></div>';
 }
 var TOAN_PAGES = { 1: [[1, 5], [2, 9], [3, 13], [4, 15], [5, 17], [6, 22], [7, 25], [8, 29], [9, 34], [10, 38], [11, 44], [12, 49], [13, 57], [14, 62], [15, 67], [16, 70], [17, 73], [18, 77], [19, 83], [20, 90], [21, 98], [22, 103], [0, 111]],
   2: [[23, 4], [24, 9], [25, 15], [26, 19], [27, 22], [28, 28], [29, 31], [30, 35], [31, 38], [32, 43], [33, 48], [34, 51], [35, 55], [36, 58], [37, 61], [38, 68], [39, 73], [40, 77], [41, 82], [42, 89], [43, 94], [0, 99]] };

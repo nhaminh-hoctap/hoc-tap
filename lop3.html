@@ -634,6 +634,26 @@ body.portal-kid [data-act=parent]{display:none!important}
 .ptag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:4px;border:2px solid var(--ink)}.ptag.toan{background:#D0EBFF}.ptag.tv{background:#FFDEEB}
 @media (max-width:620px){.pkv{grid-template-columns:1fr 1fr}}
 .nx-band{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 16px;margin:4px 0 16px;box-shadow:0 5px 0 var(--ink)}.nx-h{font-size:21px;font-weight:800;margin-bottom:10px}.nx-list{display:grid;gap:10px}.nx-item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:left;border:2px solid var(--ink);border-radius:16px;background:#FFF9DB;padding:10px 14px;font:inherit;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer;touch-action:manipulation}.nx-item.first{background:#FFE066;font-size:20px;box-shadow:0 4px 0 var(--ink)}.nx-item:active{transform:translateY(3px);box-shadow:none}.nx-go{width:22px;flex:none;font-size:20px}.nx-t{flex:1;min-width:0}.nx-tag{flex:none;font-size:14px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:3px 10px}.nx-tag.new{background:#D3F9D8}@media (max-width:560px){.nx-item{flex-wrap:wrap;font-size:16px}.nx-item.first{font-size:17px}.nx-tag{margin-left:34px}}
+/* 08/12/2026 bố mẹ chọn A "Hôm nay con học": vòng mục tiêu hôm nay + nút Học tiếp từng môn ngay trên màn đầu */
+.td-band{background:#FFF7ED;border:3.5px solid #F97316;border-radius:26px;padding:16px 18px;margin:0 0 20px;box-shadow:0 6px 0 #C2410C}
+.td-top{display:flex;align-items:center;gap:16px}
+.td-ring{--p:0;width:92px;height:92px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:conic-gradient(#22C55E calc(var(--p)*1%),#E2E8F0 0)}
+.td-ring b{width:70px;height:70px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;line-height:1.05}
+.td-ring b small{font-size:12px;font-weight:700;opacity:.75}
+.td-h{font-family:var(--display);font-size:24px;font-weight:800;line-height:1.2}
+.td-s{font-size:16px;opacity:.85;margin-top:3px}
+.td-go{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;min-height:64px;border:3px solid var(--ink);border-radius:18px;padding:10px 16px;font:inherit;text-align:left;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 var(--ink)}
+.td-go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.td-go.toan{background:#2563EB}.td-go.tv{background:#DB2777}
+.td-go .e{font-size:30px;flex:none}.td-go .t{flex:1;min-width:0;font-size:20px;font-weight:800;line-height:1.2}.td-go .t small{display:block;font-size:15px;font-weight:600;opacity:.95;margin-top:2px}
+.td-go .a{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:20px}
+.subj{min-height:170px}.subj-name{font-size:40px}
+details.pers-all{margin:6px 0 20px}
+details.pers-all>summary{list-style:none;cursor:pointer;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 16px;font-size:18px;font-weight:800;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+details.pers-all>summary::-webkit-details-marker{display:none}
+details.pers-all>summary small{font-weight:600;opacity:.8}
+details.pers-all[open]>summary{margin-bottom:14px}
+@media (max-width:520px){.td-ring{width:76px;height:76px}.td-ring b{width:58px;height:58px;font-size:20px}.td-h{font-size:20px}.td-go .t{font-size:17px}}
 </style>
 </head>
 <body>
@@ -2538,6 +2558,21 @@ function perCardsOf(idx){return `${PERIODS.map((p,i)=>i).filter(i=>idx.includes(
 function perParentTable(){const cell=(s,i)=>{const a=perStats(s,i),pct=a.max?Math.round(a.got/a.max*100):0,lt=lastTestFor(s,PERIODS[i].short);return `<td><div class="mbar"><i style="width:${pct}%"></i></div><div class="pcell">${a.got}/${a.max} sao · ${a.done}/${a.total} ${s==='toan'?'bài':'mục'}</div><div class="pcell">${lt?`Kiểm tra: <b class="pt">${lt.score} điểm</b>`:'Chưa kiểm tra'}</div></td>`;};
   return `<div class="tablewrap"><table class="stat-table per-table"><thead><tr><th></th>${PERIODS.map((p,i)=>`<th>${p.short}<br><span class="muted">Tuần ${p.weeks[0]}–${p.weeks[1]}${perStatus(i).cls==='cur'?' · đang học':''}</span></th>`).join('')}</tr></thead><tbody><tr><th>Toán</th>${PERIODS.map((_,i)=>cell('toan',i)).join('')}</tr>${HAS_TV?`<tr><th>Tiếng Việt</th>${PERIODS.map((_,i)=>cell('tv',i)).join('')}</tr>`:''}</tbody></table></div>`;}
 
+/* --- 08/12/2026 bố mẹ chọn A "Hôm nay con học": màn đầu có mục tiêu câu hôm nay và nút vào thẳng bài kế tiếp --- */
+function nxLab(s,id){const t=REG[id]||{};if(s==='toan')return (t.b?'Bài '+t.b+'. ':'')+(t.title||'');if(/^r/.test(id))return '📖 Đọc hiểu: '+(t.title||'');return (t.tuan?'Tuần '+t.tuan+'. ':'')+(t.titles?t.titles.join(' · '):t.title||'');}
+function todayBand(){let g=null;try{const T=window.THIDUA;g=T&&T.tasks?T.tasks(KID2).find(x=>x.app==='lop3'&&!x.bonus):null;}catch(e){g=null}
+  const go=(s,cls,ic,name)=>{const id=nextUp(s,1)[0];if(!id)return `<div class="td-go ${cls}" style="cursor:default"><span class="e">🎉</span><span class="t">${name}: con đã làm tốt tất cả các bài!<small>Ôn lại bài nào cũng được nhé.</small></span></div>`;
+    const st=stat(id),bp=bestPct(id),act=/^(t|w)\d+$/.test(id)?'learn':'start';
+    const sub=esc(nxLab(s,id))+(st.plays?` · cố thêm chút nữa${bp>=0?' (đang '+Math.round(bp*100)+'%)':''}`:'');
+    return `<button class="td-go ${cls}" data-act="${act}" data-t="${id}"><span class="e">${ic}</span><span class="t">Học tiếp ${name}<small>${sub}</small></span><span class="a">▶</span></button>`;};
+  let top='';
+  if(g&&g.of){const n=Math.min(g.n,g.of),pct=Math.round(n/g.of*100),done=n>=g.of;
+    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'🎯 Mục tiêu hôm nay: '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
+  else top=`<div class="td-h">⭐ Hôm nay con học tiếp nhé!</div>`;
+  return `<section class="td-band" aria-label="Hôm nay con học">${top}${go('toan','toan','🧮','Toán')}${(typeof HAS_TV==='undefined'||HAS_TV)?go('tv','tv','📖','Tiếng Việt'):''}</section>`;}
+function perFold(){const i=curPerIdx(),p=PERIODS[i],a=perStats('toan',i),b=(typeof HAS_TV==='undefined'||HAS_TV)?perStats('tv',i):null;
+  return `<details class="pers-all"><summary>📅 Tiến độ ${p.short.toLowerCase()} · Toán ${a.got}/${a.max}${b?' · Tiếng Việt '+b.got+'/'+b.max:''} sao <small>· chạm để xem</small></summary>${perCards()}</details>`;}
+
 /* --- trang chủ --- */
 function renderHome(){
   const ls=allToanLessons(),ws=allWeeks();const ts=ls.reduce((a,l)=>a+stat(l.id).best,0),vs=ws.reduce((a,w)=>a+stat(w.id).best,0);
@@ -2545,13 +2580,13 @@ function renderHome(){
   const inBar=!!document.getElementById('pbar');
   $app.innerHTML=(inBar?`<header class="top top-lite"><div class="brand"><div style="width:72px;height:72px;flex:none">${mascot('happy')}</div><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div><button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></header>`:`<header class="top"><div class="brand">${window.PORTAL&&PORTAL.homeBtnHtml?PORTAL.homeBtnHtml('width:58px;height:58px;font-size:26px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)'):''}<div style="width:96px;height:96px">${mascot('happy')}</div><div><h1>Vở Vui Lớp 3</h1><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span data-sync-chip>${syncChipHTML()}</span>${window.BANK?`<div class="pill" aria-label="Sao thưởng: ${BANK.total(KID2)}" title="Sao thưởng (chung mọi môn)">${starSVG(true)}<span>${BANK.total(KID2)}</span><small style="font-size:14px;font-weight:700;margin-left:2px">sao thưởng</small></div>`:`<div class="pill" aria-label="Tổng số sao: ${P.totalStars}">${starSVG(true)}<span>${P.totalStars}</span></div>`}<button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></div></header>`)+`
+  ${todayBand()}
   <section class="subjects" aria-label="Chọn môn">
     <button class="subj" style="background:#D0EBFF" data-act="toan"><span class="subj-name">Toán 3</span><span class="subj-meta">${CHAPTERS.length} chủ đề · ${ls.length} bài theo SGK Kết nối tri thức</span><span class="subj-meta">${ts}/${ls.length*3} sao</span><span class="bar"><i style="width:${Math.round(ts/(ls.length*3)*100)}%"></i></span><span class="art">${icon('plus')}</span></button>
     ${HAS_TV?`<button class="subj" style="background:#FFDEEB" data-act="tv"><span class="subj-name">Tiếng Việt 3</span><span class="subj-meta">35 tuần · 8 chủ điểm theo SGK Kết nối tri thức</span><span class="subj-meta">${vs}/${ws.length*3} sao</span><span class="bar"><i style="width:${Math.round(vs/(ws.length*3)*100)}%"></i></span><span class="art">${icon('abc')}</span></button>`:`<div class="subj" style="background:#F1F3F5;cursor:default" aria-disabled="true"><span class="subj-name">Tiếng Việt 3</span><span class="subj-meta">Đang soạn theo SGK Kết nối tri thức</span><span class="subj-meta">Sắp có nhé! 🌱</span><span class="art">${icon('abc')}</span></div>`}
   </section>
   ${toolCards()}
-  <h2 class="sec-h">Tiến độ theo giai đoạn</h2>
-  ${perCards()}
+  ${perFold()}
   <footer class="foot"><p>Bài học xếp theo mục lục SGK <i>Toán 3</i> và <i>Tiếng Việt 3</i> (bộ Kết nối tri thức với cuộc sống). Câu hỏi và bài đọc do ứng dụng soạn mới, không chép từ sách.</p><button class="btn" data-act="parent">Góc phụ huynh</button></footer>`;
 }
 /* --- Toán --- */
