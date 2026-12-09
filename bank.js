@@ -41,7 +41,15 @@
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
     exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
     plan: { v: 2 },
-    xu: { ir: 2, it: 10, ip: 10 }
+    /* 🪙 Xu ITMC (bố mẹ chọn phương án A "Cố gắng là có xu" 09/12/2026, sao giữ nguyên): từ ngày xuFrom xu ghi thành dòng riêng
+       src 'itmc', v = 0, k 'ix<xu>' (thidua.js → itmcXu); trước ngày đó tính theo xuOld trên dòng sao.
+       xr: lượt 10 câu theo % đúng (tối đa xrCap lượt có xu/ngày, tính riêng với 4 lượt có sao); xe: thi thử theo % điểm (1 lần/ngày,
+       lần sau điểm cao hơn thì bù phần chênh); xp: xong lộ trình ngày. xu: mức cao nhất mỗi loại (để hiện chữ). */
+    xu: { ir: 10, it: 50, ip: 20 },
+    xuFrom: '2026-12-09', xuOld: { ir: 2, it: 10, ip: 10 },
+    xr: [[100, 10], [90, 8], [80, 6], [60, 4]], xrCap: 4,
+    xe: [[70, 50], [50, 30], [30, 15]],
+    xp: 20
   };
   /* Quy tắc nhận sao cho Toán – Tiếng Việt – Ngữ văn.
      cap: số lần tối đa có sao trong một ngày (tính chung các môn của ứng dụng đó) */
@@ -125,10 +133,10 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls') || !cache[kid]) return null;
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || ''))) || !cache[kid]) return null;
       var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCache(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'ls' ? '📜 Lịch sử: ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     void: function (kid, id) {
@@ -381,6 +389,11 @@
     else { xu = Math.min(xu, TN.cap - B.tnToday(kid)); if (!(xu > 0)) return null; }
     return B.add(kid, { v: 0, r: r + ' (+' + xu + ' 🪙)', src: 'tn', k: 'tn' + kind + xu, key: key || '' });
   };
+  /* 🪙 chữ mô tả xu ITMC: 'r' lượt 10 câu, 'e' thi thử (09/12/2026) */
+  B.itmcXuTxt = function (k) {
+    if (k === 'r') { var r = ITMC.xr.slice().reverse(); return 'đúng ' + r.map(function (x, i) { var lo = x[0] / 10, hi = i + 1 < r.length ? r[i + 1][0] / 10 - 1 : 10; return (lo === hi ? lo : lo + '–' + hi) + ' câu +' + x[1]; }).join(', ') + ' 🪙'; }
+    return ITMC.xe.slice().reverse().map(function (x, i) { return (i ? 'từ ' + x[0] + '% +' : 'từ ' + x[0] + '% điểm +') + x[1]; }).join(', ') + ' 🪙';
+  };
   B.capLeft = function (kid, kind) { var r = RULES[kid] && RULES[kid][kind]; if (!r || r.cap == null) return Infinity; return Math.max(0, r.cap - B.countToday(kid, kind)); };
 
   /* Danh sách quy tắc để hiện cho bé và bố mẹ */
@@ -403,9 +416,9 @@
     if (kid === 'anhphong' && ymd() <= ITMC.end) {   /* 🏅 Luyện thi ITMC (06/12/2026) */
       var p = ITMC.end.split('-');
       it = '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện thi Toán ITMC (đến hết ' + p[2] + '/' + p[1] + ', tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
-        '<li><b>Luyện 10 câu</b>: ' + steps(ITMC.round.steps) + ', kèm +' + ITMC.xu.ir + ' 🪙 <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span></li>' +
-        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + steps(ITMC.exam.steps) + ', kèm +' + ITMC.xu.it + ' 🪙 <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span></li>' +
-        '<li><b>Xong việc lộ trình trong ngày</b>: +' + ITMC.plan.v + ', kèm +' + ITMC.xu.ip + ' 🪙</li></ul>';
+        '<li><b>Luyện 10 câu</b>: ' + steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' + B.itmcXuTxt('r') + ' <span style="opacity:.7">(tối đa ' + ITMC.xrCap + ' lượt/ngày)</span></li>' +
+        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' + B.itmcXuTxt('e') + ' <span style="opacity:.7">(1 lần/ngày)</span></li>' +
+        '<li><b>Xong việc lộ trình trong ngày</b>: +' + ITMC.plan.v + ' ⭐, kèm +' + ITMC.xp + ' 🪙</li></ul>';
     }
     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };

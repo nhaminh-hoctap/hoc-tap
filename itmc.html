@@ -963,23 +963,29 @@ function markTask(k){const t=today(),once=sum(PLAN.map(p=>p.tasks.filter(x=>x.k=
 
 // ---------- Thưởng sao, xu (chỉ khi chạy trong Góc học tập; luật ở bank.js → BANK.ITMC) ----------
 const rwLeft=k=>RW?Math.max(0,RW[k=="ir"?"round":"exam"].cap-BK0.countToday(KID,k)):0;
-function awardRound(c,n,label){if(!rwOn())return null;const pct=Math.round(c/n*100),v=BK0.stepStars(RW.round.steps,pct);
- if(!v)return{msg:`Lượt 10 câu: đúng ${c}/${n}. Đúng từ 9 câu mới có sao, cố lên nhé!`,bad:1};
- if(rwLeft("ir")<=0)return{msg:`Lượt 10 câu: đúng ${c}/${n}. Hôm nay con đã nhận đủ ${RW.round.cap} lượt thưởng rồi.`,bad:1};
- const e=BK0.add(KID,{v,r:`🏆 ITMC: luyện 10 câu${label?" · "+label:""} (${c}/${n})`,src:"itmc",k:"ir"});
- return e?{v,msg:`Lượt 10 câu: đúng ${c}/${n} → +${v} ⭐ +${RW.xu.ir} 🪙`}:null}
-function awardExam(e){if(!rwOn())return null;const pct=Math.round(e.pts/e.max*100),v=BK0.stepStars(RW.exam.steps,pct),nm=e.kind=="set"?SI[e.sid].name:"đề tự sinh",low=RW.exam.steps[RW.exam.steps.length-1][0];
- if(!v)return{msg:`Thi thử đạt ${pct}% điểm. Từ ${low}% điểm mới có sao, lần sau cố lên nhé!`,bad:1};
- if(rwLeft("it")<=0)return{msg:`Hôm nay con đã nhận thưởng thi thử rồi (mỗi ngày ${RW.exam.cap} lần).`,bad:1};
- const x=BK0.add(KID,{v,r:`🏆 ITMC: thi thử ${nm} (${fmtP(e.pts)}/${e.max} điểm, ${pct}%)`,src:"itmc",k:"it"});
- return x?{v,msg:`Thi thử đạt ${pct}% điểm → +${v} ⭐ +${RW.xu.it} 🪙`}:null}
+/* 🪙 xu ITMC (bố mẹ chọn phương án A 09/12/2026): dòng riêng v = 0, k 'ix<xu>', key itmc|x<loại>|<ngày>|… (r lượt 10 câu, e thi thử, p lộ trình) */
+const xuStep=(st,p)=>{for(const s of st||[])if(p>=s[0])return s[1];return 0};
+const xuRows=t=>BK0.extList(KID).filter(e=>e.src==="itmc"&&/^ix\d+$/.test(e.k||"")&&String(e.key||"").startsWith("itmc|x"+t+"|"+today()));
+const xuSum=t=>sum(xuRows(t).map(e=>+e.k.slice(2)));
+function giveXu(t,x,label,key){if(!x||!RW.xr)return 0;const e=BK0.add(KID,{v:0,r:`🪙 ITMC: ${label}`,src:"itmc",k:"ix"+x,key:key||`itmc|x${t}|${today()}|${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}`});return e?x:0}
+function awardRound(c,n,label){if(!rwOn())return null;const pct=Math.round(c/n*100),v=BK0.stepStars(RW.round.steps,pct),xr=xuStep(RW.xr,pct),lb=`luyện 10 câu${label?" · "+label:""} (${c}/${n})`;
+ const x=xr&&xuRows("r").length<(RW.xrCap||4)?giveXu("r",xr,lb):0;
+ let sv=0;if(v&&rwLeft("ir")>0){const e=BK0.add(KID,{v,r:`🏆 ITMC: ${lb}`,src:"itmc",k:"ir"});if(e)sv=v}
+ if(!sv&&!x)return{msg:xr||v?`Lượt 10 câu: đúng ${c}/${n}. Hôm nay con đã nhận đủ lượt thưởng rồi, giỏi lắm!`:`Lượt 10 câu: đúng ${c}/${n}. Đúng từ ${RW.xr?RW.xr[RW.xr.length-1][0]/10:9} câu là có thưởng, cố lên nhé!`,bad:1};
+ return{v:sv,msg:`Lượt 10 câu: đúng ${c}/${n} → ${sv?`+${sv} ⭐ `:""}${x?`+${x} 🪙`:""}`.trim()}}
+function awardExam(e){if(!rwOn())return null;const pct=Math.round(e.pts/e.max*100),v=BK0.stepStars(RW.exam.steps,pct),nm=e.kind=="set"?SI[e.sid].name:"đề tự sinh",low=RW.xe?RW.xe[RW.xe.length-1][0]:RW.exam.steps[RW.exam.steps.length-1][0];
+ const lb=`thi thử ${nm} (${fmtP(e.pts)}/${e.max} điểm, ${pct}%)`,x=giveXu("e",Math.max(0,xuStep(RW.xe,pct)-xuSum("e")),lb);   // mỗi ngày tối đa một mức xu thi thử; lần sau điểm cao hơn thì bù phần chênh
+ let sv=0;if(v&&rwLeft("it")>0){const r=BK0.add(KID,{v,r:`🏆 ITMC: ${lb}`,src:"itmc",k:"it"});if(r)sv=v}
+ if(!sv&&!x)return{msg:pct<low?`Thi thử đạt ${pct}% điểm. Từ ${low}% điểm là có thưởng, lần sau cố lên nhé!`:`Thi thử đạt ${pct}% điểm. Hôm nay con đã nhận thưởng thi thử rồi, giỏi lắm!`,bad:1};
+ return{v:sv,msg:`Thi thử đạt ${pct}% điểm → ${sv?`+${sv} ⭐ `:""}${x?`+${x} 🪙`:""}`.trim()}}
 function planReward(){if(!rwOn())return;const day=PLAN.find(p=>p.d==today());if(!day)return;const L=day.tasks.map((t,i)=>[t,i]).filter(x=>x[0].a!="note");
  if(!L.length||!L.every(x=>S.pd[day.d+"#"+x[1]]==1))return;const key="itmc|plan|"+day.d;if(BK0.has(KID,key))return;
  const e=BK0.add(KID,{v:RW.plan.v,r:`🏆 ITMC: xong lộ trình ngày ${dmy(day.d)}`,src:"itmc",k:"ip",key});
- if(e)setTimeout(()=>flash(`Xong việc lộ trình hôm nay!<br>+${RW.plan.v} ⭐ +${RW.xu.ip} 🪙`,2800),500)}
+ const xp=RW.xp&&!BK0.has(KID,"itmc|xp|"+day.d)?giveXu("p",RW.xp,`xong lộ trình ngày ${dmy(day.d)}`,"itmc|xp|"+day.d):0;
+ if(e)setTimeout(()=>flash(`Xong việc lộ trình hôm nay!<br>+${RW.plan.v} ⭐ +${xp||RW.xu.ip} 🪙`,2800),500)}
 function itmcStars(){let n=0;try{if(BK0&&BK0.extList)BK0.extList(KID||"anhphong").forEach(e=>{if(e&&e.src==="itmc"&&!e.void&&e.v>0)n+=e.v})}catch(e){}return n}
 function rwCard(){if(!RW)return "";const on=rwOn(),ir=BK0.countToday(KID,"ir"),it=BK0.countToday(KID,"it"),day=PLAN.find(p=>p.d==today()),pk=day&&BK0.has(KID,"itmc|plan|"+day.d),hasT=day&&day.tasks.some(t=>t.a!="note");
- return `<div class="rwc"><b>⭐ Thưởng luyện thi ITMC${on?` · đến hết ${dmy(RW.end)}`:" đã kết thúc"}</b>${on?`<div class="rwl"><span>Luyện 10 câu: ${ir}/${RW.round.cap} lượt</span><span>Thi thử: ${it}/${RW.exam.cap}</span>${hasT?`<span>Lộ trình hôm nay: ${pk?"✓ đã thưởng":"chưa xong"}</span>`:""}</div><div class="rwl"><span>Đúng 9/10 câu +1 ⭐, 10/10 +2 ⭐, kèm +${RW.xu.ir} 🪙 · Thi thử từ ${RW.exam.steps.map(x=>x[0]+"%").reverse().join("/")} điểm: +${RW.exam.steps.map(x=>x[1]).reverse().join("/")} ⭐, +${RW.xu.it} 🪙 · Xong lộ trình ngày: +${RW.plan.v} ⭐ +${RW.xu.ip} 🪙</span></div>`:'<div class="rwl"><span>Con vẫn luyện được, nhưng không cộng sao, xu nữa.</span></div>'}</div>`}
+ return `<div class="rwc"><b>⭐ Thưởng luyện thi ITMC${on?` · đến hết ${dmy(RW.end)}`:" đã kết thúc"}</b>${on?`<div class="rwl"><span>Luyện 10 câu: ${ir}/${RW.round.cap} lượt</span><span>Thi thử: ${it}/${RW.exam.cap}</span>${hasT?`<span>Lộ trình hôm nay: ${pk?"✓ đã thưởng":"chưa xong"}</span>`:""}</div><div class="rwl"><span>🪙 Luyện 10 câu: ${BK0.itmcXuTxt?BK0.itmcXuTxt("r"):""} (${xuRows("r").length}/${RW.xrCap} lượt) · 9/10 câu +1 ⭐, 10/10 +2 ⭐ · Thi thử: ${BK0.itmcXuTxt?BK0.itmcXuTxt("e"):""}; từ ${RW.exam.steps.map(x=>x[0]+"%").reverse().join("/")} điểm: +${RW.exam.steps.map(x=>x[1]).reverse().join("/")} ⭐ · Xong lộ trình ngày: +${RW.plan.v} ⭐ +${RW.xp} 🪙</span></div>`:'<div class="rwl"><span>Con vẫn luyện được, nhưng không cộng sao, xu nữa.</span></div>'}</div>`}
 function streak(){let n=0;const d=new Date();for(let i=0;i<400;i++){const v=S.days[ymd(d)];if(v&&v[0]>=5)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
 const daysLeft=()=>Math.round((parseD(EXAM)-parseD(today()))/864e5);
 
@@ -1113,7 +1119,7 @@ function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItm
   <button class="ih-b" data-act="smart"><span class="i">🎯</span><b>Luyện thêm</b><small>10 câu, máy chọn</small></button>
   <button class="ih-b" data-act="go" data-to="kho"><span class="i">📚</span><b>Kho luyện tập</b><small>Đề, chủ đề, câu sai (${S.mis.length})</small></button>
  </div>
- ${RW?`<details class="ih-rw"><summary>⭐ ${on?`Hôm nay: luyện 10 câu ${ir}/${RW.round.cap} lượt có sao · thi thử ${it}/${RW.exam.cap}`:"Thưởng luyện thi đã kết thúc"}<span class="ih-i">ⓘ Cách nhận quà</span></summary>${rwCard()}</details>`:""}
+ ${RW?`<details class="ih-rw"><summary>⭐ ${on?`Hôm nay: luyện 10 câu ${ir}/${RW.round.cap} lượt có sao · thi thử ${it}/${RW.exam.cap}${RW.xr?` · 🪙 +${xuSum("r")+xuSum("e")+xuSum("p")} xu`:""}`:"Thưởng luyện thi đã kết thúc"}<span class="ih-i">ⓘ Cách nhận quà</span></summary>${rwCard()}</details>`:""}
  <section class="card ih-tp"><h2>📈 Con đang giỏi dần</h2>${TOPICS.map(t=>{const m=topicM(t.id);return `<button class="ih-tr" data-act="topic" data-t="${t.id}"><span>${t.vi}</span><span class="bar"><i style="width:${m}%"></i></span><b>${m}%</b></button>`}).join("")}</section>
  ${e?`<details class="card ih-sh"><summary>📝 Phiếu lần thi thử gần nhất: <b>${fmtP(e.pts)}/${MAXP} điểm</b></summary>${sheetH()}</details>`:""}
   ${PT?`<div class="hn-ft"><button data-act="scratch">✏️ Giấy nháp</button><button data-act="go" data-to="stats">📊 Tiến độ</button></div>`:""}

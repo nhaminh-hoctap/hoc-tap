@@ -728,8 +728,28 @@ function newPlan(kd){
   if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT)per=Math.min(per,2);
   if(r.newDone) return {done:true,words:[],count:(r.new||[]).length};
   if(r.new&&r.new.length) return {done:false,words:r.new.map(n=>kd.words[n-1])};
-  return {done:false,words:kd.words.slice(L,L+per),light:per<logOf(kd).per};
+  return {done:false,words:nextNew(kd,per),light:per<logOf(kd).per};
 }
+/* 🏅 Từ vựng thi ITMC (bố mẹ yêu cầu 09/12/2026): từ nay đến hết ngày thi 20/12, Anh Phong học TRƯỚC các từ Toán tiếng Anh
+   hay gặp trong đề ITMC (theo thứ tự dưới đây; từ đã học thì bỏ qua). KHÔNG đảo words.json (lịch ôn nhớ theo số thứ tự):
+   chỉ chọn trước khi học từ mới. Từ học trước (có lịch ôn, nằm sau mốc "đã học đến") vẫn là từ đã học: có trong Ôn tập,
+   Luyện thêm, Luyện nghe (knownW); khi mốc "đã học đến" đi tới thì tự bỏ qua (advLearned). Hết 20/12 lại học theo thứ tự cũ. */
+const PRI_W={anhphong:{until:'2026-12-20',w:['digit','number','sum','difference','plus','minus','add','subtract','equal','total','greater','less','than','greatest','smallest','more','fewer','even','odd','tens','ones','hundreds','times','divide','double','half','twice','each','equally','increase','decrease','altogether','remain','perimeter','side','length','width','square','rectangle','triangle','cube','figure','row','column','pattern','sequence','next','between','weigh','heavier','lighter','taller','shorter','kilogram','centimetre','metre','litre','minute','hour','older','younger','dollar','cost','value','calculate','replace','exactly','possible','result','position','clockwise','maximum','minimum','amount','piece','part','group','pair']}};
+const _priN={};
+function priN(kd){if(_priN[kd.id])return _priN[kd.id];const P=PRI_W[kd.id],out=[];
+  if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
+  return _priN[kd.id]=out}
+function aheadW(kd){const L=learned(kd),srs=srsOf(kd);return priN(kd).filter(n=>n>L&&srs[n]).map(n=>kd.words[n-1]).filter(Boolean)}
+function knownW(kd){return kd.words.slice(0,learned(kd)).concat(aheadW(kd))}
+function nextNew(kd,per){const L=learned(kd),srs=srsOf(kd),P=PRI_W[kd.id],out=[];
+  if(P&&today()<=P.until)for(const n of priN(kd)){if(out.length>=per)break;if(n>L&&!srs[n])out.push(kd.words[n-1])}
+  const pr=new Set(priN(kd));
+  for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if(pr.has(w.n)&&srs[w.n])continue;if(!out.includes(w))out.push(w)}
+  return out}
+/* sau khi học: dời mốc "đã học đến" qua các từ vừa học và các từ ITMC đã học trước (liền nhau) */
+function advLearned(kd,ns){const s=new Set(ns),pr=new Set(priN(kd)),srs=srsOf(kd),L0=learned(kd);let L=L0;
+  while(L<kd.words.length){const n=kd.words[L].n;if(s.has(n)||(pr.has(n)&&srs[n]))L++;else break}
+  if(L>L0)setLearned(kd,L)}
 const REVIEW_CAP=20; // mỗi lượt ôn tập 20 từ
 function reviewPlan(kd){
   const t=today(),srs=srsOf(kd),r=recToday(kd),L=learned(kd);
@@ -896,7 +916,7 @@ function renderHome(){
      từ khó nhất được hỏi lại lần 2 cách xa lần 1 (ít từ thì lặp theo vòng, hai lần cùng một từ luôn cách nhau). */
 let PSMART=null; // bài đã chọn sẵn cho lần bấm "Bắt đầu" (khớp với bảng xem trước)
 function smartPick(kd,N){
-  const L=learned(kd),pool=kd.words.slice(0,L);if(!pool.length)return null;
+  const L=learned(kd),pool=knownW(kd);if(!pool.length)return null;
   const srs=srsOf(kd),ps=pstatOf(kd),sp=lstatOf(kd),t=today();
   const ago=d=>d?Math.max(0,dayDiff(d,t)):99;
   const rows=pool.map(w=>{const s=srs[w.n],p=ps[w.n],k=sp[w.n];
@@ -968,7 +988,7 @@ function startSession(kind,items){Object.assign(S,{kind,items,i:0,score:0,wrong:
 
 // ----- Học từ mới -----
 function startNew(extra){
-  const kd=kid();let words=extra?kd.words.slice(learned(kd),learned(kd)+logOf(kd).per):newPlan(kd).words;
+  const kd=kid();let words=extra?nextNew(kd,logOf(kd).per):newPlan(kd).words;
   if(!words.length){toast('Không còn từ mới');return}
   S.newWords=words;S.extra=extra;S.fi=0;S.practiceFlash=false;
   enrich(kd,words).then(()=>{if(!$('flash').classList.contains('hide'))renderFlashExtra()});
@@ -1000,7 +1020,7 @@ $('fNext').onclick=()=>{
   // ghi nhận đã làm quen: tạo lịch ôn (ôn lại sau 1 ngày) + tăng "đã học đến"
   const kd=kid(),srs=srsOf(kd),t=today();
   S.newWords.forEach(w=>{if(!srs[w.n])srs[w.n]={b:0,d:addDays(t,1)}});srsSave(kd,srs);
-  const mx=Math.max(...S.newWords.map(w=>w.n));if(mx>learned(kd))setLearned(kd,mx);
+  advLearned(kd,S.newWords.map(w=>w.n)); // 🏅 09/12/2026: từ ITMC học trước không làm nhảy mốc
   updRec(kd,r=>{r.new=[...new Set([...(r.new||[]),...S.newWords.map(w=>w.n)])]});
   // bước 2: kiểm tra nhanh — mỗi từ 2 câu: nghe→nghĩa, nghĩa→từ (+ tự đọc nếu có micro)
   const items=[];
@@ -1039,7 +1059,7 @@ function reviewType(b,kd,w){
 const EXTRA_N=20;
 function extraPlan(kd){const L=learned(kd),srs=srsOf(kd),t=today();
   const sc=w=>{const x=srs[w.n];if(!x)return 0;return (x.pt===t?100:0)+(x.m?30:0)-(x.l||0)*3+(x.b||0)*5+Math.max(0,Math.min(60,dayDiff(t,x.d)))*0.5};
-  return shuffle(kd.words.slice(0,L)).map(w=>[sc(w),w]).sort((a,b)=>a[0]-b[0]).slice(0,EXTRA_N).map(x=>x[1])}
+  return shuffle(knownW(kd)).map(w=>[sc(w),w]).sort((a,b)=>a[0]-b[0]).slice(0,EXTRA_N).map(x=>x[1])}
 function startExtra(){const kd=kid(),ws=extraPlan(kd),srs=srsOf(kd);if(ws.length<4){toast('Bé cần học thêm vài từ nhé');return}
   enrich(kd,ws);startSession('extra',shuffle(ws).map(w=>({w,t:'auto',b:srs[w.n]?srs[w.n].b:0,ph:'extra'})))}
 function startReview(){
@@ -1613,7 +1633,7 @@ function gapOf(main,young){
 /* chọn 10 từ thông minh (như Luyện thêm): trong tất cả từ đã học, ưu tiên từ nghe còn hay nhầm, chưa nghe lần nào,
    từ hay sai / cần ôn / mới học; bài Dễ trộn thêm 3 từ bé đã nghe tốt để bé tự tin, bài Khó dồn hết vào từ cần luyện */
 function lsPickWords(kd,count,lv){
-  const L=learned(kd),st=lstatOf(kd),srs=srsOf(kd),ps=pstatOf(kd),t=today();const pool=kd.words.slice(0,L);
+  const L=learned(kd),st=lstatOf(kd),srs=srsOf(kd),ps=pstatOf(kd),t=today();const pool=knownW(kd);
   const rows=pool.map(w=>{const r=st[w.n],s=srs[w.n],p=ps[w.n];const heard=r&&(r.lo||r.lb),good=goodEar(r);
     let sc=Math.random()*2;
     if(!heard)sc+=3;else if((r.lb||0)>(r.lo||0))sc+=5;else if(!good)sc+=2;
