@@ -233,13 +233,14 @@ function gradeOf(id){const k=kidInfo(id);const m=k&&/(\d+)/.exec(k.grade||"");re
 const lvOfGrade=g=>g<=2?1:g<=5?2:3;
 const LVN=["","🌱 Nhà thám hiểm nhí","🔎 Nhà khám phá","📜 Nhà sử học trẻ"];
 const LV=lvOfGrade(gradeOf(KID));
+const SMALL=gradeOf(KID)<=3;   // bé nhỏ (lớp 1–3: Hưng, Anh Phong, Mun): câu dễ hơn hẳn các anh chị cấp 2, không hỏi năm/ngày tháng ở câu mức 2–3, không bao giờ có câu mức 3
 const kidName=()=>{const k=kidInfo(KID);return k?k.name:""};
 
 /* ---------- Dữ liệu bài ---------- */
 let D=null,PER=[],LES={};
 function prep(){D=window.LS_DATA;PER=D.periods;LES={};PER.forEach((p,pi)=>{p.i=pi;p.bai.forEach((b,bi)=>{b.p=p;b.i=bi;LES[b.id]=b;(b.hoi||[]).forEach((q,qi)=>{q.id=b.id+":"+qi;q.b=b;if(q.a==null)q.a=0})})})}
 const paras=b=>(b.doan||[]).filter(x=>(x.lv||1)<=LV);
-const qsOf=(b,lv)=>(b.hoi||[]).filter(q=>(q.lv||1)<=lv);
+const qsOf=(b,lv)=>(b.hoi||[]).filter(q=>(q.lv||1)<=lv&&!(SMALL&&(q.lv||1)>1&&hasYr(q)));
 
 /* ---------- Trạng thái và lưu ---------- */
 const KEY="lichsu-v1-"+(KID||"khach");
@@ -399,20 +400,20 @@ function lesView(){const b=LES[V.bid];if(!b)return homeView();const P=paras(b),n
 const LES_N=5,LES_PASS=3;   // câu hỏi nhanh mỗi bài, số câu đúng để xong bài
 const nQ=()=>LV===1?10:12;
 function shuffle(a,seed){a=a.slice();let s=seed||Date.now()%2147483647;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pickQs(pool,n){const ex=shuffle(pool.filter(q=>(q.lv||1)===LV)),lo=shuffle(pool.filter(q=>(q.lv||1)<LV));let L=ex.slice(0,Math.ceil(n*0.6));L=L.concat(lo.slice(0,n-L.length));if(L.length<n)L=L.concat(ex.slice(L.length).filter(q=>L.indexOf(q)<0).slice(0,n-L.length));return shuffle(L).map(q=>{const ord=shuffle(q.o.map((_,i)=>i));return{q,ord}})}
+function pickQs(pool,n){const ex=shuffle(pool.filter(q=>(q.lv||1)===LV)),lo=shuffle(pool.filter(q=>(q.lv||1)<LV));let L=ex.slice(0,Math.ceil(n*(SMALL&&LV>1?0.4:0.6)));   /* lớp 3: chỉ 40% câu mức 2, còn lại câu mức 1 */L=L.concat(lo.slice(0,n-L.length));if(L.length<n)L=L.concat(ex.slice(L.length).filter(q=>L.indexOf(q)<0).slice(0,n-L.length));return shuffle(L).map(q=>{const ord=shuffle(q.o.map((_,i)=>i));return{q,ord}})}
 function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
   if(!pool.length){toast("Bài này chưa có câu hỏi");return}
   V.quiz={kind,id,L:pickQs(pool,n),i:0,ok:0,ans:null};if(kind==="per"){const x=S.p[id]||(S.p[id]={best:0,tier:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;save()}
   go({view:"quiz",busy:true});if(LV===1)sayQ()}
-/* Câu hỏi Đại khảo: lấy câu mức của con và mức trên một bậc (lớp 1–2: mức 1–2; lớp 3 trở lên: mức 2–3), chia đều các giai đoạn,
+/* Câu hỏi Đại khảo: bé nhỏ (lớp 1–3) chỉ lấy câu dễ đúng mức, không câu năm; lớp 4–5 thêm mức trên một bậc; lớp 6–7 mức 2–3; chia đều các giai đoạn,
    thêm khoảng 1/5 câu tự tạo từ các mốc năm: "Sự kiện nào xảy ra sớm nhất?", "Mốc … gắn với sự kiện nào?" */
 const YR=/\d{3,4}|TCN|thế kỉ/i,YQ=/năm nào|năm bao nhiêu|ngày nào|thời gian nào|thứ tự đúng/i,hasYr=q=>YQ.test(q.q)||q.o.some(o=>YR.test(o)); // câu hỏi mốc năm: đáp án là năm/ngày, hoặc hỏi "năm nào"
 let DKB=null;function dkBank(){if(DKB)return DKB;DKB={};const B=window.LS_DK||{};for(const k in B)DKB[k]=(B[k]||[]).map((q,i)=>Object.assign({},q,{id:"dk:"+k+":"+i,a:0,lv:q.lv||1}));return DKB}
 /* Nhóm câu của một bài Đại khảo: câu bài học từng giai đoạn + ngân hàng câu riêng (lichsu-dk.js).
-   Lớp 1–2: hỏi sự kiện (bỏ câu có năm); lớp 3–5: mức 1–2 ngân hàng + mức 2–3 bài học (bỏ câu năm ở mức 3); lớp 6–7: mức 2–3, có câu mốc năm. */
+   Lớp 1–2: chỉ câu mức 1, không câu năm; lớp 3: mức 1–2, không câu năm; lớp 4–5: mức 1–2 ngân hàng + mức 2–3 bài học (bỏ câu năm ở mức 3); lớp 6–7: mức 2–3, có câu mốc năm. */
 function dkPool(c){const B=dkBank(),keys=c.fin?DK.filter(x=>!x.fin).map(x=>x.id):[c.id],G=[];
-  const okL=q=>{const l=q.lv||1;if(LV===1)return l<=2&&!hasYr(q);if(LV===2)return l>=2&&(l<3||!hasYr(q));return l>=2},
-    okB=q=>LV===1?q.lv===1&&!hasYr(q):LV===2?q.lv<=2:q.lv>=2;
+  const okL=q=>{const l=q.lv||1;if(LV===1)return l===1&&!hasYr(q);if(SMALL)return l<=2&&!hasYr(q);if(LV===2)return l>=2&&(l<3||!hasYr(q));return l>=2},
+    okB=q=>LV===1?q.lv===1&&!hasYr(q):SMALL?q.lv<=2&&!hasYr(q):LV===2?q.lv<=2:q.lv>=2;
   dkPers(c).forEach(p=>{let a=[];p.bai.forEach(b=>a=a.concat((b.hoi||[]).filter(okL)));if(a.length)G.push(a)});
   keys.forEach(k=>{const a=(B[k]||[]).filter(okB);if(a.length)G.push(a)});return G}
 function mocQs(c,n){const hi=LV===1?2:3,M=[];dkPers(c).forEach(p=>(p.moc||[]).forEach((m,k)=>{if((m[2]||1)<=hi)M.push({y:m[0],e:m[1],o:p.i*100+k,p})}));
