@@ -303,7 +303,7 @@
     o.mast = mastMiles(kid).length;
     /* 🏅 xu huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026): Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50; ứng dụng Từ vựng tính sẵn (mxu), chỉ huy chương đạt từ ngày bật */
     o.mh = 0; try { var tt = window.BANK && BANK.title && BANK.title(kid); o.mh = Math.max(0, +(tt && tt.mxu) || 0); } catch (e) { }
-    o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.px = pxXu(kid);   /* 🪙 bố mẹ cộng xu + đổi sao lấy xu (10/12/2026) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
+    o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.px = pxXu(kid);   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
     o.xp = o.en * XU.en + o.sub * XU.sub + o.chestXu + o.good * XU.good + (o.goodHard || 0) * XU.hardLs + o.first * XU.first + o.streak * XU.streak + o.week + o.mast * XU.mast + o.mh + o.itmc + o.tn + o.ls + o.px; return o;
   }
   /* 🧮 xu tính nhanh: dòng src 'tn' của BANK; 'tnd<xu>' cộng theo ngày, tối đa BANK.TN.cap/ngày; 'tnm<xu>' mốc một lần (bỏ dòng trùng key) */
@@ -315,7 +315,7 @@
     }); } catch (e) { }
     Object.keys(dd).forEach(function (d) { n += Math.min(cap, dd[d]); }); return n;
   }
-  /* 🪙 xu bố mẹ cộng (src 'px', k 'px<xu>') và xu đổi từ sao (src 'sx', k 'sx<xu>') — BANK.pxAdd / BANK.sxAdd */
+  /* 🪙 xu bố mẹ cộng (src 'px', k 'px<xu>') và xu đổi từ sao (src 'sx', k 'sx<xu>') — BANK.pxAdd; 'sx' chỉ còn dòng cũ (đổi sao đã bỏ ở bản 0112), vẫn tính để xu đã có không đổi */
   function pxXu(kid, day) {
     var n = 0;
     try { BANK.extList(kid).forEach(function (e) { var m = e && (e.src === 'px' || e.src === 'sx') && /^(?:px|sx)(\d+)$/.exec(e.k || ''); if (!m) return; if (day && ymdOf(e.t) !== day) return; n += +m[1]; }); } catch (e) { }

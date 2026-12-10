@@ -51,7 +51,7 @@
 @keyframes cFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 @keyframes cConf{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--r));opacity:0}}
 .nt-pinfo{background:#FEF2F2;border:2px solid #FCA5A5;border-radius:18px;padding:12px 16px;margin:0 0 12px;font-size:17px}.nt-pinfo.ok{background:#F0FDF4;border-color:#86EFAC}
-.nt-sxb{flex:none;min-height:44px;border-radius:14px;border:2px solid #FACC15;background:#fff;font-size:15px;font-weight:800;padding:0 10px;touch-action:manipulation;cursor:pointer}.nt-sxb.hide{display:none}.sx-st{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}.sx-st button{width:52px;height:52px;border-radius:14px;border:2px solid #E2E8F0;background:#F8FAFC;font-size:26px;font-weight:800;touch-action:manipulation}.sx-st b{font-size:30px;min-width:56px;text-align:center}.sx-q{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.sx-q button{min-height:44px;border-radius:12px;border:2px solid #E2E8F0;background:#fff;font-size:16px;font-weight:700;padding:0 12px}.nt-xu{flex:none;display:flex;align-items:center;gap:6px;background:#FEF9C3;border:2px solid #FACC15;border-radius:16px;padding:6px 12px;font-size:22px;font-weight:900;box-shadow:0 3px 0 #FACC15}.nt-xu small{font-size:13px;color:#854D0E}
+.nt-xu{flex:none;display:flex;align-items:center;gap:6px;background:#FEF9C3;border:2px solid #FACC15;border-radius:16px;padding:6px 12px;font-size:22px;font-weight:900;box-shadow:0 3px 0 #FACC15}.nt-xu small{font-size:13px;color:#854D0E}
 .nt-lv{font-weight:700;color:var(--mut);font-size:15px}
 .nt-bar{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;font-weight:800;font-size:16px}
 .nt-bar .tr{height:16px;border-radius:99px;background:#F1F5F9;overflow:hidden;border:2px solid var(--line)}
@@ -541,7 +541,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div class="nt-top">
       <div class="nt-scene" id="ntScene"></div>
       <div class="card nt-info" style="margin-top:0">
-        <div class="nt-hd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="nt-name" id="ntName"></div><div class="nt-lv" id="ntLv"></div></div><div style="display:flex;gap:8px;align-items:center"><button class="nt-mute" id="ntMute" title="Bật/tắt âm thanh">🔊</button><button class="nt-sxb hide" id="ntSx" title="Đổi sao lấy xu">⭐→🪙</button><div class="nt-xu">🪙 <b id="ntXu">0</b><small>xu</small></div></div></div>
+        <div class="nt-hd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="nt-name" id="ntName"></div><div class="nt-lv" id="ntLv"></div></div><div style="display:flex;gap:8px;align-items:center"><button class="nt-mute" id="ntMute" title="Bật/tắt âm thanh">🔊</button><div class="nt-xu">🪙 <b id="ntXu">0</b><small>xu</small></div></div></div>
         <div class="nt-bar"><span>⚡ Năng lượng</span><span class="tr"><i id="ntFull" style="background:#F59E0B"></i></span><span id="ntFullN"></span></div>
         <div class="nt-bar"><span>💖 Vui vẻ</span><span class="tr"><i id="ntHap" style="background:#EC4899"></i></span><span id="ntHapN"></span></div>
         <div class="nt-stats" id="ntStats"></div>
@@ -856,14 +856,13 @@ function render(){
   $('ntRen').onclick=function(){askName(false)};muteBtn();
   $('ntVisitBtn').innerHTML=FRIENDS.length>1?'🏠 Thăm thú của các bạn':'🏠 Thăm thú của '+esc(otherName());
   $('ntXu').textContent=xu;
-  var sxb=$('ntSx');if(sxb)sxb.classList.toggle('hide',!sxOk());
   refreshBars();
   $('ntCntN').textContent='còn '+S.inv.n;$('ntBuyP').textContent=foodPrice()+' 🪙';
   $('ntEatN').disabled=S.inv.n<=0;$('ntBuyN').disabled=xu<foodPrice();var aw=awOf(p.xp);
   $('ntGrow').innerHTML=(p.next?'🌱 Cho thú ăn để thú lớn: mỗi phần ăn <b>+'+CFG.growN+'</b> điểm lớn (mua '+foodPrice()+' 🪙 một phần'+(p.i>=CFG.fromN7?', thú lớn rồi nên ăn khỏe hơn':'')+'). Còn <b>'+(p.next[0]-p.xp)+' điểm</b> nữa là thành <b>'+esc(p.next[2])+'</b>.':
     aw.next?'✨ Thú đã lớn hết cỡ và đang <b>Thức tỉnh</b>'+(aw.s?' '+awStars(aw.s)+' '+AWK.nm[aw.s]:'')+'. Cho ăn tiếp (mỗi phần <b>+'+CFG.growN+'</b>, '+foodPrice()+' 🪙): còn <b>'+(aw.next-p.xp)+' điểm</b> nữa lên <b>★'+(aw.s+1)+' '+AWK.nm[aw.s+1]+'</b>.':
     '🌈 Thú đã <b>Thức tỉnh ★5 Thần thoại</b>, mạnh nhất rồi. Con giỏi quá!')+'<div class="aw-road">'+[1,2,3,4,5].map(function(k){return '<span class="'+(k<=aw.s?'on':'')+'" style="--c:'+AWK.col[k]+'">★'+k+'<small>'+AWK.nm[k]+'</small></span>'}).join('')+'</div>';
-  $('ntFood').innerHTML='<div class="mu">Con đang có <b>'+xu+' 🪙</b>. '+(sxOk()?'🔄 Đổi sao lấy xu: <b>1 ⭐ = '+(B.SX||3)+' 🪙</b> (nút ⭐→🪙 cạnh số xu) · ':'')+'Xong tiếng Anh trong ngày <b>+15</b> · đạt mục tiêu '+(KID==='anhphong'?'Toán/Tiếng Việt':KID==='thanhnghi'?'Toán/Ngữ văn':'môn chính (tạm tính: đủ 4 việc tiếng Anh)')+' <b>+10</b> · mở rương báu <b>+5 đến +10</b> (ngẫu nhiên) · mỗi bài làm tốt <b>+2</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài môn khác), lần đầu làm tốt một bài thêm <b>+2</b> · học liền 7 ngày <b>+20</b> · '+(window.BANK&&BANK.TN&&BANK.TN.kids.indexOf(KID)>=0?'🧮 tính nhanh: làm tốt <b>+2</b>, rất tốt <b>+4</b>, phá kỉ lục <b>+2</b> (tối đa 10/ngày), thuộc chắc một bảng nhân hoặc chia <b>+10</b>, đủ 8 bảng <b>+30</b>, vượt một mức'+(KID!=='anhphong'&&KID!=='hung'?' / chặng':'')+' <b>+10</b> · ':'')+'thuộc chắc thêm 50 từ tiếng Anh <b>+150</b>'+(KID==='anhphong'?' (từ từ thứ 401 trở đi)':KID==='thanhnghi'?' (từ từ thứ 601 trở đi)':'')+' · xếp hạng tuần hạng 1 đến 6 <b>+50/+40/+30/+20/+20/+20</b> · ở ⚔️ Đấu trường thắng thú của bạn <b>+2</b> (thú cấp cao hơn con: <b>+3</b>; kém con từ 10 Lv: <b>+1</b>; thua bạn hơn con từ 10 Lv vẫn <b>+1</b>; mỗi ngày tối đa 2 trận có xu với cùng một bạn), thắng quái <b>+1</b> · tiến bộ nhất tuần <b>+30</b> · cả nhóm đạt mục tiêu tuần <b>+10</b>.</div>';
+  $('ntFood').innerHTML='<div class="mu">Con đang có <b>'+xu+' 🪙</b>. Xong tiếng Anh trong ngày <b>+15</b> · đạt mục tiêu '+(KID==='anhphong'?'Toán/Tiếng Việt':KID==='thanhnghi'?'Toán/Ngữ văn':'môn chính (tạm tính: đủ 4 việc tiếng Anh)')+' <b>+10</b> · mở rương báu <b>+5 đến +10</b> (ngẫu nhiên) · mỗi bài làm tốt <b>+2</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài môn khác), lần đầu làm tốt một bài thêm <b>+2</b> · học liền 7 ngày <b>+20</b> · '+(window.BANK&&BANK.TN&&BANK.TN.kids.indexOf(KID)>=0?'🧮 tính nhanh: làm tốt <b>+2</b>, rất tốt <b>+4</b>, phá kỉ lục <b>+2</b> (tối đa 10/ngày), thuộc chắc một bảng nhân hoặc chia <b>+10</b>, đủ 8 bảng <b>+30</b>, vượt một mức'+(KID!=='anhphong'&&KID!=='hung'?' / chặng':'')+' <b>+10</b> · ':'')+'thuộc chắc thêm 50 từ tiếng Anh <b>+150</b>'+(KID==='anhphong'?' (từ từ thứ 401 trở đi)':KID==='thanhnghi'?' (từ từ thứ 601 trở đi)':'')+' · xếp hạng tuần hạng 1 đến 6 <b>+50/+40/+30/+20/+20/+20</b> · ở ⚔️ Đấu trường thắng thú của bạn <b>+2</b> (thú cấp cao hơn con: <b>+3</b>; kém con từ 10 Lv: <b>+1</b>; thua bạn hơn con từ 10 Lv vẫn <b>+1</b>; mỗi ngày tối đa 2 trận có xu với cùng một bạn), thắng quái <b>+1</b> · tiến bộ nhất tuần <b>+30</b> · cả nhóm đạt mục tiêu tuần <b>+10</b>.</div>';
   $('ntBuyN').onclick=function(){buyXu('n')};
   $('ntPlay').innerHTML=missionDone()?'🎮 Chơi cùng thú <small>còn '+playsLeft()+'</small>':'🔒 Học xong mới chơi';
   tdBtn();pdBtn();
@@ -932,24 +931,6 @@ function buyXu(k){k='n';var price=foodPrice();
   S.xuSpent+=price;S.inv[k]=(S.inv[k]||0)+1;nk('mua','Mua 1 phần ăn (−'+price+' 🪙)');save();snd('buy');render();say('Có thêm 1 phần ăn rồi! Cho tớ ăn nhé 🥰')}
 /* bảng báo quà phụ (mảnh rèn…): chờ bảng đang mở (rương quà, bảng khác) đóng hết rồi mới hiện, lần lượt từng bảng (sửa 08/12/2026: không còn chồng nhau) */
 var DLQ=[],DLT=0;
-/* 🔄 đổi sao lấy xu (bố mẹ chốt 10/12/2026): chỉ Anh Phong, Thanh Nghị; 1 ⭐ = BANK.SX 🪙; bố mẹ tắt được ở Quản lý đấu thú (ADM.sx) */
-function sxOk(){return !!(B&&B.sxAdd&&B.fam&&B.fam(KID)&&(KID==='anhphong'||KID==='thanhnghi')&&!(ADM&&ADM.sx===false))}
-function sxDlg(){if(!sxOk())return;var r=B.SX||3,st=B.vocabBal(KID)!=null?B.total(KID):null;
-  if(st==null){dlg('Sổ sao đang tải, con đợi một chút rồi thử lại nhé! ⏳',[['Đồng ý',null,'ok']]);return}
-  if(st<1){dlg('Con chưa có ⭐ sao để đổi. Học thêm để có sao nhé! 💪',[['Đồng ý',null,'ok']]);return}
-  var n=Math.min(st,5),w=document.createElement('div');w.className='nt-dlg';
-  var upd=function(){w.querySelector('[data-v]').textContent=n;w.querySelector('[data-x]').textContent=n*r};
-  w.innerHTML='<div><h3 style="margin:0 0 6px">🔄 Đổi sao lấy xu</h3><p style="margin:0">Con đang có <b>'+st+' ⭐</b>. Mỗi 1 ⭐ đổi được <b>'+r+' 🪙</b>.</p>'+
-    '<div class="sx-st"><button data-d="-1">−</button><b data-v></b><span>⭐</span><button data-d="1">+</button></div><div class="sx-q">'+[1,5,10].filter(function(x){return x<=st}).map(function(x){return '<button data-q="'+x+'">'+x+' ⭐</button>'}).join('')+'<button data-q="'+st+'">Tất cả</button></div>'+
-    '<p style="margin:12px 0 0;font-size:20px">Con nhận <b data-x></b> 🪙 xu</p><p style="margin:4px 0 0;font-size:14px;color:#64748B">Sao đã đổi thì không đổi lại được nhé.</p>'+
-    '<div class="row2"><button class="nt-btn" data-c="0">Để sau</button><button class="nt-btn ok" data-c="1">Đổi ngay</button></div></div>';
-  document.body.appendChild(w);upd();
-  w.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){n=Math.max(1,Math.min(st,n+(+b.dataset.d)));upd()}});
-  w.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){n=+b.dataset.q;upd()}});
-  w.querySelector('[data-c="0"]').onclick=function(){w.remove()};
-  w.querySelector('[data-c="1"]').onclick=function(){w.remove();var e=B.sxAdd(KID,n,'con tự đổi trong Nuôi thú');
-    if(!e){dlg('Chưa đổi được, con thử lại nhé!',[['Đồng ý',null,'ok']]);return}
-    snd('buy');render();say('Có thêm '+n*r+' xu rồi! Cảm ơn con nhé 🥰')}}
 function dlgLater(html,btns){DLQ.push([html,btns]);if(!DLT)DLT=setTimeout(dlgNext,900)}
 function dlgNext(){DLT=0;if(!DLQ.length)return;if(document.querySelector('.nt-dlg')){DLT=setTimeout(dlgNext,400);return}var x=DLQ.shift();dlg(x[0],x[1]);if(DLQ.length)DLT=setTimeout(dlgNext,400)}
 function dlg(html,btns){var w=document.createElement('div');w.className='nt-dlg';w.innerHTML='<div>'+html+'<div class="row2">'+btns.map(function(b,i){return '<button class="nt-btn '+(b[2]||'')+'" data-i="'+i+'">'+b[0]+'</button>'}).join('')+'</div></div>';
@@ -2496,7 +2477,7 @@ $('ntEatN').onclick=function(){eat('n')};
 $('ntPlay').onclick=function(){renderGames();show('ntGames')};
 $('ntDecoBtn').onclick=function(){renderDeco();show('ntDeco')};
 $('ntVisitBtn').onclick=function(){snd('tap');show('ntVisit');renderVisit()};
-$('ntSx').onclick=sxDlg;$('ntMute').onclick=function(){MUTE=!MUTE;lsSet('nt_mute',MUTE);muteBtn();if(!MUTE)snd('tap')};
+$('ntMute').onclick=function(){MUTE=!MUTE;lsSet('nt_mute',MUTE);muteBtn();if(!MUTE)snd('tap')};
 $('ntG1Go').onclick=startG1;$('ntG2Go').onclick=startG2;$('ntG3Go').onclick=startG3;$('ntG4Go').onclick=startG4;$('ntG5Go').onclick=startG5;
 document.querySelectorAll('#nt [data-back]').forEach(function(b){b.onclick=function(){if(!$('ntPD').classList.contains('hide')){var inP=!$('pdPlay').classList.contains('hide'),gp=inP?function(){renderPD()}:render;if(!pdQuit(gp))gp();return}if(!$('ntTD').classList.contains('hide')){var inG=!$('tdPlay').classList.contains('hide'),go=inG?function(){renderTD()}:render;if(!tdQuit(go))go();return}if(!$('ntBattle').classList.contains('hide')&&LV){if(BT&&BT.live&&!BT.over){liveQuit();return}if(!BT||!BT.live){if(LV.foV==null&&LV.ref)LV.ref.update({st:'huy'}).catch(function(){})}stopBattle();toChat();return}if(!$('ntBattle').classList.contains('hide')){stopBattle();renderArena();show('ntArena');return}var inGame=['ntG1','ntG2','ntG3','ntG4','ntG5'].some(function(x){return !$(x).classList.contains('hide')});stopGames();if(inGame){renderGames();show('ntGames')}else render()}});
 window.addEventListener('resize',function(){});
