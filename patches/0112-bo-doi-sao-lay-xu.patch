@@ -1,0 +1,199 @@
+diff --git a/bank.js b/bank.js
+index 8421690..76002d5 100644
+--- a/bank.js
++++ b/bank.js
+@@ -33,6 +33,5 @@
+   };
+   /* 🪙 bố mẹ chốt 10/12/2026: Góc bố mẹ → Quản lý đấu thú cộng xu cho các bé (dòng src 'px', v = 0, k 'px<xu>');
+-     Anh Phong, Thanh Nghị đổi sao lấy xu, 1 sao = SX xu (dòng src 'sx', v = −số sao, k 'sx<xu>'). Xu tính trong thidua.js (pxXu) */
+-  var SX = 3;
++     Đổi sao lấy xu (src 'sx', 1 sao = 3 xu) ĐÃ BỎ ở bản 0112 (bố mẹ yêu cầu 10/12/2026): không còn nút đổi; các dòng 'sx' cũ vẫn giữ để sao, xu đã có không đổi. Xu tính trong thidua.js (pxXu) */
+   /* 🏅 Luyện thi Toán ITMC của Anh Phong (itmc.html, bố mẹ chốt 06/12/2026, "mức vừa"): luật riêng, KHÔNG tính vào giới hạn
+      hằng ngày của Toán / Tiếng Việt; xu tính trong thidua.js (xpParts) theo xu[k]. Thưởng đến hết ngày thi end, sau đó vẫn luyện nhưng không thưởng.
+@@ -105,5 +104,5 @@
+   var listeners = [], PIN = null;
+   var B = {
+-    KIDS: KIDS, SRC: SRC, SX: SX, RULES: RULES, ITMC: ITMC, TN: TN, ymd: ymd, stepStars: stepStars,
++    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, ymd: ymd, stepStars: stepStars,
+     db: null, state: 'loading', pinSet: false,
+     pin: function () { return PIN; },
+@@ -147,6 +146,4 @@
+     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */
+     pxAdd: function (kid, n, note) { n = Math.round(+n || 0); if (!(n > 0) || n > 1000) return null; return B.add(kid, { v: 0, r: '🎁 Bố mẹ thưởng ' + n + ' xu' + (note ? ': ' + note : ''), src: 'px', k: 'px' + n }); },
+-    /* 🔄 đổi n sao lấy n × SX xu: chỉ bé có sao, không đổi quá số sao đang có */
+-    sxAdd: function (kid, n, who) { n = Math.round(+n || 0); if (!B.fam(kid) || !(n > 0) || n > B.total(kid)) return null; return B.add(kid, { v: -n, r: '🔄 Đổi ' + n + ' sao lấy ' + n * SX + ' xu' + (who ? ' (' + who + ')' : ''), src: 'sx', k: 'sx' + n * SX }); },
+     void: function (kid, id) {
+       var e = cache[kid] && cache[kid][id]; if (!e) return false;
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index a76023e..467b179 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 10/12 | 0112 | Bố mẹ yêu cầu **bỏ hẳn đổi sao lấy xu**: xoá nút ⭐→🪙 trong 🐾 Nuôi thú, ô "Đổi hộ con" ở thẻ từng bạn và công tắc "Cho … tự đổi sao lấy xu" ở Quản lý đấu thú (bỏ `BANK.sxAdd`, `BANK.SX`, `ADM.sx`). **Giữ** 🪙 bố mẹ thêm xu. Các lần đã đổi trước đó vẫn giữ nguyên (dòng sổ `sx` vẫn tính trong `pxXu`), sao và xu của các con không đổi. |
+ | 10/12 | 0111 | Bố mẹ báo trang hay giật, đứng hình: **mở trang, về Trang chính, vào môn ngay từ bản đã lưu** (trước đây chờ mạng 3–5 giây mỗi lần; bản mới vẫn tự tải ngầm); **🏰 Thủ thành** vẽ sẵn nền bản đồ một lần (mượt gấp ~2,7 lần khi thử); **✈️ Phi đội thú** phóng sẵn ảnh nền trời (mượt gấp ~1,8 lần); một khung hình lỗi không làm đứng cả trận; bảng số trong trận chỉ ghi lại khi đổi; bỏ hiệu ứng mờ sau thanh trên cùng; nút "sửa nghĩa" và ô "Tôi chắc chắn" to hơn. Không đổi sao, xu, dữ liệu. |
+ | 10/12 | 0110 | Góc bố mẹ → ⚔️ Quản lý đấu thú: **🪙 thêm xu** cho từng bạn (+5/+10/+20 hoặc số tự nhập); **🔄 đổi sao lấy xu** cho Anh Phong, Thanh Nghị, **1 ⭐ = 3 🪙** (bố mẹ chốt): bố mẹ đổi hộ ở thẻ từng bạn, hoặc con tự đổi trong 🐾 Nuôi thú bằng nút ⭐→🪙 cạnh số xu (bố mẹ tắt được ở Cài đặt chung). Ghi thành dòng sổ BANK (src `px` v 0 / src `sx` v −sao), xu tính trong thidua.js `pxXu`. Không đổi quá số sao đang có. |
+diff --git a/docs/SUA-NOI-DUNG.md b/docs/SUA-NOI-DUNG.md
+index ef549d1..d93f4e0 100644
+--- a/docs/SUA-NOI-DUNG.md
++++ b/docs/SUA-NOI-DUNG.md
+@@ -121,5 +121,5 @@ Bố mẹ chốt 20/11/2026 (số ở `CFG` đầu khối script):
+ - **🔒 Khoá Nuôi thú (chốt 02/12/2026)**: chưa xong 4 việc tiếng Anh hôm nay (học từ mới, ôn, 2 luyện thêm, 1 luyện nghe) thì cả Nuôi thú hiện màn khoá (không cho ăn, chơi, đấu, Thủ thành, mở rương). Toán, Tiếng Việt / Ngữ văn không bắt buộc.
+ - **Trò chơi**: chỉ mở khi xong 4 việc tiếng Anh hôm nay (từ 02/12/2026; trước đó cần xong cả Nhiệm vụ hôm nay); tổng **3 lượt/ngày** (bố mẹ chốt 10/12/2026, trước là 5) cho cả 5 trò (Hứng sao, Thú trốn ở đâu, Bắn bóng màu, Lật hình ghép đôi, Đào vàng); **chỉ tính lượt khi chơi hết ván** (thoát giữa chừng không mất lượt). Đào vàng: Anh Phong 50 giây, móc lắc chậm hơn; Thanh Nghị 45 giây; vàng to 50, vừa 25, nhỏ 10, kim cương 100, túi bí mật 20–80, đá 2–5 điểm (đá nặng kéo chậm). Bắn bóng: Anh Phong 4 màu, có vòng chỉ chỗ bóng dính, bóng cầu vồng mỗi 5 lượt; Thanh Nghị 5 màu, cầu vồng mỗi 9 lượt. Chơi chỉ làm thú vui.
+-- **🪙 Bố mẹ thêm xu, 🔄 đổi sao lấy xu** (bản 0110, 10/12/2026): Góc bố mẹ → Quản lý đấu thú, thẻ từng bạn: thêm xu (cả 6 bạn). Anh Phong, Thanh Nghị đổi **1 ⭐ = 3 🪙** (`BANK.SX`), không đổi quá số sao đang có; con tự đổi trong Nuôi thú (nút ⭐→🪙) nếu bố mẹ để bật "Cho … tự đổi sao lấy xu" (`ADM.sx`). Sao đổi rồi không hoàn lại (bố mẹ hủy dòng sổ nếu cần).
++- **🪙 Bố mẹ thêm xu** (bản 0110, 10/12/2026): Góc bố mẹ → Quản lý đấu thú, thẻ từng bạn: thêm xu (cả 6 bạn; +5/+10/+20 hoặc tự nhập, tối đa 1000), dòng sổ src `px`. **🔄 Đổi sao lấy xu đã bỏ hẳn** (bản 0112, 10/12/2026, bố mẹ yêu cầu): không còn nút đổi ở đâu; các lần đổi trước đó (src `sx`) vẫn giữ, sao và xu đã có không đổi.
+ - **🏰 Thủ thành 20 cửa ải** (bản 0109, 10/12/2026, thay hẳn Thủ thành 3 bản đồ cũ): 20 cửa, 4 vùng, mỗi cửa 3 sao theo ❤️ còn giữ (thắng ★, còn từ 5 ★★, còn từ 9 ★★★); xu lần đầu đạt mỗi mức sao ★ 2, ★★ 4, ★★★ 8, cửa đã 3 sao đánh lại được 3 sao +3; trùm nhỏ rơi đồ 15%, trùm lớn 25% (cửa đã thắng chỉ Thường–Hiếm); rương lần đầu 3 sao cửa 5/10/15/20; **2 lượt/ngày**, học xong tiếng Anh mới chơi. Chi tiết con số ở `TDC` trong `nuoithu.html`.
+ - **✈️ Phi đội thú** (bản 0109, 10/12/2026): trò bắn quái trên trời, thú tự bắn, bé kéo ngón tay để né. 20 cửa, 4 vùng trời, 5 tim; thắng ★, còn từ 3 tim ★★, không mất tim ★★★; xu như Thủ thành (2/4/8 lần đầu, đánh lại 3 sao +3); tuyệt chiêu hỏi 1 từ tiếng Anh; **2 lượt/ngày tính riêng**; đồ trùm rơi (1 món/ngày) và mảnh rèn (+1 khi thắng không mất tim, 1 lần/ngày) tính chung giới hạn ngày với Thủ thành. Con số ở `PDC`, ảnh `img/pd/`.
+diff --git a/index.html b/index.html
+index 7e43d9a..6e8d20f 100644
+--- a/index.html
++++ b/index.html
+@@ -231,8 +231,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=113"></script>
+-<script src="bank.js?v=113"></script>
+-<script src="thidua.js?v=113"></script>
+-<script src="monhoc.js?v=113"></script>
++<script src="claude-shim.js?v=114"></script>
++<script src="bank.js?v=114"></script>
++<script src="thidua.js?v=114"></script>
++<script src="monhoc.js?v=114"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -892,5 +892,4 @@ function renderArAdm(){var TD=window.THIDUA,A=ADM||ADM_DEF,t=admToday(),box=$('p
+     '<div class="ar-row"><span><b>⚡ Năng lượng mỗi ngày</b><small>Mỗi trận (đấu với bạn hay với quái) dùng 1 năng lượng, sáng hôm sau đầy lại. Bố mẹ chốt: 5</small></span><span class="ar-step"><button data-st="-1">−</button><b id="arPer">'+(+A.perDay||5)+'</b><button data-st="1">+</button></span></div>'+
+     '<label class="ar-row"><span><b>Cho đấu với thú của các bạn</b><small>Tắt thì chỉ còn đấu luyện tập với quái</small></span><input type="checkbox" class="ar-sw" id="arSib"'+(A.sib!==false?' checked':'')+'></label>'+
+-    '<label class="ar-row"><span><b>🔄 Cho Anh Phong, Thanh Nghị tự đổi sao lấy xu</b><small>Trong 🐾 Nuôi thú, 1 ⭐ = '+(BANK.SX||3)+' 🪙. Tắt thì chỉ bố mẹ đổi hộ ở thẻ từng bạn bên dưới</small></span><input type="checkbox" class="ar-sw" id="arSx"'+(A.sx!==false?' checked':'')+'></label>'+
+     '<div class="ar-row"><span><b>⏳ Thời gian thêm trong Nuôi thú</b><small>Khi thú hết ⚡ năng lượng và con đã chơi hết lượt trò chơi, con chỉ được ở thêm chừng này phút rồi Nuôi thú tự đóng đến hôm sau. Bố mẹ chốt: 15 phút</small></span><span class="ar-step"><button data-xt="-5">−</button><b id="arXt">'+(A.xtMin!=null?+A.xtMin:15)+'</b><small>phút</small><button data-xt="5">+</button></span></div>'+
+     '<div class="ar-row"><span><b>Giờ mở đấu trường</b><small>Để trống là mở cả ngày (vẫn cần xong Nhiệm vụ hôm nay)</small></span><span class="ar-time"><input type="time" id="arFrom" value="'+esc(A.from||'')+'"> đến <input type="time" id="arTo" value="'+esc(A.to||'')+'"><button class="ghost" id="arClr">Cả ngày</button></span></div>'+
+@@ -920,23 +919,19 @@ function renderArAdm(){var TD=window.THIDUA,A=ADM||ADM_DEF,t=admToday(),box=$('p
+   $('arClr').onclick=function(){$('arFrom').value='';$('arTo').value=''};
+   $('arSave').onclick=function(){var f=$('arFrom').value,to=$('arTo').value;if((f&&!to)||(!f&&to)||(f&&to&&f>=to)){var m=$('arMsg');m.className='ar-msg err';m.textContent='⚠️ Giờ mở chưa đúng: cần cả giờ bắt đầu và giờ kết thúc, giờ bắt đầu sớm hơn.';window.scrollTo(0,0);return}
+-    ADM.on=$('arOn').checked;ADM.msg=$('arMsgIn').value.trim();ADM.perDay=per;ADM.sib=$('arSib').checked;ADM.from=f;ADM.to=to;ADM.xtMin=xt;ADM.sx=$('arSx').checked;admSave('Đã lưu cài đặt').then(function(){renderArAdm();window.scrollTo(0,0)})};
++    ADM.on=$('arOn').checked;ADM.msg=$('arMsgIn').value.trim();ADM.perDay=per;ADM.sib=$('arSib').checked;ADM.from=f;ADM.to=to;ADM.xtMin=xt;admSave('Đã lưu cài đặt').then(function(){renderArAdm();window.scrollTo(0,0)})};
+   box.querySelectorAll('[data-kon]').forEach(function(c){c.onchange=function(){var id=c.dataset.kon;ADM.kids[id]=ADM.kids[id]||{};ADM.kids[id].on=c.checked;admSave((c.checked?'Đã mở':'Đã tạm đóng')+' đấu trường của '+nm(id)).then(renderArAdm)}});
+   bindBuff(box,nm);bindXu(box,nm);
+   box.querySelectorAll('[data-bon]').forEach(function(b){b.onclick=function(){var id=b.dataset.bon,n=+b.dataset.n;ADM.kids[id]=ADM.kids[id]||{};var bo=ADM.kids[id].bonus=ADM.kids[id].bonus||{};bo[t]=n?(+bo[t]||0)+n:0;if(!bo[t])delete bo[t];
+     admSave(n?'Đã thêm '+n+' ⚡ năng lượng hôm nay cho '+nm(id):'Đã bỏ lượt thêm của '+nm(id)).then(renderArAdm)}})}
+-/* ---------- 🪙 bố mẹ cộng xu, 🔄 đổi sao lấy xu (bố mẹ chốt 10/12/2026: 1 ⭐ = BANK.SX 🪙; ghi dòng vào sổ BANK, Nuôi thú tự cộng) ---------- */
++/* ---------- 🪙 bố mẹ cộng xu (bố mẹ chốt 10/12/2026; ghi dòng vào sổ BANK, Nuôi thú tự cộng). Đổi sao lấy xu đã bỏ ở bản 0112 ---------- */
+ function xuHave(id,o){var TD=window.THIDUA;if(!o||o.xu0==null||!TD||!TD.xu)return null;return Math.max(0,TD.xu(id)-(+o.xu0||0)-(+o.xuSpent||0)+(+o.xuWin||0))}
+-function xuBoxHtml(k,o){var have=xuHave(k.id,o),fam=BANK.fam(k.id),st=fam&&BANK.vocabBal(k.id)!=null?BANK.total(k.id):null;
++function xuBoxHtml(k,o){var have=xuHave(k.id,o);
+   return '<div class="ar-xu"><div class="ar-xr"><b>🪙 Thêm xu cho '+esc(k.name)+(have!=null?' <small>(đang có '+have+' xu)</small>':'')+'</b>'+[5,10,20].map(function(n){return '<button class="ghost" data-px="'+k.id+'" data-n="'+n+'">+'+n+'</button>'}).join('')+
+     '<input type="number" inputmode="numeric" min="1" max="1000" placeholder="Số xu" data-pxn="'+k.id+'"><button class="ghost" data-px="'+k.id+'" data-n="0">Thêm</button></div>'+
+-    (fam?'<div class="ar-xr"><b>🔄 Đổi sao lấy xu <small>(1 ⭐ = '+BANK.SX+' 🪙'+(st!=null?' · đang có '+st+' ⭐':'')+')</small></b><input type="number" inputmode="numeric" min="1" placeholder="Số sao" data-sxn="'+k.id+'"><button class="ghost" data-sx="'+k.id+'">Đổi hộ con</button></div>':'')+'</div>'}
++    '</div>'}
+ function bindXu(box,nm){var done=function(m){AR_MSG=['ok',m];renderArAdm();window.scrollTo(0,0)},err=function(m){var x=$('arMsg');x.className='ar-msg err';x.textContent='⚠️ '+m;window.scrollTo(0,0)};
+   box.querySelectorAll('[data-px]').forEach(function(b){b.onclick=function(){var id=b.dataset.px,n=+b.dataset.n||Math.round(+(box.querySelector('[data-pxn="'+id+'"]')||{}).value||0);
+     if(!(n>0&&n<=1000)){err('Nhập số xu từ 1 đến 1000 nhé.');return}if(!confirm('Thêm '+n+' xu cho '+nm(id)+'?'))return;
+-    if(!BANK.pxAdd(id,n)){err('Chưa ghi được, thử lại sau khi trang tải xong nhé.');return}done('Đã thêm '+n+' 🪙 xu cho '+nm(id)+'. Con mở 🐾 Nuôi thú là thấy.')}});
+-  box.querySelectorAll('[data-sx]').forEach(function(b){b.onclick=function(){var id=b.dataset.sx,n=Math.round(+(box.querySelector('[data-sxn="'+id+'"]')||{}).value||0),st=BANK.vocabBal(id)!=null?BANK.total(id):null;
+-    if(!(n>0)){err('Nhập số sao muốn đổi nhé.');return}if(st==null){err('Sao của '+nm(id)+' chưa tải xong, đợi một chút rồi thử lại.');return}if(n>st){err(nm(id)+' chỉ đang có '+st+' ⭐.');return}
+-    if(!confirm('Đổi '+n+' ⭐ của '+nm(id)+' lấy '+n*BANK.SX+' 🪙 xu?'))return;
+-    if(!BANK.sxAdd(id,n,'bố mẹ đổi hộ')){err('Chưa đổi được, thử lại nhé.');return}done('Đã đổi '+n+' ⭐ lấy '+n*BANK.SX+' 🪙 cho '+nm(id)+'.')}})}
++    if(!BANK.pxAdd(id,n)){err('Chưa ghi được, thử lại sau khi trang tải xong nhé.');return}done('Đã thêm '+n+' 🪙 xu cho '+nm(id)+'. Con mở 🐾 Nuôi thú là thấy.')}});}
+ /* ---------- 🎒 Theo dõi nhặt đồ + 🎁 cân bằng đồ bí mật (buff rương kế tiếp; trang Nuôi thú đọc ADM.buff[bé], các con không thấy khác) ---------- */
+ var GR_N={vk:'⚔️ Vũ khí',gi:'🛡️ Áo giáp',gy:'👟 Giày',bu:'🔮 Bùa'},LOI_N={cong:'🔥 Cuồng công',bao:'⚡ Bạo kích',trau:'🪨 Trâu bò',toc:'🌪️ Tốc độ',hoi:'💚 Hồi phục'},RAR_N=['Thường','Hiếm','Sử thi','Huyền thoại'],RAR_C=['#64748B','#2563EB','#9333EA','#D97706'],RAR_W=[1,2,4,8];
+@@ -1061,5 +1056,5 @@ function renderParent(){if(!PARENT)return;
+     R('p-itmc','🏅','Luyện thi ITMC · Anh Phong','Kết quả thi thử, tiến độ 7 chủ đề, lộ trình đến 20/12')+
+     R('p-lichsu','📜','Lịch sử Việt Nam','Tiến độ, huy chương, xu và rương của cả 6 bạn');
+-  $('pParMgList').innerHTML=R('p-arena','⚔️','Quản lý đấu thú','Mở / tạm đóng đấu trường, năng lượng mỗi ngày, giờ đấu, thêm năng lượng, thêm xu, đổi sao lấy xu, nhật ký trận')+
++  $('pParMgList').innerHTML=R('p-arena','⚔️','Quản lý đấu thú','Mở / tạm đóng đấu trường, năng lượng mỗi ngày, giờ đấu, thêm năng lượng, thêm xu, nhật ký trận')+
+     R('p-chat','💬','Quản lý Sân chơi','Xem tin nhắn, ẩn / xóa tin, tạm đóng hoặc khóa từng bạn, gửi lời nhắn cho cả nhóm')+
+     R('p-report','📊','Báo cáo học từ vựng','Báo cáo tuần, tiến độ thuộc chắc của từng con')+
+diff --git a/nuoithu.html b/nuoithu.html
+index ff27bdb..17ba4f7 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -52,5 +52,5 @@
+ @keyframes cConf{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--r));opacity:0}}
+ .nt-pinfo{background:#FEF2F2;border:2px solid #FCA5A5;border-radius:18px;padding:12px 16px;margin:0 0 12px;font-size:17px}.nt-pinfo.ok{background:#F0FDF4;border-color:#86EFAC}
+-.nt-sxb{flex:none;min-height:44px;border-radius:14px;border:2px solid #FACC15;background:#fff;font-size:15px;font-weight:800;padding:0 10px;touch-action:manipulation;cursor:pointer}.nt-sxb.hide{display:none}.sx-st{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}.sx-st button{width:52px;height:52px;border-radius:14px;border:2px solid #E2E8F0;background:#F8FAFC;font-size:26px;font-weight:800;touch-action:manipulation}.sx-st b{font-size:30px;min-width:56px;text-align:center}.sx-q{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.sx-q button{min-height:44px;border-radius:12px;border:2px solid #E2E8F0;background:#fff;font-size:16px;font-weight:700;padding:0 12px}.nt-xu{flex:none;display:flex;align-items:center;gap:6px;background:#FEF9C3;border:2px solid #FACC15;border-radius:16px;padding:6px 12px;font-size:22px;font-weight:900;box-shadow:0 3px 0 #FACC15}.nt-xu small{font-size:13px;color:#854D0E}
++.nt-xu{flex:none;display:flex;align-items:center;gap:6px;background:#FEF9C3;border:2px solid #FACC15;border-radius:16px;padding:6px 12px;font-size:22px;font-weight:900;box-shadow:0 3px 0 #FACC15}.nt-xu small{font-size:13px;color:#854D0E}
+ .nt-lv{font-weight:700;color:var(--mut);font-size:15px}
+ .nt-bar{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;font-weight:800;font-size:16px}
+@@ -542,5 +542,5 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
+       <div class="nt-scene" id="ntScene"></div>
+       <div class="card nt-info" style="margin-top:0">
+-        <div class="nt-hd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="nt-name" id="ntName"></div><div class="nt-lv" id="ntLv"></div></div><div style="display:flex;gap:8px;align-items:center"><button class="nt-mute" id="ntMute" title="Bật/tắt âm thanh">🔊</button><button class="nt-sxb hide" id="ntSx" title="Đổi sao lấy xu">⭐→🪙</button><div class="nt-xu">🪙 <b id="ntXu">0</b><small>xu</small></div></div></div>
++        <div class="nt-hd" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="nt-name" id="ntName"></div><div class="nt-lv" id="ntLv"></div></div><div style="display:flex;gap:8px;align-items:center"><button class="nt-mute" id="ntMute" title="Bật/tắt âm thanh">🔊</button><div class="nt-xu">🪙 <b id="ntXu">0</b><small>xu</small></div></div></div>
+         <div class="nt-bar"><span>⚡ Năng lượng</span><span class="tr"><i id="ntFull" style="background:#F59E0B"></i></span><span id="ntFullN"></span></div>
+         <div class="nt-bar"><span>💖 Vui vẻ</span><span class="tr"><i id="ntHap" style="background:#EC4899"></i></span><span id="ntHapN"></span></div>
+@@ -857,5 +857,4 @@ function render(){
+   $('ntVisitBtn').innerHTML=FRIENDS.length>1?'🏠 Thăm thú của các bạn':'🏠 Thăm thú của '+esc(otherName());
+   $('ntXu').textContent=xu;
+-  var sxb=$('ntSx');if(sxb)sxb.classList.toggle('hide',!sxOk());
+   refreshBars();
+   $('ntCntN').textContent='còn '+S.inv.n;$('ntBuyP').textContent=foodPrice()+' 🪙';
+@@ -864,5 +863,5 @@ function render(){
+     aw.next?'✨ Thú đã lớn hết cỡ và đang <b>Thức tỉnh</b>'+(aw.s?' '+awStars(aw.s)+' '+AWK.nm[aw.s]:'')+'. Cho ăn tiếp (mỗi phần <b>+'+CFG.growN+'</b>, '+foodPrice()+' 🪙): còn <b>'+(aw.next-p.xp)+' điểm</b> nữa lên <b>★'+(aw.s+1)+' '+AWK.nm[aw.s+1]+'</b>.':
+     '🌈 Thú đã <b>Thức tỉnh ★5 Thần thoại</b>, mạnh nhất rồi. Con giỏi quá!')+'<div class="aw-road">'+[1,2,3,4,5].map(function(k){return '<span class="'+(k<=aw.s?'on':'')+'" style="--c:'+AWK.col[k]+'">★'+k+'<small>'+AWK.nm[k]+'</small></span>'}).join('')+'</div>';
+-  $('ntFood').innerHTML='<div class="mu">Con đang có <b>'+xu+' 🪙</b>. '+(sxOk()?'🔄 Đổi sao lấy xu: <b>1 ⭐ = '+(B.SX||3)+' 🪙</b> (nút ⭐→🪙 cạnh số xu) · ':'')+'Xong tiếng Anh trong ngày <b>+15</b> · đạt mục tiêu '+(KID==='anhphong'?'Toán/Tiếng Việt':KID==='thanhnghi'?'Toán/Ngữ văn':'môn chính (tạm tính: đủ 4 việc tiếng Anh)')+' <b>+10</b> · mở rương báu <b>+5 đến +10</b> (ngẫu nhiên) · mỗi bài làm tốt <b>+2</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài môn khác), lần đầu làm tốt một bài thêm <b>+2</b> · học liền 7 ngày <b>+20</b> · '+(window.BANK&&BANK.TN&&BANK.TN.kids.indexOf(KID)>=0?'🧮 tính nhanh: làm tốt <b>+2</b>, rất tốt <b>+4</b>, phá kỉ lục <b>+2</b> (tối đa 10/ngày), thuộc chắc một bảng nhân hoặc chia <b>+10</b>, đủ 8 bảng <b>+30</b>, vượt một mức'+(KID!=='anhphong'&&KID!=='hung'?' / chặng':'')+' <b>+10</b> · ':'')+'thuộc chắc thêm 50 từ tiếng Anh <b>+150</b>'+(KID==='anhphong'?' (từ từ thứ 401 trở đi)':KID==='thanhnghi'?' (từ từ thứ 601 trở đi)':'')+' · xếp hạng tuần hạng 1 đến 6 <b>+50/+40/+30/+20/+20/+20</b> · ở ⚔️ Đấu trường thắng thú của bạn <b>+2</b> (thú cấp cao hơn con: <b>+3</b>; kém con từ 10 Lv: <b>+1</b>; thua bạn hơn con từ 10 Lv vẫn <b>+1</b>; mỗi ngày tối đa 2 trận có xu với cùng một bạn), thắng quái <b>+1</b> · tiến bộ nhất tuần <b>+30</b> · cả nhóm đạt mục tiêu tuần <b>+10</b>.</div>';
++  $('ntFood').innerHTML='<div class="mu">Con đang có <b>'+xu+' 🪙</b>. Xong tiếng Anh trong ngày <b>+15</b> · đạt mục tiêu '+(KID==='anhphong'?'Toán/Tiếng Việt':KID==='thanhnghi'?'Toán/Ngữ văn':'môn chính (tạm tính: đủ 4 việc tiếng Anh)')+' <b>+10</b> · mở rương báu <b>+5 đến +10</b> (ngẫu nhiên) · mỗi bài làm tốt <b>+2</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài môn khác), lần đầu làm tốt một bài thêm <b>+2</b> · học liền 7 ngày <b>+20</b> · '+(window.BANK&&BANK.TN&&BANK.TN.kids.indexOf(KID)>=0?'🧮 tính nhanh: làm tốt <b>+2</b>, rất tốt <b>+4</b>, phá kỉ lục <b>+2</b> (tối đa 10/ngày), thuộc chắc một bảng nhân hoặc chia <b>+10</b>, đủ 8 bảng <b>+30</b>, vượt một mức'+(KID!=='anhphong'&&KID!=='hung'?' / chặng':'')+' <b>+10</b> · ':'')+'thuộc chắc thêm 50 từ tiếng Anh <b>+150</b>'+(KID==='anhphong'?' (từ từ thứ 401 trở đi)':KID==='thanhnghi'?' (từ từ thứ 601 trở đi)':'')+' · xếp hạng tuần hạng 1 đến 6 <b>+50/+40/+30/+20/+20/+20</b> · ở ⚔️ Đấu trường thắng thú của bạn <b>+2</b> (thú cấp cao hơn con: <b>+3</b>; kém con từ 10 Lv: <b>+1</b>; thua bạn hơn con từ 10 Lv vẫn <b>+1</b>; mỗi ngày tối đa 2 trận có xu với cùng một bạn), thắng quái <b>+1</b> · tiến bộ nhất tuần <b>+30</b> · cả nhóm đạt mục tiêu tuần <b>+10</b>.</div>';
+   $('ntBuyN').onclick=function(){buyXu('n')};
+   $('ntPlay').innerHTML=missionDone()?'🎮 Chơi cùng thú <small>còn '+playsLeft()+'</small>':'🔒 Học xong mới chơi';
+@@ -933,22 +932,4 @@ function buyXu(k){k='n';var price=foodPrice();
+ /* bảng báo quà phụ (mảnh rèn…): chờ bảng đang mở (rương quà, bảng khác) đóng hết rồi mới hiện, lần lượt từng bảng (sửa 08/12/2026: không còn chồng nhau) */
+ var DLQ=[],DLT=0;
+-/* 🔄 đổi sao lấy xu (bố mẹ chốt 10/12/2026): chỉ Anh Phong, Thanh Nghị; 1 ⭐ = BANK.SX 🪙; bố mẹ tắt được ở Quản lý đấu thú (ADM.sx) */
+-function sxOk(){return !!(B&&B.sxAdd&&B.fam&&B.fam(KID)&&(KID==='anhphong'||KID==='thanhnghi')&&!(ADM&&ADM.sx===false))}
+-function sxDlg(){if(!sxOk())return;var r=B.SX||3,st=B.vocabBal(KID)!=null?B.total(KID):null;
+-  if(st==null){dlg('Sổ sao đang tải, con đợi một chút rồi thử lại nhé! ⏳',[['Đồng ý',null,'ok']]);return}
+-  if(st<1){dlg('Con chưa có ⭐ sao để đổi. Học thêm để có sao nhé! 💪',[['Đồng ý',null,'ok']]);return}
+-  var n=Math.min(st,5),w=document.createElement('div');w.className='nt-dlg';
+-  var upd=function(){w.querySelector('[data-v]').textContent=n;w.querySelector('[data-x]').textContent=n*r};
+-  w.innerHTML='<div><h3 style="margin:0 0 6px">🔄 Đổi sao lấy xu</h3><p style="margin:0">Con đang có <b>'+st+' ⭐</b>. Mỗi 1 ⭐ đổi được <b>'+r+' 🪙</b>.</p>'+
+-    '<div class="sx-st"><button data-d="-1">−</button><b data-v></b><span>⭐</span><button data-d="1">+</button></div><div class="sx-q">'+[1,5,10].filter(function(x){return x<=st}).map(function(x){return '<button data-q="'+x+'">'+x+' ⭐</button>'}).join('')+'<button data-q="'+st+'">Tất cả</button></div>'+
+-    '<p style="margin:12px 0 0;font-size:20px">Con nhận <b data-x></b> 🪙 xu</p><p style="margin:4px 0 0;font-size:14px;color:#64748B">Sao đã đổi thì không đổi lại được nhé.</p>'+
+-    '<div class="row2"><button class="nt-btn" data-c="0">Để sau</button><button class="nt-btn ok" data-c="1">Đổi ngay</button></div></div>';
+-  document.body.appendChild(w);upd();
+-  w.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){n=Math.max(1,Math.min(st,n+(+b.dataset.d)));upd()}});
+-  w.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){n=+b.dataset.q;upd()}});
+-  w.querySelector('[data-c="0"]').onclick=function(){w.remove()};
+-  w.querySelector('[data-c="1"]').onclick=function(){w.remove();var e=B.sxAdd(KID,n,'con tự đổi trong Nuôi thú');
+-    if(!e){dlg('Chưa đổi được, con thử lại nhé!',[['Đồng ý',null,'ok']]);return}
+-    snd('buy');render();say('Có thêm '+n*r+' xu rồi! Cảm ơn con nhé 🥰')}}
+ function dlgLater(html,btns){DLQ.push([html,btns]);if(!DLT)DLT=setTimeout(dlgNext,900)}
+ function dlgNext(){DLT=0;if(!DLQ.length)return;if(document.querySelector('.nt-dlg')){DLT=setTimeout(dlgNext,400);return}var x=DLQ.shift();dlg(x[0],x[1]);if(DLQ.length)DLT=setTimeout(dlgNext,400)}
+@@ -2497,5 +2478,5 @@ $('ntPlay').onclick=function(){renderGames();show('ntGames')};
+ $('ntDecoBtn').onclick=function(){renderDeco();show('ntDeco')};
+ $('ntVisitBtn').onclick=function(){snd('tap');show('ntVisit');renderVisit()};
+-$('ntSx').onclick=sxDlg;$('ntMute').onclick=function(){MUTE=!MUTE;lsSet('nt_mute',MUTE);muteBtn();if(!MUTE)snd('tap')};
++$('ntMute').onclick=function(){MUTE=!MUTE;lsSet('nt_mute',MUTE);muteBtn();if(!MUTE)snd('tap')};
+ $('ntG1Go').onclick=startG1;$('ntG2Go').onclick=startG2;$('ntG3Go').onclick=startG3;$('ntG4Go').onclick=startG4;$('ntG5Go').onclick=startG5;
+ document.querySelectorAll('#nt [data-back]').forEach(function(b){b.onclick=function(){if(!$('ntPD').classList.contains('hide')){var inP=!$('pdPlay').classList.contains('hide'),gp=inP?function(){renderPD()}:render;if(!pdQuit(gp))gp();return}if(!$('ntTD').classList.contains('hide')){var inG=!$('tdPlay').classList.contains('hide'),go=inG?function(){renderTD()}:render;if(!tdQuit(go))go();return}if(!$('ntBattle').classList.contains('hide')&&LV){if(BT&&BT.live&&!BT.over){liveQuit();return}if(!BT||!BT.live){if(LV.foV==null&&LV.ref)LV.ref.update({st:'huy'}).catch(function(){})}stopBattle();toChat();return}if(!$('ntBattle').classList.contains('hide')){stopBattle();renderArena();show('ntArena');return}var inGame=['ntG1','ntG2','ntG3','ntG4','ntG5'].some(function(x){return !$(x).classList.contains('hide')});stopGames();if(inGame){renderGames();show('ntGames')}else render()}});
+diff --git a/sw.js b/sw.js
+index 218dd6d..e66a0cf 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v113';
++const V = 'hoc-tap-v114';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=113', 'bank.js?v=113', 'thidua.js?v=113', 'monhoc.js?v=113', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=114', 'bank.js?v=114', 'thidua.js?v=114', 'monhoc.js?v=114', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 1b1586c..10c5bfc 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -304,5 +304,5 @@
+     /* 🏅 xu huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026): Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50; ứng dụng Từ vựng tính sẵn (mxu), chỉ huy chương đạt từ ngày bật */
+     o.mh = 0; try { var tt = window.BANK && BANK.title && BANK.title(kid); o.mh = Math.max(0, +(tt && tt.mxu) || 0); } catch (e) { }
+-    o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.px = pxXu(kid);   /* 🪙 bố mẹ cộng xu + đổi sao lấy xu (10/12/2026) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
++    o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.px = pxXu(kid);   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
+     o.xp = o.en * XU.en + o.sub * XU.sub + o.chestXu + o.good * XU.good + (o.goodHard || 0) * XU.hardLs + o.first * XU.first + o.streak * XU.streak + o.week + o.mast * XU.mast + o.mh + o.itmc + o.tn + o.ls + o.px; return o;
+   }
+@@ -316,5 +316,5 @@
+     Object.keys(dd).forEach(function (d) { n += Math.min(cap, dd[d]); }); return n;
+   }
+-  /* 🪙 xu bố mẹ cộng (src 'px', k 'px<xu>') và xu đổi từ sao (src 'sx', k 'sx<xu>') — BANK.pxAdd / BANK.sxAdd */
++  /* 🪙 xu bố mẹ cộng (src 'px', k 'px<xu>') và xu đổi từ sao (src 'sx', k 'sx<xu>') — BANK.pxAdd; 'sx' chỉ còn dòng cũ (đổi sao đã bỏ ở bản 0112), vẫn tính để xu đã có không đổi */
+   function pxXu(kid, day) {
+     var n = 0;
