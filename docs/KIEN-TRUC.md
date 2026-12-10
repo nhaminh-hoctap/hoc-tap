@@ -66,7 +66,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 
 ### Chạy như ứng dụng (sw.js)
 
-- Trang và ứng dụng cùng nguồn: lấy bản mới từ mạng; quá 4 giây hoặc mất mạng thì dùng bản đã lưu.
+- Trang và ứng dụng cùng nguồn (từ bản 0111): đã có bản lưu cùng số phiên bản thì mở ngay, đồng thời tải ngầm bản mới cho lần mở sau (tệp có `?v=N` thì không tải lại); chưa có thì lấy từ mạng, quá 4 giây hoặc mất mạng thì dùng bản đã lưu. Mỗi bản sửa đổi số `V` nên iPad tự lấy trọn bản mới. Trước 0111 luôn chờ mạng trước nên mỗi lần mở trang / về Trang chính chậm 3–5 giây.
 - Thư viện Firebase (gstatic): dùng bản đã lưu, cập nhật ngầm. Dữ liệu Firestore không đi qua service worker.
 - Chỉ đăng ký khi trang chạy qua `https:`.
 

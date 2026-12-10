@@ -1,11 +1,12 @@
 /* Góc học tập: chạy như ứng dụng trên iPad
-   - Trang và ứng dụng: lấy bản mới nhất từ mạng; mạng chậm (quá 4 giây) hoặc mất mạng thì dùng bản đã lưu
+   - Trang và ứng dụng: có bản đã lưu (cùng số phiên bản) thì mở ngay, tải ngầm bản mới cho lần sau;
+     chưa có thì lấy từ mạng, mạng chậm (quá 4 giây) hoặc mất mạng thì dùng bản đã lưu
    - Thư viện Firebase: dùng bản đã lưu, cập nhật ngầm
    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
-const V = 'hoc-tap-v112';
+const V = 'hoc-tap-v113';
 const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
-const CORE = ['./', 'index.html', 'claude-shim.js?v=112', 'bank.js?v=112', 'thidua.js?v=112', 'monhoc.js?v=112', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+const CORE = ['./', 'index.html', 'claude-shim.js?v=113', 'bank.js?v=113', 'thidua.js?v=113', 'monhoc.js?v=113', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
@@ -29,6 +30,20 @@ function networkFirst(req) {
   const slow = new Promise(r => setTimeout(r, 4000)).then(() => fromCache(req)).then(h => h || net);
   return Promise.race([net.catch(() => fromCache(req).then(h => h || Promise.reject(new Error('offline')))), slow]);
 }
+/* 10/12/2026: mở trang nhanh. Trước đây mỗi lần mở trang / về Trang chính / vào môn học đều chờ mạng
+   (có lúc tới 4 giây mới dùng bản đã lưu) nên iPad bị đứng hình. Nay có bản đã lưu thì dùng ngay,
+   đồng thời lặng lẽ tải bản mới cất đi cho lần mở sau. Tệp có ?v=N (đã đánh số) thì không cần tải lại.
+   Mỗi bản sửa đổi số V nên iPad vẫn tự lấy trọn bản mới khi có cập nhật. */
+function fastFirst(req, ev) {
+  return caches.open(V).then(c => c.match(req).then(hit => {
+    if (!hit) return networkFirst(req);
+    if (!/[?&]v=\d/.test(req.url)) {
+      const bg = fetch(req, { cache: 'no-cache' }).then(res => { if (res && res.ok) return c.put(req, res); }).catch(() => { });
+      try { ev.waitUntil(bg); } catch (x) { }
+    }
+    return hit;
+  }));
+}
 function cacheFirst(req, name) {
   return caches.open(name || V).then(c => c.match(req).then(hit => {
     const net = fetch(req).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(() => hit);
@@ -42,5 +57,5 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'www.gstatic.com') { e.respondWith(cacheFirst(r)); return; }
   if (u.origin !== location.origin) return;
   if (/\/img\//.test(u.pathname)) { e.respondWith(cacheFirst(r, IMG)); return; }
-  e.respondWith(networkFirst(r));
+  e.respondWith(fastFirst(r, e));
 });
