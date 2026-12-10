@@ -27,8 +27,13 @@
     home: { e: '🏠', n: 'Bố mẹ thưởng / đổi quà' },
     cup: { e: '🏆', n: 'Đấu trường tuần' },
     itmc: { e: '🏅', n: 'Luyện thi ITMC' },
-    ls: { e: '📜', n: 'Lịch sử Việt Nam' }
+    ls: { e: '📜', n: 'Lịch sử Việt Nam' },
+    px: { e: '🎁', n: 'Bố mẹ thưởng xu' },
+    sx: { e: '🔄', n: 'Đổi sao lấy xu' }
   };
+  /* 🪙 bố mẹ chốt 10/12/2026: Góc bố mẹ → Quản lý đấu thú cộng xu cho các bé (dòng src 'px', v = 0, k 'px<xu>');
+     Anh Phong, Thanh Nghị đổi sao lấy xu, 1 sao = SX xu (dòng src 'sx', v = −số sao, k 'sx<xu>'). Xu tính trong thidua.js (pxXu) */
+  var SX = 3;
   /* 🏅 Luyện thi Toán ITMC của Anh Phong (itmc.html, bố mẹ chốt 06/12/2026, "mức vừa"): luật riêng, KHÔNG tính vào giới hạn
      hằng ngày của Toán / Tiếng Việt; xu tính trong thidua.js (xpParts) theo xu[k]. Thưởng đến hết ngày thi end, sau đó vẫn luyện nhưng không thưởng.
      k: ir = luyện 10 câu, it = thi thử 30 câu (điểm theo cách chấm ITMC, % trên 175), ip = xong việc lộ trình trong ngày (key itmc|plan|ngày) */
@@ -99,7 +104,7 @@
 
   var listeners = [], PIN = null;
   var B = {
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, SX: SX, RULES: RULES, ITMC: ITMC, TN: TN, ymd: ymd, stepStars: stepStars,
     db: null, state: 'loading', pinSet: false,
     pin: function () { return PIN; },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
@@ -133,12 +138,16 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || ''))) || !cache[kid]) return null;
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
       var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCache(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
+    /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */
+    pxAdd: function (kid, n, note) { n = Math.round(+n || 0); if (!(n > 0) || n > 1000) return null; return B.add(kid, { v: 0, r: '🎁 Bố mẹ thưởng ' + n + ' xu' + (note ? ': ' + note : ''), src: 'px', k: 'px' + n }); },
+    /* 🔄 đổi n sao lấy n × SX xu: chỉ bé có sao, không đổi quá số sao đang có */
+    sxAdd: function (kid, n, who) { n = Math.round(+n || 0); if (!B.fam(kid) || !(n > 0) || n > B.total(kid)) return null; return B.add(kid, { v: -n, r: '🔄 Đổi ' + n + ' sao lấy ' + n * SX + ' xu' + (who ? ' (' + who + ')' : ''), src: 'sx', k: 'sx' + n * SX }); },
     void: function (kid, id) {
       var e = cache[kid] && cache[kid][id]; if (!e) return false;
       e.void = true; e.vt = Date.now(); pending[kid + '/' + id] = e; saveCache(); B._emit(); B._flush();
