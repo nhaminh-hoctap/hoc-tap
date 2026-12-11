@@ -440,25 +440,5 @@
     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };
 
-  /* 🔊 GIỌNG ĐỌC CHUNG (bố mẹ yêu cầu 11/12/2026): chọn giọng tiếng Anh, tiếng Việt cho cả trang, lưu riêng trên từng máy (giọng là của máy).
-     Mọi ứng dụng gọi BANK.voice('vi'|'en') để lấy giọng đã chọn; chưa chọn thì tự lấy giọng tốt nhất (Cao cấp > Nâng cao > thường).
-     Lưu ý: iPad chỉ cho trang web dùng những giọng Safari liệt kê; có giọng tải về trong Cài đặt máy nhưng không hiện ở đây. */
-  var VKEY = 'portal_voice_v1';
-  function vRead() { try { return JSON.parse(localStorage.getItem(VKEY) || '{}') || {}; } catch (x) { return {}; } }
-  function vAll() { try { return window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (x) { return []; } }
-  function vQ(v) { var s = (v.name + ' ' + (v.voiceURI || '')).toLowerCase(); return /premium|cao cấp|cao cap/.test(s) ? 3 : /enhanced|nâng cao|nang cao|natural|neural|online|google/.test(s) ? 2 : 1; }
-  B.voiceQ = vQ;
-  B.voices = function (lang) {   // các giọng của máy theo ngôn ngữ, giọng tốt đứng trước
-    var re = lang === 'vi' ? /^vi([-_]|$)/i : /^en([-_]|$)/i;
-    var pr = function (v) { return lang === 'en' ? (/en[-_]US/i.test(v.lang) ? 2 : /en[-_]GB/i.test(v.lang) ? 1 : 0) : 0; };
-    return vAll().filter(function (v) { return re.test(v.lang); }).sort(function (a, b) { return (vQ(b) * 10 + pr(b)) - (vQ(a) * 10 + pr(a)) || (a.name < b.name ? -1 : 1); });
-  };
-  B.voiceName = function (lang) { return vRead()[lang] || ''; };
-  B.voice = function (lang) { var L = B.voices(lang), n = vRead()[lang]; if (!L.length) return null; if (n) for (var i = 0; i < L.length; i++) if (L[i].name === n) return L[i]; return L[0]; };
-  B.setVoice = function (lang, name) { var o = vRead(); if (name) o[lang] = name; else delete o[lang]; try { localStorage.setItem(VKEY, JSON.stringify(o)); } catch (x) { } try { window.dispatchEvent(new Event('portalvoice')); } catch (x) { } };
-  B.voiceRate = function (lang) { var r = +vRead()['r_' + lang]; return r > 0 ? r : 0; };
-  B.setVoiceRate = function (lang, r) { var o = vRead(); o['r_' + lang] = +r; try { localStorage.setItem(VKEY, JSON.stringify(o)); } catch (x) { } };
-  try { if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', function () { try { window.dispatchEvent(new Event('portalvoice')); } catch (x) { } }); } catch (x) { }
-
   window.BANK = B;
 })();

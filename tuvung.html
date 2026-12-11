@@ -417,8 +417,8 @@ details.ldday[open]>summary::before{content:'▾'}
 .ldd{flex:1}.ldv{font-size:1.05rem}
 details.ldday .led .d{min-width:52px}
 
-/* 11/12/2026: trong Góc học tập, giọng đọc chọn chung ở Góc bố mẹ → Cài đặt; bản sao lưu chung cũng ở đó */
-.pvNote{display:none}body.in-portal .pvHide{display:none!important}body.in-portal .pvNote{display:block}body.in-portal.parent #bkSave{display:none}
+/* 11/12/2026: trong Góc bố mẹ, bản sao lưu chung đã ở Góc bố mẹ → Cài đặt → Sao lưu */
+body.in-portal.parent #bkSave{display:none}
 </style>
 </head>
 <body>
@@ -519,9 +519,8 @@ details.ldday .led .d{min-width:52px}
   <div class="card">
     <div class="row" style="justify-content:space-between"><b style="font-size:1.15rem">⚙️ Cài đặt</b><button class="btn ghost" id="setClose">Xong</button></div>
     <div class="grid2">
-      <div class="pvHide"><label class="l">Nguồn giọng đọc</label><select id="voiceSrc" style="width:100%"></select></div>
-      <div class="pvNote hint">🔊 Chọn giọng tiếng Anh, tiếng Việt ở <b>Góc bố mẹ → Cài đặt → Giọng đọc</b> (dùng chung mọi môn).</div>
-      <div id="voicePickWrap" class="pvHide"><label class="l">Giọng tiếng Anh</label><select id="voicePick" style="width:100%"></select></div>
+      <div><label class="l">Nguồn giọng đọc</label><select id="voiceSrc" style="width:100%"></select></div>
+      <div id="voicePickWrap"><label class="l">Giọng tiếng Anh</label><select id="voicePick" style="width:100%"></select></div>
       <div><label class="l">Tốc độ đọc: <span id="rateVal"></span></label><input type="range" id="rate" min="0.6" max="1.2" step="0.05" style="width:100%"></div>
       <div><label class="l">Thử</label><button class="btn ghost" id="testVoice">🔊 "Hello, butterfly!"</button></div>
     </div>
@@ -819,15 +818,14 @@ const V={src:settings.voiceSrc||'auto',voiceName:settings.voiceName||'',rate:set
 const synth=window.speechSynthesis||null;
 function loadVoices(){if(!synth)return;
   const sc=v=>(/en[-_]US/i.test(v.lang)?3:/en[-_]GB/i.test(v.lang)?2:1)+(/google|natural|neural|aria|jenny|samantha|online/i.test(v.name)?3:0);
-  V.voices=window.BANK&&BANK.voices?BANK.voices('en'):synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
-  if(window.BANK&&BANK.voiceName&&BANK.voiceName('en'))V.voiceName=BANK.voiceName('en');   // 11/12/2026: giọng chọn chung ở Góc bố mẹ → Giọng đọc
-  const s=$('voicePick');s.innerHTML='';V.voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})${window.BANK&&BANK.voiceQ?(BANK.voiceQ(v)===3?' · Cao cấp':BANK.voiceQ(v)===2?' · Nâng cao':''):''}`;s.appendChild(o)});
+  V.voices=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
+  const s=$('voicePick');s.innerHTML='';V.voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;s.appendChild(o)});
   if(V.voices.some(v=>v.name===V.voiceName))s.value=V.voiceName;renderVoiceSrc()}
 function renderVoiceSrc(){const s=$('voiceSrc'),opts=[['auto','Tự động (khuyên dùng)']];
   if(V.voices.length)opts.push(['browser','Giọng của máy']);if(V.tts)opts.push(['claude','Giọng Claude (qua mạng)']);
   s.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.value=opts.some(o=>o[0]===V.src)?V.src:'auto';
   $('voicePickWrap').classList.toggle('hide',!V.voices.length||s.value==='claude');$('rate').value=V.rate;$('rateVal').textContent=(+V.rate).toFixed(2)+'x'}
-if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800);window.addEventListener('portalvoice',loadVoices)}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
 function playing(b,on){if(b)b.classList.toggle('playing',on)}
 function speak(text,o={}){
   const rate=(o.slow?0.6:1)*V.rate,btn=o.btn||null;
@@ -1793,7 +1791,7 @@ function renderSetPer(){const box=$('setPer');if(!box)return;
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=KIDS.find(x=>x.id===b.dataset.k);if(!k)return;const l=logOf(k);l.per=+b.dataset.n;l.perAt=Date.now();logSave(k,l);renderSetPer();toast(`${k.name}: ${l.per} từ mới mỗi ngày`)})}
 $('setSave').onclick=()=>{setLearned(kid(),$('setLearned').value);toast(`Đã lưu: ${kid().name} học đến từ số ${learned(kid())}`)};
 $('voiceSrc').onchange=e=>{V.src=e.target.value;renderVoiceSrc();saveSettings()};
-$('voicePick').onchange=e=>{V.voiceName=e.target.value;if(window.BANK&&BANK.setVoice)BANK.setVoice('en',V.voiceName);saveSettings();speak('Hello')};
+$('voicePick').onchange=e=>{V.voiceName=e.target.value;saveSettings();speak('Hello')};
 $('rate').oninput=e=>{V.rate=+e.target.value;$('rateVal').textContent=V.rate.toFixed(2)+'x';saveSettings()};
 $('testVoice').onclick=e=>speak('Hello, butterfly!',{btn:e.currentTarget});
 function renderMicStatus(){const el=$('micStatus');if(!el)return;
