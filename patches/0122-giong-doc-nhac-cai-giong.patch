@@ -1,0 +1,96 @@
+diff --git a/docs/KIEN-TRUC.md b/docs/KIEN-TRUC.md
+index 8f3ffa0..7db40ea 100644
+--- a/docs/KIEN-TRUC.md
++++ b/docs/KIEN-TRUC.md
+@@ -17,5 +17,5 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
+ | `index.html` | Trang chính (khung chung): chọn bé, trang của bé, Góc bố mẹ, Cách chơi, báo cáo tuần, sao lưu; tải và "gắn" từng ứng dụng con vào cùng trang; thanh trên cùng chung `#pbar`. |
+ | `claude-shim.js` | Cầu nối Firebase: đọc mã gia đình từ link, đăng nhập ẩn danh, bọc Firestore để mọi đường dẫn tự thêm tiền tố `families/<mã>/`. `user.id()` luôn trả `gia-dinh`. |
+-| `giongdoc.js` | `window.GIONG`: giọng đọc chung cho mọi máy (bản 0120). `GIONG.say(chữ | [[chữ,'vi'|'en'],…], {lang, rate, voice:{en}, onend})`, `GIONG.stop()`. Chọn giọng có sẵn đúng ngôn ngữ (giọng tốt trước), không có thì đọc qua mạng (`translate.googleapis.com/translate_tts`), mất mạng thì hiện lời nhắc cách cài giọng theo loại máy. Mọi môn gọi nó khi có; mở riêng lẻ (không qua trang chính) thì dùng mã đọc cũ của từng tệp. |
++| `giongdoc.js` | `window.GIONG`: giọng đọc chung cho mọi máy (bản 0120). `GIONG.say(chữ | [[chữ,'vi'|'en'],…], {lang, rate, voice:{en}, onend})`, `GIONG.stop()`. Chọn giọng có sẵn đúng ngôn ngữ (giọng tốt trước), không có thì hiện lời nhắc cách cài giọng theo loại máy (đọc qua mạng đã tắt ở bản 0122 vì Chrome chặn). Mọi môn gọi nó khi có; mở riêng lẻ (không qua trang chính) thì dùng mã đọc cũ của từng tệp. |
+ | `bank.js` | `window.BANK`: kho Sao thưởng chung, quy tắc sao Toán / Tiếng Việt / Ngữ văn (`RULES`), khung tên & danh hiệu (`nameplate`), cửa sổ chúc mừng nhận sao. |
+ | `thidua.js` | `window.THIDUA`: đấu trường tuần, điểm ngày/tuần, linh vật lớn lên, khiên giữ chuỗi, rương báu, nhiệm vụ hôm nay, cảnh báo bố mẹ, Cách chơi, báo cáo tuần. |
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 0672a2f..2e8de2d 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 11/12 | 0122 | Bố mẹ báo **ITMC không đọc trên Chrome máy tính**. Soát trên Chrome của bố mẹ (Windows): có 22 giọng nhưng không có giọng tiếng Việt; đọc qua mạng bằng âm thanh Google Dịch bị Chrome chặn (ERR_BLOCKED_BY_ORB). Tắt đọc qua mạng trong `giongdoc.js`; máy thiếu giọng thì hiện ngay lời nhắc: Windows mở bằng **Microsoft Edge** (có sẵn giọng tiếng Việt) hoặc cài giọng Tiếng Việt trong Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói. Phần tiếng Anh vẫn đọc bình thường. |
+ | 11/12 | 0121 | Rà soát huy hiệu, danh hiệu, khung (bố mẹ nhất trí toàn bộ đề xuất): 2 huy hiệu bí mật gắn với tính năng đã bỏ làm điểm tối đa còn 469 < 470 nên **cấp 12 không thể đạt** → đổi điều kiện 🍀 Ham Học Hỏi (5 ngày làm đủ 4 bài luyện thêm; ai đã có 5 lần Học thêm vẫn tính) và 🕵️ Thám Tử Từ Cũ (thuộc chắc cả 300 từ đầu), giữ nguyên mốc. 🏰 Người Giữ Thành Bất Bại: thắng trọn 10 tim ở **10 cửa khác nhau** (`S.tdr.pg`; ai đã có giữ nguyên). Thêm viền ✈️ Phi Công Át Chủ Bài (`xpd`, 3 sao cả 20 cửa Phi đội thú; 16 viền). Cách chơi: danh hiệu 12 cấp (trước ghi 7). |
+ | 11/12 | 0120 | Bố mẹ báo **trên máy tính Windows vẫn đọc lỗi**, muốn rà toàn bộ âm thanh cho mọi máy (iOS, Android, máy tính; tiếng Việt và tiếng Anh). Thêm `giongdoc.js` (`GIONG`): mọi môn (Lớp 1–7, Lịch sử, ITMC, Từ vựng, Nuôi thú, Sân chơi, thú nhắc việc) đọc qua đây. Chọn giọng có sẵn đúng ngôn ngữ, giọng tốt trước (Nâng cao/Cao cấp trên iPad, Natural trên Edge, Google trên Chrome/Android), bỏ giọng hiệu ứng; máy không có giọng (Chrome Windows chưa cài tiếng Việt, Android chưa tải giọng) thì **đọc qua mạng** bằng âm thanh Google Dịch; mất mạng thì nhắc cách cài giọng theo loại máy. Chia câu ≤ 180 ký tự, đọc lần lượt, canh giờ khi Chrome không báo xong, giọng máy lỗi thì chuyển sang giọng qua mạng. Từ vựng giữ giọng tiếng Anh đã chọn trong ⚙️ Cài đặt. |
+diff --git a/giongdoc.js b/giongdoc.js
+index 5bce6af..97b7ac3 100644
+--- a/giongdoc.js
++++ b/giongdoc.js
+@@ -5,7 +5,7 @@
+      (Cao cấp / Nâng cao trên iPad, Natural / Online trên Edge, Google trên Chrome và Android).
+    - Không bao giờ đọc tiếng Việt bằng giọng tiếng Anh (lỗi cũ: iPad, máy tính chưa có giọng tiếng Việt thì đọc bằng giọng mặc định).
+-   - Máy không có giọng đúng ngôn ngữ (thường gặp: Chrome trên Windows chưa cài tiếng Việt, Android chưa tải giọng)
+-     → đọc bằng giọng qua mạng (tệp âm thanh của Google Dịch, chỉ gửi câu cần đọc, không gửi tên hay dữ liệu của bé).
+-     Mất mạng mà máy không có giọng → báo bằng onnovoice(lang) để ứng dụng hiện lời nhắc GIONG.help(lang).
++   - Máy không có giọng đúng ngôn ngữ (thường gặp: Chrome trên Windows, Android chưa tải giọng) → không đọc,
++     hiện lời nhắc GIONG.help(lang) cách cài giọng theo loại máy (Windows: mở bằng Microsoft Edge có sẵn giọng tiếng Việt).
++     Bản 0122: đã thử đọc qua mạng bằng âm thanh Google Dịch nhưng Chrome chặn (ERR_BLOCKED_BY_ORB) nên tắt (NET = false).
+    - Chia câu dài (≤ 180 ký tự) vì Chrome trên máy tính hay tự dừng khi một lượt đọc quá dài;
+      đọc lần lượt từng câu, có canh giờ khi máy không báo "đọc xong"; gọi resume() vì Chrome có lúc kẹt ở trạng thái tạm dừng.
+@@ -39,7 +39,6 @@
+   function voices(lg) { var r = RX[lg] || RX.vi; return load().filter(function (v) { return r.test(v.lang || ''); }).sort(function (a, b) { return score(b, lg) - score(a, lg); }); }
+   function voice(lg) { return voices(lg)[0] || null; }
+-  var NET = true;   // tắt khi giọng qua mạng lỗi liên tiếp, bật lại khi có mạng
++  var NET = false;   // đọc qua mạng: tắt từ bản 0122 vì trình duyệt chặn (xem đầu tệp)
+   function online() { return NET && navigator.onLine !== false; }
+-  try { window.addEventListener('online', function () { NET = true; }); } catch (e) { }
+ 
+   /* ---- chia câu ---- */
+@@ -138,5 +137,5 @@
+     var need = {}; L.forEach(function (c) { need[c.lg] = 1; });
+     function ready() { for (var k in need) if (!pick(k)) return false; return true; }
+-    if (!ready()) prime();   // có thể phải dùng giọng qua mạng: mở khoá âm thanh ngay trong lần bấm
++    if (NET && !ready()) prime();   // có thể phải dùng giọng qua mạng: mở khoá âm thanh ngay trong lần bấm
+     if (SS && !ready() && !load().length) {
+       // danh sách giọng chưa có (iPad, Chrome vừa mở): đánh thức bộ đọc rồi chờ tối đa 1,5 giây
+@@ -154,8 +153,8 @@
+     var h = IOS ? 'Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → ' + Lc + ' để tải giọng.'
+       : ANDROID ? 'Bố mẹ vào Cài đặt → Hệ thống → Ngôn ngữ → Đọc văn bản (Chuyển văn bản thành giọng nói) → tải giọng ' + L + '.'
+-        : WIN ? 'Bố mẹ mở bằng Microsoft Edge, hoặc vào Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + '.'
++        : WIN ? 'Bố mẹ mở trang bằng Microsoft Edge (có sẵn giọng ' + L + '), hoặc cài giọng: Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + ', rồi mở lại trình duyệt.'
+           : MAC ? 'Bố mẹ vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → ' + Lc + '.'
+             : 'Bố mẹ cài thêm giọng ' + L + ' cho máy.';
+-    return 'Máy chưa có giọng đọc ' + L + ' và đang mất mạng. ' + h;
++    return 'Máy này chưa có giọng đọc ' + L + '. ' + h;
+   }
+ 
+diff --git a/index.html b/index.html
+index d8b32cb..a26fe55 100644
+--- a/index.html
++++ b/index.html
+@@ -252,9 +252,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=123"></script>
+-<script src="giongdoc.js?v=123"></script>
+-<script src="bank.js?v=123"></script>
+-<script src="thidua.js?v=123"></script>
+-<script src="monhoc.js?v=123"></script>
++<script src="claude-shim.js?v=124"></script>
++<script src="giongdoc.js?v=124"></script>
++<script src="bank.js?v=124"></script>
++<script src="thidua.js?v=124"></script>
++<script src="monhoc.js?v=124"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/sw.js b/sw.js
+index e67967e..26d1b47 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v123';
++const V = 'hoc-tap-v124';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=123', 'giongdoc.js?v=123', 'bank.js?v=123', 'thidua.js?v=123', 'monhoc.js?v=123', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=124', 'giongdoc.js?v=124', 'bank.js?v=124', 'thidua.js?v=124', 'monhoc.js?v=124', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
