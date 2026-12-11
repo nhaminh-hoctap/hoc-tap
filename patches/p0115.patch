@@ -1,0 +1,58 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 1e2e556..39596f8 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 11/12 | 0115 | Bố mẹ báo Góc bố mẹ trên iPad vẫn là màn cũ sau bản 0114: iPad mở lại ứng dụng từ nền không hỏi bản mới. Nay mỗi lần mở lại ứng dụng tự hỏi bản mới, có bản mới mà đang ở trang chính hoặc Góc bố mẹ thì tự tải lại ngay; đang học trong môn thì đợi về trang chính. |
+ | 11/12 | 0114 | Bố mẹ yêu cầu (thử trên bản thử rồi đưa lên): **bỏ 3 huy hiệu nhỏ sau tên** (khung tên thay thế; tab Huy hiệu bỏ mục trưng bày) · **Thức tỉnh vẫn lên cấp đến Lv 100** (Lv 62–100 rải đều theo điểm Thức tỉnh, chỉ số tăng theo cấp), điểm cần ★1–★5 = 500/1000/1500/2000/2500 · **rèn đồ tối đa +10**: xu +1…+10 = 10/20/35/55/80/100/130/160/200/250 × độ hiếm, mảnh chỉ từ +5 (3/3/4/4/5/6), chỉ số +15%/lần đến +5, +25%/lần +6…+10 (+10 = +200%) · Thủ thành, Phi đội: sức đề nghị cửa 12–20 nâng lên 2750…9000 · Góc bố mẹ: **📋 Theo dõi học tập** gộp Hôm nay + 3 ngày qua, 6 bạn cùng kiểu, bấm mở từng phần (bạn không có sao hiện xu đang có) · **⚙️ Cài đặt gom 5 nhóm** (Các con · Giọng đọc · Thú và Sân chơi · Sao lưu · Nhật ký) + Kết quả từng môn · **🔊 Giọng đọc chung** chọn giọng của máy cho tiếng Việt, tiếng Anh (lưu riêng từng máy) · sửa: bấm Xong ở Cài đặt từ vựng hiện màn cũ. |
+ | 11/12 | 0113 | Bố mẹ báo **chữ trong khung tên chưa nằm giữa**: căn lại chữ vào giữa ô tối của 10 khung có hình (khung cấp 11, 12, Bàn Tính Vàng, Cuộn Thư Pháp, Vảy Rồng, Cánh Phượng, Sừng Kỳ Lân, Nanh Khủng Long, Giáng Sinh, Tết) ở mọi cỡ (thanh trên, bảng thi đua, trang bé, Trang chính); Cánh Phượng ở Trang chính không còn cắt tên; bỏ ô tối sau tên trên iPad (hiệu ứng sáng chuyển từ chữ sang cả khối chữ). Đo 700 khung × 6 bạn bằng máy: chữ lệch tâm ≤ 5%. Chỉ đổi `bank.js` (CSS). |
+diff --git a/index.html b/index.html
+index bad5863..42f4348 100644
+--- a/index.html
++++ b/index.html
+@@ -254,8 +254,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=116"></script>
+-<script src="bank.js?v=116"></script>
+-<script src="thidua.js?v=116"></script>
+-<script src="monhoc.js?v=116"></script>
++<script src="claude-shim.js?v=117"></script>
++<script src="bank.js?v=117"></script>
++<script src="thidua.js?v=117"></script>
++<script src="monhoc.js?v=117"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1210,5 +1210,15 @@ BANK.onChange(function(){if(P.app){renderBar();return}renderSync();if(PARENT)ren
+ 
+ /* ---------- Chạy như ứng dụng trên iPad (lưu sẵn để mở nhanh, học được khi mạng yếu) ---------- */
+-if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
++if('serviceWorker' in navigator&&location.protocol==='https:'){
++  /* 11/12/2026: iPad mở lại ứng dụng từ nền thì không tự hỏi bản mới, nên bố mẹ vẫn thấy màn cũ sau khi cập nhật.
++     Nay: mỗi lần mở lại ứng dụng hỏi bản mới; có bản mới mà đang ở trang chính / Góc bố mẹ thì tải lại ngay,
++     đang học trong môn thì để đến lúc về trang chính (lúc đó trang vốn tải lại). */
++  var swHad=!!navigator.serviceWorker.controller,swReload=false;
++  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHad||swReload)return;if(!P.app){swReload=true;location.reload()}});
++  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){
++    var chk=function(){try{r.update().catch(function(){})}catch(e){}};
++    document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
++    window.addEventListener('pageshow',function(ev){if(ev.persisted)chk()});
++  }).catch(function(){})})}
+ /* ---------- Khởi động ---------- */
+ if(!(window.WEB_FAMILY&&WEB_FAMILY.get())){
+diff --git a/sw.js b/sw.js
+index e87e377..c2fbc01 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v116';
++const V = 'hoc-tap-v117';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=116', 'bank.js?v=116', 'thidua.js?v=116', 'monhoc.js?v=116', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=117', 'bank.js?v=117', 'thidua.js?v=117', 'monhoc.js?v=117', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
