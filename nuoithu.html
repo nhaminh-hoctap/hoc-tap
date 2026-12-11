@@ -757,7 +757,7 @@ async function push1(){if(!REM||!B||!B.db)return;var ref=B.db.doc('thu-cung/'+KI
 /* ---------- gộp ba bên (sửa 0064, kiểm thử 60 ngày): bs = bản trên mạng lần đồng bộ trước của máy này, m = bản trên máy, t = bản trên mạng bây giờ.
    Số đếm (điểm lớn, xu đã tiêu, xu thắng, trận, thức ăn, mảnh rèn, cấp rèn, lượt chơi…) cộng phần tăng/giảm của cả hai bên;
    thời điểm lấy mới nhất; tên, phông, đồ đang đeo… bên nào đổi thì lấy bên đó; danh sách gộp không trùng. ---------- */
-var MG_MAX={rkSh:1,t:1,fAt:1,hAt:1,dropT:1,seen:1,aws:1,hap:1,full:1},MG_MINE={lc:1,pity:1,xu0:1,sp:1,name:1,rs1121:1},MG_POS={n:1,s:1,shard:1};
+var MG_MAX={ux:1,us:1,rkSh:1,t:1,fAt:1,hAt:1,dropT:1,seen:1,aws:1,hap:1,full:1},MG_MINE={lc:1,pity:1,xu0:1,sp:1,name:1,rs1121:1},MG_POS={n:1,s:1,shard:1};
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function isO(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
 function merge3(b,m,t){if(same(m,b))return t;if(same(t,b))return m;
@@ -1435,7 +1435,19 @@ function forgeTip(o){try{var lc0=lcOf(myStats()),best=null,gl=gearList(o);gl.for
   var L=gl.map(function(y){return y.id===x.id?{id:y.id,up:c.to}:y}),d=lcOf(statsOf(S.sp,growth(),L,1,myBg()))-lc0,v=d/c.xu;if(!best||v>best.v)best={id:x.id,c:c,d:d,v:v}});
   if(!best)return '';var ok=xuNow()>=best.c.xu&&o.shard>=best.c.sh;
   return '<div class="nt-tip">💡 Nên rèn: <b>'+esc(itName(best.id))+'</b> lên +'+best.c.to+' (🔥 +'+best.d+' lực chiến · '+best.c.xu+' 🪙'+(best.c.sh?' + '+best.c.sh+' 🔩':'')+')'+(ok?' · <b style="color:#15803D">con đủ rồi, chạm vào món đó để rèn!</b>':'')+'</div>'}catch(e){return ''}}
-function upCost(id){var o=bagOf(S),u=+o.bag[id]||0,r=itParse(id).r;return u>=UPMAX?null:{xu:Math.round(UPXU[u]*UPMUL[r-1]),sh:UPSH[u],to:u+1}}
+function upCost(id){var o=bagOf(S),u=+o.bag[id]||0,r=itParse(id).r;return u>=UPMAX?null:{xu:Math.round(UPXU[u]*UPMUL[r-1]),sh:Math.ceil(UPSH[u]*UPMUL[r-1]),to:u+1}}   // bố mẹ chốt 12/12/2026: mảnh rèn cũng nhân theo độ hiếm như xu (lẻ làm tròn lên)
+/* ⬇️ HẠ CƯỜNG HOÁ (bố mẹ chốt 12/12/2026): hạ món đã rèn về +0, hoàn lại 90% số xu và mảnh đã bỏ ra (lẻ làm tròn lên).
+   Từ 12/12 mỗi lần rèn ghi số thực trả vào S.upLog[món]['k'+cấp] = {ux, us}. Cấp rèn trước đó không có sổ thì ước theo giá thấp hơn giữa
+   bảng cũ (trước 11/12: xu 10/20/30/45/60, mảnh 0/0/1/2/3) và bảng 11/12 (mảnh chưa nhân độ hiếm), để không hoàn nhiều hơn số con đã trả. */
+var UPXU0=[10,20,30,45,60],UPSH0=[0,0,1,2,3],UPREF=.9;
+function upPaid(id){var o=bagOf(S),u=+o.bag[id]||0,r=itParse(id).r,lg=(S.upLog||{})[id]||{},x=0,sh=0;
+  for(var k=1;k<=u;k++){var e=lg['k'+k];if(e&&typeof e==='object'){x+=+e.ux||0;sh+=+e.us||0;continue}
+    var nx=Math.round(UPXU[k-1]*UPMUL[r-1]),ns=UPSH[k-1];if(k<=5){nx=Math.min(nx,Math.round(UPXU0[k-1]*UPMUL[r-1]));ns=Math.min(ns,UPSH0[k-1])}x+=nx;sh+=ns}
+  return{xu:x,sh:sh,bx:Math.ceil(x*UPREF),bs:Math.ceil(sh*UPREF)}}
+function upDown(id){var o=bagOf(S),u=+o.bag[id]||0;if(!u)return;var p=upPaid(id);
+  dlg('<div class="big">⬇️</div>Hạ <b>'+esc(itName(id))+' +'+u+'</b> về <b>+0</b>?<br>Con được hoàn lại <b>'+p.bx+' 🪙</b>'+(p.bs?' và <b>'+p.bs+' 🔩 mảnh rèn</b>':'')+' (90% số đã rèn).<div class="mu" style="margin-top:6px">Món đồ vẫn ở trong túi, chỉ hết phần sức mạnh đã rèn. Dùng xu, mảnh này rèn món tốt hơn nhé!</div>',
+    [['Thôi',null],['⬇️ Hạ về +0',function(){var q=upPaid(id);S.xuSpent=(+S.xuSpent||0)-q.bx;o.shard+=q.bs;o.bag[id]=0;if(S.upLog)delete S.upLog[id];save();snd('buy');renderGear();
+      nk('do','⬇️ Hạ '+itName(id)+' +'+u+' về +0: hoàn '+q.bx+' xu, '+q.bs+' mảnh rèn');celebrate('⬇️','Đã hạ về +0, hoàn lại <b>'+q.bx+' 🪙</b>'+(q.bs?' + <b>'+q.bs+' 🔩</b>':'')+'!')},'ok']])}
 function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]===id,c=upCost(id),L=LOI.filter(function(l){return l.k===x.l})[0];
   var cur=o.eqp[x.g]&&o.eqp[x.g]!==id?o.eqp[x.g]:null;
   var h='<div class="nt-itd r'+x.r+'">'+itImg(id)+'</div><div class="crar" style="color:'+RCOL[x.r-1]+'">'+RAR[x.r-1]+' · '+L.e+' '+L.n+'</div><div class="cnm">'+esc(itName(id))+(u?' +'+u:'')+'</div>'+
@@ -1448,7 +1460,8 @@ function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]=
   var btns=[['Đóng',null]];
   if(!on)btns.push(['🛡️ Đeo vào',function(){o.eqp[x.g]=id;save();snd('buy');renderGear()},'ok']);
   if(c)btns.push(['🔨 Rèn +'+c.to+' · '+c.xu+' 🪙'+(c.sh?' + '+c.sh+' 🔩':''),function(){if(xuNow()<c.xu||o.shard<c.sh){dlg('Con chưa đủ '+(xuNow()<c.xu?'xu':'mảnh rèn')+'. Học bài để có thêm nhé! 💪',[['Đồng ý',null,'ok']]);return}
-    S.xuSpent+=c.xu;o.shard-=c.sh;o.bag[id]=c.to;save();snd('level');renderGear();celebrate('🔨','<b>'+esc(itName(id))+' +'+c.to+'</b> mạnh hơn rồi! 💪')},'ok']);
+    S.xuSpent+=c.xu;o.shard-=c.sh;o.bag[id]=c.to;var lg=(S.upLog||(S.upLog={}));(lg[id]||(lg[id]={}))['k'+c.to]={ux:c.xu,us:c.sh};save();snd('level');renderGear();celebrate('🔨','<b>'+esc(itName(id))+' +'+c.to+'</b> mạnh hơn rồi! 💪')},'ok']);
+  if(u)btns.push(['⬇️ Hạ về +0 · hoàn '+upPaid(id).bx+' 🪙'+(upPaid(id).bs?' + '+upPaid(id).bs+' 🔩':''),function(){upDown(id)}]);
   dlg(h,btns)}
 
 /* ---------- câu hỏi tiếng Anh khi tung tuyệt chiêu (lấy trong các từ con đã học) ---------- */
@@ -1715,10 +1728,10 @@ var TDC={rw:.8,reach:1,perDay:2,needMission:true,   // bố mẹ chốt 01/12/20
     {n:'Cổng sao',rec:4950,g:230,w:[['soi',12],['ma',6,'doi',8],['camap',6,'ran',8],['khi',7,'bachtuoc',3],['yeu',8,'ma',6],['causau',7,'camap',6],['khi',8,'doi',10],['yeu',8,'bachtuoc',4,'ma',6],['camap',8,'khi',7,'causau',5]]},
     {n:'Mưa sao băng',rec:5750,g:240,w:[['ran',14],['yeu',8,'doi',8],['camap',7,'bachtuoc',3],['khi',8,'ma',6],['causau',7,'doi',10],['yeu',8,'camap',6],['khi',8,'bachtuoc',4,'ran',8],['ma',8,'camap',7],['yeu',9,'khi',8,'bachtuoc',4]]},
     {n:'Biển sao',rec:6700,g:240,w:[['soi',14],['camap',6,'doi',8],['ma',7,'ran',10],['khi',8,'bachtuoc',3],['causau',7,'yeu',7],['camap',8,'ma',6],['khi',8,'doi',10,'bachtuoc',4],['yeu',9,'camap',7],['camapkl',1,'camap',6,'ma',6]]},
-    {n:'Vành đai thiên thạch',rec:7750,g:250,w:[['yeu',10],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'ran',10],['causau',8,'ma',7],['yeu',9,'camap',8],['khi',9,'doi',12,'bachtuoc',4],['ma',8,'camap',8,'yeu',6],['khi',10,'causau',7,'bachtuoc',5]]},
-    {n:'Pháo đài Quái vật vũ trụ',rec:9000,g:260,w:[['soi',14,'ran',8],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'yeu',8],['causau',8,'ma',8],['camap',9,'doi',12],['khi',10,'bachtuoc',5,'yeu',6],['ma',9,'camap',9,'ran',10],['quai',1,'yeu',8,'khi',6]]}],
+    {n:'Vành đai thiên thạch',rec:8600,g:250,w:[['yeu',10],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'ran',10],['causau',8,'ma',7],['yeu',9,'camap',8],['khi',9,'doi',12,'bachtuoc',4],['ma',8,'camap',8,'yeu',6],['khi',10,'causau',7,'bachtuoc',5]]},
+    {n:'Pháo đài Quái vật vũ trụ',rec:10000,g:260,w:[['soi',14,'ran',8],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'yeu',8],['causau',8,'ma',8],['camap',9,'doi',12],['khi',10,'bachtuoc',5,'yeu',6],['ma',9,'camap',9,'ran',10],['quai',1,'yeu',8,'khi',6]]}],
   hpB:28,
-  lvK:[2.8,3.83,2.4,3.13,2.05,1.79,1.9,2.33,2.1,1.55,1.6,1.31,2.59,1.6,1.79,1.39,1.27,1.23,1.21,1.19]};   // độ trâu của quái từng cửa: cân bằng 09/12/2026 bằng chạy thử để thú đúng lực chiến đề nghị, chơi khéo, được 3 sao khoảng 6–9 lần trong 10
+  lvK:[2.8,3.83,2.4,3.13,2.05,1.79,1.9,2.33,2.1,1.55,1.6,1.31,2.59,1.6,1.79,1.39,1.27,1.23,1.21,1.45]};   /* 12/12/2026 bố mẹ chốt: khoảng 10.000 lực chiến qua được cửa 20 (máy chơi thử: 9.000 thắng ~7/10, 10.000 thắng 10/10; cửa 19 đề nghị 8.600) */   // độ trâu của quái từng cửa: cân bằng 09/12/2026 bằng chạy thử để thú đúng lực chiến đề nghị, chơi khéo, được 3 sao khoảng 6–9 lần trong 10
 TDC.lv.forEach(function(L,i){L.id=i+1;L.l=L.id;L.reg=Math.floor(i/5);L.k=TDC.lvK[i]||1;
   L.boss=0;L.w.forEach(function(w){for(var j=0;j<w.length;j+=2){var b=TDC.foe[w[j]].boss;if(b>L.boss){L.boss=b;L.bk=w[j]}}})});
 /* foe mới xuất hiện lần đầu ở cửa nào (để giới thiệu) */
@@ -2181,9 +2194,10 @@ var PDC={W:10,H:15,lives:5,star:[1,3,5],starXu:[2,4,8],replayXu:3,perDay:2,
       {n:'Khói tro'},{n:'Mưa lửa'},{n:'Miệng núi lửa'},{n:'Sông dung nham'},{n:'Hang sói lửa'},
       {n:'Gió lạnh'},{n:'Mưa đá'},{n:'Biển băng'},{n:'Bão tuyết'},{n:'Đỉnh băng'},
       {n:'Mặt trăng'},{n:'Vành đai sao'},{n:'Sao chổi'},{n:'Tinh vân'},{n:'Cung điện vũ trụ'}],
-  rec:[150,200,270,360,480,630,820,1080,1400,1650,2350,2750,3150,3700,4250,4950,5750,6700,7750,9000],   // lực chiến đề nghị: như Thủ thành (11/12/2026 kéo dài cửa 12–20 đến 9.000 vì thú lên được Lv 100, rèn +10)
-  lvK:[1,1,1,1,1,1,1,1,.8,1.2,1.25,1,1,1,1,1,1,1,1,1]};   // độ trâu của quái từng cửa (cân bằng bằng máy chơi thử)
-PDC.lv.forEach(function(L,i){L.id=i+1;L.reg=Math.floor(i/5);L.rec=PDC.rec[i];L.k=PDC.lvK[i];L.boss=PDC.boss[L.id]?([5,10,15,20].indexOf(L.id)>=0?2:1):0});
+  rec:[150,200,270,360,480,630,820,1080,1400,1650,2350,2750,3150,3700,4250,4950,5750,6700,8600,10000],   // lực chiến đề nghị: như Thủ thành (12/12/2026 bố mẹ chốt: khoảng 10.000 lực chiến qua được cửa 20)
+  lvK:[1,1,1,1,1,1,1,1,.8,1.2,1.25,1,1,1,1,1,1,1,1,1],   // độ trâu của quái từng cửa (cân bằng bằng máy chơi thử)
+  lvE:[0,0,0,0,0,0,0,0,0,0,0,.3,.7,.7,.7,.75,.9,1.05,1.5,1.4]};   // 12/12/2026 nới cửa 12–20 (quái bắn thưa, đạn chậm, bớt trâu) để đúng lực chiến đề nghị là thắng được ~8–9/10 lần
+PDC.lv.forEach(function(L,i){L.id=i+1;L.reg=Math.floor(i/5);L.rec=PDC.rec[i];L.e=PDC.lvE[i]||0;L.k=PDC.lvK[i]*(1-.5*L.e);L.boss=PDC.boss[L.id]?([5,10,15,20].indexOf(L.id)>=0?2:1):0});
 function pdRng(s){s=s>>>0||1;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 /* kịch bản mỗi cửa: cố định theo số cửa (chơi lại là cùng một trận, bé học dần đường né) */
 function pdScript(L){var R=pdRng(L.id*7919+13),d=L.id-1,ns=L.id<=5?3:4,S=[],pool=PDC.pool[L.reg].filter(function(x){return x[1]<=L.id}).map(function(x){return x[0]});
@@ -2197,7 +2211,7 @@ function pdScript(L){var R=pdRng(L.id*7919+13),d=L.id-1,ns=L.id<=5?3:4,S=[],pool
   return S}
 function pdNew(L,lc,sp,small){var X=PDC.spx[sp]||PDC.spx.dragon,r0=Math.max(1,lc)/L.rec,pw=Math.max(.2,Math.min(3,Math.pow(r0,r0<1?PDC.pwU:PDC.pwA)));
   var d=L.id-1,G={L:L,t:0,px:5,py:12.6,tx:5,ty:12.6,lives:PDC.lives,inv:1.5,P:1,X:X,sp:sp,dm:pw*X.dm,rho:lc/L.rec,lc:lc,
-    bs:(.78+Math.min(d,14)*.018+Math.max(0,d-14)*.006)*(small?.92:1),ci:Math.max(1,1.45-d*.024),E:[],B:[],Q:[],I:[],ev:[],segs:pdScript(L),seg:-1,wi:0,wt:0,gateOn:false,segT:0,
+    bs:(.78+Math.min(d,14)*.018+Math.max(0,d-14)*.006)*(small?.92:1)*(1-.2*(L.e||0)),ci:Math.max(1,1.45-d*.024)*(1+1.2*(L.e||0)),E:[],B:[],Q:[],I:[],ev:[],segs:pdScript(L),seg:-1,wi:0,wt:0,gateOn:false,segT:0,
     fire:0,kills:0,pk:0,ult:0,ultMax:PDC.ultMax,over:0,endT:0,boss:null,hp0:L.k,hit:0,hurt:0,dmgT:0};
   pdNextSeg(G);return G}
 function pdNextSeg(G){G.seg++;G.wi=0;G.wt=1.2;G.gateOn=false;G.segT=0;G.ev.push({t:'seg',n:G.seg+1,of:G.segs.length})}
