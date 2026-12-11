@@ -1060,7 +1060,12 @@ function enSay(t){t=plain(t);
 // parts: [[chữ, "vi"|"en"], ...]; mỗi câu một lượt đọc để iPad không cắt ngang đoạn dài
 // iPad hay chưa có danh sách giọng lúc mới mở: đánh thức bộ đọc rồi chờ tới 1,5 giây để tìm giọng tiếng Việt
 function waitV(cb){let n=0;try{SS.speak(new SpeechSynthesisUtterance(" "))}catch(e){}const t=setInterval(()=>{loadV();if(viV||++n>15){clearInterval(t);cb()}},100)}
-function speak(parts,btn,nw){stopSpeak();if(!SS||!parts||!parts.length)return;if(!viV)loadV();
+// Giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): tiếng Việt giọng Việt, tiếng Anh giọng Anh, máy thiếu giọng thì đọc qua mạng
+function speak(parts,btn,nw){if(window.GIONG&&parts&&parts.length){stopSpeak();const my=++SPN;
+  const L=parts.map(([t,lg])=>[(lg=="en"?enSay(t):viSay(t)).replace(/,\s*\./g,".").replace(/([.!?;])(\s*\.)+/g,"$1"),lg=="en"?"en":"vi"]).filter(p=>p[0]);if(!L.length)return;
+  if(btn){SPB=btn;btn.classList.add("on")}
+  GIONG.say(L,{rate:{vi:0.95,en:0.85},onend:()=>{if(my==SPN)spkOff()}});return}
+ stopSpeak();if(!SS||!parts||!parts.length)return;if(!viV)loadV();
  // phần tiếng Việt chỉ đọc bằng giọng tiếng Việt; máy chưa có giọng thì chờ một chút, vẫn không có thì bỏ qua phần tiếng Việt
  if(!viV&&!nw&&parts.some(p=>p[1]!="en")){const w=++SPN;waitV(()=>{if(w!=SPN)return;speak(parts,btn,1)});return}
  const my=++SPN;const L=[];
@@ -1069,9 +1074,9 @@ function speak(parts,btn,nw){stopSpeak();if(!SS||!parts||!parts.length)return;if
  L.forEach(([c,lg],i)=>{try{const u=new SpeechSynthesisUtterance(c);const v=lg=="en"?enV:viV;if(v)u.voice=v;u.lang=v?v.lang:(lg=="en"?"en-US":"vi-VN");u.rate=lg=="en"?0.85:0.95;
   if(i==L.length-1){u.onend=u.onerror=()=>{if(my==SPN)spkOff()}}SS.speak(u)}catch(e){}})}
 function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
-function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
+function stopSpeak(){SPN++;spkOff();if(window.GIONG){GIONG.stop();return}try{if(SS)SS.cancel()}catch(e){}}
 // Nút loa: nội dung đọc lưu trong SB, dựng lại mỗi lần vẽ màn hình
-function spk(parts,label,cls){if(!SS)return "";SB.push(parts);return `<button class="spk${cls?" "+cls:""}" data-act="say" data-i="${SB.length-1}" aria-label="${label||"Nghe đọc"}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${label}</span>`:""}</button>`}
+function spk(parts,label,cls){if(!SS&&!window.GIONG)return "";SB.push(parts);return `<button class="spk${cls?" "+cls:""}" data-act="say" data-i="${SB.length-1}" aria-label="${label||"Nghe đọc"}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${label}</span>`:""}</button>`}
 const hSpk=(tag,title,parts,extra)=>`<div class="spkh"><${tag}${extra||""}>${title}</${tag}>${spk(parts)}</div>`;
 // Lời đọc của một câu hỏi: tiếng Việt khi bản dịch đang hiện; tiếng Anh khi bản dịch ẩn hoặc bố mẹ chọn "đọc cả tiếng Anh"
 const optOkVi=q=>q.k!="num"&&q.o.every(o=>!/[A-Za-z]{2,}/.test(String(o).replace(/\b(kg|cm|dm|km|m|g|l)\b/g,"")));
@@ -1276,7 +1281,7 @@ function rulesV(){return top("Thể lệ và chiến thuật","ITMC 2027 · vòn
  </div></main>`}
 
 // Thể lệ: thêm nút loa cho từng mục (đọc tiêu đề và các ý bên dưới, bỏ phần nguồn)
-function rulesSpk(){const box=$("#rulesBox");if(!box||!SS)return;box.querySelectorAll("h3").forEach(h=>{let t=h.textContent+". ",n=h.nextElementSibling;while(n&&n.tagName!="H3"&&!n.classList.contains("foot")){if(n.tagName=="TABLE")t+=PART.map(p=>p.n+", "+p.r+": đúng được "+fmtP(p.ok)+" điểm, sai "+(p.wr?"bị trừ "+fmtP(-p.wr)+" điểm":"được 0 điểm")+", để trống "+(p.bl?"được "+fmtP(p.bl)+" điểm":"được 0 điểm")+". ").join("");else t+=plain(n.innerHTML)+" ";n=n.nextElementSibling}
+function rulesSpk(){const box=$("#rulesBox");if(!box||(!SS&&!window.GIONG))return;box.querySelectorAll("h3").forEach(h=>{let t=h.textContent+". ",n=h.nextElementSibling;while(n&&n.tagName!="H3"&&!n.classList.contains("foot")){if(n.tagName=="TABLE")t+=PART.map(p=>p.n+", "+p.r+": đúng được "+fmtP(p.ok)+" điểm, sai "+(p.wr?"bị trừ "+fmtP(-p.wr)+" điểm":"được 0 điểm")+", để trống "+(p.bl?"được "+fmtP(p.bl)+" điểm":"được 0 điểm")+". ").join("");else t+=plain(n.innerHTML)+" ";n=n.nextElementSibling}
  const w=document.createElement("div");w.className="spkh";h.replaceWith(w);w.appendChild(h);w.insertAdjacentHTML("beforeend",spk([[t,"vi"]]))})}
 
 // ---------- Từ vựng ----------

@@ -1455,7 +1455,7 @@ function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]=
 var WORDS=null;
 function loadWords(){if(WORDS)return Promise.resolve(WORDS);return fetch('words.json').then(function(r){return r.json()}).then(function(d){var k=d.filter(function(x){return x.id===KID})[0]||d[0];WORDS=k.words.map(function(w){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim()]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
 function learnedN(){var n=+(lsGet('vocab_progress_v1',{})[KID])||0;return Math.max(20,n)}
-function speak(w){try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(w){if(window.GIONG){GIONG.say(w,{lang:'en',rate:.85});return}/* giọng đọc chung (giongdoc.js): đúng giọng tiếng Anh */try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function askWord(cb){loadWords().then(function(W){if(!W.length){cb(true);return}
   var pool=W.slice(0,Math.min(W.length,learnedN())),q=pool[Math.floor(Math.random()*pool.length)],opts=[q[1]],tries=0;
   while(opts.length<4&&tries<200){tries++;var x=pool[Math.floor(Math.random()*pool.length)][1];if(opts.indexOf(x)<0)opts.push(x)}

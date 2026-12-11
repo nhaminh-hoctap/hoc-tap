@@ -830,6 +830,9 @@ function playing(b,on){if(b)b.classList.toggle('playing',on)}
 function speak(text,o={}){
   const rate=(o.slow?0.6:1)*V.rate,btn=o.btn||null;
   const useClaude=V.src==='claude'||(V.src==='auto'&&!V.voices.length);
+  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): dùng giọng tiếng Anh đã chọn; máy không có giọng tiếng Anh thì đọc qua mạng
+  if(window.GIONG&&(!useClaude||!V.tts)){const v=V.voices.length?(V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0]):null;
+    playing(btn,true);GIONG.say([[text,'en']],{voice:v?{en:v}:null,rate:{en:Math.max(.5,rate)},onend:()=>playing(btn,false)});return}
   if(!useClaude&&synth&&V.voices.length){try{synth.cancel();const u=new SpeechSynthesisUtterance(text);
     const v=V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0];u.voice=v;u.lang=v.lang;u.rate=Math.max(.5,rate);
     playing(btn,true);u.onend=u.onerror=()=>playing(btn,false);synth.speak(u);return}catch(e){}}
@@ -1766,7 +1769,7 @@ function stopListening(){clearTimeout(listenTimer);
   try{if(V.dict&&V._on){V.dict.stop().catch(()=>{});V._on=false}}catch(e){}
   document.querySelectorAll('.mic.on').forEach(m=>m.classList.remove('on'))}
 function listenFor(w,o){
-  if(synth)try{synth.cancel()}catch(e){}
+  if(window.GIONG)GIONG.stop();else if(synth)try{synth.cancel()}catch(e){}
   let done=false,last='';const mic=o.mic,heard=o.heard;
   const check=(txt,fin)=>{if(done)return;heard.textContent=txt?`Máy nghe: “${txt}”`:'Đang nghe…';if(txt&&(o.match?o.match(txt):matches(txt,w))){done=true;stopListening();o.onOk()}else if(fin)last=txt};
   const end=()=>{if(done)return;done=true;stopListening();o.onFail(last)};

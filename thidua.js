@@ -683,6 +683,7 @@
     return { name: p ? p.name : '', list: L, all: all, hi: hi };
   }
   function say(text) {
+    if (window.GIONG) { GIONG.say(text, { lang: 'vi', rate: 0.95 }); return; }   // giọng đọc chung cho mọi máy (giongdoc.js)
     try {
       var ss = window.speechSynthesis; if (!ss) return; ss.cancel();
       var v = (ss.getVoices() || []).filter(function (x) { return /^vi(-|_|$)/i.test(x.lang); })[0];

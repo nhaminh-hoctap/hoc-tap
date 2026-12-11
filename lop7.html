@@ -2008,16 +2008,19 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
 
 /* ================= GIỌNG ĐỌC, ÂM THANH ================= */
 let viVoice=null,claudeTts=null;
-function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts));}
+function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
 try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;[400,1200,3000].forEach(t=>setTimeout(()=>{if(!viVoice)loadVoices()},t));}}catch(e){}
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const t=await window.claude.use('tts');if(t){claudeTts=t;loadVoices();}}}catch(e){}})();
 function toSpeech(html){const d=document.createElement('div');d.innerHTML=String(html).replace(/<br\s*\/?>/g,'. ');let s=d.textContent||'';
   s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
   return s.replace(/\s+/g,' ').trim();}
-function speak(text){if(!text)return;stopSpeak();if(!viVoice)loadVoices();
+function speak(text){if(!text)return;
+  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
+  if(window.GIONG){GIONG.say(text,{lang:'vi',rate:0.9});return;}
+  stopSpeak();if(!viVoice)loadVoices();
   if(viVoice){try{const u=new SpeechSynthesisUtterance(text);u.voice=viVoice;u.lang=viVoice.lang;u.rate=0.9;speechSynthesis.speak(u);return;}catch(e){}}
   if(claudeTts)claudeTts.speak(text.slice(0,1900),{language:'vi',rate:0.92}).catch(()=>{});}
-function stopSpeak(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
+function stopSpeak(){if(window.GIONG){GIONG.stop();return;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
 let actx=null;
 function chime(ok){if(!P.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[659,880,1175]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const st=t+i*0.1;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.22,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+0.3);});}catch(e){}}
 

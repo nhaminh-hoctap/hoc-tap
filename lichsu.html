@@ -329,7 +329,10 @@ function waitV(cb){let n=0;try{SS.speak(new SpeechSynthesisUtterance(" "))}catch
 try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV}}catch(e){}
 const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h).replace(/<br\s*\/?>/g,". ").replace(/<\/(li|div|p|h3)>/g,". ");return (d.textContent||"").replace(/\s+/g," ").trim()};
 function viSay(t){return plain(t).replace(/\bTCN\b/g,"trước Công nguyên").replace(/\bCN\b/g,"Công nguyên").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 đến ").replace(/\bTK\b/g,"thế kỉ").replace(/\s*→\s*/g,", ").replace(/[“”"*]/g,"").replace(/\s+/g," ").trim()}
-function speak(list,btn){stopSpeak();if(!SS||!list)return;if(!viV)loadV();
+// Giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, không có thì đọc qua mạng
+function speak(list,btn){if(window.GIONG&&list){stopSpeak();const my=++SPN;if(btn){SPB=btn;btn.classList.add("on")}
+    GIONG.say([].concat(list).map(viSay),{lang:"vi",rate:LV===1?0.9:0.97,onend:()=>{if(my==SPN)spkOff()}});return}
+  stopSpeak();if(!SS||!list)return;if(!viV)loadV();
   // không có giọng tiếng Việt thì không đọc bằng giọng tiếng Anh nữa
   if(!viV){const w=++SPN;waitV(()=>{if(w!=SPN)return;if(viV)speak(list,btn);else toast("Máy chưa có giọng đọc tiếng Việt. Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt để tải giọng nhé.",7000)});return}
   const my=++SPN,L=[];
@@ -337,8 +340,8 @@ function speak(list,btn){stopSpeak();if(!SS||!list)return;if(!viV)loadV();
   if(btn){SPB=btn;btn.classList.add("on")}
   L.forEach((c,i)=>{try{const u=new SpeechSynthesisUtterance(c);if(viV)u.voice=viV;u.lang=viV.lang||"vi-VN";u.rate=LV===1?0.9:0.97;if(i==L.length-1)u.onend=u.onerror=()=>{if(my==SPN)spkOff()};SS.speak(u)}catch(e){}})}
 function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
-function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
-function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}
+function stopSpeak(){SPN++;spkOff();if(window.GIONG){GIONG.stop();return}try{if(SS)SS.cancel()}catch(e){}}
+function spk(list,label){if(!SS&&!window.GIONG)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}
 
 /* ---------- Màn hình ---------- */
 const V={view:"home",pid:null,bid:null,cid:null,quiz:null,busy:false,res:null};

@@ -16,6 +16,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 |---|---|
 | `index.html` | Trang chính (khung chung): chọn bé, trang của bé, Góc bố mẹ, Cách chơi, báo cáo tuần, sao lưu; tải và "gắn" từng ứng dụng con vào cùng trang; thanh trên cùng chung `#pbar`. |
 | `claude-shim.js` | Cầu nối Firebase: đọc mã gia đình từ link, đăng nhập ẩn danh, bọc Firestore để mọi đường dẫn tự thêm tiền tố `families/<mã>/`. `user.id()` luôn trả `gia-dinh`. |
+| `giongdoc.js` | `window.GIONG`: giọng đọc chung cho mọi máy (bản 0120). `GIONG.say(chữ | [[chữ,'vi'|'en'],…], {lang, rate, voice:{en}, onend})`, `GIONG.stop()`. Chọn giọng có sẵn đúng ngôn ngữ (giọng tốt trước), không có thì đọc qua mạng (`translate.googleapis.com/translate_tts`), mất mạng thì hiện lời nhắc cách cài giọng theo loại máy. Mọi môn gọi nó khi có; mở riêng lẻ (không qua trang chính) thì dùng mã đọc cũ của từng tệp. |
 | `bank.js` | `window.BANK`: kho Sao thưởng chung, quy tắc sao Toán / Tiếng Việt / Ngữ văn (`RULES`), khung tên & danh hiệu (`nameplate`), cửa sổ chúc mừng nhận sao. |
 | `thidua.js` | `window.THIDUA`: đấu trường tuần, điểm ngày/tuần, linh vật lớn lên, khiên giữ chuỗi, rương báu, nhiệm vụ hôm nay, cảnh báo bố mẹ, Cách chơi, báo cáo tuần. |
 | `monhoc.js` | `window.MONHOC`: huy chương Toán (20) và Tiếng Việt / Ngữ văn (20) cho cả 6 bạn: chặng theo mục lục SGK, điều kiện, đếm từ dữ liệu `THIDUA` (`MONHOC.defs`, `MONHOC.ready`). Từ vựng nối vào `badgeDefs`. |
@@ -34,7 +35,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 
 ## Trang chạy như thế nào
 
-1. `index.html` nạp Firebase compat 10.14.1 từ `www.gstatic.com`, rồi `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` (cùng số `?v=N`).
+1. `index.html` nạp Firebase compat 10.14.1 từ `www.gstatic.com`, rồi `claude-shim.js`, `giongdoc.js`, `bank.js`, `thidua.js`, `monhoc.js` (cùng số `?v=N`).
 2. Chưa có mã gia đình trên máy → hiện màn nhập mã (`#pFam`). Có mã → `BANK.ready` kết nối Firestore; trạng thái `BANK.state`: `loading` → `ok` (đã đồng bộ) / `off` (chỉ trên máy này) / `err`.
 3. Các màn của trang chính (chỉ một màn hiện, hàm `show(id)`):
    - `#pWho` chọn bé · `#pKid` trang của bé (linh vật, 3 ô: sao / chuỗi ngày / điểm tuần, nhiệm vụ hôm nay, ô vào học, đấu trường)
@@ -72,7 +73,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 
 ## Số phiên bản
 
-Bốn tệp `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp kèm `?v=N`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`) để iPad bỏ bản cũ và tải bản mới. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
+Năm tệp `claude-shim.js`, `giongdoc.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp kèm `?v=N`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`) để iPad bỏ bản cũ và tải bản mới. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
 
 ## Bản đồ dữ liệu Firestore (dưới `families/<mã>/`)
 
