@@ -4,9 +4,9 @@
    - Ưu tiên giọng có sẵn trong máy, đúng ngôn ngữ (vi / en), giọng tốt đứng trước
      (Cao cấp / Nâng cao trên iPad, Natural / Online trên Edge, Google trên Chrome và Android).
    - Không bao giờ đọc tiếng Việt bằng giọng tiếng Anh (lỗi cũ: iPad, máy tính chưa có giọng tiếng Việt thì đọc bằng giọng mặc định).
-   - Máy không có giọng đúng ngôn ngữ (thường gặp: Chrome trên Windows chưa cài tiếng Việt, Android chưa tải giọng)
-     → đọc bằng giọng qua mạng (tệp âm thanh của Google Dịch, chỉ gửi câu cần đọc, không gửi tên hay dữ liệu của bé).
-     Mất mạng mà máy không có giọng → báo bằng onnovoice(lang) để ứng dụng hiện lời nhắc GIONG.help(lang).
+   - Máy không có giọng đúng ngôn ngữ (thường gặp: Chrome trên Windows, Android chưa tải giọng) → không đọc,
+     hiện lời nhắc GIONG.help(lang) cách cài giọng theo loại máy (Windows: mở bằng Microsoft Edge có sẵn giọng tiếng Việt).
+     Bản 0122: đã thử đọc qua mạng bằng âm thanh Google Dịch nhưng Chrome chặn (ERR_BLOCKED_BY_ORB) nên tắt (NET = false).
    - Chia câu dài (≤ 180 ký tự) vì Chrome trên máy tính hay tự dừng khi một lượt đọc quá dài;
      đọc lần lượt từng câu, có canh giờ khi máy không báo "đọc xong"; gọi resume() vì Chrome có lúc kẹt ở trạng thái tạm dừng.
    - iPad mới mở chưa có danh sách giọng: chờ tối đa 1,5 giây rồi mới chọn.
@@ -38,9 +38,8 @@
   }
   function voices(lg) { var r = RX[lg] || RX.vi; return load().filter(function (v) { return r.test(v.lang || ''); }).sort(function (a, b) { return score(b, lg) - score(a, lg); }); }
   function voice(lg) { return voices(lg)[0] || null; }
-  var NET = true;   // tắt khi giọng qua mạng lỗi liên tiếp, bật lại khi có mạng
+  var NET = false;   // đọc qua mạng: tắt từ bản 0122 vì trình duyệt chặn (xem đầu tệp)
   function online() { return NET && navigator.onLine !== false; }
-  try { window.addEventListener('online', function () { NET = true; }); } catch (e) { }
 
   /* ---- chia câu ---- */
   function split(t) {
@@ -137,7 +136,7 @@
     }
     var need = {}; L.forEach(function (c) { need[c.lg] = 1; });
     function ready() { for (var k in need) if (!pick(k)) return false; return true; }
-    if (!ready()) prime();   // có thể phải dùng giọng qua mạng: mở khoá âm thanh ngay trong lần bấm
+    if (NET && !ready()) prime();   // có thể phải dùng giọng qua mạng: mở khoá âm thanh ngay trong lần bấm
     if (SS && !ready() && !load().length) {
       // danh sách giọng chưa có (iPad, Chrome vừa mở): đánh thức bộ đọc rồi chờ tối đa 1,5 giây
       if (IOS) { try { var z = new UT(' '); z.volume = 0; SS.speak(z); } catch (e) { } }
@@ -153,10 +152,10 @@
     var L = lg === 'en' ? 'tiếng Anh' : 'tiếng Việt', Lc = lg === 'en' ? 'Tiếng Anh' : 'Tiếng Việt';
     var h = IOS ? 'Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → ' + Lc + ' để tải giọng.'
       : ANDROID ? 'Bố mẹ vào Cài đặt → Hệ thống → Ngôn ngữ → Đọc văn bản (Chuyển văn bản thành giọng nói) → tải giọng ' + L + '.'
-        : WIN ? 'Bố mẹ mở bằng Microsoft Edge, hoặc vào Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + '.'
+        : WIN ? 'Bố mẹ mở trang bằng Microsoft Edge (có sẵn giọng ' + L + '), hoặc cài giọng: Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + ', rồi mở lại trình duyệt.'
           : MAC ? 'Bố mẹ vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → ' + Lc + '.'
             : 'Bố mẹ cài thêm giọng ' + L + ' cho máy.';
-    return 'Máy chưa có giọng đọc ' + L + ' và đang mất mạng. ' + h;
+    return 'Máy này chưa có giọng đọc ' + L + '. ' + h;
   }
 
   // lời nhắc nhỏ ở cuối màn hình (dùng khi máy không đọc được)
