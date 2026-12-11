@@ -48,12 +48,13 @@
     /* 🪙 Xu ITMC (bố mẹ chọn phương án A "Cố gắng là có xu" 09/12/2026, sao giữ nguyên): từ ngày xuFrom xu ghi thành dòng riêng
        src 'itmc', v = 0, k 'ix<xu>' (thidua.js → itmcXu); trước ngày đó tính theo xuOld trên dòng sao.
        xr: lượt 10 câu theo % đúng (tối đa xrCap lượt có xu/ngày, tính riêng với 4 lượt có sao); xe: thi thử theo % điểm (1 lần/ngày,
-       lần sau điểm cao hơn thì bù phần chênh); xp: xong lộ trình ngày. xu: mức cao nhất mỗi loại (để hiện chữ). */
-    xu: { ir: 10, it: 50, ip: 20 },
+       lần sau điểm cao hơn thì bù phần chênh); xp: xong lộ trình ngày. xu: mức cao nhất mỗi loại (để hiện chữ).
+       11/12/2026 bố mẹ tăng xu (bản 0116): lượt 10 câu gấp đôi, thi thử +50% (làm tròn 23/45/75), xong lộ trình mỗi ngày 30. */
+    xu: { ir: 20, it: 75, ip: 30 },
     xuFrom: '2026-12-09', xuOld: { ir: 2, it: 10, ip: 10 },
-    xr: [[100, 10], [90, 8], [80, 6], [60, 4]], xrCap: 4,
-    xe: [[70, 50], [50, 30], [30, 15]],
-    xp: 20
+    xr: [[100, 20], [90, 16], [80, 12], [60, 8]], xrCap: 4,
+    xe: [[70, 75], [50, 45], [30, 23]],
+    xp: 30
   };
   /* Quy tắc nhận sao cho Toán – Tiếng Việt – Ngữ văn.
      cap: số lần tối đa có sao trong một ngày (tính chung các môn của ứng dụng đó) */
