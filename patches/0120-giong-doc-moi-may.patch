@@ -1,0 +1,491 @@
+diff --git a/docs/KIEN-TRUC.md b/docs/KIEN-TRUC.md
+index 0a02bce..8f3ffa0 100644
+--- a/docs/KIEN-TRUC.md
++++ b/docs/KIEN-TRUC.md
+@@ -17,4 +17,5 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
+ | `index.html` | Trang chính (khung chung): chọn bé, trang của bé, Góc bố mẹ, Cách chơi, báo cáo tuần, sao lưu; tải và "gắn" từng ứng dụng con vào cùng trang; thanh trên cùng chung `#pbar`. |
+ | `claude-shim.js` | Cầu nối Firebase: đọc mã gia đình từ link, đăng nhập ẩn danh, bọc Firestore để mọi đường dẫn tự thêm tiền tố `families/<mã>/`. `user.id()` luôn trả `gia-dinh`. |
++| `giongdoc.js` | `window.GIONG`: giọng đọc chung cho mọi máy (bản 0120). `GIONG.say(chữ | [[chữ,'vi'|'en'],…], {lang, rate, voice:{en}, onend})`, `GIONG.stop()`. Chọn giọng có sẵn đúng ngôn ngữ (giọng tốt trước), không có thì đọc qua mạng (`translate.googleapis.com/translate_tts`), mất mạng thì hiện lời nhắc cách cài giọng theo loại máy. Mọi môn gọi nó khi có; mở riêng lẻ (không qua trang chính) thì dùng mã đọc cũ của từng tệp. |
+ | `bank.js` | `window.BANK`: kho Sao thưởng chung, quy tắc sao Toán / Tiếng Việt / Ngữ văn (`RULES`), khung tên & danh hiệu (`nameplate`), cửa sổ chúc mừng nhận sao. |
+ | `thidua.js` | `window.THIDUA`: đấu trường tuần, điểm ngày/tuần, linh vật lớn lên, khiên giữ chuỗi, rương báu, nhiệm vụ hôm nay, cảnh báo bố mẹ, Cách chơi, báo cáo tuần. |
+@@ -35,5 +36,5 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
+ ## Trang chạy như thế nào
+ 
+-1. `index.html` nạp Firebase compat 10.14.1 từ `www.gstatic.com`, rồi `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` (cùng số `?v=N`).
++1. `index.html` nạp Firebase compat 10.14.1 từ `www.gstatic.com`, rồi `claude-shim.js`, `giongdoc.js`, `bank.js`, `thidua.js`, `monhoc.js` (cùng số `?v=N`).
+ 2. Chưa có mã gia đình trên máy → hiện màn nhập mã (`#pFam`). Có mã → `BANK.ready` kết nối Firestore; trạng thái `BANK.state`: `loading` → `ok` (đã đồng bộ) / `off` (chỉ trên máy này) / `err`.
+ 3. Các màn của trang chính (chỉ một màn hiện, hàm `show(id)`):
+@@ -73,5 +74,5 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
+ ## Số phiên bản
+ 
+-Bốn tệp `claude-shim.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp kèm `?v=N`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`) để iPad bỏ bản cũ và tải bản mới. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
++Năm tệp `claude-shim.js`, `giongdoc.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp kèm `?v=N`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`) để iPad bỏ bản cũ và tải bản mới. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
+ 
+ ## Bản đồ dữ liệu Firestore (dưới `families/<mã>/`)
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 8aeba1c..c89f72e 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 11/12 | 0120 | Bố mẹ báo **trên máy tính Windows vẫn đọc lỗi**, muốn rà toàn bộ âm thanh cho mọi máy (iOS, Android, máy tính; tiếng Việt và tiếng Anh). Thêm `giongdoc.js` (`GIONG`): mọi môn (Lớp 1–7, Lịch sử, ITMC, Từ vựng, Nuôi thú, Sân chơi, thú nhắc việc) đọc qua đây. Chọn giọng có sẵn đúng ngôn ngữ, giọng tốt trước (Nâng cao/Cao cấp trên iPad, Natural trên Edge, Google trên Chrome/Android), bỏ giọng hiệu ứng; máy không có giọng (Chrome Windows chưa cài tiếng Việt, Android chưa tải giọng) thì **đọc qua mạng** bằng âm thanh Google Dịch; mất mạng thì nhắc cách cài giọng theo loại máy. Chia câu ≤ 180 ký tự, đọc lần lượt, canh giờ khi Chrome không báo xong, giọng máy lỗi thì chuyển sang giọng qua mạng. Từ vựng giữ giọng tiếng Anh đã chọn trong ⚙️ Cài đặt. |
+ | 11/12 | 0119 | Bố mẹ báo **Lịch sử đọc bằng giọng tiếng Anh**. Nguyên nhân: iPad mới mở chưa kịp có danh sách giọng nên trang không tìm thấy giọng tiếng Việt và đọc bằng giọng mặc định (tiếng Anh). Sửa: Lịch sử, ITMC (phần tiếng Việt), Sân chơi, thú nhắc việc chỉ đọc tiếng Việt bằng giọng tiếng Việt (tìm lại giọng lúc bấm, chờ tới 1,5 giây, ưu tiên giọng Cao cấp/Nâng cao); máy không có giọng tiếng Việt thì không đọc và Lịch sử hiện lời nhắc cách tải giọng (Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt). Lớp 1–7 tìm lại giọng sau khi mở. Lịch sử thôi đọc dấu `*`. Giọng tiếng Anh ở Từ vựng giữ nguyên. |
+ | 11/12 | 0118 | Bố mẹ báo bài **Luyện thêm 50 câu** của Thanh Nghị chỉ có dạng nghĩa → chọn từ. Lỗi: từ "sắp thuộc chắc" (mức 2) luôn ra nghĩa → từ, mà bé có nhiều từ mức 2 (từ cũ qua Kiểm tra từ cũ). Bố mẹ chốt: **mọi bạn, bài Luyện thêm luôn nửa nghe → nghĩa, nửa nghĩa → từ**; từ hỏi lần 2 đổi sang dạng còn lại. Sao, xu, cách chọn từ giữ nguyên. Mã: cuối `startPractice` trong `tuvung.html`. |
+diff --git a/giongdoc.js b/giongdoc.js
+new file mode 100644
+index 0000000..5bce6af
+--- /dev/null
++++ b/giongdoc.js
+@@ -0,0 +1,176 @@
++/* ============================================================
++   🔊 GIỌNG ĐỌC CHUNG cho mọi máy: iPad, iPhone, Android, máy tính Windows / Mac (bản 0120, 11/12/2026)
++   Mọi ứng dụng gọi GIONG.say(...) để đọc tiếng Việt hoặc tiếng Anh; GIONG.stop() để dừng.
++   - Ưu tiên giọng có sẵn trong máy, đúng ngôn ngữ (vi / en), giọng tốt đứng trước
++     (Cao cấp / Nâng cao trên iPad, Natural / Online trên Edge, Google trên Chrome và Android).
++   - Không bao giờ đọc tiếng Việt bằng giọng tiếng Anh (lỗi cũ: iPad, máy tính chưa có giọng tiếng Việt thì đọc bằng giọng mặc định).
++   - Máy không có giọng đúng ngôn ngữ (thường gặp: Chrome trên Windows chưa cài tiếng Việt, Android chưa tải giọng)
++     → đọc bằng giọng qua mạng (tệp âm thanh của Google Dịch, chỉ gửi câu cần đọc, không gửi tên hay dữ liệu của bé).
++     Mất mạng mà máy không có giọng → báo bằng onnovoice(lang) để ứng dụng hiện lời nhắc GIONG.help(lang).
++   - Chia câu dài (≤ 180 ký tự) vì Chrome trên máy tính hay tự dừng khi một lượt đọc quá dài;
++     đọc lần lượt từng câu, có canh giờ khi máy không báo "đọc xong"; gọi resume() vì Chrome có lúc kẹt ở trạng thái tạm dừng.
++   - iPad mới mở chưa có danh sách giọng: chờ tối đa 1,5 giây rồi mới chọn.
++   ============================================================ */
++(function () {
++  'use strict';
++  if (window.GIONG) return;
++  var SS = window.speechSynthesis || null, UT = window.SpeechSynthesisUtterance || null;
++  if (!UT) SS = null;
++  var UA = navigator.userAgent || '';
++  var IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
++  var ANDROID = /Android/i.test(UA), WIN = /Windows/i.test(UA), MAC = !IOS && /Macintosh/i.test(UA);
++  var VS = [];
++  function load() { try { VS = SS ? (SS.getVoices() || []) : []; } catch (e) { VS = []; } return VS; }
++  if (SS) { load(); try { if (SS.addEventListener) SS.addEventListener('voiceschanged', load); } catch (e) { } }
++
++  var RX = { vi: /^vi([-_]|$)/i, en: /^en([-_]|$)/i };
++  // giọng "vui" của máy Apple (Eloquence, giọng hiệu ứng): chỉ dùng khi không còn giọng nào khác
++  var ODD = /eloquence|novelty|bad news|good news|bells|boing|bubbles|cellos|whisper|wobble|zarvox|trinoids|pipe organ|superstar|jester|albert|bahh|\bfred\b|junior|ralph|kathy|grandma|grandpa|rocko|shelley|\breed\b|sandy|\beddy\b|\bflo\b/;
++  function score(v, lg) {
++    var s = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase(), n = 0;
++    if (/premium|cao cấp|cao cap/.test(s)) n += 6; else if (/enhanced|nâng cao|nang cao/.test(s)) n += 5;
++    if (/natural|neural|online/.test(s)) n += 5;
++    if (/google/.test(s)) n += 3;
++    if (lg === 'en') { if (/en[-_]us/i.test(v.lang)) n += 2; if (/samantha|ava|allison|aria|jenny|zira|google us/.test(s)) n += 1; }
++    if (ODD.test(s)) n -= 8;
++    if (v.localService === false && navigator.onLine === false) n -= 20;
++    return n;
++  }
++  function voices(lg) { var r = RX[lg] || RX.vi; return load().filter(function (v) { return r.test(v.lang || ''); }).sort(function (a, b) { return score(b, lg) - score(a, lg); }); }
++  function voice(lg) { return voices(lg)[0] || null; }
++  var NET = true;   // tắt khi giọng qua mạng lỗi liên tiếp, bật lại khi có mạng
++  function online() { return NET && navigator.onLine !== false; }
++  try { window.addEventListener('online', function () { NET = true; }); } catch (e) { }
++
++  /* ---- chia câu ---- */
++  function split(t) {
++    t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); if (!t) return [];
++    var out = [];
++    t.replace(/([.!?;:…])\s+(?=\S)/g, '$1\n').split('\n').forEach(function (s) {
++      s = s.trim(); if (!s) return;
++      if (s.length <= 180) { out.push(s); return; }
++      var cur = '';
++      s.replace(/([,，])\s+/g, '$1\n').split('\n').forEach(function (p) {
++        if ((cur + ' ' + p).trim().length <= 180) { cur = (cur + ' ' + p).trim(); return; }
++        if (cur) out.push(cur);
++        cur = '';
++        while (p.length > 180) { var k = p.lastIndexOf(' ', 180); if (k < 40) k = 180; out.push(p.slice(0, k).trim()); p = p.slice(k).trim(); }
++        cur = p;
++      });
++      if (cur) out.push(cur);
++    });
++    return out.filter(function (s) { return /[A-Za-z0-9À-ỹ]/.test(s); });
++  }
++
++  /* ---- giọng qua mạng (một thẻ âm thanh dùng lại, mở khoá ngay lúc bé bấm để iPad cho phát) ---- */
++  var AUD = null, SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
++  function aud() { if (!AUD) { AUD = new Audio(); AUD.setAttribute('playsinline', ''); AUD.preload = 'auto'; } return AUD; }
++  function prime() { try { var a = aud(); if (a.src && !a.paused) return; a.onended = a.onerror = null; a.src = SILENT; var p = a.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
++  function url(t, lg, rate) { return 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' + (lg === 'en' ? 'en' : 'vi') + (rate < 0.8 ? '&ttsspeed=0.5' : '') + '&q=' + encodeURIComponent(t); }
++
++  var TOK = 0, WD = null, KEEP = null, FAILS = 0, ENDF = null;
++  function stop() {
++    TOK++; clearTimeout(WD); KEEP = null;
++    var f = ENDF; ENDF = null; if (f) f();   // lượt đọc đang dở bị dừng: vẫn báo xong để nút loa tắt sáng
++    try { if (SS && (SS.speaking || SS.pending)) SS.cancel(); } catch (e) { }
++    if (AUD) { try { AUD.onended = AUD.onerror = null; AUD.pause(); } catch (e) { } }
++  }
++
++  function norm(parts, lg) {
++    if (parts == null) return [];
++    if (!Array.isArray(parts)) parts = [parts];
++    var L = [];
++    parts.forEach(function (p) {
++      var t = p, l = lg;
++      if (Array.isArray(p)) { t = p[0]; l = p[1] === 'en' ? 'en' : 'vi'; }
++      split(t).forEach(function (c) { L.push({ t: c, lg: l }); });
++    });
++    return L;
++  }
++
++  /* GIONG.say(parts, o)
++     parts: chữ, hoặc mảng chữ, hoặc mảng [chữ, 'vi'|'en']
++     o: { lang:'vi'|'en' (mặc định vi), rate (1 = thường; số riêng: rate:{vi:.95,en:.85}), voice: {en: giọng chọn sẵn},
++          onend(), onnovoice(lang) } */
++  function say(parts, o) {
++    o = o || {};
++    var busy = false; try { busy = !!(SS && (SS.speaking || SS.pending)); } catch (e) { }
++    stop(); var my = TOK, done = false;
++    var L = norm(parts, o.lang === 'en' ? 'en' : 'vi');
++    function finish() { if (done) return; done = true; if (ENDF === finish) ENDF = null; KEEP = null; if (o.onend) try { o.onend(); } catch (e) { } }
++    ENDF = finish;
++    if (!L.length) { finish(); return my; }
++    function rate(lg) { var r = o.rate; if (r && typeof r === 'object') r = r[lg]; r = +r || 1; return Math.max(0.5, Math.min(1.6, r)); }
++    function pick(lg) { var v = o.voice && o.voice[lg]; if (v && SS) return v; return SS ? voice(lg) : null; }
++    var told = {};
++    function novoice(lg) { if (told[lg]) return; told[lg] = 1; try { if (o.onnovoice) o.onnovoice(lg); else note(help(lg)); } catch (e) { } }
++
++    function viaNet(c, next) {
++      var a = aud(), ok = false;
++      a.onended = function () { ok = true; FAILS = 0; next(); };
++      a.onerror = function () { if (my !== TOK) return; if (++FAILS >= 3) NET = false; novoice(c.lg); next(); };
++      try { a.src = url(c.t, c.lg, rate(c.lg)); a.playbackRate = rate(c.lg) < 0.8 ? 1 : rate(c.lg); var p = a.play(); if (p && p.catch) p.catch(function () { if (my === TOK && !ok) { a.onerror && a.onerror(); } }); }
++      catch (e) { a.onerror(); }
++    }
++    function run(i) {
++      if (my !== TOK) return;
++      if (i >= L.length) { finish(); return; }
++      var c = L[i], v = pick(c.lg), fired = false;
++      function next() { if (fired || my !== TOK) return; fired = true; clearTimeout(WD); run(i + 1); }
++      if (v) {
++        var u = new UT(c.t); u.voice = v; u.lang = v.lang || (c.lg === 'en' ? 'en-US' : 'vi-VN'); u.rate = rate(c.lg);
++        KEEP = u;   // giữ lại, kẻo Chrome dọn mất và không báo đọc xong
++        u.onend = next;
++        u.onerror = function (ev) {
++          var er = ev && ev.error;
++          if (er === 'interrupted' || er === 'canceled') { next(); return; }
++          if (fired || my !== TOK) return; fired = true; clearTimeout(WD);
++          // giọng của máy lỗi (giọng Google trên Chrome hay lỗi khi mạng chập chờn) → thử giọng qua mạng
++          if (online()) viaNet(c, function () { run(i + 1); }); else run(i + 1);
++        };
++        try { SS.resume(); } catch (e) { }
++        try { SS.speak(u); } catch (e) { next(); return; }
++        var lim = 2500 + c.t.length * 130 / u.rate;
++        WD = setTimeout(function chk() { if (my !== TOK || fired) return; var sp = false; try { sp = SS.speaking || SS.pending; } catch (e) { } if (sp) { WD = setTimeout(chk, 1000); return; } next(); }, lim);
++      } else if (online()) viaNet(c, function () { run(i + 1); });
++      else { novoice(c.lg); run(i + 1); }
++    }
++    var need = {}; L.forEach(function (c) { need[c.lg] = 1; });
++    function ready() { for (var k in need) if (!pick(k)) return false; return true; }
++    if (!ready()) prime();   // có thể phải dùng giọng qua mạng: mở khoá âm thanh ngay trong lần bấm
++    if (SS && !ready() && !load().length) {
++      // danh sách giọng chưa có (iPad, Chrome vừa mở): đánh thức bộ đọc rồi chờ tối đa 1,5 giây
++      if (IOS) { try { var z = new UT(' '); z.volume = 0; SS.speak(z); } catch (e) { } }
++      var n = 0, t = setInterval(function () { if (my !== TOK) { clearInterval(t); return; } if (load().length || ++n > 15) { clearInterval(t); run(0); } }, 100);
++      return my;
++    }
++    if (busy && !IOS) setTimeout(function () { run(0); }, 80);   // Chrome: nói ngay sau khi dừng câu cũ có lúc bị nuốt
++    else run(0);
++    return my;
++  }
++
++  function help(lg) {
++    var L = lg === 'en' ? 'tiếng Anh' : 'tiếng Việt', Lc = lg === 'en' ? 'Tiếng Anh' : 'Tiếng Việt';
++    var h = IOS ? 'Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → ' + Lc + ' để tải giọng.'
++      : ANDROID ? 'Bố mẹ vào Cài đặt → Hệ thống → Ngôn ngữ → Đọc văn bản (Chuyển văn bản thành giọng nói) → tải giọng ' + L + '.'
++        : WIN ? 'Bố mẹ mở bằng Microsoft Edge, hoặc vào Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + '.'
++          : MAC ? 'Bố mẹ vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → ' + Lc + '.'
++            : 'Bố mẹ cài thêm giọng ' + L + ' cho máy.';
++    return 'Máy chưa có giọng đọc ' + L + ' và đang mất mạng. ' + h;
++  }
++
++  // lời nhắc nhỏ ở cuối màn hình (dùng khi máy không đọc được)
++  function note(t) {
++    try {
++      var o = document.querySelector('.giong-note'); if (o) o.remove();
++      var e = document.createElement('div'); e.className = 'giong-note'; e.setAttribute('role', 'status'); e.textContent = t;
++      e.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,560px);background:#1f2937;color:#fff;padding:12px 18px;border-radius:14px;font:700 17px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)';
++      document.body.appendChild(e); setTimeout(function () { e.remove(); }, 7000);
++    } catch (x) { }
++  }
++
++  window.GIONG = {
++    say: say, stop: stop, note: note, voice: voice, voices: voices, split: split, help: help,
++    has: function (lg) { return !!voice(lg || 'vi') || online(); }
++  };
++})();
+diff --git a/index.html b/index.html
+index 1cf4460..d5334ba 100644
+--- a/index.html
++++ b/index.html
+@@ -252,8 +252,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=121"></script>
+-<script src="bank.js?v=121"></script>
+-<script src="thidua.js?v=121"></script>
+-<script src="monhoc.js?v=121"></script>
++<script src="claude-shim.js?v=122"></script>
++<script src="giongdoc.js?v=122"></script>
++<script src="bank.js?v=122"></script>
++<script src="thidua.js?v=122"></script>
++<script src="monhoc.js?v=122"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/itmc.html b/itmc.html
+index 51af2fb..7edab1b 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -1061,5 +1061,10 @@ function enSay(t){t=plain(t);
+ // iPad hay chưa có danh sách giọng lúc mới mở: đánh thức bộ đọc rồi chờ tới 1,5 giây để tìm giọng tiếng Việt
+ function waitV(cb){let n=0;try{SS.speak(new SpeechSynthesisUtterance(" "))}catch(e){}const t=setInterval(()=>{loadV();if(viV||++n>15){clearInterval(t);cb()}},100)}
+-function speak(parts,btn,nw){stopSpeak();if(!SS||!parts||!parts.length)return;if(!viV)loadV();
++// Giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): tiếng Việt giọng Việt, tiếng Anh giọng Anh, máy thiếu giọng thì đọc qua mạng
++function speak(parts,btn,nw){if(window.GIONG&&parts&&parts.length){stopSpeak();const my=++SPN;
++  const L=parts.map(([t,lg])=>[(lg=="en"?enSay(t):viSay(t)).replace(/,\s*\./g,".").replace(/([.!?;])(\s*\.)+/g,"$1"),lg=="en"?"en":"vi"]).filter(p=>p[0]);if(!L.length)return;
++  if(btn){SPB=btn;btn.classList.add("on")}
++  GIONG.say(L,{rate:{vi:0.95,en:0.85},onend:()=>{if(my==SPN)spkOff()}});return}
++ stopSpeak();if(!SS||!parts||!parts.length)return;if(!viV)loadV();
+  // phần tiếng Việt chỉ đọc bằng giọng tiếng Việt; máy chưa có giọng thì chờ một chút, vẫn không có thì bỏ qua phần tiếng Việt
+  if(!viV&&!nw&&parts.some(p=>p[1]!="en")){const w=++SPN;waitV(()=>{if(w!=SPN)return;speak(parts,btn,1)});return}
+@@ -1070,7 +1075,7 @@ function speak(parts,btn,nw){stopSpeak();if(!SS||!parts||!parts.length)return;if
+   if(i==L.length-1){u.onend=u.onerror=()=>{if(my==SPN)spkOff()}}SS.speak(u)}catch(e){}})}
+ function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
+-function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
++function stopSpeak(){SPN++;spkOff();if(window.GIONG){GIONG.stop();return}try{if(SS)SS.cancel()}catch(e){}}
+ // Nút loa: nội dung đọc lưu trong SB, dựng lại mỗi lần vẽ màn hình
+-function spk(parts,label,cls){if(!SS)return "";SB.push(parts);return `<button class="spk${cls?" "+cls:""}" data-act="say" data-i="${SB.length-1}" aria-label="${label||"Nghe đọc"}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${label}</span>`:""}</button>`}
++function spk(parts,label,cls){if(!SS&&!window.GIONG)return "";SB.push(parts);return `<button class="spk${cls?" "+cls:""}" data-act="say" data-i="${SB.length-1}" aria-label="${label||"Nghe đọc"}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${label}</span>`:""}</button>`}
+ const hSpk=(tag,title,parts,extra)=>`<div class="spkh"><${tag}${extra||""}>${title}</${tag}>${spk(parts)}</div>`;
+ // Lời đọc của một câu hỏi: tiếng Việt khi bản dịch đang hiện; tiếng Anh khi bản dịch ẩn hoặc bố mẹ chọn "đọc cả tiếng Anh"
+@@ -1277,5 +1282,5 @@ function rulesV(){return top("Thể lệ và chiến thuật","ITMC 2027 · vòn
+ 
+ // Thể lệ: thêm nút loa cho từng mục (đọc tiêu đề và các ý bên dưới, bỏ phần nguồn)
+-function rulesSpk(){const box=$("#rulesBox");if(!box||!SS)return;box.querySelectorAll("h3").forEach(h=>{let t=h.textContent+". ",n=h.nextElementSibling;while(n&&n.tagName!="H3"&&!n.classList.contains("foot")){if(n.tagName=="TABLE")t+=PART.map(p=>p.n+", "+p.r+": đúng được "+fmtP(p.ok)+" điểm, sai "+(p.wr?"bị trừ "+fmtP(-p.wr)+" điểm":"được 0 điểm")+", để trống "+(p.bl?"được "+fmtP(p.bl)+" điểm":"được 0 điểm")+". ").join("");else t+=plain(n.innerHTML)+" ";n=n.nextElementSibling}
++function rulesSpk(){const box=$("#rulesBox");if(!box||(!SS&&!window.GIONG))return;box.querySelectorAll("h3").forEach(h=>{let t=h.textContent+". ",n=h.nextElementSibling;while(n&&n.tagName!="H3"&&!n.classList.contains("foot")){if(n.tagName=="TABLE")t+=PART.map(p=>p.n+", "+p.r+": đúng được "+fmtP(p.ok)+" điểm, sai "+(p.wr?"bị trừ "+fmtP(-p.wr)+" điểm":"được 0 điểm")+", để trống "+(p.bl?"được "+fmtP(p.bl)+" điểm":"được 0 điểm")+". ").join("");else t+=plain(n.innerHTML)+" ";n=n.nextElementSibling}
+  const w=document.createElement("div");w.className="spkh";h.replaceWith(w);w.appendChild(h);w.insertAdjacentHTML("beforeend",spk([[t,"vi"]]))})}
+ 
+diff --git a/lichsu.html b/lichsu.html
+index f54a7a9..9d8f5e3 100644
+--- a/lichsu.html
++++ b/lichsu.html
+@@ -330,5 +330,8 @@ try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV
+ const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h).replace(/<br\s*\/?>/g,". ").replace(/<\/(li|div|p|h3)>/g,". ");return (d.textContent||"").replace(/\s+/g," ").trim()};
+ function viSay(t){return plain(t).replace(/\bTCN\b/g,"trước Công nguyên").replace(/\bCN\b/g,"Công nguyên").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 đến ").replace(/\bTK\b/g,"thế kỉ").replace(/\s*→\s*/g,", ").replace(/[“”"*]/g,"").replace(/\s+/g," ").trim()}
+-function speak(list,btn){stopSpeak();if(!SS||!list)return;if(!viV)loadV();
++// Giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, không có thì đọc qua mạng
++function speak(list,btn){if(window.GIONG&&list){stopSpeak();const my=++SPN;if(btn){SPB=btn;btn.classList.add("on")}
++    GIONG.say([].concat(list).map(viSay),{lang:"vi",rate:LV===1?0.9:0.97,onend:()=>{if(my==SPN)spkOff()}});return}
++  stopSpeak();if(!SS||!list)return;if(!viV)loadV();
+   // không có giọng tiếng Việt thì không đọc bằng giọng tiếng Anh nữa
+   if(!viV){const w=++SPN;waitV(()=>{if(w!=SPN)return;if(viV)speak(list,btn);else toast("Máy chưa có giọng đọc tiếng Việt. Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt để tải giọng nhé.",7000)});return}
+@@ -338,6 +341,6 @@ function speak(list,btn){stopSpeak();if(!SS||!list)return;if(!viV)loadV();
+   L.forEach((c,i)=>{try{const u=new SpeechSynthesisUtterance(c);if(viV)u.voice=viV;u.lang=viV.lang||"vi-VN";u.rate=LV===1?0.9:0.97;if(i==L.length-1)u.onend=u.onerror=()=>{if(my==SPN)spkOff()};SS.speak(u)}catch(e){}})}
+ function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
+-function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
+-function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}
++function stopSpeak(){SPN++;spkOff();if(window.GIONG){GIONG.stop();return}try{if(SS)SS.cancel()}catch(e){}}
++function spk(list,label){if(!SS&&!window.GIONG)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}
+ 
+ /* ---------- Màn hình ---------- */
+diff --git a/lop1.html b/lop1.html
+index d484ca2..0debaf3 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -2001,5 +2001,5 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
+ /* ================= GIỌNG ĐỌC, ÂM THANH ================= */
+ let viVoice=null,claudeTts=null;
+-function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts));}
++function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
+ try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;[400,1200,3000].forEach(t=>setTimeout(()=>{if(!viVoice)loadVoices()},t));}}catch(e){}
+ (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const t=await window.claude.use('tts');if(t){claudeTts=t;loadVoices();}}}catch(e){}})();
+@@ -2007,8 +2007,11 @@ function toSpeech(html){const d=document.createElement('div');d.innerHTML=String
+   s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+   return s.replace(/\s+/g,' ').trim();}
+-function speak(text){if(!text)return;stopSpeak();if(!viVoice)loadVoices();
++function speak(text){if(!text)return;
++  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
++  if(window.GIONG){GIONG.say(text,{lang:'vi',rate:0.9});return;}
++  stopSpeak();if(!viVoice)loadVoices();
+   if(viVoice){try{const u=new SpeechSynthesisUtterance(text);u.voice=viVoice;u.lang=viVoice.lang;u.rate=0.9;speechSynthesis.speak(u);return;}catch(e){}}
+   if(claudeTts)claudeTts.speak(text.slice(0,1900),{language:'vi',rate:0.92}).catch(()=>{});}
+-function stopSpeak(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
++function stopSpeak(){if(window.GIONG){GIONG.stop();return;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
+ let actx=null;
+ function chime(ok){if(!P.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[659,880,1175]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const st=t+i*0.1;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.22,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+0.3);});}catch(e){}}
+diff --git a/lop2.html b/lop2.html
+index 0af3337..454d120 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -2123,5 +2123,5 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
+ /* ================= GIỌNG ĐỌC, ÂM THANH ================= */
+ let viVoice=null,claudeTts=null;
+-function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts));}
++function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
+ try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;[400,1200,3000].forEach(t=>setTimeout(()=>{if(!viVoice)loadVoices()},t));}}catch(e){}
+ (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const t=await window.claude.use('tts');if(t){claudeTts=t;loadVoices();}}}catch(e){}})();
+@@ -2129,8 +2129,11 @@ function toSpeech(html){const d=document.createElement('div');d.innerHTML=String
+   s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+   return s.replace(/\s+/g,' ').trim();}
+-function speak(text){if(!text)return;stopSpeak();if(!viVoice)loadVoices();
++function speak(text){if(!text)return;
++  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
++  if(window.GIONG){GIONG.say(text,{lang:'vi',rate:0.9});return;}
++  stopSpeak();if(!viVoice)loadVoices();
+   if(viVoice){try{const u=new SpeechSynthesisUtterance(text);u.voice=viVoice;u.lang=viVoice.lang;u.rate=0.9;speechSynthesis.speak(u);return;}catch(e){}}
+   if(claudeTts)claudeTts.speak(text.slice(0,1900),{language:'vi',rate:0.92}).catch(()=>{});}
+-function stopSpeak(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
++function stopSpeak(){if(window.GIONG){GIONG.stop();return;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
+ let actx=null;
+ function chime(ok){if(!P.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[659,880,1175]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const st=t+i*0.1;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.22,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+0.3);});}catch(e){}}
+diff --git a/lop3.html b/lop3.html
+index adcb04a..f450010 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -2436,5 +2436,5 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
+ /* ================= GIỌNG ĐỌC, ÂM THANH ================= */
+ let viVoice=null,claudeTts=null;
+-function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts));}
++function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
+ try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;[400,1200,3000].forEach(t=>setTimeout(()=>{if(!viVoice)loadVoices()},t));}}catch(e){}
+ (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const t=await window.claude.use('tts');if(t){claudeTts=t;loadVoices();}}}catch(e){}})();
+@@ -2442,8 +2442,11 @@ function toSpeech(html){const d=document.createElement('div');d.innerHTML=String
+   s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+   return s.replace(/\s+/g,' ').trim();}
+-function speak(text){if(!text)return;stopSpeak();if(!viVoice)loadVoices();
++function speak(text){if(!text)return;
++  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
++  if(window.GIONG){GIONG.say(text,{lang:'vi',rate:0.9});return;}
++  stopSpeak();if(!viVoice)loadVoices();
+   if(viVoice){try{const u=new SpeechSynthesisUtterance(text);u.voice=viVoice;u.lang=viVoice.lang;u.rate=0.9;speechSynthesis.speak(u);return;}catch(e){}}
+   if(claudeTts)claudeTts.speak(text.slice(0,1900),{language:'vi',rate:0.92}).catch(()=>{});}
+-function stopSpeak(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
++function stopSpeak(){if(window.GIONG){GIONG.stop();return;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
+ let actx=null;
+ function chime(ok){if(!P.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[659,880,1175]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const st=t+i*0.1;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.22,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+0.3);});}catch(e){}}
+diff --git a/lop5.html b/lop5.html
+index b0441bc..b821861 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -2049,5 +2049,5 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
+ /* ================= GIỌNG ĐỌC, ÂM THANH ================= */
+ let viVoice=null,claudeTts=null;
+-function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts));}
++function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
+ try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;[400,1200,3000].forEach(t=>setTimeout(()=>{if(!viVoice)loadVoices()},t));}}catch(e){}
+ (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const t=await window.claude.use('tts');if(t){claudeTts=t;loadVoices();}}}catch(e){}})();
+@@ -2055,8 +2055,11 @@ function toSpeech(html){const d=document.createElement('div');d.innerHTML=String
+   s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+   return s.replace(/\s+/g,' ').trim();}
+-function speak(text){if(!text)return;stopSpeak();if(!viVoice)loadVoices();
++function speak(text){if(!text)return;
++  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
++  if(window.GIONG){GIONG.say(text,{lang:'vi',rate:0.9});return;}
++  stopSpeak();if(!viVoice)loadVoices();
+   if(viVoice){try{const u=new SpeechSynthesisUtterance(text);u.voice=viVoice;u.lang=viVoice.lang;u.rate=0.9;speechSynthesis.speak(u);return;}catch(e){}}
+   if(claudeTts)claudeTts.speak(text.slice(0,1900),{language:'vi',rate:0.92}).catch(()=>{});}
+-function stopSpeak(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
++function stopSpeak(){if(window.GIONG){GIONG.stop();return;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
+ let actx=null;
+ function chime(ok){if(!P.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[659,880,1175]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const st=t+i*0.1;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.22,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+0.3);});}catch(e){}}
+diff --git a/lop7.html b/lop7.html
+index 232d98b..fcf50a9 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -2009,5 +2009,5 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
+ /* ================= GIỌNG ĐỌC, ÂM THANH ================= */
+ let viVoice=null,claudeTts=null;
+-function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts));}
++function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
+ try{if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;[400,1200,3000].forEach(t=>setTimeout(()=>{if(!viVoice)loadVoices()},t));}}catch(e){}
+ (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const t=await window.claude.use('tts');if(t){claudeTts=t;loadVoices();}}}catch(e){}})();
+@@ -2015,8 +2015,11 @@ function toSpeech(html){const d=document.createElement('div');d.innerHTML=String
+   s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+   return s.replace(/\s+/g,' ').trim();}
+-function speak(text){if(!text)return;stopSpeak();if(!viVoice)loadVoices();
++function speak(text){if(!text)return;
++  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
++  if(window.GIONG){GIONG.say(text,{lang:'vi',rate:0.9});return;}
++  stopSpeak();if(!viVoice)loadVoices();
+   if(viVoice){try{const u=new SpeechSynthesisUtterance(text);u.voice=viVoice;u.lang=viVoice.lang;u.rate=0.9;speechSynthesis.speak(u);return;}catch(e){}}
+   if(claudeTts)claudeTts.speak(text.slice(0,1900),{language:'vi',rate:0.92}).catch(()=>{});}
+-function stopSpeak(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
++function stopSpeak(){if(window.GIONG){GIONG.stop();return;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
+ let actx=null;
+ function chime(ok){if(!P.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[659,880,1175]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const st=t+i*0.1;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.22,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+0.3);});}catch(e){}}
+diff --git a/nuoithu.html b/nuoithu.html
+index cbca0c3..adef84a 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -1456,5 +1456,5 @@ var WORDS=null;
+ function loadWords(){if(WORDS)return Promise.resolve(WORDS);return fetch('words.json').then(function(r){return r.json()}).then(function(d){var k=d.filter(function(x){return x.id===KID})[0]||d[0];WORDS=k.words.map(function(w){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim()]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
+ function learnedN(){var n=+(lsGet('vocab_progress_v1',{})[KID])||0;return Math.max(20,n)}
+-function speak(w){try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
++function speak(w){if(window.GIONG){GIONG.say(w,{lang:'en',rate:.85});return}/* giọng đọc chung (giongdoc.js): đúng giọng tiếng Anh */try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ function askWord(cb){loadWords().then(function(W){if(!W.length){cb(true);return}
+   var pool=W.slice(0,Math.min(W.length,learnedN())),q=pool[Math.floor(Math.random()*pool.length)],opts=[q[1]],tries=0;
+diff --git a/sanchoi.html b/sanchoi.html
+index 9d9ea67..4fba058 100644
+--- a/sanchoi.html
++++ b/sanchoi.html
+@@ -220,5 +220,5 @@ function renderFrs(){var box=$('scFrs');if(!box)return;
+   box.querySelectorAll('[data-ch]').forEach(function(b){b.onclick=function(e){e.stopPropagation();askChallenge(b.dataset.ch)}});
+   box.querySelectorAll('.sc-fr:not(.on)').forEach(function(d){d.onclick=function(){toast('🙂 '+nm(d.dataset.k)+' chưa vào Sân chơi. Chấm xanh là bạn đang ở đây.')}})}
+-function sayIt(x){try{var v=(speechSynthesis.getVoices()||[]).filter(function(z){return /^vi(-|_|$)/i.test(z.lang)})[0];if(!v)return;/* không có giọng tiếng Việt thì thôi, tránh đọc bằng giọng tiếng Anh */var u=new SpeechSynthesisUtterance(String(x).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''));u.voice=v;u.lang=v.lang;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
++function sayIt(x){if(window.GIONG){GIONG.say(String(x).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''),{lang:'vi',rate:.95});return}/* giọng đọc chung (giongdoc.js) */try{var v=(speechSynthesis.getVoices()||[]).filter(function(z){return /^vi(-|_|$)/i.test(z.lang)})[0];if(!v)return;/* không có giọng tiếng Việt thì thôi, tránh đọc bằng giọng tiếng Anh */var u=new SpeechSynthesisUtterance(String(x).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''));u.voice=v;u.lang=v.lang;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ function msgHtml(m,par){var k=kid(m.k),t=new Date(m.t),tools=par?'<span class="sc-tools"><button data-hide="'+esc(m.id)+'">'+(m.an?'Hiện':'Ẩn')+'</button><button data-del="'+esc(m.id)+'">Xóa</button></span>':'';
+   if(m.ty==='bt'||m.k==='_pm'){var pm=m.k==='_pm',ic=m.img?'<img alt="" src="'+esc(m.img)+'">':esc(m.ic||(pm?'📢':'📣'));
+diff --git a/sw.js b/sw.js
+index baa879d..56d55d2 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v121';
++const V = 'hoc-tap-v122';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=121', 'bank.js?v=121', 'thidua.js?v=121', 'monhoc.js?v=121', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=122', 'giongdoc.js?v=122', 'bank.js?v=122', 'thidua.js?v=122', 'monhoc.js?v=122', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 76f06ac..c1d47bf 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -684,4 +684,5 @@
+   }
+   function say(text) {
++    if (window.GIONG) { GIONG.say(text, { lang: 'vi', rate: 0.95 }); return; }   // giọng đọc chung cho mọi máy (giongdoc.js)
+     try {
+       var ss = window.speechSynthesis; if (!ss) return; ss.cancel();
+diff --git a/tools/hoctap.py b/tools/hoctap.py
+index 49c257a..3fd526d 100644
+--- a/tools/hoctap.py
++++ b/tools/hoctap.py
+@@ -28,5 +28,5 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parent.parent
+ KIDS = ('anhphong', 'thanhnghi')
+-VERSIONED = ('claude-shim.js', 'bank.js', 'thidua.js', 'monhoc.js')
++VERSIONED = ('claude-shim.js', 'giongdoc.js', 'bank.js', 'thidua.js', 'monhoc.js')
+ HTML_APPS = ('index.html', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html')
+ 
+diff --git a/tuvung.html b/tuvung.html
+index 66db221..801eb16 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -831,4 +831,7 @@ function speak(text,o={}){
+   const rate=(o.slow?0.6:1)*V.rate,btn=o.btn||null;
+   const useClaude=V.src==='claude'||(V.src==='auto'&&!V.voices.length);
++  // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): dùng giọng tiếng Anh đã chọn; máy không có giọng tiếng Anh thì đọc qua mạng
++  if(window.GIONG&&(!useClaude||!V.tts)){const v=V.voices.length?(V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0]):null;
++    playing(btn,true);GIONG.say([[text,'en']],{voice:v?{en:v}:null,rate:{en:Math.max(.5,rate)},onend:()=>playing(btn,false)});return}
+   if(!useClaude&&synth&&V.voices.length){try{synth.cancel();const u=new SpeechSynthesisUtterance(text);
+     const v=V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0];u.voice=v;u.lang=v.lang;u.rate=Math.max(.5,rate);
+@@ -1767,5 +1770,5 @@ function stopListening(){clearTimeout(listenTimer);
+   document.querySelectorAll('.mic.on').forEach(m=>m.classList.remove('on'))}
+ function listenFor(w,o){
+-  if(synth)try{synth.cancel()}catch(e){}
++  if(window.GIONG)GIONG.stop();else if(synth)try{synth.cancel()}catch(e){}
+   let done=false,last='';const mic=o.mic,heard=o.heard;
+   const check=(txt,fin)=>{if(done)return;heard.textContent=txt?`Máy nghe: “${txt}”`:'Đang nghe…';if(txt&&(o.match?o.match(txt):matches(txt,w))){done=true;stopListening();o.onOk()}else if(fin)last=txt};
