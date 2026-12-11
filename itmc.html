@@ -1046,7 +1046,8 @@ const tagsQ=q=>{const t=TP[q.t];return `<span class="tag ${t.c} tg">${t.vi}</spa
 // ---------- Giọng đọc: đọc to đề, hướng dẫn, lời giải (bé lớp 2 nghe thay vì phải tự đọc) ----------
 // Âm thanh vẫn phát khi iPad/iPhone để chế độ im lặng: xem khối "ÂM THANH TRÊN iPAD" ở đầu tệp.
 const SS=window.speechSynthesis||null;let viV=null,enV=null,SPB=null,SPN=0;const SB=[];
-function loadV(){try{const vs=SS?SS.getVoices():[];viV=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;enV=vs.find(v=>/^en(-|_)US/i.test(v.lang)&&/Samantha|Ava|Allison|Google US/i.test(v.name))||vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+function pickVi(vs){const q=v=>{const s=(v.name+" "+(v.voiceURI||"")).toLowerCase();return /premium|cao cấp|cao cap/.test(s)?3:/enhanced|nâng cao|nang cao|natural|neural|google/.test(s)?2:1};return (vs||[]).filter(v=>/^vi(-|_|$)/i.test(v.lang)).sort((a,b)=>q(b)-q(a))[0]||null}
+function loadV(){try{const vs=SS?SS.getVoices():[];viV=pickVi(vs);enV=vs.find(v=>/^en(-|_)US/i.test(v.lang)&&/Samantha|Ava|Allison|Google US/i.test(v.name))||vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV}}catch(e){}
 const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h).replace(/<br\s*\/?>/g,". ").replace(/<\/(li|div|p|h3|tr)>/g,". ");return (d.textContent||"").replace(/\s+/g," ").trim()};
 function viSay(t){t=plain(t).replace(/\s\+\s/g," cộng ").replace(/\s[−-]\s(?=\d)/g," trừ ").replace(/\s×\s/g," nhân ").replace(/\s·\s/g,", ");
@@ -1057,8 +1058,13 @@ function enSay(t){t=plain(t);
  return t.replace(/■/g," square ").replace(/▲/g," triangle ").replace(/●/g," circle ").replace(/(\d|\))\s*\+\s*/g,"$1 plus ").replace(/(\d|\))\s*[−-]\s*(?=\d|\?|\(|_)/g,"$1 minus ").replace(/(\d|\))\s*×\s*/g,"$1 times ").replace(/(\d|\))\s*÷\s*/g,"$1 divided by ")
   .replace(/=\s*\?/g," equals what").replace(/\s*=\s*/g," equals ").replace(/_+/g," blank ").replace(/\s+/g," ").trim()}
 // parts: [[chữ, "vi"|"en"], ...]; mỗi câu một lượt đọc để iPad không cắt ngang đoạn dài
-function speak(parts,btn){stopSpeak();if(!SS||!parts||!parts.length)return;const my=++SPN;const L=[];
- parts.forEach(([t,lg])=>{const x=lg=="en"?enSay(t):viSay(t);if(!x)return;x.replace(/,\s*\./g,".").replace(/([.!?;])(\s*\.)+/g,"$1").replace(/([.!?;])\s+(?=\S)/g,"$1\n").split("\n").forEach(c=>{c=c.trim();if(/[A-Za-z0-9À-ỹ]/.test(c))L.push([c,lg])})});if(!L.length)return;
+// iPad hay chưa có danh sách giọng lúc mới mở: đánh thức bộ đọc rồi chờ tới 1,5 giây để tìm giọng tiếng Việt
+function waitV(cb){let n=0;try{SS.speak(new SpeechSynthesisUtterance(" "))}catch(e){}const t=setInterval(()=>{loadV();if(viV||++n>15){clearInterval(t);cb()}},100)}
+function speak(parts,btn,nw){stopSpeak();if(!SS||!parts||!parts.length)return;if(!viV)loadV();
+ // phần tiếng Việt chỉ đọc bằng giọng tiếng Việt; máy chưa có giọng thì chờ một chút, vẫn không có thì bỏ qua phần tiếng Việt
+ if(!viV&&!nw&&parts.some(p=>p[1]!="en")){const w=++SPN;waitV(()=>{if(w!=SPN)return;speak(parts,btn,1)});return}
+ const my=++SPN;const L=[];
+ parts.forEach(([t,lg])=>{if(lg!="en"&&!viV)return;const x=lg=="en"?enSay(t):viSay(t);if(!x)return;x.replace(/,\s*\./g,".").replace(/([.!?;])(\s*\.)+/g,"$1").replace(/([.!?;])\s+(?=\S)/g,"$1\n").split("\n").forEach(c=>{c=c.trim();if(/[A-Za-z0-9À-ỹ]/.test(c))L.push([c,lg])})});if(!L.length)return;
  if(btn){SPB=btn;btn.classList.add("on")}
  L.forEach(([c,lg],i)=>{try{const u=new SpeechSynthesisUtterance(c);const v=lg=="en"?enV:viV;if(v)u.voice=v;u.lang=v?v.lang:(lg=="en"?"en-US":"vi-VN");u.rate=lg=="en"?0.85:0.95;
   if(i==L.length-1){u.onend=u.onerror=()=>{if(my==SPN)spkOff()}}SS.speak(u)}catch(e){}})}

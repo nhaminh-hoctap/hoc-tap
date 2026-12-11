@@ -685,8 +685,11 @@
   function say(text) {
     try {
       var ss = window.speechSynthesis; if (!ss) return; ss.cancel();
-      var u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.rate = 0.95;
-      var v = (ss.getVoices() || []).filter(function (x) { return /^vi/i.test(x.lang); })[0]; if (v) u.voice = v;
+      var v = (ss.getVoices() || []).filter(function (x) { return /^vi(-|_|$)/i.test(x.lang); })[0];
+      // chưa có giọng tiếng Việt (iPad mới mở) thì chờ một chút; vẫn không có thì thôi, không đọc bằng giọng tiếng Anh
+      if (!v) { if ((say.n = (say.n || 0) + 1) <= 6) setTimeout(function () { say(text); }, 250); else say.n = 0; return; }
+      say.n = 0;
+      var u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 0.95;
       ss.speak(u);
     } catch (e) { }
   }

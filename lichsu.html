@@ -172,7 +172,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:16px}
 table.tb th,table.tb td{padding:8px 6px;border-bottom:1.5px solid var(--line);text-align:left;vertical-align:top}
 table.tb th{font-size:14px;color:var(--ink2)}
 .note{font-size:15px;color:var(--ink2);margin-top:8px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#2b1d10;color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast{max-width:min(92vw,560px);text-align:center;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#2b1d10;color:#fff;padding:12px 20px;border-radius:16px;font-weight:800;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 </style>
 </head>
 <body>
@@ -322,14 +322,20 @@ function gainHtml(g){const xu=g.filter(x=>x[0]=="xu").reduce((s,x)=>s+x[1],0),rs
 
 /* ---------- Giọng đọc ---------- */
 const SS=window.speechSynthesis||null;let viV=null,SPB=null,SPN=0;const SB=[];
-function loadV(){try{const vs=SS?SS.getVoices():[];viV=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null}catch(e){}}
+function pickVi(vs){const q=v=>{const s=(v.name+" "+(v.voiceURI||"")).toLowerCase();return /premium|cao cấp|cao cap/.test(s)?3:/enhanced|nâng cao|nang cao|natural|neural|google/.test(s)?2:1};return (vs||[]).filter(v=>/^vi(-|_|$)/i.test(v.lang)).sort((a,b)=>q(b)-q(a))[0]||null}
+function loadV(){try{viV=pickVi(SS?SS.getVoices():[])}catch(e){}}
+// iPad hay chưa có danh sách giọng lúc mới mở: đánh thức bộ đọc rồi chờ tới 1,5 giây để tìm giọng tiếng Việt
+function waitV(cb){let n=0;try{SS.speak(new SpeechSynthesisUtterance(" "))}catch(e){}const t=setInterval(()=>{loadV();if(viV||++n>15){clearInterval(t);cb()}},100)}
 try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV}}catch(e){}
 const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h).replace(/<br\s*\/?>/g,". ").replace(/<\/(li|div|p|h3)>/g,". ");return (d.textContent||"").replace(/\s+/g," ").trim()};
-function viSay(t){return plain(t).replace(/\bTCN\b/g,"trước Công nguyên").replace(/\bCN\b/g,"Công nguyên").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 đến ").replace(/\bTK\b/g,"thế kỉ").replace(/\s*→\s*/g,", ").replace(/[“”"]/g,"").replace(/\s+/g," ").trim()}
-function speak(list,btn){stopSpeak();if(!SS||!list)return;const my=++SPN,L=[];
+function viSay(t){return plain(t).replace(/\bTCN\b/g,"trước Công nguyên").replace(/\bCN\b/g,"Công nguyên").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 đến ").replace(/\bTK\b/g,"thế kỉ").replace(/\s*→\s*/g,", ").replace(/[“”"*]/g,"").replace(/\s+/g," ").trim()}
+function speak(list,btn){stopSpeak();if(!SS||!list)return;if(!viV)loadV();
+  // không có giọng tiếng Việt thì không đọc bằng giọng tiếng Anh nữa
+  if(!viV){const w=++SPN;waitV(()=>{if(w!=SPN)return;if(viV)speak(list,btn);else toast("Máy chưa có giọng đọc tiếng Việt. Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt để tải giọng nhé.",7000)});return}
+  const my=++SPN,L=[];
   [].concat(list).forEach(t=>{viSay(t).replace(/([.!?;:])\s+(?=\S)/g,"$1\n").split("\n").forEach(c=>{c=c.trim();if(/[A-Za-z0-9À-ỹ]/.test(c))L.push(c)})});if(!L.length)return;
   if(btn){SPB=btn;btn.classList.add("on")}
-  L.forEach((c,i)=>{try{const u=new SpeechSynthesisUtterance(c);if(viV)u.voice=viV;u.lang=viV?viV.lang:"vi-VN";u.rate=LV===1?0.9:0.97;if(i==L.length-1)u.onend=u.onerror=()=>{if(my==SPN)spkOff()};SS.speak(u)}catch(e){}})}
+  L.forEach((c,i)=>{try{const u=new SpeechSynthesisUtterance(c);if(viV)u.voice=viV;u.lang=viV.lang||"vi-VN";u.rate=LV===1?0.9:0.97;if(i==L.length-1)u.onend=u.onerror=()=>{if(my==SPN)spkOff()};SS.speak(u)}catch(e){}})}
 function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
 function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
 function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}
@@ -337,7 +343,7 @@ function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="s
 /* ---------- Màn hình ---------- */
 const V={view:"home",pid:null,bid:null,cid:null,quiz:null,busy:false,res:null};
 function go(v){stopSpeak();Object.assign(V,v);S.last=V.view+"|"+(V.pid||"")+"|"+(V.bid||"");render();window.scrollTo(0,0)}
-function toast(t){const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function toast(t,ms){const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),ms||2600)}
 const backBtn=(to,txt)=>`<button class="back" data-act="back" data-to="${to}">⬅ ${txt}</button>`;
 
 function render(){SB.length=0;const A=$("#app");if(!D){A.innerHTML='<div class="card">Đang tải bài học…</div>';return}
