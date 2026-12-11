@@ -322,14 +322,14 @@ function gainHtml(g){const xu=g.filter(x=>x[0]=="xu").reduce((s,x)=>s+x[1],0),rs
 
 /* ---------- Giọng đọc ---------- */
 const SS=window.speechSynthesis||null;let viV=null,SPB=null,SPN=0;const SB=[];
-function loadV(){try{const vs=SS?SS.getVoices():[];viV=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null}catch(e){}}
-try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV}}catch(e){}
+function loadV(){try{const vs=SS?SS.getVoices():[];viV=(window.BANK&&BANK.voice&&BANK.voice('vi'))||vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null}catch(e){}}
+try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV;window.addEventListener("portalvoice",loadV)}}catch(e){}
 const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h).replace(/<br\s*\/?>/g,". ").replace(/<\/(li|div|p|h3)>/g,". ");return (d.textContent||"").replace(/\s+/g," ").trim()};
 function viSay(t){return plain(t).replace(/\bTCN\b/g,"trước Công nguyên").replace(/\bCN\b/g,"Công nguyên").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 đến ").replace(/\bTK\b/g,"thế kỉ").replace(/\s*→\s*/g,", ").replace(/[“”"]/g,"").replace(/\s+/g," ").trim()}
 function speak(list,btn){stopSpeak();if(!SS||!list)return;const my=++SPN,L=[];
   [].concat(list).forEach(t=>{viSay(t).replace(/([.!?;:])\s+(?=\S)/g,"$1\n").split("\n").forEach(c=>{c=c.trim();if(/[A-Za-z0-9À-ỹ]/.test(c))L.push(c)})});if(!L.length)return;
   if(btn){SPB=btn;btn.classList.add("on")}
-  L.forEach((c,i)=>{try{const u=new SpeechSynthesisUtterance(c);if(viV)u.voice=viV;u.lang=viV?viV.lang:"vi-VN";u.rate=LV===1?0.9:0.97;if(i==L.length-1)u.onend=u.onerror=()=>{if(my==SPN)spkOff()};SS.speak(u)}catch(e){}})}
+  L.forEach((c,i)=>{try{const u=new SpeechSynthesisUtterance(c);if(viV)u.voice=viV;u.lang=viV?viV.lang:"vi-VN";u.rate=(LV===1?0.9:0.97)*((window.BANK&&BANK.voiceRate&&BANK.voiceRate('vi'))||1);if(i==L.length-1)u.onend=u.onerror=()=>{if(my==SPN)spkOff()};SS.speak(u)}catch(e){}})}
 function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
 function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}
 function spk(list,label){if(!SS)return "";SB.push(list);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="${esc(label||"Nghe đọc")}"><span class="e" aria-hidden="true">🔊</span>${label?`<span>${esc(label)}</span>`:""}</button>`}

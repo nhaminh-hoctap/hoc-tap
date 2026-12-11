@@ -1046,8 +1046,8 @@ const tagsQ=q=>{const t=TP[q.t];return `<span class="tag ${t.c} tg">${t.vi}</spa
 // ---------- Giọng đọc: đọc to đề, hướng dẫn, lời giải (bé lớp 2 nghe thay vì phải tự đọc) ----------
 // Âm thanh vẫn phát khi iPad/iPhone để chế độ im lặng: xem khối "ÂM THANH TRÊN iPAD" ở đầu tệp.
 const SS=window.speechSynthesis||null;let viV=null,enV=null,SPB=null,SPN=0;const SB=[];
-function loadV(){try{const vs=SS?SS.getVoices():[];viV=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;enV=vs.find(v=>/^en(-|_)US/i.test(v.lang)&&/Samantha|Ava|Allison|Google US/i.test(v.name))||vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
-try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV}}catch(e){}
+function loadV(){try{const vs=SS?SS.getVoices():[];viV=(window.BANK&&BANK.voice&&BANK.voice('vi'))||vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;enV=(window.BANK&&BANK.voiceName&&BANK.voiceName('en')&&BANK.voice('en'))||vs.find(v=>/^en(-|_)US/i.test(v.lang)&&/Samantha|Ava|Allison|Google US/i.test(v.name))||vs.find(v=>/^en(-|_)US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+try{if(SS){loadV();SS.addEventListener?SS.addEventListener("voiceschanged",loadV):SS.onvoiceschanged=loadV;window.addEventListener("portalvoice",loadV)}}catch(e){}
 const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h==null?"":h).replace(/<br\s*\/?>/g,". ").replace(/<\/(li|div|p|h3|tr)>/g,". ");return (d.textContent||"").replace(/\s+/g," ").trim()};
 function viSay(t){t=plain(t).replace(/\s\+\s/g," cộng ").replace(/\s[−-]\s(?=\d)/g," trừ ").replace(/\s×\s/g," nhân ").replace(/\s·\s/g,", ");
  return t.replace(/■/g," hình vuông ").replace(/▲/g," hình tam giác ").replace(/●/g," hình tròn ").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 đến ").replace(/\s*→\s*/g,", ")
@@ -1060,7 +1060,7 @@ function enSay(t){t=plain(t);
 function speak(parts,btn){stopSpeak();if(!SS||!parts||!parts.length)return;const my=++SPN;const L=[];
  parts.forEach(([t,lg])=>{const x=lg=="en"?enSay(t):viSay(t);if(!x)return;x.replace(/,\s*\./g,".").replace(/([.!?;])(\s*\.)+/g,"$1").replace(/([.!?;])\s+(?=\S)/g,"$1\n").split("\n").forEach(c=>{c=c.trim();if(/[A-Za-z0-9À-ỹ]/.test(c))L.push([c,lg])})});if(!L.length)return;
  if(btn){SPB=btn;btn.classList.add("on")}
- L.forEach(([c,lg],i)=>{try{const u=new SpeechSynthesisUtterance(c);const v=lg=="en"?enV:viV;if(v)u.voice=v;u.lang=v?v.lang:(lg=="en"?"en-US":"vi-VN");u.rate=lg=="en"?0.85:0.95;
+ L.forEach(([c,lg],i)=>{try{const u=new SpeechSynthesisUtterance(c);const v=lg=="en"?enV:viV;if(v)u.voice=v;u.lang=v?v.lang:(lg=="en"?"en-US":"vi-VN");u.rate=lg=="en"?0.85:0.95*((window.BANK&&BANK.voiceRate&&BANK.voiceRate('vi'))||1);
   if(i==L.length-1){u.onend=u.onerror=()=>{if(my==SPN)spkOff()}}SS.speak(u)}catch(e){}})}
 function spkOff(){if(SPB){SPB.classList.remove("on");SPB=null}}
 function stopSpeak(){SPN++;spkOff();try{if(SS)SS.cancel()}catch(e){}}

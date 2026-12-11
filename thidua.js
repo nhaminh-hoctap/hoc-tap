@@ -456,8 +456,10 @@
       '<div>' + petsOf(kid).map(function (x, i) { return '<span style="opacity:' + (i <= p.i ? 1 : .35) + '">' + (i <= p.i ? picOf(x[1], '1.4em') : '❔') + '</span>'; }).join(' → ') + '</div></details></div>';
   }
 
-  /* ✨ Thức tỉnh (02/12/2026): sau 1.800 điểm lớn, mỗi sao cần thêm 500, 600, 700, 800, 1.000 điểm (giữ khớp AWK trong nuoithu.html) */
-  var AWK = { base: 1800, need: [500, 600, 700, 800, 1000] };
+  /* ✨ Thức tỉnh: sau 1.800 điểm lớn, mỗi sao cần thêm 500, 1.000, 1.500, 2.000, 2.500 điểm (bố mẹ đổi 11/12/2026; giữ khớp AWK, FIGHT trong nuoithu.html) */
+  var AWK = { base: 1800, need: [500, 1000, 1500, 2000, 2500] };
+  /* cấp thú: Lv 1–61 mỗi 30 điểm lớn; trong lúc Thức tỉnh lên tiếp Lv 62–100 trải đều trên 7.500 điểm (11/12/2026) */
+  function lvOf(g) { g = +g || 0; if (g < AWK.base) return Math.min(61, 1 + Math.floor(g / 30)); var t = AWK.need.reduce(function (a, b) { return a + b; }, 0); return Math.min(100, 61 + Math.floor((g - AWK.base) * 39 / t)); }
   function awOf(g) { g = +g || 0; if (g < AWK.base) return 0; var c = AWK.base; for (var i = 0; i < 5; i++) { if (g >= c + AWK.need[i]) c += AWK.need[i]; else return i; } return 5; }
   function awake(kid) { var o = tcOf(kid) || {}; return awOf((+o.base || 0) + (+o.grow || 0)); }
   function petScene(kid, px) {
@@ -913,7 +915,7 @@
 
   window.THIDUA = {
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
-    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
+    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
     streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }

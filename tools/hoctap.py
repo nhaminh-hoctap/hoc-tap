@@ -349,8 +349,10 @@ def cmd_trinhduyet(a):
                     else:
                         pg.wait_for_selector('#pParMgBtn', timeout=10000)
                         pg.click('#pParMgBtn')
+                        # bản 0114: trang ⚙️ Cài đặt chia nhóm bấm mở (details.sg) → mở hết nhóm rồi bấm mục đầu tiên
+                        pg.eval_on_selector_all('#pParMg details', 'ds => ds.forEach(d => d.open = true)')
                         pg.wait_for_selector(f'#pParMg [data-app="{app}"]', timeout=10000)
-                        pg.click(f'#pParMg [data-app="{app}"]')
+                        pg.locator(f'#pParMg [data-app="{app}"]').first.click()
                     pg.wait_for_selector('#pbar', timeout=15000)
                 run(f'bo-me-{app}', 'ipad-ngang', steps)
         br.close()

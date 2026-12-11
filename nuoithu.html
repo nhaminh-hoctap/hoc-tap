@@ -813,9 +813,9 @@ function bgLock(x){var hb=badgeCount(),hr=rank();if((!x.b||hb>=x.b)&&(!x.r||hr>=
   return '🏅 '+Math.min(hb,x.b)+'/'+x.b+' huy hiệu'+(hb>=x.b?' ✓':'')+'\n🏆 cấp '+Math.min(hr,x.r)+'/'+x.r+(hr>=x.r?' ✓':'')}
 
 /* ===== ✨ Thức tỉnh (bố mẹ chốt 02/12/2026): sau hình cuối (1.800 điểm lớn) cho ăn tiếp để lên ★1…★5.
-   Mỗi sao cần thêm 500, 600, 700, 800, 1.000 điểm lớn. Mỗi sao có hiệu ứng riêng; ★3 tuyệt chiêu mạnh hơn; ★5 hình riêng (img/thu/<loài>9.webp) và khung tên Thức tỉnh.
+   Mỗi sao cần thêm 500, 1.000, 1.500, 2.000, 2.500 điểm lớn (bố mẹ đổi 11/12/2026, trước là 500…1.000); trong lúc Thức tỉnh thú vẫn lên cấp đến Lv 100. Mỗi sao có hiệu ứng riêng; ★3 tuyệt chiêu mạnh hơn; ★5 hình riêng (img/thu/<loài>9.webp) và khung tên Thức tỉnh.
    Giữ khớp với AWK trong thidua.js. ===== */
-var AWK={base:1800,need:[500,600,700,800,1000],mul:[0,.02,.04,.06,.08,.10],um:1.15,
+var AWK={base:1800,need:[500,1000,1500,2000,2500],mul:[0,.02,.04,.06,.08,.10],um:1.15,
   nm:['','Ánh trăng bạc','Băng lam','Lửa tím','Hoàng kim','Thần thoại'],col:['#94A3B8','#CBD5E1','#38BDF8','#A855F7','#F59E0B','#EC4899']};
 function awOf(g){g=+g||0;if(g<AWK.base)return{s:0,from:0,next:null};var c=AWK.base;for(var i=0;i<5;i++){if(g>=c+AWK.need[i])c+=AWK.need[i];else return{s:i,from:c,next:c+AWK.need[i]}}return{s:5,from:c,next:null}}
 function awStars(s){return s?'<span class="awst aw'+s+'">'+'★'.repeat(s)+'<i>'+'★'.repeat(5-s)+'</i></span>':''}
@@ -1240,7 +1240,7 @@ function startG5(){if(!playsLeft())return;show('ntG5');
    Cấp đấu (Lv) đi theo điểm lớn: Lv = 1 + điểm lớn / 30 (tối đa Lv 50). Mỗi giai đoạn lớn (tiến hóa) thêm 5% mọi chỉ số.
    Mỗi loài mạnh một kiểu (đã thử 100.000 trận giả lập: cùng Lv thì mỗi cặp thắng 35–65%). */
 var LUCK={vr:.25,lk:.1,lkm:1.6,rally:.3,rallyAt:.3};   // bố mẹ chốt 21/11/2026 tối: dao động ±25%, 10% đòn may mắn ×1,6, hăng máu +30% sát thương khi còn dưới 30% máu (1 lần/trận), bằng tốc thì bốc thăm đánh trước
-var FIGHT={lvStep:30,lvMax:61,   // 02/12/2026: Lv tối đa 61 = đúng 1.800 điểm lớn (hình cuối), sau đó là Thức tỉnh
+var FIGHT={lvStep:30,lvMax:100,lvAw:61,   // Lv 1–61: mỗi 30 điểm lớn (Lv 61 = 1.800 điểm, hình cuối). 11/12/2026 bố mẹ yêu cầu: trong lúc Thức tỉnh thú vẫn lên cấp, Lv 62–100 trải đều trên 7.500 điểm Thức tỉnh (Lv 100 = ★5); chỉ số tăng theo Lv như cũ
   dodge:7,spdK:.2,spdCap:8,dgMax:38,   // bố mẹ chốt 22/11/2026: nhanh hơn đối thủ 10% thì né thêm 2%, tối đa +8%; phần này được vượt mức trần né 30%, tổng né không quá 38%
  rageMax:3,K:1.6,maxRound:12,perDay:5,   // bố mẹ chốt 21/11/2026: 5 trận/ngày sau khi xong Nhiệm vụ, tính riêng, không chung với trò chơi
  
@@ -1253,7 +1253,9 @@ var KIND={dino:{h:1.14,a:.95,d:1.15,s:.85,c:5,u:'Địa chấn',ud:'Đòn ×1,7 
   quai:{h:1,a:1,d:1,s:1,c:8,u:'Cú đánh mạnh',ud:'Đòn ×1,8',ue:'💥',m:1.8}};
 var FOES=[['soi','Sói xám'],['bocap','Bọ cạp'],['lon','Lợn rừng'],['doi','Dơi đêm'],['ran','Rắn độc'],['causau','Cá sấu'],['bachtuoc','Bạch tuộc'],['khi','Khỉ đột'],['camap','Cá mập'],['ma','Hồn ma'],['yeu','Yêu tinh'],['quai','Quái vật vũ trụ']];
 function gOf(o){return (+o.base||0)+(+o.grow||0)}
-function lvOf(g){return Math.min(FIGHT.lvMax,1+Math.floor((+g||0)/FIGHT.lvStep))}
+function awTot(){return AWK.need.reduce(function(a,b){return a+b},0)}
+function lvOf(g){g=+g||0;if(g<AWK.base)return Math.min(FIGHT.lvAw,1+Math.floor(g/FIGHT.lvStep));return Math.min(FIGHT.lvMax,FIGHT.lvAw+Math.floor((g-AWK.base)*(FIGHT.lvMax-FIGHT.lvAw)/awTot()))}
+function gAtLv(L){L=Math.max(1,Math.min(FIGHT.lvMax,+L||1));return L<=FIGHT.lvAw?(L-1)*FIGHT.lvStep:AWK.base+Math.ceil((L-FIGHT.lvAw)*awTot()/(FIGHT.lvMax-FIGHT.lvAw))}   // điểm lớn tối thiểu để đạt Lv L
 /* né thêm nhờ tốc: tính theo tỉ lệ nhanh hơn đối thủ, thú chậm hơn không bị trừ */
 function spdDg(s,s2){var r=(+s||0)/Math.max(1,+s2||1)-1;return r>0?Math.min(FIGHT.spdCap,Math.round(FIGHT.spdK*r*1000)/10):0}
 function dgIn(x,o){return Math.min(FIGHT.dgMax,Math.min(30,x.st.dg||FIGHT.dodge)+spdDg(x.st.s,o.st.s))}
@@ -1261,7 +1263,7 @@ function stageOf(sp,g){var L=T.SPECIES[sp]?T.SPECIES[sp].L:null,i=0;if(!L)return
 /* ---------- TRANG BỊ: 80 món = 4 nhóm × 5 lối mạnh × 4 độ hiếm (hình bố mẹ vẽ bằng Gemini, img/do/<nhóm>_<lối>_<bậc>.webp) ----------
    Đồ không bán: chỉ rơi khi con học tốt (mỗi dòng sao nhận được từ việc học = 1 "bài tốt").
    Rơi 8% mỗi bài tốt, tối đa 2 món/ngày; 10 bài tốt liền chưa rơi thì bài thứ 10 chắc chắn rơi; rương theo hạng đấu trường tuần (cả 6 bạn): từ tuần 23/11 hạng 1 Sử thi–Huyền thoại, hạng 2–3 Hiếm–Huyền thoại, hạng 4–6 Thường–Hiếm (bố mẹ chốt 29/11/2026); tuần 16/11 hạng 1 từ Hiếm, hạng 2 Thường (chốt 22/11; cúp hai anh em từ tuần 16/11 không còn tặng rương riêng).
-   Rơi trùng món đã có → đổi thành mảnh rèn. Rèn +1…+5 bằng xu (+3 trở lên cần thêm mảnh). Đeo đủ 4 món cùng lối → hiệu ứng bộ. */
+   Rơi trùng món đã có → đổi thành mảnh rèn. Rèn +1…+10 bằng xu (11/12/2026: +1…+4 chỉ cần xu, từ +5 cần thêm mảnh). Đeo đủ 4 món cùng lối → hiệu ứng bộ. */
 var DROP={rate:.08,perDay:2,pity:10,rar:[60,28,10,2],cupMin:2,dupShard:[1,2,4,8],rkShard:2,tdShard:1};   // 02/12/2026: thêm mảnh rèn: rương hạng tuần kèm 2 mảnh, thắng Thủ thành giữ từ 8 tim +1 mảnh (mỗi ngày 1 lần)
 var GRP=[{k:'vk',n:'Vũ khí',e:'⚔️',p:{a:3}},{k:'gi',n:'Áo giáp',e:'🛡️',p:{d:2,h:12}},{k:'gy',n:'Giày',e:'👟',p:{s:2}},{k:'bu',n:'Bùa',e:'🔮',p:{c:2}}];
 /* hiệu ứng đủ bộ 4 món cùng lối: mạnh dần theo độ hiếm THẤP NHẤT trong bộ (Thường/Hiếm/Sử thi/Huyền thoại) — bố mẹ chốt 21/11/2026 tối,
@@ -1278,22 +1280,24 @@ var NAMES={vk:['Đại kiếm lửa','Song đao sấm sét','Búa đá khổng l
   gy:['Giày lửa gai','Giày sấm sét','Giày đá tảng','Giày có cánh','Giày hoa lá'],
   bu:['Bùa nanh lửa','Bùa sao sét','Bùa khiên đá','Bùa lông gió','Bùa tim ngọc']};
 var RAR=['Thường','Hiếm','Sử thi','Huyền thoại'],RCOL=['#94A3B8','#3B82F6','#A855F7','#F59E0B'],RM=[1,1.7,2.4,3.2];   // bố mẹ chốt 21/11 tối: mỗi bậc hiếm tăng đều hơn (trước 1/1,6/2,2/3)
-var UPXU=[10,20,30,45,60],UPSH=[0,0,1,2,3],UPMUL=[1,1.5,2,3];   // giá rèn lên +1…+5 (xu × hệ số độ hiếm) và mảnh cần
+var UPXU=[10,20,35,55,80,100,130,160,200,250],UPSH=[0,0,0,0,3,3,4,4,5,6],UPMUL=[1,1.5,2,3],UPMAX=10,   // bố mẹ chốt 11/12/2026: rèn +1…+10, xu 10/20/35/55/80/100/130/160/200/250 (× hệ số độ hiếm); +1…+4 chỉ xu, từ +5 cần mảnh
+  UPP=[.15,.15,.15,.15,.15,.25,.25,.25,.25,.25];   // chỉ số tăng thêm mỗi lần rèn (so với chỉ số gốc của món): +1…+5 mỗi lần +15%, +6…+10 mỗi lần +25% → +5 = +75%, +10 = +200% (bố mẹ dặn tăng cao)
+function upK(u){var k=0;for(var i=0;i<Math.min(+u||0,UPP.length);i++)k+=UPP[i];return k}
 var STN={a:'công',d:'thủ',h:'máu',s:'tốc',c:'% bạo kích',dg:'% né',ls:'% hút máu'};
 function itId(g,l,r){return g+'_'+l+'_'+r}
 function itParse(id){var p=String(id).split('_');return{g:p[0],l:p[1],r:+p[2]}}
 function itName(id){var x=itParse(id),gi=GRP.findIndex(function(G){return G.k===x.g}),li=LOI.findIndex(function(L){return L.k===x.l});return (NAMES[x.g]||[])[li]+(x.r>1?' '+RAR[x.r-1]:'')}
 function itImg(id,cls){return '<img class="'+(cls||'')+'" alt="" draggable="false" src="img/do/'+id+'.webp">'}
 function itStats(id,up){var x=itParse(id),G=GRP.filter(function(g){return g.k===x.g})[0],L=LOI.filter(function(l){return l.k===x.l})[0],o={},rm=RM[x.r-1],u=+up||0;
-  if(!G||!L)return o;   // mỗi lần rèn: mọi chỉ số của món tăng thêm 12% mức gốc, ít nhất +1
-  [G.p,L.q].forEach(function(src){Object.keys(src).forEach(function(k){var b=src[k]*rm;o[k]=(o[k]||0)+Math.max(1,Math.round(b))+u*Math.max(1,Math.round(b*.12))})});
+  if(!G||!L)return o;   // rèn: mọi chỉ số của món tăng theo upK (11/12/2026; trước là 12% mỗi lần), mỗi lần ít nhất +1
+  [G.p,L.q].forEach(function(src){Object.keys(src).forEach(function(k){var b=src[k]*rm;o[k]=(o[k]||0)+Math.max(1,Math.round(b))+Math.max(u,Math.round(b*upK(u)))})});
   return o}
 /* đồ Sử thi, Huyền thoại (bố mẹ chốt 02/12/2026): công, thủ, máu, tốc tính theo % chỉ số gốc của thú (bằng số cũ ở thú chuẩn Lv 31),
    thú càng lớn món đồ càng mạnh; không bao giờ thấp hơn số cũ. Bạo kích, né, hút máu và hiệu ứng bộ giữ nguyên. */
 var REF={h:390,a:55,d:42,s:27};
 function itPct(id,up,base){var s=itStats(id,up),x=itParse(id);if(x.r<3||!base)return s;
   var G=GRP.filter(function(g){return g.k===x.g})[0],L=LOI.filter(function(l){return l.k===x.l})[0],rm=RM[x.r-1],u=+up||0;if(!G||!L)return s;
-  ['h','a','d','s'].forEach(function(k){var raw=(G.p[k]||0)+(L.q[k]||0);if(!raw||!base[k])return;var v=Math.round(base[k]*raw*rm/REF[k]*(1+.12*u));if(v>(s[k]||0))s[k]=v});return s}
+  ['h','a','d','s'].forEach(function(k){var raw=(G.p[k]||0)+(L.q[k]||0);if(!raw||!base[k])return;var v=Math.round(base[k]*raw*rm/REF[k]*(1+upK(u)));if(v>(s[k]||0))s[k]=v});return s}
 function myBase(){try{return S.sp?statsOf(S.sp,growth(),[],1,'').base:null}catch(e){return null}}
 function itStatsMe(id,up){return itPct(id,up,myBase())}
 function stTxt(o){return Object.keys(o).map(function(k){return '+'+o[k]+(STN[k].charAt(0)==='%'?STN[k]:' '+STN[k])}).join(', ')}
@@ -1325,7 +1329,7 @@ function myBg(){var x=DECO.bg.filter(function(b){return b.id===(S.deco.bg||'')})
 function myStats(){return statsOf(S.sp,growth(),gearList(bagOf(S)),1,myBg())}
 function statRow(st,showUp){var L=[['❤️','Máu','h'],['⚔️','Công','a'],['🛡️','Thủ','d'],['💨','Tốc','s'],['💥','Bạo kích','c']];
   return L.map(function(x){var up=st[x[2]]-st.base[x[2]];return '<div>'+x[0]+' '+st[x[2]]+(x[2]==='c'?'%':'')+'<small>'+x[1]+'</small>'+(showUp&&up>0?'<span class="up">+'+up+(x[2]==='c'?'%':'')+' thêm</span>':'')+'</div>'}).join('')}
-function lvLine(){var g=growth(),lv=lvOf(g);return '<span class="nt-lvb">Lv '+lv+'</span>'+(lv<FIGHT.lvMax?'<span class="mu">còn '+(lv*FIGHT.lvStep-g)+' 🌱 nữa lên Lv '+(lv+1)+'</span>':'<span class="mu">Lv cao nhất!</span>')}
+function lvLine(){var g=growth(),lv=lvOf(g);return '<span class="nt-lvb">Lv '+lv+'</span>'+(lv<FIGHT.lvMax?'<span class="mu">còn '+(gAtLv(lv+1)-g)+' 🌱 nữa lên Lv '+(lv+1)+'</span>':'<span class="mu">Lv cao nhất!</span>')}
 
 /* ---------- rơi đồ: đọc các dòng sao nhận được từ việc học (đồng bộ mọi máy), quay may rủi cố định theo từng dòng ---------- */
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1274126177);h^=h>>>16;return (h>>>0)/4294967296}
@@ -1431,13 +1435,13 @@ function forgeTip(o){try{var lc0=lcOf(myStats()),best=null,gl=gearList(o);gl.for
   var L=gl.map(function(y){return y.id===x.id?{id:y.id,up:c.to}:y}),d=lcOf(statsOf(S.sp,growth(),L,1,myBg()))-lc0,v=d/c.xu;if(!best||v>best.v)best={id:x.id,c:c,d:d,v:v}});
   if(!best)return '';var ok=xuNow()>=best.c.xu&&o.shard>=best.c.sh;
   return '<div class="nt-tip">💡 Nên rèn: <b>'+esc(itName(best.id))+'</b> lên +'+best.c.to+' (🔥 +'+best.d+' lực chiến · '+best.c.xu+' 🪙'+(best.c.sh?' + '+best.c.sh+' 🔩':'')+')'+(ok?' · <b style="color:#15803D">con đủ rồi, chạm vào món đó để rèn!</b>':'')+'</div>'}catch(e){return ''}}
-function upCost(id){var o=bagOf(S),u=+o.bag[id]||0,r=itParse(id).r;return u>=5?null:{xu:Math.round(UPXU[u]*UPMUL[r-1]),sh:UPSH[u],to:u+1}}
+function upCost(id){var o=bagOf(S),u=+o.bag[id]||0,r=itParse(id).r;return u>=UPMAX?null:{xu:Math.round(UPXU[u]*UPMUL[r-1]),sh:UPSH[u],to:u+1}}
 function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]===id,c=upCost(id),L=LOI.filter(function(l){return l.k===x.l})[0];
   var cur=o.eqp[x.g]&&o.eqp[x.g]!==id?o.eqp[x.g]:null;
   var h='<div class="nt-itd r'+x.r+'">'+itImg(id)+'</div><div class="crar" style="color:'+RCOL[x.r-1]+'">'+RAR[x.r-1]+' · '+L.e+' '+L.n+'</div><div class="cnm">'+esc(itName(id))+(u?' +'+u:'')+'</div>'+
     '<div style="font-weight:800;margin:6px 0">'+stTxt(itStatsMe(id,u))+'</div>'+(itParse(id).r>=3?'<div class="mu">📈 Đồ '+RAR[itParse(id).r-1]+': công, thủ, máu, tốc lớn dần theo thú của con</div>':'')+(cur?'<div class="mu">Đang đeo: '+esc(itName(cur))+' ('+stTxt(itStatsMe(cur,o.bag[cur]))+')</div>':'')+
     '<div class="mu" style="margin-top:6px">Bộ '+L.n+' (đủ 4 món, tính theo món kém hiếm nhất): '+setLine(L)+'</div>'+
-    (c?'<div class="mu" style="margin-top:6px">Rèn lên +'+c.to+': '+stTxt(itStatsMe(id,c.to))+'</div>':'<div class="mu" style="margin-top:6px">👑 Đã rèn tối đa +5</div>');
+    (c?'<div class="mu" style="margin-top:6px">Rèn lên +'+c.to+': '+stTxt(itStatsMe(id,c.to))+'</div>':'<div class="mu" style="margin-top:6px">👑 Đã rèn tối đa +'+UPMAX+'</div>');
   var lc0=lcOf(myStats()),lcD=function(n){var d=n-lc0;return '<span style="white-space:nowrap">'+lcTag(n)+(d?' <span class="nt-lc"><span class="dt'+(d<0?' dn':'')+'">'+(d>0?'▲ +':'▼ ')+d+'</span></span>':'')+'</span>'};
   if(!on){var tl=gearList(o).filter(function(g){return itParse(g.id).g!==x.g});tl.push({id:id,up:u});h+='<div style="margin-top:8px">Nếu đeo món này: '+lcD(lcOf(statsOf(S.sp,growth(),tl,1,myBg())))+'</div>'}
   else if(c){var tl2=gearList(o).map(function(g){return g.id===id?{id:id,up:c.to}:g});h+='<div style="margin-top:8px">Rèn lên +'+c.to+': '+lcD(lcOf(statsOf(S.sp,growth(),tl2,1,myBg())))+'</div>'}
@@ -1451,7 +1455,7 @@ function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]=
 var WORDS=null;
 function loadWords(){if(WORDS)return Promise.resolve(WORDS);return fetch('words.json').then(function(r){return r.json()}).then(function(d){var k=d.filter(function(x){return x.id===KID})[0]||d[0];WORDS=k.words.map(function(w){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim()]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
 function learnedN(){var n=+(lsGet('vocab_progress_v1',{})[KID])||0;return Math.max(20,n)}
-function speak(w){try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(w){try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';try{var vv=window.BANK&&BANK.voice&&BANK.voice('en');if(vv){u.voice=vv;u.lang=vv.lang}}catch(e){}u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function askWord(cb){loadWords().then(function(W){if(!W.length){cb(true);return}
   var pool=W.slice(0,Math.min(W.length,learnedN())),q=pool[Math.floor(Math.random()*pool.length)],opts=[q[1]],tries=0;
   while(opts.length<4&&tries<200){tries++;var x=pool[Math.floor(Math.random()*pool.length)][1];if(opts.indexOf(x)<0)opts.push(x)}
@@ -1469,7 +1473,7 @@ function fightRec(){if(!S.fw)S.fw={w:0,l:0,sw:0,sl:0};if(!S.fw.vs)S.fw.vs={};ret
 function otherFighter(id){id=id||OTHER;var o=otherData(id);if(!o.sp||!KIND[o.sp])return null;var g=gOf(o),i=stageOf(o.sp,g);if(i<1)return null;
   var L=T.SPECIES[o.sp].L;return{sp:o.sp,pic:awPic(o.sp,i,g),name:o.name||L[i][2],st:statsOf(o.sp,g,gearList(o),1,o.deco&&o.deco.bg),who:otherName(id),wid:id}}
 function foeOf(d){var lv=lvOf(growth()),f=FOES[(Math.floor(Date.now()/864e5)*7+d*5+lv)%FOES.length],dl=[-3,0,3][d-1],mul=[.88,.97,1.06][d-1],L=Math.max(1,lv+dl);
-  return{sp:'quai',pic:'q:'+f[0],name:f[1],st:statsOf('quai',(L-1)*FIGHT.lvStep,[],mul),d:d}}
+  return{sp:'quai',pic:'q:'+f[0],name:f[1],st:statsOf('quai',gAtLv(L),[],mul),d:d}}
 function renderArena(){var p=pet(),md=missionDone(),l=fightsLeft(),r=fightRec(),ok=p.i>=1;
   $('ntArInfo').className='nt-pinfo'+(ok&&md&&l?' ok':'');
   var lk=arenaLock();if(lk)$('ntArInfo').className='nt-pinfo';
@@ -1692,6 +1696,7 @@ var TDC={rw:.8,reach:1,perDay:2,needMission:true,   // bố mẹ chốt 01/12/20
     19:{p:[[[-0.6,1.3],[6.2,1.3],[6.2,3.4],[1.4,3.4],[1.4,6],[5,6],[5,8.6],[8,8.6]],[[16.6,1.3],[9.8,1.3],[9.8,3.4],[14.6,3.4],[14.6,6],[11,6],[11,8.6],[8,8.6]]],s:[[3.45,4.6,1],[11.95,2.35,1],[12.7,4.85],[4.95,2.35],[1.95,2.35],[14.7,2.35],[2.95,7.35],[6.2,7.35]],hero:[5,7.8],t:[[8.1,6.1,0.8],[13.5,8.4,0.99],[1.6,8.2,0.71]]},
     20:{p:[[[-0.6,1.3],[6,1.3],[6,3.5],[2,3.5],[2,5.4],[13.6,8.6,1],[10,8.6],[10,6.8],[8,6.8],[8,5.4]],[[16.6,1.3],[10,1.3],[10,3.5],[14,3.5],[14,5.4],[2.4,8.6,1],[6,8.6],[6,6.8],[8,6.8],[8,5.4]]],s:[[7.95,7.85,1],[12.2,2.35,1],[3.7,2.35],[6.2,5.1],[9.7,5.1],[14.95,3.1],[0.95,2.85],[4.45,7.35]],hero:[10,6.9],t:[[4.2,5.2,0.84],[11.6,5.2,0.8],[8.1,2.8,0.87]]}},
   /* 20 cửa: n tên, l khuôn, f lật (x ngang, y dọc), rec lực chiến đề nghị, k độ trâu của quái (cân bằng bằng chạy thử), g vàng đầu trận, w các đợt */
+  /* 11/12/2026: thú lên Lv 100, rèn +10 nên lực chiến tối đa ~16.000 (trước ~5.500). Cửa 1–11 giữ nguyên; cửa 12–20 kéo dài đến 9.000 (≈ thú Lv 76 Thức tỉnh ★3, đồ Huyền thoại +7, phông cao) để cửa cuối vẫn là thử thách lâu dài */
   lv:[{n:'Cánh đồng hoa',rec:150,g:160,w:[['soi',5],['soi',6],['soi',5,'ran',3],['lon',3,'soi',5],['lon',4,'soi',6,'ran',4]]},
     {n:'Đồi gió',rec:200,g:160,w:[['soi',6],['ran',5],['soi',6,'lon',2],['ran',6,'soi',5],['lon',5,'ran',6]]},
     {n:'Hang lợn rừng',rec:270,g:160,w:[['soi',6],['doi',4,'soi',4],['lon',4,'ran',4],['bocap',6,'doi',4],['lon',5,'soi',6],['lonvua',1,'soi',6]]},
@@ -1703,15 +1708,15 @@ var TDC={rw:.8,reach:1,perDay:2,needMission:true,   // bố mẹ chốt 01/12/20
     {n:'Ngã ba khói',rec:1400,g:200,w:[['soi',10],['ran',8,'doi',5],['khi',6,'camap',3],['causau',5,'ran',6],['camap',5,'doi',7],['khi',7,'causau',4],['camap',6,'khi',5,'doi',7]]},
     {n:'Miệng núi lửa',rec:1650,g:200,w:[['khi',6],['camap',5,'doi',6],['causau',5,'ran',8],['khi',7,'camap',4],['causau',6,'doi',8],['camap',6,'khi',6],['khidung',1,'camap',4,'doi',6]]},
     {n:'Hồ băng',rec:2350,g:200,w:[['soi',10],['bachtuoc',2,'lon',5],['doi',8,'ran',6],['khi',6,'bachtuoc',2],['camap',5,'doi',6],['causau',5,'bachtuoc',3],['yeu',6,'doi',8],['khi',6,'camap',5,'bachtuoc',3]]},
-    {n:'Thung lũng tuyết',rec:2650,g:210,w:[['ran',10],['yeu',5,'doi',6],['bachtuoc',3,'causau',4],['camap',6,'ran',6],['khi',6,'yeu',5],['bachtuoc',3,'camap',5,'doi',6],['causau',6,'yeu',6],['khi',7,'camap',6,'bachtuoc',3]]},
-    {n:'Lâu đài ma',rec:2950,g:210,w:[['ma',4,'soi',6],['yeu',6,'doi',6],['ma',5,'bachtuoc',2],['camap',6,'ran',8],['khi',6,'ma',5],['causau',6,'bachtuoc',3],['yeu',7,'ma',6,'doi',6],['mavuong',1,'yeu',5,'ma',4]]},
-    {n:'Sông băng đôi',rec:3250,g:220,w:[['soi',12],['ma',6,'doi',8],['camap',6,'bachtuoc',3],['khi',7,'ran',8],['yeu',7,'ma',5],['causau',6,'camap',5],['bachtuoc',4,'khi',6,'doi',8],['yeu',8,'camap',6,'ma',6]]},
-    {n:'Hang Bạch tuộc chúa',rec:3550,g:220,w:[['yeu',8],['ma',6,'doi',8],['camap',6,'ran',8],['khi',7,'bachtuoc',3],['causau',6,'ma',6],['camap',6,'yeu',6],['khi',7,'doi',10,'bachtuoc',3],['bachtuocchua',1,'yeu',6,'ma',5]]},
-    {n:'Cổng sao',rec:3850,g:230,w:[['soi',12],['ma',6,'doi',8],['camap',6,'ran',8],['khi',7,'bachtuoc',3],['yeu',8,'ma',6],['causau',7,'camap',6],['khi',8,'doi',10],['yeu',8,'bachtuoc',4,'ma',6],['camap',8,'khi',7,'causau',5]]},
-    {n:'Mưa sao băng',rec:4150,g:240,w:[['ran',14],['yeu',8,'doi',8],['camap',7,'bachtuoc',3],['khi',8,'ma',6],['causau',7,'doi',10],['yeu',8,'camap',6],['khi',8,'bachtuoc',4,'ran',8],['ma',8,'camap',7],['yeu',9,'khi',8,'bachtuoc',4]]},
-    {n:'Biển sao',rec:4500,g:240,w:[['soi',14],['camap',6,'doi',8],['ma',7,'ran',10],['khi',8,'bachtuoc',3],['causau',7,'yeu',7],['camap',8,'ma',6],['khi',8,'doi',10,'bachtuoc',4],['yeu',9,'camap',7],['camapkl',1,'camap',6,'ma',6]]},
-    {n:'Vành đai thiên thạch',rec:4850,g:250,w:[['yeu',10],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'ran',10],['causau',8,'ma',7],['yeu',9,'camap',8],['khi',9,'doi',12,'bachtuoc',4],['ma',8,'camap',8,'yeu',6],['khi',10,'causau',7,'bachtuoc',5]]},
-    {n:'Pháo đài Quái vật vũ trụ',rec:5300,g:260,w:[['soi',14,'ran',8],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'yeu',8],['causau',8,'ma',8],['camap',9,'doi',12],['khi',10,'bachtuoc',5,'yeu',6],['ma',9,'camap',9,'ran',10],['quai',1,'yeu',8,'khi',6]]}],
+    {n:'Thung lũng tuyết',rec:2750,g:210,w:[['ran',10],['yeu',5,'doi',6],['bachtuoc',3,'causau',4],['camap',6,'ran',6],['khi',6,'yeu',5],['bachtuoc',3,'camap',5,'doi',6],['causau',6,'yeu',6],['khi',7,'camap',6,'bachtuoc',3]]},
+    {n:'Lâu đài ma',rec:3150,g:210,w:[['ma',4,'soi',6],['yeu',6,'doi',6],['ma',5,'bachtuoc',2],['camap',6,'ran',8],['khi',6,'ma',5],['causau',6,'bachtuoc',3],['yeu',7,'ma',6,'doi',6],['mavuong',1,'yeu',5,'ma',4]]},
+    {n:'Sông băng đôi',rec:3700,g:220,w:[['soi',12],['ma',6,'doi',8],['camap',6,'bachtuoc',3],['khi',7,'ran',8],['yeu',7,'ma',5],['causau',6,'camap',5],['bachtuoc',4,'khi',6,'doi',8],['yeu',8,'camap',6,'ma',6]]},
+    {n:'Hang Bạch tuộc chúa',rec:4250,g:220,w:[['yeu',8],['ma',6,'doi',8],['camap',6,'ran',8],['khi',7,'bachtuoc',3],['causau',6,'ma',6],['camap',6,'yeu',6],['khi',7,'doi',10,'bachtuoc',3],['bachtuocchua',1,'yeu',6,'ma',5]]},
+    {n:'Cổng sao',rec:4950,g:230,w:[['soi',12],['ma',6,'doi',8],['camap',6,'ran',8],['khi',7,'bachtuoc',3],['yeu',8,'ma',6],['causau',7,'camap',6],['khi',8,'doi',10],['yeu',8,'bachtuoc',4,'ma',6],['camap',8,'khi',7,'causau',5]]},
+    {n:'Mưa sao băng',rec:5750,g:240,w:[['ran',14],['yeu',8,'doi',8],['camap',7,'bachtuoc',3],['khi',8,'ma',6],['causau',7,'doi',10],['yeu',8,'camap',6],['khi',8,'bachtuoc',4,'ran',8],['ma',8,'camap',7],['yeu',9,'khi',8,'bachtuoc',4]]},
+    {n:'Biển sao',rec:6700,g:240,w:[['soi',14],['camap',6,'doi',8],['ma',7,'ran',10],['khi',8,'bachtuoc',3],['causau',7,'yeu',7],['camap',8,'ma',6],['khi',8,'doi',10,'bachtuoc',4],['yeu',9,'camap',7],['camapkl',1,'camap',6,'ma',6]]},
+    {n:'Vành đai thiên thạch',rec:7750,g:250,w:[['yeu',10],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'ran',10],['causau',8,'ma',7],['yeu',9,'camap',8],['khi',9,'doi',12,'bachtuoc',4],['ma',8,'camap',8,'yeu',6],['khi',10,'causau',7,'bachtuoc',5]]},
+    {n:'Pháo đài Quái vật vũ trụ',rec:9000,g:260,w:[['soi',14,'ran',8],['ma',8,'doi',10],['camap',8,'bachtuoc',4],['khi',9,'yeu',8],['causau',8,'ma',8],['camap',9,'doi',12],['khi',10,'bachtuoc',5,'yeu',6],['ma',9,'camap',9,'ran',10],['quai',1,'yeu',8,'khi',6]]}],
   hpB:28,
   lvK:[2.8,3.83,2.4,3.13,2.05,1.79,1.9,2.33,2.1,1.55,1.6,1.31,2.59,1.6,1.79,1.39,1.27,1.23,1.21,1.19]};   // độ trâu của quái từng cửa: cân bằng 09/12/2026 bằng chạy thử để thú đúng lực chiến đề nghị, chơi khéo, được 3 sao khoảng 6–9 lần trong 10
 TDC.lv.forEach(function(L,i){L.id=i+1;L.l=L.id;L.reg=Math.floor(i/5);L.k=TDC.lvK[i]||1;
@@ -2176,7 +2181,7 @@ var PDC={W:10,H:15,lives:5,star:[1,3,5],starXu:[2,4,8],replayXu:3,perDay:2,
       {n:'Khói tro'},{n:'Mưa lửa'},{n:'Miệng núi lửa'},{n:'Sông dung nham'},{n:'Hang sói lửa'},
       {n:'Gió lạnh'},{n:'Mưa đá'},{n:'Biển băng'},{n:'Bão tuyết'},{n:'Đỉnh băng'},
       {n:'Mặt trăng'},{n:'Vành đai sao'},{n:'Sao chổi'},{n:'Tinh vân'},{n:'Cung điện vũ trụ'}],
-  rec:[150,200,270,360,480,630,820,1080,1400,1650,2350,2650,2950,3250,3550,3850,4150,4500,4850,5300],   // lực chiến đề nghị: như Thủ thành
+  rec:[150,200,270,360,480,630,820,1080,1400,1650,2350,2750,3150,3700,4250,4950,5750,6700,7750,9000],   // lực chiến đề nghị: như Thủ thành (11/12/2026 kéo dài cửa 12–20 đến 9.000 vì thú lên được Lv 100, rèn +10)
   lvK:[1,1,1,1,1,1,1,1,.8,1.2,1.25,1,1,1,1,1,1,1,1,1]};   // độ trâu của quái từng cửa (cân bằng bằng máy chơi thử)
 PDC.lv.forEach(function(L,i){L.id=i+1;L.reg=Math.floor(i/5);L.rec=PDC.rec[i];L.k=PDC.lvK[i];L.boss=PDC.boss[L.id]?([5,10,15,20].indexOf(L.id)>=0?2:1):0});
 function pdRng(s){s=s>>>0||1;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}

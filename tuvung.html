@@ -416,6 +416,9 @@ details.ldday>summary::before{content:'▸';color:var(--muted);width:14px}
 details.ldday[open]>summary::before{content:'▾'}
 .ldd{flex:1}.ldv{font-size:1.05rem}
 details.ldday .led .d{min-width:52px}
+
+/* 11/12/2026: trong Góc học tập, giọng đọc chọn chung ở Góc bố mẹ → Cài đặt; bản sao lưu chung cũng ở đó */
+.pvNote{display:none}body.in-portal .pvHide{display:none!important}body.in-portal .pvNote{display:block}body.in-portal.parent #bkSave{display:none}
 </style>
 </head>
 <body>
@@ -516,8 +519,9 @@ details.ldday .led .d{min-width:52px}
   <div class="card">
     <div class="row" style="justify-content:space-between"><b style="font-size:1.15rem">⚙️ Cài đặt</b><button class="btn ghost" id="setClose">Xong</button></div>
     <div class="grid2">
-      <div><label class="l">Nguồn giọng đọc</label><select id="voiceSrc" style="width:100%"></select></div>
-      <div id="voicePickWrap"><label class="l">Giọng tiếng Anh</label><select id="voicePick" style="width:100%"></select></div>
+      <div class="pvHide"><label class="l">Nguồn giọng đọc</label><select id="voiceSrc" style="width:100%"></select></div>
+      <div class="pvNote hint">🔊 Chọn giọng tiếng Anh, tiếng Việt ở <b>Góc bố mẹ → Cài đặt → Giọng đọc</b> (dùng chung mọi môn).</div>
+      <div id="voicePickWrap" class="pvHide"><label class="l">Giọng tiếng Anh</label><select id="voicePick" style="width:100%"></select></div>
       <div><label class="l">Tốc độ đọc: <span id="rateVal"></span></label><input type="range" id="rate" min="0.6" max="1.2" step="0.05" style="width:100%"></div>
       <div><label class="l">Thử</label><button class="btn ghost" id="testVoice">🔊 "Hello, butterfly!"</button></div>
     </div>
@@ -684,7 +688,10 @@ function openWho(){if(!KIDS.length)return;
   $('whoBtns').querySelectorAll('.whoBtn').forEach(b=>b.onclick=()=>{KI=+b.dataset.i;saveSettings();$('whoPick').classList.add('hide');
     if(!$('stars').classList.contains('hide'))openStars();else if(!$('badges').classList.contains('hide'))openBadges();else{renderHome();show('home')}});
   $('whoPick').classList.remove('hide')}
-function show(id){applyKidTheme();['home','settings','flash','quiz','result','history','stars','report','badges'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+function show(id){
+  /* 11/12/2026 sửa: mở từ Góc bố mẹ (cài đặt, báo cáo, sao) hoặc từ ô Sao thưởng / Huy hiệu thì không bao giờ hiện màn học cũ; "Xong" / quay lại = về trang trước */
+  if(id==='home'&&window.PORTAL&&PORTAL.kid!==undefined&&(document.body.classList.contains('parent')||PORTAL.mode==='sao'||PORTAL.mode==='badges')&&PORTAL.home){PORTAL.home();return}
+  applyKidTheme();['home','settings','flash','quiz','result','history','stars','report','badges'].forEach(s=>$(s).classList.toggle('hide',s!==id));
   const nav=id==='report'?'report':id==='stars'?'stars':id==='settings'?'settings':id==='badges'?'badges':'learn';document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===nav));window.scrollTo(0,0)}
 function ymd(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
 const today=()=>ymd(new Date());
@@ -812,14 +819,15 @@ const V={src:settings.voiceSrc||'auto',voiceName:settings.voiceName||'',rate:set
 const synth=window.speechSynthesis||null;
 function loadVoices(){if(!synth)return;
   const sc=v=>(/en[-_]US/i.test(v.lang)?3:/en[-_]GB/i.test(v.lang)?2:1)+(/google|natural|neural|aria|jenny|samantha|online/i.test(v.name)?3:0);
-  V.voices=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
-  const s=$('voicePick');s.innerHTML='';V.voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;s.appendChild(o)});
+  V.voices=window.BANK&&BANK.voices?BANK.voices('en'):synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
+  if(window.BANK&&BANK.voiceName&&BANK.voiceName('en'))V.voiceName=BANK.voiceName('en');   // 11/12/2026: giọng chọn chung ở Góc bố mẹ → Giọng đọc
+  const s=$('voicePick');s.innerHTML='';V.voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})${window.BANK&&BANK.voiceQ?(BANK.voiceQ(v)===3?' · Cao cấp':BANK.voiceQ(v)===2?' · Nâng cao':''):''}`;s.appendChild(o)});
   if(V.voices.some(v=>v.name===V.voiceName))s.value=V.voiceName;renderVoiceSrc()}
 function renderVoiceSrc(){const s=$('voiceSrc'),opts=[['auto','Tự động (khuyên dùng)']];
   if(V.voices.length)opts.push(['browser','Giọng của máy']);if(V.tts)opts.push(['claude','Giọng Claude (qua mạng)']);
   s.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.value=opts.some(o=>o[0]===V.src)?V.src:'auto';
   $('voicePickWrap').classList.toggle('hide',!V.voices.length||s.value==='claude');$('rate').value=V.rate;$('rateVal').textContent=(+V.rate).toFixed(2)+'x'}
-if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800);window.addEventListener('portalvoice',loadVoices)}
 function playing(b,on){if(b)b.classList.toggle('playing',on)}
 function speak(text,o={}){
   const rate=(o.slow?0.6:1)*V.rate,btn=o.btn||null;
@@ -1785,7 +1793,7 @@ function renderSetPer(){const box=$('setPer');if(!box)return;
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=KIDS.find(x=>x.id===b.dataset.k);if(!k)return;const l=logOf(k);l.per=+b.dataset.n;l.perAt=Date.now();logSave(k,l);renderSetPer();toast(`${k.name}: ${l.per} từ mới mỗi ngày`)})}
 $('setSave').onclick=()=>{setLearned(kid(),$('setLearned').value);toast(`Đã lưu: ${kid().name} học đến từ số ${learned(kid())}`)};
 $('voiceSrc').onchange=e=>{V.src=e.target.value;renderVoiceSrc();saveSettings()};
-$('voicePick').onchange=e=>{V.voiceName=e.target.value;saveSettings();speak('Hello')};
+$('voicePick').onchange=e=>{V.voiceName=e.target.value;if(window.BANK&&BANK.setVoice)BANK.setVoice('en',V.voiceName);saveSettings();speak('Hello')};
 $('rate').oninput=e=>{V.rate=+e.target.value;$('rateVal').textContent=V.rate.toFixed(2)+'x';saveSettings()};
 $('testVoice').onclick=e=>speak('Hello, butterfly!',{btn:e.currentTarget});
 function renderMicStatus(){const el=$('micStatus');if(!el)return;
@@ -2506,7 +2514,7 @@ function titleShow(c,doc){
   else if(sel.t){const S=SPECIALS.find(x=>x.id===sel.t);if(S&&c.sp.includes(S.id))T=S}
   if(!T)T=RANKS[c.rank-1];
   const f=typeof sel.f==='string'?(c.fx.includes(sel.f)?sel.f:c.rank):sel.f&&sel.f<=c.rank?sel.f:c.rank;
-  return {e:T.e,n:T.n,f,b:shownBadgeIds(c,sel).map(id=>c.E[id].e)};
+  return {e:T.e,n:T.n,f,b:[]};   // 11/12/2026 bố mẹ yêu cầu: bỏ 3 huy hiệu nhỏ sau tên, khung tên đã thể hiện thành tích
 }
 function titleRefresh(kd,notify){
   const a=store.get('vocab_title_v1',{}),doc=a[kd.id]||{},c=titleCalc(kd),first=!doc._i;
@@ -2640,9 +2648,6 @@ function renderNameCard(){
   const xOn=XFRAMES.filter(x=>c.fx.includes(x.id)),xOff=XFRAMES.filter(x=>!c.fx.includes(x.id));
   const xChips=xOn.map(x=>chip(`data-f="${x.id}"`,sel.f===x.id,false,(window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S',{show:{e:'',n:'',f:x.id,b:[]}}):'')+`<small>${x.e} ${esc(x.n)}</small>`,'')).join('')+
     `<details class="npLocked"><summary>✨ Viền đặc biệt: con có ${xOn.length}/${XFRAMES.length} · xem cách mở</summary><div>`+XFRAMES.map(x=>`<div>${c.fx.includes(x.id)?'✅':'🔒'} ${x.e} <b>${esc(x.n)}</b> <small>(${x.g})</small>: ${esc(x.d)}</div>`).join('')+`</div></details>`;
-  const bIds=shownBadgeIds(c,sel);
-  const bChips=chip('data-b="auto"',!Array.isArray(sel.b),false,'⚡ Tự động')+chip('data-b="none"',Array.isArray(sel.b)&&!sel.b.length,false,'Không hiện')+
-    (c.list.length?c.list.slice().sort((x,y)=>y.t-x.t).map(b=>chip(`data-b="${b.id}"`,bIds.includes(b.id)&&Array.isArray(sel.b),false,`<span class="npBd">${b.e}</span><small>${TIER[b.t].n}</small>`,'')).join(''):'<span class="sub">Chưa có huy hiệu nào.</span>');
   const rules=`<details class="npRules"><summary>📜 Cách tính điểm và các cấp danh hiệu</summary>
     <div class="sub" style="margin:6px 0">Điểm mỗi huy hiệu: ${Object.entries(TIER).map(([k,t])=>`${t.n} ${TPTS[k]}`).join(' · ')}. Danh hiệu không cộng sao và không bao giờ bị mất.</div>
     <table class="npRt">${RANKS.map(x=>`<tr class="${x.r<=c.rank?'ok':''}"><td>${x.e} ${x.n}</td><td>${x.p} điểm${x.q?`<br><small>+ ${x.q[1]} huy hiệu ${TIER[x.q[0]].n}${x.q[0]<5?'↑':''}</small>`:''}</td></tr>`).join('')}</table>
@@ -2653,7 +2658,7 @@ function renderNameCard(){
     ${can?`<div class="npSec"><h4>🏷️ Danh hiệu trước tên</h4><div class="npChips">${tChips}</div></div>
     <div class="npSec"><h4>🖼️ Khung tên</h4><div class="npChips">${fChips}</div></div>
     <div class="npSec"><h4>✨ Viền đặc biệt</h4><div class="npChips">${xChips||'<span class="sub">Con chưa mở viền đặc biệt nào. Cố lên nhé!</span>'}</div></div>
-    <div class="npSec"><h4>🏅 Huy hiệu trưng bày <small class="sub">(tối đa 3${Array.isArray(sel.b)?`, đã chọn ${bIds.length}`:''})</small></h4><div class="npChips">${bChips}</div></div>`
+`
     :`<div class="sub" style="margin-top:8px;text-align:center">Chỉ ${esc(kd.name)} mới được tự trang trí tên của mình.</div>`}${rules}`;
   if(!can)return;
   box.onclick=e=>{const b=e.target.closest('.npc');if(!b)return;
