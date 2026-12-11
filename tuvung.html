@@ -2307,6 +2307,8 @@ function bctx(kd){
     prac:pl.filter(e=>e.type!=='ls').length,ls:pl.filter(e=>e.type==='ls').length,lsTop:bs.lsTop||0,
     revPerfect:bs.revPerfect||0,early:bs.early||0,comeback:bs.comeback||0,extra:bs.extra||0,earnedStars,
     placeLeft:untrackedWords(kd).length,placed:srs.filter(s=>s.pl).length,
+    pracDays:(m=>{pl.forEach(e=>{if(e.type!=='ls'&&e.done>=PRACTICE_N&&e.t){const d=ymd(new Date(e.t));m[d]=(m[d]||0)+1}});return Object.values(m).filter(n=>n>=STAR.pracPerDay).length})({}),
+    m300:kd.words.slice(0,300).filter(w=>{const s=srsOf(kd)[w.n];return s&&s.m}).length,
     phL:phDone('l'),phF:phDone('f'),phD:phDone('d'),phV:phDone('v'),phAll:PH_UNITS.every(u=>ph[u.id]&&ph[u.id].done)};
 }
 // [id, nhóm, bậc, emoji, tên, mô tả, giá trị hiện tại(c), mục tiêu, bí mật?]
@@ -2362,8 +2364,8 @@ function badgeDefs(kd){
   add('wknd','secret',2,'🛡️','Chiến Binh Cuối Tuần','Học đủ bài cả thứ Bảy và Chủ nhật',c.weekend,1,true);
   add('back','secret',2,'💪','Trở Lại Mạnh Mẽ','Quay lại học đủ bài sau khi nghỉ từ 4 ngày',c.comeback,1,true);
   add('fix20','secret',3,'🩹','Vua Sửa Sai','Thuộc chắc 20 từ từng bị làm sai',c.fixed,20,true);
-  add('extra5','secret',2,'🍀','Ham Học Hỏi','Bấm “Học thêm” từ mới 5 lần',c.extra,5,true);
-  add('place','secret',3,'🕵️','Thám Tử Từ Cũ','Kiểm tra xong toàn bộ từ đã học trước đây',c.L&&c.placed&&!c.placeLeft?1:0,1,true);
+  add('extra5','secret',2,'🍀','Ham Học Hỏi','5 ngày làm đủ 4 bài luyện thêm trong ngày',Math.max(c.pracDays,c.extra>=5?5:0),5,true); // 11/12/2026 bố mẹ chốt: đổi điều kiện vì đã bỏ “Học thêm”
+  add('place','secret',3,'🕵️','Thám Tử Từ Cũ','Thuộc chắc toàn bộ 300 từ đầu tiên',c.m300,300,true); // 11/12/2026 bố mẹ chốt: đổi điều kiện vì đã bỏ “Kiểm tra từ cũ”
   // 🧮📖 huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026: mỗi bạn 20 + 20, tính trong monhoc.js)
   try{if(window.MONHOC)MONHOC.defs(kd.id).forEach(b=>B.push(Object.assign({secret:false},b)))}catch(e){console.error(e)}
   return B;
@@ -2472,11 +2474,12 @@ const SPECIALS=[
   {id:'sp_mv',e:'📜',n:'Nhà Thông Thái',d:'Có huy chương “Trọn Bộ Tiếng Việt / Ngữ văn” (làm tốt mọi bài cả năm)',ok:E=>!!E.mv_all},
   {id:'sp_3',e:'🌟',n:'Tam Tài',d:'Có huy hiệu, huy chương Vàng trở lên ở cả tiếng Anh, Toán và Tiếng Việt / Ngữ văn',ok:(E,B)=>B.some(b=>b.g!=='toan'&&b.g!=='tv'&&b.t>=3&&E[b.id])&&['toan','tv'].every(g=>B.some(b=>b.g===g&&b.t>=3&&E[b.id]))},
   {id:'sp_aw5',e:'🐉',n:'Chủ Nhân Thần Thú',d:'Thú của con Thức tỉnh ★5',ok:(E,B,kd)=>petAw(kd)>=5},
-  {id:'sp_td',e:'🏰',n:'Người Giữ Thành Bất Bại',d:'Thắng Thủ thành mà lâu đài còn đủ 10 tim, 10 lần',ok:(E,B,kd)=>tdPerfect(kd)>=10},
+  {id:'sp_td',e:'🏰',n:'Người Giữ Thành Bất Bại',d:'Thắng Thủ thành mà lâu đài còn đủ 10 tim ở 10 cửa khác nhau',ok:(E,B,kd)=>tdPerfect(kd)>=10},
   {id:'sp_ls',e:'🏯',n:'Sử Gia Huyền Thoại',d:'Đạt Xuất sắc (từ 95%) bài Đại khảo Hành trình 4.000 năm của Lịch sử Việt Nam',ok:(E,B,kd)=>{try{return !!(window.BANK&&BANK.has(kd.id,'ls|dk|f|2'))}catch(e){return false}}}];
 function petAw(kd){try{return window.THIDUA&&THIDUA.awake?THIDUA.awake(kd.id):0}catch(e){return 0}}
-function tdPerfect(kd){try{const r=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).tdr||{};return +r.p||0}catch(e){return 0}}
-/* ✨ 15 viền tên đặc biệt (bố mẹ chốt 02/12/2026): mở bằng thành tích riêng, không theo cấp, không kèm sao, xu.
+function tdPerfect(kd){try{const r=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).tdr||{};return Object.keys(r.pg||{}).length}catch(e){return 0}} // 11/12/2026: đếm số cửa khác nhau thắng trọn 10 tim
+function pdAll3(kd){try{const p=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).pds||{};let n=0;for(let i=1;i<=20;i++)if((+p[i]||0)>=3)n++;return n}catch(e){return 0}}
+/* ✨ 16 viền tên đặc biệt (bố mẹ chốt 02/12/2026): mở bằng thành tích riêng, không theo cấp, không kèm sao, xu.
    keep: đã mở thì giữ mãi; không keep: chỉ dùng trong thời gian còn đúng điều kiện (tuần, mùa) */
 function petFinal(kd,sp){try{const T=window.THIDUA;if(!T||!T.pet||!T.spOf||T.spOf(kd.id)!==sp)return false;const p=T.pet(kd.id);return p&&p.i>=p.n-1}catch(e){return false}}
 function inSeason(a,b){const t=today().slice(5);return a<=b?t>=a&&t<=b:(t>=a||t<=b)}
@@ -2486,6 +2489,7 @@ const XFRAMES=[
   {id:'xct',g:'Thành tích',e:'📜',n:'Cuộn Thư Pháp',d:'Có huy chương “Trọn Bộ Tiếng Việt / Ngữ văn”',keep:1,ok:c=>!!c.E.mv_all},
   {id:'xlx',g:'Thành tích',e:'🔥',n:'Lửa Xanh Bất Diệt',d:'Có huy hiệu “Phượng Hoàng Lửa” (học đủ bài 60 ngày liền)',keep:1,ok:c=>!!c.E.s60},
   {id:'xtt',g:'Thành tích',e:'🏰',n:'Tường Thành Đá',d:'Có danh hiệu “Người Giữ Thành Bất Bại”',keep:1,ok:c=>c.sp.includes('sp_td')},
+  {id:'xpd',g:'Thành tích',e:'✈️',n:'Phi Công Át Chủ Bài',d:'Đạt 3 sao cả 20 cửa Phi đội thú',keep:1,ok:(c,kd)=>pdAll3(kd)>=20}, // thêm 11/12/2026
   {id:'xvr',g:'Theo thú',e:'🐉',n:'Vảy Rồng',d:'Thú rồng lớn đến hình cuối',keep:1,ok:(c,kd)=>petFinal(kd,'dragon')},
   {id:'xcp',g:'Theo thú',e:'🐦‍🔥',n:'Cánh Phượng',d:'Thú phượng hoàng lớn đến hình cuối',keep:1,ok:(c,kd)=>petFinal(kd,'phoenix')},
   {id:'xkl',g:'Theo thú',e:'🦄',n:'Sừng Kỳ Lân',d:'Thú kỳ lân lớn đến hình cuối',keep:1,ok:(c,kd)=>petFinal(kd,'unicorn')},

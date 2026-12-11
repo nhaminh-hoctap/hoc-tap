@@ -2113,7 +2113,7 @@ var TDDR={3:[1,2],5:[1,2],8:[1,3],10:[2,3],13:[2,3],15:[2,4],18:[2,4],20:[3,4]};
 function tdEnd(){if(!TD)return;var G=TD.G,L=G.L,win=G.over>0,k=tdStars(G),old=tdStarOf(L.id),xu=0,box=$('tdPop');box.classList.add('hide');
   if(!TD.used){TD.used=true;usePlay('td')}
   for(var i=old;i<k;i++)xu+=TDC.starXu[i];if(old>=3&&k>=3)xu=TDC.replayXu||0;if(k>old)tdSt()[L.id]=k;
-  var r=S.tdr||(S.tdr={w:0,l:0,xu:0});if(win)r.w=(+r.w||0)+1;else r.l=(+r.l||0)+1;if(win&&G.lives>=TDC.lives)r.p=(+r.p||0)+1;r.xu=(+r.xu||0)+xu;
+  var r=S.tdr||(S.tdr={w:0,l:0,xu:0});if(win)r.w=(+r.w||0)+1;else r.l=(+r.l||0)+1;if(win&&G.lives>=TDC.lives){r.p=(+r.p||0)+1;(r.pg||(r.pg={}))[L.id]=1}r.xu=(+r.xu||0)+xu;
   if(xu)S.xuWin=(+S.xuWin||0)+xu;setHap(hapNow()+(win?12:6));var dd1=S.play[today()]||(S.play[today()]={}),sh=win&&G.lives>=8&&!dd1.tdsh?DROP.tdShard:0;if(sh){dd1.tdsh=1;bagOf(S).shard+=sh}
   var items=[],ch=TDC.chest[L.id],seed=KID+'|td'+today()+'_'+L.id+'_'+tdUsed();
   if(k>=3&&old<3&&ch){var it=giveItem(tdItem(KID+'|tdc'+L.id,ch.r[0],ch.r[1],ch.p4),'td');bagOf(S).shard+=ch.sh;it.bsh=ch.sh;items.push(it)}
