@@ -253,10 +253,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=116"></script>
-<script src="bank.js?v=116"></script>
-<script src="thidua.js?v=116"></script>
-<script src="monhoc.js?v=116"></script>
+<script src="claude-shim.js?v=117"></script>
+<script src="bank.js?v=117"></script>
+<script src="thidua.js?v=117"></script>
+<script src="monhoc.js?v=117"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1209,7 +1209,17 @@ if(window.THIDUA)THIDUA.onUpdate(function(){if(P.app)return;if(PARENT)renderPare
 BANK.onChange(function(){if(P.app){renderBar();return}renderSync();if(PARENT)renderParent();else if(!$('pHow').classList.contains('hide'))return;else if(CUR)renderKid();else if(!$('pWho').classList.contains('hide'))renderWho()});
 
 /* ---------- Chạy như ứng dụng trên iPad (lưu sẵn để mở nhanh, học được khi mạng yếu) ---------- */
-if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  /* 11/12/2026: iPad mở lại ứng dụng từ nền thì không tự hỏi bản mới, nên bố mẹ vẫn thấy màn cũ sau khi cập nhật.
+     Nay: mỗi lần mở lại ứng dụng hỏi bản mới; có bản mới mà đang ở trang chính / Góc bố mẹ thì tải lại ngay,
+     đang học trong môn thì để đến lúc về trang chính (lúc đó trang vốn tải lại). */
+  var swHad=!!navigator.serviceWorker.controller,swReload=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHad||swReload)return;if(!P.app){swReload=true;location.reload()}});
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){
+    var chk=function(){try{r.update().catch(function(){})}catch(e){}};
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+    window.addEventListener('pageshow',function(ev){if(ev.persisted)chk()});
+  }).catch(function(){})})}
 /* ---------- Khởi động ---------- */
 if(!(window.WEB_FAMILY&&WEB_FAMILY.get())){
   ['pWho','pKid','pKp','pPin','pPar','pParMg','pHow'].forEach(function(x){$(x).classList.add('hide')});$('pFam').classList.remove('hide');
