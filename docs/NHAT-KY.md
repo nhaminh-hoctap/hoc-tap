@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 11/12 | 0118 | Bố mẹ báo bài **Luyện thêm 50 câu** của Thanh Nghị chỉ có dạng nghĩa → chọn từ. Lỗi: từ "sắp thuộc chắc" (mức 2) luôn ra nghĩa → từ, mà bé có nhiều từ mức 2 (từ cũ qua Kiểm tra từ cũ). Bố mẹ chốt: **mọi bạn, bài Luyện thêm luôn nửa nghe → nghĩa, nửa nghĩa → từ**; từ hỏi lần 2 đổi sang dạng còn lại. Sao, xu, cách chọn từ giữ nguyên. Mã: cuối `startPractice` trong `tuvung.html`. |
 | 11/12 | 0117 | Bố mẹ yêu cầu **giọng đọc tiếng Anh, tiếng Việt trở lại như trước bản 0114**: bỏ giọng đọc chung (`BANK.voice`, `portal_voice_v1`), mọi môn đọc như cũ; Từ vựng hiện lại ô chọn nguồn giọng và giọng tiếng Anh trong ⚙️ Cài đặt (cả khi mở từ Góc bố mẹ); Góc bố mẹ → Cài đặt bỏ nhóm Giọng đọc (còn 4 nhóm). Giữ nguyên các thay đổi khác của 0114–0116. |
 | 11/12 | 0116 | Bố mẹ **tăng xu Luyện thi ITMC** (sao giữ nguyên): lượt 10 câu gấp đôi (đúng 6–7 +8, 8 +12, 9 +16, 10 +20 🪙, vẫn 4 lượt/ngày); thi thử +50% (từ 30% +23, 50% +45, 70% +75 🪙); xong lộ trình mỗi ngày +30 🪙. Xu đã nhận trước đó giữ nguyên. |
 | 11/12 | 0115 | Bố mẹ báo Góc bố mẹ trên iPad vẫn là màn cũ sau bản 0114: iPad mở lại ứng dụng từ nền không hỏi bản mới. Nay mỗi lần mở lại ứng dụng tự hỏi bản mới, có bản mới mà đang ở trang chính hoặc Góc bố mẹ thì tự tải lại ngay; đang học trong môn thì đợi về trang chính. |

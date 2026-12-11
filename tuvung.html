@@ -1113,7 +1113,7 @@ function srsAnswer(w,ok,hinted){
 
 // ----- Luyện thêm -----
 // Trộn: Anh Phong chỉ 3 dạng cơ bản; Thanh Nghị đủ các dạng (hình/câu chỉ dùng khi từ đã có)
-// Luyện thêm: chỉ trộn 3 dạng cơ bản (cả hai bé); từ chưa có hình thì dùng 2 dạng còn lại
+// Luyện thêm: cả hai bé trộn đều 2 dạng cơ bản: nghe → nghĩa và nghĩa → từ (sửa 11/12/2026)
 function mixTypes(kd,w){return ['listen','vi2en']}
 const PRACTICE_N=50;
 /* bố mẹ chốt 21/11: bé mới học ít từ thì bài luyện thêm ngắn lại — 4 câu cho mỗi từ đã học, ít nhất 12, nhiều nhất 50 */
@@ -1170,8 +1170,11 @@ async function startPractice(ws,type,meta){
   const seq=(meta&&meta.src==='smart')?ws.slice(0,PN):build50(ws,PN);
   prSet(kd,null); // bắt đầu bài mới thì bỏ bài làm dở
   S.meta=Object.assign({type,start:Date.now(),words:new Set(seq.map(w=>w.n)).size,n:PN},meta);
-  const srsT=srsOf(kd);
-  startSession('practice',seq.map(w=>({w,t:type==='mix'?((srsT[w.n]&&srsT[w.n].b===2)?'vi2en':pick(mixTypes(kd,w))):type,ph:'practice'})));
+  /* 11/12/2026 sửa lỗi: trước đây từ “sắp thuộc chắc” (mức 2) luôn ra dạng nghĩa → từ, bé có nhiều từ mức 2 (Thanh Nghị) gần như cả bài một dạng.
+     Nay chia đều nửa nghe → nghĩa, nửa nghĩa → từ; từ được hỏi lần 2 thì đổi sang dạng còn lại */
+  const bag=type==='mix'?shuffle(seq.map((_,i)=>mixTypes(kd)[i%2])):null,firstT={};
+  if(bag)seq.forEach((w,i)=>{const f=firstT[w.n];if(f&&bag[i]===f){const j=bag.findIndex((x,k)=>k>i&&x!==f&&firstT[seq[k].n]!==f);if(j>0)[bag[i],bag[j]]=[bag[j],bag[i]]}if(!f)firstT[w.n]=bag[i]});
+  startSession('practice',seq.map((w,i)=>({w,t:bag?bag[i]:type,ph:'practice'})));
 }
 $('pGo').onclick=async()=>{
   const kd=kid(),L=learned(kd);if(!L){toast('Học từ mới trước nhé');return}
