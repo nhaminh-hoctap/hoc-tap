@@ -349,8 +349,19 @@ body.in-portal:not(.parent) #sLearned,body.in-portal:not(.parent) .pbar,body.in-
 body.in-portal:not(.parent) #stTabs,body.in-portal:not(.parent) #bdTabs{display:none} /* trang của bé: chỉ xem của mình, không hiện thẻ chuyển sang anh/em */
 #chestCard{margin-top:14px}
 .bdSeg{grid-template-columns:1fr 1fr;margin-top:12px}.bdSeg button{padding:12px 8px;font-size:1.02rem;min-height:48px;cursor:pointer;font-family:inherit;color:var(--ink)}
-.bdRow{display:flex!important;overflow-x:auto;gap:10px;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.bdRow .bdItem{flex:0 0 108px;scroll-snap-align:start}
+/* 12/12/2026 (anh chọn C, iPhone lag): nhóm huy hiệu thu gọn, chạm mới mở (mỗi lúc một nhóm); huy hiệu trong nhóm vẽ đơn giản (vòng màu phẳng, không bóng, không lọc màu); chạm một huy hiệu vẫn hiện huy chương to */
+details.bdGroup{margin-top:10px;background:#FBF8F2;border-radius:18px;overflow:hidden}
+details.bdGroup>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;min-height:56px;touch-action:manipulation}
+details.bdGroup>summary::-webkit-details-marker{display:none}
+details.bdGroup>summary:after{content:'›';font-size:1.6rem;line-height:1;color:#94A3B8;transition:transform .15s}
+details.bdGroup[open]>summary:after{transform:rotate(90deg)}
+.bdGh{flex:1;min-width:0;margin:0}.bdGh .bgb{display:block;height:7px;border-radius:9px;background:#E8E1D3;margin-top:6px;overflow:hidden}.bdGh .bgb i{display:block;height:100%;background:#F59E0B;border-radius:9px}
+.bdGe{font-size:1.15rem;letter-spacing:1px;white-space:nowrap;flex:none}
+.bdRow{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;padding:0 10px 12px}
+.bdRow .bdItem{background:#fff;padding:8px 3px 7px}.bdRow .bdItem.on{background:#FFFBEB}
+.bic{width:52px;height:52px;border-radius:50%;border:4px solid #CBD5E1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.55rem;line-height:1;box-sizing:border-box}
+.bic.bronze{border-color:#C17F45}.bic.silver{border-color:#A8B0BA}.bic.gold{border-color:#E0AE1B}.bic.diamond{border-color:#38BDF8}.bic.legend{border-color:#A855F7;background:#FDF4FF}
+.bic.lock{border-color:#D5DAE1;background:#F1F5F9}.bic.lock span{opacity:.35}
 .bdItem.nextb{outline:3px dashed #F59E0B;outline-offset:-3px}
 .npLocked{flex-basis:100%;margin-top:4px;font-size:.92rem}.npLocked summary{cursor:pointer;font-weight:700;color:var(--muted);padding:6px 0}.npLocked div div{padding:3px 0;border-top:1px dashed #E2E8F0}
 .pml{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px;text-align:left;max-height:50vh;overflow:auto}.pmr{display:flex;gap:12px;align-items:center;background:#FFFBEB;border-radius:14px;padding:8px 12px}.pmi{font-size:32px;flex:none}.pmr small{color:#475569;font-size:.86rem}
@@ -2446,10 +2457,13 @@ function renderBadges(){
   const groups={};B.forEach(b=>(groups[b.g]=groups[b.g]||[]).push(b));
   renderNameCard();
   $('bdGrid').innerHTML=`<div class="bdLegend">${Object.entries(TIER).map(([k,t])=>`<span class="tierdot ${t.c}"></span>${t.n} <small style="opacity:.75">${TPTS[k]}đ</small>`).join(' ')} <span style="opacity:.8">· huy hiệu không kèm sao</span></div>`+
-    Object.entries(groups).map(([g,list])=>`<div class="bdGroup"><div class="bdGh">${BGROUP[g]} <small>${list.filter(b=>b.ok).length}/${list.length}</small></div><div class="bdRow">`+
-    [...list.filter(b=>b.ok),...list.filter(b=>!b.ok)].map((b,i,arr)=>`<button class="bdItem ${b.ok?'on':''} ${!b.ok&&(i===0||arr[i-1].ok)?'nextb':''}" data-id="${b.id}">${medal(b)}<div class="bn">${b.ok||!b.secret?esc(b.n):'???'}</div>`+
-      (!b.ok&&!b.secret?`<div class="bprog"><i style="width:${Math.round(b.v/b.goal*100)}%"></i></div>`:'')+`</button>`).join('')+`</div></div>`).join('');
+    Object.entries(groups).map(([g,list])=>{const ok=list.filter(b=>b.ok);return `<details class="bdGroup" data-g="${g}"${BDOPEN===g?' open':''}><summary><div class="bdGh">${BGROUP[g]} <small>${ok.length}/${list.length}</small><span class="bgb"><i style="width:${Math.round(ok.length/list.length*100)}%"></i></span></div><span class="bdGe">${ok.slice(-3).map(b=>b.e).join('')}</span></summary><div class="bdRow">`+
+    [...ok,...list.filter(b=>!b.ok)].map((b,i,arr)=>`<button class="bdItem ${b.ok?'on':''} ${!b.ok&&(i===0||arr[i-1].ok)?'nextb':''}" data-id="${b.id}">${bic(b)}<div class="bn">${b.ok||!b.secret?esc(b.n):'???'}</div>`+
+      (!b.ok&&!b.secret?`<div class="bprog"><i style="width:${Math.round(b.v/b.goal*100)}%"></i></div>`:'')+`</button>`).join('')+`</div></details>`}).join('');
+  $('bdGrid').querySelectorAll('details.bdGroup').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){BDOPEN=d.dataset.g;$('bdGrid').querySelectorAll('details.bdGroup[open]').forEach(x=>{if(x!==d)x.open=false})}else if(BDOPEN===d.dataset.g)BDOPEN=''}));
 }
+var BDOPEN='';   // nhóm huy hiệu đang mở (giữ khi vẽ lại)
+function bic(b){const t=TIER[b.t];return `<span class="bic ${t.c}${b.ok?'':' lock'}"><span>${!b.ok&&b.secret?'❓':b.e}</span></span>`}
 function renderBadgePill(){const kd=kid(),B=badgeDefs(kd),got=earnedBadges(kd);const n=B.filter(b=>b.ok||got[b.id]).length;
   const last=B.filter(b=>got[b.id]).sort((x,y)=>got[y.id]<got[x.id]?-1:1).slice(0,3).map(b=>b.e).join('');
   $('sBadge').innerHTML=`🏅 ${n}/${B.length} huy hiệu ${last?`<span style="letter-spacing:2px">${last}</span>`:''}`}
