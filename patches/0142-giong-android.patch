@@ -1,0 +1,97 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 533a518..791b60b 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 12/12 | 0142 | Bố mẹ báo máy **Android** của Su hiện “Máy này chưa có giọng đọc tiếng Anh”. Nguyên nhân: nhiều máy Android / trình duyệt không đưa danh sách giọng cho trang (getVoices rỗng) dù máy đọc được. `giongdoc.js`: không có giọng trong danh sách thì vẫn thử đọc chỉ báo ngôn ngữ (`bare`; tiếng Anh mọi máy, tiếng Việt chỉ Android khi danh sách rỗng), máy báo lỗi / không đọc mới nhắc cài giọng; lời nhắc Android chỉ rõ Chrome + “Dịch vụ lời nói của Google” → tải dữ liệu giọng. |
+ | 12/12 | 0141 | Ảnh tiếng Anh của Sam: **nose, head, face** thêm vòng tròn đỏ và mũi tên chỉ đúng chỗ (mũi; cả cái đầu; khuôn mặt) cho khỏi nhầm (anh yêu cầu). Ảnh gốc giữ ở /mnt/project-files/sam/goc-chua-danh-dau/. `IMGV` trong mamnon.html để máy tải ảnh mới. |
+ | 12/12 | 0140 | Bé Sam: **huy hiệu có xu** như huy chương môn học (Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50; tính thẳng từ sổ, định nghĩa chuyển sang bank.js `mnDefs`). **Đọc to mọi nơi cho bé chưa biết đọc**: chạm nút nào nghe tên nút đó, cửa sổ mới (quà, huy hiệu, rương, khoá Nuôi thú) tự đọc, vào trang của bé tự đọc nhiệm vụ, vào ứng dụng đọc tiêu đề, vào Vườn ươm tự đọc lời chào (index.html `mnSay/mnPop/mnHome`). |
+diff --git a/giongdoc.js b/giongdoc.js
+index 97b7ac3..07c543e 100644
+--- a/giongdoc.js
++++ b/giongdoc.js
+@@ -68,5 +68,5 @@
+   function url(t, lg, rate) { return 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' + (lg === 'en' ? 'en' : 'vi') + (rate < 0.8 ? '&ttsspeed=0.5' : '') + '&q=' + encodeURIComponent(t); }
+ 
+-  var TOK = 0, WD = null, KEEP = null, FAILS = 0, ENDF = null;
++  var TOK = 0, WD = null, KEEP = null, FAILS = 0, ENDF = null, BAREOK = {}, NOBARE = {};
+   function stop() {
+     TOK++; clearTimeout(WD); KEEP = null;
+@@ -133,6 +133,28 @@
+         WD = setTimeout(function chk() { if (my !== TOK || fired) return; var sp = false; try { sp = SS.speaking || SS.pending; } catch (e) { } if (sp) { WD = setTimeout(chk, 1000); return; } next(); }, lim);
+       } else if (online()) viaNet(c, function () { run(i + 1); });
++      else if (blind(c.lg)) bare(c, next);
+       else { novoice(c.lg); run(i + 1); }
+     }
++    /* 12/12/2026 (máy Android của Su báo "chưa có giọng" dù máy có): nhiều máy Android / trình duyệt không đưa ra danh sách giọng
++       (getVoices rỗng) nhưng vẫn đọc được khi chỉ báo ngôn ngữ. Thử đọc không chọn giọng; máy báo lỗi hoặc không đọc thì mới nhắc cài giọng.
++       Tiếng Anh: thử ở mọi máy (giọng mặc định đọc tiếng Anh vẫn đúng). Tiếng Việt: chỉ Android khi danh sách giọng rỗng
++       (máy tính thiếu giọng Việt sẽ đọc bằng giọng Anh — lỗi cũ, không thử). */
++    function blind(lg) { return !!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]; }
++    function bare(c, next) {
++      var u = new UT(c.t), started = false; u.lang = c.lg === 'en' ? 'en-US' : 'vi-VN'; u.rate = rate(c.lg);
++      KEEP = u;
++      u.onstart = function () { started = true; };
++      u.onend = function () { if (started) BAREOK[c.lg] = 1; next(); };
++      u.onerror = function (ev) {
++        var er = ev && ev.error; if (er === 'interrupted' || er === 'canceled') { next(); return; }
++        if (my !== TOK) return; if (!BAREOK[c.lg]) { NOBARE[c.lg] = 1; novoice(c.lg); } next();
++      };
++      try { SS.resume(); } catch (e) { }
++      try { SS.speak(u); } catch (e) { NOBARE[c.lg] = 1; novoice(c.lg); next(); return; }
++      var lim = 2500 + c.t.length * 130 / u.rate;
++      WD = setTimeout(function chk() { if (my !== TOK) return; var sp = false; try { sp = SS.speaking || SS.pending; } catch (e) { }
++        if (sp || started) { if (sp) { WD = setTimeout(chk, 1000); return; } BAREOK[c.lg] = 1; next(); return; }
++        if (!BAREOK[c.lg]) novoice(c.lg); next(); }, lim);
++    }
+     var need = {}; L.forEach(function (c) { need[c.lg] = 1; });
+     function ready() { for (var k in need) if (!pick(k)) return false; return true; }
+@@ -152,5 +174,5 @@
+     var L = lg === 'en' ? 'tiếng Anh' : 'tiếng Việt', Lc = lg === 'en' ? 'Tiếng Anh' : 'Tiếng Việt';
+     var h = IOS ? 'Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → ' + Lc + ' để tải giọng.'
+-      : ANDROID ? 'Bố mẹ vào Cài đặt → Hệ thống → Ngôn ngữ → Đọc văn bản (Chuyển văn bản thành giọng nói) → tải giọng ' + L + '.'
++      : ANDROID ? 'Bố mẹ mở trang bằng Chrome. Nếu vẫn chưa đọc: Cài đặt → Quản lý chung (hoặc Hệ thống) → Ngôn ngữ → Chuyển văn bản thành giọng nói → chọn công cụ "Dịch vụ lời nói của Google" → bấm ⚙️ → Cài đặt dữ liệu giọng nói → tải ' + Lc + ', rồi mở lại trang.'
+         : WIN ? 'Bố mẹ mở trang bằng Microsoft Edge (có sẵn giọng ' + L + '), hoặc cài giọng: Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + ', rồi mở lại trình duyệt.'
+           : MAC ? 'Bố mẹ vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → ' + Lc + '.'
+@@ -171,5 +193,5 @@
+   window.GIONG = {
+     say: say, stop: stop, note: note, voice: voice, voices: voices, split: split, help: help,
+-    has: function (lg) { return !!voice(lg || 'vi') || online(); }
++    has: function (lg) { lg = lg || 'vi'; return !!voice(lg) || online() || (!!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]); }
+   };
+ })();
+diff --git a/index.html b/index.html
+index 3a14362..ccfe1da 100644
+--- a/index.html
++++ b/index.html
+@@ -253,9 +253,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=143"></script>
+-<script src="giongdoc.js?v=143"></script>
+-<script src="bank.js?v=143"></script>
+-<script src="thidua.js?v=143"></script>
+-<script src="monhoc.js?v=143"></script>
++<script src="claude-shim.js?v=144"></script>
++<script src="giongdoc.js?v=144"></script>
++<script src="bank.js?v=144"></script>
++<script src="thidua.js?v=144"></script>
++<script src="monhoc.js?v=144"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/sw.js b/sw.js
+index 63887d2..af5f56b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v143';
++const V = 'hoc-tap-v144';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=143', 'giongdoc.js?v=143', 'bank.js?v=143', 'thidua.js?v=143', 'monhoc.js?v=143', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=144', 'giongdoc.js?v=144', 'bank.js?v=144', 'thidua.js?v=144', 'monhoc.js?v=144', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
