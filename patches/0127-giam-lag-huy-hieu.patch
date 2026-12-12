@@ -1,0 +1,86 @@
+diff --git a/bank.js b/bank.js
+index 164475c..9aef62c 100644
+--- a/bank.js
++++ b/bank.js
+@@ -344,6 +344,16 @@
+     '.np.fxa1::after,.np.fxa2::after,.np.fxa3::after,.np.fxa4::after,.np.fxqq::after{content:"✦";position:absolute;bottom:-9px;right:14%;font-size:12px;animation:npTw 1.6s ease-in-out infinite .8s}.np.fxa1::after{color:#94A3B8}.np.fxa2::after{color:#38BDF8}.np.fxa3::after{color:#C084FC}.np.fxa4::after,.np.fxqq::after{color:#F59E0B}' +
+     '@keyframes npFl{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.18) rotate(6deg)}}@keyframes npBo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}' +
+-    '@media (prefers-reduced-motion:reduce){.np.npi,.np.f8::before,.np.fxlx::before,.np.fxlx::after,.np.fxqq::before{animation:none!important}}';
+-  function npCss() { if (document.getElementById('npCss')) return; var st = document.createElement('style'); st.id = 'npCss'; st.textContent = NP_CSS; document.head.appendChild(st); }
++    '@media (prefers-reduced-motion:reduce){.np.npi,.np.f8::before,.np.fxlx::before,.np.fxlx::after,.np.fxqq::before{animation:none!important}}' +
++    /* 12/12/2026 (iPhone lag ở Huy hiệu): đang cuộn, hoặc khung tên nằm ngoài màn hình, thì tạm dừng hiệu ứng khung tên để máy vẽ kịp */
++    'html.npscr .np,html.npscr .np *,html.npscr .np::before,html.npscr .np::after,html.npscr .np *::before,html.npscr .np *::after,.np.npoff,.np.npoff *,.np.npoff::before,.np.npoff::after,.np.npoff *::before,.np.npoff *::after{animation-play-state:paused!important}';
++  var NPS = 0, NPT = 0;
++  function npScroll() { var h = document.documentElement; if (!NPS) { NPS = 1; h.classList.add('npscr'); } clearTimeout(NPT); NPT = setTimeout(function () { NPS = 0; h.classList.remove('npscr'); }, 200); }
++  function npCss() { if (document.getElementById('npCss')) return; var st = document.createElement('style'); st.id = 'npCss'; st.textContent = NP_CSS; document.head.appendChild(st);
++    if (!window.__npScr) { window.__npScr = 1; try { document.addEventListener('scroll', npScroll, { passive: true, capture: true }); } catch (e) { } } }
++  /* khung tên ngoài màn hình (danh sách Trang trí tên dài) thì dừng hiệu ứng; gọi lại mỗi lần vẽ danh sách */
++  var NPIO = null;
++  B.npWatch = function (root) { if (!root || !window.IntersectionObserver) return; if (NPIO) NPIO.disconnect();
++    NPIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('npoff', !e.isIntersecting); }); }, { rootMargin: '80px' });
++    root.querySelectorAll('.np').forEach(function (n) { NPIO.observe(n); }); };
+   /* size: 'L' (thẻ lớn: danh hiệu trên tên), 'M', 'S' (thanh tiêu đề) ; data: ghi đè dữ liệu (ứng dụng Từ vựng truyền thẳng) */
+   /* biểu tượng nhỏ cạnh tên: theo loài thú bé đã chọn trong 🐾 Nuôi thú (chưa có thì dùng biểu tượng mặc định) */
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 20f78b1..3d5f731 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 12/12 | 0127 | Bố mẹ báo **Huy hiệu / Trang trí tên rất lag trên iPhone** (các màn khác bình thường; đoạn quay màn hình thấy hàng huy hiệu trắng trơn lúc cuộn vì máy vẽ không kịp). Đo trên máy giả iPhone: ~200 lớp lọc màu `filter: grayscale` (3 lớp cho mỗi huy hiệu chưa mở), huy hiệu Huyền thoại đổi màu bằng `filter: hue-rotate` chạy liên tục (vẽ lại mỗi khung hình), hiệu ứng khung tên (lấp lánh, chữ chạy màu, phát sáng) vẫn chạy khi đang cuộn. Sửa (nhìn gần như cũ): huy hiệu chưa mở tô xám sẵn, biểu tượng mờ, không dùng lọc màu; vòng Huyền thoại xoay màu bằng lớp xoay nhẹ (`lgSpin`); **đang cuộn thì tạm dừng hiệu ứng khung tên** (`npscr` trong `bank.js`, mọi trang), khung tên ngoài màn hình ở Trang trí tên cũng dừng (`BANK.npWatch`, `npoff`). Không đổi huy hiệu, danh hiệu, sao, xu. |
+ | 12/12 | 0126 | Bố mẹ yêu cầu **tổng rà soát toàn bộ mã** (máy quét lỗi mọi tệp + máy mở mọi màn của 6 bạn với dữ liệu sao lưu thật, giả lập máy khác gửi dữ liệu). Sửa cùng loại lỗi bản 0125 "đang mở mục thì tự đóng, trang giật lên" khi máy khác gửi dữ liệu ở 5 nơi: **trang của bé** (thẻ thú, Đấu trường tuần, Luật đấu trường; `keepOpen`/`DOPEN` trong `index.html`), **Góc bố mẹ** (Luật đấu trường), **màn đầu Toán · Tiếng Việt lớp 1, 2, 3, 5, 7** (mục 📅 Tiến độ; `dOpen` trong `softRender` và `BANK.onChange`), **Sao thưởng** (📋 Sao tự động, sổ sao từng ngày; `keepView` trong `refreshAfterRemote` của `tuvung.html`, cả Trang chính / Lịch sử / Báo cáo). **Dọn mã thừa**: bỏ ~490 hàm và bảng dữ liệu không nơi nào dùng (phần lớn là bộ sinh câu lớp 2 chép sang lớp 1, 3, 5, 7 mà không dùng; vài hàm cũ trong `index.html`, `tuvung.html`, `nuoithu.html`, `lop6.html`): lớp 1, 3, 5, 7 nhẹ đi 12–21% (bớt khoảng 340 KB). Máy thử gọi lại toàn bộ 1.435 bộ sinh câu của lớp 1–7: ra câu đúng như trước. Không đổi sao, xu, thưởng, dữ liệu học. |
+ | 12/12 | 0125 | Sửa 2 lỗi bố mẹ báo: (1) **Huy hiệu / Trang trí tên giật lên đầu trang khi kéo**: mỗi lần máy khác gửi dữ liệu, `refreshAfterRemote` vẽ lại cả màn, các mục xổ xuống đóng lại nên trang ngắn đi. Nay chỉ vẽ lại khi `badgeSig()` đổi (huy hiệu, danh hiệu, khung tên), có vẽ lại thì giữ mục đang mở và chỗ đang xem. (2) **Vào lại Sao thưởng / Góc bố mẹ lần hai hiện màn học cũ**: về trang chính mà trang tải lại chậm (quá 2,5 giây) thì `restorePortal` dựng tại chỗ và ghi lịch sử, làm huỷ lần tải lại; vào lại cùng ứng dụng thì mã chạy lần hai lỗi (`Identifier already declared`). Nay `restorePortal` không ghi lịch sử; `mount` thấy ứng dụng đã chạy trong trang (`P._ran`) thì tải lại trang rồi mở thẳng ứng dụng (lưu `mode` vào `portal_nav_v1`, kể cả màn bố mẹ). |
+diff --git a/index.html b/index.html
+index 6dd01ac..d5268ce 100644
+--- a/index.html
++++ b/index.html
+@@ -252,9 +252,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=128"></script>
+-<script src="giongdoc.js?v=128"></script>
+-<script src="bank.js?v=128"></script>
+-<script src="thidua.js?v=128"></script>
+-<script src="monhoc.js?v=128"></script>
++<script src="claude-shim.js?v=129"></script>
++<script src="giongdoc.js?v=129"></script>
++<script src="bank.js?v=129"></script>
++<script src="thidua.js?v=129"></script>
++<script src="monhoc.js?v=129"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/sw.js b/sw.js
+index cb8cbd5..82888c9 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v128';
++const V = 'hoc-tap-v129';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=128', 'giongdoc.js?v=128', 'bank.js?v=128', 'thidua.js?v=128', 'monhoc.js?v=128', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=129', 'giongdoc.js?v=129', 'bank.js?v=129', 'thidua.js?v=129', 'monhoc.js?v=129', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tuvung.html b/tuvung.html
+index 0e84ba0..5171c53 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -145,7 +145,7 @@ table.rules tr.g td{background:#FFF7E0;font-weight:800;color:var(--ink)}
+ .diamond .ring,.tierdot.diamond{background:conic-gradient(#22D3EE,#E0F7FF,#818CF8,#E0F7FF,#22D3EE)}.diamond .rib{background:#7C3AED}
+ .legend .ring,.tierdot.legend{background:conic-gradient(#F43F5E,#F59E0B,#FDE047,#22C55E,#3B82F6,#A855F7,#F43F5E)}.legend .rib{background:#111827}
+-.medal.legend:not(.lock) .ring{animation:spinGlow 4s linear infinite}
++.medal.legend:not(.lock) .ring::before{content:'';position:absolute;inset:0;border-radius:50%;background:inherit;z-index:-1;animation:lgSpin 4s linear infinite}@keyframes lgSpin{to{transform:rotate(360deg)}}
+ @keyframes spinGlow{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+-.medal.lock .ring{filter:grayscale(1) brightness(1.1);opacity:.55}.medal.lock .core{font-size:1.3rem;filter:grayscale(1);opacity:.5}.medal.lock .rib{filter:grayscale(1);opacity:.4}
++.medal.lock .ring{background:#D5DAE1!important;opacity:.7}.medal.lock .core{font-size:1.3rem;opacity:.38}.medal.lock .rib{background:#CBD5E1!important;opacity:.6}
+ .medal.big.lock .core{font-size:3rem}
+ .bdpop{position:fixed;inset:0;background:rgba(17,24,39,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+@@ -2678,4 +2678,5 @@ function renderNameCard(){
+ `
+     :`<div class="sub" style="margin-top:8px;text-align:center">Chỉ ${esc(kd.name)} mới được tự trang trí tên của mình.</div>`}${rules}`;
++  if(window.BANK&&BANK.npWatch)BANK.npWatch(box);   // 12/12/2026: khung tên ngoài màn hình thì dừng hiệu ứng (đỡ lag trên iPhone)
+   if(!can)return;
+   box.onclick=e=>{const b=e.target.closest('.npc');if(!b)return;
