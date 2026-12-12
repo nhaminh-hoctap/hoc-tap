@@ -95,6 +95,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .story{font-size:22px;line-height:1.7;text-align:left}
 .story p{margin:0 0 10px}
 .story .em{font-size:60px;text-align:center;letter-spacing:6px;margin:4px 0 12px}
+.story .kpimg{display:block;width:min(100%,420px);aspect-ratio:1;margin:0 auto 14px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .end{text-align:center;padding:26px 16px}
 .end .em{font-size:90px;line-height:1}
 .end h2{font-size:32px;color:var(--rose);margin:10px 0 6px}
@@ -165,7 +166,7 @@ const WL=("red|màu đỏ,blue|màu xanh dương,yellow|màu vàng,green|màu xa
 "happy|vui vẻ,sad|buồn,big|to,small|nhỏ,hot|nóng,cold|lạnh,"+
 "house|ngôi nhà,school|trường học,park|công viên,zoo|vườn thú").split(",").map((x,i)=>{const p=x.split("|");return {i,w:p[0],vi:p[1],f:p[0].replace(/ /g,"-")}});
 /* số từ đã có ảnh (thêm ảnh thì tăng số này; bé chỉ học và chọn trong các từ đã có ảnh) */
-const W_IMG=window.MN_WIMG||96;
+const W_IMG=window.MN_WIMG||200;
 const WA=WL.slice(0,W_IMG);
 const IMGV={nose:2,head:2,face:2};   /* ảnh đã vẽ lại (vòng tròn, mũi tên chỉ đúng chỗ): tăng số để máy tải ảnh mới */
 const wImg=w=>`img/sam/${w.f}.webp`+(IMGV[w.w]?`?v=${IMGV[w.w]}`:"");
@@ -749,6 +750,8 @@ const KP={
    ["Con nào có vòi dài?", [["🐘", "con voi"], ["🦒", "hươu cao cổ"], ["🐊", "cá sấu"]], 0]]}]}
 };
 const KP_ORDER=[12,1,2,3];
+/* tranh Gemini cho bài Khám phá (img/sam/kp/<id>.webp, ~11 KB, chỉ tải khi mở bài); bài chưa có tranh thì hiện biểu tượng */
+const KPIMG=new Set("cv1 cv2 cv3 cv4 cv5 cv6 cv7 cv8 cv9 cv10 cv11 cv12 cv13 cv14 cv15 cv16 cv17 cv18 cv19 cv20 gt1 gt2 gt3 gt4 gt5 gt6 gt7 gt8 gt9 gt10 gt11 gt12 gt13 gt14 gt15 gt16 gt17 gt18 gt19 gt20 mx1 mx2 mx3 mx4 mx5 mx6 mx7 mx8 mx9 mx10 mx11 mx12 mx13 mx14 mx15 mx16 mx17 mx18 mx19 mx20 te1 te2 te3 te4 te5 te6 te7 te8 te9 te10 te11 te12 te13 te14 te15 te16 te17 te18 te19 te20".split(" "));
 
 /* ---------- Trạng thái và lưu ---------- */
 const KEY="mamnon-v1-"+KID;
@@ -902,7 +905,7 @@ function introHtml(){
     <div style="text-align:center"><p class="mu">Chạm vào hình để nghe lại. Nhớ rồi thì mình chơi nhé!</p><button class="big-btn g" data-act="go">▶ Chơi thôi!</button></div>`}
   const b=V.les;const said=[b.t+"."].concat(b.ke);SB.push(said);
   return `<div class="pagehead"><button class="icon-btn" data-act="back" aria-label="Quay lại">←</button><h2>${esc(b.t)}</h2><button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="Nghe kể">🔊</button></div>
-    <div class="card story"><div class="em">${b.em}</div>${b.ke.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+    <div class="card story">${KPIMG.has(b.id)?`<img class="kpimg" src="img/sam/kp/${b.id}.webp" alt="" decoding="async">`:`<div class="em">${b.em}</div>`}${b.ke.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
     <div style="text-align:center;margin-top:14px"><p class="mu">Con nghe cô kể xong thì trả lời câu hỏi nhé!</p><button class="big-btn g" data-act="go">▶ Trả lời câu hỏi</button></div>`}
 function quizHtml(){
   const Q=V.q,q=Q.qs[Q.i];
