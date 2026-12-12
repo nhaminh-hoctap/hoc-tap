@@ -213,11 +213,11 @@ const LS_RW={
   miles:[{n:4,xu:50,r:[2,0]},{n:8,xu:80,r:[3,0]},{n:12,xu:100,r:[3,0]}],   // số giai đoạn đạt Vàng: thêm xu + rương
   legend:{xu:300,r:[4,4]},                   // Huyền thoại (16 giai đoạn Vàng): 300 xu + rương Huyền thoại
   tries:3,                                   // lượt Thử thách giai đoạn mỗi ngày (mỗi giai đoạn)
-  /* 🏆 Đại khảo (bố mẹ chốt 08/12/2026): bài kiểm tra tổng quát, khó, nhiều câu, mỗi bài 1 lượt/ngày, xem đáp án cuối bài.
+  /* 🏆 Đại khảo (bố mẹ chốt 08/12/2026): bài kiểm tra tổng quát, khó, nhiều câu, mỗi bài 1 lượt/ngày (12/12/2026: mọi bài 3 lượt/ngày), xem đáp án cuối bài.
      Mỗi mức nhận một lần (riêng Đại khảo 4.000 năm: từ lần 2 đạt 95% có thêm xu: 3 lần +200, sau đó mỗi lần +100); đạt 95% ở bất kì lần nào cũng nhận mức Xuất sắc (anh dặn 08/12, không cần lần đầu); lần đó chưa nhận mức Đạt thì nhận luôn cả hai. Không có sao. */
   dk:{pass:80,top:95,tries:1,
-    chang:{n:40,r1:{xu:40,r:[2,3]},r2:{xu:50,r:[3,3]}},                     // 4 bài chặng: 40 câu; Đạt 80% +40 xu + rương Hiếm–Sử thi; Xuất sắc 95% +50 xu + rương Sử thi
-    final:{n:80,r1:{xu:100,r:[3,3]},r2:{xu:200,r:[4,4,1]},lai:200,laiN:3,lai2:100}}         // Đại khảo 4.000 năm: 80 câu; 80% +100 xu + rương Sử thi (một lần); lần đầu 95% +200 xu + rương Huyền thoại TỰ CHỌN MÓN (r[2]=1 → dòng 'lsc4') + danh hiệu Sử Gia Huyền Thoại (tuvung SPECIALS sp_ls); từ lần 2 mỗi lần đạt 95% lại +200 xu (lai), không rương (bố mẹ chốt 08/12/2026 16:50); 12/12/2026 bố mẹ đổi: chỉ 3 lần lại được 200 xu (laiN), từ lần thứ 5 đạt 95% mỗi lần 100 xu (lai2), đếm cả các lần đã nhận trước
+    chang:{n:40,r1:{xu:40,r:[2,3]},r2:{xu:50,r:[3,3]},tries:3,lai:10},      /* 12/12/2026 bố mẹ chốt: mỗi bài tối đa 3 lượt/ngày tính mọi lần làm (tries); đã Xuất sắc rồi mà làm lại đạt từ 95% thì mỗi lần +10 xu (lai) */                     // 4 bài chặng: 40 câu; Đạt 80% +40 xu + rương Hiếm–Sử thi; Xuất sắc 95% +50 xu + rương Sử thi
+    final:{n:80,tries:3,r1:{xu:100,r:[3,3]},r2:{xu:200,r:[4,4,1]},lai:200,laiN:3,lai2:100}}         // Đại khảo 4.000 năm: 80 câu; 80% +100 xu + rương Sử thi (một lần); lần đầu 95% +200 xu + rương Huyền thoại TỰ CHỌN MÓN (r[2]=1 → dòng 'lsc4') + danh hiệu Sử Gia Huyền Thoại (tuvung SPECIALS sp_ls); từ lần 2 mỗi lần đạt 95% lại +200 xu (lai), không rương (bố mẹ chốt 08/12/2026 16:50); 12/12/2026 bố mẹ đổi: chỉ 3 lần lại được 200 xu (laiN), từ lần thứ 5 đạt 95% mỗi lần 100 xu (lai2), đếm cả các lần đã nhận trước
 };
 /* 4 chặng (theo số thứ tự giai đoạn, từ 0) + bài cuối; KHÔNG đổi id (tiến độ nhớ theo id) */
 const DK=[{id:"c1",ic:"🏆",ten:"Dựng nước và giữ nước",a:0,b:2},{id:"c2",ic:"🏆",ten:"Đại Việt Lý – Trần – Hồ – Lê sơ",a:3,b:6},
@@ -293,9 +293,10 @@ const dkPers=c=>PER.slice(c.a,c.b+1);
 const dkOpen=c=>c.fin?DK.filter(x=>!x.fin).every(x=>dkLvl(x)>=1):dkPers(c).every(p=>tierOf(p)>=1);
 const dkTries=c=>{const d=dkSt(c).day;return d?(+d[today()]||0):0};
 const dkCfg=c=>c.fin?LS_RW.dk.final:LS_RW.dk.chang;
+const dkMax=c=>dkCfg(c).tries||LS_RW.dk.tries;          // số lượt mỗi ngày: chặng 3, Đại khảo 4.000 năm 1
 const xuL=x=>`🪙 ${x.xu} xu + 🎁 rương ${rrTxt(x.r)}`;
 function dkRwHtml(c,big){const C=dkCfg(c),l=dkLvl(c);
-  return `<div class="dkrw${big?" big":""}"><span class="${l>=1?"got":""}">${l>=1?"✅":"🥈"} <b>Đạt ${LS_RW.dk.pass}%</b>: ${xuL(C.r1)}</span><span class="${l>=2?"got":""}">${l>=2?"✅":"🥇"} <b>Xuất sắc ${LS_RW.dk.top}%</b>: ${xuL(C.r2)}${c.fin?" + 🏯 danh hiệu <b>Sử Gia Huyền Thoại</b>":""}</span>${c.fin?`<span>🔁 <b>Lần sau</b> đạt ${LS_RW.dk.top}%: ${laiTxt()}</span>`:""}</div>`}
+  return `<div class="dkrw${big?" big":""}"><span class="${l>=1?"got":""}">${l>=1?"✅":"🥈"} <b>Đạt ${LS_RW.dk.pass}%</b>: ${xuL(C.r1)}</span><span class="${l>=2?"got":""}">${l>=2?"✅":"🥇"} <b>Xuất sắc ${LS_RW.dk.top}%</b>: ${xuL(C.r2)}${c.fin?" + 🏯 danh hiệu <b>Sử Gia Huyền Thoại</b>":""}</span>${c.fin?`<span>🔁 <b>Lần sau</b> đạt ${LS_RW.dk.top}%: ${laiTxt()}</span>`:C.lai?`<span>🔁 <b>Làm lại</b> đạt ${LS_RW.dk.top}%: mỗi lần 🪙 +${C.lai}</span>`:""}</div>`}
 
 /* ---------- Thưởng: so mốc đã đạt với các dòng BANK đã ghi, thiếu thì ghi thêm (không trùng nhờ key) ---------- */
 const rwOn=()=>!!(BK&&KID&&!PAR&&PT);
@@ -375,15 +376,15 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
 
 function gateHtml(c){const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c);
   return `<button class="gate${c.fin?" fin":""}${op?"":" lk"}${l?" ok":""}" data-act="dk" data-c="${c.id}"><span class="gt">${op?c.ic:"🔒"} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)+":"} ${esc(c.ten)}${l?` <span class="tag">${l>=2?"Xuất sắc":"Đạt"} · ${st.best}%</span>`:""}</span>
-   <span class="gs">${C.n} câu khó · ${c.fin?"cả "+PER.length+" giai đoạn":"giai đoạn "+(c.a+1)+"–"+(c.b+1)} · ${op?LS_RW.dk.tries+" lượt mỗi ngày":c.fin?"mở khi Đạt cả 4 chặng":"mở khi có huy chương cả "+(c.b-c.a+1)+" giai đoạn"}</span>
+   <span class="gs">${C.n} câu khó · ${c.fin?"cả "+PER.length+" giai đoạn":"giai đoạn "+(c.a+1)+"–"+(c.b+1)} · ${op?dkMax(c)+" lượt mỗi ngày":c.fin?"mở khi Đạt cả 4 chặng":"mở khi có huy chương cả "+(c.b-c.a+1)+" giai đoạn"}</span>
    ${dkRwHtml(c)}</button>`}
-function dkView(){const c=dkOf(V.cid);if(!c)return homeView();const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c),tr=dkTries(c),left=Math.max(0,LS_RW.dk.tries-tr);
+function dkView(){const c=dkOf(V.cid);if(!c)return homeView();const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c),tr=dkTries(c),left=Math.max(0,dkMax(c)-tr);
   return `${backBtn("home","Hành trình")}<div class="hero dkhero${c.fin?" fin":""}"><h1>${c.ic} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)}</h1><p style="font-size:20px;font-weight:800">${esc(c.ten)}</p>
    <p>${C.n} câu hỏi khó về ${c.fin?"cả "+PER.length+" giai đoạn":"các giai đoạn "+dkPers(c).map(p=>esc(p.ten)).join(", ")}. ${LV===1?"Có câu bẫy dễ nhầm, con đọc kĩ cả bốn đáp án nhé!":LV===2?"Có câu khó hơn mức của con và câu bẫy dễ nhầm.":"Có câu khó hơn mức của con, câu bẫy và câu về các mốc năm."}</p></div>
    <div class="card"><h3 style="margin-top:0">🎁 Phần thưởng lớn</h3>${dkRwHtml(c,1)}
-   <ul class="dkru"><li>Mỗi ngày <b>${LS_RW.dk.tries} lượt</b>, bấm bắt đầu là tính lượt. Làm từ từ, đọc kĩ từng câu nhé!</li><li>Chọn xong là sang câu tiếp, <b>làm hết bài mới xem đáp án</b> và lời giải.</li><li>Chưa đạt thì hôm sau thi lại, <b>đề sẽ khác</b>. ${c.fin?`Thưởng Đạt ${LS_RW.dk.pass}% nhận một lần. Lần đầu đạt ${LS_RW.dk.top}% được rương Huyền thoại <b>tự chọn món</b>; sau đó mỗi lần đạt ${LS_RW.dk.top}%: ${laiTxt()}.`:`Lần nào đạt ${LS_RW.dk.top}% cũng nhận thưởng Xuất sắc (mỗi mức thưởng nhận một lần).`}</li></ul>
+   <ul class="dkru"><li>Mỗi ngày <b>${dkMax(c)} lượt</b>, bấm bắt đầu là tính lượt. Làm từ từ, đọc kĩ từng câu nhé!</li><li>Chọn xong là sang câu tiếp, <b>làm hết bài mới xem đáp án</b> và lời giải.</li><li>${dkMax(c)>1?"Chưa đạt thì làm lại, <b>đề sẽ khác</b>.":"Chưa đạt thì hôm sau thi lại, <b>đề sẽ khác</b>."} ${c.fin?`Thưởng Đạt ${LS_RW.dk.pass}% nhận một lần. Lần đầu đạt ${LS_RW.dk.top}% được rương Huyền thoại <b>tự chọn món</b>; sau đó mỗi lần đạt ${LS_RW.dk.top}%: ${laiTxt()}.`:`Lần nào đạt ${LS_RW.dk.top}% cũng nhận thưởng Xuất sắc (mỗi mức thưởng nhận một lần).${C.lai?` Đã Xuất sắc rồi, mỗi lần làm lại đạt ${LS_RW.dk.top}% được thêm 🪙 +${C.lai}.`:""}`}</li></ul>
    ${st.best?`<p class="mu">Kết quả tốt nhất của con: <b>${st.best}%</b>${l?" · "+(l>=2?"🥇 Xuất sắc":"🥈 Đạt"):""}</p>`:""}
-   ${op?`<button class="btn gold wide" data-act="dkgo" data-c="${c.id}" ${left?"":"disabled"}>${left?(l>=2?"Thi lại cho vui":"▶ Bắt đầu Đại khảo")+` (${left}/${LS_RW.dk.tries} lượt hôm nay)`:"Hôm nay con đã thi rồi, mai thi tiếp nhé!"}</button>`
+   ${op?`<button class="btn gold wide" data-act="dkgo" data-c="${c.id}" ${left?"":"disabled"}>${left?(l>=2?(C.lai?"🔁 Làm lại (đạt "+LS_RW.dk.top+"% được +"+C.lai+" xu)":"Thi lại cho vui"):"▶ Bắt đầu Đại khảo")+` (${left}/${dkMax(c)} lượt hôm nay)`:dkMax(c)>1?"Hôm nay con đã làm hết "+dkMax(c)+" lượt, mai làm tiếp nhé!":"Hôm nay con đã thi rồi, mai thi tiếp nhé!"}</button>`
       :`<p class="note">🔒 ${c.fin?"Đạt cả 4 bài Đại khảo chặng để mở bài cuối.":"Có huy chương (từ Đồng) ở cả các giai đoạn "+(c.a+1)+"–"+(c.b+1)+" để mở."}</p>`}</div>`}
 function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();const lk=!unlocked(p),t=tierOf(p),co=chalOpen(p),tr=triesToday(p);
   const intro=(p.tom||"");
@@ -443,7 +444,7 @@ function dkPick(c){const n=dkCfg(c).n,x=(S.dk||{})[c.id]||{},seen=new Set(x.seen
   const inL=new Set(L);let rest=pools.flat().filter(q=>!inL.has(q));rest=ord(rest);L=L.concat(rest).slice(0,need);
   if(nm)L=L.concat(mocQs(c,nm));if(L.length<n){const s2=new Set(L);L=L.concat(ord(pools.flat().filter(q=>!s2.has(q))).slice(0,n-L.length))}
   return shuffle(L.slice(0,n)).map(q=>({q,ord:shuffle(q.o.map((_,i)=>i))}))}
-function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=LS_RW.dk.tries)return;
+function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=dkMax(c))return;
   const L=dkPick(c);if(!L.length){toast("Chưa có câu hỏi");return}
   S.dk=S.dk||{};const x=S.dk[c.id]||(S.dk[c.id]={best:0,lvl:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;const ids=L.map(z=>z.q.id).filter(Boolean);x.seen=ids.concat((x.seen||[]).filter(i=>ids.indexOf(i)<0)).slice(0,ids.length*2);x.sat=Date.now();save();
   V.quiz={kind:"dk",id:c.id,L,i:0,ok:0,ans:null,rec:[]};go({view:"quiz",busy:true});if(LV===1)sayQ()}
@@ -465,15 +466,16 @@ function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
   const f=document.querySelector(".fb");if(LV===1||oi!==q.a)speak([(oi===q.a?"Chính xác! ":"Chưa đúng rồi. Đáp án đúng là: "+q.o[q.a]+". ")+(q.g||"")],null);if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);if(LV===1)sayQ();return}finishQuiz()}
 function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false};
-  let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=c.fin&&(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;r.rec=Z.rec;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
+  let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;r.rec=Z.rec;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
   else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
-  save();r.gain=payAll();if(again&&r.lvl>=2&&LS_RW.dk.final.lai){r.again=1;const F=LS_RW.dk.final,nl=laiCount(),g=give("ls|dk|f|lai|"+today()+"|"+S.dk.f.n,nl<F.laiN?F.lai:F.lai2,null,"Đại khảo 4.000 năm · lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}V.quiz=null;V.res=r;go({view:"res",busy:false});
+  save();r.gain=payAll();if(again&&r.lvl>=2&&!dkOf(r.id).fin&&LS_RW.dk.chang.lai){r.again=1;const c=dkOf(r.id),g=give("ls|dk|"+c.id+"|lai|"+today()+"|"+S.dk[c.id].n,LS_RW.dk.chang.lai,null,"Đại khảo chặng "+c.ten+" · làm lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}
+  else if(again&&r.lvl>=2&&dkOf(r.id).fin&&LS_RW.dk.final.lai){r.again=1;const F=LS_RW.dk.final,nl=laiCount(),g=give("ls|dk|f|lai|"+today()+"|"+S.dk.f.n,nl<F.laiN?F.lai:F.lai2,null,"Đại khảo 4.000 năm · lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}V.quiz=null;V.res=r;go({view:"res",busy:false});
   const say=r.kind==="dk"?(r.up?"Chúc mừng con! Con đã "+(r.up>=2?"đạt Xuất sắc":"vượt qua")+" bài Đại khảo!":"Con đúng "+r.ok+" trên "+r.n+" câu. Ôn lại rồi mai thi tiếp nhé!"):r.kind==="les"?(r.pass?"Con đã học xong bài này! ":"Con đúng "+r.ok+" trên "+r.n+" câu. Đọc lại bài rồi thử lại nhé!"):(r.up?"Chúc mừng con nhận huy chương "+MEDN[r.up]+"!":"Con đúng "+r.ok+" trên "+r.n+" câu.");speak([say],null)}
 function resView(){const r=V.res;if(!r)return homeView();
   if(r.kind==="dk"){const c=dkOf(r.id),l=r.lvl;
-    return `<div class="card res"><span class="bigm">${l>=2?"👑":l?"🏆":"💪"}</span><h2>${r.up?(r.up>=2?"XUẤT SẮC! Con đã chinh phục Đại khảo!":"Con đã vượt qua Đại khảo!"):r.again?"Lại XUẤT SẮC! Sử gia huyền thoại đây rồi!":l?"Con giữ vững phong độ!":"Gần được rồi, cố lên!"}</h2><div class="sc">${r.pct}%</div><p>Đúng <b>${r.ok}/${r.n}</b> câu · ${esc(c.ten)}</p>
-     ${l<2?`<p>${l?"Đạt "+LS_RW.dk.top+"% để nhận thêm phần thưởng Xuất sắc nhé!":"Cần đúng từ "+LS_RW.dk.pass+"% để nhận thưởng. Ôn lại các bài, mai thi tiếp nhé!"}</p>`:""}
+    return `<div class="card res"><span class="bigm">${l>=2?"👑":l?"🏆":"💪"}</span><h2>${r.up?(r.up>=2?"XUẤT SẮC! Con đã chinh phục Đại khảo!":"Con đã vượt qua Đại khảo!"):r.again?(c.fin?"Lại XUẤT SẮC! Sử gia huyền thoại đây rồi!":"Lại XUẤT SẮC! Con nhớ bài rất chắc!"):l?"Con giữ vững phong độ!":"Gần được rồi, cố lên!"}</h2><div class="sc">${r.pct}%</div><p>Đúng <b>${r.ok}/${r.n}</b> câu · ${esc(c.ten)}</p>
+     ${l<2?`<p>${l?"Đạt "+LS_RW.dk.top+"% để nhận thêm phần thưởng Xuất sắc nhé!":"Cần đúng từ "+LS_RW.dk.pass+"% để nhận thưởng. Ôn lại các bài"+(dkTries(c)<dkMax(c)?" rồi làm lại nhé!":", mai thi tiếp nhé!")}</p>`:""}
      <div class="gain">${gainHtml(r.gain)}</div>${r.gain.some(x=>x[0]=="r")?'<p class="mu">🎁 Rương đồ đang chờ con trong 🐾 Nuôi thú!</p>':""}
      ${c.fin&&r.up>=2?`<div class="legend"><div class="m">🏯</div><h3>SỬ GIA HUYỀN THOẠI</h3><p>Danh hiệu mới! Vào 🏅 Huy hiệu › Trang trí tên để đeo nhé.</p></div>`:""}
      ${r.rec&&r.rec.length?`<div class="dkrev"><h3>📖 Xem lại ${r.rec.length} câu chưa đúng</h3>${r.rec.map((x,k)=>`<div class="it"><b>${k+1}. ${esc(x.q.q)}</b><div>❌ Con chọn: ${esc(x.q.o[x.oi])}</div><div>✅ Đáp án: <b>${esc(x.q.o[x.q.a])}</b></div>${x.q.g?`<div class="mu">${esc(x.q.g)}</div>`:""}</div>`).join("")}</div>`:""}
@@ -507,6 +509,7 @@ function rulesView(){const tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsE
    <tr><td><b>🏆 Huyền thoại</b>: cả ${PER.length} giai đoạn đạt Vàng</td><td>🪙 +${LS_RW.legend.xu} · 🎁 rương ${rrTxt(LS_RW.legend.r)}</td></tr>
    <tr><td><b>🏆 Đại khảo chặng</b> (4 bài, ${LS_RW.dk.chang.n} câu) · Đạt ${LS_RW.dk.pass}%</td><td>🪙 +${LS_RW.dk.chang.r1.xu} · 🎁 rương ${rrTxt(LS_RW.dk.chang.r1.r)}</td></tr>
    <tr><td>Đại khảo chặng · Xuất sắc ${LS_RW.dk.top}%</td><td>🪙 +${LS_RW.dk.chang.r2.xu} · 🎁 rương ${rrTxt(LS_RW.dk.chang.r2.r)}</td></tr>
+   <tr><td>Đại khảo chặng · làm lại đạt ${LS_RW.dk.top}% (mỗi bài ${LS_RW.dk.chang.tries} lượt/ngày)</td><td>🪙 +${LS_RW.dk.chang.lai} mỗi lần</td></tr>
    <tr><td><b>👑 Đại khảo 4.000 năm</b> (${LS_RW.dk.final.n} câu) · Đạt ${LS_RW.dk.pass}%</td><td>🪙 +${LS_RW.dk.final.r1.xu} · 🎁 rương ${rrTxt(LS_RW.dk.final.r1.r)}</td></tr>
    <tr><td>Đại khảo 4.000 năm · Xuất sắc ${LS_RW.dk.top}%</td><td>Lần đầu: 🪙 +${LS_RW.dk.final.r2.xu} · 🎁 rương ${rrTxt(LS_RW.dk.final.r2.r)} · 🏯 danh hiệu Sử Gia Huyền Thoại. Từ lần 2: ${laiTxt()}</td></tr></table>
    <p class="note">Cả hành trình (${tot} bài, ${PER.length} giai đoạn): khoảng 🪙 ${maxXu()} xu, ${maxCh()} rương đồ và ${PER.length*LS_RW.goldShard} mảnh rèn. Thử thách mỗi giai đoạn tối đa ${LS_RW.tries} lượt mỗi ngày, Đại khảo ${LS_RW.dk.tries} lượt mỗi ngày mỗi bài.</p></div>
