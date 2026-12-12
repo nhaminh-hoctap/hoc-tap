@@ -2435,7 +2435,7 @@ function showNextBadge0(){
 function showManyPop(list){const kd=list[0][0];
   const row=(ic,t,d)=>`<div class="pmr"><span class="pmi">${ic}</span><span><b>${t}</b><br><small>${d}</small></span></div>`;
   const rows=list.map(([k,b])=>{
-    if(b.k==='rank')return row(b.R.e,`Lên cấp ${b.R.r}: ${esc(b.R.n)}`,b.R.r>=3?'Khung tên mới: '+FRAMES[b.R.r]:'Danh hiệu mới trước tên con');
+    if(b.k==='rank')return row(b.R.e,`Lên cấp ${b.R.r}: ${esc(b.R.n)}`,b.R.r>=3?'Khung tên mới: '+TT(k).F[b.R.r]:'Danh hiệu mới trước tên con');
     if(b.k==='sp')return row(b.S.e,'Danh hiệu đặc biệt: '+esc(b.S.n),esc(b.S.d));
     if(b.k==='fx')return row(b.X.e,'Viền tên mới: '+esc(b.X.n),esc(b.X.d));
     if(b.k==='shield')return row('🛡️','Khiên đã giữ chuỗi ngày học',`Chuỗi 🔥 ${b.st} ngày vẫn còn`);
@@ -2506,6 +2506,23 @@ const SPECIALS=[
   {id:'sp_aw5',e:'🐉',n:'Chủ Nhân Thần Thú',d:'Thú của con Thức tỉnh ★5',ok:(E,B,kd)=>petAw(kd)>=5},
   {id:'sp_td',e:'🏰',n:'Người Giữ Thành Bất Bại',d:'Thắng Thủ thành mà lâu đài còn đủ 10 tim ở 10 cửa khác nhau',ok:(E,B,kd)=>tdPerfect(kd)>=10},
   {id:'sp_ls',e:'🏯',n:'Sử Gia Huyền Thoại',d:'Đạt Xuất sắc (từ 95%) bài Đại khảo Hành trình 4.000 năm của Lịch sử Việt Nam',ok:(E,B,kd)=>{try{return !!(window.BANK&&BANK.has(kd.id,'ls|dk|f|2'))}catch(e){return false}}}];
+/* 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): cùng cấp, cùng điểm, cùng điều kiện như các bạn; chỉ đổi tên, biểu tượng danh hiệu và tên khung, viền.
+   Dữ liệu đã lưu vẫn dùng mã cũ (r1…r12, sp_…, x…), nên đổi qua lại không mất gì */
+const GIRL={r:{1:['🌸','Nụ Hoa Học Tập'],2:['🦋','Cô Bé Thám Hiểm'],3:['🏹','Nữ Cung Thủ Chăm Chỉ'],4:['🌹','Nữ Hiệp Sĩ Tri Thức'],5:['🦢','Nữ Kiện Tướng'],6:['🧚','Tiên Nữ Ngôn Ngữ'],
+    7:['👸','Công Chúa Học Đường'],8:['🌺','Nữ Tướng Tri Thức'],9:['🔮','Nữ Hiền Triết'],10:['🌙','Nguyệt Nữ Học Đường'],11:['💎','Nữ Hoàng Tri Thức'],12:['🌌','Nữ Thần Học Tập']},
+  s:{sp_m500:['📚','Nữ Bác Học Từ Vựng'],sp_s30:['🌷','Đóa Hoa Không Tàn'],sp_p50x5:['🎯','Nữ Xạ Thủ Thần Sầu'],sp_lst5:['🐦','Đôi Tai Họa Mi'],sp_w12:['💎','Cô Gái Kỷ Luật Kim Cương'],
+    sp_trip:['🗺️','Nữ Lữ Hành Vĩ Đại'],sp_all:['🌟','Nàng Toàn Năng'],sp_mt:['🧠','Nữ Thần Số Học'],sp_mv:['📜','Nàng Thông Thái'],sp_3:['🌟','Tam Tài Giai Nhân'],
+    sp_aw5:['🦄','Nữ Chủ Nhân Thần Thú'],sp_td:['🏰','Nữ Tướng Giữ Thành'],sp_ls:['🏯','Nữ Sử Gia Huyền Thoại']},
+  f:{2:'Hồng phấn',3:'Bạc ngọc trai',4:'Vàng hồng lấp lánh',5:'Nền hồng tỏa sáng',6:'Kim cương tím',7:'Vương miện cầu vồng',8:'Hoa Hồng Lửa',10:'Ánh Trăng Thiên Hà',11:'Thiên Nga Hoàng Kim',12:'Nữ Thần Ánh Sao'},
+  x:{xqq:['👑','Nữ Hoàng Tuần'],xa2:['❄️','Pha Lê Tuyết'],xa3:['🔮','Hoa Tím Huyền Ảo'],xa4:['🌟','Hoa Hồng Hoàng Kim']}};
+function isGirl(kd){try{return !!(kd&&window.BANK&&BANK.girl&&BANK.girl(kd.id))}catch(e){return false}}
+const TSET={b:null,g:null};
+/* bộ danh hiệu, khung, viền của bé: R (cấp), S (đặc biệt), F (tên khung), X (viền) */
+function TT(kd){if(!TSET.b)TSET.b={R:RANKS,S:SPECIALS,F:FRAMES,X:XFRAMES};if(!isGirl(kd))return TSET.b;
+  if(!TSET.g){const ov=(x,m)=>m?Object.assign({},x,{e:m[0],n:m[1]}):x;
+    TSET.g={R:RANKS.map(x=>ov(x,GIRL.r[x.r])),S:SPECIALS.map(x=>ov(x,GIRL.s[x.id])),F:Object.assign({},FRAMES,GIRL.f),
+      X:XFRAMES.map(x=>{const y=ov(x,GIRL.x[x.id]);return x.id==='xtt'?Object.assign({},y,{d:'Có danh hiệu “'+GIRL.s.sp_td[1]+'”'}):y})}}
+  return TSET.g}
 function petAw(kd){try{return window.THIDUA&&THIDUA.awake?THIDUA.awake(kd.id):0}catch(e){return 0}}
 function tdPerfect(kd){try{const r=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).tdr||{};return Object.keys(r.pg||{}).length}catch(e){return 0}} // 11/12/2026: đếm số cửa khác nhau thắng trọn 10 tim
 function pdAll3(kd){try{const p=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).pds||{};let n=0;for(let i=1;i<=20;i++)if((+p[i]||0)>=3)n++;return n}catch(e){return 0}}
@@ -2541,24 +2558,25 @@ function titleCalc(kd){
   const doc=titleDoc(kd);let rank=Math.max(1,+doc.rank||1);RANKS.forEach(R=>{if(meets(R))rank=Math.max(rank,R.r)});
   const sp=SPECIALS.filter(x=>x.ok(E,B,kd)).map(x=>x.id);(doc.sp||[]).forEach(id=>{if(!sp.includes(id)&&SPECIALS.some(x=>x.id===id))sp.push(id)});
   const c0={E,sp},fx=XFRAMES.filter(x=>{try{return x.ok(c0,kd)}catch(e){return false}}).map(x=>x.id);(doc.fx||[]).forEach(id=>{if(!fx.includes(id)&&XFRAMES.some(x=>x.id===id&&x.keep))fx.push(id)});
-  return {B,E,list,got,pts,rank,sp,fx,atLeast};
+  return {B,E,list,got,pts,rank,sp,fx,atLeast,kd};
 }
 function titleShow(c,doc){
   const sel=doc.sel||{};let T=null;
-  if(sel.t&&/^r\d+$/.test(sel.t)){const R=RANKS[+sel.t.slice(1)-1];if(R&&R.r<=c.rank)T=R}
-  else if(sel.t){const S=SPECIALS.find(x=>x.id===sel.t);if(S&&c.sp.includes(S.id))T=S}
-  if(!T)T=RANKS[c.rank-1];
+  const Q=TT(c.kd);
+  if(sel.t&&/^r\d+$/.test(sel.t)){const R=Q.R[+sel.t.slice(1)-1];if(R&&R.r<=c.rank)T=R}
+  else if(sel.t){const S=Q.S.find(x=>x.id===sel.t);if(S&&c.sp.includes(S.id))T=S}
+  if(!T)T=Q.R[c.rank-1];
   const f=typeof sel.f==='string'?(c.fx.includes(sel.f)?sel.f:c.rank):sel.f&&sel.f<=c.rank?sel.f:c.rank;
   return {e:T.e,n:T.n,f,b:[]};   // 11/12/2026 bố mẹ yêu cầu: bỏ 3 huy hiệu nhỏ sau tên, khung tên đã thể hiện thành tích
 }
 function titleRefresh(kd,notify){
-  const a=store.get('vocab_title_v1',{}),doc=a[kd.id]||{},c=titleCalc(kd),first=!doc._i;
+  const a=store.get('vocab_title_v1',{}),doc=a[kd.id]||{},c=titleCalc(kd),first=!doc._i,Q=TT(kd);
   if(!first&&notify){
-    if(c.rank>(+doc.rank||1))BQ.push([kd,{k:'rank',R:RANKS[c.rank-1]}]);
-    c.sp.filter(id=>!(doc.sp||[]).includes(id)).forEach(id=>BQ.push([kd,{k:'sp',S:SPECIALS.find(x=>x.id===id)}]));
-    if(doc.fx)c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)&&!doc.fx.includes(id)).forEach(id=>BQ.push([kd,{k:'fx',X:XFRAMES.find(x=>x.id===id)}]));
+    if(c.rank>(+doc.rank||1))BQ.push([kd,{k:'rank',R:Q.R[c.rank-1]}]);
+    c.sp.filter(id=>!(doc.sp||[]).includes(id)).forEach(id=>BQ.push([kd,{k:'sp',S:Q.S.find(x=>x.id===id)}]));
+    if(doc.fx)c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)&&!doc.fx.includes(id)).forEach(id=>BQ.push([kd,{k:'fx',X:Q.X.find(x=>x.id===id)}]));
   }
-  const R=RANKS[c.rank-1],nd=Object.assign({},doc,{_i:1,rank:c.rank,pts:c.pts,sp:c.sp,re:R.e,rn:R.n,spe:c.sp.map(id=>SPECIALS.find(x=>x.id===id).e),fx:c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)),mxu:mhXu(c)});
+  const R=Q.R[c.rank-1],nd=Object.assign({},doc,{_i:1,rank:c.rank,pts:c.pts,sp:c.sp,re:R.e,rn:R.n,spe:c.sp.map(id=>Q.S.find(x=>x.id===id).e),fx:c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)),mxu:mhXu(c)});
   nd.show=titleShow(c,nd);
   if(JSON.stringify(nd)!==JSON.stringify(doc)){a[kd.id]=nd;store.set('vocab_title_v1',a);if(kd.id===(KIDS[KI]||{}).id)applyKidTheme()}
   if(window.BANK&&BANK.setTitle)BANK.setTitle(kd.id,nd);
@@ -2570,7 +2588,7 @@ function showTitlePop(kd,x){
     $('bdPopBody').innerHTML=`<div class="rays"></div><div style="font-size:74px;line-height:1.1">${R.e}</div>
       <div class="bpT">Con vừa lên cấp ${R.r}!</div><div class="bpN">${esc(R.n)}</div>
       <div style="margin:16px 0 8px">${plate(kd,'L',{show:{e:R.e,n:R.n,f:R.r,b:(doc.show||{}).b||[]}})}</div>
-      <div class="bpD">${R.r>=3?'Khung tên mới: <b>'+FRAMES[R.r]+'</b>. ':''}Vào 🏅 Huy hiệu › Trang trí tên để chọn danh hiệu và khung.</div><div class="bpK">${esc(kd.name)}</div>`;
+      <div class="bpD">${R.r>=3?'Khung tên mới: <b>'+TT(kd).F[R.r]+'</b>. ':''}Vào 🏅 Huy hiệu › Trang trí tên để chọn danh hiệu và khung.</div><div class="bpK">${esc(kd.name)}</div>`;
     $('bdPop').classList.remove('hide');confetti();setTimeout(confetti,1300);setTimeout(()=>speak('Level up! Congratulations!'),400);
   }else if(x.k==='shield'){
     $('bdPopBody').innerHTML=`<div class="rays"></div><div style="font-size:80px;line-height:1.1">🛡️</div>
@@ -2660,8 +2678,8 @@ function applyShields(kd){
   BQ.push([kd,{k:'shield',n:gap.length,st:streakOf(kd)}]);showNextBadge();renderHome()}
 function canDecorate0(kd){return !window.PORTAL||!PORTAL.kid||PORTAL.parent||PORTAL.kid===kd.id}
 function renderNameCard(){
-  const kd=kid(),box=$('npCard');if(!box)return;
-  const c=titleCalc(kd),doc=titleDoc(kd),sel=doc.sel||{},R=RANKS[c.rank-1],N=RANKS[c.rank];
+  const kd=kid(),box=$('npCard'),Q=TT(kd);if(!box)return;
+  const c=titleCalc(kd),doc=titleDoc(kd),sel=doc.sel||{},R=Q.R[c.rank-1],N=Q.R[c.rank];
   const show=titleShow(c,doc),pv={show};
   let next='<div class="sub">Con đã đạt cấp cao nhất. Thật phi thường! 👑</div>';
   if(N){const need=[];if(c.pts<N.p)need.push(`thêm <b>${N.p-c.pts}</b> điểm`);
@@ -2672,21 +2690,21 @@ function renderNameCard(){
   const chip=(attr,on,lock,inner,tip)=>`<button class="npc ${on?'on':''} ${lock?'lock':''}" ${attr} ${tip?`data-tip="${esc(tip)}"`:''}>${inner}</button>`;
   const tSel=sel.t||'';
   const rCond=x=>`cần ${x.p} điểm${x.q?' và '+x.q[1]+' huy hiệu '+TIER[x.q[0]].n+(x.q[0]<5?' trở lên':''):''}`;
-  const lockR=RANKS.filter(x=>x.r>c.rank),lockS=SPECIALS.filter(x=>!c.sp.includes(x.id));
+  const lockR=Q.R.filter(x=>x.r>c.rank),lockS=Q.S.filter(x=>!c.sp.includes(x.id));
   const tChips=chip('data-t=""',!tSel,false,'⚡ Tự động (cấp cao nhất)')+
-    RANKS.filter(x=>x.r<=c.rank).map(x=>chip(`data-t="r${x.r}"`,tSel==='r'+x.r,false,`${x.e} ${esc(x.n)}`,'')).join('')+
-    SPECIALS.filter(x=>c.sp.includes(x.id)).map(x=>chip(`data-t="${x.id}"`,tSel===x.id,false,`${x.e} ${esc(x.n)}`,'')).join('')+
+    Q.R.filter(x=>x.r<=c.rank).map(x=>chip(`data-t="r${x.r}"`,tSel==='r'+x.r,false,`${x.e} ${esc(x.n)}`,'')).join('')+
+    Q.S.filter(x=>c.sp.includes(x.id)).map(x=>chip(`data-t="${x.id}"`,tSel===x.id,false,`${x.e} ${esc(x.n)}`,'')).join('')+
     (lockR.length+lockS.length?`<details class="npLocked"><summary>🔒 Còn ${lockR.length+lockS.length} danh hiệu chưa mở · xem điều kiện</summary><div>`+
       lockR.map(x=>`<div>${x.e} <b>${esc(x.n)}</b> (cấp ${x.r}): ${rCond(x)}</div>`).join('')+lockS.map(x=>`<div>${x.e} <b>${esc(x.n)}</b>: ${esc(x.d)}</div>`).join('')+`</div></details>`:'');
   const fChips=chip('data-f="0"',!sel.f,false,'⚡ Theo cấp')+
-    Object.keys(FRAMES).map(Number).filter(f=>f<=c.rank).map(f=>chip(`data-f="${f}"`,sel.f===f,f>c.rank,(window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S',{show:{e:'',n:'',f,b:[]}}):'')+`<small>${f>c.rank?'🔒 ':''}${FRAMES[f]}</small>`,f>c.rank?`Mở khi lên cấp ${f}`:'')).join('')+(c.rank<RMAX?`<span class="sub" style="align-self:center">🔒 Lên cấp ${c.rank+1} để mở khung “${FRAMES[c.rank+1]}”</span>`:'');
-  const xOn=XFRAMES.filter(x=>c.fx.includes(x.id)),xOff=XFRAMES.filter(x=>!c.fx.includes(x.id));
+    Object.keys(Q.F).map(Number).filter(f=>f<=c.rank).map(f=>chip(`data-f="${f}"`,sel.f===f,f>c.rank,(window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S',{show:{e:'',n:'',f,b:[]}}):'')+`<small>${f>c.rank?'🔒 ':''}${Q.F[f]}</small>`,f>c.rank?`Mở khi lên cấp ${f}`:'')).join('')+(c.rank<RMAX?`<span class="sub" style="align-self:center">🔒 Lên cấp ${c.rank+1} để mở khung “${Q.F[c.rank+1]}”</span>`:'');
+  const xOn=Q.X.filter(x=>c.fx.includes(x.id)),xOff=Q.X.filter(x=>!c.fx.includes(x.id));
   const xChips=xOn.map(x=>chip(`data-f="${x.id}"`,sel.f===x.id,false,(window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S',{show:{e:'',n:'',f:x.id,b:[]}}):'')+`<small>${x.e} ${esc(x.n)}</small>`,'')).join('')+
-    `<details class="npLocked"><summary>✨ Viền đặc biệt: con có ${xOn.length}/${XFRAMES.length} · xem cách mở</summary><div>`+XFRAMES.map(x=>`<div>${c.fx.includes(x.id)?'✅':'🔒'} ${x.e} <b>${esc(x.n)}</b> <small>(${x.g})</small>: ${esc(x.d)}</div>`).join('')+`</div></details>`;
+    `<details class="npLocked"><summary>✨ Viền đặc biệt: con có ${xOn.length}/${Q.X.length} · xem cách mở</summary><div>`+Q.X.map(x=>`<div>${c.fx.includes(x.id)?'✅':'🔒'} ${x.e} <b>${esc(x.n)}</b> <small>(${x.g})</small>: ${esc(x.d)}</div>`).join('')+`</div></details>`;
   const rules=`<details class="npRules"><summary>📜 Cách tính điểm và các cấp danh hiệu</summary>
     <div class="sub" style="margin:6px 0">Điểm mỗi huy hiệu: ${Object.entries(TIER).map(([k,t])=>`${t.n} ${TPTS[k]}`).join(' · ')}. Danh hiệu không cộng sao và không bao giờ bị mất.</div>
-    <table class="npRt">${RANKS.map(x=>`<tr class="${x.r<=c.rank?'ok':''}"><td>${x.e} ${x.n}</td><td>${x.p} điểm${x.q?`<br><small>+ ${x.q[1]} huy hiệu ${TIER[x.q[0]].n}${x.q[0]<5?'↑':''}</small>`:''}</td></tr>`).join('')}</table>
-    <div class="sub" style="margin-top:8px"><b>Danh hiệu đặc biệt:</b><br>${SPECIALS.map(x=>`${c.sp.includes(x.id)?'✅':'▫️'} ${x.e} <b>${x.n}</b>: ${x.d}`).join('<br>')}</div></details>`;
+    <table class="npRt">${Q.R.map(x=>`<tr class="${x.r<=c.rank?'ok':''}"><td>${x.e} ${x.n}</td><td>${x.p} điểm${x.q?`<br><small>+ ${x.q[1]} huy hiệu ${TIER[x.q[0]].n}${x.q[0]<5?'↑':''}</small>`:''}</td></tr>`).join('')}</table>
+    <div class="sub" style="margin-top:8px"><b>Danh hiệu đặc biệt:</b><br>${Q.S.map(x=>`${c.sp.includes(x.id)?'✅':'▫️'} ${x.e} <b>${x.n}</b>: ${x.d}`).join('<br>')}</div></details>`;
   box.innerHTML=`<b style="font-size:1.1rem">✨ Trang trí tên của con</b>
     <div class="npPrev">${plate(kd,'L',pv)}</div>
     <div style="text-align:center;font-weight:700">Cấp ${c.rank}/${RMAX} · ${R.e} ${R.n} · <span style="color:#B45309">${c.pts} điểm huy hiệu</span></div>${next}
