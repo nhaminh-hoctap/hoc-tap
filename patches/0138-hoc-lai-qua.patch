@@ -1,0 +1,149 @@
+diff --git a/bank.js b/bank.js
+index b7dac9f..f7576e9 100644
+--- a/bank.js
++++ b/bank.js
+@@ -49,5 +49,10 @@
+      (xu học bài, rương, chuỗi, hạng tuần, Lịch sử, ITMC, tính nhanh, xu thắng đấu thú / Thủ thành / Phi đội; không nhân xu bố mẹ cộng).
+      Quà chào mừng một lần: gift xu + 1 rương đồ độ hiếm chest [thấp, cao] (2 = Hiếm, 3 = Sử thi), mở trong 🐾 Nuôi thú. */
+-  var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };
++  /* 🔁 Học lại (bố mẹ chốt 12/12/2026): Hưng, Pi, Khôi nếu học lại cũng được y như bạn mới; không có from mà có after:
++     ngày bắt đầu = ngày đầu tiên bé học (xong tiếng Anh / môn lớp / có bài làm tốt) từ ngày after trở đi (thidua.js tính, BANK._nkAuto). */
++  var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
++    hung: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
++    bi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
++    khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] } };
+   var ITMC = {
+     end: '2026-12-20',
+@@ -125,6 +130,8 @@
+     newKid: function (kid) { return NEWKID[kid] || null; },
+     /* hệ số xu bạn mới của ngày t ('YYYY-MM-DD'): 2 / 1.5 / 1 */
+-    xuMul: function (kid, t) { var N = NEWKID[kid]; if (!N) return 1; t = t || ymd(); if (t < N.from) return 1;
+-      var a = N.from.split('-').map(Number), b = t.split('-').map(Number), d = Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
++    /* ngày bắt đầu tính quà bạn mới / học lại; null = chưa bắt đầu (bé học lại chưa học buổi nào) */
++    nkStart: function (kid) { var N = NEWKID[kid]; if (!N) return null; if (N.from) return N.from; try { return (B._nkAuto && B._nkAuto(kid, N.after)) || null; } catch (e) { return null; } },
++    xuMul: function (kid, t) { var N = NEWKID[kid], f = B.nkStart(kid); if (!N || !f) return 1; t = t || ymd(); if (t < f) return 1;
++      var a = f.split('-').map(Number), b = t.split('-').map(Number), d = Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
+       return d < N.x2 ? 2 : d < N.x2 + N.x15 ? 1.5 : 1; },
+     itmcOn: function (kid, t) { t = t || ymd(); var e = ITMC.ends && ITMC.ends[kid]; return ITMC.kids.indexOf(kid) >= 0 && (!e || t <= e); },
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 0047ab2..b137705 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 12/12 | 0138 | Bố mẹ chốt: **Hưng, Pi, Khôi nếu học lại** cũng được như bạn mới: quà bắt đầu lại 500 xu + 1 rương Hiếm–Sử thi, 7 ngày xu ×2, 7 ngày tiếp ×1,5. `BANK.NEWKID` thêm kiểu `after` (không có `from`): ngày bắt đầu = ngày đầu tiên từ `after` bé xong tiếng Anh / môn lớp / có bài làm tốt (`BANK.nkStart`, `thidua.js` `BANK._nkAuto`). Mức bạn mới cũng dành cho bé 5 tuổi (bố mẹ xác nhận). |
+ | 12/12 | 0137 | Bố mẹ yêu cầu: **thêm bé Su (bé gái, lớp 3)**, mọi chương trình và thiết lập y như Mun: `girl: true` (bản nữ tính), Toán · Tiếng Việt lớp 3 (`lop3.html`), ITMC lớp 3 chỉ xu, từ ITMC học trước (`PRI_W.su`), Lịch sử nhóm bé nhỏ, tính nhanh, Nuôi thú, Thủ thành/Phi đội, Sân chơi, Đấu trường; mật khẩu mặc định 1111 (lần đầu tự đổi); Góc bố mẹ có `p-itmc3s`. Su bắt đầu từ số 0: dùng chung `lop3.html` với Mun nhưng **tiến độ lưu riêng** (`store: 'lop3-su'` trong `bank.js` KIDS → tài liệu `data/users/<nhà>/lop3-su`, khoá máy `vovui-lop3-su-sync-v4`; `thidua.js` `L2F`/`lxOf`, `monhoc.js` `lxOf`, `index.html` Theo dõi + sao lưu). Đấu trường 7 bạn: **hạng 7 cũng +20 xu và rương Thường–Hiếm** (bố mẹ chọn). **Bạn mới** (`BANK.NEWKID`, bố mẹ chốt): 7 ngày đầu mọi xu ×2, 7 ngày sau ×1,5 (xu học, rương, chuỗi, hạng tuần, Lịch sử, ITMC, tính nhanh, xu thắng đấu thú/Thủ thành/Phi đội; không nhân xu bố mẹ cộng, xu huy chương môn học), quà chào mừng 500 xu + 1 rương Hiếm–Sử thi (mở trong Nuôi thú). Trang của bé hiện “🌱 xu ×2 · còn N ngày”. |
+ | 12/12 | 0136 | Rà soát lần 2 toàn bộ mã (sau các bản 0127–0135). **Tìm ra nguyên nhân chính làm Huy hiệu lag**: mỗi lần tính huy hiệu (mở màn, có dữ liệu mới) đọc lại lịch ôn từ vựng 300 lần (điều kiện “Thám Tử Từ Cũ”, bản 0121) và nhật ký ngày nhiều lần; nay đọc một lần (`tuvung.html` `bctx` m300, `maxStreak`, luyện trộn). Đo trên máy thử với dữ liệu thật: vẽ màn Huy hiệu từ ~1,1 giây còn ~0,02 giây; kết quả huy hiệu, danh hiệu y hệt trước. Bỏ vài bảng không dùng (bảng chữ cái thừa ở lớp 1/5/7, biến thừa lớp 6). |
+diff --git a/docs/SUA-NOI-DUNG.md b/docs/SUA-NOI-DUNG.md
+index 9a210f1..cb5ddf4 100644
+--- a/docs/SUA-NOI-DUNG.md
++++ b/docs/SUA-NOI-DUNG.md
+@@ -109,5 +109,5 @@ Hằng số ở đầu tệp:
+ | `SHIELD_MIN`, `SHIELD_MAX` | 75, 2 | Tuần đạt từ 75 điểm được 1 khiên (nhận thứ Hai tuần sau, giữ tối đa 2); khiên giữ chuỗi khi lỡ một ngày |
+ | `RK_FROM`, `RK_NEW`, `rankChests` | 2026-11-16, 2026-11-23 | Rương đồ theo hạng đấu trường tuần của tất cả các bạn (từ 50 điểm, bằng điểm cùng hạng). Từ tuần `RK_NEW` (chốt 29/11): hạng 1 → Sử thi–Huyền thoại, hạng 2–3 → Hiếm–Huyền thoại, hạng 4–7 → Thường–Hiếm (hạng 7 thêm 12/12/2026 khi có Su); trước đó (tuần 16/11) chỉ hạng 1 → từ Hiếm, hạng 2 → Thường. Khoảng độ hiếm ở `rkRange` (`nuoithu.html`); Nuôi thú trao qua `rankDrops`, đã nhận lưu `S.rkGot[tuần]` |
+-| `BANK.NEWKID` (`bank.js`), `BANK.xuMul(bé, ngày)` | `su: {from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3]}` | 🌱 Bạn mới (bố mẹ chốt 12/12/2026): 7 ngày đầu mọi xu ×2, 7 ngày sau ×1,5 (`thidua.js` `xpParts` phần `nb` tính theo từng ngày, xu tuần theo ngày Chủ nhật chốt tuần; `nuoithu.html` `nbX` nhân xu thắng trận); quà chào mừng `gift` xu (`o.gift`) + 1 rương độ hiếm `chest` (2 Hiếm – 3 Sử thi, `welcomeDrop`, đã nhận `S.wcGot`). Thêm bạn mới khác: thêm một dòng vào `NEWKID`. |
++| `BANK.NEWKID` (`bank.js`), `BANK.xuMul(bé, ngày)` | `su: {from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3]}` | 🌱 Bạn mới (bố mẹ chốt 12/12/2026): 7 ngày đầu mọi xu ×2, 7 ngày sau ×1,5 (`thidua.js` `xpParts` phần `nb` tính theo từng ngày, xu tuần theo ngày Chủ nhật chốt tuần; `nuoithu.html` `nbX` nhân xu thắng trận); quà chào mừng `gift` xu (`o.gift`) + 1 rương độ hiếm `chest` (2 Hiếm – 3 Sử thi, `welcomeDrop`, đã nhận `S.wcGot`). Thêm bạn mới khác: thêm một dòng vào `NEWKID`. **Học lại** (0138): `hung`, `bi`, `khoi` có `after: '2026-12-12', back: true` thay cho `from`: bắt đầu từ ngày đầu tiên bé học lại (`BANK.nkStart`; `thidua.js` `BANK._nkAuto`: xong tiếng Anh, môn lớp hoặc có bài làm tốt); chữ hiện "Quà bắt đầu lại". |
+ | `NEWW` | 5 | Rương báu: học xong bài từ mới được giao hôm nay (mặc định 5 từ, Hưng 3) (cả bước kiểm tra từ mới) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài nghe & nói trọn vẹn → ngẫu nhiên 5–10 sao |
+ | `SPECIES`, `PNAMES` | 9 cấp | Linh vật = thú trong 🐾 Nuôi thú. Học được **xu** (= năng lượng cũ: ngày xong tiếng Anh +10, đạt mục tiêu môn lớp +5, rương báu +3, mỗi cúp +20; `THIDUA.xu`). Thú lớn theo **điểm lớn** từ việc cho ăn (`base`+`grow` trong `thu-cung/<bé>`), mốc 0, 40, 100, 200, 350, 550, 800, 1100, 1500. |
+diff --git a/index.html b/index.html
+index d194ac8..c28b1db 100644
+--- a/index.html
++++ b/index.html
+@@ -252,9 +252,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=139"></script>
+-<script src="giongdoc.js?v=139"></script>
+-<script src="bank.js?v=139"></script>
+-<script src="thidua.js?v=139"></script>
+-<script src="monhoc.js?v=139"></script>
++<script src="claude-shim.js?v=140"></script>
++<script src="giongdoc.js?v=140"></script>
++<script src="bank.js?v=140"></script>
++<script src="thidua.js?v=140"></script>
++<script src="monhoc.js?v=140"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -659,6 +659,6 @@ function keepOpen(root,fn){if(!root)return fn();root.querySelectorAll('details')
+ function renderKid(){keepOpen($('pKid'),renderKid0)}
+ /* 🌱 bạn mới (BANK.NEWKID, bố mẹ chốt 12/12/2026): nhắc bé đang được xu ×2 / ×1,5 và còn mấy ngày */
+-function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(id);if(!N||m<=1)return '';
+-  var a=N.from.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
++function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(id),f=N&&BANK.nkStart?BANK.nkStart(id):null;if(!N||!f||m<=1)return '';
++  var a=f.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
+   return '🌱 xu ×'+(m>=2?'2':'1,5')+' · còn '+left+' ngày'}
+ function renderKid0(){
+diff --git a/nuoithu.html b/nuoithu.html
+index c49ec6a..2cb6fc8 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -1351,5 +1351,5 @@ function rkRange(wk,r){if(wk<RK_NEW())return r===1?[2,0]:[1,1];return r===1?[3,0
+ /* 🌱 bạn mới (BANK.NEWKID, bố mẹ chốt 12/12/2026): xu thắng trận ×2 trong 7 ngày đầu, ×1,5 trong 7 ngày sau; quà chào mừng 1 rương đồ (Hiếm–Sử thi) một lần */
+ function nbX(x){var m=B&&B.xuMul?B.xuMul(KID,today()):1;return m>1&&x>0?Math.round(x*m):x}
+-function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID);if(!N||!N.chest||S.wcGot||today()<N.from)return null;S.wcGot=Date.now();
++function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID),f=N&&B.nkStart?B.nkStart(KID):null;if(!N||!N.chest||S.wcGot||!f||today()<f)return null;S.wcGot=Date.now();
+   var it=giveItem(rollItem(KID+'|welcome',N.chest[0],N.chest[1]),'wc');return it}
+ function rankDrops(){var got=[];try{var wc=welcomeDrop();if(wc)got.push(wc);var L=T&&T.rankChests?T.rankChests(KID):[],rg=S.rkGot||(S.rkGot={});
+@@ -1408,5 +1408,5 @@ function giftDrops(){var z=buffNow(),got=[];if(!z)return got;var n=+z.b.gift||0;
+ function showChests(list,done){if(!list.length){done&&done();return}var x=list.shift(),r=itParse(x.id).r,st=itStats(x.id,0);
+   var w=document.createElement('div');w.className='nt-dlg';
+-  w.innerHTML='<div class="nt-chest r'+r+'"><div class="cbox">'+(x.cup==='r1'?'🏆 Quà vô địch đấu trường tuần!':x.cup==='r2'?'🥈 Quà hạng nhì đấu trường tuần!':x.cup==='r3'?'🥉 Quà hạng ba đấu trường tuần!':x.cup==='ls'?'📜 Quà Lịch sử Việt Nam! Con giỏi quá!':x.cup==='td'?'🏰 Rương Thủ thành 3 sao! Con giữ thành giỏi quá!':x.cup==='pd'?'✈️ Rương Phi đội thú 3 sao! Con bay giỏi quá!':x.cup==='pdb'?'👑 Trùm trên trời rơi đồ! Con hạ trùm giỏi quá!':x.cup==='tdb'?'👑 Trùm rơi đồ! Con hạ trùm giỏi quá!':x.cup==='wc'?'🌸 Quà chào mừng bạn mới! Chúc con học vui nhé!':/^r[4-7]$/.test(x.cup)?'🎖️ Quà hạng '+x.cup.slice(1)+' đấu trường tuần! Cố lên con nhé!':x.cup?'🏆 Quà cúp vô địch tuần!':'🎁 Con học tốt nên nhận được rương!')+'</div><div class="cimg">'+itImg(x.id)+'</div>'+
++  w.innerHTML='<div class="nt-chest r'+r+'"><div class="cbox">'+(x.cup==='r1'?'🏆 Quà vô địch đấu trường tuần!':x.cup==='r2'?'🥈 Quà hạng nhì đấu trường tuần!':x.cup==='r3'?'🥉 Quà hạng ba đấu trường tuần!':x.cup==='ls'?'📜 Quà Lịch sử Việt Nam! Con giỏi quá!':x.cup==='td'?'🏰 Rương Thủ thành 3 sao! Con giữ thành giỏi quá!':x.cup==='pd'?'✈️ Rương Phi đội thú 3 sao! Con bay giỏi quá!':x.cup==='pdb'?'👑 Trùm trên trời rơi đồ! Con hạ trùm giỏi quá!':x.cup==='tdb'?'👑 Trùm rơi đồ! Con hạ trùm giỏi quá!':x.cup==='wc'?((B&&B.newKid&&(B.newKid(KID)||{}).back)?'🎉 Quà bắt đầu lại! Con quay lại học giỏi quá!':'🌸 Quà chào mừng bạn mới! Chúc con học vui nhé!'):/^r[4-7]$/.test(x.cup)?'🎖️ Quà hạng '+x.cup.slice(1)+' đấu trường tuần! Cố lên con nhé!':x.cup?'🏆 Quà cúp vô địch tuần!':'🎁 Con học tốt nên nhận được rương!')+'</div><div class="cimg">'+itImg(x.id)+'</div>'+
+     '<div class="crar" style="color:'+RCOL[r-1]+'">'+RAR[r-1]+'</div><div class="cnm">'+esc(itName(x.id))+'</div><div class="mu">'+stTxt(st)+'</div>'+
+     (x.dup?'<div class="cdup">Con đã có món này rồi → đổi thành <b>'+x.sh+' 🔩 mảnh rèn</b></div>':'')+(x.bsh?'<div class="cdup">Kèm theo <b>+'+x.bsh+' 🔩 mảnh rèn</b></div>':'')+
+diff --git a/sw.js b/sw.js
+index d814ffb..3976ec2 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v139';
++const V = 'hoc-tap-v140';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=139', 'giongdoc.js?v=139', 'bank.js?v=139', 'thidua.js?v=139', 'monhoc.js?v=139', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=140', 'giongdoc.js?v=140', 'bank.js?v=140', 'thidua.js?v=140', 'monhoc.js?v=140', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 807114a..39a1e02 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -300,4 +300,15 @@
+     return out;
+   }
++  /* 🔁 ngày bé học lại (BANK.NEWKID có after): ngày đầu tiên từ after có xong tiếng Anh / môn lớp / bài làm tốt */
++  var NKA = { d: null, m: {} };
++  if (window.BANK) BANK._nkAuto = function (kid, after) {
++    if (!D) return null; if (NKA.d !== D) { NKA.d = D; NKA.m = {}; } if (kid in NKA.m) return NKA.m[kid];
++    var best = null, vd = D.vd[kid] || {}, sj = D.sj[kid] || {}, gd = goodDays(kid);
++    function see(d) { if (d >= after && (!best || d < best)) best = d; }
++    Object.keys(vd).forEach(function (d) { if (enOk(kid, d)) see(d); });
++    Object.keys(sj).forEach(function (d) { if (subOk(kid, d)) see(d); });
++    Object.keys(gd).forEach(see);
++    return (NKA.m[kid] = best);
++  };
+   function xpParts(kid) {
+     var o = { en: 0, sub: 0, chest: 0, good: 0, streak: 0, week: 0 }, vd = D.vd[kid], sj = D.sj[kid];
+@@ -322,9 +333,9 @@
+     o.mh = 0; try { var tt = window.BANK && BANK.title && BANK.title(kid); o.mh = Math.max(0, +(tt && tt.mxu) || 0); } catch (e) { }
+     o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.px = pxXu(kid);   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
+-    var NK = window.BANK && BANK.newKid && BANK.newKid(kid);
++    var NK = window.BANK && BANK.newKid && BANK.newKid(kid), NF = NK && BANK.nkStart ? BANK.nkStart(kid) : null;
+     o.gift = 0;
+-    if (NK && today() >= NK.from) {
+-      o.gift = NK.gift || 0;   // 🎁 quà chào mừng (một lần)
+-      for (var i = 0; i < NK.x2 + NK.x15; i++) { var d = addD(NK.from, i), m = MUL(d) - 1; if (d > today()) break; if (m <= 0) continue;
++    if (NK && NF && today() >= NF) {
++      o.gift = NK.gift || 0;   // 🎁 quà chào mừng / bắt đầu lại (một lần)
++      for (var i = 0; i < NK.x2 + NK.x15; i++) { var d = addD(NF, i), m = MUL(d) - 1; if (d > today()) break; if (m <= 0) continue;
+         var g = gd[d], x = (ed[d] ? XU.en : 0) + (sd[d] ? XU.sub : 0) + (vd[d] && vd[d].chest ? chestXu(kid, d) : 0) + (stD[d] ? XU.streak : 0) +
+           (g && d >= START ? goodN(g) * XU.good + goodHardN(g) * XU.hardLs + g.first * XU.first : 0) + itmcXu(kid, d) + tnXu(kid, d) + lsXu(kid, d);
+@@ -480,5 +491,5 @@
+       '<div class="pet-nx">' + (p.next ? 'Còn <b>' + (p.next[0] - p.xp) + ' điểm lớn</b> nữa để thành <b>' + esc(p.next[2]) + '</b>' : 'Linh vật đã lớn hết cỡ. Con thật tuyệt vời! 👑') + '</div>' +
+       '<span class="pet-td">' + (td ? 'Hôm nay +' + td + ' 🪙 xu' : 'Học hôm nay để có xu mua thức ăn cho thú nhé!') + '</span></div></div>' +
+-      '<details><summary>🪙 Linh vật lớn lên thế nào?</summary><ul><li>Học đủ bài tiếng Anh: <b>+15 xu</b></li><li>Đạt mục tiêu ' + subN(kid, 1) + ' trong ngày (' + D.goal[kid] + ' câu): <b>+10 xu</b></li><li>Mở rương báu: <b>+5 đến +10 xu</b> (ngẫu nhiên)</li><li>Mỗi bài làm tốt: <b>+2 xu</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài ' + subN(kid, 0) + ')</li><li>Lần đầu làm tốt một bài ' + subN(kid, 0) + ': <b>+2 xu</b></li><li>Học liền 7 ngày: <b>+20 xu</b></li>' + (window.BANK && BANK.TN && BANK.TN.kids.indexOf(kid) >= 0 ? '<li>🧮 Tính nhanh: làm tốt +2, rất tốt +4, phá kỉ lục +2 (tối đa 10/ngày); thuộc chắc một bảng nhân hoặc bảng chia +10, đủ 8 bảng +30; vượt một mức' + (kid !== 'anhphong' && kid !== 'hung' ? ' / chặng' : '') + ' +10</li>' : '') + (window.BANK && BANK.newKid && BANK.newKid(kid) ? '<li>🌱 Bạn mới: 7 ngày đầu mọi xu <b>×2</b>, 7 ngày sau <b>×1,5</b>; quà chào mừng <b>+' + BANK.newKid(kid).gift + ' xu</b> và 1 rương đồ Hiếm–Sử thi</li>' : '') + '<li>🏆 Thuộc chắc thêm 50 từ tiếng Anh: <b>+150 xu</b>' + (MAST_XU_FROM[kid] ? ' (tính từ từ thứ ' + (MAST_XU_FROM[kid] + 1) + ' trở đi)' : '') + '</li><li>Xếp hạng tuần (từ ' + WIN_MIN + ' điểm), hạng 1 đến 6: <b>+50/+40/+30/+20/+20/+20 xu</b>; đạt từ ' + GOOD_MIN + ' điểm tuần: <b>+10 xu</b></li><li>⚔️ Đấu trường thú (tối đa 5 trận/ngày): thắng thú của bạn <b>+2 xu</b>, thắng quái <b>+1 xu</b></li><li>Vào 🐾 Nuôi thú, dùng xu mua thức ăn, cho thú ăn để thú lớn.</li></ul>' +
++      '<details><summary>🪙 Linh vật lớn lên thế nào?</summary><ul><li>Học đủ bài tiếng Anh: <b>+15 xu</b></li><li>Đạt mục tiêu ' + subN(kid, 1) + ' trong ngày (' + D.goal[kid] + ' câu): <b>+10 xu</b></li><li>Mở rương báu: <b>+5 đến +10 xu</b> (ngẫu nhiên)</li><li>Mỗi bài làm tốt: <b>+2 xu</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài ' + subN(kid, 0) + ')</li><li>Lần đầu làm tốt một bài ' + subN(kid, 0) + ': <b>+2 xu</b></li><li>Học liền 7 ngày: <b>+20 xu</b></li>' + (window.BANK && BANK.TN && BANK.TN.kids.indexOf(kid) >= 0 ? '<li>🧮 Tính nhanh: làm tốt +2, rất tốt +4, phá kỉ lục +2 (tối đa 10/ngày); thuộc chắc một bảng nhân hoặc bảng chia +10, đủ 8 bảng +30; vượt một mức' + (kid !== 'anhphong' && kid !== 'hung' ? ' / chặng' : '') + ' +10</li>' : '') + (window.BANK && BANK.newKid && BANK.newKid(kid) ? '<li>' + (BANK.newKid(kid).back ? '🔁 Học lại: từ ngày con học lại' : '🌱 Bạn mới:') + ' 7 ngày đầu mọi xu <b>×2</b>, 7 ngày sau <b>×1,5</b>; quà ' + (BANK.newKid(kid).back ? 'bắt đầu lại' : 'chào mừng') + ' <b>+' + BANK.newKid(kid).gift + ' xu</b> và 1 rương đồ Hiếm–Sử thi</li>' : '') + '<li>🏆 Thuộc chắc thêm 50 từ tiếng Anh: <b>+150 xu</b>' + (MAST_XU_FROM[kid] ? ' (tính từ từ thứ ' + (MAST_XU_FROM[kid] + 1) + ' trở đi)' : '') + '</li><li>Xếp hạng tuần (từ ' + WIN_MIN + ' điểm), hạng 1 đến 6: <b>+50/+40/+30/+20/+20/+20 xu</b>; đạt từ ' + GOOD_MIN + ' điểm tuần: <b>+10 xu</b></li><li>⚔️ Đấu trường thú (tối đa 5 trận/ngày): thắng thú của bạn <b>+2 xu</b>, thắng quái <b>+1 xu</b></li><li>Vào 🐾 Nuôi thú, dùng xu mua thức ăn, cho thú ăn để thú lớn.</li></ul>' +
+       '<div>' + petsOf(kid).map(function (x, i) { return '<span style="opacity:' + (i <= p.i ? 1 : .35) + '">' + (i <= p.i ? picOf(x[1], '1.4em') : '❔') + '</span>'; }).join(' → ') + '</div></details></div>';
+   }
