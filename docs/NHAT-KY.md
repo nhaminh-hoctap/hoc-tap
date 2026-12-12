@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 12/12 | 0148 | Công cụ thử máy: mở thêm mọi màn học ở cỡ điện thoại Android nhỏ và trang chính trên máy tính (chuột), vì các con học cả iPad, iPhone, Android, Windows; không đổi app. |
 | 12/12 | 0146 | Tài liệu: quy trình đẩy bản sửa ghi đúng cách hiện nay (git push, xác nhận bằng deployments); không đổi app. |
 | 12/12 | 0145 | Góc bố mẹ → Theo dõi học tập: làm lại dòng "😴 Đang nghỉ ngơi" cho gọn đẹp trên iPhone (anh báo bị vỡ chữ): thẻ riêng nét đứt, mỗi bạn một ô màu kèm nút "Cho quay lại". |
 | 12/12 | 0144 | 😴 **Các bạn đang nghỉ ngơi** (anh chọn phương án A): màn chính có dòng nhỏ "Các bạn đang nghỉ ngơi", Hưng, Pi, Khôi vào nghỉ từ 12/12; bạn nào 10 ngày liền không học tự vào (trừ Anh Phong, Thanh Nghị); bé bấm "Con học lại!" (nhập mật khẩu như thường) là hiện lại. Khi nghỉ không hiện ở màn chính, Đấu trường tuần, báo cáo tuần, Sân chơi, thăm thú/đấu thú, không bị nhắc "chưa học"; dữ liệu, xu, thú giữ nguyên. Góc bố mẹ → Theo dõi: dòng "Đang nghỉ ngơi" (Cho quay lại) và nút "Cho nghỉ ngơi" từng bạn. Luật `BANK.REST` (bank.js), tính `THIDUA.restCalc` (thidua.js), lưu `thu-cung/_nghi`. |

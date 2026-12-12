@@ -264,7 +264,10 @@ FLOWS = [('anhphong', 'tuvung'), ('anhphong', 'lop2'), ('anhphong', 'sao'), ('an
          ('thanhnghi', 'tuvung'), ('thanhnghi', 'lop6'), ('anhphong', 'thu'), ('thanhnghi', 'thu'), ('anhphong', 'itmc'), ('thanhnghi', 'itmc'), ('moon', 'itmc'), ('anhphong', 'lichsu'), ('thanhnghi', 'lichsu'),
          ('moon', 'lop3'), ('su', 'lop3'), ('su', 'tuvung'), ('su', 'thu'), ('su', 'itmc'), ('su', 'lichsu'), ('sam', 'mamnon'), ('sam', 'huyhieu'), ('sam', 'thu')]
 PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-itmc', 'p-itmc6', 'p-itmc3', 'p-itmc3s', 'p-lichsu']
-VIEWS = {'ipad-ngang': (1180, 820), 'ipad-doc': (820, 1180), 'iphone': (390, 844)}
+VIEWS = {'ipad-ngang': (1180, 820), 'ipad-doc': (820, 1180), 'iphone': (390, 844), 'android': (360, 780), 'may-tinh': (1440, 900)}
+# các con học trên iPad, iPhone, máy Android và máy tính Windows: mọi màn học mở thêm ở cỡ điện thoại nhỏ nhất;
+# máy tính dùng chuột (không cảm ứng)
+PHONE = 'android'
 IGNORE = ('gstatic', 'firebase', 'net::ERR', 'Failed to load resource', 'ERR_', 'favicon')
 
 
@@ -297,7 +300,7 @@ def cmd_trinhduyet(a):
 
         def run(label, view, steps):
             ctx = br.new_context(viewport={'width': VIEWS[view][0], 'height': VIEWS[view][1]},
-                                 service_workers='block', locale='vi-VN', has_touch=True)
+                                 service_workers='block', locale='vi-VN', has_touch=(view != 'may-tinh'))
             # chặn mọi địa chỉ ngoài máy (Firebase, gstatic…): thử ở chế độ "chỉ trên máy này"
             ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
             pg = ctx.new_page()
@@ -337,6 +340,7 @@ def cmd_trinhduyet(a):
                 pg.click(f'[data-app="{app}"]')
                 pg.wait_for_selector('#pbar', timeout=15000)
             run(f'{kid}-{app}', 'ipad-ngang', steps)
+            run(f'{kid}-{app}', PHONE, steps)
         if pin:
             for app in PARENT:
                 def steps(pg, app=app):
@@ -356,6 +360,7 @@ def cmd_trinhduyet(a):
                         pg.locator(f'#pParMg [data-app="{app}"]').first.click()
                     pg.wait_for_selector('#pbar', timeout=15000)
                 run(f'bo-me-{app}', 'ipad-ngang', steps)
+                run(f'bo-me-{app}', PHONE, steps)
         br.close()
     httpd.shutdown()
     bad = [r for r in results if r[2]]
