@@ -2422,10 +2422,12 @@ function badgeDefs(kd){
   add('extra5','secret',2,'🍀','Ham Học Hỏi','5 ngày làm đủ 4 bài luyện thêm trong ngày',Math.max(c.pracDays,c.extra>=5?5:0),5,true); // 11/12/2026 bố mẹ chốt: đổi điều kiện vì đã bỏ “Học thêm”
   add('place','secret',3,'🕵️','Thám Tử Từ Cũ','Thuộc chắc toàn bộ 300 từ đầu tiên',c.m300,300,true); // 11/12/2026 bố mẹ chốt: đổi điều kiện vì đã bỏ “Kiểm tra từ cũ”
   // 🧮📖 huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026: mỗi bạn 20 + 20, tính trong monhoc.js)
-  try{if(window.MONHOC)MONHOC.defs(kd.id).forEach(b=>B.push(Object.assign({secret:false},b)))}catch(e){console.error(e)}
+  try{if(window.MONHOC&&!kd.nl)MONHOC.defs(kd.id).forEach(b=>B.push(Object.assign({secret:false},b)))}catch(e){console.error(e)}
   try{lsDefs(kd).forEach(b=>B.push(b))}catch(e){console.error(e)}
+  if(kd.nl)B.forEach(b=>{const n=NL_BNAME[b.id];if(n)b.n=n});   /* 🧑 người lớn: tên hợp người lớn (bố mẹ chọn 12/12/2026), điều kiện giữ nguyên */
   return B;
 }
+const NL_BNAME={m50:'Tài Năng Đang Lên',p45:'Cung Thủ Tinh Anh',ls1:'Đôi Tai Tập Sự',ls10:'Đôi Tai Tinh Tường',early:'Người Dậy Sớm',ls_b5:'Người Kể Chuyện Sử'};
 /* 📜 11 huy chương Lịch sử Việt Nam (bố mẹ chốt 12/12/2026): như nhau cho cả 6 bạn, tính chung điểm danh hiệu (mốc cấp giữ nguyên), không kèm xu
    (Lịch sử đã có xu, rương, mảnh rèn riêng). Đọc từ các dòng thưởng Lịch sử trong sổ BANK (src 'ls'): ls|b|<bài>, ls|m|<giai đoạn>|<1 Đồng,2 Bạc,3 Vàng>, ls|dk|<c1–c4, f>|<1 Đạt,2 Xuất sắc> */
 function lsStat(kd){const o={bai:0,m1:0,m3:0,dk1:0,dk2:0,f1:0,f2:0},seen={};
@@ -2572,7 +2574,8 @@ const GIRL={r:{1:['🌸','Nụ Hoa Học Tập'],2:['🦋','Cô Bé Thám Hiểm
 function isGirl(kd){try{return !!(kd&&window.BANK&&BANK.girl&&BANK.girl(kd.id))}catch(e){return false}}
 const TSET={b:null,g:null};
 /* bộ danh hiệu, khung, viền của bé: R (cấp), S (đặc biệt), F (tên khung), X (viền) */
-function TT(kd){if(!TSET.b)TSET.b={R:RANKS,S:SPECIALS,F:FRAMES,X:XFRAMES};if(!isGirl(kd))return TSET.b;
+function TT(kd){if(!TSET.b)TSET.b={R:RANKS,S:SPECIALS,F:FRAMES,X:XFRAMES};if(kd&&kd.nl&&!isGirl(kd)){if(!TSET.n)TSET.n=Object.assign({},TSET.b,{R:RANKS.map(x=>x.r===2?Object.assign({},x,{n:'Nhà Thám Hiểm Tri Thức'}):x),S:SPECIALS.filter(x=>!/^sp_(mt|mv|3)$/.test(x.id))});return TSET.n}   /* 🧑 người lớn: không có Toán/Tiếng Việt nên bỏ 3 danh hiệu cần môn đó */
+  if(!isGirl(kd))return TSET.b;
   if(!TSET.g){const ov=(x,m)=>m?Object.assign({},x,{e:m[0],n:m[1]}):x;
     TSET.g={R:RANKS.map(x=>ov(x,GIRL.r[x.r])),S:SPECIALS.map(x=>ov(x,GIRL.s[x.id])),F:Object.assign({},FRAMES,GIRL.f),
       X:XFRAMES.map(x=>{const y=ov(x,GIRL.x[x.id]);return x.id==='xtt'?Object.assign({},y,{d:'Có danh hiệu “'+GIRL.s.sp_td[1]+'”'}):y})}}

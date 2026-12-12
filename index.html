@@ -435,6 +435,24 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
 function showLoading(){var l=$('pLoading');if(l)l.classList.remove('hide')}
 
 /* ---------- Mở một ứng dụng con trong cùng trang ---------- */
+/* 🧑 người lớn (Định, Chi, Nhung): lời gọi "con"/"bé" trong các ứng dụng đổi thành "bạn" (12/12/2026).
+   Không đụng nội dung bài: nghĩa từ, câu ví dụ, bài đọc và câu hỏi Lịch sử, đáp án. */
+(function(){
+  var V='đang|đã|vừa|lỡ|chưa|còn|có|làm|học|ơi|nhé|cố|mở|được|sẽ|thử|ôn|xong|chọn|bấm|nhớ|cần|muốn|hãy|không|gõ|giỏi|nghe|đọc|đi|vào|thắng|nhận|lên|tự';
+  var R=[[new RegExp('(^|[\\s(·>"“])(của|hẹn|giúp|để|cho|bảo vệ|tên|Chào|chờ|với) (con|bé)(?=[\\s!,.?…:;)"”]|$)','g'),function(m,a,b){return a+b+' bạn'}],
+         [new RegExp('(^|[\\s(·>"“])(Con|con|Bé|bé) (?=('+V+')(?=[\\s!,.?…:;)]|$))','g'),function(m,a,b){return a+(b[0]==='C'||b[0]==='B'?'Bạn ':'bạn ')}],
+         [/^(Con|Bé) (?=ơi)/,'Bạn ']];
+  var SKIP='.opt,.vi,#fVi,#fSentVi,#fWord,#fSent,.word,.clz,.hint,.para,.nho,.qq,.fb,.src,.nl-a,.nl-q,.oem,textarea,input,script,style,[contenteditable]';
+  function on(){try{var id=P.app?P.kid:(typeof CUR!=='undefined'?CUR:null);return !!(id&&BANK.nl&&BANK.nl(id))}catch(e){return false}}
+  function fix(t){var p=t.parentNode;if(!p||p.nodeType!==1||!/(con|bé)/i.test(t.nodeValue))return;if(p.closest&&p.closest(SKIP))return;
+    var v=t.nodeValue,o=v;R.forEach(function(r){v=v.replace(r[0],r[1])});if(v!==o)t.nodeValue=v}
+  function walk(n){if(n.nodeType===3){fix(n);return}if(n.nodeType!==1||n.matches&&n.matches(SKIP))return;
+    var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),x;while((x=w.nextNode()))fix(x)}
+  var mo=new MutationObserver(function(ms){if(!on())return;ms.forEach(function(m){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)})});
+  function start(){mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true})}
+  P.nlFixNow=function(){if(on())walk(document.body)};
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
 async function mount(app,kid,mode){
   var A=APPS[app];if(!A)return;
   /* 12/12/2026 sửa: ứng dụng này đã chạy một lần trong trang (về trang chính mà trang chưa kịp tải lại) → chạy lại sẽ lỗi và hiện màn cũ.
@@ -679,7 +697,7 @@ function renderKid0(){
   var sub=APPS[k.app];
   var SHORT={tuvung:['Tiếng Anh','Học từ vựng'],lop1:['Toán · TV','Lớp 1'],lop2:['Toán · TV','Lớp 2'],lop3:['Toán · TV','Lớp 3'],lop5:['Toán · TV','Lớp 5'],lop6:['Toán · Văn','Lớp 6'],lop7:['Toán · Văn','Lớp 7'],tinhnhanh:['Tính nhanh','Cộng trừ nhân chia'],lichsu:['Lịch sử','Việt Nam']};
   var itS=function(){var A=APPS.itmc;if(k.id!=='anhphong')return 'tư duy lớp '+(parseInt(String(k.grade||'').replace(/\D/g,''))||6);var p=A.exam.split('-'),d=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);return d>0?'còn '+d+' ngày':d===0?'thi hôm nay!':'luyện tập'};
-  var LT=k.nl?[['tuvung',APPS.tuvung]]:k.mn?[['mamnon',APPS.mamnon]]:[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat(k.mn?[]:[['lichsu',APPS.lichsu]]);   /* bé mầm non chỉ có Vườn ươm */
+  var LT=k.nl?[['tuvung',APPS.tuvung],['lichsu',APPS.lichsu]]:k.mn?[['mamnon',APPS.mamnon]]:[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat(k.mn?[]:[['lichsu',APPS.lichsu]]);   /* bé mầm non chỉ có Vườn ươm */
   $('pTiles').className='learn4'+(LT.length===1?' c1':LT.length<4?' c3':'');
   $('pTiles').innerHTML=LT.map(function(x){var sh=k.nl&&x[0]==='tuvung'?['Tiếng Anh','Từ vựng · Luyện nghe · Kiểm tra trình độ']:x[0]==='itmc'?['Toán ITMC',itS()]:x[0]==='mamnon'?['Vườn ươm của bé','Số · Chữ cái · Tiếng Anh · Khám phá']:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
   var ti=BANK.title(CUR);
