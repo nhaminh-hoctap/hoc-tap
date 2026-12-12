@@ -70,6 +70,13 @@
     dinh: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     chi: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     nhung: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
+  /* 😴 Các bạn đang nghỉ ngơi (bố mẹ chọn phương án A 12/12/2026): bạn đang nghỉ không hiện trên màn chính, Đấu trường tuần,
+     Sân chơi, danh sách đấu thú; dữ liệu, xu, thú giữ nguyên. Màn chính có dòng "😴 Các bạn đang nghỉ ngơi", bé bấm "Con học lại!" là hiện lại.
+     - init: Hưng, Pi, Khôi vào nghỉ từ 12/12 (bố mẹ chọn). Bạn khác (trừ never) tự vào nghỉ khi days ngày liền không học
+       (đếm từ ngày học gần nhất / ngày bấm quay lại / ngày base, lấy ngày muộn nhất). Đang nghỉ mà học lại (ngày sau ngày vào nghỉ) thì tự ra.
+     - Trạng thái bé bấm / bố mẹ chỉnh lưu ở doc: {<bé>: {s: 'nghi'|'hoc', d: 'YYYY-MM-DD', by: 'be'|'bm', t}} (gộp theo từng bé).
+     - thidua.js tính danh sách đang nghỉ (cần dữ liệu học) rồi lưu ở máy (key) để mọi trang (Sân chơi, Nuôi thú) đọc ngay. */
+  var REST = { days: 10, base: '2026-12-12', never: ['anhphong', 'thanhnghi'], init: { hung: '2026-12-12', bi: '2026-12-12', khoi: '2026-12-12' }, key: 'portal_rest_v1', doc: 'thu-cung/_nghi' };
   var ITMC = {
     end: '2026-12-20',
     kids: ['anhphong', 'moon', 'su', 'thanhnghi'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
@@ -136,6 +143,16 @@
   var listeners = [], PIN = null;
   var B = {
     KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, ymd: ymd, stepStars: stepStars,
+    REST: REST,
+    /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
+    restInfo: function () { var o = null; try { o = JSON.parse(localStorage.getItem(REST.key) || 'null'); } catch (e) { }
+      if (o && Array.isArray(o.ids)) return o;
+      var ng = (o && o.ng) || {}, ids = Object.keys(REST.init).filter(function (k) { var r = ng[k]; return !r || r.s === 'nghi'; });
+      Object.keys(ng).forEach(function (k) { if (ng[k] && ng[k].s === 'nghi' && ids.indexOf(k) < 0 && REST.never.indexOf(k) < 0) ids.push(k); });
+      return { ids: ids, ng: ng, why: {} }; },
+    resting: function (id) { return REST.never.indexOf(id) < 0 && B.restInfo().ids.indexOf(id) >= 0; },
+    activeKids: function () { return KIDS.filter(function (k) { return !B.resting(k.id); }); },
+    _restSave: function (o) { try { localStorage.setItem(REST.key, JSON.stringify(o)); } catch (e) { } },
     db: null, state: 'loading', pinSet: false,
     pin: function () { return PIN; },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },

@@ -985,7 +985,8 @@ function checkLevel(p){var aw=awOf(p.xp).s;if(S.aws==null||aw<S.aws){S.aws=aw}el
 
 /* ---------- thăm thú của anh/em (chỉ xem, không so điểm) ---------- */
 /* các bạn cùng nhóm (6 bạn): thăm thú, đấu thú */
-var FRIENDS=((B&&B.KIDS)?B.KIDS.map(function(k){return k.id}):['anhphong','thanhnghi']).filter(function(id){return id!==KID});
+var FRIENDS=((B&&B.KIDS)?B.KIDS.map(function(k){return k.id}):['anhphong','thanhnghi']).filter(function(id){return id!==KID&&!(B&&B.resting&&B.resting(id))});   /* 😴 bạn đang nghỉ ngơi không hiện ở thăm thú, đấu thú (12/12/2026) */
+if(!FRIENDS.length)FRIENDS=[KID==='anhphong'?'thanhnghi':'anhphong'];
 var OTHER=FRIENDS[0];
 function otherName(id){id=id||OTHER;var k=B&&B.kid(id);return k?k.name:id}
 function otherData(id){id=id||OTHER;var o=(T&&T.tcOf)?T.tcOf(id):null;if(!o||!o.sp)o=(lsGet('thu_cung_v1',{})[id])||{};return o}

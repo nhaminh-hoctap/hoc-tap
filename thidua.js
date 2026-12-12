@@ -76,6 +76,7 @@
         jobs.push(readDoc(db, 'data/users/' + uid + '/sync'), readDoc(db, 'tien-do/hoc-sinh'), db.collection('league').get().catch(function () { return null; }));
         Object.keys(L2F).forEach(function (a) { if (a !== 'lop2') jobs.push(readDoc(db, 'data/users/' + uid + '/' + L2F[a][0])); });
       }
+      var ngIx = -1; if (db && BANK.REST) { ngIx = jobs.length; jobs.push(readDoc(db, BANK.REST.doc)); }   /* 😴 trạng thái nghỉ ngơi (12/12/2026) */
       jobs.push(WORDS || fetch('words.json').then(function (r) { return r.json(); }).catch(function () { return null; }));
       var R = await Promise.all(jobs), W = R[R.length - 1];
       if (W) WORDS = W;
@@ -86,9 +87,11 @@
       try { mergeLocal(n); } catch (e) { console.error(e); }
       n.sj = {}; n.goal = {};
       KIDS.forEach(function (k) { n.sj[k] = subjDays(k, n); n.goal[k] = k === 'thanhnghi' ? ((n.l6 && n.l6.cfg && +n.l6.cfg.goal) || 20) : 20; });
+      n.ng = ngIx >= 0 ? (R[ngIx] || {}) : ((BANK.restInfo && BANK.restInfo().ng) || {});
       n.partial = RD_BAD > bad0;   // có tài liệu đọc lỗi / chỉ có bản cũ: số liệu có thể thiếu → không dùng để báo tụt
       D = n; AT = Date.now(); LOADING = null;
       if (db) try { tcKeep(n); } catch (e) { }
+      if (!n.partial) try { restCalc(); } catch (e) { console.error(e); }
       if (n.partial && db && RETRY_N < 3) { RETRY_N++; setTimeout(function () { load(true).catch(function () { }); }, 4000 * RETRY_N); } else if (!n.partial) RETRY_N = 0;   // sửa 0064: tải thiếu thì tự tải lại (số sao, xu hiện đúng như máy khác)
       try { await finalize(); } catch (e) { console.error(e); }
       if (db) setTimeout(function () { snapLog().catch(function (e) { console.error(e); }); }, 1500);
@@ -557,6 +560,7 @@
   function leagueHtml(focus, withHist, mode) {
     if (!D) return ''; css();
     var G = focus === '#nl' ? KIDS.filter(isNL) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isNL(x); }), NLG = isNL(G[0]), TMIN = teamMinOf(G); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
+    var AK = activeIds(); G = G.filter(function (k) { return AK.indexOf(k) >= 0; });   // 😴 bạn đang nghỉ ngơi không hiện trên bảng (bảng các tuần cũ vẫn đủ)
     var t = today(), wk = monday(t), left = 6 - Math.round((parse(t) - parse(wk)) / 864e5);
     var s = {}; G.forEach(function (k) { s[k] = weekPts(k, wk); });
     var top = Math.max.apply(null, G.map(function (k) { return s[k] || 0; })), nTop = G.filter(function (k) { return s[k] === top; }).length;
@@ -797,10 +801,48 @@
     } catch (e) { }
   }
 
+  /* ---------- 😴 Các bạn đang nghỉ ngơi (bố mẹ chọn phương án A 12/12/2026, luật ở bank.js REST) ---------- */
+  /* ngày học gần nhất: tiếng Anh, luyện thêm/nghe, Toán/TV/Văn, ITMC, Lịch sử, tính nhanh, Vườn ươm (chỉ mở trang, chơi thú không tính) */
+  function lastStudy(kid) {
+    if (!D) return null; var best = '';
+    function see(d) { if (d && d > best) best = d; }
+    var vd = D.vd[kid] || {}; Object.keys(vd).forEach(function (d) { var r = vd[d]; if (r && ((r.new && r.new.length) || r.done || r.newDone || r.reviewDone || +r.q > 0)) see(d); });
+    (D.pl[kid] || []).forEach(function (e) { if (e && e.t && +e.done > 0) see(ymdOf(e.t)); });
+    var sj = D.sj[kid] || {}; Object.keys(sj).forEach(function (d) { if (sj[d] && +sj[d].q > 0) see(d); });
+    try { BANK.extList(kid).forEach(function (e) { if (e && e.t && !/^(home|px|sx|cup)$/.test(e.src) && e.k !== 'cup') see(ymdOf(e.t)); }); } catch (e) { }
+    try { BANK.vocabLed(kid).forEach(function (e) { if (e && e.t && e.v > 0 && (!e.k || e.k === 'auto') && !/^📌/.test(String(e.r))) see(ymdOf(e.t)); }); } catch (e) { }
+    if (isMN(kid)) { var md = mnDays(kid); Object.keys(md).forEach(function (d) { var x = md[d]; if (x && (x.so || x.chu || x.en || x.kp)) see(d); }); }
+    return best || null;
+  }
+  function restCalc() {
+    if (!D || !window.BANK || !BANK.REST) return null;
+    var R = BANK.REST, ng = D.ng || {}, t = today(), ids = [], why = {};
+    KIDS.forEach(function (k) {
+      if (R.never.indexOf(k) >= 0) return;
+      var r = ng[k] || (R.init[k] ? { s: 'nghi', d: R.init[k], by: 'bm' } : null), last = lastStudy(k);
+      if (r && r.s === 'nghi') { if (!last || last <= r.d) { ids.push(k); why[k] = { d: r.d, by: r.by || 'bm', last: last }; } return; }
+      var base = [R.base, r && r.s === 'hoc' ? r.d : '', last || ''].sort().pop();
+      if (Math.round((parse(t) - parse(base)) / 864e5) >= R.days) { ids.push(k); why[k] = { d: addD(base, R.days), by: 'auto', last: last }; }
+    });
+    var o = { ids: ids, ng: ng, why: why, at: Date.now() }; BANK._restSave(o); return o;
+  }
+  /* bé bấm "Con học lại!" (s 'hoc') hoặc bố mẹ cho nghỉ / cho quay lại; lưu theo từng bé, không đè bạn khác */
+  function restSet(kid, s, by) {
+    var r = { s: s, d: today(), by: by || 'be', t: Date.now() }, o = BANK.restInfo();
+    o.ng = Object.assign({}, o.ng || {}); o.ng[kid] = r; o.why = o.why || {};
+    o.ids = o.ids.filter(function (x) { return x !== kid; }); if (s === 'nghi') { o.ids.push(kid); o.why[kid] = { d: r.d, by: r.by }; }
+    BANK._restSave(o);
+    if (D) { D.ng = Object.assign({}, D.ng || {}); D.ng[kid] = r; try { restCalc(); } catch (e) { } }
+    if (!BANK.db) return Promise.resolve(false);
+    var x = {}; x[kid] = r;
+    try { return BANK.db.doc(BANK.REST.doc).set(x, { merge: true }).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
+  }
+  function activeIds() { return KIDS.filter(function (k) { return !(window.BANK && BANK.resting && BANK.resting(k)); }); }
+
   /* ---------- Cảnh báo cho bố mẹ ---------- */
   function alerts() {
     if (!D) return []; var out = [], t = today();
-    KIDS.forEach(function (k) {
+    activeIds().forEach(function (k) {   // 😴 bạn đang nghỉ ngơi: không nhắc
       var nm = nameOf(k), vd = D.vd[k], sj = D.sj[k], g = D.goal[k], sub = subN(k, 1);
       function lastDay(f) { for (var i = 0; i < 30; i++) { var d = addD(t, -i); if (f(d)) return i; } return 30; }
       var en = lastDay(function (d) { return dayDone(vd[d]); }), sb = lastDay(function (d) { return sj[d] && sj[d].q > 0; });
@@ -973,7 +1015,7 @@
     if (!D) return ''; css(); nameFns = nameFns || {};
     var cur = monday(today()); wk = wk || cur;
     var isCur = wk === cur, L = D.lg[wk];
-    var cards = KIDS.map(function (k) {
+    var cards = activeIds().map(function (k) {   // 😴 bạn đang nghỉ ngơi không có thẻ báo cáo
       var o = kidWeek(k, wk), wl = WORDS && (WORDS.filter(function (x) { return x.id === k; })[0] || {}).words, sub = subN(k, 1);
       var words = o.newW.slice().sort(function (x, y) { return x - y; }).map(function (n) { var w = wl && wl[n - 1]; return w ? esc(w[0]) : '#' + n; });
       var wr = Object.keys(o.wrong).sort(function (x, y) { return o.wrong[y] - o.wrong[x]; }).slice(0, 6).map(function (n) { var w = wl && wl[n - 1]; return w ? '<b>' + esc(w[0]) + '</b> (' + esc(w[1]) + ') ×' + o.wrong[n] : ''; }).filter(Boolean);
@@ -1000,7 +1042,7 @@
         '<div class="wr-nx">' + (good.length ? '<div class="g">👍 ' + good.join('; ') + '.</div>' : '') + (need.length ? '<div class="n">👉 Cần cố gắng: ' + need.join('; ') + '.</div>' : '') + (!good.length && !need.length ? '<div class="mu">Chưa đủ dữ liệu để nhận xét.</div>' : '') + '</div></div>';
     }).join('');
     var canPrev = addD(wk, -7) >= addD(cur, -56), canNext = !isCur;
-    var sm = KIDS.map(function (k) { return '<span class="pc-k">' + esc(nameOf(k)) + ' <b>' + weekPts(k, wk) + '</b> điểm</span>'; }).join('');
+    var sm = activeIds().map(function (k) { return '<span class="pc-k">' + esc(nameOf(k)) + ' <b>' + weekPts(k, wk) + '</b> điểm</span>'; }).join('');
     return '<details class="td-card wr pcol" data-k="wr"' + (OPEN.wr ? ' open' : '') + '><summary><h3>📅 Báo cáo tuần <small>' + dm(wk) + ' – ' + dm(addD(wk, 6)) + (isCur ? ' · tuần này, tính đến hôm nay' : '') + '</small></h3><span class="pc-s">' + sm + '<span class="pc-m"></span></span></summary><div class="wr-top">' +
       '<span class="wr-nav"><button type="button" data-wk="' + addD(wk, -7) + '"' + (canPrev ? '' : ' disabled') + '>◀ Tuần trước</button><button type="button" data-wk="' + addD(wk, 7) + '"' + (canNext ? '' : ' disabled') + '>Tuần sau ▶</button></span></div>' +
       '<div class="wr-grid">' + cards + '</div></details>';
@@ -1023,6 +1065,7 @@
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
     chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
+    restCalc: restCalc, restSet: restSet, lastStudy: function (k) { return lastStudy(k); },
     streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }
   };
