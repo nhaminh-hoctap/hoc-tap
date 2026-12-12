@@ -1350,7 +1350,7 @@ function RK_NEW(){return (T&&T.RULE&&T.RULE.RK_NEW)||'2026-11-23'}
 function rkRange(wk,r){if(wk<RK_NEW())return r===1?[2,0]:[1,1];return r===1?[3,0]:r<=3?[2,0]:[1,2]}
 /* 🌱 bạn mới (BANK.NEWKID, bố mẹ chốt 12/12/2026): xu thắng trận ×2 trong 7 ngày đầu, ×1,5 trong 7 ngày sau; quà chào mừng 1 rương đồ (Hiếm–Sử thi) một lần */
 function nbX(x){var m=B&&B.xuMul?B.xuMul(KID,today()):1;return m>1&&x>0?Math.round(x*m):x}
-function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID);if(!N||!N.chest||S.wcGot||today()<N.from)return null;S.wcGot=Date.now();
+function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID),f=N&&B.nkStart?B.nkStart(KID):null;if(!N||!N.chest||S.wcGot||!f||today()<f)return null;S.wcGot=Date.now();
   var it=giveItem(rollItem(KID+'|welcome',N.chest[0],N.chest[1]),'wc');return it}
 function rankDrops(){var got=[];try{var wc=welcomeDrop();if(wc)got.push(wc);var L=T&&T.rankChests?T.rankChests(KID):[],rg=S.rkGot||(S.rkGot={});
   L.forEach(function(x){if(rg[x.wk]||x.r>7)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,q=rkRange(x.wk,x.r),it=giveItem(rollItem(seed,q[0],q[1]),'r'+x.r);bagOf(S).shard+=DROP.rkShard;it.bsh=DROP.rkShard;got.push(it)});
@@ -1407,7 +1407,7 @@ function giftDrops(){var z=buffNow(),got=[];if(!z)return got;var n=+z.b.gift||0;
 /* mở rương: lần lượt từng món */
 function showChests(list,done){if(!list.length){done&&done();return}var x=list.shift(),r=itParse(x.id).r,st=itStats(x.id,0);
   var w=document.createElement('div');w.className='nt-dlg';
-  w.innerHTML='<div class="nt-chest r'+r+'"><div class="cbox">'+(x.cup==='r1'?'🏆 Quà vô địch đấu trường tuần!':x.cup==='r2'?'🥈 Quà hạng nhì đấu trường tuần!':x.cup==='r3'?'🥉 Quà hạng ba đấu trường tuần!':x.cup==='ls'?'📜 Quà Lịch sử Việt Nam! Con giỏi quá!':x.cup==='td'?'🏰 Rương Thủ thành 3 sao! Con giữ thành giỏi quá!':x.cup==='pd'?'✈️ Rương Phi đội thú 3 sao! Con bay giỏi quá!':x.cup==='pdb'?'👑 Trùm trên trời rơi đồ! Con hạ trùm giỏi quá!':x.cup==='tdb'?'👑 Trùm rơi đồ! Con hạ trùm giỏi quá!':x.cup==='wc'?'🌸 Quà chào mừng bạn mới! Chúc con học vui nhé!':/^r[4-7]$/.test(x.cup)?'🎖️ Quà hạng '+x.cup.slice(1)+' đấu trường tuần! Cố lên con nhé!':x.cup?'🏆 Quà cúp vô địch tuần!':'🎁 Con học tốt nên nhận được rương!')+'</div><div class="cimg">'+itImg(x.id)+'</div>'+
+  w.innerHTML='<div class="nt-chest r'+r+'"><div class="cbox">'+(x.cup==='r1'?'🏆 Quà vô địch đấu trường tuần!':x.cup==='r2'?'🥈 Quà hạng nhì đấu trường tuần!':x.cup==='r3'?'🥉 Quà hạng ba đấu trường tuần!':x.cup==='ls'?'📜 Quà Lịch sử Việt Nam! Con giỏi quá!':x.cup==='td'?'🏰 Rương Thủ thành 3 sao! Con giữ thành giỏi quá!':x.cup==='pd'?'✈️ Rương Phi đội thú 3 sao! Con bay giỏi quá!':x.cup==='pdb'?'👑 Trùm trên trời rơi đồ! Con hạ trùm giỏi quá!':x.cup==='tdb'?'👑 Trùm rơi đồ! Con hạ trùm giỏi quá!':x.cup==='wc'?((B&&B.newKid&&(B.newKid(KID)||{}).back)?'🎉 Quà bắt đầu lại! Con quay lại học giỏi quá!':'🌸 Quà chào mừng bạn mới! Chúc con học vui nhé!'):/^r[4-7]$/.test(x.cup)?'🎖️ Quà hạng '+x.cup.slice(1)+' đấu trường tuần! Cố lên con nhé!':x.cup?'🏆 Quà cúp vô địch tuần!':'🎁 Con học tốt nên nhận được rương!')+'</div><div class="cimg">'+itImg(x.id)+'</div>'+
     '<div class="crar" style="color:'+RCOL[r-1]+'">'+RAR[r-1]+'</div><div class="cnm">'+esc(itName(x.id))+'</div><div class="mu">'+stTxt(st)+'</div>'+
     (x.dup?'<div class="cdup">Con đã có món này rồi → đổi thành <b>'+x.sh+' 🔩 mảnh rèn</b></div>':'')+(x.bsh?'<div class="cdup">Kèm theo <b>+'+x.bsh+' 🔩 mảnh rèn</b></div>':'')+
     '<button class="nt-btn ok">'+(list.length?'Mở rương tiếp ('+list.length+')':'Tuyệt vời!')+'</button></div>';

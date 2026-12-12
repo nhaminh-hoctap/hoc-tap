@@ -48,7 +48,12 @@
   /* 🌱 Bạn mới (bố mẹ chốt 12/12/2026 khi thêm Su): tính từ ngày from, 7 ngày đầu mọi xu kiếm được ×2, 7 ngày sau ×1,5
      (xu học bài, rương, chuỗi, hạng tuần, Lịch sử, ITMC, tính nhanh, xu thắng đấu thú / Thủ thành / Phi đội; không nhân xu bố mẹ cộng).
      Quà chào mừng một lần: gift xu + 1 rương đồ độ hiếm chest [thấp, cao] (2 = Hiếm, 3 = Sử thi), mở trong 🐾 Nuôi thú. */
-  var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };
+  /* 🔁 Học lại (bố mẹ chốt 12/12/2026): Hưng, Pi, Khôi nếu học lại cũng được y như bạn mới; không có from mà có after:
+     ngày bắt đầu = ngày đầu tiên bé học (xong tiếng Anh / môn lớp / có bài làm tốt) từ ngày after trở đi (thidua.js tính, BANK._nkAuto). */
+  var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    hung: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    bi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] } };
   var ITMC = {
     end: '2026-12-20',
     kids: ['anhphong', 'moon', 'su', 'thanhnghi'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
@@ -124,8 +129,10 @@
     NEWKID: NEWKID,
     newKid: function (kid) { return NEWKID[kid] || null; },
     /* hệ số xu bạn mới của ngày t ('YYYY-MM-DD'): 2 / 1.5 / 1 */
-    xuMul: function (kid, t) { var N = NEWKID[kid]; if (!N) return 1; t = t || ymd(); if (t < N.from) return 1;
-      var a = N.from.split('-').map(Number), b = t.split('-').map(Number), d = Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
+    /* ngày bắt đầu tính quà bạn mới / học lại; null = chưa bắt đầu (bé học lại chưa học buổi nào) */
+    nkStart: function (kid) { var N = NEWKID[kid]; if (!N) return null; if (N.from) return N.from; try { return (B._nkAuto && B._nkAuto(kid, N.after)) || null; } catch (e) { return null; } },
+    xuMul: function (kid, t) { var N = NEWKID[kid], f = B.nkStart(kid); if (!N || !f) return 1; t = t || ymd(); if (t < f) return 1;
+      var a = f.split('-').map(Number), b = t.split('-').map(Number), d = Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
       return d < N.x2 ? 2 : d < N.x2 + N.x15 ? 1.5 : 1; },
     itmcOn: function (kid, t) { t = t || ymd(); var e = ITMC.ends && ITMC.ends[kid]; return ITMC.kids.indexOf(kid) >= 0 && (!e || t <= e); },
     itmcStar: function (kid, t) { t = t || ymd(); var e = ITMC.starEnds && ITMC.starEnds[kid]; return B.itmcOn(kid, t) && B.fam(kid) && ITMC.stars.indexOf(kid) >= 0 && (!e || t <= e); },

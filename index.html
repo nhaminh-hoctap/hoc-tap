@@ -251,11 +251,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=139"></script>
-<script src="giongdoc.js?v=139"></script>
-<script src="bank.js?v=139"></script>
-<script src="thidua.js?v=139"></script>
-<script src="monhoc.js?v=139"></script>
+<script src="claude-shim.js?v=140"></script>
+<script src="giongdoc.js?v=140"></script>
+<script src="bank.js?v=140"></script>
+<script src="thidua.js?v=140"></script>
+<script src="monhoc.js?v=140"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -658,8 +658,8 @@ function dKey(d){var s=d.querySelector('summary');return (d.className||'')+'|'+(
 function keepOpen(root,fn){if(!root)return fn();root.querySelectorAll('details').forEach(function(d){DOPEN[dKey(d)]=d.open});fn();root.querySelectorAll('details').forEach(function(d){if(DOPEN[dKey(d)]&&!d.open)d.open=true})}
 function renderKid(){keepOpen($('pKid'),renderKid0)}
 /* 🌱 bạn mới (BANK.NEWKID, bố mẹ chốt 12/12/2026): nhắc bé đang được xu ×2 / ×1,5 và còn mấy ngày */
-function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(id);if(!N||m<=1)return '';
-  var a=N.from.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
+function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(id),f=N&&BANK.nkStart?BANK.nkStart(id):null;if(!N||!f||m<=1)return '';
+  var a=f.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
   return '🌱 xu ×'+(m>=2?'2':'1,5')+' · còn '+left+' ngày'}
 function renderKid0(){
   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
