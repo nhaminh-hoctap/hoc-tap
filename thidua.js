@@ -883,7 +883,7 @@
   function alerts() {
     if (!D) return []; var out = [], t = today();
     activeIds().forEach(function (k) {   // 😴 bạn đang nghỉ ngơi: không nhắc
-      var nm = nameOf(k), vd = D.vd[k], sj = D.sj[k], g = D.goal[k], sub = subN(k, 1);
+      var nm = nameOf(k), vd = D.vd[k], sj = D.sj[k], sub = subN(k, 1);
       function lastDay(f) { for (var i = 0; i < 30; i++) { var d = addD(t, -i); if (f(d)) return i; } return 30; }
       var en = lastDay(function (d) { return dayDone(vd[d]); }), sb = lastDay(function (d) { return sj[d] && sj[d].q > 0; });
       if (en >= 2) out.push(['warn', nm + ' đã <b>' + (en >= 30 ? 'hơn 30' : en) + ' ngày</b> chưa học đủ bài tiếng Anh' + (en >= 30 ? '' : ' (lần gần nhất: ' + dm(addD(t, -en)) + ')') + '.']);
