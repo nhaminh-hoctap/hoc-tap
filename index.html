@@ -252,11 +252,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=141"></script>
-<script src="giongdoc.js?v=141"></script>
-<script src="bank.js?v=141"></script>
-<script src="thidua.js?v=141"></script>
-<script src="monhoc.js?v=141"></script>
+<script src="claude-shim.js?v=142"></script>
+<script src="giongdoc.js?v=142"></script>
+<script src="bank.js?v=142"></script>
+<script src="thidua.js?v=142"></script>
+<script src="monhoc.js?v=142"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -700,6 +700,7 @@ function renderKid0(){
   giftBtn();   /* 🎁 Quà hôm nay */
   petTalk();   /* 🐾 thú nhắc việc còn được xu */
   if(has)T.celebrate(CUR);if(T)T.load();
+  mnHome();   /* 🌷 bé mầm non: đọc nhiệm vụ */
 }
 /* ---------- 🔐 Mật khẩu 4 số của từng bạn (bản 0086, bố mẹ yêu cầu 06/12/2026) ----------
    Lưu ở thu-cung/_matkhau {<bé>:{p:'4 số', doi:true/false, by:'be'|'bm', t}} (gộp theo từng bé, không đè bạn khác).
@@ -1229,6 +1230,31 @@ var fresh=nav&&Date.now()-(+nav.t||0)<30000;
 if(fresh)lsSet(NAV_KEY,{app:'',kid:nav.kid,t:0}); // dùng một lần
 if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){if(/^parent/.test(nav.mode||'')){PARENT=true;try{P.pin=sessionStorage.getItem('portal_pin')||P.pin}catch(e){}}mount(nav.app,nav.kid,nav.mode||undefined)}
 else{renderWho();renderSync();if(fresh&&nav.parent){var mg0=false;try{mg0=sessionStorage.getItem('portal_mg')==='1'}catch(e){}openParent(true);if(mg0)openMg()}else if(fresh&&nav.kid&&kidById(nav.kid))openKid(nav.kid,true)}
+
+/* ---------- 🌷 Đọc to cho bé chưa biết đọc (Sam, bố mẹ chốt 12/12/2026) ----------
+   Bé mầm non (BANK.mn): chạm vào nút nào là nghe đọc tên nút đó (vẫn làm việc của nút như thường); cửa sổ mới hiện ra (quà, huy hiệu, rương, thông báo)
+   thì tự đọc nội dung; vào trang của bé thì tự đọc nhiệm vụ hôm nay. Vườn ươm tự đọc riêng nên bỏ qua ở đó. Thêm data-nosay vào phần tử nào không muốn đọc. */
+var MNV={last:'',at:0,seen:typeof WeakSet!=='undefined'?new WeakSet():null,home:{}};
+function mnNow(){try{var id=(P.app&&P.kid)||CUR;return !!(id&&BANK.mn&&BANK.mn(id))}catch(e){return false}}
+function mnClean(t){return String(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,' ').replace(/\+\s?(\d)/g,'cộng $1').replace(/[·•|\/]/g,', ').replace(/[←→▶⏯ⓘ✓✕×↩]/g,' ').replace(/\s+/g,' ').replace(/(\s*[.,]\s*){2,}/g,'. ').replace(/^[.,\s]+/,'').trim()}
+function mnSay(t,force){t=mnClean(t);if(!t||!window.GIONG)return;var now=Date.now();if(!force&&t===MNV.last&&now-MNV.at<1500)return;MNV.last=t;MNV.at=now;try{GIONG.say(t.slice(0,320),{lang:'vi',rate:0.95})}catch(e){}}
+document.addEventListener('click',function(e){
+  if(!mnNow()||P.app==='mamnon')return;
+  var el=e.target.closest&&e.target.closest('button,a,[role="button"],[data-act],[data-app],summary,.tile,label');if(!el||el.closest('[data-nosay]'))return;
+  if(el.matches('.ms-say,.spk,[aria-label*="Đọc"],[aria-label*="Nghe"]'))return;   // nút loa đã tự đọc
+  var t=el.getAttribute('aria-label')||el.innerText||el.title||'';if(mnClean(t).length<2)return;
+  mnSay(t.split('\n').slice(0,3).join('. '));
+  setTimeout(mnPop,700);
+},true);
+/* cửa sổ mới hiện ra: đọc một lần */
+function mnPop(){if(!mnNow()||P.app==='mamnon')return;
+  var L=document.querySelectorAll('[role="dialog"],.gf-sh,.nt-lock,#bdPop,#ovl,[class*="modal"],[class*="popup"],[class*="-pop"],[class*="sheet"],[class*="dlg"],[id*="toast"],.giong-note');
+  for(var i=L.length-1;i>=0;i--){var x=L[i];if(!x.offsetParent&&getComputedStyle(x).position!=='fixed')continue;if(x.classList.contains('hide')||getComputedStyle(x).display==='none'||x.closest('[data-nosay]'))continue;
+    if(MNV.seen){if(MNV.seen.has(x))continue;MNV.seen.add(x)}var t=x.innerText||'';if(mnClean(t).length<4)continue;setTimeout(function(t){return function(){mnSay(t.split('\n').slice(0,8).join('. '))}}(t),900);return}
+  if(P.app&&P.app!==MNV.app){MNV.app=P.app;var h=document.querySelector('#app h1,#app h2,section:not(.hide) h2,main h1,main h2,h1,h2');if(h&&h.offsetParent)mnSay(h.innerText)}}
+new MutationObserver(function(){if(mnNow()&&P.app!=='mamnon'){clearTimeout(MNV.pt);MNV.pt=setTimeout(mnPop,500)}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+/* vào trang của bé: tự đọc nhiệm vụ hôm nay (mỗi lần vào, cách nhau ít nhất 3 phút) */
+function mnHome(){MNV.app=null;if(!CUR||P.app||!mnNow())return;var T=window.THIDUA,now=Date.now();if(!T||!T.data()||!T.missionSpeech)return;if(now-(MNV.home[CUR]||0)<180000)return;MNV.home[CUR]=now;setTimeout(function(){if(!P.app&&CUR)mnSay(T.missionSpeech(CUR),true)},900)}
 })();
 </script>
 </body>
