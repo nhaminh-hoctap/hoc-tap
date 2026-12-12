@@ -23,7 +23,13 @@
        Tiến độ lưu ở data/users/<nhà>/mamnon-sam; trạm xong, xu, mốc là dòng sổ BANK src 'mn' (thidua.js mnDays / mnXu, tuvung.html huy hiệu riêng). */
     { id: 'sam', name: 'Sam', av: '🌷', grade: 'Mầm non', color: '#E11D48', soft: '#FFE4E6', light: '#FB7185', app: 'mamnon', store: 'mamnon-sam', fam: false, words: 'anhphong', girl: true, mn: true },
     { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'anhphong' },
-    { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'anhphong' }
+    { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'anhphong' },
+    /* 🧑 Người lớn học tiếng Anh (bố mẹ chốt 12/12/2026, phương án B): Định, Chi, Nhung. Chỉ học tiếng Anh ở tuvung.html với danh sách riêng
+       words-nl.json (NGSL + từ nâng cao, 10 bậc), có bài kiểm tra đầu vào (chọn mục tiêu, tự chọn bậc, 150 câu từ + 50 câu ngữ pháp).
+       Không sao (fam:false), xu y như các bé, nuôi thú và đấu thú với các bé; Đấu trường tuần RIÊNG của người lớn (nl: true, thidua.js grpOf). */
+    { id: 'dinh', name: 'Định', av: '🦁', grade: 'Người lớn', color: '#0F766E', soft: '#CCFBF1', light: '#2DD4BF', fam: false, words: 'nl', nw: 10, nl: true },
+    { id: 'chi', name: 'Chi', av: '🌺', grade: 'Người lớn', color: '#9D174D', soft: '#FCE7F3', light: '#F472B6', fam: false, words: 'nl', nw: 10, nl: true },
+    { id: 'nhung', name: 'Nhung', av: '🌻', grade: 'Người lớn', color: '#A16207', soft: '#FEF9C3', light: '#FACC15', fam: false, words: 'nl', nw: 10, nl: true }
   ];
   KIDS[0].light = '#FB923C'; KIDS[1].light = '#4ADE80';
   var SRC = {
@@ -59,7 +65,11 @@
     hung: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     bi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
-    sam: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
+    sam: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    /* 🧑 người lớn (bố mẹ chốt 12/12/2026): khởi đầu như Sam và Su, tính từ ngày đầu tiên người đó học xong */
+    dinh: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    chi: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    nhung: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
   /* 😴 Các bạn đang nghỉ ngơi (bố mẹ chọn phương án A 12/12/2026): bạn đang nghỉ không hiện trên màn chính, Đấu trường tuần,
      Sân chơi, danh sách đấu thú; dữ liệu, xu, thú giữ nguyên. Màn chính có dòng "😴 Các bạn đang nghỉ ngơi", bé bấm "Con học lại!" là hiện lại.
      - init: Hưng, Pi, Khôi vào nghỉ từ 12/12 (bố mẹ chọn). Bạn khác (trừ never) tự vào nghỉ khi days ngày liền không học
@@ -147,7 +157,8 @@
     pin: function () { return PIN; },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
     girl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.girl); },   // 🌸 bé gái: dùng bộ tên, khung, ảnh nữ tính (12/12/2026)
-    mn: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.mn); },   // 🌷 bé mầm non (Sam): học ở mamnon.html
+    mn: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.mn); },
+    nl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.nl); },   // 🧑 người lớn học tiếng Anh: Đấu trường riêng   // 🌷 bé mầm non (Sam): học ở mamnon.html
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
     /* 🏅 ITMC: bé có thưởng ngày t không / có sao không (12/12/2026) */
     NEWKID: NEWKID,
