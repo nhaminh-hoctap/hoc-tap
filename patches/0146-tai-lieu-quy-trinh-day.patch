@@ -1,0 +1,37 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index b9211ef..6f040ce 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -3,8 +3,9 @@
+ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch · việc đã làm (theo lời của bố mẹ, ngắn gọn).
+ 
+-## Tháng 11/2026
++## Tháng 11–12/2026
+ 
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 12/12 | 0146 | Tài liệu: quy trình đẩy bản sửa ghi đúng cách hiện nay (git push, xác nhận bằng deployments); không đổi app. |
+ | 12/12 | 0145 | Góc bố mẹ → Theo dõi học tập: làm lại dòng "😴 Đang nghỉ ngơi" cho gọn đẹp trên iPhone (anh báo bị vỡ chữ): thẻ riêng nét đứt, mỗi bạn một ô màu kèm nút "Cho quay lại". |
+ | 12/12 | 0144 | 😴 **Các bạn đang nghỉ ngơi** (anh chọn phương án A): màn chính có dòng nhỏ "Các bạn đang nghỉ ngơi", Hưng, Pi, Khôi vào nghỉ từ 12/12; bạn nào 10 ngày liền không học tự vào (trừ Anh Phong, Thanh Nghị); bé bấm "Con học lại!" (nhập mật khẩu như thường) là hiện lại. Khi nghỉ không hiện ở màn chính, Đấu trường tuần, báo cáo tuần, Sân chơi, thăm thú/đấu thú, không bị nhắc "chưa học"; dữ liệu, xu, thú giữ nguyên. Góc bố mẹ → Theo dõi: dòng "Đang nghỉ ngơi" (Cho quay lại) và nút "Cho nghỉ ngơi" từng bạn. Luật `BANK.REST` (bank.js), tính `THIDUA.restCalc` (thidua.js), lưu `thu-cung/_nghi`. |
+diff --git a/docs/QUY-TRINH-SUA.md b/docs/QUY-TRINH-SUA.md
+index 2256353..08be1d3 100644
+--- a/docs/QUY-TRINH-SUA.md
++++ b/docs/QUY-TRINH-SUA.md
+@@ -33,7 +33,7 @@ python3 -I tools/hoctap.py taopatch ten --so 0021b --tep lop6.html
+ ```
+ 
+-7. **Đẩy lên GitHub** bằng kết nối GitHub (`create_or_update_file`): owner `nhaminh-hoctap`, repo `hoc-tap`, branch `main`, path `patches/NNNN-ten.patch`, nội dung = toàn bộ tệp patch, lời nhắn `patch NNNN: <mô tả ngắn tiếng Việt>`. Nhiều phần thì đẩy theo thứ tự `a`, `b`… (Action áp dụng theo thứ tự tên tệp).
+-   - Tệp **mới hoàn toàn** (một `.js` mới, một tài liệu) có thể tạo thẳng bằng `create_or_update_file` / `push_files`. Việc nối tệp đó vào `index.html` / `sw.js` vẫn đi bằng patch.
+-8. **Xác nhận** sau 30–90 giây: `list_commits` phải có commit `Ap dung ban sua tu Claude` mới hơn commit patch, và `patches/` trên GitHub không còn tệp. Rồi `git pull` để bản trên máy khớp GitHub (lần `taopatch` sau tự dọn các tệp patch đã lên GitHub).
++7. **Đẩy lên GitHub** bằng git (phiên Claude trên mây, kho gắn quyền ghi): commit **chỉ tệp patch** trên nhánh tạm tách từ `origin/main`, lời nhắn `patch NNNN: <mô tả ngắn tiếng Việt>`, rồi `git push origin <nhánh>:main`. Xem `git status` trước để không gói nhầm thư mục lạ. Nhiều phần thì đẩy theo thứ tự tên.
++   - Kết nối GitHub cũ (`create_or_update_file`) nay không ghi được từ máy mây; mọi tệp, kể cả tệp mới và hình, đi qua patch.
++8. **Xác nhận** sau 30–90 giây: `git fetch -q && git log origin/main --oneline -3` phải có commit `Ap dung ban sua tu Claude` mới hơn commit patch; `gh api repos/nhaminh-hoctap/hoc-tap/deployments` có bản mới trạng thái success. Rồi `git pull` để bản trên máy khớp GitHub.
+ 9. GitHub Pages cập nhật trong 1–2 phút. Trên iPad: đóng hẳn ứng dụng rồi mở lại (lần mở đầu có thể còn bản cũ, lần sau sẽ là bản mới).
+ 10. Ghi một dòng vào `docs/NHAT-KY.md` (và sửa tài liệu nếu cấu trúc đổi) — tốt nhất gói chung trong cùng bản sửa.
+@@ -45,5 +45,5 @@ Dấu hiệu: sau 2–3 phút không thấy commit `Ap dung ban sua tu Claude`,
+ - ⚠️ **Một patch lỗi nằm lại sẽ chặn mọi bản sửa sau** (Action dừng ở tệp lỗi đầu tiên).
+ - Nguyên nhân thường gặp: kho đã thay đổi sau khi tạo patch (luôn `git pull` trước khi sửa); khoảng trắng / dòng cuối (patch 0019 từng lỗi vì thế, đã sửa bằng cách đẩy lại tệp đúng); sửa tay tệp patch.
+-- Cách xử lý: `git pull`, làm lại bản sửa, chạy `taopatch` với **cùng số**, rồi đẩy đè lên tệp lỗi (`create_or_update_file` kèm `sha` của tệp đang nằm trên GitHub). Hoặc xoá tệp lỗi (`delete_file`) rồi đẩy bản mới.
++- Cách xử lý: `git pull`, làm lại bản sửa, chạy `taopatch` với **cùng số**, rồi commit đè tệp lỗi trong `patches/` (hoặc `git rm` tệp lỗi) và `git push` như bước 7.
+ - Muốn xem nhật ký lỗi của Action: trang Actions của kho (chỉ người dùng mở được khi đăng nhập), hoặc gắn kho cho phiên với quyền ghi rồi dùng `gh run list` / `gh run view --log-failed`.
+ 
