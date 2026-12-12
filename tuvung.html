@@ -432,6 +432,24 @@ details.ldday .led .d{min-width:52px}
 body.in-portal.parent #bkSave{display:none}
 /* 🧑 người lớn: bài kiểm tra đầu vào, Lọc nhanh, thẻ trình độ (12/12/2026) */
 #nlt{max-width:820px;margin:0 auto;padding:6px 4px 30px}
+.nl2p{margin-top:14px}.nlpick{font:inherit;font-size:.8rem;font-weight:800;border:0;border-radius:99px;background:rgba(255,255,255,.9);color:#0F766E;padding:4px 10px;margin-left:6px;vertical-align:3px;min-height:30px;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 3px rgba(0,0,0,.12)}.nl2p .part{min-height:0}.nl2p .num{line-height:1.3;margin:4px 0}
+.nlbz{grid-column:1/-1;text-align:center;font-size:16px;color:#475569;background:#F8FAFC;border-radius:14px;padding:6px 10px}
+.nl-ans.one{grid-template-columns:1fr}.nl-exs{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.nl-ex,.nl-trl{display:flex;gap:10px;align-items:flex-start;background:#F8FAFC;border-radius:14px;padding:10px 12px;font-size:18px;line-height:1.45;text-align:left}
+.nl-ex small{display:block;color:#64748B;font-size:15px}.nl-say.sm{width:44px;height:44px;font-size:20px}.nl-say.playing,.nl-go.playing{outline:3px solid #2DD4BF}
+.nl-es{line-height:2.2}.nl-seg{font:inherit;font-size:24px;border:0;border-bottom:3px dashed #0F766E;background:#F0FDFA;border-radius:8px;padding:2px 8px;margin:0 2px;cursor:pointer;touch-action:manipulation;color:#0F172A}
+.nl-seg.ok{background:#DCFCE7;border-bottom-color:#16A34A}.nl-seg.bad{background:#FEE2E2;border-bottom-color:#DC2626;text-decoration:line-through}
+.nl-in{display:block;width:100%;box-sizing:border-box;font-size:22px;padding:14px 16px;border:2px solid #CBD5E1;border-radius:16px;margin:6px 0}.nl-in.ok{border-color:#16A34A;background:#F0FDF4}.nl-in.bad{border-color:#DC2626;background:#FEF2F2}
+.nl-ord{min-height:64px;border:2px dashed #94A3B8;border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.nl-ph{color:#94A3B8;font-size:16px}
+.nl-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}.nl-chip{font:inherit;font-size:20px;border:2px solid #CBD5E1;background:#fff;border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;touch-action:manipulation;color:#0F172A}
+.nl-chip.on{background:#F0FDFA;border-color:#0F766E}.nl-chip[disabled]{opacity:.25}
+.nl-fb{border-radius:14px;padding:12px 14px;margin:12px 0 0;font-size:18px;font-weight:700}.nl-fb.ok{background:#DCFCE7;color:#166534}.nl-fb.bad{background:#FEE2E2;color:#991B1B}.nl-fb div{font-weight:400;margin-top:4px;color:#0F172A}
+.nl-play{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nl-play .nl-go{margin-top:6px}
+.nl-tr{display:flex;flex-direction:column;gap:6px;margin:8px 0}.nl-lvh{font-weight:800;color:#0F766E;margin:14px 0 6px;font-size:18px}
+.nl-list{display:flex;flex-direction:column;gap:8px}.nl-li{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid #E2E8F0;background:#fff;border-radius:16px;padding:12px 14px;min-height:60px;font-size:17px;cursor:pointer;touch-action:manipulation;color:#0F172A}
+.nl-li .ic{font-size:24px;flex:none;width:30px;text-align:center}.nl-li small{display:block;color:#64748B;font-size:14px}
+@media (max-width:560px){.nl-play{grid-template-columns:1fr 1fr}.nl-seg{font-size:20px}.nl-sent{font-size:22px}}
+
 .nl-card{background:#fff;border-radius:24px;padding:24px 22px;box-shadow:0 4px 18px rgba(15,23,42,.08);margin:10px 0}
 .nl-card h2{font-size:26px;margin:4px 0 8px;line-height:1.25}.nl-hi{font-size:20px;font-weight:700;color:#0F766E}
 .nl-sub{color:#475569;font-size:17px;margin:0 0 14px;line-height:1.5}.nl-big{font-size:56px;text-align:center}.nl-mid{text-align:center}
@@ -784,6 +802,7 @@ function dueCount(kd){const t=today();return Object.values(srsOf(kd)).filter(s=>
 function newPlan(kd){
   const r=recToday(kd),L=learned(kd);let per=logOf(kd).per;
   if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT)per=Math.min(per,2);
+  if(kd.nl&&r.busy)per=Math.min(per,5);   // 😮‍💨 Hôm nay bận: 5 từ mới
   if(r.newDone) return {done:true,words:[],count:(r.new||[]).length};
   if(r.new&&r.new.length) return {done:false,words:r.new.map(n=>kd.words[n-1])};
   return {done:false,words:nextNew(kd,per),light:per<logOf(kd).per};
@@ -806,14 +825,14 @@ function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.f
 function knownW(kd){return kd.words.slice(0,learned(kd)).concat(aheadW(kd))}
 function knownN(kd){return kd.nl?knownW(kd).length:learned(kd)} /* 🧑 người lớn: số từ đã biết + đã học (mở Luyện thêm, Luyện nghe) */
 function lrnN(kd){if(!kd.nl)return learned(kd);const srs=srsOf(kd);let c=0;for(const k in srs)if(!srs[k].k0)c++;return c} /* 🧑 người lớn: chỉ từ học thật trong app (hành trình, huy hiệu) */
-function nextNew(kd,per){const L=learned(kd),srs=srsOf(kd),P=PRI_W[kd.id],out=[];
+function nextNew(kd,per){if(kd.nl&&NLRAW&&NLRAW.packs)return nlNextNew(kd,per);const L=learned(kd),srs=srsOf(kd),P=PRI_W[kd.id],out=[];
   if(P&&today()<=P.until&&today()>=(P.from||''))for(const n of priN(kd)){if(out.length>=per)break;if(n>L&&!srs[n])out.push(kd.words[n-1])}
   const pr=new Set(priN(kd));
   for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if((pr.has(w.n)||kd.nl)&&srs[w.n])continue;if(!out.includes(w))out.push(w)}
   return out}
 /* sau khi học: dời mốc "đã học đến" qua các từ vừa học và các từ ITMC đã học trước (liền nhau) */
 function advLearned(kd,ns){const s=new Set(ns),pr=new Set(priN(kd)),srs=srsOf(kd),L0=learned(kd);let L=L0;
-  while(L<kd.words.length){const n=kd.words[L].n;if(s.has(n)||((pr.has(n)||kd.nl)&&srs[n]))L++;else break}
+  const LE=kd.nl?nlCN(kd):kd.words.length;while(L<LE){const n=kd.words[L].n;if(s.has(n)||((pr.has(n)||kd.nl)&&srs[n]))L++;else break}
   if(L>L0)setLearned(kd,L)}
 const REVIEW_CAP=20; // mỗi lượt ôn tập 20 từ
 function reviewPlan(kd){
@@ -921,10 +940,10 @@ function renderHome(){
   $('home').classList.toggle('cmp',!PORTAL_PARENT());
   $('tabs').innerHTML=KIDS.map((k,i)=>{const b=starsOf(k).bal;return `<button class="tab ${i===KI?'on':''}" data-i="${i}"><span class="tname">${esc(k.name)}<span class="kstar ${b<0?'neg':''}">⭐ ${b}</span></span><small>${esc(k.note)}</small></button>`}).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{KI=+b.dataset.i;saveSettings();renderHome()});
-  const L=learned(kd),N=kd.words.length;
+  const L=learned(kd),N=kd.nl?nlTotal(kd):kd.words.length;
   $('sStreak').textContent=streakTxt(kd);
   renderChest(kd);if(!PORTAL_PARENT())loadLeague().then(()=>{if(kid()!==kd)return;applyShields(kd);$('sStreak').textContent=streakTxt(kd)});
-  $('sLearned').textContent=kd.nl?`Đã biết và đã học ${Object.keys(srsOf(kd)).length.toLocaleString('vi-VN')}/${N.toLocaleString('vi-VN')} từ`:`Đã học ${L}/${N} từ`;try{renderNlCard(kd)}catch(e){console.warn(e)}
+  $('sLearned').textContent=kd.nl?`Đã biết và đã học ${Object.keys(srsOf(kd)).length.toLocaleString('vi-VN')}/${N.toLocaleString('vi-VN')} từ`:`Đã học ${L}/${N} từ`;try{renderNlCard(kd);renderNl2(kd)}catch(e){console.warn(e)}
   $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3).length} từ`;$('sBar').style.width=(L/N*100).toFixed(1)+'%';
   const days=logOf(kd).days,shu=shUsed(kd);let dots='';for(let i=6;i>=0;i--){const dd=addDays(today(),-i),r=days[dd];dots+=`<i class="${dayDone(r)?'on':shu[dd]?'sh':(r&&(r.newDone||r.reviewDone))?'half':''}" title="${dd}${shu[dd]?' · khiên giữ chuỗi':''}"></i>`}$('sDots').innerHTML=dots;
 
@@ -966,7 +985,7 @@ function renderHome(){
   $('plGo').textContent=`🧭 Kiểm tra từ cũ (${un} từ chưa xếp)`;$('plGo').onclick=startPlacement}
   renderJourney();renderPhonCard();checkBadges(kd);renderBadgePill();
   renderLsCard();renderStarPill();
-  {const pl=plogOf(kd).filter(e=>e.type!=='ls');$('pLast').textContent='Nghe → nghĩa · Nghĩa → từ'+(pl.length?` · lần trước ${pl[0].score}/${pl[0].done}`:'')+` · hôm nay đã làm ${pracDoneToday(kd)} bài · `+(pracStarLeft(kd)?`còn ${pracStarLeft(kd)}/${STAR.pracPerDay} lượt nhận sao (cần đúng từ ${Math.ceil(prN(kd)*0.9)}/${prN(kd)} câu)`:`đã nhận đủ sao ${STAR.pracPerDay} bài`);$('pLast').textContent=nfTxt(kd,$('pLast').textContent);}
+  {const pl=plogOf(kd).filter(e=>isPrac(e));$('pLast').textContent='Nghe → nghĩa · Nghĩa → từ'+(pl.length?` · lần trước ${pl[0].score}/${pl[0].done}`:'')+` · hôm nay đã làm ${pracDoneToday(kd)} bài · `+(pracStarLeft(kd)?`còn ${pracStarLeft(kd)}/${STAR.pracPerDay} lượt nhận sao (cần đúng từ ${Math.ceil(prN(kd)*0.9)}/${prN(kd)} câu)`:`đã nhận đủ sao ${STAR.pracPerDay} bài`);$('pLast').textContent=nfTxt(kd,$('pLast').textContent);}
   // practice defaults
   syncPracticeRange(kd);
   {const r=prOf(kd),b=$('pResume');b.classList.toggle('hide',!r);
@@ -1181,7 +1200,7 @@ function mixTypes(kd,w){return ['listen','vi2en']}
 const PRACTICE_N=50;
 /* bố mẹ chốt 21/11: bé mới học ít từ thì bài luyện thêm ngắn lại — 4 câu cho mỗi từ đã học, ít nhất 12, nhiều nhất 50 */
 const prN=kd=>Math.min(PRACTICE_N,Math.max(12,knownN(kd)*4));
-const TYPE_LABEL={ls:'🎧 Luyện nghe',mix:'🔀 Trộn',listen:'🎧 Nghe → nghĩa',see:'👀 Đọc → nghĩa',vi2en:'🇻🇳 Nghĩa → từ',say:'🎤 Tự đọc',spell:'✍️ Nghe → viết',pic:'🖼️ Nhìn hình',cloze:'🧩 Điền vào câu'};
+const TYPE_LABEL={ng:'📗 Ngữ pháp',nh:'👂 Nghe hiểu',ls:'🎧 Luyện nghe',mix:'🔀 Trộn',listen:'🎧 Nghe → nghĩa',see:'👀 Đọc → nghĩa',vi2en:'🇻🇳 Nghĩa → từ',say:'🎤 Tự đọc',spell:'✍️ Nghe → viết',pic:'🖼️ Nhìn hình',cloze:'🧩 Điền vào câu'};
 // 50 câu: nếu ít từ thì lặp theo vòng, mỗi vòng xáo trộn, tránh 1 từ ra 2 lần liền nhau
 // --- Ưu tiên ngầm: từ chưa luyện lần nào và từ hay sai được chọn trước ---
 function pstatOf(kd){return store.get('vocab_pstat_v1',{})[kd.id]||{}}
@@ -1424,7 +1443,8 @@ function finishSession(){
 
 // ================= SAO THƯỞNG =================
 const STAR={block:50,blockLow:0,blockStars:150,bigStars:300,newDone:2,extra:1,revDone:1,revAcc:1,streak7:10,streak30:50,lsGood:2,lsPerfect:4,lsHardGood:3,lsHardPerfect:6,pracMinWords:20,pracPerDay:4,lsPerDay:2};
-const pracDoneToday=kd=>plogOf(kd).filter(e=>e.type!=='ls'&&e.total>0&&e.done>=e.total&&ymd(new Date(e.t))===today()).length; // số bài luyện thêm làm trọn vẹn hôm nay
+const isPrac=e=>!!e&&e.type!=='ls'&&e.type!=='ng'&&e.type!=='nh';   // bài Luyện thêm (không tính Luyện nghe, 🧑 bài ngữ pháp, bài nghe của người lớn)
+const pracDoneToday=kd=>plogOf(kd).filter(e=>isPrac(e)&&e.total>0&&e.done>=e.total&&ymd(new Date(e.t))===today()).length; // số bài luyện thêm làm trọn vẹn hôm nay
 const pracStarGot=kd=>{const d=today();return Math.max((((recToday(kd).st)||{}).prac||0),ownStars(kd).led.filter(e=>e.v>0&&String(e.r).startsWith('🎯 Luyện thêm')&&ymd(new Date(e.t))===d).length)};
 const pracStarLeft=kd=>Math.max(0,STAR.pracPerDay-pracStarGot(kd));
 /* các bạn học cùng (không có sao): đổi lời nhắc "sao" thành "bài làm tốt" (được tính xu nuôi thú) */
@@ -1783,12 +1803,12 @@ function fmtWhen(ts){const d=new Date(ts);return d.toLocaleDateString('vi-VN',{w
 function fmtDur(s){return s<60?`${s} giây`:`${Math.round(s/60)} phút`}
 function renderHistory(){
   const kd=kid(),L=plogOf(kd);$('hKid').textContent=kd.name;
-  const full=L.filter(e=>e.done===e.total);const avg=full.length?full.reduce((s,e)=>s+e.score,0)/full.length:0;
+  const full=L.filter(e=>e.done===e.total&&isPrac(e));const avg=full.length?full.reduce((s,e)=>s+e.score,0)/full.length:0;
   const wk=L.filter(e=>Date.now()-e.t<7*864e5).length;
   $('hSum').innerHTML=`<span class="pill">📝 ${L.length} lần luyện</span><span class="pill">🎯 Điểm TB ${full.length?avg.toFixed(1):'–'}/50</span><span class="pill">📅 7 ngày qua: ${wk} lần</span>`;
   if(!L.length){$('hList').innerHTML='<p class="hint">Chưa có lần luyện nào. Hãy bắt đầu ở mục “Luyện thêm 50 câu”.</p>';return}
   $('hList').innerHTML=L.map((e,i)=>{
-    const p=e.done?e.score/e.done:0;const src=e.src==='ls'?`${lsName(e.level)} · ${e.words} từ đã học`:e.src==='weak'?'❗ Từ hay sai':e.src==='redo'?'🔁 Từ sai lần trước':e.src==='smart'?`🧠 Chọn thông minh · ${e.words} từ`:`Từ ${e.from}–${e.to}`;
+    const p=e.done?e.score/e.done:0;const src=(e.type==='ng'||e.type==='nh')?esc(nlTitle(e.src)):e.src==='ls'?`${lsName(e.level)} · ${e.words} từ đã học`:e.src==='weak'?'❗ Từ hay sai':e.src==='redo'?'🔁 Từ sai lần trước':e.src==='smart'?`🧠 Chọn thông minh · ${e.words} từ`:`Từ ${e.from}–${e.to}`;
     const wrongs=Object.entries(e.wrong||{}).sort((a,b)=>b[1]-a[1]);
     return `<div class="hrow" data-i="${i}"><div class="hh">
       <span class="when">${fmtWhen(e.t)}</span>
@@ -2356,12 +2376,12 @@ function bctx(kd){
   const phDone=k=>PH_UNITS.filter(u=>u.id[0]===k).every(u=>ph[u.id]&&ph[u.id].done);
   return {mast:srs.filter(s=>s.m).length,fixed:srs.filter(s=>s.m&&(s.l||0)>0).length,streak:maxStreak(kd),L:lrnN(kd),
     weeks:Object.keys(logOf(kd).wk||{}).length,perfWeek,weekend,days:dk.length,
-    p50:pl.filter(e=>e.type!=='ls'&&e.done>=PRACTICE_N&&e.score>=PRACTICE_N).length,
-    p45:pl.filter(e=>e.type!=='ls'&&e.done>=PRACTICE_N&&e.score>=45).length,
-    prac:pl.filter(e=>e.type!=='ls').length,ls:pl.filter(e=>e.type==='ls').length,lsTop:bs.lsTop||0,
+    p50:pl.filter(e=>isPrac(e)&&e.done>=PRACTICE_N&&e.score>=PRACTICE_N).length,
+    p45:pl.filter(e=>isPrac(e)&&e.done>=PRACTICE_N&&e.score>=45).length,
+    prac:pl.filter(e=>isPrac(e)).length,ls:pl.filter(e=>e.type==='ls').length,lsTop:bs.lsTop||0,
     revPerfect:bs.revPerfect||0,early:bs.early||0,comeback:bs.comeback||0,extra:bs.extra||0,earnedStars,
     placeLeft:untrackedWords(kd).length,placed:srs.filter(s=>s.pl).length,
-    pracDays:(m=>{pl.forEach(e=>{if(e.type!=='ls'&&e.done>=PRACTICE_N&&e.t){const d=ymd(new Date(e.t));m[d]=(m[d]||0)+1}});return Object.values(m).filter(n=>n>=STAR.pracPerDay).length})({}),
+    pracDays:(m=>{pl.forEach(e=>{if(isPrac(e)&&e.done>=PRACTICE_N&&e.t){const d=ymd(new Date(e.t));m[d]=(m[d]||0)+1}});return Object.values(m).filter(n=>n>=STAR.pracPerDay).length})({}),
     m300:(S=>kd.words.slice(0,300).filter(w=>{const s=S[w.n];return s&&s.m}).length)(srsOf(kd)),   // 12/12/2026: đọc lịch ôn một lần (trước đây đọc lại 300 lần mỗi lượt tính huy hiệu: Huy hiệu rất lag)
     phL:phDone('l'),phF:phDone('f'),phD:phDone('d'),phV:phDone('v'),phAll:PH_UNITS.every(u=>ph[u.id]&&ph[u.id].done)};
 }
@@ -2424,9 +2444,73 @@ function badgeDefs(kd){
   // 🧮📖 huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026: mỗi bạn 20 + 20, tính trong monhoc.js)
   try{if(window.MONHOC&&!kd.nl)MONHOC.defs(kd.id).forEach(b=>B.push(Object.assign({secret:false},b)))}catch(e){console.error(e)}
   try{lsDefs(kd).forEach(b=>B.push(b))}catch(e){console.error(e)}
+  if(kd.nl)try{nlDefs(kd).forEach(b=>B.push(b))}catch(e){console.error(e)}   /* 🧑 40 huy chương người lớn */
   if(kd.nl)B.forEach(b=>{const n=NL_BNAME[b.id];if(n)b.n=n});   /* 🧑 người lớn: tên hợp người lớn (bố mẹ chọn 12/12/2026), điều kiện giữ nguyên */
   return B;
 }
+/* 🧑 40 huy chương riêng của người lớn (đợt 2, bố mẹ chọn 12/12/2026): thay chỗ 20 Toán + 20 Tiếng Việt của các bé, cùng số hạng (5 Đồng, 7 Bạc, 5 Vàng, 2 Kim cương, 1 Huyền thoại mỗi 20)
+   nên tổng xu bằng các bé (xu theo hạng MONHOC.XU: 3, 6, 12, 25, 50). 📗 Ngữ pháp 20 · 👂 Nghe hiểu 12 · 🎯 theo mục tiêu 8 (tên khác nhau theo mục tiêu, điều kiện và xu như nhau). */
+const NL_GOALB={
+  gt:['✈️','Hành Khách Mới','🧳','Va Li Đầy Chữ','🗺️','Người Hỏi Đường Giỏi','🛫','Đôi Tai Sân Bay','🏨','Khách Quen Khắp Nơi','🌏','Công Dân Toàn Cầu','🎒','Phượt Thủ Nghe Hiểu','🏆','Đại Sứ Du Lịch','Du lịch'],
+  cv:['💼','Nhân Viên Mới','📇','Sổ Tay Công Sở','✉️','Cây Bút Email','📞','Đôi Tai Cuộc Họp','📊','Chuyên Viên Từ Vựng','🤝','Bậc Thầy Thương Lượng','🎙️','Người Dẫn Họp','🏢','Giám Đốc Ngôn Ngữ','Công việc'],
+  ie:['🎓','Thí Sinh IELTS','📚','Kho Từ Học Thuật','📝','Cây Bút Luận','🎧','Đôi Tai Giảng Đường','📈','Nhà Phân Tích Số Liệu','🏛️','Học Giả Ngữ Pháp','🔬','Thính Giả Hàn Lâm','🌟','Học Giả Từ Vựng','IELTS'],
+  to:['📝','Thí Sinh TOEIC','🗂️','Hồ Sơ Từ Vựng','✏️','Thợ Điền Câu','📢','Đôi Tai Thông Báo','📦','Chuyên Gia Thương Mại','🎯','Xạ Thủ Điền Câu','📻','Đôi Tai Hội Thoại','🏅','Chiến Binh TOEIC','TOEIC']};
+function nlBStat(kd){const o=nlOf(kd),gd=o.gd||{},hd=o.hd||{},G=NLH?NLH.gram:[],H=NLH?NLH.nghe:[],g=nlGoal(kd),srs=srsOf(kd);
+  const sum=m=>Object.values(m).reduce((a,p)=>a+(+p.n||0),0),cnt=(m,f)=>Object.values(m).filter(f).length;
+  const lvAll=lv=>{const L=G.filter(x=>!x.goal&&x.lv===lv);return L.length>0&&L.every(x=>gd[x.id])};
+  const hGood=lv=>H.filter(x=>x.lv>=lv&&hd[x.id]&&hd[x.id].b>=85).length;
+  const gG=G.filter(x=>x.goal===g),gH=H.filter(x=>x.goal===g),pk=nlPack(kd);
+  return {ngN:sum(gd),ngD:Object.keys(gd).length,ngG:cnt(gd,p=>p.b>=90),ngP:cnt(gd,p=>p.b>=100),A1:lvAll(1),A2:lvAll(2),B1:lvAll(3),B2:lvAll(4),
+    my:nlGSeq(kd).filter(x=>gd[x.id]).length,myAll:nlGSeq(kd).length||70,
+    nhN:sum(hd),nhD:Object.keys(hd).length,nhG:cnt(hd,p=>p.b>=90),nhP:cnt(hd,p=>p.b>=100),h3:hGood(3),h4:hGood(4),h5:hGood(5),hAll:nlHSeq(kd).length||30,
+    gg:gG.filter(x=>gd[x.id]).length,ggAll:gG.length||8,gh:gH.filter(x=>hd[x.id]).length,ghAll:gH.length||10,
+    gp:pk.filter(n=>srs[n]&&!srs[n].k0).length,gpMax:Math.min(500,pk.length||500)}}
+function nlDefs(kd){const c=nlBStat(kd),B=[],add=(g,id,t,e,n,d,v,goal)=>B.push({id:'nl'+g+'_'+id,g:'nl'+g,t,e,n,d,v:Math.min(v,goal),goal,ok:v>=goal,secret:false});
+  // 📗 Ngữ pháp: 5 Đồng, 7 Bạc, 5 Vàng, 2 Kim cương, 1 Huyền thoại
+  add('g','1',1,'📗','Trang Ngữ Pháp Đầu Tiên','Làm xong 1 bài ngữ pháp',c.ngN,1);
+  add('g','5',1,'✏️','Người Chăm Ôn Câu','Làm xong 5 lượt bài ngữ pháp',c.ngN,5);
+  add('g','g1',1,'✅','Câu Chữ Chuẩn Xác','1 bài ngữ pháp đúng từ 90%',c.ngG,1);
+  add('g','p1',1,'💯','Điểm Mười Ngữ Pháp','1 bài ngữ pháp đúng hết',c.ngP,1);
+  add('g','a1',1,'🧱','Nền Móng Vững Chắc','Học xong cả các bài A1',c.A1?1:0,1);
+  add('g','10',2,'📘','Sổ Tay Ngữ Pháp','10 lượt bài ngữ pháp',c.ngN,10);
+  add('g','20',2,'📙','Người Luyện Câu Bền Bỉ','20 lượt bài ngữ pháp',c.ngN,20);
+  add('g','30',2,'📚','Kệ Sách Ngữ Pháp','30 lượt bài ngữ pháp',c.ngN,30);
+  add('g','g10',2,'🎯','Mười Bài Chuẩn','10 bài ngữ pháp khác nhau đúng từ 90%',c.ngG,10);
+  add('g','g20',2,'🏹','Hai Mươi Bài Chuẩn','20 bài ngữ pháp khác nhau đúng từ 90%',c.ngG,20);
+  add('g','p10',2,'🌟','Mười Bài Trọn Vẹn','10 bài ngữ pháp đúng hết',c.ngP,10);
+  add('g','a2',2,'🪜','Vượt Bậc Cơ Bản','Học xong cả các bài A2',c.A2?1:0,1);
+  add('g','50',3,'🏗️','Kiến Trúc Sư Câu','50 lượt bài ngữ pháp',c.ngN,50);
+  add('g','g40',3,'🦉','Cú Thông Thái','40 bài ngữ pháp khác nhau đúng từ 90%',c.ngG,40);
+  add('g','p25',3,'💎','Bàn Tay Không Lỗi','25 bài ngữ pháp đúng hết',c.ngP,25);
+  add('g','b1',3,'🧭','Chinh Phục Trung Cấp','Học xong cả các bài B1',c.B1?1:0,1);
+  add('g','half',3,'⚖️','Nửa Chặng Ngữ Pháp','Học xong một nửa số bài ngữ pháp của bạn',c.my,Math.ceil(c.myAll/2));
+  add('g','80',4,'🏰','Pháo Đài Ngữ Pháp','80 lượt bài ngữ pháp',c.ngN,80);
+  add('g','b2',4,'🚀','Vượt Ngưỡng Khá','Học xong cả các bài B2',c.B2?1:0,1);
+  add('g','all',5,'👑','Bậc Thầy Ngữ Pháp','Học xong toàn bộ bài ngữ pháp của bạn',c.my,c.myAll);
+  // 👂 Nghe hiểu: 3 Đồng, 4 Bạc, 3 Vàng, 1 Kim cương, 1 Huyền thoại
+  add('h','1',1,'👂','Lắng Nghe Đầu Tiên','Nghe xong 1 bài nghe hiểu',c.nhN,1);
+  add('h','g1',1,'🎧','Nghe Rõ Từng Câu','1 bài nghe đúng từ 90%',c.nhG,1);
+  add('h','p1',1,'🔔','Không Sót Chữ Nào','1 bài nghe đúng hết',c.nhP,1);
+  add('h','10',2,'📻','Đài Phát Thanh Nhỏ','10 lượt bài nghe',c.nhN,10);
+  add('h','20',2,'🎙️','Người Nghe Bền Bỉ','20 lượt bài nghe',c.nhN,20);
+  add('h','g10',2,'🦻','Đôi Tai Tinh Nhạy','10 bài nghe khác nhau đúng từ 90%',c.nhG,10);
+  add('h','l3',2,'🗣️','Theo Kịp Hội Thoại','3 bài nghe bậc B1 trở lên đúng từ 85%',c.h3,3);
+  add('h','all',3,'🌐','Nghe Trọn Bộ Bài','Nghe xong toàn bộ bài nghe của bạn',c.nhD,c.hAll);
+  add('h','p10',3,'🎼','Bản Nhạc Hoàn Hảo','10 bài nghe đúng hết',c.nhP,10);
+  add('h','l4',3,'📡','Bắt Sóng Bài Dài','3 bài nghe bậc B2 trở lên đúng từ 85%',c.h4,3);
+  add('h','60',4,'🛰️','Trạm Thu Sóng','60 lượt bài nghe',c.nhN,60);
+  add('h','l5',5,'🦅','Đôi Tai Đại Bàng','3 bài nghe bậc C1 đúng từ 85%',c.h5,3);
+  // 🎯 theo mục tiêu: 2 Đồng, 3 Bạc, 2 Vàng, 1 Kim cương
+  const N=NL_GOALB[nlGoal(kd)]||NL_GOALB.gt,gn=N[16];
+  add('o','g1',1,N[0],N[1],'Làm 1 bài ngữ pháp '+gn,c.gg,1);
+  add('o','p50',1,N[2],N[3],'Học 50 từ của gói '+gn,c.gp,50);
+  add('o','g5',2,N[4],N[5],'Làm 5 bài ngữ pháp '+gn,c.gg,Math.min(5,c.ggAll));
+  add('o','h5',2,N[6],N[7],'Nghe 5 bài '+gn,c.gh,5);
+  add('o','p150',2,N[8],N[9],'Học 150 từ của gói '+gn,c.gp,150);
+  add('o','gall',3,N[10],N[11],'Học xong mọi bài ngữ pháp '+gn,c.gg,c.ggAll);
+  add('o','hall',3,N[12],N[13],'Nghe xong mọi bài nghe '+gn,c.gh,c.ghAll);
+  add('o','pmax',4,N[14],N[15],'Học '+c.gpMax+' từ của gói '+gn,c.gp,c.gpMax);
+  return B}
 const NL_BNAME={m50:'Tài Năng Đang Lên',p45:'Cung Thủ Tinh Anh',ls1:'Đôi Tai Tập Sự',ls10:'Đôi Tai Tinh Tường',early:'Người Dậy Sớm',ls_b5:'Người Kể Chuyện Sử'};
 /* 📜 11 huy chương Lịch sử Việt Nam (bố mẹ chốt 12/12/2026): như nhau cho cả 6 bạn, tính chung điểm danh hiệu (mốc cấp giữ nguyên), không kèm xu
    (Lịch sử đã có xu, rương, mảnh rèn riêng). Đọc từ các dòng thưởng Lịch sử trong sổ BANK (src 'ls'): ls|b|<bài>, ls|m|<giai đoạn>|<1 Đồng,2 Bạc,3 Vàng>, ls|dk|<c1–c4, f>|<1 Đạt,2 Xuất sắc> */
@@ -2453,7 +2537,7 @@ function lsDefs(kd){const c=lsStat(kd),B=[],add=(id,t,e,n,d,v,goal)=>B.push({id:
    nên lên được danh hiệu, khung tới cấp 12 như các bạn (cấp 12 cần 470 điểm + 4 Huyền thoại). Đọc từ các dòng sổ BANK src 'mn' (mamnon.html),
    máy nào cũng như nhau. Mỗi huy hiệu có xu như huy chương môn học: Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50 (bố mẹ chốt 12/12/2026, MN_XU). */
 const mnStat=kd=>BANK.mnStat(kd.id),mnDefs=kd=>BANK.mnDefs(kd.id);   /* 🌷 định nghĩa nằm trong bank.js (dùng chung để tính xu) */
-const BGROUP={mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử'};
+const BGROUP={nlg:'📗 Huy chương Ngữ pháp',nlh:'👂 Huy chương Nghe hiểu',nlo:'🎯 Huy chương theo mục tiêu',mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử'};
 function medal(b,big){const t=TIER[b.t];const lock=!b.ok;
   return `<div class="medal ${t.c} ${lock?'lock':''} ${big?'big':''}"><div class="ring"><div class="core">${lock&&b.secret?'❓':b.e}</div></div><div class="rib"></div></div>`}
 // kiểm tra & trao huy hiệu mới
@@ -2474,7 +2558,7 @@ function checkBadges(kd,silent){if(!kd||!canDecorate0(kd))return; // sửa: ch�
 // số liệu Toán, Tiếng Việt tải xong (thidua.js) → xét lại huy chương môn học của bé đang mở
 window.__mhCheck=()=>{try{if(!document.getElementById('bdPop'))return;const kd=kid();if(kd&&canDecorate0(kd)&&!PORTAL_PARENT()){checkBadges(kd);if(BDV&&$('bdGrid')&&!$('badges').classList.contains('hide'))renderBadges()}}catch(e){console.error(e)}};
 if(window.THIDUA&&THIDUA.onUpdate&&!window.__mhHook){window.__mhHook=1;THIDUA.onUpdate(()=>{if(window.__mhCheck)window.__mhCheck()})}
-const mhXuOf=(kd,b)=>{if(/^mn_/.test(b.id))return MN_XU[b.t]||0;if(!/^m[tv]_/.test(b.id)||!window.MONHOC)return 0;const g=earnedBadges(kd);return g._mh&&!(g._m0||[]).includes(b.id)?(MONHOC.XU[b.t]||0):0};
+const mhXuOf=(kd,b)=>{if(/^mn_/.test(b.id))return MN_XU[b.t]||0;if(/^nl[gho]_/.test(b.id))return window.MONHOC?(MONHOC.XU[b.t]||0):0;if(!/^m[tv]_/.test(b.id)||!window.MONHOC)return 0;const g=earnedBadges(kd);return g._mh&&!(g._m0||[]).includes(b.id)?(MONHOC.XU[b.t]||0):0};
 let SNB_T=0;
 function showNextBadge(){if(SNB_T)return;SNB_T=setTimeout(()=>{SNB_T=0;showNextBadge0()},400)} // chờ chút để gom các thành tích đến cùng lúc
 function showNextBadge0(){
@@ -2607,7 +2691,7 @@ const XFRAMES=[
   {id:'xte',g:'Theo mùa',e:'🧧',n:'Tết Hoa Đào',d:'Mùa Tết, khoảng 25/1 đến 20/2',ok:()=>inSeason('01-25','02-20')}];
 /* 🪙 xu huy chương môn học (bố mẹ chốt 02/12/2026: Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50), chỉ tính huy chương đạt từ ngày bật; thidua.js cộng vào xu */
 const MN_XU=BANK.MN_XU;   /* 🌷 huy hiệu của Sam có xu như huy chương môn học (bố mẹ chốt 12/12/2026) */
-function mhXu(c){const g=c.got||{},m0=g._m0||[];if(c.kd&&c.kd.mn)return c.B.filter(b=>/^mn_/.test(b.id)&&(b.ok||g[b.id])).reduce((s,b)=>s+(MN_XU[b.t]||0),0);if(!g._mh||!window.MONHOC)return 0;return c.B.filter(b=>/^m[tv]_/.test(b.id)&&g[b.id]&&!m0.includes(b.id)).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0)}
+function mhXu(c){const g=c.got||{},m0=g._m0||[];if(c.kd&&c.kd.mn)return c.B.filter(b=>/^mn_/.test(b.id)&&(b.ok||g[b.id])).reduce((s,b)=>s+(MN_XU[b.t]||0),0);if(c.kd&&c.kd.nl)return window.MONHOC?c.B.filter(b=>/^nl[gho]_/.test(b.id)&&(b.ok||g[b.id])).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0):0;if(!g._mh||!window.MONHOC)return 0;return c.B.filter(b=>/^m[tv]_/.test(b.id)&&g[b.id]&&!m0.includes(b.id)).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0)}
 function titleDoc(kd){return store.get('vocab_title_v1',{})[kd.id]||{}}
 function titleCalc(kd){
   const B=badgeDefs(kd),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});
@@ -2671,12 +2755,23 @@ const CHEST_NEW=5,SHIELD_MAX=2;
 const PORTAL_PARENT=()=>!!(window.PORTAL&&PORTAL.parent);
 function chestState(kd,k){k=k||today();const r=logOf(kd).days[k]||{},pl=plogOf(kd).filter(e=>e&&e.t&&ymd(new Date(e.t))===k&&e.total>0&&e.done>=e.total);
   const nd=!!(r.newDone||r.done),nw=nd?(r.new||[]).length:0,part=!nd&&!!(r.new&&r.new.length),rv=!!(r.reviewDone||r.done), // từ mới chỉ tính khi học xong cả bước kiểm tra
-    pr=pl.filter(e=>e.type!=='ls').length,ls=pl.filter(e=>e.type==='ls').length;
+    pr=pl.filter(e=>isPrac(e)).length,ls=pl.filter(e=>e.type==='ls').length;
   /* bố mẹ chốt 23/11/2026: tính theo số từ mới được giao hôm nay (ngày nhiều từ cần ôn, ứng dụng giảm còn 2 từ vẫn xong nhiệm vụ) */
   let CHEST_NEW=nd?(nw||kd.nw||5):((r.new&&r.new.length)||(k===today()?newPlan(kd).words.length:0)||kd.nw||5);
-  return {nw:nd?Math.max(nw,CHEST_NEW):nw,part,rv,pr,ls,need:CHEST_NEW,ok:nd&&rv&&pr>=2&&ls>=1,opened:+r.chest||0}}
+  const o={nw:nd?Math.max(nw,CHEST_NEW):nw,part,rv,pr,ls,need:CHEST_NEW,ok:nd&&rv&&pr>=2&&ls>=1,opened:+r.chest||0};
+  if(kd.nl&&k>=NL2_FROM){o.nl2=1;o.ng=pl.filter(e=>e.type==='ng').length;o.nh=pl.filter(e=>e.type==='nh').length;o.busy=!!r.busy;
+    o.buoi=nd&&rv&&o.ng>=1&&o.nh>=1;o.ok=o.buoi&&pr>=1}   /* 🧑 người lớn: buổi học = từ mới + ôn tập + ngữ pháp + nghe; rương = buổi học + 1 bài Luyện thêm (khớp thidua.js) */
+  return o}
 function renderChest(kd){const box=$('chestCard');if(!box)return;if(PORTAL_PARENT()){box.classList.add('hide');return}box.classList.remove('hide');
   const st=chestState(kd),CHEST_NEW=st.need,it=(ok,t)=>`<span class="${ok?'ok':''}">${ok?'✅':'⬜'} ${t}</span>`;
+  if(st.nl2){const D4=[st.nw>=CHEST_NEW,st.rv,st.ng>=1,st.nh>=1,st.pr>=1],left=D4.filter(x=>!x).length;   /* 🧑 người lớn */
+    const items=[it(D4[0],st.part?`${CHEST_NEW} từ mới (còn bước kiểm tra)`:`${CHEST_NEW} từ mới (${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW})`),it(D4[1],'Ôn tập'),it(D4[2],'1 bài ngữ pháp'),it(D4[3],'1 bài nghe'),it(D4[4],'1 bài Luyện thêm 50 câu')];
+    [[D4[0],st.part?'Còn bước kiểm tra':`${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW} từ`],[D4[1],''],[D4[4],'Học thêm'],[st.ls>=1,'Tự chọn']].forEach(([ok,t],i)=>{
+      const a=$('st'+(i+1)),b=$('ss'+(i+1));if(!a)return;a.classList.toggle('ok',!!ok);a.textContent=ok?'✓':(i<2?String(i+1):'+');b.textContent=ok?'Xong':t;b.classList.toggle('ok',!!ok)});
+    box.className='card chestcard '+(st.opened?'open':st.ok?'ready':'');
+    box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">xong buổi học và 1 bài Luyện thêm để mở, </span>được 5–10 🪙 xu</span><div class="chL">${items.join('')}</div></div>
+      <button class="btn" id="chestGo" ${st.opened||!st.ok?'disabled':''}>${st.opened?`Đã mở: +${chXu(kd)} 🪙`:st.ok?'🎁 Mở rương!':`Còn ${left} việc`}</button>`;
+    $('chestGo').onclick=()=>openChest(kd);try{renderNext(kd)}catch(e){}return}
   const items=[it(st.nw>=CHEST_NEW,st.part?`${CHEST_NEW} từ mới (còn bước kiểm tra)`:`${CHEST_NEW} từ mới (${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW})`),it(st.rv,'Ôn tập'),it(st.pr>=2,`2 bài luyện thêm (${Math.min(st.pr,2)}/2)`),it(st.ls>=1,`1 bài luyện nghe (${Math.min(st.ls,1)}/1)`)];
   const left=[st.nw>=CHEST_NEW,st.rv,st.pr>=2,st.ls>=1].filter(x=>!x).length;
   [[st.nw>=CHEST_NEW,st.part?'Còn bước kiểm tra':`${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW} từ`],[st.rv,''],[st.pr>=2,`${Math.min(st.pr,2)}/2 bài`],[st.ls>=1,`${Math.min(st.ls,1)}/1 bài`]].forEach(([ok,t],i)=>{
@@ -2688,7 +2783,8 @@ function renderChest(kd){const box=$('chestCard');if(!box)return;if(PORTAL_PAREN
   $('chestGo').onclick=()=>openChest(kd);try{renderNext(kd)}catch(e){}}
 /* thẻ "Việc tiếp theo" (màn gọn, bố mẹ chọn 08/12/2026): việc đầu tiên chưa xong trong 4 việc của rương báu; bấm là vào đúng bài */
 function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').classList.contains('cmp');box.classList.toggle('hide',!on);if(!on)return;
-  const st=chestState(kd),done=[st.nw>=st.need,st.rv,st.pr>=2,st.ls>=1],nd=done.filter(Boolean).length,lv=lsLevel(kd),rs=$('pResume');
+  const st0=chestState(kd);if(st0.nl2)return renderNextNL(kd,st0,box);
+  const st=st0,done=[st.nw>=st.need,st.rv,st.pr>=2,st.ls>=1],nd=done.filter(Boolean).length,lv=lsLevel(kd),rs=$('pResume');
   const rsOn=rs&&!rs.classList.contains('hide');
   const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp'},
     {c:'rev',t:'🔁 Ôn tập',s:'Ôn lại những từ đến hạn hôm nay',b:'rGo',g:'▶ Học tiếp'},
@@ -2703,6 +2799,23 @@ function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').
   box.className='nxcard hn c-'+h.c; // khung chung "Hôm nay" (index.html HN_CSS), màu theo việc
   box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
   if(h.g)$('nxGo').onclick=h.f}
+/* 🧑 người lớn: thẻ Hôm nay theo buổi học 4 việc (Hôm nay bận: 2 việc), rồi Luyện thêm để mở rương */
+function renderNextNL(kd,st,box){const bz=st.busy&&!st.buoi,rs=$('pResume'),rsOn=rs&&!rs.classList.contains('hide');
+  const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp',d:st.nw>=st.need},
+    {c:'rev',t:'🔁 Ôn tập',s:'Ôn lại những từ đến hạn hôm nay',b:'rGo',g:'▶ Học tiếp',d:st.rv},
+    {c:'prac',t:'📗 Ngữ pháp',s:'Đọc giải thích ngắn rồi làm khoảng 10 câu',b:'nlGGo',g:'▶ Học tiếp',d:st.ng>=1},
+    {c:'ls',t:'👂 Nghe hiểu',s:'Nghe hội thoại hoặc bài nói rồi trả lời câu hỏi',b:'nlHGo',g:'▶ Học tiếp',d:st.nh>=1}];
+  const need=bz?T.slice(0,2):T,nd=need.filter(x=>x.d).length,ok=x=>{const b=$(x.b);return b&&!b.disabled};let h;
+  const x=need.find(x=>!x.d&&ok(x));
+  if(x)h={c:x.c,k:`Hôm nay · việc ${nd+1}/${need.length}${bz?' · ngày bận':''}`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()};
+  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả buổi học!',t:'🎁 Mở rương báu',s:'Được 5–10 🪙 xu',g:'🎁 Mở rương!',f:()=>openChest(kd)};
+  else if(nd>=need.length&&st.buoi&&!st.opened)h={c:'prac',k:'Hôm nay · xong buổi học! (+15 🪙)',t:'🎯 Luyện thêm 50 câu để mở rương',s:'Học thêm 1 bài: +10 🪙, rồi mở rương 5–10 🪙',b:'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Luyện thêm',f:()=>$(rsOn?'pResume':'pGo').click()};
+  else if(nd>=need.length)h={c:'done',k:bz?'Hôm nay bận · đã giữ chuỗi (+8 🪙)':'Hôm nay · bạn giỏi lắm!',t:bz?'👍 Xong phần ngày bận':'🎉 Xong hết việc hôm nay',s:bz?'Còn thời gian thì học thêm ngữ pháp và nghe để thành buổi học đủ (+15 🪙)':'Muốn nhớ chắc hơn thì học thêm một bài nhé',g:bz?'📗 Học ngữ pháp':'🎯 Luyện thêm',f:()=>$(bz?'nlGGo':'pGo').click()};
+  else{const y=need.find(y=>!y.d);h={c:y.c,k:`Hôm nay · việc ${nd+1}/${need.length}`,t:y.t,s:y.s}}
+  box.className='nxcard hn c-'+h.c;
+  box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo">${h.g}</button>`:'');
+  if(h.g)$('nxGo').onclick=h.f}
+function nlTitle(id){const x=NLH&&(NLH.gram.find(g=>g.id===id)||NLH.nghe.find(g=>g.id===id));return x?x.t:id}
 $('hmInfo').onclick=()=>{const o=$('home').classList.toggle('xo');$('hmInfo').textContent=o?'ⓘ Ẩn giải thích':'ⓘ Cách nhận quà'};
 $('hmHist').onclick=()=>$('pHist').click();
 function chXu(kd){try{return window.THIDUA&&THIDUA.chestXu?THIDUA.chestXu(kd.id,today()):0}catch(e){return 0}}
@@ -2897,6 +3010,7 @@ function nlEl(){let el=$('nlt');if(!el){el=document.createElement('section');el.
 function nlOpen(){nlEl();show('nlt');nlRender()}
 function nlBtns(arr){return arr.map(([k,ic,t,s])=>`<button class="nl-opt" data-k="${k}"><span class="ic">${ic}</span><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join('')}
 function nlRender(){
+  if(NLV&&(NLV.mode==='gram'||NLV.mode==='nghe'||NLV.mode==='list'))return;   /* 🧑 đang ở bài ngữ pháp / bài nghe */
   const kd=kid(),el=nlEl(),o=nlOf(kd);
   if(NLV&&NLV.mode==='filter')return nlFilterRender();
   if(o.res&&!o.st)return nlResult();
@@ -2936,7 +3050,7 @@ function nlResult(){
   const kd=kid(),el=nlEl(),o=nlOf(kd),r=o.res,G=NL_GOALS.find(g=>g[0]===(o.goal||r.goal))||NL_GOALS[0],fl=nlFilterLeft(kd).length;
   const bars=r.P.map((p,i)=>`<div class="nl-bb" title="Nhóm ${i+1}"><i style="height:${Math.max(4,p*100)}%;background:${p>=0.9?'#16A34A':p>=0.5?'#F59E0B':'#94A3B8'}"></i><small>${i+1}</small></div>`).join('');
   el.innerHTML=`<div class="nl-card"><div class="nl-big">🏅</div><h2>Kết quả của ${esc(kd.name)}</h2>
-    <div class="nl-res"><div><b>~${r.est.toLocaleString('vi-VN')}</b><small>từ bạn đã biết (trong ${kd.words.length.toLocaleString('vi-VN')} từ của chương trình)</small></div><div><b>${r.voc}</b><small>bậc từ vựng</small></div><div><b>${r.gram}</b><small>bậc ngữ pháp</small></div></div>
+    <div class="nl-res"><div><b>~${r.est.toLocaleString('vi-VN')}</b><small>từ bạn đã biết (trong ${nlCN(kd).toLocaleString('vi-VN')} từ của kho chung)</small></div><div><b>${r.voc}</b><small>bậc từ vựng</small></div><div><b>${r.gram}</b><small>bậc ngữ pháp</small></div></div>
     <div class="nl-bars">${bars}</div><div class="nl-sub" style="text-align:center">10 nhóm từ, dễ → khó · <span style="color:#16A34A">■</span> đã biết · <span style="color:#F59E0B">■</span> lọc nhanh · <span style="color:#94A3B8">■</span> học dần</div>
     <ul class="nl-ul"><li>✅ <b>${r.k.toLocaleString('vi-VN')} từ</b> đã đánh dấu là biết: chỉ thỉnh thoảng hiện lại trong bài ôn để giữ trí nhớ.</li>
       ${fl?`<li>⚡ <b>${fl.toLocaleString('vi-VN')} từ</b> có thể bạn đã biết: dùng <b>Lọc nhanh</b> (bấm Biết / Chưa biết, khoảng 10 từ mỗi 30 giây).</li>`:''}
@@ -2978,6 +3092,206 @@ function renderNlCard(kd){let c=$('nlCard');if(!kd.nl||PORTAL_PARENT()){if(c)c.r
   $('nlcR').onclick=()=>{NLV=null;nlEl();show('nlt');nlResult()};
   $('nlcT').onclick=()=>{if(!can)return;nlSet(kd,x=>{delete x.res;delete x.st});NLV=null;nlOpen()};
 }
+
+/* ===== 🧑 NGƯỜI LỚN ĐỢT 2–3 (12/12/2026, bố mẹ cho làm toàn diện): gói từ theo mục tiêu, 📗 Ngữ pháp, 👂 Nghe hiểu, 😮‍💨 Hôm nay bận =====
+   Nội dung ở nl-hoc.json: gram = 100 bài (60 bài chung A1–C1 + 40 bài theo mục tiêu), nghe = 60 bài (20 chung + 10 mỗi mục tiêu).
+   Gói từ theo mục tiêu nằm cuối words-nl.json (nhóm 11), danh sách số thứ tự trong packs.{gt,cv,ie,to}; mỗi ngày khoảng 3/10 từ mới lấy từ gói của mục tiêu.
+   Tiến độ lưu trong vocab_nl_v1[người]: gd (bài ngữ pháp), hd (bài nghe), hl (bậc nghe 1–5), hs (điểm 5 bài nghe gần nhất).
+   Mỗi bài làm xong ghi vào nhật ký luyện (vocab_practice_log_v1) type 'ng' / 'nh' để Thi đua tính buổi học, học thêm, rương. */
+let NLH=null,NLH_P=null;
+function nlhLoad(){if(NLH)return Promise.resolve(NLH);if(!NLH_P)NLH_P=fetch('nl-hoc.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>(NLH=j)).catch(e=>{NLH_P=null;throw e});return NLH_P}
+function nlGoal(kd){return nlOf(kd).goal||'gt'}
+function nlCN(kd){return (NLRAW&&NLRAW.cuts&&NLRAW.cuts[NLRAW.cuts.length-1])||kd.words.length}   // số từ kho chung (3.434)
+function nlPack(kd){const P=NLRAW&&NLRAW.packs;return (P&&P[nlGoal(kd)])||[]}
+function nlTotal(kd){return nlCN(kd)+nlPack(kd).length}
+const NL_PACK_SHARE=0.3;   // phần từ mới lấy từ gói theo mục tiêu
+function nlNextNew(kd,per){const L=learned(kd),srs=srsOf(kd),cN=nlCN(kd),out=[],pk=[];
+  for(const n of nlPack(kd)){if(pk.length>=per)break;if(!srs[n]&&kd.words[n-1])pk.push(kd.words[n-1])}
+  const com=[];for(let i=L;i<cN&&com.length<per;i++){const w=kd.words[i];if(!srs[w.n])com.push(w)}
+  let q=Math.min(pk.length,com.length<per?per-com.length:Math.max(1,Math.round(per*NL_PACK_SHARE)));if(!pk.length)q=0;
+  const a=com.slice(0,per-q),b=pk.slice(0,per-a.length);let i=0,j=0;   // chen đều từ gói vào giữa
+  while(out.length<a.length+b.length){if(j<b.length&&(i>=a.length||(out.length+1)%3===0))out.push(b[j++]);else out.push(a[i++])}
+  return out}
+function nlGM(kd){const r=nlOf(kd).res;return new Set((r&&r.gk)||[])}   // chủ điểm làm đúng trong bài kiểm tra → "đã nắm"
+function nlGSeq(kd){if(!NLH)return [];const g=nlGoal(kd),out=[];
+  for(let lv=1;lv<=5;lv++){const C=NLH.gram.filter(x=>!x.goal&&x.lv===lv),T=NLH.gram.filter(x=>x.goal===g&&x.lv===lv);let j=0;
+    C.forEach((x,i)=>{out.push(x);if(i%2===1&&j<T.length)out.push(T[j++])});while(j<T.length)out.push(T[j++])}
+  return out}
+function nlGDone(kd,id){return (nlOf(kd).gd||{})[id]}
+function nlGNext(kd){const S=nlGSeq(kd),r=nlOf(kd).res||{},gl=Math.max(1,r.gl||1),M=nlGM(kd);
+  return S.find(x=>!nlGDone(kd,x.id)&&!(x.tp&&M.has(x.tp))&&(x.goal||x.lv>=gl))||S.find(x=>!nlGDone(kd,x.id))||S.slice().sort((a,b)=>(nlGDone(kd,a.id).b||0)-(nlGDone(kd,b.id).b||0))[0]}
+function nlHLv(kd){const o=nlOf(kd);if(o.hl)return o.hl;const r=o.res||{};return Math.max(1,Math.min(5,Math.ceil((r.top||2)/2)))}
+function nlHSeq(kd){if(!NLH)return [];const g=nlGoal(kd);return NLH.nghe.filter(x=>!x.goal||x.goal===g).sort((a,b)=>a.lv-b.lv||(a.goal?0:1)-(b.goal?0:1))}
+function nlHNext(kd){const S=nlHSeq(kd),lv=nlHLv(kd),hd=nlOf(kd).hd||{};
+  for(const d of [0,1,-1,2,-2,3,-3,4,-4]){const x=S.find(x=>x.lv===lv+d&&!hd[x.id]);if(x)return x}
+  return S.slice().sort((a,b)=>(hd[a.id].b||0)-(hd[b.id].b||0)||Math.abs(a.lv-lv)-Math.abs(b.lv-lv))[0]}
+const NL_LVN=['','A1 · Dễ','A2 · Dễ','B1 · Vừa','B2 · Khó','C1 · Khó'];
+function nlTodayN(kd,type){const t=today();return plogOf(kd).filter(e=>e&&e.type===type&&e.total>0&&e.done>=e.total&&ymd(new Date(e.t))===t).length}
+function nl2On(){return today()>=NL2_FROM}
+const NL2_FROM='2026-12-13';
+
+/* ---------- màn chính: 2 phần Ngữ pháp, Nghe hiểu + nút Hôm nay bận ---------- */
+function renderNl2(kd){let box=$('nl2Parts');
+  if(!kd.nl||PORTAL_PARENT()){if(box)box.remove();return}
+  if(!box){document.querySelector('#home .parts').insertAdjacentHTML('afterend','<div class="parts nl2p" id="nl2Parts"></div>');box=$('nl2Parts')}
+  if(!NLH){box.innerHTML='<div class="part" style="min-height:0"><div class="sub">Đang tải bài ngữ pháp và bài nghe…</div></div>';nlhLoad().then(()=>{if(kid()===kd)renderHome()}).catch(()=>{box.innerHTML='<div class="part" style="min-height:0"><div class="sub">Chưa tải được bài ngữ pháp và bài nghe. Kiểm tra mạng rồi mở lại.</div></div>'});return}
+  const g=nlGNext(kd),h=nlHNext(kd),gn=nlTodayN(kd,'ng'),hn=nlTodayN(kd,'nh'),r=recToday(kd),busy=!!r.busy,M=nlGM(kd),gd=nlOf(kd).gd||{},hd=nlOf(kd).hd||{};
+  const gAll=nlGSeq(kd),gDone=gAll.filter(x=>gd[x.id]).length,hAll=nlHSeq(kd),hDone=hAll.filter(x=>hd[x.id]).length;
+  const st=(ok,i,t)=>`<span class="stp ${ok?'ok':''}">${ok?'✓':i}</span>`;
+  box.innerHTML=`<div class="part nlg"><h2>${st(gn>0,3)}📗 Ngữ pháp <span class="sst ${gn?'ok':''}">${gn?'Xong'+(gn>1?' '+gn+' bài':''):''}</span><button class="nlpick" id="nlGList">📚 Bài khác</button></h2>
+      <div class="xd"><div class="num" style="font-size:1.25rem">${esc(g?g.t:'')}</div><div class="sub">${g?(NL_GCEFR[g.lv-1]+(g.goal?' · bài theo mục tiêu':'')+(g.tp&&M.has(g.tp)?' · đã nắm qua bài kiểm tra':'')):''} · đã học ${gDone}/${gAll.length} bài</div></div>
+      <button class="go" id="nlGGo">${gn?'📗 Học thêm 1 bài ngữ pháp':'▶ Học bài này'}</button></div>
+    <div class="part nlh"><h2>${st(hn>0,4)}👂 Nghe hiểu <span class="sst ${hn?'ok':''}">${hn?'Xong'+(hn>1?' '+hn+' bài':''):''}</span><button class="nlpick" id="nlHList">🎧 Bài khác</button></h2>
+      <div class="xd"><div class="num" style="font-size:1.25rem">${esc(h?h.t:'')}</div><div class="sub">${h?esc(h.vi)+' · '+NL_LVN[h.lv]:''} · đã nghe ${hDone}/${hAll.length} bài</div></div>
+      <button class="go" id="nlHGo">${hn?'👂 Nghe thêm 1 bài':'▶ Nghe bài này'}</button></div>`
+    +(nl2On()&&!(gn&&hn)?`<div class="nlbz">${busy?'😮‍💨 Hôm nay bận: chỉ cần ôn tập và 5 từ mới (+8 🪙, giữ chuỗi). Làm thêm ngữ pháp và nghe thì thành buổi học đủ (+15 🪙).':'<button class="nl-link" id="nlBusy">😮‍💨 Hôm nay bận? Chỉ ôn tập và 5 từ mới (+8 🪙, vẫn giữ chuỗi)</button>'}</div>`:'');
+  $('nlGGo').onclick=()=>nlGStart(g);$('nlHGo').onclick=()=>nlHStart(h);$('nlGList').onclick=()=>nlList('g');$('nlHList').onclick=()=>nlList('h');
+  if($('nlBusy'))$('nlBusy').onclick=()=>{if(!confirm('Hôm nay chỉ ôn tập và học 5 từ mới?'))return;updRec(kd,x=>{x.busy=1});renderHome();toast('Đã chọn Hôm nay bận. Ôn tập và 5 từ mới là xong!')}}
+
+/* ---------- danh sách bài ---------- */
+function nlList(k){const kd=kid(),el=nlEl();NLV={mode:'list',k};show('nlt');
+  const S=k==='g'?nlGSeq(kd):nlHSeq(kd),P=(k==='g'?nlOf(kd).gd:nlOf(kd).hd)||{},M=nlGM(kd);let lv=0,h='';
+  S.forEach(x=>{if(x.lv!==lv){lv=x.lv;h+=`<div class="nl-lvh">${k==='g'?NL_GCEFR[lv-1]:NL_LVN[lv]}</div>`}const p=P[x.id];
+    h+=`<button class="nl-li" data-id="${x.id}"><span class="ic">${p?(p.b>=90?'🌟':'✅'):(k==='g'&&x.tp&&M.has(x.tp)?'☑️':(x.goal?'🎯':'○'))}</span><span><b>${esc(x.t)}</b><small>${k==='g'?(x.goal?'Theo mục tiêu':'Bài chung'):esc(x.vi)}${p?' · tốt nhất '+p.b+'%':''}</small></span></button>`});
+  el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button><h2>${k==='g'?'📚 Các bài ngữ pháp':'🎧 Các bài nghe'}</h2>
+    <p class="nl-sub">✅ đã làm · 🌟 đúng từ 90% · 🎯 bài theo mục tiêu của bạn${k==='g'?' · ☑️ đã nắm qua bài kiểm tra':''}</p><div class="nl-list">${h}</div></div>`;
+  $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-li').forEach(b=>b.onclick=()=>{const x=S.find(y=>y.id===b.dataset.id);if(k==='g')nlGStart(x);else nlHStart(x)})}
+function nlBackHome(){try{if(window.GIONG)GIONG.stop();else if(synth)synth.cancel()}catch(e){}NLV=null;show('home');renderHome()}
+
+/* ---------- chấm chữ gõ ---------- */
+function nlNorm(s){return String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"()]/g,' ').replace(/\s+/g,' ').trim()}
+function nlWords(s){return nlNorm(s).split(' ').filter(Boolean)}
+
+/* ---------- 📗 bài ngữ pháp ---------- */
+let NG=null;   // {L, items, i, ok, first, done}
+function nlGItems(L){const it=L.q.map(q=>({q}));
+  L.ex.filter(e=>{const n=nlWords(e[0]).length;return n>=4&&n<=10}).slice(0,2).forEach(e=>it.push({q:['o',e[0],e[1]]}));
+  const c=it.filter(x=>x.q[0]==='c'),o=it.filter(x=>x.q[0]!=='c');   // xen kẽ: câu chọn đáp án rải đều giữa các dạng khác
+  const out=[];let i=0,j=0;const O=shuffle(o);while(i<c.length||j<O.length){if(i<c.length)out.push(c[i++]);if(j<O.length)out.push(O[j++])}
+  return out}
+function nlGStart(L){if(!L)return;const kd=kid();NLV={mode:'gram'};const el=nlEl();show('nlt');const P=(nlOf(kd).gd||{})[L.id],M=nlGM(kd);
+  NG={L,items:nlGItems(L),i:0,ok:0,t0:Date.now(),wrong:[]};
+  el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button>
+    <div class="nl-tags"><span>📗 Ngữ pháp · ${NL_GCEFR[L.lv-1]}</span>${L.goal?'<span>🎯 Theo mục tiêu</span>':''}${P?`<span>✅ Đã làm · tốt nhất ${P.b}%</span>`:''}${L.tp&&M.has(L.tp)?'<span>☑️ Đã nắm qua bài kiểm tra</span>':''}</div>
+    <h2>${esc(L.t)}</h2><ul class="nl-ul">${L.vi.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>
+    <div class="nl-exs">${L.ex.map((e,i)=>`<div class="nl-ex"><button class="nl-say sm" data-i="${i}" aria-label="Nghe">🔊</button><div><b>${esc(e[0])}</b><small>${esc(e[1])}</small></div></div>`).join('')}</div>
+    <button class="nl-go" id="nlGq">✍️ Làm bài tập · ${NG.items.length} câu</button></div>`;
+  $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-ex .nl-say').forEach(b=>b.onclick=()=>speak(L.ex[+b.dataset.i][0],{btn:b}));
+  $('nlGq').onclick=()=>{NG.t0=Date.now();nlGQ()}}
+const NL_GT={c:'Chọn đáp án đúng',r:'Chọn câu có nghĩa giống câu đã cho',e:'Chạm vào phần bị sai',f:'Điền dạng đúng của từ',o:'Sắp xếp thành câu đúng'};
+function nlGQ(){const el=nlEl(),it=NG.items[NG.i],q=it.q,n=NG.items.length;NG.lock=false;
+  let body='';
+  if(q[0]==='c'){it.o=it.o||shuffle(q[2].map((x,i)=>i));body=`<div class="nl-sent">${esc(q[1]).replace('___','<span class="gap">_____</span>')}</div><div class="nl-ans">${it.o.map(i=>`<button class="nl-a" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div>`}
+  else if(q[0]==='r'){it.o=it.o||shuffle(q[2].map((x,i)=>i));body=`<div class="nl-sent" style="font-size:22px">“${esc(q[1])}”</div><div class="nl-ans one">${it.o.map(i=>`<button class="nl-a" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div>`}
+  else if(q[0]==='e'){let k=0;const h=esc(q[1]).replace(/\{([^}]*)\}/g,(m,t)=>`<button class="nl-seg" data-i="${k++}">${t}</button>`);body=`<div class="nl-sent nl-es">${h}</div>`}
+  else if(q[0]==='f'){body=`<div class="nl-sent">${esc(q[1]).replace('___','<span class="gap">_____</span>')}</div><input class="nl-in" id="nlIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu trả lời"><button class="nl-go" id="nlChk">Kiểm tra</button>`}
+  else if(q[0]==='o'){it.w=it.w||(()=>{const W=q[1].replace(/[.?!]$/,'').split(/\s+/);let s;let t=0;do{s=shuffle(W);t++}while(s.join(' ')===W.join(' ')&&t<8);return s})();it.pick=[];
+    body=`<div class="nl-qk">${esc(q[2])}</div><div class="nl-ord" id="nlOrd"></div><div class="nl-chips" id="nlChips"></div><button class="nl-go" id="nlChk">Kiểm tra</button>`}
+  el.innerHTML=`<div class="nl-card"><div class="nl-top"><button class="nl-link" id="nlHome" style="margin:0;padding:4px 0;min-height:0">← Thoát</button><span class="nl-tag">📗 ${esc(NG.L.t)}</span><span>Câu ${NG.i+1}/${n}</span></div>
+    <div class="nl-bar"><i style="width:${NG.i/n*100}%"></i></div><div class="nl-qk"><b>${NL_GT[q[0]]}</b></div>${body}<div id="nlFb"></div></div>`;
+  $('nlHome').onclick=()=>{if(NG.i>0&&!confirm('Thoát bài này? Bài làm dở sẽ không được tính.'))return;nlBackHome()};
+  if(q[0]==='c'||q[0]==='r')el.querySelectorAll('.nl-a').forEach(b=>b.onclick=()=>{if(NG.lock)return;const ok=+b.dataset.i===q[3];b.classList.add(ok?'ok':'bad');if(!ok)el.querySelector(`.nl-a[data-i="${q[3]}"]`).classList.add('ok');
+    nlGAns(ok,q[0]==='c'?q[1].replace('___',q[2][q[3]]):q[2][q[3]])});
+  if(q[0]==='e')el.querySelectorAll('.nl-seg').forEach(b=>b.onclick=()=>{if(NG.lock)return;const ok=+b.dataset.i===q[2];b.classList.add(ok?'ok':'bad');if(!ok)el.querySelector(`.nl-seg[data-i="${q[2]}"]`).classList.add('ok');nlGAns(ok,null,'Sửa: '+q[3])});
+  if(q[0]==='f'){const inp=$('nlIn');setTimeout(()=>{try{inp.focus()}catch(e){}},50);const go=()=>{if(NG.lock)return;const v=nlNorm(inp.value);if(!v){inp.focus();return}const ok=q[2].some(a=>nlNorm(a)===v);inp.classList.add(ok?'ok':'bad');inp.disabled=true;
+      nlGAns(ok,q[1].replace('___',q[2][0]),ok?'':'Đáp án: '+q[2].join(' / '))};$('nlChk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+  if(q[0]==='o'){const draw=()=>{$('nlOrd').innerHTML=it.pick.map((k,j)=>`<button class="nl-chip on" data-j="${j}">${esc(it.w[k])}</button>`).join('')||'<span class="nl-ph">Chạm các từ bên dưới theo đúng thứ tự</span>';
+      $('nlChips').innerHTML=it.w.map((w,k)=>`<button class="nl-chip" data-k="${k}" ${it.pick.includes(k)?'disabled':''}>${esc(w)}</button>`).join('');
+      $('nlOrd').querySelectorAll('.nl-chip').forEach(b=>b.onclick=()=>{if(NG.lock)return;it.pick.splice(+b.dataset.j,1);draw()});
+      $('nlChips').querySelectorAll('.nl-chip').forEach(b=>b.onclick=()=>{if(NG.lock)return;it.pick.push(+b.dataset.k);draw()})};draw();
+    $('nlChk').onclick=()=>{if(NG.lock)return;if(it.pick.length<it.w.length){toast('Hãy xếp hết các từ');return}const ok=nlNorm(it.pick.map(k=>it.w[k]).join(' '))===nlNorm(q[1]);nlGAns(ok,q[1],ok?'':'Câu đúng: '+q[1])}}}
+function nlGAns(ok,say,note){NG.lock=true;if(ok)NG.ok++;else NG.wrong.push(NG.i);const last=NG.i>=NG.items.length-1;
+  $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${note?`<div>${esc(note)}</div>`:''}</div><button class="nl-go" id="nlNext">${last?'Xem kết quả':'Câu tiếp ▶'}</button>`;
+  if(say)speak(say);const c=$('nlChk');if(c)c.remove();$('nlNext').onclick=()=>{NG.i++;if(NG.i>=NG.items.length)nlGEnd();else nlGQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+function nlLog(kd,type,src,total,score,t0){const e={t:t0,dur:Math.round((Date.now()-t0)/1000),type,src,total,done:total,score};
+  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=l.slice(0,300);store.set('vocab_practice_log_v1',a)}
+function nlStar(kd,pct,label){if(pct<90)return 0;return addStars(kd,pct>=100?2:1,label)}   // bài làm tốt (đúng từ 90%): ghi sổ để tính xu như các bé
+function nlGEnd(){const kd=kid(),L=NG.L,n=NG.items.length,pct=Math.round(NG.ok/n*100);
+  nlLog(kd,'ng',L.id,n,NG.ok,NG.t0);nlStar(kd,pct,`📗 Ngữ pháp đúng ${NG.ok}/${n}`);
+  nlSet(kd,o=>{o.gd=o.gd||{};const p=o.gd[L.id]||{n:0,b:0};p.n++;p.b=Math.max(p.b,pct);p.d=today();o.gd[L.id]=p});
+  const nx=nlGNext(kd),el=nlEl();
+  el.innerHTML=`<div class="nl-card nl-mid"><div class="nl-big">${pct>=90?'🌟':pct>=70?'👍':'💪'}</div><h2>${pct>=90?'Xuất sắc!':pct>=70?'Làm tốt lắm!':'Cố lên, làm lại sẽ nhớ hơn!'}</h2>
+    <p class="nl-sub">📗 ${esc(L.t)} · đúng <b>${NG.ok}/${n}</b> câu (${pct}%)${pct>=90?' · bài làm tốt 🪙':''}</p>
+    ${NG.wrong.length?`<div class="nl-hc" style="text-align:left"><b>Xem lại:</b><ul class="nl-ul">${NG.wrong.map(i=>{const q=NG.items[i].q;return `<li>${esc(q[0]==='c'?q[1].replace('___',q[2][q[3]]):q[0]==='r'?q[2][q[3]]:q[0]==='e'?q[1].replace(/[{}]/g,'')+' → '+q[3]:q[0]==='f'?q[1].replace('___',q[2][0]):q[1])}</li>`}).join('')}</ul></div>`:''}
+    <button class="nl-go" id="nlHome">🏠 Về trang học</button>${nx&&nx.id!==L.id?`<button class="nl-go alt" id="nlNx">▶ Bài tiếp: ${esc(nx.t)}</button>`:''}<button class="nl-link" id="nlAgain">↻ Làm lại bài này</button></div>`;
+  if(pct>=90)try{confetti()}catch(e){}
+  $('nlHome').onclick=nlBackHome;if($('nlNx'))$('nlNx').onclick=()=>nlGStart(nx);$('nlAgain').onclick=()=>nlGStart(L)}
+
+/* ---------- 👂 bài nghe ---------- */
+let NH=null;   // {L, items, i, ok, played}
+const NL_STOP=new Set('the a an and or but to of in on at for with is are was were be been it this that you i we they he she my your our their me him her them do does did not no yes so as by from have has had will would can could should there here what when where who how which about just than then very really well too also all some any more most much many only'.split(' '));
+function nlHItems(L){const it=L.q.map(q=>({q}));const lines=L.l.map(x=>x[1]);
+  const pool=[];lines.forEach((s,li)=>s.split(/\s+/).forEach(w=>{const c=w.replace(/[^A-Za-z'-]/g,'');if(c.length>=4&&!NL_STOP.has(c.toLowerCase())&&!/^[A-Z]/.test(c))pool.push([c,li])}));
+  const uniq=[...new Map(pool.map(p=>[p[0].toLowerCase(),p])).values()];
+  if(uniq.length>=4){const [w,li]=uniq[Math.floor(Math.random()*uniq.length)];const ds=shuffle(uniq.filter(p=>p[0].toLowerCase()!==w.toLowerCase())).slice(0,3).map(p=>p[0]);
+    it.push({q:['g',li,w,shuffle([w,...ds])]})}   // nghe câu, điền từ còn thiếu
+  if(uniq.length>=4){const [w]=uniq[Math.floor(Math.random()*uniq.length)];const ds=shuffle(uniq.filter(p=>p[0].toLowerCase()!==w.toLowerCase()).sort((a,b)=>Math.abs(a[0].length-w.length)-Math.abs(b[0].length-w.length)).slice(0,6)).slice(0,3).map(p=>p[0]);
+    it.push({q:['w',w,shuffle([w,...ds])]})}   // nghe một từ, chọn từ đúng
+  const short=L.l.map((x,i)=>[x[1],i]).filter(([s])=>{const n=nlWords(s).length;return n>=3&&n<=(L.lv<=2?7:10)});
+  if(short.length){const [s,li]=short[Math.floor(Math.random()*short.length)];it.push({q:['d',li,s]})}   // chép chính tả
+  return it}
+function nlVoices(){const V0=(typeof V!=='undefined'&&V.voices)||[];if(!V0.length)return [];const pref=V0.find(v=>v.name===($('voicePick')&&$('voicePick').value||V.voiceName))||V0[0];
+  const rest=V0.filter(v=>v!==pref),diff=rest.find(v=>v.lang!==pref.lang)||rest[0];return [pref,diff||pref,rest[1]||pref]}
+function nlSpkIdx(L,sp){const S=[...new Set(L.l.map(x=>x[0]))];return Math.max(0,S.indexOf(sp))%3}
+let NLPLAY=0;
+function nlPlayLines(L,idx,o={}){const my=++NLPLAY,vs=nlVoices(),rate=(o.slow?0.75:(L.lv<=2?0.9:1))*((typeof V!=='undefined'&&V.rate)||0.85)/0.85;const btn=o.btn;if(btn)btn.classList.add('playing');
+  const end=()=>{if(btn)btn.classList.remove('playing');if(o.onend)o.onend()};let k=0;
+  const next=()=>{if(my!==NLPLAY)return;if(k>=idx.length){end();return}const ln=L.l[idx[k++]],v=vs[nlSpkIdx(L,ln[0])]||null;
+    if(window.GIONG)GIONG.say([[ln[1],'en']],{voice:v?{en:v}:null,rate:{en:Math.max(.5,Math.min(1.4,rate))},onend:()=>{if(my===NLPLAY)setTimeout(next,idx.length>1?350:0)}});
+    else{speak(ln[1]);setTimeout(next,1500+ln[1].length*70)}};
+  next();return my}
+function nlStopPlay(){NLPLAY++;try{if(window.GIONG)GIONG.stop();else if(synth)synth.cancel()}catch(e){}}
+function nlHStart(L){if(!L)return;const kd=kid();nlStopPlay();NLV={mode:'nghe'};const el=nlEl();show('nlt');const P=(nlOf(kd).hd||{})[L.id];
+  NH={L,items:nlHItems(L),i:0,ok:0,t0:Date.now(),played:0,wrong:[]};const all=L.l.map((x,i)=>i);
+  el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button>
+    <div class="nl-tags"><span>👂 Nghe hiểu · ${NL_LVN[L.lv]}</span>${L.goal?'<span>🎯 Theo mục tiêu</span>':''}${P?`<span>✅ Đã nghe · tốt nhất ${P.b}%</span>`:''}</div>
+    <h2>${esc(L.t)}</h2><p class="nl-sub">${esc(L.vi)} · ${L.k==='dlg'?'hội thoại':L.k==='ann'?'thông báo':L.k==='msg'?'lời nhắn':'bài nói'} ${L.l.length} câu. Nghe kỹ 1–2 lần rồi trả lời ${NH.items.length} câu hỏi.</p>
+    <div class="nl-play"><button class="nl-go" id="nlP1">▶ Nghe</button><button class="nl-go alt" id="nlP2">🐢 Nghe chậm</button></div>
+    <button class="nl-link" id="nlTr">📄 Xem lời (nên nghe trước đã)</button><div id="nlTrB" class="hide"></div>
+    <button class="nl-go" id="nlHq" disabled>✍️ Trả lời câu hỏi</button></div>`;
+  const played=()=>{NH.played++;$('nlHq').disabled=false};
+  $('nlHome').onclick=nlBackHome;$('nlP1').onclick=e=>{nlStopPlay();nlPlayLines(L,all,{btn:e.currentTarget,onend:played});setTimeout(played,3000)};
+  $('nlP2').onclick=e=>{nlStopPlay();nlPlayLines(L,all,{slow:true,btn:e.currentTarget,onend:played});setTimeout(played,3000)};
+  $('nlTr').onclick=()=>{const b=$('nlTrB');b.classList.toggle('hide');b.innerHTML=nlTrHtml(L);nlTrBind(L,b)};
+  $('nlHq').onclick=()=>{nlStopPlay();NH.t0=Date.now();nlHQ()}}
+function nlTrHtml(L){return `<div class="nl-tr">${L.l.map((x,i)=>`<div class="nl-trl"><button class="nl-say sm" data-i="${i}" aria-label="Nghe">🔊</button><div>${L.k==='dlg'?`<b>${esc(x[0])}:</b> `:''}${esc(x[1])}</div></div>`).join('')}</div>`}
+function nlTrBind(L,b){b.querySelectorAll('.nl-say').forEach(x=>x.onclick=()=>{nlStopPlay();nlPlayLines(L,[+x.dataset.i],{btn:x})})}
+const NL_HT={m:'Chọn câu trả lời đúng',t:'Đúng hay sai?',g:'Nghe câu rồi chọn từ còn thiếu',w:'Nghe rồi chọn từ bạn nghe thấy',d:'Nghe rồi gõ lại câu (chép chính tả)'};
+function nlHQ(){const el=nlEl(),it=NH.items[NH.i],q=it.q,n=NH.items.length,L=NH.L;NH.lock=false;let body='',play='';
+  const all=L.l.map((x,i)=>i);
+  if(q[0]==='m'){it.o=it.o||shuffle(q[2].map((x,i)=>i));body=`<div class="nl-sent" style="font-size:23px">${esc(q[1])}</div><div class="nl-ans">${it.o.map(i=>`<button class="nl-a" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div>`;play='all'}
+  else if(q[0]==='t'){body=`<div class="nl-sent" style="font-size:23px">${esc(q[1])}</div><div class="nl-yn"><button class="nl-a" data-v="1">✔️ Đúng (True)</button><button class="nl-a" data-v="0">✖️ Sai (False)</button></div>`;play='all'}
+  else if(q[0]==='g'){const s=L.l[q[1]][1],re=new RegExp('\\b'+q[2].replace(/[-']/g,'\\$&')+'\\b');body=`<div class="nl-sent" style="font-size:23px">${esc(s.replace(re,'_____')).replace('_____','<span class="gap">_____</span>')}</div><div class="nl-ans">${q[3].map(w=>`<button class="nl-a" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;play='line'}
+  else if(q[0]==='w'){body=`<div class="nl-ans">${q[2].map(w=>`<button class="nl-a" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;play='word'}
+  else if(q[0]==='d'){body=`<input class="nl-in" id="nlIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ lại câu bạn nghe được"><button class="nl-go" id="nlChk">Kiểm tra</button>`;play='line'}
+  el.innerHTML=`<div class="nl-card"><div class="nl-top"><button class="nl-link" id="nlHome" style="margin:0;padding:4px 0;min-height:0">← Thoát</button><span class="nl-tag">👂 ${esc(L.t)}</span><span>Câu ${NH.i+1}/${n}</span></div>
+    <div class="nl-bar"><i style="width:${NH.i/n*100}%"></i></div><div class="nl-qk"><b>${NL_HT[q[0]]}</b></div>
+    <div class="nl-play"><button class="nl-go alt" id="nlRp">🔊 ${play==='all'?'Nghe lại cả bài':play==='word'?'Nghe từ':'Nghe câu'}</button><button class="nl-go alt" id="nlRs">🐢 Chậm</button></div>${body}<div id="nlFb"></div></div>`;
+  const pl=(slow,btn)=>{nlStopPlay();if(play==='word'){if(window.GIONG)GIONG.say([[q[1],'en']],{rate:{en:slow?.6:.85}});else speak(q[1],{slow})}else nlPlayLines(L,play==='all'?all:[q[1]],{slow,btn})};
+  $('nlRp').onclick=e=>pl(false,e.currentTarget);$('nlRs').onclick=e=>pl(true,e.currentTarget);if(play!=='all')setTimeout(()=>pl(false,$('nlRp')),300);
+  $('nlHome').onclick=()=>{if(NH.i>0&&!confirm('Thoát bài này? Bài làm dở sẽ không được tính.'))return;nlStopPlay();nlBackHome()};
+  if(q[0]==='m')el.querySelectorAll('.nl-a').forEach(b=>b.onclick=()=>{if(NH.lock)return;const ok=+b.dataset.i===q[3];b.classList.add(ok?'ok':'bad');if(!ok)el.querySelector(`.nl-a[data-i="${q[3]}"]`).classList.add('ok');nlHAns(ok)});
+  if(q[0]==='t')el.querySelectorAll('.nl-a').forEach(b=>b.onclick=()=>{if(NH.lock)return;const ok=(b.dataset.v==='1')===q[2];b.classList.add(ok?'ok':'bad');if(!ok)el.querySelector(`.nl-a[data-v="${q[2]?1:0}"]`).classList.add('ok');nlHAns(ok)});
+  if(q[0]==='g'||q[0]==='w'){const ans=q[0]==='g'?q[2]:q[1];el.querySelectorAll('.nl-a').forEach(b=>b.onclick=()=>{if(NH.lock)return;const ok=b.dataset.w===ans;b.classList.add(ok?'ok':'bad');if(!ok)[...el.querySelectorAll('.nl-a')].find(x=>x.dataset.w===ans).classList.add('ok');nlHAns(ok,q[0]==='g'?L.l[q[1]][1]:null)})}
+  if(q[0]==='d'){const inp=$('nlIn'),go=()=>{if(NH.lock)return;const v=nlWords(inp.value);if(!v.length){inp.focus();return}const W=nlWords(q[2]);let m=0;const vv=v.slice();W.forEach(w=>{const j=vv.indexOf(w);if(j>=0){m++;vv.splice(j,1)}});
+      const pct=Math.round(m/Math.max(W.length,v.length)*100),ok=pct>=80;inp.classList.add(ok?'ok':'bad');inp.disabled=true;nlHAns(ok,null,(ok?'Đúng '+pct+'% số từ. ':'Mới đúng '+pct+'% số từ. ')+'Câu gốc: '+q[2])};
+    $('nlChk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}}
+function nlHAns(ok,show2,note){NH.lock=true;if(ok)NH.ok++;else NH.wrong.push(NH.i);const last=NH.i>=NH.items.length-1;
+  $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${show2?`<div>${esc(show2)}</div>`:''}${note?`<div>${esc(note)}</div>`:''}</div><button class="nl-go" id="nlNext">${last?'Xem kết quả':'Câu tiếp ▶'}</button>`;
+  const c=$('nlChk');if(c)c.remove();$('nlNext').onclick=()=>{nlStopPlay();NH.i++;if(NH.i>=NH.items.length)nlHEnd();else nlHQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+function nlHEnd(){const kd=kid(),L=NH.L,n=NH.items.length,pct=Math.round(NH.ok/n*100);let lvMsg='';
+  nlLog(kd,'nh',L.id,n,NH.ok,NH.t0);nlStar(kd,pct,`👂 Nghe hiểu đúng ${NH.ok}/${n}`);
+  nlSet(kd,o=>{o.hd=o.hd||{};const p=o.hd[L.id]||{n:0,b:0};p.n++;p.b=Math.max(p.b,pct);p.d=today();o.hd[L.id]=p;
+    /* sau 5 bài nghe máy tự chỉnh bậc: trung bình từ 85% → lên bậc; từ 50% trở xuống → xuống bậc (bản đề xuất bố mẹ đã chốt) */
+    const lv=o.hl||nlHLv(kd);o.hl=lv;o.hs=(o.hs||[]).concat(pct).slice(-5);
+    if(o.hs.length>=5){const av=o.hs.reduce((a,b)=>a+b,0)/o.hs.length;if(av>=85&&lv<5){o.hl=lv+1;o.hs=[];lvMsg='🎉 Bạn nghe tốt rồi! Từ bài sau máy chuyển lên bậc '+NL_LVN[lv+1]+'.'}else if(av<=50&&lv>1){o.hl=lv-1;o.hs=[];lvMsg='Máy chuyển về bậc '+NL_LVN[lv-1]+' cho dễ theo hơn. Cứ từ từ nhé!'}}});
+  const nx=nlHNext(kd),el=nlEl();
+  el.innerHTML=`<div class="nl-card nl-mid"><div class="nl-big">${pct>=90?'🌟':pct>=70?'👍':'💪'}</div><h2>${pct>=90?'Nghe rất tốt!':pct>=70?'Làm tốt lắm!':'Nghe lại lời bài rồi thử lần nữa nhé!'}</h2>
+    <p class="nl-sub">👂 ${esc(L.t)} · đúng <b>${NH.ok}/${n}</b> câu (${pct}%)${pct>=90?' · bài làm tốt 🪙':''}</p>${lvMsg?`<div class="nl-hc">${esc(lvMsg)}</div>`:''}
+    <div style="text-align:left"><b>📄 Lời bài nghe</b> (chạm 🔊 để nghe từng câu)</div><div id="nlTrE">${nlTrHtml(L)}</div>
+    <button class="nl-go" id="nlHome">🏠 Về trang học</button>${nx&&nx.id!==L.id?`<button class="nl-go alt" id="nlNx">▶ Bài tiếp: ${esc(nx.t)}</button>`:''}<button class="nl-link" id="nlAgain">↻ Nghe lại bài này</button></div>`;
+  nlTrBind(L,$('nlTrE'));if(pct>=90)try{confetti()}catch(e){}
+  $('nlHome').onclick=nlBackHome;if($('nlNx'))$('nlNx').onclick=()=>nlHStart(nx);$('nlAgain').onclick=()=>nlHStart(L)}
 
 // ================= INIT =================
 (async function(){
