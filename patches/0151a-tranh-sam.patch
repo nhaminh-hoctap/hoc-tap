@@ -1,0 +1,72 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 6d311d8..c706491 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -178,2 +178,3 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ - 12/12/2026 khuya, bản 0149 (v149): Tiếng Anh người lớn đợt 2, áp dụng từ 13/12/2026 (`NL2_FROM` trong thidua.js). Gói từ theo mục tiêu nối cuối `words-nl.json` (nhóm 11, `packs.{gt,cv,ie,to}`: Du lịch tự soạn 240, Công việc BSL 618, IELTS NAWL 631, TOEIC TSL 958; nguồn word.lists CC BY-SA 4.0), mỗi ngày ~3/10 từ mới lấy từ gói. Tệp mới `nl-hoc.json`: 100 bài ngữ pháp (60 chung A1–C1 + 40 theo mục tiêu; dạng chọn, sửa lỗi, điền, sắp xếp câu) và 60 bài nghe hiểu (20 chung + 10 mỗi mục tiêu; hội thoại nhiều giọng, đúng/sai, điền từ, chép chính tả; tự đổi mức sau mỗi 5 bài). Ngày của người lớn = 4 việc (từ mới, ôn, 1 bài ngữ pháp, 1 bài nghe) +15 xu; "Hôm nay bận" +8 (5 từ + ôn, giữ chuỗi). Ghi bài vào vocab_practice_log_v1 với type `ng`/`nh` (không tính là Luyện thêm). 40 huy chương người lớn mới: 20 Ngữ pháp, 12 Nghe hiểu, 8 theo mục tiêu (xu theo bậc như huy chương môn học). sw.js lưu thêm nl-hoc.json.
+ - 13/12/2026 rạng sáng, bản 0150 (v150): soát toàn bộ sau đợt 2 người lớn. Ảnh `img/thu/phoenix1.webp` (Chim lửa sơ sinh) xoá vệt nền xám còn sót quanh thân, `sw.js` IMG → hoc-tap-hinh-v4 để máy tải lại hình. index.html `mnHome()` thêm kiểm tra MNV (mở lại trang khi đang ở trang của một bé từng báo lỗi vì khối đọc to cho Sam chưa chạy tới). Bỏ vài biến tính thừa trong tuvung.html/thidua.js. Đã soát: 230 ảnh thú/quái/trang bị, 4 loài × 7 cấp trong Nuôi thú (iPhone, iPad, Android, máy tính); giọng đọc tiếng Anh + tiếng Việt trên iPad, Android (không có danh sách giọng), Windows Chrome (thiếu giọng Việt → nhắc dùng Edge), Edge; đo phần người lớn (CPU chậm ×4): trang học 60 ms, huy hiệu 130 ms.
++- 13/12/2026 rạng sáng, bản 0151: Vườn ươm của Sam đủ 200 ảnh từ tiếng Anh (`img/sam/*.webp`, `W_IMG=200` trong mamnon.html) và tranh minh hoạ cho cả 80 bài Khám phá (`img/sam/kp/<id>.webp` 300px ~11,7 KB, danh sách `KPIMG`; tranh chỉ tải khi mở bài, không nằm trong danh sách lưu sẵn của sw; bài chưa có tranh hiện emoji như cũ).
+diff --git a/index.html b/index.html
+index e7f37a6..7bf1e4d 100644
+--- a/index.html
++++ b/index.html
+@@ -281,9 +281,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=150"></script>
+-<script src="giongdoc.js?v=150"></script>
+-<script src="bank.js?v=150"></script>
+-<script src="thidua.js?v=150"></script>
+-<script src="monhoc.js?v=150"></script>
++<script src="claude-shim.js?v=151"></script>
++<script src="giongdoc.js?v=151"></script>
++<script src="bank.js?v=151"></script>
++<script src="thidua.js?v=151"></script>
++<script src="monhoc.js?v=151"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/mamnon.html b/mamnon.html
+index 2feb068..9b68fa9 100644
+--- a/mamnon.html
++++ b/mamnon.html
+@@ -96,4 +96,5 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+ .story p{margin:0 0 10px}
+ .story .em{font-size:60px;text-align:center;letter-spacing:6px;margin:4px 0 12px}
++.story .kpimg{display:block;width:min(100%,420px);aspect-ratio:1;margin:0 auto 14px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+ .end{text-align:center;padding:26px 16px}
+ .end .em{font-size:90px;line-height:1}
+@@ -166,5 +167,5 @@ const WL=("red|màu đỏ,blue|màu xanh dương,yellow|màu vàng,green|màu xa
+ "house|ngôi nhà,school|trường học,park|công viên,zoo|vườn thú").split(",").map((x,i)=>{const p=x.split("|");return {i,w:p[0],vi:p[1],f:p[0].replace(/ /g,"-")}});
+ /* số từ đã có ảnh (thêm ảnh thì tăng số này; bé chỉ học và chọn trong các từ đã có ảnh) */
+-const W_IMG=window.MN_WIMG||96;
++const W_IMG=window.MN_WIMG||200;
+ const WA=WL.slice(0,W_IMG);
+ const IMGV={nose:2,head:2,face:2};   /* ảnh đã vẽ lại (vòng tròn, mũi tên chỉ đúng chỗ): tăng số để máy tải ảnh mới */
+@@ -750,4 +751,6 @@ const KP={
+ };
+ const KP_ORDER=[12,1,2,3];
++/* tranh Gemini cho bài Khám phá (img/sam/kp/<id>.webp, ~11 KB, chỉ tải khi mở bài); bài chưa có tranh thì hiện biểu tượng */
++const KPIMG=new Set("cv1 cv2 cv3 cv4 cv5 cv6 cv7 cv8 cv9 cv10 cv11 cv12 cv13 cv14 cv15 cv16 cv17 cv18 cv19 cv20 gt1 gt2 gt3 gt4 gt5 gt6 gt7 gt8 gt9 gt10 gt11 gt12 gt13 gt14 gt15 gt16 gt17 gt18 gt19 gt20 mx1 mx2 mx3 mx4 mx5 mx6 mx7 mx8 mx9 mx10 mx11 mx12 mx13 mx14 mx15 mx16 mx17 mx18 mx19 mx20 te1 te2 te3 te4 te5 te6 te7 te8 te9 te10 te11 te12 te13 te14 te15 te16 te17 te18 te19 te20".split(" "));
+ 
+ /* ---------- Trạng thái và lưu ---------- */
+@@ -903,5 +906,5 @@ function introHtml(){
+   const b=V.les;const said=[b.t+"."].concat(b.ke);SB.push(said);
+   return `<div class="pagehead"><button class="icon-btn" data-act="back" aria-label="Quay lại">←</button><h2>${esc(b.t)}</h2><button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="Nghe kể">🔊</button></div>
+-    <div class="card story"><div class="em">${b.em}</div>${b.ke.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
++    <div class="card story">${KPIMG.has(b.id)?`<img class="kpimg" src="img/sam/kp/${b.id}.webp" alt="" decoding="async">`:`<div class="em">${b.em}</div>`}${b.ke.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+     <div style="text-align:center;margin-top:14px"><p class="mu">Con nghe cô kể xong thì trả lời câu hỏi nhé!</p><button class="big-btn g" data-act="go">▶ Trả lời câu hỏi</button></div>`}
+ function quizHtml(){
+diff --git a/sw.js b/sw.js
+index da3e7b3..62bacba 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v150';
++const V = 'hoc-tap-v151';
+ const IMG = 'hoc-tap-hinh-v4';   // 13/12/2026: xoá vệt nền xám quanh gà con phượng hoàng (phoenix1) → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=150', 'giongdoc.js?v=150', 'bank.js?v=150', 'thidua.js?v=150', 'monhoc.js?v=150', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=151', 'giongdoc.js?v=151', 'bank.js?v=151', 'thidua.js?v=151', 'monhoc.js?v=151', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
