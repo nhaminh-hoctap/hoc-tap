@@ -686,6 +686,7 @@ function pad(n){return String(n).padStart(2,'0')}
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var NL_ME=!!(window.BANK&&BANK.nl&&BANK.nl(KID));
 function nm(){var k=B&&B.kid(KID);return k?k.name:'con'}
 
 /* ---------- con số (bố mẹ chốt 20/11/2026: học được xu, xu mua thức ăn, ăn thì thú lớn) ---------- */
@@ -840,12 +841,12 @@ function renderLock(){var L=enTasks(),done=L.filter(function(x){return x.n>=x.of
   var pic=spChosen()&&T&&T.petScene?T.petScene(KID,130):'<span style="font-size:96px;line-height:1">🥚</span>';
   $('ntLockIn').innerHTML='<div class="lk-pet">'+pic+'<span class="lk-zz">💤</span></div>'+
     '<h2>📚 Học tiếng Anh xong là vào chơi với thú nhé!</h2>'+
-    (L.length?'<p class="lk-say">'+(pn?'<b>'+esc(pn)+'</b>':'Thú cưng')+' đang ngủ chờ '+esc(nm())+' đấy. Con làm xong <b>bài tiếng Anh hôm nay</b> là chuồng thú mở ngay: cho ăn, chơi, đấu thú thoải mái! 💪</p>'+
+    (L.length?'<p class="lk-say">'+(pn?'<b>'+esc(pn)+'</b>':'Thú cưng')+' đang ngủ chờ '+esc(nm())+' đấy. '+(NL_ME?'Bạn':'Con')+' làm xong <b>bài tiếng Anh hôm nay</b> là chuồng thú mở ngay: cho ăn, chơi, đấu thú thoải mái! 💪</p>'+
       '<div class="lk-ring">Đã xong '+done+'/'+L.length+' việc tiếng Anh'+(done?' · cố lên, sắp xong rồi! 🌟':'')+'</div>'+
       '<div class="lk-list">'+L.map(function(x){var ok=x.n>=x.of;return '<button type="button" class="lk-it'+(ok?' ok':'')+'" data-go="1"><span class="ck">'+(ok?'✓':'')+'</span><span>'+x.ic+' '+esc(x.t)+(x.of>1||!ok?'<small>'+(ok?'Xong rồi!':x.of>1?'Đã làm '+x.n+'/'+x.of:'Chưa làm')+'</small>':'<small>Xong rồi!</small>')+'</span></button>'}).join('')+'</div>'+
       '<button type="button" class="nt-btn lk-go" data-go="1">'+(L.length&&L[0].app==='mamnon'?'🐶 Vào trạm Tiếng Anh ngay':'📘 Đi học tiếng Anh ngay')+'</button>'
      :'<p class="lk-say">Chưa tải được bài học hôm nay. Con kiểm tra mạng rồi bấm thử lại nhé!</p><button type="button" class="nt-btn lk-go" id="ntLockRe">🔄 Thử lại</button>')+
-    '<div class="lk-note">Học trước, chơi sau. Con làm được mà! 🌈</div>';
+    '<div class="lk-note">Học trước, chơi sau. '+(NL_ME?'Bạn':'Con')+' làm được mà! 🌈</div>';
   $('ntLockIn').querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){if(window.PORTAL&&PORTAL.open)PORTAL.open(L.length&&L[0].app==='mamnon'?'mamnon':'tuvung');else location.href='index.html'}});   /* 🌷 Sam: vào Vườn ươm */
   var re=$('ntLockRe');if(re)re.onclick=async function(){re.disabled=true;try{if(T&&T.load)await T.load()}catch(e){}render()}}
 function render(){
@@ -865,7 +866,7 @@ function render(){
   $('ntGrow').innerHTML=(p.next?'🌱 Cho thú ăn để thú lớn: mỗi phần ăn <b>+'+CFG.growN+'</b> điểm lớn (mua '+foodPrice()+' 🪙 một phần'+(p.i>=CFG.fromN7?', thú lớn rồi nên ăn khỏe hơn':'')+'). Còn <b>'+(p.next[0]-p.xp)+' điểm</b> nữa là thành <b>'+esc(p.next[2])+'</b>.':
     aw.next?'✨ Thú đã lớn hết cỡ và đang <b>Thức tỉnh</b>'+(aw.s?' '+awStars(aw.s)+' '+awNm()[aw.s]:'')+'. Cho ăn tiếp (mỗi phần <b>+'+CFG.growN+'</b>, '+foodPrice()+' 🪙): còn <b>'+(aw.next-p.xp)+' điểm</b> nữa lên <b>★'+(aw.s+1)+' '+awNm()[aw.s+1]+'</b>.':
     '🌈 Thú đã <b>Thức tỉnh ★5 '+awNm()[5]+'</b>, mạnh nhất rồi. Con giỏi quá!')+'<div class="aw-road">'+[1,2,3,4,5].map(function(k){return '<span class="'+(k<=aw.s?'on':'')+'" style="--c:'+AWK.col[k]+'">★'+k+'<small>'+awNm()[k]+'</small></span>'}).join('')+'</div>';
-  $('ntFood').innerHTML='<div class="mu">Con đang có <b>'+xu+' 🪙</b>. Xong tiếng Anh trong ngày <b>+15</b> · đạt mục tiêu '+(KID==='anhphong'?'Toán/Tiếng Việt':KID==='thanhnghi'?'Toán/Ngữ văn':'môn chính (tạm tính: đủ 4 việc tiếng Anh)')+' <b>+10</b> · mở rương báu <b>+5 đến +10</b> (ngẫu nhiên) · mỗi bài làm tốt <b>+2</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài môn khác), lần đầu làm tốt một bài thêm <b>+2</b> · học liền 7 ngày <b>+20</b> · '+(window.BANK&&BANK.TN&&BANK.TN.kids.indexOf(KID)>=0?'🧮 tính nhanh: làm tốt <b>+2</b>, rất tốt <b>+4</b>, phá kỉ lục <b>+2</b> (tối đa 10/ngày), thuộc chắc một bảng nhân hoặc chia <b>+10</b>, đủ 8 bảng <b>+30</b>, vượt một mức'+(KID!=='anhphong'&&KID!=='hung'?' / chặng':'')+' <b>+10</b> · ':'')+'thuộc chắc thêm 50 từ tiếng Anh <b>+150</b>'+(KID==='anhphong'?' (từ từ thứ 401 trở đi)':KID==='thanhnghi'?' (từ từ thứ 601 trở đi)':'')+' · xếp hạng tuần hạng 1 đến 6 <b>+50/+40/+30/+20/+20/+20</b> · ở ⚔️ Đấu trường thắng thú của bạn <b>+2</b> (thú cấp cao hơn con: <b>+3</b>; kém con từ 10 Lv: <b>+1</b>; thua bạn hơn con từ 10 Lv vẫn <b>+1</b>; mỗi ngày tối đa 2 trận có xu với cùng một bạn), thắng quái <b>+1</b> · tiến bộ nhất tuần <b>+30</b> · cả nhóm đạt mục tiêu tuần <b>+10</b>.</div>';
+  $('ntFood').innerHTML='<div class="mu">'+(NL_ME?'Bạn':'Con')+' đang có <b>'+xu+' 🪙</b>. Xong tiếng Anh trong ngày <b>+15</b> · đạt mục tiêu '+(KID==='anhphong'?'Toán/Tiếng Việt':KID==='thanhnghi'?'Toán/Ngữ văn':'môn chính (tạm tính: đủ 4 việc tiếng Anh)')+' <b>+10</b> · mở rương báu <b>+5 đến +10</b> (ngẫu nhiên) · mỗi bài làm tốt <b>+2</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài môn khác), lần đầu làm tốt một bài thêm <b>+2</b> · học liền 7 ngày <b>+20</b> · '+(window.BANK&&BANK.TN&&BANK.TN.kids.indexOf(KID)>=0?'🧮 tính nhanh: làm tốt <b>+2</b>, rất tốt <b>+4</b>, phá kỉ lục <b>+2</b> (tối đa 10/ngày), thuộc chắc một bảng nhân hoặc chia <b>+10</b>, đủ 8 bảng <b>+30</b>, vượt một mức'+(KID!=='anhphong'&&KID!=='hung'?' / chặng':'')+' <b>+10</b> · ':'')+'thuộc chắc thêm 50 từ tiếng Anh <b>+150</b>'+(KID==='anhphong'?' (từ từ thứ 401 trở đi)':KID==='thanhnghi'?' (từ từ thứ 601 trở đi)':'')+' · '+(NL_ME?'Đấu trường bố mẹ hạng 1 đến 3 <b>+50/+40/+30</b>':'xếp hạng tuần hạng 1 đến 6 <b>+50/+40/+30/+20/+20/+20</b>')+' · ở ⚔️ Đấu trường thắng thú của bạn <b>+2</b> (thú cấp cao hơn con: <b>+3</b>; kém con từ 10 Lv: <b>+1</b>; thua bạn hơn con từ 10 Lv vẫn <b>+1</b>; mỗi ngày tối đa 2 trận có xu với cùng một bạn), thắng quái <b>+1</b> · tiến bộ nhất tuần <b>+30</b> · cả nhóm đạt mục tiêu tuần <b>+10</b>.</div>';
   $('ntBuyN').onclick=function(){buyXu('n')};
   $('ntPlay').innerHTML=missionDone()?'🎮 Chơi cùng thú <small>còn '+playsLeft()+'</small>':'🔒 Học xong mới chơi';
   tdBtn();pdBtn();
@@ -1473,7 +1474,7 @@ function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]=
 
 /* ---------- câu hỏi tiếng Anh khi tung tuyệt chiêu (lấy trong các từ con đã học) ---------- */
 var WORDS=null;
-function loadWords(){if(WORDS)return Promise.resolve(WORDS);return fetch('words.json').then(function(r){return r.json()}).then(function(d){var k=d.filter(function(x){return x.id===KID})[0]||d[0];WORDS=k.words.map(function(w){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim()]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
+function loadWords(){if(WORDS)return Promise.resolve(WORDS);var NLK=!!(window.BANK&&BANK.nl&&BANK.nl(KID));/* 🧑 người lớn: câu hỏi tuyệt chiêu lấy từ danh sách người lớn */return fetch(NLK?'words-nl.json':'words.json').then(function(r){return r.json()}).then(function(d){var k=NLK?d:(d.filter(function(x){return x.id===KID})[0]||d[0]);WORDS=k.words.map(function(w){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim()]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
 function learnedN(){var n=+(lsGet('vocab_progress_v1',{})[KID])||0;return Math.max(20,n)}
 function speak(w){if(window.GIONG){GIONG.say(w,{lang:'en',rate:.85});return}/* giọng đọc chung (giongdoc.js): đúng giọng tiếng Anh */try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function askWord(cb){loadWords().then(function(W){if(!W.length){cb(true);return}
