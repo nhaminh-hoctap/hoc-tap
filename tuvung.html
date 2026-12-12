@@ -1162,7 +1162,7 @@ async function startPractice(ws,type,meta){
   if(ws.length>PRACTICE_N)ws=practicePick(kd,ws);
   if(type==='say'&&!canSay()){toast('Phần tự đọc cần Chrome/Edge trên máy tính');return}
   if(type==='pic'){ws=ws.filter(w=>picOK(w));if(!ws.length){toast('Các từ này chưa có hình minh họa');return}}
-  if(type==='mix'){const need=ws.slice(0,PRACTICE_N).filter(w=>!emojiOf(w)&&!enrichOf(kd)[w.n]);
+  if(type==='mix'){const EN=enrichOf(kd),need=ws.slice(0,PRACTICE_N).filter(w=>!emojiOf(w)&&!EN[w.n]);
     if(V.sample&&need.length){$('pGo').disabled=true;toast('Đang chuẩn bị hình minh họa…',4000);
       try{for(let i=0;i<need.length&&i<48;i+=12)await enrich(kd,need.slice(i,i+12))}finally{$('pGo').disabled=false}}}
   if(type==='cloze'){
@@ -2295,7 +2295,7 @@ function checkWeekGoal(kd){
   let n=0;for(let d=ws,k=0;k<7;k++,d=addDays(d,1))if(dayDone(l.days[d]))n++;
   if(n>=STAR2.weekDays){l.wk[ws]=1;logSave(kd,l);addStars(kd,STAR2.week,`🎯 Đạt mục tiêu tuần: học đủ ${STAR2.weekDays} ngày`)}
 }
-function maxStreak(kd){const days=[...new Set([...Object.keys(logOf(kd).days).filter(d=>dayDone(logOf(kd).days[d])),...Object.keys(shUsed(kd))])].sort();let best=0,run=0,prev=null;
+function maxStreak(kd){const LD=logOf(kd).days,days=[...new Set([...Object.keys(LD).filter(d=>dayDone(LD[d])),...Object.keys(shUsed(kd))])].sort();let best=0,run=0,prev=null;
   days.forEach(d=>{run=prev&&addDays(prev,1)===d?run+1:1;best=Math.max(best,run);prev=d});return best}
 // ================= BỘ HUY HIỆU =================
 const TIER={1:{n:'Đồng',c:'bronze',st:2},2:{n:'Bạc',c:'silver',st:5},3:{n:'Vàng',c:'gold',st:10},4:{n:'Kim cương',c:'diamond',st:20},5:{n:'Huyền thoại',c:'legend',st:50}};
@@ -2317,7 +2317,7 @@ function bctx(kd){
     revPerfect:bs.revPerfect||0,early:bs.early||0,comeback:bs.comeback||0,extra:bs.extra||0,earnedStars,
     placeLeft:untrackedWords(kd).length,placed:srs.filter(s=>s.pl).length,
     pracDays:(m=>{pl.forEach(e=>{if(e.type!=='ls'&&e.done>=PRACTICE_N&&e.t){const d=ymd(new Date(e.t));m[d]=(m[d]||0)+1}});return Object.values(m).filter(n=>n>=STAR.pracPerDay).length})({}),
-    m300:kd.words.slice(0,300).filter(w=>{const s=srsOf(kd)[w.n];return s&&s.m}).length,
+    m300:(S=>kd.words.slice(0,300).filter(w=>{const s=S[w.n];return s&&s.m}).length)(srsOf(kd)),   // 12/12/2026: đọc lịch ôn một lần (trước đây đọc lại 300 lần mỗi lượt tính huy hiệu: Huy hiệu rất lag)
     phL:phDone('l'),phF:phDone('f'),phD:phDone('d'),phV:phDone('v'),phAll:PH_UNITS.every(u=>ph[u.id]&&ph[u.id].done)};
 }
 // [id, nhóm, bậc, emoji, tên, mô tả, giá trị hiện tại(c), mục tiêu, bí mật?]
