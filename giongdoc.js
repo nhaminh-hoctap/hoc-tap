@@ -67,7 +67,7 @@
   function prime() { try { var a = aud(); if (a.src && !a.paused) return; a.onended = a.onerror = null; a.src = SILENT; var p = a.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
   function url(t, lg, rate) { return 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' + (lg === 'en' ? 'en' : 'vi') + (rate < 0.8 ? '&ttsspeed=0.5' : '') + '&q=' + encodeURIComponent(t); }
 
-  var TOK = 0, WD = null, KEEP = null, FAILS = 0, ENDF = null;
+  var TOK = 0, WD = null, KEEP = null, FAILS = 0, ENDF = null, BAREOK = {}, NOBARE = {};
   function stop() {
     TOK++; clearTimeout(WD); KEEP = null;
     var f = ENDF; ENDF = null; if (f) f();   // lượt đọc đang dở bị dừng: vẫn báo xong để nút loa tắt sáng
@@ -132,7 +132,29 @@
         var lim = 2500 + c.t.length * 130 / u.rate;
         WD = setTimeout(function chk() { if (my !== TOK || fired) return; var sp = false; try { sp = SS.speaking || SS.pending; } catch (e) { } if (sp) { WD = setTimeout(chk, 1000); return; } next(); }, lim);
       } else if (online()) viaNet(c, function () { run(i + 1); });
+      else if (blind(c.lg)) bare(c, next);
       else { novoice(c.lg); run(i + 1); }
+    }
+    /* 12/12/2026 (máy Android của Su báo "chưa có giọng" dù máy có): nhiều máy Android / trình duyệt không đưa ra danh sách giọng
+       (getVoices rỗng) nhưng vẫn đọc được khi chỉ báo ngôn ngữ. Thử đọc không chọn giọng; máy báo lỗi hoặc không đọc thì mới nhắc cài giọng.
+       Tiếng Anh: thử ở mọi máy (giọng mặc định đọc tiếng Anh vẫn đúng). Tiếng Việt: chỉ Android khi danh sách giọng rỗng
+       (máy tính thiếu giọng Việt sẽ đọc bằng giọng Anh — lỗi cũ, không thử). */
+    function blind(lg) { return !!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]; }
+    function bare(c, next) {
+      var u = new UT(c.t), started = false; u.lang = c.lg === 'en' ? 'en-US' : 'vi-VN'; u.rate = rate(c.lg);
+      KEEP = u;
+      u.onstart = function () { started = true; };
+      u.onend = function () { if (started) BAREOK[c.lg] = 1; next(); };
+      u.onerror = function (ev) {
+        var er = ev && ev.error; if (er === 'interrupted' || er === 'canceled') { next(); return; }
+        if (my !== TOK) return; if (!BAREOK[c.lg]) { NOBARE[c.lg] = 1; novoice(c.lg); } next();
+      };
+      try { SS.resume(); } catch (e) { }
+      try { SS.speak(u); } catch (e) { NOBARE[c.lg] = 1; novoice(c.lg); next(); return; }
+      var lim = 2500 + c.t.length * 130 / u.rate;
+      WD = setTimeout(function chk() { if (my !== TOK) return; var sp = false; try { sp = SS.speaking || SS.pending; } catch (e) { }
+        if (sp || started) { if (sp) { WD = setTimeout(chk, 1000); return; } BAREOK[c.lg] = 1; next(); return; }
+        if (!BAREOK[c.lg]) novoice(c.lg); next(); }, lim);
     }
     var need = {}; L.forEach(function (c) { need[c.lg] = 1; });
     function ready() { for (var k in need) if (!pick(k)) return false; return true; }
@@ -151,7 +173,7 @@
   function help(lg) {
     var L = lg === 'en' ? 'tiếng Anh' : 'tiếng Việt', Lc = lg === 'en' ? 'Tiếng Anh' : 'Tiếng Việt';
     var h = IOS ? 'Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → ' + Lc + ' để tải giọng.'
-      : ANDROID ? 'Bố mẹ vào Cài đặt → Hệ thống → Ngôn ngữ → Đọc văn bản (Chuyển văn bản thành giọng nói) → tải giọng ' + L + '.'
+      : ANDROID ? 'Bố mẹ mở trang bằng Chrome. Nếu vẫn chưa đọc: Cài đặt → Quản lý chung (hoặc Hệ thống) → Ngôn ngữ → Chuyển văn bản thành giọng nói → chọn công cụ "Dịch vụ lời nói của Google" → bấm ⚙️ → Cài đặt dữ liệu giọng nói → tải ' + Lc + ', rồi mở lại trang.'
         : WIN ? 'Bố mẹ mở trang bằng Microsoft Edge (có sẵn giọng ' + L + '), hoặc cài giọng: Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + ', rồi mở lại trình duyệt.'
           : MAC ? 'Bố mẹ vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → ' + Lc + '.'
             : 'Bố mẹ cài thêm giọng ' + L + ' cho máy.';
@@ -170,6 +192,6 @@
 
   window.GIONG = {
     say: say, stop: stop, note: note, voice: voice, voices: voices, split: split, help: help,
-    has: function (lg) { return !!voice(lg || 'vi') || online(); }
+    has: function (lg) { lg = lg || 'vi'; return !!voice(lg) || online() || (!!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]); }
   };
 })();
