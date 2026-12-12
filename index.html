@@ -251,11 +251,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=126"></script>
-<script src="giongdoc.js?v=126"></script>
-<script src="bank.js?v=126"></script>
-<script src="thidua.js?v=126"></script>
-<script src="monhoc.js?v=126"></script>
+<script src="claude-shim.js?v=127"></script>
+<script src="giongdoc.js?v=127"></script>
+<script src="bank.js?v=127"></script>
+<script src="thidua.js?v=127"></script>
+<script src="monhoc.js?v=127"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -434,6 +434,9 @@ function showLoading(){var l=$('pLoading');if(l)l.classList.remove('hide')}
 /* ---------- Mở một ứng dụng con trong cùng trang ---------- */
 async function mount(app,kid,mode){
   var A=APPS[app];if(!A)return;
+  /* 12/12/2026 sửa: ứng dụng này đã chạy một lần trong trang (về trang chính mà trang chưa kịp tải lại) → chạy lại sẽ lỗi và hiện màn cũ.
+     Nay tải lại trang rồi mở thẳng ứng dụng (đúng bé, đúng màn: Sao thưởng, Góc bố mẹ…) */
+  if(P._ran&&P._ran[A.file]){lsSet(NAV_KEY,{app:app,kid:kid,mode:mode||'',t:Date.now()});showLoading();location.reload();return}
   P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
   showLoading();
   var html;
@@ -453,7 +456,7 @@ async function mount(app,kid,mode){
   clearTimeout(P._mt);
   if(A.file==='tuvung.html'){document.documentElement.classList.add('pmount');document.body.classList.add('in-portal','pm-'+P.mode);if(P.parent)document.body.classList.add('parent');
     P._mt=setTimeout(P.mounted,5000)}else document.documentElement.classList.remove('pmount');
-  var scripts=[];
+  var scripts=[];(P._ran=P._ran||{})[A.file]=1;
   [].slice.call(doc.body.childNodes).forEach(function(n){
     if(n.nodeName==='SCRIPT'){scripts.push(n);return}
     var c=document.importNode(n,true);
@@ -1175,7 +1178,7 @@ function restorePortal(){
   document.head.appendChild(SHELL.style.cloneNode(true));
   [].slice.call(document.body.attributes).forEach(function(a){document.body.removeAttribute(a.name)});
   document.documentElement.classList.remove('pbar');document.body.innerHTML=SHELL.body;P.app=null;P.mode=null;document.title='Góc học tập';
-  bindPortal();renderSync();if(P.parent){var mg1=false;try{mg1=sessionStorage.getItem('portal_mg')==='1'}catch(e){}P.parent=false;openParent();if(mg1)openMg()}else if(P.kid)openKid(P.kid);else renderWho();window.scrollTo(0,0);
+  bindPortal();renderSync();if(P.parent){var mg1=false;try{mg1=sessionStorage.getItem('portal_mg')==='1'}catch(e){}P.parent=false;openParent(true);if(mg1)openMg(true)}else if(P.kid)openKid(P.kid,true);else renderWho();window.scrollTo(0,0); // 12/12/2026: không ghi thêm lịch sử ở đây, kẻo huỷ lần tải lại trang đang chờ
 }
 function bindPortal(){kpBind();$('pPinOk').onclick=tryPin;$('pPinIn').onkeydown=function(e){if(e.key==='Enter')tryPin()};$('pPinCancel').onclick=function(){show('pWho');renderWho()};
   $('pParBack').onclick=function(){$('pParOut').onclick()};
@@ -1210,7 +1213,7 @@ try{if(!history.state)history.replaceState({p:'who'},'',location.pathname+locati
 var nav=lsGet(NAV_KEY);
 var fresh=nav&&Date.now()-(+nav.t||0)<30000;
 if(fresh)lsSet(NAV_KEY,{app:'',kid:nav.kid,t:0}); // dùng một lần
-if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){mount(nav.app,nav.kid)}
+if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){if(/^parent/.test(nav.mode||'')){PARENT=true;try{P.pin=sessionStorage.getItem('portal_pin')||P.pin}catch(e){}}mount(nav.app,nav.kid,nav.mode||undefined)}
 else{renderWho();renderSync();if(fresh&&nav.parent){var mg0=false;try{mg0=sessionStorage.getItem('portal_mg')==='1'}catch(e){}openParent(true);if(mg0)openMg()}else if(fresh&&nav.kid&&kidById(nav.kid))openKid(nav.kid,true)}
 })();
 </script>
