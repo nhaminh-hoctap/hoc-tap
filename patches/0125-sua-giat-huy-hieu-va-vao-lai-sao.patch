@@ -1,0 +1,95 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index b345787..b9dbc67 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 12/12 | 0125 | Sửa 2 lỗi bố mẹ báo: (1) **Huy hiệu / Trang trí tên giật lên đầu trang khi kéo**: mỗi lần máy khác gửi dữ liệu, `refreshAfterRemote` vẽ lại cả màn, các mục xổ xuống đóng lại nên trang ngắn đi. Nay chỉ vẽ lại khi `badgeSig()` đổi (huy hiệu, danh hiệu, khung tên), có vẽ lại thì giữ mục đang mở và chỗ đang xem. (2) **Vào lại Sao thưởng / Góc bố mẹ lần hai hiện màn học cũ**: về trang chính mà trang tải lại chậm (quá 2,5 giây) thì `restorePortal` dựng tại chỗ và ghi lịch sử, làm huỷ lần tải lại; vào lại cùng ứng dụng thì mã chạy lần hai lỗi (`Identifier already declared`). Nay `restorePortal` không ghi lịch sử; `mount` thấy ứng dụng đã chạy trong trang (`P._ran`) thì tải lại trang rồi mở thẳng ứng dụng (lưu `mode` vào `portal_nav_v1`, kể cả màn bố mẹ). |
+ | 12/12 | 0124 | Bố mẹ yêu cầu: **trong lúc làm bài Đại khảo Lịch sử không còn hiện "đúng … câu"** (để bé không thấy mình sắp trượt mà bỏ dở). Vẫn hiện câu thứ mấy/tổng; kết quả, số câu đúng và đáp án hiện ở cuối bài như cũ. Không đổi thưởng. |
+ | 12/12 | 0123 | Bố mẹ chốt 8 việc (11/12 tối), làm lúc 3h sáng: (1) **cửa 20 Thủ thành và Phi đội thú khoảng 10.000 lực chiến là qua** (lực chiến đề nghị cửa 19–20 = 8.600/10.000; Thủ thành `TDC.lvK` cửa 20 = 1,45; Phi đội thêm `PDC.lvE` nới cửa 12–20: quái bắn thưa, đạn chậm, bớt trâu; máy chơi thử: 10.000 thắng Thủ thành 10/10, Phi đội ~9/10; cửa 9 ở 1.400 giữ nguyên); (2) **⬇️ Hạ về +0** món đã rèn, hoàn 90% xu và mảnh đã trả (lẻ làm tròn lên; sổ `S.upLog`, cấp rèn trước 12/12 ước theo giá thấp hơn của bảng cũ); (3) **mảnh rèn nhân theo độ hiếm** như xu (tổng lên +10: 25/39/50/75); (4) **11 huy chương Lịch sử** tính chung điểm danh hiệu (+73 điểm, tối đa 551; mốc cấp giữ nguyên; không thêm xu); (5) Đại khảo 4.000 năm lại Xuất sắc: 3 lần +200 xu, sau đó mỗi lần +100 (đếm cả lần đã nhận); (6) **ITMC bỏ bản dịch tiếng Việt cả câu**, thay bằng nút 💡 Từ khoá (từ khó kèm nghĩa), tự tắt từ 15/12; (7) bài học ITMC chủ yếu tiếng Anh + thẻ “Đọc đề thế nào” mỗi chủ đề + bài “Cách đọc đề tiếng Anh”; (8) **khung cấp 7–10 và 8 viền vẽ lại bằng ảnh** (`img/np/khung7–10`, `lx tt qq pd a1–a4`), khung 1–6 đẹp dần bằng mã. |
+diff --git a/index.html b/index.html
+index 0ecb0bf..d547f72 100644
+--- a/index.html
++++ b/index.html
+@@ -252,9 +252,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=126"></script>
+-<script src="giongdoc.js?v=126"></script>
+-<script src="bank.js?v=126"></script>
+-<script src="thidua.js?v=126"></script>
+-<script src="monhoc.js?v=126"></script>
++<script src="claude-shim.js?v=127"></script>
++<script src="giongdoc.js?v=127"></script>
++<script src="bank.js?v=127"></script>
++<script src="thidua.js?v=127"></script>
++<script src="monhoc.js?v=127"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -435,4 +435,7 @@ function showLoading(){var l=$('pLoading');if(l)l.classList.remove('hide')}
+ async function mount(app,kid,mode){
+   var A=APPS[app];if(!A)return;
++  /* 12/12/2026 sửa: ứng dụng này đã chạy một lần trong trang (về trang chính mà trang chưa kịp tải lại) → chạy lại sẽ lỗi và hiện màn cũ.
++     Nay tải lại trang rồi mở thẳng ứng dụng (đúng bé, đúng màn: Sao thưởng, Góc bố mẹ…) */
++  if(P._ran&&P._ran[A.file]){lsSet(NAV_KEY,{app:app,kid:kid,mode:mode||'',t:Date.now()});showLoading();location.reload();return}
+   P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
+   showLoading();
+@@ -454,5 +457,5 @@ async function mount(app,kid,mode){
+   if(A.file==='tuvung.html'){document.documentElement.classList.add('pmount');document.body.classList.add('in-portal','pm-'+P.mode);if(P.parent)document.body.classList.add('parent');
+     P._mt=setTimeout(P.mounted,5000)}else document.documentElement.classList.remove('pmount');
+-  var scripts=[];
++  var scripts=[];(P._ran=P._ran||{})[A.file]=1;
+   [].slice.call(doc.body.childNodes).forEach(function(n){
+     if(n.nodeName==='SCRIPT'){scripts.push(n);return}
+@@ -1176,5 +1179,5 @@ function restorePortal(){
+   [].slice.call(document.body.attributes).forEach(function(a){document.body.removeAttribute(a.name)});
+   document.documentElement.classList.remove('pbar');document.body.innerHTML=SHELL.body;P.app=null;P.mode=null;document.title='Góc học tập';
+-  bindPortal();renderSync();if(P.parent){var mg1=false;try{mg1=sessionStorage.getItem('portal_mg')==='1'}catch(e){}P.parent=false;openParent();if(mg1)openMg()}else if(P.kid)openKid(P.kid);else renderWho();window.scrollTo(0,0);
++  bindPortal();renderSync();if(P.parent){var mg1=false;try{mg1=sessionStorage.getItem('portal_mg')==='1'}catch(e){}P.parent=false;openParent(true);if(mg1)openMg(true)}else if(P.kid)openKid(P.kid,true);else renderWho();window.scrollTo(0,0); // 12/12/2026: không ghi thêm lịch sử ở đây, kẻo huỷ lần tải lại trang đang chờ
+ }
+ function bindPortal(){kpBind();$('pPinOk').onclick=tryPin;$('pPinIn').onkeydown=function(e){if(e.key==='Enter')tryPin()};$('pPinCancel').onclick=function(){show('pWho');renderWho()};
+@@ -1211,5 +1214,5 @@ var nav=lsGet(NAV_KEY);
+ var fresh=nav&&Date.now()-(+nav.t||0)<30000;
+ if(fresh)lsSet(NAV_KEY,{app:'',kid:nav.kid,t:0}); // dùng một lần
+-if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){mount(nav.app,nav.kid)}
++if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){if(/^parent/.test(nav.mode||'')){PARENT=true;try{P.pin=sessionStorage.getItem('portal_pin')||P.pin}catch(e){}}mount(nav.app,nav.kid,nav.mode||undefined)}
+ else{renderWho();renderSync();if(fresh&&nav.parent){var mg0=false;try{mg0=sessionStorage.getItem('portal_mg')==='1'}catch(e){}openParent(true);if(mg0)openMg()}else if(fresh&&nav.kid&&kidById(nav.kid))openKid(nav.kid,true)}
+ })();
+diff --git a/sw.js b/sw.js
+index 58cbd92..b01dde3 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v126';
++const V = 'hoc-tap-v127';
+ const IMG = 'hoc-tap-hinh-v3';   // 08/12/2026: xoá khoảng trắng kẹt giữa chân/thân (kỳ lân 2,4,6,7,8, rồng 8), đổi màu khủng long/phượng hoàng 9 → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=126', 'giongdoc.js?v=126', 'bank.js?v=126', 'thidua.js?v=126', 'monhoc.js?v=126', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=127', 'giongdoc.js?v=127', 'bank.js?v=127', 'thidua.js?v=127', 'monhoc.js?v=127', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'lichsu.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tuvung.html b/tuvung.html
+index 37cf5f2..ffd42da 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -1539,5 +1539,7 @@ function openBadges(){if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classL
+   const last=B.filter(b=>g[b.id]).sort((x,y)=>g[y.id]<g[x.id]?-1:1).slice(0,3);
+   $('bdLast').innerHTML=last.length?'Mới nhất: '+last.map(b=>`${b.e} ${esc(b.n)}`).join(' · '):'Học đều mỗi ngày để mở huy hiệu đầu tiên nhé!';
+-  renderBadges();show('badges')}
++  renderBadges();show('badges');BADGE_SIG=badgeSig()}
++let BADGE_SIG='';
++function badgeSig(){try{const kd=kid();return JSON.stringify([KI,BDV,KIDS.map(k=>earnedBadges(k)),badgeDefs(kd).map(b=>[b.id,b.ok?1:0,b.v]),titleDoc(kd),window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S'):''])}catch(e){return String(Math.random())}}
+ $('btnBadge').onclick=openBadges;
+ 
+@@ -2009,5 +2011,8 @@ function refreshAfterRemote(){
+   try{applyFixes()}catch(e){}
+   if(!$('report').classList.contains('hide')){renderReport();return}
+-  if(!$('badges').classList.contains('hide')){const y=window.scrollY;openBadges();window.scrollTo(0,y);return}   // 0069: giữ chỗ đang xem, không nhảy lên đầu khi máy khác vừa gửi dữ liệu
++  /* 12/12/2026 sửa: Huy hiệu / Trang trí tên bị giật lên đầu trang khi đang kéo. Máy khác gửi dữ liệu là cả màn vẽ lại, các mục xổ xuống đóng lại, trang ngắn đi.
++     Nay chỉ vẽ lại khi huy hiệu, danh hiệu, khung tên thật sự đổi; có vẽ lại thì giữ mục đang mở và chỗ đang xem. */
++  if(!$('badges').classList.contains('hide')){if(badgeSig()===BADGE_SIG)return;const y=window.scrollY,op=[...document.querySelectorAll('#badges details')].map(d=>d.open);
++    openBadges();document.querySelectorAll('#badges details').forEach((d,i)=>{if(op[i])d.open=true});window.scrollTo(0,y);return}
+   // không vẽ lại khi bé đang làm bài; các màn hình tĩnh thì cập nhật ngay
+   if(!$('home').classList.contains('hide'))renderHome();
