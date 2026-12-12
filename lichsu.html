@@ -424,7 +424,7 @@ const YR=/\d{3,4}|TCN|thế kỉ/i,YQ=/năm nào|năm bao nhiêu|ngày nào|th�
 let DKB=null;function dkBank(){if(DKB)return DKB;DKB={};const B=window.LS_DK||{};for(const k in B)DKB[k]=(B[k]||[]).map((q,i)=>Object.assign({},q,{id:"dk:"+k+":"+i,a:0,lv:q.lv||1}));return DKB}
 /* Nhóm câu của một bài Đại khảo: câu bài học từng giai đoạn + ngân hàng câu riêng (lichsu-dk.js).
    Lớp 1–2: chỉ câu mức 1, không câu năm; lớp 3: mức 1–2, không câu năm; lớp 4–5: mức 1–2 ngân hàng + mức 2–3 bài học (bỏ câu năm ở mức 3); lớp 6–7: mức 2–3, có câu mốc năm. */
-function dkPool(c){const B=dkBank(),keys=c.fin?DK.filter(x=>!x.fin).map(x=>x.id):[c.id],G=[];
+function dkPool(c){const B=dkBank(),keys=c.fin?DK.filter(x=>!x.fin).map(x=>x.id).concat("f"):[c.id],G=[];
   const okL=q=>{const l=q.lv||1;if(LV===1)return l===1&&!hasYr(q);if(SMALL)return l<=2&&!hasYr(q);if(LV===2)return l>=2&&(l<3||!hasYr(q));return l>=2},
     okB=q=>LV===1?q.lv===1&&!hasYr(q):SMALL?q.lv<=2&&!hasYr(q):LV===2?q.lv<=2:q.lv>=2;
   dkPers(c).forEach(p=>{let a=[];p.bai.forEach(b=>a=a.concat((b.hoi||[]).filter(okL)));if(a.length)G.push(a)});
@@ -441,7 +441,7 @@ function mocQs(c,n){const hi=LV===1?2:3,M=[];dkPers(c).forEach(p=>(p.moc||[]).fo
 function dkPick(c){const n=dkCfg(c).n,x=(S.dk||{})[c.id]||{},seen=new Set(x.seen||[]),ord=a=>shuffle(a.filter(q=>!seen.has(q.id))).concat(shuffle(a.filter(q=>seen.has(q.id))));
   const nm=LV===3?Math.round(n/5):0,pools=dkPool(c).map(ord),tot=pools.reduce((s,a)=>s+a.length,0),need=n-nm;if(!tot)return [];
   let L=[];pools.forEach(a=>L=L.concat(a.slice(0,Math.max(1,Math.round(need*a.length/tot)))));
-  const inL=new Set(L);let rest=pools.flat().filter(q=>!inL.has(q));rest=ord(rest);L=L.concat(rest).slice(0,need);
+  const inL=new Set(L);let rest=pools.flat().filter(q=>!inL.has(q));rest=ord(rest);L=L.length>=need?shuffle(L).slice(0,need):L.concat(rest).slice(0,need);   // dư thì bỏ ngẫu nhiên (trước đây cắt cuối nên nhóm cuối như kho "f" có lúc không được chọn)
   if(nm)L=L.concat(mocQs(c,nm));if(L.length<n){const s2=new Set(L);L=L.concat(ord(pools.flat().filter(q=>!s2.has(q))).slice(0,n-L.length))}
   return shuffle(L.slice(0,n)).map(q=>({q,ord:shuffle(q.o.map((_,i)=>i))}))}
 function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=dkMax(c))return;
