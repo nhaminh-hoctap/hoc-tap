@@ -1527,7 +1527,7 @@ function openStars(){if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classLi
   if(NF(kid())){const i=KIDS.findIndex(k=>!NF(k));if(i>=0){KI=i;applyKidTheme()}}   // bạn học cùng không có sao: mở trang sao của bé có sao
   renderStarTabs();renderStars();renderPresets();show('stars')}
 $('btnStars').onclick=openStars;
-function openBadges(){if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classList.contains('hide'))savePracticeLog(true);statTime();stopListening();clearTimeout(autoTimer);
+function openBadges(stay){if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classList.contains('hide'))savePracticeLog(true);statTime();stopListening();clearTimeout(autoTimer);
   const kd=kid();checkBadges(kd);
   $('bdTabs').innerHTML=KIDS.map((k,i)=>{const B=badgeDefs(k),g=earnedBadges(k);return `<button class="tab ${i===KI?'on':''}" data-i="${i}">${esc(k.name)}<small>🏅 ${B.filter(b=>b.ok||g[b.id]).length}/${B.length}</small></button>`}).join('');
   $('bdTabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{KI=+b.dataset.i;saveSettings();openBadges()});
@@ -1535,8 +1535,9 @@ function openBadges(){if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classL
   $('bdKid').textContent=kd.name;$('bdNum').textContent=`${n}/${B.length}`;
   const last=B.filter(b=>g[b.id]).sort((x,y)=>g[y.id]<g[x.id]?-1:1).slice(0,3);
   $('bdLast').innerHTML=last.length?'Mới nhất: '+last.map(b=>`${b.e} ${esc(b.n)}`).join(' · '):'Học đều mỗi ngày để mở huy hiệu đầu tiên nhé!';
-  renderBadges();show('badges');BADGE_SIG=badgeSig()}
+  renderBadges();if(stay!==true)show('badges');BADGE_SIG=badgeSig()}
 let BADGE_SIG='';
+let BDSCR=0,BDWAIT=0;addEventListener('scroll',()=>{BDSCR=Date.now()},{passive:true});
 function badgeSig(){try{const kd=kid();return JSON.stringify([KI,BDV,KIDS.map(k=>earnedBadges(k)),badgeDefs(kd).map(b=>[b.id,b.ok?1:0,b.v]),titleDoc(kd),window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S'):''])}catch(e){return String(Math.random())}}
 $('btnBadge').onclick=openBadges;
 
@@ -2005,8 +2006,11 @@ function refreshAfterRemote(){
   if(!$('report').classList.contains('hide')){keepView('report',renderReport);return}
   /* 12/12/2026 sửa: Huy hiệu / Trang trí tên bị giật lên đầu trang khi đang kéo. Máy khác gửi dữ liệu là cả màn vẽ lại, các mục xổ xuống đóng lại, trang ngắn đi.
      Nay chỉ vẽ lại khi huy hiệu, danh hiệu, khung tên thật sự đổi; có vẽ lại thì giữ mục đang mở và chỗ đang xem. */
-  if(!$('badges').classList.contains('hide')){if(badgeSig()===BADGE_SIG)return;const y=window.scrollY,op=[...document.querySelectorAll('#badges details')].map(d=>d.open);
-    openBadges();document.querySelectorAll('#badges details').forEach((d,i)=>{if(op[i])d.open=true});window.scrollTo(0,y);return}
+  if(!$('badges').classList.contains('hide')){if(badgeSig()===BADGE_SIG)return;
+    if(Date.now()-BDSCR<1500){clearTimeout(BDWAIT);BDWAIT=setTimeout(refreshAfterRemote,1600);return}   // bé đang kéo: chờ dừng tay rồi mới vẽ lại
+    const op=[...document.querySelectorAll('#badges details')].map(d=>d.open);
+    /* 12/12/2026 (iPhone giật khi kéo ngược lên): vẽ lại tại chỗ, không gọi cuộn trang (iPhone đang trôi mà bị gọi cuộn là nhảy về chỗ cũ) */
+    openBadges(true);document.querySelectorAll('#badges details').forEach((d,i)=>{if(op[i])d.open=true});return}
   // không vẽ lại khi bé đang làm bài; các màn hình tĩnh thì cập nhật ngay
   if(!$('home').classList.contains('hide'))keepView('home',renderHome);
   else if(!$('stars').classList.contains('hide'))keepView('stars',()=>{renderStarTabs();renderStars();renderPresets()});
