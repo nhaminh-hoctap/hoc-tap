@@ -71,6 +71,21 @@ h2{font-size:19px;margin:24px 2px 10px}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--soft);z-index:50;font-size:20px;font-weight:700;color:var(--ink2)}
 .loading .sp{font-size:54px;animation:b 1s infinite alternate;display:block;text-align:center}
 @keyframes b{to{transform:translateY(-10px)}}
+/* 😴 Các bạn đang nghỉ ngơi (12/12/2026) */
+.restBox{grid-column:1/-1;background:#F1F5F9;border:2px dashed #CBD5E1;border-radius:20px;padding:0;color:#334155}
+.restBox>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;min-height:56px;touch-action:manipulation}
+.restBox>summary::-webkit-details-marker{display:none}.restBox .rs-ic{font-size:28px}.restBox .rs-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.restBox .rs-t b{font-size:18px}.restBox .rs-t small{font-size:14px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.restBox .rs-ar{font-size:18px;color:#64748B;transition:transform .2s}.restBox[open] .rs-ar{transform:rotate(180deg)}
+.rs-note{padding:0 18px 8px;font-size:15px;color:#475569}.rs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:0 14px 14px}
+.rs-k{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;border-left:6px solid var(--kc)}
+.rs-av{font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--ks);flex:none;overflow:hidden}
+.rs-av img{width:100%;height:100%;object-fit:cover}.rs-n{flex:1;min-width:0;display:flex;flex-direction:column}.rs-n b{font-size:17px}.rs-n small{font-size:13px;color:#64748B}
+.restGo{border:0;border-radius:14px;background:var(--kc);color:#fff;font-weight:800;font-size:16px;padding:0 14px;min-height:48px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.rs-toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-30px);opacity:0;z-index:9999;background:#16A34A;color:#fff;font-size:18px;padding:14px 22px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:all .35s;max-width:92vw;text-align:center}
+.rs-toast.on{transform:translate(-50%,0);opacity:1}
+.tk-rest{opacity:.92}.tk-rk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #E2E8F0;flex-wrap:wrap}
+.tk-rk button,.tk-bt button[data-rs]{min-height:44px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;font-weight:700;padding:0 12px;cursor:pointer;touch-action:manipulation}
 .parentBtn{grid-column:1/-1;margin-top:4px;border:0;border-radius:24px;padding:16px 20px;display:flex;align-items:center;gap:16px;text-align:left;color:#fff;
   background:linear-gradient(135deg,#6366F1 0%,#8B5CF6 55%,#EC4899 100%);box-shadow:0 8px 0 rgba(76,29,149,.35),0 12px 24px -10px rgba(99,102,241,.6);position:relative;overflow:hidden;transition:transform .08s}
 .parentBtn:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(76,29,149,.35)}
@@ -252,11 +267,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=145"></script>
-<script src="giongdoc.js?v=145"></script>
-<script src="bank.js?v=145"></script>
-<script src="thidua.js?v=145"></script>
-<script src="monhoc.js?v=145"></script>
+<script src="claude-shim.js?v=146"></script>
+<script src="giongdoc.js?v=146"></script>
+<script src="bank.js?v=146"></script>
+<script src="thidua.js?v=146"></script>
+<script src="monhoc.js?v=146"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -574,16 +589,29 @@ function kidById(id){return BANK.kid(id)}
 function xuOf(id){var T=window.THIDUA;if(!T||!T.data())return '…';var tc=T.tcOf(id)||{};if((id==='anhphong'||id==='thanhnghi')&&!tc.rs1121)return 0;   /* bố mẹ chốt 21/11 tối: hai bạn bắt đầu lại từ 0 xu (Nuôi thú ghi mốc khi mở lần đầu) */if(tc.xu0==null)return T.xu(id);return Math.max(0,T.xu(id)-tc.xu0-(+tc.xuSpent||0)+(+tc.xuWin||0))}
 function showTotal(id){var v=BANK.vocabBal(id);return v==null&&BANK.state!=='off'&&BANK.state!=='err'?'…':BANK.total(id)}
 function renderWho(){
-  $('pWhoGrid').innerHTML=BANK.KIDS.map(function(k){var b=showTotal(k.id);
+  $('pWhoGrid').innerHTML=BANK.activeKids().map(function(k){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
     var fam=BANK.fam(k.id);
     return '<button class="whoBtn '+k.id+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+')"><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'}).join('');
+  $('pWhoGrid').insertAdjacentHTML('beforeend',restBoxHtml());
   $('pWhoGrid').insertAdjacentHTML('beforeend','<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>');
   $('pWhoGrid').querySelectorAll('.whoBtn').forEach(function(b){b.onclick=function(){openKid(b.dataset.k)}});
   $('pParBtn').onclick=openPin;
+  var rb=$('pRest');if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}
   var T=window.THIDUA;if(T){if(T.data())$('pLeagueW').innerHTML=T.leagueHtml(null,false,'mini');T.load()}
 }
+/* 😴 CÁC BẠN ĐANG NGHỈ NGƠI (bố mẹ chọn phương án A 12/12/2026; luật ở bank.js REST, tính ở thidua.js restCalc).
+   Màn chính: một dòng nhỏ, bấm mở danh sách; bé bấm "Con học lại!" → nhập mật khẩu như thường → hiện lại trên màn chính, Đấu trường, Sân chơi. */
+var REST_OPEN=false,REST_BACK=null;
+function restWhy(id){var I=BANK.restInfo(),w=(I.why||{})[id]||{},dd=function(s){var a=String(s||'').split('-');return a.length===3?(+a[2])+'/'+(+a[1]):''};
+  return w.by==='auto'?(w.last?'Lần học gần nhất '+dd(w.last):'Lâu rồi chưa học'):(w.d?'Nghỉ từ '+dd(w.d):'Đang nghỉ')}
+function restBoxHtml(){var ids=BANK.restInfo().ids.filter(function(id){return !!kidById(id)&&BANK.resting(id)});if(!ids.length)return '';
+  return '<details class="restBox" id="pRest"'+(REST_OPEN?' open':'')+'><summary><span class="rs-ic">😴</span><span class="rs-t"><b>Các bạn đang nghỉ ngơi ('+ids.length+')</b><small>'+ids.map(function(id){return esc(kidById(id).name)}).join(' · ')+' · bấm để xem</small></span><span class="rs-ar">▾</span></summary>'+
+    '<div class="rs-note">Bạn nào muốn học tiếp thì bấm vào nút của mình nhé. Mọi thứ của con (xu, thú, đồ, bài đã học) vẫn còn nguyên! 💪</div><div class="rs-list">'+
+    ids.map(function(id){var k=kidById(id);return '<div class="rs-k" style="--kc:'+k.color+';--ks:'+(k.soft||'#F1F5F9')+'"><span class="rs-av">'+petE(k)+'</span><span class="rs-n"><b>'+esc(k.name)+'</b><small>'+esc(k.grade)+' · '+restWhy(id)+'</small></span><button class="restGo" data-k="'+id+'">▶ Con học lại!</button></div>'}).join('')+'</div></details>'}
+function restWelcome(id){var k=kidById(id);if(!k)return;var d=document.createElement('div');d.className='rs-toast';d.innerHTML='🎉 Chào mừng <b>'+esc(k.name)+'</b> quay lại! Cùng học tiếp nào!';document.body.appendChild(d);setTimeout(function(){d.classList.add('on')},30);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},400)},3600)}
 function petE(k){var T=window.THIDUA,p=T&&T.pet(k.id);return p?(T.picOf?T.picOf(p.e,'1em'):p.e):BANK.avOf(k.id)}
-function openKid(id,fromPop){if(!kidOk(id)){askPass(id,fromPop);return}kidTouch(id);if(!fromPop)pushNav({p:'kid',kid:id});
+function openKid(id,fromPop){if(!kidOk(id)){askPass(id,fromPop);return}kidTouch(id);var wb=REST_BACK===id&&BANK.resting(id);REST_BACK=null;if(wb&&window.THIDUA&&THIDUA.restSet){THIDUA.restSet(id,'hoc','be');setTimeout(function(){restWelcome(id)},300)}   /* 😴 bé bấm Con học lại! và nhập đúng mật khẩu */
+  if(!fromPop)pushNav({p:'kid',kid:id});
   CUR=id;P.kid=id;var k=kidById(id);
   document.documentElement.style.setProperty('--kid',k.color);
   document.documentElement.style.setProperty('--kidL',k.light||k.color);
@@ -691,7 +719,7 @@ function renderKid0(){
   chatPeek();
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app],#pChat').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
-  if(has){var KS=BANK.KIDS.map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
+  if(has){var KS=BANK.activeKids().map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
     $('pLeague').innerHTML='<details class="klg"'+(lgOpen?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(rk===1?'con đang dẫn đầu':rk?'con đang hạng '+rk:'con chưa có điểm tuần này')+' · '+wp+'/105 điểm · bấm để xem</small></summary>'+T.leagueHtml(CUR,false,'compact')+'</details>'}
   else $('pLeague').innerHTML='';
   $('pMission').innerHTML=has?T.missionHtml(CUR):'';
@@ -1113,7 +1141,7 @@ function renderParent0(){if(!PARENT)return;
 }
 /* ---------- 🏠 Bảng "Hôm nay" của Góc bố mẹ (phương án A, 08/12/2026) ---------- */
 var TD_DAYS=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDUA,has=!!(TD&&TD.data()),KS=BANK.KIDS,d=new Date();
+function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDUA,has=!!(TD&&TD.data()),KS=BANK.activeKids(),d=new Date();   /* 😴 bạn đang nghỉ ngơi gom vào một dòng cuối (12/12/2026) */
   $('pParDate').textContent=TD_DAYS[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1);
   /* 📋 THEO DÕI HỌC TẬP (bố mẹ chọn 11/12/2026): gộp bảng Hôm nay và "3 ngày qua", cả 6 bạn cùng một kiểu, đủ thông tin như nhau.
      Mỗi bạn một dòng gọn (việc hôm nay, sao/xu, 3 ngày có học không); bấm tên mới mở, trong đó từng phần lại bấm mở riêng. */
@@ -1151,14 +1179,19 @@ function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDU
       sec(k.id,'mo',subjOf[k.app]||'🧮 Toán · Tiếng Việt',D3?mN+'/3 ngày':'',dayBlock(V,'M'))+
       sec(k.id,'ex',(APPS.itmc.kids.indexOf(k.id)>=0?'🏅 ITMC · ':'')+'📜 Lịch sử · 3 ngày','',exBlock(k)||'<div class="mu">Đang tải…</div>')+
       sec(k.id,'pe','🐾 Nuôi thú · 3 ngày','',petBlock(k));
-    var bt=(fam?'<button class="pri" data-k="'+k.id+'" data-a="p-sao">⭐ Chấm sao</button>':'')+'<button data-k="'+k.id+'" data-a="p-report">📊 Báo cáo từ vựng</button>'+(appBtn[k.id]?'<button data-k="'+k.id+'" data-a="'+appBtn[k.id][0]+'">'+appBtn[k.id][1]+'</button>':'');
+    var bt=(fam?'<button class="pri" data-k="'+k.id+'" data-a="p-sao">⭐ Chấm sao</button>':'')+'<button data-k="'+k.id+'" data-a="p-report">📊 Báo cáo từ vựng</button>'+(appBtn[k.id]?'<button data-k="'+k.id+'" data-a="'+appBtn[k.id][0]+'">'+appBtn[k.id][1]+'</button>':'')+(BANK.REST.never.indexOf(k.id)<0?'<button data-k="'+k.id+'" data-rs="nghi">😴 Cho nghỉ ngơi</button>':'');
     return '<details class="tk" data-k="'+k.id+'"'+(open[k.id]?' open':'')+' style="--kc:'+(k.color||'#6366F1')+'"><summary><span class="tk-av">'+esc(k.av)+'</span><span class="tk-n"><b>'+esc(k.name)+'</b><small>'+esc(k.grade)+'</small></span>'+
       '<span class="tk-p"><small>'+prog+'</small><i><s style="width:'+pc+'%"></s></i></span><span class="tk-st">'+st+'</span><span class="tk-d">'+dots+'</span></summary>'+
       '<div class="tk-b">'+body+'<div class="tk-bt">'+bt+'</div></div></details>'}).join('');
+  var RI=BANK.restInfo(),RS=RI.ids.filter(function(id){return !!kidById(id)&&BANK.resting(id)});
+  if(RS.length)html+='<details class="tk tk-rest" data-k="_rest"'+(open._rest?' open':'')+'><summary><span class="tk-av">😴</span><span class="tk-n"><b>Đang nghỉ ngơi ('+RS.length+')</b><small>'+RS.map(function(id){return esc(kidById(id).name)}).join(' · ')+'</small></span><span class="tk-st">không hiện trên màn chính, Đấu trường, Sân chơi</span></summary><div class="tk-b">'+
+    RS.map(function(id){var k=kidById(id);return '<div class="tk-rk"><span>'+esc(k.av)+' <b>'+esc(k.name)+'</b> <small>'+esc(k.grade)+' · '+restWhy(id)+'</small></span><button data-k="'+id+'" data-rs="hoc">▶ Cho quay lại</button></div>'}).join('')+
+    '<div class="mu">Bạn nào '+BANK.REST.days+' ngày liền không học thì tự vào đây (trừ Anh Phong, Thanh Nghị). Bé tự bấm "Con học lại!" ở màn chính, hoặc bố mẹ bấm ở đây. Xu, thú, bài đã học giữ nguyên.</div></div></details>';
   box.innerHTML='<h2 class="tk-h">📋 Theo dõi học tập <small>bấm vào tên để mở chi tiết</small></h2>'+html;
+  box.querySelectorAll('button[data-rs]').forEach(function(b){b.onclick=function(e){e.stopPropagation();if(window.THIDUA&&THIDUA.restSet){THIDUA.restSet(b.dataset.k,b.dataset.rs,'bm');renderToday();try{renderLeagueFold()}catch(x){}}}});
   box.querySelectorAll('details.tk').forEach(function(x){x.ontoggle=function(){TRK.open[x.dataset.k]=x.open}});
   box.querySelectorAll('details.tk-s').forEach(function(x){x.ontoggle=function(){TRK.sub[x.dataset.s]=x.open}});
-  box.querySelectorAll('.tk-bt button').forEach(function(b){b.onclick=function(){lsSet('portal_last_kid',b.dataset.k);goParent(b.dataset.a)}});
+  box.querySelectorAll('.tk-bt button:not([data-rs])').forEach(function(b){b.onclick=function(){lsSet('portal_last_kid',b.dataset.k);goParent(b.dataset.a)}});
 }
 var TRK={open:{},sub:{}};
 /* 08/12/2026 bố mẹ yêu cầu: thẻ Hôm nay bỏ "Mở rương báu", thêm 🏅 Toán ITMC (Anh Phong) và 📜 Lịch sử Việt Nam (không tính vào số việc hôm nay) */
@@ -1183,7 +1216,7 @@ function mgFlag(on){try{on?sessionStorage.setItem('portal_mg','1'):sessionStorag
 function openMg(fromPop){if(!PARENT)return;if(!fromPop)pushNav({p:'parmg'});mgFlag(true);show('pParMg');renderMkAdm();window.scrollTo(0,0)}
 /* bố mẹ chốt 23/11/2026: Đấu trường tuần thu gọn, chỉ một dòng người dẫn đầu; bấm vào mới hiện bảng đầy đủ */
 function renderLeagueFold(){var TD=window.THIDUA,box=$('pParLeague');if(!TD||!TD.data()||!box)return;var was=box.querySelector('details.lg-fold'),op=was?was.open:false;
-  var sc=BANK.KIDS.map(function(k){return {k:k,p:TD.weekPts?TD.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p}),top=sc[0];
+  var sc=BANK.activeKids().map(function(k){return {k:k,p:TD.weekPts?TD.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p}),top=sc[0];
   box.innerHTML='<details class="lg-fold"'+(op?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(top&&top.p?'dẫn đầu: '+esc(top.k.name)+' '+top.p+' điểm':'tuần mới chưa có điểm')+' · bấm để xem bảng</small></summary>'+TD.leagueHtml(null,true)+'</details>'}
 function goParent(app){if(app==='p-arena'){openArAdm();return}if(app==='p-nk'){openNk();return}pushNav({p:'app',app:app});if(!P.pin){try{P.pin=sessionStorage.getItem('portal_pin')}catch(e){}}P.pin=P.pin||'5789';var m={'p-chat':['chat','parent'],'p-sao':['tuvung','parent-sao'],'p-report':['tuvung','parent-report'],'p-tuvung':['tuvung','parent-set'],'p-lop2':['lop2','parent'],'p-lop6':['lop6','parent'],'p-itmc':['itmc','parent'],'p-itmc3':['itmc','parent'],'p-itmc3s':['itmc','parent'],'p-itmc6':['itmc','parent'],'p-lichsu':['lichsu','parent']}[app];if(!m)return;
   var kid=app==='p-lop2'||app==='p-itmc'?'anhphong':app==='p-lop6'||app==='p-itmc6'?'thanhnghi':app==='p-itmc3'?'moon':app==='p-itmc3s'?'su':(lsGet('portal_last_kid')||'anhphong');
