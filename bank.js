@@ -14,7 +14,7 @@
     /* 4 bạn nhỏ học cùng (bố mẹ chốt 21/11/2026): không có sao thưởng (fam:false), chỉ học để được xu nuôi thú, đấu thú;
        từ vựng dùng chung danh sách của Anh Phong (words: 'anhphong'); app Toán/Tiếng Việt theo lớp: làm sau */
     { id: 'hung', name: 'Hưng', av: '🐯', grade: 'Lớp 1', color: '#DB2777', soft: '#FCE7F3', light: '#F472B6', app: 'lop1', fam: false, words: 'anhphong', nw: 3, easyFirst: true },   // bố mẹ chốt 21/11: lớp 1 học 3 từ mới/ngày, từ dễ trước
-    { id: 'moon', name: 'Mun', av: '🌙', grade: 'Lớp 3', color: '#7C3AED', soft: '#EDE9FE', light: '#A78BFA', app: 'lop3', fam: false, words: 'anhphong' },
+    { id: 'moon', name: 'Mun', av: '🌙', grade: 'Lớp 3', color: '#7C3AED', soft: '#EDE9FE', light: '#A78BFA', app: 'lop3', fam: false, words: 'anhphong' , girl: true },   // 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): danh hiệu, khung, tên thú, Thức tỉnh, ảnh thú cấp 8–9–★5 bản nữ tính; điều kiện, điểm, sức mạnh y như các bạn
     { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'anhphong' },
     { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'anhphong' }
   ];
@@ -108,6 +108,7 @@
     db: null, state: 'loading', pinSet: false,
     pin: function () { return PIN; },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
+    girl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.girl); },   // 🌸 bé gái: dùng bộ tên, khung, ảnh nữ tính (12/12/2026)
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
     onChange: function (f) { listeners.push(f); },
     _emit: function () { listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); },
@@ -345,7 +346,19 @@
     '@keyframes npFl{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.18) rotate(6deg)}}@keyframes npBo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}' +
     '@media (prefers-reduced-motion:reduce){.np.npi,.np.f8::before,.np.fxlx::before,.np.fxlx::after,.np.fxqq::before{animation:none!important}}' +
     /* 12/12/2026 (iPhone lag ở Huy hiệu): đang cuộn, hoặc khung tên nằm ngoài màn hình, thì tạm dừng hiệu ứng khung tên để máy vẽ kịp */
-    'html.npscr .np,html.npscr .np *,html.npscr .np::before,html.npscr .np::after,html.npscr .np *::before,html.npscr .np *::after,.np.npoff,.np.npoff *,.np.npoff::before,.np.npoff::after,.np.npoff *::before,.np.npoff *::after{animation-play-state:paused!important}';
+    'html.npscr .np,html.npscr .np *,html.npscr .np::before,html.npscr .np::after,html.npscr .np *::before,html.npscr .np *::after,.np.npoff,.np.npoff *,.np.npoff::before,.np.npoff::after,.np.npoff *::before,.np.npoff *::after{animation-play-state:paused!important}' +
+    /* 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): khung cấp 1–6 tông hồng, tím, ngọc trai; khung 8 Hoa Hồng Lửa, khung 11 Thiên Nga Hoàng Kim (ảnh img/np/khung8g, khung11g). Cùng cấp, cùng điều kiện như khung của các bạn */
+    '.np.g.f1{border-color:#FBCFE8}.np.g.f1 .npN>b{color:#9D174D}' +
+    '.np.g.f2{border:3px solid transparent;background:linear-gradient(#FFF7FB,#FDF2F8) padding-box,linear-gradient(135deg,#F472B6,#FBCFE8,#DB2777,#F9A8D4) border-box;box-shadow:0 3px 8px -3px rgba(219,39,119,.5)}.np.g.f2 .npN>b{color:#BE185D}' +
+    '.np.g.f3{border:3px solid transparent;background:linear-gradient(#fff,#FDF4FF) padding-box,linear-gradient(135deg,#FDF2F8,#D8B4FE,#FFFFFF,#F0ABFC) border-box;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 3px 10px -3px rgba(168,85,247,.55)}.np.g.f3::after{color:#E879F9}.np.g.f3 .npN>b{color:#86198F}' +
+    '.np.g.f4{background:linear-gradient(#FFF1F2,#fff) padding-box,linear-gradient(90deg,#BE185D,#FBCFE8,#F472B6,#FFF1F2,#BE185D) border-box;background-size:100% 100%,300% 100%;color:#831843;box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 12px rgba(244,114,182,.5)}.np.g.f4::before{content:"🌸"}.np.g.f4::after{color:#F472B6}.np.g.f4 .npN>b{color:#BE185D}' +
+    '.np.g.f5{border-color:#F9A8D4;background:linear-gradient(135deg,#EC4899,#FBCFE8 45%,#EC4899);color:#500724;box-shadow:0 0 0 2px #fff,0 0 0 4px #EC4899,0 6px 16px -4px rgba(219,39,119,.85)}.np.g.f5 .npN>b{color:#FFF1F2;text-shadow:0 1px 0 #831843,0 0 2px #831843}' +
+    '.np.g.f6{background:linear-gradient(135deg,#FDF4FF,#F3E8FF) padding-box,linear-gradient(135deg,#C084FC,#F0ABFC,#A855F7,#F9A8D4,#C084FC) border-box;background-size:100% 100%,300% 300%;color:#581C87;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 18px rgba(217,70,239,.6)}.np.g.f6::before{color:#E879F9}.np.g.f6::after{color:#F472B6}.np.g.f6 .npN>b{color:#7E22CE}' +
+    '@supports ((-webkit-background-clip:text) or (background-clip:text)){.np.g.f2 .npN>b{background-image:linear-gradient(90deg,#BE185D,#F472B6,#BE185D,#DB2777,#BE185D)}.np.g.f3 .npN>b{background-image:linear-gradient(90deg,#701A75,#C026D3,#F5D0FE,#86198F,#701A75)}.np.g.f4 .npN>b{background-image:linear-gradient(90deg,#9D174D,#EC4899,#9D174D,#DB2777,#9D174D)}.np.g.f5 .npN>b{background-image:linear-gradient(90deg,#FFF1F2,#FBCFE8,#FFFFFF,#FBCFE8,#FFF1F2)}.np.g.f5 .npN{filter:drop-shadow(0 1px 0 #831843) drop-shadow(0 0 .6px #831843)}.np.g.f6 .npN>b{background-image:linear-gradient(90deg,#7E22CE,#DB2777,#A21CAF,#9333EA,#7E22CE)}' +
+    '.np.npi.g.f8 .npN>b{background-image:linear-gradient(90deg,#FBCFE8,#FFFFFF,#FDA4AF,#FEF3C7,#FBCFE8)}.np.npi.g.f11 .npN>b{background-image:linear-gradient(90deg,#FDE68A,#FFFFFF,#FBCFE8,#FFFBEB,#FDE68A)}}' +
+    '.np.g.f8{--npI:url(img/np/khung8g.webp)}.np.g.f11{--npI:url(img/np/khung11g.webp)}' +
+    '.np.npi.S.g.f8{padding-top:1.03em;padding-bottom:0.47em}.np.npi.M.g.f8,.np.npi.L.g.f8{padding-top:1.67em;padding-bottom:0.76em}.whoBtn .np.npi.L.g.f8{padding-top:1.97em;padding-bottom:0.89em}' +
+    '.np.npi.S.g.f11{padding-top:0.64em;padding-bottom:0.64em}.np.npi.M.g.f11{padding-top:1.11em;padding-bottom:1.10em}.np.npi.L.g.f11{padding-top:1.07em;padding-bottom:1.06em}.whoBtn .np.npi.L.g.f11{padding-top:1.26em;padding-bottom:1.25em}';
   var NPS = 0, NPT = 0;
   function npScroll() { var h = document.documentElement; if (!NPS) { NPS = 1; h.classList.add('npscr'); } clearTimeout(NPT); NPT = setTimeout(function () { NPS = 0; h.classList.remove('npscr'); }, 200); }
   function npCss() { if (document.getElementById('npCss')) return; var st = document.createElement('style'); st.id = 'npCss'; st.textContent = NP_CSS; document.head.appendChild(st);
@@ -382,7 +395,7 @@
     /* ✨ thú Thức tỉnh ★5: khung tên Thức tỉnh riêng, đè lên khung danh hiệu (02/12/2026); bé chọn viền đặc biệt hoặc khung cấp 11, 12 thì giữ khung đã chọn */
     var aw5 = false; if (typeof f === 'number' && f < 11) try { aw5 = !!(window.THIDUA && THIDUA.awake && THIDUA.awake(kid) >= 5); } catch (x) { }
     function e(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-    return '<span class="np ' + (size || 'M') + ' f' + f + (img && !aw5 ? ' npi' : '') + (aw5 ? ' aw5' : '') + '"' + (tn ? ' title="' + e(tn) + '"' : '') + '>' + (aw5 ? '<span class="npAw">✦</span>' : '') + (te ? '<span class="npT">' + te + '</span>' : (opt.av && k ? '<span class="npT">' + B.avOf(kid) + '</span>' : '')) +
+    return '<span class="np ' + (size || 'M') + ' f' + f + (k && k.girl ? ' g' : '') + (img && !aw5 ? ' npi' : '') + (aw5 ? ' aw5' : '') + '"' + (tn ? ' title="' + e(tn) + '"' : '') + '>' + (aw5 ? '<span class="npAw">✦</span>' : '') + (te ? '<span class="npT">' + te + '</span>' : (opt.av && k ? '<span class="npT">' + B.avOf(kid) + '</span>' : '')) +
       '<span class="npN">' + (tn && size !== 'S' ? '<small>' + e(tn) + '</small>' : '') + '<b>' + e(name) + '</b></span>' + (bd && !opt.noBadges ? '<span class="npB">' + bd + '</span>' : '') + '</span>';
   };
 

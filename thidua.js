@@ -230,10 +230,22 @@
   Object.keys(PNAMES).forEach(function (k) { SPECIES[k].L = PNAMES[k].map(function (n, i) { return [STEPS[i], 'sp:' + k + ':' + i, n, '']; }); });
   SPECIES.unicorn.S = ['#E0E7FF,#A5B4FC', '#E0E7FF,#818CF8', '#DBEAFE,#93C5FD', '#E0F2FE,#60A5FA', '#EDE9FE,#8B5CF6', '#C7D2FE,#4F46E5', '#BFDBFE,#1D4ED8', '#312E81,#1E1B4B', '#4C1D95,#0F172A'];
   /* hình của một cấp: mã 'sp:<loài>:<cấp>' thành ảnh, còn lại là biểu tượng chữ */
-  function picOf(e, sz) { var m = /^sp:(\w+):(\d)$/.exec(String(e)); if (!m) return e; sz = sz || '1em';
-    return '<img src="img/thu/' + m[1] + m[2] + '.webp" alt="" draggable="false"' + (m[2] === '9' ? ' onerror="this.onerror=null;this.src=\'img/thu/' + m[1] + '8.webp\'"' : '') + ' style="width:' + sz + ';height:' + sz + ';object-fit:contain;vertical-align:middle">'; }
+  function picOf(e, sz) { var m = /^sp:(\w+):(\dg?)$/.exec(String(e)); if (!m) return e; sz = sz || '1em';
+    return '<img src="img/thu/' + m[1] + m[2] + '.webp" alt="" draggable="false"' + (m[2].charAt(0) === '9' ? ' onerror="this.onerror=null;this.src=\'img/thu/' + m[1] + '8' + m[2].slice(1) + '.webp\'"' : '') + ' style="width:' + sz + ';height:' + sz + ';object-fit:contain;vertical-align:middle">'; }
   function spOf(kid) { var s = tcOf(kid).sp; return SPECIES[s] ? s : (kid === 'anhphong' ? 'dino' : 'egg'); }
-  function petsOf(kid) { return SPECIES[spOf(kid)].L; }
+  /* 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): tên 3 giai đoạn cuối nữ tính; loài có ảnh riêng (GPIC) dùng ảnh img/thu/<loài>7g, 8g, 9g.webp.
+     Mốc điểm lớn, chỉ số, sức mạnh y như các bạn; chỉ đổi tên và hình */
+  var GNAMES = { unicorn: ['Kỳ lân cầu vồng', 'Nữ hiệp kỳ lân', 'Nữ hoàng kỳ lân'], dragon: ['Rồng sấm sét', 'Nữ hiệp rồng', 'Long nữ'],
+    phoenix: ['Phượng hoàng rực lửa', 'Nữ hiệp phượng hoàng', 'Phượng hậu'], dino: ['Khủng long gầm vang', 'Nữ hiệp khủng long', 'Nữ hoàng khủng long'] };
+  var GPIC = { unicorn: 1 }, GL = {};
+  function isGirl(kid) { try { return !!(window.BANK && BANK.girl && BANK.girl(kid)); } catch (e) { return false; } }
+  /* danh sách giai đoạn của loài sp theo bé (bé gái có tên, ảnh riêng) */
+  function petsL(kid, sp) { var S = SPECIES[sp]; if (!S) return SPECIES.egg.L; if (!isGirl(kid) || !GNAMES[sp]) return S.L;
+    if (!GL[sp]) GL[sp] = S.L.map(function (x, i) { return i < 6 ? x : [x[0], GPIC[sp] && i >= 7 ? 'sp:' + sp + ':' + i + 'g' : x[1], GNAMES[sp][i - 6], x[3]]; });
+    return GL[sp]; }
+  /* hình Thức tỉnh ★5 của loài sp theo bé */
+  function pic9(kid, sp) { return 'sp:' + sp + ':9' + (isGirl(kid) && GPIC[sp] ? 'g' : ''); }
+  function petsOf(kid) { return petsL(kid, spOf(kid)); }
   function sceneOf(kid, i) { return SPECIES[spOf(kid)].S[i]; }
 
   /* Bố mẹ bù năng lượng linh vật: những ngày này tính như đã đạt mục tiêu Toán/TV (+5 ⚡), không cộng trùng nếu dữ liệu sau đó về đủ.
@@ -464,7 +476,7 @@
   function awake(kid) { var o = tcOf(kid) || {}; return awOf((+o.base || 0) + (+o.grow || 0)); }
   function petScene(kid, px) {
     var p = pet(kid); if (!p) return ''; css(); px = px || 140; var aw = awake(kid);
-    if (aw >= 5 && p.i >= 8) p = Object.assign({}, p, { e: String(p.e).replace(/:8$/, ':9') });
+    if (aw >= 5 && p.i >= 8) p = Object.assign({}, p, { e: String(p.e).replace(/:8(g?)$/, ':9$1') });
     return '<div class="pet-scene' + (p.i === p.n - 1 ? ' top' : '') + (aw ? ' paw paw' + aw : '') + '" style="width:' + px + 'px;height:' + px + 'px;background:linear-gradient(160deg,' + sceneOf(kid, p.i) + ')">' +
       '<span class="pet-e" style="font-size:' + Math.round(px * (0.42 + p.i * 0.03)) + 'px">' + picOf(p.e, Math.round(px * 0.86) + 'px') + '</span>' + (p.acc ? '<span class="pet-a a1">' + p.acc + '</span>' + (p.i >= 6 ? '<span class="pet-a a2">✨</span>' : '') : '') + (aw ? '<span class="pet-aw">' + '★'.repeat(aw) + '</span>' : '') + '</div>';
   }
@@ -919,7 +931,7 @@
 
   window.THIDUA = {
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
-    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
+    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
     streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }

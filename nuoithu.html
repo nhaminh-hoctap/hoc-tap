@@ -660,7 +660,7 @@ var FE={"▶": "img/fe/25b6.webp", "☀": "img/fe/2600.webp", "☁": "img/fe/260
 var TINT={dino:'hue-rotate(75deg) saturate(1.15)',dragon:'hue-rotate(175deg) saturate(1.2)',phoenix:'hue-rotate(-18deg) saturate(1.9) brightness(1.05)',unicorn:'hue-rotate(265deg) saturate(1.1) brightness(1.08)',egg:''};
 window.PIC=function(e,sp){e=String(e);var m=/^dc:bg:(\w+)$/.exec(e);if(m)return '<img class="pic dc bg" alt="" draggable="false" src="img/thu/bg_'+m[1]+'.webp">';
   m=/^q:(\w+)$/.exec(e);if(m)return '<img class="pic big" alt="" draggable="false" src="img/thu/q_'+m[1]+'.webp">';
-  m=/^sp:(\w+):(\d)$/.exec(e);if(m)return '<img class="pic big" alt="" draggable="false" src="img/thu/'+m[1]+m[2]+'.webp"'+(m[2]==='9'?' onerror="this.onerror=null;this.src=\'img/thu/'+m[1]+'8.webp\'"':'')+'>';
+  m=/^sp:(\w+):(\dg?)$/.exec(e);if(m)return '<img class="pic big" alt="" draggable="false" src="img/thu/'+m[1]+m[2]+'.webp"'+(m[2].charAt(0)==='9'?' onerror="this.onerror=null;this.src=\'img/thu/'+m[1]+'8'+m[2].slice(1)+'.webp\'"':'')+'>';
   var k=e.replace(/\uFE0F/g,''),u=FE[k];if(!u)return e;
   if(!sp&&window.THIDUA&&THIDUA.spOf&&window.PORTAL)sp=THIDUA.spOf(PORTAL.kid);
   var f=k==='🥚'&&TINT[sp]?' style="filter:'+TINT[sp]+'"':'';return '<img class="pic" alt="" draggable="false" src="'+u+'"'+f+'>'};
@@ -804,7 +804,7 @@ function migrate(){if(S.xu0==null){S.xu0=0;S.base=0;save()}
   /* bố mẹ chốt 21/11/2026 tối: Anh Phong, Thanh Nghị bắt đầu lại từ 0 xu và bỏ thức ăn còn thừa (một lần, chỉ khi đã tải đủ dữ liệu xu) */
   if((KID==='anhphong'||KID==='thanhnghi')&&!S.rs1121&&B&&B.db&&T&&T.data&&T.data()){S.xu0=earned();S.xuSpent=0;S.xuWin=0;S.inv={n:0,s:0};S.rs1121=1;save()}}  // bố mẹ chốt 20/11/2026: năng lượng các con đã có chuyển hết thành xu; thú lớn lại từ trứng nhờ được cho ăn
 function growth(){return (+S.base||0)+(+S.grow||0)}
-function stepsL(){return T.SPECIES[T.spOf(KID)].L}
+function stepsL(){return T.petsL(KID,T.spOf(KID))}
 function petAt(g){var L=stepsL(),i=0;for(var j=0;j<L.length;j++)if(g>=L[j][0])i=j;return{i:i,n:L.length,e:L[i][1],name:L[i][2],acc:L[i][3],xp:g,from:L[i][0],next:L[i+1]||null}}
 function pet(){return T&&T.SPECIES?petAt(growth()):null}
 function spChosen(){return !!(S.sp&&SPN[S.sp])}
@@ -816,7 +816,10 @@ function bgLock(x){var hb=badgeCount(),hr=rank();if((!x.b||hb>=x.b)&&(!x.r||hr>=
    Mỗi sao cần thêm 500, 1.000, 1.500, 2.000, 2.500 điểm lớn (bố mẹ đổi 11/12/2026, trước là 500…1.000); trong lúc Thức tỉnh thú vẫn lên cấp đến Lv 100. Mỗi sao có hiệu ứng riêng; ★3 tuyệt chiêu mạnh hơn; ★5 hình riêng (img/thu/<loài>9.webp) và khung tên Thức tỉnh.
    Giữ khớp với AWK trong thidua.js. ===== */
 var AWK={base:1800,need:[500,1000,1500,2000,2500],mul:[0,.02,.04,.06,.08,.10],um:1.15,
-  nm:['','Ánh trăng bạc','Băng lam','Lửa tím','Hoàng kim','Thần thoại'],col:['#94A3B8','#CBD5E1','#38BDF8','#A855F7','#F59E0B','#EC4899']};
+  nm:['','Ánh trăng bạc','Băng lam','Lửa tím','Hoàng kim','Thần thoại'],
+  nmG:['','Ánh trăng bạc','Pha lê tuyết','Hoa tím huyền ảo','Hoa hồng hoàng kim','Nữ thần thần thoại'],
+  col:['#94A3B8','#CBD5E1','#38BDF8','#A855F7','#F59E0B','#EC4899']};   // nmG: tên Thức tỉnh của bé gái (bố mẹ chốt 12/12/2026); sức mạnh mỗi sao y như nm
+function awNm(k){k=k||KID;try{return T&&T.girl&&T.girl(k)?AWK.nmG:AWK.nm}catch(e){return AWK.nm}}   // tên các sao Thức tỉnh theo bé
 function awOf(g){g=+g||0;if(g<AWK.base)return{s:0,from:0,next:null};var c=AWK.base;for(var i=0;i<5;i++){if(g>=c+AWK.need[i])c+=AWK.need[i];else return{s:i,from:c,next:c+AWK.need[i]}}return{s:5,from:c,next:null}}
 function awStars(s){return s?'<span class="awst aw'+s+'">'+'★'.repeat(s)+'<i>'+'★'.repeat(5-s)+'</i></span>':''}
 /* hiệu ứng quanh thú: lớp vẽ bằng CSS + lớp ảnh (img/thu/aura<sao>.webp, nền đen, hoà sáng) khi bố mẹ tạo xong ảnh */
@@ -824,7 +827,7 @@ function awFx(s){if(!s)return '';var h='<span class="awfx aw'+s+'" aria-hidden="
   for(var k=0;k<3+s*2;k++)h+='<b style="--x:'+Math.round(8+hash('x'+s+k)*84)+'%;--y:'+Math.round(30+hash('y'+s+k)*55)+'%;--d:-'+(hash('d'+s+k)*3).toFixed(2)+'s;--t:'+(2+hash('t'+s+k)*1.6).toFixed(2)+'s"></b>';
   return h+'</span>'}
 /* hình của thú theo điểm lớn: ★5 dùng hình Thức tỉnh riêng (chưa có ảnh thì dùng hình cấp cuối) */
-function awPic(sp,i,g){return awOf(g).s>=5&&i>=8?'sp:'+sp+':9':T.SPECIES[sp].L[i][1]}
+function awPic(sp,i,g,k){k=k||KID;return awOf(g).s>=5&&i>=8?T.pic9(k,sp):T.petsL(k,sp)[i][1]}
 /* ---------- vẽ ---------- */
 function show(id){['ntLock','ntChoose','ntHome','ntGames','ntG1','ntG2','ntG3','ntG4','ntG5','ntDeco','ntVisit','ntGear','ntArena','ntBattle','ntTD','ntPD'].forEach(function(x){if(x==='ntTD'&&id!=='ntPD'&&PD)PD=null;$(x).classList.toggle('hide',x!==id)});window.scrollTo(0,0)}
 function bgOf(){var b=DECO.bg.filter(function(x){return x.id===S.deco.bg})[0];var p=pet();
@@ -832,7 +835,7 @@ function bgOf(){var b=DECO.bg.filter(function(x){return x.id===S.deco.bg})[0];va
   var sp=T&&T.SPECIES&&T.SPECIES[T.spOf(KID)];return sp?'linear-gradient(160deg,'+sp.S[p?p.i:0]+')':'#FEF3C7'}
 function sceneHtml(size){var p=pet()||{e:'🥚',i:0,acc:''},hat='',toy='',b=DECO.bg.filter(function(x){return x.id===S.deco.bg})[0];
   return '<div class="nt-bub" id="ntBub"></div>'+(p.acc?'<span class="acc">'+p.acc+'</span>':'')+
-    '<span class="nt-walk" id="ntWalk" style="transform:translateX('+LX+'px)"><span class="nt-face'+(LD<0?' l':'')+'" id="ntFace"><span class="pe a-breathe" id="ntPet" style="font-size:'+(size+p.i*6)+'px">'+awFx(awOf(p.xp).s)+PIC(p.i>=8&&awOf(p.xp).s>=5?'sp:'+S.sp+':9':p.e)+'</span></span></span>'+(toy?'<span class="toy">'+PIC(toy)+'</span>':'')}
+    '<span class="nt-walk" id="ntWalk" style="transform:translateX('+LX+'px)"><span class="nt-face'+(LD<0?' l':'')+'" id="ntFace"><span class="pe a-breathe" id="ntPet" style="font-size:'+(size+p.i*6)+'px">'+awFx(awOf(p.xp).s)+PIC(p.i>=8&&awOf(p.xp).s>=5?T.pic9(KID,S.sp):p.e)+'</span></span></span>'+(toy?'<span class="toy">'+PIC(toy)+'</span>':'')}
 function renderLock(){var L=enTasks(),done=L.filter(function(x){return x.n>=x.of}).length,pn=S.name||(pet()&&spChosen()?pet().name:'');
   var pic=spChosen()&&T&&T.petScene?T.petScene(KID,130):'<span style="font-size:96px;line-height:1">🥚</span>';
   $('ntLockIn').innerHTML='<div class="lk-pet">'+pic+'<span class="lk-zz">💤</span></div>'+
@@ -851,7 +854,7 @@ function render(){
   var p=pet(),h=hapNow(),xu=xuNow();
   $('ntScene').style.background=bgOf();$('ntScene').innerHTML=sceneHtml(120);
   $('ntName').innerHTML=esc(S.name||p.name)+(S.name?'':' của '+esc(nm()))+' <button class="nt-ren" id="ntRen" title="Đặt tên">✏️</button>';
-  $('ntLv').innerHTML='<span class="nt-lvb">Lv '+lvOf(p.xp)+'</span>'+(S.name?esc(p.name)+' · ':'')+'Giai đoạn '+(p.i+1)+'/'+p.n+' · 🌱 '+p.xp+' điểm lớn'+(awOf(p.xp).s?'<div class="awln">'+awStars(awOf(p.xp).s)+' Thức tỉnh · '+AWK.nm[awOf(p.xp).s]+'</div>':'');
+  $('ntLv').innerHTML='<span class="nt-lvb">Lv '+lvOf(p.xp)+'</span>'+(S.name?esc(p.name)+' · ':'')+'Giai đoạn '+(p.i+1)+'/'+p.n+' · 🌱 '+p.xp+' điểm lớn'+(awOf(p.xp).s?'<div class="awln">'+awStars(awOf(p.xp).s)+' Thức tỉnh · '+awNm()[awOf(p.xp).s]+'</div>':'');
   $('ntStats').innerHTML=p.i>=1?statRow(myStats(),false)+'<div style="grid-column:1/-1;text-align:center">'+lcTag(myLc(),'big')+'</div>':'';
   $('ntRen').onclick=function(){askName(false)};muteBtn();
   $('ntVisitBtn').innerHTML=FRIENDS.length>1?'🏠 Thăm thú của các bạn':'🏠 Thăm thú của '+esc(otherName());
@@ -860,8 +863,8 @@ function render(){
   $('ntCntN').textContent='còn '+S.inv.n;$('ntBuyP').textContent=foodPrice()+' 🪙';
   $('ntEatN').disabled=S.inv.n<=0;$('ntBuyN').disabled=xu<foodPrice();var aw=awOf(p.xp);
   $('ntGrow').innerHTML=(p.next?'🌱 Cho thú ăn để thú lớn: mỗi phần ăn <b>+'+CFG.growN+'</b> điểm lớn (mua '+foodPrice()+' 🪙 một phần'+(p.i>=CFG.fromN7?', thú lớn rồi nên ăn khỏe hơn':'')+'). Còn <b>'+(p.next[0]-p.xp)+' điểm</b> nữa là thành <b>'+esc(p.next[2])+'</b>.':
-    aw.next?'✨ Thú đã lớn hết cỡ và đang <b>Thức tỉnh</b>'+(aw.s?' '+awStars(aw.s)+' '+AWK.nm[aw.s]:'')+'. Cho ăn tiếp (mỗi phần <b>+'+CFG.growN+'</b>, '+foodPrice()+' 🪙): còn <b>'+(aw.next-p.xp)+' điểm</b> nữa lên <b>★'+(aw.s+1)+' '+AWK.nm[aw.s+1]+'</b>.':
-    '🌈 Thú đã <b>Thức tỉnh ★5 Thần thoại</b>, mạnh nhất rồi. Con giỏi quá!')+'<div class="aw-road">'+[1,2,3,4,5].map(function(k){return '<span class="'+(k<=aw.s?'on':'')+'" style="--c:'+AWK.col[k]+'">★'+k+'<small>'+AWK.nm[k]+'</small></span>'}).join('')+'</div>';
+    aw.next?'✨ Thú đã lớn hết cỡ và đang <b>Thức tỉnh</b>'+(aw.s?' '+awStars(aw.s)+' '+awNm()[aw.s]:'')+'. Cho ăn tiếp (mỗi phần <b>+'+CFG.growN+'</b>, '+foodPrice()+' 🪙): còn <b>'+(aw.next-p.xp)+' điểm</b> nữa lên <b>★'+(aw.s+1)+' '+awNm()[aw.s+1]+'</b>.':
+    '🌈 Thú đã <b>Thức tỉnh ★5 '+awNm()[5]+'</b>, mạnh nhất rồi. Con giỏi quá!')+'<div class="aw-road">'+[1,2,3,4,5].map(function(k){return '<span class="'+(k<=aw.s?'on':'')+'" style="--c:'+AWK.col[k]+'">★'+k+'<small>'+awNm()[k]+'</small></span>'}).join('')+'</div>';
   $('ntFood').innerHTML='<div class="mu">Con đang có <b>'+xu+' 🪙</b>. Xong tiếng Anh trong ngày <b>+15</b> · đạt mục tiêu '+(KID==='anhphong'?'Toán/Tiếng Việt':KID==='thanhnghi'?'Toán/Ngữ văn':'môn chính (tạm tính: đủ 4 việc tiếng Anh)')+' <b>+10</b> · mở rương báu <b>+5 đến +10</b> (ngẫu nhiên) · mỗi bài làm tốt <b>+2</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài môn khác), lần đầu làm tốt một bài thêm <b>+2</b> · học liền 7 ngày <b>+20</b> · '+(window.BANK&&BANK.TN&&BANK.TN.kids.indexOf(KID)>=0?'🧮 tính nhanh: làm tốt <b>+2</b>, rất tốt <b>+4</b>, phá kỉ lục <b>+2</b> (tối đa 10/ngày), thuộc chắc một bảng nhân hoặc chia <b>+10</b>, đủ 8 bảng <b>+30</b>, vượt một mức'+(KID!=='anhphong'&&KID!=='hung'?' / chặng':'')+' <b>+10</b> · ':'')+'thuộc chắc thêm 50 từ tiếng Anh <b>+150</b>'+(KID==='anhphong'?' (từ từ thứ 401 trở đi)':KID==='thanhnghi'?' (từ từ thứ 601 trở đi)':'')+' · xếp hạng tuần hạng 1 đến 6 <b>+50/+40/+30/+20/+20/+20</b> · ở ⚔️ Đấu trường thắng thú của bạn <b>+2</b> (thú cấp cao hơn con: <b>+3</b>; kém con từ 10 Lv: <b>+1</b>; thua bạn hơn con từ 10 Lv vẫn <b>+1</b>; mỗi ngày tối đa 2 trận có xu với cùng một bạn), thắng quái <b>+1</b> · tiến bộ nhất tuần <b>+30</b> · cả nhóm đạt mục tiêu tuần <b>+10</b>.</div>';
   $('ntBuyN').onclick=function(){buyXu('n')};
   $('ntPlay').innerHTML=missionDone()?'🎮 Chơi cùng thú <small>còn '+playsLeft()+'</small>':'🔒 Học xong mới chơi';
@@ -972,11 +975,11 @@ function ceremony(from,to){var L=stepsL(),hatch=from<=1&&to>=2,w=document.create
         c.style.setProperty('--dx',Math.cos(a)*d+'px');c.style.setProperty('--dy',Math.sin(a)*d+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.animationDelay=(Math.random()*.25)+'s';w.appendChild(c)}});
       w.querySelector('#cerOk').onclick=function(){w.remove();render();if(hatch&&!S.name)setTimeout(function(){askName(true)},250)}},180)},1800)}
 function awCer(s){var p=pet(),w=document.createElement('div');w.className='nt-cer awcer aw'+s;
-  w.innerHTML='<div class="t">✨ Thức tỉnh ★'+s+'!</div><div class="im" style="font-size:150px">'+awFx(s)+PIC(s>=5?'sp:'+S.sp+':9':p.e)+'</div><div class="s">'+awStars(s)+'<br><b>'+AWK.nm[s]+'</b>'+(S.name?' · '+esc(S.name):'')+'<br>'+
+  w.innerHTML='<div class="t">✨ Thức tỉnh ★'+s+'!</div><div class="im" style="font-size:150px">'+awFx(s)+PIC(s>=5?T.pic9(KID,S.sp):p.e)+'</div><div class="s">'+awStars(s)+'<br><b>'+awNm()[s]+'</b>'+(S.name?' · '+esc(S.name):'')+'<br>'+
     ['','Thú được bao quanh bởi ánh trăng bạc. Mọi chỉ số +2%.','Ánh băng lam lấp lánh quanh thú. Mọi chỉ số +4%.','Lửa tím huyền bí bùng lên! Mọi chỉ số +6%, tuyệt chiêu mạnh hơn.','Hào quang hoàng kim rực rỡ! Mọi chỉ số +8%.','Thú hoá Thần thoại với hình dạng mới và khung tên Thức tỉnh! Mọi chỉ số +10%, mỗi trận đấu được hồi sinh 1 lần.'][s]+
     '<br><button id="cerOk">Tuyệt quá!</button></div>';document.body.appendChild(w);snd('level');
   w.querySelector('#cerOk').onclick=function(){w.remove();render()}}
-function checkLevel(p){var aw=awOf(p.xp).s;if(S.aws==null||aw<S.aws){S.aws=aw}else if(aw>S.aws){S.aws=aw;nk('thuctinh','✨ Thức tỉnh ★'+aw+' '+AWK.nm[aw]);save();awCer(aw);return}
+function checkLevel(p){var aw=awOf(p.xp).s;if(S.aws==null||aw<S.aws){S.aws=aw}else if(aw>S.aws){S.aws=aw;nk('thuctinh','✨ Thức tỉnh ★'+aw+' '+awNm()[aw]);save();awCer(aw);return}
   if(S.seen==null){S.seen=p.i;save();return}if(p.i>S.seen){var from=S.seen;S.seen=p.i;nk('tienhoa','🎉 Tiến hóa: giai đoạn '+(from+1)+' → '+(p.i+1));save();ceremony(from,p.i)}else if(p.i<S.seen){nk('lui','⚠️ Giai đoạn GIẢM: '+(S.seen+1)+' → '+(p.i+1)+' (cần xem lại)');S.seen=p.i;save()}}
 
 /* ---------- thăm thú của anh/em (chỉ xem, không so điểm) ---------- */
@@ -989,12 +992,12 @@ function friendBar(){return '<div class="nt-frs">'+FRIENDS.map(function(id){var 
 function renderVisit(){var o=otherData(),sc=$('ntVScene'),nmO=otherName();$('ntVHead').textContent='🏠 Chuồng của '+nmO;
   $('ntVFr').innerHTML=friendBar();$('ntVFr').querySelectorAll('[data-fr]').forEach(function(b){b.onclick=function(){OTHER=b.dataset.fr;snd('tap');renderVisit()}});
   if(!o.sp||!T.SPECIES[o.sp]){sc.style.background='#F1F5F9';sc.innerHTML='<div style="font-size:20px;padding:20px;text-align:center">'+PIC('🥚')+'<br>'+esc(nmO)+' chưa chọn trứng.</div>';$('ntVInfo').innerHTML='';return}
-  var L=T.SPECIES[o.sp].L,g=(+o.base||0)+(+o.grow||0),i=0;for(var j=0;j<L.length;j++)if(g>=L[j][0])i=j;
+  var L=T.petsL(OTHER,o.sp),g=(+o.base||0)+(+o.grow||0),i=0;for(var j=0;j<L.length;j++)if(g>=L[j][0])i=j;
   var b=DECO.bg.filter(function(x){return x.id===((o.deco||{}).bg||'')})[0];
   sc.style.background=b&&b.c?(b.c.indexOf('url(')===0?b.c+' center/cover no-repeat':'linear-gradient(160deg,'+b.c+')'):'linear-gradient(160deg,'+T.SPECIES[o.sp].S[i]+')';
   var fly=(o.sp==='dragon'||o.sp==='phoenix')&&i>=3;
-  sc.innerHTML='<div class="nt-bub" id="ntVBub"></div><span class="pe '+(fly?'a-float':'a-breathe')+'" id="ntVPet" style="font-size:'+(120+i*6)+'px">'+awFx(awOf(g).s)+PIC(awPic(o.sp,i,g))+'</span>';
-  $('ntVInfo').innerHTML='<div class="nt-name">'+esc(o.name||L[i][2])+'</div><div class="nt-lv">'+(o.name?esc(L[i][2])+' · ':'')+'Cấp '+(i+1)+'/'+L.length+' · thú của '+esc(nmO)+'</div>'+(awOf(g).s?'<div class="awln">'+awStars(awOf(g).s)+' Thức tỉnh · '+AWK.nm[awOf(g).s]+'</div>':'')+
+  sc.innerHTML='<div class="nt-bub" id="ntVBub"></div><span class="pe '+(fly?'a-float':'a-breathe')+'" id="ntVPet" style="font-size:'+(120+i*6)+'px">'+awFx(awOf(g).s)+PIC(awPic(o.sp,i,g,OTHER))+'</span>';
+  $('ntVInfo').innerHTML='<div class="nt-name">'+esc(o.name||L[i][2])+'</div><div class="nt-lv">'+(o.name?esc(L[i][2])+' · ':'')+'Cấp '+(i+1)+'/'+L.length+' · thú của '+esc(nmO)+'</div>'+(awOf(g).s?'<div class="awln">'+awStars(awOf(g).s)+' Thức tỉnh · '+awNm(OTHER)[awOf(g).s]+'</div>':'')+
     '<p class="mu">Con đến chơi nhà '+esc(nmO)+'. Chạm vào thú để vẫy chào bạn ấy nhé!</p>';
   var pe=$('ntVPet');pe.onclick=function(){pe.classList.remove('a-wiggle');void pe.offsetWidth;pe.className='pe a-wiggle';snd('pat');var bb=$('ntVBub');bb.textContent=['Chào '+nm()+'! 👋','Bạn đến chơi à? Vui quá!','Tớ là thú của '+nmO+' nè!'][Math.floor(Math.random()*3)];bb.classList.add('on');setTimeout(function(){bb.classList.remove('on');pe.className='pe '+(fly?'a-float':'a-breathe')},2000)}}
 
@@ -1166,7 +1169,7 @@ function startG4(){if(!playsLeft())return;show('ntG4');
   var box=$('ntG4Box'),sp=T.spOf(KID),pairs=SMALL?6:8,ids=[0,1,2,3,4,5,6,7,8].sort(function(){return Math.random()-.5}).slice(0,pairs);
   var deck=ids.concat(ids).sort(function(){return Math.random()-.5}),open=[],found=0,moves=0,lock=false,run=true;
   box.style.background=bgOf();
-  box.innerHTML=deck.map(function(k,i){return '<button class="nt-card" data-i="'+i+'" data-k="'+k+'"><span class="in"><span class="b">🐾</span><span class="f">'+PIC('sp:'+sp+':'+k)+'</span></span></button>'}).join('');
+  box.innerHTML=deck.map(function(k,i){return '<button class="nt-card" data-i="'+i+'" data-k="'+k+'"><span class="in"><span class="b">🐾</span><span class="f">'+PIC(T.petsL(KID,sp)[k][1])+'</span></span></button>'}).join('');
   $('ntG4S').textContent=0;$('ntG4M').textContent=0;
   G4={stop:function(){run=false}};
   box.querySelectorAll('.nt-card').forEach(function(c){c.onclick=function(){if(!run||lock||c.classList.contains('up'))return;c.classList.add('up');snd('flip');open.push(c);
@@ -1484,7 +1487,7 @@ function askWord(cb){loadWords().then(function(W){if(!W.length){cb(true);return}
 /* ---------- chọn đối thủ ---------- */
 function fightRec(){if(!S.fw)S.fw={w:0,l:0,sw:0,sl:0};if(!S.fw.vs)S.fw.vs={};return S.fw}
 function otherFighter(id){id=id||OTHER;var o=otherData(id);if(!o.sp||!KIND[o.sp])return null;var g=gOf(o),i=stageOf(o.sp,g);if(i<1)return null;
-  var L=T.SPECIES[o.sp].L;return{sp:o.sp,pic:awPic(o.sp,i,g),name:o.name||L[i][2],st:statsOf(o.sp,g,gearList(o),1,o.deco&&o.deco.bg),who:otherName(id),wid:id}}
+  var L=T.petsL(id,o.sp);return{sp:o.sp,pic:awPic(o.sp,i,g,id),name:o.name||L[i][2],st:statsOf(o.sp,g,gearList(o),1,o.deco&&o.deco.bg),who:otherName(id),wid:id}}
 function foeOf(d){var lv=lvOf(growth()),f=FOES[(Math.floor(Date.now()/864e5)*7+d*5+lv)%FOES.length],dl=[-3,0,3][d-1],mul=[.88,.97,1.06][d-1],L=Math.max(1,lv+dl);
   return{sp:'quai',pic:'q:'+f[0],name:f[1],st:statsOf('quai',gAtLv(L),[],mul),d:d}}
 function renderArena(){var p=pet(),md=missionDone(),l=fightsLeft(),r=fightRec(),ok=p.i>=1;
