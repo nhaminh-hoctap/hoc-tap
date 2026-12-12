@@ -622,8 +622,8 @@
         app: kid === 'thanhnghi' ? 'tinhnhanh' : app, jump: kid === 'thanhnghi' ? null : { sel: '.tool-card', text: 'nhanh|cửu chương' } })); }
     var lx = lsXu(kid, t);
     extra.push(row({ k: 'hs', ic: '📜', t: 'Lịch sử Việt Nam', prog: lx ? '+' + lx + ' 🪙' : '', pills: [X('+5 mỗi bài')], note: 'Huy chương mỗi thời kỳ: Đồng +20, Bạc +15, Vàng +15 🪙 và 2 mảnh rèn; cứ 10 bài có rương đồ', app: 'lichsu' }));
-    if (kid === 'anhphong' && B.ITMC && t <= B.ITMC.end) { var ix = itmcXu(kid, t);
-      extra.push(row({ k: 'it', ic: '🏅', t: 'Luyện thi Toán ITMC', prog: ix ? '+' + ix + ' 🪙' : '', pills: [S('tới +2 mỗi lượt'), X('tới +' + B.ITMC.xu.ir + ' mỗi lượt')], note: 'Luyện 10 câu: ' + (B.itmcXuTxt ? B.itmcXuTxt('r') : '') + ' (tối đa ' + B.ITMC.xrCap + ' lượt); đúng 9 câu +1 ⭐, đúng hết +2 ⭐. Thi thử: tới +' + B.ITMC.xu.it + ' 🪙 và +5 ⭐. Xong lộ trình hôm nay: +2 ⭐ +' + B.ITMC.xu.ip + ' 🪙', app: 'itmc' })); }
+    if (B.ITMC && (B.itmcOn ? B.itmcOn(kid, t) : kid === 'anhphong' && t <= B.ITMC.end)) { var ix = itmcXu(kid, t), ist = B.itmcStar ? B.itmcStar(kid, t) : fam;   /* mở cho Mun, Thanh Nghị 12/12/2026 */
+      extra.push(row({ k: 'it', ic: '🏅', t: kid === 'anhphong' ? 'Luyện thi Toán ITMC' : 'Luyện Toán tư duy ITMC', prog: ix ? '+' + ix + ' 🪙' : '', pills: [ist ? S('tới +2 mỗi lượt') : null, X('tới +' + B.ITMC.xu.ir + ' mỗi lượt')], note: 'Luyện 10 câu: ' + (B.itmcXuTxt ? B.itmcXuTxt('r') : '') + ' (tối đa ' + B.ITMC.xrCap + ' lượt)' + (ist ? '; đúng 9 câu +1 ⭐, đúng hết +2 ⭐' : '') + '. Thi thử: tới +' + B.ITMC.xu.it + ' 🪙' + (ist ? ' và +5 ⭐' : '') + '. Xong lộ trình hôm nay: ' + (ist ? '+2 ⭐ ' : '') + '+' + B.ITMC.xu.ip + ' 🪙', app: 'itmc' })); }
     extra.push(row({ k: 'fi', ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !en4, pills: [X('+1…+3 mỗi trận thắng')], note: (en4 ? '' : 'Mở khi xong 4 việc tiếng Anh. ') + '5 trận mỗi ngày: thắng thú của bạn +2 🪙 (thú cấp cao hơn +3), thắng quái +1 🪙. Thủ thành 2 lượt, mỗi lượt tới +3 🪙', app: 'thu' }));
     var st = 0; try { var o = B.todayBySrc(kid); Object.keys(o).forEach(function (k) { if (o[k] > 0) st += o[k]; }); } catch (e) { }
     var left = main.filter(function (x) { return !x.ok; }).length;
@@ -681,7 +681,7 @@
       ch: function (x) { return [XU.chest[1], x.lock ? 'Làm xong 4 việc tiếng Anh là mở được rương báu, tới +' + XU.chest[1] + ' 🪙 đó! 🎁' : pick(['Rương báu mở được rồi kìa! Vào lấy +' + XU.chest[0] + ' đến +' + XU.chest[1] + ' 🪙 đi ' + nm + ' ơi! 🎁', 'Ơ kìa, rương báu đang chờ ' + nm + ' đó! Mở nhanh lấy xu nào! 🎁'])]; },
       tn: function (x) { var r = Math.max(0, (x.cap || 0) - (x.tx || 0)); return [r, 'Chơi ' + String(x.t).toLowerCase() + ' với tớ không? Hôm nay còn được tới +' + r + ' 🪙 đó! ⚡']; },
       hs: function () { var lx = lsXu(kid, today()); return [lx ? 3 : 5, lx ? 'Kể tớ nghe thêm một chuyện Lịch sử nữa đi! Mỗi bài +5 🪙 đó 📜' : pick(['Hôm nay mình học một bài Lịch sử nha! Mỗi bài +5 🪙 📜', nm + ' kể tớ nghe chuyện ngày xưa đi! Học một bài Lịch sử được +5 🪙 nè 📜'])]; },
-      it: function () { var ix = itmcXu(kid, today()), X = (B.ITMC && B.ITMC.xu) || { ir: 10, ip: 20 }; return [ix ? 3 : X.ir + X.ip, ix ? 'Luyện ITMC thêm một lượt nữa nhé, mỗi lượt tới +' + X.ir + ' 🪙! 🏅' : 'Mình luyện thi Toán ITMC đi! Xong lộ trình hôm nay được +' + X.ip + ' 🪙 đó! 🏅']; },
+      it: function () { var ix = itmcXu(kid, today()), X = (B.ITMC && B.ITMC.xu) || { ir: 10, ip: 20 }; return [ix ? 3 : X.ir + X.ip, ix ? 'Luyện ITMC thêm một lượt nữa nhé, mỗi lượt tới +' + X.ir + ' 🪙! 🏅' : 'Mình luyện Toán ITMC đi! Xong lộ trình hôm nay được +' + X.ip + ' 🪙 đó! 🏅']; },
       fi: function (x) { return [x.lock ? 0 : 4, x.lock ? '' : pick(['Tớ muốn ra đấu trường! Thắng mỗi trận được +2 🪙 đó ⚔️', 'Cho tớ đi đấu với thú của các bạn đi! Thắng là có xu ⚔️'])]; }
     };
     var L = [];

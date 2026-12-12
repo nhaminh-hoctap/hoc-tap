@@ -40,8 +40,11 @@
      Chỉ xu, KHÔNG có sao (dòng ghi v = 0, src 'tn'); số xu nằm trong k: 'tnd<xu>' = thưởng hằng ngày (cộng chung tối đa cap xu/ngày),
      'tnm<xu>' = mốc một lần (key riêng, không trùng). Xu tính trong thidua.js (tnXu). Mốc đạt từ trước ngày bật vẫn trả một lần. */
   var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
+  /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
+     end: ngày thi của Anh Phong (để hiện chữ); ends[kid]: hết thưởng (không có = thưởng mãi); starEnds[kid]: hết sao, vẫn còn xu. */
   var ITMC = {
     end: '2026-12-20',
+    kids: ['anhphong', 'moon', 'thanhnghi'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
     exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
     plan: { v: 2 },
@@ -110,6 +113,9 @@
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
     girl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.girl); },   // 🌸 bé gái: dùng bộ tên, khung, ảnh nữ tính (12/12/2026)
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
+    /* 🏅 ITMC: bé có thưởng ngày t không / có sao không (12/12/2026) */
+    itmcOn: function (kid, t) { t = t || ymd(); var e = ITMC.ends && ITMC.ends[kid]; return ITMC.kids.indexOf(kid) >= 0 && (!e || t <= e); },
+    itmcStar: function (kid, t) { t = t || ymd(); var e = ITMC.starEnds && ITMC.starEnds[kid]; return B.itmcOn(kid, t) && B.fam(kid) && ITMC.stars.indexOf(kid) >= 0 && (!e || t <= e); },
     onChange: function (f) { listeners.push(f); },
     _emit: function () { listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); },
     /* các dòng sao Toán/TV/Văn còn hiệu lực, mới nhất trước */
@@ -467,12 +473,12 @@
     it += '<div style="font-weight:700;margin:10px 0 4px">🧮 Tính nhanh (chỉ xu, không có sao, tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
       '<li><b>Làm tốt</b> (một lượt từ 20 câu, đúng từ 90%): +' + TN.good + ' 🪙 · <b>Rất tốt</b> (đúng hết 20 câu hoặc đạt mục tiêu Thử thách 1 phút): +' + TN.great + ' 🪙 · <b>Phá kỉ lục</b>: +' + TN.rec + ' 🪙 <span style="opacity:.7">(tối đa ' + TN.cap + ' 🪙/ngày)</span></li>' +
       '<li><b>Thuộc chắc một bảng nhân</b> hoặc <b>một bảng chia</b>: +' + TN.table + ' 🪙 · đủ 8 bảng nhân và chia 2–9: thêm +' + TN.all + ' 🪙 · <b>vượt một mức Cộng trừ nhanh</b>' + (kid === 'anhphong' ? '' : ' hoặc <b>một chặng Tính nhanh</b>') + ': +' + TN.level + ' 🪙 (mỗi mốc một lần)</li></ul>';
-    if (kid === 'anhphong' && ymd() <= ITMC.end) {   /* 🏅 Luyện thi ITMC (06/12/2026) */
-      var p = ITMC.end.split('-');
-      it = '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện thi Toán ITMC (đến hết ' + p[2] + '/' + p[1] + ', tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
-        '<li><b>Luyện 10 câu</b>: ' + steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' + B.itmcXuTxt('r') + ' <span style="opacity:.7">(tối đa ' + ITMC.xrCap + ' lượt/ngày)</span></li>' +
-        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' + B.itmcXuTxt('e') + ' <span style="opacity:.7">(1 lần/ngày)</span></li>' +
-        '<li><b>Xong việc lộ trình trong ngày</b>: +' + ITMC.plan.v + ' ⭐, kèm +' + ITMC.xp + ' 🪙</li></ul>';
+    if (B.itmcOn(kid)) {   /* 🏅 Luyện thi ITMC (06/12/2026; mở cho Mun, Thanh Nghị 12/12/2026) */
+      var st = B.itmcStar(kid), e = ITMC.ends[kid] || (st && ITMC.starEnds[kid]), p = e ? e.split('-') : null;
+      it += '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện Toán ITMC (' + (p ? 'đến hết ' + p[2] + '/' + p[1] + ', ' : '') + (st ? '' : 'chỉ xu, ') + 'tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
+        '<li><b>Luyện 10 câu</b>: ' + (st ? steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('r') + ' <span style="opacity:.7">(tối đa ' + ITMC.xrCap + ' lượt/ngày)</span></li>' +
+        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + (st ? steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('e') + ' <span style="opacity:.7">(1 lần/ngày)</span></li>' +
+        '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li></ul>';
     }
     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };

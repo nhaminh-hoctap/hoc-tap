@@ -772,7 +772,7 @@ function make(gid,lv,seed,mode){
  for(const v of pool){if(opts.length>=3)break;if(v==null||v===""||(typeof v==="number"&&(v<0||!isFinite(v)||v%1)))continue;if(seen.has(key(v)))continue;seen.add(key(v));opts.push(v)}
  const all=r.shuffle([q.ans,...opts]);q.k="mc";q.o=all.map(v=>q.u&&typeof v==="number"?`${v} ${q.u}`:String(v));q.a=all.findIndex(v=>key(v)===key(q.ans));return q}
 
-window.ITMC_GEN={G,make,RNG,ORD};
+window.ITMC_GEN={G,make,RNG,ORD,def,NAMES,DAYS,THU,digits,tm,near,perms3};   /* 12/12/2026: mở cho tệp nội dung lớp 3 / lớp 6 (itmc-l3.js, itmc-l6.js) thêm dạng bài */
 })();
 
 </script>
@@ -915,7 +915,15 @@ L:{core:"Reasoning from clues (who is the tallest, who wears which color, who si
  (window.ITMC_TOPICS||[]).forEach(t=>{const x=E[t.id];if(!x)return;t.core_en=x.core;t.tips_en=x.tips;t.traps_en=x.traps;t.read=x.read})})();
 </script>
 <script>
-{
+/* ===== NỘI DUNG THEO LỚP (bố mẹ yêu cầu 12/12/2026) =====
+   Anh Phong: ITMC lớp 2 (nội dung ngay trong tệp này). Mun: lớp 3 (itmc-l3.js). Thanh Nghị: lớp 6 (itmc-l6.js).
+   Tệp nội dung đặt window.ITMC_LV = {grade, IQ, TOPICS, VOCAB, SETS, HARD, KW, READ, ...} rồi mới khởi động ứng dụng (ITMC_BOOT). */
+(function(){const P=window.PORTAL,kid=P&&P.app==="itmc"?P.kid:(location.hash.match(/lop=(\d)/)||[])[1]=="3"?"moon":(location.hash.match(/lop=(\d)/)||[])[1]=="6"?"thanhnghi":null;
+ const F={moon:"itmc-l3.js",thanhnghi:"itmc-l6.js"}[kid];
+ const boot=()=>{try{const L=window.ITMC_LV;if(L){window.IQ=L.IQ;window.ITMC_TOPICS=L.TOPICS;window.ITMC_VOCAB=L.VOCAB;window.ITMC_PLAN=[];window.ITMC_EXAM_DATE="";if(L.READ)window.ITMC_READ=L.READ;if(L.KW)window.ITMC_KW=L.KW.concat(window.ITMC_KW||[])}}catch(e){}window.ITMC_BOOT()};
+ if(!F){window.__itmcBoot=boot;return}
+ const s=document.createElement("script");s.src=F;s.onload=boot;s.onerror=()=>{const a=document.getElementById("app");if(a)a.innerHTML='<p style="padding:24px;font-size:20px">Chưa tải được bài lớp này. Con kiểm tra mạng rồi mở lại nhé!</p>'};document.head.appendChild(s)})();
+window.ITMC_BOOT=function(){
 // ---------- Tiện ích ----------
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -923,7 +931,7 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ymd(new Date());
 /* 💡 từ khoá tiếng Anh (12/12/2026): dò cụm trong bảng ITMC_KW, cụm dài trước, không chồng nhau */
-const kwOn=()=>today()<(window.ITMC_KW_UNTIL||"2026-12-15");
+const kwOn=()=>!!window.ITMC_LV||today()<(window.ITMC_KW_UNTIL||"2026-12-15");   // Mun, Thanh Nghị (luyện tư duy, không có ngày thi): luôn có nút 💡 Từ khoá
 let KWR=null;
 function kwRules(){if(KWR)return KWR;KWR=[];(window.ITMC_KW||[]).forEach(([p,v])=>p.split("|").forEach(a=>{a=a.trim();if(!a)return;const e=a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const one=/^[A-Za-z]+$/.test(a);KWR.push({a,v,n:a.length,rx:new RegExp("(^|[^A-Za-z'])("+e+(one?"(?:s|es|ed|d|ing)?":"")+")(?![A-Za-z])","gi")})}));KWR.sort((x,y)=>y.n-x.n);return KWR}
 function kwFind(t){const sp=[];kwRules().forEach(r=>{r.rx.lastIndex=0;let m;while((m=r.rx.exec(t))){const st=m.index+m[1].length,en=st+m[2].length;if(!sp.some(x=>st<x.en&&en>x.st))sp.push({st,en,w:m[2],v:r.v});if(r.rx.lastIndex===m.index)r.rx.lastIndex++}});return sp.sort((a,b)=>a.st-b.st)}
@@ -946,13 +954,16 @@ const {G:GG,make}=window.ITMC_GEN;
 const PT=window.PORTAL&&window.PORTAL.app==="itmc"?window.PORTAL:null;
 const KID=PT?PT.kid:null,PAR=!!(PT&&PT.parent);
 const BK0=window.BANK&&window.BANK.add?window.BANK:null;
-const RW=PT&&!PAR&&BK0&&BK0.ITMC&&BK0.fam(KID)?BK0.ITMC:null;   // luật thưởng sao, xu riêng của ITMC (bank.js)
-const rwOn=()=>!!RW&&today()<=RW.end;
+const LV=window.ITMC_LV||null,GRADE=LV?LV.grade:2;   // 12/12/2026: Anh Phong lớp 2, Mun lớp 3, Thanh Nghị lớp 6
+const RW=PT&&!PAR&&BK0&&BK0.ITMC&&(BK0.ITMC.kids||["anhphong"]).includes(KID)?BK0.ITMC:null;   // luật thưởng sao, xu riêng của ITMC (bank.js)
+const STARON=!!RW&&(BK0.itmcStar?BK0.itmcStar(KID,today()):BK0.fam(KID)&&(RW.stars||["anhphong"]).includes(KID));   // Mun không có sao (chỉ xu); Thanh Nghị có sao khi bố mẹ chốt (BANK.ITMC.stars)
+const RWEND=RW?(RW.ends?RW.ends[KID]||"":RW.end):"";
+const rwOn=()=>!!RW&&(!RWEND||today()<=RWEND);
 const kidName=()=>{try{const k=BK0&&BK0.kid(KID);return k?k.name:""}catch(e){return ""}};
 
 // ---------- Dữ liệu ----------
 const BK={};window.IQ.forEach(q=>{q.id=q.s+"-"+q.n;q.k=q.k||"mc";if(!q.lv)q.lv=q.n<=12?1:q.n<=24?2:3;BK[q.id]=q});
-const SETS=[
+const SETS=LV?LV.SETS:[
  {id:"W1",name:"Worksheet 01",sub:"Số, giá trị chữ số, so sánh số",min:50,kind:"count",info:"30 câu trắc nghiệm A–D, gợi ý 50 phút. Phần A cơ bản, B vận dụng, C thử thách."},
  {id:"W2",name:"Worksheet 02",sub:"Tính nhẩm, tổng – hiệu thay đổi, tìm số",min:65,kind:"count",info:"40 câu trắc nghiệm A–D, gợi ý 65 phút."},
  {id:"D1",name:"ĐỀ 1 (L1)",sub:"Đề 30 câu đúng khung ITMC",min:90,kind:"itmc",info:"24 câu trắc nghiệm A–E, 5 câu điền đáp án, 1 câu bonus. 90 phút, chấm điểm như đề thật."},
@@ -964,9 +975,25 @@ const TOPICS=window.ITMC_TOPICS,TP={};TOPICS.forEach(t=>TP[t.id]=t);
 const PART=[{n:"Phần 1",r:"Câu 1–12 · trắc nghiệm",ok:4,bl:1,wr:0,c:"p1"},{n:"Phần 2",r:"Câu 13–24 · trắc nghiệm",ok:6,bl:1.5,wr:0,c:"p2"},{n:"Phần 3",r:"Câu 25–29 · điền đáp án",ok:7,bl:0,wr:0,c:"p3"},{n:"Bonus",r:"Câu 30 · điền đáp án",ok:20,bl:0,wr:-7,c:"p4"}];
 const partOf=i=>i<12?0:i<24?1:i<29?2:3;
 const MAXP=175;
-const NUMOK=Object.keys(GG).filter(g=>{try{return [2,3].every(lv=>[1,2,3].every(s=>make(g,lv,s*99,"num").k=="num"))}catch(e){return false}});
-const HARD=["w_updown","m_exchange","c_sumdiff","c_shapes","l_count","g_fan","n_digitsum","p_mult","g_rects","m_legs","c_backward","w_age"].filter(g=>NUMOK.includes(g));
+const GIDS=LV?[...new Set(window.ITMC_TOPICS.flatMap(t=>t.gens))]:Object.keys(GG);   // dạng bài của đúng lớp
+const NUMOK=GIDS.filter(g=>{try{return [2,3].every(lv=>[1,2,3].every(s=>make(g,lv,s*99,"num").k=="num"))}catch(e){return false}});
+const HARD=(LV?LV.HARD:["w_updown","m_exchange","c_sumdiff","c_shapes","l_count","g_fan","n_digitsum","p_mult","g_rects","m_legs","c_backward","w_age"]).filter(g=>NUMOK.includes(g));
 const EXAM=window.ITMC_EXAM_DATE,PLAN=window.ITMC_PLAN;
+/* 🔁 LỘ TRÌNH VÒNG (12/12/2026): Mun, Thanh Nghị học để nâng cao tư duy, không đếm ngày thi; Anh Phong sau ngày thi 20/12 cũng chuyển sang
+   lộ trình này để ôn liên tục. Mỗi buổi 2 việc (học một chủ đề, ôn câu sai, thi thử một đề, luyện thông minh…), đi hết thì sang vòng mới.
+   Khoá đánh dấu: "R<vòng>-<buổi>#<việc>"; S.rc = vòng hiện tại; S.rdd[ngày] = buổi đã xong trong ngày (thưởng xong lộ trình 1 lần/ngày). */
+const ROLL=!EXAM||today()>EXAM;
+const ROLLD=(()=>{const T=window.ITMC_TOPICS,IS=SETS.filter(s=>s.kind=="itmc"),D=[];let si=0;const tk=t=>({a:"topic",t:t.id,k:"topic:"+t.id,l:`Học “${t.vi}”, luyện 15 câu`}),
+  mis={a:"mis",k:"mis",l:"Ôn lại các câu đã làm sai"},voc={a:"vocab",k:"vocab",l:"Ôn 10 từ vựng tiếng Anh"},st=s=>({a:"set",s:s.id,k:"set:"+s.id,l:`Thi thử ${s.name} (90 phút), xem lại lời giải`});
+ D.push({t:"Làm quen đề ITMC",tasks:[{a:"rules",k:"rules",l:"Đọc thể lệ, cách tính điểm và chiến thuật (5 phút)"},tk(T[0])]});
+ T.slice(1).forEach((t,i)=>{D.push({t:t.vi,tasks:[tk(t),i%2?voc:mis]});if(i%2==1&&IS[si]){const s=IS[si++];D.push({t:"Thi thử "+s.name,tasks:[st(s),mis]})}});
+ D.push({t:"Luyện dạng còn yếu",tasks:[{a:"smart",k:"smart",l:"Luyện thông minh 20 câu (ưu tiên dạng con còn yếu)"},mis]});
+ while(IS[si]){const s=IS[si++];D.push({t:"Thi thử "+s.name,tasks:[st(s),voc]})}
+ D.push({t:"Đề tự sinh",tasks:[{a:"gen",k:"gen",l:"Thi thử một đề tự sinh 30 câu (90 phút)"},{a:"smart",k:"smart",l:"Luyện thông minh 20 câu"}]});
+ return D})();
+function rollCur(){const c=S.rc||1,D=ROLLD.map((x,i)=>Object.assign({},x,{d:"R"+c+"-"+(i+1),n:i+1}));const f=D.find(p=>p.tasks.some((t,i)=>t.a!="note"&&!S.pd[p.d+"#"+i]));
+ if(!f&&D.length&&c<99){S.rc=c+1;return rollCur()}return{D,cur:f||D[0],c}}
+const curPlan=()=>ROLL?rollCur().D:PLAN;
 
 // ---------- Trạng thái & lưu ----------
 const KEY="itmc-lop2-v1"+(KID?"-"+KID:"");
@@ -986,6 +1013,7 @@ function mergeS(a,b){const an=(a.upd||0)>=(b.upd||0),n=Object.assign(DEF(),JSON.
  for(const k in o.best||{}){const x=n.best[k],y=o.best[k];if(!x||y.pts>x.pts)n.best[k]=y}
  for(const k in o.pd||{})if(!n.pd[k]||o.pd[k]==1)n.pd[k]=o.pd[k];
  for(const k in o.voc||{})n.voc[k]=mx(n.voc[k],o.voc[k]);
+ n.rc=mx(n.rc||1,o.rc||1);n.rdd=Object.assign({},o.rdd||{},n.rdd||{});   // 🔁 lộ trình vòng
  n.upd=Math.max(a.upd||0,b.upd||0);return n}
 const decS=d=>{try{if(d&&d.json)return JSON.parse(d.json);if(d&&d.state)return d.state}catch(e){}return null};
 async function initSync(){
@@ -1031,7 +1059,9 @@ function record(q,ok,sp,exam){
  const key=spKey(sp),i=S.mis.findIndex(m=>m.key==key);
  if(!ok){if(i<0)S.mis.unshift({key,sp,at:d,k:0});else S.mis[i].k=0;S.mis=S.mis.slice(0,150)}
  else if(i>=0){S.mis[i].k++;if(S.mis[i].k>=2)S.mis.splice(i,1)}}
-function markTask(k){const t=today(),once=sum(PLAN.map(p=>p.tasks.filter(x=>x.k==k).length))<=1;const order=[...PLAN.filter(p=>p.d<=t).reverse(),...(once?PLAN.filter(p=>p.d>t):[])];
+function markTask(k){if(ROLL){const R=rollCur(),day=R.cur,i=day.tasks.findIndex((x,j)=>x.k==k&&!S.pd[day.d+"#"+j]);if(i<0)return;S.pd[day.d+"#"+i]=1;
+  if(day.tasks.every((x,j)=>x.a=="note"||S.pd[day.d+"#"+j])){S.rdd=S.rdd||{};if(!S.rdd[today()])S.rdd[today()]=day.d}save();planReward();return}
+ const t=today(),once=sum(PLAN.map(p=>p.tasks.filter(x=>x.k==k).length))<=1;const order=[...PLAN.filter(p=>p.d<=t).reverse(),...(once?PLAN.filter(p=>p.d>t):[])];
  for(const day of order){for(let i=0;i<day.tasks.length;i++){if(day.tasks[i].k==k&&!S.pd[day.d+"#"+i]){S.pd[day.d+"#"+i]=1;save();planReward();return}}}}
 
 // ---------- Thưởng sao, xu (chỉ khi chạy trong Góc học tập; luật ở bank.js → BANK.ITMC) ----------
@@ -1043,24 +1073,30 @@ const xuSum=t=>sum(xuRows(t).map(e=>+e.k.slice(2)));
 function giveXu(t,x,label,key){if(!x||!RW.xr)return 0;const e=BK0.add(KID,{v:0,r:`🪙 ITMC: ${label}`,src:"itmc",k:"ix"+x,key:key||`itmc|x${t}|${today()}|${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}`});return e?x:0}
 function awardRound(c,n,label){if(!rwOn())return null;const pct=Math.round(c/n*100),v=BK0.stepStars(RW.round.steps,pct),xr=xuStep(RW.xr,pct),lb=`luyện 10 câu${label?" · "+label:""} (${c}/${n})`;
  const x=xr&&xuRows("r").length<(RW.xrCap||4)?giveXu("r",xr,lb):0;
- let sv=0;if(v&&rwLeft("ir")>0){const e=BK0.add(KID,{v,r:`🏆 ITMC: ${lb}`,src:"itmc",k:"ir"});if(e)sv=v}
- if(!sv&&!x)return{msg:xr||v?`Lượt 10 câu: đúng ${c}/${n}. Hôm nay con đã nhận đủ lượt thưởng rồi, giỏi lắm!`:`Lượt 10 câu: đúng ${c}/${n}. Đúng từ ${RW.xr?RW.xr[RW.xr.length-1][0]/10:9} câu là có thưởng, cố lên nhé!`,bad:1};
+ let sv=0;if(STARON&&v&&rwLeft("ir")>0){const e=BK0.add(KID,{v,r:`🏆 ITMC: ${lb}`,src:"itmc",k:"ir"});if(e)sv=v}
+ if(!sv&&!x)return{msg:xr||(STARON&&v)?`Lượt 10 câu: đúng ${c}/${n}. Hôm nay con đã nhận đủ lượt thưởng rồi, giỏi lắm!`:`Lượt 10 câu: đúng ${c}/${n}. Đúng từ ${RW.xr?RW.xr[RW.xr.length-1][0]/10:9} câu là có thưởng, cố lên nhé!`,bad:1};
  return{v:sv,msg:`Lượt 10 câu: đúng ${c}/${n} → ${sv?`+${sv} ⭐ `:""}${x?`+${x} 🪙`:""}`.trim()}}
 function awardExam(e){if(!rwOn())return null;const pct=Math.round(e.pts/e.max*100),v=BK0.stepStars(RW.exam.steps,pct),nm=e.kind=="set"?SI[e.sid].name:"đề tự sinh",low=RW.xe?RW.xe[RW.xe.length-1][0]:RW.exam.steps[RW.exam.steps.length-1][0];
  const lb=`thi thử ${nm} (${fmtP(e.pts)}/${e.max} điểm, ${pct}%)`,x=giveXu("e",Math.max(0,xuStep(RW.xe,pct)-xuSum("e")),lb);   // mỗi ngày tối đa một mức xu thi thử; lần sau điểm cao hơn thì bù phần chênh
- let sv=0;if(v&&rwLeft("it")>0){const r=BK0.add(KID,{v,r:`🏆 ITMC: ${lb}`,src:"itmc",k:"it"});if(r)sv=v}
+ let sv=0;if(STARON&&v&&rwLeft("it")>0){const r=BK0.add(KID,{v,r:`🏆 ITMC: ${lb}`,src:"itmc",k:"it"});if(r)sv=v}
  if(!sv&&!x)return{msg:pct<low?`Thi thử đạt ${pct}% điểm. Từ ${low}% điểm là có thưởng, lần sau cố lên nhé!`:`Thi thử đạt ${pct}% điểm. Hôm nay con đã nhận thưởng thi thử rồi, giỏi lắm!`,bad:1};
  return{v:sv,msg:`Thi thử đạt ${pct}% điểm → ${sv?`+${sv} ⭐ `:""}${x?`+${x} 🪙`:""}`.trim()}}
-function planReward(){if(!rwOn())return;const day=PLAN.find(p=>p.d==today());if(!day)return;const L=day.tasks.map((t,i)=>[t,i]).filter(x=>x[0].a!="note");
+function planReward(){if(!rwOn())return;
+ if(ROLL){const t=today();if(!(S.rdd&&S.rdd[t]))return;const key="itmc|plan|"+t;if(BK0.has(KID,key)||BK0.has(KID,"itmc|xp|"+t))return;
+  const e=STARON?BK0.add(KID,{v:RW.plan.v,r:`🏆 ITMC: xong buổi lộ trình ngày ${dmy(t)}`,src:"itmc",k:"ip",key}):null;
+  const xp=RW.xp?giveXu("p",RW.xp,`xong buổi lộ trình ngày ${dmy(t)}`,"itmc|xp|"+t):0;
+  if(e||xp)setTimeout(()=>flash(`Xong buổi luyện hôm nay!<br>${e?`+${RW.plan.v} ⭐ `:""}+${xp||RW.xp} 🪙`,2800),500);return}
+ const day=PLAN.find(p=>p.d==today());if(!day)return;const L=day.tasks.map((t,i)=>[t,i]).filter(x=>x[0].a!="note");
  if(!L.length||!L.every(x=>S.pd[day.d+"#"+x[1]]==1))return;const key="itmc|plan|"+day.d;if(BK0.has(KID,key))return;
  const e=BK0.add(KID,{v:RW.plan.v,r:`🏆 ITMC: xong lộ trình ngày ${dmy(day.d)}`,src:"itmc",k:"ip",key});
  const xp=RW.xp&&!BK0.has(KID,"itmc|xp|"+day.d)?giveXu("p",RW.xp,`xong lộ trình ngày ${dmy(day.d)}`,"itmc|xp|"+day.d):0;
  if(e)setTimeout(()=>flash(`Xong việc lộ trình hôm nay!<br>+${RW.plan.v} ⭐ +${xp||RW.xu.ip} 🪙`,2800),500)}
 function itmcStars(){let n=0;try{if(BK0&&BK0.extList)BK0.extList(KID||"anhphong").forEach(e=>{if(e&&e.src==="itmc"&&!e.void&&e.v>0)n+=e.v})}catch(e){}return n}
-function rwCard(){if(!RW)return "";const on=rwOn(),ir=BK0.countToday(KID,"ir"),it=BK0.countToday(KID,"it"),day=PLAN.find(p=>p.d==today()),pk=day&&BK0.has(KID,"itmc|plan|"+day.d),hasT=day&&day.tasks.some(t=>t.a!="note");
- return `<div class="rwc"><b>⭐ Thưởng luyện thi ITMC${on?` · đến hết ${dmy(RW.end)}`:" đã kết thúc"}</b>${on?`<div class="rwl"><span>Luyện 10 câu: ${ir}/${RW.round.cap} lượt</span><span>Thi thử: ${it}/${RW.exam.cap}</span>${hasT?`<span>Lộ trình hôm nay: ${pk?"✓ đã thưởng":"chưa xong"}</span>`:""}</div><div class="rwl"><span>🪙 Luyện 10 câu: ${BK0.itmcXuTxt?BK0.itmcXuTxt("r"):""} (${xuRows("r").length}/${RW.xrCap} lượt) · 9/10 câu +1 ⭐, 10/10 +2 ⭐ · Thi thử: ${BK0.itmcXuTxt?BK0.itmcXuTxt("e"):""}; từ ${RW.exam.steps.map(x=>x[0]+"%").reverse().join("/")} điểm: +${RW.exam.steps.map(x=>x[1]).reverse().join("/")} ⭐ · Xong lộ trình ngày: +${RW.plan.v} ⭐ +${RW.xp} 🪙</span></div>`:'<div class="rwl"><span>Con vẫn luyện được, nhưng không cộng sao, xu nữa.</span></div>'}</div>`}
+function rwCard(){if(!RW)return "";const on=rwOn(),ir=BK0.countToday(KID,"ir"),it=BK0.countToday(KID,"it"),day=ROLL?null:PLAN.find(p=>p.d==today()),pk=BK0.has(KID,"itmc|plan|"+today())||BK0.has(KID,"itmc|xp|"+today()),hasT=ROLL||(day&&day.tasks.some(t=>t.a!="note"));
+ const xT=BK0.itmcXuTxt?BK0.itmcXuTxt("r"):"",xE=BK0.itmcXuTxt?BK0.itmcXuTxt("e"):"";
+ return `<div class="rwc"><b>${STARON?"⭐":"🪙"} Thưởng luyện ITMC${on?(RWEND?` · đến hết ${dmy(RWEND)}`:""):" đã kết thúc"}</b>${on?`<div class="rwl">${STARON?`<span>Luyện 10 câu: ${ir}/${RW.round.cap} lượt có sao</span><span>Thi thử: ${it}/${RW.exam.cap}</span>`:`<span>Luyện 10 câu: ${xuRows("r").length}/${RW.xrCap} lượt có xu</span>`}${hasT?`<span>Lộ trình hôm nay: ${pk?"✓ đã thưởng":"chưa xong"}</span>`:""}</div><div class="rwl"><span>🪙 Luyện 10 câu: ${xT} (tối đa ${RW.xrCap} lượt/ngày)${STARON?" · 9/10 câu +1 ⭐, 10/10 +2 ⭐":""} · Thi thử: ${xE}${STARON?`; từ ${RW.exam.steps.map(x=>x[0]+"%").reverse().join("/")} điểm: +${RW.exam.steps.map(x=>x[1]).reverse().join("/")} ⭐`:""} · Xong ${ROLL?"một buổi lộ trình mỗi ngày":"lộ trình ngày"}: ${STARON?`+${RW.plan.v} ⭐ `:""}+${RW.xp} 🪙</span></div>`:'<div class="rwl"><span>Con vẫn luyện được, nhưng không cộng sao, xu nữa.</span></div>'}</div>`}
 function streak(){let n=0;const d=new Date();for(let i=0;i<400;i++){const v=S.days[ymd(d)];if(v&&v[0]>=5)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
-const daysLeft=()=>Math.round((parseD(EXAM)-parseD(today()))/864e5);
+const daysLeft=()=>EXAM?Math.round((parseD(EXAM)-parseD(today()))/864e5):-1;
 
 // ---------- Hình vẽ ----------
 const sv=(vb,inner,mw)=>`<svg class="qfig" viewBox="${vb}" style="max-width:${mw||360}px" role="img" aria-label="Hình vẽ của câu hỏi">${inner}</svg>`;
@@ -1179,49 +1215,50 @@ function sheetH(){const e=lastItmc();const st=i=>{if(!e)return "";const a=e.ans[
  ${PART.map((p,pi)=>{const idx=pi==0?range(0,11):pi==1?range(12,23):pi==2?range(24,28):[29];return `<div class="sgrp ${p.c}"><div class="gh"><span>${p.n} · ${p.r}</span><span>${p.ok>0?"+"+p.ok:""} điểm/câu</span></div><div class="bub">${idx.map(i=>`<span class="bb${i==29?" big":""}${st(i)}">${i==29?"Bonus":i+1}</span>`).join("")}</div></div>`}).join("")}
  <div class="legend">${e?'<span><i style="background:var(--ok)"></i>đúng</span><span><i style="background:var(--red)"></i>sai</span><span><i style="background:var(--line)"></i>để trống</span>':"<span>Thi thử một đề, phiếu sẽ tô màu đúng / sai / để trống của từng câu.</span>"}</div></div>`}
 const fmtP=x=>String(Math.round(x*10)/10).replace(".",",");
-function todayPlan(){const t=today();return PLAN.find(p=>p.d==t)||PLAN.find(p=>p.d>t)}
+function todayPlan(){if(ROLL)return rollCur().cur;const t=today();return PLAN.find(p=>p.d==t)||PLAN.find(p=>p.d>t)}
 function taskH(day,i){const t=day.tasks[i],k=day.d+"#"+i,dn=!!S.pd[k],can=!PT||PAR||t.a=="note";
  return `<div class="task${dn?" done":""}"><button class="ck" data-act="tick" data-k="${k}" ${can?"":'disabled title="Làm xong việc này trong ứng dụng là tự đánh dấu"'} aria-label="${dn?"Bỏ đánh dấu":"Đánh dấu đã xong"}">${dn?"✓":""}</button><span class="tl">${esc(t.l)}</span>${t.a!="note"?`<button class="btn go${dn?"":" pri"}" data-act="task" data-d="${day.d}" data-i="${i}">${dn?"Làm lại":"Làm"}</button>`:""}</div>`}
 /* 08/12/2026 bố mẹ chọn phương án A "Buổi luyện hôm nay": màn chính chỉ còn đếm ngược, một nút to làm buổi luyện của ngày,
    3 nút to (Thi thử · Luyện thêm · Kho luyện tập), một dòng sao, tiến bộ 7 chủ đề; đề, chủ đề, góc ôn tập chuyển vào Kho luyện tập (khoV).
    Phiếu trả lời chỉ hiện khi đã thi thử. Luật thưởng giữ nguyên (rwCard nằm trong ⓘ Cách nhận sao). */
 let KHO=false;
-function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItmc();
- const di=tp?PLAN.indexOf(tp)+1:0,isT=tp&&tp.d==today(),nx=tp?tp.tasks.findIndex((t,i)=>t.a!="note"&&!S.pd[tp.d+"#"+i]):-1,allDn=tp&&tp.tasks.every((t,i)=>S.pd[tp.d+"#"+i]);
+function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItmc(),PL=curPlan();
+ const rdT=ROLL&&S.rdd&&S.rdd[today()],di=tp?(ROLL?tp.n:PLAN.indexOf(tp)+1):0,isT=tp&&(ROLL?!rdT||tp.d==rdT:tp.d==today()),nx=tp?tp.tasks.findIndex((t,i)=>t.a!="note"&&!S.pd[tp.d+"#"+i]):-1,allDn=tp&&tp.tasks.every((t,i)=>S.pd[tp.d+"#"+i]);
  const on=RW&&rwOn(),ir=on?BK0.countToday(KID,"ir"):0,it=on?BK0.countToday(KID,"it"):0;
  /* 08/12/2026 thống nhất giao diện (bố mẹ chọn A): trong Góc học tập bỏ thanh tiêu đề thứ hai ở màn chính (thanh trên cùng đã có tên); Nháp, Tiến độ xuống hàng nút cuối màn */
- return (PT?"":top("Luyện ITMC lớp 2","Vòng Quốc gia · 30 câu · 90 phút · bằng tiếng Anh"))+`<main class="wrap ih">
- <div class="ih-cd"><span class="num">${dl>0?dl:dl==0?"0":"✓"}</span><span><b>${dl>0?"ngày nữa đến vòng Quốc gia":dl==0?"Hôm nay thi vòng Quốc gia!":"Vòng Quốc gia đã diễn ra"}</b>${PT&&kidName()?`Chào ${esc(kidName())}! `:S.name?`Chào ${esc(S.name)}! `:""}Chủ nhật 20/12/2026 · con cố lên nhé! 💪</span></div>
+ const hi=PT&&kidName()?`Chào ${esc(kidName())}! `:S.name?`Chào ${esc(S.name)}! `:"";
+ return (PT?"":top("Luyện ITMC lớp "+GRADE,(ROLL?"Luyện tư duy":"Vòng Quốc gia")+" · 30 câu · 90 phút · bằng tiếng Anh"))+`<main class="wrap ih">
+ ${ROLL?`<div class="ih-cd"><span class="num">🧠</span><span><b>${EXAM?"Vòng Quốc gia đã xong. Mình luyện tiếp cho giỏi hơn nữa nhé!":`Luyện tư duy Toán ITMC lớp ${GRADE}`}</b>${hi}Mỗi ngày một buổi luyện ngắn, đề bằng tiếng Anh như thi thật · vòng ${rollCur().c} · con cố lên nhé! 💪</span></div>`:`<div class="ih-cd"><span class="num">${dl>0?dl:dl==0?"0":"✓"}</span><span><b>${dl>0?"ngày nữa đến vòng Quốc gia":dl==0?"Hôm nay thi vòng Quốc gia!":"Vòng Quốc gia đã diễn ra"}</b>${PT&&kidName()?`Chào ${esc(kidName())}! `:S.name?`Chào ${esc(S.name)}! `:""}Chủ nhật 20/12/2026 · con cố lên nhé! 💪</span></div>`}
  ${S.name||PT?"":`<div class="nm"><input id="nmIn" placeholder="Tên của con" maxlength="24" aria-label="Tên của con"><button class="btn" data-act="name-save">Lưu</button></div>`}
  ${cur?`<button class="btn red wide lft" data-act="ex-resume" style="margin-top:12px"><span><b>Làm tiếp bài thi đang dở</b><small>${cur.kind=="set"?SI[cur.sid].name:"Đề tự sinh"} · đã làm ${Object.values(cur.ans).filter(a=>!blank(a)).length}/${cur.specs.length} câu</small></span></button>`:""}
- ${tp?`<section class="hn ih-day"><div class="hn-h"><div><div class="hn-k">${isT?"Hôm nay":"Buổi tiếp theo · "+dmy(tp.d)} · ngày ${di}/${PLAN.length}</div><div class="hn-t">${esc(tp.t)}</div></div>${spk([[(PT&&kidName()?"Chào "+kidName()+"! ":"Chào con! ")+"","vi"],...planParts()],"Nghe")}</div>
-  ${allDn?`<div class="hn-s" style="margin-top:8px;font-size:17px;color:#15803D">🎉 Con đã xong buổi luyện hôm nay! Muốn luyện thêm thì bấm 🎯 Luyện thêm bên dưới nhé.</div>`
+ ${tp?`<section class="hn ih-day"><div class="hn-h"><div><div class="hn-k">${ROLL?(isT?"Hôm nay":"Buổi tiếp theo (học trước)")+` · buổi ${di}/${PL.length}`:`${isT?"Hôm nay":"Buổi tiếp theo · "+dmy(tp.d)} · ngày ${di}/${PL.length}`}</div><div class="hn-t">${esc(tp.t)}</div></div>${spk([[(PT&&kidName()?"Chào "+kidName()+"! ":"Chào con! ")+"","vi"],...planParts()],"Nghe")}</div>
+  ${allDn||(ROLL&&rdT&&!isT&&!V.ahead&&!tp.tasks.some((t,i)=>S.pd[tp.d+"#"+i]))?`<div class="hn-s" style="margin-top:8px;font-size:17px;color:#15803D">🎉 Con đã xong buổi luyện hôm nay! Muốn luyện thêm thì bấm 🎯 Luyện thêm bên dưới nhé.${ROLL?' <button class="s" data-act="ahead" style="margin-left:6px">⏭ Học trước buổi sau</button>':""}</div>`
    :nx>=0?`<button class="hn-go" data-act="task" data-d="${tp.d}" data-i="${nx}"><span>${tp.tasks.slice(0,nx).some((t,i)=>S.pd[tp.d+"#"+i])?"⏯ Làm tiếp":"▶ Học tiếp"}<small>Bước ${nx+1}: ${esc(tp.tasks[nx].l)}</small></span></button>`:""}
-  <div class="hn-st">${tp.tasks.map((t,i)=>{const k=tp.d+"#"+i,dn=!!S.pd[k];return t.a=="note"?`<span class="s${dn?" ok":""}">${taskH(tp,i)}</span>`:`<button class="s${dn?" ok":i==nx?" now":""}" data-act="task" data-d="${tp.d}" data-i="${i}">${dn?"✓ ":""}${i+1} · ${esc(t.l)}</button>`}).join("")}${on?`<span class="s rw">🎁 Xong cả buổi: +${RW.plan.v} ⭐ +${RW.xu.ip} 🪙</span>`:""}<button class="s" data-act="go" data-to="plan">📅 Cả lộ trình</button></div></section>`:`<section class="hn ih-day"><h2>🎉 Con đã đi hết lộ trình rồi. Giỏi lắm!</h2></section>`}
+  <div class="hn-st">${tp.tasks.map((t,i)=>{const k=tp.d+"#"+i,dn=!!S.pd[k];return t.a=="note"?`<span class="s${dn?" ok":""}">${taskH(tp,i)}</span>`:`<button class="s${dn?" ok":i==nx?" now":""}" data-act="task" data-d="${tp.d}" data-i="${i}">${dn?"✓ ":""}${i+1} · ${esc(t.l)}</button>`}).join("")}${on?`<span class="s rw">🎁 Xong cả buổi: ${STARON?`+${RW.plan.v} ⭐ `:""}+${RW.xp} 🪙${ROLL?" (1 buổi/ngày)":""}</span>`:""}<button class="s" data-act="go" data-to="plan">📅 Cả lộ trình</button></div></section>`:`<section class="hn ih-day"><h2>🎉 Con đã đi hết lộ trình rồi. Giỏi lắm!</h2></section>`}
  <div class="ih-3">
   <button class="ih-b" data-act="go" data-to="setsx"><span class="i">📝</span><b>Thi thử</b><small>30 câu · 90 phút</small></button>
   <button class="ih-b" data-act="smart"><span class="i">🎯</span><b>Luyện thêm</b><small>10 câu, máy chọn</small></button>
   <button class="ih-b" data-act="go" data-to="kho"><span class="i">📚</span><b>Kho luyện tập</b><small>Đề, chủ đề, câu sai (${S.mis.length})</small></button>
  </div>
- ${RW?`<details class="ih-rw"><summary>⭐ ${on?`Hôm nay: luyện 10 câu ${ir}/${RW.round.cap} lượt có sao · thi thử ${it}/${RW.exam.cap}${RW.xr?` · 🪙 +${xuSum("r")+xuSum("e")+xuSum("p")} xu`:""}`:"Thưởng luyện thi đã kết thúc"}<span class="ih-i">ⓘ Cách nhận quà</span></summary>${rwCard()}</details>`:""}
+ ${RW?`<details class="ih-rw"><summary>${STARON?"⭐":"🪙"} ${on?`Hôm nay: ${STARON?`luyện 10 câu ${ir}/${RW.round.cap} lượt có sao · thi thử ${it}/${RW.exam.cap} · `:`luyện 10 câu ${xuRows("r").length}/${RW.xrCap} lượt có xu · `}🪙 +${xuSum("r")+xuSum("e")+xuSum("p")} xu`:"Thưởng luyện thi đã kết thúc"}<span class="ih-i">ⓘ Cách nhận quà</span></summary>${rwCard()}</details>`:""}
  <section class="card ih-tp"><h2>📈 Con đang giỏi dần</h2>${TOPICS.map(t=>{const m=topicM(t.id);return `<button class="ih-tr" data-act="topic" data-t="${t.id}"><span>${t.vi}</span><span class="bar"><i style="width:${m}%"></i></span><b>${m}%</b></button>`}).join("")}</section>
  ${e?`<details class="card ih-sh"><summary>📝 Phiếu lần thi thử gần nhất: <b>${fmtP(e.pts)}/${MAXP} điểm</b></summary>${sheetH()}</details>`:""}
   ${PT?`<div class="hn-ft"><button data-act="scratch">✏️ Giấy nháp</button><button data-act="go" data-to="stats">📊 Tiến độ</button></div>`:""}
  </main>`}
 /* 📚 Kho luyện tập: đề của bố mẹ, đề tự sinh, 7 chủ đề, góc ôn tập (trước 08/12 nằm ở màn chính) */
-function khoV(){KHO=true;return top("Kho luyện tập","Đề của bố mẹ · chủ đề · ôn tập",true)+`<main class="wrap">
- <section class="sec"><h2>Đề luyện từ tài liệu của bố mẹ</h2><div class="sets">${SETS.map(s=>{const b=S.best[s.id];const pct=b?Math.round(b.pts/b.max*100):0;return `<button class="scard ${s.kind=="itmc"?"p2":"p1"}" data-act="set" data-s="${s.id}"><span class="k tag ${s.kind=="itmc"?"p2":"p1"} tg">${s.n} câu</span><h3>${s.name}</h3><div class="muted sm">${s.sub}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="sm muted" style="margin-top:4px">${b?`Tốt nhất: ${fmtP(b.pts)}/${b.max}${s.kind=="itmc"?" điểm":" câu"}`:"Chưa làm"}</div></button>`}).join("")}
+function khoV(){KHO=true;return top("Kho luyện tập",LV?"Đề luyện · chủ đề · ôn tập":"Đề của bố mẹ · chủ đề · ôn tập",true)+`<main class="wrap">
+ <section class="sec"><h2>${LV?LV.setsTitle:"Đề luyện từ tài liệu của bố mẹ"}</h2><div class="sets">${SETS.map(s=>{const b=S.best[s.id];const pct=b?Math.round(b.pts/b.max*100):0;return `<button class="scard ${s.kind=="itmc"?"p2":"p1"}" data-act="set" data-s="${s.id}"><span class="k tag ${s.kind=="itmc"?"p2":"p1"} tg">${s.n} câu</span><h3>${s.name}</h3><div class="muted sm">${s.sub}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="sm muted" style="margin-top:4px">${b?`Tốt nhất: ${fmtP(b.pts)}/${b.max}${s.kind=="itmc"?" điểm":" câu"}`:"Chưa làm"}</div></button>`}).join("")}
   <button class="scard p4" data-act="gen-exam"><span class="k tag p4 tg">30 câu</span><h3>Đề tự sinh</h3><div class="muted sm">Mỗi lần một đề mới, đúng khung ITMC, chấm điểm như thật</div><div class="sm muted" style="margin-top:14px">${S.best.gen?`Tốt nhất: ${fmtP(S.best.gen.pts)}/${MAXP} điểm`:"Chưa làm"}</div></button></div></section>
  <section class="sec"><h2>Học theo chủ đề</h2><div class="tps">${TOPICS.map(t=>{const m=topicM(t.id),c=window.IQ.filter(b=>b.t==t.id).length;return `<button class="tcard ${t.c}" data-act="topic" data-t="${t.id}"><h3>${t.vi}</h3><div class="muted sm">${t.en} · ${t.gens.length} dạng · ${c} câu trong đề</div><div class="bar"><i style="width:${m}%"></i></div><div class="sm muted" style="margin-top:4px">Thành thạo ${m}%</div></button>`}).join("")}</div></section>
  <section class="sec"><h2>Góc ôn tập</h2><div class="more">
   <button class="btn lft" data-act="go" data-to="read"><span><b>📖 Cách đọc đề tiếng Anh</b><small>Các bước đọc đề, từ để hỏi, từ điều kiện</small></span></button>
   <button class="btn lft" data-act="go" data-to="rules"><span><b>Thể lệ và chiến thuật</b><small>Cách tính điểm, khi nào để trống</small></span></button>
-  <button class="btn lft" data-act="go" data-to="plan"><span><b>Lộ trình 14 ngày</b><small>Đến Chủ nhật 20/12</small></span></button>
+  <button class="btn lft" data-act="go" data-to="plan"><span><b>${ROLL?"Lộ trình luyện tư duy":"Lộ trình 14 ngày"}</b><small>${ROLL?"Mỗi ngày một buổi, đi hết thì sang vòng mới":"Đến Chủ nhật 20/12"}</small></span></button>
   <button class="btn lft" data-act="go" data-to="mis"><span><b>Sổ câu sai (${S.mis.length})</b><small>Đúng 2 lần liền thì câu rời sổ</small></span></button>
   <button class="btn lft" data-act="go" data-to="vocab"><span><b>Từ vựng tiếng Anh</b><small>Từ hay gặp trong đề</small></span></button>
   <button class="btn lft" data-act="go" data-to="stats"><span><b>Tiến độ và cài đặt</b><small>Thống kê, dịch, đồng bộ</small></span></button>
  </div></section>
- <p class="foot">Thông tin kỳ thi theo thể lệ ITMC 2027 của ban tổ chức tại Việt Nam (itmc.vn). Câu hỏi gồm 190 câu từ 6 tài liệu bố mẹ gửi (đã kiểm tra đáp án, có dịch và lời giải) và bộ sinh câu hỏi mới 45 dạng.</p>
+ <p class="foot">${LV?LV.foot:"Thông tin kỳ thi theo thể lệ ITMC 2027 của ban tổ chức tại Việt Nam (itmc.vn). Câu hỏi gồm 190 câu từ 6 tài liệu bố mẹ gửi (đã kiểm tra đáp án, có dịch và lời giải) và bộ sinh câu hỏi mới 45 dạng."}</p>
  </main>`}
 
 // ---------- Cách đọc đề tiếng Anh (12/12/2026, hướng dẫn bằng tiếng Việt) ----------
@@ -1232,7 +1269,7 @@ function readV(){const R=window.ITMC_READ,x=R.ex;
  <div class="card"><h3>❓ Từ để hỏi: đề muốn con tìm gì?</h3><table class="rdt">${R.ask.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join("")}</table></div>
  <div class="card"><h3>🔑 Từ điều kiện: quyết định đáp án</h3><table class="rdt">${R.cond.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join("")}</table></div>
  <div class="card"><h3>🔢 Số thứ tự</h3><div class="muted sm">Đuôi <b>st, nd, rd, th</b> sau con số nghĩa là “thứ …”.</div><table class="rdt">${R.ord.map(p=>`<tr><td>${esc(p[0])} = ${esc(p[1])}</td><td>${esc(p[2])}</td></tr>`).join("")}</table></div>
- <div class="card"><h3>💡 Mẹo</h3><ul><li>Mỗi chủ đề trong Kho luyện tập có thẻ <b>📖 Đọc đề thế nào</b> với một câu mẫu tách từng cụm.</li><li>Trong bài học tiếng Anh, chạm vào từ có <span class="kw">gạch chấm</span> để xem nghĩa.</li>${kwOn()?"<li>Khi luyện, bấm <b>💡 Từ khoá</b> để xem nghĩa các từ khó trong câu (đến hết ngày 14/12). Từ 15/12 con tự đọc như thi thật nhé!</li>":""}<li>Học thuộc bảng ở mục <b>Từ vựng tiếng Anh</b> trong Kho luyện tập.</li></ul></div>
+ <div class="card"><h3>💡 Mẹo</h3><ul><li>Mỗi chủ đề trong Kho luyện tập có thẻ <b>📖 Đọc đề thế nào</b> với một câu mẫu tách từng cụm.</li><li>Trong bài học tiếng Anh, chạm vào từ có <span class="kw">gạch chấm</span> để xem nghĩa.</li>${kwOn()?(LV?"<li>Khi luyện, bấm <b>💡 Từ khoá</b> để xem nghĩa các từ khó trong câu. Cố gắng tự đọc trước rồi mới bấm nhé!</li>":"<li>Khi luyện, bấm <b>💡 Từ khoá</b> để xem nghĩa các từ khó trong câu (đến hết ngày 14/12). Từ 15/12 con tự đọc như thi thật nhé!</li>"):""}<li>Học thuộc bảng ở mục <b>Từ vựng tiếng Anh</b> trong Kho luyện tập.</li></ul></div>
  </div></main>`}
 // ---------- Chủ đề ----------
 function topicV(){const t=TP[V.t];const bk=window.IQ.filter(b=>b.t==t.id);
@@ -1265,7 +1302,7 @@ function pracTitle(){if(P.mode=="topic")return[TP[P.t].vi,"Luyện chủ đề �
 function pracV(){const [ti,sub]=pracTitle();
  if(!P.q)return top(ti,"Hoàn thành",true)+`<main class="wrap"><div class="card pop"><h2>Xong rồi!</h2><p class="q">Con làm đúng <b>${P.ok}/${P.all}</b> câu.</p><div class="row"><button class="btn pri" data-act="go" data-to="home">Về trang chủ</button>${P.mode=="mis"&&S.mis.length?'<button class="btn" data-act="mis-go">Ôn tiếp câu sai</button>':""}</div></div></main>`;
  const q=P.q;let fb="";
- if(P.done){const ok=P.lastOk;fb=`<div class="fbk ${ok?"ok":"bad"} pop"><div class="spkh"><span>${ok?`<b class="big">Chính xác! +${q.lv||1} ★</b>`:`<b class="big">Chưa đúng rồi</b>Đáp án đúng: <b>${rightText(q)}</b>`}</span>${spk(fbParts(q,ok))}</div></div>
+ if(P.done){const ok=P.lastOk;fb=`<div class="fbk ${ok?"ok":"bad"} pop"><div class="spkh"><span>${ok?`<b class="big">Chính xác!${PT&&!STARON?"":` +${q.lv||1} ★`}</b>`:`<b class="big">Chưa đúng rồi</b>Đáp án đúng: <b>${rightText(q)}</b>`}</span>${spk(fbParts(q,ok))}</div></div>
   ${ok?`<details class="rv" style="margin-top:10px"><summary>Xem cách giải</summary>${stepsH(q)}</details>`:`<div class="card" style="margin-top:12px"><h3 style="font-size:18px;color:var(--pri)">Lời giải</h3>${stepsH(q)}</div>`}
   ${P.rw?`<div class="rwm${P.rw.bad?" no":" pop"}">${P.rw.msg}</div>`:""}
   <div class="qa"><button class="btn pri" data-act="next" id="nextBtn">Câu tiếp →</button></div>`}
@@ -1285,7 +1322,7 @@ function check(){if(!P||!P.q||P.done)return;if(blank(P.inp)){flash("Con chưa ch
  if(P.mode=="topic"&&P.all==15)markTask("topic:"+P.t);
  if(P.list&&P.i==P.list.length-1){if(P.mode=="smart")markTask("smart");if(P.mode=="mis")markTask("mis");if(P.mode=="set")markTask("set:"+P.sid)}
  SAYNEXT=fbParts(P.q,ok);SAYSEL=".fbk .spk";save();render();const nb=$("#nextBtn");if(nb)nb.scrollIntoView({block:"nearest"})}
-function smartList(n){const gs=Object.keys(GG).map(g=>[g,mast(g)+Math.random()*30]).sort((a,b)=>a[1]-b[1]).slice(0,n);return shuf(gs.map(([g])=>{const m=mast(g);return{g,lv:m>=70?3:m>=30?2:1,s:seed(),k:Math.random()<.3?"num":"mc"}}))}
+function smartList(n){const gs=GIDS.map(g=>[g,mast(g)+Math.random()*30]).sort((a,b)=>a[1]-b[1]).slice(0,n);return shuf(gs.map(([g])=>{const m=mast(g);return{g,lv:m>=70?3:m>=30?2:1,s:seed(),k:Math.random()<.3?"num":"mc"}}))}
 function flash(m,ms){const d=document.createElement("div");d.className="dlg";d.innerHTML=`<div class="card pop" style="text-align:center"><b>${m}</b></div>`;document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),ms||1100)}
 
 // ---------- Bộ đề ----------
@@ -1300,7 +1337,7 @@ function setV(){const s=SI[V.s],H=S.ex.filter(e=>e.sid==s.id).slice(0,8),b=S.bes
 function setsxV(){return top("Thi thử ITMC","Chọn đề",true)+`<main class="wrap"><div class="sets">${SETS.filter(s=>s.kind=="itmc").map(s=>`<button class="scard p2" data-act="set" data-s="${s.id}"><h3>${s.name}</h3><div class="muted sm">${s.sub}</div><div class="sm" style="margin-top:8px">${S.best[s.id]?`Tốt nhất ${fmtP(S.best[s.id].pts)}/${MAXP}`:"Chưa làm"}</div></button>`).join("")}<button class="scard p4" data-act="gen-exam"><h3>Đề tự sinh</h3><div class="muted sm">Đề mới mỗi lần, 30 câu, 90 phút</div></button></div><p class="foot">Mẹo: thi thử vào buổi sáng, giống giờ thi thật, ngồi một chỗ đủ 90 phút.</p></main>`}
 
 // ---------- Thi thử ----------
-function genExam(){const all=shuf(Object.keys(GG));const p1=all.slice(0,12),p2=all.slice(12,24);const p3=shuf(NUMOK).slice(0,5),bon=shuf(HARD.filter(g=>!p3.includes(g)))[0]||HARD[0];
+function genExam(){const all=shuf(GIDS.slice());const p1=all.slice(0,12),p2=all.slice(12,24);const p3=shuf(NUMOK).slice(0,5),bon=shuf(HARD.filter(g=>!p3.includes(g)))[0]||HARD[0];
  return[...p1.map(g=>({g,lv:1,s:seed(),k:"mc"})),...p2.map(g=>({g,lv:2,s:seed(),k:"mc"})),...p3.map(g=>({g,lv:Math.random()<.5?2:3,s:seed(),k:"num"})),{g:bon,lv:3,s:seed(),k:"num"}]}
 function startExam(kind,sid){let specs,lim,sc;
  if(kind=="set"){const st=SI[sid];specs=window.IQ.filter(b=>b.s==sid).sort((a,b)=>a.n-b.n).map(b=>({b:b.id}));lim=st.min*60;sc=st.kind}
@@ -1345,17 +1382,21 @@ function resultV(){const e=S.ex[V.k];if(!e)return home();const qs=e.specs.map(mk
  <section class="sec"><h2>Xem lại từng câu</h2>${qs.map((q,k)=>{const a=e.ans[k],bl=blank(a),o=e.ok[k];const pt=itm?PART[partOf(k)]:null;return `<details class="rv"><summary>${itm?`<span class="tag ${pt.c} tg">${k+1}</span>`:`<span class="tag">${k+1}</span>`}<span class="${o?"okk":bl?"blk":"badk"}">${o?"✓ Đúng":bl?"○ Để trống":"✗ Sai"}</span><span class="muted sm">${esc(TP[q.t].vi)}</span></summary>${qBlock(q,"",true)}<p><b>Con trả lời:</b> ${ansText(q,a)} &nbsp; <b>Đáp án:</b> ${rightText(q)}</p>${stepsH(q)}</details>`}).join("")}</section></main>`}
 
 // ---------- Lộ trình ----------
-function planV(){const t=today(),done=PLAN.reduce((s,p)=>s+p.tasks.filter((_,i)=>S.pd[p.d+"#"+i]).length,0),all=sum(PLAN.map(p=>p.tasks.length));
+function planV(){if(ROLL)return rollV();const t=today(),done=PLAN.reduce((s,p)=>s+p.tasks.filter((_,i)=>S.pd[p.d+"#"+i]).length,0),all=sum(PLAN.map(p=>p.tasks.length));
  const TH=["CN","T2","T3","T4","T5","T6","T7"];
  return top("Lộ trình 14 ngày",`Đã xong ${done}/${all} việc · thi ngày 20/12`,true)+`<main class="wrap"><div class="card" style="margin-bottom:14px"><p style="margin-top:0">${spk(planParts(),"Nghe việc hôm nay")} Mỗi ngày 2 việc, khoảng 30–60 phút. Việc nào làm xong trong ứng dụng sẽ tự đánh dấu; việc khác con hoặc bố mẹ bấm ô vuông để đánh dấu. Đi nhanh hơn lộ trình cũng được.</p><div class="bar"><i style="width:${Math.round(done/all*100)}%"></i></div></div>
  <div class="tl">${PLAN.map(p=>{const d=parseD(p.d);return `<div class="day${p.d==t?" today":""}${p.d<t?" past":""}"><div class="dd">${dmy(p.d)}<small>${TH[d.getDay()]}${p.d==t?" · hôm nay":""}</small></div><div><h3>${esc(p.t)}</h3><div class="tasks" style="margin:0">${p.tasks.map((_,i)=>taskH(p,i)).join("")}</div></div></div>`}).join("")}</div></main>`}
-function planParts(){const tp=todayPlan();const dl=daysLeft();return [[(dl>0?"Còn "+dl+" ngày nữa đến vòng Quốc gia. ":"")+(tp?(tp.d==today()?"Việc hôm nay: ":"Việc tiếp theo: ")+tp.t+". "+tp.tasks.map((t,i)=>"Việc "+(i+1)+": "+t.l+(S.pd[tp.d+"#"+i]?", đã xong":"")).join(". ")+".":"Con đã đi hết lộ trình rồi. Giỏi lắm!"),"vi"]]}
-function doTask(d,i){const t=PLAN.find(p=>p.d==d).tasks[i];
+/* 🔁 lộ trình vòng: danh sách buổi của vòng hiện tại */
+function rollV(){const R=rollCur(),D=R.D,done=D.reduce((s,p)=>s+p.tasks.filter((_,i)=>S.pd[p.d+"#"+i]).length,0),all=sum(D.map(p=>p.tasks.length));
+ return top("Lộ trình luyện tư duy",`Vòng ${R.c} · đã xong ${done}/${all} việc`,true)+`<main class="wrap"><div class="card" style="margin-bottom:14px"><p style="margin-top:0">${spk(planParts(),"Nghe việc hôm nay")} Mỗi ngày một buổi 2 việc, khoảng 30–60 phút. Không có hạn ngày: buổi nào xong thì sang buổi sau; đi hết các buổi thì sang vòng mới để ôn lại, đề và câu hỏi tự sinh mới. Việc làm xong trong ứng dụng sẽ tự đánh dấu.</p><div class="bar"><i style="width:${Math.round(done/Math.max(1,all)*100)}%"></i></div></div>
+ <div class="tl">${D.map(p=>{const dn=p.tasks.every((_,i)=>S.pd[p.d+"#"+i]),cur=p.d==R.cur.d;return `<div class="day${cur?" today":""}${dn?" past":""}"><div class="dd">Buổi ${p.n}<small>${dn?"✓ đã xong":cur?"đang học":""}</small></div><div><h3>${esc(p.t)}</h3><div class="tasks" style="margin:0">${p.tasks.map((_,i)=>taskH(p,i)).join("")}</div></div></div>`}).join("")}</div></main>`}
+function planParts(){const tp=todayPlan();const dl=daysLeft();return [[(dl>0?"Còn "+dl+" ngày nữa đến vòng Quốc gia. ":"")+(tp?(ROLL?"Buổi "+tp.n+": ":tp.d==today()?"Việc hôm nay: ":"Việc tiếp theo: ")+tp.t+". "+tp.tasks.map((t,i)=>"Việc "+(i+1)+": "+t.l+(S.pd[tp.d+"#"+i]?", đã xong":"")).join(". ")+".":"Con đã đi hết lộ trình rồi. Giỏi lắm!"),"vi"]]}
+function doTask(d,i){const day=curPlan().find(p=>p.d==d);if(!day)return;const t=day.tasks[i];
  switch(t.a){case "rules":markTask("rules");go("rules");break;case "set":go("set",{s:t.s});break;case "topic":go("topic",{t:t.t});break;case "mis":misGo();break;case "vocab":vocQuiz();break;case "smart":newPrac({mode:"smart",list:smartList(20)});break;case "gen":startExam("gen");break}}
 
 // ---------- Thể lệ ----------
 function rulesV(){return top("Thể lệ và chiến thuật","ITMC 2027 · vòng Quốc gia",true)+`<main class="wrap"><div class="card rules" id="rulesBox">
- <h3>Kỳ thi ITMC là gì?</h3><ul><li>ITMC (International Talent Mathematics Contest – Tìm kiếm tài năng Toán học quốc tế) do tổ chức giáo dục Thai Talent Training (Thái Lan) phát động; ban tổ chức tại Việt Nam là GMaths Education.</li><li>Vòng 1 (vòng Quốc gia) ITMC 2027 thi <b>Chủ nhật 20/12/2026</b> tại Hà Nội, cho học sinh lớp 2 đến lớp 9. Học sinh đạt thành tích tốt được mời dự vòng chung kết quốc tế tại Thái Lan (dự kiến tháng 2/2027).</li><li>Thi trên giấy, bằng <b>tiếng Anh</b>, làm bài cá nhân trong <b>90 phút</b>; không dùng máy tính hay thiết bị điện tử.</li></ul>
+ <h3>Kỳ thi ITMC là gì?</h3><ul><li>ITMC (International Talent Mathematics Contest – Tìm kiếm tài năng Toán học quốc tế) do tổ chức giáo dục Thai Talent Training (Thái Lan) phát động; ban tổ chức tại Việt Nam là GMaths Education.</li><li>${LV?`Con luyện để nâng cao tư duy: đề thi thật lớp ${GRADE} có cùng cấu trúc như dưới đây. `:""}Vòng 1 (vòng Quốc gia) ITMC 2027 thi <b>Chủ nhật 20/12/2026</b> tại Hà Nội, cho học sinh lớp 2 đến lớp 9. Học sinh đạt thành tích tốt được mời dự vòng chung kết quốc tế tại Thái Lan (dự kiến tháng 2/2027).</li><li>Thi trên giấy, bằng <b>tiếng Anh</b>, làm bài cá nhân trong <b>90 phút</b>; không dùng máy tính hay thiết bị điện tử.</li></ul>
  <h3>Cấu trúc đề và cách tính điểm</h3>
  <table class="ptab"><thead><tr><th>Phần</th><th>Đúng</th><th>Sai</th><th>Để trống</th></tr></thead><tbody>${PART.map(p=>`<tr class="${p.c}"><td><b>${p.n}</b> <span class="muted sm">${p.r}</span></td><td>+${fmtP(p.ok)}</td><td>${p.wr?fmtP(p.wr):"0"}</td><td>${p.bl?"+"+fmtP(p.bl):"0"}</td></tr>`).join("")}</tbody></table>
  <ul style="margin-top:10px"><li>29 câu chính + 1 câu bonus; khoảng 60% câu cơ bản, 40% câu nâng cao.</li><li>Tối đa 155 điểm cho 29 câu chính, cộng 20 điểm bonus.</li></ul>
@@ -1363,7 +1404,7 @@ function rulesV(){return top("Thể lệ và chiến thuật","ITMC 2027 · vòn
  <h3>Chia thời gian 90 phút</h3><ul><li>Phần 1 (12 câu): khoảng 25 phút, 2 phút một câu.</li><li>Phần 2 (12 câu): khoảng 35 phút, 3 phút một câu.</li><li>Phần 3 và bonus: khoảng 20 phút.</li><li>10 phút cuối: soát phiếu trả lời, tô đúng ô, không tô hai đáp án một câu.</li><li>Câu nào quá 4 phút chưa ra: đánh dấu, làm câu khác, quay lại sau.</li></ul>
  <h3>Bốn bước cho mỗi câu</h3><ul><li><b>Đọc</b> tiếng Anh, gạch chân từ khóa (greatest, different, each, left, at least…).</li><li><b>Vẽ</b> ra nháp: sơ đồ đoạn thẳng, bảng nhỏ, hình.</li><li><b>Nhận dạng</b>: câu này giống dạng nào đã học?</li><li><b>Thử lại</b>: thay đáp số vào đề xem có đúng mọi điều kiện không.</li></ul>
  <h3>Giải thưởng vòng Quốc gia</h3><ul><li>Huy chương Vàng: top 7% và đạt từ 70% tổng điểm.</li><li>Huy chương Bạc: 15% tiếp theo, đạt từ 60%.</li><li>Huy chương Đồng: 20% tiếp theo, đạt từ 50%.</li><li>Khuyến khích: 28% tiếp theo, đạt từ 40%. Các bạn còn lại nhận chứng nhận tham dự.</li></ul>
- <h3>Ngày thi</h3><ul><li>Xem số báo danh, địa điểm và giờ có mặt trong thông báo của ban tổ chức (itmc.vn, gmaths.edu.vn).</li><li>Mang giấy tờ và đồ dùng theo thông báo (năm trước yêu cầu thẻ học sinh hoặc giấy khai sinh), bút chì, tẩy.</li><li>Ăn sáng đầy đủ, đến sớm, đi vệ sinh trước giờ thi.</li></ul>
+ ${LV?"":` <h3>Ngày thi</h3><ul><li>Xem số báo danh, địa điểm và giờ có mặt trong thông báo của ban tổ chức (itmc.vn, gmaths.edu.vn).</li><li>Mang giấy tờ và đồ dùng theo thông báo (năm trước yêu cầu thẻ học sinh hoặc giấy khai sinh), bút chì, tẩy.</li><li>Ăn sáng đầy đủ, đến sớm, đi vệ sinh trước giờ thi.</li></ul>`}
  <p class="foot">Nguồn: <a href="https://itmc.vn/the-le-san-choi-itmc-2027/">Thể lệ ITMC 2027</a> · <a href="https://itmc.vn/co-cau-giai-thuong-va-hinh-thuc-nhan-ket-qua-vong-1-itmc-2027/">Cơ cấu giải thưởng vòng 1</a> · <a href="https://gmaths.edu.vn/">GMaths Education</a>. Thông tin có thể thay đổi, bố mẹ kiểm tra lại thông báo mới nhất của ban tổ chức.</p>
  </div></main>`}
 
@@ -1393,7 +1434,7 @@ function statsV(){const tn=sum(Object.values(S.days).map(x=>x[0])),tc=sum(Object
  <section class="sec"><h2>Cài đặt</h2><div class="card" style="display:grid;gap:16px">
   ${PT?"":`<label style="display:grid;gap:6px;font-weight:800">Tên của con<div class="nm" style="margin:0"><input id="nmIn" value="${esc(S.name)}" maxlength="24"><button class="btn" data-act="name-save">Lưu</button></div></label>`}
   <div><b>Tự đọc to đề và lời giải khi luyện tập</b><div class="lvls" style="margin-top:6px"><button class="${S.say?"on":""}" data-act="say-set" data-v="1">Có</button><button class="${S.say?"":"on"}" data-act="say-set" data-v="0">Không (chỉ đọc khi bấm 🔊)</button></div></div>
-  ${kwOn()?"":"<!--"}<div><b>Nút “💡 Từ khoá” khi thi thử</b> <span class="muted sm">(đến hết 14/12)</span><div class="lvls" style="margin-top:6px"><button class="${S.exTr?"on":""}" data-act="extr-set" data-v="1">Có</button><button class="${S.exTr?"":"on"}" data-act="extr-set" data-v="0">Không (giống thi thật)</button></div></div>${kwOn()?"":"-->"}
+  ${kwOn()?"":"<!--"}<div><b>Nút “💡 Từ khoá” khi thi thử</b> <span class="muted sm">${LV?"":"(đến hết 14/12)"}</span><div class="lvls" style="margin-top:6px"><button class="${S.exTr?"on":""}" data-act="extr-set" data-v="1">Có</button><button class="${S.exTr?"":"on"}" data-act="extr-set" data-v="0">Không (giống thi thật)</button></div></div>${kwOn()?"":"-->"}
   <div class="muted sm" id="syncst">${syncText()}</div>
   ${PT&&!PAR?"":'<div><button class="btn" data-act="reset">Xóa toàn bộ tiến độ</button></div>'}
   ${RW?`<div class="muted sm">Sao, xu thưởng nằm trong kho Sao thưởng chung; xóa tiến độ ở đây không xóa sao, xu đã nhận.</div>`:""}
@@ -1454,6 +1495,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   case "extr-set":S.exTr=d.v=="1"?1:0;save();render();break;
   case "tick":{if(S.pd[d.k])delete S.pd[d.k];else S.pd[d.k]=2;save();render();break}
   case "task":doTask(d.d,+d.i);break;
+  case "ahead":V.ahead=1;render();break;
   case "reset":confirmBox("Xóa toàn bộ tiến độ, sao thưởng, sổ câu sai và lịch sử thi? Không thể hoàn tác.","Xóa hết",()=>{const n=S.name;S=DEF();S.name=n;save();go("home")});break;
   case "scratch":scratch();break;
   case "scr-clear":{const cv=$("#cv");if(cv)cv.getContext("2d").clearRect(0,0,cv.width,cv.height);break}
@@ -1466,7 +1508,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&V.view=="e
 if(S.cur)S.cur.t0=null;
 if(PT){window.__beforeHome=()=>{try{stopSpeak()}catch(e){}try{pauseExam()}catch(e){}return flushNow()};if(PAR)V={view:"stats"}}
 render();initSync();
-}
+};
+if(window.__itmcBoot){window.__itmcBoot();window.__itmcBoot=null}
 </script>
 </body>
 </html>
