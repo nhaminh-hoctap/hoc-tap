@@ -215,6 +215,7 @@ h2{font-size:19px;margin:24px 2px 10px}
 .gift-fab.gift-top{position:relative;right:auto;bottom:auto;margin-left:auto;min-height:54px;font-size:18px;padding:0 18px 0 12px;box-shadow:0 4px 0 #C2410C;border-width:2px;z-index:1}.gift-fab.gift-top .gi{font-size:28px}
 #pKid{padding-bottom:30px}
 .learn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.learn4.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.learn4.c1{grid-template-columns:1fr}.learn4.c1 .ln4{padding:22px 12px 18px}.learn4.c1 .ln4 .ic{font-size:64px}.learn4.c1 .ln4 .t{font-size:26px}
 .learn4 .ln4{min-height:0;align-items:center;text-align:center;padding:16px 8px 14px;gap:4px}.learn4 .ln4 .ic{font-size:46px}.learn4 .ln4 .t{font-size:19px}.learn4 .ln4 .s{font-size:14px}
 #pKid .chatbox{margin-top:14px}
 details.klg{margin-top:16px;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
@@ -251,11 +252,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=140"></script>
-<script src="giongdoc.js?v=140"></script>
-<script src="bank.js?v=140"></script>
-<script src="thidua.js?v=140"></script>
-<script src="monhoc.js?v=140"></script>
+<script src="claude-shim.js?v=141"></script>
+<script src="giongdoc.js?v=141"></script>
+<script src="bank.js?v=141"></script>
+<script src="thidua.js?v=141"></script>
+<script src="monhoc.js?v=141"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -399,6 +400,7 @@ var APPS={
   chat:{file:'sanchoi.html',ic:'💬',t:'Sân chơi chung',s:'Trò chuyện, bản tin, thách đấu trực tiếp'},   /* bản thử 24/11/2026 */
   tinhnhanh:{file:'lop7.html',ic:'⚡',t:'Tính nhanh',s:'Cộng, trừ, nhân, chia nền tảng, nhanh dần mỗi ngày',kids:['thanhnghi']},   /* 06/12/2026: Thanh Nghị luyện tính nhanh (lop7.html ở chế độ TNM, lưu riêng tài liệu tinhnhanh) */
   lichsu:{bt:'Lịch sử',file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
+  mamnon:{bt:'Vườn ươm',file:'mamnon.html',ic:'🌷',t:'Vườn ươm của bé',s:'Số, chữ cái, tiếng Anh, khám phá — mọi câu đều đọc to'},   /* 12/12/2026: bé Sam (mầm non 5 tuổi) */
   itmc:{bt:'Toán ITMC',file:'itmc.html',ic:'🏅',t:'Luyện Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình từng buổi',kids:['anhphong','moon','su','thanhnghi'],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026); 12/12/2026 mở cho Mun (lớp 3) và Thanh Nghị (lớp 6), không đếm ngày thi; Su (lớp 3) như Mun */
 };
 var NAV_KEY='portal_nav_v1';
@@ -555,6 +557,7 @@ function renderBar(){var b=$('pbar');if(!b)return;var t=barTitle(),st=BANK.state
 function q1(sel){return document.querySelector(sel)}
 function backTarget(){var a=APPS[P.app]||{},f=a.file;
   if(f==='tuvung.html'){return q1('#flash:not(.hide) [data-exit]')||q1('#quiz:not(.hide) [data-exit]')||q1('#history:not(.hide) #hClose')||(q1('#result:not(.hide)')?q1('#btnHome'):null)||(P.parent&&q1('#report:not(.hide)')&&P.mode!=='parent-report'?q1('#rpClose'):null)}
+  if(f==='mamnon.html'){if(q1('#ovl'))return null;return q1('#app [data-act="back"]')}
   if(f==='lop1.html'||f==='lop2.html'||f==='lop3.html'||f==='lop5.html'||f==='lop7.html'||f==='itmc.html'||f==='lichsu.html'){if(q1('#ovl'))return null;return q1('#app .pagehead > .icon-btn:first-child')||q1('#app .quizbar [data-act="exit"]')||q1('#app [data-act="dexit"]')||q1('#app [data-act="back"]')||q1('#app [data-act="home"]')}
   if(f==='lop6.html'){if(q1('.dialog'))return null;var x=q1('[data-act="quit"]')||q1('a[data-act="home"]');if(x)return x;var h=(location.hash||'#home').slice(1);if(h==='home'||!h||(P.parent&&h==='phuhuynh'))return null;
     var c=q1('.crumb a[href^="#"]');if(c&&c.getAttribute('href')!=='#'+h)return c;return function(){location.hash='#home'}}
@@ -675,14 +678,14 @@ function renderKid0(){
   var sub=APPS[k.app];
   var SHORT={tuvung:['Tiếng Anh','Học từ vựng'],lop1:['Toán · TV','Lớp 1'],lop2:['Toán · TV','Lớp 2'],lop3:['Toán · TV','Lớp 3'],lop5:['Toán · TV','Lớp 5'],lop6:['Toán · Văn','Lớp 6'],lop7:['Toán · Văn','Lớp 7'],tinhnhanh:['Tính nhanh','Cộng trừ nhân chia'],lichsu:['Lịch sử','Việt Nam']};
   var itS=function(){var A=APPS.itmc;if(k.id!=='anhphong')return 'tư duy lớp '+(parseInt(String(k.grade||'').replace(/\D/g,''))||6);var p=A.exam.split('-'),d=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);return d>0?'còn '+d+' ngày':d===0?'thi hôm nay!':'luyện tập'};
-  var LT=[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat([['lichsu',APPS.lichsu]]);
-  $('pTiles').className='learn4'+(LT.length<4?' c3':'');
-  $('pTiles').innerHTML=LT.map(function(x){var sh=x[0]==='itmc'?['Toán ITMC',itS()]:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
+  var LT=k.mn?[['mamnon',APPS.mamnon]]:[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat(k.mn?[]:[['lichsu',APPS.lichsu]]);   /* bé mầm non chỉ có Vườn ươm */
+  $('pTiles').className='learn4'+(LT.length===1?' c1':LT.length<4?' c3':'');
+  $('pTiles').innerHTML=LT.map(function(x){var sh=x[0]==='itmc'?['Toán ITMC',itS()]:x[0]==='mamnon'?['Vườn ươm của bé','Số · Chữ cái · Tiếng Anh · Khám phá']:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
   var ti=BANK.title(CUR);
   $('pMini').className='mini2';
   $('pMini').innerHTML=(fam?'<button class="star" data-app="sao"><span class="mi">⭐</span><span><b>Sao thưởng</b><small>Xem sao, đổi quà</small></span></button>':'')+
     '<button data-app="huyhieu"><span class="mi">🏅</span><span><b>Huy hiệu</b><small>'+(ti&&ti.rank?'Cấp '+ti.rank+'/12 · '+(ti.pts||0)+' điểm':'Bộ sưu tập, trang trí tên')+'</small></span></button>'+
-    '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?'🔒 Học xong tiếng Anh để mở':'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
+    '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?(kidById(CUR).mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
   if(fam)$('pMini').className='mini2 m3';
   if(!$('pChat'))$('pTiles').insertAdjacentHTML('afterend','<button class="chatbox" id="pChat" data-app="chat" aria-label="Mở Sân chơi chung"><span class="cb-h"><span class="ci">💬</span><b>Sân chơi chung</b><span class="cb-on" id="pChatOn">…</span><span class="cb-nb" id="pChatNb"></span><span class="cb-br"></span><span class="cb-go">Trò chuyện →</span></span><span class="cb-l" id="pChatL"><span class="cb-e">⏳ Đang tải tin nhắn…</span></span><span class="cb-f" id="pChatF"></span></button>');
   chatPeek();
@@ -773,7 +776,7 @@ function mkMsg(t,bad){var m=$('pParMkMsg');if(!m)return;m.textContent=t;m.classN
 function openHow(fromPop){if(!CUR)return;if(!fromPop)pushNav({p:'how',kid:CUR});show('pHow');renderHow();window.scrollTo(0,0)}
 function renderHow(){var T=window.THIDUA;$('pHowBody').innerHTML=T?T.howHtml(CUR):''}
 /* 🏅 ô Luyện thi ITMC: đếm ngược tới ngày thi vòng Quốc gia */
-function enDoneHome(k){var T=window.THIDUA,t=(T&&T.tasks?T.tasks(k):[]).filter(function(x){return !x.bonus&&x.app==='tuvung'});return !!t.length&&t.every(function(x){return x.n>=x.of})}
+function enDoneHome(k){var T=window.THIDUA,t=(T&&T.tasks?T.tasks(k):[]).filter(function(x){return !x.bonus&&(x.app==='tuvung'||x.en)});return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function go(app){
   // mở thẳng ứng dụng trong trang (nhanh hơn tải lại); về trang chính thì tải lại trang cho sạch
   pushNav({p:'app',app:app});

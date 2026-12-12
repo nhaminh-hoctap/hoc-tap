@@ -18,6 +18,10 @@
     /* 🌸 Su (bé gái, lớp 3), bố mẹ yêu cầu 12/12/2026: mọi chương trình và thiết lập y như Mun (lớp 3, chỉ xu, bản nữ tính).
        Dùng chung ứng dụng lop3.html nhưng tiến độ lưu RIÊNG (store: tài liệu data/users/<nhà>/lop3-su, khoá máy vovui-lop3-su-sync-v4) */
     { id: 'su', name: 'Su', av: '🌸', grade: 'Lớp 3', color: '#C026D3', soft: '#FAE8FF', light: '#E879F9', app: 'lop3', store: 'lop3-su', fam: false, words: 'anhphong', girl: true },
+    /* 🌷 Sam (bé gái 5 tuổi, mầm non), bố mẹ chốt 12/12/2026: chỉ xu (không sao), có đua Đấu trường tuần, quà và mức bạn mới như Su.
+       Học ở ứng dụng riêng mamnon.html (mn: true): 4 trạm mỗi ngày (số, chữ cái, tiếng Anh 2 từ có ảnh, khám phá), không dùng Từ vựng / môn lớp / Lịch sử / ITMC / tính nhanh.
+       Tiến độ lưu ở data/users/<nhà>/mamnon-sam; trạm xong, xu, mốc là dòng sổ BANK src 'mn' (thidua.js mnDays / mnXu, tuvung.html huy hiệu riêng). */
+    { id: 'sam', name: 'Sam', av: '🌷', grade: 'Mầm non', color: '#E11D48', soft: '#FFE4E6', light: '#FB7185', app: 'mamnon', store: 'mamnon-sam', fam: false, words: 'anhphong', girl: true, mn: true },
     { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'anhphong' },
     { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'anhphong' }
   ];
@@ -31,6 +35,7 @@
     cup: { e: '🏆', n: 'Đấu trường tuần' },
     itmc: { e: '🏅', n: 'Luyện thi ITMC' },
     ls: { e: '📜', n: 'Lịch sử Việt Nam' },
+    mn: { e: '🌷', n: 'Vườn ươm của bé' },
     px: { e: '🎁', n: 'Bố mẹ thưởng xu' },
     sx: { e: '🔄', n: 'Đổi sao lấy xu' }
   };
@@ -53,7 +58,8 @@
   var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     hung: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     bi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
-    khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] } };
+    khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    sam: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
   var ITMC = {
     end: '2026-12-20',
     kids: ['anhphong', 'moon', 'su', 'thanhnghi'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
@@ -124,6 +130,7 @@
     pin: function () { return PIN; },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
     girl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.girl); },   // 🌸 bé gái: dùng bộ tên, khung, ảnh nữ tính (12/12/2026)
+    mn: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.mn); },   // 🌷 bé mầm non (Sam): học ở mamnon.html
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
     /* 🏅 ITMC: bé có thưởng ngày t không / có sao không (12/12/2026) */
     NEWKID: NEWKID,
@@ -165,10 +172,10 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
       var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCache(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */

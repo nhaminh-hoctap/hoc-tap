@@ -688,7 +688,7 @@ const PROPER=/^(I|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Janua
 const optWord=s=>PROPER.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
 const viKey=s=>norm(s.replace(/\(.*?\)/g,''));
 function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms)}
-const KID_AV={anhphong:'🦖',thanhnghi:'🚀',hung:'🐯',moon:'🌙',su:'🌸',bi:'⚽',khoi:'🦅'};
+const KID_AV={anhphong:'🦖',thanhnghi:'🚀',hung:'🐯',moon:'🌙',su:'🌸',bi:'⚽',khoi:'🦅',sam:'🌷'};
 function kidAv(k){return KID_AV[k.id]||'🙂'}
 function applyKidTheme(){const kd=KIDS[KI];if(!kd)return;document.documentElement.dataset.kid=kd.id;document.documentElement.style.setProperty('--bg',{anhphong:'#FFEBD6',thanhnghi:'#E2F6E8'}[kd.id]||(window.BANK&&BANK.kid(kd.id)||{}).soft||'#FFF8EE');{const bk=window.BANK&&BANK.kid(kd.id);if(bk&&!{anhphong:1,thanhnghi:1}[kd.id]){const r=document.documentElement.style;r.setProperty('--kbg',bk.soft);r.setProperty('--kc',bk.color);r.setProperty('--ksoft',bk.soft)}}document.body.dataset.kid=kd.id;
   if(window.BANK&&BANK.nameplate&&window.PORTAL&&PORTAL.kid){const d=titleDoc(kd);$('kidChip').innerHTML=plate(kd,'S',d);$('kidChip').classList.add('hasnp')}
@@ -715,7 +715,7 @@ function buildKids(raw){KIDS=raw.map(k=>({id:k.id,name:k.name,note:k.note,young:
   words:k.words.map(([w,vi],i)=>{const p=parseWord(w);return{n:i+1,raw:w,main:p.main,alts:p.alts,vi}})}));
   /* các bạn học cùng (bank.js): dùng chung danh sách từ của bé ghi trong words (bố mẹ chốt: danh sách của Anh Phong), tiến độ riêng */
   if(window.BANK&&BANK.KIDS)BANK.KIDS.forEach(b=>{if(KIDS.some(k=>k.id===b.id))return;const src=KIDS.find(k=>k.id===(b.words||'anhphong'));if(!src)return;
-    const g=parseInt(String(b.grade||'').replace(/\D/g,''))||1;KIDS.push({id:b.id,name:b.name,note:b.grade,young:g<=3,nw:b.nw||0,words:b.easyFirst?easyOrder(src.words):src.words})})}
+    const g=parseInt(String(b.grade||'').replace(/\D/g,''))||1;KIDS.push({id:b.id,name:b.name,note:b.grade,young:g<=3,mn:!!b.mn,nw:b.nw||0,words:b.easyFirst?easyOrder(src.words):src.words})})}
 /* từ dễ lên trước (bạn lớp 1): từ một tiếng, ngắn, có hình minh hoạ trước; cụm từ dài để sau. Giữ thứ tự gốc trong cùng mức */
 function easyOrder(ws){const sc=w=>{const m=w.main||w.raw||'';return (/[\s-]/.test(m)?6:0)+Math.max(0,m.length-3)*0.8+(EMOJI[String(m).toLowerCase()]?0:2.5);};
   return ws.map((w,i)=>({w,i,s:Math.round(sc(w))})).sort((a,b)=>a.s-b.s||a.i-b.i).map((x,i)=>({...x.w,n:i+1}));}
@@ -1552,7 +1552,7 @@ $('btnBadge').onclick=openBadges;
 //  Thanh Nghị: từ 1–600 → mỗi khối 50 từ = 50 sao; từ 601 trở đi → mỗi khối 50 từ = 150 sao
 //  Sao bố mẹ thưởng ngoài ứng dụng trước đây (tính theo số từ đã học) không ảnh hưởng: các khối 50 từ được thưởng theo thuộc chắc thật.
 //  Khối nào thuộc chắc đủ thì thưởng khối đó (không cần theo thứ tự), mỗi khối chỉ thưởng một lần.
-const BLOCK_SPLIT={anhphong:400,thanhnghi:600,hung:400,moon:400,su:400,bi:400,khoi:400};
+const BLOCK_SPLIT={anhphong:400,thanhnghi:600,hung:400,moon:400,su:400,bi:400,khoi:400,sam:400};
 /* (đổi 22/11/2026, bố mẹ chốt) thưởng theo TỔNG số từ thuộc chắc, không cần cùng khối: cứ đủ thêm 50 từ là thưởng một mốc.
    Mốc thứ k (k×50 từ): k×50 ≤ BLOCK_SPLIT → STAR.blockLow sao, sau đó STAR.blockStars sao. Số mốc đã thưởng lưu ở sổ sao (paidM). */
 const mastCount=kd=>Object.values(srsOf(kd)).filter(x=>x&&x.m).length;
@@ -2323,6 +2323,7 @@ function bctx(kd){
 }
 // [id, nhóm, bậc, emoji, tên, mô tả, giá trị hiện tại(c), mục tiêu, bí mật?]
 function badgeDefs(kd){
+  if(kd.mn)return mnDefs(kd);   /* 🌷 Sam (mầm non): bộ huy hiệu riêng theo Vườn ươm */
   const c=bctx(kd),B=[];
   const add=(id,g,t,e,n,d,v,goal,secret)=>B.push({id,g,t,e,n,d,v:Math.min(v,goal),goal,ok:v>=goal,secret:!!secret});
   // 🧠 Thuộc chắc
@@ -2402,7 +2403,100 @@ function lsDefs(kd){const c=lsStat(kd),B=[],add=(id,t,e,n,d,v,goal)=>B.push({id:
   add('f1',4,'🏯','Vượt Đại Khảo 4.000 Năm','Đạt (từ 80%) bài Đại khảo Hành trình 4.000 năm',c.f1,1);
   add('f2',5,'👑','Sử Gia Huyền Thoại','Đạt Xuất sắc (từ 95%) bài Đại khảo Hành trình 4.000 năm',c.f2,1);
   return B}
-const BGROUP={mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',ls:'📜 Huy chương Lịch sử'};
+/* 🌷 Huy hiệu của Sam (bé gái mầm non, 12/12/2026): theo 4 trạm của Vườn ươm, tên kiểu bé gái. Tổng 489 điểm, 7 Huyền thoại,
+   nên lên được danh hiệu, khung tới cấp 12 như các bạn (cấp 12 cần 470 điểm + 4 Huyền thoại). Đọc từ các dòng sổ BANK src 'mn' (mamnon.html),
+   máy nào cũng như nhau. Không kèm xu (chờ bố mẹ chốt nếu muốn thưởng xu như huy chương môn học). */
+function mnStat(kd){const o={so:0,chu:0,en:0,kp:0,pso:0,pchu:0,pen:0,pkp:0,L:0,N:0,W:0,K:0,a4:0,stk:0,pw:0,early:0,wknd:0,back:0,pd:0},seen={},A=[],D={};
+  try{if(window.BANK&&BANK.extList)BANK.extList(kd.id).forEach(e=>{const k=e&&e.src==='mn'&&String(e.key||'');if(!k||seen[k])return;seen[k]=1;let m;
+    if((m=/^mn\|t\|(\d{4}-\d\d-\d\d)\|(so|chu|en|kp)\|(\d+)\|(\d+)$/.exec(k))){o[m[2]]++;const pf=+m[3]>=+m[4];if(pf)o['p'+m[2]]++;(D[m[1]]||(D[m[1]]={}))[m[2]]=pf;if(new Date(e.t).getHours()<7)o.early=1}
+    else if(/^mn\|L\|/.test(k))o.L++;else if(/^mn\|N\|/.test(k))o.N++;else if(/^mn\|K\|/.test(k))o.K++;
+    else if((m=/^mn\|W\|(\d+)$/.exec(k)))o.W=Math.max(o.W,+m[1]);
+    else if((m=/^mn\|a4\|(\d{4}-\d\d-\d\d)$/.exec(k)))A.push(m[1])})}catch(e){}
+  A.sort();o.a4=A.length;const dt=d=>{const p=d.split('-');return new Date(+p[0],p[1]-1,+p[2])},gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5),has={};A.forEach(d=>has[d]=1);
+  let run=0;A.forEach((d,i)=>{run=i&&gap(A[i-1],d)===1?run+1:1;o.stk=Math.max(o.stk,run);if(i&&gap(A[i-1],d)>=5)o.back=1;
+    const w=dt(d).getDay();if(w===6){const n=new Date(dt(d));n.setDate(n.getDate()+1);const s2=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(has[s2])o.wknd=1}
+    if(w===1){let ok=1;for(let j=0;j<7;j++){const n=new Date(dt(d));n.setDate(n.getDate()+j);const s2=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(!has[s2]){ok=0;break}}o.pw+=ok}});
+  Object.keys(D).forEach(d=>{const x=D[d];if(x.so&&x.chu&&x.en&&x.kp)o.pd++});
+  return o}
+function mnDefs(kd){const c=mnStat(kd),B=[],add=(id,g,t,e,n,d,v,goal,secret)=>B.push({id:'mn_'+id,g,t,e,n,d,v:Math.min(v,goal),goal,ok:v>=goal,secret:!!secret});
+  // 🔢 Số
+  add('n3','mnso',1,'🐞','Bọ Rùa Biết Đếm','Thuộc 3 con số',c.N,3);
+  add('n5','mnso',1,'🌼','Năm Cánh Hoa Xinh','Thuộc 5 con số',c.N,5);
+  add('n10','mnso',2,'🎀','Nơ Hồng Số Mười','Thuộc các số từ 0 đến 10',c.N,10);
+  add('n15','mnso',3,'🧁','Cô Bé Bánh Ngọt Số','Thuộc 15 con số',c.N,15);
+  add('n21','mnso',4,'💎','Công Chúa Những Con Số','Thuộc các số từ 0 đến 20',c.N,21);
+  add('sd10','mnso',1,'🫧','Bong Bóng Đếm Số','Qua Trạm Số 10 ngày',c.so,10);
+  add('sd30','mnso',2,'🦄','Kỳ Lân Đếm Sao','Qua Trạm Số 30 ngày',c.so,30);
+  add('sd60','mnso',3,'🌈','Cầu Vồng Toán Học','Qua Trạm Số 60 ngày',c.so,60);
+  add('sd100','mnso',4,'👸','Nàng Tiên Số Học','Qua Trạm Số 100 ngày',c.so,100);
+  add('sd200','mnso',5,'🏰','Nữ Hoàng Vương Quốc Số','Qua Trạm Số 200 ngày',c.so,200);
+  add('sp1','mnso',1,'⭐','Ngôi Sao Tí Hon','Trạm Số đúng hết 6/6 câu',c.pso,1);
+  add('sp20','mnso',3,'🌟','Chòm Sao Đúng Hết','20 lần Trạm Số đúng hết',c.pso,20);
+  // 🔤 Chữ cái
+  add('l3','mnchu',1,'🌷','Nụ Tulip Chữ Cái','Thuộc 3 chữ cái',c.L,3);
+  add('l10','mnchu',2,'🦋','Bướm Xinh Biết Chữ','Thuộc 10 chữ cái',c.L,10);
+  add('l20','mnchu',3,'🌸','Vườn Hoa Hai Mươi Chữ','Thuộc 20 chữ cái',c.L,20);
+  add('l29','mnchu',4,'👑','Công Chúa Bảng Chữ Cái','Thuộc đủ 29 chữ cái',c.L,29);
+  add('cd10','mnchu',1,'✏️','Bút Chì Hồng','Qua Trạm Chữ cái 10 ngày',c.chu,10);
+  add('cd30','mnchu',2,'📒','Cuốn Vở Xinh Xắn','Qua Trạm Chữ cái 30 ngày',c.chu,30);
+  add('cd60','mnchu',3,'🪄','Đũa Phép Chữ Cái','Qua Trạm Chữ cái 60 ngày',c.chu,60);
+  add('cd100','mnchu',4,'🧚','Tiên Nữ Con Chữ','Qua Trạm Chữ cái 100 ngày',c.chu,100);
+  add('cd200','mnchu',5,'📖','Nữ Hoàng Chữ Nghĩa','Qua Trạm Chữ cái 200 ngày',c.chu,200);
+  add('cp1','mnchu',1,'🍓','Dâu Tây Tinh Mắt','Trạm Chữ cái đúng hết 6/6 câu',c.pchu,1);
+  add('cp20','mnchu',3,'🔮','Quả Cầu Pha Lê','20 lần Trạm Chữ cái đúng hết',c.pchu,20);
+  // 🐶 Tiếng Anh
+  add('w10','mnen',1,'🐣','Gà Con Nói Tiếng Anh','Thuộc chắc 10 từ tiếng Anh',c.W,10);
+  add('w20','mnen',1,'🐰','Thỏ Bông Hello','Thuộc chắc 20 từ',c.W,20);
+  add('w40','mnen',2,'🐱','Mèo Hồng Biết Nói','Thuộc chắc 40 từ',c.W,40);
+  add('w60','mnen',2,'🦢','Thiên Nga Nhỏ','Thuộc chắc 60 từ',c.W,60);
+  add('w100','mnen',3,'🎠','Vòng Quay Ngựa Gỗ','Thuộc chắc 100 từ',c.W,100);
+  add('w150','mnen',4,'🌺','Hoa Hậu Từ Vựng','Thuộc chắc 150 từ',c.W,150);
+  add('w200','mnen',5,'👸','Công Chúa Hai Trăm Từ','Thuộc chắc cả 200 từ đầu tiên',c.W,200);
+  add('ed10','mnen',1,'🎈','Bóng Bay Hello','Qua Trạm Tiếng Anh 10 ngày',c.en,10);
+  add('ed30','mnen',2,'🍭','Kẹo Mút Cầu Vồng','Qua Trạm Tiếng Anh 30 ngày',c.en,30);
+  add('ed60','mnen',3,'🎵','Hộp Nhạc Ngọt Ngào','Qua Trạm Tiếng Anh 60 ngày',c.en,60);
+  add('ed100','mnen',4,'🪽','Đôi Cánh Thiên Thần','Qua Trạm Tiếng Anh 100 ngày',c.en,100);
+  add('ed200','mnen',5,'🌍','Cô Bé Vòng Quanh Thế Giới','Qua Trạm Tiếng Anh 200 ngày',c.en,200);
+  add('ep1','mnen',1,'👂','Đôi Tai Thỏ Ngọc','Trạm Tiếng Anh đúng hết 6/6 câu',c.pen,1);
+  add('ep20','mnen',2,'💗','Trái Tim Biết Nghe','20 lần Trạm Tiếng Anh đúng hết',c.pen,20);
+  add('ep50','mnen',3,'🎧','Tai Nghe Lấp Lánh','50 lần Trạm Tiếng Anh đúng hết',c.pen,50);
+  add('ep100','mnen',4,'💍','Nhẫn Kim Cương Hello','100 lần Trạm Tiếng Anh đúng hết',c.pen,100);
+  // 🌏 Khám phá
+  add('k1','mnkp',1,'🚦','Cô Bé Đi Đường Ngoan','Xong 1 chủ đề Khám phá',c.K,1);
+  add('k2','mnkp',2,'🧧','Bé Xinh Đón Tết','Xong 2 chủ đề Khám phá',c.K,2);
+  add('k3','mnkp',3,'🌱','Người Làm Vườn Tí Hon','Xong 3 chủ đề Khám phá',c.K,3);
+  add('k6','mnkp',4,'🗺️','Nhà Thám Hiểm Váy Hồng','Xong 6 chủ đề Khám phá',c.K,6);
+  add('k9','mnkp',5,'🎓','Sẵn Sàng Vào Lớp Một','Xong 9 chủ đề Khám phá',c.K,9);
+  add('kd10','mnkp',1,'🐚','Vỏ Ốc Nghe Chuyện','Qua Trạm Khám phá 10 ngày',c.kp,10);
+  add('kd30','mnkp',2,'🦜','Chim Xanh Kể Chuyện','Qua Trạm Khám phá 30 ngày',c.kp,30);
+  add('kd60','mnkp',3,'🌻','Hoa Hướng Dương Ham Hiểu','Qua Trạm Khám phá 60 ngày',c.kp,60);
+  add('kd100','mnkp',4,'🪐','Cô Bé Khám Phá Vũ Trụ','Qua Trạm Khám phá 100 ngày',c.kp,100);
+  add('kp1','mnkp',1,'🍀','Cỏ Bốn Lá','Trạm Khám phá đúng hết 6/6 câu',c.pkp,1);
+  add('kp20','mnkp',2,'🦋','Bướm Nhỏ Thông Minh','20 lần Trạm Khám phá đúng hết',c.pkp,20);
+  add('kp50','mnkp',3,'🌙','Trăng Non Hiểu Biết','50 lần Trạm Khám phá đúng hết',c.pkp,50);
+  // 💖 Chăm học
+  add('a1','mnch',1,'🌷','Bông Hoa Đầu Tiên','Qua đủ 4 trạm trong một ngày',c.a4,1);
+  add('a7','mnch',1,'💐','Bó Hoa Bảy Ngày','7 ngày qua đủ 4 trạm',c.a4,7);
+  add('a30','mnch',2,'🏡','Ngôi Nhà Hoa Hồng','30 ngày qua đủ 4 trạm',c.a4,30);
+  add('a60','mnch',3,'⛲','Khu Vườn Đài Phun Nước','60 ngày qua đủ 4 trạm',c.a4,60);
+  add('a100','mnch',4,'🏯','Lâu Đài Trăm Ngày','100 ngày qua đủ 4 trạm',c.a4,100);
+  add('a200','mnch',5,'🌌','Công Chúa Chăm Ngoan','200 ngày qua đủ 4 trạm',c.a4,200);
+  add('s3','mnch',1,'🕯️','Ngọn Nến Hồng','Đủ 4 trạm 3 ngày liền',c.stk,3);
+  add('s7','mnch',2,'🏮','Đèn Lồng Bảy Ngày','Đủ 4 trạm 7 ngày liền',c.stk,7);
+  add('s14','mnch',2,'🎐','Chuông Gió Hai Tuần','Đủ 4 trạm 14 ngày liền',c.stk,14);
+  add('s30','mnch',3,'🌹','Hoa Hồng Bền Bỉ','Đủ 4 trạm 30 ngày liền',c.stk,30);
+  add('s60','mnch',4,'🦚','Chim Công Rực Rỡ','Đủ 4 trạm 60 ngày liền',c.stk,60);
+  add('s100','mnch',5,'🐦‍🔥','Phượng Hoàng Hồng','Đủ 4 trạm 100 ngày liền',c.stk,100);
+  add('pw1','mnch',3,'💎','Tuần Lễ Kim Cương','Đủ 4 trạm cả 7 ngày một tuần (thứ Hai đến Chủ nhật)',c.pw,1);
+  add('pw4','mnch',4,'👛','Túi Ngọc Bốn Tuần','4 tuần đủ 4 trạm cả 7 ngày',c.pw,4);
+  // 🎁 Bí mật
+  add('early','mnbm',2,'🐓','Cô Bé Dậy Sớm','Qua một trạm trước 7 giờ sáng',c.early,1,true);
+  add('wknd','mnbm',2,'🎪','Cuối Tuần Vui Học','Đủ 4 trạm cả thứ Bảy và Chủ nhật',c.wknd,1,true);
+  add('back','mnbm',2,'💪','Trở Lại Thật Giỏi','Quay lại đủ 4 trạm sau khi nghỉ từ 4 ngày',c.back,1,true);
+  add('pd1','mnbm',3,'🏆','Ngày Hoàn Hảo','Cả 4 trạm đều đúng hết trong một ngày',c.pd,1,true);
+  add('pd5','mnbm',3,'🎇','Năm Ngày Hoàn Hảo','5 ngày cả 4 trạm đều đúng hết',c.pd,5,true);
+  return B}
+const BGROUP={mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử'};
 function medal(b,big){const t=TIER[b.t];const lock=!b.ok;
   return `<div class="medal ${t.c} ${lock?'lock':''} ${big?'big':''}"><div class="ring"><div class="core">${lock&&b.secret?'❓':b.e}</div></div><div class="rib"></div></div>`}
 // kiểm tra & trao huy hiệu mới

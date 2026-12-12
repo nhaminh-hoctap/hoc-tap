@@ -843,10 +843,10 @@ function renderLock(){var L=enTasks(),done=L.filter(function(x){return x.n>=x.of
     (L.length?'<p class="lk-say">'+(pn?'<b>'+esc(pn)+'</b>':'Thú cưng')+' đang ngủ chờ '+esc(nm())+' đấy. Con làm xong <b>bài tiếng Anh hôm nay</b> là chuồng thú mở ngay: cho ăn, chơi, đấu thú thoải mái! 💪</p>'+
       '<div class="lk-ring">Đã xong '+done+'/'+L.length+' việc tiếng Anh'+(done?' · cố lên, sắp xong rồi! 🌟':'')+'</div>'+
       '<div class="lk-list">'+L.map(function(x){var ok=x.n>=x.of;return '<button type="button" class="lk-it'+(ok?' ok':'')+'" data-go="1"><span class="ck">'+(ok?'✓':'')+'</span><span>'+x.ic+' '+esc(x.t)+(x.of>1||!ok?'<small>'+(ok?'Xong rồi!':x.of>1?'Đã làm '+x.n+'/'+x.of:'Chưa làm')+'</small>':'<small>Xong rồi!</small>')+'</span></button>'}).join('')+'</div>'+
-      '<button type="button" class="nt-btn lk-go" data-go="1">📘 Đi học tiếng Anh ngay</button>'
+      '<button type="button" class="nt-btn lk-go" data-go="1">'+(L.length&&L[0].app==='mamnon'?'🐶 Vào trạm Tiếng Anh ngay':'📘 Đi học tiếng Anh ngay')+'</button>'
      :'<p class="lk-say">Chưa tải được bài học hôm nay. Con kiểm tra mạng rồi bấm thử lại nhé!</p><button type="button" class="nt-btn lk-go" id="ntLockRe">🔄 Thử lại</button>')+
     '<div class="lk-note">Học trước, chơi sau. Con làm được mà! 🌈</div>';
-  $('ntLockIn').querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){if(window.PORTAL&&PORTAL.open)PORTAL.open('tuvung');else location.href='index.html'}});
+  $('ntLockIn').querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){if(window.PORTAL&&PORTAL.open)PORTAL.open(L.length&&L[0].app==='mamnon'?'mamnon':'tuvung');else location.href='index.html'}});   /* 🌷 Sam: vào Vườn ươm */
   var re=$('ntLockRe');if(re)re.onclick=async function(){re.disabled=true;try{if(T&&T.load)await T.load()}catch(e){}render()}}
 function render(){
   if(!enDone()){renderLock();show('ntLock');return}
@@ -1013,7 +1013,7 @@ function renderDeco(){
 
 /* ---------- trò chơi ---------- */
 /* bố mẹ chốt 02/12/2026: chỉ cần xong 4 việc tiếng Anh hôm nay (5 từ mới, ôn, 2 luyện thêm, 1 luyện nghe) là vào được Nuôi thú, chơi và đấu; Toán / Tiếng Việt không bắt buộc */
-function enTasks(){return (T&&T.tasks?T.tasks(KID):[]).filter(function(x){return !x.bonus&&x.app==='tuvung'})}
+function enTasks(){return (T&&T.tasks?T.tasks(KID):[]).filter(function(x){return !x.bonus&&(x.app==='tuvung'||x.en)})}
 function enDone(){var t=enTasks();return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function missionDone(){return enDone()}
 function playsUsed(){var p=S.play[today()]||{},n=0;for(var k in p)if(k!=='fight'&&k!=='td'&&k!=='xt'&&k!=='vsx'&&k!=='tdsh'&&k!=='tddr'&&k!=='pd')n+=+p[k]||0;return n}  // lượt đấu thú, thủ thành tính riêng
@@ -1353,7 +1353,7 @@ function nbX(x){var m=B&&B.xuMul?B.xuMul(KID,today()):1;return m>1&&x>0?Math.rou
 function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID),f=N&&B.nkStart?B.nkStart(KID):null;if(!N||!N.chest||S.wcGot||!f||today()<f)return null;S.wcGot=Date.now();
   var it=giveItem(rollItem(KID+'|welcome',N.chest[0],N.chest[1]),'wc');return it}
 function rankDrops(){var got=[];try{var wc=welcomeDrop();if(wc)got.push(wc);var L=T&&T.rankChests?T.rankChests(KID):[],rg=S.rkGot||(S.rkGot={});
-  L.forEach(function(x){if(rg[x.wk]||x.r>7)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,q=rkRange(x.wk,x.r),it=giveItem(rollItem(seed,q[0],q[1]),'r'+x.r);bagOf(S).shard+=DROP.rkShard;it.bsh=DROP.rkShard;got.push(it)});
+  L.forEach(function(x){if(rg[x.wk]||x.r>8)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,q=rkRange(x.wk,x.r),it=giveItem(rollItem(seed,q[0],q[1]),'r'+x.r);bagOf(S).shard+=DROP.rkShard;it.bsh=DROP.rkShard;got.push(it)});
   if(got.length)save()}catch(e){}rankShards();return got}
 /* 🔩 lên cấp danh hiệu 8–12: mỗi cấp +2 mảnh rèn (bố mẹ chốt 02/12/2026); S.rkSh = cấp cao nhất đã thưởng */
 function rankShards(){try{var r=Math.min(12,rank()),had=Math.max(7,+S.rkSh||0);if(r<=had)return;var n=(r-had)*2;bagOf(S).shard+=n;S.rkSh=r;save();
@@ -1389,7 +1389,7 @@ function checkDrops(){bagOf(S);if(!S.sp)return[];var E=learnEvents();
   if(ch)save();return rankDrops().concat(lsDrops(),got,giftDrops())}
 var DLSRC=0;   // nguồn ghi vào nhật ký nhặt đồ: 'b' rương được bố mẹ buff, 'g' rương bố mẹ tặng (con không thấy khác)
 function giveItem(id,cup){var o=bagOf(S),dup=o.bag[id]!=null,r=itParse(id).r;o.col[id]=1;
-  var dl=S.dlog||(S.dlog=[]);try{nk('do','🎁 Nhặt đồ: '+itName(id)+' ('+(RAR[r-1]||'')+')'+(dup?' — trùng, đổi thành mảnh':'')+({r1:' · rương hạng 1 tuần',r2:' · rương hạng 2 tuần',r3:' · rương hạng 3 tuần',r4:' · rương hạng 4 tuần',r5:' · rương hạng 5 tuần',r6:' · rương hạng 6 tuần',r7:' · rương hạng 7 tuần',wc:' · quà chào mừng bạn mới',g:' · bố mẹ tặng',ls:' · rương Lịch sử',td:' · rương Thủ thành 3 sao',tdb:' · trùm Thủ thành rơi',pd:' · rương Phi đội thú 3 sao',pdb:' · trùm Phi đội thú rơi',b:' · rương có chỉnh (bí mật)',1:' · rương cúp'}[DLSRC||cup]||' · rương học tốt'))}catch(e){}dl.push([Date.now(),id,DLSRC||cup||0,dup?1:0]);DLSRC=0;if(dl.length>120)S.dlog=dl.slice(-120);   // nhật ký nhặt đồ cho bố mẹ xem (Góc bố mẹ → Quản lý đấu thú)
+  var dl=S.dlog||(S.dlog=[]);try{nk('do','🎁 Nhặt đồ: '+itName(id)+' ('+(RAR[r-1]||'')+')'+(dup?' — trùng, đổi thành mảnh':'')+({r1:' · rương hạng 1 tuần',r2:' · rương hạng 2 tuần',r3:' · rương hạng 3 tuần',r4:' · rương hạng 4 tuần',r5:' · rương hạng 5 tuần',r6:' · rương hạng 6 tuần',r7:' · rương hạng 7 tuần',r8:' · rương hạng 8 tuần',wc:' · quà chào mừng bạn mới',g:' · bố mẹ tặng',ls:' · rương Lịch sử',td:' · rương Thủ thành 3 sao',tdb:' · trùm Thủ thành rơi',pd:' · rương Phi đội thú 3 sao',pdb:' · trùm Phi đội thú rơi',b:' · rương có chỉnh (bí mật)',1:' · rương cúp'}[DLSRC||cup]||' · rương học tốt'))}catch(e){}dl.push([Date.now(),id,DLSRC||cup||0,dup?1:0]);DLSRC=0;if(dl.length>120)S.dlog=dl.slice(-120);   // nhật ký nhặt đồ cho bố mẹ xem (Góc bố mẹ → Quản lý đấu thú)
   if(dup)o.shard+=DROP.dupShard[r-1];else{o.bag[id]=0;var g=itParse(id).g;if(!o.eqp[g])o.eqp[g]=id}
   return{id:id,dup:dup,cup:cup||0,sh:dup?DROP.dupShard[r-1]:0}}
 /* BUFF ẨN của bố mẹ (Góc bố mẹ → ⚔️ Quản lý đấu thú → 🎁 Cân bằng đồ): ADM.buff[bé]={id,n,minR,g,l,fresh,gift}.

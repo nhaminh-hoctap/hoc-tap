@@ -262,7 +262,7 @@ def cmd_taopatch(a):
 # ------------------------------------------------------------------ thử trên trình duyệt
 FLOWS = [('anhphong', 'tuvung'), ('anhphong', 'lop2'), ('anhphong', 'sao'), ('anhphong', 'huyhieu'),
          ('thanhnghi', 'tuvung'), ('thanhnghi', 'lop6'), ('anhphong', 'thu'), ('thanhnghi', 'thu'), ('anhphong', 'itmc'), ('thanhnghi', 'itmc'), ('moon', 'itmc'), ('anhphong', 'lichsu'), ('thanhnghi', 'lichsu'),
-         ('moon', 'lop3'), ('su', 'lop3'), ('su', 'tuvung'), ('su', 'thu'), ('su', 'itmc'), ('su', 'lichsu')]
+         ('moon', 'lop3'), ('su', 'lop3'), ('su', 'tuvung'), ('su', 'thu'), ('su', 'itmc'), ('su', 'lichsu'), ('sam', 'mamnon'), ('sam', 'huyhieu'), ('sam', 'thu')]
 PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-itmc', 'p-itmc6', 'p-itmc3', 'p-itmc3s', 'p-lichsu']
 VIEWS = {'ipad-ngang': (1180, 820), 'ipad-doc': (820, 1180), 'iphone': (390, 844)}
 IGNORE = ('gstatic', 'firebase', 'net::ERR', 'Failed to load resource', 'ERR_', 'favicon')
