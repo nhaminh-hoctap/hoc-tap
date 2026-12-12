@@ -1955,7 +1955,9 @@ const CLOUDS=`<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMin slice" w
 
 /* ================= LƯU TIẾN ĐỘ & ĐỒNG BỘ GIỮA CÁC MÁY ================= */
 const $app=document.getElementById('app');
-const LS='vovui-lop3-v1',LS2='vovui-lop3-sync-v4';
+/* 12/12/2026: nhiều bé lớp 3 dùng chung tệp này (Mun, Su) → mỗi bé một chỗ lưu riêng theo BANK.kid(bé).store; Mun giữ chỗ cũ */
+const ST3=(()=>{try{const k=window.PORTAL&&PORTAL.kid&&window.BANK&&BANK.kid&&BANK.kid(PORTAL.kid);return (k&&k.store)||'lop3';}catch(e){return 'lop3';}})();
+const LS=ST3==='lop3'?'vovui-lop3-v1':'vovui-'+ST3+'-v1',LS2=ST3==='lop3'?'vovui-lop3-sync-v4':'vovui-'+ST3+'-sync-v4';
 const DEF=()=>({v:3,name:'',totalStars:0,rounds:0,topics:{},history:[],settings:{n:20,sound:true,autoRead:false},updatedAt:0});
 function normSettings(s){const st={...DEF().settings,...(s&&typeof s==='object'?s:{})};if(![10,20,30].includes(st.n))st.n=20;st.sound=st.sound!==false;st.autoRead=!!st.autoRead;return {n:st.n,sound:st.sound,autoRead:st.autoRead};}
 function normalize(p){const d=DEF();p=p&&typeof p==='object'?p:{};const st={...d.settings,...(p.settings||{})};if((p.v||1)<3&&st.n===10)st.n=20;return {...d,...p,v:3,settings:normSettings(st),topics:p.topics&&typeof p.topics==='object'?p.topics:{},history:Array.isArray(p.history)?p.history:[]};}
@@ -2085,7 +2087,7 @@ function syncNow(){if(!sync.ref)return;if(hasPending())return scheduleFlush(0);s
   const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   if(!db||!user)return setSync('local');
   const uid=await user.id();if(!uid)return setSync('local');
-  sync.ref=db.doc('data/users/'+uid+'/lop3');sync.legacyRef=db.doc('data/users/'+uid+'/lop3-cu');
+  sync.ref=db.doc('data/users/'+uid+'/'+ST3);sync.legacyRef=ST3==='lop3'?db.doc('data/users/'+uid+'/lop3-cu'):null;
   setSync('connecting');
   sync.loadTimer=setTimeout(()=>{if(sync.state==='connecting')setSync('offline');},10000);
   sync.ref.onSnapshot(s=>applySnap(s,true),e=>{clearTimeout(sync.loadTimer);setSync(e&&e.code==='revoked'?'local':'error');});

@@ -30,6 +30,7 @@
     tv: [['🌱', 'Mầm Chữ Nảy Mầm'], ['📖', 'Bạn Đọc Nhỏ'], ['🪁', 'Cánh Diều Ngôn Từ'], ['🏠', 'Trái Tim Ấm Áp'], ['🌸', 'Họa Sĩ Ngôn Từ'], ['🌏', 'Sứ Giả Thiên Nhiên'], ['🪶', 'Người Kể Chuyện'], ['📝', 'Nhà Thơ Nhí'], ['🗺️', 'Hướng Dẫn Viên Văn Hóa'], ['📚', 'Mọt Sách Chính Hiệu']] };
   function kidOf(k) { return (window.BANK && BANK.kid && BANK.kid(k)) || null; }
   function appOf(k) { var b = kidOf(k); return b && b.app || null; }
+  function lxOf(k) { var b = kidOf(k); return b && (b.store || b.app) || null; }
   function tvName(k) { var a = appOf(k); return a === 'lop6' || a === 'lop7' ? 'Ngữ Văn' : 'Tiếng Việt'; }
   function subOfId(id) { return /^(t|c|pt)/.test(String(id)) ? 'toan' : 'tv'; }
   function ymd(t) { var d = new Date(+t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -51,8 +52,8 @@
         if (h.length >= 10 && h.slice(0, 10) === '1111111111') o[s].first++;
       });
       (S.tests || []).forEach(function (t) { if (t && +t.n >= 20 && +t.c / +t.n >= 0.98) o[t.subj === 'toan' ? 'toan' : 'tv'].test++; });
-    } else if (D && app && D.lx && D.lx[app]) {
-      var X = D.lx[app], kh = kid === 'khoi', nMin = kh ? 15 : 10, pMin = kh ? 0.85 : 0.9, seen = {}; ok = true;
+    } else if (D && app && D.lx && D.lx[lxOf(kid)]) {   /* Su dùng chung lop3.html, tiến độ riêng 'lop3-su' (12/12/2026) */
+      var X = D.lx[lxOf(kid)], kh = kid === 'khoi', nMin = kh ? 15 : 10, pMin = kh ? 0.85 : 0.9, seen = {}; ok = true;
       var B = (X.base && X.base.topics) || {};
       Object.keys(B).forEach(function (id) { var b = B[id] || {}; if ((kh ? +b.bp15 : +b.bp) >= pMin) o[subOfId(id)].best[id] = 1; seen[id] = 1; });
       (X.rounds || []).slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) {

@@ -688,7 +688,7 @@ const PROPER=/^(I|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Janua
 const optWord=s=>PROPER.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
 const viKey=s=>norm(s.replace(/\(.*?\)/g,''));
 function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms)}
-const KID_AV={anhphong:'🦖',thanhnghi:'🚀',hung:'🐯',moon:'🌙',bi:'⚽',khoi:'🦅'};
+const KID_AV={anhphong:'🦖',thanhnghi:'🚀',hung:'🐯',moon:'🌙',su:'🌸',bi:'⚽',khoi:'🦅'};
 function kidAv(k){return KID_AV[k.id]||'🙂'}
 function applyKidTheme(){const kd=KIDS[KI];if(!kd)return;document.documentElement.dataset.kid=kd.id;document.documentElement.style.setProperty('--bg',{anhphong:'#FFEBD6',thanhnghi:'#E2F6E8'}[kd.id]||(window.BANK&&BANK.kid(kd.id)||{}).soft||'#FFF8EE');{const bk=window.BANK&&BANK.kid(kd.id);if(bk&&!{anhphong:1,thanhnghi:1}[kd.id]){const r=document.documentElement.style;r.setProperty('--kbg',bk.soft);r.setProperty('--kc',bk.color);r.setProperty('--ksoft',bk.soft)}}document.body.dataset.kid=kd.id;
   if(window.BANK&&BANK.nameplate&&window.PORTAL&&PORTAL.kid){const d=titleDoc(kd);$('kidChip').innerHTML=plate(kd,'S',d);$('kidChip').classList.add('hasnp')}
@@ -756,6 +756,7 @@ const PRI_W={anhphong:{until:'2026-12-20',w:['digit','number','sum','difference'
      không có ngày hết: học hết danh sách này thì tự về thứ tự cũ. Từ chưa có đã nối vào CUỐI words.json. */
   moon:{from:'2026-12-13',until:'2099-12-31',w:['digit','number','thousand','hundreds','tens','ones','sum','difference','total','add','subtract','multiply','divide','product','remainder','left','equally','each','times','twice','half','double','even','odd','greatest','smallest','greater','less','than','more','fewer','nearest','exactly','divisible','value','calculate','result','statement','true','pattern','sequence','next','repeat','between','kilogram','gram','litre','millilitre','metre','centimetre','millimetre','capacity','weight','weigh','heavier','lighter','minute','hour','week','calendar','depart','arrive','cost','change','price','perimeter','area','side','length','width','square','rectangle','triangle','circle','kite','polygon','pentagon','hexagon','octagon','symmetry','chart','table','represent','likely','chance','team','match','points','win','lose','tie','player','turn','different','position','row','column','older','younger','altogether','possible','at least','guarantee']},
   thanhnghi:{from:'2026-12-13',until:'2099-12-31',w:['divisible','prime','composite','factor','divisor','multiple','remainder','quotient','product','sum','difference','digit','even','odd','consecutive','fraction','numerator','denominator','decimal','percent','ratio','discount','interest','deposit','expression','equation','value','calculate','solve','power','square','cube','sequence','term','pattern','angle','triangle','parallel','perpendicular','exterior','interior','regular','polygon','hexagon','circumference','radius','diameter','area','perimeter','volume','surface','midpoint','rectangle','probability','random','outcome','arrangement','handshake','leap year','draw','tie','guarantee','twice','respectively','statement','greatest','least','exactly','at least','at most','following','total','average','integer']}};
+PRI_W.su=PRI_W.moon;   // 🌸 Su (lớp 3, 12/12/2026): học trước từ ITMC y như Mun
 const _priN={};
 function priN(kd){if(_priN[kd.id])return _priN[kd.id];const P=PRI_W[kd.id],out=[];
   if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
@@ -1551,7 +1552,7 @@ $('btnBadge').onclick=openBadges;
 //  Thanh Nghị: từ 1–600 → mỗi khối 50 từ = 50 sao; từ 601 trở đi → mỗi khối 50 từ = 150 sao
 //  Sao bố mẹ thưởng ngoài ứng dụng trước đây (tính theo số từ đã học) không ảnh hưởng: các khối 50 từ được thưởng theo thuộc chắc thật.
 //  Khối nào thuộc chắc đủ thì thưởng khối đó (không cần theo thứ tự), mỗi khối chỉ thưởng một lần.
-const BLOCK_SPLIT={anhphong:400,thanhnghi:600,hung:400,moon:400,bi:400,khoi:400};
+const BLOCK_SPLIT={anhphong:400,thanhnghi:600,hung:400,moon:400,su:400,bi:400,khoi:400};
 /* (đổi 22/11/2026, bố mẹ chốt) thưởng theo TỔNG số từ thuộc chắc, không cần cùng khối: cứ đủ thêm 50 từ là thưởng một mốc.
    Mốc thứ k (k×50 từ): k×50 ≤ BLOCK_SPLIT → STAR.blockLow sao, sau đó STAR.blockStars sao. Số mốc đã thưởng lưu ở sổ sao (paidM). */
 const mastCount=kd=>Object.values(srsOf(kd)).filter(x=>x&&x.m).length;

@@ -229,7 +229,7 @@ const rrTxt=r=>(r[1]===r[0]?RAR[r[0]]:r[1]?RAR[r[0]]+"–"+RAR[r[1]]:"từ "+RAR
 
 /* ---------- Bé và mức ---------- */
 function kidInfo(id){try{return (BK&&BK.kid(id))||null}catch(e){return null}}
-function gradeOf(id){const k=kidInfo(id);const m=k&&/(\d+)/.exec(k.grade||"");return m?+m[1]:({anhphong:2,thanhnghi:6,hung:1,moon:3,bi:5,khoi:7}[id]||6)}
+function gradeOf(id){const k=kidInfo(id);const m=k&&/(\d+)/.exec(k.grade||"");return m?+m[1]:({anhphong:2,thanhnghi:6,hung:1,moon:3,su:3,bi:5,khoi:7}[id]||6)}
 const lvOfGrade=g=>g<=2?1:g<=5?2:3;
 const LVN=["","🌱 Nhà thám hiểm nhí","🔎 Nhà khám phá","📜 Nhà sử học trẻ"];
 const LV=lvOfGrade(gradeOf(KID));
@@ -520,7 +520,7 @@ function maxCh(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return Math.floor
 /* ---------- Góc bố mẹ: tiến độ 6 bạn ---------- */
 let PDATA=null;
 async function loadParent(){PDATA={};try{const CL=window.claude;const [db,user]=await Promise.all([CL.use("db"),CL.use("user")]);const id=await user.id();
-  const ids=(BK&&BK.KIDS?BK.KIDS.map(k=>k.id):["anhphong","thanhnghi","hung","moon","bi","khoi"]);
+  const ids=(BK&&BK.KIDS?BK.KIDS.map(k=>k.id):["anhphong","thanhnghi","hung","moon","su","bi","khoi"]);
   await Promise.all(ids.map(async k=>{try{const s=await db.doc("data/users/"+id+"/lichsu-"+k).get();PDATA[k]=s.exists&&s.data().json?JSON.parse(s.data().json):DEF()}catch(e){PDATA[k]=null}}))}catch(e){}render()}
 function parentView(){if(!PDATA){loadParent();return '<div class="card">Đang tải tiến độ các bạn…</div>'}
   const ids=Object.keys(PDATA),tot=PER.reduce((s,p)=>s+p.bai.length,0);

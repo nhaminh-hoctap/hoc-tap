@@ -57,7 +57,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 | Bố mẹ: Cài đặt Học từ vựng | `tuvung.html` | `parent-set` |
 | Bố mẹ: Cài đặt Lớp 2 / Lớp 6 | `lop2.html` / `lop6.html` | `parent` |
 | Luyện Toán ITMC (Anh Phong, Mun, Thanh Nghị) | `itmc.html` (+ `itmc-l3.js` / `itmc-l6.js`) | `learn` |
-| Bố mẹ: Toán ITMC · Anh Phong / Thanh Nghị / Mun (`p-itmc`, `p-itmc6`, `p-itmc3`) | `itmc.html` | `parent` (mở thẳng màn Tiến độ) |
+| Bố mẹ: Toán ITMC · Anh Phong / Thanh Nghị / Mun / Su (`p-itmc`, `p-itmc6`, `p-itmc3`, `p-itmc3s`) | `itmc.html` | `parent` (mở thẳng màn Tiến độ) |
 
 ### Thanh trên cùng chung và nút Quay lại
 
@@ -83,7 +83,8 @@ Năm tệp `claude-shim.js`, `giongdoc.js`, `bank.js`, `thidua.js`, `monhoc.js` 
 | `bankx/<bé>/e/<id>` | `bank.js` | Mỗi lần nhận sao Toán / Tiếng Việt / Ngữ văn / cúp tuần là **một tài liệu riêng** `{id, t, v, r, src, k, key, day, void?}` để nhiều máy ghi cùng lúc không đè nhau. Huỷ một dòng = đặt `void: true`. |
 | `league/<thứ Hai yyyy-mm-dd>` | `thidua.js` | Kết quả tuần `{wk, s:{bé: điểm}, win, good, sh, at}`; tự chốt khi mở trang vào tuần sau. |
 | `data/users/gia-dinh/sync` | Lớp 2 | Tiến độ Lớp 2 (các lượt luyện, bài kiểm tra, luyện nhanh, cài đặt), lưu dạng `{json: "<chuỗi JSON>", t}` vì Firestore không nhận mảng lồng mảng. `…/progress` là bản cũ. |
-| `data/users/gia-dinh/itmc-<bé>` (anhphong, moon, thanhnghi) | `itmc.html` | Tiến độ Luyện thi ITMC của từng bé `{upd, json: "<chuỗi>", t}`: từng ngày, từng chủ đề, sổ câu sai, các lần thi thử, việc lộ trình đã xong. Hai máy cùng học thì gộp (không đè). Bản Artifact riêng trên Claude lưu chỗ khác, không chung tiến độ. |
+| `data/users/gia-dinh/lop3-su` | `lop3.html` (khi bé là Su) | Tiến độ Toán · Tiếng Việt lớp 3 **riêng của Su** (từ 0137), cùng dạng `data/users/gia-dinh/lop3` của Mun. Bé dùng chung một ứng dụng với bạn khác thì có `store` trong `bank.js` KIDS: `lop3.html` đọc `BANK.kid(bé).store` để chọn tài liệu và khoá máy (`vovui-lop3-su-sync-v4`); `thidua.js` (`L2F`, `lxOf`), `monhoc.js` (`lxOf`), `index.html` (Theo dõi, sao lưu) đọc theo `store`. |
+| `data/users/gia-dinh/itmc-<bé>` (anhphong, moon, su, thanhnghi) | `itmc.html` | Tiến độ Luyện thi ITMC của từng bé `{upd, json: "<chuỗi>", t}`: từng ngày, từng chủ đề, sổ câu sai, các lần thi thử, việc lộ trình đã xong. Hai máy cùng học thì gộp (không đè). Bản Artifact riêng trên Claude lưu chỗ khác, không chung tiến độ. |
 | `tien-do/hoc-sinh` | Lớp 6 | Tiến độ Lớp 6. `data/users/gia-dinh/tien-do` là vị trí cũ, chỉ đọc. |
 | `thu-cung/<bé>` | `nuoithu.html` | Nuôi thú `{json: "<chuỗi>", t}`: loài `sp`, tên `name`, cấp đã xem `seen`, điểm lớn `base`+`grow`, xu đã tiêu `xuSpent` (mốc `xu0`), túi thức ăn `inv`, no bụng / vui vẻ, lượt mua bằng sao, lượt chơi, phông nền. `thidua.js` đọc để vẽ linh vật. Thêm (bản 0054): lực chiến `lc`, nhật ký nhặt đồ `dlog` `[lúc, món, nguồn, trùng]`, buff đã dùng `bu`. |
 | `thu-cung/_matkhau` | `index.html` (màn mật khẩu `#pKp`, Góc bố mẹ → ⚙️ Quản lý và cài đặt → 🔐 Mật khẩu của các con) | Mật khẩu 4 số từng bạn (bản 0086) `{<bé>: {p, doi, by: be/bm, t}}`, ghi gộp theo từng bé. Chưa có = `1111` và `doi:false` (lần vào tới bắt đổi). Bản trên máy `portal_mk_v1`; bé vừa nhập đúng `portal_kid_ok {k, t}` (60 phút không dùng thì hỏi lại). Khoá cho trẻ nhỏ, không phải bảo mật thật. |

@@ -15,6 +15,9 @@
        từ vựng dùng chung danh sách của Anh Phong (words: 'anhphong'); app Toán/Tiếng Việt theo lớp: làm sau */
     { id: 'hung', name: 'Hưng', av: '🐯', grade: 'Lớp 1', color: '#DB2777', soft: '#FCE7F3', light: '#F472B6', app: 'lop1', fam: false, words: 'anhphong', nw: 3, easyFirst: true },   // bố mẹ chốt 21/11: lớp 1 học 3 từ mới/ngày, từ dễ trước
     { id: 'moon', name: 'Mun', av: '🌙', grade: 'Lớp 3', color: '#7C3AED', soft: '#EDE9FE', light: '#A78BFA', app: 'lop3', fam: false, words: 'anhphong' , girl: true },   // 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): danh hiệu, khung, tên thú, Thức tỉnh, ảnh thú cấp 8–9–★5 bản nữ tính; điều kiện, điểm, sức mạnh y như các bạn
+    /* 🌸 Su (bé gái, lớp 3), bố mẹ yêu cầu 12/12/2026: mọi chương trình và thiết lập y như Mun (lớp 3, chỉ xu, bản nữ tính).
+       Dùng chung ứng dụng lop3.html nhưng tiến độ lưu RIÊNG (store: tài liệu data/users/<nhà>/lop3-su, khoá máy vovui-lop3-su-sync-v4) */
+    { id: 'su', name: 'Su', av: '🌸', grade: 'Lớp 3', color: '#C026D3', soft: '#FAE8FF', light: '#E879F9', app: 'lop3', store: 'lop3-su', fam: false, words: 'anhphong', girl: true },
     { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'anhphong' },
     { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'anhphong' }
   ];
@@ -39,12 +42,16 @@
   /* 🧮 Xu tính nhanh (cộng trừ nhanh, bảng cửu chương, nhân chia nhanh / tính nhanh) cho cả 6 bạn (bố mẹ chốt 06/12/2026; Anh Phong, Mun trước, cả nhóm cùng ngày).
      Chỉ xu, KHÔNG có sao (dòng ghi v = 0, src 'tn'); số xu nằm trong k: 'tnd<xu>' = thưởng hằng ngày (cộng chung tối đa cap xu/ngày),
      'tnm<xu>' = mốc một lần (key riêng, không trùng). Xu tính trong thidua.js (tnXu). Mốc đạt từ trước ngày bật vẫn trả một lần. */
-  var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
+  var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'su', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
      end: ngày thi của Anh Phong (để hiện chữ); ends[kid]: hết thưởng (không có = thưởng mãi); starEnds[kid]: hết sao, vẫn còn xu. */
+  /* 🌱 Bạn mới (bố mẹ chốt 12/12/2026 khi thêm Su): tính từ ngày from, 7 ngày đầu mọi xu kiếm được ×2, 7 ngày sau ×1,5
+     (xu học bài, rương, chuỗi, hạng tuần, Lịch sử, ITMC, tính nhanh, xu thắng đấu thú / Thủ thành / Phi đội; không nhân xu bố mẹ cộng).
+     Quà chào mừng một lần: gift xu + 1 rương đồ độ hiếm chest [thấp, cao] (2 = Hiếm, 3 = Sử thi), mở trong 🐾 Nuôi thú. */
+  var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };
   var ITMC = {
     end: '2026-12-20',
-    kids: ['anhphong', 'moon', 'thanhnghi'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
+    kids: ['anhphong', 'moon', 'su', 'thanhnghi'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
     exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
     plan: { v: 2 },
@@ -114,6 +121,12 @@
     girl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.girl); },   // 🌸 bé gái: dùng bộ tên, khung, ảnh nữ tính (12/12/2026)
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
     /* 🏅 ITMC: bé có thưởng ngày t không / có sao không (12/12/2026) */
+    NEWKID: NEWKID,
+    newKid: function (kid) { return NEWKID[kid] || null; },
+    /* hệ số xu bạn mới của ngày t ('YYYY-MM-DD'): 2 / 1.5 / 1 */
+    xuMul: function (kid, t) { var N = NEWKID[kid]; if (!N) return 1; t = t || ymd(); if (t < N.from) return 1;
+      var a = N.from.split('-').map(Number), b = t.split('-').map(Number), d = Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
+      return d < N.x2 ? 2 : d < N.x2 + N.x15 ? 1.5 : 1; },
     itmcOn: function (kid, t) { t = t || ymd(); var e = ITMC.ends && ITMC.ends[kid]; return ITMC.kids.indexOf(kid) >= 0 && (!e || t <= e); },
     itmcStar: function (kid, t) { t = t || ymd(); var e = ITMC.starEnds && ITMC.starEnds[kid]; return B.itmcOn(kid, t) && B.fam(kid) && ITMC.stars.indexOf(kid) >= 0 && (!e || t <= e); },
     onChange: function (f) { listeners.push(f); },
