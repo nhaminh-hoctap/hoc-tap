@@ -280,16 +280,17 @@
     return out;
   }
   function goodDays(kid) {   // mỗi ngày: số bài làm tốt tiếng Anh (en), Toán/TV/Văn (sub), số bài lần đầu làm tốt (first)
-    var m = {};
-    function add(e, f) { if (!e || !(e.v > 0)) return; var d = ymdOf(e.t), x = m[d] || (m[d] = { en: 0, sub: 0, first: 0, hard: 0 }); x[f]++; if (f === 'en' && LS_HARD_RE.test(String(e.r))) x.hard++; }
+    var m = {}, NLk = isNL(kid);
+    function add(e, f) { if (!e || !(e.v > 0)) return; var d = ymdOf(e.t), x = m[d] || (m[d] = { en: 0, sub: 0, first: 0, hard: 0, nl: NLk }); x[f]++; if (f === 'en' && LS_HARD_RE.test(String(e.r))) x.hard++; }
     try { BANK.vocabLed(kid).forEach(function (e) { if ((!e.k || e.k === 'auto') && !/^📌/.test(String(e.r)) && !MAST_RE.test(String(e.r))) add(e, 'en'); }); } catch (e) { }
     try { BANK.extList(kid).forEach(function (e) { if (!/^(toan|tv|van)$/.test(e.src) || e.k === 'cup') return; add(e, e.k === 'first' || e.k === 'lesson' ? 'first' : 'sub'); }); } catch (e) { }
     return m;
   }
-  function goodN(g) { return g ? Math.min(XU.goodEn, g.en) + Math.min(XU.goodSub, g.sub) : 0; }
+  function goodN(g) { return g ? Math.min(g.nl ? XU.goodNL : XU.goodEn, g.en) + Math.min(XU.goodSub, g.sub) : 0; }
   /* 🎧 bài Luyện nghe Khó làm tốt (bố mẹ chốt 08/12/2026): +3 xu thay vì +2 — cộng thêm 1 xu cho mỗi bài Khó nằm trong 3 bài tiếng Anh được tính */
   var LS_HARD_RE = /^🎧 Luyện nghe Khó/; XU.hardLs = 1;
-  function goodHardN(g) { return g ? Math.min(g.hard || 0, XU.goodEn, g.en) : 0; }
+  function goodHardN(g) { return g ? Math.min(g.hard || 0, g.nl ? XU.goodNL : XU.goodEn, g.en) : 0; }
+  XU.goodNL = 5;   /* 🧑 người lớn (bố mẹ chốt 12/12/2026): tối đa 5 bài tiếng Anh làm tốt có xu mỗi ngày */
   function chestXu(kid, d) { var h = 2166136261, s = 'ruong|' + kid + '|' + d; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return XU.chest[0] + ((h >>> 0) % (XU.chest[1] - XU.chest[0] + 1)); }
   function ymdOf(t) { var d = new Date(+t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   /* 🎁 rương đồ theo hạng tuần của cả 6 bạn. Tính như xu xếp hạng (từ WIN_MIN điểm, bằng điểm thì cùng hạng), chỉ các tuần đã chốt từ tuần RK_FROM. Nuôi thú đọc để trao rương.
