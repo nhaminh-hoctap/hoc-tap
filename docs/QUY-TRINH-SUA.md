@@ -32,9 +32,9 @@ python3 -I tools/hoctap.py taopatch ten --so 0021a --tep index.html sw.js
 python3 -I tools/hoctap.py taopatch ten --so 0021b --tep lop6.html
 ```
 
-7. **Đẩy lên GitHub** bằng kết nối GitHub (`create_or_update_file`): owner `nhaminh-hoctap`, repo `hoc-tap`, branch `main`, path `patches/NNNN-ten.patch`, nội dung = toàn bộ tệp patch, lời nhắn `patch NNNN: <mô tả ngắn tiếng Việt>`. Nhiều phần thì đẩy theo thứ tự `a`, `b`… (Action áp dụng theo thứ tự tên tệp).
-   - Tệp **mới hoàn toàn** (một `.js` mới, một tài liệu) có thể tạo thẳng bằng `create_or_update_file` / `push_files`. Việc nối tệp đó vào `index.html` / `sw.js` vẫn đi bằng patch.
-8. **Xác nhận** sau 30–90 giây: `list_commits` phải có commit `Ap dung ban sua tu Claude` mới hơn commit patch, và `patches/` trên GitHub không còn tệp. Rồi `git pull` để bản trên máy khớp GitHub (lần `taopatch` sau tự dọn các tệp patch đã lên GitHub).
+7. **Đẩy lên GitHub** bằng git (phiên Claude trên mây, kho gắn quyền ghi): commit **chỉ tệp patch** trên nhánh tạm tách từ `origin/main`, lời nhắn `patch NNNN: <mô tả ngắn tiếng Việt>`, rồi `git push origin <nhánh>:main`. Xem `git status` trước để không gói nhầm thư mục lạ. Nhiều phần thì đẩy theo thứ tự tên.
+   - Kết nối GitHub cũ (`create_or_update_file`) nay không ghi được từ máy mây; mọi tệp, kể cả tệp mới và hình, đi qua patch.
+8. **Xác nhận** sau 30–90 giây: `git fetch -q && git log origin/main --oneline -3` phải có commit `Ap dung ban sua tu Claude` mới hơn commit patch; `gh api repos/nhaminh-hoctap/hoc-tap/deployments` có bản mới trạng thái success. Rồi `git pull` để bản trên máy khớp GitHub.
 9. GitHub Pages cập nhật trong 1–2 phút. Trên iPad: đóng hẳn ứng dụng rồi mở lại (lần mở đầu có thể còn bản cũ, lần sau sẽ là bản mới).
 10. Ghi một dòng vào `docs/NHAT-KY.md` (và sửa tài liệu nếu cấu trúc đổi) — tốt nhất gói chung trong cùng bản sửa.
 
@@ -44,7 +44,7 @@ Dấu hiệu: sau 2–3 phút không thấy commit `Ap dung ban sua tu Claude`, 
 
 - ⚠️ **Một patch lỗi nằm lại sẽ chặn mọi bản sửa sau** (Action dừng ở tệp lỗi đầu tiên).
 - Nguyên nhân thường gặp: kho đã thay đổi sau khi tạo patch (luôn `git pull` trước khi sửa); khoảng trắng / dòng cuối (patch 0019 từng lỗi vì thế, đã sửa bằng cách đẩy lại tệp đúng); sửa tay tệp patch.
-- Cách xử lý: `git pull`, làm lại bản sửa, chạy `taopatch` với **cùng số**, rồi đẩy đè lên tệp lỗi (`create_or_update_file` kèm `sha` của tệp đang nằm trên GitHub). Hoặc xoá tệp lỗi (`delete_file`) rồi đẩy bản mới.
+- Cách xử lý: `git pull`, làm lại bản sửa, chạy `taopatch` với **cùng số**, rồi commit đè tệp lỗi trong `patches/` (hoặc `git rm` tệp lỗi) và `git push` như bước 7.
 - Muốn xem nhật ký lỗi của Action: trang Actions của kho (chỉ người dùng mở được khi đăng nhập), hoặc gắn kho cho phiên với quyền ghi rồi dùng `gh run list` / `gh run view --log-failed`.
 
 ## Hoàn tác một bản sửa
