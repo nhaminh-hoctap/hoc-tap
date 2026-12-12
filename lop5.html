@@ -797,11 +797,8 @@ function uniq(a){const s=new Set();return a.filter(x=>{const k=String(x);if(s.ha
 const MINUS='−',TIMES='×';
 const BLE='<span class="blank">&ensp;&ensp;</span>';
 const sym=o=>o==='-'?MINUS:o;
-let SVGID=0;
 const fx=n=>Number(n).toFixed(1);
-const digitsR=n=>String(n).split('').reverse().map(Number);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const NAMES=['An','Bình','Chi','Dũng','Hà','Hoa','Khôi','Lan','Mai','Minh','Nam','Ngọc','Quân','Thảo','Tuấn','Vy','Yến','Hùng','Linh','Trang'];
 
 /* ---- các dạng câu hỏi ---- */
 function Q_choice(o){
@@ -813,14 +810,7 @@ function Q_choice(o){
 function Q_number(o){return {type:'number',dec:o.dec||(typeof o.answer==='number'&&!Number.isInteger(o.answer)),neg:o.neg||(typeof o.answer==='number'&&o.answer<0),prompt:o.prompt,visual:o.visual||'',answer:o.answer,unit:o.unit||'',explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 function Q_order(o){let t=shuffle(o.tokens),g=0;while(o.accepts.some(a=>a.join('|')===t.join('|'))&&g++<20)t=shuffle(o.tokens);
   return {type:'order',prompt:o.prompt,visual:o.visual||'',tokens:t,accepts:o.accepts,finish:o.finish||(a=>a.join(', ')),explain:o.explain||'',speak:o.speak,key:o.key||o.prompt,big:!!o.big};}
-function Q_match(o){const n=o.pairs.length;let perm=shuffle([...Array(n).keys()]),g=0;while(perm.every((p,i)=>p===i)&&g++<20)perm=shuffle([...Array(n).keys()]);
-  return {type:'match',prompt:o.prompt,visual:o.visual||'',left:o.pairs.map(p=>p[0]),right:perm.map(i=>o.pairs[i][1]),perm,html:!!o.html,big:!!o.big,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 function Q_sort(o){return {type:'sort',prompt:o.prompt,visual:o.visual||'',bins:o.bins,items:shuffle(o.items).map(([t,b])=>({t,b})),itemHtml:!!o.itemHtml,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
-function Q_multi(o){const all=shuffle([...o.correct.map(x=>[x,1]),...o.wrong.map(x=>[x,0])]);
-  return {type:'multi',prompt:o.prompt,visual:o.visual||'',options:all.map(x=>x[0]),correct:all.map((x,i)=>x[1]?i:-1).filter(i=>i>=0),optHtml:!!o.optHtml,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
-function Q_gaps(o){return {type:'gaps',prompt:o.prompt,tokens:o.tokens,commas:o.commas,end:o.end||'.',explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
-function Q_pay(o){return {type:'pay',prompt:o.prompt,target:o.target,bills:o.bills,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
-function Q_clockset(o){return {type:'clockset',prompt:o.prompt,h:o.h,m:o.m,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 
 /* ================= SỐ ĐỌC THÀNH CHỮ (theo cách đọc trong SGK) ================= */
 const DIG=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
@@ -835,14 +825,6 @@ function words(n){
 
 /* ================= HÌNH VẼ ================= */
 function starSVG(on){return `<svg viewBox="0 0 24 24" class="star${on?' on':''}" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>`;}
-function numberLineSVG(vals,hide){
-  const W=640,H=118,pad=50,n=vals.length,step=(W-2*pad)/(n-1);
-  let s=`<svg viewBox="0 0 ${W} ${H}" class="svg-wide" role="img" aria-label="Tia số"><line x1="18" y1="44" x2="${W-14}" y2="44" stroke="currentColor" stroke-width="4"/><path d="M${W-6} 44 l-15 -9 v18z" fill="currentColor"/>`;
-  vals.forEach((v,i)=>{const x=pad+i*step;s+=`<line x1="${fx(x)}" y1="30" x2="${fx(x)}" y2="58" stroke="currentColor" stroke-width="4"/>`;
-    if(i===hide)s+=`<rect x="${fx(x-32)}" y="66" width="64" height="42" rx="11" fill="#FFE066" stroke="#E63946" stroke-width="3"/><text x="${fx(x)}" y="96" text-anchor="middle" font-size="26" font-weight="700" style="fill:#E63946">?</text>`;
-    else s+=`<text x="${fx(x)}" y="95" text-anchor="middle" font-size="24" font-weight="700">${v}</text>`;});
-  return s+'</svg>';
-}
 function clockSVG(h,m,size,face){
   size=size||220;const c=100;
   let s=`<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="Đồng hồ"><circle cx="100" cy="100" r="94" fill="${face||'#FFF6D6'}" stroke="currentColor" stroke-width="7"/><circle cx="100" cy="100" r="84" fill="#fff"/>`;
@@ -856,209 +838,22 @@ function clockSVG(h,m,size,face){
 const pad2=n=>String(n).padStart(2,'0');
 const digi=(h,m)=>`<span class="digi">${pad2(h)}:${pad2(m||0)}</span>`;
 const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-function calendarHTML(y,m){
-  const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),dow=(first.getDay()+6)%7;
-  let h=`<div class="cal" role="img" aria-label="Tờ lịch tháng ${m} năm ${y}"><div class="cal-title">Tháng ${m} · ${y}</div><div class="cal-grid">`;
-  ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'].forEach((d,i)=>h+=`<div class="cal-h${i===6?' sun':''}">${d.replace('Thứ ','T.').replace('Chủ nhật','CN')}</div>`);
-  for(let i=0;i<dow;i++)h+='<div></div>';
-  for(let d=1;d<=days;d++){const col=(dow+d-1)%7;h+=`<div class="${col===6?'sun':''}">${d}</div>`;}
-  return h+'</div></div>';
-}
 function vcalc(a,b,op){
   const A=String(a),B=String(b),n=Math.max(A.length,B.length);
   const cells=s=>s.padStart(n,' ').split('').map(c=>`<span>${c===' '?'':c}</span>`).join('');
   return `<div class="vcalc" style="grid-template-columns:repeat(${n+1},.72em)" role="img" aria-label="Đặt tính ${a} ${op==='+'?'cộng':'trừ'} ${b}"><span></span>${cells(A)}<span class="op">${sym(op)}</span>${cells(B)}<span class="bar"></span></div>`;
 }
-function segPointsSVG(labels){
-  const k=labels.length;const xs=k===3?[80,rnd(230,370),540]:[80,rnd(200,240),rnd(340,380),540];
-  let s=`<svg viewBox="0 0 620 120" class="svg-wide" role="img" aria-label="Các điểm trên đoạn thẳng"><line x1="${xs[0]}" y1="72" x2="${xs[k-1]}" y2="72" stroke="#1C7ED6" stroke-width="5"/>`;
-  xs.forEach((x,i)=>{s+=`<circle cx="${x}" cy="72" r="9" fill="#E63946"/><text x="${x}" y="44" text-anchor="middle" font-size="27" font-weight="800">${labels[i]}</text>`;});
-  return s+'</svg>';
-}
-function brokenSVG(labels,lens){
-  const v=labels.length,pts=[];for(let i=0;i<v;i++)pts.push([60+i*(500/(v-1)),(i%2===0?160:60)+rnd(-12,12)]);
-  let s=`<svg viewBox="0 0 620 210" class="svg-wide" role="img" aria-label="Đường gấp khúc ${labels.join('')}"><polyline points="${pts.map(p=>fx(p[0])+','+fx(p[1])).join(' ')}" fill="none" stroke="#7048E8" stroke-width="5" stroke-linejoin="round"/>`;
-  pts.forEach((p,i)=>{s+=`<circle cx="${fx(p[0])}" cy="${fx(p[1])}" r="8" fill="#E63946"/><text x="${fx(p[0])}" y="${fx(i%2===0?p[1]+38:p[1]-17)}" text-anchor="middle" font-size="25" font-weight="800">${labels[i]}</text>`;});
-  for(let i=0;i<v-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1];const mx=(x1+x2)/2,my=(y1+y2)/2;let nx=-(y2-y1),ny=x2-x1;const L=Math.hypot(nx,ny);nx/=L;ny/=L;if(ny>0){nx=-nx;ny=-ny;}if(i%2===1){nx=-nx;ny=-ny;}
-    s+=`<text x="${fx(mx+nx*30)}" y="${fx(my+ny*30+7)}" text-anchor="middle" font-size="22" font-weight="800" style="fill:#1C7ED6">${lens[i]} cm</text>`;}
-  return s+'</svg>';
-}
-function lineKindSVG(kind){
-  let b='';const st='stroke="#7048E8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
-  if(kind==='doan')b=`<line x1="30" y1="65" x2="150" y2="65" ${st}/><circle cx="30" cy="65" r="7" fill="#E63946"/><circle cx="150" cy="65" r="7" fill="#E63946"/><text x="30" y="45" text-anchor="middle" font-size="20" font-weight="800">A</text><text x="150" y="45" text-anchor="middle" font-size="20" font-weight="800">B</text>`;
-  else if(kind==='thang')b=`<line x1="0" y1="80" x2="180" y2="50" ${st}/><circle cx="60" cy="70" r="6" fill="#E63946"/><circle cx="120" cy="60" r="6" fill="#E63946"/><text x="58" y="98" text-anchor="middle" font-size="20" font-weight="800">A</text><text x="122" y="88" text-anchor="middle" font-size="20" font-weight="800">B</text>`;
-  else if(kind==='cong')b=`<path d="M18 95 C 55 5, 120 125, 162 30" ${st}/>`;
-  else b=`<polyline points="20,100 60,30 105,95 160,30" ${st}/>`+[[20,100],[60,30],[105,95],[160,30]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#E63946"/>`).join('');
-  return `<svg viewBox="0 0 180 130" width="170" height="122" aria-hidden="true">${b}</svg>`;
-}
-function collinearSVG(labels,offIdx){
-  const P0=[90,165],P2=[520,45];const t=rnd(38,62)/100;const P1=[P0[0]+(P2[0]-P0[0])*t,P0[1]+(P2[1]-P0[1])*t];const line=[P0,P1,P2];
-  const tt=rnd(30,70)/100;const base=[P0[0]+(P2[0]-P0[0])*tt,P0[1]+(P2[1]-P0[1])*tt];const dx=P2[0]-P0[0],dy=P2[1]-P0[1],L=Math.hypot(dx,dy);const side=base[1]>110?-1:1;const off=rnd(62,80)*side;
-  let Q=[base[0]+(-dy/L)*off,base[1]+(dx/L)*off];Q[1]=Math.max(28,Math.min(192,Q[1]));
-  const all=[];let li=0;for(let i=0;i<4;i++)all.push(i===offIdx?Q:line[li++]);
-  let s=`<svg viewBox="0 0 620 215" class="svg-wide" role="img" aria-label="Bốn điểm">`;
-  all.forEach((p,i)=>{s+=`<circle cx="${fx(p[0])}" cy="${fx(p[1])}" r="10" fill="${['#E63946','#1C7ED6','#2B8A3E','#F08C00'][i]}"/><text x="${fx(p[0]-20)}" y="${fx(p[1]-15)}" text-anchor="middle" font-size="27" font-weight="800">${labels[i]}</text>`;});
-  return s+'</svg>';
-}
-function flatShapeSVG(kind,size){
-  let b='';const st='stroke="currentColor" stroke-width="4" stroke-linejoin="round"';size=size||118;
-  if(kind==='tri')b=`<polygon points="70,12 128,108 12,108" fill="#FFA8A8" ${st}/>`;
-  else if(kind==='quad'){const j=()=>rnd(-10,10);const pts=pick([[[18,22],[122,22],[122,102],[18,102]],[[30,18],[118,30],[128,104],[14,96]],[[40,18],[128,18],[100,104],[12,104]],[[70,10],[128,60],[70,110],[12,60]]]).map(([x,y])=>[x+j()/2,y+j()/2]);b=`<polygon points="${pts.map(p=>fx(p[0])+','+fx(p[1])).join(' ')}" fill="#74C0FC" ${st}/>`;}
-  else if(kind==='circle')b=`<circle cx="70" cy="60" r="48" fill="#8CE99A" ${st}/>`;
-  else{const n=kind==='penta'?5:6;const pts=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;pts.push([70+50*Math.cos(a),62+50*Math.sin(a)]);}b=`<polygon points="${pts.map(p=>fx(p[0])+','+fx(p[1])).join(' ')}" fill="#FFE066" ${st}/>`;}
-  return `<svg viewBox="0 0 140 120" width="${size}" height="${Math.round(size*120/140)}" aria-hidden="true">${b}</svg>`;
-}
-const SOLID={cau:'Khối cầu',tru:'Khối trụ',lp:'Khối lập phương',hcn:'Khối hộp chữ nhật'};
-function solidSVG(kind,size){
-  size=size||112;const id='g'+(++SVGID);const st='stroke="currentColor" stroke-width="3" stroke-linejoin="round"';let b='';
-  if(kind==='cau')b=`<defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FF922B"/></radialGradient></defs><circle cx="60" cy="62" r="44" fill="url(#${id})" ${st}/><path d="M16 62 Q60 84 104 62" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-  else if(kind==='tru')b=`<path d="M26 32 V92 A34 11 0 0 0 94 92 V32" fill="#4DABF7" ${st}/><ellipse cx="60" cy="32" rx="34" ry="11" fill="#A5D8FF" ${st}/>`;
-  else if(kind==='lp')b=`<polygon points="20,44 46,22 102,22 76,44" fill="#C0EB75" ${st}/><polygon points="76,44 102,22 102,78 76,100" fill="#74B816" ${st}/><rect x="20" y="44" width="56" height="56" fill="#94D82D" ${st}/>`;
-  else b=`<polygon points="8,56 34,34 114,34 88,56" fill="#FFEC99" ${st}/><polygon points="88,56 114,34 114,82 88,104" fill="#FAB005" ${st}/><rect x="8" y="56" width="80" height="48" fill="#FFD43B" ${st}/>`;
-  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Hình khối">${b}</svg>`;
-}
 const BILL_COL={100:'#B07D4F',200:'#C2553F',500:'#2F9E44',1000:'#7048E8'};
 function billSVG(v,w){w=w||150;return `<svg viewBox="0 0 160 76" width="${w}" role="img" aria-label="Tờ ${v} đồng"><rect x="2" y="2" width="156" height="72" rx="9" fill="${BILL_COL[v]}" stroke="#2D2A5C" stroke-width="2.5"/><rect x="10" y="10" width="140" height="56" rx="6" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><circle cx="30" cy="38" r="12" fill="#fff" fill-opacity=".28"/><text x="90" y="45" text-anchor="middle" font-size="27" font-weight="800" style="fill:#fff">${v}</text><text x="90" y="62" text-anchor="middle" font-size="13" style="fill:#fff">đồng</text></svg>`;}
-function scaleSVG(emoji,weights){
-  let s=`<svg viewBox="0 0 380 210" width="380" role="img" aria-label="Chiếc cân thăng bằng"><rect x="150" y="190" width="80" height="12" rx="4" fill="currentColor"/><rect x="185" y="74" width="10" height="118" fill="currentColor"/><polygon points="190,58 202,78 178,78" fill="#E63946"/><line x1="60" y1="76" x2="320" y2="76" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>`;
-  [60,320].forEach(x=>{s+=`<line x1="${x}" y1="76" x2="${x-38}" y2="132" stroke="currentColor" stroke-width="2"/><line x1="${x}" y1="76" x2="${x+38}" y2="132" stroke="currentColor" stroke-width="2"/><path d="M${x-46} 132 Q${x} 162 ${x+46} 132 Z" fill="#A5D8FF" stroke="currentColor" stroke-width="3"/>`;});
-  s+=`<text x="60" y="130" text-anchor="middle" font-size="50">${emoji}</text>`;
-  const ww=34,gap=4,tot=weights.length*ww+(weights.length-1)*gap;let x0=320-tot/2;
-  weights.forEach(w=>{const h=w>=5?40:w>=2?32:26;s+=`<path d="M${fx(x0+4)} ${132-h} h${ww-8} l4 ${h} h-${ww} z" fill="#5F3DC4" stroke="currentColor" stroke-width="2"/><text x="${fx(x0+ww/2)}" y="${128-h/2+6}" text-anchor="middle" font-size="12" font-weight="800" style="fill:#fff">${w}kg</text>`;x0+=ww+gap;});
-  return s+'</svg>';
-}
-const BALL={do:['#FA5252','đỏ'],xanh:['#339AF0','xanh'],vang:['#FCC419','vàng']};
-function boxSVG(balls){
-  let s=`<svg viewBox="0 0 300 170" width="300" role="img" aria-label="Hộp bóng"><path d="M20 40 h260 v116 a8 8 0 0 1 -8 8 h-244 a8 8 0 0 1 -8 -8 z" fill="#FFF3BF" stroke="currentColor" stroke-width="3"/><path d="M10 40 h280" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`;
-  balls.forEach((b,i)=>{const col=i%5,row=Math.floor(i/5);s+=`<circle cx="${60+col*45}" cy="${80+row*48}" r="19" fill="${BALL[b][0]}" stroke="currentColor" stroke-width="2"/><circle cx="${54+col*45}" cy="${74+row*48}" r="5" fill="#fff" fill-opacity=".6"/>`;});
-  return s+'</svg>';
-}
-const SHCOL=['#FA5252','#339AF0','#40C057','#FCC419','#9775FA','#FF922B'];
-function shapeGlyph(k,cx,cy,col,r){r=r||24;
-  if(k==='tron')return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="currentColor" stroke-width="2"/>`;
-  if(k==='tg')return `<polygon points="${cx},${cy-r-3} ${cx+r+3},${cy+r-3} ${cx-r-3},${cy+r-3}" fill="${col}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`;
-  return `<rect x="${cx-r+2}" y="${cy-r+2}" width="${2*r-4}" height="${2*r-4}" fill="${col}" stroke="currentColor" stroke-width="2"/>`;}
-function shapesScatterSVG(list){
-  const cells=shuffle(Array.from({length:24},(_,i)=>i)).slice(0,list.length);
-  let s=`<svg viewBox="0 0 600 260" class="svg-wide" role="img" aria-label="Các hình"><rect x="2" y="2" width="596" height="256" rx="16" fill="#fff" stroke="currentColor" stroke-width="2.5"/>`;
-  list.forEach((k,i)=>{const c=cells[i];s+=shapeGlyph(k,50+(c%8)*72+rnd(-8,8),48+Math.floor(c/8)*82+rnd(-8,8),pick(SHCOL));});
-  return s+'</svg>';
-}
-function blocksSVG(h,t,u){
-  const W=Math.max(120,h*66+t*16+(u?40:0)+40);let x=10,s=`<svg viewBox="0 0 ${W} 80" width="${Math.min(W*1.4,640)}" role="img" aria-label="Các khối trăm, chục, đơn vị">`;
-  for(let i=0;i<h;i++){s+=`<rect x="${x}" y="8" width="60" height="60" fill="#FFD43B" stroke="currentColor" stroke-width="2"/>`;for(let k=1;k<10;k++)s+=`<line x1="${x+k*6}" y1="8" x2="${x+k*6}" y2="68" stroke="currentColor" stroke-width=".6"/><line x1="${x}" y1="${8+k*6}" x2="${x+60}" y2="${8+k*6}" stroke="currentColor" stroke-width=".6"/>`;x+=66;}
-  if(h)x+=8;for(let i=0;i<t;i++){s+=`<rect x="${x}" y="8" width="8" height="60" fill="#74C0FC" stroke="currentColor" stroke-width="1.6"/>`;for(let k=1;k<10;k++)s+=`<line x1="${x}" y1="${8+k*6}" x2="${x+8}" y2="${8+k*6}" stroke="currentColor" stroke-width=".6"/>`;x+=13;}
-  if(t)x+=8;for(let i=0;i<u;i++){s+=`<rect x="${x+(i%3)*10}" y="${50-Math.floor(i/3)*10}" width="8" height="8" fill="#FF8787" stroke="currentColor" stroke-width="1.4"/>`;}
-  return s+'</svg>';
-}
-function rulerSVG(start,len){
-  const sc=44,x0=30;let s=`<svg viewBox="0 0 600 150" class="svg-wide" role="img" aria-label="Thước kẻ và đoạn thẳng AB">`;
-  const a=x0+start*sc,b=x0+(start+len)*sc;
-  s+=`<line x1="${a}" y1="40" x2="${b}" y2="40" stroke="#7048E8" stroke-width="6" stroke-linecap="round"/><circle cx="${a}" cy="40" r="7" fill="#E63946"/><circle cx="${b}" cy="40" r="7" fill="#E63946"/><text x="${a}" y="24" text-anchor="middle" font-size="22" font-weight="800">A</text><text x="${b}" y="24" text-anchor="middle" font-size="22" font-weight="800">B</text>`;
-  s+=`<rect x="10" y="60" width="580" height="72" rx="8" fill="#FFE8A3" stroke="currentColor" stroke-width="2.5"/>`;
-  for(let i=0;i<=12;i++){const x=x0+i*sc;s+=`<line x1="${x}" y1="60" x2="${x}" y2="${i%5===0?92:86}" stroke="currentColor" stroke-width="2"/><text x="${x}" y="118" text-anchor="middle" font-size="18" font-weight="700">${i}</text>`;if(i<12)for(let k=1;k<10;k++){const xx=x+k*sc/10;s+=`<line x1="${fx(xx)}" y1="60" x2="${fx(xx)}" y2="${k===5?78:70}" stroke="currentColor" stroke-width=".8"/>`;}}
-  s+=`<text x="575" y="122" text-anchor="end" font-size="14">cm</text>`;
-  return s+'</svg>';
-}
 
 /* ================= TOÁN ================= */
-function stepsAdd(a,b){const A=digitsR(a),B=digitsR(b);let c=0;const st=[];
-  for(let i=0;i<A.length;i++){const x=A[i],y=B[i];let s;
-    if(y===undefined){s=x+c;st.push(c?`${x} thêm 1 bằng ${s}, viết ${s%10}${s>=10?', nhớ 1':''}`:`hạ ${x}`);}
-    else{const base=x+y;s=base+c;st.push(`${x} cộng ${y} bằng ${base}${c?`, thêm 1 bằng ${s}`:''}, viết ${s%10}${s>=10?', nhớ 1':''}`);}
-    c=s>=10?1:0;}
-  if(c)st.push('viết 1');return st;}
-function stepsSub(a,b){const A=digitsR(a),B=digitsR(b);let br=0;const st=[];
-  for(let i=0;i<A.length;i++){const x=A[i],y=B[i],lead=i===A.length-1;
-    if(y===undefined){if(br){const r=x-1;st.push(lead&&r===0?`${x} bớt 1 còn 0`:`${x} bớt 1 còn ${r}, viết ${r}`);}else st.push(`hạ ${x}`);br=0;continue;}
-    const yy=y+br,pre=br?`${y} thêm 1 bằng ${yy}; `:'';
-    if(x>=yy){const r=x-yy;st.push(pre+(lead&&r===0?`${x} trừ ${yy} bằng 0`:`${x} trừ ${yy} bằng ${r}, viết ${r}`));br=0;}
-    else{st.push(pre+`${x} không trừ được ${yy}, lấy ${x+10} trừ ${yy} bằng ${x+10-yy}, viết ${x+10-yy}, nhớ 1`);br=1;}}
-  return st;}
-const PLACE=['Hàng đơn vị','Hàng chục','Hàng trăm','Hàng nghìn'];
-function explainCol(a,b,op,r){const st=op==='+'?stepsAdd(a,b):stepsSub(a,b);return `Đặt tính rồi tính từ phải sang trái:<br>`+st.map((t,i)=>`• ${PLACE[i]||''}: ${t}.`).join('<br>')+`<br>Vậy ${a} ${sym(op)} ${b} = <b>${r}</b>.`;}
-function calcQ(a,b,op,key,vert){const r=op==='+'?a+b:a-b;
-  return Q_number({prompt:vert?'Đặt tính rồi tính:':`Tính: <b>${a} ${sym(op)} ${b} = ?</b>`,visual:vert?vcalc(a,b,op):'',answer:r,explain:explainCol(a,b,op,r),key:key+a+op+b,speak:`${a} ${op==='+'?'cộng':'trừ'} ${b} bằng mấy?`});}
 function noCarry2(){const ta=rnd(1,8),tb=rnd(1,9-ta),ua=rnd(0,9),ub=rnd(0,9-ua);return [ta*10+ua,tb*10+ub];}
 function noBorrow2(){const ta=rnd(2,9),tb=rnd(1,ta-1),ua=rnd(0,9),ub=rnd(0,ua);return [ta*10+ua,tb*10+ub];}
-function add21(){for(;;){const a=rnd(11,95),ua=a%10;if(ua===0)continue;const b=rnd(Math.max(10-ua,2),9);if(a+b<=100)return[a,b];}}
-function add22(){for(;;){const a=rnd(11,89),b=rnd(11,89);if(a%10+b%10>=10&&a+b<=100)return[a,b];}}
-function sub21(){for(;;){const a=rnd(11,99),ua=a%10;if(ua===9)continue;const b=rnd(Math.max(ua+1,2),9);return[a,b];}}
-function sub22(){for(;;){const a=rnd(20,99),b=rnd(11,a-1);if(a%10<b%10)return[a,b];}}
-const carryAdd2=()=>Math.random()<0.4?add21():add22();
-const borrowSub2=()=>Math.random()<0.4?sub21():sub22();
-function add3(kind){for(;;){const a=rnd(100,899);const b=Math.random()<0.3?rnd(10,99):rnd(100,899);const A=digitsR(a),B=digitsR(b);const cu=A[0]+B[0]>=10;const ct=A[1]+(B[1]||0)+(cu?1:0)>=10;if(a+b>=1000)continue;
-  if(kind===0&&!cu&&!ct)return[a,b];if(kind===1&&cu&&!ct)return[a,b];if(kind===2&&!cu&&ct)return[a,b];}}
-function sub3(kind){for(;;){const a=rnd(200,999);const b=Math.random()<0.3?rnd(10,99):rnd(100,a-1);if(b>=a)continue;const A=digitsR(a),B=digitsR(b);const bu=A[0]<B[0];const bt=A[1]-(bu?1:0)<(B[1]||0);
-  if(kind===0&&!bu&&!bt)return[a,b];if(kind===1&&bu&&!bt)return[a,b];if(kind===2&&!bu&&bt&&A[2]-1>=(B[2]||0))return[a,b];}}
-function cmpExplain(a,b){if(a===b)return `Hai số giống nhau nên ${a} = ${b}.`;const A=String(a),B=String(b);
-  if(A.length!==B.length)return `${Math.max(a,b)} có nhiều chữ số hơn nên ${a} ${a>b?'>':'<'} ${b}.`;
-  const names=['trăm','chục','đơn vị'].slice(3-A.length);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return `So sánh từ hàng cao nhất: ở hàng ${names[i]}, ${A[i]} ${A[i]>B[i]?'>':'<'} ${B[i]}, nên ${a} ${a>b?'>':'<'} ${b}.`;}
-function cmpQ(a,b,kp){const c=a>b?'>':a<b?'<':'=';
-  return Q_choice({prompt:`Chọn dấu thích hợp:<br><span class="cmp">${a} <span class="blank">?</span> ${b}</span>`,options:['>','<','='],answer:['>','<','='].indexOf(c),layout:'sym',explain:cmpExplain(a,b),key:kp+a+'_'+b,speak:`So sánh ${a} và ${b}.`});}
-function solve(lead,expr,u,dap,tt){return (tt?`<b>Tóm tắt</b><br>${tt.join('<br>')}<br>`:'')+`<b>Bài giải</b><br>${lead}<br>${expr} (${u})<br>Đáp số: ${dap}.`;}
 
 /* --- bài toán có lời văn: thêm, bớt, nhiều hơn, ít hơn --- */
-const WP=[
- {op:'+',r:['20','100'],t:(a,b)=>`Trong vườn có ${a} cây cam. Bố trồng thêm ${b} cây cam nữa. Hỏi trong vườn có tất cả bao nhiêu cây cam?`,tt:(a,b)=>[`Có: ${a} cây cam`,`Trồng thêm: ${b} cây cam`,'Có tất cả: … cây cam?'],lead:'Số cây cam có tất cả là:',u:'cây',d:'cây cam'},
- {op:'+',r:['20','100'],max:40,t:(a,b)=>`Lớp 2A có ${a} bạn nam và ${b} bạn nữ. Hỏi lớp 2A có tất cả bao nhiêu bạn?`,tt:(a,b)=>[`Nam: ${a} bạn`,`Nữ: ${b} bạn`,'Tất cả: … bạn?'],lead:'Lớp 2A có tất cả số bạn là:',u:'bạn',d:'bạn'},
- {op:'+',r:['20','100'],t:(a,b,n)=>`${n[0]} gấp được ${a} con hạc giấy, ${n[1]} gấp được ${b} con hạc giấy. Hỏi cả hai bạn gấp được bao nhiêu con hạc giấy?`,tt:(a,b,n)=>[`${n[0]}: ${a} con`,`${n[1]}: ${b} con`,'Cả hai bạn: … con?'],lead:'Cả hai bạn gấp được số con hạc giấy là:',u:'con',d:'con hạc giấy'},
- {op:'+',r:['1000'],t:(a,b)=>`Trường Tiểu học Hòa Bình có ${a} học sinh nam và ${b} học sinh nữ. Hỏi trường có tất cả bao nhiêu học sinh?`,tt:(a,b)=>[`Nam: ${a} học sinh`,`Nữ: ${b} học sinh`,'Tất cả: … học sinh?'],lead:'Trường có tất cả số học sinh là:',u:'học sinh',d:'học sinh'},
- {op:'+',r:['1000'],t:(a,b)=>`Buổi sáng, cửa hàng bán được ${a} quyển vở. Buổi chiều bán được ${b} quyển vở. Hỏi cả ngày cửa hàng bán được bao nhiêu quyển vở?`,tt:(a,b)=>[`Buổi sáng: ${a} quyển`,`Buổi chiều: ${b} quyển`,'Cả ngày: … quyển?'],lead:'Cả ngày cửa hàng bán được số quyển vở là:',u:'quyển',d:'quyển vở'},
- {op:'-',r:['20','100'],t:(a,b)=>`Trên cành có ${a} con chim, sau đó có ${b} con bay đi. Hỏi trên cành còn lại bao nhiêu con chim?`,tt:(a,b)=>[`Có: ${a} con chim`,`Bay đi: ${b} con`,'Còn lại: … con chim?'],lead:'Số con chim còn lại là:',u:'con',d:'con chim'},
- {op:'-',r:['20','100'],t:(a,b)=>`Thư viện lớp em có ${a} quyển truyện, các bạn đã mượn ${b} quyển. Hỏi thư viện còn lại bao nhiêu quyển truyện?`,tt:(a,b)=>[`Có: ${a} quyển truyện`,`Đã mượn: ${b} quyển`,'Còn lại: … quyển truyện?'],lead:'Số quyển truyện còn lại là:',u:'quyển',d:'quyển truyện'},
- {op:'-',r:['20','100'],t:(a,b)=>`Mẹ mua ${a} quả trứng. Mẹ đã dùng ${b} quả để làm bánh. Hỏi mẹ còn lại bao nhiêu quả trứng?`,tt:(a,b)=>[`Có: ${a} quả trứng`,`Đã dùng: ${b} quả`,'Còn lại: … quả trứng?'],lead:'Số quả trứng còn lại là:',u:'quả',d:'quả trứng'},
- {op:'-',r:['1000'],t:(a,b)=>`Một kho có ${a} kg gạo. Người ta đã chuyển đi ${b} kg gạo. Hỏi trong kho còn lại bao nhiêu ki-lô-gam gạo?`,tt:(a,b)=>[`Có: ${a} kg gạo`,`Chuyển đi: ${b} kg`,'Còn lại: … kg gạo?'],lead:'Số ki-lô-gam gạo còn lại là:',u:'kg',d:'kg gạo'},
- {op:'-',r:['1000'],t:(a,b,n)=>`Một cuốn truyện có ${a} trang. ${n[0]} đã đọc được ${b} trang. Hỏi còn bao nhiêu trang chưa đọc?`,tt:(a,b)=>[`Có: ${a} trang`,`Đã đọc: ${b} trang`,'Chưa đọc: … trang?'],lead:'Số trang chưa đọc là:',u:'trang',d:'trang'},
- {op:'more',r:['20','100'],t:(a,b,n)=>`${n[0]} có ${a} viên bi, ${n[1]} có nhiều hơn ${n[0]} ${b} viên bi. Hỏi ${n[1]} có bao nhiêu viên bi?`,tt:(a,b,n)=>[`${n[0]}: ${a} viên bi`,`${n[1]} nhiều hơn ${n[0]}: ${b} viên bi`,`${n[1]}: … viên bi?`],lead:n=>`Số viên bi ${n[1]} có là:`,u:'viên bi',d:'viên bi'},
- {op:'more',r:['20','100'],t:(a,b)=>`Tổ Một trồng được ${a} cây hoa, tổ Hai trồng được nhiều hơn tổ Một ${b} cây hoa. Hỏi tổ Hai trồng được bao nhiêu cây hoa?`,tt:(a,b)=>[`Tổ Một: ${a} cây`,`Tổ Hai nhiều hơn tổ Một: ${b} cây`,'Tổ Hai: … cây?'],lead:'Số cây hoa tổ Hai trồng được là:',u:'cây',d:'cây hoa'},
- {op:'more',r:['1000'],t:(a,b)=>`Đội Một trồng được ${a} cây, đội Hai trồng được nhiều hơn đội Một ${b} cây. Hỏi đội Hai trồng được bao nhiêu cây?`,tt:(a,b)=>[`Đội Một: ${a} cây`,`Đội Hai nhiều hơn đội Một: ${b} cây`,'Đội Hai: … cây?'],lead:'Số cây đội Hai trồng được là:',u:'cây',d:'cây'},
- {op:'less',r:['20','100'],t:(a,b,n)=>`${n[0]} có ${a} nhãn vở, ${n[1]} có ít hơn ${n[0]} ${b} nhãn vở. Hỏi ${n[1]} có bao nhiêu nhãn vở?`,tt:(a,b,n)=>[`${n[0]}: ${a} nhãn vở`,`${n[1]} ít hơn ${n[0]}: ${b} nhãn vở`,`${n[1]}: … nhãn vở?`],lead:n=>`Số nhãn vở ${n[1]} có là:`,u:'nhãn vở',d:'nhãn vở'},
- {op:'less',r:['20','100'],t:(a,b)=>`Đàn gà có ${a} con gà mái, số gà trống ít hơn số gà mái ${b} con. Hỏi đàn gà có bao nhiêu con gà trống?`,tt:(a,b)=>[`Gà mái: ${a} con`,`Gà trống ít hơn gà mái: ${b} con`,'Gà trống: … con?'],lead:'Số con gà trống là:',u:'con',d:'con gà trống'},
- {op:'less',r:['1000'],t:(a,b)=>`Quãng đường thứ nhất dài ${a} km, quãng đường thứ hai ngắn hơn quãng đường thứ nhất ${b} km. Hỏi quãng đường thứ hai dài bao nhiêu ki-lô-mét?`,tt:(a,b)=>[`Quãng đường thứ nhất: ${a} km`,`Quãng đường thứ hai ngắn hơn: ${b} km`,'Quãng đường thứ hai: … km?'],lead:'Quãng đường thứ hai dài là:',u:'km',d:'km'}];
-function wpNums(range,plus,max,cross){
-  if(range==='20'){for(;;){if(plus){const a=rnd(3,9),b=rnd(2,9);if(a+b>10)return[a,b];}
-    else if(cross===false){const a=rnd(10,19),b=rnd(1,a===10?9:a%10);if(a-b>0)return[a,b];}
-    else{const a=rnd(11,18),b=rnd(2,9);if(a-b<10&&a-b>0)return[a,b];}}}
-  if(range==='100'){for(;;){const p=plus?carryAdd2():borrowSub2();if(p[0]>=10&&p[1]>=5&&(!max||p[0]+p[1]<=max)&&(plus||p[0]-p[1]>0))return p;}}
-  for(;;){const p=plus?add3(rnd(0,2)):sub3(rnd(0,2));if(p[1]>=20)return p;}
-}
-function g_wp(range,ops,cross){
-  const T=pick(WP.filter(t=>t.r.includes(range)&&(!ops||ops.includes(t.op))));const plus=T.op==='+'||T.op==='more';
-  const [a,b]=wpNums(range,plus,T.max,cross);const n=sample(NAMES,2);const ans=plus?a+b:a-b;
-  const lead=typeof T.lead==='function'?T.lead(n):T.lead;
-  return Q_number({prompt:T.t(a,b,n),answer:ans,unit:T.u,explain:solve(lead,`${a} ${plus?'+':MINUS} ${b} = ${ans}`,T.u,`${ans} ${T.d}`,T.tt(a,b,n)),key:'wp'+T.lead+a+b});
-}
-function g_tableMatch(kind){
-  const pairs=[],used=new Set();let g=0;
-  while(pairs.length<4&&g++<300){let e,r;
-    if(kind==='+20'){const a=rnd(2,9),b=rnd(2,9);if(a+b<=10)continue;e=`${a} + ${b}`;r=a+b;}
-    else if(kind==='-20'){const c=rnd(11,18),b=rnd(2,9);if(c-b>=10||c-b<1)continue;e=`${c} ${MINUS} ${b}`;r=c-b;}
-    else if(kind==='nc100'){if(Math.random()<0.5){const [a,b]=noCarry2();e=`${a} + ${b}`;r=a+b;}else{const [a,b]=noBorrow2();e=`${a} ${MINUS} ${b}`;r=a-b;}}
-    else if(kind==='c100'){if(Math.random()<0.5){const [a,b]=carryAdd2();e=`${a} + ${b}`;r=a+b;}else{const [a,b]=borrowSub2();e=`${a} ${MINUS} ${b}`;r=a-b;}}
-    else if(kind[0]==='x'){const n=+kind.slice(1),k=rnd(1,10);e=`${n} ${TIMES} ${k}`;r=n*k;}
-    else if(kind[0]===':'){const n=+kind.slice(1),k=rnd(1,10);e=`${n*k} : ${n}`;r=k;}
-    else if(kind==='m100'){const x=rnd(1,9)*100,y=rnd(1,9)*100;if(Math.random()<0.5){if(x+y>1000)continue;e=`${x} + ${y}`;r=x+y;}else{if(x<=y)continue;e=`${x} ${MINUS} ${y}`;r=x-y;}}
-    if(used.has(r))continue;used.add(r);pairs.push([e,String(r)]);}
-  return Q_match({prompt:'Nối mỗi phép tính với kết quả đúng:',pairs,explain:pairs.map(p=>`${p[0]} = ${p[1]}`).join(' &nbsp;·&nbsp; '),key:'tm'+kind+pairs.map(p=>p[0]).join()});
-}
 
 /* Bài 1 */
-function g_m1_place(){const t=rnd(1,9),u=rnd(0,9),n=t*10+u;
-  if(Math.random()<0.5)return Q_choice({prompt:`Số <b>${n}</b> gồm mấy chục và mấy đơn vị?`,correct:`${t} chục và ${u} đơn vị`,wrong:[`${u} chục và ${t} đơn vị`,`${t} chục và ${u===0?1:u-1} đơn vị`,`${t===9?8:t+1} chục và ${u} đơn vị`],explain:`Chữ số ${t} ở hàng chục, chữ số ${u} ở hàng đơn vị. Vậy ${n} gồm ${t} chục và ${u} đơn vị.`,key:'pv'+n});
-  return Q_number({prompt:`Số gồm <b>${t} chục</b> và <b>${u} đơn vị</b> là số nào?`,answer:n,explain:`${t} chục là ${t*10}, thêm ${u} đơn vị là ${n}.`,key:'pv2'+n});}
-function g_b1_read2(){const n=rnd(21,99),t=Math.floor(n/10),u=n%10;const w=[u>=1&&u!==t?words(u*10+t):null,words(n<99?n+1:n-1),words(n>=31?n-10:n+10)].filter(Boolean);
-  return Q_choice({prompt:`Số <b>${n}</b> đọc là:`,correct:words(n),wrong:w,explain:`${n} đọc là “${words(n)}”.`,key:'r2'+n,speak:'Chọn cách đọc đúng của số này.'});}
-function g_b1_write2(){const n=rnd(21,99);return Q_number({prompt:`Viết số: <b>${words(n)}</b>`,answer:n,explain:`“${words(n)}” viết là ${n}.`,key:'w2'+n,speak:`Viết số ${words(n)}`});}
-function g_m1_cmp(){const a=rnd(10,99);let b;const r=Math.random();if(r<0.12)b=a;else if(r<0.55)b=Math.floor(a/10)*10+rnd(0,9);else b=rnd(10,99);return cmpQ(a,b,'c1');}
-function sortQ(nums,asc,kp){const s=nums.slice().sort((a,b)=>asc?a-b:b-a);
-  return Q_order({prompt:`Sắp xếp các số theo thứ tự từ <b>${asc?'bé đến lớn':'lớn đến bé'}</b>:`,tokens:nums.map(String),accepts:[s.map(String)],finish:a=>a.join(asc?' < ':' > '),explain:`Thứ tự đúng: ${s.join(asc?' < ':' > ')}.`,key:kp+asc+nums.join(),big:true});}
-function g_b1_sort(){let s;do{s=uniq(Array.from({length:4},()=>rnd(10,99)));}while(s.length<4);return sortQ(s,Math.random()<0.6,'s1');}
 /* Bài 2 */
-function g_m1_neighbor(){const n=rnd(1,99),after=Math.random()<0.5;return Q_number({prompt:`Số liền ${after?'sau':'trước'} của <b>${n}</b> là số nào?`,answer:after?n+1:n-1,explain:after?`Số liền sau lớn hơn 1 đơn vị: ${n} + 1 = ${n+1}.`:`Số liền trước bé hơn 1 đơn vị: ${n} ${MINUS} 1 = ${n-1}.`,key:'nb'+after+n});}
-function g_m1_line(){const step=pick([1,10]);const start=step===10?10*rnd(0,3):rnd(0,93);const vals=Array.from({length:7},(_,i)=>start+i*step);const hide=rnd(2,6);
-  return Q_number({prompt:'Số thích hợp ở ô <b>?</b> trên tia số là số nào?',visual:numberLineSVG(vals,hide),answer:vals[hide],explain:`Hai vạch liền nhau hơn kém nhau ${step} đơn vị: ${vals[hide-1]} + ${step} = ${vals[hide]}.`,key:'nl'+start+'_'+step+'_'+hide});}
-function g_b2_between(){const a=rnd(1,97);return Q_number({prompt:`Số ở giữa <b>${a}</b> và <b>${a+2}</b> là số nào?`,answer:a+1,explain:`${a+1} là số liền sau của ${a} và là số liền trước của ${a+2}.`,key:'bt'+a});}
 /* Bài 3 */
 function g_m1_parts(){
   if(Math.random()<0.6){
@@ -1070,269 +865,30 @@ function g_m1_parts(){
   if(Math.random()<0.5){const [a,b]=noCarry2();return Q_number({prompt:`Hai số hạng là <b>${a}</b> và <b>${b}</b>. Tổng là bao nhiêu?`,answer:a+b,explain:`Tổng = số hạng + số hạng: ${a} + ${b} = ${a+b}.`,key:'pt'+a+b});}
   const [a,b]=noBorrow2();return Q_number({prompt:`Số bị trừ là <b>${a}</b>, số trừ là <b>${b}</b>. Hiệu là bao nhiêu?`,answer:a-b,explain:`Hiệu = số bị trừ ${MINUS} số trừ: ${a} ${MINUS} ${b} = ${a-b}.`,key:'ph'+a+b});}
 /* Bài 4 */
-function g_m1_more(){const [a,b]=noBorrow2(),d=a-b;
-  if(Math.random()<0.5)return Q_number({prompt:`Số <b>${a}</b> hơn số <b>${b}</b> bao nhiêu?`,answer:d,explain:`Lấy số lớn trừ số bé: ${a} ${MINUS} ${b} = ${d}. Vậy ${a} hơn ${b} là ${d}.`,key:'hk'+a+b});
-  return Q_number({prompt:`Số <b>${b}</b> kém số <b>${a}</b> bao nhiêu?`,answer:d,explain:`Lấy số lớn trừ số bé: ${a} ${MINUS} ${b} = ${d}. Vậy ${b} kém ${a} là ${d}.`,key:'hk2'+a+b});}
-const ROWS=[['🐔','gà'],['🦆','vịt'],['🐟','cá'],['🐰','thỏ'],['🐝','ong'],['🐦','chim']];
-function g_b4_rows(){const [A,B]=sample(ROWS,2);let a,b;do{a=rnd(3,10);b=rnd(2,10);}while(a===b);const more=Math.random()<0.5;
-  const vis=`<div class="rows"><div class="row-e"><span class="rl">${cap(A[1])}</span><span>${A[0].repeat(a)}</span></div><div class="row-e"><span class="rl">${cap(B[1])}</span><span>${B[0].repeat(b)}</span></div></div>`;
-  const big=a>b?A:B,small=a>b?B:A,hi=Math.max(a,b),lo=Math.min(a,b);
-  const prompt=more?`Số ${big[1]} hơn số ${small[1]} mấy con?`:`Số ${small[1]} kém số ${big[1]} mấy con?`;
-  return Q_number({prompt,visual:vis,answer:hi-lo,unit:'con',explain:solve(more?`Số ${big[1]} hơn số ${small[1]} là:`:`Số ${small[1]} kém số ${big[1]} là:`,`${hi} ${MINUS} ${lo} = ${hi-lo}`,'con',`${hi-lo} con`),key:'rw'+A[1]+B[1]+a+b+more});}
-function g_b4_wp(){const k=rnd(0,2);
-  if(k===0){const age=rnd(6,9);let dad;do{dad=rnd(28,45);}while(dad%10<age);const nm=pick(NAMES);return Q_number({prompt:`${nm} ${age} tuổi, bố ${dad} tuổi. Hỏi bố hơn ${nm} bao nhiêu tuổi?`,answer:dad-age,unit:'tuổi',explain:solve(`Bố hơn ${nm} số tuổi là:`,`${dad} ${MINUS} ${age} = ${dad-age}`,'tuổi',`${dad-age} tuổi`),key:'tu'+age+dad});}
-  if(k===1){const a=rnd(5,9),b=rnd(2,a-1);return Q_number({prompt:`Băng giấy màu xanh dài ${a} cm, băng giấy màu vàng dài ${b} cm. Băng giấy màu vàng ngắn hơn băng giấy màu xanh mấy xăng-ti-mét?`,answer:a-b,unit:'cm',explain:`${a} cm ${MINUS} ${b} cm = ${a-b} cm.`,key:'bg'+a+b});}
-  let x,y;do{x=rnd(30,39);y=rnd(30,39);}while(x<=y||x%10<y%10);return Q_number({prompt:`Lớp 2A có ${x} bạn, lớp 2B có ${y} bạn. Hỏi lớp 2A hơn lớp 2B mấy bạn?`,answer:x-y,unit:'bạn',explain:solve('Lớp 2A hơn lớp 2B số bạn là:',`${x} ${MINUS} ${y} = ${x-y}`,'bạn',`${x-y} bạn`),key:'lp'+x+y});}
 /* Bài 5 */
-function g_m1_calc(){if(Math.random()<0.5){const [a,b]=noCarry2();return calcQ(a,b,'+','k1',Math.random()<0.4);}const [a,b]=noBorrow2();return calcQ(a,b,'-','k1',Math.random()<0.4);}
 /* Bài 7–14 */
-function g_m2_add(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b,big=Math.max(a,b),small=Math.min(a,b),need=10-big,rest=small-need;
-  return Q_number({prompt:`Tính nhẩm: <b>${a} + ${b} = ?</b>`,answer:s,explain:(a<b?`Đổi chỗ: ${a} + ${b} = ${b} + ${a}. `:'')+`Tách ${small} = ${need} + ${rest}; ${big} + ${need} = 10; 10 + ${rest} = ${s}.`,key:'a20'+a+'+'+b,speak:`${a} cộng ${b} bằng mấy?`});}
-function g_m2_sub(){let c,b;do{c=rnd(11,18);b=rnd(2,9);}while(c-b>=10||c-b<=0);const t=c-10,rest=b-t,r=c-b;
-  return Q_number({prompt:`Tính nhẩm: <b>${c} ${MINUS} ${b} = ?</b>`,answer:r,explain:`Tách ${b} = ${t} + ${rest}; ${c} ${MINUS} ${t} = 10; 10 ${MINUS} ${rest} = ${r}.`,key:'s20'+c+'-'+b,speak:`${c} trừ ${b} bằng mấy?`});}
-function g_m2_missAdd(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b;return Q_number({prompt:`Số? <b>${a} + <span class="blank">?</span> = ${s}</b>`,answer:b,explain:`Lấy tổng trừ số hạng đã biết: ${s} ${MINUS} ${a} = ${b}.`,key:'m20'+a+s});}
-function g_m2_missSub(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b;return Q_number({prompt:`Số? <b>${s} ${MINUS} <span class="blank">?</span> = ${a}</b>`,answer:b,explain:`${s} ${MINUS} ${b} = ${a}, vì ${a} + ${b} = ${s}.`,key:'m20b'+a+s});}
-function g_m2_which(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b;const wrong=[];let g=0;
-  while(wrong.length<3&&g++<60){const x=rnd(2,9),y=rnd(2,9);if(x+y>10&&x+y!==s)wrong.push(`${x} + ${y}`);}
-  return Q_choice({prompt:`Phép tính nào có kết quả bằng <b>${s}</b>?`,correct:`${a} + ${b}`,wrong,explain:`${a} + ${b} = ${s}.`,key:'w20'+s+a});}
-function g_m2_whichSub(){let c,b;do{c=rnd(11,18);b=rnd(2,9);}while(c-b>=10||c-b<=0);const r=c-b;const wrong=[];let g=0;
-  while(wrong.length<3&&g++<80){const x=rnd(11,18),y=rnd(2,9);if(x-y<10&&x-y>0&&x-y!==r)wrong.push(`${x} ${MINUS} ${y}`);}
-  return Q_choice({prompt:`Phép tính nào có kết quả bằng <b>${r}</b>?`,correct:`${c} ${MINUS} ${b}`,wrong,explain:`${c} ${MINUS} ${b} = ${r}.`,key:'ws20'+r+c});}
 /* Bài 15–18 */
-const KG_ITEMS=['Bao gạo nặng 10','Quả dưa hấu nặng 3','Bạn Nam cân nặng 25','Túi cam nặng 2','Con ngỗng nặng 4','Quả bí đỏ nặng 5'];
-const L_ITEMS=['Thùng nước chứa 20','Can dầu chứa 5','Xô nước đựng 10','Bình nước của lớp chứa 19','Chai sữa to chứa 2','Ấm nước đựng 1'];
-function g_m3_unit(){const kg=Math.random()<0.5;const it=pick(kg?KG_ITEMS:L_ITEMS);
-  return Q_choice({prompt:`Chọn đơn vị thích hợp: <b>${it} ${BLE}</b>`,options:['ki-lô-gam (kg)','lít (l)'],answer:kg?0:1,explain:kg?'Muốn biết vật nặng hay nhẹ, ta dùng đơn vị ki-lô-gam (kg).':'Muốn đo lượng nước, dầu, sữa… ta dùng đơn vị lít (l).',key:'un'+it});}
-function g_unitCalc(u){const plus=Math.random()<0.5;let a,b;if(plus){a=rnd(5,60);b=rnd(3,35);}else{a=rnd(15,90);b=rnd(3,a-2);}const r=plus?a+b:a-b;const nm={kg:'ki-lô-gam',l:'lít',cm:'xăng-ti-mét',dm:'đề-xi-mét',m:'mét',km:'ki-lô-mét'}[u];
-  return Q_number({prompt:`Tính: <b>${a} ${u} ${plus?'+':MINUS} ${b} ${u} = ?</b>`,answer:r,unit:u,explain:`Tính như với số: ${a} ${plus?'+':MINUS} ${b} = ${r}, rồi viết thêm đơn vị: ${r} ${u}.`,key:'uc'+a+u+plus+b,speak:`${a} ${nm} ${plus?'cộng':'trừ'} ${b} ${nm} bằng mấy?`});}
-function g_m3_scale(){const obj=pick([['🎃','Quả bí'],['🍉','Quả dưa hấu'],['🍍','Quả dứa'],['🧺','Giỏ cam']]);const w=pick([[1,1],[2,1],[2,2],[5,1],[5,2],[2,1,1],[5,2,1],[5,5],[2,2,1]]);const tot=w.reduce((x,y)=>x+y,0);
-  return Q_number({prompt:`Cân thăng bằng. ${obj[1]} nặng bao nhiêu ki-lô-gam?`,visual:scaleSVG(obj[0],w),answer:tot,unit:'kg',explain:`Hai bên cân thăng bằng nên ${obj[1].toLowerCase()} nặng bằng các quả cân: ${w.map(x=>x+' kg').join(' + ')} = ${tot} kg.`,key:'sc'+obj[1]+w.join()});}
-function g_m3_cmp(){const o=sample([['quả bưởi',1,3],['quả dưa hấu',3,6],['quả bí',2,7],['túi gạo',2,10],['con gà',1,4]],2);const a=rnd(o[0][1],o[0][2]);let b;do{b=rnd(o[1][1],o[1][2]);}while(b===a);
-  if(Math.random()<0.5)return Q_choice({prompt:`${cap(o[0][0])} nặng <b>${a} kg</b>, ${o[1][0]} nặng <b>${b} kg</b>. Vật nào nặng hơn?`,options:[cap(o[0][0]),cap(o[1][0])],answer:a>b?0:1,explain:`${Math.max(a,b)} kg nặng hơn ${Math.min(a,b)} kg nên ${a>b?o[0][0]:o[1][0]} nặng hơn.`,key:'kcmp'+o[0][0]+a+b});
-  const hi=Math.max(a,b),lo=Math.min(a,b);return Q_number({prompt:`${cap(o[0][0])} nặng <b>${a} kg</b>, ${o[1][0]} nặng <b>${b} kg</b>. Vật nặng hơn thì nặng hơn bao nhiêu ki-lô-gam?`,answer:hi-lo,unit:'kg',explain:`${hi} kg ${MINUS} ${lo} kg = ${hi-lo} kg.`,key:'kd'+o[0][0]+a+b});}
-function g_m3_wp(){const T=pick([
-  {f:(a,b)=>`Mẹ mua ${a} kg gạo nếp và ${b} kg gạo tẻ. Hỏi mẹ mua tất cả bao nhiêu ki-lô-gam gạo?`,p:1,lead:'Mẹ mua tất cả số ki-lô-gam gạo là:',u:'kg',d:'kg gạo'},
-  {f:(a,b)=>`Thùng có ${a} l nước. Đã dùng ${b} l nước để tưới cây. Hỏi thùng còn lại bao nhiêu lít nước?`,p:0,lead:'Thùng còn lại số lít nước là:',u:'l',d:'l nước'},
-  {f:(a,b)=>`Can thứ nhất có ${a} l dầu, can thứ hai có ${b} l dầu. Hỏi cả hai can có bao nhiêu lít dầu?`,p:1,lead:'Cả hai can có số lít dầu là:',u:'l',d:'l dầu'},
-  {f:(a,b)=>`Bao gạo nặng ${a} kg. Bao ngô nhẹ hơn bao gạo ${b} kg. Hỏi bao ngô nặng bao nhiêu ki-lô-gam?`,p:0,lead:'Bao ngô nặng là:',u:'kg',d:'kg'}]);
-  let a,b;if(T.p){a=rnd(5,40);b=rnd(4,30);}else{a=rnd(20,60);b=rnd(4,a-5);}const r=T.p?a+b:a-b;
-  return Q_number({prompt:T.f(a,b),answer:r,unit:T.u,explain:solve(T.lead,`${a} ${T.p?'+':MINUS} ${b} = ${r}`,T.u,`${r} ${T.d}`),key:'kw'+T.lead+a+b});}
 /* Bài 19–24 */
-function g_add21(){const [a,b]=add21();return calcQ(a,b,'+','a21',Math.random()<0.5);}
-function g_add22(){const [a,b]=add22();return calcQ(a,b,'+','a22',Math.random()<0.5);}
-function g_sub21(){const [a,b]=sub21();return calcQ(a,b,'-','s21',Math.random()<0.5);}
-function g_sub22(){const [a,b]=sub22();return calcQ(a,b,'-','s22',Math.random()<0.5);}
-function g_m4_expr(){for(let g=0;g<200;g++){const ops=pick([['+','-'],['-','+'],['+','+'],['-','-']]);const a=rnd(10,80),b=rnd(5,40),c=rnd(5,40);
-  const s1=ops[0]==='+'?a+b:a-b;if(s1<0||s1>100)continue;const s2=ops[1]==='+'?s1+c:s1-c;if(s2<0||s2>100)continue;
-  return Q_number({prompt:`Tính: <b>${a} ${sym(ops[0])} ${b} ${sym(ops[1])} ${c} = ?</b>`,answer:s2,explain:`Tính lần lượt từ trái sang phải:<br>${a} ${sym(ops[0])} ${b} = ${s1}<br>${s1} ${sym(ops[1])} ${c} = ${s2}`,key:'ex'+a+ops.join('')+b+'_'+c});}}
-function g_m4_missing(){const [a,b]=carryAdd2();const s=a+b;return Q_number({prompt:`Số? <b>${a} + <span class="blank">?</span> = ${s}</b>`,answer:b,explain:`Lấy tổng trừ số hạng đã biết: ${s} ${MINUS} ${a} = ${b}.`,key:'m4'+a+s});}
 /* Bài 25–28 */
-const LSETS=[['A','B','C','D','E'],['M','N','P','Q','R'],['E','G','H','I','K']];
-function g_m5_seg(){const k=pick([3,3,4]);const L=pick(LSETS).slice(0,k);const pairs=[];for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)pairs.push(L[i]+L[j]);
-  return Q_number({prompt:'Trên hình vẽ có bao nhiêu đoạn thẳng?',visual:segPointsSVG(L),answer:pairs.length,explain:`Các đoạn thẳng là: ${pairs.join(', ')}. Có ${pairs.length} đoạn thẳng.`,key:'sg'+L.join('')+Math.random().toFixed(3)});}
-function g_m5_len(){const k=pick([3,3,4]);const L=pick(LSETS).slice(0,k+1);const lens=Array.from({length:k},()=>rnd(2,9));const tot=lens.reduce((a,b)=>a+b,0);
-  return Q_number({prompt:`Tính độ dài đường gấp khúc <b>${L.join('')}</b>.`,visual:brokenSVG(L,lens),answer:tot,unit:'cm',explain:`Độ dài đường gấp khúc ${L.join('')} là: ${lens.map(x=>x+' cm').join(' + ')} = ${tot} cm.`,key:'gk'+lens.join()});}
-function g_m5_count(){const k=rnd(2,4);const L=pick(LSETS).slice(0,k+1);const segs=[];for(let i=0;i<k;i++)segs.push(L[i]+L[i+1]);
-  return Q_number({prompt:`Đường gấp khúc <b>${L.join('')}</b> gồm mấy đoạn thẳng?`,answer:k,explain:`Đường gấp khúc ${L.join('')} gồm các đoạn thẳng ${segs.join(', ')}, tức là ${k} đoạn thẳng.`,key:'gc'+L.join('')});}
-const LKNAME={doan:'đoạn thẳng',thang:'đường thẳng',cong:'đường cong',gk:'đường gấp khúc'};
-const LKEXP={doan:'Đoạn thẳng AB có hai đầu là hai điểm A và B.',thang:'Đường thẳng kéo dài mãi về hai phía, không có điểm đầu, điểm cuối.',cong:'Đường cong là đường không thẳng, uốn lượn.',gk:'Đường gấp khúc gồm nhiều đoạn thẳng nối tiếp nhau, không cùng nằm trên một đường thẳng.'};
-function g_lineKind(kinds){const order=shuffle(kinds);const tg=pick(order);
-  return Q_choice({prompt:`Hình nào là <b>${LKNAME[tg]}</b>?`,options:order.map(k=>lineKindSVG(k)),answer:order.indexOf(tg),optHtml:true,layout:'pics',explain:LKEXP[tg],key:'lk'+tg+order.join('')});}
-function g_m5_col(){const L=shuffle(['A','B','C','D']);const off=rnd(0,3);const col=L.filter((_,i)=>i!==off).slice().sort();const combos=[['A','B','C'],['A','B','D'],['A','C','D'],['B','C','D']].map(c=>c.join(', '));
-  return Q_choice({prompt:'Ba điểm nào <b>thẳng hàng</b>?',visual:collinearSVG(L,off),options:combos,answer:combos.indexOf(col.join(', ')),explain:`Ba điểm ${col.join(', ')} cùng nằm trên một đường thẳng nên thẳng hàng. Điểm ${L[off]} nằm ngoài.`,key:'cl'+L.join('')+off});}
-function g_m5_quad(){const order=shuffle(['tri','quad','circle',pick(['penta','hexa'])]);
-  return Q_choice({prompt:'Hình nào là <b>hình tứ giác</b>?',options:order.map(k=>flatShapeSVG(k)),answer:order.indexOf('quad'),optHtml:true,layout:'pics',explain:'Hình tứ giác có 4 cạnh và 4 đỉnh.',key:'qd'+order.join('')});}
-function g_m5_sides(){const ask=pick(['cạnh','đỉnh']);const sh=pick([['hình tứ giác',4],['hình tam giác',3]]);
-  return Q_choice({prompt:`Một ${sh[0]} có mấy ${ask}?`,options:['3','4','5'],answer:['3','4','5'].indexOf(String(sh[1])),layout:'sym',explain:`${cap(sh[0])} có ${sh[1]} cạnh và ${sh[1]} đỉnh.`,key:'sd'+ask+sh[0]});}
-function g_ruler(){const start=Math.random()<0.7?0:rnd(1,3);const len=rnd(2,Math.min(9,12-start));
-  return Q_number({prompt:'Dùng thước để đo: đoạn thẳng <b>AB</b> dài bao nhiêu xăng-ti-mét?',visual:rulerSVG(start,len),answer:len,unit:'cm',explain:start===0?`Đầu A trùng vạch 0, đầu B trùng vạch ${len}. Vậy AB dài ${len} cm.`:`Đầu A ở vạch ${start}, đầu B ở vạch ${start+len}: ${start+len} ${MINUS} ${start} = ${len}. Vậy AB dài ${len} cm.`,key:'ru'+start+'_'+len});}
 /* Bài 29–32 */
 const tl=(h,m)=>m===0?`${h} giờ`:`${h} giờ ${m} phút`;
 const nh=h=>h===12?1:h+1,ph=h=>h===1?12:h-1;
-function g_clock(ms){const h=rnd(1,12),m=pick(ms);const others=[0,15,30].filter(x=>x!==m);
-  const wrong=shuffle([tl(h,others[0]),tl(h,others[1]),tl(nh(h),m),tl(ph(h),m)]);const mt=m===0?'số 12':m===15?'số 3':'số 6';
-  return Q_choice({prompt:'Đồng hồ chỉ mấy giờ?',visual:clockSVG(h,m),correct:tl(h,m),wrong:ms.length===1?shuffle([tl(nh(h),m),tl(ph(h),m),tl(h,30)]):wrong,explain:`Kim ngắn (đỏ) chỉ giờ, kim dài (xanh) chỉ phút. Kim dài chỉ ${mt}, kim ngắn ${m===0?`chỉ số ${h}`:`ở ngay sau số ${h}`}. Đồng hồ chỉ ${tl(h,m)}${m===30?` (${h} giờ rưỡi)`:''}.`,key:'ck'+h+'_'+m});}
-function g_clockPick(){const h=rnd(1,12),m=pick([0,15,30]);const o=[0,15,30].filter(x=>x!==m);const opts=shuffle([[h,m],[h,pick(o)],[pick([nh(h),ph(h)]),m]]);
-  return Q_choice({prompt:`Đồng hồ nào chỉ <b>${tl(h,m)}</b>?`,options:opts.map(([a,b])=>clockSVG(a,b,140)),answer:opts.findIndex(([a,b])=>a===h&&b===m),optHtml:true,layout:'pics',explain:`Lúc ${tl(h,m)}, kim dài chỉ ${m===0?'số 12':m===15?'số 3':'số 6'}, kim ngắn ${m===0?`chỉ số ${h}`:`ở giữa số ${h} và số ${nh(h)}`}.`,key:'cp'+h+'_'+m});}
-function g_clockset(){const h=rnd(1,12),m=pick([0,15,30]);return Q_clockset({prompt:`Quay kim để đồng hồ chỉ <b>${tl(h,m)}</b>.`,h,m,explain:`Lúc ${tl(h,m)}: kim dài chỉ ${m===0?'số 12':m===15?'số 3':'số 6'}, kim ngắn ${m===0?`chỉ số ${h}`:`ở giữa số ${h} và số ${nh(h)}`}.`,key:'cs'+h+'_'+m});}
-const BUOI=[['Em ăn sáng lúc 6 giờ sáng.',6],['Em đi học lúc 7 giờ sáng.',7],['Em ăn trưa lúc 11 giờ trưa.',11],['Em tan học lúc 4 giờ chiều.',16],['Em đá bóng lúc 5 giờ chiều.',17],['Cả nhà ăn tối lúc 7 giờ tối.',19],['Em đọc truyện lúc 8 giờ tối.',20],['Em đi ngủ lúc 9 giờ tối.',21],['Lúc 10 giờ đêm, cả nhà đã ngủ say.',22],['Em vẽ tranh lúc 3 giờ chiều.',15]];
-function g_buoi(){const it=pick(BUOI);const h=it[1];const alt=h>12?h-12:h+12;const opts=shuffle(uniq([h,alt,h===23?22:h+1].filter(x=>x>=0&&x<=24)));
-  return Q_choice({prompt:`${it[0]}<br>Đồng hồ điện tử nào chỉ đúng giờ đó?`,options:opts.map(x=>digi(x,0)),answer:opts.indexOf(h),optHtml:true,layout:'sym',explain:'Buổi sáng: 1 giờ đến 10 giờ sáng. Trưa: 11, 12 giờ. Chiều: 1 giờ chiều (13 giờ) đến 6 giờ chiều (18 giờ). Tối: 7 giờ tối (19 giờ) đến 9 giờ tối (21 giờ). Đêm: 10 giờ đêm (22 giờ) đến 12 giờ đêm (24 giờ).',key:'bu'+h});}
-function g_m6_24(){const h=rnd(13,22),b=h<=18?'chiều':h<=21?'tối':'đêm',h12=h-12;
-  if(Math.random()<0.5)return Q_number({prompt:`<b>${h} giờ</b> còn gọi là mấy giờ ${b}?`,answer:h12,unit:`giờ ${b}`,explain:`${h} ${MINUS} 12 = ${h12}. Vậy ${h} giờ còn gọi là ${h12} giờ ${b}.`,key:'h24a'+h});
-  return Q_number({prompt:`<b>${h12} giờ ${b}</b> còn gọi là mấy giờ?`,answer:h,unit:'giờ',explain:`${h12} + 12 = ${h}. Vậy ${h12} giờ ${b} còn gọi là ${h} giờ.`,key:'h24b'+h});}
-function g_m6_facts(){const F=pick([['Một ngày có bao nhiêu giờ?',24,'giờ','Một ngày có 24 giờ, tính từ 12 giờ đêm hôm trước đến 12 giờ đêm hôm sau.'],['Một giờ có bao nhiêu phút?',60,'phút','1 giờ = 60 phút.'],['Kim dài của đồng hồ chỉ số 3. Vậy là bao nhiêu phút?',15,'phút','Kim dài chỉ số 3 là 15 phút.'],['Kim dài của đồng hồ chỉ số 6. Vậy là bao nhiêu phút?',30,'phút','Kim dài chỉ số 6 là 30 phút.'],['Một tuần lễ có mấy ngày?',7,'ngày','Một tuần có 7 ngày.']]);
-  return Q_number({prompt:F[0],answer:F[1],unit:F[2],explain:F[3],key:'tf'+F[0]});}
-const MONTHS=[[2026,9],[2026,10],[2026,11],[2026,12],[2027,1],[2027,2],[2027,3],[2027,4],[2027,5]];
-function g_m6_cal(){const [y,m]=pick(MONTHS);const days=new Date(y,m,0).getDate();const vis=calendarHTML(y,m);const kind=rnd(0,3);
-  if(kind===0||kind===3){let d=rnd(1,days),note='';if(m===11&&kind===3){d=20;note=' (Ngày Nhà giáo Việt Nam)';}else if(m===1&&kind===3){d=1;note=' (Tết Dương lịch)';}
-    const wd=WD[new Date(y,m-1,d).getDay()];return Q_choice({prompt:`Xem tờ lịch. Ngày <b>${d} tháng ${m}</b>${note} là thứ mấy?`,visual:vis,correct:wd,wrong:shuffle(WD.filter(x=>x!==wd)),explain:`Tìm số ${d} trên tờ lịch rồi nhìn lên đầu cột: ngày ${d} tháng ${m} năm ${y} là ${wd}.`,key:'cw'+y+m+d});}
-  if(kind===1){const d=rnd(1,days-7);const wd=WD[new Date(y,m-1,d).getDay()];
-    return Q_number({prompt:`${wd} tuần này là ngày <b>${d} tháng ${m}</b>. ${wd} tuần sau là ngày bao nhiêu?`,visual:vis,answer:d+7,explain:`Một tuần có 7 ngày: ${d} + 7 = ${d+7}.`,key:'cn'+y+m+d});}
-  return Q_number({prompt:`Xem tờ lịch. Tháng <b>${m}</b> năm ${y} có bao nhiêu ngày?`,visual:vis,answer:days,unit:'ngày',explain:`Ngày cuối cùng trên tờ lịch là ngày ${days}.`,key:'cd'+y+m});}
-function g_daysMonth(){const m=pick([1,3,4,5,6,7,8,9,10,11,12]);const d=[4,6,9,11].includes(m)?30:31;
-  return Q_choice({prompt:`Tháng <b>${m}</b> có bao nhiêu ngày?`,options:['30 ngày','31 ngày'],answer:d===30?0:1,explain:'Tháng 1, 3, 5, 7, 8, 10, 12 có 31 ngày. Tháng 4, 6, 9, 11 có 30 ngày. Tháng 2 có 28 hoặc 29 ngày.',key:'dm'+m});}
 /* Bài 37–45 */
-function g_m7_rep(){const n=pick([2,5]),k=rnd(2,6);const sum=Array(k).fill(n).join(' + ');
-  return Q_choice({prompt:`Viết tổng thành phép nhân: <b>${sum}</b>`,correct:`${n} ${TIMES} ${k}`,wrong:shuffle([`${n} + ${k}`,`${n} ${TIMES} ${n===k?k+1:n}`,`${k} + ${k}`,`${n} ${TIMES} ${k+1}`]),explain:`${n} được lấy ${k} lần, ta viết ${n} ${TIMES} ${k} = ${n*k}.`,key:'rp'+n+k});}
-const GITEMS=[['🍎','quả táo','đĩa'],['🍊','quả cam','đĩa'],['🌸','bông hoa','lọ'],['🐟','con cá','bể'],['🍬','cái kẹo','túi']];
-function groupsVis(n,k,it){return `<div class="groups" role="img" aria-label="${k} nhóm, mỗi nhóm ${n} ${it[1]}">`+Array.from({length:k},()=>`<div class="grp">${it[0].repeat(n)}</div>`).join('')+'</div>';}
-function g_m7_groups(){const n=pick([2,5]),k=rnd(2,5);const it=pick(GITEMS);
-  return Q_number({prompt:`Mỗi ${it[2]} có ${n} ${it[1]}. Có ${k} ${it[2]} như thế. Hỏi có tất cả bao nhiêu ${it[1]}?`,visual:groupsVis(n,k,it),answer:n*k,unit:it[1],explain:`${n} được lấy ${k} lần: ${n} ${TIMES} ${k} = ${n*k}.`,key:'gr'+n+k+it[1]});}
-function g_mul(ns){const n=pick(ns),k=rnd(1,10);return Q_number({prompt:`Tính nhẩm: <b>${n} ${TIMES} ${k} = ?</b>`,answer:n*k,explain:`Bảng nhân ${n}: ${n} ${TIMES} ${k} = ${n*k}.`+(k>1?` (Bằng ${Array(k).fill(n).join(' + ')}.)`:''),key:'ml'+n+k,speak:`${n} nhân ${k} bằng mấy?`});}
-function g_div(ns){const n=pick(ns),k=rnd(1,10),p=n*k;return Q_number({prompt:`Tính nhẩm: <b>${p} : ${n} = ?</b>`,answer:k,explain:`Vì ${n} ${TIMES} ${k} = ${p} nên ${p} : ${n} = ${k}.`,key:'dv'+p+n,speak:`${p} chia ${n} bằng mấy?`});}
-function g_m7_missing(){const n=pick([2,5]),k=rnd(2,10),p=n*k;
-  if(Math.random()<0.5)return Q_number({prompt:`Số? <b>${n} ${TIMES} <span class="blank">?</span> = ${p}</b>`,answer:k,explain:`Nhẩm bảng nhân ${n}: ${n} ${TIMES} ${k} = ${p}.`,key:'mm'+n+p});
-  return Q_number({prompt:`Số? <b><span class="blank">?</span> : ${n} = ${k}</b>`,answer:p,explain:`Vì ${n} ${TIMES} ${k} = ${p} nên ${p} : ${n} = ${k}.`,key:'md'+n+p});}
-function g_partsMul(){const n=pick([2,5]),k=rnd(2,10),p=n*k;
-  if(Math.random()<0.5){const w=rnd(0,2),num=[n,k,p][w],cor=w<2?'Thừa số':'Tích';return Q_choice({prompt:`Trong phép nhân <b>${n} ${TIMES} ${k} = ${p}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:['Tích','Thừa số','Tổng','Số hạng'],explain:`${n} và ${k} là thừa số, ${p} là tích.`,key:'pm'+n+k+w});}
-  return Q_number({prompt:`Hai thừa số là <b>${n}</b> và <b>${k}</b>. Tích là bao nhiêu?`,answer:p,explain:`Tích = ${n} ${TIMES} ${k} = ${p}.`,key:'pt2'+n+k});}
 function g_partsDiv(){const n=pick([2,5]),k=rnd(2,10),p=n*k;
   if(Math.random()<0.5){const w=rnd(0,2),num=[p,n,k][w],cor=['Số bị chia','Số chia','Thương'][w];if((w===1&&n===k)||(w===2&&n===k))return g_partsDiv();
     return Q_choice({prompt:`Trong phép chia <b>${p} : ${n} = ${k}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:['Số bị chia','Số chia','Thương','Tích'],explain:`${p} là số bị chia, ${n} là số chia, ${k} là thương.`,key:'pd'+p+n+w});}
   return Q_number({prompt:`Số bị chia là <b>${p}</b>, số chia là <b>${n}</b>. Thương là bao nhiêu?`,answer:k,explain:`Thương = ${p} : ${n} = ${k}.`,key:'pq'+p+n});}
-function g_divShare(){const n=pick([2,5]),k=rnd(2,5),p=n*k;const it=pick(GITEMS);const share=Math.random()<0.5;
-  if(share)return Q_number({prompt:`Có ${p} ${it[1]} chia đều vào ${n} ${it[2]}. Mỗi ${it[2]} có mấy ${it[1]}?`,visual:groupsVis(k,n,it),answer:k,unit:it[1],explain:`Chia đều ${p} ${it[1]} vào ${n} ${it[2]}: ${p} : ${n} = ${k}.`,key:'sh'+p+n+it[1]});
-  return Q_number({prompt:`Có ${p} ${it[1]}, xếp vào mỗi ${it[2]} ${n} ${it[1]}. Xếp được mấy ${it[2]}?`,visual:groupsVis(n,k,it),answer:k,unit:it[2],explain:`Chia theo nhóm, mỗi nhóm ${n}: ${p} : ${n} = ${k}.`,key:'gp'+p+n+it[1]});}
-function g_m7_wp(){const n=pick([2,5]);const k=rnd(2,10);const p=n*k;
-  const T=pick(n===2?[
-    {f:()=>`Mỗi con gà có 2 chân. Hỏi ${k} con gà có bao nhiêu chân?`,m:1,lead:`Số chân của ${k} con gà là:`,u:'chân',d:'chân'},
-    {f:()=>`Mỗi đôi đũa có 2 chiếc. Hỏi ${k} đôi đũa có bao nhiêu chiếc đũa?`,m:1,lead:'Số chiếc đũa là:',u:'chiếc',d:'chiếc đũa'},
-    {f:()=>`Có ${p} cái kẹo chia đều cho 2 bạn. Hỏi mỗi bạn được mấy cái kẹo?`,m:0,lead:'Mỗi bạn được số cái kẹo là:',u:'cái',d:'cái kẹo'},
-    {f:()=>`Có ${p} bạn xếp thành các hàng, mỗi hàng 2 bạn. Hỏi xếp được mấy hàng?`,m:0,lead:'Số hàng xếp được là:',u:'hàng',d:'hàng'}]:[
-    {f:()=>`Mỗi bàn tay có 5 ngón tay. Hỏi ${k} bàn tay có bao nhiêu ngón tay?`,m:1,lead:'Số ngón tay là:',u:'ngón tay',d:'ngón tay'},
-    {f:()=>`Mỗi lọ cắm 5 bông hoa. Hỏi ${k} lọ như thế cắm được bao nhiêu bông hoa?`,m:1,lead:'Số bông hoa cắm được là:',u:'bông hoa',d:'bông hoa'},
-    {f:()=>`Có ${p} quả cam xếp đều vào 5 đĩa. Hỏi mỗi đĩa có mấy quả cam?`,m:0,lead:'Mỗi đĩa có số quả cam là:',u:'quả',d:'quả cam'},
-    {f:()=>`Có ${p} quyển vở, chia cho mỗi bạn 5 quyển. Hỏi chia được cho mấy bạn?`,m:0,lead:'Số bạn được chia vở là:',u:'bạn',d:'bạn'}]);
-  const ans=T.m?p:k;return Q_number({prompt:T.f(),answer:ans,unit:T.u,explain:solve(T.lead,T.m?`${n} ${TIMES} ${k} = ${p}`:`${p} : ${n} = ${k}`,T.u,`${ans} ${T.d}`),key:'mw'+T.lead+k});}
 /* Bài 46–47 */
-const OBJ_SOLID=[['Quả bóng đá','cau','⚽'],['Quả bóng rổ','cau','🏀'],['Quả địa cầu','cau','🌏'],['Viên bi','cau','🔵'],['Lon đồ hộp','tru','🥫'],['Cái trống','tru','🥁'],['Cây nến','tru','🕯️'],['Cuộn giấy','tru','🧻'],['Con xúc xắc','lp','🎲'],['Hộp quà','hcn','🎁']];
-function g_m8_pick(){const order=shuffle(['cau','tru','lp','hcn']);const tg=pick(['cau','tru']);
-  return Q_choice({prompt:`Hình nào là <b>${SOLID[tg].toLowerCase()}</b>?`,options:order.map(k=>solidSVG(k,104)),answer:order.indexOf(tg),optHtml:true,layout:'pics',explain:tg==='cau'?'Khối cầu tròn đều mọi phía, giống quả bóng.':'Khối trụ có hai mặt đáy là hình tròn, giống lon đồ hộp.',key:'sp'+tg+order.join('')});}
-function g_m8_obj(){const o=pick(OBJ_SOLID.filter(x=>x[1]==='cau'||x[1]==='tru'));return Q_choice({prompt:`<span class="emo">${o[2]}</span> <b>${o[0]}</b> có dạng khối gì?`,options:['Khối cầu','Khối trụ'],answer:o[1]==='cau'?0:1,explain:`${o[0]} có dạng ${SOLID[o[1]].toLowerCase()}.`,key:'so'+o[0]});}
-function g_solidSort(){const its=[...sample(OBJ_SOLID.filter(x=>x[1]==='cau'),3),...sample(OBJ_SOLID.filter(x=>x[1]==='tru'),3)];
-  return Q_sort({prompt:'Xếp các đồ vật vào đúng nhóm:',bins:['Khối cầu','Khối trụ'],items:its.map(o=>[`<span class="emo">${o[2]}</span> ${o[0]}`,o[1]==='cau'?0:1]),itemHtml:true,explain:`Khối cầu: ${its.filter(o=>o[1]==='cau').map(o=>o[0].toLowerCase()).join(', ')}. Khối trụ: ${its.filter(o=>o[1]==='tru').map(o=>o[0].toLowerCase()).join(', ')}.`,key:'ss'+its.map(o=>o[0]).join()});}
-function g_m8_count(){const tg=pick(['cau','tru']);const n=rnd(2,5);const list=shuffle([...Array(n).fill(tg),...Array.from({length:rnd(3,4)},()=>pick(['lp','hcn',tg==='cau'?'tru':'cau']))]);const cnt=list.filter(x=>x===tg).length;
-  return Q_number({prompt:`Có bao nhiêu <b>${SOLID[tg].toLowerCase()}</b>?`,visual:`<div class="groups" role="img" aria-label="Các hình khối">${list.map(k=>solidSVG(k,80)).join('')}</div>`,answer:cnt,unit:'khối',explain:`Đếm các ${SOLID[tg].toLowerCase()}: có ${cnt} khối.`,key:'sc'+list.join('')});}
 /* Bài 48–54 */
-function n3(zeroT){const h=rnd(1,9);const t=zeroT?0:rnd(0,9);const u=rnd(0,9);return h*100+t*10+u;}
-function g_blocks(){const h=rnd(1,5),t=rnd(0,9),u=rnd(0,9),n=h*100+t*10+u;
-  return Q_number({prompt:'Số gồm các khối dưới đây là số nào?',visual:blocksSVG(h,t,u),answer:n,explain:`Có ${h} trăm, ${t} chục và ${u} đơn vị: ${n}.`,key:'bk'+n});}
-function g_b48(){const F=pick([['10 đơn vị = <span class="blank">?</span> chục',1,'chục'],['10 chục = <span class="blank">?</span> trăm',1,'trăm'],['10 trăm = <span class="blank">?</span> nghìn',1,'nghìn'],['1 chục = <span class="blank">?</span> đơn vị',10,'đơn vị'],['1 trăm = <span class="blank">?</span> chục',10,'chục'],['1 nghìn = <span class="blank">?</span> trăm',10,'trăm']]);
-  return Q_number({prompt:`Số? <b>${F[0]}</b>`,answer:F[1],unit:F[2],explain:'10 đơn vị = 1 chục; 10 chục = 1 trăm; 10 trăm = 1 nghìn.',key:'u48'+F[0]});}
-function g_m9_place(){const h=rnd(1,9),t=rnd(0,9),u=rnd(0,9),n=h*100+t*10+u;
-  if(Math.random()<0.5)return Q_number({prompt:`Số gồm <b>${h} trăm</b>, <b>${t} chục</b> và <b>${u} đơn vị</b> viết là:`,answer:n,explain:`${h} trăm, ${t} chục, ${u} đơn vị viết là ${n}.`,key:'p3'+n});
-  return Q_choice({prompt:`Số <b>${n}</b> gồm:`,correct:`${h} trăm, ${t} chục, ${u} đơn vị`,wrong:[`${u} trăm, ${t} chục, ${h} đơn vị`,`${h} trăm, ${u} chục, ${t} đơn vị`,`${t} trăm, ${h} chục, ${u} đơn vị`,`${h} chục, ${t} đơn vị`],explain:`Chữ số ${h} ở hàng trăm, ${t} ở hàng chục, ${u} ở hàng đơn vị.`,key:'p3b'+n});}
-function g_m9_read(){const n=n3(Math.random()<0.3);const d=String(n).split('');const h=+d[0],t=+d[1],u=+d[2];
-  const perms=uniq([d[0]+d[2]+d[1],d[1]+d[0]+d[2],d[2]+d[1]+d[0],d[1]+d[2]+d[0],d[2]+d[0]+d[1]]).map(Number).filter(x=>x>=100&&x!==n);
-  const wrong=perms.map(words);if(t===0&&u>0)wrong.unshift(`${DIG[h]} trăm ${u===4?'tư':DIG[u]}`);if(wrong.length<2)wrong.push(words(n===999?998:n+1),words(n===100?101:n-1));
-  return Q_choice({prompt:`Số <b>${n}</b> đọc là:`,correct:words(n),wrong:wrong.slice(0,3),explain:`${n} đọc là “${words(n)}”.`+(t===0&&u>0?' Hàng chục là 0 nên ta đọc “linh”.':''),key:'rd'+n,speak:'Chọn cách đọc đúng của số này.'});}
-function g_m9_write(){const n=n3(Math.random()<0.3);return Q_number({prompt:`Viết số: <b>${words(n)}</b>`,answer:n,explain:`“${words(n)}” viết là ${n}.`,key:'wr'+n,speak:`Viết số ${words(n)}`});}
-function g_m9_sum(){const h=rnd(1,9),t=rnd(1,9),u=rnd(1,9),n=h*100+t*10+u;
-  if(Math.random()<0.5)return Q_number({prompt:`Số? <b>${n} = ${h*100} + <span class="blank">?</span> + ${u}</b>`,answer:t*10,explain:`${n} gồm ${h} trăm, ${t} chục, ${u} đơn vị: ${n} = ${h*100} + ${t*10} + ${u}.`,key:'su'+n});
-  return Q_choice({prompt:`Viết số <b>${n}</b> thành tổng các trăm, chục, đơn vị:`,correct:`${h*100} + ${t*10} + ${u}`,wrong:[`${h} + ${t} + ${u}`,`${h*100} + ${t} + ${u}`,`${h*10} + ${t*10} + ${u}`,`${h*100} + ${u*10} + ${t}`],explain:`${n} = ${h*100} + ${t*10} + ${u}.`,key:'su2'+n});}
-function g_m9_round(){if(Math.random()<0.5){const h=rnd(1,9);return Q_choice({prompt:'Số nào là <b>số tròn trăm</b>?',correct:String(h*100),wrong:[String(h*100+rnd(1,9)*10),String(h*100+rnd(1,9)),String(rnd(1,9)*100+rnd(1,9)*10+rnd(1,9))],explain:`Số tròn trăm có chữ số hàng chục và hàng đơn vị đều là 0, ví dụ ${h*100}.`,key:'rt'+h});}
-  const h=rnd(1,9),t=rnd(1,9);return Q_choice({prompt:'Số nào là <b>số tròn chục</b>?',correct:String(h*100+t*10),wrong:[String(h*100+t),String(h*100+t*10+rnd(1,9)),String(h*100+rnd(1,9)*10+rnd(1,9))],explain:`Số tròn chục có chữ số hàng đơn vị là 0, ví dụ ${h*100+t*10}.`,key:'rc'+h+t});}
-function g_b49_next(){const k=rnd(0,3);
-  if(k===0){const h=rnd(1,8);return Q_number({prompt:`Số tròn trăm liền sau <b>${h*100}</b> là số nào?`,answer:h*100+100,explain:`Đếm thêm 100: ${h*100} + 100 = ${h*100+100}.`,key:'nx0'+h});}
-  if(k===1){const h=rnd(2,10);return Q_number({prompt:`Số tròn trăm liền trước <b>${h*100}</b> là số nào?`,answer:h*100-100,explain:`Bớt đi 100: ${h*100} ${MINUS} 100 = ${h*100-100}.`,key:'nx1'+h});}
-  const x=rnd(10,98)*10;if(k===2)return Q_number({prompt:`Số tròn chục liền sau <b>${x}</b> là số nào?`,answer:x+10,explain:`Đếm thêm 10: ${x} + 10 = ${x+10}.`,key:'nx2'+x});
-  return Q_number({prompt:`Số tròn chục liền trước <b>${x}</b> là số nào?`,answer:x-10,explain:`Bớt đi 10: ${x} ${MINUS} 10 = ${x-10}.`,key:'nx3'+x});}
-function g_b49_line(){const hundred=Math.random()<0.5;let vals;if(hundred){const st=rnd(0,4)*100;vals=Array.from({length:7},(_,i)=>st+i*100);}else{const st=rnd(10,93)*10;vals=Array.from({length:7},(_,i)=>st+i*10);}const hide=rnd(2,6);
-  return Q_number({prompt:'Số thích hợp ở ô <b>?</b> là số nào?',visual:numberLineSVG(vals,hide),answer:vals[hide],explain:`Các số tròn ${hundred?'trăm':'chục'} liên tiếp hơn kém nhau ${hundred?100:10}: ${vals[hide-1]} + ${hundred?100:10} = ${vals[hide]}.`,key:'l49'+vals[0]+hide});}
-function g_cmpRound(){if(Math.random()<0.5){const a=rnd(1,10)*100,b=Math.random()<0.15?a:rnd(1,10)*100;return cmpQ(a,b,'cr');}const a=rnd(10,99)*10,b=Math.random()<0.15?a:(Math.random()<0.6?Math.floor(a/100)*100+rnd(0,9)*10:rnd(10,99)*10);return cmpQ(a,b,'cr');}
-function g_m9_cmp(){const a=rnd(100,999);let b;const r=Math.random();if(r<0.1)b=a;else if(r<0.6)b=Math.floor(a/100)*100+rnd(0,99);else if(r<0.8)b=Math.floor(a/10)*10+rnd(0,9);else b=rnd(100,999);return cmpQ(a,b,'c9');}
-function fourNums(){let s;do{s=uniq(Array.from({length:4},()=>rnd(100,999)));}while(s.length<4);return s;}
-function permNums(){let d;do{d=[rnd(1,9),rnd(0,9),rnd(1,9)];}while(new Set(d).size<3);const p=uniq([[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(o=>o.map(i=>d[i]).join(''))).filter(x=>x[0]!=='0').map(Number);return sample(p,4);}
-function g_m9_maxmin(){const nums=Math.random()<0.5?permNums():fourNums();if(nums.length<4)return g_m9_cmp();const mx=Math.random()<0.5;const tg=mx?Math.max(...nums):Math.min(...nums);
-  return Q_choice({prompt:`Số <b>${mx?'lớn nhất':'bé nhất'}</b> trong các số sau là:`,options:nums.map(String),answer:nums.indexOf(tg),explain:`So sánh hàng trăm trước, rồi hàng chục, hàng đơn vị. Số ${mx?'lớn nhất':'bé nhất'} là ${tg}.`,key:'mx'+mx+nums.join()});}
-function g_m9_sort(){const nums=Math.random()<0.5?permNums():fourNums();return sortQ(nums,Math.random()<0.6,'so');}
-function g_m9_line(){const step=pick([1,10,100]);let start;if(step===100)start=100*rnd(0,3);else if(step===10)start=10*rnd(10,93);else start=rnd(100,993);const vals=Array.from({length:7},(_,i)=>start+i*step);const hide=rnd(2,6);
-  return Q_number({prompt:'Số thích hợp ở ô <b>?</b> trên tia số là số nào?',visual:numberLineSVG(vals,hide),answer:vals[hide],explain:`Hai vạch liền nhau hơn kém nhau ${step} đơn vị: ${vals[hide-1]} + ${step} = ${vals[hide]}.`,key:'l9'+start+'_'+step+hide});}
-function g_readMatch(){const nums=uniq(Array.from({length:4},()=>n3(Math.random()<0.4)));if(nums.length<4)return g_m9_read();
-  return Q_match({prompt:'Nối mỗi số với cách đọc đúng:',pairs:nums.map(n=>[String(n),words(n)]),explain:nums.map(n=>`${n}: ${words(n)}`).join('<br>'),key:'rm'+nums.join()});}
 /* Bài 55–58 */
-function g_m10_conv(){const T=pick([()=>['1 dm = <span class="blank">?</span> cm',10,'cm','1 đề-xi-mét bằng 10 xăng-ti-mét.'],()=>['1 m = <span class="blank">?</span> dm',10,'dm','1 mét bằng 10 đề-xi-mét.'],()=>['1 m = <span class="blank">?</span> cm',100,'cm','1 mét bằng 100 xăng-ti-mét.'],()=>['1 km = <span class="blank">?</span> m',1000,'m','1 ki-lô-mét bằng 1000 mét.'],
-  ()=>{const k=rnd(2,9);return[`${k} dm = <span class="blank">?</span> cm`,k*10,'cm',`1 dm = 10 cm nên ${k} dm = ${k*10} cm.`];},()=>{const k=rnd(2,9);return[`${k*10} cm = <span class="blank">?</span> dm`,k,'dm',`10 cm = 1 dm nên ${k*10} cm = ${k} dm.`];},()=>{const k=rnd(2,9);return[`${k} m = <span class="blank">?</span> dm`,k*10,'dm',`1 m = 10 dm nên ${k} m = ${k*10} dm.`];},()=>{const k=rnd(2,9);return[`${k} m = <span class="blank">?</span> cm`,k*100,'cm',`1 m = 100 cm nên ${k} m = ${k*100} cm.`];},()=>{const k=rnd(2,9);return[`${k*10} dm = <span class="blank">?</span> m`,k,'m',`10 dm = 1 m nên ${k*10} dm = ${k} m.`];}])();
-  return Q_number({prompt:`Số? <b>${T[0]}</b>`,answer:T[1],unit:T[2],explain:T[3],key:'cv'+T[0]});}
-const LEN_EST=[['Cây bút chì dài khoảng 15','cm'],['Cái thước kẻ dài 20','cm'],['Quyển vở dài khoảng 2','dm'],['Gang tay của em dài khoảng 1','dm'],['Sải tay của em dài khoảng 1','m'],['Chiếc bàn học dài khoảng 10','dm'],['Cửa ra vào lớp học cao khoảng 2','m'],['Cột cờ ở sân trường cao khoảng 10','m'],['Quãng đường từ nhà em về quê nội dài khoảng 30','km'],['Quãng đường từ Hà Nội đến Hải Phòng dài khoảng 100','km']];
-function g_m10_unit(){const it=pick(LEN_EST);const U=['cm','dm','m','km'];
-  return Q_choice({prompt:`Chọn đơn vị thích hợp: <b>${it[0]} ${BLE}</b>`,options:U,answer:U.indexOf(it[1]),layout:'sym',explain:`${it[0]} ${it[1]}. Nhớ: 1 dm = 10 cm; 1 m = 10 dm = 100 cm; 1 km = 1000 m.`,key:'lu'+it[0]});}
-function g_lenMatch(){const its=sample([['Cây bút chì','15 cm'],['Quyển vở','2 dm'],['Sải tay của em','1 m'],['Cột cờ','10 m'],['Đường về quê','30 km']],4);
-  return Q_match({prompt:'Nối mỗi vật với độ dài phù hợp:',pairs:its,explain:its.map(i=>`${i[0]}: khoảng ${i[1]}`).join('<br>'),key:'lm'+its.map(i=>i[0]).join()});}
-const BILLS=[100,200,500,1000];
-function g_m10_money(){const kind=rnd(0,3);
-  if(kind===0){let set;do{set=Array.from({length:rnd(2,3)},()=>pick([100,200,500]));}while(set.reduce((a,b)=>a+b,0)>1000);const tot=set.reduce((a,b)=>a+b,0);
-    return Q_number({prompt:'Có tất cả bao nhiêu tiền?',visual:`<div class="groups">${set.map(v=>billSVG(v,140)).join('')}</div>`,answer:tot,unit:'đồng',explain:`${set.map(v=>v+' đồng').join(' + ')} = ${tot} đồng.`,key:'mo'+set.join()});}
-  if(kind===1){const T=pick([[200,1000,5],[500,1000,2],[100,500,5],[100,200,2],[100,1000,10]]);
-    return Q_number({prompt:`Cần mấy tờ <b>${T[0]} đồng</b> để được <b>${T[1]} đồng</b>?`,visual:`<div class="groups">${billSVG(T[0],140)}${billSVG(T[1],140)}</div>`,answer:T[2],unit:'tờ',explain:`${Array(T[2]).fill(T[0]).join(' + ')} = ${T[1]}. Cần ${T[2]} tờ ${T[0]} đồng.`,key:'mx'+T.join()});}
-  if(kind===2){const order=shuffle(BILLS);const mx=Math.random()<0.5;const tg=mx?1000:100;
-    return Q_choice({prompt:`Tờ tiền nào có giá trị <b>${mx?'lớn nhất':'bé nhất'}</b>?`,options:order.map(v=>billSVG(v,130)),answer:order.indexOf(tg),optHtml:true,layout:'pics',explain:'Các tờ tiền: 100 đồng < 200 đồng < 500 đồng < 1000 đồng.',key:'mb'+mx+order.join()});}
-  const it=pick(['một chiếc bút chì','một cục tẩy','một gói kẹo','một cái nhãn vở']);const price=100*rnd(2,9);
-  return Q_number({prompt:`Em mua ${it} giá <b>${price} đồng</b> và đưa cô bán hàng tờ <b>1000 đồng</b>. Cô trả lại em bao nhiêu tiền?`,answer:1000-price,unit:'đồng',explain:solve('Số tiền cô trả lại em là:',`1000 ${MINUS} ${price} = ${1000-price}`,'đồng',`${1000-price} đồng`),key:'mc'+it+price});}
-function g_pay(){const target=100*rnd(3,10);const parts=[];let r=target;for(const b of [500,200,100])while(r>=b){parts.push(b);r-=b;}
-  return Q_pay({prompt:`Chạm vào các tờ tiền để lấy ra đúng <b>${target} đồng</b>.`,target,bills:[100,200,500],explain:`Có nhiều cách. Ví dụ: ${parts.join(' + ')} = ${target} đồng.`,key:'py'+target});}
-function g_m10_wp(){const a=rnd(2,9),b=rnd(2,9);const T=pick([
-  {f:`Từ nhà Lan đến trường dài ${a} km, từ trường đến nhà bà dài ${b} km. Hỏi từ nhà Lan qua trường đến nhà bà dài bao nhiêu ki-lô-mét?`,r:a+b,lead:'Quãng đường từ nhà Lan đến nhà bà dài là:',ex:`${a} + ${b} = ${a+b}`,u:'km',d:`${a+b} km`},
-  {f:`Sợi dây dài ${a+b} dm. Bố cắt đi ${a} dm. Hỏi sợi dây còn lại dài bao nhiêu đề-xi-mét?`,r:b,lead:'Sợi dây còn lại dài là:',ex:`${a+b} ${MINUS} ${a} = ${b}`,u:'dm',d:`${b} dm`}]);
-  return Q_number({prompt:T.f,answer:T.r,unit:T.u,explain:solve(T.lead,T.ex,T.u,T.d),key:'lw'+T.f});}
 /* Bài 59–63 */
-function g_mental(plus){let a,b,op;const k=rnd(0,1);
-  if(plus){if(k===0){const x=rnd(1,8),y=rnd(1,10-x);a=x*100;b=y*100;}else{const h=rnd(1,9),t=rnd(0,8);a=h*100+t*10;b=rnd(1,9-t)*10;}op='+';}
-  else{if(k===0){const x=rnd(2,10),y=rnd(1,x-1);a=x*100;b=y*100;}else{const h=rnd(1,9),t=rnd(1,9);a=h*100+t*10;b=rnd(1,t)*10;}op='-';}
-  const r=op==='+'?a+b:a-b;const hund=a%100===0&&b%100===0;
-  return Q_number({prompt:`Tính nhẩm: <b>${a} ${sym(op)} ${b} = ?</b>`,answer:r,explain:hund?`${a/100} trăm ${op==='+'?'+':MINUS} ${b/100} trăm = ${r/100} trăm. Vậy ${a} ${sym(op)} ${b} = ${r}.`:`Nhẩm theo chục: ${a/10} chục ${op==='+'?'+':MINUS} ${b/10} chục = ${r/10} chục. Vậy ${a} ${sym(op)} ${b} = ${r}.`,key:'mn'+a+op+b,speak:`${a} ${op==='+'?'cộng':'trừ'} ${b} bằng mấy?`});}
-function g_add1000(kinds){const [a,b]=add3(pick(kinds));return calcQ(a,b,'+','k12',Math.random()<0.6);}
-function g_sub1000(kinds){const [a,b]=sub3(pick(kinds));return calcQ(a,b,'-','k12',Math.random()<0.6);}
 /* Bài 64–67 */
-const PICTO=[
-  {title:'Loại quả các bạn tổ Một thích',unit:'bạn',items:[['🍎','Táo'],['🍌','Chuối'],['🍊','Cam'],['🍉','Dưa hấu'],['🍇','Nho']],cnt:x=>`Có bao nhiêu bạn thích ${x.toLowerCase()}?`,most:mx=>`Loại quả nào được ${mx?'nhiều':'ít'} bạn thích nhất?`,diff:(a,b)=>`Số bạn thích ${a.toLowerCase()} nhiều hơn số bạn thích ${b.toLowerCase()} là bao nhiêu bạn?`,tot:'Tổ Một có tất cả bao nhiêu bạn được hỏi?'},
-  {title:'Các con vật ở trang trại nhà bác Ba',unit:'con',items:[['🐔','Gà'],['🦆','Vịt'],['🐷','Lợn'],['🐄','Bò'],['🐐','Dê']],cnt:x=>`Trang trại có bao nhiêu con ${x.toLowerCase()}?`,most:mx=>`Con vật nào có số lượng ${mx?'nhiều':'ít'} nhất?`,diff:(a,b)=>`Số con ${a.toLowerCase()} nhiều hơn số con ${b.toLowerCase()} là bao nhiêu con?`,tot:'Trang trại có tất cả bao nhiêu con vật?'},
-  {title:'Đồ chơi trong hộp của bé',unit:'đồ chơi',items:[['🧸','Gấu bông'],['🚗','Ô tô'],['⚽','Quả bóng'],['🎈','Bóng bay']],cnt:x=>`Trong hộp có bao nhiêu ${x.toLowerCase()}?`,most:mx=>`Đồ chơi nào có ${mx?'nhiều':'ít'} nhất?`,diff:(a,b)=>`Số ${a.toLowerCase()} nhiều hơn số ${b.toLowerCase()} là bao nhiêu?`,tot:'Trong hộp có tất cả bao nhiêu đồ chơi?'}];
-function g_picto(){const D=pick(PICTO);const its=sample(D.items,4);const counts=sample([2,3,4,5,6,7],4);
-  const vis=`<div class="picto-wrap"><table class="picto" aria-label="${D.title}"><caption>${D.title}</caption>${its.map((it,i)=>`<tr><td>${it[1]}</td><td class="icons">${it[0].repeat(counts[i])}</td></tr>`).join('')}</table><div class="picto-note">Mỗi hình biểu thị 1 ${D.unit}.</div></div>`;
-  const k=rnd(0,3);
-  if(k===0){const i=rnd(0,3);return Q_number({prompt:D.cnt(its[i][1]),visual:vis,answer:counts[i],explain:`Đếm các hình ở hàng “${its[i][1]}”: có ${counts[i]} hình.`,key:'pc'+D.title+its[i][1]+counts.join()});}
-  if(k===1){const mx=Math.random()<0.5;const v=mx?Math.max(...counts):Math.min(...counts);const i=counts.indexOf(v);return Q_choice({prompt:D.most(mx),visual:vis,options:its.map(x=>x[1]),answer:i,explain:`Hàng “${its[i][1]}” có ${mx?'nhiều':'ít'} hình nhất (${v} hình).`,key:'pm'+D.title+mx+counts.join()});}
-  if(k===2){let i,j;do{i=rnd(0,3);j=rnd(0,3);}while(counts[i]<=counts[j]);return Q_number({prompt:D.diff(its[i][1],its[j][1]),visual:vis,answer:counts[i]-counts[j],explain:`${counts[i]} ${MINUS} ${counts[j]} = ${counts[i]-counts[j]}.`,key:'pd'+D.title+i+j+counts.join()});}
-  const tot=counts.reduce((a,b)=>a+b,0);return Q_number({prompt:D.tot,visual:vis,answer:tot,explain:`${counts.join(' + ')} = ${tot}.`,key:'pt'+D.title+counts.join()});}
-const SHNM={tron:'hình tròn',tg:'hình tam giác',vuong:'hình vuông'};
-function g_shapesCount(){const c={tron:rnd(2,7),tg:rnd(2,7),vuong:rnd(2,7)};const list=shuffle([...Array(c.tron).fill('tron'),...Array(c.tg).fill('tg'),...Array(c.vuong).fill('vuong')]);const tg=pick(['tron','tg','vuong']);
-  return Q_number({prompt:`Kiểm đếm: có bao nhiêu <b>${SHNM[tg]}</b>?`,visual:shapesScatterSVG(list),answer:c[tg],explain:`Đếm và đánh dấu từng ${SHNM[tg]}: có ${c[tg]} ${SHNM[tg]}.`,key:'sh'+list.join('')+tg});}
-function g_shapeSort(){const ks=shuffle(['tron','tron','tg','tg','vuong','vuong']);const cols=shuffle(SHCOL);
-  return Q_sort({prompt:'Phân loại: xếp mỗi hình vào đúng nhóm.',bins:['Hình tròn','Hình tam giác','Hình vuông'],items:ks.map((k,i)=>[`<svg viewBox="0 0 60 60" width="46" height="46" aria-label="${SHNM[k]}">${shapeGlyph(k,30,32,cols[i],20)}</svg>`,['tron','tg','vuong'].indexOf(k)]),itemHtml:true,explain:'Hình tròn không có cạnh, hình tam giác có 3 cạnh, hình vuông có 4 cạnh bằng nhau.',key:'ssh'+ks.join()});}
-const PROB=['chắc chắn','có thể','không thể'];
-function g_box(){const tg=pick(['do','xanh','vang']);const kind=rnd(0,2);const n=rnd(4,8);let balls;
-  if(kind===0)balls=Array(n).fill(tg);else if(kind===1){const o=pick(['do','xanh','vang'].filter(x=>x!==tg));balls=shuffle([...Array(rnd(1,n-1)).fill(tg),...Array(n).fill(o)].slice(0,n));if(!balls.includes(tg))balls[0]=tg;if(balls.every(b=>b===tg))balls[n-1]=o;}
-  else{const os=['do','xanh','vang'].filter(x=>x!==tg);balls=Array.from({length:n},()=>pick(os));}
-  const has=balls.includes(tg),all=balls.every(b=>b===tg);const ans=all?0:has?1:2;const nm=pick(NAMES);const col=BALL[tg][1];
-  return Q_choice({prompt:`${nm} nhắm mắt, lấy ra 1 quả bóng trong hộp. ${nm} ${BLE} lấy được quả bóng màu <b>${col}</b>.`,visual:boxSVG(balls),options:PROB,answer:ans,explain:ans===0?`Trong hộp chỉ có bóng màu ${col} nên chắc chắn lấy được bóng màu ${col}.`:ans===1?`Trong hộp có bóng màu ${col} và bóng màu khác nên có thể lấy được bóng màu ${col}.`:`Trong hộp không có bóng màu ${col} nên không thể lấy được bóng màu ${col}.`,key:'bx'+balls.join('')+tg});}
-const PROB_ST=[['Sau thứ Hai là thứ Ba.',0],['Một năm nữa em sẽ lớn thêm một tuổi.',0],['Tháng Một có 31 ngày.',0],['Chiều nay trời mưa.',1],['Hôm nay em được cô giáo khen.',1],['Gieo xúc xắc được mặt 6 chấm.',1],['Bạn Nam đến lớp sớm nhất.',1],['Con mèo biết bay như chim.',2],['Một tuần có 9 ngày.',2],['Con voi chui lọt qua lỗ kim.',2],['Mặt trời mọc vào lúc nửa đêm.',2]];
-function g_probSt(){const s=pick(PROB_ST);return Q_choice({prompt:`Sự việc sau là <b>chắc chắn</b>, <b>có thể</b> hay <b>không thể</b> xảy ra?<br>“${s[0]}”`,options:PROB,answer:s[1],explain:s[1]===0?'Sự việc này luôn luôn xảy ra nên là chắc chắn.':s[1]===1?'Sự việc này lúc xảy ra, lúc không, nên là có thể.':'Sự việc này không bao giờ xảy ra nên là không thể.',key:'st'+s[0]});}
-function g_probSort(){const its=[pick(PROB_ST.filter(s=>s[1]===0)),pick(PROB_ST.filter(s=>s[1]===1)),pick(PROB_ST.filter(s=>s[1]===2))];
-  return Q_sort({prompt:'Xếp mỗi sự việc vào đúng nhóm:',bins:['Chắc chắn','Có thể','Không thể'],items:its.map(s=>[s[0],s[1]]),explain:its.map(s=>`“${s[0]}” → ${PROB[s[1]]}`).join('<br>'),key:'ps'+its.map(s=>s[0]).join()});}
 
 /* ================= TIẾNG VIỆT ================= */
 /* Tên chữ cái theo bảng trong SGK Tiếng Việt 2, tập một (Bài 2, 4, 6) */
 const ALPHA=[['a','a'],['ă','á'],['â','ớ'],['b','bê'],['c','xê'],['d','dê'],['đ','đê'],['e','e'],['ê','ê'],['g','giê'],['h','hát'],['i','i'],['k','ca'],['l','e-lờ'],['m','em-mờ'],['n','en-nờ'],['o','o'],['ô','ô'],['ơ','ơ'],['p','pê'],['q','quy'],['r','e-rờ'],['s','ét-sì'],['t','tê'],['u','u'],['ư','ư'],['v','vê'],['x','ích-xì'],['y','i dài']];
 const AL=ALPHA.map(x=>x[0]);
-function g_alName(maxI){const pool=ALPHA.slice(0,maxI+1).filter(x=>x[0]!==x[1]);const L=pick(pool);const wrong=sample(ALPHA.filter(x=>x[0]!==x[1]&&x[0]!==L[0]).map(x=>x[1]),3);
-  return Q_choice({prompt:`Chữ cái <span class="big">${L[0]}</span> có tên là gì?`,correct:L[1],wrong,explain:`Chữ cái “${L[0]}” có tên là “${L[1]}”.`,key:'an'+L[0],speak:'Chữ cái trên bảng có tên là gì?'});}
-function g_alLetter(maxI){const pool=ALPHA.slice(0,maxI+1).filter(x=>x[0]!==x[1]);const L=pick(pool);const wrong=sample(ALPHA.filter(x=>x[0]!==L[0]).map(x=>x[0]),3);
-  return Q_choice({prompt:`Chữ cái nào có tên là <b>“${L[1]}”</b>?`,correct:L[0],wrong,layout:'sym',explain:`Chữ “${L[0]}” có tên là “${L[1]}”.`,key:'al'+L[0]});}
-function g_alMatch(maxI){const pool=sample(ALPHA.slice(0,maxI+1).filter(x=>x[0]!==x[1]),4);
-  return Q_match({prompt:'Nối mỗi chữ cái với tên của nó:',pairs:pool.map(p=>[p[0],p[1]]),explain:pool.map(p=>`${p[0]} – ${p[1]}`).join(' · '),key:'am'+pool.map(p=>p[0]).join('')});}
-function g_alNext(maxI){const after=Math.random()<0.5;const i=after?rnd(0,Math.min(maxI,AL.length-2)):rnd(1,Math.min(maxI,AL.length-1));const ans=AL[after?i+1:i-1];
-  const near=uniq([AL[i+2],AL[i-2],AL[after?i-1:i+1],AL[i+3]].filter(x=>x&&x!==ans&&x!==AL[i]));
-  return Q_choice({prompt:`Trong bảng chữ cái, chữ nào đứng ngay <b>${after?'sau':'trước'}</b> chữ <span class="big">${AL[i]}</span>?`,correct:ans,wrong:near,layout:'sym',explain:`Thứ tự: … ${AL.slice(Math.max(0,i-2),i+3).join(', ')} … Chữ đứng ngay ${after?'sau':'trước'} “${AL[i]}” là “${ans}”.`,key:'nx'+after+i,speak:`Chữ nào đứng ngay ${after?'sau':'trước'} chữ này?`});}
-function g_alOrder(maxI){let idx;do{idx=uniq(Array.from({length:4},()=>rnd(0,maxI)));}while(idx.length<4);const s=idx.slice().sort((a,b)=>a-b).map(i=>AL[i]);
-  return Q_order({prompt:'Xếp các chữ cái theo đúng thứ tự trong bảng chữ cái:',tokens:idx.map(i=>AL[i]),accepts:[s],finish:a=>a.join(', '),explain:`Thứ tự đúng: ${s.join(', ')}.`,key:'ao'+s.join(''),big:true});}
 const KIDS=['An','Bình','Cúc','Dung','Đạt','Giang','Hải','Khánh','Lan','Minh','Nga','Oanh','Phúc','Quỳnh','Sơn','Tâm','Uyên','Vy','Xuân','Yến'];
-const initIdx=n=>AL.indexOf(n.charAt(0).toLowerCase());
-function g_alNames(){const ns=Math.random()<0.4?shuffle(['Dung','Đạt',...sample(KIDS.filter(x=>x!=='Dung'&&x!=='Đạt'),2)]):sample(KIDS,4);const s=ns.slice().sort((a,b)=>initIdx(a)-initIdx(b));
-  return Q_order({prompt:'Xếp tên các bạn theo thứ tự trong bảng chữ cái:',tokens:ns,accepts:[s],finish:a=>a.join(', '),explain:`Dựa vào chữ cái đầu của tên: ${s.map(n=>n.charAt(0)).join(' → ')}.`,key:'kn'+s.join('')});}
-function g_hoa(letters){const extra=sample(AL.filter(l=>!letters.includes(l)),Math.max(0,4-letters.length));const ls=shuffle([...letters,...extra]).slice(0,4);
-  return Q_match({prompt:'Nối chữ thường với chữ hoa tương ứng:',pairs:ls.map(l=>[l,l.toUpperCase()]),explain:ls.map(l=>`${l} – ${l.toUpperCase()}`).join(' · '),key:'ho'+ls.join(''),big:true});}
 
 /* --- chính tả --- */
 const CK=[['con _iến','k'],['thước _ẻ','k'],['_ể chuyện','k'],['cái _éo','k'],['que _em','k'],['_im khâu','k'],['đeo _ính','k'],['_on cá','c'],['cái _ốc','c'],['_ây bàng','c'],['_ủ khoai','c'],['_ửa sổ','c'],['_ặp sách','c'],['_ò con','c']];
@@ -1391,94 +947,16 @@ function g_ckRule(){const r=pick([['k','c'],['gh','g'],['ngh','ng']]);
   return Q_choice({prompt:`Chữ <b>${r[0]}</b> được viết trước những chữ cái nào?`,correct:'i, e, ê',wrong:['a, o, u','ô, ơ, ư','a, ă, â'],explain:`Viết ${r[0]} trước i, e, ê; viết ${r[1]} trước các chữ cái còn lại.`,key:'rl'+r[0]});}
 
 /* --- viết hoa --- */
-const PEOPLE=['Trần Quốc Toản','Nguyễn Thị Mai','Lê Văn Hùng','Phạm Minh Châu','Hoàng Gia Bảo','Vũ Thu Hà','Đỗ Ngọc Lan'];
-const PLACES=['Hà Nội','Đà Nẵng','Hải Phòng','Cần Thơ','Quảng Ninh','Nha Trang','Phú Quốc','Hồ Gươm','Lạng Sơn','Điện Biên'];
-function capVariants(s){const p=s.split(' ');const out=new Set();out.add(s.toLowerCase());for(let i=0;i<p.length;i++){const q=p.slice();q[i]=q[i].toLowerCase();out.add(q.join(' '));}if(p.length>2)out.add(p.map((w,i)=>i===0?w:w.toLowerCase()).join(' '));out.delete(s);return [...out];}
-function g_capsName(){const s=pick(PEOPLE);return Q_choice({prompt:'Tên người nào viết <b>đúng</b>?',correct:s,wrong:shuffle(capVariants(s)),explain:`Viết hoa chữ cái đầu của mỗi tiếng trong tên người: “${s}”.`,key:'nm'+s});}
-function g_capsPlace(){const s=pick(PLACES);return Q_choice({prompt:'Tên địa lí nào viết <b>đúng</b>?',correct:s,wrong:shuffle(capVariants(s)),explain:`Viết hoa chữ cái đầu của mỗi tiếng trong tên địa lí Việt Nam: “${s}”.`,key:'pl'+s});}
-function g_capsSent(){const nm=pick(['Lan','Minh','Hà','Nam','Thảo','Quân']);const pl=pick(PLACES.filter(x=>x!=='Hồ Gươm'));const T=pick([[`Bạn ${nm} quê ở ${pl}.`,`bạn ${nm} quê ở ${pl}.`,`Bạn ${nm.toLowerCase()} quê ở ${pl}.`,`Bạn ${nm} quê ở ${pl.toLowerCase()}.`],[`Hè này, ${nm} được về ${pl} thăm ông bà.`,`hè này, ${nm} được về ${pl} thăm ông bà.`,`Hè này, ${nm.toLowerCase()} được về ${pl} thăm ông bà.`,`Hè này, ${nm} được về ${pl.toLowerCase()} thăm ông bà.`]]);
-  return Q_choice({prompt:'Câu nào viết hoa <b>đúng</b>?',correct:T[0],wrong:T.slice(1),explain:`Viết hoa chữ cái đầu câu, tên người (${nm}) và tên địa lí (${pl}).`,key:'cs'+T[0]});}
-function g_capsTap(){const pp=pick(PEOPLE),pl=pick(PLACES.filter(x=>x!=='Hồ Gươm'));const ns=pp.split(' '),ps=pl.split(' ');
-  const toks=['bạn',...ns.map(x=>x.toLowerCase()),'sống','ở',...ps.map(x=>x.toLowerCase())];
-  const correct=[0,...ns.map((_,i)=>1+i),...ps.map((_,i)=>ns.length+3+i)];
-  return {type:'multi',inline:true,prompt:'Chạm vào các chữ cần <b>viết hoa</b> trong câu:',options:toks,correct,explain:`Viết đúng: “Bạn ${pp} sống ở ${pl}.” Viết hoa chữ đầu câu, tên người và tên địa lí.`,key:'ct'+pp+pl};}
 
 /* --- từ loại --- */
 const SV=['cái bàn','cái ghế','quyển vở','cây bút','cô giáo','học sinh','con mèo','con chó','cây bàng','bông hoa','mặt trời','dòng sông','ngôi nhà','quả cam','xe đạp','bác sĩ','cặp sách','đám mây','con đường','lá cờ'];
 const HD=['chạy','nhảy dây','đọc sách','viết bài','hát','múa','quét nhà','tưới cây','đá bóng','bơi','vẽ tranh','nấu cơm','rửa bát','gấp quần áo','nhặt rau','bay lượn','trồng cây','tập thể dục','kể chuyện','học bài'];
 const DD=['đỏ thắm','xanh biếc','cao','thấp','to lớn','nhỏ xíu','xinh đẹp','chăm chỉ','ngoan ngoãn','dài','tròn xoe','vàng óng','thơm ngát','ngọt lịm','mềm mại','nhanh nhẹn','hiền lành','sáng sủa','nóng bức','trắng tinh'];
 const CAT={sv:['Từ chỉ sự vật',SV,'chỉ người, con vật, đồ vật, cây cối…','Sự vật'],hd:['Từ chỉ hoạt động',HD,'chỉ việc làm, hoạt động','Hoạt động'],dd:['Từ chỉ đặc điểm',DD,'chỉ màu sắc, hình dáng, tính nết…','Đặc điểm']};
-function g_wordSort(cats){const per=cats.length===3?2:3;const items=[];cats.forEach((c,ci)=>sample(CAT[c][1],per).forEach(w=>items.push([w,ci])));
-  return Q_sort({prompt:'Xếp các từ vào đúng nhóm:',bins:cats.map(c=>CAT[c][3]),items,explain:cats.map((c,ci)=>`<b>${CAT[c][0]}</b>: ${items.filter(i=>i[1]===ci).map(i=>i[0]).join(', ')}`).join('<br>'),key:'ws'+items.map(i=>i[0]).join()});}
-function g_wordFind(cats){const c=pick(cats);const w=pick(CAT[c][1]);const others=['sv','hd','dd'].filter(x=>x!==c);const wrong=[pick(CAT[others[0]][1]),pick(CAT[others[1]][1]),pick(CAT[pick(others)][1])];
-  return Q_choice({prompt:`Từ nào dưới đây là <b>${CAT[c][0].toLowerCase()}</b>?`,correct:w,wrong,explain:`“${w}” là ${CAT[c][0].toLowerCase()} — từ ${CAT[c][2]}.`,key:'wf'+c+w});}
-function g_wordMulti(c){const ws=sample(CAT[c][1],3);const others=['sv','hd','dd'].filter(x=>x!==c);const wrong=[...sample(CAT[others[0]][1],2),...sample(CAT[others[1]][1],1)];
-  return Q_multi({prompt:`Chạm vào <b>tất cả</b> các ${CAT[c][0].toLowerCase()}:`,correct:ws,wrong,explain:`${CAT[c][0]}: ${ws.join(', ')}.`,key:'wm'+c+ws.join()});}
-const TAGGED=[[['Mèo con',''],['chạy','hd'],['rất',''],['nhanh','dd']],[['Bông hoa hồng',''],['nở','hd'],['đỏ thắm','dd']],[['Bạn Minh',''],['đang',''],['đọc','hd'],['truyện','']],[['Bầu trời',''],['hôm nay',''],['xanh ngắt','dd']],[['Chú chim sẻ',''],['nhảy','hd'],['trên',''],['cành cây','']],[['Mẹ',''],['nấu','hd'],['món canh',''],['rất',''],['ngon','dd']],[['Em',''],['tưới','hd'],['những chậu hoa',''],['xinh xắn','dd']],[['Bạn Lan',''],['hát','hd'],['rất',''],['hay','dd']],[['Ông mặt trời',''],['chiếu','hd'],['những tia nắng',''],['ấm áp','dd']],[['Dòng sông',''],['quê em',''],['rất',''],['hiền hòa','dd']],[['Chú gà trống',''],['gáy','hd'],['rất',''],['to','dd']],[['Đàn cá',''],['bơi','hd'],['dưới',''],['hồ nước','']],[['Cô giáo',''],['giảng','hd'],['bài',''],['rất',''],['hay','dd']],[['Bé',''],['ăn','hd'],['quả táo',''],['đỏ','dd']],[['Hoa cúc',''],['vàng tươi','dd'],['trong',''],['nắng sớm','']]];
-function g_wordInSent(cats){const pool=TAGGED.filter(s=>cats.some(c=>s.filter(t=>t[1]===c).length===1));const s=pick(pool);const c=pick(cats.filter(c=>s.filter(t=>t[1]===c).length===1));const ans=s.find(t=>t[1]===c)[0];const sentence=cap(s.map(t=>t[0]).join(' '))+'.';
-  return Q_choice({prompt:`Tìm <b>${CAT[c][0].toLowerCase()}</b> trong câu:<br>“${sentence}”`,options:s.map(t=>t[0]),answer:s.findIndex(t=>t[0]===ans),explain:`Trong câu, “${ans}” là ${CAT[c][0].toLowerCase()}.`,key:'wi'+sentence+c});}
 
 /* --- mở rộng vốn từ theo chủ đề trong SGK --- */
-const MR={
- thethao:['hoạt động thể thao, vui chơi','act',['đá bóng','bơi lội','chạy bộ','nhảy dây','đá cầu','cầu lông','kéo co','trốn tìm','nhảy xa','thả diều']],
- hoctap:['đồ dùng học tập','obj',['bút chì','thước kẻ','cục tẩy','quyển vở','cặp sách','hộp bút','bảng con','bút màu']],
- banbe:['tình cảm bạn bè','feel',['thân thiết','gắn bó','yêu quý','đoàn kết','giúp đỡ','chia sẻ','quan tâm','thương mến']],
- dochoi:['đồ chơi','obj',['búp bê','ô tô đồ chơi','quả bóng','con quay','cái diều','gấu bông','bộ xếp hình','chong chóng','đèn ông sao']],
- giadinh:['người trong gia đình','people',['ông nội','bà ngoại','bố','mẹ','anh trai','chị gái','em bé','cô','chú']],
- tinhcam:['tình cảm gia đình','feel',['yêu thương','kính trọng','chăm sóc','nhường nhịn','hiếu thảo','thương yêu','lễ phép','quan tâm']],
- mua:['các mùa trong năm','nature',['mùa xuân','mùa hạ','mùa thu','mùa đông']],
- tet:['ngày Tết','tet',['bánh chưng','hoa đào','hoa mai','câu đối','lì xì','mứt Tết','chúc Tết','pháo hoa']],
- caycoi:['cây cối','plant',['cây bàng','cây phượng','cây tre','cây lúa','cây cam','cây bưởi','hoa hồng','hoa cúc']],
- chamcay:['việc chăm sóc cây','act',['tưới nước','bắt sâu','nhổ cỏ','bón phân','tỉa lá','vun gốc']],
- thiennhien:['thiên nhiên','nature',['bầu trời','mặt trời','dòng sông','ngọn núi','biển cả','cánh đồng','khu rừng','đám mây']],
- muongthu:['muông thú','animal',['con hổ','sư tử','con voi','con gấu','con khỉ','con hươu','ngựa vằn','con báo','con sóc']],
- vatnuoi:['vật nuôi','animal',['con chó','con mèo','con gà','con vịt','con lợn','con trâu','con bò','con ngỗng','con thỏ']],
- vatnho:['loài vật nhỏ bé','animal',['con kiến','con ong','con bướm','chuồn chuồn','dế mèn','cánh cam','ốc sên','châu chấu','bọ rùa']],
- bien:['loài vật dưới biển','animal',['cá heo','sao biển','con cua','con tôm','con mực','con sứa','cá voi','rùa biển']],
- giaotiep:['phương tiện giao tiếp, kết nối','obj',['điện thoại','lá thư','máy tính','ti vi','bưu thiếp','tin nhắn','in-tơ-nét']],
- nghe:['nghề nghiệp','people',['bác sĩ','giáo viên','nông dân','công nhân','bộ đội','đầu bếp','thợ may','phi công','lính cứu hỏa']],
- bacho:['tình cảm của thiếu nhi với Bác Hồ','feel',['kính yêu','biết ơn','nhớ ơn','kính trọng']],
- sanpham:['sản phẩm truyền thống của đất nước','obj',['nón lá','áo dài','tranh Đông Hồ','gốm Bát Tràng','lụa Vạn Phúc','chiếu cói']],
- tre:['đồ vật làm từ tre','obj',['rổ tre','rá tre','đũa tre','chõng tre','chổi tre','nong tre']]};
-function farWords(theme,n){const fam=MR[theme][1];const pool=Object.keys(MR).filter(k=>MR[k][1]!==fam&&!(fam==='obj'&&k==='tet')&&!(fam==='tet'&&MR[k][1]==='obj')).flatMap(k=>MR[k][2]);return sample(uniq(pool.filter(w=>!MR[theme][2].includes(w))),n);}
-function g_mrMulti(theme){const ws=sample(MR[theme][2],Math.min(3,MR[theme][2].length));const wrong=farWords(theme,3);
-  return Q_multi({prompt:`Chạm vào <b>tất cả</b> các từ ngữ nói về <b>${MR[theme][0]}</b>:`,correct:ws,wrong,explain:`Từ ngữ nói về ${MR[theme][0]}: ${ws.join(', ')}.`,key:'mr'+theme+ws.join()});}
-function g_mrOdd(theme){const three=sample(MR[theme][2],3);const odd=farWords(theme,1)[0];
-  return Q_choice({prompt:'Từ nào <b>không cùng nhóm</b> với các từ còn lại?',options:shuffle([...three,odd]),answer:-1,correctText:odd,explain:`${three.map(x=>'“'+x+'”').join(', ')} đều nói về ${MR[theme][0]}; “${odd}” thì không.`,key:'od'+theme+three.join()+odd});}
-function g_mrSort(a,b){const items=[...sample(MR[a][2],3).map(w=>[w,0]),...sample(MR[b][2],3).map(w=>[w,1])];
-  return Q_sort({prompt:'Xếp các từ ngữ vào đúng nhóm:',bins:[cap(MR[a][0]),cap(MR[b][0])],items,explain:`${cap(MR[a][0])}: ${items.filter(i=>!i[1]).map(i=>i[0]).join(', ')}.<br>${cap(MR[b][0])}: ${items.filter(i=>i[1]).map(i=>i[0]).join(', ')}.`,key:'mrs'+items.map(i=>i[0]).join()});}
-const NGHE_VIEC=[['bác sĩ','khám bệnh'],['giáo viên','dạy học'],['nông dân','trồng lúa'],['đầu bếp','nấu ăn'],['thợ may','may quần áo'],['lính cứu hỏa','chữa cháy'],['phi công','lái máy bay']];
-function g_ngheMatch(){const ps=sample(NGHE_VIEC,4);return Q_match({prompt:'Nối mỗi nghề với công việc phù hợp:',pairs:ps,explain:ps.map(p=>`${cap(p[0])}: ${p[1]}`).join('<br>'),key:'nv'+ps.map(p=>p[0]).join()});}
-function g_muaMatch(){const ps=[['mùa xuân','ấm áp'],['mùa hạ','nóng bức'],['mùa thu','mát mẻ'],['mùa đông','lạnh giá']];return Q_match({prompt:'Nối mỗi mùa với thời tiết của mùa đó:',pairs:ps,explain:'Mùa xuân ấm áp, mùa hạ nóng bức, mùa thu mát mẻ, mùa đông lạnh giá.',key:'mu'+Math.random().toFixed(3)});}
-const MT_GOOD=['trồng cây xanh','nhặt rác bỏ vào thùng','tắt đèn khi ra khỏi phòng','tiết kiệm nước','phân loại rác'];
-const MT_BAD=['vứt rác bừa bãi','bẻ cành cây','để nước chảy lãng phí','giẫm lên bồn hoa','xả rác xuống ao hồ'];
-function g_moiTruong(){const items=[...sample(MT_GOOD,3).map(w=>[w,0]),...sample(MT_BAD,3).map(w=>[w,1])];
-  return Q_sort({prompt:'Việc nào nên làm, việc nào không nên làm để bảo vệ môi trường?',bins:['Nên làm','Không nên làm'],items,explain:`Nên làm: ${items.filter(i=>!i[1]).map(i=>i[0]).join(', ')}.`,key:'mt'+items.map(i=>i[0]).join()});}
 
 /* --- câu --- */
-const SENT=[['Em','là học sinh lớp Hai','gt'],['Bố em','là bác sĩ','gt'],['Mai','là bạn thân của em','gt'],['Hà Nội','là thủ đô của nước ta','gt'],['Con trâu','là bạn của nhà nông','gt'],['Bạn Nam','là lớp trưởng lớp em','gt'],['Cô Lan','là cô giáo chủ nhiệm lớp em','gt'],
- ['Các bạn','đang chơi nhảy dây','hd'],['Mẹ','tưới rau ngoài vườn','hd'],['Em','quét nhà giúp mẹ','hd'],['Ông','đọc báo bên cửa sổ','hd'],['Chú gà trống','gáy vang','hd'],['Đàn cá','bơi lội trong hồ','hd'],['Bà','kể chuyện cổ tích cho em nghe','hd'],
- ['Mái tóc của bà','bạc trắng','dd'],['Bầu trời hôm nay','trong xanh','dd'],['Hoa cúc','vàng rực','dd'],['Dòng sông quê em','hiền hòa','dd'],['Bạn Hùng','rất khỏe','dd'],['Chiếc áo mới của em','rất đẹp','dd'],['Chú mèo con','lông trắng muốt','dd'],['Mẹ em','là cô giáo','gt'],['Đây','là quyển vở của em','gt'],['Chú Hùng','là bộ đội','gt'],['Bố','sửa xe đạp cho em','hd'],['Các bạn nữ','nhảy dây ngoài sân','hd'],['Chú mèo','đuổi theo quả bóng','hd'],['Cô giáo','giảng bài','hd'],['Quả cam','chín vàng','dd'],['Bé Na','rất xinh','dd'],['Con đường làng','rộng và sạch','dd'],['Nước hồ','trong veo','dd']];
-const STYPE={gt:['Câu giới thiệu','Là gì?'],hd:['Câu nêu hoạt động','Làm gì?'],dd:['Câu nêu đặc điểm','Thế nào?']};
-function g_sentWhich(type,types){const tps=types||['gt','hd','dd'];const right=pick(SENT.filter(s=>s[2]===type));const others=tps.filter(t=>t!==type);const wrong=others.length?others.flatMap(t=>sample(SENT.filter(s=>s[2]===t),others.length===1?2:1)):sample(SENT.filter(s=>s[2]!==type),2);
-  return Q_choice({prompt:`Câu nào là <b>${STYPE[type][0].toLowerCase()}</b>?`,correct:`${right[0]} ${right[1]}.`,wrong:wrong.map(s=>`${s[0]} ${s[1]}.`),explain:`“${right[0]} ${right[1]}.” — bộ phận “${right[1]}” trả lời câu hỏi “${STYPE[type][1]}”.`,key:'sw'+type+right[0]+right[1]});}
-function g_sentType(){const s=pick(SENT);return Q_choice({prompt:`Câu <b>“${s[0]} ${s[1]}.”</b> là kiểu câu gì?`,options:['Câu giới thiệu','Câu nêu hoạt động','Câu nêu đặc điểm'],answer:['gt','hd','dd'].indexOf(s[2]),explain:`Bộ phận “${s[1]}” trả lời câu hỏi “${STYPE[s[2]][1]}”, nên đây là ${STYPE[s[2]][0].toLowerCase()}.`,key:'ty'+s[0]+s[1]});}
-function g_sentPart(types){const s=pick(SENT.filter(x=>(types||['gt','hd','dd']).includes(x[2])));const opts=['Là gì?','Làm gì?','Thế nào?'];
-  return Q_choice({prompt:`Bộ phận in đậm trả lời cho câu hỏi nào?<br>“${s[0]} <b><u>${s[1]}</u></b>.”`,options:opts,answer:['gt','hd','dd'].indexOf(s[2]),explain:`“${s[1]}” trả lời câu hỏi “${STYPE[s[2]][1]}”.`,key:'pt'+s[0]+s[1]});}
-function g_sentSort(){const items=['gt','hd','dd'].map((t,i)=>{const s=pick(SENT.filter(x=>x[2]===t));return [`${s[0]} ${s[1]}.`,i];});
-  return Q_sort({prompt:'Xếp mỗi câu vào đúng kiểu câu:',bins:['Câu giới thiệu','Câu nêu hoạt động','Câu nêu đặc điểm'],items,explain:items.map(i=>`“${i[0]}” → ${['câu giới thiệu','câu nêu hoạt động','câu nêu đặc điểm'][i[1]]}`).join('<br>'),key:'sso'+items.map(i=>i[0]).join()});}
-const ENDS=[['Sáng nay, em dậy sớm tập thể dục','.'],['Mẹ em là y tá','.'],['Mùa thu, lá vàng rơi đầy ngõ','.'],['Em rất thích đọc truyện tranh','.'],['Cả lớp em đi tham quan vườn bách thảo','.'],['Bạn tên là gì','?'],['Nhà bạn ở đâu','?'],['Hôm nay là thứ mấy','?'],['Vì sao bạn đến lớp muộn','?'],['Bạn có thích vẽ tranh không','?'],['Ôi, bông hoa đẹp quá','!'],['Chà, con diều bay cao quá','!'],['A, mẹ về rồi','!'],['Hoan hô, đội mình thắng rồi','!'],['Ồ, cầu vồng kìa','!'],['Mẹ đưa em đến trường','.'],['Đàn gà con theo mẹ đi kiếm mồi','.'],['Chiều nay, lớp em học vẽ','.'],['Ai đang hát ngoài sân','?'],['Bạn đã làm xong bài tập chưa','?'],['Con mèo nhà bạn màu gì','?'],['Ôi, chú mèo con đáng yêu quá','!'],['Chà, chiếc bánh ngon quá','!'],['Ôi, trời mưa to quá','!']];
-const MARKNM={'.':'Dấu chấm (.)','?':'Dấu chấm hỏi (?)','!':'Dấu chấm than (!)'};
-function g_end(marks){const s=pick(ENDS.filter(e=>marks.includes(e[1])));const opts=marks.map(m=>MARKNM[m]);
-  return Q_choice({prompt:`Chọn dấu câu thích hợp cuối câu:<br>“${s[0]}${BLE}”`,options:opts,answer:marks.indexOf(s[1]),explain:s[1]==='.'?'Câu kể, giới thiệu, nêu hoạt động, nêu đặc điểm kết thúc bằng dấu chấm.':s[1]==='?'?'Câu dùng để hỏi kết thúc bằng dấu chấm hỏi.':'Câu bộc lộ cảm xúc (vui mừng, ngạc nhiên…) kết thúc bằng dấu chấm than.',key:'en'+s[0],speak:`Chọn dấu câu cuối câu: ${s[0]}`});}
-function g_endSort(marks){const items=marks.map((m,i)=>[pick(ENDS.filter(e=>e[1]===m))[0]+' …',i]);
-  return Q_sort({prompt:'Mỗi câu cần dấu gì ở cuối? Xếp vào đúng nhóm:',bins:marks.map(m=>MARKNM[m]),items,explain:items.map(i=>`${i[0].replace(' …','')}${marks[i[1]]}`).join('<br>'),key:'es'+items.map(i=>i[0]).join()});}
-const COMMA_G=[[['Trong vườn có','hoa hồng','hoa cúc','và','hoa lan'],[1]],[['Bút chì','thước kẻ','cục tẩy','là đồ dùng học tập của em'],[0,1]],[['Mẹ mua','cam','xoài','và','chuối'],[1]],[['Các bạn','nhảy dây','đá cầu','chơi bi'],[1,2]],[['Em thích','màu đỏ','màu vàng','và','màu xanh'],[1]],[['Lớp em có','bạn An','bạn Bình','và','bạn Chi'],[1]],[['Ông','bà','bố','mẹ đều rất yêu em'],[0,1,2]],[['Trên bàn có','sách','vở','bút','và','thước kẻ'],[1,2]],[['Chú mèo nhà em','lông trắng','mắt xanh','đuôi dài'],[1,2]],[['Bé','đánh răng','rửa mặt','rồi ăn sáng'],[1]],[['Mẹ mua','bút chì','cục tẩy','và','thước kẻ cho em'],[1]],[['Vườn nhà em có','cây cam','cây bưởi','cây ổi'],[1,2]],[['Bạn Hoa','bạn Lan','bạn Mai đều thích vẽ'],[0,1]],[['Em quét nhà','rửa bát','tưới cây giúp mẹ'],[0,1]],[['Hoa hồng','hoa cúc','hoa lan đều nở rộ'],[0,1]]];
-function g_comma(){const c=pick(COMMA_G);const txt=c[0].map((t,i)=>t+(c[1].includes(i)?',':'')).join(' ')+'.';
-  return Q_gaps({prompt:'Chạm vào chỗ cần đặt <b>dấu phẩy</b>:',tokens:c[0],commas:c[1],explain:`Viết đúng: “${txt}” Dấu phẩy ngăn cách các từ cùng chỉ sự vật, hoạt động hoặc đặc điểm.`,key:'cg'+c[0].join()});}
-const ORD=[[['em','là','học sinh','lớp 2'],[['em','là','học sinh','lớp 2']]],[['ông','em','đang','đọc báo'],[['ông','em','đang','đọc báo']]],[['các bạn','chơi','đá cầu','trên sân trường'],[['các bạn','chơi','đá cầu','trên sân trường'],['trên sân trường','các bạn','chơi','đá cầu']]],[['con mèo','nhà em','rất','lười'],[['con mèo','nhà em','rất','lười']]],[['mùa xuân','hoa đào','nở','rực rỡ'],[['mùa xuân','hoa đào','nở','rực rỡ'],['hoa đào','nở','rực rỡ','mùa xuân']]],[['bố','dạy','em','đi xe đạp'],[['bố','dạy','em','đi xe đạp']]],[['chim','hót','líu lo','trên cành cây'],[['chim','hót','líu lo','trên cành cây'],['trên cành cây','chim','hót','líu lo']]],[['Hà Nội','là','thủ đô','của nước ta'],[['Hà Nội','là','thủ đô','của nước ta']]],[['bà','kể chuyện','cho em','nghe'],[['bà','kể chuyện','cho em','nghe']]],[['em','giúp','mẹ','quét nhà'],[['em','giúp','mẹ','quét nhà']]],[['bầu trời','hôm nay','rất','trong xanh'],[['bầu trời','hôm nay','rất','trong xanh'],['hôm nay','bầu trời','rất','trong xanh']]],[['mẹ','đang','nấu cơm','trong bếp'],[['mẹ','đang','nấu cơm','trong bếp'],['trong bếp','mẹ','đang','nấu cơm']]],[['bạn Lan','là','học sinh','chăm chỉ'],[['bạn Lan','là','học sinh','chăm chỉ']]],[['những bông hoa','trong vườn','nở','rực rỡ'],[['những bông hoa','trong vườn','nở','rực rỡ'],['trong vườn','những bông hoa','nở','rực rỡ']]],[['chú chó','vẫy đuôi','mừng','em về'],[['chú chó','vẫy đuôi','mừng','em về']]],[['cô giáo','dạy','chúng em','hát'],[['cô giáo','dạy','chúng em','hát']]]];
-const toSentence=a=>cap(a.join(' '))+'.';
-function g_order(){const s=pick(ORD);return Q_order({prompt:'Sắp xếp các từ ngữ thành câu đúng:',tokens:s[0],accepts:s[1],finish:toSentence,explain:`Câu đúng: “${toSentence(s[1][0])}”`+(s[1].length>1?` (hoặc “${toSentence(s[1][1])}”)`:''),key:'or'+s[0].join()});}
 
 /* ================= BÀI ĐỌC (ứng dụng tự viết, theo chủ điểm của SGK) ================= */
 const STORIES={
@@ -2015,7 +1493,7 @@ function applySnap(snap,live){const cached=!!(snap.metadata&&snap.metadata.fromC
   if(!sync.busy&&!cached&&sync.state!=='ok')setSync(hasPending()?'syncing':'ok');else renderSyncChip();
   if(sig()!==before)softRender();
   if(hasPending())scheduleFlush(first?400:1200);}
-function softRender(){if(['home','toan','chapter','tv','parent','tsetup','tresult','speed','mul','mtable'].includes(view.name)&&!modal){const a=document.activeElement;if(a&&a.tagName==='INPUT')return renderSyncChip();const y=window.scrollY;render();window.scrollTo({top:y});}else renderSyncChip();}
+function softRender(){if(['home','toan','chapter','tv','parent','tsetup','tresult','speed','mul','mtable'].includes(view.name)&&!modal){const a=document.activeElement;if(a&&a.tagName==='INPUT')return renderSyncChip();const y=window.scrollY,op=dOpen();render();dOpen(op);window.scrollTo({top:y});}else renderSyncChip();}
 /* về trang chính: gửi nốt các lượt vừa làm lên kho rồi mới chuyển trang (để nhiệm vụ, điểm tuần ghi nhận ngay) */
 window.__beforeHome=()=>{if(!sync.ref||(!hasPending()&&!sync.busy))return Promise.resolve();clearTimeout(sync.timer);
   return new Promise(r=>{const t0=Date.now();(function w(){if(!sync.busy&&hasPending())flush();if((!hasPending()&&!sync.busy)||Date.now()-t0>2500)r();else setTimeout(w,120)})()})};
@@ -2073,7 +1551,6 @@ const stat=id=>P.topics[id]||{plays:0,best:0,correct:0,total:0};
 const starRow=n=>[0,1,2].map(i=>starSVG(i<n)).join('');
 const SCHOOL_START=new Date(2026,8,7);
 function schoolWeek(){const w=Math.floor((Date.now()-SCHOOL_START.getTime())/(7*864e5))+1;return w>=1&&w<=35?w:null;}
-function currentHK(){const w=schoolWeek();return w&&w>=19?2:1;}
 function allToanLessons(){return CHAPTERS.flatMap(c=>c.lessons);}
 function allWeeks(){return UNITS.filter(u=>!u.review).flatMap(u=>u.weeks);}
 
@@ -2083,7 +1560,9 @@ function render(){
   renderModal();
 }
 function go(v){view=v;render();window.scrollTo({top:0});}
-if(window.BANK)BANK.onChange(()=>{if(view&&['home'].includes(view.name)&&!modal)render();});
+/* 12/12/2026 rà soát: máy khác gửi dữ liệu là màn vẽ lại, mục "Tiến độ" đang mở tự đóng, trang ngắn đi và giật lên. Nay giữ mục đang mở và chỗ đang xem. */
+function dOpen(op){const ds=[...document.querySelectorAll('details')];if(!op)return ds.map(d=>d.open);if(op.length===ds.length)ds.forEach((d,i)=>{if(op[i])d.open=true});}
+if(window.BANK)BANK.onChange(()=>{if(view&&['home'].includes(view.name)&&!modal){const y=window.scrollY,op=dOpen();render();dOpen(op);window.scrollTo({top:y});}});
 /* ================= BÀI GIẢNG (soạn sẵn) ================= */
 const KID2=(window.PORTAL&&PORTAL.kid)||'bi';
 const KIDNAME=(window.BANK&&BANK.kid&&BANK.kid(KID2)&&BANK.kid(KID2).name)||'bạn nhỏ';
@@ -2207,7 +1686,6 @@ function renderHome(){
   <footer class="foot"><p>Bài học xếp theo mục lục SGK <i>Toán 5</i> và <i>Tiếng Việt 5</i> (bộ Kết nối tri thức với cuộc sống). Câu hỏi và bài đọc do ứng dụng soạn mới, không chép từ sách.</p><button class="btn" data-act="parent">Góc phụ huynh</button></footer>`;
 }
 /* --- Toán --- */
-function hkTabs(hk){return `<div class="tabs" role="group" aria-label="Chọn tập"><button data-act="hk" data-hk="1" aria-pressed="${hk===1}">Tập một</button><button data-act="hk" data-hk="2" aria-pressed="${hk===2}">Tập hai</button></div>`;}
 function renderToan(){const pi=uiPer.toan??nextPer('toan')??curPerIdx();$app.className='app s-toan';
   const tiles=CHAPTERS.filter(c=>PERIODS[pi].toan.includes(c.no)).map(c=>{const got=c.lessons.reduce((a,l)=>a+stat(l.id).best,0),max=c.lessons.length*3;
     return `<button class="tile${c.review?' review-tile':''}" style="${cv(c.col)}" data-act="chapter" data-c="${c.no}"><div class="tile-top"><div class="ic">${icon(c.icon)}</div><span class="kicker">Chủ đề ${c.no}</span></div><div class="tile-title">${esc(c.title)}</div><div class="tile-sub">${c.lessons.length} bài · Bài ${c.lessons[0].b}–${c.lessons[c.lessons.length-1].b}</div><div class="tstars">${starSVG(got>0)}<span class="n">${got}/${max} sao</span></div></button>`;}).join('');
@@ -2519,7 +1997,6 @@ const NC_LV=[
  {id:'T9',name:'Nhân hai số có hai chữ số',ex:`13 ${TIMES} 14 · 15² = 225`,note:'Từ 11 đến 25, bình phương 11–20',target:6,col:'blue',gen:()=>{if(Math.random()<0.35){const a=rnd(11,20);return {...mkFact(a,a,'x'),fm:'sq'};}const a=rnd(11,25),b=rnd(11,19);return {...mkFact(a,b,'x'),fm:'x2'};}}];
 const ncCfg={level:null,mode:'c60'};
 const ncLv=id=>NC_LV.find(L=>L.id===id);
-const ncTarget=L=>L.target;
 const ncPassed=L=>(bestFor('nc',L.id,'c60')||0)>=L.target;
 function ncCurrent(){return NC_LV.find(L=>!ncPassed(L))||NC_LV[NC_LV.length-1];}
 function ncSpeed(cfg){/* tốc độ (giây mỗi câu) các buổi làm từ 10 câu, đúng từ 80% */

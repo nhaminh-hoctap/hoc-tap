@@ -1137,20 +1137,6 @@ function practicePick(kd,ws){
     if(p&&p.s)sc+=Math.min(2,(p.w/p.s)*3);
     return [sc,w]}).sort((a,b)=>b[0]-a[0]).slice(0,PRACTICE_N).map(x=>x[1]);
 }
-function practiceOutlook(kd,ws){const srs=srsOf(kd),t=today();let up=0,near=0;
-  for(const w of ws){const s=srs[w.n];if(canLevel(s,t)){up++;if(s&&s.b===2&&!s.rq)near++}}return {up:Math.min(up,PRACTICE_N),near:Math.min(near,PRACTICE_N)}}
-function practicePriority(kd,ws){
-  const ps=pstatOf(kd),srs=srsOf(kd),sp=lstatOf(kd);
-  return ws.map(w=>{const p=ps[w.n],s=srs[w.n],k=sp[w.n];
-    let sc=Math.random()*1.5;                       // một chút ngẫu nhiên để bài không lặp lại y hệt
-    if(!p||!p.s) sc+=3;                             // chưa luyện lần nào
-    else{ sc+=Math.min(4.5,(p.w/p.s)*5); sc-=Math.min(p.s,6)*0.15 }  // hay sai; luyện nhiều rồi thì giảm
-    if(s&&(s.l||0)>0) sc+=Math.min(2,s.l*0.7);      // sai trong Ôn tập
-    if(s&&s.b===0) sc+=0.8;                         // đang ở mức nhớ thấp
-    if(s&&s.d<today()&&s.pt!==today()) sc+=4;      // quá hạn ôn mà chưa ôn: luyện đúng sẽ được tính là đã ôn
-    if(k&&(k.lb||0)>(k.lo||0)) sc+=0.5;             // nghe còn hay nhầm
-    return [sc,w]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-}
 function build50(ws,N){N=N||PRACTICE_N;
   if(ws.length>=N) return shuffle(ws.slice(0,N));
   const out=[];while(out.length<N){let r=shuffle(ws);if(out.length&&r.length>1&&r[0]===out[out.length-1]){[r[0],r[1]]=[r[1],r[0]]}out.push(...r)}
@@ -1550,9 +1536,6 @@ $('btnBadge').onclick=openBadges;
 //  Sao bố mẹ thưởng ngoài ứng dụng trước đây (tính theo số từ đã học) không ảnh hưởng: các khối 50 từ được thưởng theo thuộc chắc thật.
 //  Khối nào thuộc chắc đủ thì thưởng khối đó (không cần theo thứ tự), mỗi khối chỉ thưởng một lần.
 const BLOCK_SPLIT={anhphong:400,thanhnghi:600,hung:400,moon:400,bi:400,khoi:400};
-function blockOf(kd,n){const B=BLOCK_SPLIT[kd.id]||0;
-  if(n<=B){const from=Math.floor((n-1)/50)*50+1,to=Math.min(from+49,B);return{from,to,size:to-from+1,stars:STAR.blockLow}}
-  const from=B+Math.floor((n-B-1)/50)*50+1;return{from,to:from+49,size:50,stars:STAR.blockStars}}
 /* (đổi 22/11/2026, bố mẹ chốt) thưởng theo TỔNG số từ thuộc chắc, không cần cùng khối: cứ đủ thêm 50 từ là thưởng một mốc.
    Mốc thứ k (k×50 từ): k×50 ≤ BLOCK_SPLIT → STAR.blockLow sao, sau đó STAR.blockStars sao. Số mốc đã thưởng lưu ở sổ sao (paidM). */
 const mastCount=kd=>Object.values(srsOf(kd)).filter(x=>x&&x.m).length;
@@ -1685,7 +1668,6 @@ async function startLS(){
 }
 $('lsGo').onclick=startLS;
 const LS_PROMPT={lsPick:'👂 Nghe và chọn đúng từ',lsNear:'🎯 Nghe thật kỹ: từ nào đúng?',lsSpell:'✏️ Nghe và chọn cách viết đúng',lsGap:'🧩 Nghe và điền chữ còn thiếu',lsSent:'💬 Nghe câu — câu có từ nào?'};
-const isSpeakT=t=>false; // 06/12/2026: không còn bài nói
 function renderLS(it){
   const w=it.w,young=kid().young,easy=it.e3||young&&(it.ph==='new'||it.ph==='retry');let t=it.t,e=sentOf(w);
   let mis=null,gap=null,chain=null;
@@ -2009,16 +1991,19 @@ async function syncPullNow(){ // bấm nhãn đồng bộ: tải lại toàn b�
 function syncPushAll(){if(!SYNC.db)return;SYNC_KEYS.forEach(k=>SYNC.dirty.add(k));clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncFlush,300)}
 function refreshAfterRemote(){
   try{applyFixes()}catch(e){}
-  if(!$('report').classList.contains('hide')){renderReport();return}
+  if(!$('report').classList.contains('hide')){keepView('report',renderReport);return}
   /* 12/12/2026 sửa: Huy hiệu / Trang trí tên bị giật lên đầu trang khi đang kéo. Máy khác gửi dữ liệu là cả màn vẽ lại, các mục xổ xuống đóng lại, trang ngắn đi.
      Nay chỉ vẽ lại khi huy hiệu, danh hiệu, khung tên thật sự đổi; có vẽ lại thì giữ mục đang mở và chỗ đang xem. */
   if(!$('badges').classList.contains('hide')){if(badgeSig()===BADGE_SIG)return;const y=window.scrollY,op=[...document.querySelectorAll('#badges details')].map(d=>d.open);
     openBadges();document.querySelectorAll('#badges details').forEach((d,i)=>{if(op[i])d.open=true});window.scrollTo(0,y);return}
   // không vẽ lại khi bé đang làm bài; các màn hình tĩnh thì cập nhật ngay
-  if(!$('home').classList.contains('hide'))renderHome();
-  else if(!$('stars').classList.contains('hide')){renderStarTabs();renderStars();renderPresets()}
-  else if(!$('history').classList.contains('hide'))renderHistory();
+  if(!$('home').classList.contains('hide'))keepView('home',renderHome);
+  else if(!$('stars').classList.contains('hide'))keepView('stars',()=>{renderStarTabs();renderStars();renderPresets()});
+  else if(!$('history').classList.contains('hide'))keepView('history',renderHistory);
 }
+/* 12/12/2026 rà soát: máy khác gửi dữ liệu là màn Sao thưởng / Trang chính / Báo cáo vẽ lại, mục đang mở (📋 Sao tự động…) tự đóng, trang giật lên.
+   Nay giữ mục đang mở và chỗ đang xem (như Huy hiệu ở bản 0125). */
+function keepView(id,fn){const el=$(id),y=window.scrollY,k=d=>{const s=d.querySelector('summary');return d.className+'|'+(s?s.textContent.split(/[+\-−]/)[0].trim():'')},op={};el.querySelectorAll('details').forEach(d=>{if(d.open)op[k(d)]=1});fn();el.querySelectorAll('details').forEach(d=>{if(op[k(d)])d.open=true});window.scrollTo(0,y)}
 function removeLocalDoc(id){ // máy khác đã xóa dữ liệu (vd. Xóa dữ liệu học) -> xóa tương ứng trên máy này
   SYNC.known.delete(id);delete SYNC.last[id];
   const dot=id.indexOf('.');const kid=dot>0&&KID_IDS.includes(id.slice(dot+1))?id.slice(dot+1):null;const k=kid?id.slice(0,dot):id;
@@ -2528,7 +2513,6 @@ const XFRAMES=[
   {id:'xqq',g:'Vinh danh tuần',e:'👑',n:'Quán Quân Tuần',d:'Chỉ dành cho bạn hạng 1 đấu trường tuần trước, đeo trong tuần này. Sang tuần mới không còn hạng 1 thì viền tự bỏ, tên về khung cấp cao nhất của con',ok:(c,kd)=>weekChamp(kd)},
   {id:'xgs',g:'Theo mùa',e:'🎄',n:'Giáng Sinh Tuyết Rơi',d:'Mùa Giáng Sinh, từ 15/12 đến 5/1',ok:()=>inSeason('12-15','01-05')},
   {id:'xte',g:'Theo mùa',e:'🧧',n:'Tết Hoa Đào',d:'Mùa Tết, khoảng 25/1 đến 20/2',ok:()=>inSeason('01-25','02-20')}];
-const frameName=f=>typeof f==='string'?((XFRAMES.find(x=>x.id===f)||{}).n||''):FRAMES[f];
 /* 🪙 xu huy chương môn học (bố mẹ chốt 02/12/2026: Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50), chỉ tính huy chương đạt từ ngày bật; thidua.js cộng vào xu */
 function mhXu(c){const g=c.got||{},m0=g._m0||[];if(!g._mh||!window.MONHOC)return 0;return c.B.filter(b=>/^m[tv]_/.test(b.id)&&g[b.id]&&!m0.includes(b.id)).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0)}
 function titleDoc(kd){return store.get('vocab_title_v1',{})[kd.id]||{}}
@@ -2541,8 +2525,6 @@ function titleCalc(kd){
   const c0={E,sp},fx=XFRAMES.filter(x=>{try{return x.ok(c0,kd)}catch(e){return false}}).map(x=>x.id);(doc.fx||[]).forEach(id=>{if(!fx.includes(id)&&XFRAMES.some(x=>x.id===id&&x.keep))fx.push(id)});
   return {B,E,list,got,pts,rank,sp,fx,atLeast};
 }
-function autoBadges(c){return c.list.slice().sort((x,y)=>y.t-x.t||String(c.got[y.id]||'').localeCompare(String(c.got[x.id]||''))).slice(0,3).map(b=>b.id)}
-function shownBadgeIds(c,sel){return Array.isArray(sel.b)?sel.b.filter(id=>c.E[id]).slice(0,3):autoBadges(c)}
 function titleShow(c,doc){
   const sel=doc.sel||{};let T=null;
   if(sel.t&&/^r\d+$/.test(sel.t)){const R=RANKS[+sel.t.slice(1)-1];if(R&&R.r<=c.rank)T=R}

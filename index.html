@@ -251,11 +251,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=127"></script>
-<script src="giongdoc.js?v=127"></script>
-<script src="bank.js?v=127"></script>
-<script src="thidua.js?v=127"></script>
-<script src="monhoc.js?v=127"></script>
+<script src="claude-shim.js?v=128"></script>
+<script src="giongdoc.js?v=128"></script>
+<script src="bank.js?v=128"></script>
+<script src="thidua.js?v=128"></script>
+<script src="monhoc.js?v=128"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -586,7 +586,7 @@ function openKid(id,fromPop){if(!kidOk(id)){askPass(id,fromPop);return}kidTouch(
   document.documentElement.style.setProperty('--kidL',k.light||k.color);
   document.documentElement.style.setProperty('--soft',k.soft);
   show('pKid');try{localStorage.setItem('portal_last_kid',JSON.stringify(id))}catch(e){}
-  renderKid();window.scrollTo(0,0);
+  DOPEN={};renderKid();window.scrollTo(0,0);
 }
 /* 💬 Sân chơi chung trên trang của bé (bản 0072, bố mẹ yêu cầu 25/11): một ô vừa phải luôn hiện
    3 câu trò chuyện mới nhất (mới nhất ở dưới), số bạn đang ở Sân chơi, chấm đỏ tin mới, dòng bản tin mới nhất;
@@ -651,7 +651,13 @@ function petTalk(sw){var T=window.THIDUA,el=$('pPetSay');
   el.className='petsay'+(x?(x.lock?' lock':''):' done')+(sw?' sw':'');
   el.innerHTML='<span class="ps-t"><small>🐾 '+esc(N.name||'Thú cưng')+' nói</small>'+esc(txt)+'</span><span class="ps-go">'+(x?(x.lock?'Xem':'Làm ngay →'):'Chơi với thú')+'</span>'}
 setInterval(function(){if(!CUR||P.app||document.hidden||!$('pPetSay'))return;var k=$('pKid');if(!k||k.classList.contains('hide'))return;PT.i++;petTalk(1)},9000);
-function renderKid(){
+/* 12/12/2026 rà soát: máy khác gửi dữ liệu là trang của bé / Góc bố mẹ vẽ lại, các mục đang mở (thẻ thú, đấu trường tuần, luật đấu trường…)
+   tự đóng lại, trang ngắn đi và giật. Nay nhớ mục nào đang mở, vẽ xong mở lại đúng mục đó (vào lại trang thì bắt đầu gọn như cũ). */
+var DOPEN={};
+function dKey(d){var s=d.querySelector('summary');return (d.className||'')+'|'+(s?s.textContent.replace(/[\d\s.,:\/–+-]+/g,'').slice(0,24):'')}
+function keepOpen(root,fn){if(!root)return fn();root.querySelectorAll('details').forEach(function(d){DOPEN[dKey(d)]=d.open});fn();root.querySelectorAll('details').forEach(function(d){if(DOPEN[dKey(d)]&&!d.open)d.open=true})}
+function renderKid(){keepOpen($('pKid'),renderKid0)}
+function renderKid0(){
   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
   $('pAv').innerHTML=T&&T.pet(CUR)?T.petScene(CUR,150):'<span style="font-size:80px">'+BANK.avOf(k.id)+'</span>';$('pAv').style.cursor='pointer';$('pAv').title='Vào chuồng nuôi thú';$('pAv').onclick=function(){go('thu')};
   $('pHi').innerHTML=BANK.nameplate(CUR,'L');$('pGr').textContent='· '+k.grade;
@@ -763,8 +769,6 @@ function mkMsg(t,bad){var m=$('pParMkMsg');if(!m)return;m.textContent=t;m.classN
 function openHow(fromPop){if(!CUR)return;if(!fromPop)pushNav({p:'how',kid:CUR});show('pHow');renderHow();window.scrollTo(0,0)}
 function renderHow(){var T=window.THIDUA;$('pHowBody').innerHTML=T?T.howHtml(CUR):''}
 /* 🏅 ô Luyện thi ITMC: đếm ngược tới ngày thi vòng Quốc gia */
-function itmcTile(){var A=APPS.itmc,p=A.exam.split('-'),d=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);
-  return {ic:A.ic,t:A.t,s:d>0?'Còn '+d+' ngày đến vòng Quốc gia (Chủ nhật '+p[2]+'/'+p[1]+') · luyện tập, thi thử có ⭐ và 🪙':d===0?'Hôm nay thi vòng Quốc gia ITMC. Chúc con thi tốt!':A.s}}
 function enDoneHome(k){var T=window.THIDUA,t=(T&&T.tasks?T.tasks(k):[]).filter(function(x){return !x.bonus&&x.app==='tuvung'});return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function go(app){
   // mở thẳng ứng dụng trong trang (nhanh hơn tải lại); về trang chính thì tải lại trang cho sạch
@@ -846,7 +850,6 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
   var D3={};KS.forEach(function(kd,ix){var vd=R[ix][0],vl=R[ix][1],app=kd.app;
     D3[kd.id]=days.map(function(d){var V=vocabLines(vd,vl,d.k),M=app==='lop6'?l6Lines(L6,d.k):app==='lop2'?l2Lines(L2,d.k,'lop2'):LX[app]?l2Lines(LX[app],d.k,app):[];return {d:d,V:V,M:M}})});
   RECENT.d=D3;RECENT.html='';if(PARENT)renderToday()}
-function bindRecent(b){}
 
 /* ---------- Báo cáo tuần ---------- */
 var WEEK=null;
@@ -1066,8 +1069,9 @@ function kidBg(id){var T=window.THIDUA,tc=T&&T.tcOf?T.tcOf(id):null,b=tc&&tc.dec
 function okPin(v){var pin='5789';try{var x=BANK.pin&&BANK.pin();if(x)pin=x}catch(e){}return v===pin||v==='5789'&&!BANK.pinSet}
 function openPin(){show('pPin');$('pPinIn').value='';$('pPinErr').textContent='';setTimeout(function(){var i=$('pPinIn');if(i)i.focus()},50)}
 function tryPin(){var v=$('pPinIn').value.trim();if(okPin(v)){P.pin=v;try{sessionStorage.setItem('portal_pin',v)}catch(e){}openParent()}else{$('pPinErr').textContent='Mã chưa đúng';$('pPinIn').value=''}}
-function openParent(fromPop){if(!fromPop)pushNav({p:'par'});PARENT=true;mgFlag(false);MKED=null;CUR=null;P.kid=null;document.documentElement.style.setProperty('--soft','#F1F5F9');document.documentElement.style.setProperty('--kid','#334155');show('pPar');renderParent();window.scrollTo(0,0)}
-function renderParent(){if(!PARENT)return;
+function openParent(fromPop){if(!fromPop)pushNav({p:'par'});PARENT=true;mgFlag(false);MKED=null;CUR=null;P.kid=null;document.documentElement.style.setProperty('--soft','#F1F5F9');document.documentElement.style.setProperty('--kid','#334155');show('pPar');DOPEN={};renderParent();window.scrollTo(0,0)}
+function renderParent(){if(!PARENT)return;keepOpen($('pPar'),renderParent0)}
+function renderParent0(){if(!PARENT)return;
   /* 23/11/2026: bố mẹ bỏ 6 ô màu của các con, Góc bố mẹ bắt đầu từ "Các con đã học gì 3 ngày qua" */
   var TD=window.THIDUA;if(TD){if(TD.data()){renderLeagueFold();$('pParAlert').innerHTML=TD.alertsHtml();renderWeek()}TD.load()}
   renderBkLast();renderSnapInfo();

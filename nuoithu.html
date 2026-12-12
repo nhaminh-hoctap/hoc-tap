@@ -1838,7 +1838,6 @@ var TDMISS=0;   // đếm hình chưa tải xong (để biết lúc nào lưu đ
 function tdImg(k,src){if(!src)return null;if(!TDI[k]){var im=new Image();im.onerror=function(){im.bad=1};im.src=src;TDI[k]=im}var x=TDI[k];if(x.complete&&x.naturalWidth)return x;if(!x.bad)TDMISS++;return null}
 function tdStarsH(n,big){return '<span class="td-st'+(big?' big':'')+'">'+[1,2,3].map(function(i){return '<i class="'+(i<=n?'on':'')+'">★</i>'}).join('')+'</span>'}
 function tdFoeImg(k){var f=TDC.foe[k];return '<img alt="" draggable="false" src="img/thu/q_'+(f.img||k)+'.webp">'}
-function tdXuLeft(id){var s=tdStarOf(id),n=0;for(var i=s;i<3;i++)n+=TDC.starXu[i];return n}
 function tdBossTag(L){return L.boss===2?'👑':L.boss?'💀':''}
 /* bản đồ chinh phục (gọn, anh chọn A 09/12): thanh thú, 4 vùng × 5 cửa, thẻ nhỏ của cửa đang chọn */
 function tdHowH(){return '<div style="text-align:left"><b style="font-size:20px">📜 Cách chơi</b><ol class="td-howl">'+
@@ -2402,7 +2401,6 @@ function pdEvents(){var G=PD.G;G.ev.forEach(function(e){
   else if(e.t==='win')pdBanner('🏆 Chiến thắng!',2);
   else if(e.t==='lose')pdBanner('😵 Thú mệt rồi!',2)});G.ev=[]}
 /* ---------- vẽ ---------- */
-var PDBG={};
 /* 10/12/2026: ảnh nền trời phóng to sẵn một lần (một ảnh thường + một ảnh lật nối nhau), mỗi khung hình chỉ dán lại → iPad đỡ giật */
 function pdStrip(bg,bw,bh,reg){var d=PD.dpr||1,key=reg+':'+Math.round(bw*d)+'x'+Math.round(bh*d);if(PD.stk===key)return PD.st;
   try{var c=document.createElement('canvas');c.width=Math.round(bw*d);c.height=Math.round(2*bh*d);var g=c.getContext('2d');if(!g)return null;
