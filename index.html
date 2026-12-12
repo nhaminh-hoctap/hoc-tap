@@ -230,7 +230,7 @@ h2{font-size:19px;margin:24px 2px 10px}
 #pKid .backrow{display:flex;align-items:center;gap:10px}
 .gift-fab.gift-top{position:relative;right:auto;bottom:auto;margin-left:auto;min-height:54px;font-size:18px;padding:0 18px 0 12px;box-shadow:0 4px 0 #C2410C;border-width:2px;z-index:1}.gift-fab.gift-top .gi{font-size:28px}
 #pKid{padding-bottom:30px}
-.learn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.learn4.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.learn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.learn4.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.learn4.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .learn4.c1{grid-template-columns:1fr}.learn4.c1 .ln4{padding:22px 12px 18px}.learn4.c1 .ln4 .ic{font-size:64px}.learn4.c1 .ln4 .t{font-size:26px}
 .learn4 .ln4{min-height:0;align-items:center;text-align:center;padding:16px 8px 14px;gap:4px}.learn4 .ln4 .ic{font-size:46px}.learn4 .ln4 .t{font-size:19px}.learn4 .ln4 .s{font-size:14px}
 #pKid .chatbox{margin-top:14px}
@@ -453,19 +453,24 @@ function showLoading(){var l=$('pLoading');if(l)l.classList.remove('hide')}
 /* 🧑 người lớn (Định, Chi, Nhung): lời gọi "con"/"bé" trong các ứng dụng đổi thành "bạn" (12/12/2026).
    Không đụng nội dung bài: nghĩa từ, câu ví dụ, bài đọc và câu hỏi Lịch sử, đáp án. */
 (function(){
-  var V='đang|đã|vừa|lỡ|chưa|còn|có|làm|học|ơi|nhé|cố|mở|được|sẽ|thử|ôn|xong|chọn|bấm|nhớ|cần|muốn|hãy|không|gõ|giỏi|nghe|đọc|đi|vào|thắng|nhận|lên|tự';
-  var R=[[new RegExp('(^|[\\s(·>"“])(của|hẹn|giúp|để|cho|bảo vệ|tên|Chào|chờ|với) (con|bé)(?=[\\s!,.?…:;)"”]|$)','g'),function(m,a,b){return a+b+' bạn'}],
+  var V='đang|đã|vừa|lỡ|chưa|còn|có|làm|học|ơi|nhé|cố|mở|được|sẽ|thử|ôn|xong|chọn|bấm|nhớ|cần|muốn|hãy|không|gõ|giỏi|nghe|đọc|đi|vào|thắng|thua|nhận|lên|tự|chơi|nuôi|cho|mua|đổi|xem|hỏi|trả|đúng|sai';
+  var R=[[new RegExp('(^|[\\s(·>"“])(của|hẹn|giúp|để|cho|bảo vệ|tên|Chào|chờ|với|lượt|khen|thương|nhớ) (con|bé)(?=[\\s!,.?…:;)"”]|$)','g'),function(m,a,b){return a+b+' bạn'}],
          [new RegExp('(^|[\\s(·>"“])(Con|con|Bé|bé) (?=('+V+')(?=[\\s!,.?…:;)]|$))','g'),function(m,a,b){return a+(b[0]==='C'||b[0]==='B'?'Bạn ':'bạn ')}],
          [/^(Con|Bé) (?=ơi)/,'Bạn ']];
   var SKIP='.opt,.vi,#fVi,#fSentVi,#fWord,#fSent,.word,.clz,.hint,.para,.nho,.qq,.fb,.src,.nl-a,.nl-q,.oem,textarea,input,script,style,[contenteditable]';
   function on(){try{var id=P.app?P.kid:(typeof CUR!=='undefined'?CUR:null);return !!(id&&BANK.nl&&BANK.nl(id))}catch(e){return false}}
-  function fix(t){var p=t.parentNode;if(!p||p.nodeType!==1||!/(con|bé)/i.test(t.nodeValue))return;if(p.closest&&p.closest(SKIP))return;
-    var v=t.nodeValue,o=v;R.forEach(function(r){v=v.replace(r[0],r[1])});if(v!==o)t.nodeValue=v}
-  function walk(n){if(n.nodeType===3){fix(n);return}if(n.nodeType!==1||n.matches&&n.matches(SKIP))return;
-    var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),x;while((x=w.nextNode()))fix(x)}
-  var mo=new MutationObserver(function(ms){if(!on())return;ms.forEach(function(m){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)})});
+  var ORIG=new WeakMap(),LAST=null,BUSY=false;
+  function fix(t){if(ORIG.has(t))return;var p=t.parentNode;if(!p||p.nodeType!==1||!/(con|bé)/i.test(t.nodeValue))return;if(p.closest&&p.closest(SKIP))return;
+    var v=t.nodeValue,o=v;R.forEach(function(r){v=v.replace(r[0],r[1])});if(v!==o){t.nodeValue=v;ORIG.set(t,[o,v])}}
+  function undo(t){var x=ORIG.get(t);if(x){if(t.nodeValue===x[1])t.nodeValue=x[0];ORIG.delete(t)}}
+  function walk(n,f){f=f||fix;if(n.nodeType===3){f(n);return}if(n.nodeType!==1||n.matches&&n.matches(SKIP))return;
+    var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),x;while((x=w.nextNode()))f(x)}
+  /* đổi bạn (người lớn ↔ các bé): chữ có sẵn trong trang cũng đổi theo, và trả lại như cũ khi về các bé */
+  var mo=new MutationObserver(function(ms){if(BUSY)return;BUSY=true;try{var o=on(),id=o?(P.app?P.kid:CUR):null;
+    if(id!==LAST){walk(document.body,LAST?undo:fix);if(o)walk(document.body);LAST=id}
+    else if(o)ms.forEach(function(m){if(m.type==='characterData'){ORIG.delete(m.target);fix(m.target)}else m.addedNodes.forEach(function(n){walk(n)})})}finally{mo.takeRecords();BUSY=false}});
   function start(){mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true})}
-  P.nlFixNow=function(){if(on())walk(document.body)};
+  P.nlFixNow=function(){if(on())walk(document.body)};   // gọi tay nếu cần
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 async function mount(app,kid,mode){
@@ -726,7 +731,7 @@ function renderKid0(){
   var SHORT={tuvung:['Tiếng Anh','Học từ vựng'],lop1:['Toán · TV','Lớp 1'],lop2:['Toán · TV','Lớp 2'],lop3:['Toán · TV','Lớp 3'],lop5:['Toán · TV','Lớp 5'],lop6:['Toán · Văn','Lớp 6'],lop7:['Toán · Văn','Lớp 7'],tinhnhanh:['Tính nhanh','Cộng trừ nhân chia'],lichsu:['Lịch sử','Việt Nam']};
   var itS=function(){var A=APPS.itmc;if(k.id!=='anhphong')return 'tư duy lớp '+(parseInt(String(k.grade||'').replace(/\D/g,''))||6);var p=A.exam.split('-'),d=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);return d>0?'còn '+d+' ngày':d===0?'thi hôm nay!':'luyện tập'};
   var LT=k.nl?[['tuvung',APPS.tuvung],['lichsu',APPS.lichsu]]:k.mn?[['mamnon',APPS.mamnon]]:[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat(k.mn?[]:[['lichsu',APPS.lichsu]]);   /* bé mầm non chỉ có Vườn ươm */
-  $('pTiles').className='learn4'+(LT.length===1?' c1':LT.length<4?' c3':'');
+  $('pTiles').className='learn4'+(LT.length===1?' c1':LT.length===2?' c2':LT.length<4?' c3':'');
   $('pTiles').innerHTML=LT.map(function(x){var sh=k.nl&&x[0]==='tuvung'?['Tiếng Anh','Từ vựng · Luyện nghe · Kiểm tra trình độ']:x[0]==='itmc'?['Toán ITMC',itS()]:x[0]==='mamnon'?['Vườn ươm của bé','Số · Chữ cái · Tiếng Anh · Khám phá']:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
   var ti=BANK.title(CUR);
   $('pMini').className='mini2';

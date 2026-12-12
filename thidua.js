@@ -312,7 +312,7 @@
   /* 🔁 ngày bé học lại (BANK.NEWKID có after): ngày đầu tiên từ after có xong tiếng Anh / môn lớp / bài làm tốt */
   var NKA = { d: null, m: {} };
   if (window.BANK) BANK._nkAuto = function (kid, after) {
-    if (!D) return null; if (NKA.d !== D) { NKA.d = D; NKA.m = {}; } if (kid in NKA.m && (NKA.m[kid] || !isMN(kid))) return NKA.m[kid];
+    if (!D) return null; if (NKA.d !== D) { NKA.d = D; NKA.m = {}; } if (NKA.m[kid]) return NKA.m[kid];   /* 12/12/2026: chưa có ngày bắt đầu thì tính lại (trước đây nhớ 'chưa có' nên quà chào và xu ×2 chỉ hiện sau khi tải lại trang) */
     var best = null, vd = D.vd[kid] || {}, sj = D.sj[kid] || {}, gd = goodDays(kid);
     function see(d) { if (d >= after && (!best || d < best)) best = d; }
     Object.keys(vd).forEach(function (d) { if (enOk(kid, d)) see(d); });
