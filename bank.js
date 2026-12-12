@@ -343,8 +343,18 @@
     '.np.f4::after{content:"✦";position:absolute;top:-9px;right:16%;color:#F59E0B;font-size:11px;animation:npTw 1.8s ease-in-out infinite}' +
     '.np.fxa1::after,.np.fxa2::after,.np.fxa3::after,.np.fxa4::after,.np.fxqq::after{content:"✦";position:absolute;bottom:-9px;right:14%;font-size:12px;animation:npTw 1.6s ease-in-out infinite .8s}.np.fxa1::after{color:#94A3B8}.np.fxa2::after{color:#38BDF8}.np.fxa3::after{color:#C084FC}.np.fxa4::after,.np.fxqq::after{color:#F59E0B}' +
     '@keyframes npFl{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.18) rotate(6deg)}}@keyframes npBo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}' +
-    '@media (prefers-reduced-motion:reduce){.np.npi,.np.f8::before,.np.fxlx::before,.np.fxlx::after,.np.fxqq::before{animation:none!important}}';
-  function npCss() { if (document.getElementById('npCss')) return; var st = document.createElement('style'); st.id = 'npCss'; st.textContent = NP_CSS; document.head.appendChild(st); }
+    '@media (prefers-reduced-motion:reduce){.np.npi,.np.f8::before,.np.fxlx::before,.np.fxlx::after,.np.fxqq::before{animation:none!important}}' +
+    /* 12/12/2026 (iPhone lag ở Huy hiệu): đang cuộn, hoặc khung tên nằm ngoài màn hình, thì tạm dừng hiệu ứng khung tên để máy vẽ kịp */
+    'html.npscr .np,html.npscr .np *,html.npscr .np::before,html.npscr .np::after,html.npscr .np *::before,html.npscr .np *::after,.np.npoff,.np.npoff *,.np.npoff::before,.np.npoff::after,.np.npoff *::before,.np.npoff *::after{animation-play-state:paused!important}';
+  var NPS = 0, NPT = 0;
+  function npScroll() { var h = document.documentElement; if (!NPS) { NPS = 1; h.classList.add('npscr'); } clearTimeout(NPT); NPT = setTimeout(function () { NPS = 0; h.classList.remove('npscr'); }, 200); }
+  function npCss() { if (document.getElementById('npCss')) return; var st = document.createElement('style'); st.id = 'npCss'; st.textContent = NP_CSS; document.head.appendChild(st);
+    if (!window.__npScr) { window.__npScr = 1; try { document.addEventListener('scroll', npScroll, { passive: true, capture: true }); } catch (e) { } } }
+  /* khung tên ngoài màn hình (danh sách Trang trí tên dài) thì dừng hiệu ứng; gọi lại mỗi lần vẽ danh sách */
+  var NPIO = null;
+  B.npWatch = function (root) { if (!root || !window.IntersectionObserver) return; if (NPIO) NPIO.disconnect();
+    NPIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('npoff', !e.isIntersecting); }); }, { rootMargin: '80px' });
+    root.querySelectorAll('.np').forEach(function (n) { NPIO.observe(n); }); };
   /* size: 'L' (thẻ lớn: danh hiệu trên tên), 'M', 'S' (thanh tiêu đề) ; data: ghi đè dữ liệu (ứng dụng Từ vựng truyền thẳng) */
   /* biểu tượng nhỏ cạnh tên: theo loài thú bé đã chọn trong 🐾 Nuôi thú (chưa có thì dùng biểu tượng mặc định) */
   B.avOf = function (kid) {

@@ -144,9 +144,9 @@ table.rules tr.g td{background:#FFF7E0;font-weight:800;color:var(--ink)}
 .gold .ring,.tierdot.gold{background:conic-gradient(#D4A017,#FFE680,#B8860B,#FFE680,#D4A017)}.gold .rib{background:#16A34A}
 .diamond .ring,.tierdot.diamond{background:conic-gradient(#22D3EE,#E0F7FF,#818CF8,#E0F7FF,#22D3EE)}.diamond .rib{background:#7C3AED}
 .legend .ring,.tierdot.legend{background:conic-gradient(#F43F5E,#F59E0B,#FDE047,#22C55E,#3B82F6,#A855F7,#F43F5E)}.legend .rib{background:#111827}
-.medal.legend:not(.lock) .ring{animation:spinGlow 4s linear infinite}
+.medal.legend:not(.lock) .ring::before{content:'';position:absolute;inset:0;border-radius:50%;background:inherit;z-index:-1;animation:lgSpin 4s linear infinite}@keyframes lgSpin{to{transform:rotate(360deg)}}
 @keyframes spinGlow{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
-.medal.lock .ring{filter:grayscale(1) brightness(1.1);opacity:.55}.medal.lock .core{font-size:1.3rem;filter:grayscale(1);opacity:.5}.medal.lock .rib{filter:grayscale(1);opacity:.4}
+.medal.lock .ring{background:#D5DAE1!important;opacity:.7}.medal.lock .core{font-size:1.3rem;opacity:.38}.medal.lock .rib{background:#CBD5E1!important;opacity:.6}
 .medal.big.lock .core{font-size:3rem}
 .bdpop{position:fixed;inset:0;background:rgba(17,24,39,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .bdpop.hide{display:none}
@@ -2677,6 +2677,7 @@ function renderNameCard(){
     <div class="npSec"><h4>✨ Viền đặc biệt</h4><div class="npChips">${xChips||'<span class="sub">Con chưa mở viền đặc biệt nào. Cố lên nhé!</span>'}</div></div>
 `
     :`<div class="sub" style="margin-top:8px;text-align:center">Chỉ ${esc(kd.name)} mới được tự trang trí tên của mình.</div>`}${rules}`;
+  if(window.BANK&&BANK.npWatch)BANK.npWatch(box);   // 12/12/2026: khung tên ngoài màn hình thì dừng hiệu ứng (đỡ lag trên iPhone)
   if(!can)return;
   box.onclick=e=>{const b=e.target.closest('.npc');if(!b)return;
     if(b.classList.contains('lock')){toast('🔒 '+(b.dataset.tip||'Chưa mở'),3200);return}
