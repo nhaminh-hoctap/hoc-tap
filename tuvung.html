@@ -800,7 +800,7 @@ function streakOf(kd){const days=logOf(kd).days,u=shUsed(kd),ok=d=>dayDone(days[
 const LOAD_LIMIT=40; // còn quá nhiều từ đến hạn ôn -> tạm giảm từ mới để không bị dồn
 function dueCount(kd){const t=today();return Object.values(srsOf(kd)).filter(s=>s.d<=t&&!s.pr).length}
 function newPlan(kd){
-  const r=recToday(kd),L=learned(kd);let per=logOf(kd).per;
+  const r=recToday(kd);let per=logOf(kd).per;
   if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT)per=Math.min(per,2);
   if(kd.nl&&r.busy)per=Math.min(per,5);   // 😮‍💨 Hôm nay bận: 5 từ mới
   if(r.newDone) return {done:true,words:[],count:(r.new||[]).length};
@@ -1145,7 +1145,7 @@ function reviewType(b,kd,w){
 /* Ôn thêm (bố mẹ muốn 22/11): hết từ đến hạn vẫn ôn thêm được cho chắc. Chọn từ chưa thuộc chắc, hay sai, mức thấp, sắp đến hạn;
    tính vào lịch ôn và thuộc chắc như Luyện thêm (creditFromPractice: chỉ lên mức khi đã đủ thời gian giãn cách), không cộng sao */
 const EXTRA_N=20;
-function extraPlan(kd){const L=learned(kd),srs=srsOf(kd),t=today();
+function extraPlan(kd){const srs=srsOf(kd),t=today();
   const sc=w=>{const x=srs[w.n];if(!x)return 0;return (x.pt===t?100:0)+(x.m?30:0)-(x.l||0)*3+(x.b||0)*5+Math.max(0,Math.min(60,dayDiff(t,x.d)))*0.5};
   return shuffle(knownW(kd)).map(w=>[sc(w),w]).sort((a,b)=>a[0]-b[0]).slice(0,EXTRA_N).map(x=>x[1])}
 function startExtra(){const kd=kid(),ws=extraPlan(kd),srs=srsOf(kd);if(ws.length<4){toast('Bé cần học thêm vài từ nhé');return}
@@ -2240,7 +2240,7 @@ function renderPhonCard(){
 }
 function phW(u,x){return u.kind==='letter'?{n:-1,main:x[1],raw:x[1],vi:x[2],emo:x[3],L:x[0],alts:[]}:{n:-1,main:x[0],raw:x[0],vi:x[1],emo:x[2],alts:[]}}
 function startPhon(){
-  const kd=kid(),u=PH_UNITS.find(x=>x.id===PH_SEL);if(!u)return;
+  const u=PH_UNITS.find(x=>x.id===PH_SEL);if(!u)return;
   const ws=u.items.map(x=>phW(u,x)),items=[];
   ws.forEach(w=>items.push({w,t:'phLearn',ph:'phon',u}));
   if(u.kind==='letter'){shuffle(ws).forEach(w=>items.push({w,t:'phFirst',ph:'phon',u}));shuffle(ws).forEach(w=>items.push({w,t:'phPic',ph:'phon',u}))}
@@ -2869,7 +2869,7 @@ function renderNameCard(){
       lockR.map(x=>`<div>${x.e} <b>${esc(x.n)}</b> (cấp ${x.r}): ${rCond(x)}</div>`).join('')+lockS.map(x=>`<div>${x.e} <b>${esc(x.n)}</b>: ${esc(x.d)}</div>`).join('')+`</div></details>`:'');
   const fChips=chip('data-f="0"',!sel.f,false,'⚡ Theo cấp')+
     Object.keys(Q.F).map(Number).filter(f=>f<=c.rank).map(f=>chip(`data-f="${f}"`,sel.f===f,f>c.rank,(window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S',{show:{e:'',n:'',f,b:[]}}):'')+`<small>${f>c.rank?'🔒 ':''}${Q.F[f]}</small>`,f>c.rank?`Mở khi lên cấp ${f}`:'')).join('')+(c.rank<RMAX?`<span class="sub" style="align-self:center">🔒 Lên cấp ${c.rank+1} để mở khung “${Q.F[c.rank+1]}”</span>`:'');
-  const xOn=Q.X.filter(x=>c.fx.includes(x.id)),xOff=Q.X.filter(x=>!c.fx.includes(x.id));
+  const xOn=Q.X.filter(x=>c.fx.includes(x.id));
   const xChips=xOn.map(x=>chip(`data-f="${x.id}"`,sel.f===x.id,false,(window.BANK&&BANK.nameplate?BANK.nameplate(kd.id,'S',{show:{e:'',n:'',f:x.id,b:[]}}):'')+`<small>${x.e} ${esc(x.n)}</small>`,'')).join('')+
     `<details class="npLocked"><summary>✨ Viền đặc biệt: con có ${xOn.length}/${Q.X.length} · xem cách mở</summary><div>`+Q.X.map(x=>`<div>${c.fx.includes(x.id)?'✅':'🔒'} ${x.e} <b>${esc(x.n)}</b> <small>(${x.g})</small>: ${esc(x.d)}</div>`).join('')+`</div></details>`;
   const rules=`<details class="npRules"><summary>📜 Cách tính điểm và các cấp danh hiệu</summary>
