@@ -26,6 +26,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sync{font-size:13px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 10px;white-space:nowrap}
 .ghost{background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:700;font-size:15px}
 /* Chọn bé */
+.who{position:relative}
+/* 🔊 Giọng đọc ở trang chủ (bản 0166): chọn giọng tải về hay giọng của máy */
+.gdRow{display:flex;justify-content:flex-end;margin:10px 0 -14px}
+.gdBtn{font-weight:700;font-size:15px;font-family:inherit;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line,#e5e7eb);background:var(--card,#fff);color:var(--ink,#1f2937);cursor:pointer;touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.gdBtn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.gdPop{position:absolute;right:0;top:62px;z-index:50;width:min(380px,calc(100vw - 24px));background:var(--card,#fff);color:var(--ink,#1f2937);border:2px solid var(--line,#e5e7eb);border-radius:18px;padding:14px 16px 16px;box-shadow:0 14px 40px rgba(0,0,0,.18);text-align:left}
+.gdPop h3{margin:2px 0 8px;font-size:17px}.gdPop .gdL{font-weight:800;margin:12px 0 6px;font-size:15px}
+.gdPop .gdOpts{display:flex;flex-wrap:wrap;gap:8px}
+.gdPop .gdOpts button,.gdPop .gdTry{font-weight:700;font-size:15px;line-height:1.2;font-family:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line,#e5e7eb);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
+.gdPop .gdOpts button.on{border-color:#f59e0b;background:#fff4dc;color:#7c4a03}
+.gdPop .gdTry{border-style:dashed}
+.gdPop .gdSt{font-size:13px;color:var(--ink2,#6b7280);margin-top:12px;line-height:1.4}
+.gdPop .gdX{float:right;border:0;background:transparent;font-size:22px;min-width:44px;min-height:44px;margin:-10px -10px 0 0;cursor:pointer;color:inherit}
 .who h1{font-size:28px;text-align:center;margin:26px 0 6px}
 .who p{text-align:center;color:var(--ink2);margin:0 0 22px}
 .who p.whoRest{font-size:14px;margin:-16px 0 20px;opacity:.85}   /* dòng nhắc bạn đang nghỉ (13/12/2026) */
@@ -298,11 +311,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=165"></script>
-<script src="giongdoc.js?v=165"></script>
-<script src="bank.js?v=165"></script>
-<script src="thidua.js?v=165"></script>
-<script src="monhoc.js?v=165"></script>
+<script src="claude-shim.js?v=166"></script>
+<script src="giongdoc.js?v=166"></script>
+<script src="bank.js?v=166"></script>
+<script src="thidua.js?v=166"></script>
+<script src="monhoc.js?v=166"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -325,6 +338,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
     <button class="btnp" id="pFamOk">Lưu mã</button></div></section>
 
   <section class="who" id="pWho">
+    <div class="gdRow"><button class="gdBtn" id="gdBtn" type="button" aria-haspopup="dialog">🔊 Giọng đọc</button></div>
+    <div class="gdPop hide" id="gdPop" role="dialog" aria-label="Chọn giọng đọc"></div>
     <h1>👋 Ai đang học hôm nay?</h1>
     <p>Bấm vào tên của con nhé</p>
     <p class="whoRest">😴 Các bạn đang nghỉ thì kéo xuống dưới để quay lại học nhé 👇</p>
@@ -647,6 +662,37 @@ var CUR=null;
 function kidById(id){return BANK.kid(id)}
 function xuOf(id){var T=window.THIDUA;if(!T||!T.data())return '…';var tc=T.tcOf(id)||{};if((id==='anhphong'||id==='thanhnghi')&&!tc.rs1121)return 0;   /* bố mẹ chốt 21/11 tối: hai bạn bắt đầu lại từ 0 xu (Nuôi thú ghi mốc khi mở lần đầu) */if(tc.xu0==null)return T.xu(id);return Math.max(0,T.xu(id)-tc.xu0-(+tc.xuSpent||0)+(+tc.xuWin||0))}
 function showTotal(id){var v=BANK.vocabBal(id);return v==null&&BANK.state!=='off'&&BANK.state!=='err'?'…':BANK.total(id)}
+/* ===== 🔊 GIỌNG ĐỌC Ở TRANG CHỦ (bản 0166, anh yêu cầu 13/12/2026) =====
+   Nút gọn trên cùng bên phải màn "Ai đang học": chọn giọng tiếng Việt (tải về / của máy) và tiếng Anh (cô Lessac / thầy Ryan / của máy).
+   Lưu trên máy (giongdoc.js: giong_vi_v1, giong_en_v1); Từ vựng → Cài đặt đọc cùng lựa chọn này. */
+(function(){
+  var btn=document.getElementById('gdBtn'),pop=document.getElementById('gdPop');if(!btn||!pop)return;
+  var TV={vi:'Chào con! Hôm nay mình cùng học thật vui nhé.',en:'Hello! Let’s learn English together.'};
+  function cur(){var a=window.GIONG&&GIONG.ai?GIONG.ai.status():{};return a}
+  function render(){
+    var st=cur(),ok=!!st.ok,vi=st.viPref||'ai',en=st.en||'enf';
+    function b(g,v,t,on){return '<button type="button" data-g="'+g+'" data-v="'+v+'" class="'+(on?'on':'')+'">'+t+'</button>'}
+    var msg;
+    if(!ok)msg='Máy này chưa chạy được giọng tải về, sẽ đọc bằng giọng của máy.';
+    else if(st.vi&&st.enf&&st.enm)msg='✅ Giọng tải về đã có sẵn trên máy, đọc được cả khi không có mạng.';
+    else if(st.loading)msg='⏳ Đang tải giọng về máy ('+st.pct+'%). Trong lúc chờ sẽ đọc bằng giọng của máy.';
+    else msg='⏳ Giọng sẽ tự tải về khi có mạng.';
+    pop.innerHTML='<button type="button" class="gdX" aria-label="Đóng">×</button><h3>🔊 Giọng đọc</h3>'+
+      '<div class="gdL">Tiếng Việt</div><div class="gdOpts">'+b('vi','ai','Giọng tải về',vi!=='may')+b('vi','may','Giọng của máy',vi==='may')+'<button type="button" class="gdTry" data-t="vi">▶ Nghe thử</button></div>'+
+      '<div class="gdL">Tiếng Anh</div><div class="gdOpts">'+b('en','enf','Cô Lessac',en==='enf')+b('en','enm','Thầy Ryan',en==='enm')+b('en','may','Giọng của máy',en==='may')+'<button type="button" class="gdTry" data-t="en">▶ Nghe thử</button></div>'+
+      '<div class="gdSt">'+msg+'</div>';
+  }
+  var tick=null;
+  function open(o){pop.classList.toggle('hide',!o);btn.setAttribute('aria-expanded',o?'true':'false');clearInterval(tick);if(o){render();tick=setInterval(render,2000)}else{try{window.GIONG&&GIONG.stop()}catch(e){}}}
+  btn.onclick=function(e){e.stopPropagation();open(pop.classList.contains('hide'))};
+  pop.onclick=function(e){e.stopPropagation();var t=e.target.closest('button');if(!t)return;
+    if(t.classList.contains('gdX')){open(false);return}
+    if(t.dataset.t){if(window.GIONG)GIONG.say([[TV[t.dataset.t],t.dataset.t]],{rate:{vi:.95,en:.9}});return}
+    if(t.dataset.g&&window.GIONG){if(t.dataset.g==='vi')GIONG.setVi(t.dataset.v);else GIONG.setEn(t.dataset.v);render();
+      var lg=t.dataset.g;GIONG.say([[TV[lg],lg]],{rate:{vi:.95,en:.9}})}};
+  document.addEventListener('click',function(){if(!pop.classList.contains('hide'))open(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.classList.contains('hide'))open(false)});
+})();
 function renderWho(){
   $('pWhoGrid').innerHTML=BANK.activeKids().map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
     var fam=BANK.fam(k.id),nl=!!k.nl,sep=nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!(AKs[i+1]||{}).nl?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung ở nhóm riêng; 13/12 gom 3 ô một hàng */

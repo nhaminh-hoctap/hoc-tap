@@ -894,7 +894,7 @@ ${need.map(w=>`${w.n}. ${w.main} = ${w.vi}`).join('\n')}`;
 }
 
 // ================= voice =================
-const V={src:(settings.voiceSrc==='browser'&&!settings.ai1)?'auto':(settings.voiceSrc||'auto'),voiceName:settings.voiceName||'',rate:settings.rate||0.85,voices:[],tts:null,dict:null};
+const V={src:(()=>{let g='';try{g=localStorage.getItem('giong_en_v1')||''}catch(e){}if(g)return g==='enm'?'ryan':g==='may'?'browser':'auto';return (settings.voiceSrc==='browser'&&!settings.ai1)?'auto':(settings.voiceSrc||'auto')})(),voiceName:settings.voiceName||'',rate:settings.rate||0.85,voices:[],tts:null,dict:null};
 const synth=window.speechSynthesis||null;
 function loadVoices(){if(!synth)return;
   const sc=v=>(/en[-_]US/i.test(v.lang)?3:/en[-_]GB/i.test(v.lang)?2:1)+(/google|natural|neural|aria|jenny|samantha|online/i.test(v.name)?3:0);
@@ -904,7 +904,7 @@ function loadVoices(){if(!synth)return;
 function renderVoiceSrc(){const s=$('voiceSrc'),opts=[['auto','Cô Lessac (giọng tải về, khuyên dùng)'],['ryan','Thầy Ryan (giọng tải về)']];
   if(V.voices.length)opts.push(['browser','Giọng của máy']);if(V.tts)opts.push(['claude','Giọng Claude (qua mạng)']);
   s.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.value=opts.some(o=>o[0]===V.src)?V.src:'auto';
-  $('voicePickWrap').classList.toggle('hide',!V.voices.length||s.value!=='browser');aiPref();aiStat();$('rate').value=V.rate;$('rateVal').textContent=(+V.rate).toFixed(2)+'x'}
+  $('voicePickWrap').classList.toggle('hide',!V.voices.length||s.value!=='browser');aiStat();$('rate').value=V.rate;$('rateVal').textContent=(+V.rate).toFixed(2)+'x'}
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
 // giọng tải về máy (giongdoc.js, bản 0165): cô Lessac mặc định, thầy Ryan, hoặc giọng của máy
 function aiPref(){try{if(window.GIONG&&GIONG.setEn)GIONG.setEn(V.src==='ryan'?'enm':V.src==='browser'?'may':'enf')}catch(e){}}
@@ -912,7 +912,7 @@ function aiStat(){const el=$('aiStat');if(!el)return;const st=window.GIONG&&GION
   if(!st||!st.ok){el.textContent='Máy này chưa dùng được giọng tải về, sẽ đọc bằng giọng của máy.';return}
   const k=V.src==='ryan'?'enm':'enf';
   el.textContent=V.src==='browser'?'Đang đọc bằng giọng của máy.':st[k]?'✅ Giọng tải về đã sẵn trên máy, đọc được cả khi không có mạng.':st.loading?'⏳ Đang tải giọng về máy ('+st.pct+'%). Trong lúc chờ sẽ đọc bằng giọng của máy.':'⏳ Giọng sẽ tự tải về khi có mạng.'}
-aiPref();setInterval(()=>{const S=document.getElementById('settings');if(S&&!S.classList.contains('hide'))aiStat()},2000);
+setInterval(()=>{const S=document.getElementById('settings');if(S&&!S.classList.contains('hide'))aiStat()},2000);
 function playing(b,on){if(b)b.classList.toggle('playing',on)}
 function speak(text,o={}){
   const rate=(o.slow?0.6:1)*V.rate,btn=o.btn||null;
@@ -1932,7 +1932,7 @@ function renderSetPer(){const box=$('setPer');if(!box)return;
   box.innerHTML=KIDS.map(k=>{const p=logOf(k).per;return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><b style="min-width:120px">${esc(k.name)}</b>`+[3,4,5].map(n=>`<button class="btn ${n===p?'':'ghost'}" style="min-width:56px;min-height:48px" data-k="${k.id}" data-n="${n}">${n} từ</button>`).join('')+'</div>'}).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=KIDS.find(x=>x.id===b.dataset.k);if(!k)return;const l=logOf(k);l.per=+b.dataset.n;l.perAt=Date.now();logSave(k,l);renderSetPer();toast(`${k.name}: ${l.per} từ mới mỗi ngày`)})}
 $('setSave').onclick=()=>{setLearned(kid(),$('setLearned').value);toast(`Đã lưu: ${kid().name} học đến từ số ${learned(kid())}`)};
-$('voiceSrc').onchange=e=>{V.src=e.target.value;renderVoiceSrc();saveSettings()};
+$('voiceSrc').onchange=e=>{V.src=e.target.value;aiPref();renderVoiceSrc();saveSettings()};
 $('voicePick').onchange=e=>{V.voiceName=e.target.value;saveSettings();speak('Hello')};
 $('rate').oninput=e=>{V.rate=+e.target.value;$('rateVal').textContent=V.rate.toFixed(2)+'x';saveSettings()};
 $('testVoice').onclick=e=>speak('Hello, butterfly!',{btn:e.currentTarget});

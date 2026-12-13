@@ -14,7 +14,8 @@
      tiếng Việt (vi.onnx), tiếng Anh cô Lessac (enf.onnx, mặc định) và thầy Ryan (enm.onnx), cùng phần mềm đọc (onnxruntime-web, piper_phonemize).
      Vào trang là tải ngầm (4G hay wifi), cất trong IndexedDB, lần sau có ngay, không cần mạng. Khi bộ giọng đã sẵn thì ƯU TIÊN đọc bằng nó
      (giống nhau trên mọi máy, iPad để im lặng vẫn kêu); chưa tải xong, máy cũ không chạy được, hoặc bé chọn "Giọng của máy" thì đọc như cũ.
-     Giọng tiếng Anh: GIONG.setEn('enf'|'enm'|'may') (Từ vựng → ⚙️ Cài đặt → Nguồn giọng đọc), lưu trên máy (giong_en_v1).
+     Giọng tiếng Anh: GIONG.setEn('enf'|'enm'|'may'), tiếng Việt: GIONG.setVi('ai'|'may') (nút 🔊 Giọng đọc ở trang chủ, bản 0166;
+     Từ vựng → ⚙️ Cài đặt → Nguồn giọng đọc), lưu trên máy (giong_en_v1, giong_vi_v1).
      Bản thử (artifact) đặt window.GIONG_GOI trước khi nạp tệp này để đổi tên tệp (.txt dạng base64).
    ============================================================ */
 (function () {
@@ -223,7 +224,8 @@
     var ESP = { vi: 'vi', enf: 'en-us', enm: 'en-us' }, BASE_LS = { vi: 1.1, enf: 1, enm: 1 };
     var HAVE = {}, SESS = {}, MK = {}, LIB = null, BIN = {}, dead = false, got = 0, tot = 0, busyDl = false, dlDone = false;
     function enKey() { var v = ''; try { v = localStorage.getItem('giong_en_v1') || ''; } catch (e) { } return v === 'enm' || v === 'may' ? v : 'enf'; }
-    function keyOf(lg) { if (lg !== 'en') return 'vi'; var k = enKey(); return k === 'may' ? '' : k; }
+    function viKey() { var v = ''; try { v = localStorage.getItem('giong_vi_v1') || ''; } catch (e) { } return v === 'may' ? 'may' : 'ai'; }
+    function keyOf(lg) { if (lg !== 'en') return viKey() === 'may' ? '' : 'vi'; var k = enKey(); return k === 'may' ? '' : k; }
     function simd() { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } }
     var OK = !!(window.indexedDB && window.WebAssembly && window.fetch && window.Promise && window.BigInt64Array && simd()) && !(navigator.deviceMemory && navigator.deviceMemory < 2);
     /* kho trên máy */
@@ -251,7 +253,7 @@
       }).then(function (u) { if (B64 && /\.txt$/.test(n)) u = unb64(u); return put(n, u.buffer).then(function () { HAVE[n] = 1; }); });
     }
     function order() { var e = enKey(), o = ['ort', 'phw', 'phd', 'vi', e === 'enm' ? 'enm' : 'enf', e === 'enm' ? 'enf' : 'enm'], L = []; o.forEach(function (x) { F[x].forEach(function (n) { L.push(n); }); }); return L; }
-    function ready(key) { return F[key].every(function (n) { return HAVE[n]; }) && F.ort.concat(F.phw, F.phd).every(function (n) { return HAVE[n]; }); }
+    function ready(key) { if (!key) return false; return F[key].every(function (n) { return HAVE[n]; }) && F.ort.concat(F.phw, F.phd).every(function (n) { return HAVE[n]; }); }
     function download() {
       if (!OK || dead || busyDl || dlDone) return;
       busyDl = true;
@@ -295,7 +297,7 @@
     }
     var FAILAI = 0;
     function warm() {
-      var go = function () { session('vi').then(function () { var e = keyOf('en'); if (e && ready(e)) return session(e); }).catch(function () { }); };
+      var go = function () { (keyOf('vi') ? session('vi') : Promise.resolve()).then(function () { var e = keyOf('en'); if (e && ready(e)) return session(e); }).catch(function () { }); };
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
     }
     function phon(text, lang) {
@@ -340,7 +342,8 @@
     }
     return { on: on, can: can, session: function (lg) { return session(keyOf(lg)); }, synth: synth, enKey: enKey,
       setEn: function (v) { try { localStorage.setItem('giong_en_v1', v === 'enm' || v === 'may' ? v : 'enf'); } catch (e) { } if (v !== 'may') warm(); },
-      status: function () { return { ok: OK && !dead, loading: busyDl, pct: pct(), vi: ready('vi'), enf: ready('enf'), enm: ready('enm'), en: enKey() }; },
+      setVi: function (v) { try { localStorage.setItem('giong_vi_v1', v === 'may' ? 'may' : 'ai'); } catch (e) { } if (v !== 'may') warm(); },
+      status: function () { return { ok: OK && !dead, loading: busyDl, pct: pct(), vi: ready('vi'), enf: ready('enf'), enm: ready('enm'), en: enKey(), viPref: viKey() }; },
       start: download };
   })();
 
@@ -368,7 +371,7 @@
 
   window.GIONG = {
     say: say, stop: stop, note: note, voice: voice, voices: voices, split: split, help: help,
-    ai: AI, setEn: AI.setEn,
+    ai: AI, setEn: AI.setEn, setVi: AI.setVi,
     has: function (lg) { lg = lg || 'vi'; return AI.on(lg) || AI.can(lg) || !!voice(lg) || online() || (!!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]); }
   };
 })();
