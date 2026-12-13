@@ -4,9 +4,9 @@
    - Thư viện Firebase: dùng bản đã lưu, cập nhật ngầm
    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
-const V = 'hoc-tap-v158';
-const IMG = 'hoc-tap-hinh-v7';   // 13/12/2026: khủng long bé gái cấp 8, 9, ★5 đổi sang loài cổ dài (Gemini; cấp 9 cầu vồng, ★5 trăng khuyết) → tải lại hình một lần
-const CORE = ['./', 'index.html', 'claude-shim.js?v=158', 'giongdoc.js?v=158', 'bank.js?v=158', 'thidua.js?v=158', 'monhoc.js?v=158', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
+const V = 'hoc-tap-v159';
+const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+const CORE = ['./', 'index.html', 'claude-shim.js?v=159', 'giongdoc.js?v=159', 'bank.js?v=159', 'thidua.js?v=159', 'monhoc.js?v=159', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
