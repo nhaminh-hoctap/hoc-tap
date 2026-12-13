@@ -826,13 +826,6 @@ function clockSVG(h,m,size,face){
   return s+`<circle cx="100" cy="100" r="8" fill="currentColor"/></svg>`;
 }
 const pad2=n=>String(n).padStart(2,'0');
-const digi=(h,m)=>`<span class="digi">${pad2(h)}:${pad2(m||0)}</span>`;
-const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-function vcalc(a,b,op){
-  const A=String(a),B=String(b),n=Math.max(A.length,B.length);
-  const cells=s=>s.padStart(n,' ').split('').map(c=>`<span>${c===' '?'':c}</span>`).join('');
-  return `<div class="vcalc" style="grid-template-columns:repeat(${n+1},.72em)" role="img" aria-label="Đặt tính ${a} ${op==='+'?'cộng':'trừ'} ${b}"><span></span>${cells(A)}<span class="op">${sym(op)}</span>${cells(B)}<span class="bar"></span></div>`;
-}
 const BILL_COL={100:'#B07D4F',200:'#C2553F',500:'#2F9E44',1000:'#7048E8'};
 function billSVG(v,w){w=w||150;return `<svg viewBox="0 0 160 76" width="${w}" role="img" aria-label="Tờ ${v} đồng"><rect x="2" y="2" width="156" height="72" rx="9" fill="${BILL_COL[v]}" stroke="#2D2A5C" stroke-width="2.5"/><rect x="10" y="10" width="140" height="56" rx="6" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/><circle cx="30" cy="38" r="12" fill="#fff" fill-opacity=".28"/><text x="90" y="45" text-anchor="middle" font-size="27" font-weight="800" style="fill:#fff">${v}</text><text x="90" y="62" text-anchor="middle" font-size="13" style="fill:#fff">đồng</text></svg>`;}
 
@@ -862,12 +855,7 @@ function g_m1_parts(){
 /* Bài 25–28 */
 /* Bài 29–32 */
 const tl=(h,m)=>m===0?`${h} giờ`:`${h} giờ ${m} phút`;
-const nh=h=>h===12?1:h+1,ph=h=>h===1?12:h-1;
 /* Bài 37–45 */
-function g_partsDiv(){const n=pick([2,5]),k=rnd(2,10),p=n*k;
-  if(Math.random()<0.5){const w=rnd(0,2),num=[p,n,k][w],cor=['Số bị chia','Số chia','Thương'][w];if((w===1&&n===k)||(w===2&&n===k))return g_partsDiv();
-    return Q_choice({prompt:`Trong phép chia <b>${p} : ${n} = ${k}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:['Số bị chia','Số chia','Thương','Tích'],explain:`${p} là số bị chia, ${n} là số chia, ${k} là thương.`,key:'pd'+p+n+w});}
-  return Q_number({prompt:`Số bị chia là <b>${p}</b>, số chia là <b>${n}</b>. Thương là bao nhiêu?`,answer:k,explain:`Thương = ${p} : ${n} = ${k}.`,key:'pq'+p+n});}
 /* Bài 46–47 */
 /* Bài 48–54 */
 /* Bài 55–58 */
@@ -875,7 +863,6 @@ function g_partsDiv(){const n=pick([2,5]),k=rnd(2,10),p=n*k;
 /* Bài 64–67 */
 
 /* ================= TIẾNG VIỆT ================= */
-const KIDS=['An','Bình','Cúc','Dung','Đạt','Giang','Hải','Khánh','Lan','Minh','Nga','Oanh','Phúc','Quỳnh','Sơn','Tâm','Uyên','Vy','Xuân','Yến'];
 
 /* --- chính tả --- */
 const CK=[['con _iến','k'],['thước _ẻ','k'],['_ể chuyện','k'],['cái _éo','k'],['que _em','k'],['_im khâu','k'],['đeo _ính','k'],['_on cá','c'],['cái _ốc','c'],['_ây bàng','c'],['_ủ khoai','c'],['_ửa sổ','c'],['_ặp sách','c'],['_ò con','c']];
@@ -939,7 +926,6 @@ function g_ckRule(){const r=pick([['k','c'],['gh','g'],['ngh','ng']]);
 const SV=['cái bàn','cái ghế','quyển vở','cây bút','cô giáo','học sinh','con mèo','con chó','cây bàng','bông hoa','mặt trời','dòng sông','ngôi nhà','quả cam','xe đạp','bác sĩ','cặp sách','đám mây','con đường','lá cờ'];
 const HD=['chạy','nhảy dây','đọc sách','viết bài','hát','múa','quét nhà','tưới cây','đá bóng','bơi','vẽ tranh','nấu cơm','rửa bát','gấp quần áo','nhặt rau','bay lượn','trồng cây','tập thể dục','kể chuyện','học bài'];
 const DD=['đỏ thắm','xanh biếc','cao','thấp','to lớn','nhỏ xíu','xinh đẹp','chăm chỉ','ngoan ngoãn','dài','tròn xoe','vàng óng','thơm ngát','ngọt lịm','mềm mại','nhanh nhẹn','hiền lành','sáng sủa','nóng bức','trắng tinh'];
-const CAT={sv:['Từ chỉ sự vật',SV,'chỉ người, con vật, đồ vật, cây cối…','Sự vật'],hd:['Từ chỉ hoạt động',HD,'chỉ việc làm, hoạt động','Hoạt động'],dd:['Từ chỉ đặc điểm',DD,'chỉ màu sắc, hình dáng, tính nết…','Đặc điểm']};
 
 /* --- mở rộng vốn từ theo chủ đề trong SGK --- */
 

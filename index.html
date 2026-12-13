@@ -298,11 +298,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=161"></script>
-<script src="giongdoc.js?v=161"></script>
-<script src="bank.js?v=161"></script>
-<script src="thidua.js?v=161"></script>
-<script src="monhoc.js?v=161"></script>
+<script src="claude-shim.js?v=162"></script>
+<script src="giongdoc.js?v=162"></script>
+<script src="bank.js?v=162"></script>
+<script src="thidua.js?v=162"></script>
+<script src="monhoc.js?v=162"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1311,8 +1311,12 @@ function bindPortal(){kpBind();$('pPinOk').onclick=tryPin;$('pPinIn').onkeydown=
 bindPortal();P._restore=restorePortal;
 if(BANK.ready&&BANK.ready.then)BANK.ready.then(mkSub,function(){});
 function renderSync(){var s=BANK.state;if(s==='off'&&window.__fbError){$('pSync').textContent='⚠️ Lỗi kết nối dữ liệu';$('pSync').title=String(window.__fbError);return}$('pSync')&&($('pSync').textContent=s==='ok'?'☁️ Đã đồng bộ':s==='off'?'💾 Chỉ trên máy này':s==='err'?'⚠️ Chưa đồng bộ':'☁️ Đang kết nối…')}
-if(window.THIDUA)THIDUA.onUpdate(function(){if(P.app)return;if(PARENT)renderParent();else if(!$('pHow').classList.contains('hide'))renderHow();else if(CUR)renderKid();else if(!$('pWho').classList.contains('hide'))renderWho()});
-BANK.onChange(function(){if(P.app){renderBar();return}renderSync();if(PARENT)renderParent();else if(!$('pHow').classList.contains('hide'))return;else if(CUR)renderKid();else if(!$('pWho').classList.contains('hide'))renderWho()});
+/* 13/12/2026 (rà soát): mỗi lần ghi dữ liệu, kho báo đổi rồi bảng thi đua tải lại cũng báo, nên trang chính vẽ lại 2–3 lần liền
+   (lúc mở trang tới hàng chục lần). Nay gom lại: trong 80 ms chỉ vẽ một lần, màn Cách chơi chỉ vẽ lại khi bảng thi đua đổi. */
+var RRQ=0,RRHOW=false;function reRender(how){if(how)RRHOW=true;if(RRQ)return;RRQ=setTimeout(function(){RRQ=0;var h=RRHOW;RRHOW=false;if(P.app)return;
+  if(PARENT)renderParent();else if(!$('pHow').classList.contains('hide')){if(h)renderHow()}else if(CUR)renderKid();else if(!$('pWho').classList.contains('hide'))renderWho()},80)}
+if(window.THIDUA)THIDUA.onUpdate(function(){if(P.app)return;reRender(true)});
+BANK.onChange(function(){if(P.app){renderBar();return}renderSync();reRender(false)});
 
 /* ---------- Chạy như ứng dụng trên iPad (lưu sẵn để mở nhanh, học được khi mạng yếu) ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
