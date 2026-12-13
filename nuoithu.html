@@ -759,13 +759,13 @@ async function push1(){if(!REM||!B||!B.db)return;var ref=B.db.doc('thu-cung/'+KI
     if(sn.metadata&&sn.metadata.fromCache){clearTimeout(saveT);saveT=setTimeout(push,20000);return}   // sửa 0064: chỉ đọc được bản cũ trong bộ nhớ máy (mất mạng, mạng chập chờn) → chưa gửi, thử lại sau
     if(sn.exists){var x=sn.data()||{},r=typeof x.json==='string'?JSON.parse(x.json):null,bs=baseGet();
     if(r&&bs&&!same(r,bs)){   // sửa 0064: máy khác đã gửi bản mới từ lần đồng bộ trước của máy này → cộng phần thay đổi của cả hai (trước đây một bên bị bỏ)
-      var M=merge3(bs,S,r);nk('gop','🔀 Gộp với bản máy khác vừa gửi: trên mạng '+pdesc(r)+' · máy này '+pdesc(S)+' → '+pdesc(M));adopt(M);baseSet(r);try{render()}catch(e){}}
+      var M=merge3(bs,S,r);padjFix(bs,S,r,M);nk('gop','🔀 Gộp với bản máy khác vừa gửi: trên mạng '+pdesc(r)+' · máy này '+pdesc(S)+' → '+pdesc(M));adopt(M);baseSet(r);try{render()}catch(e){}}
     else if(r&&!bs&&prog(r)>prog(S)){nk('chan','⛔ Chặn lưu đè: bản trên máy này ('+pdesc(S)+') cũ hơn bản trên mạng ('+pdesc(r)+') → lấy bản trên mạng');adopt(r);baseSet(r);try{render()}catch(e){}return}}}catch(e){return}
   try{var js=JSON.stringify(S);LASTJS=js;await ref.set({json:js,t:S.t});baseSet(JSON.parse(js))}catch(e){}}
   /* sửa (kiểm thử 30 ngày, 02/12/2026): hai máy cùng mở Nuôi thú của một bé (iPad + điện thoại) trước đây mỗi máy tự đếm lượt riêng → chơi gấp đôi lượt Thủ thành, đấu, tiêu quá số xu.
      Nay nghe bản trên mạng: máy kia vừa gửi thì gộp ngay vào máy này (bản của chính máy này gửi thì bỏ qua). */
   var LASTJS=null,LIVE=false;
-  function liveSync(){if(LIVE||!B||!B.db)return;LIVE=true;try{B.db.doc('thu-cung/'+KID).onSnapshot(function(sn){try{if(!sn||!sn.exists||(sn.metadata&&(sn.metadata.hasPendingWrites||sn.metadata.fromCache)))return;var x=sn.data()||{};if(typeof x.json!=='string'||x.json===LASTJS)return;var r=JSON.parse(x.json),bs=baseGet();if(!bs||same(r,bs))return;if(same(r,S)){baseSet(r);return}if(PUSHING){setTimeout(function(){push()},800);return}var M=same(S,bs)?r:merge3(bs,S,r);adopt(M);baseSet(r);nk('gop','🔀 Máy khác vừa gửi bản mới, gộp ngay: '+pdesc(S));if(!same(S,r))save();if(TD||BT)return;var h=$('ntHome');if(h&&!h.classList.contains('hide'))render();else if(window.PORTAL&&PORTAL.bar)PORTAL.bar()}catch(e){}})}catch(e){}}
+  function liveSync(){if(LIVE||!B||!B.db)return;LIVE=true;try{B.db.doc('thu-cung/'+KID).onSnapshot(function(sn){try{if(!sn||!sn.exists||(sn.metadata&&(sn.metadata.hasPendingWrites||sn.metadata.fromCache)))return;var x=sn.data()||{};if(typeof x.json!=='string'||x.json===LASTJS)return;var r=JSON.parse(x.json),bs=baseGet();if(!bs||same(r,bs))return;if(same(r,S)){baseSet(r);return}if(PUSHING){setTimeout(function(){push()},800);return}var M=same(S,bs)?r:merge3(bs,S,r);if(M!==r)padjFix(bs,S,r,M);adopt(M);baseSet(r);nk('gop','🔀 Máy khác vừa gửi bản mới, gộp ngay: '+pdesc(S));if(!same(S,r))save();if(TD||BT)return;var h=$('ntHome');if(h&&!h.classList.contains('hide'))render();else if(window.PORTAL&&PORTAL.bar)PORTAL.bar()}catch(e){}})}catch(e){}}
 /* ---------- gộp ba bên (sửa 0064, kiểm thử 60 ngày): bs = bản trên mạng lần đồng bộ trước của máy này, m = bản trên máy, t = bản trên mạng bây giờ.
    Số đếm (điểm lớn, xu đã tiêu, xu thắng, trận, thức ăn, mảnh rèn, cấp rèn, lượt chơi…) cộng phần tăng/giảm của cả hai bên;
    thời điểm lấy mới nhất; tên, phông, đồ đang đeo… bên nào đổi thì lấy bên đó; danh sách gộp không trùng. ---------- */
@@ -787,6 +787,14 @@ function baseGet(){var a=lsGet('thu_base_v1',{});return a&&a[KID]||null}
 function baseSet(r){var a=lsGet('thu_base_v1',{})||{};a[KID]=r;lsSet('thu_base_v1',a)}
 /* sửa 0062: bấm về trang chính thì gửi nốt bản thú lên mạng rồi mới tải lại trang (trước đây lần lưu cuối có thể chưa kịp gửi, máy khác thấy thú bị lùi) */
 window.__beforeHome=function(){clearTimeout(saveT);if(!REM||!B||!B.db)return Promise.resolve();return push()};
+/* 🛠️ bố mẹ chốt 14/12/2026: 13/12 xu Lịch sử còn được nhân 2 (luật cũ) → bớt điểm lớn tương ứng phần xu dư, MỘT lần (cờ S.padj[id], adj+1 để bản này thắng các bản cũ trên máy khác); xu giữ nguyên.
+   Khôi: 1.485 xu dư ≈ 149 phần ăn (10 xu/phần) = 745 điểm; Su: 125 xu dư ≈ 13 phần = 65 điểm. Chỉ chạy sau khi tải được bản trên mạng (không phải bản lưu tạm). */
+var PADJ={khoi:{id:'ls1412',g:745},su:{id:'ls1412',g:65}},RLOK=false;
+function parAdj(){var a=PADJ[KID];if(!a||!RLOK||!S.sp)return;S.padj=S.padj||{};if(S.padj[a.id])return;
+  var g0=growth(),l0=lvOf(g0);S.grow=Math.max(-(+S.base||0),(+S.grow||0)-a.g);S.padj[a.id]=Date.now();S.adj=(+S.adj||0)+1;
+  try{var p=pet();if(p)S.seen=p.i;S.aws=awOf(growth()).s}catch(e){}
+  nk('adj','🛠️ Bố mẹ chỉnh: bớt '+a.g+' điểm lớn (xu Lịch sử 13/12 được nhân đôi theo luật cũ): '+g0+' → '+growth()+' điểm, Lv '+l0+' → '+lvOf(growth()));save()}
+function padjFix(b,m,t,M){var a=PADJ[KID],h=function(o){return !!(o&&o.padj&&o.padj[a.id])};if(!a||h(b)||!h(m)||!h(t))return;M.grow=(+M.grow||0)+a.g;M.adj=Math.max(+m.adj||0,+t.adj||0);M.padj[a.id]=Math.max(+m.padj[a.id]||0,+t.padj[a.id]||0)}   // hai máy cùng bớt một lúc → gộp chỉ tính một lần
 async function loadRemote(){
   if(!B)return;await B.ready;if(!B.db)return;
   try{var sa=await B.db.doc('thu-cung/_admin').get();if(sa.exists){var xa=sa.data()||{};ADM=typeof xa.json==='string'?JSON.parse(xa.json):{};lsSet('thu_admin_v1',ADM)}}catch(e){}
@@ -794,10 +802,10 @@ async function loadRemote(){
     var pr=prog(r),pl=prog(S),stale=!!(sn.metadata&&sn.metadata.fromCache),bs=baseGet();REM=true;
     var loc='bản trên máy: '+(S.sp?pdesc(S):'chưa có')+' · bản trên mạng: '+(r?pdesc(r):'chưa có');
     if(r&&bs&&S.sp&&!stale&&!same(S,bs)&&!same(r,bs)){   // sửa 0064: máy này có phần chưa kịp gửi, máy khác cũng đã gửi bản mới → cộng phần thay đổi của cả hai
-      var M=merge3(bs,S,r);adopt(M);baseSet(r);nk('gop','🔀 Mở Nuôi thú: gộp phần trên máy này chưa kịp gửi với bản trên mạng ('+loc+') → '+pdesc(M));save()}
+      var M=merge3(bs,S,r);padjFix(bs,S,r,M);adopt(M);baseSet(r);nk('gop','🔀 Mở Nuôi thú: gộp phần trên máy này chưa kịp gửi với bản trên mạng ('+loc+') → '+pdesc(M));save()}
     else if(r&&(pr>pl||(pr===pl&&(+r.t||0)>(+S.t||0)))){adopt(r);if(!stale)baseSet(r);nk('mo','Mở Nuôi thú, dùng bản trên mạng ('+loc+')')}
     else if(S.sp&&(!r||pl>pr)){nk(r?'gui':'mo',(r?'⚠️ Máy này giữ bản tiến độ cao hơn, gửi bản trên máy lên (':'Mở Nuôi thú (')+loc+')');if(r&&!stale&&!bs)baseSet(r);save()}
-    else{if(r&&!stale)baseSet(r);nk('mo','Mở Nuôi thú ('+loc+')')}}catch(e){nk('loi','Không tải được bản trên mạng (mạng yếu?), chỉ dùng bản trên máy')}   // bản trên máy tiến độ cao hơn (máy này giữ bản đúng) thì gửi lên
+    else{if(r&&!stale)baseSet(r);nk('mo','Mở Nuôi thú ('+loc+')')}RLOK=!stale}catch(e){nk('loi','Không tải được bản trên mạng (mạng yếu?), chỉ dùng bản trên máy')}   // bản trên máy tiến độ cao hơn (máy này giữ bản đúng) thì gửi lên
   try{var sb=await B.db.doc('sync/vocab_badges_v1.'+KID).get();if(sb.exists){var y=sb.data()||{},s=typeof y.v==='string'?y.v:null;
     if(!s&&y.c){s='';for(var i=0;i<y.c;i++){var p=await B.db.doc('sync/vocab_badges_v1.'+KID+'~'+i).get();s+=(p.exists?(p.data()||{}).p:'')||''}}
     if(s)BADGES=JSON.parse(s)}}catch(e){}
@@ -2549,7 +2557,7 @@ document.querySelectorAll('#nt [data-back]').forEach(function(b){b.onclick=funct
 
 (async function(){
   if(T&&T.load){try{await T.load()}catch(e){}}
-  await loadRemote();liveSync();REM=true;   // từ đây mới gửi lên mạng (mỗi lần gửi vẫn so tiến độ với bản trên mạng trước)
+  await loadRemote();liveSync();REM=true;parAdj();   // từ đây mới gửi lên mạng (mỗi lần gửi vẫn so tiến độ với bản trên mạng trước)
   migrate();
   render();
   setTimeout(life,1200);
