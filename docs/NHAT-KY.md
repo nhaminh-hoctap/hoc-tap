@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 13/12 | 0163 | 🤝 Mục tiêu chung cả nhóm tuần (anh chọn): **từ tuần 14/12 tính theo số bạn đang học**, 400 điểm cho 7 bạn và không quá 400 (5 bạn ≈ 286 điểm). Tuần đang chạy đếm bạn không nghỉ ngơi, tuần đã chốt đếm bạn có điểm. Tuần trước giữ 400; Đấu trường bố mẹ giữ như cũ. |
 | 13/12 | 0162 | 🔍 Tổng rà soát lần 3 (sau các bản 0137–0161): **Phi đội / Thủ thành** hết lỗi vẽ treo khi khung trò chơi bị ẩn hay xoay máy (cỡ âm làm lỗi "arc bán kính âm", để ngỏ từ 10/12); **trang chính** gom các lần vẽ lại (mở trang trước vẽ ~25 lần, nay 2; mỗi lần ghi dữ liệu không vẽ chồng); dọn ~20 mẩu mã không dùng (lớp 1/2/3/5/6/7, Nuôi thú, Từ vựng); bài "Chọn cách viết đúng" dùng được khi mạng yếu (lưu sẵn chinhta-loc.json). Không đổi xu, sao, dữ liệu. |
 | 13/12 | 0161 | 🌱 Thu hẹp thêm xu ×2 / ×1,5 (anh chốt): từ 14/12 **rương báu, chuỗi ngày, mốc thuộc chắc từ, xu hạng tuần cũng không nhân**. Chỉ còn nhân xu bài học: tiếng Anh, Toán/TV/Văn, Hôm nay bận, bài làm tốt; Sam: trạm Vườn ươm, chuyên cần, đủ 4 trạm (mốc chữ, số, chủ đề, rương, chuỗi của Sam cũng không nhân). |
 | 13/12 | 0160 | 🌱 Xu ×2 / ×1,5 của bạn mới và bạn học lại (anh chốt): **từ 14/12 chỉ nhân xu các bài tính cúp đua tuần** (tiếng Anh, Toán/TV/Văn, rương, chuỗi, bài làm tốt, thuộc chắc, xu hạng tuần; Sam: các trạm Vườn ươm). Không nhân xu ITMC, Lịch sử (cả Đại khảo), tính nhanh, xu thắng trận Nuôi thú, Truyện cổ tích của Sam. Xu đã nhận đến 13/12 giữ nguyên. |
