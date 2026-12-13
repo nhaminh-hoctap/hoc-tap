@@ -1023,7 +1023,8 @@ function answer(j){
     if(good){if(q.num!=null)S.N[q.num]=(S.N[q.num]||0)+1;if(q.let)S.L[q.let]=(S.L[q.let]||0)+1;
       if(q.w){const w=S.W[q.w]||(S.W[q.w]={n:0,dd:0,s:today()});w.n++;if(w.ld!==today()){w.ld=today();w.dd=(w.dd||0)+1}}}
     const ch=pick(CHEER);$("#cheer").textContent="🎉 "+ch;say(q.after?[ch].concat(q.after):[ch]);
-    setTimeout(()=>{Q.i++;Q.tried=false;Q.lock=false;if(Q.i>=Q.qs.length)finish();else{const A=$("#app");A.innerHTML=quizHtml();setTimeout(sayQ,150)}},q.after?2300:1300)}
+    setTimeout(()=>{Q.i++;Q.tried=false;Q.lock=false;if(Q.i>=Q.qs.length){if(V.q===Q)finish()}else{if(V.q!==Q||V.view!=="quiz")return;   /* 14/12/2026: bé bấm ✕ thoát trong lúc chờ câu sau → không vẽ câu sau nữa (trước đây báo lỗi) */
+      const A=$("#app");A.innerHTML=quizHtml();setTimeout(sayQ,150)}},q.after?2300:1300)}
   else{btn.classList.add("bad");Q.tried=true;const r=pick(RETRY);$("#cheer").textContent="🤔 "+r;$("#cheer").style.color="#B45309";say(r)}}
 function finish(){
   const Q=V.q,c=Q.res.filter(Boolean).length,t=today(),d=dayOf(t);
