@@ -240,6 +240,7 @@ label.l{font-weight:700;display:block;margin:10px 0 4px}
 .fb{display:none;margin-top:12px;border-radius:14px;padding:8px 12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px}
 .fb.ok{display:flex;background:var(--okbg);color:#0F5132}
 .fb.bad{display:flex;background:var(--badbg);color:#8B1A1D}
+.fb .why{font-weight:500;font-size:.95em;margin-top:6px;color:#334155;line-height:1.45}.fb .why .spl{letter-spacing:.04em;color:#0F172A}.fb .why .vi{color:#64748B}
 .typebox{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .typebox input{font-family:inherit;font-size:1.4rem;padding:8px 12px;border-radius:12px;border:3px solid var(--line);width:min(300px,100%);text-align:center}
 .mic{border:none;background:var(--bad);color:#fff;border-radius:50%;width:72px;height:72px;font-size:2rem;box-shadow:0 4px 0 #A61B20;vertical-align:middle}
@@ -451,6 +452,20 @@ body.in-portal.parent #bkSave{display:none}
 .nl-li .ic{font-size:24px;flex:none;width:30px;text-align:center}.nl-li small{display:block;color:#64748B;font-size:14px}
 @media (max-width:560px){.nl-play{grid-template-columns:1fr 1fr}.nl-seg{font-size:20px}.nl-sent{font-size:22px}}
 
+.nc-hc{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#EEF2FF,#F0FDFA);border:2px solid #C7D2FE;border-radius:20px;padding:14px 16px;margin:14px 0 4px}
+.nc-ic{font-size:40px;flex:none}.nc-tx{flex:1;min-width:0}.nc-tx b{font-size:20px;color:#312E81}.nc-opt{display:inline-block;margin-left:8px;background:#fff;color:#4338CA;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:700;vertical-align:2px}
+.nc-tx small{display:block;color:#475569;font-size:15px;margin-top:3px;line-height:1.4}
+.nc-go{flex:none;border:0;border-radius:14px;background:#4338CA;color:#fff;font-size:18px;font-weight:800;padding:12px 16px;min-height:50px;cursor:pointer;touch-action:manipulation}
+.nc-tr{margin:16px 0 4px}.nc-trh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.nc-trh .ic{font-size:30px}.nc-trh b{font-size:19px;color:#0F172A}.nc-trh small{display:block;color:#64748B;font-size:14px}
+.nc-tips{background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;margin:10px 0}.nc-tips b{color:#92400E;font-size:17px}.nc-tips .nl-ul{margin:6px 0 0}
+.nc-rd{background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:12px 16px;margin:8px 0;text-align:left;font-size:18px;line-height:1.55}.nc-rd p{margin:6px 0}.nc-rdk{font-size:13px;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:.04em}
+.nc-rdq{margin:0 0 10px;text-align:left}.nc-rdq summary{cursor:pointer;font-weight:700;color:#0F766E;font-size:16px;min-height:40px;display:flex;align-items:center}
+.nc-sit{background:#EEF2FF;border-radius:14px;padding:12px 14px;font-size:19px;line-height:1.5;margin:10px 0 14px;color:#1E1B4B;text-align:left}
+.nc-why{font-weight:400;color:#0F172A;margin-top:8px;line-height:1.5;font-size:17px}details.nc-why summary{cursor:pointer;font-weight:700;color:#166534;min-height:36px;display:flex;align-items:center}
+.nc-rv{border-top:1px solid #CCFBF1;padding:8px 0}.nc-rv small{display:block;color:#334155;font-size:15px;margin-top:2px;line-height:1.45}
+.nl-a[disabled],.nl-seg[disabled]{color:#0F172A;opacity:1;cursor:default}.nl-a[disabled]:not(.ok):not(.bad){opacity:.6}.nc-top .nl-link{white-space:nowrap}
+@media (max-width:480px){.nc-top .nl-tag{display:none}}
+@media (max-width:560px){.nc-hc{flex-wrap:wrap}.nc-go{width:100%}.nc-rd{font-size:17px}}
 .nl-card{background:#fff;border-radius:24px;padding:24px 22px;box-shadow:0 4px 18px rgba(15,23,42,.08);margin:10px 0}
 .nl-card h2{font-size:26px;margin:4px 0 8px;line-height:1.25}.nl-hi{font-size:20px;font-weight:700;color:#0F766E}
 .nl-sub{color:#475569;font-size:17px;margin:0 0 14px;line-height:1.5}.nl-big{font-size:56px;text-align:center}.nl-mid{text-align:center}
@@ -656,7 +671,7 @@ body.in-portal.parent #bkSave{display:none}
     <div class="top"><button class="x" data-exit>✕</button><div class="bar"><i id="qBar"></i></div><div class="qtag" id="qTag"></div></div>
     <div class="kidline" data-kidline></div><div class="tagline" id="qLine"></div>
     <div class="center" id="qBody"></div>
-    <div class="fb" id="fb"><span id="fbText"></span><button class="btn" id="qNext">Tiếp ➡</button></div>
+    <div class="fb" id="fb"><span id="fbText"></span><button class="btn" id="qNext">Tiếp theo ➡</button></div>
   </div>
 </section>
 
@@ -1426,8 +1441,16 @@ function answer(ok,extra){
   $('fb').className='fb '+(ok?'ok':'bad');
   setTimeout(()=>speak(it.w.main),200);
   prSave(S.i+1); // câu đã trả lời được lưu, mở lại sẽ làm tiếp câu sau
-  if(ok) autoTimer=setTimeout(next,1300); // đúng thì tự chuyển câu
+  /* 13/12/2026 bố mẹ yêu cầu: trả lời xong KHÔNG tự chuyển câu, bấm "Tiếp" mới sang (cả khi đúng); sai thì có thêm phần giải thích */
+  if(!ok){const why=whyWrong(it);if(why)$('fbText').insertAdjacentHTML('beforeend',`<div class="why">${why}</div>`)}
+  try{$('qNext').focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
 }
+/* giải thích khi làm sai: dạng chính tả thì đánh vần từng chữ; dạng nghĩa thì đưa câu ví dụ (nếu có) */
+function whyWrong(it){const w=it&&it.w;if(!w||!w.main)return '';const t=it.t||'';
+  const sp=/spell|Gap/i.test(t)||t==='wspell';
+  if(sp)return `✍️ Đánh vần: <b class="spl">${esc(w.main).split('').map(c=>c===' '?'&nbsp;':c).join(' - ')}</b>`;
+  const e=kid().young?null:sentOf(w);if(e&&e.s)return `📖 Ví dụ: <i>${esc(e.s)}</i>${e.v?` <span class="vi">(${esc(e.v)})</span>`:''}`;
+  return ''}
 function next(){clearTimeout(autoTimer);S.i++;if(S.i>=S.items.length)finishSession();else renderQ()}
 $('qNext').onclick=next;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('quiz').classList.contains('hide')&&S.answered&&document.activeElement!==$('qNext')){e.preventDefault();next()}});
@@ -3083,7 +3106,7 @@ function nlEl(){let el=$('nlt');if(!el){el=document.createElement('section');el.
 function nlOpen(){nlEl();show('nlt');nlRender()}
 function nlBtns(arr){return arr.map(([k,ic,t,s])=>`<button class="nl-opt" data-k="${k}"><span class="ic">${ic}</span><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join('')}
 function nlRender(){
-  if(NLV&&(NLV.mode==='gram'||NLV.mode==='nghe'||NLV.mode==='list'))return;   /* 🧑 đang ở bài ngữ pháp / bài nghe */
+  if(NLV&&(NLV.mode==='gram'||NLV.mode==='nghe'||NLV.mode==='list'||NLV.mode==='nc'))return;   /* 🧑 đang ở bài ngữ pháp / bài nghe */
   const kd=kid(),el=nlEl(),o=nlOf(kd);
   if(NLV&&NLV.mode==='filter')return nlFilterRender();
   if(o.res&&!o.st)return nlResult();
@@ -3115,10 +3138,16 @@ function nlRender(){
   if(q.t==='v'){const w=kd.words[q.n-1];$('nlSay').onclick=()=>speak(w.main);setTimeout(()=>{try{speak(w.main)}catch(e){}},250)}
   el.querySelectorAll('.nl-a').forEach(b=>b.onclick=()=>{if(NLV.lock)return;NLV.lock=true;const v=+b.dataset.n,right=v===ok;
     b.classList.add(right?'ok':'bad');if(!right)el.querySelector(`.nl-a[data-n="${ok}"]`).classList.add('ok');
-    setTimeout(()=>{nlStep(kd,right?1:0)},right?380:900)});
-  $('nlDk').onclick=()=>{if(NLV.lock)return;NLV.lock=true;el.querySelector(`.nl-a[data-n="${ok}"]`).classList.add('ok');setTimeout(()=>{nlStep(kd,-1)},700)};
+    nlTestFb(kd,q,right?1:0)});
+  $('nlDk').onclick=()=>{if(NLV.lock)return;NLV.lock=true;el.querySelector(`.nl-a[data-n="${ok}"]`).classList.add('ok');nlTestFb(kd,q,-1)};
   $('nlPause').onclick=()=>{if(window.PORTAL&&PORTAL.home)PORTAL.home();else show('home')};
 }
+/* 13/12/2026 bố mẹ yêu cầu: trả lời xong không tự sang câu, bấm "Tiếp theo"; sai hoặc không biết thì có giải thích ngắn */
+function nlTestFb(kd,q,v){const el=nlEl();el.querySelectorAll('.nl-a').forEach(b=>b.disabled=true);const dk=$('nlDk');if(dk)dk.style.display='none';
+  let why='';if(v!==1){if(q.t==='v'){const w=kd.words[q.n-1];why=`<b>${esc(w.main)}</b> nghĩa là: ${esc(nlVi(w))}`}
+    else{const g=NL_GRAM[q.k];if(g)why=`Câu đúng: <b>${esc(g[2].replace('___',g[3][0]))}</b><br>Chủ điểm: ${esc(g[1])}`}}
+  dk.insertAdjacentHTML('afterend',`<div class="nl-fb ${v===1?'ok':'bad'}">${v===1?'✅ Đúng rồi!':v===0?'❌ Chưa đúng':'👌 Không sao, máy đã ghi nhận'}${why?`<div>${why}</div>`:''}</div><button class="nl-go" id="nlTNext">Tiếp theo ▶</button>`);
+  const nb=$('nlTNext');nb.onclick=()=>{nb.disabled=true;nlStep(kd,v)};try{nb.focus({preventScroll:true});nb.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 function nlResult(){
   const kd=kid(),el=nlEl(),o=nlOf(kd),r=o.res,G=NL_GOALS.find(g=>g[0]===(o.goal||r.goal))||NL_GOALS[0],fl=nlFilterLeft(kd).length;
   const bars=r.P.map((p,i)=>`<div class="nl-bb" title="Nhóm ${i+1}"><i style="height:${Math.max(4,p*100)}%;background:${p>=0.9?'#16A34A':p>=0.5?'#F59E0B':'#94A3B8'}"></i><small>${i+1}</small></div>`).join('');
@@ -3205,8 +3234,9 @@ const NL2_FROM='2026-12-13';
 
 /* ---------- màn chính: 2 phần Ngữ pháp, Nghe hiểu + nút Hôm nay bận ---------- */
 function renderNl2(kd){let box=$('nl2Parts');
-  if(!kd.nl||PORTAL_PARENT()){if(box)box.remove();return}
+  if(!kd.nl||PORTAL_PARENT()){if(box)box.remove();const c=$('ncCard');if(c)c.remove();return}
   if(!box){document.querySelector('#home .parts').insertAdjacentHTML('afterend','<div class="parts nl2p" id="nl2Parts"></div>');box=$('nl2Parts')}
+  try{renderNcCard(kd)}catch(e){console.error(e)}   /* 🚀 Học nâng cao */
   if(!NLH){box.innerHTML='<div class="part" style="min-height:0"><div class="sub">Đang tải bài ngữ pháp và bài nghe…</div></div>';nlhLoad().then(()=>{if(kid()===kd)renderHome()}).catch(()=>{box.innerHTML='<div class="part" style="min-height:0"><div class="sub">Chưa tải được bài ngữ pháp và bài nghe. Kiểm tra mạng rồi mở lại.</div></div>'});return}
   const g=nlGNext(kd),h=nlHNext(kd),gn=nlTodayN(kd,'ng'),hn=nlTodayN(kd,'nh'),r=recToday(kd),busy=!!r.busy,M=nlGM(kd),gd=nlOf(kd).gd||{},hd=nlOf(kd).hd||{};
   const gAll=nlGSeq(kd),gDone=gAll.filter(x=>gd[x.id]).length,hAll=nlHSeq(kd),hDone=hAll.filter(x=>hd[x.id]).length;
@@ -3274,7 +3304,7 @@ function nlGQ(){const el=nlEl(),it=NG.items[NG.i],q=it.q,n=NG.items.length;NG.lo
       $('nlChips').querySelectorAll('.nl-chip').forEach(b=>b.onclick=()=>{if(NG.lock)return;it.pick.push(+b.dataset.k);draw()})};draw();
     $('nlChk').onclick=()=>{if(NG.lock)return;if(it.pick.length<it.w.length){toast('Hãy xếp hết các từ');return}const ok=nlNorm(it.pick.map(k=>it.w[k]).join(' '))===nlNorm(q[1]);nlGAns(ok,q[1],ok?'':'Câu đúng: '+q[1])}}}
 function nlGAns(ok,say,note){NG.lock=true;if(ok)NG.ok++;else NG.wrong.push(NG.i);const last=NG.i>=NG.items.length-1;
-  $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${note?`<div>${esc(note)}</div>`:''}</div><button class="nl-go" id="nlNext">${last?'Xem kết quả':'Câu tiếp ▶'}</button>`;
+  $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${note?`<div>${esc(note)}</div>`:''}${ok?'':`<details class="nc-why" open><summary>💡 Nhớ lại quy tắc</summary><ul class="nl-ul" style="margin:4px 0 0">${NG.L.vi.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></details>`}</div><button class="nl-go" id="nlNext">${last?'Xem kết quả':'Tiếp theo ▶'}</button>`;
   if(say)speak(say);const c=$('nlChk');if(c)c.remove();$('nlNext').onclick=()=>{NG.i++;if(NG.i>=NG.items.length)nlGEnd();else nlGQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 function nlLog(kd,type,src,total,score,t0){const e={t:t0,dur:Math.round((Date.now()-t0)/1000),type,src,total,done:total,score};
   const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=l.slice(0,300);store.set('vocab_practice_log_v1',a)}
@@ -3350,7 +3380,8 @@ function nlHQ(){const el=nlEl(),it=NH.items[NH.i],q=it.q,n=NH.items.length,L=NH.
       const pct=Math.round(m/Math.max(W.length,v.length)*100),ok=pct>=80;inp.classList.add(ok?'ok':'bad');inp.disabled=true;nlHAns(ok,null,(ok?'Đúng '+pct+'% số từ. ':'Mới đúng '+pct+'% số từ. ')+'Câu gốc: '+q[2])};
     $('nlChk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}}
 function nlHAns(ok,show2,note){NH.lock=true;if(ok)NH.ok++;else NH.wrong.push(NH.i);const last=NH.i>=NH.items.length-1;
-  $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${show2?`<div>${esc(show2)}</div>`:''}${note?`<div>${esc(note)}</div>`:''}</div><button class="nl-go" id="nlNext">${last?'Xem kết quả':'Câu tiếp ▶'}</button>`;
+  $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${show2?`<div>${esc(show2)}</div>`:''}${note?`<div>${esc(note)}</div>`:''}${ok?'':`<details class="nc-why" id="nlWTr"><summary>📄 Xem lời bài để tìm chỗ trả lời</summary>${nlTrHtml(NH.L)}</details>`}</div><button class="nl-go" id="nlNext">${last?'Xem kết quả':'Tiếp theo ▶'}</button>`;
+  if($('nlWTr'))nlTrBind(NH.L,$('nlWTr'));
   const c=$('nlChk');if(c)c.remove();$('nlNext').onclick=()=>{nlStopPlay();NH.i++;if(NH.i>=NH.items.length)nlHEnd();else nlHQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 function nlHEnd(){const kd=kid(),L=NH.L,n=NH.items.length,pct=Math.round(NH.ok/n*100);let lvMsg='';
   nlLog(kd,'nh',L.id,n,NH.ok,NH.t0);nlStar(kd,pct,`👂 Nghe hiểu đúng ${NH.ok}/${n}`);
@@ -3365,6 +3396,89 @@ function nlHEnd(){const kd=kid(),L=NH.L,n=NH.items.length,pct=Math.round(NH.ok/n
     <button class="nl-go" id="nlHome">🏠 Về trang học</button>${nx&&nx.id!==L.id?`<button class="nl-go alt" id="nlNx">▶ Bài tiếp: ${esc(nx.t)}</button>`:''}<button class="nl-link" id="nlAgain">↻ Nghe lại bài này</button></div>`;
   nlTrBind(L,$('nlTrE'));if(pct>=90)try{confetti()}catch(e){}
   $('nlHome').onclick=nlBackHome;if($('nlNx'))$('nlNx').onclick=()=>nlHStart(nx);$('nlAgain').onclick=()=>nlHStart(L)}
+
+/* ===== 🚀 HỌC NÂNG CAO (bố mẹ yêu cầu 13/12/2026): tiếng Anh sát thực tế cho người lớn, TỰ CHỌN, KHÔNG xu =====
+   Nội dung ở nl-nangcao.json: 6 mảng (lỗi người Việt hay mắc, giao tiếp đời thường, công việc, cụm từ, đọc hiểu, nghe tinh), mỗi bài:
+   mẹo cần nhớ + mẫu câu có đọc + 6–8 câu, câu nào cũng có giải thích. Trả lời xong bấm "Tiếp theo" mới sang câu sau;
+   sai thì hiện đáp án + giải thích, đúng thì giải thích gọn trong "Vì sao?".
+   Tiến độ: vocab_nl_v1[người].nc = {mã bài:{b: % tốt nhất, n: số lần, d: ngày}}. KHÔNG ghi nhật ký luyện, KHÔNG sổ sao/xu,
+   nên không tính buổi học, học thêm, rương hay thi đua. */
+let NCD=null,NCD_P=null,NCQ=null;
+function ncLoad(){if(NCD)return Promise.resolve(NCD);if(!NCD_P)NCD_P=fetch('nl-nangcao.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>(NCD=j)).catch(e=>{NCD_P=null;throw e});return NCD_P}
+function ncDone(kd){return nlOf(kd).nc||{}}
+function ncTr(id){return (NCD.tracks.find(t=>t[0]===id))||['','📘','','']}
+function renderNcCard(kd){let c=$('ncCard');if(!kd.nl||PORTAL_PARENT()){if(c)c.remove();return}
+  if(!c){const ref=$('nl2Parts')||document.querySelector('#home .parts');ref.insertAdjacentHTML('afterend','<div class="nc-hc" id="ncCard"></div>');c=$('ncCard')}
+  const n=Object.keys(ncDone(kd)).length,tot=NCD?NCD.units.length:0;
+  c.innerHTML=`<div class="nc-ic">🚀</div><div class="nc-tx"><b>Học nâng cao</b><span class="nc-opt">Tự chọn · không tính xu</span><small>Tiếng Anh sát thực tế: lỗi người Việt hay mắc, giao tiếp, công việc, cụm từ, đọc, nghe tinh${n?` · đã học ${n}${tot?'/'+tot:''} bài`:''}</small></div><button class="nc-go" id="ncGo">Vào học ▶</button>`;
+  $('ncGo').onclick=ncHome}
+function ncHome(){const kd=kid(),el=nlEl();nlStopPlay();NLV={mode:'nc'};show('nlt');window.scrollTo(0,0);
+  if(!NCD){el.innerHTML='<div class="nl-card"><p class="nl-sub">Đang tải bài học nâng cao…</p></div>';
+    ncLoad().then(()=>{if(NLV&&NLV.mode==='nc')ncHome()}).catch(()=>{el.innerHTML='<div class="nl-card"><p class="nl-sub">Chưa tải được bài. Kiểm tra mạng rồi mở lại nhé.</p><button class="nl-go" id="nlHome">← Về trang học</button></div>';$('nlHome').onclick=nlBackHome});return}
+  const d=ncDone(kd),all=NCD.units,dn=all.filter(u=>d[u.id]).length;
+  el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button><h2>🚀 Học nâng cao</h2>
+    <p class="nl-sub">Phần tự chọn cho ai muốn nâng trình độ theo đúng tình huống thực tế. Không tính xu, không ảnh hưởng buổi học hằng ngày. Mỗi bài 5–8 phút: đọc mẹo, nghe mẫu câu, rồi làm 6–8 câu có giải thích. Đã học <b>${dn}/${all.length}</b> bài.</p>
+    ${NCD.tracks.map(t=>{const us=all.filter(u=>u.tr===t[0]),k=us.filter(u=>d[u.id]).length;
+      return `<div class="nc-tr"><div class="nc-trh"><span class="ic">${t[1]}</span><div><b>${esc(t[2])}</b><small>${esc(t[3])} · ${k}/${us.length} bài</small></div></div><div class="nl-list">${us.map(u=>{const p=d[u.id];
+        return `<button class="nl-li" data-id="${u.id}"><span class="ic">${p?(p.b>=90?'🌟':'✅'):'○'}</span><span><b>${esc(u.t)}</b><small>${u.lv}${u.rd?' · bài đọc':''}${t[0]==='nghe'?' · bài nghe':''}${p?' · tốt nhất '+p.b+'%':''}</small></span></button>`}).join('')}</div></div>`}).join('')}
+    <p class="nl-sub" style="margin-top:14px">✅ đã học · 🌟 đúng từ 90%. Bài mới sẽ được bổ sung dần.</p></div>`;
+  $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-li').forEach(b=>b.onclick=()=>ncStart(all.find(u=>u.id===b.dataset.id)))}
+function ncRdHtml(u){return u.rd?`<div class="nc-rd"><div class="nc-rdk">${esc(u.rd.k)}</div><b>${esc(u.rd.t)}</b>${u.rd.x.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}
+function ncStart(u){if(!u)return;const kd=kid(),el=nlEl();nlStopPlay();NLV={mode:'nc'};show('nlt');window.scrollTo(0,0);const t=ncTr(u.tr),p=ncDone(kd)[u.id];
+  NCQ={u,items:u.q.map(q=>({q})),i:0,ok:0,wrong:[]};
+  el.innerHTML=`<div class="nl-card"><button class="nl-link" id="ncBack" style="margin:0 0 6px;text-align:left">← Học nâng cao</button>
+    <div class="nl-tags"><span>${t[1]} ${esc(t[2])}</span><span>${u.lv}</span>${p?`<span>✅ Đã học · tốt nhất ${p.b}%</span>`:''}</div><h2>${esc(u.t)}</h2>
+    ${u.rd?ncRdHtml(u)+'<button class="nl-go alt" id="ncRdSay" style="margin:8px 0 6px">🔊 Nghe đọc bài</button>':''}
+    <div class="nc-tips"><b>💡 Cần nhớ</b><ul class="nl-ul">${u.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="nl-exs">${u.ph.map((e,i)=>`<div class="nl-ex"><button class="nl-say sm" data-i="${i}" aria-label="Nghe">🔊</button><div><b>${esc(e[0])}</b><small>${esc(e[1])}${e[2]?` · <i>${esc(e[2])}</i>`:''}</small></div></div>`).join('')}</div>
+    <button class="nl-go" id="ncQ">✍️ Làm bài · ${NCQ.items.length} câu</button></div>`;
+  $('ncBack').onclick=ncHome;el.querySelectorAll('.nl-ex .nl-say').forEach(b=>b.onclick=()=>speak(u.ph[+b.dataset.i][0].replace(/\s\/\s/g,', '),{btn:b}));
+  if($('ncRdSay'))$('ncRdSay').onclick=e=>{nlStopPlay();nlPlayLines({lv:3,l:u.rd.x.map(x=>['A',x])},u.rd.x.map((x,i)=>i),{btn:e.currentTarget})};
+  $('ncQ').onclick=()=>{NCQ.t0=Date.now();ncQ()}}
+const NC_QT={c:'Chọn từ đúng điền vào chỗ trống',s:'Chọn câu nói tự nhiên, đúng nhất',e:'Chạm vào phần bị sai',o:'Sắp xếp thành câu đúng',m:'Chọn đáp án đúng',t:'Đúng hay sai?'};
+function ncWhy(q){return q[0]==='o'||q[0]==='t'?q[3]:q[4]}
+function ncRight(q){return q[0]==='e'?q[1].replace(/\{([^}]*)\}/g,'$1')+' → sửa: '+q[3]:q[0]==='o'?q[1]:q[0]==='t'?(q[2]?'Đúng (True)':'Sai (False)'):q[0]==='c'?q[1].replace('___',q[2][q[3]]):q[2][q[3]]}
+function ncSay(q){return q[0]==='l'?(q[5]||q[2][q[3]]):null}
+function ncQ(){const el=nlEl(),it=NCQ.items[NCQ.i],q=it.q,n=NCQ.items.length,u=NCQ.u;NCQ.lock=false;window.scrollTo(0,0);nlStopPlay();let body='';
+  if('csml'.includes(q[0])){it.o=it.o||shuffle(q[2].map((x,i)=>i));const long=q[2].some(x=>String(x).length>24);
+    body=(q[0]==='c'?`<div class="nl-sent">${esc(q[1]).replace('___','<span class="gap">_____</span>')}</div>`:q[0]==='s'?`<div class="nc-sit">💬 ${esc(q[1])}</div>`:q[0]==='m'?`<div class="nl-sent" style="font-size:22px">${esc(q[1])}</div>`:`<div class="nc-sit">${esc(q[1])}</div><div class="nl-play"><button class="nl-go alt" id="ncP">🔊 Nghe</button><button class="nl-go alt" id="ncPs">🐢 Chậm</button></div>`)
+      +`<div class="nl-ans${long?' one':''}">${it.o.map(i=>`<button class="nl-a" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div>`}
+  else if(q[0]==='t')body=`<div class="nl-sent" style="font-size:22px">${esc(q[1])}</div><div class="nl-yn"><button class="nl-a" data-v="1">✔️ Đúng</button><button class="nl-a" data-v="0">✖️ Sai</button></div>`;
+  else if(q[0]==='e'){let k=0;body=`<div class="nl-sent nl-es">${esc(q[1]).replace(/\{([^}]*)\}/g,(m,t)=>`<button class="nl-seg" data-i="${k++}">${t}</button>`)}</div>`}
+  else if(q[0]==='o'){it.w=it.w||(()=>{const W=q[1].replace(/[.?!]$/,'').split(/\s+/);let s,t=0;do{s=shuffle(W);t++}while(s.join(' ')===W.join(' ')&&t<8);return s})();it.pick=[];
+    body=`<div class="nl-qk">${esc(q[2])}</div><div class="nl-ord" id="nlOrd"></div><div class="nl-chips" id="nlChips"></div><button class="nl-go" id="nlChk">Kiểm tra</button>`}
+  el.innerHTML=`<div class="nl-card"><div class="nl-top nc-top"><button class="nl-link" id="ncX" style="margin:0;padding:4px 0;min-height:0">← Thoát</button><span class="nl-tag">🚀 ${esc(u.t.length>34?u.t.slice(0,32)+'…':u.t)}</span><span>Câu ${NCQ.i+1}/${n}</span></div>
+    <div class="nl-bar"><i style="width:${NCQ.i/n*100}%"></i></div>${u.rd?`<details class="nc-rdq"${innerWidth>700?' open':''}><summary>📄 ${esc(u.rd.k)}: ${esc(u.rd.t)}</summary>${ncRdHtml(u)}</details>`:''}
+    <div class="nl-qk"><b>${q[0]==='l'?esc(q[1]):NC_QT[q[0]]}</b></div>${q[0]==='l'?body.replace(/^<div class="nc-sit">.*?<\/div>/,''):body}<div id="nlFb"></div></div>`;
+  $('ncX').onclick=()=>{if(NCQ.i>0&&!confirm('Thoát bài này? Bài làm dở sẽ không được lưu.'))return;nlStopPlay();ncHome()};
+  const choose=(sel,okFn,okSel)=>el.querySelectorAll(sel).forEach(b=>b.onclick=()=>{if(NCQ.lock)return;const ok=okFn(b);b.classList.add(ok?'ok':'bad');if(!ok){const r=el.querySelector(okSel);if(r)r.classList.add('ok')}el.querySelectorAll(sel).forEach(x=>x.disabled=true);ncAns(ok)});
+  if('csml'.includes(q[0]))choose('.nl-a',b=>+b.dataset.i===q[3],`.nl-a[data-i="${q[3]}"]`);
+  if(q[0]==='t')choose('.nl-a',b=>(b.dataset.v==='1')===q[2],`.nl-a[data-v="${q[2]?1:0}"]`);
+  if(q[0]==='e')choose('.nl-seg',b=>+b.dataset.i===q[2],`.nl-seg[data-i="${q[2]}"]`);
+  if(q[0]==='l'){const s=ncSay(q),pl=(slow,btn)=>{nlStopPlay();if(window.GIONG)GIONG.say([[s,'en']],{rate:{en:slow?.6:.85}});else speak(s,{slow,btn})};
+    $('ncP').onclick=e=>pl(false,e.currentTarget);$('ncPs').onclick=e=>pl(true,e.currentTarget);setTimeout(()=>{if(NCQ&&NCQ.items[NCQ.i]===it&&!NCQ.lock)pl(false)},350)}
+  if(q[0]==='o'){const draw=()=>{$('nlOrd').innerHTML=it.pick.map((k,j)=>`<button class="nl-chip on" data-j="${j}">${esc(it.w[k])}</button>`).join('')||'<span class="nl-ph">Chạm các từ bên dưới theo đúng thứ tự</span>';
+      $('nlChips').innerHTML=it.w.map((w,k)=>`<button class="nl-chip" data-k="${k}" ${it.pick.includes(k)?'disabled':''}>${esc(w)}</button>`).join('');
+      $('nlOrd').querySelectorAll('.nl-chip').forEach(b=>b.onclick=()=>{if(NCQ.lock)return;it.pick.splice(+b.dataset.j,1);draw()});
+      $('nlChips').querySelectorAll('.nl-chip').forEach(b=>b.onclick=()=>{if(NCQ.lock)return;it.pick.push(+b.dataset.k);draw()})};draw();
+    $('nlChk').onclick=()=>{if(NCQ.lock)return;if(it.pick.length<it.w.length){toast('Hãy xếp hết các từ');return}ncAns(nlNorm(it.pick.map(k=>it.w[k]).join(' '))===nlNorm(q[1]))}}}
+/* trả lời xong: KHÔNG tự sang câu. Sai → đáp án đúng + giải thích; đúng → giải thích gọn trong "Vì sao?" */
+function ncAns(ok){const it=NCQ.items[NCQ.i],q=it.q,last=NCQ.i>=NCQ.items.length-1;NCQ.lock=true;if(ok)NCQ.ok++;else NCQ.wrong.push(NCQ.i);
+  const why=ncWhy(q),c=$('nlChk');if(c)c.remove();
+  $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${ok?'':`<div>Đáp án: <b>${esc(ncRight(q))}</b></div>`}
+    ${why?(ok?`<details class="nc-why"><summary>💡 Vì sao?</summary>${esc(why)}</details>`:`<div class="nc-why">💡 ${esc(why)}</div>`):''}</div>
+    <button class="nl-go" id="nlNext">${last?'Xem kết quả':'Tiếp theo ▶'}</button>`;
+  const say=q[0]==='o'?q[1]:q[0]==='c'?q[1].replace('___',q[2][q[3]]):q[0]==='s'?q[2][q[3]]:null;if(say&&/[a-z]/i.test(say))try{speak(say)}catch(e){}
+  $('nlNext').onclick=()=>{nlStopPlay();NCQ.i++;if(NCQ.i>=NCQ.items.length)ncEnd();else ncQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+function ncEnd(){const kd=kid(),u=NCQ.u,n=NCQ.items.length,pct=Math.round(NCQ.ok/n*100),el=nlEl();window.scrollTo(0,0);
+  nlSet(kd,o=>{o.nc=o.nc||{};const p=o.nc[u.id]||{n:0,b:0};p.n++;p.b=Math.max(p.b,pct);p.d=today();o.nc[u.id]=p});
+  const d=ncDone(kd),i=NCD.units.indexOf(u),nx=NCD.units.slice(i+1).concat(NCD.units.slice(0,i)).find(x=>!d[x.id]);
+  el.innerHTML=`<div class="nl-card nl-mid"><div class="nl-big">${pct>=90?'🌟':pct>=70?'👍':'💪'}</div><h2>${pct>=90?'Xuất sắc!':pct>=70?'Làm tốt lắm!':'Đọc lại phần giải thích rồi làm lại nhé!'}</h2>
+    <p class="nl-sub">🚀 ${esc(u.t)} · đúng <b>${NCQ.ok}/${n}</b> câu (${pct}%)</p>
+    ${NCQ.wrong.length?`<div class="nl-hc" style="text-align:left"><b>Xem lại câu chưa đúng:</b>${NCQ.wrong.map(j=>{const q=NCQ.items[j].q;return `<div class="nc-rv"><b>${esc(ncRight(q))}</b><small>💡 ${esc(ncWhy(q)||'')}</small></div>`}).join('')}</div>`:''}
+    ${nx?`<button class="nl-go" id="ncNx">▶ Bài tiếp: ${esc(nx.t)}</button>`:''}<button class="nl-go ${nx?'alt':''}" id="ncBack">🚀 Danh sách bài nâng cao</button><button class="nl-link" id="ncAgain">↻ Làm lại bài này</button><button class="nl-link" id="nlHome">🏠 Về trang học</button></div>`;
+  if(pct>=90)try{confetti()}catch(e){}
+  if($('ncNx'))$('ncNx').onclick=()=>ncStart(nx);$('ncBack').onclick=ncHome;$('ncAgain').onclick=()=>ncStart(u);$('nlHome').onclick=nlBackHome}
 
 // ================= INIT =================
 (async function(){
