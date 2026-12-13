@@ -313,11 +313,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=177"></script>
-<script src="giongdoc.js?v=177"></script>
-<script src="bank.js?v=177"></script>
-<script src="thidua.js?v=177"></script>
-<script src="monhoc.js?v=177"></script>
+<script src="claude-shim.js?v=178"></script>
+<script src="giongdoc.js?v=178"></script>
+<script src="bank.js?v=178"></script>
+<script src="thidua.js?v=178"></script>
+<script src="monhoc.js?v=178"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -525,11 +525,13 @@ function showLoading(){var l=$('pLoading');if(l)l.classList.remove('hide')}
   P.nlFixNow=function(){if(on())walk(document.body)};   // gọi tay nếu cần
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
+window.GIONG_LAZY=1;   /* 14/12/2026: bộ giọng tải về không tự khởi động ở trang chính, chỉ khi mở ứng dụng có đọc (cuối hàm mount) */
 async function mount(app,kid,mode){
   var A=APPS[app];if(!A)return;
   /* 12/12/2026 sửa: ứng dụng này đã chạy một lần trong trang (về trang chính mà trang chưa kịp tải lại) → chạy lại sẽ lỗi và hiện màn cũ.
      Nay tải lại trang rồi mở thẳng ứng dụng (đúng bé, đúng màn: Sao thưởng, Góc bố mẹ…) */
-  if(P._ran&&P._ran[A.file]){lsSet(NAV_KEY,{app:app,kid:kid,mode:mode||'',t:Date.now()});showLoading();location.reload();return}
+  if(P._ran&&Object.keys(P._ran).length){   /* 14/12/2026 (rà soát lần 4): ứng dụng KHÁC đã chạy trong trang (Nuôi thú → Từ vựng, nút Quay lại của máy rồi mở ô khác…) cũng tải lại trang: chạy chồng hai ứng dụng trong một trang làm lỗi "đã khai báo" và ứng dụng mới đứng im */
+    lsSet(NAV_KEY,{app:app,kid:kid,mode:mode||'',t:Date.now()});showLoading();location.reload();return}
   P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
   showLoading();
   var html;
@@ -564,6 +566,8 @@ async function mount(app,kid,mode){
   scripts.forEach(function(s){var e=document.createElement('script');[].slice.call(s.attributes).forEach(function(a){e.setAttribute(a.name,a.value)});e.textContent=s.textContent;document.body.appendChild(e)});
   setTimeout(function(){document.addEventListener=dAdd;window.addEventListener=wAdd},50);
   window.scrollTo(0,0);
+  /* 14/12/2026: khởi động bộ giọng tải về chỉ ở ứng dụng có đọc (không ở Nuôi thú, Sân chơi, Sao thưởng, Huy hiệu, Góc bố mẹ) */
+  if(A.file!=='nuoithu.html'&&A.file!=='sanchoi.html'&&!(A.file==='tuvung.html'&&P.mode!=='learn')&&!P.parent)setTimeout(function(){try{GIONG.ai.warm(A.file==='tuvung.html'?'en':A.file==='mamnon.html'||A.file==='itmc.html'?'':'vi')}catch(e){}},1200);
 }
 
 /* ---------- Thanh trên cùng chung cho cả ba ứng dụng ---------- */

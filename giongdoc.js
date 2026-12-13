@@ -271,8 +271,8 @@
         var i = 0, fails = 0;
         function step() {
           while (i < L.length && HAVE[L[i]]) i++;
-          if (i >= L.length) { busyDl = false; dlDone = true; warm(); return; }
-          if (ready('vi')) warm();
+          if (i >= L.length) { busyDl = false; dlDone = true; if (!window.GIONG_LAZY || WARMED) warm(); return; }
+          if (ready('vi') && (!window.GIONG_LAZY || WARMED)) warm();
           fetchOne(L[i]).then(function () { fails = 0; setTimeout(step, 50); }, function () { if (++fails >= 3) { busyDl = false; return; } setTimeout(step, 4000 * fails); });
         }
         step();
@@ -303,9 +303,10 @@
         }, function (e) { delete MK[key]; if (++FAILAI >= 2) dead = true; throw e; });
       return MK[key];
     }
-    var FAILAI = 0;
-    function warm() {
-      var go = function () { (keyOf('vi') ? session('vi') : Promise.resolve()).then(function () { var e = keyOf('en'); if (e && ready(e)) return session(e); }).catch(function () { }); };
+    var FAILAI = 0, WARMED = false;
+    function warm(only) {   // only: 'vi' | 'en' — chỉ dựng giọng ứng dụng cần (14/12/2026), giọng kia dựng khi cần đọc
+      WARMED = true;
+      var go = function () { (keyOf('vi') && only !== 'en' ? session('vi') : Promise.resolve()).then(function () { var e = keyOf('en'); if (e && ready(e) && only !== 'vi') return session(e); }).catch(function () { }); };
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
     }
     function phon(text, lang) {
@@ -347,12 +348,12 @@
     if (OK) {
       var start = function () {
         // bộ giọng đã có trên máy: khởi động ngay để lần bấm đầu tiên không phải chờ; còn thiếu thì 3 giây sau tải ngầm
-        Promise.all(order().map(function (n) { return has(n).then(function (h) { if (h) HAVE[n] = 1; }); })).then(function () { if (ready('vi')) warm(); });
+        Promise.all(order().map(function (n) { return has(n).then(function (h) { if (h) HAVE[n] = 1; }); })).then(function () { if (ready('vi') && !window.GIONG_LAZY) warm(); });   // 14/12/2026 (rà soát lần 4): trang chính đặt GIONG_LAZY — chỉ khởi động bộ giọng khi mở ứng dụng có đọc (dựng bộ giọng tốn ~8 giây máy, trước đây chạy ở mọi lần mở trang)
         setTimeout(download, 3000);
       };
       if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
     }
-    return { on: on, can: can, session: function (lg) { return session(keyOf(lg)); }, synth: synth, enKey: enKey,
+    return { warm: function (only) { if (OK && !dead && ready('vi')) warm(only); else WARMED = true; }, on: on, can: can, session: function (lg) { return session(keyOf(lg)); }, synth: synth, enKey: enKey,
       setEn: function (v) { try { localStorage.setItem('giong_en_v1', v === 'enm' || v === 'may' ? v : 'enf'); } catch (e) { } if (v !== 'may') warm(); },
       setVi: function (v) { try { localStorage.setItem('giong_vi_v1', v === 'may' ? 'may' : 'ai'); } catch (e) { } if (v !== 'may') warm(); },
       status: function () { return { ok: OK && !dead, loading: busyDl, pct: pct(), vi: ready('vi'), enf: ready('enf'), enm: ready('enm'), en: enKey(), viPref: viKey() }; },
