@@ -10,6 +10,12 @@
    - Chia câu dài (≤ 180 ký tự) vì Chrome trên máy tính hay tự dừng khi một lượt đọc quá dài;
      đọc lần lượt từng câu, có canh giờ khi máy không báo "đọc xong"; gọi resume() vì Chrome có lúc kẹt ở trạng thái tạm dừng.
    - iPad mới mở chưa có danh sách giọng: chờ tối đa 1,5 giây rồi mới chọn.
+   - Bản 0165 (13/12/2026): GIỌNG TẢI VỀ MÁY (khối AI bên dưới). Bộ giọng AI (Piper, chạy ngay trong trình duyệt) nằm ở thư mục giong/:
+     tiếng Việt (vi.onnx), tiếng Anh cô Lessac (enf.onnx, mặc định) và thầy Ryan (enm.onnx), cùng phần mềm đọc (onnxruntime-web, piper_phonemize).
+     Vào trang là tải ngầm (4G hay wifi), cất trong IndexedDB, lần sau có ngay, không cần mạng. Khi bộ giọng đã sẵn thì ƯU TIÊN đọc bằng nó
+     (giống nhau trên mọi máy, iPad để im lặng vẫn kêu); chưa tải xong, máy cũ không chạy được, hoặc bé chọn "Giọng của máy" thì đọc như cũ.
+     Giọng tiếng Anh: GIONG.setEn('enf'|'enm'|'may') (Từ vựng → ⚙️ Cài đặt → Nguồn giọng đọc), lưu trên máy (giong_en_v1).
+     Bản thử (artifact) đặt window.GIONG_GOI trước khi nạp tệp này để đổi tên tệp (.txt dạng base64).
    ============================================================ */
 (function () {
   'use strict';
@@ -102,6 +108,27 @@
     function rate(lg) { var r = o.rate; if (r && typeof r === 'object') r = r[lg]; r = +r || 1; return Math.max(0.5, Math.min(1.6, r)); }
     function pick(lg) { var v = o.voice && o.voice[lg]; if (v && SS) return v; return SS ? voice(lg) : null; }
     var told = {};
+    // giọng tải về máy: dùng khi đã sẵn sàng (o.ai === false: bé chọn giọng của máy)
+    L.forEach(function (c) { c.ai = o.ai !== false && AI.on(c.lg); });
+    var Q = [];
+    function prep(i) {
+      if (Q[i]) return Q[i];
+      var before = i > 0 && L[i - 1].ai ? prep(i - 1).catch(function () { }) : Promise.resolve();
+      Q[i] = before.then(function () { if (my !== TOK) throw new Error('dừng'); return AI.synth(L[i].t, L[i].lg, rate(L[i].lg)); });
+      return Q[i];
+    }
+    function viaAI(i, next, fallback) {
+      var a = aud(), fired = false;
+      function bad() { if (fired || my !== TOK) return; fired = true; clearTimeout(WD); fallback(); }
+      prep(i).then(function (r) {
+        if (my !== TOK) { URL.revokeObjectURL(r.url); return; }
+        if (i + 1 < L.length && L[i + 1].ai) prep(i + 1).catch(function () { });   // soạn sẵn câu sau trong lúc đọc câu này
+        function end() { if (fired || my !== TOK) return; fired = true; clearTimeout(WD); try { URL.revokeObjectURL(r.url); } catch (e) { } next(); }
+        a.onended = end; a.onerror = bad;
+        try { a.src = r.url; a.playbackRate = 1; var p = a.play(); if (p && p.catch) p.catch(bad); } catch (e) { bad(); return; }
+        WD = setTimeout(end, r.sec * 1000 + 3000);
+      }, bad);
+    }
     function novoice(lg) { if (told[lg]) return; told[lg] = 1; try { if (o.onnovoice) o.onnovoice(lg); else note(help(lg)); } catch (e) { } }
 
     function viaNet(c, next) {
@@ -114,7 +141,9 @@
     function run(i) {
       if (my !== TOK) return;
       if (i >= L.length) { finish(); return; }
-      var c = L[i], v = pick(c.lg), fired = false;
+      var c = L[i];
+      if (c.ai) { viaAI(i, function () { run(i + 1); }, function () { c.ai = false; run(i); }); return; }
+      var v = pick(c.lg), fired = false;
       function next() { if (fired || my !== TOK) return; fired = true; clearTimeout(WD); run(i + 1); }
       if (v) {
         var u = new UT(c.t); u.voice = v; u.lang = v.lang || (c.lg === 'en' ? 'en-US' : 'vi-VN'); u.rate = rate(c.lg);
@@ -158,6 +187,15 @@
     }
     var need = {}; L.forEach(function (c) { need[c.lg] = 1; });
     function ready() { for (var k in need) if (!pick(k)) return false; return true; }
+    if (L.some(function (c) { return c.ai; })) { prime(); prep(0).catch(function () { }); run(0); return my; }
+    // bộ giọng đã tải về nhưng chưa khởi động (vừa mở trang): chờ khởi động tối đa 4 giây rồi đọc bằng nó
+    var wait = []; if (o.ai !== false) for (var lg0 in need) if (!AI.on(lg0) && AI.can(lg0)) wait.push(lg0);
+    if (wait.length) {
+      prime(); var gone = false;
+      var go = function () { if (gone || my !== TOK) return; gone = true; L.forEach(function (c) { c.ai = o.ai !== false && AI.on(c.lg); }); run(0); };
+      Promise.all(wait.map(function (x) { return AI.session(x); })).then(go, go); setTimeout(go, 4000);
+      return my;
+    }
     if (NET && !ready()) prime();   // có thể phải dùng giọng qua mạng: mở khoá âm thanh ngay trong lần bấm
     if (SS && !ready() && !load().length) {
       // danh sách giọng chưa có (iPad, Chrome vừa mở): đánh thức bộ đọc rồi chờ tối đa 1,5 giây
@@ -170,6 +208,142 @@
     return my;
   }
 
+
+  /* ===== GIỌNG TẢI VỀ MÁY (bản 0165) ===== */
+  var AI = (function () {
+    var me = '';
+    try { me = (document.currentScript && document.currentScript.src) || ''; } catch (e) { }
+    var G = window.GIONG_GOI || {};
+    var DIR = G.dir || (me ? me.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '') + 'giong/';
+    var B64 = !!G.b64, VER = G.ver || '1';
+    var F = { ort: G.ort || ['ort-wasm-simd-threaded.wasm'], phw: G.phw || ['piper_phonemize.wasm'], phd: G.phd || ['piper_phonemize.data'],
+      vi: G.vi || ['vi.onnx'], enf: G.enf || ['enf.onnx'], enm: G.enm || ['enm.onnx'] };
+    var SZ = G.sz || { 'ort-wasm-simd-threaded.wasm': 14848852, 'piper_phonemize.wasm': 635212, 'piper_phonemize.data': 18077249,
+      'vi.onnx': 18579717, 'enf.onnx': 18579713, 'enm.onnx': 18579715 };
+    var ESP = { vi: 'vi', enf: 'en-us', enm: 'en-us' }, BASE_LS = { vi: 1.1, enf: 1, enm: 1 };
+    var HAVE = {}, SESS = {}, MK = {}, LIB = null, BIN = {}, dead = false, got = 0, tot = 0, busyDl = false, dlDone = false;
+    function enKey() { var v = ''; try { v = localStorage.getItem('giong_en_v1') || ''; } catch (e) { } return v === 'enm' || v === 'may' ? v : 'enf'; }
+    function keyOf(lg) { if (lg !== 'en') return 'vi'; var k = enKey(); return k === 'may' ? '' : k; }
+    function simd() { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } }
+    var OK = !!(window.indexedDB && window.WebAssembly && window.fetch && window.Promise && window.BigInt64Array && simd()) && !(navigator.deviceMemory && navigator.deviceMemory < 2);
+    /* kho trên máy */
+    var DBP = null;
+    function db() { if (!DBP) DBP = new Promise(function (ok, no) { try { var r = indexedDB.open('giong-ai', 1); r.onupgradeneeded = function () { r.result.createObjectStore('f'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; } catch (e) { no(e); } }); return DBP; }
+    function k(n) { return n + '@' + VER; }
+    function has(n) { return db().then(function (d) { return new Promise(function (ok) { try { var q = d.transaction('f').objectStore('f').count(k(n)); q.onsuccess = function () { ok(q.result > 0); }; q.onerror = function () { ok(false); }; } catch (e) { ok(false); } }); }, function () { return false; }); }
+    function get(n) { return db().then(function (d) { return new Promise(function (ok, no) { var q = d.transaction('f').objectStore('f').get(k(n)); q.onsuccess = function () { q.result ? ok(q.result) : no(new Error('thiếu ' + n)); }; q.onerror = function () { no(q.error); }; }); }); }
+    function put(n, b) { return db().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction('f', 'readwrite'); t.objectStore('f').put(b, k(n)); t.oncomplete = function () { ok(); }; t.onerror = function () { no(t.error); }; t.onabort = function () { no(t.error); }; }); }); }
+    function unb64(u) {
+      var T = new Uint8Array(256).fill(255), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', i;
+      for (i = 0; i < 64; i++) T[A.charCodeAt(i)] = i;
+      var n = u.length; while (n && (u[n - 1] === 61 || T[u[n - 1]] === 255)) n--;
+      var out = new Uint8Array(Math.floor(n * 3 / 4)), j = 0, acc = 0, bits = 0;
+      for (i = 0; i < n; i++) { var v = T[u[i]]; if (v === 255) continue; acc = ((acc << 6) | v) & 0xffffff; bits += 6; if (bits >= 8) { bits -= 8; out[j++] = (acc >> bits) & 255; } }
+      return j === out.length ? out : out.slice(0, j);
+    }
+    function fetchOne(n) {
+      return fetch(DIR + n).then(function (r) {
+        if (!r.ok) throw new Error('tải ' + n + ': ' + r.status);
+        if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { got += b.byteLength; return new Uint8Array(b); });
+        var rd = r.body.getReader(), parts = [], len = 0;
+        function pump() { return rd.read().then(function (x) { if (x.done) return; parts.push(x.value); len += x.value.length; got += x.value.length; return pump(); }); }
+        return pump().then(function () { var o = new Uint8Array(len), p = 0; parts.forEach(function (c) { o.set(c, p); p += c.length; }); return o; });
+      }).then(function (u) { if (B64 && /\.txt$/.test(n)) u = unb64(u); return put(n, u.buffer).then(function () { HAVE[n] = 1; }); });
+    }
+    function order() { var e = enKey(), o = ['ort', 'phw', 'phd', 'vi', e === 'enm' ? 'enm' : 'enf', e === 'enm' ? 'enf' : 'enm'], L = []; o.forEach(function (x) { F[x].forEach(function (n) { L.push(n); }); }); return L; }
+    function ready(key) { return F[key].every(function (n) { return HAVE[n]; }) && F.ort.concat(F.phw, F.phd).every(function (n) { return HAVE[n]; }); }
+    function download() {
+      if (!OK || dead || busyDl || dlDone) return;
+      busyDl = true;
+      var L = order(); tot = 0; got = 0;
+      Promise.all(L.map(function (n) { return has(n).then(function (h) { if (h) HAVE[n] = 1; else tot += SZ[n] || 0; }); })).then(function () {
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+        var i = 0, fails = 0;
+        function step() {
+          while (i < L.length && HAVE[L[i]]) i++;
+          if (i >= L.length) { busyDl = false; dlDone = true; warm(); return; }
+          if (ready('vi')) warm();
+          fetchOne(L[i]).then(function () { fails = 0; setTimeout(step, 50); }, function () { if (++fails >= 3) { busyDl = false; return; } setTimeout(step, 4000 * fails); });
+        }
+        step();
+      }, function () { busyDl = false; });
+    }
+    function js(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('không nạp được ' + src)); }; document.head.appendChild(s); }); }
+    function cat(names) { return Promise.all(names.map(get)).then(function (bs) { var n = 0; bs.forEach(function (b) { n += b.byteLength; }); var o = new Uint8Array(n), p = 0; bs.forEach(function (b) { o.set(new Uint8Array(b), p); p += b.byteLength; }); return o; }); }
+    function lib() {
+      if (!LIB) LIB = Promise.all([cat(F.ort), cat(F.phw), cat(F.phd)]).then(function (b) {
+        BIN.ort = b[0].buffer; BIN.phw = b[1].buffer; BIN.phd = b[2].buffer;
+        return (window.ort ? Promise.resolve() : js(DIR + 'ort.wasm.min.js')).then(function () { return window.createPiperPhonemize ? 0 : js(DIR + 'piper_phonemize.js'); });
+      }).then(function () {
+        var e = window.ort.env.wasm; e.numThreads = 1; e.wasmBinary = BIN.ort; e.wasmPaths = new URL(DIR, location.href).href; e.proxy = false;
+      });
+      LIB.catch(function () { LIB = null; });
+      return LIB;
+    }
+    function session(key) {
+      if (!key || dead) return Promise.reject(new Error('không dùng'));
+      if (SESS[key]) return Promise.resolve(SESS[key]);
+      if (MK[key]) return MK[key];
+      if (!ready(key)) return Promise.reject(new Error('chưa tải xong'));
+      MK[key] = lib().then(function () { return cat(F[key]); }).then(function (m) { return window.ort.InferenceSession.create(m, { executionProviders: ['wasm'] }); })
+        .then(function (s) {
+          SESS[key] = s; delete MK[key];
+          ['enf', 'enm'].forEach(function (o) { if (key !== 'vi' && o !== key && SESS[o]) { try { SESS[o].release(); } catch (e) { } delete SESS[o]; } });   // chỉ giữ một giọng Anh cho nhẹ máy
+          return s;
+        }, function (e) { delete MK[key]; if (++FAILAI >= 2) dead = true; throw e; });
+      return MK[key];
+    }
+    var FAILAI = 0;
+    function warm() {
+      var go = function () { session('vi').then(function () { var e = keyOf('en'); if (e && ready(e)) return session(e); }).catch(function () { }); };
+      if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
+    }
+    function phon(text, lang) {
+      return new Promise(function (ok, no) {
+        var res = null;
+        window.createPiperPhonemize({ wasmBinary: BIN.phw, getPreloadedPackage: function () { return BIN.phd; }, noInitialRun: true,
+          print: function (d) { try { res = JSON.parse(d).phoneme_ids; } catch (e) { } }, printErr: function () { } })
+          .then(function (m) { try { m.callMain(['-l', lang, '--input', JSON.stringify([{ text: text }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { } res ? ok(res) : no(new Error('không tách được âm')); }, no);
+      });
+    }
+    function wav(pcm) {
+      var mx = 0, i; for (i = 0; i < pcm.length; i++) { var a = Math.abs(pcm[i]); if (a > mx) mx = a; }
+      var g = mx > 0 ? 0.95 / mx : 1, SR = 22050, b = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(b);
+      function w(o, s) { for (var j = 0; j < s.length; j++) v.setUint8(o + j, s.charCodeAt(j)); }
+      w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+      for (i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i] * g)) * 32767, true);
+      return { url: URL.createObjectURL(new Blob([b], { type: 'audio/wav' })), sec: pcm.length / SR };
+    }
+    // đọc một câu → địa chỉ âm thanh (blob) và độ dài
+    function synth(text, lg, rate) {
+      var key = keyOf(lg);
+      return session(key).then(function (s) {
+        return phon(text, ESP[key]).then(function (ids) {
+          var O = window.ort, ls = Math.max(0.6, Math.min(2, BASE_LS[key] / (rate || 1)));
+          return s.run({ input: new O.Tensor('int64', BigInt64Array.from(ids.map(function (x) { return BigInt(x); })), [1, ids.length]),
+            input_lengths: new O.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
+            scales: new O.Tensor('float32', Float32Array.from([0.667, ls, 0.8]), [3]) });
+        }).then(function (r) { return wav(r.output.data); });
+      });
+    }
+    function on(lg) { var key = keyOf(lg); return !!key && !dead && !!SESS[key]; }
+    function can(lg) { var key = keyOf(lg); return !!key && OK && !dead && ready(key); }
+    function pct() { return tot ? Math.min(99, Math.round(got / tot * 100)) : 0; }
+    if (OK) {
+      var start = function () {
+        // bộ giọng đã có trên máy: khởi động ngay để lần bấm đầu tiên không phải chờ; còn thiếu thì 3 giây sau tải ngầm
+        Promise.all(order().map(function (n) { return has(n).then(function (h) { if (h) HAVE[n] = 1; }); })).then(function () { if (ready('vi')) warm(); });
+        setTimeout(download, 3000);
+      };
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+    }
+    return { on: on, can: can, session: function (lg) { return session(keyOf(lg)); }, synth: synth, enKey: enKey,
+      setEn: function (v) { try { localStorage.setItem('giong_en_v1', v === 'enm' || v === 'may' ? v : 'enf'); } catch (e) { } if (v !== 'may') warm(); },
+      status: function () { return { ok: OK && !dead, loading: busyDl, pct: pct(), vi: ready('vi'), enf: ready('enf'), enm: ready('enm'), en: enKey() }; },
+      start: download };
+  })();
+
   function help(lg) {
     var L = lg === 'en' ? 'tiếng Anh' : 'tiếng Việt', Lc = lg === 'en' ? 'Tiếng Anh' : 'Tiếng Việt';
     var h = IOS ? 'Bố mẹ vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → ' + Lc + ' để tải giọng.'
@@ -177,6 +351,8 @@
         : WIN ? 'Bố mẹ mở trang bằng Microsoft Edge (có sẵn giọng ' + L + '), hoặc cài giọng: Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + ', rồi mở lại trình duyệt.'
           : MAC ? 'Bố mẹ vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → ' + Lc + '.'
             : 'Bố mẹ cài thêm giọng ' + L + ' cho máy.';
+    var st = AI.status();
+    if (st.ok && st.loading) return 'Giọng đọc ' + L + ' đang tải về máy (' + st.pct + '%). Một lát nữa là đọc được nhé!';
     return 'Máy này chưa có giọng đọc ' + L + '. ' + h;
   }
 
@@ -192,6 +368,7 @@
 
   window.GIONG = {
     say: say, stop: stop, note: note, voice: voice, voices: voices, split: split, help: help,
-    has: function (lg) { lg = lg || 'vi'; return !!voice(lg) || online() || (!!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]); }
+    ai: AI, setEn: AI.setEn,
+    has: function (lg) { lg = lg || 'vi'; return AI.on(lg) || AI.can(lg) || !!voice(lg) || online() || (!!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]); }
   };
 })();
