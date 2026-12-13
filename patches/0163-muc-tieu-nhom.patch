@@ -1,0 +1,81 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 74612ef..011ddfc 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 13/12 | 0163 | 🤝 Mục tiêu chung cả nhóm tuần (anh chọn): **từ tuần 14/12 tính theo số bạn đang học**, 400 điểm cho 7 bạn và không quá 400 (5 bạn ≈ 286 điểm). Tuần đang chạy đếm bạn không nghỉ ngơi, tuần đã chốt đếm bạn có điểm. Tuần trước giữ 400; Đấu trường bố mẹ giữ như cũ. |
+ | 13/12 | 0162 | 🔍 Tổng rà soát lần 3 (sau các bản 0137–0161): **Phi đội / Thủ thành** hết lỗi vẽ treo khi khung trò chơi bị ẩn hay xoay máy (cỡ âm làm lỗi "arc bán kính âm", để ngỏ từ 10/12); **trang chính** gom các lần vẽ lại (mở trang trước vẽ ~25 lần, nay 2; mỗi lần ghi dữ liệu không vẽ chồng); dọn ~20 mẩu mã không dùng (lớp 1/2/3/5/6/7, Nuôi thú, Từ vựng); bài "Chọn cách viết đúng" dùng được khi mạng yếu (lưu sẵn chinhta-loc.json). Không đổi xu, sao, dữ liệu. |
+ | 13/12 | 0161 | 🌱 Thu hẹp thêm xu ×2 / ×1,5 (anh chốt): từ 14/12 **rương báu, chuỗi ngày, mốc thuộc chắc từ, xu hạng tuần cũng không nhân**. Chỉ còn nhân xu bài học: tiếng Anh, Toán/TV/Văn, Hôm nay bận, bài làm tốt; Sam: trạm Vườn ươm, chuyên cần, đủ 4 trạm (mốc chữ, số, chủ đề, rương, chuỗi của Sam cũng không nhân). |
+diff --git a/index.html b/index.html
+index ca2efa2..6f88af7 100644
+--- a/index.html
++++ b/index.html
+@@ -299,9 +299,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=162"></script>
+-<script src="giongdoc.js?v=162"></script>
+-<script src="bank.js?v=162"></script>
+-<script src="thidua.js?v=162"></script>
+-<script src="monhoc.js?v=162"></script>
++<script src="claude-shim.js?v=163"></script>
++<script src="giongdoc.js?v=163"></script>
++<script src="bank.js?v=163"></script>
++<script src="thidua.js?v=163"></script>
++<script src="monhoc.js?v=163"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/sw.js b/sw.js
+index 5730b35..d9f7b32 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v162';
++const V = 'hoc-tap-v163';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=162', 'giongdoc.js?v=162', 'bank.js?v=162', 'thidua.js?v=162', 'monhoc.js?v=162', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=163', 'giongdoc.js?v=163', 'bank.js?v=163', 'thidua.js?v=163', 'monhoc.js?v=163', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index bf273b5..114b7cf 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -16,5 +16,11 @@
+   function isNL(k) { try { return !!(window.BANK && BANK.nl && BANK.nl(k)); } catch (e) { return false; } }
+   function grpOf(k) { var a = isNL(k); return KIDS.filter(function (x) { return isNL(x) === a; }); }
+-  function teamMinOf(G) { var nk = KIDS.filter(function (x) { return !isNL(x); }).length || 1; return isNL(G[0]) ? Math.round(XU.teamMin * G.length / nk) : XU.teamMin; }
++  /* 🤝 bố mẹ chốt 13/12/2026: từ tuần 14/12 mục tiêu chung của nhóm các bé tính theo số bạn đang học (400 điểm cho 7 bạn, không quá 400):
++     tuần đang chạy đếm bạn không nghỉ ngơi; tuần đã chốt đếm bạn có điểm trong tuần (nên số đã chốt không đổi về sau). Tuần trước 14/12 giữ 400. */
++  var TEAM_FROM = '2026-12-14', TEAM_BASE = 7;
++  function teamMinOf(G, w, sc) { var nk = KIDS.filter(function (x) { return !isNL(x); }).length || 1; if (isNL(G[0])) return Math.round(XU.teamMin * G.length / nk);
++    if (!w || w < TEAM_FROM) return XU.teamMin;
++    var n = addD(w, 6) < today() ? G.filter(function (k) { return (+(sc || {})[k] || 0) > 0; }).length : G.filter(function (k) { return !(window.BANK && BANK.resting && BANK.resting(k)); }).length;
++    return Math.min(XU.teamMin, Math.max(1, Math.round(XU.teamMin * n / TEAM_BASE))); }
+   function appOf(kid) { var k = window.BANK && BANK.kid(kid); return k ? k.app || null : null; }
+   /* các ứng dụng Toán/TV cùng kiểu Vở Vui (lớp 2, lớp 3…): [tên tài liệu trên kho, khoá lưu trên máy] */
+@@ -349,5 +355,5 @@
+       var pv = D.lg[addD(w, -7)];   // 🌱 tiến bộ nhất so với tuần trước (tăng từ XU.progMin điểm)
+       if (pv && pv.s) { var dl = function (k) { return (+sc[k] || 0) - (+pv.s[k] || 0); }, best = Math.max.apply(null, GK.map(dl)); if (best >= XU.progMin && dl(kid) === best) o.week += XU.prog; }
+-      if (GK.reduce(function (a, k) { return a + (+sc[k] || 0); }, 0) >= teamMinOf(GK)) o.week += XU.team;   // 🤝 mục tiêu chung cả nhóm
++      if (GK.reduce(function (a, k) { return a + (+sc[k] || 0); }, 0) >= teamMinOf(GK, w, sc)) o.week += XU.team;   // 🤝 mục tiêu chung cả nhóm
+       if (me >= WIN_MIN) { var better = {}; GK.forEach(function (k) { var v = +sc[k] || 0; if (v > me) better[v] = 1; }); var r = Object.keys(better).length; if (r < XU.rank.length) o.week += XU.rank[r]; }
+       var mw = MUL(addD(w, 6)); if (mw > 1 && addD(w, 6) < CUPF) o.nb += Math.round((o.week - w0) * (mw - 1));   // xu tuần tính theo ngày chốt tuần (Chủ nhật)
+@@ -603,5 +609,5 @@
+   function leagueHtml(focus, withHist, mode) {
+     if (!D) return ''; css();
+-    var G = focus === '#nl' ? KIDS.filter(isNL) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isNL(x); }), NLG = isNL(G[0]), TMIN = teamMinOf(G); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
++    var G = focus === '#nl' ? KIDS.filter(isNL) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isNL(x); }), NLG = isNL(G[0]), TMIN = teamMinOf(G, monday(today())); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
+     var AK = activeIds(); G = G.filter(function (k) { return AK.indexOf(k) >= 0; });   // 😴 bạn đang nghỉ ngơi không hiện trên bảng (bảng các tuần cũ vẫn đủ)
+     var t = today(), wk = monday(t), left = 6 - Math.round((parse(t) - parse(wk)) / 864e5);
+@@ -660,5 +666,5 @@
+       '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 đúng từ 90% (từ 80%: +1) +2 · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>' +
+       (focus && isMN(focus) ? '<li>🌷 Riêng Sam: 🐶 trạm Tiếng Anh +4 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🎯 đúng ngay từ 80% +1 · 🎁 mở rương báu +1 (bài học chính tối đa 11) · 📚 nghe truyện cổ tích mỗi truyện +2, tối đa 2 truyện → đủ 15.</li>' : '') +
+-      '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến 8 lần lượt <b>+' + XU.rank.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến 8 <b>Thường đến Hiếm</b>. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Cả nhóm cộng lại từ ' + TMIN + ' điểm: mỗi bạn <b>+' + XU.team + ' xu</b>.</li>' +
++      '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến 8 lần lượt <b>+' + XU.rank.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến 8 <b>Thường đến Hiếm</b>. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Cả nhóm cộng lại từ ' + TMIN + ' điểm' + (NLG ? '' : ' (tính theo số bạn đang học)') + ': mỗi bạn <b>+' + XU.team + ' xu</b>.</li>' +
+       (focus && famOf(focus) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
+       '<li>Tuần nào đạt từ <b>' + SHIELD_MIN + ' điểm</b> được thưởng <b>1 khiên 🛡️</b> (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học 🔥.</li></ul></details>' + (mode === 'compact' ? '</details>' : '</div>');
