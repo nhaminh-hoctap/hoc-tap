@@ -72,6 +72,19 @@ h2{font-size:19px;margin:24px 2px 10px}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--soft);z-index:50;font-size:20px;font-weight:700;color:var(--ink2)}
 .loading .sp{font-size:54px;animation:b 1s infinite alternate;display:block;text-align:center}
 @keyframes b{to{transform:translateY(-10px)}}
+/* 🟰 Trang chủ đều đẹp mọi máy (bố mẹ chọn phương án A 13/12/2026): mọi thẻ cao bằng nhau, vùng thú và vùng tên cố định,
+   khung tên to nhỏ khác nhau tự co cho vừa ô (whoFit), tên căn đáy cho thẳng hàng; người lớn 3 ô một hàng (điện thoại: hàng ngang thấp) */
+#pWhoGrid .whoBtn{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:96px 110px;grid-template-areas:none;align-items:center;justify-items:center;height:244px;padding:18px 12px;gap:6px;text-align:center;border-radius:28px;touch-action:manipulation}
+#pWhoGrid .whoBtn .av{grid-area:auto;font-size:92px;line-height:1;height:96px;display:grid;place-items:center}
+#pWhoGrid .whoBtn .nm{grid-area:auto;width:100%;height:110px;max-width:none;min-width:0;margin:0;display:grid;place-items:end center;overflow:visible}
+#pWhoGrid .whoBtn .nm .np{max-width:none!important;width:max-content;margin:0!important;flex:none;white-space:nowrap;flex-wrap:nowrap;transform-origin:center}
+#pWhoGrid .nlRow{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#pWhoGrid .whoBtn.nlK{height:200px;grid-template-rows:80px 84px}#pWhoGrid .whoBtn.nlK .av{font-size:74px;height:80px}#pWhoGrid .whoBtn.nlK .nm{height:84px}
+@media (max-width:560px){#pWhoGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #pWhoGrid .whoBtn{grid-template-columns:76px minmax(0,1fr);grid-template-rows:1fr;height:112px;padding:10px 14px;border-radius:24px}
+ #pWhoGrid .whoBtn .av{font-size:68px;height:auto}#pWhoGrid .whoBtn .nm{height:92px;place-items:center}
+ #pWhoGrid .nlRow{grid-template-columns:minmax(0,1fr);gap:12px}
+ #pWhoGrid .whoBtn.nlK{height:96px;grid-template-rows:1fr}#pWhoGrid .whoBtn.nlK .av{font-size:56px;height:auto}#pWhoGrid .whoBtn.nlK .nm{height:76px}}
 /* 😴 Các bạn đang nghỉ ngơi (12/12/2026) */
 .restBox{grid-column:1/-1;background:#F1F5F9;border:2px dashed #CBD5E1;border-radius:20px;padding:0;color:#334155}
 .restBox>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;min-height:56px;touch-action:manipulation}
@@ -284,11 +297,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=154"></script>
-<script src="giongdoc.js?v=154"></script>
-<script src="bank.js?v=154"></script>
-<script src="thidua.js?v=154"></script>
-<script src="monhoc.js?v=154"></script>
+<script src="claude-shim.js?v=155"></script>
+<script src="giongdoc.js?v=155"></script>
+<script src="bank.js?v=155"></script>
+<script src="thidua.js?v=155"></script>
+<script src="monhoc.js?v=155"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -633,15 +646,19 @@ function xuOf(id){var T=window.THIDUA;if(!T||!T.data())return '…';var tc=T.tcO
 function showTotal(id){var v=BANK.vocabBal(id);return v==null&&BANK.state!=='off'&&BANK.state!=='err'?'…':BANK.total(id)}
 function renderWho(){
   $('pWhoGrid').innerHTML=BANK.activeKids().map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
-    var fam=BANK.fam(k.id),sep=k.nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div>':'';   /* 12/12/2026: Định, Chi, Nhung ở nhóm riêng */
-    return sep+'<button class="whoBtn '+k.id+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+')"><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'}).join('');
+    var fam=BANK.fam(k.id),nl=!!k.nl,sep=nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!(AKs[i+1]||{}).nl?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung ở nhóm riêng; 13/12 gom 3 ô một hàng */
+    return sep+'<button class="whoBtn '+k.id+(nl?' nlK':'')+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+')"><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'+end}).join('');
   $('pWhoGrid').insertAdjacentHTML('beforeend',restBoxHtml());
   $('pWhoGrid').insertAdjacentHTML('beforeend','<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>');
   $('pWhoGrid').querySelectorAll('.whoBtn').forEach(function(b){b.onclick=function(){openKid(b.dataset.k)}});
-  $('pParBtn').onclick=openPin;
+  $('pParBtn').onclick=openPin;whoFit();
   var rb=$('pRest');if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}
   var T=window.THIDUA;if(T){if(T.data())$('pLeagueW').innerHTML=T.leagueHtml(null,false,'mini')+(BANK.activeKids().some(function(k){return k.nl})?T.leagueHtml('#nl',false,'mini'):'');T.load()}
 }
+/* 🟰 khung tên trong thẻ trang chủ: đo cỡ thật rồi co lại cho vừa ô (không bóp chữ xuống dòng), mọi thẻ cao bằng nhau (13/12/2026) */
+function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;n.style.transform='';
+  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h);if(k<1)n.style.transform='scale('+k.toFixed(3)+')'})}
+(function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(whoFit,120)});try{document.fonts&&document.fonts.ready.then(whoFit)}catch(e){}})();
 /* 😴 CÁC BẠN ĐANG NGHỈ NGƠI (bố mẹ chọn phương án A 12/12/2026; luật ở bank.js REST, tính ở thidua.js restCalc).
    Màn chính: một dòng nhỏ, bấm mở danh sách; bé bấm "Con học lại!" → nhập mật khẩu như thường → hiện lại trên màn chính, Đấu trường, Sân chơi. */
 var REST_OPEN=false,REST_BACK=null;
