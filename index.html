@@ -28,6 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Chọn bé */
 .who h1{font-size:28px;text-align:center;margin:26px 0 6px}
 .who p{text-align:center;color:var(--ink2);margin:0 0 22px}
+.who p.whoRest{font-size:14px;margin:-16px 0 20px;opacity:.85}   /* dòng nhắc bạn đang nghỉ (13/12/2026) */
 .whoGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.whoBtn{min-width:0}
 .whoSep{grid-column:1/-1;margin:10px 4px -4px;font-weight:800;font-size:19px;color:#334155;display:flex;align-items:center;gap:10px}.whoSep::after{content:'';flex:1;height:2px;background:#CBD5E1;border-radius:2px}
 .whoBtn{border:0;border-radius:28px;padding:26px 12px 22px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .08s}
@@ -297,11 +298,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=156"></script>
-<script src="giongdoc.js?v=156"></script>
-<script src="bank.js?v=156"></script>
-<script src="thidua.js?v=156"></script>
-<script src="monhoc.js?v=156"></script>
+<script src="claude-shim.js?v=157"></script>
+<script src="giongdoc.js?v=157"></script>
+<script src="bank.js?v=157"></script>
+<script src="thidua.js?v=157"></script>
+<script src="monhoc.js?v=157"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -326,6 +327,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
   <section class="who" id="pWho">
     <h1>👋 Ai đang học hôm nay?</h1>
     <p>Bấm vào tên của con nhé</p>
+    <p class="whoRest">😴 Các bạn đang nghỉ thì kéo xuống dưới để quay lại học nhé 👇</p>
     <div class="whoGrid" id="pWhoGrid"></div>
     <div id="pLeagueW"></div>
   </section>
@@ -780,7 +782,7 @@ function renderKid0(){
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app],#pChat').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
   if(has){var KS=BANK.activeKids().filter(function(x){return !x.nl===!k.nl}).map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
-    $('pLeague').innerHTML='<details class="klg"'+(lgOpen?' open':'')+'><summary>🏆 '+(k.nl?'Đấu trường bố mẹ':'Đấu trường tuần')+' <small>'+(rk===1?(k.nl?'bạn':'con')+' đang dẫn đầu':rk?(k.nl?'bạn':'con')+' đang hạng '+rk:(k.nl?'bạn':'con')+' chưa có điểm tuần này')+' · '+wp+'/105 điểm · bấm để xem</small></summary>'+T.leagueHtml(CUR,false,'compact')+'</details>'}
+    $('pLeague').innerHTML='<details class="klg"'+(lgOpen?' open':'')+'><summary>🏆 '+(k.nl?'Đấu trường bố mẹ':'Đấu trường tuần')+' <small>'+(rk===1?(k.nl?'bạn':'con')+' đang dẫn đầu':rk?(k.nl?'bạn':'con')+' đang hạng '+rk:(k.nl?'bạn':'con')+' chưa có điểm tuần này')+' · '+wp+'/105 điểm · bấm để xem</small>'+(T.cupTip?T.cupTip(CUR):'')+'</summary>'+T.leagueHtml(CUR,false,'compact')+'</details>'}   /* 💡 nhắc việc còn kiếm được điểm (13/12/2026) */
   else $('pLeague').innerHTML='';
   $('pMission').innerHTML=has?T.missionHtml(CUR):'';
   document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){var j=null;try{j=b.dataset.j?JSON.parse(b.dataset.j):null}catch(e){}if(j)goGift(b.dataset.app,j);else go(b.dataset.app)}});   /* 08/12/2026: Học tiếp / bước tròn nhảy thẳng vào đúng việc (như 🎁 Quà hôm nay) */

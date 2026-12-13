@@ -428,8 +428,9 @@
   }
   function mnPts(kid, k) {
     var x = mnDays(kid)[k] || {}, q = 0, c = 0; ['so', 'chu', 'en', 'kp'].forEach(function (s) { if (x[s]) { q += x[s].q; c += x[s].c; } });
-    var p = { en: x.en ? 5 : 0, sub: x.so && x.chu ? 4 : 0, more: x.kp ? 2 : 0, acc: q >= 12 ? (c / q >= 0.9 ? 2 : c / q >= 0.8 ? 1 : 0) : 0, chest: x.chest ? 2 : 0, sq: q, goal: 4, q: q, pct: q ? Math.round(c / q * 100) : 0, mn: x };
-    p.t = p.en + p.sub + p.more + p.acc + p.chest; return p;
+    /* 13/12/2026 bố mẹ chốt: bài học chính tối đa 11 điểm (Tiếng Anh 4, Số + Chữ cái 3, Khám phá 2, đúng từ 80% 1, rương 1), nghe Truyện cổ tích mỗi truyện +2, tối đa 2 truyện → đủ 15 */
+    var p = { en: x.en ? 4 : 0, sub: x.so && x.chu ? 3 : 0, more: x.kp ? 2 : 0, acc: q >= 12 && c / q >= 0.8 ? 1 : 0, chest: x.chest ? 1 : 0, tc: Math.min(2, mnTcN(kid, k)) * 2, sq: q, goal: 4, q: q, pct: q ? Math.round(c / q * 100) : 0, mn: x };
+    p.t = p.en + p.sub + p.more + p.acc + p.chest + p.tc; return p;
   }
   /* 🏅 xu ITMC: từ BANK.ITMC.xuFrom (09/12/2026) xu là dòng riêng k 'ix<xu>' (v = 0); trước đó tính theo xuOld trên dòng sao */
   function itmcXu(kid, day) { var n = 0; try { var I = window.BANK && BANK.ITMC; if (!I) return 0; var X = I.xuOld || I.xu, F = I.xuFrom || '9999-12-31', seen = {};
@@ -502,6 +503,7 @@
     '.lg-lead{font-size:12px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:99px;padding:2px 8px;margin-left:4px}' +
     '.lg-meta{font-size:13.5px;color:#475569;margin-top:6px;line-height:1.5}' +
     '.lg-today{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lg-today span{font-size:13px;border-radius:12px;padding:5px 9px;background:#F8FAFC;border:1.5px solid #E2E8F0;color:#475569}' +
+    '.lg-tip{margin-top:8px;font-size:15px;color:#7C2D12;background:#FFF7ED;border:1.5px dashed #FDBA74;border-radius:14px;padding:7px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lg-tip span{background:#fff;border:1.5px solid #FED7AA;border-radius:10px;padding:3px 8px;font-size:14px}.lg-tip.ok{color:#166534;background:#ECFDF5;border-color:#86EFAC}' +
     '.lg-today span.ok{background:#ECFDF5;border-color:#86EFAC;color:#166534;font-weight:700}' +
     '.lg-last{margin-top:10px;font-size:14px;background:linear-gradient(90deg,#FEF3C7,#FFF7ED);border-radius:14px;padding:8px 12px}' +
     '.td-card details{margin-top:10px;font-size:14px;color:#334155}.td-card summary{cursor:pointer;font-weight:700}.td-card ul{margin:6px 0;padding-left:20px;line-height:1.6}' +
@@ -578,8 +580,19 @@
       petsOf(kid).map(function (x, i) { return '<span style="opacity:' + (i <= p.i ? 1 : .35) + '">' + (i <= p.i ? picOf(x[1], '1.6em') : '❔') + '</span>'; }).join(' → ') + '</div></details>';
   }
 
-  var TODAY_MN = { en: ['🐶', 'Qua trạm Tiếng Anh', 5], sub: ['🔢', 'Qua trạm Số và Chữ cái', 4], more: ['🌏', 'Qua trạm Khám phá', 2], acc: ['🎯', 'Đúng ngay từ 90% (từ 80%: +1)', 2], chest: ['🎁', 'Mở rương báu', 2] };   /* 🌷 Sam */
+  var TODAY_MN = { en: ['🐶', 'Qua trạm Tiếng Anh', 4], sub: ['🔢', 'Qua trạm Số và Chữ cái', 3], more: ['🌏', 'Qua trạm Khám phá', 2], acc: ['🎯', 'Đúng ngay từ 80%', 1], chest: ['🎁', 'Mở rương báu', 1], tc: ['📚', 'Nghe 2 truyện cổ tích (mỗi truyện +2)', 4] };   /* 🌷 Sam */
   var TODAY_LBL = { en: ['📘', 'Học đủ bài tiếng Anh', 5], sub: ['🧮', 'Đạt mục tiêu môn chính', 4], acc: ['🎯', 'Chính xác từ 90%', 2], chest: ['🎁', 'Đủ điều kiện rương báu', 2], more: ['💪', 'Học vượt gấp đôi mục tiêu', 2] };
+  /* 💡 nhắc bé việc còn làm được hôm nay để kiếm thêm điểm Đấu trường (bố mẹ dặn 13/12/2026) */
+  function cupLeft(kid, k) {
+    var p = dayPts(kid, k || today()), M = isMN(kid) ? TODAY_MN : TODAY_LBL, out = [];
+    Object.keys(M).forEach(function (key) { var L = M[key], miss = L[2] - (p[key] || 0); if (miss > 0) out.push({ ic: L[0], t: key === 'tc' && p.tc ? 'Nghe thêm 1 truyện cổ tích' : key === 'acc' && !isMN(kid) ? 'Làm đúng thật cẩn thận (từ 90%)' : L[1], n: miss }); });
+    return out;
+  }
+  function cupTip(kid, k) {
+    var L = cupLeft(kid, k);
+    if (!L.length) return '<div class="lg-tip ok">🎉 Hôm nay con đã lấy đủ 15 điểm rồi. Giỏi quá!</div>';
+    return '<div class="lg-tip">💡 Con còn kiếm thêm được: ' + L.map(function (x) { return '<span>' + x.ic + ' ' + x.t + ' <b>+' + x.n + '</b></span>'; }).join('') + '</div>';
+  }
   function leagueHtml(focus, withHist, mode) {
     if (!D) return ''; css();
     var G = focus === '#nl' ? KIDS.filter(isNL) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isNL(x); }), NLG = isNL(G[0]), TMIN = teamMinOf(G); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
@@ -607,15 +620,16 @@
     } else h = '<div class="td-card">' + head + meta;
     if (focus) {
       var p = dayPts(focus, t);
-      h += '<div class="lg-today">' + Object.keys(TODAY_LBL).map(function (key) {
+      h += '<div class="lg-today">' + Object.keys(isMN(focus) ? TODAY_MN : TODAY_LBL).map(function (key) {
         var L = (isMN(focus) ? TODAY_MN : TODAY_LBL)[key], got = p[key], hint = '';
+        if (key === 'tc' && got && got < L[2]) { got = 0; hint = ' (đã nghe 1 truyện: +2)'; }
         if (!got && !isMN(focus)) {
           if (key === 'sub' || key === 'more') hint = ' (' + p.sq + '/' + (key === 'more' ? p.goal * 2 : p.goal) + ' câu)';
           if (key === 'acc') hint = p.q >= 20 ? ' (đang ' + p.pct + '%)' : ' (cần làm từ 20 câu)';
           if (key === 'chest') hint = ' (' + Math.min(p.ch.nw, p.ch.need) + '/' + p.ch.need + ' từ · ' + (p.ch.rv ? 'ôn ✓' : 'chưa ôn') + ' · ' + Math.min(p.ch.pr, 2) + '/2 luyện · ' + Math.min(p.ch.ls, 1) + '/1 nghe)';
         }
         return '<span class="' + (got ? 'ok' : '') + '">' + (got ? '✅ ' : '') + L[0] + ' ' + L[1] + ' <b>' + (got ? '+' + got : '+' + L[2]) + '</b>' + hint + '</span>';
-      }).join('') + '</div>' + (mode === 'compact' ? '' : '<div class="lg-meta">Hôm nay con đã được <b>' + p.t + '/15</b> điểm.</div>');
+      }).join('') + '</div>' + (mode === 'compact' ? '' : '<div class="lg-meta">Hôm nay con đã được <b>' + p.t + '/15</b> điểm.</div>' + cupTip(focus, t));
       var prev = D.lg[addD(wk, -7)], pv = prev ? (prev.s[focus] || 0) : null;
       if (pv != null) { var nowS = s[focus], diff = nowS - pv; h += '<div class="lg-self">' + (diff >= 0 ? '🔥 Con đã hơn cả tuần trước của chính mình (' + pv + ' điểm) <b>+' + diff + '</b>!' : '📈 Tuần trước con được <b>' + pv + '</b> điểm, còn <b>' + (-diff) + '</b> điểm nữa là bằng.') + '</div>'; }
     }
@@ -637,6 +651,7 @@
     h += '<details><summary>📜 Luật đấu trường</summary><ul>' +
       '<li>Mỗi bạn được chấm theo <b>mục tiêu riêng của mình</b>, nên bạn lớn hay bạn nhỏ đều có cơ hội như nhau.</li>' +
       '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 đúng từ 90% (từ 80%: +1) +2 · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>' +
+      (focus && isMN(focus) ? '<li>🌷 Riêng Sam: 🐶 trạm Tiếng Anh +4 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🎯 đúng ngay từ 80% +1 · 🎁 mở rương báu +1 (bài học chính tối đa 11) · 📚 nghe truyện cổ tích mỗi truyện +2, tối đa 2 truyện → đủ 15.</li>' : '') +
       '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến 8 lần lượt <b>+' + XU.rank.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến 8 <b>Thường đến Hiếm</b>. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Cả nhóm cộng lại từ ' + TMIN + ' điểm: mỗi bạn <b>+' + XU.team + ' xu</b>.</li>' +
       (focus && famOf(focus) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
       '<li>Tuần nào đạt từ <b>' + SHIELD_MIN + ' điểm</b> được thưởng <b>1 khiên 🛡️</b> (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học 🔥.</li></ul></details>' + (mode === 'compact' ? '</details>' : '</div>');
@@ -1115,7 +1130,7 @@
     '.wr-nx{margin-top:10px}.wr-nx div{border-radius:12px;padding:6px 10px;margin-top:6px}.wr-nx .g{background:#ECFDF5;color:#14532D}.wr-nx .n{background:#FFF7ED;color:#7C2D12}.wr-nx .mu{color:#64748B}' +
     '@media (max-width:760px){.wr-grid{grid-template-columns:1fr}}@media (max-width:480px){.wr-nav{width:100%}.wr-nav button{flex:1}.wr-stats b{font-size:17px}.wr-k{padding:10px 12px}}';
 
-  window.THIDUA = {
+  window.THIDUA = { cupTip: cupTip, cupLeft: cupLeft,
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
     chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
