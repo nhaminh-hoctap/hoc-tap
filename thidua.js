@@ -415,6 +415,17 @@
     }); } catch (e) { }
     return n;
   }
+  /* 📚 Truyện cổ tích của Sam: xu hôm nay từ các dòng key 'mn|tc|', 'mn|tb|' và số truyện có xu hôm nay */
+  function mnTcXu(kid, day) {
+    var n = 0, seen = {};
+    try { BANK.extList(kid).forEach(function (e) { var k = e && e.src === 'mn' && String(e.key || ''), m = k && /^mn\|t[cb]\|/.test(k) && /^mnx(\d+)$/.exec(e.k || ''); if (!m || seen[k]) return; if (day && ymdOf(e.t) !== day) return; seen[k] = 1; n += +m[1]; }); } catch (e) { }
+    return n;
+  }
+  function mnTcN(kid, day) {
+    var n = 0, seen = {};
+    try { BANK.extList(kid).forEach(function (e) { var k = e && e.src === 'mn' && String(e.key || ''); if (!k || seen[k] || !/^mn\|tc\|/.test(k) || !/^mnx[1-9]/.test(e.k || '') || ymdOf(e.t) !== day) return; seen[k] = 1; n++; }); } catch (e) { }
+    return n;
+  }
   function mnPts(kid, k) {
     var x = mnDays(kid)[k] || {}, q = 0, c = 0; ['so', 'chu', 'en', 'kp'].forEach(function (s) { if (x[s]) { q += x[s].q; c += x[s].c; } });
     var p = { en: x.en ? 5 : 0, sub: x.so && x.chu ? 4 : 0, more: x.kp ? 2 : 0, acc: q >= 12 ? (c / q >= 0.9 ? 2 : c / q >= 0.8 ? 1 : 0) : 0, chest: x.chest ? 2 : 0, sq: q, goal: 4, q: q, pct: q ? Math.round(c / q * 100) : 0, mn: x };
@@ -755,7 +766,9 @@
     var NOTE = { so: 'Đếm, so sánh, hình khối: 6 câu, đúng 4 câu là qua trạm', chu: 'Làm quen chữ cái, nghe và chọn đúng chữ', en: 'Học 2 từ tiếng Anh mới có hình, ôn lại từ cũ', kp: 'Nghe kể chuyện, khám phá chủ đề của tháng' };
     var main = L.slice(0, 4).map(function (x) { return row({ k: x.st, ic: x.ic, t: x.t, n: x.n, of: 1, pills: [X('+' + MNX.st)], note: NOTE[x.st], app: 'mamnon', jump: { sel: '[data-st="' + x.st + '"]', click: 1 } }); });
     main.push(row({ k: 'ch', ic: '🎁', t: 'Mở rương báu', ok: ch.n >= 1, lock: ch.lock, pills: [X('+' + MNX.all4), X('+' + MNX.chest[0] + '…+' + MNX.chest[1])], note: ch.n >= 1 ? 'Con đã mở rương hôm nay rồi' : ch.lock ? 'Qua đủ 4 trạm: +' + MNX.all4 + ' 🪙 và mở được rương báu' : 'Rương đã mở được, vào lấy quà nào!', app: 'mamnon', jump: { sel: '#mnChest', click: 1 } }));
-    var extra = [row({ k: 'fi', ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !enOk(kid, t), pills: [X('+1…+3 mỗi trận thắng')], note: (enOk(kid, t) ? '' : 'Mở khi xong trạm Tiếng Anh. ') + 'Thắng thú của bạn +2 🪙, thắng quái +1 🪙', app: 'thu' })];
+    var tx = mnTcXu(kid, t);   /* 📚 Truyện cổ tích (13/12/2026): học thêm kiếm xu, ngoài 4 trạm */
+    var extra = [row({ k: 'tc', ic: '📚', t: 'Truyện cổ tích', prog: tx ? '+' + tx + ' 🪙' : '', ok: mnTcN(kid, t) >= 3, pills: [X('+5 mỗi truyện')], note: 'Nghe truyện rồi trả lời 5 câu: +5 🪙, mỗi ngày 3 truyện có xu. Huy chương mỗi bộ: Đồng +20, Bạc +15, Vàng +15 🪙; cứ 10 truyện có rương đồ thú', app: 'mamnon', jump: { sel: '[data-act="tcl"]', click: 1 } }),
+      row({ k: 'fi', ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !enOk(kid, t), pills: [X('+1…+3 mỗi trận thắng')], note: (enOk(kid, t) ? '' : 'Mở khi xong trạm Tiếng Anh. ') + 'Thắng thú của bạn +2 🪙, thắng quái +1 🪙', app: 'thu' })];
     var left = main.filter(function (x) { return !x.ok; }).length;
     return { fam: false, main: main, extra: extra, star: 0, xu: xpToday(kid), pts: dayPts(kid, t).t, left: left };
   }
@@ -810,6 +823,7 @@
       sb: function (x) { return [XU.sub + XU.good * XU.goodSub, 'Còn ' + Math.max(0, x.of - x.n) + ' câu ' + String(x.t).replace(/^\d+ câu /, '').replace(/ lớp \d+$/, '').replace(' / ', ' hoặc ') + ' nữa là đủ mục tiêu, được +' + XU.sub + ' 🪙! ' + pick(['Tớ tin ' + nm + ' làm được! 💪', 'Cố lên ' + nm + ' ơi! ✨'])]; },
       ch: function (x) { if (isMN(kid)) return [MNX.chest[1] + MNX.all4, x.lock ? 'Qua đủ 4 trạm là được +' + MNX.all4 + ' 🪙 và mở rương báu đó! 🎁' : 'Rương báu mở được rồi kìa! Vào lấy xu nào ' + nm + ' ơi! 🎁']; return [XU.chest[1], x.lock ? 'Làm xong 4 việc tiếng Anh là mở được rương báu, tới +' + XU.chest[1] + ' 🪙 đó! 🎁' : pick(['Rương báu mở được rồi kìa! Vào lấy +' + XU.chest[0] + ' đến +' + XU.chest[1] + ' 🪙 đi ' + nm + ' ơi! 🎁', 'Ơ kìa, rương báu đang chờ ' + nm + ' đó! Mở nhanh lấy xu nào! 🎁'])]; },
       tn: function (x) { var r = Math.max(0, (x.cap || 0) - (x.tx || 0)); return [r, 'Chơi ' + String(x.t).toLowerCase() + ' với tớ không? Hôm nay còn được tới +' + r + ' 🪙 đó! ⚡']; },
+      tc: function () { var r = Math.max(0, 3 - mnTcN(kid, today())); return [r * 5, r ? pick(['Kể tớ nghe một truyện cổ tích đi! Mỗi truyện +5 🪙 đó 📚', nm + ' ơi, mình nghe truyện cổ tích nhé! Nghe xong trả lời câu hỏi là có xu 📚']) : '']; },
       hs: function () { var lx = lsXu(kid, today()); return [lx ? 3 : 5, lx ? 'Kể tớ nghe thêm một chuyện Lịch sử nữa đi! Mỗi bài +5 🪙 đó 📜' : pick(['Hôm nay mình học một bài Lịch sử nha! Mỗi bài +5 🪙 📜', nm + ' kể tớ nghe chuyện ngày xưa đi! Học một bài Lịch sử được +5 🪙 nè 📜'])]; },
       it: function () { var ix = itmcXu(kid, today()), X = (B.ITMC && B.ITMC.xu) || { ir: 10, ip: 20 }; return [ix ? 3 : X.ir + X.ip, ix ? 'Luyện ITMC thêm một lượt nữa nhé, mỗi lượt tới +' + X.ir + ' 🪙! 🏅' : 'Mình luyện Toán ITMC đi! Xong lộ trình hôm nay được +' + X.ip + ' 🪙 đó! 🏅']; },
       so: function () { return [MNX.st, pick(['Mình đi Trạm Số nhé! Đếm giỏi là được +' + MNX.st + ' 🪙 đó! 🔢', nm + ' ơi, tớ thích đếm cùng ' + nm + ' lắm! Trạm Số +' + MNX.st + ' 🪙 nha'])]; },
