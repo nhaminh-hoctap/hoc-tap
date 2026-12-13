@@ -31,12 +31,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gdRow{display:flex;justify-content:flex-end;margin:10px 0 -14px}
 .gdBtn{font-weight:700;font-size:15px;font-family:inherit;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line,#e5e7eb);background:var(--card,#fff);color:var(--ink,#1f2937);cursor:pointer;touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .gdBtn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-.gdPop{position:absolute;right:0;top:62px;z-index:50;width:min(380px,calc(100vw - 24px));background:var(--card,#fff);color:var(--ink,#1f2937);border:2px solid var(--line,#e5e7eb);border-radius:18px;padding:14px 16px 16px;box-shadow:0 14px 40px rgba(0,0,0,.18);text-align:left}
+.gdPop{position:absolute;right:0;top:62px;z-index:50;width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;background:var(--card,#fff);color:var(--ink,#1f2937);border:2px solid var(--line,#e5e7eb);border-radius:18px;padding:14px 16px 16px;box-shadow:0 14px 40px rgba(0,0,0,.18);text-align:left}
 .gdPop h3{margin:2px 0 8px;font-size:17px}.gdPop .gdL{font-weight:800;margin:12px 0 6px;font-size:15px}
 .gdPop .gdOpts{display:flex;flex-wrap:wrap;gap:8px}
 .gdPop .gdOpts button,.gdPop .gdTry{font-weight:700;font-size:15px;line-height:1.2;font-family:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line,#e5e7eb);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
 .gdPop .gdOpts button.on{border-color:#f59e0b;background:#fff4dc;color:#7c4a03}
 .gdPop .gdTry{border-style:dashed}
+.gdPop .gdKids button{padding:8px 10px}.gdPop .gdKids button.on::before{content:"✓ "}.gdPop .gdNote{font-size:13px;color:var(--ink2,#6b7280);margin:-2px 0 8px;line-height:1.4}.gdPop hr{border:0;border-top:2px dashed var(--line,#e5e7eb);margin:14px 0 2px}
+.whoHid{grid-column:1/-1;text-align:center;font-size:14px;color:var(--ink2,#6b7280);margin:-4px 0 4px}.whoHid button{font:inherit;font-weight:700;color:inherit;background:transparent;border:0;text-decoration:underline;min-height:44px;cursor:pointer;touch-action:manipulation}
 .gdPop .gdSt{font-size:13px;color:var(--ink2,#6b7280);margin-top:12px;line-height:1.4}
 .gdPop .gdX{float:right;border:0;background:transparent;font-size:22px;min-width:44px;min-height:44px;margin:-10px -10px 0 0;cursor:pointer;color:inherit}
 .who h1{font-size:28px;text-align:center;margin:26px 0 6px}
@@ -311,11 +313,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=171"></script>
-<script src="giongdoc.js?v=171"></script>
-<script src="bank.js?v=171"></script>
-<script src="thidua.js?v=171"></script>
-<script src="monhoc.js?v=171"></script>
+<script src="claude-shim.js?v=172"></script>
+<script src="giongdoc.js?v=172"></script>
+<script src="bank.js?v=172"></script>
+<script src="thidua.js?v=172"></script>
+<script src="monhoc.js?v=172"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -338,8 +340,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
     <button class="btnp" id="pFamOk">Lưu mã</button></div></section>
 
   <section class="who" id="pWho">
-    <div class="gdRow"><button class="gdBtn" id="gdBtn" type="button" aria-haspopup="dialog">🔊 Giọng đọc</button></div>
-    <div class="gdPop hide" id="gdPop" role="dialog" aria-label="Chọn giọng đọc"></div>
+    <div class="gdRow"><button class="gdBtn" id="gdBtn" type="button" aria-haspopup="dialog">⚙️ Cài đặt</button></div>
+    <div class="gdPop hide" id="gdPop" role="dialog" aria-label="Cài đặt máy này"></div>
     <h1>👋 Ai đang học hôm nay?</h1>
     <p>Bấm vào tên của con nhé</p>
     <p class="whoRest">😴 Các bạn đang nghỉ thì kéo xuống dưới để quay lại học nhé 👇</p>
@@ -662,24 +664,36 @@ var CUR=null;
 function kidById(id){return BANK.kid(id)}
 function xuOf(id){var T=window.THIDUA;if(!T||!T.data())return '…';var tc=T.tcOf(id)||{};if((id==='anhphong'||id==='thanhnghi')&&!tc.rs1121)return 0;   /* bố mẹ chốt 21/11 tối: hai bạn bắt đầu lại từ 0 xu (Nuôi thú ghi mốc khi mở lần đầu) */if(tc.xu0==null)return T.xu(id);return Math.max(0,T.xu(id)-tc.xu0-(+tc.xuSpent||0)+(+tc.xuWin||0))}
 function showTotal(id){var v=BANK.vocabBal(id);return v==null&&BANK.state!=='off'&&BANK.state!=='err'?'…':BANK.total(id)}
+/* ===== 👀 CHỌN NGƯỜI HIỆN Ở TRANG CHỦ, RIÊNG TỪNG MÁY (anh yêu cầu 13/12/2026) =====
+   Lưu trên máy: localStorage who_show_v1 = danh sách mã bé được hiện. Chưa chọn (không có khoá) = hiện tất cả (anh dặn: lần đầu vào thấy mọi người).
+   Không đồng bộ giữa các máy. Bạn mới thêm sau này trên máy đã chọn thì ẩn, có dòng nhắc "Máy này đang ẩn N bạn". */
+function whoShow(){try{var v=JSON.parse(localStorage.getItem('who_show_v1')||'null');return Array.isArray(v)&&v.length?v:null}catch(e){return null}}
+function whoShown(id){var w=whoShow();return !w||w.indexOf(id)>=0}
+function whoSet(ids){try{var all=BANK.KIDS.map(function(k){return k.id});if(!ids||!ids.length||all.every(function(id){return ids.indexOf(id)>=0}))localStorage.removeItem('who_show_v1');else localStorage.setItem('who_show_v1',JSON.stringify(ids))}catch(e){}}
+/* ===== ⚙️ CÀI ĐẶT Ở TRANG CHỦ: giọng đọc (bản 0166) + người hiện (13/12) ===== */
 /* ===== 🔊 GIỌNG ĐỌC Ở TRANG CHỦ (bản 0166, anh yêu cầu 13/12/2026) =====
    Nút gọn trên cùng bên phải màn "Ai đang học": chọn giọng tiếng Việt (tải về / của máy) và tiếng Anh (cô Lessac / thầy Daniel / của máy).
    Lưu trên máy (giongdoc.js: giong_vi_v1, giong_en_v1); Từ vựng → Cài đặt đọc cùng lựa chọn này. */
 (function(){
   var btn=document.getElementById('gdBtn'),pop=document.getElementById('gdPop');if(!btn||!pop)return;
+  var SPD=[[0.7,'Rất chậm'],[0.85,'Chậm'],[1,'Vừa'],[1.15,'Nhanh']];
   var TV={vi:'Chào con! Hôm nay mình cùng học thật vui nhé.',en:'Hello! Let’s learn English together.'};
   function cur(){var a=window.GIONG&&GIONG.ai?GIONG.ai.status():{};return a}
   function render(){
-    var st=cur(),ok=!!st.ok,vi=st.viPref||'ai',en=st.en||'enf';
+    var st=cur(),ok=!!st.ok,vi=st.viPref||'ai',en=st.en||'enf';var sp=window.GIONG&&GIONG.speed?GIONG.speed():1;
     function b(g,v,t,on){return '<button type="button" data-g="'+g+'" data-v="'+v+'" class="'+(on?'on':'')+'">'+t+'</button>'}
     var msg;
     if(!ok)msg='Máy này chưa chạy được giọng tải về, sẽ đọc bằng giọng của máy.';
     else if(st.vi&&st.enf&&st.enm)msg='✅ Giọng tải về đã có sẵn trên máy, đọc được cả khi không có mạng.';
     else if(st.loading)msg='⏳ Đang tải giọng về máy ('+st.pct+'%). Trong lúc chờ sẽ đọc bằng giọng của máy.';
     else msg='⏳ Giọng sẽ tự tải về khi có mạng.';
-    pop.innerHTML='<button type="button" class="gdX" aria-label="Đóng">×</button><h3>🔊 Giọng đọc</h3>'+
-      '<div class="gdL">Tiếng Việt</div><div class="gdOpts">'+b('vi','ai','Giọng tải về',vi!=='may')+b('vi','may','Giọng của máy',vi==='may')+'<button type="button" class="gdTry" data-t="vi">▶ Nghe thử</button></div>'+
-      '<div class="gdL">Tiếng Anh</div><div class="gdOpts">'+b('en','enf','Cô Lessac',en==='enf')+b('en','enm','Thầy Daniel',en==='enm')+b('en','may','Giọng của máy',en==='may')+'<button type="button" class="gdTry" data-t="en">▶ Nghe thử</button></div>'+
+    var w=whoShow(),kids=BANK.KIDS.map(function(k){return '<button type="button" data-w="'+k.id+'" class="'+(!w||w.indexOf(k.id)>=0?'on':'')+'">'+esc(k.name)+(BANK.resting(k.id)?' 😴':'')+'</button>'}).join('');
+    pop.innerHTML='<button type="button" class="gdX" aria-label="Đóng">×</button><h3>⚙️ Cài đặt máy này</h3>'+
+      '<div class="gdL">👀 Hiện trên trang chủ</div><div class="gdNote">'+(w?'Đang hiện '+w.filter(function(id){return kidById(id)}).length+' bạn. Bấm tên để hiện hay ẩn.':'Đang hiện tất cả. Bấm tên để ẩn bớt những bạn không học trên máy này.')+'</div>'+
+      '<div class="gdOpts gdKids">'+kids+(w?'<button type="button" class="gdTry" data-all="1">Hiện tất cả</button>':'')+'</div><div class="gdNote" id="gdWhoMsg" style="margin-top:6px"></div><hr>'+
+      '<div class="gdL">🔊 Giọng tiếng Việt</div><div class="gdOpts">'+b('vi','ai','Giọng tải về',vi!=='may')+b('vi','may','Giọng của máy',vi==='may')+'<button type="button" class="gdTry" data-t="vi">▶ Nghe thử</button></div>'+
+      '<div class="gdL">🔊 Giọng tiếng Anh</div><div class="gdOpts">'+b('en','enf','Cô Lessac',en==='enf')+b('en','enm','Thầy Daniel',en==='enm')+b('en','may','Giọng của máy',en==='may')+'<button type="button" class="gdTry" data-t="en">▶ Nghe thử</button></div>'+
+      '<div class="gdL">🐢 Tốc độ đọc</div><div class="gdOpts">'+SPD.map(function(x){return b('sp',x[0],x[1],Math.abs(sp-x[0])<.01)}).join('')+'</div>'+
       '<div class="gdSt">'+msg+'</div>';
   }
   var tick=null;
@@ -687,21 +701,29 @@ function showTotal(id){var v=BANK.vocabBal(id);return v==null&&BANK.state!=='off
   btn.onclick=function(e){e.stopPropagation();open(pop.classList.contains('hide'))};
   pop.onclick=function(e){e.stopPropagation();var t=e.target.closest('button');if(!t)return;
     if(t.classList.contains('gdX')){open(false);return}
+    if(t.dataset.all){whoSet(null);render();renderWho();return}
+    if(t.dataset.w){var all=BANK.KIDS.map(function(k){return k.id}),cur=whoShow()||all.slice(),i=cur.indexOf(t.dataset.w);
+      if(i>=0){if(cur.length<=1){var m=document.getElementById('gdWhoMsg');if(m)m.textContent='Cần hiện ít nhất một bạn nhé.';return}cur.splice(i,1)}else cur.push(t.dataset.w);
+      whoSet(all.filter(function(id){return cur.indexOf(id)>=0}));clearInterval(tick);render();tick=setInterval(render,2000);renderWho();return}
     if(t.dataset.t){if(window.GIONG)GIONG.say([[TV[t.dataset.t],t.dataset.t]],{rate:{vi:.95,en:.9}});return}
+    if(t.dataset.g==='sp'&&window.GIONG){GIONG.setSpeed(t.dataset.v);render();GIONG.say([[TV.vi,'vi'],[TV.en,'en']],{rate:{vi:.95,en:.9}});return}
     if(t.dataset.g&&window.GIONG){if(t.dataset.g==='vi')GIONG.setVi(t.dataset.v);else GIONG.setEn(t.dataset.v);render();
       var lg=t.dataset.g;GIONG.say([[TV[lg],lg]],{rate:{vi:.95,en:.9}})}};
   document.addEventListener('click',function(){if(!pop.classList.contains('hide'))open(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.classList.contains('hide'))open(false)});
 })();
 function renderWho(){
-  $('pWhoGrid').innerHTML=BANK.activeKids().map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
+  var AK=BANK.activeKids().filter(function(k){return whoShown(k.id)}),hid=BANK.KIDS.filter(function(k){return !whoShown(k.id)}).length;
+  $('pWhoGrid').innerHTML=AK.map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
     var fam=BANK.fam(k.id),nl=!!k.nl,sep=nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!(AKs[i+1]||{}).nl?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung, Minh ở nhóm riêng; 13/12 gom 3 ô một hàng */
     return sep+'<button class="whoBtn '+k.id+(nl?' nlK':'')+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+')"><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'+end}).join('');
+  if(hid)$('pWhoGrid').insertAdjacentHTML('beforeend','<div class="whoHid">👀 Máy này đang ẩn '+hid+' bạn · <button type="button" id="pWhoHid">⚙️ Hiện lại</button></div>');
   $('pWhoGrid').insertAdjacentHTML('beforeend',restBoxHtml());
   $('pWhoGrid').insertAdjacentHTML('beforeend','<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>');
   $('pWhoGrid').querySelectorAll('.whoBtn').forEach(function(b){b.onclick=function(){openKid(b.dataset.k)}});
   $('pParBtn').onclick=openPin;whoFit();
-  var rb=$('pRest');if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}
+  var wh=$('pWhoHid');if(wh)wh.onclick=function(e){e.stopPropagation();var b=$('gdBtn');if(b){window.scrollTo(0,0);b.click()}};
+  var rb=$('pRest'),wr=document.querySelector('#pWho .whoRest');if(wr)wr.style.display=rb?'':'none';if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}
   var T=window.THIDUA;if(T){if(T.data())$('pLeagueW').innerHTML=T.leagueHtml(null,false,'mini')+(BANK.activeKids().some(function(k){return k.nl})?T.leagueHtml('#nl',false,'mini'):'');T.load()}
 }
 /* 🟰 khung tên trong thẻ trang chủ: đo cỡ thật rồi co lại cho vừa ô (không bóp chữ xuống dòng), mọi thẻ cao bằng nhau (13/12/2026) */
@@ -713,7 +735,7 @@ function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .
 var REST_OPEN=false,REST_BACK=null;
 function restWhy(id){var I=BANK.restInfo(),w=(I.why||{})[id]||{},dd=function(s){var a=String(s||'').split('-');return a.length===3?(+a[2])+'/'+(+a[1]):''};
   return w.by==='auto'?(w.last?'Lần học gần nhất '+dd(w.last):'Lâu rồi chưa học'):(w.d?'Nghỉ từ '+dd(w.d):'Đang nghỉ')}
-function restBoxHtml(){var ids=BANK.restInfo().ids.filter(function(id){return !!kidById(id)&&BANK.resting(id)});if(!ids.length)return '';
+function restBoxHtml(){var ids=BANK.restInfo().ids.filter(function(id){return !!kidById(id)&&BANK.resting(id)&&whoShown(id)});if(!ids.length)return '';
   return '<details class="restBox" id="pRest"'+(REST_OPEN?' open':'')+'><summary><span class="rs-ic">😴</span><span class="rs-t"><b>Các bạn đang nghỉ ngơi ('+ids.length+')</b><small>'+ids.map(function(id){return esc(kidById(id).name)}).join(' · ')+' · bấm để xem</small></span><span class="rs-ar">▾</span></summary>'+
     '<div class="rs-note">Bạn nào muốn học tiếp thì bấm vào nút của mình nhé. Mọi thứ của con (xu, thú, đồ, bài đã học) vẫn còn nguyên! 💪</div><div class="rs-list">'+
     ids.map(function(id){var k=kidById(id);return '<div class="rs-k" style="--kc:'+k.color+';--ks:'+(k.soft||'#F1F5F9')+'"><span class="rs-av">'+petE(k)+'</span><span class="rs-n"><b>'+esc(k.name)+'</b><small>'+esc(k.grade)+' · '+restWhy(id)+'</small></span><button class="restGo" data-k="'+id+'">▶ Con học lại!</button></div>'}).join('')+'</div></details>'}

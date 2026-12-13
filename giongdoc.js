@@ -99,6 +99,8 @@
      parts: chữ, hoặc mảng chữ, hoặc mảng [chữ, 'vi'|'en']
      o: { lang:'vi'|'en' (mặc định vi), rate (1 = thường; số riêng: rate:{vi:.95,en:.85}), voice: {en: giọng chọn sẵn},
           onend(), onnovoice(lang) } */
+  /* tốc độ đọc chung (giong_speed_v1, lưu trên máy): 0,7 rất chậm · 0,85 chậm · 1 vừa · 1,15 nhanh */
+  function speed() { var v = 1; try { v = +localStorage.getItem('giong_speed_v1') || 1; } catch (e) { } return Math.max(0.6, Math.min(1.3, v)); }
   function say(parts, o) {
     o = o || {};
     var busy = false; try { busy = !!(SS && (SS.speaking || SS.pending)); } catch (e) { }
@@ -107,7 +109,8 @@
     function finish() { if (done) return; done = true; if (ENDF === finish) ENDF = null; KEEP = null; if (o.onend) try { o.onend(); } catch (e) { } }
     ENDF = finish;
     if (!L.length) { finish(); return my; }
-    function rate(lg) { var r = o.rate; if (r && typeof r === 'object') r = r[lg]; r = +r || 1; return Math.max(0.5, Math.min(1.6, r)); }
+    var SPD = speed();   /* tốc độ đọc chung chọn ở ⚙️ Cài đặt trang chủ (13/12/2026), nhân với tốc độ riêng của từng chỗ */
+    function rate(lg) { var r = o.rate; if (r && typeof r === 'object') r = r[lg]; r = (+r || 1) * SPD; return Math.max(0.5, Math.min(1.6, r)); }
     function pick(lg) { var v = o.voice && o.voice[lg]; if (v && SS) return v; return SS ? voice(lg) : null; }
     var told = {};
     // giọng tải về máy: dùng khi đã sẵn sàng (o.ai === false: bé chọn giọng của máy)
@@ -380,7 +383,7 @@
 
   window.GIONG = {
     say: say, stop: stop, note: note, voice: voice, voices: voices, split: split, help: help,
-    ai: AI, setEn: AI.setEn, setVi: AI.setVi,
+    ai: AI, setEn: AI.setEn, setVi: AI.setVi, speed: speed, setSpeed: function (v) { try { localStorage.setItem('giong_speed_v1', String(+v || 1)); } catch (e) { } },
     has: function (lg) { lg = lg || 'vi'; return AI.on(lg) || AI.can(lg) || !!voice(lg) || online() || (!!SS && (lg === 'en' || (ANDROID && !load().length)) && !NOBARE[lg]); }
   };
 })();
