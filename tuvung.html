@@ -2787,13 +2787,18 @@ const XFRAMES=[
 const MN_XU=BANK.MN_XU;   /* 🌷 huy hiệu của Sam có xu như huy chương môn học (bố mẹ chốt 12/12/2026) */
 function mhXu(c){const g=c.got||{},m0=g._m0||[];if(c.kd&&c.kd.mn)return c.B.filter(b=>/^mn_/.test(b.id)&&(b.ok||g[b.id])).reduce((s,b)=>s+(MN_XU[b.t]||0),0);if(c.kd&&c.kd.nl)return window.MONHOC?c.B.filter(b=>/^nl[gho]_/.test(b.id)&&(b.ok||g[b.id])).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0):0;if(!g._mh||!window.MONHOC)return 0;return c.B.filter(b=>/^m[tv]_/.test(b.id)&&g[b.id]&&!m0.includes(b.id)).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0)}
 function titleDoc(kd){return store.get('vocab_title_v1',{})[kd.id]||{}}
+/* 🛠️ bố mẹ chốt 14/12/2026: Khôi bị bớt 745 điểm lớn (bản 0176, xu Lịch sử 13/12 nhân đôi) → thú chưa đạt hình cuối / Thức tỉnh ★1 nên bỏ 2 viền đã giữ: Cánh Phượng (xcp), Ánh Trăng Bạc (xa1).
+   Viền giữ cũ của các mã này không tính nữa; chỉ giữ khi thú đạt lại SAU khi đã bớt điểm (ghi vào doc.fxk, các máy gộp hợp lại nên không mất). Trước khi thú được bớt (padj) thì không mở. */
+const FX_RV={khoi:{fx:['xcp','xa1'],pa:'ls1412'}};
+function fxRvDone(kd){try{const r=FX_RV[kd.id],o=window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):null;return !!(r&&o&&o.padj&&o.padj[r.pa])}catch(e){return false}}
 function titleCalc(kd){
   const B=badgeDefs(kd),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});
   const list=Object.values(E),pts=list.reduce((s,b)=>s+(TPTS[b.t]||0),0),atLeast=t=>list.filter(b=>b.t>=t).length;
   const meets=R=>pts>=R.p&&(!R.q||atLeast(R.q[0])>=R.q[1]);
   const doc=titleDoc(kd);let rank=Math.max(1,+doc.rank||1);RANKS.forEach(R=>{if(meets(R))rank=Math.max(rank,R.r)});
   const sp=SPECIALS.filter(x=>x.ok(E,B,kd)).map(x=>x.id);(doc.sp||[]).forEach(id=>{if(!sp.includes(id)&&SPECIALS.some(x=>x.id===id))sp.push(id)});
-  const c0={E,sp},fx=XFRAMES.filter(x=>{try{return x.ok(c0,kd)}catch(e){return false}}).map(x=>x.id);(doc.fx||[]).forEach(id=>{if(!fx.includes(id)&&XFRAMES.some(x=>x.id===id&&x.keep))fx.push(id)});
+  const rv=FX_RV[kd.id],rvIn=id=>!!(rv&&rv.fx.includes(id)),rvLive=rv&&!fxRvDone(kd);   // 🛠️ viền bố mẹ thu lại khi hạ điểm thú (FX_RV)
+  const c0={E,sp},fx=XFRAMES.filter(x=>{if(rvLive&&rvIn(x.id))return false;try{return x.ok(c0,kd)}catch(e){return false}}).map(x=>x.id);(doc.fx||[]).forEach(id=>{if(!fx.includes(id)&&(!rvIn(id)||(doc.fxk||[]).includes(id))&&XFRAMES.some(x=>x.id===id&&x.keep))fx.push(id)});
   return {B,E,list,got,pts,rank,sp,fx,atLeast,kd};
 }
 function titleShow(c,doc){
@@ -2812,7 +2817,7 @@ function titleRefresh(kd,notify){
     c.sp.filter(id=>!(doc.sp||[]).includes(id)).forEach(id=>BQ.push([kd,{k:'sp',S:Q.S.find(x=>x.id===id)}]));
     if(doc.fx)c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)&&!doc.fx.includes(id)).forEach(id=>BQ.push([kd,{k:'fx',X:Q.X.find(x=>x.id===id)}]));
   }
-  const R=Q.R[c.rank-1],nd=Object.assign({},doc,{_i:1,rank:c.rank,pts:c.pts,sp:c.sp,re:R.e,rn:R.n,spe:c.sp.map(id=>Q.S.find(x=>x.id===id).e),fx:c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)),mxu:mhXu(c)});
+  const R=Q.R[c.rank-1],nd=Object.assign({},doc,{_i:1,rank:c.rank,pts:c.pts,sp:c.sp,re:R.e,rn:R.n,spe:c.sp.map(id=>Q.S.find(x=>x.id===id).e),fx:c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)),mxu:mhXu(c)});{const rv=FX_RV[kd.id];if(rv&&fxRvDone(kd)){const k=[...new Set([...(doc.fxk||[]),...c.fx.filter(id=>rv.fx.includes(id))])];if(k.length)nd.fxk=k}}
   nd.show=titleShow(c,nd);
   if(JSON.stringify(nd)!==JSON.stringify(doc)){a[kd.id]=nd;store.set('vocab_title_v1',a);if(kd.id===(KIDS[KI]||{}).id)applyKidTheme()}
   if(window.BANK&&BANK.setTitle)BANK.setTitle(kd.id,nd);
