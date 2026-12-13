@@ -132,6 +132,10 @@ h2{font-size:19px;margin:24px 2px 10px}
 .mkList{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:8px}
 /* ⚙️ trang Cài đặt 4 nhóm (11/12/2026) */
 .sg{background:#fff;border:2px solid var(--line);border-radius:20px;margin-bottom:12px;box-shadow:0 3px 0 var(--line)}.sg[open]{border-color:#818CF8}.sg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:64px;touch-action:manipulation}.sg>summary::-webkit-details-marker{display:none}.sg>summary::after{content:'›';margin-left:auto;font-size:26px;color:#94A3B8;transition:transform .15s}.sg[open]>summary::after{transform:rotate(90deg)}.sg .si{font-size:30px}.sg summary b{display:block;font-size:19px}.sg summary small{display:block;color:var(--ink2);font-size:14px;line-height:1.4}.sgb{padding:0 14px 14px}.sgb h3{font-size:17px;margin:10px 4px 8px}.sgb .setList,.sgb .mkList,.sgb .vcBox,.sgb .bk{margin-bottom:10px}
+.gtNote{padding:12px 16px;background:#F0F9FF;color:#075985;font-size:15px;line-height:1.45}
+.gtSeg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}.gtSeg button{min-height:46px;min-width:84px;border:0;background:#fff;color:#64748B;font-weight:800;font-size:16px;padding:0 14px;touch-action:manipulation;cursor:pointer}
+.gtSeg button+button{border-left:2px solid var(--line)}.gtSeg button.on[data-g="m"]{background:#2563EB;color:#fff}.gtSeg button.on[data-g="f"]{background:#DB2777;color:#fff}.gtSeg.ask{border-color:#F59E0B;box-shadow:0 0 0 3px #FDE68A}
+.gtPv{flex-basis:100%;padding-left:2px;overflow:hidden}.gtSep{padding:8px 16px;font-weight:800;color:#0F766E;background:#F0FDFA;border-top:1px solid var(--line)}
 .mkRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid var(--line)}.mkRow:first-child{border-top:0}
 .mkRow .mkN{flex:1;min-width:150px;font-size:17px}.mkRow .mkN b{display:block}.mkRow .mkN small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px}
 .mkRow .mkP{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;letter-spacing:.15em;min-width:86px;text-align:center;background:#F1F5F9;border-radius:12px;padding:4px 8px}
@@ -280,11 +284,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=152"></script>
-<script src="giongdoc.js?v=152"></script>
-<script src="bank.js?v=152"></script>
-<script src="thidua.js?v=152"></script>
-<script src="monhoc.js?v=152"></script>
+<script src="claude-shim.js?v=153"></script>
+<script src="giongdoc.js?v=153"></script>
+<script src="bank.js?v=153"></script>
+<script src="thidua.js?v=153"></script>
+<script src="monhoc.js?v=153"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -345,7 +349,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
   <section id="pParMg" class="hide">
     <!-- 11/12/2026 bố mẹ chọn A: gom mọi cài đặt về một trang, 4 nhóm bấm mở; xem kết quả từng môn tách riêng; mỗi việc chỉ còn một chỗ -->
     <div style="display:flex;align-items:center;gap:12px;margin:6px 0 14px"><button class="backBtn" id="pParMgBack" aria-label="Quay lại">⬅ Quay lại</button><h1 style="font-size:26px;margin:0">⚙️ Cài đặt</h1></div>
-    <details class="sg" data-g="kid"><summary><span class="si">👫</span><span><b>Các con</b><small>Mật khẩu từng con · số từ mới mỗi ngày · số câu, mục tiêu mỗi ngày của từng lớp</small></span></summary><div class="sgb">
+    <details class="sg" data-g="kid"><summary><span class="si">👫</span><span><b>Các con</b><small>Nam hay nữ · mật khẩu từng con · số từ mới mỗi ngày · số câu, mục tiêu mỗi ngày của từng lớp</small></span></summary><div class="sgb">
+      <h3>🚻 Nam hay nữ</h3>
+      <div class="mkMsg" id="pParGtMsg"></div>
+      <div class="mkList" id="pParGt"></div>
       <h3>🔐 Mật khẩu của các con</h3>
       <div class="mkMsg" id="pParMkMsg"></div>
       <div class="mkList" id="pParMk"></div>
@@ -824,7 +831,19 @@ function kpBind(){var pad=$('pKpPad');if(!pad)return;
 document.addEventListener('keydown',function(e){var s=$('pKp');if(!s||s.classList.contains('hide')||P.app)return;
   if(/^\d$/.test(e.key))kpKey(e.key);else if(e.key==='Backspace')kpKey('b')});
 /* Góc bố mẹ: xem và đặt lại mật khẩu từng bạn */
-function renderMkAdm(){var box=$('pParMk');if(!box||MKED)return;mkSub();
+/* 🚻 NAM HAY NỮ (bố mẹ chọn phương án A 13/12/2026): một nút cho từng người; danh hiệu, khung tên, viền, tên và hình thú theo đó.
+   Luật và tên ở bank.js (BANK.gender / gtSet / tset / TN). Chỉ đổi phần nhìn, điểm và điều kiện giữ nguyên. */
+function renderGtAdm(){var box=$('pParGt');if(!box||!BANK.gender)return;var prev=null;
+  box.innerHTML='<div class="gtNote">Chọn để danh hiệu, khung tên, viền, tên và hình thú hợp với từng người. Thành tích, điểm, sức mạnh giữ nguyên; đổi qua lại không mất gì. Máy nào cũng tự đổi theo.</div>'+
+    BANK.KIDS.map(function(k){var g=BANK.gender(k.id),sep=k.nl&&!(prev&&prev.nl)?'<div class="gtSep">🧑 Người lớn'+(BANK.KIDS.some(function(x){return x.nl&&!BANK.gtChosen(x.id)})?' · mời anh chị chọn lần đầu':'')+'</div>':'';prev=k;
+      var ask=k.nl&&!BANK.gtChosen(k.id);
+      return sep+'<div class="mkRow" data-k="'+k.id+'"><span class="mkN"><b>'+esc(k.av||'')+' '+esc(k.name)+' <small style="display:inline">· '+esc(k.grade||'')+'</small></b><small>'+(ask?'Chưa chọn (đang dùng bộ chung)':g==='f'?'Bộ '+(k.nl?'nữ người lớn':'bé gái'):'Bộ '+(k.nl?'nam người lớn':'bé trai'))+'</small></span>'+
+        '<span class="gtSeg'+(ask?' ask':'')+'"><button data-g="m" class="'+(!ask&&g==='m'?'on':'')+'" aria-label="Nam">👦 Nam</button><button data-g="f" class="'+(!ask&&g==='f'?'on':'')+'" aria-label="Nữ">👧 Nữ</button></span>'+
+        '<span class="gtPv">'+BANK.nameplate(k.id,'M')+'</span></div>'}).join('');
+  box.querySelectorAll('button[data-g]').forEach(function(b){b.onclick=function(){var k=b.closest('.mkRow').dataset.k,g=b.dataset.g,nm=(kidById(k)||{}).name||k;
+    BANK.gtSet(k,g).then(function(ok){gtMsg(ok||!BANK.db?'Đã đặt '+nm+' là '+(g==='f'?'nữ':'nam')+'. Danh hiệu, khung và thú đã đổi theo.':'Đã đặt trên máy này, sẽ gửi lên khi có mạng.',!ok&&!!BANK.db)});renderGtAdm()}})}
+function gtMsg(t,bad){var m=$('pParGtMsg');if(!m)return;m.textContent=t;m.className='mkMsg'+(bad?' err':'');clearTimeout(gtMsg.t);gtMsg.t=setTimeout(function(){m.textContent=''},6000)}
+function renderMkAdm(){renderGtAdm();var box=$('pParMk');if(!box||MKED)return;mkSub();
   box.innerHTML=BANK.KIDS.map(function(k){var r=mkOf(k.id),st=!r.doi?'Chưa đổi (mặc định). Lần vào tới con sẽ tự chọn mật khẩu mới':r.by==='bm'?'Bố mẹ đặt':'Con đã tự chọn';
     return '<div class="mkRow" data-k="'+k.id+'"><span class="mkN"><b>'+esc(k.name)+' <small style="display:inline">· '+esc(k.grade||'')+'</small></b><small>'+st+'</small></span><span class="mkP">'+esc(r.p)+'</span>'+
       '<button class="ghost" data-mk="set">✏️ Đặt số khác</button><button class="ghost" data-mk="reset">↺ Về 1111</button></div>'}).join('')+

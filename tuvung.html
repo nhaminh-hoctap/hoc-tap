@@ -2646,24 +2646,20 @@ const SPECIALS=[
   {id:'sp_aw5',e:'🐉',n:'Chủ Nhân Thần Thú',d:'Thú của con Thức tỉnh ★5',ok:(E,B,kd)=>petAw(kd)>=5},
   {id:'sp_td',e:'🏰',n:'Người Giữ Thành Bất Bại',d:'Thắng Thủ thành mà lâu đài còn đủ 10 tim ở 10 cửa khác nhau',ok:(E,B,kd)=>tdPerfect(kd)>=10},
   {id:'sp_ls',e:'🏯',n:'Sử Gia Huyền Thoại',d:'Đạt Xuất sắc (từ 95%) bài Đại khảo Hành trình 4.000 năm của Lịch sử Việt Nam',ok:(E,B,kd)=>{try{return !!(window.BANK&&BANK.has(kd.id,'ls|dk|f|2'))}catch(e){return false}}}];
-/* 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): cùng cấp, cùng điểm, cùng điều kiện như các bạn; chỉ đổi tên, biểu tượng danh hiệu và tên khung, viền.
-   Dữ liệu đã lưu vẫn dùng mã cũ (r1…r12, sp_…, x…), nên đổi qua lại không mất gì */
-const GIRL={r:{1:['🌸','Nụ Hoa Học Tập'],2:['🦋','Cô Bé Thám Hiểm'],3:['🏹','Nữ Cung Thủ Chăm Chỉ'],4:['🌹','Nữ Hiệp Sĩ Tri Thức'],5:['🦢','Nữ Kiện Tướng'],6:['🧚','Tiên Nữ Ngôn Ngữ'],
-    7:['👸','Công Chúa Học Đường'],8:['🌺','Nữ Tướng Tri Thức'],9:['🔮','Nữ Hiền Triết'],10:['🌙','Nguyệt Nữ Học Đường'],11:['💎','Nữ Hoàng Tri Thức'],12:['🌌','Nữ Thần Học Tập']},
-  s:{sp_m500:['📚','Nữ Bác Học Từ Vựng'],sp_s30:['🌷','Đóa Hoa Không Tàn'],sp_p50x5:['🎯','Nữ Xạ Thủ Thần Sầu'],sp_lst5:['🐦','Đôi Tai Họa Mi'],sp_w12:['💎','Cô Gái Kỷ Luật Kim Cương'],
-    sp_trip:['🗺️','Nữ Lữ Hành Vĩ Đại'],sp_all:['🌟','Nàng Toàn Năng'],sp_mt:['🧠','Nữ Thần Số Học'],sp_mv:['📜','Nàng Thông Thái'],sp_3:['🌟','Tam Tài Giai Nhân'],
-    sp_aw5:['🦄','Nữ Chủ Nhân Thần Thú'],sp_td:['🏰','Nữ Tướng Giữ Thành'],sp_ls:['🏯','Nữ Sử Gia Huyền Thoại']},
-  f:{2:'Hồng phấn',3:'Bạc ngọc trai',4:'Vàng hồng lấp lánh',5:'Nền hồng tỏa sáng',6:'Kim cương tím',7:'Vương miện cầu vồng',8:'Hoa Hồng Lửa',10:'Ánh Trăng Thiên Hà',11:'Thiên Nga Hoàng Kim',12:'Nữ Thần Ánh Sao'},
-  x:{xqq:['👑','Nữ Hoàng Tuần'],xa2:['❄️','Pha Lê Tuyết'],xa3:['🔮','Hoa Tím Huyền Ảo'],xa4:['🌟','Hoa Hồng Hoàng Kim']}};
+/* 🚻 4 bộ danh hiệu, khung, viền (bố mẹ chọn phương án A 13/12/2026): b bé trai, g bé gái, na nam người lớn, nf nữ người lớn.
+   Tên nằm ở bank.js (BANK.TN, chọn bộ bằng BANK.tset theo thiết lập Nam/Nữ ở Góc bố mẹ). Cùng cấp, cùng điểm, cùng điều kiện;
+   dữ liệu đã lưu vẫn dùng mã cũ (r1…r12, sp_…, x…), nên đổi qua lại không mất gì. Người lớn không có Toán/Tiếng Việt nên bỏ 3 danh hiệu cần môn đó */
 function isGirl(kd){try{return !!(kd&&window.BANK&&BANK.girl&&BANK.girl(kd.id))}catch(e){return false}}
-const TSET={b:null,g:null};
+const TSET={};
 /* bộ danh hiệu, khung, viền của bé: R (cấp), S (đặc biệt), F (tên khung), X (viền) */
-function TT(kd){if(!TSET.b)TSET.b={R:RANKS,S:SPECIALS,F:FRAMES,X:XFRAMES};if(kd&&kd.nl&&!isGirl(kd)){if(!TSET.n)TSET.n=Object.assign({},TSET.b,{R:RANKS.map(x=>x.r===2?Object.assign({},x,{n:'Nhà Thám Hiểm Tri Thức'}):x),S:SPECIALS.filter(x=>!/^sp_(mt|mv|3)$/.test(x.id))});return TSET.n}   /* 🧑 người lớn: không có Toán/Tiếng Việt nên bỏ 3 danh hiệu cần môn đó */
-  if(!isGirl(kd))return TSET.b;
-  if(!TSET.g){const ov=(x,m)=>m?Object.assign({},x,{e:m[0],n:m[1]}):x;
-    TSET.g={R:RANKS.map(x=>ov(x,GIRL.r[x.r])),S:SPECIALS.map(x=>ov(x,GIRL.s[x.id])),F:Object.assign({},FRAMES,GIRL.f),
-      X:XFRAMES.map(x=>{const y=ov(x,GIRL.x[x.id]);return x.id==='xtt'?Object.assign({},y,{d:'Có danh hiệu “'+GIRL.s.sp_td[1]+'”'}):y})}}
-  return TSET.g}
+function TT(kd){let s='b';try{s=kd&&window.BANK&&BANK.tset?BANK.tset(kd.id):(isGirl(kd)?'g':'b')}catch(e){}
+  if(!TSET.b)TSET.b={R:RANKS,S:SPECIALS,F:FRAMES,X:XFRAMES};
+  if(TSET[s])return TSET[s];
+  const tn=id=>window.BANK&&BANK.tname?BANK.tname(s,id):null,ov=(x,id)=>{const m=tn(id);return m?Object.assign({},x,{e:m[0],n:m[1]}):x};
+  const nl=s==='na'||s==='nf',fem=s==='g'||s==='nf',F=Object.assign({},FRAMES,(BANK.TNM[fem?'g':'b']||{}).f||{},(BANK.TNM[s]||{}).f||{});
+  TSET[s]={R:RANKS.map(x=>ov(x,'r'+x.r)),S:SPECIALS.filter(x=>!nl||!/^sp_(mt|mv|3)$/.test(x.id)).map(x=>ov(x,x.id)),F,
+    X:XFRAMES.map(x=>{const y=fem?ov(x,x.id):x;return x.id==='xtt'?Object.assign({},y,{d:'Có danh hiệu “'+(tn('sp_td')||['',''])[1]+'”'}):y})};
+  return TSET[s]}
 function petAw(kd){try{return window.THIDUA&&THIDUA.awake?THIDUA.awake(kd.id):0}catch(e){return 0}}
 function tdPerfect(kd){try{const r=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).tdr||{};return Object.keys(r.pg||{}).length}catch(e){return 0}} // 11/12/2026: đếm số cửa khác nhau thắng trọn 10 tim
 function pdAll3(kd){try{const p=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).pds||{};let n=0;for(let i=1;i<=20;i++)if((+p[i]||0)>=3)n++;return n}catch(e){return 0}}

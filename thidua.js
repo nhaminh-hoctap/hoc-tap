@@ -258,7 +258,7 @@
      Mốc điểm lớn, chỉ số, sức mạnh y như các bạn; chỉ đổi tên và hình */
   var GNAMES = { unicorn: ['Kỳ lân cầu vồng', 'Nữ hiệp kỳ lân', 'Nữ hoàng kỳ lân'], dragon: ['Rồng sấm sét', 'Nữ hiệp rồng', 'Long nữ'],
     phoenix: ['Phượng hoàng rực lửa', 'Nữ hiệp phượng hoàng', 'Phượng hậu'], dino: ['Khủng long gầm vang', 'Nữ hiệp khủng long', 'Nữ hoàng khủng long'] };
-  var GPIC = { unicorn: 1 }, GL = {};
+  var GPIC = { unicorn: 1, dragon: 1, phoenix: 1, dino: 1 }, GL = {};   // 13/12/2026: thêm hình nữ cho rồng, phượng hoàng, khủng long (Gemini, bố mẹ duyệt)
   function isGirl(kid) { try { return !!(window.BANK && BANK.girl && BANK.girl(kid)); } catch (e) { return false; } }
   /* danh sách giai đoạn của loài sp theo bé (bé gái có tên, ảnh riêng) */
   function petsL(kid, sp) { var S = SPECIES[sp]; if (!S) return SPECIES.egg.L; if (!isGirl(kid) || !GNAMES[sp]) return S.L;
