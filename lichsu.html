@@ -520,7 +520,7 @@ function maxCh(){const tot=PER.reduce((s,p)=>s+p.bai.length,0);return Math.floor
 /* ---------- Góc bố mẹ: tiến độ 6 bạn ---------- */
 let PDATA=null;
 async function loadParent(){PDATA={};try{const CL=window.claude;const [db,user]=await Promise.all([CL.use("db"),CL.use("user")]);const id=await user.id();
-  const ids=(BK&&BK.KIDS?BK.KIDS.map(k=>k.id):["anhphong","thanhnghi","hung","moon","su","bi","khoi"]);
+  const ids=(BK&&BK.KIDS?BK.KIDS.filter(k=>!k.mn).map(k=>k.id):["anhphong","thanhnghi","hung","moon","su","bi","khoi"]);
   await Promise.all(ids.map(async k=>{try{const s=await db.doc("data/users/"+id+"/lichsu-"+k).get();PDATA[k]=s.exists&&s.data().json?JSON.parse(s.data().json):DEF()}catch(e){PDATA[k]=null}}))}catch(e){}render()}
 function parentView(){if(!PDATA){loadParent();return '<div class="card">Đang tải tiến độ các bạn…</div>'}
   const ids=Object.keys(PDATA),tot=PER.reduce((s,p)=>s+p.bai.length,0);
