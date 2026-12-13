@@ -1317,7 +1317,9 @@ const CLOUDS=`<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMin slice" w
 const $app=document.getElementById('app');
 /* ⚡ Chế độ "Tính nhanh" của Thanh Nghị (bố mẹ yêu cầu 06/12/2026): mở cùng tệp này từ ô "tinhnhanh" ở trang chính, chỉ hiện các bài tính nhanh, lưu riêng (tài liệu tinhnhanh), không đụng dữ liệu lớp 7 của Khôi */
 const TNM=!!(window.PORTAL&&PORTAL.app==='tinhnhanh');
-const LS=TNM?'vovui-tinhnhanh-v1':'vovui-lop7-v1',LS2=TNM?'vovui-tinhnhanh-sync-v4':'vovui-lop7-sync-v4';
+/* 13/12/2026: Zin (lớp 6) cũng luyện Tính nhanh → mỗi bạn một chỗ lưu (Thanh Nghị giữ chỗ cũ 'tinhnhanh', Zin 'tinhnhanh-zin') */
+const TNK=TNM&&window.PORTAL&&PORTAL.kid&&PORTAL.kid!=='thanhnghi'?'tinhnhanh-'+PORTAL.kid:'tinhnhanh';
+const LS=TNM?'vovui-'+TNK+'-v1':'vovui-lop7-v1',LS2=TNM?'vovui-'+TNK+'-sync-v4':'vovui-lop7-sync-v4';
 const DEF=()=>({v:3,name:'',totalStars:0,rounds:0,topics:{},history:[],settings:{n:20,sound:true,autoRead:false},updatedAt:0});
 function normSettings(s){const st={...DEF().settings,...(s&&typeof s==='object'?s:{})};if(![10,20,30].includes(st.n))st.n=20;st.sound=st.sound!==false;st.autoRead=!!st.autoRead;return {n:st.n,sound:st.sound,autoRead:st.autoRead};}
 function normalize(p){const d=DEF();p=p&&typeof p==='object'?p:{};const st={...d.settings,...(p.settings||{})};if((p.v||1)<3&&st.n===10)st.n=20;return {...d,...p,v:3,settings:normSettings(st),topics:p.topics&&typeof p.topics==='object'?p.topics:{},history:Array.isArray(p.history)?p.history:[]};}
@@ -1447,7 +1449,7 @@ function syncNow(){if(!sync.ref)return;if(hasPending())return scheduleFlush(0);s
   const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   if(!db||!user)return setSync('local');
   const uid=await user.id();if(!uid)return setSync('local');
-  sync.ref=db.doc('data/users/'+uid+(TNM?'/tinhnhanh':'/lop7'));sync.legacyRef=db.doc('data/users/'+uid+(TNM?'/tinhnhanh-cu':'/lop7-cu'));
+  sync.ref=db.doc('data/users/'+uid+(TNM?'/'+TNK:'/lop7'));sync.legacyRef=db.doc('data/users/'+uid+(TNM?'/'+TNK+'-cu':'/lop7-cu'));
   setSync('connecting');
   sync.loadTimer=setTimeout(()=>{if(sync.state==='connecting')setSync('offline');},10000);
   sync.ref.onSnapshot(s=>applySnap(s,true),e=>{clearTimeout(sync.loadTimer);setSync(e&&e.code==='revoked'?'local':'error');});

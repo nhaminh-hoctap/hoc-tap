@@ -22,6 +22,11 @@
        Học ở ứng dụng riêng mamnon.html (mn: true): 4 trạm mỗi ngày (số, chữ cái, tiếng Anh 2 từ có ảnh, khám phá), không dùng Từ vựng / môn lớp / Lịch sử / ITMC / tính nhanh.
        Tiến độ lưu ở data/users/<nhà>/mamnon-sam; trạm xong, xu, mốc là dòng sổ BANK src 'mn' (thidua.js mnDays / mnXu, tuvung.html huy hiệu riêng). */
     { id: 'sam', name: 'Sam', av: '🌷', grade: 'Mầm non', color: '#E11D48', soft: '#FFE4E6', light: '#FB7185', app: 'mamnon', store: 'mamnon-sam', fam: false, words: 'anhphong', girl: true, mn: true },
+    /* 🐰 Soo (5 tuổi, mầm non), bố mẹ yêu cầu 13/12/2026: học Vườn ươm y như Sam (mamnon.html, mọi thứ đọc to), tiến độ riêng data/users/<nhà>/mamnon-soo, khoá máy mamnon-v1-soo */
+    { id: 'soo', name: 'Soo', av: '🐰', grade: 'Mầm non', color: '#65A30D', soft: '#ECFCCB', light: '#A3E635', app: 'mamnon', store: 'mamnon-soo', fam: false, words: 'anhphong', girl: true, mn: true },
+    /* ⚡ Zin (lớp 6), bố mẹ yêu cầu 13/12/2026: chương trình như Thanh Nghị (Toán & Ngữ văn lớp 6, từ vựng danh sách lớp 6, ITMC lớp 6, Lịch sử), nhưng chỉ xu như các bạn học cùng.
+       Dùng chung lop6.html, tiến độ lưu RIÊNG (store: tài liệu tien-do/lop6-zin, khoá máy vo-on-luyen-lop6-zin-v1); Tính nhanh lưu ở data/users/<nhà>/tinhnhanh-zin */
+    { id: 'zin', name: 'Zin', av: '⚡', grade: 'Lớp 6', color: '#0891B2', soft: '#CFFAFE', light: '#22D3EE', app: 'lop6', store: 'lop6-zin', fam: false, words: 'thanhnghi' },
     { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'anhphong' },
     { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'anhphong' },
     /* 🧑 Người lớn học tiếng Anh (bố mẹ chốt 12/12/2026, phương án B): Định, Chi, Nhung. Chỉ học tiếng Anh ở tuvung.html với danh sách riêng
@@ -29,7 +34,8 @@
        Không sao (fam:false), xu y như các bé, nuôi thú và đấu thú với các bé; Đấu trường tuần RIÊNG của người lớn (nl: true, thidua.js grpOf). */
     { id: 'dinh', name: 'Định', av: '🦁', grade: 'Người lớn', color: '#0F766E', soft: '#CCFBF1', light: '#2DD4BF', fam: false, words: 'nl', nw: 10, nl: true },
     { id: 'chi', name: 'Chi', av: '🌺', grade: 'Người lớn', color: '#9D174D', soft: '#FCE7F3', light: '#F472B6', fam: false, words: 'nl', nw: 10, nl: true },
-    { id: 'nhung', name: 'Nhung', av: '🌻', grade: 'Người lớn', color: '#A16207', soft: '#FEF9C3', light: '#FACC15', fam: false, words: 'nl', nw: 10, nl: true }
+    { id: 'nhung', name: 'Nhung', av: '🌻', grade: 'Người lớn', color: '#A16207', soft: '#FEF9C3', light: '#FACC15', fam: false, words: 'nl', nw: 10, nl: true },
+    { id: 'minh', name: 'Minh', av: '🐬', grade: 'Người lớn', color: '#1D4ED8', soft: '#DBEAFE', light: '#60A5FA', fam: false, words: 'nl', nw: 10, nl: true }   // 🧑 Minh (bố mẹ yêu cầu 13/12/2026): như 3 người lớn kia
   ];
   KIDS[0].light = '#FB923C'; KIDS[1].light = '#4ADE80';
   var SRC = {
@@ -53,7 +59,7 @@
   /* 🧮 Xu tính nhanh (cộng trừ nhanh, bảng cửu chương, nhân chia nhanh / tính nhanh) cho cả 6 bạn (bố mẹ chốt 06/12/2026; Anh Phong, Mun trước, cả nhóm cùng ngày).
      Chỉ xu, KHÔNG có sao (dòng ghi v = 0, src 'tn'); số xu nằm trong k: 'tnd<xu>' = thưởng hằng ngày (cộng chung tối đa cap xu/ngày),
      'tnm<xu>' = mốc một lần (key riêng, không trùng). Xu tính trong thidua.js (tnXu). Mốc đạt từ trước ngày bật vẫn trả một lần. */
-  var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'su', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
+  var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'su', 'zin', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
      end: ngày thi của Anh Phong (để hiện chữ); ends[kid]: hết thưởng (không có = thưởng mãi); starEnds[kid]: hết sao, vẫn còn xu. */
   /* 🌱 Bạn mới (bố mẹ chốt 12/12/2026 khi thêm Su): tính từ ngày from, 7 ngày đầu mọi xu kiếm được ×2, 7 ngày sau ×1,5
@@ -66,10 +72,13 @@
     bi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     sam: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    soo: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // 🐰 Soo (13/12/2026): như Sam
+    zin: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // ⚡ Zin (13/12/2026): bạn mới như Su, Sam
     /* 🧑 người lớn (bố mẹ chốt 12/12/2026): khởi đầu như Sam và Su, tính từ ngày đầu tiên người đó học xong */
     dinh: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     chi: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
-    nhung: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
+    nhung: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    minh: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
   /* 😴 Các bạn đang nghỉ ngơi (bố mẹ chọn phương án A 12/12/2026): bạn đang nghỉ không hiện trên màn chính, Đấu trường tuần,
      Sân chơi, danh sách đấu thú; dữ liệu, xu, thú giữ nguyên. Màn chính có dòng "😴 Các bạn đang nghỉ ngơi", bé bấm "Con học lại!" là hiện lại.
      - init: Hưng, Pi, Khôi vào nghỉ từ 12/12 (bố mẹ chọn). Bạn khác (trừ never) tự vào nghỉ khi days ngày liền không học
@@ -79,7 +88,7 @@
   var REST = { days: 10, base: '2026-12-12', never: ['anhphong', 'thanhnghi'], init: { hung: '2026-12-12', bi: '2026-12-12', khoi: '2026-12-12' }, key: 'portal_rest_v1', doc: 'thu-cung/_nghi' };
   var ITMC = {
     end: '2026-12-20',
-    kids: ['anhphong', 'moon', 'su', 'thanhnghi'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
+    kids: ['anhphong', 'moon', 'su', 'thanhnghi', 'zin'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
     exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
     plan: { v: 2 },

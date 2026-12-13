@@ -3928,8 +3928,13 @@ function skillIds(L, opt) {
 }
 
 /* ---------- trạng thái ---------- */
-var LS_KEY = 'vo-on-luyen-lop6-v1', DEV_KEY = 'vo-on-luyen-thiet-bi';
-var SYNC_PATH = 'tien-do/hoc-sinh';
+/* 13/12/2026: nhiều bạn lớp 6 dùng chung tệp này (Thanh Nghị, Zin) → mỗi bạn một chỗ lưu riêng theo BANK.kid(bạn).store; Thanh Nghị giữ chỗ cũ.
+   Bạn học cùng (fam:false) không có sao: bài làm tốt ghi một dòng để được xu nuôi thú (như lớp 3, lớp 7) */
+var ST6 = (function () { try { var k = window.PORTAL && PORTAL.kid && window.BANK && BANK.kid && BANK.kid(PORTAL.kid); return (k && k.store) || 'lop6'; } catch (e) { return 'lop6'; } })();
+var KB6 = (function () { try { return (window.PORTAL && PORTAL.kid && window.BANK && BANK.kid && BANK.kid(PORTAL.kid)) || null; } catch (e) { return null; } })();
+var FAM6 = !window.BANK || !BANK.fam || BANK.fam((window.PORTAL && PORTAL.kid) || 'thanhnghi');
+var LS_KEY = ST6 === 'lop6' ? 'vo-on-luyen-lop6-v1' : 'vo-on-luyen-' + ST6 + '-v1', DEV_KEY = 'vo-on-luyen-thiet-bi';
+var SYNC_PATH = ST6 === 'lop6' ? 'tien-do/hoc-sinh' : 'tien-do/' + ST6;
 var PIN_DEFAULT_H = '74008294', PIN_SEED_AT = 1795002465203;
 var DEF_CFG = { goal: 20, sound: true, pinH: PIN_DEFAULT_H, pinSeed: 2 };
 function pinHash(p) { var s = 'vo-on-luyen-6:' + p, h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
@@ -3949,7 +3954,7 @@ function devName() {
   return 'Máy tính';
 }
 function freshState() {
-  return { v: 2, name: 'Thanh Nghị', updatedAt: 0, items: {}, lessons: {}, days: {}, tests: [], mistakes: [], fixed: {}, cfg: JSON.parse(JSON.stringify(DEF_CFG)), cfgAt: 0, writings: {}, devs: {}, epoch: 0, last: null };
+  return { v: 2, name: (KB6 && KB6.name) || 'Thanh Nghị', updatedAt: 0, items: {}, lessons: {}, days: {}, tests: [], mistakes: [], fixed: {}, cfg: JSON.parse(JSON.stringify(DEF_CFG)), cfgAt: 0, writings: {}, devs: {}, epoch: 0, last: null };
 }
 function fixState(o) {
   var f = freshState();
@@ -4138,7 +4143,7 @@ function initSync() {
     sync.ref = ref;
     if (user && typeof user.can === 'function') Promise.resolve(user.can('data.write')).then(function (v) { if (v === false) { sync.canWrite = false; setSync('readonly'); } }).catch(function () { });
     /* chuyển tiến độ của phiên bản trước (lưu riêng theo tài khoản) sang vùng đồng bộ chung */
-    if (user && typeof user.id === 'function') Promise.resolve(user.id()).then(function (id) {
+    if (ST6 === 'lop6' && user && typeof user.id === 'function') Promise.resolve(user.id()).then(function (id) {
       if (!id) return;
       return db.collection('data/users/' + id).doc('tien-do').get().then(function (snap) { if (snap && snap.exists) onRemote(snap.data(), false); });
     }).catch(function () { });
@@ -4342,7 +4347,7 @@ function navHtml(cur) {
 }
 function shell(cur, inner) {
   return '<div class="app"><div class="col"><header class="topbar">' + (window.PORTAL && PORTAL.homeBtnHtml ? PORTAL.homeBtnHtml('margin-right:10px') : '') + '<a class="brand" href="#home">Vở ôn luyện lớp 6<small>Toán và Ngữ văn · sách Kết nối tri thức</small></a><span class="sp"></span>' +
-    (window.BANK ? '<span class="starpill" title="Sao thưởng (chung mọi môn)">⭐ ' + BANK.total(KID6) + '</span>' : '') +
+    (window.BANK && FAM6 ? '<span class="starpill" title="Sao thưởng (chung mọi môn)">⭐ ' + BANK.total(KID6) + '</span>' : '') +
     '<button class="syncpill ' + sync.st + '" data-act="syncinfo" title="Trạng thái đồng bộ" aria-label="Trạng thái đồng bộ">' + ICON.cloud + '<i></i><span>' + (SYNC_TEXT[sync.st] || '') + '</span></button>' +
     '</header>' +
     '<main class="page" id="main">' + inner + '</main></div></div>' + navHtml(cur);
@@ -4563,7 +4568,8 @@ function gradeWriting() {
   var sw = S.writings[key] = S.writings[key] || { text: '', chk: [] };
   var old = sw.g ? sw.g.v : 0, diff = v - old;
   sw.g = { at: Date.now(), r: r, v: Math.max(v, old) }; save();
-  if (diff > 0 && window.BANK) { BANK.add(KID6, { v: diff, r: '📚 Bài viết: ' + strip(w.title) + ' (bố mẹ chấm ' + v + ' sao)', src: 'van', k: 'write', key: key + '@' + Date.now() }); BANK.celebrate([{ v: diff, r: '📚 Bài viết được bố mẹ chấm' }]); }
+  if (!FAM6) toast('Đã chấm. Con viết giỏi lắm!');
+  else if (diff > 0 && window.BANK) { BANK.add(KID6, { v: diff, r: '📚 Bài viết: ' + strip(w.title) + ' (bố mẹ chấm ' + v + ' sao)', src: 'van', k: 'write', key: key + '@' + Date.now() }); BANK.celebrate([{ v: diff, r: '📚 Bài viết được bố mẹ chấm' }]); }
   else toast(diff > 0 ? 'Đã chấm.' : 'Đã lưu. Lần chấm này không cao hơn lần trước nên không cộng thêm sao.');
   render();
 }
@@ -4705,6 +4711,11 @@ function awardSession(ss) {
   var subj = ss.meta.subj || (LESSON[qs[0].lid] && LESSON[qs[0].lid].subj) || 'toan', src = subj === 'van' ? 'van' : 'toan';
   var kind = { practice: 'round', review: 'review', mistakes: 'fix', test: 'test' }[ss.kind];
   if (!kind) return;
+  if (!FAM6) {   /* bạn học cùng: bài từ 10 câu đúng từ 90% → 1 dòng "bài làm tốt" (+2 xu, tối đa 5 dòng/ngày); xong bài lần đầu → +2 xu */
+    if (n >= 10 && c / n >= 0.9 && BANK.countToday(KID6, 'round') < 5) { var g = BANK.add(KID6, { v: 1, r: (src === 'van' ? '📚' : '🧮') + ' Bài làm tốt: ' + (ss.meta.label || '') + ' (' + c + '/' + n + ')', src: src, k: 'round' }); if (g) ss.earned.push(g); }
+    if (ss.kind === 'practice' && ss.meta.lid && lessonDone(ss.meta.lid) && !BANK.has(KID6, 'lesson:' + ss.meta.lid)) { var f = BANK.add(KID6, { v: 1, r: '🌟 Lần đầu hoàn thành: ' + lname(LESSON[ss.meta.lid]), src: src, k: 'first', key: 'lesson:' + ss.meta.lid }); if (f) ss.earned.push(f); }
+    return;
+  }
   var before = BANK.capLeft(KID6, kind);
   ss.earned = BANK.awardRound(KID6, src, c, n, ss.meta.label || '', { kind: kind, title: { round: 'Luyện tập', review: 'Ôn tập đến hạn', fix: 'Sửa lỗi sai', test: 'Bài kiểm tra' }[kind] });
   if (!ss.earned.length && before === 0) ss.capNote = 'Hôm nay em đã nhận đủ số lượt sao cho phần này. Luyện thêm vẫn rất tốt để nhớ lâu!';
@@ -4715,6 +4726,8 @@ function awardSession(ss) {
 }
 function earnedHtml(ss) {
   if (!window.BANK) return '';
+  if (!FAM6) { if (ss.earned && ss.earned.length) return '<div class="starbox"><div class="big">🪙 Giỏi quá!</div>' + ss.earned.map(function (e) { return '<div class="small">' + (e.k === 'first' ? '🌟 Lần đầu hoàn thành bài: <b>+2 xu</b>' : BANK.countToday(KID6, 'round') <= 2 ? '🪙 Bài làm tốt: <b>+2 xu</b>' : '🪙 Bài làm tốt (hôm nay đã đủ 2 bài được xu, vẫn giỏi lắm!)') + '</div>'; }).join('') + '<div class="small muted">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>';
+    return n6Good(ss) ? '' : '<div class="starbox off"><div class="small">Bài từ 10 câu, đúng từ 90% là được xu nuôi thú. Cố lên nhé!</div></div>'; }
   if (ss.earned && ss.earned.length) { var t = ss.earned.reduce(function (a, e) { return a + e.v; }, 0);
     return '<div class="starbox"><div class="big">⭐ +' + t + ' sao thưởng</div>' + ss.earned.map(function (e) { return '<div class="small">' + esc(e.r) + ' <b>+' + e.v + '</b></div>'; }).join('') + '<div class="small muted">Tổng sao hiện có: ' + BANK.total(KID6) + '</div></div>'; }
   if (ss.capNote) return '<div class="starbox off"><div class="small">' + ss.capNote + '</div></div>';
@@ -4722,6 +4735,7 @@ function earnedHtml(ss) {
   if (R && R.steps) return '<div class="starbox off"><div class="small">Lần này chưa có sao. Cần đúng từ ' + R.steps[R.steps.length - 1][0] + '%' + (R.min ? ' trong bài từ ' + R.min + ' câu' : '') + ' để nhận sao. Cố lên nhé!</div></div>';
   return '';
 }
+function n6Good(ss) { var n = ss.qs.filter(function (q) { return q.t !== 'c'; }).length, c = ss.qs.filter(function (q, i) { return q.t !== 'c' && ss.ok[i]; }).length; return n >= 10 && c / n >= 0.9; }
 function finishTest() {
   var ss = session; if (!ss || ss.finished) { clearInterval(tick); return; }
   clearInterval(tick);

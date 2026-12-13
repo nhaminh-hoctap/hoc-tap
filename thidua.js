@@ -27,6 +27,9 @@
   var L2F = { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };
   /* chỗ lưu tiến độ của bé: thường trùng tên ứng dụng; bé dùng chung ứng dụng với bạn khác thì có store riêng (Su: 'lop3-su', 12/12/2026) */
   function lxOf(kid) { var k = window.BANK && BANK.kid(kid); return k ? k.store || k.app || null : null; }
+  /* 📐 Lớp 6: Thanh Nghị lưu ở tien-do/hoc-sinh (n.l6); bạn lớp 6 khác có store riêng (Zin: tien-do/lop6-zin, khoá máy vo-on-luyen-lop6-zin-v1), 13/12/2026 */
+  var L6S = (window.BANK && BANK.KIDS ? BANK.KIDS : []).filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
+  function l6Of(kid, n) { n = n || D; if (!n) return null; var a = lxOf(kid); return a === 'lop6' ? n.l6 : (n.l6x || {})[a] || null; }
   function vvDoc(kid, n) { var a = lxOf(kid); return L2F[a] ? (n || D).lx[a] : null; }
   /* tên môn chính theo bé: 0 ngắn, 1 vừa, 2 dài (bạn chưa có ứng dụng lớp: tạm tính theo 4 việc tiếng Anh) */
   function subN(kid, f) { var a = appOf(kid); if (a === 'lop7') return ['Toán/Văn', 'Toán/Ngữ văn', 'Toán và Ngữ văn lớp 7'][f]; if (a === 'lop3' || a === 'lop1' || a === 'lop5') return ['Toán/TV', 'Toán/Tiếng Việt', 'Toán và Tiếng Việt lớp ' + a.slice(3)][f]; if (a === 'lop2') return ['Toán/TV', 'Toán/Tiếng Việt', 'Toán và Tiếng Việt lớp 2'][f]; if (a === 'lop6') return ['Toán/Văn', 'Toán/Ngữ văn', 'Toán và Ngữ văn lớp 6'][f]; return ['4 việc tiếng Anh', 'đủ 4 việc tiếng Anh', 'đủ 4 việc tiếng Anh'][f]; }
@@ -90,18 +93,21 @@
         try { var us = window.claude && claude.use && await claude.use('user'); var u2 = us && await us.id(); if (u2) uid = u2; } catch (e) { }
         jobs.push(readDoc(db, 'data/users/' + uid + '/sync'), readDoc(db, 'tien-do/hoc-sinh'), db.collection('league').get().catch(function () { return null; }));
         Object.keys(L2F).forEach(function (a) { if (a !== 'lop2') jobs.push(readDoc(db, 'data/users/' + uid + '/' + L2F[a][0])); });
+        L6S.forEach(function (a) { jobs.push(readDoc(db, 'tien-do/' + a)); });
       }
       var ngIx = -1; if (db && BANK.REST) { ngIx = jobs.length; jobs.push(readDoc(db, BANK.REST.doc)); }   /* 😴 trạng thái nghỉ ngơi (12/12/2026) */
       jobs.push(WORDS || fetch('words.json').then(function (r) { return r.json(); }).catch(function () { return null; }));
       var R = await Promise.all(jobs), W = R[R.length - 1];
       if (W) WORDS = W;
-      var lg = {}, n = { vd: {}, pl: {}, sh: {}, tc: {}, l2: null, l6: null, lx: {}, lg: lg };
+      var lg = {}, n = { vd: {}, pl: {}, sh: {}, tc: {}, l2: null, l6: null, l6x: {}, lx: {}, lg: lg };
       KIDS.forEach(function (k, i) { var o = i * 4; n.vd[k] = (db && R[o] && R[o].days) || {}; n.pl[k] = (db && R[o + 1]) || []; n.sh[k] = (db && R[o + 2]) || {}; n.tc[k] = (db && R[o + 3]) || null; });
       if (db) { var z = KIDS.length * 4; n.l2 = R[z]; n.l6 = R[z + 1]; if (!R[z + 2] || (R[z + 2].metadata && R[z + 2].metadata.fromCache)) RD_BAD++; if (R[z + 2]) R[z + 2].docs.forEach(function (d) { var x = d.data(); if (x && x.wk) lg[x.wk] = x; });
-        Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).forEach(function (a, i) { n.lx[a] = R[z + 3 + i] || null; }); }
+        var z6 = z + 3 + Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).length;
+        Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).forEach(function (a, i) { n.lx[a] = R[z + 3 + i] || null; });
+        L6S.forEach(function (a, i) { n.l6x[a] = R[z6 + i] || null; }); }
       try { mergeLocal(n); } catch (e) { console.error(e); }
       n.sj = {}; n.goal = {};
-      KIDS.forEach(function (k) { n.sj[k] = subjDays(k, n); n.goal[k] = k === 'thanhnghi' ? ((n.l6 && n.l6.cfg && +n.l6.cfg.goal) || 20) : 20; });
+      KIDS.forEach(function (k) { n.sj[k] = subjDays(k, n); var s6 = appOf(k) === 'lop6' ? l6Of(k, n) : null; n.goal[k] = s6 ? ((s6.cfg && +s6.cfg.goal) || 20) : 20; });
       n.ng = ngIx >= 0 ? (R[ngIx] || {}) : ((BANK.restInfo && BANK.restInfo().ng) || {});
       n.partial = RD_BAD > bad0;   // có tài liệu đọc lỗi / chỉ có bản cũ: số liệu có thể thiếu → không dùng để báo tụt
       D = n; AT = Date.now(); LOADING = null;
@@ -148,15 +154,17 @@
     });
     n.l2 = n.lx.lop2;
     /* Lớp 6: mỗi ngày, mỗi môn lấy số câu lớn hơn giữa máy này và kho */
-    var s6 = lsGet('vo-on-luyen-lop6-v1', null);
+    ['lop6'].concat(L6S).forEach(function (st) {
+    var s6 = lsGet(st === 'lop6' ? 'vo-on-luyen-lop6-v1' : 'vo-on-luyen-' + st + '-v1', null);
     if (s6 && s6.days) {
-      var c6 = n.l6 = n.l6 || { days: {} }; c6.days = c6.days || {};
+      var c6 = st === 'lop6' ? (n.l6 = n.l6 || { days: {} }) : (n.l6x[st] = n.l6x[st] || { days: {} }); c6.days = c6.days || {};
       Object.keys(s6.days).forEach(function (d) {
         var L = s6.days[d] || {}, C = c6.days[d] = c6.days[d] || {};
         Object.keys(L).forEach(function (sb) { var a = L[sb], b = C[sb]; if (a && typeof a === 'object' && (!b || (+a.q || 0) > (+b.q || 0))) { C[sb] = a; n.ahead = true; } });
       });
       if (!c6.cfg && s6.cfg) c6.cfg = s6.cfg;
     }
+    });
   }
   /* số câu Toán/TV/Văn mỗi ngày {ngày: {q, c}} */
   function subjDays(kid, n) {
@@ -167,7 +175,7 @@
       (doc.rounds || []).forEach(function (r) { if (Array.isArray(r)) put(dayOf(r[0]), +r[4] || 0, +r[3] || 0); });
       (doc.tests || []).forEach(function (r) { if (Array.isArray(r)) put(dayOf(r[0]), +r[3] || 0, +r[4] || 0); });
     } else if (appOf(kid) === 'lop6') {
-      var S = n.l6; if (!S || !S.days) return o;
+      var S = l6Of(kid, n); if (!S || !S.days) return o;
       Object.keys(S.days).forEach(function (k) { var dd = S.days[k] || {}; Object.keys(dd).forEach(function (s) { if (dd[s] && typeof dd[s] === 'object') put(k, +dd[s].q || 0, +dd[s].c || 0); }); });
     }
     return o;
@@ -289,7 +297,7 @@
      học liền 7 ngày +20 · xếp hạng tuần (từ 50 điểm) hạng 1→6: +50/+40/+30/+20/+20/+20 · thắng đấu thú (tính trong Nuôi thú) */
   /* bố mẹ chốt lại 21/11 (tối): bài làm tốt tối đa 3 bài tiếng Anh + 2 bài Toán/TV/Văn mỗi ngày; lần đầu làm tốt một bài +2 xu (mọi bé);
      xếp hạng tuần (từ 50 điểm) hạng 1→6: +50/+40/+30/+20/+20/+20 */
-  var XU = { en: 15, sub: 10, chest: [5, 10], good: 2, goodEn: 3, goodSub: 2, first: 2, streak: 20, rank: [50, 40, 30, 20, 20, 20, 20, 20], prog: 30, progMin: 10, team: 10, teamMin: 400 };   // 12/12/2026 thêm Su (7 bạn): hạng 7 cũng +20 xu và rương Thường–Hiếm (bố mẹ chọn)   // bố mẹ chốt 21/11 tối: tiến bộ nhất tuần +30, cả nhóm từ 400 điểm mỗi bạn +10   // bố mẹ chốt 21/11 tối: bỏ +10 xu khi tuần đạt từ 60 điểm
+  var XU = { en: 15, sub: 10, chest: [5, 10], good: 2, goodEn: 3, goodSub: 2, first: 2, streak: 20, rank: [50, 40, 30, 20, 20, 20, 20, 20, 20, 20], prog: 30, progMin: 10, team: 10, teamMin: 400 };   // 12/12/2026 thêm Su (7 bạn): hạng 7 cũng +20 xu và rương Thường–Hiếm (bố mẹ chọn)   // bố mẹ chốt 21/11 tối: tiến bộ nhất tuần +30, cả nhóm từ 400 điểm mỗi bạn +10   // bố mẹ chốt 21/11 tối: bỏ +10 xu khi tuần đạt từ 60 điểm
   /* 🏆 Thuộc chắc → xu (bố mẹ chốt 22/11/2026): mỗi mốc 50 từ thuộc chắc +150 xu. Bạn học cùng: mọi mốc;
      Anh Phong: mốc từ 401 từ trở đi (450, 500…); Thanh Nghị: từ 601 trở đi (650, 700…). Đọc từ sổ sao Từ vựng ("🏆 Thuộc chắc N từ"). */
   XU.mast = 150; var MAST_XU_FROM = { anhphong: 400, thanhnghi: 600 };
@@ -322,7 +330,7 @@
     Object.keys(D.lg).sort().forEach(function (w) {
       var L = D.lg[w]; if (!L || !L.s || w < RK_FROM) return; var sc = L.s, me = +sc[kid] || 0; if (me < WIN_MIN) return;
       var better = {}; grpOf(kid).forEach(function (k) { var v = +sc[k] || 0; if (v > me) better[v] = 1; }); var r = Object.keys(better).length + 1;
-      if (r <= (w < RK_NEW ? 2 : 8)) out.push({ wk: w, r: r, s: me });
+      if (r <= (w < RK_NEW ? 2 : 10)) out.push({ wk: w, r: r, s: me });
     });
     return out;
   }
@@ -664,8 +672,8 @@
     h += '<details><summary>📜 Luật đấu trường</summary><ul>' +
       '<li>Mỗi bạn được chấm theo <b>mục tiêu riêng của mình</b>, nên bạn lớn hay bạn nhỏ đều có cơ hội như nhau.</li>' +
       '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 đúng từ 90% (từ 80%: +1) +2 · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>' +
-      (focus && isMN(focus) ? '<li>🌷 Riêng Sam: 🐶 trạm Tiếng Anh +4 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🎯 đúng ngay từ 80% +1 · 🎁 mở rương báu +1 (bài học chính tối đa 11) · 📚 nghe truyện cổ tích mỗi truyện +2, tối đa 2 truyện → đủ 15.</li>' : '') +
-      '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến 8 lần lượt <b>+' + XU.rank.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến 8 <b>Thường đến Hiếm</b>. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Cả nhóm cộng lại từ ' + TMIN + ' điểm' + (NLG ? '' : ' (tính theo số bạn đang học)') + ': mỗi bạn <b>+' + XU.team + ' xu</b>.</li>' +
+      (focus && isMN(focus) ? '<li>🌷 Riêng ' + ((window.BANK && BANK.kid(focus) || {}).name || 'bé') + ': 🐶 trạm Tiếng Anh +4 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🎯 đúng ngay từ 80% +1 · 🎁 mở rương báu +1 (bài học chính tối đa 11) · 📚 nghe truyện cổ tích mỗi truyện +2, tối đa 2 truyện → đủ 15.</li>' : '') +
+      '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến ' + XU.rank.length + ' lần lượt <b>+' + XU.rank.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến ' + XU.rank.length + ' <b>Thường đến Hiếm</b>. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Cả nhóm cộng lại từ ' + TMIN + ' điểm' + (NLG ? '' : ' (tính theo số bạn đang học)') + ': mỗi bạn <b>+' + XU.team + ' xu</b>.</li>' +
       (focus && famOf(focus) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
       '<li>Tuần nào đạt từ <b>' + SHIELD_MIN + ' điểm</b> được thưởng <b>1 khiên 🛡️</b> (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học 🔥.</li></ul></details>' + (mode === 'compact' ? '</details>' : '</div>');
     return h;
@@ -756,9 +764,9 @@
     main.push(row({ k: 'ch', ic: '🎁', t: 'Mở rương báu', ok: ch.n >= ch.of, lock: !en4 && !(ch.n >= ch.of), pills: [S('+5…+10'), X('+' + XU.chest[0] + '…+' + XU.chest[1])], note: ch.n >= ch.of ? 'Con đã mở rương hôm nay rồi' : en4 ? 'Rương đã mở được, vào lấy quà nào!' : 'Làm xong 4 việc tiếng Anh ở trên là mở được rương, mở luôn 🐾 Nuôi thú', app: 'tuvung', jump: { sel: '#chestGo', click: 1, card: '.chestcard' } }));
     var extra = [];
     if (B.TN && B.TN.kids.indexOf(kid) >= 0) { var tx = tnXu(kid, t), cap = B.TN.cap;
-      extra.push(row({ k: 'tn', tx: tx, cap: cap, ic: '⚡', t: kid === 'thanhnghi' ? 'Tính nhanh' : app === 'lop1' ? 'Cộng trừ nhanh' : app === 'lop2' ? 'Cộng trừ nhanh, bảng cửu chương' : 'Tính nhanh, bảng cửu chương', ok: tx >= cap, prog: tx + '/' + cap + ' 🪙',
+      extra.push(row({ k: 'tn', tx: tx, cap: cap, ic: '⚡', t: app === 'lop6' ? 'Tính nhanh' : app === 'lop1' ? 'Cộng trừ nhanh' : app === 'lop2' ? 'Cộng trừ nhanh, bảng cửu chương' : 'Tính nhanh, bảng cửu chương', ok: tx >= cap, prog: tx + '/' + cap + ' 🪙',
         pills: [X('tới +' + cap), R && R.drill ? S('kỉ lục +' + R.drill.v) : null], note: 'Lượt làm tốt +' + B.TN.good + ', rất tốt +' + B.TN.great + ', phá kỉ lục +' + B.TN.rec + ' 🪙 (tối đa ' + cap + ' 🪙 mỗi ngày). Thuộc chắc một bảng nhân hoặc bảng chia, vượt một mức: +' + B.TN.table + ' 🪙',
-        app: kid === 'thanhnghi' ? 'tinhnhanh' : app, jump: kid === 'thanhnghi' ? null : { sel: '.tool-card', text: 'nhanh|cửu chương' } })); }
+        app: app === 'lop6' ? 'tinhnhanh' : app, jump: app === 'lop6' ? null : { sel: '.tool-card', text: 'nhanh|cửu chương' } })); }
     var lx = lsXu(kid, t);
     extra.push(row({ k: 'hs', ic: '📜', t: 'Lịch sử Việt Nam', prog: lx ? '+' + lx + ' 🪙' : '', pills: [X('+5 mỗi bài')], note: 'Huy chương mỗi thời kỳ: Đồng +20, Bạc +15, Vàng +15 🪙 và 2 mảnh rèn; cứ 10 bài có rương đồ', app: 'lichsu' }));
     if (B.ITMC && (B.itmcOn ? B.itmcOn(kid, t) : kid === 'anhphong' && t <= B.ITMC.end)) { var ix = itmcXu(kid, t), ist = B.itmcStar ? B.itmcStar(kid, t) : fam;   /* mở cho Mun, Thanh Nghị 12/12/2026 */
@@ -1082,9 +1090,10 @@
       (vv.rounds || []).forEach(function (r) { if (!Array.isArray(r) || !inW(r[0])) return; var x = o.lessons[r[2]] || (o.lessons[r[2]] = { c: 0, n: 0, x: 0 }); x.c += +r[3] || 0; x.n += +r[4] || 0; x.x++; });
       (vv.tests || []).forEach(function (r) { if (Array.isArray(r) && inW(r[0])) o.tests.push({ s: r[2] === 'toan' ? 'Toán' : 'Tiếng Việt', c: +r[4] || 0, n: +r[3] || 0, d: dayOf(r[0]) }); });
     }
-    if (appOf(kid) === 'lop6' && D.l6) {
-      Object.keys(D.l6.items || {}).forEach(function (sid) { var it = D.l6.items[sid]; if (!it || !inW(it.u)) return; var lid = sid.split(':')[0], x = o.lessons[lid] || (o.lessons[lid] = { c: 0, n: 0, x: 0 }); x.n++; });
-      (D.l6.tests || []).forEach(function (t) { if (t && inW(t.at)) o.tests.push({ s: t.subj === 'toan' ? 'Toán' : 'Ngữ văn', c: +t.c || 0, n: +t.n || 0, d: dayOf(t.at) }); });
+    var L6D = appOf(kid) === 'lop6' ? l6Of(kid) : null;
+    if (L6D) {
+      Object.keys(L6D.items || {}).forEach(function (sid) { var it = L6D.items[sid]; if (!it || !inW(it.u)) return; var lid = sid.split(':')[0], x = o.lessons[lid] || (o.lessons[lid] = { c: 0, n: 0, x: 0 }); x.n++; });
+      (L6D.tests || []).forEach(function (t) { if (t && inW(t.at)) o.tests.push({ s: t.subj === 'toan' ? 'Toán' : 'Ngữ văn', c: +t.c || 0, n: +t.n || 0, d: dayOf(t.at) }); });
     }
     // sao trong tuần
     var a = parse(wk).getTime(), b = parse(addD(wk, 7)).getTime(), plus = 0, minus = 0;
@@ -1144,7 +1153,7 @@
     '.wr-nx{margin-top:10px}.wr-nx div{border-radius:12px;padding:6px 10px;margin-top:6px}.wr-nx .g{background:#ECFDF5;color:#14532D}.wr-nx .n{background:#FFF7ED;color:#7C2D12}.wr-nx .mu{color:#64748B}' +
     '@media (max-width:760px){.wr-grid{grid-template-columns:1fr}}@media (max-width:480px){.wr-nav{width:100%}.wr-nav button{flex:1}.wr-stats b{font-size:17px}.wr-k{padding:10px 12px}}';
 
-  window.THIDUA = { cupTip: cupTip, cupLeft: cupLeft,
+  window.THIDUA = { l6Of: l6Of, cupTip: cupTip, cupLeft: cupLeft,
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
     chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,

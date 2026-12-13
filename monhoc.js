@@ -45,7 +45,7 @@
       });
     } catch (e) { }
     if (D && app === 'lop6') {
-      var S = D.l6 || {}, L = S.lessons || {}; ok = !!D.l6;
+      var S6 = THIDUA.l6Of ? THIDUA.l6Of(kid) : D.l6, S = S6 || {}, L = S.lessons || {}; ok = !!S6;   /* Zin (lớp 6) tiến độ riêng, 13/12/2026 */
       Object.keys(L).forEach(function (id) {
         var h = String((L[id] || {}).h || ''), s = /^v/.test(id) ? 'tv' : 'toan', ones = h.split('').filter(function (c) { return c === '1'; }).length;
         if (h.length >= 10 && Math.round(ones / h.length * 20) / 2 >= 8) o[s].best[id] = 1;
