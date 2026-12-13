@@ -321,7 +321,11 @@
     function synth(text, lg, rate) {
       var key = keyOf(lg);
       return session(key).then(function (s) {
-        return phon(text, ESP[key]).then(function (ids) {
+        // 13/12 (anh nghe "score" của cô Lessac mất âm s): giọng AI hay nuốt âm đầu / âm cuối của câu ngắn →
+        // thêm dấu chấm cuối câu và một khoảng lặng ngắn ở đầu, ở cuối chuỗi âm (đo lại: âm s đầu và cuối đều ra rõ)
+        var tx = String(text).trim(); if (!/[.!?…;:,]$/.test(tx)) tx += '.';
+        return phon(tx, ESP[key]).then(function (ids) {
+          if (ids.length > 3 && ids[0] === 1 && ids[ids.length - 1] === 2) ids = [1, 0, 3, 0].concat(ids.slice(2, -1), [3, 0, 2]);
           var O = window.ort, ls = Math.max(0.6, Math.min(2, BASE_LS[key] / (rate || 1)));
           return s.run({ input: new O.Tensor('int64', BigInt64Array.from(ids.map(function (x) { return BigInt(x); })), [1, ids.length]),
             input_lengths: new O.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),

@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 13/12 | 0167 | 🔊 Giọng tải về đọc rõ **âm đầu và âm cuối** của từ ngắn (anh nghe "score" giọng cô Lessac mất âm s; thầy Ryan hay nuốt âm cuối như "bus", "class"): thêm dấu chấm và một khoảng lặng ngắn ở đầu, cuối câu trước khi đọc. |
 | 13/12 | 0166 | 🔊 Nút **Giọng đọc** gọn ở trên cùng bên phải trang chủ (anh yêu cầu): chọn tiếng Việt (giọng tải về / giọng của máy) và tiếng Anh (cô Lessac / thầy Ryan / giọng của máy), có Nghe thử và dòng báo tải giọng. Lưu trên máy; Từ vựng → Cài đặt dùng chung lựa chọn này. |
 | 13/12 | 0165 | 🔊 **Giọng đọc tải về máy** (anh chọn): bộ giọng AI chạy ngay trong trình duyệt, không cần máy có giọng. Tiếng Việt (bản gọn) + tiếng Anh cô Lessac (mặc định) và thầy Ryan, ~90 MB ở `giong/`. Vào trang là **tải ngầm** (4G hay wifi), cất trên máy (IndexedDB), lần sau có ngay, không cần mạng. Mọi môn **ưu tiên** đọc bằng bộ giọng này (iPad để im lặng vẫn kêu); chưa tải xong hoặc máy quá cũ thì đọc bằng giọng máy như cũ. Từ vựng → ⚙️ Cài đặt → Nguồn giọng đọc: Cô Lessac / Thầy Ryan / Giọng của máy (bé nào trước đã chọn Giọng của máy được chuyển sang cô Lessac một lần). |
 | 13/12 | 0164 | 📚 Truyện cổ tích của Sam thành **ô riêng ở trang chính** (cạnh Vườn ươm; `APPS.truyen` = mamnon.html chế độ `TCM`, mở thẳng danh sách truyện, bỏ nút trong Vườn ươm) và vào **Nhiệm vụ hôm nay**: "Nghe 2 truyện cổ tích" (0/2, tính truyện có xu hôm nay), rương báu vẫn chỉ cần 4 trạm (bố mẹ dặn). Dòng Quà hôm nay và thú nhắc mở ô Truyện cổ tích. |
