@@ -901,12 +901,14 @@ function loadVoices(){if(!synth)return;
   V.voices=synth.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
   const s=$('voicePick');s.innerHTML='';V.voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;s.appendChild(o)});
   if(V.voices.some(v=>v.name===V.voiceName))s.value=V.voiceName;renderVoiceSrc()}
-function renderVoiceSrc(){const s=$('voiceSrc'),opts=[['auto','Cô Lessac (giọng tải về, khuyên dùng)'],['ryan','Thầy Ryan (giọng tải về)']];
+function renderVoiceSrc(){enDev();const s=$('voiceSrc'),opts=[['auto','Cô Lessac (giọng tải về, khuyên dùng)'],['ryan','Thầy Daniel (giọng tải về)']];
   if(V.voices.length)opts.push(['browser','Giọng của máy']);if(V.tts)opts.push(['claude','Giọng Claude (qua mạng)']);
   s.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.value=opts.some(o=>o[0]===V.src)?V.src:'auto';
   $('voicePickWrap').classList.toggle('hide',!V.voices.length||s.value!=='browser');aiStat();$('rate').value=V.rate;$('rateVal').textContent=(+V.rate).toFixed(2)+'x'}
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
-// giọng tải về máy (giongdoc.js, bản 0165): cô Lessac mặc định, thầy Ryan, hoặc giọng của máy
+// giọng tải về máy (giongdoc.js, bản 0165): cô Lessac mặc định, thầy Daniel (giọng nam), hoặc giọng của máy
+// lựa chọn giọng tiếng Anh hiện tại (nút 🔊 Giọng đọc ở trang chủ có thể đổi bất cứ lúc nào): đọc trực tiếp từ giongdoc.js
+function enDev(){try{if(window.GIONG&&GIONG.ai){const k=GIONG.ai.enKey();V.src=k==='enm'?'ryan':k==='may'?'browser':(V.src==='claude'?'claude':'auto');return k==='may'}}catch(e){}return V.src==='browser'}
 function aiPref(){try{if(window.GIONG&&GIONG.setEn)GIONG.setEn(V.src==='ryan'?'enm':V.src==='browser'?'may':'enf')}catch(e){}}
 function aiStat(){const el=$('aiStat');if(!el)return;const st=window.GIONG&&GIONG.ai?GIONG.ai.status():null;
   if(!st||!st.ok){el.textContent='Máy này chưa dùng được giọng tải về, sẽ đọc bằng giọng của máy.';return}
@@ -918,7 +920,7 @@ function speak(text,o={}){
   const rate=(o.slow?0.6:1)*V.rate,btn=o.btn||null;
   const useClaude=V.src==='claude'||(V.src==='auto'&&!V.voices.length);
   // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): dùng giọng tiếng Anh đã chọn; máy không có giọng tiếng Anh thì đọc qua mạng
-  if(window.GIONG&&(V.src!=='claude'||!V.tts)){const dv=V.src==='browser',v=dv&&V.voices.length?(V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0]):null;
+  if(window.GIONG&&(V.src!=='claude'||!V.tts)){const dv=enDev(),v=dv&&V.voices.length?(V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0]):null;
     playing(btn,true);GIONG.say([[text,'en']],{ai:dv?false:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,rate)},onend:()=>playing(btn,false)});return}
   if(!useClaude&&synth&&V.voices.length){try{synth.cancel();const u=new SpeechSynthesisUtterance(text);
     const v=V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0];u.voice=v;u.lang=v.lang;u.rate=Math.max(.5,rate);
@@ -3304,7 +3306,7 @@ let NLPLAY=0;
 function nlPlayLines(L,idx,o={}){const my=++NLPLAY,vs=nlVoices(),rate=(o.slow?0.75:(L.lv<=2?0.9:1))*((typeof V!=='undefined'&&V.rate)||0.85)/0.85;const btn=o.btn;if(btn)btn.classList.add('playing');
   const end=()=>{if(btn)btn.classList.remove('playing');if(o.onend)o.onend()};let k=0;
   const next=()=>{if(my!==NLPLAY)return;if(k>=idx.length){end();return}const ln=L.l[idx[k++]],v=vs[nlSpkIdx(L,ln[0])]||null;
-    if(window.GIONG)GIONG.say([[ln[1],'en']],{ai:(typeof V!=='undefined'&&V.src==='browser')?false:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,Math.min(1.4,rate))},onend:()=>{if(my===NLPLAY)setTimeout(next,idx.length>1?350:0)}});
+    if(window.GIONG)GIONG.say([[ln[1],'en']],{ai:enDev()?false:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,Math.min(1.4,rate))},onend:()=>{if(my===NLPLAY)setTimeout(next,idx.length>1?350:0)}});
     else{speak(ln[1]);setTimeout(next,1500+ln[1].length*70)}};
   next();return my}
 function nlStopPlay(){NLPLAY++;try{if(window.GIONG)GIONG.stop();else if(synth)synth.cancel()}catch(e){}}

@@ -10,8 +10,9 @@
    - Chia câu dài (≤ 180 ký tự) vì Chrome trên máy tính hay tự dừng khi một lượt đọc quá dài;
      đọc lần lượt từng câu, có canh giờ khi máy không báo "đọc xong"; gọi resume() vì Chrome có lúc kẹt ở trạng thái tạm dừng.
    - iPad mới mở chưa có danh sách giọng: chờ tối đa 1,5 giây rồi mới chọn.
+   - Bản 0168: giọng nam tiếng Anh đổi từ Ryan sang hfc_male (enm2.onnx) sau khi máy nghe lại 6.591 từ (Ryan nuốt âm cuối, đúng ~50%).
    - Bản 0165 (13/12/2026): GIỌNG TẢI VỀ MÁY (khối AI bên dưới). Bộ giọng AI (Piper, chạy ngay trong trình duyệt) nằm ở thư mục giong/:
-     tiếng Việt (vi.onnx), tiếng Anh cô Lessac (enf.onnx, mặc định) và thầy Ryan (enm.onnx), cùng phần mềm đọc (onnxruntime-web, piper_phonemize).
+     tiếng Việt (vi.onnx), tiếng Anh cô Lessac (enf.onnx, mặc định) và thầy Daniel (enm2.onnx, giọng nam hfc_male; trước 0168 là Ryan), cùng phần mềm đọc (onnxruntime-web, piper_phonemize).
      Vào trang là tải ngầm (4G hay wifi), cất trong IndexedDB, lần sau có ngay, không cần mạng. Khi bộ giọng đã sẵn thì ƯU TIÊN đọc bằng nó
      (giống nhau trên mọi máy, iPad để im lặng vẫn kêu); chưa tải xong, máy cũ không chạy được, hoặc bé chọn "Giọng của máy" thì đọc như cũ.
      Giọng tiếng Anh: GIONG.setEn('enf'|'enm'|'may'), tiếng Việt: GIONG.setVi('ai'|'may') (nút 🔊 Giọng đọc ở trang chủ, bản 0166;
@@ -218,9 +219,9 @@
     var DIR = G.dir || (me ? me.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '') + 'giong/';
     var B64 = !!G.b64, VER = G.ver || '1';
     var F = { ort: G.ort || ['ort-wasm-simd-threaded.wasm'], phw: G.phw || ['piper_phonemize.wasm'], phd: G.phd || ['piper_phonemize.data'],
-      vi: G.vi || ['vi.onnx'], enf: G.enf || ['enf.onnx'], enm: G.enm || ['enm.onnx'] };
+      vi: G.vi || ['vi.onnx'], enf: G.enf || ['enf.onnx'], enm: G.enm || ['enm2.onnx'] };
     var SZ = G.sz || { 'ort-wasm-simd-threaded.wasm': 14848852, 'piper_phonemize.wasm': 635212, 'piper_phonemize.data': 18077249,
-      'vi.onnx': 18579717, 'enf.onnx': 18579713, 'enm.onnx': 18579715 };
+      'vi.onnx': 18579717, 'enf.onnx': 18579713, 'enm2.onnx': 18579718 };
     var ESP = { vi: 'vi', enf: 'en-us', enm: 'en-us' }, BASE_LS = { vi: 1.1, enf: 1, enm: 1 };
     var HAVE = {}, SESS = {}, MK = {}, LIB = null, BIN = {}, dead = false, got = 0, tot = 0, busyDl = false, dlDone = false;
     function enKey() { var v = ''; try { v = localStorage.getItem('giong_en_v1') || ''; } catch (e) { } return v === 'enm' || v === 'may' ? v : 'enf'; }
@@ -254,8 +255,12 @@
     }
     function order() { var e = enKey(), o = ['ort', 'phw', 'phd', 'vi', e === 'enm' ? 'enm' : 'enf', e === 'enm' ? 'enf' : 'enm'], L = []; o.forEach(function (x) { F[x].forEach(function (n) { L.push(n); }); }); return L; }
     function ready(key) { if (!key) return false; return F[key].every(function (n) { return HAVE[n]; }) && F.ort.concat(F.phw, F.phd).every(function (n) { return HAVE[n]; }); }
+    // 13/12 bản 0168: giọng nam cũ (Ryan, máy nghe chỉ đúng ~50% từ) thay bằng giọng nam mới (hfc_male, ~92%) → xoá bản cũ khỏi máy
+    var OLD = ['enm.onnx@1', 'enm.txt@1'];
+    function cleanOld() { db().then(function (d) { try { var st = d.transaction('f', 'readwrite').objectStore('f'); OLD.forEach(function (x) { if (!F.enm.some(function (n) { return k(n) === x; })) st.delete(x); }); } catch (e) { } }, function () { }); }
     function download() {
       if (!OK || dead || busyDl || dlDone) return;
+      cleanOld();
       busyDl = true;
       var L = order(); tot = 0; got = 0;
       Promise.all(L.map(function (n) { return has(n).then(function (h) { if (h) HAVE[n] = 1; else tot += SZ[n] || 0; }); })).then(function () {
