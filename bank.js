@@ -57,7 +57,7 @@
   /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
      end: ngày thi của Anh Phong (để hiện chữ); ends[kid]: hết thưởng (không có = thưởng mãi); starEnds[kid]: hết sao, vẫn còn xu. */
   /* 🌱 Bạn mới (bố mẹ chốt 12/12/2026 khi thêm Su): tính từ ngày from, 7 ngày đầu mọi xu kiếm được ×2, 7 ngày sau ×1,5
-     (xu học bài, rương, chuỗi, hạng tuần, Lịch sử, ITMC, tính nhanh, xu thắng đấu thú / Thủ thành / Phi đội; không nhân xu bố mẹ cộng).
+     (đến 13/12: xu học bài, rương, chuỗi, hạng tuần, Lịch sử, ITMC, tính nhanh, xu thắng trận; từ 14/12 chỉ bài tính cúp đua tuần, xem nbCupFrom; không nhân xu bố mẹ cộng).
      Quà chào mừng một lần: gift xu + 1 rương đồ độ hiếm chest [thấp, cao] (2 = Hiếm, 3 = Sử thi), mở trong 🐾 Nuôi thú. */
   /* 🔁 Học lại (bố mẹ chốt 12/12/2026): Hưng, Pi, Khôi nếu học lại cũng được y như bạn mới; không có from mà có after:
      ngày bắt đầu = ngày đầu tiên bé học (xong tiếng Anh / môn lớp / có bài làm tốt) từ ngày after trở đi (thidua.js tính, BANK._nkAuto). */
@@ -208,6 +208,9 @@
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
     /* 🏅 ITMC: bé có thưởng ngày t không / có sao không (12/12/2026) */
     NEWKID: NEWKID,
+    /* 🏆 bố mẹ chốt 13/12/2026: từ ngày này hệ số ×2 / ×1,5 chỉ nhân xu các bài tính cúp đua tuần (tiếng Anh, Toán/TV/Văn, rương, chuỗi, bài làm tốt, thuộc chắc, xu hạng tuần; Sam: trạm Vườn ươm).
+       KHÔNG nhân: ITMC, Lịch sử (cả Đại khảo), tính nhanh, xu thắng trận Nuôi thú, Truyện cổ tích của Sam. Ngày trước đó giữ cách cũ để xu đã có không giảm. */
+    nbCupFrom: '2026-12-14',
     newKid: function (kid) { return NEWKID[kid] || null; },
     /* hệ số xu bạn mới của ngày t ('YYYY-MM-DD'): 2 / 1.5 / 1 */
     /* ngày bắt đầu tính quà bạn mới / học lại; null = chưa bắt đầu (bé học lại chưa học buổi nào) */

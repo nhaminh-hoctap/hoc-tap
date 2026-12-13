@@ -358,12 +358,12 @@
     if (isMN(kid)) o.mh = BANK.mnBadgeXu(kid);   /* 🌷 Sam: xu huy hiệu tính thẳng từ sổ, không cần mở Huy hiệu */
     o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.px = pxXu(kid); o.mn = mnXu(kid);   /* 🌷 Sam: xu trạm học, rương, chuyên cần, mốc (dòng 'mn') */   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
     var NK = window.BANK && BANK.newKid && BANK.newKid(kid), NF = NK && BANK.nkStart ? BANK.nkStart(kid) : null;
-    o.gift = 0;
+    o.gift = 0; var CUPF = (window.BANK && BANK.nbCupFrom) || '9999-12-31';
     if (NK && NF && today() >= NF) {
       o.gift = NK.gift || 0;   // 🎁 quà chào mừng / bắt đầu lại (một lần)
       for (var i = 0; i < NK.x2 + NK.x15; i++) { var d = addD(NF, i), m = MUL(d) - 1; if (d > today()) break; if (m <= 0) continue;
         var g = gd[d], x = (isMN(kid) ? mnXu(kid, d) : (ed[d] ? XU.en : bd[d] ? XU.busy : 0) + (sd[d] ? XU.sub : 0)) + (vd[d] && vd[d].chest ? chestXu(kid, d) : 0) + (stD[d] ? XU.streak : 0) +
-          (g && d >= START ? goodN(g) * XU.good + goodHardN(g) * XU.hardLs + g.first * XU.first : 0) + itmcXu(kid, d) + tnXu(kid, d) + lsXu(kid, d);
+          (g && d >= START ? goodN(g) * XU.good + goodHardN(g) * XU.hardLs + g.first * XU.first : 0) + (d >= CUPF ? (isMN(kid) ? -mnTcXu(kid, d) : 0) : itmcXu(kid, d) + tnXu(kid, d) + lsXu(kid, d));   /* 🏆 từ CUPF chỉ nhân xu bài tính cúp đua tuần */
         mastMiles(kid).forEach(function (q) { if (ymdOf(q.t) === d) x += XU.mast; });
         o.nb += Math.round(x * m); }
     }
