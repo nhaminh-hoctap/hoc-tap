@@ -7,6 +7,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
 | 13/12 | 0153 | 🚻 **Nam hay nữ chung** (anh chọn phương án A): Góc bố mẹ › Cài đặt › Các con có nút Nam/Nữ cho từng người (cả người lớn), mọi máy theo. Bốn bộ danh hiệu, khung tên, viền: bé trai, bé gái, nam người lớn, nữ người lớn (2 bộ người lớn mới, tên chững chạc, khung 1–6 màu riêng). Hình thú nữ mới cho rồng, phượng hoàng, khủng long (cấp 8, 9, ★5; Gemini vẽ, anh duyệt). Điểm, điều kiện, sức mạnh giữ nguyên. |
+| 13/12 | 0154 | Luyện thêm 50 câu (mọi bạn trừ Sam, cả người lớn): thêm dạng **✍️ Chọn cách viết đúng** (4 cách viết của cùng từ, 3 sai chính tả hợp lý, 1 đúng; hiện nghĩa tiếng Việt, có nút đọc, lớp nhỏ tự đọc). Anh chốt cơ cấu 15 nghe → nghĩa, 15 nghĩa → từ, 20 viết đúng (bài ngắn giữ tỉ lệ 3:3:4). Sao/xu giữ nguyên. |
 | 12/12 | 0148 | Công cụ thử máy: mở thêm mọi màn học ở cỡ điện thoại Android nhỏ và trang chính trên máy tính (chuột), vì các con học cả iPad, iPhone, Android, Windows; không đổi app. |
 | 12/12 | 0146 | Tài liệu: quy trình đẩy bản sửa ghi đúng cách hiện nay (git push, xác nhận bằng deployments); không đổi app. |
 | 12/12 | 0145 | Góc bố mẹ → Theo dõi học tập: làm lại dòng "😴 Đang nghỉ ngơi" cho gọn đẹp trên iPhone (anh báo bị vỡ chữ): thẻ riêng nét đứt, mỗi bạn một ô màu kèm nút "Cho quay lại". |

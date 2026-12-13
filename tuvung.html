@@ -180,6 +180,7 @@ table.rules tr.g td{background:#FFF7E0;font-weight:800;color:var(--ink)}
 .gapw{font-size:2.5rem;font-weight:900;letter-spacing:.06em;margin:12px 0 4px;word-break:break-word}
 .gapw .gp{display:inline-block;min-width:1.1em;border-bottom:5px solid #7C3AED;color:#7C3AED;margin:0 .06em}
 .oem{font-size:1.5em;vertical-align:middle}
+.opts.sp .opt{font-size:clamp(1.2rem,3.2vw,1.6rem);letter-spacing:.04em;text-transform:none;word-break:break-word}
 @media (min-width:700px){.lsg button{font-size:1.05rem;min-height:66px}.gapw{font-size:3.2rem}}
 @media (max-width:600px){.lsg{grid-template-columns:1fr 1fr}.lsg button{font-size:.88rem;padding:8px}}
 .selfchk{display:flex;gap:10px;justify-content:center;margin-top:10px}
@@ -985,7 +986,7 @@ function renderHome(){
   $('plGo').textContent=`🧭 Kiểm tra từ cũ (${un} từ chưa xếp)`;$('plGo').onclick=startPlacement}
   renderJourney();renderPhonCard();checkBadges(kd);renderBadgePill();
   renderLsCard();renderStarPill();
-  {const pl=plogOf(kd).filter(e=>isPrac(e));$('pLast').textContent='Nghe → nghĩa · Nghĩa → từ'+(pl.length?` · lần trước ${pl[0].score}/${pl[0].done}`:'')+` · hôm nay đã làm ${pracDoneToday(kd)} bài · `+(pracStarLeft(kd)?`còn ${pracStarLeft(kd)}/${STAR.pracPerDay} lượt nhận sao (cần đúng từ ${Math.ceil(prN(kd)*0.9)}/${prN(kd)} câu)`:`đã nhận đủ sao ${STAR.pracPerDay} bài`);$('pLast').textContent=nfTxt(kd,$('pLast').textContent);}
+  {const pl=plogOf(kd).filter(e=>isPrac(e));$('pLast').textContent='Nghe → nghĩa · Nghĩa → từ · Viết đúng'+(pl.length?` · lần trước ${pl[0].score}/${pl[0].done}`:'')+` · hôm nay đã làm ${pracDoneToday(kd)} bài · `+(pracStarLeft(kd)?`còn ${pracStarLeft(kd)}/${STAR.pracPerDay} lượt nhận sao (cần đúng từ ${Math.ceil(prN(kd)*0.9)}/${prN(kd)} câu)`:`đã nhận đủ sao ${STAR.pracPerDay} bài`);$('pLast').textContent=nfTxt(kd,$('pLast').textContent);}
   // practice defaults
   syncPracticeRange(kd);
   {const r=prOf(kd),b=$('pResume');b.classList.toggle('hide',!r);
@@ -1195,12 +1196,12 @@ function srsAnswer(w,ok,hinted){
 
 // ----- Luyện thêm -----
 // Trộn: Anh Phong chỉ 3 dạng cơ bản; Thanh Nghị đủ các dạng (hình/câu chỉ dùng khi từ đã có)
-// Luyện thêm: cả hai bé trộn đều 2 dạng cơ bản: nghe → nghĩa và nghĩa → từ (sửa 11/12/2026)
-function mixTypes(kd,w){return ['listen','vi2en']}
+// Luyện thêm: 3 dạng (anh chốt 13/12/2026): 30% nghe → nghĩa, 30% nghĩa → từ, 40% chọn cách viết đúng (50 câu = 15 + 15 + 20)
+function mixTypes(kd,w){return ['listen','vi2en','wspell']}
 const PRACTICE_N=50;
 /* bố mẹ chốt 21/11: bé mới học ít từ thì bài luyện thêm ngắn lại — 4 câu cho mỗi từ đã học, ít nhất 12, nhiều nhất 50 */
 const prN=kd=>Math.min(PRACTICE_N,Math.max(12,knownN(kd)*4));
-const TYPE_LABEL={ng:'📗 Ngữ pháp',nh:'👂 Nghe hiểu',ls:'🎧 Luyện nghe',mix:'🔀 Trộn',listen:'🎧 Nghe → nghĩa',see:'👀 Đọc → nghĩa',vi2en:'🇻🇳 Nghĩa → từ',say:'🎤 Tự đọc',spell:'✍️ Nghe → viết',pic:'🖼️ Nhìn hình',cloze:'🧩 Điền vào câu'};
+const TYPE_LABEL={ng:'📗 Ngữ pháp',nh:'👂 Nghe hiểu',ls:'🎧 Luyện nghe',mix:'🔀 Trộn',listen:'🎧 Nghe → nghĩa',wspell:'✍️ Chọn cách viết đúng',see:'👀 Đọc → nghĩa',vi2en:'🇻🇳 Nghĩa → từ',say:'🎤 Tự đọc',spell:'✍️ Nghe → viết',pic:'🖼️ Nhìn hình',cloze:'🧩 Điền vào câu'};
 // 50 câu: nếu ít từ thì lặp theo vòng, mỗi vòng xáo trộn, tránh 1 từ ra 2 lần liền nhau
 // --- Ưu tiên ngầm: từ chưa luyện lần nào và từ hay sai được chọn trước ---
 function pstatOf(kd){return store.get('vocab_pstat_v1',{})[kd.id]||{}}
@@ -1240,14 +1241,25 @@ async function startPractice(ws,type,meta){
   S.meta=Object.assign({type,start:Date.now(),words:new Set(seq.map(w=>w.n)).size,n:PN},meta);
   /* 11/12/2026 sửa lỗi: trước đây từ “sắp thuộc chắc” (mức 2) luôn ra dạng nghĩa → từ, bé có nhiều từ mức 2 (Thanh Nghị) gần như cả bài một dạng.
      Nay chia đều nửa nghe → nghĩa, nửa nghĩa → từ; từ được hỏi lần 2 thì đổi sang dạng còn lại */
-  const bag=type==='mix'?shuffle(seq.map((_,i)=>mixTypes(kd)[i%2])):null,firstT={};
-  if(bag)seq.forEach((w,i)=>{const f=firstT[w.n];if(f&&bag[i]===f){const j=bag.findIndex((x,k)=>k>i&&x!==f&&firstT[seq[k].n]!==f);if(j>0)[bag[i],bag[j]]=[bag[j],bag[i]]}if(!f)firstT[w.n]=bag[i]});
+  /* 13/12/2026: thêm dạng chọn cách viết đúng: 40% số câu, chỉ cho từ tạo được 3 cách viết sai hợp lý; mỗi từ chỉ một lần dạng này;
+     phần còn lại chia đều nghe → nghĩa, nghĩa → từ; từ hỏi lần 2 thì khác dạng lần đầu */
+  let bag=null;
+  if(type==='mix'){const N=seq.length,SPN=Math.round(N*0.4),spOK={},spUsed=new Set();bag=new Array(N).fill(null);
+    shuffle(seq.map((w,i)=>i)).forEach(i=>{const w=seq[i];if(spUsed.size>=SPN||spUsed.has(w.n))return;if(spOK[w.n]===undefined)spOK[w.n]=!!spellWrong(w.main);if(spOK[w.n]){bag[i]='wspell';spUsed.add(w.n)}});
+    if(spUsed.size<SPN){let c=spUsed.size;shuffle(seq.map((w,i)=>i)).forEach(i=>{if(c<SPN&&!bag[i]&&spOK[seq[i].n]){bag[i]='wspell';c++}})} // ít từ (bé mới học): một từ có thể ra dạng này 2 lần
+    const restI=seq.map((w,i)=>i).filter(i=>!bag[i]),half=Math.floor((restI.length+(Math.random()<.5?1:0))/2),rt=shuffle(restI.map((_,k)=>k<half?'listen':'vi2en'));
+    restI.forEach((i,k)=>bag[i]=rt[k]);
+    const at={};seq.forEach((w,i)=>(at[w.n]=at[w.n]||[]).push(i));
+    const clash=(i,t)=>at[seq[i].n].some(k=>k!==i&&bag[k]===t);
+    seq.forEach((w,i)=>{const t=bag[i];if(t==='wspell'||!clash(i,t))return;const o=t==='listen'?'vi2en':'listen';
+      const j=bag.findIndex((x,k)=>x===o&&k!==i&&!clash(k,t)&&seq[k].n!==w.n);if(j>=0){bag[j]=t;bag[i]=o}else bag[i]=o})}
   startSession('practice',seq.map((w,i)=>({w,t:bag?bag[i]:type,ph:'practice'})));
 }
 $('pGo').onclick=async()=>{
   const kd=kid(),L=knownN(kd);if(!L){toast('Học từ mới trước nhé');return}
   if(!PSMART||PSMART.kid!==kd.id||PSMART.day!==today()||PSMART.L!==L||PSMART.seq.length!==prN(kd))PSMART=smartPick(kd,prN(kd));
   const plan=PSMART;PSMART=null;
+  await Promise.race([loadSpellFilter(),new Promise(r=>setTimeout(r,2500))]);
   await startPractice(plan.seq,$('pType').value,{src:'smart',from:1,to:L});
 };
 // flash in practice mode ends at home
@@ -1272,6 +1284,49 @@ function prResume(){const kd=kid(),r=prOf(kd);if(!r){renderHome();return}
   show('quiz');renderQ();toast(`Làm tiếp từ câu ${r.i+1}/${items.length} 💪`)}
 $('pResume').onclick=prResume;
 
+// ----- Dạng chọn cách viết đúng (anh chốt 13/12/2026): 4 cách viết của cùng một từ, 3 cách sai chính tả, 1 đúng -----
+let _realW=null,SPF=null,_spfP=null;
+/* bộ lọc 55.000 từ tiếng Anh có thật (chinhta-loc.json, tạo bằng cong-cu/chinhta-loc-build.py): cách viết sai không được trùng từ thật */
+function loadSpellFilter(){if(!_spfP)_spfP=fetch('chinhta-loc.json?v=1').then(r=>r.json()).then(j=>{const b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SPF={m:j.m,k:j.k,u}}).catch(()=>{_spfP=null});return _spfP}
+function spfHas(w){const f=(s,h)=>{for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0};
+  const a=f(w,2166136261),b=(f(w,(2166136261^0x9747b28c)>>>0)|1)>>>0;
+  for(let i=0;i<SPF.k;i++){const x=(a+i*b)%SPF.m;if(!(SPF.u[x>>3]&(1<<(x&7))))return false}return true}
+setTimeout(loadSpellFilter,3000);
+/* từ thật thường gặp không có trong kho từ (dạng quá khứ, từ ngắn) để cách viết sai không trùng từ thật */
+const SP_COMMON=new Set('got ate ran saw sat met led fed bit hid lit won wore tore bore swore shook took woke rode drove wrote spoke broke chose froze stole fell felt kept left lost meant paid said sold told sent spent built bent lent dealt held stood understood thought brought bought caught taught fought sought found ground wound flew grew knew threw drew blew shone sang rang sank drank swam began gave forgave came became ran hung fled slid spun stuck struck strung swung clung dug sung rung tied lied died dyed bet set let cut hit hurt put shut quit spread cast cost burst thrust ago ail aim ale alp amp ant ape apt arc ark arm art ash ask asp awe awl axe aye bah bam ban bar bay bib bid bin bob bog boo bop bow bra bud bug bum bun bur bus but buy cab cad cam can cap cob cod cog con coo cop cot cow coy cub cud cue cup cur dab dad dam den dew did dig dim din dip doe dog don dot dry dub dud due dug dun duo dye ebb eel eke elf elk elm emu end era ere err eve ewe fad fan far fat fax fee fen few fez fib fig fin fir fit fix flu foe fog fop for fox fro fry fun fur gag gal gap gas gel gem gin gnu gob god goo gum gun gut guy gym had hag ham has hay hem hen her hew hey hie him hip his hob hoe hog hop hot how hub hue hug hum hut ice icy ilk ill imp ink inn ion ire irk ivy jab jag jam jar jaw jay jet jig job jog jot joy jug jut keg kid kin kit lab lad lag lap law lax lay lea lee leg lei lid lie lip lob log lot low lug lye mad man map mar maw may men mew mid mix mob mod mom moo mop mow mud mug mum nab nag nap nay neb net new nib nil nip nit nod nor not now nub nun nut oaf oak oar oat odd ode off oft ohm oil old one opt orb ore our out owe owl own pad pal pan pap par pat paw pay pea peg pen pep per pet pew pie pig pin pit ply pod pop pot pow pro pry pub pug pun pup pus rag ram rap rat raw ray red rib rid rig rim rip rob rod roe rot row rub rue rug rum run rut rye sac sad sag sap sea see sew sex shy sin sip sir sis sit six ski sky sly sob sod son sop sow soy spa spy sty sub sue sum sun sup tab tad tag tan tap tar tat tax tea tee ten the thy tic tie tin tip tit toe tog tom ton too top tot tow toy try tub tug tun tut two urn use van vat vet vex via vie vow wad wag war was wax way web wed wee wet who why wig win wit woe wok won woo wow wry yak yam yap yaw yea yen yes yet yew yon you zap zed zen zip zoo bate bait bore boar bead bede dear deer hear here heel heal meet meat peel peal seem seam steel steal week weak weakly flower flour mail male tail tale pail pale sail sale wait weight road rode rows rose knows nose know no knight night write right rite wright sun son hole whole whale wail where wear ware there their whose hose pear pair pare bare bear hare hair stair stare fare fair plain plane main mane rain rein reign vain vein waist waste'.split(' '));
+function realWords(){if(_realW)return _realW;_realW=new Set();
+  (KIDS||[]).forEach(k=>(k.words||[]).forEach(w=>[w.main,...(w.alts||[])].forEach(x=>{const s=norm(x);_realW.add(s);s.split(' ').forEach(p=>_realW.add(p))})));return _realW}
+function spellWrong(word){
+  const m=String(word).match(/[A-Za-z]{3,}/g);if(!m)return null;
+  const tok=m.reduce((a,b)=>b.length>a.length?b:a),lo=tok.toLowerCase(),V='aeiou',real=realWords(),cats={};
+  const add=(c,s)=>{if(s&&s!==lo&&s.length>=2&&/^[a-z]+$/.test(s))(cats[c]=cats[c]||new Set()).add(s)};
+  // nhóm 1: cặp âm dễ nhầm
+  [['ee','ea'],['ea','ee'],['ie','ei'],['ei','ie'],['ai','ay'],['ay','ai'],['ou','ow'],['ow','ou'],['oo','o'],['au','aw'],['aw','au'],['ph','f'],['ck','k'],['ck','c'],['wh','w'],['kn','n'],['wr','r'],['igh','ite'],['gh',''],['tion','sion'],['tion','shun'],['sion','tion'],['ture','cher'],['er','ur'],['ir','er'],['ur','er'],['or','er'],['ar','er'],['oa','o'],['ew','oo'],['qu','kw'],['x','ks'],['ch','sh'],['th','t'],['sh','ch']]
+    .forEach(([a,b])=>{let i=lo.indexOf(a);while(i>=0){add('am',lo.slice(0,i)+b+lo.slice(i+a.length));i=lo.indexOf(a,i+1)}});
+  if(/^c[aou]/.test(lo))add('am','k'+lo.slice(1));if(/^k/.test(lo))add('am','c'+lo.slice(1));
+  if(/c[ei]/.test(lo))add('am',lo.replace(/c([ei])/,'s$1'));if(/s[ei]/.test(lo.slice(1)))add('am',lo[0]+lo.slice(1).replace(/s([ei])/,'c$1'));
+  if(/y$/.test(lo)&&lo.length>3){add('duoi',lo.slice(0,-1)+'ie');add('duoi',lo.slice(0,-1)+'ey');add('duoi',lo.slice(0,-1)+'i')}
+  if(/le$/.test(lo))add('duoi',lo.slice(0,-2)+'el');if(/el$/.test(lo))add('duoi',lo.slice(0,-2)+'le');
+  if(/[^aeiou]e$/.test(lo)&&lo.length>3)add('duoi',lo.slice(0,-1));else if(/[bcdfgklmnprstvz]$/.test(lo)&&!/[aeiou]{2}[^aeiou]$/.test(lo))add('duoi',lo+'e');
+  // nhóm 2: chữ đôi / chữ đơn
+  for(let i=1;i<lo.length;i++){const c=lo[i];
+    if(c===lo[i-1]&&!V.includes(c))add('doi',lo.slice(0,i)+lo.slice(i+1));
+    else if(!V.includes(c)&&c!==lo[i+1]&&c!==lo[i-1]&&V.includes(lo[i-1])&&((lo[i+1]&&V.includes(lo[i+1]))||(c==='l'&&i===lo.length-1))&&'bdfglmnprst'.includes(c))add('doi',lo.slice(0,i+1)+c+lo.slice(i+1))}
+  // nhóm 3: nguyên âm dễ nhầm
+  const VS={a:'e',e:'a',i:'e',o:'u',u:'o'};for(let i=1;i<lo.length;i++){const c=lo[i];if(VS[c]&&!(i===lo.length-1&&c==='e'))add('ng',lo.slice(0,i)+VS[c]+lo.slice(i+1));if(c==='i')add('ng',lo.slice(0,i)+'y'+lo.slice(i+1))}
+  // nhóm 4: đảo hai chữ, bỏ một chữ
+  for(let i=1;i<lo.length-1;i++)if(lo[i]!==lo[i+1]&&((V.includes(lo[i])&&V.includes(lo[i+1]))||(V.includes(lo[i])+V.includes(lo[i+1])===1&&'lr'.includes(V.includes(lo[i])?lo[i+1]:lo[i]))))add('dao',lo.slice(0,i)+lo[i+1]+lo[i]+lo.slice(i+2));
+  if(lo.length>=4)for(let i=1;i<lo.length-1;i++)if(lo[i]!==lo[i-1]&&!V.includes(lo[i]))add('bo',lo.slice(0,i)+lo.slice(i+1));
+  const isReal=s=>real.has(s)||SP_COMMON.has(s)||(SPF&&spfHas(s))||[['s',''],['es',''],['ed',''],['ed','e'],['d',''],['ing',''],['ing','e'],['ly',''],['er',''],['er','e'],['est',''],['e',''],['y','']].some(([a,b])=>s.endsWith(a)&&s.length-a.length>=2&&real.has(s.slice(0,-a.length)+b));
+  const ok=s=>!isReal(s)&&!real.has(norm(word.replace(tok,s)));
+  const pools=['am','doi','ng','duoi','dao','bo'].map(c=>shuffle([...(cats[c]||[])].filter(ok))).filter(p=>p.length);
+  const pri=pools.slice(0,4),rest=pools.slice(4);const out=[];
+  for(const p of shuffle(pri))if(out.length<3&&!out.includes(p[0]))out.push(p[0]);
+  for(const p of [...pools,...rest])for(const s of p){if(out.length>=3)break;if(!out.includes(s))out.push(s)}
+  if(out.length<3)return null;
+  const cap=s=>tok[0]===tok[0].toUpperCase()?s[0].toUpperCase()+s.slice(1):s;
+  return out.map(s=>word.replace(tok,cap(s)));
+}
 // ================= QUESTION RENDER =================
 function distractors(w,k=3,noSameEmoji=false){
   const kd=kid(),lim=Math.max(kd.nl?kd.words.length:learned(kd),w.n,12);let ws=kd.words.slice(0,lim); // ưu tiên đáp án nhiễu là từ bé đã học
@@ -1283,13 +1338,14 @@ function distractors(w,k=3,noSameEmoji=false){
   return out;
 }
 const LINE={ls:'🎧 Luyện nghe',place:'🧭 Kiểm tra từ cũ',new:'Bước 2/2 · Kiểm tra từ mới',review:'Ôn tập',extra:'🔁 Ôn thêm cho chắc',retry:'Làm lại câu sai',practice:'Luyện thêm'};
-const PROMPT={pic:'🖼️ Nhìn hình, chọn từ',cloze:'🧩 Chọn từ điền vào câu',listen:'🎧 Nghe và chọn hình, nghĩa',see:'👀 Từ này nghĩa là gì?',vi2en:'🇻🇳 Chọn từ tiếng Anh',spell:'✍️ Nghe rồi viết lại',say:'🎤 Bấm micro và đọc to'};
+const PROMPT={wspell:'✍️ Chọn cách viết đúng chính tả',pic:'🖼️ Nhìn hình, chọn từ',cloze:'🧩 Chọn từ điền vào câu',listen:'🎧 Nghe và chọn hình, nghĩa',see:'👀 Từ này nghĩa là gì?',vi2en:'🇻🇳 Chọn từ tiếng Anh',spell:'✍️ Nghe rồi viết lại',say:'🎤 Bấm micro và đọc to'};
 let autoTimer=null;
 function renderQ(){
   stopListening();clearTimeout(autoTimer);
   const it=S.items[S.i],w=it.w;if(it.t==='auto')it.t=reviewType(it.b||0,kid(),w);
   if(['rep','recall','sentSay','readW','say'].includes(it.t))it.t='lsPick'; /* 06/12/2026: bỏ mọi bài nói */
   if(it.t==='pic'||(it.t==='see'&&it.ph!=='retry'))it.t=kid().young?'vi2en':'spell'; /* đã bỏ dạng nhìn hình đoán từ */ if(it.t==='cloze'&&!sentOf(w))it.t='vi2en';
+  if(it.t==='wspell'&&!(S.spOpts&&S.spOpts.i===S.i&&S.spOpts.it===it)){const m=spellWrong(w.main);if(m)S.spOpts={i:S.i,it,o:shuffle([w.main,...m])};else it.t='vi2en'}
   const t=it.t;S.answered=false;S.sayTries=0;S.hinted=false;prSave(S.i);
   $('qBar').style.width=(S.i/S.items.length*100)+'%';$('qTag').textContent=`${S.i+1}/${S.items.length} · ⭐${S.score}`;
   $('fb').className='fb';
@@ -1301,6 +1357,8 @@ function renderQ(){
   if(t==='listen') h=`<div style="margin:8px 0">${spk}</div>`;
   else if(t==='see') h=`<div class="word">${esc(w.raw)} <button class="spk xs" id="qSpk">🔊</button></div>`;
   else if(t==='vi2en') h=`<div class="vi" style="font-size:1.7rem;margin:8px 0">${esc(w.vi)}${emojiOf(w)?` <span class="emoS">${emojiOf(w)}</span>`:''}</div>`;
+  else if(t==='wspell') h=`<div class="vi" style="font-size:1.6rem;margin:6px 0">${esc(w.vi)}${emojiOf(w)?` <span class="emoS">${emojiOf(w)}</span>`:''}</div><div style="margin:4px 0">${spk}</div>
+      <div class="opts sp">${S.spOpts.o.map((o,k)=>`<button class="opt" data-s="${k}" lang="en">${esc(optWord(o))}</button>`).join('')}</div>`;
   else if(t==='pic') h=`<div class="emo" style="font-size:4.6rem;margin:4px 0">${emojiOf(w)}</div>`;
   else if(t==='cloze'){const e=sentOf(w);const blank=esc(e.s).replace(new RegExp('\\b'+w.main.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\w*)','i'),'<u>&nbsp;</u>$1');
     h=`<div class="clz">${blank}</div><div class="hint">${esc(e.v||'')}</div>`}
@@ -1314,15 +1372,21 @@ function renderQ(){
     const easy=it.e3||kid().young&&it.ph==='new';const opts=shuffle([w,...distractors(w,easy?2:3,t==='pic'||t==='listen')]);const en=(t==='vi2en'||t==='pic'||t==='cloze');
     h+=`<div class="opts${easy?' three':''}">${opts.map(o=>`<button class="opt" data-n="${o.n}">${t==='listen'&&emojiOf(o)?`<span class="oem">${emojiOf(o)}</span> `:''}${esc(en?optWord(o.raw):o.vi)}</button>`).join('')}</div>`;
   }
-  if((OPT||t==='spell')&&it.ph!=='place') h+=`<button class="hintb" id="qHint">💡 Gợi ý</button>`;
+  if((OPT||t==='spell'||t==='wspell')&&it.ph!=='place') h+=`<button class="hintb" id="qHint">💡 Gợi ý</button>`;
   if(it.ph==='place') h+=`<button class="hintb" id="qDunno">🤷 Bé không nhớ từ này</button>`;
   $('qBody').innerHTML=h;
   const a=$('qSpk'),s=$('qSlow');if(a)a.onclick=e=>speak(w.main,{btn:e.currentTarget});if(s)s.onclick=e=>speak(w.main,{slow:true,btn:e.currentTarget});
+  if(t==='wspell'){const good=S.spOpts.o.indexOf(w.main);document.querySelectorAll('#qBody .opt').forEach(b=>b.onclick=()=>{if(S.answered)return;const ok=+b.dataset.s===good;
+      document.querySelectorAll('#qBody .opt').forEach(x=>{x.disabled=true;if(+x.dataset.s===good)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+      answer(ok,`Viết đúng là: <b>${esc(w.main)}</b> = ${esc(w.vi)}`)});
+    $('qHint').onclick=()=>{if(S.answered)return;S.hinted=true;$('qHint').disabled=true;
+      shuffle([...document.querySelectorAll('#qBody .opt')].filter(b=>+b.dataset.s!==good)).slice(0,2).forEach(b=>{b.disabled=true;b.style.opacity=.25})};
+  } else
   document.querySelectorAll('#qBody .opt').forEach(b=>b.onclick=()=>{if(S.answered)return;const ok=+b.dataset.n===w.n;
     document.querySelectorAll('#qBody .opt').forEach(x=>{x.disabled=true;if(+x.dataset.n===w.n)x.classList.add('ok')});if(!ok)b.classList.add('bad');
     answer(ok,`${esc(w.raw)} = ${esc(w.vi)}`)});
   if($('qDunno'))$('qDunno').onclick=()=>{if(S.answered)return;document.querySelectorAll('#qBody .opt').forEach(x=>{x.disabled=true;if(+x.dataset.n===w.n)x.classList.add('ok')});answer(false,`${esc(w.raw)} = ${esc(w.vi)}`)};
-  if($('qHint'))$('qHint').onclick=()=>{if(S.answered)return;S.hinted=true;$('qHint').disabled=true;
+  if($('qHint')&&t!=='wspell')$('qHint').onclick=()=>{if(S.answered)return;S.hinted=true;$('qHint').disabled=true;
     if(t==='spell'){const i=$('spI');const k=Math.min(w.main.length,Math.max(2,Math.ceil(w.main.length/3)));i.value=w.main.slice(0,k);i.focus();return}
     shuffle([...document.querySelectorAll('#qBody .opt')].filter(b=>+b.dataset.n!==w.n)).slice(0,document.querySelectorAll('#qBody .opt').length>3?2:1).forEach(b=>{b.disabled=true;b.style.opacity=.25});
     if(t==='vi2en'||t==='pic'||t==='cloze')speak(w.main.slice(0,1)); };
@@ -1332,7 +1396,7 @@ function renderQ(){
       onFail:txt=>{S.sayTries++;if(S.sayTries>=3)answer(false,txt?`Máy nghe thành “${esc(txt)}”. Đọc là: ${esc(w.main)}`:`Đọc là: ${esc(w.main)}`);
         else $('qHeard').textContent=txt?`Máy nghe thành “${txt}” — nghe mẫu rồi thử lại (${S.sayTries}/3)`:'Máy chưa nghe rõ, đọc to hơn nhé'}});
     $('qSkip').onclick=()=>{if(!S.answered){stopListening();answer(false,`Đọc là: ${esc(w.main)}`)}}}
-  if(t==='listen'||t==='see'||t==='spell') setTimeout(()=>speak(w.main,{btn:$('qSpk')}),200);
+  if(t==='listen'||t==='see'||t==='spell'||(t==='wspell'&&kid().young)) setTimeout(()=>speak(w.main,{btn:$('qSpk')}),200);
 }
 const PRAISE=['Giỏi quá! 🎉','Chính xác! ⭐','Tuyệt vời! 🚀','Đúng rồi! 👏'];
 function answer(ok,extra){
