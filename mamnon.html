@@ -100,6 +100,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .story .kpimg{display:block;width:min(100%,420px);aspect-ratio:1;margin:0 auto 14px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .tcbtn{margin-top:14px;width:100%;display:flex;align-items:center;gap:14px;border-radius:26px;padding:16px 18px;background:linear-gradient(135deg,#EDE9FE,#E0F2FE);border:3px solid #C4B5FD;box-shadow:0 5px 0 #C4B5FD;text-align:left}
 .tcbtn .ic{font-size:56px}.tcbtn b{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:24px;display:block}.tcbtn small{color:var(--ink2);font-size:15px;font-weight:700}
+.tcmis{margin:0 0 12px;padding:12px 16px;border-radius:18px;background:#FEF3C7;border:2px solid #FCD34D;font-weight:800;font-size:18px;text-align:center}
 .tcbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #C4B5FD}
 .tcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .tcb{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;padding:12px 8px;border-radius:24px;background:#fff;border:3px solid #DDD6FE;box-shadow:0 5px 0 #DDD6FE;text-align:center}
@@ -139,7 +140,8 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
    ================================================================ */
 (function(){
 "use strict";
-const PT=window.PORTAL&&window.PORTAL.app==="mamnon"?window.PORTAL:null;
+const PT=window.PORTAL&&(window.PORTAL.app==="mamnon"||window.PORTAL.app==="truyen")?window.PORTAL:null;
+const TCM=!!(PT&&PT.app==="truyen")||new URLSearchParams(location.search).get("tc")==="1";   /* 13/12/2026 bố mẹ: 📚 Truyện cổ tích thành ô riêng ở trang chính (cùng tệp, mở thẳng danh sách truyện) */
 const KID=PT?PT.kid:(new URLSearchParams(location.search).get("be")||"sam");
 const BK=window.BANK&&window.BANK.add?window.BANK:null;
 const $=s=>document.querySelector(s);
@@ -922,7 +924,7 @@ function genKp(b){const qs=b.q.map(q=>{const op=q[1].map((o,j)=>({h:`<span class
   return qs}
 
 /* ---------- Màn hình ---------- */
-const V={view:"home",q:null};
+const V={view:TCM?"tcl":"home",q:null};
 function render(){
   stopSay();
   const A=$("#app");if(!A)return;
@@ -945,7 +947,7 @@ function homeHtml(){
     :`<button class="chest lock" id="mnChest" data-act="chest"><span class="ic">🔒</span><span><b>Rương báu</b><small>Qua đủ 4 trạm là mở được rương (còn ${4-n4} trạm)</small></span></button>`;
   return `<div class="hello"><span class="av">🌷</span><div><h1>Chào ${esc(kidName())}!</h1><p>Hôm nay con đi ${n4}/4 trạm. Mỗi trạm 6 câu, đúng 4 câu là qua.</p></div>${spkBtn("Chào "+kidName()+". Hôm nay con đã đi "+n4+" trên 4 trạm. Con chạm vào một trạm để học nhé.","hello")}</div>
    <div class="sts">${sts}</div>${ch}
-   <button class="tcbtn" data-act="tcl"><span class="ic">📚</span><span><b>Truyện cổ tích của bé</b><small>Nghe truyện, trả lời câu hỏi: +${TCX.story} xu mỗi truyện (${Math.min(tcPaidToday(),TCX.day)}/${TCX.day} truyện có xu hôm nay) · đã nghe ${tcDone()}/${TCL.length}</small></span></button>
+   <!-- 📚 Truyện cổ tích: từ 13/12/2026 là ô riêng ở trang chính (bố mẹ dặn), không còn nút ở Vườn ươm -->
    <div class="prog"><div><b>${numsKnown()}</b><small>số đã thuộc</small></div><div><b>${lettersKnown()}/29</b><small>chữ cái đã thuộc</small></div><div><b>${S.wi||0}</b><small>từ tiếng Anh đã học</small></div><div><b>${streakTo(can?t:addD(t,-1))}</b><small>ngày đủ 4 trạm liền</small></div></div>
    <div class="xu">🪙 Mỗi trạm +${MNX.st} xu · đủ 4 trạm +${MNX.all4} xu · rương +${MNX.chest[0]}…+${MNX.chest[1]} xu</div>`}
 const SB=[];
@@ -992,8 +994,9 @@ function tcEndHtml(){
    ${ok?"":`<button class="big-btn" data-act="retry">🔁 Nghe lại</button>`}<button class="big-btn ${ok?"g":"w"}" data-act="tcbo" data-b="${V.bo}">📚 Về bộ truyện</button></div></div>`}
 function tclHtml(){
   const nx=tcNext(),pd=Math.min(tcPaidToday(),TCX.day);
-  SB.push(["Truyện cổ tích của bé.",`Con đã nghe ${tcDone()} truyện.`,pd<TCX.day?`Hôm nay con nghe thêm ${TCX.day-pd} truyện nữa là được thêm xu.`:"Hôm nay con đã được đủ xu rồi, con vẫn nghe truyện được nhé.","Con chạm vào một bộ truyện để nghe nhé."]);
-  return `<div class="pagehead"><button class="icon-btn" data-act="back" aria-label="Quay lại">←</button><h2>📚 Truyện cổ tích</h2><button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="Nghe đọc">🔊</button></div>
+  SB.push(["Truyện cổ tích của bé.",`Con đã nghe ${tcDone()} truyện.`,pd<TCX.day?`Hôm nay con nghe thêm ${TCX.day-pd} truyện nữa là được thêm xu.`:"Hôm nay con đã được đủ xu rồi, con vẫn nghe truyện được nhé.",(pd<2?`Nhiệm vụ hôm nay là nghe 2 truyện, con đã nghe ${pd} truyện.`:"Con đã xong nhiệm vụ nghe 2 truyện hôm nay."),"Con chạm vào một bộ truyện để nghe nhé."]);
+  return `<div class="pagehead">${TCM?'<span class="icon-btn" style="visibility:hidden"></span>':'<button class="icon-btn" data-act="back" aria-label="Quay lại">←</button>'}<h2>📚 Truyện cổ tích</h2><button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="Nghe đọc">🔊</button></div>
+   <div class="tcmis">${Math.min(tcPaidToday(),2)>=2?"✅ Nhiệm vụ hôm nay: con đã nghe đủ 2 truyện. Giỏi quá!":`🎯 Nhiệm vụ hôm nay: nghe 2 truyện (con đã nghe ${Math.min(tcPaidToday(),2)}/2)`}</div>
    <button class="big-btn g tcnext" data-act="tcgo" data-id="${nx.id}">▶ Nghe truyện: ${esc(nx.t)}</button>
    <div class="tcg">${TC.map(b=>{const n=b.tr.filter(x=>(S.tc[x.id]||0)>=TC_PASS).length;return `<button class="tcb" data-act="tcbo" data-b="${b.id}"><span class="md">${tcMedal(b)}</span><span class="ic">${b.ic}</span><b>${esc(b.t)}</b><small>${n}/${b.tr.length} truyện</small></button>`}).join("")}</div>
    <div class="xu">🪙 Mỗi truyện +${TCX.story} xu (${TCX.day} truyện mỗi ngày) · huy chương bộ: 🥉 +${TCX.tier[1]} · 🥈 +${TCX.tier[2]} · 🥇 +${TCX.tier[3]} · cứ ${TCX.chestEvery} truyện có rương đồ thú</div>`}
@@ -1040,15 +1043,15 @@ function openChest(){
 
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el)return;const a=el.dataset.act;
-  if(a==="cls"){const o=$("#ovl");if(o)o.remove();V.view="home";render();return}
+  if(a==="cls"){const o=$("#ovl");if(o)o.remove();V.view=TCM?"tcl":"home";render();return}
   if(a==="say"){const t=SB[+el.dataset.i];if(t)say(t,el.classList.contains("spk")?el:null);return}
   if(a==="sayq"){sayQ();return}
   if(a==="st"){startStation(el.dataset.st);return}
   if(a==="go"){beginQuiz();return}
   if(a==="ans"){answer(+el.dataset.o);return}
   if(a==="retry"){if(V.st==="kp"||V.st==="tc")V.view="intro",render();else beginQuiz();return}
-  if(a==="back"&&(V.view==="tcl"||V.view==="tcb"||V.st==="tc"&&V.view!=="home")){SB.length=0;V.q=null;V.view=V.view==="tcl"?"home":V.view==="tcb"?"tcl":"tcb";render();return}   /* 📚 lùi từng bước: truyện → bộ → danh sách → vườn ươm */
-  if(a==="back"||a==="home"){V.q=null;V.view="home";render();return}
+  if(a==="back"&&(V.view==="tcl"||V.view==="tcb"||V.st==="tc"&&V.view!=="home")){SB.length=0;V.q=null;V.view=V.view==="tcl"?(TCM?"tcl":"home"):V.view==="tcb"?"tcl":"tcb";render();return}   /* 📚 lùi từng bước: truyện → bộ → danh sách → vườn ươm */
+  if(a==="back"||a==="home"){V.q=null;V.view=TCM?"tcl":"home";render();return}
   if(a==="chest"){openChest();return}
   if(a==="tcl"){stopSay();SB.length=0;V.q=null;V.view="tcl";render();return}
   if(a==="tcbo"){SB.length=0;V.q=null;V.bo=el.dataset.b;V.view="tcb";render();return}
