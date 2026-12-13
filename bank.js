@@ -208,8 +208,8 @@
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
     /* 🏅 ITMC: bé có thưởng ngày t không / có sao không (12/12/2026) */
     NEWKID: NEWKID,
-    /* 🏆 bố mẹ chốt 13/12/2026: từ ngày này hệ số ×2 / ×1,5 chỉ nhân xu các bài tính cúp đua tuần (tiếng Anh, Toán/TV/Văn, rương, chuỗi, bài làm tốt, thuộc chắc, xu hạng tuần; Sam: trạm Vườn ươm).
-       KHÔNG nhân: ITMC, Lịch sử (cả Đại khảo), tính nhanh, xu thắng trận Nuôi thú, Truyện cổ tích của Sam. Ngày trước đó giữ cách cũ để xu đã có không giảm. */
+    /* 🏆 bố mẹ chốt 13/12/2026: từ ngày này hệ số ×2 / ×1,5 chỉ nhân xu bài học tính cúp đua tuần (tiếng Anh, Toán/TV/Văn, Hôm nay bận, bài làm tốt; Sam: trạm Vườn ươm, chuyên cần, đủ 4 trạm).
+       KHÔNG nhân: rương báu, chuỗi ngày, mốc thuộc chắc, xu hạng tuần, ITMC, Lịch sử (cả Đại khảo), tính nhanh, xu thắng trận Nuôi thú, Truyện cổ tích và mốc của Sam. Ngày trước đó giữ cách cũ để xu đã có không giảm. */
     nbCupFrom: '2026-12-14',
     newKid: function (kid) { return NEWKID[kid] || null; },
     /* hệ số xu bạn mới của ngày t ('YYYY-MM-DD'): 2 / 1.5 / 1 */

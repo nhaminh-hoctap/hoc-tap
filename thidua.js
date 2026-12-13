@@ -343,14 +343,14 @@
     var stD = {}; days.forEach(function (d) { run = prev && addD(prev, 1) === d ? run + 1 : 1; prev = d; if (run % 7 === 0) { o.streak++; stD[d] = 1; } });
     var MUL = window.BANK && BANK.xuMul ? function (d) { return BANK.xuMul(kid, d); } : function () { return 1; };
     var GK = grpOf(kid);   // 🧑 so trong cùng nhóm (bé / người lớn)
-    o.nb = 0;   // 🌱 xu thêm của bạn mới (×2 / ×1,5 trong 14 ngày đầu, bố mẹ chốt 12/12/2026)
+    o.nb = 0; var CUPF = (window.BANK && BANK.nbCupFrom) || '9999-12-31';   // 🌱 xu thêm của bạn mới (×2 / ×1,5 trong 14 ngày đầu, bố mẹ chốt 12/12/2026)
     Object.keys(D.lg).forEach(function (w) {
       var L = D.lg[w], sc = (L && L.s) || {}, me = +sc[kid] || 0; if (!L) return; var w0 = o.week;
       var pv = D.lg[addD(w, -7)];   // 🌱 tiến bộ nhất so với tuần trước (tăng từ XU.progMin điểm)
       if (pv && pv.s) { var dl = function (k) { return (+sc[k] || 0) - (+pv.s[k] || 0); }, best = Math.max.apply(null, GK.map(dl)); if (best >= XU.progMin && dl(kid) === best) o.week += XU.prog; }
       if (GK.reduce(function (a, k) { return a + (+sc[k] || 0); }, 0) >= teamMinOf(GK)) o.week += XU.team;   // 🤝 mục tiêu chung cả nhóm
       if (me >= WIN_MIN) { var better = {}; GK.forEach(function (k) { var v = +sc[k] || 0; if (v > me) better[v] = 1; }); var r = Object.keys(better).length; if (r < XU.rank.length) o.week += XU.rank[r]; }
-      var mw = MUL(addD(w, 6)); if (mw > 1) o.nb += Math.round((o.week - w0) * (mw - 1));   // xu tuần tính theo ngày chốt tuần (Chủ nhật)
+      var mw = MUL(addD(w, 6)); if (mw > 1 && addD(w, 6) < CUPF) o.nb += Math.round((o.week - w0) * (mw - 1));   // xu tuần tính theo ngày chốt tuần (Chủ nhật)
     });
     o.mast = mastMiles(kid).length;
     /* 🏅 xu huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026): Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50; ứng dụng Từ vựng tính sẵn (mxu), chỉ huy chương đạt từ ngày bật */
@@ -358,13 +358,14 @@
     if (isMN(kid)) o.mh = BANK.mnBadgeXu(kid);   /* 🌷 Sam: xu huy hiệu tính thẳng từ sổ, không cần mở Huy hiệu */
     o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.px = pxXu(kid); o.mn = mnXu(kid);   /* 🌷 Sam: xu trạm học, rương, chuyên cần, mốc (dòng 'mn') */   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
     var NK = window.BANK && BANK.newKid && BANK.newKid(kid), NF = NK && BANK.nkStart ? BANK.nkStart(kid) : null;
-    o.gift = 0; var CUPF = (window.BANK && BANK.nbCupFrom) || '9999-12-31';
+    o.gift = 0;
     if (NK && NF && today() >= NF) {
       o.gift = NK.gift || 0;   // 🎁 quà chào mừng / bắt đầu lại (một lần)
       for (var i = 0; i < NK.x2 + NK.x15; i++) { var d = addD(NF, i), m = MUL(d) - 1; if (d > today()) break; if (m <= 0) continue;
-        var g = gd[d], x = (isMN(kid) ? mnXu(kid, d) : (ed[d] ? XU.en : bd[d] ? XU.busy : 0) + (sd[d] ? XU.sub : 0)) + (vd[d] && vd[d].chest ? chestXu(kid, d) : 0) + (stD[d] ? XU.streak : 0) +
-          (g && d >= START ? goodN(g) * XU.good + goodHardN(g) * XU.hardLs + g.first * XU.first : 0) + (d >= CUPF ? (isMN(kid) ? -mnTcXu(kid, d) : 0) : itmcXu(kid, d) + tnXu(kid, d) + lsXu(kid, d));   /* 🏆 từ CUPF chỉ nhân xu bài tính cúp đua tuần */
-        mastMiles(kid).forEach(function (q) { if (ymdOf(q.t) === d) x += XU.mast; });
+        var g = gd[d], gx = g && d >= START ? goodN(g) * XU.good + goodHardN(g) * XU.hardLs + g.first * XU.first : 0, x;
+        if (d >= CUPF) x = isMN(kid) ? mnNbXu(kid, d) : (ed[d] ? XU.en : bd[d] ? XU.busy : 0) + (sd[d] ? XU.sub : 0) + gx;   /* 🏆 bố mẹ chốt 13/12: từ CUPF chỉ nhân xu bài học tính cúp đua tuần (không rương, chuỗi, mốc, hạng tuần, ITMC, Lịch sử, tính nhanh, truyện) */
+        else { x = (isMN(kid) ? mnXu(kid, d) : (ed[d] ? XU.en : bd[d] ? XU.busy : 0) + (sd[d] ? XU.sub : 0)) + (vd[d] && vd[d].chest ? chestXu(kid, d) : 0) + (stD[d] ? XU.streak : 0) + gx + itmcXu(kid, d) + tnXu(kid, d) + lsXu(kid, d);
+          mastMiles(kid).forEach(function (q) { if (ymdOf(q.t) === d) x += XU.mast; }); }
         o.nb += Math.round(x * m); }
     }
     o.xp = (isMN(kid) ? o.mn : o.en * XU.en + o.sub * XU.sub + (o.busy || 0) * XU.busy) + o.chestXu + o.good * XU.good + (o.goodHard || 0) * XU.hardLs + o.first * XU.first + o.streak * XU.streak + o.week + o.mast * XU.mast + o.mh + o.itmc + o.tn + o.ls + o.px + o.nb + o.gift; return o;
@@ -413,6 +414,12 @@
       var m = e && e.src === 'mn' && /^mnx(\d+)$/.exec(e.k || ''); if (!m) return; if (day && ymdOf(e.t) !== day) return;
       if (e.key) { if (seen[e.key]) return; seen[e.key] = 1; } n += +m[1];
     }); } catch (e) { }
+    return n;
+  }
+  /* 🌱 Sam: xu được nhân hệ số bạn mới (từ BANK.nbCupFrom): chỉ trạm học, chuyên cần, đủ 4 trạm (không rương, chuỗi, mốc, truyện) */
+  function mnNbXu(kid, day) {
+    var n = 0, seen = {};
+    try { BANK.extList(kid).forEach(function (e) { var k = e && e.src === 'mn' && String(e.key || ''), m = k && /^mn\|(t|cc|a4)\|/.test(k) && /^mnx(\d+)$/.exec(e.k || ''); if (!m || seen[k] || ymdOf(e.t) !== day) return; seen[k] = 1; n += +m[1]; }); } catch (e) { }
     return n;
   }
   /* 📚 Truyện cổ tích của Sam: xu hôm nay từ các dòng key 'mn|tc|', 'mn|tb|' và số truyện có xu hôm nay */

@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 13/12 | 0161 | 🌱 Thu hẹp thêm xu ×2 / ×1,5 (anh chốt): từ 14/12 **rương báu, chuỗi ngày, mốc thuộc chắc từ, xu hạng tuần cũng không nhân**. Chỉ còn nhân xu bài học: tiếng Anh, Toán/TV/Văn, Hôm nay bận, bài làm tốt; Sam: trạm Vườn ươm, chuyên cần, đủ 4 trạm (mốc chữ, số, chủ đề, rương, chuỗi của Sam cũng không nhân). |
 | 13/12 | 0160 | 🌱 Xu ×2 / ×1,5 của bạn mới và bạn học lại (anh chốt): **từ 14/12 chỉ nhân xu các bài tính cúp đua tuần** (tiếng Anh, Toán/TV/Văn, rương, chuỗi, bài làm tốt, thuộc chắc, xu hạng tuần; Sam: các trạm Vườn ươm). Không nhân xu ITMC, Lịch sử (cả Đại khảo), tính nhanh, xu thắng trận Nuôi thú, Truyện cổ tích của Sam. Xu đã nhận đến 13/12 giữ nguyên. |
 | 13/12 | 0159 | 🐉 Vẽ lại thú theo ý anh (Gemini, Gemini hết lượt thì ChatGPT): **rồng nữ, phượng hoàng nữ** cấp 8/9/★5 sạch nền, hết khoảng trắng mờ, cấp 9 có cầu vồng phía sau, ★5 có trăng khuyết vàng to như kỳ lân; **khủng long nữ** cấp 9 cầu vồng trọn thân, ★5 trăng to; **khủng long nam** cấp 8/9/★5 thêm hào quang vàng. Ảnh thay cùng tên, `sw.js` IMG `hinh-v8`. Công cụ mới `cong-cu/gemini/tach-nen-mau.py` (tách nền một màu bất kỳ, dùng cho thú xanh lá vẽ trên nền hồng tím). |
 | 13/12 | 0158 | 🦕 Khủng long bé gái cấp 8, 9, ★5 **đổi sang khủng long cổ dài** (anh chọn): công chúa hiền, vòng hoa, áo giáp hồng; cấp 9 có cầu vồng, ★5 vương miện lớn và trăng khuyết vàng (Gemini vẽ, nền xanh tách sạch). |
