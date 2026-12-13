@@ -4,9 +4,9 @@
    - Thư viện Firebase: dùng bản đã lưu, cập nhật ngầm
    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
-const V = 'hoc-tap-v155';
-const IMG = 'hoc-tap-hinh-v5';   // 13/12/2026: tách nền lại kỳ lân bé gái cấp 7, 8, 9 (unicorn7g/8g/9g: hết vệt nền răng cưa, không cụt cánh, cụt chân) → tải lại hình một lần
-const CORE = ['./', 'index.html', 'claude-shim.js?v=155', 'giongdoc.js?v=155', 'bank.js?v=155', 'thidua.js?v=155', 'monhoc.js?v=155', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
+const V = 'hoc-tap-v156';
+const IMG = 'hoc-tap-hinh-v6';   // 13/12/2026: kỳ lân bé gái cấp 7, 8, 9 vẽ lại bằng Gemini (nền xanh, tách sạch; cấp 8 có cầu vồng, cấp 9 có trăng khuyết) → tải lại hình một lần
+const CORE = ['./', 'index.html', 'claude-shim.js?v=156', 'giongdoc.js?v=156', 'bank.js?v=156', 'thidua.js?v=156', 'monhoc.js?v=156', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)

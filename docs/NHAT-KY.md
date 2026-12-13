@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 13/12 | 0156 | 🦄 Kỳ lân bé gái cấp 7, 8, 9 **vẽ lại bằng Gemini** theo đúng hình cũ (anh yêu cầu): nền đặc màu nên tách sạch, đủ cánh, đủ chân; cấp 8 có lại cầu vồng, cấp 9 có lại trăng khuyết vàng. |
 | 13/12 | 0155 | 🟰 **Trang chủ đều đẹp mọi máy** (anh chọn phương án A): mọi thẻ cao bằng nhau, khung tên có hình tự co cho vừa ô, tên thẳng hàng; người lớn 3 ô một hàng (điện thoại: hàng ngang thấp hơn). Tách nền lại kỳ lân bé gái cấp 7, 8, 9 (hết vệt nền răng cưa, không cụt cánh, chân); cấp 8 bỏ cầu vồng mờ, cấp 9 bỏ vầng trăng (nằm lẫn nền trắng, tách không sạch). |
 | 13/12 | 0153 | 🚻 **Nam hay nữ chung** (anh chọn phương án A): Góc bố mẹ › Cài đặt › Các con có nút Nam/Nữ cho từng người (cả người lớn), mọi máy theo. Bốn bộ danh hiệu, khung tên, viền: bé trai, bé gái, nam người lớn, nữ người lớn (2 bộ người lớn mới, tên chững chạc, khung 1–6 màu riêng). Hình thú nữ mới cho rồng, phượng hoàng, khủng long (cấp 8, 9, ★5; Gemini vẽ, anh duyệt). Điểm, điều kiện, sức mạnh giữ nguyên. |
 | 13/12 | 0154 | Luyện thêm 50 câu (mọi bạn trừ Sam, cả người lớn): thêm dạng **✍️ Chọn cách viết đúng** (4 cách viết của cùng từ, 3 sai chính tả hợp lý, 1 đúng; hiện nghĩa tiếng Việt, có nút đọc, lớp nhỏ tự đọc). Anh chốt cơ cấu 15 nghe → nghĩa, 15 nghĩa → từ, 20 viết đúng (bài ngắn giữ tỉ lệ 3:3:4). Sao/xu giữ nguyên. |
