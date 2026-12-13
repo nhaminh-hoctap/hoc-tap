@@ -1,0 +1,237 @@
+diff --git a/bank.js b/bank.js
+index 158d307..12751cd 100644
+--- a/bank.js
++++ b/bank.js
+@@ -141,4 +141,35 @@
+   })();
+ 
++  /* 🚻 NAM / NỮ CHUNG (bố mẹ chọn phương án A 13/12/2026): Góc bố mẹ › Cài đặt › Các con › "Nam hay nữ".
++     Mặc định: bé có girl:true là nữ, bé khác là nam, người lớn chưa chọn (dùng bộ nam người lớn như trước).
++     Bố mẹ chọn thì lưu ở thu-cung/_gioitinh ({<id>: {g:'m'|'f', t}}), mọi máy theo. Chỉ đổi phần nhìn thấy (tên, khung, hình thú),
++     điều kiện, điểm, sức mạnh giữ nguyên. 4 bộ: b bé trai, g bé gái, na nam người lớn, nf nữ người lớn. */
++  var GT = { key: 'portal_gt_v1', doc: 'thu-cung/_gioitinh', m: {} };
++  try { GT.m = JSON.parse(localStorage.getItem(GT.key) || '{}') || {}; } catch (e) { GT.m = {}; }
++  var TNM = {
++    b: { r1: ['🐣', 'Tân Binh Học Tập'], r2: ['🧭', 'Nhà Thám Hiểm Nhí'], r3: ['⚔️', 'Chiến Binh Chăm Chỉ'], r4: ['🛡️', 'Hiệp Sĩ Tri Thức'], r5: ['🦁', 'Đại Kiện Tướng'], r6: ['🧙', 'Bậc Thầy Ngôn Ngữ'],
++      r7: ['👑', 'Huyền Thoại Học Đường'], r8: ['🔥', 'Chiến Tướng Tri Thức'], r9: ['📜', 'Đại Hiền Giả'], r10: ['🌠', 'Thánh Học Đường'], r11: ['🐉', 'Chúa Tể Tri Thức'], r12: ['🌌', 'Thần Thoại Học Tập'],
++      sp_m500: ['📚', 'Nhà Bác Học Từ Vựng'], sp_s30: ['🔥', 'Ngọn Lửa Không Tắt'], sp_p50x5: ['🎯', 'Xạ Thủ Thần Sầu'], sp_lst5: ['🎧', 'Tai Nghe Vàng'], sp_w12: ['🗓️', 'Người Kỷ Luật Thép'],
++      sp_trip: ['🗺️', 'Nhà Lữ Hành Vĩ Đại'], sp_all: ['🌟', 'Toàn Năng'], sp_mt: ['🧠', 'Bộ Óc Số Học'], sp_mv: ['📜', 'Nhà Thông Thái'], sp_3: ['🌟', 'Tam Tài'],
++      sp_aw5: ['🐉', 'Chủ Nhân Thần Thú'], sp_td: ['🏰', 'Người Giữ Thành Bất Bại'], sp_ls: ['🏯', 'Sử Gia Huyền Thoại'] },
++    g: { r1: ['🌸', 'Nụ Hoa Học Tập'], r2: ['🦋', 'Cô Bé Thám Hiểm'], r3: ['🏹', 'Nữ Cung Thủ Chăm Chỉ'], r4: ['🌹', 'Nữ Hiệp Sĩ Tri Thức'], r5: ['🦢', 'Nữ Kiện Tướng'], r6: ['🧚', 'Tiên Nữ Ngôn Ngữ'],
++      r7: ['👸', 'Công Chúa Học Đường'], r8: ['🌺', 'Nữ Tướng Tri Thức'], r9: ['🔮', 'Nữ Hiền Triết'], r10: ['🌙', 'Nguyệt Nữ Học Đường'], r11: ['💎', 'Nữ Hoàng Tri Thức'], r12: ['🌌', 'Nữ Thần Học Tập'],
++      sp_m500: ['📚', 'Nữ Bác Học Từ Vựng'], sp_s30: ['🌷', 'Đóa Hoa Không Tàn'], sp_p50x5: ['🎯', 'Nữ Xạ Thủ Thần Sầu'], sp_lst5: ['🐦', 'Đôi Tai Họa Mi'], sp_w12: ['💎', 'Cô Gái Kỷ Luật Kim Cương'],
++      sp_trip: ['🗺️', 'Nữ Lữ Hành Vĩ Đại'], sp_all: ['🌟', 'Nàng Toàn Năng'], sp_mt: ['🧠', 'Nữ Thần Số Học'], sp_mv: ['📜', 'Nàng Thông Thái'], sp_3: ['🌟', 'Tam Tài Giai Nhân'],
++      sp_aw5: ['🦄', 'Nữ Chủ Nhân Thần Thú'], sp_td: ['🏰', 'Nữ Tướng Giữ Thành'], sp_ls: ['🏯', 'Nữ Sử Gia Huyền Thoại'],
++      xqq: ['👑', 'Nữ Hoàng Tuần'], xa2: ['❄️', 'Pha Lê Tuyết'], xa3: ['🔮', 'Hoa Tím Huyền Ảo'], xa4: ['🌟', 'Hoa Hồng Hoàng Kim'],
++      f: { 2: 'Hồng phấn', 3: 'Bạc ngọc trai', 4: 'Vàng hồng lấp lánh', 5: 'Nền hồng tỏa sáng', 6: 'Kim cương tím', 7: 'Vương miện cầu vồng', 8: 'Hoa Hồng Lửa', 10: 'Ánh Trăng Thiên Hà', 11: 'Thiên Nga Hoàng Kim', 12: 'Nữ Thần Ánh Sao' } },
++    na: { r1: ['🌱', 'Người Mới Bắt Đầu'], r2: ['🧭', 'Nhà Thám Hiểm Tri Thức'], r3: ['📘', 'Người Học Bền Bỉ'], r4: ['🛡️', 'Hiệp Sĩ Ngôn Ngữ'], r5: ['🎯', 'Chuyên Viên Tiếng Anh'], r6: ['🎓', 'Học Giả Ngôn Ngữ'],
++      r7: ['🏛️', 'Nhà Thông Thái Ngôn Ngữ'], r8: ['🔥', 'Chuyên Gia Ngôn Ngữ'], r9: ['📜', 'Đại Học Giả'], r10: ['🌠', 'Giáo Sư Ngôn Ngữ'], r11: ['🐉', 'Đại Sư Tri Thức'], r12: ['🌌', 'Huyền Thoại Ngôn Ngữ'],
++      sp_m500: ['📚', 'Từ Điển Sống'],
++      f: { 4: 'Bạc xanh đậm', 5: 'Bạch kim tỏa sáng', 6: 'Pha lê băng' } },
++    nf: { r1: ['🌸', 'Người Mới Bắt Đầu'], r2: ['🦋', 'Lữ Khách Tri Thức'], r3: ['📗', 'Người Học Bền Bỉ'], r4: ['🌹', 'Nữ Hiệp Ngôn Ngữ'], r5: ['🎯', 'Nữ Chuyên Viên Tiếng Anh'], r6: ['🎓', 'Nữ Học Giả'],
++      r7: ['🏛️', 'Nữ Thông Thái'], r8: ['🌺', 'Nữ Chuyên Gia Ngôn Ngữ'], r9: ['🔮', 'Nữ Hiền Triết'], r10: ['🌙', 'Nữ Giáo Sư Ngôn Ngữ'], r11: ['💎', 'Nữ Đại Sư Tri Thức'], r12: ['🌌', 'Nữ Huyền Thoại Ngôn Ngữ'],
++      sp_m500: ['📚', 'Nữ Từ Điển Sống'], sp_s30: ['🌷', 'Đóa Hoa Không Tàn'], sp_p50x5: ['🎯', 'Nữ Xạ Thủ Thần Sầu'], sp_lst5: ['🐦', 'Đôi Tai Họa Mi'], sp_w12: ['💎', 'Kỷ Luật Kim Cương'],
++      sp_trip: ['🗺️', 'Nữ Lữ Hành Vĩ Đại'], sp_all: ['🌟', 'Nữ Toàn Năng'], sp_aw5: ['🦄', 'Nữ Chủ Nhân Thần Thú'], sp_td: ['🏰', 'Nữ Tướng Giữ Thành'], sp_ls: ['🏯', 'Nữ Sử Gia Huyền Thoại'],
++      f: { 2: 'Viền hồng đào', 3: 'Ngọc trai', 4: 'Vàng hồng', 5: 'Sâm panh tỏa sáng', 6: 'Pha lê hồng' } }
++  };
++  TNM.nf.f = Object.assign({}, TNM.g.f, TNM.nf.f); ['xqq', 'xa2', 'xa3', 'xa4'].forEach(function (x) { TNM.nf[x] = TNM.g[x]; });
++  var TNREV = {}; Object.keys(TNM).forEach(function (s) { Object.keys(TNM[s]).forEach(function (id) { if (id !== 'f' && !/^x/.test(id)) TNREV[TNM[s][id][1]] = id; }); });
+   var listeners = [], PIN = null;
+   var B = {
+@@ -157,5 +188,20 @@
+     pin: function () { return PIN; },
+     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
+-    girl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.girl); },   // 🌸 bé gái: dùng bộ tên, khung, ảnh nữ tính (12/12/2026)
++    /* 🚻 'm' nam, 'f' nữ, '' người lớn chưa chọn (13/12/2026) */
++    gender: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; if (!k) return ''; var o = GT.m[id], g = o && (o.g || o);
++      return g === 'm' || g === 'f' ? g : k.girl ? 'f' : k.nl ? '' : 'm'; },
++    girl: function (id) { return B.gender(id) === 'f'; },   // 🌸 nữ: dùng bộ tên, khung, ảnh nữ tính (12/12/2026; từ 13/12 theo thiết lập Nam/Nữ của bố mẹ)
++    /* bộ danh hiệu, khung, thú của người này: b bé trai, g bé gái, na nam người lớn, nf nữ người lớn */
++    tset: function (id) { var k = B.kid(id), f = B.girl(id); return k && k.nl ? (f ? 'nf' : 'na') : (f ? 'g' : 'b'); },
++    TNM: TNM,
++    /* [biểu tượng, tên] của danh hiệu (r1…r12, sp_…, viền x…) theo bộ s; bộ không đặt riêng thì lấy bộ bé cùng giới, rồi bộ chung */
++    tname: function (s, id) { var o = TNM[s] || TNM.b; return o[id] || (s === 'nf' && TNM.g[id]) || TNM.b[id] || null; },
++    gtSet: function (id, g) {
++      GT.m[id] = { g: g, t: Date.now() }; try { localStorage.setItem(GT.key, JSON.stringify(GT.m)); } catch (e) { }
++      B._emit(); if (!B.db) return Promise.resolve(false);
++      var x = {}; x[id] = GT.m[id];
++      try { return B.db.doc(GT.doc).set(x, { merge: true }).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
++    },
++    gtChosen: function (id) { var o = GT.m[id]; return !!(o && (o.g === 'm' || o.g === 'f')); },
+     mn: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.mn); },
+     nl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.nl); },   // 🧑 người lớn học tiếng Anh: Đấu trường riêng   // 🌷 bé mầm non (Sam): học ở mamnon.html
+@@ -283,4 +329,7 @@
+       } catch (e) { }
+     });
++    try { db.doc(GT.doc).onSnapshot(function (snap) { var d = snap && snap.exists ? (snap.data() || {}) : {}, ch = false;
++      Object.keys(d).forEach(function (k) { var v = d[k]; if (v && (v.g === 'm' || v.g === 'f') && (!GT.m[k] || GT.m[k].g !== v.g)) { GT.m[k] = v; ch = true; } });
++      if (ch) { try { localStorage.setItem(GT.key, JSON.stringify(GT.m)); } catch (e) { } B._emit(); } }); } catch (e) { }   /* 🚻 Nam/Nữ của từng người */
+     try { db.doc('sync/vocab_pin').onSnapshot(function (snap) { if (snap && snap.exists) { try { var v = JSON.parse((snap.data() || {}).v); if (v) { PIN = String(v); B.pinSet = true; } } catch (e) { } } }); } catch (e) { }
+     B._flush(); B._flushLog();
+@@ -420,5 +469,18 @@
+     '.np.g.f8{--npI:url(img/np/khung8g.webp)}.np.g.f11{--npI:url(img/np/khung11g.webp)}' +
+     '.np.npi.S.g.f8{padding-top:1.28em;padding-bottom:0.72em}.np.npi.M.g.f8,.np.npi.L.g.f8{padding-top:2.07em;padding-bottom:1.17em}.whoBtn .np.npi.L.g.f8{padding-top:2.45em;padding-bottom:1.37em}' +
+-    '.np.npi.S.g.f11{padding-top:1.17em;padding-bottom:0.53em}.np.npi.M.g.f11{padding-top:2.02em;padding-bottom:0.92em}.np.npi.L.g.f11{padding-top:1.94em;padding-bottom:0.88em}.whoBtn .np.npi.L.g.f11{padding-top:2.30em;padding-bottom:1.04em}';
++    '.np.npi.S.g.f11{padding-top:1.17em;padding-bottom:0.53em}.np.npi.M.g.f11{padding-top:2.02em;padding-bottom:0.92em}.np.npi.L.g.f11{padding-top:1.94em;padding-bottom:0.88em}.whoBtn .np.npi.L.g.f11{padding-top:2.30em;padding-bottom:1.04em}' +
++    /* 🚻 khung 1–6 người lớn (13/12/2026): nam xanh đen ánh bạc, nữ hồng ngọc sâm panh; khung 7–12 dùng ảnh của bé cùng giới */
++    '.np.na.f2{border-color:#94A3B8}.np.na.f2 .npN>b{color:#334155}' +
++    '.np.na.f3{background:linear-gradient(#fff,#F1F5F9) padding-box,linear-gradient(135deg,#E2E8F0,#475569,#F8FAFC,#1E293B) border-box}' +
++    '.np.na.f4{background:linear-gradient(#F8FAFC,#fff) padding-box,linear-gradient(90deg,#1E3A8A,#CBD5E1,#334155,#E2E8F0,#1E3A8A) border-box;background-size:100% 100%,300% 100%;color:#1E293B}.np.na.f4 .npN>b{color:#1E3A8A}' +
++    '.np.na.f5{border-color:#CBD5E1;background:linear-gradient(135deg,#475569,#E2E8F0 45%,#475569);color:#0F172A;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 4px 14px -4px rgba(30,41,59,.8)}.np.na.f5 .npN>b{color:#F8FAFC;text-shadow:0 1px 0 #0F172A,0 0 2px #0F172A}' +
++    '.np.na.f6{background:linear-gradient(135deg,#0F172A,#1E293B) padding-box,linear-gradient(135deg,#94A3B8,#F8FAFC,#38BDF8,#CBD5E1,#94A3B8) border-box;background-size:100% 100%,300% 300%;color:#E2E8F0}.np.na.f6 .npN>b,.np.na.f6 small{color:#E0F2FE}.np.na.f6::before,.np.na.f6::after{color:#7DD3FC}' +
++    '.np.g.nf.f2{background:linear-gradient(#FFF7F5,#FFF1F2) padding-box,linear-gradient(135deg,#FDA4AF,#FFE4E6,#E11D48,#FECDD3) border-box}.np.g.nf.f2 .npN>b{color:#9F1239}' +
++    '.np.g.nf.f3{background:linear-gradient(#fff,#FFF7ED) padding-box,linear-gradient(135deg,#FFF7ED,#E7C6A5,#FFFFFF,#D6A77A) border-box}.np.g.nf.f3 .npN>b{color:#9A3412}' +
++    '.np.g.nf.f4{background:linear-gradient(#FFF7F5,#fff) padding-box,linear-gradient(90deg,#9F1239,#FBCFE8,#B76E79,#FDE68A,#9F1239) border-box;background-size:100% 100%,300% 100%}.np.g.nf.f4::before{content:"🌹"}.np.g.nf.f4 .npN>b{color:#9F1239}' +
++    '.np.g.nf.f5{border-color:#FDE68A;background:linear-gradient(135deg,#B76E79,#FDE68A 45%,#B76E79);color:#4C0519;box-shadow:0 0 0 2px #fff,0 0 0 4px #B76E79,0 6px 16px -4px rgba(159,18,57,.7)}.np.g.nf.f5 .npN>b{color:#FFF7ED;text-shadow:0 1px 0 #881337,0 0 2px #881337}' +
++    '.np.g.nf.f6{background:linear-gradient(135deg,#FFF1F2,#FDF2F8) padding-box,linear-gradient(135deg,#B76E79,#FDE68A,#F9A8D4,#E7C6A5,#B76E79) border-box;background-size:100% 100%,300% 300%;color:#881337}.np.g.nf.f6 .npN>b{color:#BE185D}' +
++    '@supports ((-webkit-background-clip:text) or (background-clip:text)){.np.na.f3 .npN>b{background-image:linear-gradient(135deg,#1E293B,#64748B 40%,#1E293B 62%,#334155)}.np.na.f4 .npN>b{background-image:linear-gradient(90deg,#1E3A8A,#475569,#1E3A8A,#334155,#1E3A8A)}.np.na.f5 .npN>b{background-image:linear-gradient(90deg,#F8FAFC,#CBD5E1,#FFFFFF,#CBD5E1,#F8FAFC)}.np.na.f6 .npN>b{background-image:linear-gradient(90deg,#E2E8F0,#7DD3FC,#F8FAFC,#BAE6FD,#E2E8F0)}' +
++    '.np.g.nf.f2 .npN>b{background-image:linear-gradient(90deg,#9F1239,#E11D48,#9F1239)}.np.g.nf.f3 .npN>b{background-image:linear-gradient(90deg,#7C2D12,#C2410C,#FDBA74,#9A3412,#7C2D12)}.np.g.nf.f4 .npN>b{background-image:linear-gradient(90deg,#9F1239,#B76E79,#9F1239,#BE185D,#9F1239)}.np.g.nf.f5 .npN>b{background-image:linear-gradient(90deg,#FFF7ED,#FDE68A,#FFFFFF,#FECDD3,#FFF7ED)}.np.g.nf.f6 .npN>b{background-image:linear-gradient(90deg,#9F1239,#B45309,#BE185D,#9F1239)}}';
+   var NPS = 0, NPT = 0;
+   function npScroll() { var h = document.documentElement; if (!NPS) { NPS = 1; h.classList.add('npscr'); } clearTimeout(NPT); NPT = setTimeout(function () { NPS = 0; h.classList.remove('npscr'); }, 200); }
+@@ -450,5 +512,7 @@
+     npCss(); opt = opt || {};
+     var k = B.kid(kid), name = k ? k.name : '', t = data || B.title(kid), sh = t && t.show || {};
+-    var f = typeof sh.f === 'string' && /^x[a-z0-9]{1,4}$/.test(sh.f) ? sh.f : (+sh.f || 1), te = sh.e || '', tn = sh.n || '', bd = '';   /* 11/12/2026 bố mẹ yêu cầu: không hiện 3 huy hiệu nhỏ sau tên nữa, khung tên đã thể hiện thành tích */
++    var f = typeof sh.f === 'string' && /^x[a-z0-9]{1,4}$/.test(sh.f) ? sh.f : (+sh.f || 1), te = sh.e || '', tn = sh.n || '', bd = '';
++    /* 🚻 tên danh hiệu đã lưu theo bộ cũ → đổi sang bộ Nam/Nữ hiện tại ngay (không phải chờ mở Tiếng Anh) */
++    var ts = k ? B.tset(kid) : 'b'; if (tn && TNREV[tn]) { var tx = B.tname(ts, TNREV[tn]); if (tx) { te = te ? tx[0] : te; tn = tx[1]; } }   /* 11/12/2026 bố mẹ yêu cầu: không hiện 3 huy hiệu nhỏ sau tên nữa, khung tên đã thể hiện thành tích */
+     /* sang tuần mới mà không còn hạng 1 thì tự bỏ viền Quán Quân, về khung cấp cao nhất của bé; giành lại hạng 1 thì viền tự quay lại (nếu bé vẫn đang chọn) */
+     if (t && t.rank) { var qq = (f === 'xqq' || (t && t.sel && t.sel.f === 'xqq')) ? B.weekChamp(kid) : null; if (f === 'xqq' && qq === false) f = Math.max(1, Math.min(12, +t.rank || 1)); else if (f !== 'xqq' && qq === true) f = 'xqq'; }
+@@ -457,5 +521,5 @@
+     var aw5 = false; if (typeof f === 'number' && f < 11) try { aw5 = !!(window.THIDUA && THIDUA.awake && THIDUA.awake(kid) >= 5); } catch (x) { }
+     function e(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+-    return '<span class="np ' + (size || 'M') + ' f' + f + (k && k.girl ? ' g' : '') + (img && !aw5 ? ' npi' : '') + (aw5 ? ' aw5' : '') + '"' + (tn ? ' title="' + e(tn) + '"' : '') + '>' + (aw5 ? '<span class="npAw">✦</span>' : '') + (te ? '<span class="npT">' + te + '</span>' : (opt.av && k ? '<span class="npT">' + B.avOf(kid) + '</span>' : '')) +
++    return '<span class="np ' + (size || 'M') + ' f' + f + ({ g: ' g', na: ' na', nf: ' g nf' }[ts] || '') + (img && !aw5 ? ' npi' : '') + (aw5 ? ' aw5' : '') + '"' + (tn ? ' title="' + e(tn) + '"' : '') + '>' + (aw5 ? '<span class="npAw">✦</span>' : '') + (te ? '<span class="npT">' + te + '</span>' : (opt.av && k ? '<span class="npT">' + B.avOf(kid) + '</span>' : '')) +
+       '<span class="npN">' + (tn && size !== 'S' ? '<small>' + e(tn) + '</small>' : '') + '<b>' + e(name) + '</b></span>' + (bd && !opt.noBadges ? '<span class="npB">' + bd + '</span>' : '') + '</span>';
+   };
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index a032003..c4cdd91 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 13/12 | 0153 | 🚻 **Nam hay nữ chung** (anh chọn phương án A): Góc bố mẹ › Cài đặt › Các con có nút Nam/Nữ cho từng người (cả người lớn), mọi máy theo. Bốn bộ danh hiệu, khung tên, viền: bé trai, bé gái, nam người lớn, nữ người lớn (2 bộ người lớn mới, tên chững chạc, khung 1–6 màu riêng). Hình thú nữ mới cho rồng, phượng hoàng, khủng long (cấp 8, 9, ★5; Gemini vẽ, anh duyệt). Điểm, điều kiện, sức mạnh giữ nguyên. |
+ | 12/12 | 0148 | Công cụ thử máy: mở thêm mọi màn học ở cỡ điện thoại Android nhỏ và trang chính trên máy tính (chuột), vì các con học cả iPad, iPhone, Android, Windows; không đổi app. |
+ | 12/12 | 0146 | Tài liệu: quy trình đẩy bản sửa ghi đúng cách hiện nay (git push, xác nhận bằng deployments); không đổi app. |
+diff --git a/index.html b/index.html
+index 617bf26..a782020 100644
+--- a/index.html
++++ b/index.html
+@@ -133,4 +133,8 @@ h2{font-size:19px;margin:24px 2px 10px}
+ /* ⚙️ trang Cài đặt 4 nhóm (11/12/2026) */
+ .sg{background:#fff;border:2px solid var(--line);border-radius:20px;margin-bottom:12px;box-shadow:0 3px 0 var(--line)}.sg[open]{border-color:#818CF8}.sg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:64px;touch-action:manipulation}.sg>summary::-webkit-details-marker{display:none}.sg>summary::after{content:'›';margin-left:auto;font-size:26px;color:#94A3B8;transition:transform .15s}.sg[open]>summary::after{transform:rotate(90deg)}.sg .si{font-size:30px}.sg summary b{display:block;font-size:19px}.sg summary small{display:block;color:var(--ink2);font-size:14px;line-height:1.4}.sgb{padding:0 14px 14px}.sgb h3{font-size:17px;margin:10px 4px 8px}.sgb .setList,.sgb .mkList,.sgb .vcBox,.sgb .bk{margin-bottom:10px}
++.gtNote{padding:12px 16px;background:#F0F9FF;color:#075985;font-size:15px;line-height:1.45}
++.gtSeg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}.gtSeg button{min-height:46px;min-width:84px;border:0;background:#fff;color:#64748B;font-weight:800;font-size:16px;padding:0 14px;touch-action:manipulation;cursor:pointer}
++.gtSeg button+button{border-left:2px solid var(--line)}.gtSeg button.on[data-g="m"]{background:#2563EB;color:#fff}.gtSeg button.on[data-g="f"]{background:#DB2777;color:#fff}.gtSeg.ask{border-color:#F59E0B;box-shadow:0 0 0 3px #FDE68A}
++.gtPv{flex-basis:100%;padding-left:2px;overflow:hidden}.gtSep{padding:8px 16px;font-weight:800;color:#0F766E;background:#F0FDFA;border-top:1px solid var(--line)}
+ .mkRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid var(--line)}.mkRow:first-child{border-top:0}
+ .mkRow .mkN{flex:1;min-width:150px;font-size:17px}.mkRow .mkN b{display:block}.mkRow .mkN small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px}
+@@ -281,9 +285,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=152"></script>
+-<script src="giongdoc.js?v=152"></script>
+-<script src="bank.js?v=152"></script>
+-<script src="thidua.js?v=152"></script>
+-<script src="monhoc.js?v=152"></script>
++<script src="claude-shim.js?v=153"></script>
++<script src="giongdoc.js?v=153"></script>
++<script src="bank.js?v=153"></script>
++<script src="thidua.js?v=153"></script>
++<script src="monhoc.js?v=153"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -346,5 +350,8 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+     <!-- 11/12/2026 bố mẹ chọn A: gom mọi cài đặt về một trang, 4 nhóm bấm mở; xem kết quả từng môn tách riêng; mỗi việc chỉ còn một chỗ -->
+     <div style="display:flex;align-items:center;gap:12px;margin:6px 0 14px"><button class="backBtn" id="pParMgBack" aria-label="Quay lại">⬅ Quay lại</button><h1 style="font-size:26px;margin:0">⚙️ Cài đặt</h1></div>
+-    <details class="sg" data-g="kid"><summary><span class="si">👫</span><span><b>Các con</b><small>Mật khẩu từng con · số từ mới mỗi ngày · số câu, mục tiêu mỗi ngày của từng lớp</small></span></summary><div class="sgb">
++    <details class="sg" data-g="kid"><summary><span class="si">👫</span><span><b>Các con</b><small>Nam hay nữ · mật khẩu từng con · số từ mới mỗi ngày · số câu, mục tiêu mỗi ngày của từng lớp</small></span></summary><div class="sgb">
++      <h3>🚻 Nam hay nữ</h3>
++      <div class="mkMsg" id="pParGtMsg"></div>
++      <div class="mkList" id="pParGt"></div>
+       <h3>🔐 Mật khẩu của các con</h3>
+       <div class="mkMsg" id="pParMkMsg"></div>
+@@ -825,5 +832,17 @@ document.addEventListener('keydown',function(e){var s=$('pKp');if(!s||s.classLis
+   if(/^\d$/.test(e.key))kpKey(e.key);else if(e.key==='Backspace')kpKey('b')});
+ /* Góc bố mẹ: xem và đặt lại mật khẩu từng bạn */
+-function renderMkAdm(){var box=$('pParMk');if(!box||MKED)return;mkSub();
++/* 🚻 NAM HAY NỮ (bố mẹ chọn phương án A 13/12/2026): một nút cho từng người; danh hiệu, khung tên, viền, tên và hình thú theo đó.
++   Luật và tên ở bank.js (BANK.gender / gtSet / tset / TN). Chỉ đổi phần nhìn, điểm và điều kiện giữ nguyên. */
++function renderGtAdm(){var box=$('pParGt');if(!box||!BANK.gender)return;var prev=null;
++  box.innerHTML='<div class="gtNote">Chọn để danh hiệu, khung tên, viền, tên và hình thú hợp với từng người. Thành tích, điểm, sức mạnh giữ nguyên; đổi qua lại không mất gì. Máy nào cũng tự đổi theo.</div>'+
++    BANK.KIDS.map(function(k){var g=BANK.gender(k.id),sep=k.nl&&!(prev&&prev.nl)?'<div class="gtSep">🧑 Người lớn'+(BANK.KIDS.some(function(x){return x.nl&&!BANK.gtChosen(x.id)})?' · mời anh chị chọn lần đầu':'')+'</div>':'';prev=k;
++      var ask=k.nl&&!BANK.gtChosen(k.id);
++      return sep+'<div class="mkRow" data-k="'+k.id+'"><span class="mkN"><b>'+esc(k.av||'')+' '+esc(k.name)+' <small style="display:inline">· '+esc(k.grade||'')+'</small></b><small>'+(ask?'Chưa chọn (đang dùng bộ chung)':g==='f'?'Bộ '+(k.nl?'nữ người lớn':'bé gái'):'Bộ '+(k.nl?'nam người lớn':'bé trai'))+'</small></span>'+
++        '<span class="gtSeg'+(ask?' ask':'')+'"><button data-g="m" class="'+(!ask&&g==='m'?'on':'')+'" aria-label="Nam">👦 Nam</button><button data-g="f" class="'+(!ask&&g==='f'?'on':'')+'" aria-label="Nữ">👧 Nữ</button></span>'+
++        '<span class="gtPv">'+BANK.nameplate(k.id,'M')+'</span></div>'}).join('');
++  box.querySelectorAll('button[data-g]').forEach(function(b){b.onclick=function(){var k=b.closest('.mkRow').dataset.k,g=b.dataset.g,nm=(kidById(k)||{}).name||k;
++    BANK.gtSet(k,g).then(function(ok){gtMsg(ok||!BANK.db?'Đã đặt '+nm+' là '+(g==='f'?'nữ':'nam')+'. Danh hiệu, khung và thú đã đổi theo.':'Đã đặt trên máy này, sẽ gửi lên khi có mạng.',!ok&&!!BANK.db)});renderGtAdm()}})}
++function gtMsg(t,bad){var m=$('pParGtMsg');if(!m)return;m.textContent=t;m.className='mkMsg'+(bad?' err':'');clearTimeout(gtMsg.t);gtMsg.t=setTimeout(function(){m.textContent=''},6000)}
++function renderMkAdm(){renderGtAdm();var box=$('pParMk');if(!box||MKED)return;mkSub();
+   box.innerHTML=BANK.KIDS.map(function(k){var r=mkOf(k.id),st=!r.doi?'Chưa đổi (mặc định). Lần vào tới con sẽ tự chọn mật khẩu mới':r.by==='bm'?'Bố mẹ đặt':'Con đã tự chọn';
+     return '<div class="mkRow" data-k="'+k.id+'"><span class="mkN"><b>'+esc(k.name)+' <small style="display:inline">· '+esc(k.grade||'')+'</small></b><small>'+st+'</small></span><span class="mkP">'+esc(r.p)+'</span>'+
+diff --git a/sw.js b/sw.js
+index 3379f39..91b8987 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v152';
++const V = 'hoc-tap-v153';
+ const IMG = 'hoc-tap-hinh-v4';   // 13/12/2026: xoá vệt nền xám quanh gà con phượng hoàng (phoenix1) → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=152', 'giongdoc.js?v=152', 'bank.js?v=152', 'thidua.js?v=152', 'monhoc.js?v=152', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=153', 'giongdoc.js?v=153', 'bank.js?v=153', 'thidua.js?v=153', 'monhoc.js?v=153', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 6e00be2..4a1116e 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -259,5 +259,5 @@
+   var GNAMES = { unicorn: ['Kỳ lân cầu vồng', 'Nữ hiệp kỳ lân', 'Nữ hoàng kỳ lân'], dragon: ['Rồng sấm sét', 'Nữ hiệp rồng', 'Long nữ'],
+     phoenix: ['Phượng hoàng rực lửa', 'Nữ hiệp phượng hoàng', 'Phượng hậu'], dino: ['Khủng long gầm vang', 'Nữ hiệp khủng long', 'Nữ hoàng khủng long'] };
+-  var GPIC = { unicorn: 1 }, GL = {};
++  var GPIC = { unicorn: 1, dragon: 1, phoenix: 1, dino: 1 }, GL = {};   // 13/12/2026: thêm hình nữ cho rồng, phượng hoàng, khủng long (Gemini, bố mẹ duyệt)
+   function isGirl(kid) { try { return !!(window.BANK && BANK.girl && BANK.girl(kid)); } catch (e) { return false; } }
+   /* danh sách giai đoạn của loài sp theo bé (bé gái có tên, ảnh riêng) */
+diff --git a/tuvung.html b/tuvung.html
+index 98660e4..2aa769f 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -2647,22 +2647,18 @@ const SPECIALS=[
+   {id:'sp_td',e:'🏰',n:'Người Giữ Thành Bất Bại',d:'Thắng Thủ thành mà lâu đài còn đủ 10 tim ở 10 cửa khác nhau',ok:(E,B,kd)=>tdPerfect(kd)>=10},
+   {id:'sp_ls',e:'🏯',n:'Sử Gia Huyền Thoại',d:'Đạt Xuất sắc (từ 95%) bài Đại khảo Hành trình 4.000 năm của Lịch sử Việt Nam',ok:(E,B,kd)=>{try{return !!(window.BANK&&BANK.has(kd.id,'ls|dk|f|2'))}catch(e){return false}}}];
+-/* 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): cùng cấp, cùng điểm, cùng điều kiện như các bạn; chỉ đổi tên, biểu tượng danh hiệu và tên khung, viền.
+-   Dữ liệu đã lưu vẫn dùng mã cũ (r1…r12, sp_…, x…), nên đổi qua lại không mất gì */
+-const GIRL={r:{1:['🌸','Nụ Hoa Học Tập'],2:['🦋','Cô Bé Thám Hiểm'],3:['🏹','Nữ Cung Thủ Chăm Chỉ'],4:['🌹','Nữ Hiệp Sĩ Tri Thức'],5:['🦢','Nữ Kiện Tướng'],6:['🧚','Tiên Nữ Ngôn Ngữ'],
+-    7:['👸','Công Chúa Học Đường'],8:['🌺','Nữ Tướng Tri Thức'],9:['🔮','Nữ Hiền Triết'],10:['🌙','Nguyệt Nữ Học Đường'],11:['💎','Nữ Hoàng Tri Thức'],12:['🌌','Nữ Thần Học Tập']},
+-  s:{sp_m500:['📚','Nữ Bác Học Từ Vựng'],sp_s30:['🌷','Đóa Hoa Không Tàn'],sp_p50x5:['🎯','Nữ Xạ Thủ Thần Sầu'],sp_lst5:['🐦','Đôi Tai Họa Mi'],sp_w12:['💎','Cô Gái Kỷ Luật Kim Cương'],
+-    sp_trip:['🗺️','Nữ Lữ Hành Vĩ Đại'],sp_all:['🌟','Nàng Toàn Năng'],sp_mt:['🧠','Nữ Thần Số Học'],sp_mv:['📜','Nàng Thông Thái'],sp_3:['🌟','Tam Tài Giai Nhân'],
+-    sp_aw5:['🦄','Nữ Chủ Nhân Thần Thú'],sp_td:['🏰','Nữ Tướng Giữ Thành'],sp_ls:['🏯','Nữ Sử Gia Huyền Thoại']},
+-  f:{2:'Hồng phấn',3:'Bạc ngọc trai',4:'Vàng hồng lấp lánh',5:'Nền hồng tỏa sáng',6:'Kim cương tím',7:'Vương miện cầu vồng',8:'Hoa Hồng Lửa',10:'Ánh Trăng Thiên Hà',11:'Thiên Nga Hoàng Kim',12:'Nữ Thần Ánh Sao'},
+-  x:{xqq:['👑','Nữ Hoàng Tuần'],xa2:['❄️','Pha Lê Tuyết'],xa3:['🔮','Hoa Tím Huyền Ảo'],xa4:['🌟','Hoa Hồng Hoàng Kim']}};
++/* 🚻 4 bộ danh hiệu, khung, viền (bố mẹ chọn phương án A 13/12/2026): b bé trai, g bé gái, na nam người lớn, nf nữ người lớn.
++   Tên nằm ở bank.js (BANK.TN, chọn bộ bằng BANK.tset theo thiết lập Nam/Nữ ở Góc bố mẹ). Cùng cấp, cùng điểm, cùng điều kiện;
++   dữ liệu đã lưu vẫn dùng mã cũ (r1…r12, sp_…, x…), nên đổi qua lại không mất gì. Người lớn không có Toán/Tiếng Việt nên bỏ 3 danh hiệu cần môn đó */
+ function isGirl(kd){try{return !!(kd&&window.BANK&&BANK.girl&&BANK.girl(kd.id))}catch(e){return false}}
+-const TSET={b:null,g:null};
++const TSET={};
+ /* bộ danh hiệu, khung, viền của bé: R (cấp), S (đặc biệt), F (tên khung), X (viền) */
+-function TT(kd){if(!TSET.b)TSET.b={R:RANKS,S:SPECIALS,F:FRAMES,X:XFRAMES};if(kd&&kd.nl&&!isGirl(kd)){if(!TSET.n)TSET.n=Object.assign({},TSET.b,{R:RANKS.map(x=>x.r===2?Object.assign({},x,{n:'Nhà Thám Hiểm Tri Thức'}):x),S:SPECIALS.filter(x=>!/^sp_(mt|mv|3)$/.test(x.id))});return TSET.n}   /* 🧑 người lớn: không có Toán/Tiếng Việt nên bỏ 3 danh hiệu cần môn đó */
+-  if(!isGirl(kd))return TSET.b;
+-  if(!TSET.g){const ov=(x,m)=>m?Object.assign({},x,{e:m[0],n:m[1]}):x;
+-    TSET.g={R:RANKS.map(x=>ov(x,GIRL.r[x.r])),S:SPECIALS.map(x=>ov(x,GIRL.s[x.id])),F:Object.assign({},FRAMES,GIRL.f),
+-      X:XFRAMES.map(x=>{const y=ov(x,GIRL.x[x.id]);return x.id==='xtt'?Object.assign({},y,{d:'Có danh hiệu “'+GIRL.s.sp_td[1]+'”'}):y})}}
+-  return TSET.g}
++function TT(kd){let s='b';try{s=kd&&window.BANK&&BANK.tset?BANK.tset(kd.id):(isGirl(kd)?'g':'b')}catch(e){}
++  if(!TSET.b)TSET.b={R:RANKS,S:SPECIALS,F:FRAMES,X:XFRAMES};
++  if(TSET[s])return TSET[s];
++  const tn=id=>window.BANK&&BANK.tname?BANK.tname(s,id):null,ov=(x,id)=>{const m=tn(id);return m?Object.assign({},x,{e:m[0],n:m[1]}):x};
++  const nl=s==='na'||s==='nf',fem=s==='g'||s==='nf',F=Object.assign({},FRAMES,(BANK.TNM[fem?'g':'b']||{}).f||{},(BANK.TNM[s]||{}).f||{});
++  TSET[s]={R:RANKS.map(x=>ov(x,'r'+x.r)),S:SPECIALS.filter(x=>!nl||!/^sp_(mt|mv|3)$/.test(x.id)).map(x=>ov(x,x.id)),F,
++    X:XFRAMES.map(x=>{const y=fem?ov(x,x.id):x;return x.id==='xtt'?Object.assign({},y,{d:'Có danh hiệu “'+(tn('sp_td')||['',''])[1]+'”'}):y})};
++  return TSET[s]}
+ function petAw(kd){try{return window.THIDUA&&THIDUA.awake?THIDUA.awake(kd.id):0}catch(e){return 0}}
+ function tdPerfect(kd){try{const r=(window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):{}).tdr||{};return Object.keys(r.pg||{}).length}catch(e){return 0}} // 11/12/2026: đếm số cửa khác nhau thắng trọn 10 tim
