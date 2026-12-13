@@ -1,0 +1,124 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 488a47e..d31ce80 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 13/12 | 0168 | 🔊 **Rà soát phát âm tiếng Anh** (anh yêu cầu): cho máy nghe tự động 6.591 từ của app. Cô Lessac đọc đúng ~89% (phần lệch chủ yếu từ ngắn gần âm, một phần do máy nghe), giữ. Thầy Ryan chỉ ~50% (nuốt âm cuối) → **thay bằng thầy Daniel** (giọng hfc_male, ~92%, tốt nhất trong 11 giọng thử); máy tự xoá bộ Ryan cũ. Từ vựng theo đúng giọng chọn ở nút Giọng đọc trang chủ. Soát mọi chỗ phát âm thanh: đều đi qua `giongdoc.js`. |
+ | 13/12 | 0167 | 🔊 Giọng tải về đọc rõ **âm đầu và âm cuối** của từ ngắn (anh nghe "score" giọng cô Lessac mất âm s; thầy Ryan hay nuốt âm cuối như "bus", "class"): thêm dấu chấm và một khoảng lặng ngắn ở đầu, cuối câu trước khi đọc. |
+ | 13/12 | 0166 | 🔊 Nút **Giọng đọc** gọn ở trên cùng bên phải trang chủ (anh yêu cầu): chọn tiếng Việt (giọng tải về / giọng của máy) và tiếng Anh (cô Lessac / thầy Ryan / giọng của máy), có Nghe thử và dòng báo tải giọng. Lưu trên máy; Từ vựng → Cài đặt dùng chung lựa chọn này. |
+diff --git a/giongdoc.js b/giongdoc.js
+index 58b489c..76f0fd8 100644
+--- a/giongdoc.js
++++ b/giongdoc.js
+@@ -11,6 +11,7 @@
+      đọc lần lượt từng câu, có canh giờ khi máy không báo "đọc xong"; gọi resume() vì Chrome có lúc kẹt ở trạng thái tạm dừng.
+    - iPad mới mở chưa có danh sách giọng: chờ tối đa 1,5 giây rồi mới chọn.
++   - Bản 0168: giọng nam tiếng Anh đổi từ Ryan sang hfc_male (enm2.onnx) sau khi máy nghe lại 6.591 từ (Ryan nuốt âm cuối, đúng ~50%).
+    - Bản 0165 (13/12/2026): GIỌNG TẢI VỀ MÁY (khối AI bên dưới). Bộ giọng AI (Piper, chạy ngay trong trình duyệt) nằm ở thư mục giong/:
+-     tiếng Việt (vi.onnx), tiếng Anh cô Lessac (enf.onnx, mặc định) và thầy Ryan (enm.onnx), cùng phần mềm đọc (onnxruntime-web, piper_phonemize).
++     tiếng Việt (vi.onnx), tiếng Anh cô Lessac (enf.onnx, mặc định) và thầy Daniel (enm2.onnx, giọng nam hfc_male; trước 0168 là Ryan), cùng phần mềm đọc (onnxruntime-web, piper_phonemize).
+      Vào trang là tải ngầm (4G hay wifi), cất trong IndexedDB, lần sau có ngay, không cần mạng. Khi bộ giọng đã sẵn thì ƯU TIÊN đọc bằng nó
+      (giống nhau trên mọi máy, iPad để im lặng vẫn kêu); chưa tải xong, máy cũ không chạy được, hoặc bé chọn "Giọng của máy" thì đọc như cũ.
+@@ -219,7 +220,7 @@
+     var B64 = !!G.b64, VER = G.ver || '1';
+     var F = { ort: G.ort || ['ort-wasm-simd-threaded.wasm'], phw: G.phw || ['piper_phonemize.wasm'], phd: G.phd || ['piper_phonemize.data'],
+-      vi: G.vi || ['vi.onnx'], enf: G.enf || ['enf.onnx'], enm: G.enm || ['enm.onnx'] };
++      vi: G.vi || ['vi.onnx'], enf: G.enf || ['enf.onnx'], enm: G.enm || ['enm2.onnx'] };
+     var SZ = G.sz || { 'ort-wasm-simd-threaded.wasm': 14848852, 'piper_phonemize.wasm': 635212, 'piper_phonemize.data': 18077249,
+-      'vi.onnx': 18579717, 'enf.onnx': 18579713, 'enm.onnx': 18579715 };
++      'vi.onnx': 18579717, 'enf.onnx': 18579713, 'enm2.onnx': 18579718 };
+     var ESP = { vi: 'vi', enf: 'en-us', enm: 'en-us' }, BASE_LS = { vi: 1.1, enf: 1, enm: 1 };
+     var HAVE = {}, SESS = {}, MK = {}, LIB = null, BIN = {}, dead = false, got = 0, tot = 0, busyDl = false, dlDone = false;
+@@ -255,6 +256,10 @@
+     function order() { var e = enKey(), o = ['ort', 'phw', 'phd', 'vi', e === 'enm' ? 'enm' : 'enf', e === 'enm' ? 'enf' : 'enm'], L = []; o.forEach(function (x) { F[x].forEach(function (n) { L.push(n); }); }); return L; }
+     function ready(key) { if (!key) return false; return F[key].every(function (n) { return HAVE[n]; }) && F.ort.concat(F.phw, F.phd).every(function (n) { return HAVE[n]; }); }
++    // 13/12 bản 0168: giọng nam cũ (Ryan, máy nghe chỉ đúng ~50% từ) thay bằng giọng nam mới (hfc_male, ~92%) → xoá bản cũ khỏi máy
++    var OLD = ['enm.onnx@1', 'enm.txt@1'];
++    function cleanOld() { db().then(function (d) { try { var st = d.transaction('f', 'readwrite').objectStore('f'); OLD.forEach(function (x) { if (!F.enm.some(function (n) { return k(n) === x; })) st.delete(x); }); } catch (e) { } }, function () { }); }
+     function download() {
+       if (!OK || dead || busyDl || dlDone) return;
++      cleanOld();
+       busyDl = true;
+       var L = order(); tot = 0; got = 0;
+diff --git a/index.html b/index.html
+index b5a8ead..f60af7b 100644
+--- a/index.html
++++ b/index.html
+@@ -312,9 +312,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=167"></script>
+-<script src="giongdoc.js?v=167"></script>
+-<script src="bank.js?v=167"></script>
+-<script src="thidua.js?v=167"></script>
+-<script src="monhoc.js?v=167"></script>
++<script src="claude-shim.js?v=168"></script>
++<script src="giongdoc.js?v=168"></script>
++<script src="bank.js?v=168"></script>
++<script src="thidua.js?v=168"></script>
++<script src="monhoc.js?v=168"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -664,5 +664,5 @@ function xuOf(id){var T=window.THIDUA;if(!T||!T.data())return '…';var tc=T.tcO
+ function showTotal(id){var v=BANK.vocabBal(id);return v==null&&BANK.state!=='off'&&BANK.state!=='err'?'…':BANK.total(id)}
+ /* ===== 🔊 GIỌNG ĐỌC Ở TRANG CHỦ (bản 0166, anh yêu cầu 13/12/2026) =====
+-   Nút gọn trên cùng bên phải màn "Ai đang học": chọn giọng tiếng Việt (tải về / của máy) và tiếng Anh (cô Lessac / thầy Ryan / của máy).
++   Nút gọn trên cùng bên phải màn "Ai đang học": chọn giọng tiếng Việt (tải về / của máy) và tiếng Anh (cô Lessac / thầy Daniel / của máy).
+    Lưu trên máy (giongdoc.js: giong_vi_v1, giong_en_v1); Từ vựng → Cài đặt đọc cùng lựa chọn này. */
+ (function(){
+@@ -680,5 +680,5 @@ function showTotal(id){var v=BANK.vocabBal(id);return v==null&&BANK.state!=='off
+     pop.innerHTML='<button type="button" class="gdX" aria-label="Đóng">×</button><h3>🔊 Giọng đọc</h3>'+
+       '<div class="gdL">Tiếng Việt</div><div class="gdOpts">'+b('vi','ai','Giọng tải về',vi!=='may')+b('vi','may','Giọng của máy',vi==='may')+'<button type="button" class="gdTry" data-t="vi">▶ Nghe thử</button></div>'+
+-      '<div class="gdL">Tiếng Anh</div><div class="gdOpts">'+b('en','enf','Cô Lessac',en==='enf')+b('en','enm','Thầy Ryan',en==='enm')+b('en','may','Giọng của máy',en==='may')+'<button type="button" class="gdTry" data-t="en">▶ Nghe thử</button></div>'+
++      '<div class="gdL">Tiếng Anh</div><div class="gdOpts">'+b('en','enf','Cô Lessac',en==='enf')+b('en','enm','Thầy Daniel',en==='enm')+b('en','may','Giọng của máy',en==='may')+'<button type="button" class="gdTry" data-t="en">▶ Nghe thử</button></div>'+
+       '<div class="gdSt">'+msg+'</div>';
+   }
+diff --git a/sw.js b/sw.js
+index 9a2b393..3988bb8 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v167';
++const V = 'hoc-tap-v168';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=167', 'giongdoc.js?v=167', 'bank.js?v=167', 'thidua.js?v=167', 'monhoc.js?v=167', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=168', 'giongdoc.js?v=168', 'bank.js?v=168', 'thidua.js?v=168', 'monhoc.js?v=168', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tuvung.html b/tuvung.html
+index 3ff5cd0..10f8b59 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -902,10 +902,12 @@ function loadVoices(){if(!synth)return;
+   const s=$('voicePick');s.innerHTML='';V.voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=`${v.name} (${v.lang})`;s.appendChild(o)});
+   if(V.voices.some(v=>v.name===V.voiceName))s.value=V.voiceName;renderVoiceSrc()}
+-function renderVoiceSrc(){const s=$('voiceSrc'),opts=[['auto','Cô Lessac (giọng tải về, khuyên dùng)'],['ryan','Thầy Ryan (giọng tải về)']];
++function renderVoiceSrc(){enDev();const s=$('voiceSrc'),opts=[['auto','Cô Lessac (giọng tải về, khuyên dùng)'],['ryan','Thầy Daniel (giọng tải về)']];
+   if(V.voices.length)opts.push(['browser','Giọng của máy']);if(V.tts)opts.push(['claude','Giọng Claude (qua mạng)']);
+   s.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.value=opts.some(o=>o[0]===V.src)?V.src:'auto';
+   $('voicePickWrap').classList.toggle('hide',!V.voices.length||s.value!=='browser');aiStat();$('rate').value=V.rate;$('rateVal').textContent=(+V.rate).toFixed(2)+'x'}
+ if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
+-// giọng tải về máy (giongdoc.js, bản 0165): cô Lessac mặc định, thầy Ryan, hoặc giọng của máy
++// giọng tải về máy (giongdoc.js, bản 0165): cô Lessac mặc định, thầy Daniel (giọng nam), hoặc giọng của máy
++// lựa chọn giọng tiếng Anh hiện tại (nút 🔊 Giọng đọc ở trang chủ có thể đổi bất cứ lúc nào): đọc trực tiếp từ giongdoc.js
++function enDev(){try{if(window.GIONG&&GIONG.ai){const k=GIONG.ai.enKey();V.src=k==='enm'?'ryan':k==='may'?'browser':(V.src==='claude'?'claude':'auto');return k==='may'}}catch(e){}return V.src==='browser'}
+ function aiPref(){try{if(window.GIONG&&GIONG.setEn)GIONG.setEn(V.src==='ryan'?'enm':V.src==='browser'?'may':'enf')}catch(e){}}
+ function aiStat(){const el=$('aiStat');if(!el)return;const st=window.GIONG&&GIONG.ai?GIONG.ai.status():null;
+@@ -919,5 +921,5 @@ function speak(text,o={}){
+   const useClaude=V.src==='claude'||(V.src==='auto'&&!V.voices.length);
+   // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): dùng giọng tiếng Anh đã chọn; máy không có giọng tiếng Anh thì đọc qua mạng
+-  if(window.GIONG&&(V.src!=='claude'||!V.tts)){const dv=V.src==='browser',v=dv&&V.voices.length?(V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0]):null;
++  if(window.GIONG&&(V.src!=='claude'||!V.tts)){const dv=enDev(),v=dv&&V.voices.length?(V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0]):null;
+     playing(btn,true);GIONG.say([[text,'en']],{ai:dv?false:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,rate)},onend:()=>playing(btn,false)});return}
+   if(!useClaude&&synth&&V.voices.length){try{synth.cancel();const u=new SpeechSynthesisUtterance(text);
+@@ -3305,5 +3307,5 @@ function nlPlayLines(L,idx,o={}){const my=++NLPLAY,vs=nlVoices(),rate=(o.slow?0.
+   const end=()=>{if(btn)btn.classList.remove('playing');if(o.onend)o.onend()};let k=0;
+   const next=()=>{if(my!==NLPLAY)return;if(k>=idx.length){end();return}const ln=L.l[idx[k++]],v=vs[nlSpkIdx(L,ln[0])]||null;
+-    if(window.GIONG)GIONG.say([[ln[1],'en']],{ai:(typeof V!=='undefined'&&V.src==='browser')?false:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,Math.min(1.4,rate))},onend:()=>{if(my===NLPLAY)setTimeout(next,idx.length>1?350:0)}});
++    if(window.GIONG)GIONG.say([[ln[1],'en']],{ai:enDev()?false:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,Math.min(1.4,rate))},onend:()=>{if(my===NLPLAY)setTimeout(next,idx.length>1?350:0)}});
+     else{speak(ln[1]);setTimeout(next,1500+ln[1].length*70)}};
+   next();return my}
