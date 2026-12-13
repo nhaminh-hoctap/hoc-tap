@@ -2083,7 +2083,7 @@ async function syncFlush(){
   else if(!SYNC.dirty.size)setSyncBadge('ok');
 }
 function applyCloudDocs(docs){ // docs: [{id, v}]
-  const byKey={},localDocs={},regain=new Set();let keptLocal=false;
+  const byKey={},localDocs={},regain=new Set(),bySplit=new Set();let keptLocal=false;
   docs.forEach(({id,v})=>{const dot=id.indexOf('.');const k=dot>0&&KID_IDS.includes(id.slice(dot+1))?id.slice(0,dot):id;const kid=k===id?null:id.slice(dot+1);
     let val;try{val=JSON.parse(v)}catch(e){return}
     const loc=(localDocs[k]=localDocs[k]||docsFor(k))[id];
@@ -2091,12 +2091,13 @@ function applyCloudDocs(docs){ // docs: [{id, v}]
     if(SYNC.dirty.has(k)&&modLoc)return; // máy này có thay đổi chưa gửi -> giữ bản trên máy
     if(LH_ON&&loc&&loc!==v&&lh[id]&&strHash(loc)!==lh[id]){SYNC.dirty.add(k);keptLocal=true;return} // thay đổi từ lần trước chưa gửi được
     SYNC.last[id]=v;SYNC.known.add(id);setLH(id,v);
-    if(kid){(byKey[k]=byKey[k]&&typeof byKey[k]==='object'?byKey[k]:{})[kid]=val}else byKey[k]=val});
+    if(kid){(byKey[k]=byKey[k]&&typeof byKey[k]==='object'?byKey[k]:{})[kid]=val;bySplit.add(k)}else byKey[k]=val});
   Object.entries(byKey).forEach(([k,val])=>{
     if(!SYNC_KEYS.includes(k))return;
     let cur=null;try{cur=JSON.parse(LS.getItem(k))}catch(e){}
     // dữ liệu tách theo bé: ghép từng bé, giữ phần của bé chưa có trên kho
-    if(KID_KEY_SET.has(k)&&cur&&typeof cur==='object'&&!Array.isArray(cur)&&val&&typeof val==='object'){
+    /* 13/12/2026 sửa (bài kiểm tra người lớn dừng giữa chừng): tài liệu của một bạn (vd. vocab_nl_v1.dinh) trước đây ghi đè cả khóa, xóa mất phần của bạn khác trên máy này (Chi đang làm bài thì mất bài) → mọi tài liệu tách theo bạn đều ghép từng bạn */
+    if((KID_KEY_SET.has(k)||bySplit.has(k))&&cur&&typeof cur==='object'&&!Array.isArray(cur)&&val&&typeof val==='object'){
       if(MERGE_KEYS.has(k)){const nv={};Object.keys(val).forEach(kid=>{nv[kid]=mergeKidVal(k,cur[kid],val[kid]);if(cur[kid]!=null&&canonJ(nv[kid])!==canonJ(val[kid]))regain.add(k)});val=nv}   // máy này có phần kho chưa có -> gộp và gửi bù lên
       val=Object.assign({},cur,val)}
     try{LS.setItem(k,JSON.stringify(val))}catch(e){}
@@ -3036,7 +3037,7 @@ function nlStage(kd,st){
   const out=[],v=nlShuf(V);let gi=0;for(let i=0;i<v.length;i++){out.push(v[i]);if(i%3===2&&gi<G.length)out.push(G[gi++])}while(gi<G.length)out.push(G[gi++]);
   st.uw=[...used];st.ug=[...ug];return out}
 function nlBegin(kd){nlSet(kd,o=>{const lv=o.lv||2;o.st={i:0,cur:NL_START[lv],g:Math.min(5,lv),tot:NL_TOTAL,q:[],a:[],uw:[],ug:[],at:Date.now()};o.st.q=nlStage(kd,o.st)})}
-function nlAnswer(kd,v){nlSet(kd,o=>{const st=o.st;st.a.push(v);st.i++;
+function nlAnswer(kd,v){nlSet(kd,o=>{const st=o.st;if(!st||!Array.isArray(st.a)||!Array.isArray(st.q))return;st.a.push(v);st.i++;
   if(st.i%NL_STAGE===0&&st.i<st.tot){
     const qs=st.q.slice(st.i-NL_STAGE,st.i),as=st.a.slice(st.i-NL_STAGE,st.i);let vc=0,vn=0,gc=0,gn=0;
     qs.forEach((q,j)=>{if(q.t==='v'){vn++;if(as[j]===1)vc++}else{gn++;if(as[j]===1)gc++}});
@@ -3046,6 +3047,8 @@ function nlAnswer(kd,v){nlSet(kd,o=>{const st=o.st;st.a.push(v);st.i++;
     if(st.i===40&&o.lv===1&&st.tot===NL_TOTAL){let c=0,n=0;st.q.slice(0,40).forEach((q,j)=>{if(q.t==='v'){n++;if(st.a[j]===1)c++}});if(n&&c/n<0.3)st.tot=NL_PART}
     if(st.i<st.tot)st.q=st.q.concat(nlStage(kd,st))}
   if(st.i>=st.tot)nlFinish(kd,o)})}
+/* ghi câu trả lời rồi vẽ câu sau; có lỗi bất ngờ thì vẫn vẽ lại màn (không để nút bị khóa, bài đứng im) */
+function nlStep(kd,v){try{nlAnswer(kd,v)}catch(e){console.error(e)}try{nlRender()}catch(e){console.error(e);toast('Có trục trặc nhỏ, bạn mở lại bài kiểm tra để làm tiếp nhé')}}
 function nlFinish(kd,o){
   const st=o.st,B={};let gOk={},gBad={},gl={};
   st.q.forEach((q,j)=>{const a=st.a[j];if(a===undefined)return;
@@ -3096,7 +3099,7 @@ function nlRender(){
   const st=o.st;
   if(st.i===NL_PART&&st.tot>NL_PART&&!st.p2){el.innerHTML=`<div class="nl-card nl-mid"><div class="nl-big">🎉</div><h2>Xong phần 1!</h2><p class="nl-sub">Bạn đã làm 100 câu. Nghỉ một chút rồi làm tiếp phần 2 nhé.</p><button class="nl-go" id="nlGo">▶ Làm phần 2</button><button class="nl-link" id="nlLater">Để lúc khác</button></div>`;
     $('nlGo').onclick=()=>{nlSet(kd,x=>x.st.p2=1);nlRender()};$('nlLater').onclick=()=>{if(window.PORTAL&&PORTAL.home)PORTAL.home()};return}
-  const q=st.q[st.i];if(!q){nlFinish(kd,o);return nlRender()}
+  const q=st.q[st.i];if(!q){nlSet(kd,x=>{if(x.st)nlFinish(kd,x)});return nlRender()}   /* sửa 13/12: trước đây kết quả không được lưu → vẽ lại mãi */
   const pct=Math.round(st.i/st.tot*100),part=st.tot>NL_PART?(st.i<NL_PART?'Phần 1/2':'Phần 2/2'):'';
   let body='';
   if(q.t==='v'){const w=kd.words[q.n-1];
@@ -3112,8 +3115,8 @@ function nlRender(){
   if(q.t==='v'){const w=kd.words[q.n-1];$('nlSay').onclick=()=>speak(w.main);setTimeout(()=>{try{speak(w.main)}catch(e){}},250)}
   el.querySelectorAll('.nl-a').forEach(b=>b.onclick=()=>{if(NLV.lock)return;NLV.lock=true;const v=+b.dataset.n,right=v===ok;
     b.classList.add(right?'ok':'bad');if(!right)el.querySelector(`.nl-a[data-n="${ok}"]`).classList.add('ok');
-    setTimeout(()=>{nlAnswer(kd,right?1:0);nlRender()},right?380:900)});
-  $('nlDk').onclick=()=>{if(NLV.lock)return;NLV.lock=true;el.querySelector(`.nl-a[data-n="${ok}"]`).classList.add('ok');setTimeout(()=>{nlAnswer(kd,-1);nlRender()},700)};
+    setTimeout(()=>{nlStep(kd,right?1:0)},right?380:900)});
+  $('nlDk').onclick=()=>{if(NLV.lock)return;NLV.lock=true;el.querySelector(`.nl-a[data-n="${ok}"]`).classList.add('ok');setTimeout(()=>{nlStep(kd,-1)},700)};
   $('nlPause').onclick=()=>{if(window.PORTAL&&PORTAL.home)PORTAL.home();else show('home')};
 }
 function nlResult(){
