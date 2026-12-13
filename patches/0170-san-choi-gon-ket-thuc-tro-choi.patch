@@ -1,0 +1,126 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index b6374c9..0fc8b8f 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 13/12 | 0170 | 💬 **Sân chơi chung gọn** (anh yêu cầu, nay đông bạn khung chat bị đẩy xuống): bỏ thẻ to có hình thú và lực chiến; bạn đang ở Sân chơi là chip nhỏ có hình + nút ⚔️ Đấu, bạn chưa vào gom thành một dòng chữ "😴 Chưa vào: …". 🏰✈️ **Bảng kết thúc Thủ thành và Phi đội vừa điện thoại** (anh thấy trên iPhone bảng bị kẹp trong bản đồ nhỏ, phải cuộn): bảng nổi giữa màn hình có nền mờ, nút "Cửa tiếp" to một hàng, Chơi lại + Bản đồ chung một hàng; đã thử iPhone, iPhone nhỏ, Android 360, iPad dọc/ngang, máy tính, iPhone xoay ngang. |
+ | 13/12 | 0169 | 👦 **Thêm hai bạn học cùng** (anh yêu cầu): **Zin** lớp 6 học như Thanh Nghị (Toán, Ngữ văn lớp 6, từ vựng lớp 6, ITMC lớp 6, Tính nhanh, Lịch sử) và **Soo** 5 tuổi học Vườn ươm như Sam (anh chọn). Cả hai chỉ có xu, tiến độ riêng (Zin: tien-do/lop6-zin, tinhnhanh-zin; Soo: mamnon-soo), quà và hệ số bạn mới như Su, Sam. Đấu trường tuần 10 bạn: hạng 9, 10 cũng +20 xu và rương Thường–Hiếm như hạng 6–8. Góc bố mẹ có mục Lớp 6 · Zin (chấm bài viết) và Toán ITMC · Zin. Thêm người lớn **Minh** 🐬 như Định, Chi, Nhung; hàng người lớn ở trang chủ tự chia đều 4 ô. |
+ | 13/12 | 0168 | 🔊 **Rà soát phát âm tiếng Anh** (anh yêu cầu): cho máy nghe tự động 6.591 từ của app. Cô Lessac đọc đúng ~89% (phần lệch chủ yếu từ ngắn gần âm, một phần do máy nghe), giữ. Thầy Ryan chỉ ~50% (nuốt âm cuối) → **thay bằng thầy Daniel** (giọng hfc_male, ~92%, tốt nhất trong 11 giọng thử); máy tự xoá bộ Ryan cũ. Từ vựng theo đúng giọng chọn ở nút Giọng đọc trang chủ. Soát mọi chỗ phát âm thanh: đều đi qua `giongdoc.js`. |
+diff --git a/index.html b/index.html
+index 0a36c5a..4f4f508 100644
+--- a/index.html
++++ b/index.html
+@@ -312,9 +312,9 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=169"></script>
+-<script src="giongdoc.js?v=169"></script>
+-<script src="bank.js?v=169"></script>
+-<script src="thidua.js?v=169"></script>
+-<script src="monhoc.js?v=169"></script>
++<script src="claude-shim.js?v=170"></script>
++<script src="giongdoc.js?v=170"></script>
++<script src="bank.js?v=170"></script>
++<script src="thidua.js?v=170"></script>
++<script src="monhoc.js?v=170"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/nuoithu.html b/nuoithu.html
+index 64cdadb..5190613 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -523,4 +523,15 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
+ #pdPlay.land .pd-tt{white-space:normal;text-align:center}
+ .pd-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,400px);max-height:calc(100% - 16px);overflow:auto;z-index:6;text-align:center}
++/* bảng kết thúc Thủ thành / Phi đội (13/12/2026, anh thấy trên iPhone bảng bị kẹp trong bản đồ nhỏ, phải cuộn): nổi giữa màn hình, nền mờ,
++   vừa mọi máy (tai thỏ, thanh dưới iPhone); nút "Cửa tiếp" to một hàng, Chơi lại + Bản đồ chung một hàng */
++.td-end,.pd-end{position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),440px);min-width:0;max-width:none;
++  max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
++  z-index:900;box-shadow:0 0 0 100vmax rgba(15,23,42,.5),0 8px 0 rgba(0,0,0,.15);padding:18px 16px 16px;text-align:center;font-size:19px;line-height:1.35;touch-action:manipulation}
++.td-end .row2,.pd-end .row2{display:flex!important;flex-wrap:wrap;gap:8px!important;margin-top:6px}
++.td-end .row2 .nt-btn,.pd-end .row2 .nt-btn{flex:1 1 40%;min-width:0;margin:0;min-height:54px;font-size:17px;padding:0 8px;touch-action:manipulation}
++.td-end .row2 .nt-btn[data-a=next],.pd-end .row2 .nt-btn[data-a=next]{flex-basis:100%;min-height:60px;font-size:21px}
++.td-end .td-xu,.pd-end .td-xu{margin:10px auto 8px}
++@media (max-height:720px),(max-width:400px){.td-end,.pd-end{font-size:17px;padding:14px 12px 12px}.td-end .td-bst i,.pd-end .td-bst i{font-size:44px}.td-end .td-xu,.pd-end .td-xu{font-size:19px;padding:6px 12px;margin:8px auto 6px}.td-end .row2 .nt-btn:not([data-a=next]),.pd-end .row2 .nt-btn:not([data-a=next]){font-size:15.5px;white-space:nowrap;padding:0 4px}.td-end>div[style*="font-size:56px"],.pd-end>div[style*="font-size:56px"]{font-size:44px!important}}
++@media (max-height:480px){.td-end .td-bst i,.pd-end .td-bst i{font-size:34px}.td-end .row2 .nt-btn,.pd-end .row2 .nt-btn{min-height:46px}.td-end .row2 .nt-btn[data-a=next],.pd-end .row2 .nt-btn[data-a=next]{flex-basis:30%;min-height:46px;font-size:18px}}
+ @media (max-width:440px){.pd-ch{font-size:15px;padding:4px 8px}.pd-sd .nt-btn{padding:4px 10px;font-size:15px}}
+ </style>
+diff --git a/sanchoi.html b/sanchoi.html
+index 1d671f2..6a4ed64 100644
+--- a/sanchoi.html
++++ b/sanchoi.html
+@@ -17,14 +17,16 @@
+ .sc-cnt.end{background:#FEF2F2;color:#B91C1C}
+ /* các bạn: ai đang ở Sân chơi */
+-.sc-frs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+-.sc-fr{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 8px;border-radius:18px;border:3px solid var(--fc);background:#fff;min-height:96px;color:var(--ink)}
+-.sc-fr .im{font-size:40px;line-height:1;height:46px;display:grid;place-items:center}
+-.sc-fr .nm{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+-.sc-fr .dot{position:absolute;top:6px;right:8px;width:14px;height:14px;border-radius:50%;background:#CBD5E1;border:2px solid #fff}
++/* danh sách bạn gọn (13/12/2026, anh yêu cầu: nhiều bạn thì khung chat không bị đẩy xuống): một hàng chip nhỏ, bạn đang ở đây lên trước */
++.sc-frs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
++.sc-fr{position:relative;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;border:2px solid var(--fc);background:#fff;min-height:40px;color:var(--ink);max-width:100%;touch-action:manipulation}
++.sc-fr .im{flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:22px;line-height:1;background:var(--fs)}
++.sc-fr .im img{width:32px!important;height:32px!important;object-fit:contain}
++.sc-fr .nm{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
++.sc-fr .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#CBD5E1}
+ .sc-fr.on .dot{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+ .sc-fr.me{background:var(--fs)}
+-.sc-fr .ch{margin-top:3px;font-weight:900;font-size:13px;border-radius:999px;padding:5px 9px;border:0;background:#DC2626;color:#fff;min-height:32px}
++.sc-off{flex:1 1 100%;font-size:14px;font-weight:800;color:var(--mut);line-height:1.4;padding:2px 4px}
++.sc-fr .ch{flex:none;font-weight:900;font-size:13px;border-radius:999px;padding:4px 10px;border:0;background:#DC2626;color:#fff;min-height:34px;margin-right:-6px;touch-action:manipulation}
+ .sc-fr .ch[disabled]{background:#CBD5E1}
+-.sc-fr small{font-size:12px;color:var(--mut);font-weight:700}
+ /* thẻ lọc */
+ .sc-tabs{display:flex;gap:8px;margin-bottom:8px}
+@@ -33,5 +35,5 @@
+ .sc-tabs button{position:relative}.sc-tabs .nb{display:none;position:absolute;top:-8px;right:-4px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#EF4444;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:26px;box-shadow:0 0 0 3px #fff}.sc-tabs .nb.on{display:block}
+ /* danh sách tin */
+-.sc-list{background:#F8FAFC;border:2px solid var(--line);border-radius:22px;padding:12px;min-height:300px;height:calc(100vh - 500px);height:calc(100dvh - 500px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px}
++.sc-list{background:#F8FAFC;border:2px solid var(--line);border-radius:22px;padding:12px;min-height:300px;height:calc(100vh - 400px);height:calc(100dvh - 400px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px}
+ .sc-empty{margin:auto;text-align:center;color:var(--mut);font-weight:700;font-size:17px}
+ .sc-day{align-self:center;font-size:13px;font-weight:800;color:var(--mut);background:#E2E8F0;border-radius:999px;padding:3px 12px}
+@@ -97,7 +99,7 @@
+ .sc-pm input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:2px solid var(--line);font:inherit;font-size:17px;padding:4px 12px}
+ .sc-pm button{min-height:48px;border-radius:14px;border:0;background:#4F46E5;color:#fff;font-weight:900;font-size:16px;padding:0 16px}
+-@media (max-width:700px){.sc-frs{grid-template-columns:repeat(3,1fr)}.sc-list{height:calc(100dvh - 600px)}}
++@media (max-width:700px){.sc-list{height:calc(100dvh - 420px)}}
+ @media (max-width:520px){.sc-tt{font-size:21px}.sc-cnt{font-size:14px;padding:6px 12px}.sc-m{max-width:94%}.sc-m .bb{font-size:17px}.sc-comp .go{min-width:70px;font-size:17px}.sc-comp .mic{width:52px}.sc-list{min-height:260px}}
+-@media (orientation:landscape) and (max-height:820px){.sc-frs{grid-template-columns:repeat(6,1fr)}.sc-fr{min-height:84px}.sc-fr .im{font-size:32px;height:38px}.sc-list{height:calc(100dvh - 470px)}}
++@media (orientation:landscape) and (max-height:820px){.sc-list{height:calc(100dvh - 400px)}}
+ </style>
+ </head>
+@@ -216,9 +218,13 @@ function online(id){var v=ON[id];if(!v||!v.t)return false;var now=Date.now();ret
+ function tcOf(id){return (T&&T.tcOf)?T.tcOf(id)||{}:{}}
+ function renderFrs(){var box=$('scFrs');if(!box)return;
+-  box.innerHTML=KIDSA().map(function(k){var me=k.id===KID,on=me||online(k.id),tc=tcOf(k.id),lc=+tc.lc||0;
+-    return '<div class="sc-fr'+(on?' on':'')+(me?' me':'')+'" style="--fc:'+k.color+';--fs:'+(k.soft||'#F8FAFC')+'" data-k="'+k.id+'"><span class="dot"></span><span class="im">'+picOf(k.id,'46px')+'</span><span class="nm">'+esc(k.name)+(me?' (con)':'')+'</span>'+
+-      (me?'<small>'+(lc?'🔥 '+lc:'')+'</small>':on?'<button class="ch" data-ch="'+k.id+'">⚔️ Thách đấu</button>':'<small>'+(lc?'🔥 '+lc:'chưa vào')+'</small>')+'</div>'}).join('');
++  /* gọn (13/12/2026): bạn đang ở Sân chơi (chấm xanh) là chip nhỏ có hình + nút ⚔️ Đấu; bạn chưa vào gom thành một dòng chữ nhỏ */
++  var L=KIDSA().map(function(k){var me=k.id===KID;return {k:k,me:me,on:me||online(k.id)}});
++  var ON1=L.filter(function(o){return o.on}).sort(function(a,b){return b.me-a.me}),OFF=L.filter(function(o){return !o.on});
++  box.innerHTML=ON1.map(function(o){var k=o.k;
++    return '<div class="sc-fr on'+(o.me?' me':'')+'" style="--fc:'+k.color+';--fs:'+(k.soft||'#F8FAFC')+'" data-k="'+k.id+'"><span class="im">'+picOf(k.id,'32px')+'</span><span class="nm">'+esc(k.name)+'</span><span class="dot"></span>'+
++      (!o.me?'<button class="ch" data-ch="'+k.id+'" aria-label="Thách đấu '+esc(k.name)+'">⚔️ Đấu</button>':'')+'</div>'}).join('')+
++    (OFF.length?'<div class="sc-off" id="scOff">😴 Chưa vào: '+OFF.map(function(o){return esc(o.k.name)}).join(' · ')+'</div>':'');
+   box.querySelectorAll('[data-ch]').forEach(function(b){b.onclick=function(e){e.stopPropagation();askChallenge(b.dataset.ch)}});
+-  box.querySelectorAll('.sc-fr:not(.on)').forEach(function(d){d.onclick=function(){toast('🙂 '+nm(d.dataset.k)+' chưa vào Sân chơi. Chấm xanh là bạn đang ở đây.')}})}
++  var off=$('scOff');if(off)off.onclick=function(){toast('🙂 Chấm xanh là bạn đang ở Sân chơi. Bạn vào là con thách đấu được ngay!')}}
+ function sayIt(x){if(window.GIONG){GIONG.say(String(x).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''),{lang:'vi',rate:.95});return}/* giọng đọc chung (giongdoc.js) */try{var v=(speechSynthesis.getVoices()||[]).filter(function(z){return /^vi(-|_|$)/i.test(z.lang)})[0];if(!v)return;/* không có giọng tiếng Việt thì thôi, tránh đọc bằng giọng tiếng Anh */var u=new SpeechSynthesisUtterance(String(x).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''));u.voice=v;u.lang=v.lang;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ function msgHtml(m,par){var k=kid(m.k),t=new Date(m.t),tools=par?'<span class="sc-tools"><button data-hide="'+esc(m.id)+'">'+(m.an?'Hiện':'Ẩn')+'</button><button data-del="'+esc(m.id)+'">Xóa</button></span>':'';
+diff --git a/sw.js b/sw.js
+index be2e6e4..0ebc2f5 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v169';
++const V = 'hoc-tap-v170';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=169', 'giongdoc.js?v=169', 'bank.js?v=169', 'thidua.js?v=169', 'monhoc.js?v=169', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=170', 'giongdoc.js?v=170', 'bank.js?v=170', 'thidua.js?v=170', 'monhoc.js?v=170', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
