@@ -298,12 +298,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=187"></script>
-<script src="giongdoc.js?v=187"></script>
-<script src="bank.js?v=187"></script>
-<script src="thidua.js?v=187"></script>
-<script src="monhoc.js?v=187"></script>
-<script src="chat.js?v=187"></script>
+<script src="claude-shim.js?v=188"></script>
+<script src="giongdoc.js?v=188"></script>
+<script src="bank.js?v=188"></script>
+<script src="thidua.js?v=188"></script>
+<script src="monhoc.js?v=188"></script>
+<script src="chat.js?v=188"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -707,23 +707,26 @@ function whoSet(ids){try{var all=BANK.KIDS.map(function(k){return k.id});if(!ids
 function whoBgOf(id){var T=window.THIDUA,tc=T&&T.tcOf?T.tcOf(id):null,b=tc&&tc.deco&&tc.deco.bg;return b&&typeof KBG==='object'&&KBG[b]?b:''}
 function whoBgAttr(id){var b=whoBgOf(id);return b?' data-bg="'+b+'"':''}
 function whoBgLoad(){document.querySelectorAll('#pWhoGrid .whoBtn[data-bg]').forEach(function(b){b.style.setProperty('--im','url(img/thu/nho/bg_'+b.dataset.bg+'.webp)');b.classList.add('kbA')})}
-function renderWho(){
+var WHO_H='';function renderWho(){
   var AK=BANK.activeKids().filter(function(k){return whoShown(k.id)}),hid=BANK.KIDS.filter(function(k){return !whoShown(k.id)}).length;
-  $('pWhoGrid').innerHTML=AK.map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
+  var wh0=AK.map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
     var fam=BANK.fam(k.id),nl=!!k.nl,sep=nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!(AKs[i+1]||{}).nl?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung, Minh ở nhóm riêng; 13/12 gom 3 ô một hàng */
-    return sep+'<button class="whoBtn '+k.id+(nl?' nlK':'')+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+');--c2:'+k.color+'"'+whoBgAttr(k.id)+'><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'+end}).join('');
-  if(hid)$('pWhoGrid').insertAdjacentHTML('beforeend','<div class="whoHid">👀 Máy này đang ẩn '+hid+' bạn · <button type="button" id="pWhoHid">⚙️ Hiện lại</button></div>');
-  $('pWhoGrid').insertAdjacentHTML('beforeend',restBoxHtml());
-  $('pWhoGrid').insertAdjacentHTML('beforeend','<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>');
+    return sep+'<button class="whoBtn '+k.id+(nl?' nlK':'')+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+');--c2:'+k.color+'"'+whoBgAttr(k.id)+'><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'+end}).join('')+
+    (hid?'<div class="whoHid">👀 Máy này đang ẩn '+hid+' bạn · <button type="button" id="pWhoHid">⚙️ Hiện lại</button></div>':'')+restBoxHtml()+
+    '<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>';
+  /* 14/12/2026 (anh báo khung tên 2 bé lúc có lúc mất trên iPhone): mỗi lần máy khác ghi dữ liệu, trang chủ dựng lại toàn bộ ô → ảnh khung, ảnh phông phải vẽ lại từ đầu, chớp mất.
+     Nay nội dung không đổi thì giữ nguyên các ô đang hiện, chỉ cập nhật bảng thi đua. */
+  var g0=$('pWhoGrid'),same=g0.firstChild&&wh0===WHO_H;
+  if(!same){WHO_H=wh0;g0.innerHTML=wh0;
   $('pWhoGrid').querySelectorAll('.whoBtn').forEach(function(b){b.onclick=function(){openKid(b.dataset.k)}});
   $('pParBtn').onclick=openPin;whoFit();if(document.readyState==='complete')whoBgLoad();else window.addEventListener('load',whoBgLoad,{once:true});
   var wh=$('pWhoHid');if(wh)wh.onclick=function(e){e.stopPropagation();var b=$('gdBtn');if(b){window.scrollTo(0,0);b.click()}};
-  var rb=$('pRest'),wr=document.querySelector('#pWho .whoRest');if(wr)wr.style.display=rb?'':'none';if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}
+  var rb=$('pRest'),wr=document.querySelector('#pWho .whoRest');if(wr)wr.style.display=rb?'':'none';if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}}else whoFit();
   var T=window.THIDUA;if(T){if(T.data())$('pLeagueW').innerHTML=T.leagueHtml(null,false,'mini')+(BANK.activeKids().some(function(k){return k.nl})?T.leagueHtml('#nl',false,'mini'):'');T.load()}
 }
 /* 🟰 khung tên trong thẻ trang chủ: đo cỡ thật rồi co lại cho vừa ô (không bóp chữ xuống dòng), mọi thẻ cao bằng nhau (13/12/2026) */
-function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;n.style.transform='';
-  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2;n.style.transform='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'')})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
+function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;
+  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2,tf='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'');if(n._tf!==tf){n._tf=tf;n.style.transform=tf}})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
 (function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(whoFit,120)});try{document.fonts&&document.fonts.ready.then(whoFit)}catch(e){}})();
 /* 😴 CÁC BẠN ĐANG NGHỈ NGƠI (bố mẹ chọn phương án A 12/12/2026; luật ở bank.js REST, tính ở thidua.js restCalc).
    Màn chính: một dòng nhỏ, bấm mở danh sách; bé bấm "Con học lại!" → nhập mật khẩu như thường → hiện lại trên màn chính, Đấu trường, Sân chơi. */
