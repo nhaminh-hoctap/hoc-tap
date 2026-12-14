@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 14/12 | 0195 | 🏆 **Nhắc việc còn lấy được điểm cúp lên thẻ Nhiệm vụ hôm nay** (anh chọn phương án B): dải vàng "Cúp hôm nay x/15 · còn lấy" ngay dưới tiêu đề, trên nút Học tiếp, mỗi việc một nút bấm vào làm ngay; bỏ dòng nhắc trong ô Đấu trường tuần. Mọi bé; nút 🔊 đọc cả việc còn lấy được điểm cúp (Sam, Soo tự đọc khi vào trang). Không đổi điểm. |
 | 14/12 | 0194 | 🔁 **Bài Ôn tập của Sam và Soo có xu** (anh chốt): qua bài Ôn tập +5 xu (mỗi ngày một lần), hiện ở Vườn ươm, Quà hôm nay và thú nhắc việc. |
 | 14/12 | 0193 | 🌷 **Sam và Soo đạt 15 cúp/ngày quá dễ** (anh chọn cách A): từ 15/12 điểm ngày = 4 trạm 8 (Tiếng Anh 3, Số + Chữ 3, Khám phá 2) · bài mới **🔁 Ôn tập của bé** (12 câu trộn số, chữ, tiếng Anh; mở sau 4 trạm, đúng 9 câu là qua, không xu) +2 · đúng ngay từ 90% +1 · rương +1 · truyện cổ tích thứ nhất +2, thứ hai +1. Truyện cổ tích: phải nghe hết truyện mới trả lời (nút đếm ngược), đúng từ 4/5 câu mới qua (có xu, điểm); nghe lại truyện cũ chỉ để ôn. Ngày trước 15/12 giữ cách tính cũ. |
 | 14/12 | 0192 | 🏆 **Sửa kết quả đấu trường tuần 7/12–13/12** (anh chọn): tuần bị chốt hai lần, lần sau (máy khác, 4 giờ 27 sáng) ghi đè và tính thiếu 7 điểm của Mun. Bảng tuần sửa Mun 91 điểm, hạng 1 (xu hạng, rương hạng, khung Quán Quân Tuần đi theo); cúp +30 sao vẫn của Thanh Nghị (chỉ so hai con trong nhà). Tặng Mun 1 rương Sử thi–Huyền thoại bù. Từ nay máy chốt tuần hỏi lại máy chủ trước khi ghi, đã có kết quả thì không ghi đè. |

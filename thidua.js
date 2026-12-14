@@ -574,6 +574,7 @@
     '.ms-it:active{transform:translateY(2px);box-shadow:0 1px 0 #E2E8F0}.ms-ck{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid #CBD5E1;display:grid;place-items:center;font-weight:900;color:#fff;font-size:16px}' +
     '.ms-it.ok{background:#F0FDF4;border-color:#86EFAC;box-shadow:0 3px 0 #86EFAC}.ms-it.ok .ms-ck{background:#22C55E;border-color:#22C55E}.ms-it.ok .ms-t{color:#166534}' +
     '.ms-ic{font-size:26px;flex:none}.ms-t{flex:1;font-size:17px;font-weight:700;line-height:1.25}.ms-t small{display:block;font-weight:600;font-size:13.5px;color:#64748B}.ms-n{font-weight:800;font-size:16px;color:#475569;flex:none}' +
+    '.ms-cup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:2px solid #FCD34D;border-radius:16px;padding:8px 10px}.ms-cupt{font-weight:800;color:#92400E;font-size:16px}.ms2 .ms-cup .ms-cupb{display:inline-flex;align-items:center;gap:4px;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:#7C2D12;background:#fff;border:1.5px solid #FDBA74;border-radius:12px;padding:4px 10px;cursor:pointer;touch-action:manipulation;text-align:left;box-shadow:none;width:auto}.ms-cupb b{color:#EA580C}.ms-cup.ok{color:#166534;background:#ECFDF5;border-color:#86EFAC;font-weight:700;font-size:15px}' +
     '.ms-it.bonus{grid-column:1/-1;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#FCD34D;box-shadow:0 3px 0 #FCD34D}.ms-it.lock{opacity:.75}.ms2 .ms-go{display:flex;width:100%;margin-top:14px;min-height:76px;padding:12px 18px;gap:14px;border:0;border-radius:20px;background:var(--kid,#EA580C);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}.ms2 .ms-go:active{box-shadow:0 2px 0 rgba(0,0,0,.18)}.ms-gi{font-size:34px;flex:none}.ms-gt{flex:1;font-size:21px;font-weight:800;line-height:1.25;text-align:left}.ms-gt small{display:block;font-size:14.5px;font-weight:600;opacity:.92;margin-top:2px}.ms-ga{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:20px}.ms-path{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}.ms2 .ms-st{flex:1 1 0;min-width:84px;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;padding:8px 4px;border:0;box-shadow:none;background:none;text-align:center}.ms2 .ms-st:active{transform:none;box-shadow:none}.ms-dot{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:#F1F5F9;border:3px solid #E2E8F0;font-weight:900;color:#fff}.ms-lb{font-size:13.5px;font-weight:700;color:#475569;line-height:1.2}.ms-lb i{font-style:normal;color:#94A3B8;display:block}.ms2 .ms-st.ok{background:none}.ms2 .ms-st.ok .ms-dot{background:#22C55E;border-color:#22C55E}.ms2 .ms-st.ok .ms-lb{color:#166534}.ms2 .ms-st.now .ms-dot{background:#fff;border-color:var(--kid,#EA580C);box-shadow:0 0 0 5px rgba(0,0,0,.06)}.ms2 .ms-st.now .ms-lb{color:#0F172A}.ms2 .ms-st.lock .ms-dot{opacity:.65;font-size:20px}.ms2 .ms-st.lock{opacity:1}.ms-it.lock .ms-ck{border:0;font-size:18px}' +
     '.al h3{margin-bottom:10px}.al-it{display:flex;gap:8px;align-items:flex-start;font-size:15.5px;line-height:1.5;padding:8px 12px;border-radius:12px;margin-top:6px}.al-it.warn{background:#FEF2F2;color:#7F1D1D}.al-it.info{background:#EFF6FF;color:#1E3A8A}.al-it.good{background:#F0FDF4;color:#14532D}' +
     '.td-box p .pm-row{display:flex;gap:12px;align-items:center;text-align:left;background:#FFFBEB;border-radius:14px;padding:8px 12px}.pm-ic{font-size:34px;flex:none}.td-box p small{font-size:14px;color:#475569}' +
@@ -625,7 +626,7 @@
   /* 💡 nhắc bé việc còn làm được hôm nay để kiếm thêm điểm Đấu trường (bố mẹ dặn 13/12/2026) */
   function cupLeft(kid, k) {
     var p = dayPts(kid, k || today()), M = isMN(kid) ? mnLbl(k) : TODAY_LBL, out = [];
-    Object.keys(M).forEach(function (key) { var L = M[key], miss = L[2] - (p[key] || 0); if (miss > 0) out.push({ ic: L[0], t: key === 'tc' && p.tc ? 'Nghe thêm 1 truyện cổ tích' : key === 'acc' && !isMN(kid) ? 'Làm đúng thật cẩn thận (từ 90%)' : L[1], n: miss }); });
+    Object.keys(M).forEach(function (key) { var L = M[key], miss = L[2] - (p[key] || 0); if (miss > 0) out.push({ k: key, ic: L[0], t: key === 'tc' && p.tc ? 'Nghe thêm 1 truyện cổ tích' : key === 'acc' && !isMN(kid) ? 'Làm đúng thật cẩn thận (từ 90%)' : L[1], n: miss }); });
     return out;
   }
   function cupTip(kid, k) {
@@ -745,7 +746,7 @@
       : !nx ? { ic: '🎁', t: 'Mở rương báu', s: fam ? 'Vào lấy sao nào!' : 'Vào lấy xu nào!', app: ch.app || 'tuvung', j: msJ(ch) }
       : { ic: nx.ic, t: 'Học tiếp: ' + nx.t, s: (nx.of > 1 ? 'Đã làm ' + nx.n + '/' + nx.of + '. ' : '') + (nx.sub || 'Bấm vào đây để học ngay'), app: nx.app, j: msJ(nx) };
     return '<div class="td-card ms ms2"><div class="ms-h"><div class="ms-ring" style="--p:' + pct + '"><b>' + done + '/' + main.length + '</b></div><div class="ms-ht"><h3>🎯 Nhiệm vụ hôm nay</h3><div class="ms-sub">' + sub + '</div></div>' +
-      '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>' +
+      '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>' + cupBand(kid, L) +
       '<button class="ms-it ms-go" type="button" data-app="' + go.app + '"' + (go.j || '') + '><span class="ms-gi">' + go.ic + '</span><span class="ms-gt">' + esc(go.t) + '<small>' + go.s + '</small></span><span class="ms-ga">▶</span></button>' +
       '<div class="ms-path">' + L.map(function (x) {
         var ok = x.n >= x.of, now = !ok && (nx ? x === nx : x.bonus && chOpen);
@@ -754,11 +755,30 @@
         return '<button class="ms-it ms-st' + (ok ? ' ok' : '') + (now ? ' now' : '') + (x.lock ? ' lock' : '') + '" type="button" data-app="' + x.app + '"' + msJ(x) + '><span class="ms-dot">' + (ok ? '✓' : x.lock ? '🔒' : x.ic) + '</span><span class="ms-lb">' + esc(lab) + (x.of > 1 && !ok ? ' <i>' + x.n + '/' + x.of + '</i>' : '') + '</span></button>';
       }).join('') + '</div></div>';
   }
+  /* 🏆 Dải "Cúp hôm nay" trong thẻ Nhiệm vụ (14/12/2026, bố mẹ chọn phương án B): chuyển lời nhắc việc còn lấy được điểm cúp
+     từ ô Đấu trường tuần lên trên nút Học tiếp; bấm việc nào nhảy vào việc đó (như bước tròn). Chỉ hiển thị, không đổi điểm. */
+  function cupGo(kid, key, L) {
+    var open = function (x) { return x && x.n < x.of && !x.lock; }, nb = L.filter(function (x) { return !x.bonus; }), f = function (fn) { return nb.filter(function (x) { return open(x) && fn(x); })[0]; };
+    var en = function (x) { return x.app === 'tuvung' || x.st === 'en'; }, oth = function (x) { return !en(x); };
+    var x = key === 'chest' ? L.filter(function (y) { return y.bonus; })[0]
+      : isMN(kid) ? (key === 'en' ? f(function (y) { return y.st === 'en'; }) : key === 'sub' ? f(function (y) { return y.st === 'so' || y.st === 'chu'; }) : key === 'more' ? f(function (y) { return y.st === 'kp'; }) : key === 'on' ? f(function (y) { return y.st === 'on'; }) : key === 'tc' ? f(function (y) { return y.app === 'truyen'; }) : null) || f(function () { return true; })
+      : key === 'en' ? f(en) || f(function () { return true; }) : key === 'sub' || key === 'more' ? f(oth) || nb.filter(oth)[0] || f(en) : f(function () { return true; }) || nb.filter(oth)[0];
+    return x || nb[0];
+  }
+  function cupBand(kid, L) {
+    var C = cupLeft(kid), got = dayPts(kid, today()).t;
+    if (!C.length) return '<div class="ms-cup ok">🎉 Hôm nay đã lấy đủ <b>15/15</b> điểm cúp. Giỏi quá!</div>';
+    return '<div class="ms-cup"><span class="ms-cupt">🏆 Cúp hôm nay ' + got + '/15 · còn lấy:</span>' + C.map(function (c) {
+      var x = cupGo(kid, c.k, L) || {};
+      return '<button class="ms-it ms-cupb" type="button" data-app="' + (x.app || 'tuvung') + '"' + (x.n < x.of ? msJ(x) : '') + '>' + c.ic + ' <b>+' + c.n + '</b> ' + esc(c.t) + '</button>';
+    }).join('') + '</div>';
+  }
   function missionSpeech(kid) {
     var L = tasks(kid).filter(function (x) { return !x.bonus && x.n < x.of; });
     var nm = nameOf(kid);
-    if (!L.length) return 'Chào ' + nm + '. Hôm nay con đã làm xong hết nhiệm vụ rồi. Giỏi quá!';
-    return 'Chào ' + nm + '. Hôm nay con còn ' + L.length + ' việc: ' + L.map(function (x) { return x.t.replace('/', ' và '); }).join('. ') + '.';
+    var C = cupLeft(kid), cs = C.length ? ' Con còn lấy thêm được ' + C.reduce(function (a, c) { return a + c.n; }, 0) + ' điểm cúp: ' + C.map(function (c) { return c.t.replace(/\s*\(.*\)$/, ''); }).join(', ') + '.' : ' Hôm nay con đã lấy đủ 15 điểm cúp.';   /* 🏆 14/12/2026: đọc cả việc còn lấy được điểm cúp */
+    if (!L.length) return 'Chào ' + nm + '. Hôm nay con đã làm xong hết nhiệm vụ rồi. Giỏi quá!' + cs;
+    return 'Chào ' + nm + '. Hôm nay con còn ' + L.length + ' việc: ' + L.map(function (x) { return x.t.replace('/', ' và '); }).join('. ') + '.' + cs;
   }
   /* ---------- 🎁 Quà hôm nay (07/12/2026, bố mẹ chọn phương án D, làm trên bản thử trước) ----------
      Nút trên trang của bé mở danh sách việc có thưởng; bấm việc nào thì vào thẳng việc đó (index.html → goGift).
