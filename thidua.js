@@ -51,7 +51,7 @@
   /* Rương báu: đủ số từ mới trong ngày (5; Hưng lớp 1: 3) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài luyện nghe trọn vẹn (06/12/2026: bài nói đổi thành bài nghe) */
   function newN(kid) { var b = window.BANK && BANK.kid(kid); return (b && b.nw) || NEWW; }   // số từ mới mỗi ngày (Hưng 3, các bạn khác 5)
   function chestCheck(r, plog, k, kid) {
-    var base = kid ? newN(kid) : NEWW;
+    var base = kid ? ((isNL(kid) && D && D.per && +D.per[kid]) || newN(kid)) : NEWW;   /* 🧑 người lớn tự chọn 5 hay 10 từ mới/ngày (14/12/2026) */
     var lg = (plog || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total; });
     /* từ mới chỉ tính khi bé học xong cả bước kiểm tra từ mới (có dấu newDone), mở ra học chưa tính */
     var nd = !!(r && (r.newDone || r.done)), nw = nd ? (r.new || []).length : 0, part = !nd && !!(r && r.new && r.new.length), rv = !!(r && (r.reviewDone || r.done));
@@ -99,8 +99,8 @@
       jobs.push(WORDS || fetch('words.json').then(function (r) { return r.json(); }).catch(function () { return null; }));
       var R = await Promise.all(jobs), W = R[R.length - 1];
       if (W) WORDS = W;
-      var lg = {}, n = { vd: {}, pl: {}, sh: {}, tc: {}, l2: null, l6: null, l6x: {}, lx: {}, lg: lg };
-      KIDS.forEach(function (k, i) { var o = i * 4; n.vd[k] = (db && R[o] && R[o].days) || {}; n.pl[k] = (db && R[o + 1]) || []; n.sh[k] = (db && R[o + 2]) || {}; n.tc[k] = (db && R[o + 3]) || null; });
+      var lg = {}, n = { vd: {}, per: {}, pat: {}, pl: {}, sh: {}, tc: {}, l2: null, l6: null, l6x: {}, lx: {}, lg: lg };
+      KIDS.forEach(function (k, i) { var o = i * 4; n.vd[k] = (db && R[o] && R[o].days) || {}; n.per[k] = (db && R[o] && R[o].per) || 0; n.pat[k] = (db && R[o] && +R[o].perAt) || 0; n.pl[k] = (db && R[o + 1]) || []; n.sh[k] = (db && R[o + 2]) || {}; n.tc[k] = (db && R[o + 3]) || null; });
       if (db) { var z = KIDS.length * 4; n.l2 = R[z]; n.l6 = R[z + 1]; if (!R[z + 2] || (R[z + 2].metadata && R[z + 2].metadata.fromCache)) RD_BAD++; if (R[z + 2]) R[z + 2].docs.forEach(function (d) { var x = d.data(); if (x && x.wk) lg[x.wk] = x; });
         var z6 = z + 3 + Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).length;
         Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).forEach(function (a, i) { n.lx[a] = R[z + 3 + i] || null; });
@@ -129,6 +129,7 @@
     var vd = lsGet('vocab_daily_v1', {}), pl = lsGet('vocab_practice_log_v1', {});
     KIDS.forEach(function (k) {
       var ld = vd && vd[k] && vd[k].days || {}, cd = n.vd[k];
+      if (vd && vd[k] && vd[k].per && (+vd[k].perAt || 0) >= (n.pat[k] || 0)) { n.per[k] = vd[k].per; n.pat[k] = +vd[k].perAt || 0; }
       Object.keys(ld).forEach(function (d) { if (dayScore(ld[d]) > dayScore(cd[d])) { cd[d] = ld[d]; n.ahead = true; } });
       var lp = pl && Array.isArray(pl[k]) ? pl[k] : [];
       if (lp.length) {
