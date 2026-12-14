@@ -1,0 +1,79 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 8c89706..12b343f 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 14/12 | 0188 | 🛠️ **Khung tên ở trang chủ lúc hiện lúc mất, hơi giật** (anh báo trên iPhone): mỗi lần một máy khác ghi dữ liệu (tối các bạn học đông), trang chủ dựng lại toàn bộ ô, ảnh khung tên và ảnh phông phải vẽ lại nên chớp mất → nay nội dung không đổi thì giữ nguyên ô đang hiện, chỉ vẽ lại khi có thay đổi thật (đổi khung, đổi phông, thú lớn…). |
+ | 14/12 | 0187 | ✍️ **Câu ví dụ đủ 5.292 từ người lớn** (nl-cau.json, Gemini soạn, Claude kiểm): mọi từ có câu ví dụ + nghĩa trên thẻ từ và cho nghe chép; nghe chép bỏ qua dấu như café/résumé. |
+ | 14/12 | 0186 | 💡 **Giải thích rõ khi làm sai** (người lớn): 100 câu ngữ pháp bài kiểm tra có thêm vì sao đúng, vì sao từng lựa chọn kia sai, mẹo nhớ; 400 câu trắc nghiệm bài ngữ pháp có dòng "vì sao" riêng. ⛏️ **Đào vàng 30 màn** khó dần, qua màn nào lưu màn đó, lượt sau chơi tiếp, trượt thì chơi lại đúng màn (thưởng 💖 như cũ, không xu). ✍️ **Nghe chép (chỉ người lớn)**: Luyện thêm 5/50 câu nghe câu ví dụ rồi gõ lại (thay 5 câu chọn cách viết), Ôn tập thêm 2 câu; chấm bỏ qua hoa thường, dấu câu, viết tắt, sai 1 chữ vẫn đúng; câu ví dụ soạn sẵn nl-cau.json (Gemini soạn, Claude kiểm). Góp ý của Nhung. |
+diff --git a/index.html b/index.html
+index 44db72e..1565c8f 100644
+--- a/index.html
++++ b/index.html
+@@ -299,10 +299,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=187"></script>
+-<script src="giongdoc.js?v=187"></script>
+-<script src="bank.js?v=187"></script>
+-<script src="thidua.js?v=187"></script>
+-<script src="monhoc.js?v=187"></script>
+-<script src="chat.js?v=187"></script>
++<script src="claude-shim.js?v=188"></script>
++<script src="giongdoc.js?v=188"></script>
++<script src="bank.js?v=188"></script>
++<script src="thidua.js?v=188"></script>
++<script src="monhoc.js?v=188"></script>
++<script src="chat.js?v=188"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -708,21 +708,24 @@ function whoBgOf(id){var T=window.THIDUA,tc=T&&T.tcOf?T.tcOf(id):null,b=tc&&tc.d
+ function whoBgAttr(id){var b=whoBgOf(id);return b?' data-bg="'+b+'"':''}
+ function whoBgLoad(){document.querySelectorAll('#pWhoGrid .whoBtn[data-bg]').forEach(function(b){b.style.setProperty('--im','url(img/thu/nho/bg_'+b.dataset.bg+'.webp)');b.classList.add('kbA')})}
+-function renderWho(){
++var WHO_H='';function renderWho(){
+   var AK=BANK.activeKids().filter(function(k){return whoShown(k.id)}),hid=BANK.KIDS.filter(function(k){return !whoShown(k.id)}).length;
+-  $('pWhoGrid').innerHTML=AK.map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
++  var wh0=AK.map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
+     var fam=BANK.fam(k.id),nl=!!k.nl,sep=nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!(AKs[i+1]||{}).nl?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung, Minh ở nhóm riêng; 13/12 gom 3 ô một hàng */
+-    return sep+'<button class="whoBtn '+k.id+(nl?' nlK':'')+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+');--c2:'+k.color+'"'+whoBgAttr(k.id)+'><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'+end}).join('');
+-  if(hid)$('pWhoGrid').insertAdjacentHTML('beforeend','<div class="whoHid">👀 Máy này đang ẩn '+hid+' bạn · <button type="button" id="pWhoHid">⚙️ Hiện lại</button></div>');
+-  $('pWhoGrid').insertAdjacentHTML('beforeend',restBoxHtml());
+-  $('pWhoGrid').insertAdjacentHTML('beforeend','<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>');
++    return sep+'<button class="whoBtn '+k.id+(nl?' nlK':'')+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+');--c2:'+k.color+'"'+whoBgAttr(k.id)+'><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'+end}).join('')+
++    (hid?'<div class="whoHid">👀 Máy này đang ẩn '+hid+' bạn · <button type="button" id="pWhoHid">⚙️ Hiện lại</button></div>':'')+restBoxHtml()+
++    '<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>';
++  /* 14/12/2026 (anh báo khung tên 2 bé lúc có lúc mất trên iPhone): mỗi lần máy khác ghi dữ liệu, trang chủ dựng lại toàn bộ ô → ảnh khung, ảnh phông phải vẽ lại từ đầu, chớp mất.
++     Nay nội dung không đổi thì giữ nguyên các ô đang hiện, chỉ cập nhật bảng thi đua. */
++  var g0=$('pWhoGrid'),same=g0.firstChild&&wh0===WHO_H;
++  if(!same){WHO_H=wh0;g0.innerHTML=wh0;
+   $('pWhoGrid').querySelectorAll('.whoBtn').forEach(function(b){b.onclick=function(){openKid(b.dataset.k)}});
+   $('pParBtn').onclick=openPin;whoFit();if(document.readyState==='complete')whoBgLoad();else window.addEventListener('load',whoBgLoad,{once:true});
+   var wh=$('pWhoHid');if(wh)wh.onclick=function(e){e.stopPropagation();var b=$('gdBtn');if(b){window.scrollTo(0,0);b.click()}};
+-  var rb=$('pRest'),wr=document.querySelector('#pWho .whoRest');if(wr)wr.style.display=rb?'':'none';if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}
++  var rb=$('pRest'),wr=document.querySelector('#pWho .whoRest');if(wr)wr.style.display=rb?'':'none';if(rb){rb.ontoggle=function(){REST_OPEN=rb.open};rb.querySelectorAll('.restGo').forEach(function(b){b.onclick=function(){REST_BACK=b.dataset.k;openKid(b.dataset.k)}})}}else whoFit();
+   var T=window.THIDUA;if(T){if(T.data())$('pLeagueW').innerHTML=T.leagueHtml(null,false,'mini')+(BANK.activeKids().some(function(k){return k.nl})?T.leagueHtml('#nl',false,'mini'):'');T.load()}
+ }
+ /* 🟰 khung tên trong thẻ trang chủ: đo cỡ thật rồi co lại cho vừa ô (không bóp chữ xuống dòng), mọi thẻ cao bằng nhau (13/12/2026) */
+-function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;n.style.transform='';
+-  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2;n.style.transform='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'')})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
++function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;
++  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2,tf='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'');if(n._tf!==tf){n._tf=tf;n.style.transform=tf}})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
+ (function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(whoFit,120)});try{document.fonts&&document.fonts.ready.then(whoFit)}catch(e){}})();
+ /* 😴 CÁC BẠN ĐANG NGHỈ NGƠI (bố mẹ chọn phương án A 12/12/2026; luật ở bank.js REST, tính ở thidua.js restCalc).
+diff --git a/sw.js b/sw.js
+index 57749b4..f2a7328 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v187';
++const V = 'hoc-tap-v188';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=187', 'giongdoc.js?v=187', 'bank.js?v=187', 'thidua.js?v=187', 'monhoc.js?v=187', 'chat.js?v=187', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=188', 'giongdoc.js?v=188', 'bank.js?v=188', 'thidua.js?v=188', 'monhoc.js?v=188', 'chat.js?v=188', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
