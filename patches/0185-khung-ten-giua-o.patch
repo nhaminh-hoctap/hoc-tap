@@ -1,0 +1,59 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 3398dff..69084b9 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 14/12 | 0185 | 🛠️ **Trang chủ máy tính: khung tên lệch ra ngoài ô** (anh báo lần 2): ở chỗ chia 4 ô (mục Người lớn, iPad), khung tên dài hơn ô (như "Nhà Thám Hiểm Tri Thức · Định") khi thu nhỏ bị dạt sang phải, tràn mép ô → nay luôn nằm giữa ô. |
+ | 14/12 | 0184 | 🛠️ **Trang chủ trên máy tính lệch ô** (anh báo): ô có phông nền dùng viền thật nên nhỏ lại bên trong, tên bị đẩy lệch so với ô không phông (rõ nhất ở mục Người lớn) → nay viền vẽ chồng lên ảnh, mọi ô cùng cỡ, tên thẳng hàng; bóng dưới ô giống các ô khác. |
+ | 14/12 | 0183 | 💬 Bỏ đám mây chat ở màn hình chính (anh thấy bấm vào lại phải chọn tên, đăng nhập); đám mây vẫn có ở trang của bé và các ứng dụng học, vẫn thỉnh thoảng hiện "Khung chat đây". |
+diff --git a/index.html b/index.html
+index 95c8e24..24945ea 100644
+--- a/index.html
++++ b/index.html
+@@ -97,5 +97,5 @@ h2{font-size:19px;margin:24px 2px 10px}
+ #pWhoGrid .whoBtn .av{grid-area:auto;font-size:92px;line-height:1;height:96px;display:grid;place-items:center}
+ #pWhoGrid .whoBtn .nm{grid-area:auto;width:100%;height:110px;max-width:none;min-width:0;margin:0;display:grid;place-items:end center;overflow:visible}
+-#pWhoGrid .whoBtn .nm .np{max-width:none!important;width:max-content;margin:0!important;flex:none;white-space:nowrap;flex-wrap:nowrap;transform-origin:center}
++#pWhoGrid .whoBtn .nm .np{max-width:none!important;width:max-content;margin:0!important;flex:none;justify-self:start;white-space:nowrap;flex-wrap:nowrap;transform-origin:center}
+ #pWhoGrid .nlRow{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+ #pWhoGrid .whoBtn.nlK{height:200px;grid-template-rows:80px 84px}#pWhoGrid .whoBtn.nlK .av{font-size:74px;height:80px}#pWhoGrid .whoBtn.nlK .nm{height:84px}
+@@ -299,10 +299,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=184"></script>
+-<script src="giongdoc.js?v=184"></script>
+-<script src="bank.js?v=184"></script>
+-<script src="thidua.js?v=184"></script>
+-<script src="monhoc.js?v=184"></script>
+-<script src="chat.js?v=184"></script>
++<script src="claude-shim.js?v=185"></script>
++<script src="giongdoc.js?v=185"></script>
++<script src="bank.js?v=185"></script>
++<script src="thidua.js?v=185"></script>
++<script src="monhoc.js?v=185"></script>
++<script src="chat.js?v=185"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -724,5 +724,5 @@ function renderWho(){
+ /* 🟰 khung tên trong thẻ trang chủ: đo cỡ thật rồi co lại cho vừa ô (không bóp chữ xuống dòng), mọi thẻ cao bằng nhau (13/12/2026) */
+ function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;n.style.transform='';
+-  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h);if(k<1)n.style.transform='scale('+k.toFixed(3)+')'})}
++  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2;n.style.transform='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'')})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
+ (function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(whoFit,120)});try{document.fonts&&document.fonts.ready.then(whoFit)}catch(e){}})();
+ /* 😴 CÁC BẠN ĐANG NGHỈ NGƠI (bố mẹ chọn phương án A 12/12/2026; luật ở bank.js REST, tính ở thidua.js restCalc).
+diff --git a/sw.js b/sw.js
+index 34c5ac8..2ee1db1 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v184';
++const V = 'hoc-tap-v185';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=184', 'giongdoc.js?v=184', 'bank.js?v=184', 'thidua.js?v=184', 'monhoc.js?v=184', 'chat.js?v=184', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=185', 'giongdoc.js?v=185', 'bank.js?v=185', 'thidua.js?v=185', 'monhoc.js?v=185', 'chat.js?v=185', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
