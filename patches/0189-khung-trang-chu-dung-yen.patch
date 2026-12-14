@@ -1,0 +1,52 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 12b343f..8cb4ec9 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 14/12 | 0189 | 🛠️ **Khung tên trang chủ vẫn chớp khi cuộn trên iPhone** (anh báo lần 2): hiệu ứng sáng chạy liên tục trên khung (bóng mờ đổi cỡ, vệt sáng quét, chữ đổi màu) bắt máy vẽ lại khung mỗi khung hình khi cuộn → ở trang chủ khung đứng yên, ánh sáng cố định (trong trang của bé, Đấu trường vẫn có hiệu ứng). |
+ | 14/12 | 0188 | 🛠️ **Khung tên ở trang chủ lúc hiện lúc mất, hơi giật** (anh báo trên iPhone): mỗi lần một máy khác ghi dữ liệu (tối các bạn học đông), trang chủ dựng lại toàn bộ ô, ảnh khung tên và ảnh phông phải vẽ lại nên chớp mất → nay nội dung không đổi thì giữ nguyên ô đang hiện, chỉ vẽ lại khi có thay đổi thật (đổi khung, đổi phông, thú lớn…). |
+ | 14/12 | 0187 | ✍️ **Câu ví dụ đủ 5.292 từ người lớn** (nl-cau.json, Gemini soạn, Claude kiểm): mọi từ có câu ví dụ + nghĩa trên thẻ từ và cho nghe chép; nghe chép bỏ qua dấu như café/résumé. |
+diff --git a/index.html b/index.html
+index 1565c8f..e40a62a 100644
+--- a/index.html
++++ b/index.html
+@@ -100,4 +100,6 @@ h2{font-size:19px;margin:24px 2px 10px}
+ #pWhoGrid .nlRow{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+ #pWhoGrid .whoBtn.nlK{height:200px;grid-template-rows:80px 84px}#pWhoGrid .whoBtn.nlK .av{font-size:74px;height:80px}#pWhoGrid .whoBtn.nlK .nm{height:84px}
++/* 14/12/2026 anh báo trên iPhone: cuộn lên xuống thì khung tên bằng ảnh lúc hiện lúc mất, giật. Hiệu ứng sáng chạy liên tục (bóng mờ đổi cỡ, vệt sáng quét, chữ đổi màu) bắt máy vẽ lại khung từng khung hình khi cuộn → ở trang chủ để khung đứng yên, ánh sáng cố định */
++#pWho .np,#pWho .np *,#pWho .np::before,#pWho .np::after{animation:none!important}#pWho .np.npi{background-image:var(--npI);background-size:100% 100%;filter:drop-shadow(0 0 5px rgba(253,224,71,.6))}
+ #pWhoGrid .whoBtn.kbA{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.28)),var(--im) center/cover!important;box-shadow:inset 0 0 0 5px var(--c2),0 8px 0 rgba(0,0,0,.18)}#pWhoGrid .whoBtn.kbA .av{filter:drop-shadow(0 0 8px rgba(255,255,255,.75))}
+ @media (max-width:560px){#pWhoGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+@@ -299,10 +301,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=188"></script>
+-<script src="giongdoc.js?v=188"></script>
+-<script src="bank.js?v=188"></script>
+-<script src="thidua.js?v=188"></script>
+-<script src="monhoc.js?v=188"></script>
+-<script src="chat.js?v=188"></script>
++<script src="claude-shim.js?v=189"></script>
++<script src="giongdoc.js?v=189"></script>
++<script src="bank.js?v=189"></script>
++<script src="thidua.js?v=189"></script>
++<script src="monhoc.js?v=189"></script>
++<script src="chat.js?v=189"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/sw.js b/sw.js
+index f2a7328..cce7810 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v188';
++const V = 'hoc-tap-v189';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=188', 'giongdoc.js?v=188', 'bank.js?v=188', 'thidua.js?v=188', 'monhoc.js?v=188', 'chat.js?v=188', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=189', 'giongdoc.js?v=189', 'bank.js?v=189', 'thidua.js?v=189', 'monhoc.js?v=189', 'chat.js?v=189', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
