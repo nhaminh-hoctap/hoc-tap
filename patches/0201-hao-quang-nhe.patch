@@ -1,0 +1,57 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index ad161e3..5bf7b18 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 14/12 | 0201 | ✨ **Hào quang ★5 của thú nhẹ hơn** (anh chọn làm nhẹ): bỏ lớp hòa sáng của ảnh hào quang, màu cầu vồng đậm hơn, máy yếu đỡ giật ở màn Nuôi thú (máy chậm 53 → 58 khung/giây). |
+ | 14/12 | 0200 | 🎮 **Trò chơi Nuôi thú mượt hơn** (anh giao tổng rà soát): Bắn bóng vẽ sẵn bóng và bàn bóng, vòng gợi ý chỉ tính lại khi đổi góc ngắm (máy chậm ~37–48 → ~56–59 khung/giây); Đào vàng vẽ sẵn nền và kim cương, chuột, túi (đỡ việc cho máy); Phi đội: lúc tạm dừng (hỏi từ tuyệt chiêu, bảng dừng) lửa đuôi không còn dồn hàng nghìn hạt làm giật khi chơi tiếp. Luật, điểm, xu, sao không đổi. Bỏ 2 mẩu mã thừa ở Tiếng Anh. |
+ | 14/12 | 0199 | 🧑 **Người lớn tự chọn 5 hay 10 từ mới mỗi ngày** (anh chọn phương án A): nút gạt "Hôm nay học 5 từ / 10 từ" ngay trên thẻ Hôm nay ở màn Tiếng Anh, máy nhớ cho các ngày sau; chỉ đổi được trước khi bắt đầu học từ mới trong ngày, ngày bận vẫn 5 từ. Xu không đổi (buổi đủ vẫn +15). Nhiệm vụ trang chính tính theo số đã chọn. |
+diff --git a/index.html b/index.html
+index 7b9ac06..25bfcad 100644
+--- a/index.html
++++ b/index.html
+@@ -301,10 +301,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=200"></script>
+-<script src="giongdoc.js?v=200"></script>
+-<script src="bank.js?v=200"></script>
+-<script src="thidua.js?v=200"></script>
+-<script src="monhoc.js?v=200"></script>
+-<script src="chat.js?v=200"></script>
++<script src="claude-shim.js?v=201"></script>
++<script src="giongdoc.js?v=201"></script>
++<script src="bank.js?v=201"></script>
++<script src="thidua.js?v=201"></script>
++<script src="monhoc.js?v=201"></script>
++<script src="chat.js?v=201"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/nuoithu.html b/nuoithu.html
+index 79cf4f3..e035de9 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -319,5 +319,6 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
+ .awfx .ah{inset:-28%;border-radius:50%;animation:awSpin 16s linear infinite reverse;-webkit-mask:radial-gradient(circle,transparent 40%,#000 47%,#000 53%,transparent 60%);mask:radial-gradient(circle,transparent 40%,#000 47%,#000 53%,transparent 60%)}
+ .awfx .ac{left:6%;right:6%;bottom:-6%;height:22%;border-radius:50%;border:3px solid rgba(255,255,255,.75);box-shadow:0 0 18px #F0ABFC,inset 0 0 14px #67E8F9;animation:awPulse 2s ease-in-out infinite}
+-.awfx .ai{inset:-30%;background:center/contain no-repeat;mix-blend-mode:screen;animation:awPulse 3s ease-in-out infinite}
++/* 14/12/2026 anh chọn làm nhẹ: lớp ảnh hào quang không hòa sáng (screen) nữa, máy yếu đỡ giật */
++.awfx .ai{inset:-30%;background:center/contain no-repeat;animation:awPulse 3s ease-in-out infinite}
+ .awfx b{left:var(--x);top:var(--y);width:.06em;height:.06em;border-radius:50%;animation:awRise var(--t) linear infinite;animation-delay:var(--d)}
+ /* ★1 Ánh trăng bạc */
+diff --git a/sw.js b/sw.js
+index 713f582..b0a535b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v200';
++const V = 'hoc-tap-v201';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=200', 'giongdoc.js?v=200', 'bank.js?v=200', 'thidua.js?v=200', 'monhoc.js?v=200', 'chat.js?v=200', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=201', 'giongdoc.js?v=201', 'bank.js?v=201', 'thidua.js?v=201', 'monhoc.js?v=201', 'chat.js?v=201', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
