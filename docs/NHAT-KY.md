@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 14/12 | 0192 | 🏆 **Sửa kết quả đấu trường tuần 7/12–13/12** (anh chọn): tuần bị chốt hai lần, lần sau (máy khác, 4 giờ 27 sáng) ghi đè và tính thiếu 7 điểm của Mun. Bảng tuần sửa Mun 91 điểm, hạng 1 (xu hạng, rương hạng, khung Quán Quân Tuần đi theo); cúp +30 sao vẫn của Thanh Nghị (chỉ so hai con trong nhà). Tặng Mun 1 rương Sử thi–Huyền thoại bù. Từ nay máy chốt tuần hỏi lại máy chủ trước khi ghi, đã có kết quả thì không ghi đè. |
 | 14/12 | 0191 | 🛠️ **Tin nhắn trong khung chat bị mất** (anh báo): bản tin tự động (nhặt đồ, xong nhiệm vụ…) nằm chung chỗ với tin nhắn, khung chỉ lấy 60 dòng mới nhất nên tối nhiều bản tin là đẩy mất tin của các bạn. Nay bản tin để ngăn riêng (30 tin gần nhất), tin nhắn nhóm giữ 150 tin gần nhất. |
 | 14/12 | 0190 | 🔴 **Số tin nhắn riêng chưa đọc** (anh yêu cầu): trong khung chat, hình tròn của bạn nào có tin riêng chưa đọc hiện số đỏ đúng số tin (trước chỉ hiện 1); số trên đám mây cộng đủ các tin riêng. Mở chat với bạn đó là số mất. |
 | 14/12 | 0189 | 🛠️ **Khung tên trang chủ vẫn chớp khi cuộn trên iPhone** (anh báo lần 2): hiệu ứng sáng chạy liên tục trên khung (bóng mờ đổi cỡ, vệt sáng quét, chữ đổi màu) bắt máy vẽ lại khung mỗi khung hình khi cuộn → ở trang chủ khung đứng yên, ánh sáng cố định (trong trang của bé, Đấu trường vẫn có hiệu ứng). |

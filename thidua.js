@@ -105,6 +105,7 @@
         var z6 = z + 3 + Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).length;
         Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).forEach(function (a, i) { n.lx[a] = R[z + 3 + i] || null; });
         L6S.forEach(function (a, i) { n.l6x[a] = R[z6 + i] || null; }); }
+      fixLg(lg);
       try { mergeLocal(n); } catch (e) { console.error(e); }
       n.sj = {}; n.goal = {};
       KIDS.forEach(function (k) { n.sj[k] = subjDays(k, n); var s6 = appOf(k) === 'lop6' ? l6Of(k, n) : null; n.goal[k] = s6 ? ((s6.cfg && +s6.cfg.goal) || 20) : 20; });
@@ -197,10 +198,17 @@
     for (var i = 0; i < 7; i++) { var k = addD(wk, i); if (k > t) break; s += dayPts(kid, k).t; }
     return s;
   }
+  /* 🛠️ bố mẹ chốt 14/12/2026: tuần 7/12–13/12 bị chốt hai lần, lần sau (máy khác, 4 giờ 27 sáng) ghi đè và tính thiếu 7 điểm của Mun (đúng là 91).
+     Sửa điểm ở bảng tuần (cúp vẫn chỉ so giữa hai con trong nhà nên không đổi) và tặng Mun 1 rương Sử thi–Huyền thoại bù việc bị xuống hạng 2 (dòng BANK src 'px', k 'pxr30', mở trong Nuôi thú). */
+  var LG_FIX = { '2026-12-07': { s: { moon: 91 }, gift: { moon: ['bu-rk-2026-12-07', 'pxr30', '🎁 Bố mẹ thưởng rương Sử thi–Huyền thoại (bù hạng tuần 7/12–13/12)'] } } };
+  function fixLg(lg) { Object.keys(LG_FIX).forEach(function (w) { var L = lg[w], F = LG_FIX[w]; if (!L || !L.s) return; Object.keys(F.s).forEach(function (k) { if (L.s[k] !== F.s[k]) { L.s[k] = F.s[k]; L.fixW = 1; } }); }); }
   async function finalize() {
     var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
     for (var wk = START; addD(wk, 7) <= cur; wk = addD(wk, 7)) {
       var doc = D.lg[wk];
+      if (doc && doc.fixW) { delete doc.fixW; doc.fix = 1; try { await db.doc('league/' + wk).set({ s: doc.s, fix: 1 }, { merge: true }); } catch (e) { } }
+      /* 🛠️ 14/12/2026: chưa thấy kết quả tuần thì hỏi lại thẳng máy chủ trước khi ghi — máy khác đã chốt thì dùng kết quả đó, không ghi đè */
+      if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; } } catch (e) { } }
       if (!doc) {
         var s = {}; KIDS.forEach(function (k) { s[k] = weekPts(k, wk); });
         /* cúp và sao "làm tốt" là luật riêng của nhà mình: chỉ so giữa các con trong nhà; xu xếp hạng tính cho cả 6 bạn (xpParts) */
@@ -213,6 +221,8 @@
       if (!(doc.win || []).length && !(doc.good || []).length) continue;
       if (ext === null) ext = await BANK.extReady;
       if (!ext) continue; // chưa đọc được kho sao: lần sau trao
+      var GF = (LG_FIX[wk] || {}).gift || {};
+      Object.keys(GF).forEach(function (k) { if (KIDS.indexOf(k) >= 0 && !BANK.hasId(k, GF[k][0])) BANK.add(k, { id: GF[k][0], v: 0, r: GF[k][2], src: 'px', k: GF[k][1], key: GF[k][0] }); });
       doc.win.forEach(function (k) {
         var id = 'cup-' + wk;
         if (!BANK.hasId(k, id)) BANK.add(k, { id: id, v: CUP, r: '🏆 Cúp vô địch tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k] + ' điểm)', src: 'cup', k: 'cup', key: id });
