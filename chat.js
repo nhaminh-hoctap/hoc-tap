@@ -7,7 +7,7 @@
      từ 6:00 đến 22:00, 10 câu/ngày tính chung nhóm và riêng. Không còn thách đấu.
    - 📣 Bản tin tự động hiện xen trong Cả nhóm.
    Làm mới hoàn toàn (anh dặn bỏ hết mã Sân chơi cũ); dữ liệu Sân chơi cũ (sanchoi/tin, _cfg, dem_, on, tran, moc_) để nguyên, không dùng nữa.
-   Kho (dưới families/<mã>/): sanchoi/cfg_chat (bố mẹ: on, khoa, msg) · sanchoi/nhom_be/m/<mã> (nhóm chung của cả nhà + bản tin + lời nhắn bố mẹ)
+   Kho (dưới families/<mã>/): sanchoi/cfg_chat (bố mẹ: on, khoa, msg) · sanchoi/nhom_be/m/<mã> (nhóm chung của cả nhà + lời nhắn bố mẹ; bản tin cũ trước 0191) · sanchoi/nhom_be/bt/<mã> (bản tin tự động, từ 0191)
      · sanchoi/nhom_nl/m (nhóm người lớn cũ, bỏ từ 14/12) · sanchoi/rg/<bé1-bé2>/<mã> (chat riêng, {k,to,x,t,ty:'rg'})
      · sanchoi/hop/<bé nhận>/<bé gửi> {t, ts: giờ 20 tin riêng gần nhất} (đếm số tin riêng chưa đọc) · sanchoi/demc_<bé> (số câu hôm nay) · sanchoi/mo/k/<bé> (đang mở app)
      · sanchoi/mocc_<bé> (mốc bản tin). ===== */
@@ -32,7 +32,8 @@ function nm(id){return id==='_pm'?'Bố mẹ':kid(id).name}
 function picOf(id,sz){if(id==='_pm')return '📢';try{var t=T();if(t&&t.pet){var p=t.pet(id);if(p&&p.i>=1)return t.picOf(p.e,sz||'34px')}}catch(e){}return esc(kid(id).av||'🙂')}
 /* người lớn: gọi "bạn" thay "con" */
 function vo(x){return isNL(KID)?String(x).replace(/\bCon\b/g,'Bạn').replace(/\bcon\b/g,'bạn'):x}
-function grpCol(id){return 'sanchoi/nhom_be/m'}   /* 14/12/2026 anh đổi: người lớn và các bé chung một nhóm */
+function grpCol(id){return 'sanchoi/nhom_be/m'}
+var BTC='sanchoi/nhom_be/bt';   /* 14/12 bản 0191: bản tin tự động để riêng, không đẩy tin nhắn của các bạn ra khỏi khung chat */   /* 14/12/2026 anh đổi: người lớn và các bé chung một nhóm */
 function pairOf(a,b){return [a,b].sort().join('-')}
 /* mọi người cùng một nhóm (người lớn và các bé, anh đổi 14/12/2026); bạn đang nghỉ ngơi không hiện */
 function friends(){var b=B(),L=(b&&b.KIDS)||[];return L.filter(function(k){return k.id!==KID&&!(b.resting&&b.resting(k.id))})}
@@ -296,11 +297,11 @@ var IN={vk:['Đại kiếm lửa','Song đao sấm sét','Búa đá khổng lồ
 function itName(id){var p=String(id).split('_'),li=LOIK.indexOf(p[1]);return ((IN[p[0]]||[])[li]||GRPN[p[0]]||'món đồ')+' ('+(RARN[(+p[2]||1)-1]||'')+')'}
 var STK=[3,5,7,10,14,21,30,50,75,100,150,200,365];
 function tcOf(id){var t=T();return (t&&t.tcOf)?t.tcOf(id)||{}:{}}
-async function post(col,id,o){if(!DB)return false;if(col===grpCol(KID)&&GM.some(function(m){return m.id===id}))return false;
-  try{var r=DB.doc(col+'/'+id),s=await r.get();if(s&&s.exists)return false;o=Object.assign({ty:'bt',t:Date.now()},o);await r.set(o);if(col===grpCol(KID)&&!GM.some(function(m){return m.id===id}))GM.push(Object.assign({id:id},o));return true}catch(e){return false}}
+async function post(col,id,o){if(!DB)return false;if(GM.some(function(m){return m.id===id}))return false;
+  try{var r=DB.doc(col+'/'+id),s=await r.get();if(s&&s.exists)return false;o=Object.assign({ty:'bt',t:Date.now()},o);await r.set(o);if(!GM.some(function(m){return m.id===id}))GM.push(Object.assign({id:id},o));return true}catch(e){return false}}
 var NEWS_BUSY=false;
 async function news(){var t=T(),b=B();if(NEWS_BUSY||!DB||!KID||!t||!t.data||!t.data()||(b&&b.state!=='ok'))return;NEWS_BUSY=true;
-  try{var d=today(),wk=t.monday?t.monday():d,me=KID,col=grpCol(me),ks=((b&&b.KIDS)||[]).filter(function(k){return k.id===me||!(b.resting&&b.resting(k.id))});
+  try{var d=today(),wk=t.monday?t.monday():d,me=KID,col=BTC,ks=((b&&b.KIDS)||[]).filter(function(k){return k.id===me||!(b.resting&&b.resting(k.id))});
     /* dẫn đầu tính riêng: Đấu trường tuần của các bé và Đấu trường bố mẹ */
     var leadOf=function(nl){var sc=ks.filter(function(k){return !k.nl===!nl}).map(function(k){return{k:k.id,p:t.weekPts?t.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p});return sc[0]&&sc[0].p>=10&&(!sc[1]||sc[0].p>sc[1].p)?sc[0]:null},LEAD={be:leadOf(false),nl:leadOf(true)};
     var nvToday=GM.filter(function(m){return /^bt_nv_/.test(m.id)&&m.id.slice(-10)===d}).length;
@@ -327,9 +328,10 @@ async function start(k){stop();if(OPEN)close();KID=k;GM=[];PM={};HOP={};ON={};VI
   var b=B();if(b&&b.ready){try{await b.ready}catch(e){}}if(KID!==k)return;DB=b&&b.db;if(!DB)return;
   var t=T();if(t&&t.load&&!(t.data&&t.data())){try{await t.load()}catch(e){}}if(KID!==k)return;
   try{UNS.push(DB.doc('sanchoi/cfg_chat').onSnapshot(function(s){if(KID!==k)return;CFG=s&&s.exists?s.data()||{}:{};if(OPEN)renderPanel()},function(){}))}catch(e){}
-  try{UNS.push(DB.collection(grpCol(k)).orderBy('t','desc').limit(60).onSnapshot(function(qs){if(KID!==k)return;
-    var loc=GM.filter(function(m){return !qs.docs.some(function(x){return x.id===m.id})&&Date.now()-m.t<15000});
-    GM=qs.docs.map(function(x){return Object.assign({id:x.id},x.data()||{})}).concat(loc);if(OPEN)renderPanel();else bubTick()},function(){}))}catch(e){}
+  var GS={m:[],bt:[]},gUp=function(w,lim){try{UNS.push(DB.collection(w==='m'?grpCol(k):BTC).orderBy('t','desc').limit(lim).onSnapshot(function(qs){if(KID!==k)return;
+    GS[w]=qs.docs.map(function(x){return Object.assign({id:x.id},x.data()||{})});var all=GS.m.concat(GS.bt),ids={};all.forEach(function(m){ids[m.id]=1});
+    var loc=GM.filter(function(m){return !ids[m.id]&&Date.now()-m.t<15000});GM=[];all.concat(loc).forEach(function(m){if(ids[m.id]!==2){ids[m.id]=2;GM.push(m)}});if(OPEN)renderPanel();else bubTick()},function(){}))}catch(e){}};
+  gUp('m',150);gUp('bt',30);
   try{UNS.push(DB.collection('sanchoi/hop/'+k).onSnapshot(function(qs){if(KID!==k)return;qs.docs.forEach(function(x){var dd=x.data()||{};HOP[x.id]={t:+dd.t||0,ts:Array.isArray(dd.ts)?dd.ts:[]}});if(OPEN)renderPanel();else bubTick()},function(){}))}catch(e){}
   try{var sd=await DB.doc('sanchoi/demc_'+k).get();if(KID===k&&sd&&sd.exists)DEM=sd.data()||DEM}catch(e){}
   if(t&&t.onUpdate)t.onUpdate(function(){if(OPEN)renderComp()});

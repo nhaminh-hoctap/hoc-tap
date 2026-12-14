@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 14/12 | 0191 | 🛠️ **Tin nhắn trong khung chat bị mất** (anh báo): bản tin tự động (nhặt đồ, xong nhiệm vụ…) nằm chung chỗ với tin nhắn, khung chỉ lấy 60 dòng mới nhất nên tối nhiều bản tin là đẩy mất tin của các bạn. Nay bản tin để ngăn riêng (30 tin gần nhất), tin nhắn nhóm giữ 150 tin gần nhất. |
 | 14/12 | 0190 | 🔴 **Số tin nhắn riêng chưa đọc** (anh yêu cầu): trong khung chat, hình tròn của bạn nào có tin riêng chưa đọc hiện số đỏ đúng số tin (trước chỉ hiện 1); số trên đám mây cộng đủ các tin riêng. Mở chat với bạn đó là số mất. |
 | 14/12 | 0189 | 🛠️ **Khung tên trang chủ vẫn chớp khi cuộn trên iPhone** (anh báo lần 2): hiệu ứng sáng chạy liên tục trên khung (bóng mờ đổi cỡ, vệt sáng quét, chữ đổi màu) bắt máy vẽ lại khung mỗi khung hình khi cuộn → ở trang chủ khung đứng yên, ánh sáng cố định (trong trang của bé, Đấu trường vẫn có hiệu ứng). |
 | 14/12 | 0188 | 🛠️ **Khung tên ở trang chủ lúc hiện lúc mất, hơi giật** (anh báo trên iPhone): mỗi lần một máy khác ghi dữ liệu (tối các bạn học đông), trang chủ dựng lại toàn bộ ô, ảnh khung tên và ảnh phông phải vẽ lại nên chớp mất → nay nội dung không đổi thì giữ nguyên ô đang hiện, chỉ vẽ lại khi có thay đổi thật (đổi khung, đổi phông, thú lớn…). |
