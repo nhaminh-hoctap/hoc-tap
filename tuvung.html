@@ -2930,9 +2930,9 @@ function renderChest(kd){const box=$('chestCard');if(!box)return;if(PORTAL_PAREN
   [[st.nw>=CHEST_NEW,st.part?'Còn bước kiểm tra':`${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW} từ`],[st.rv,''],[st.pr>=2,`${Math.min(st.pr,2)}/2 bài`],[st.ls>=1,`${Math.min(st.ls,1)}/1 bài`]].forEach(([ok,t],i)=>{
     const a=$('st'+(i+1)),b=$('ss'+(i+1));if(!a)return;a.classList.toggle('ok',!!ok);a.textContent=ok?'✓':String(i+1);b.textContent=ok?'Xong':t;b.classList.toggle('ok',!!ok)});
   box.className='card chestcard '+(st.opened?'open':st.ok?'ready':'');
-  box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">làm xong 4 bước để mở, </span>được 5–10 ${NF(kd)?'🪙 xu':'⭐'}</span><div class="chL">${items.join('')}</div>
+  box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">làm xong 4 bước để mở, </span>được 5–10 🪙 xu</span><div class="chL">${items.join('')}</div>
     </div>
-    <button class="btn" id="chestGo" ${st.opened||!st.ok?'disabled':''}>${st.opened?(NF(kd)?`Đã mở: +${chXu(kd)} 🪙`:`Đã mở: +${st.opened} ⭐`):st.ok?'🎁 Mở rương!':`Còn ${left} việc`}</button>`;
+    <button class="btn" id="chestGo" ${st.opened||!st.ok?'disabled':''}>${st.opened?`Đã mở: +${chXu(kd)} 🪙`:st.ok?'🎁 Mở rương!':`Còn ${left} việc`}</button>`;
   $('chestGo').onclick=()=>openChest(kd);try{renderNext(kd)}catch(e){}}
 /* thẻ "Việc tiếp theo" (màn gọn, bố mẹ chọn 08/12/2026): việc đầu tiên chưa xong trong 4 việc của rương báu; bấm là vào đúng bài */
 function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').classList.contains('cmp');box.classList.toggle('hide',!on);if(!on)return;
@@ -2946,7 +2946,7 @@ function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').
   const ok=k=>{const b=$(T[k].b);return b&&!b.disabled};
   let i=done.findIndex((d,k)=>!d&&ok(k)),h;
   if(i>=0){const x=T[i];h={c:x.c,k:`Hôm nay · việc ${nd+1}/4`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()}}
-  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả 4 việc!',t:'🎁 Mở rương báu',s:`Được 5–10 ${NF(kd)?'🪙 xu':'⭐'}`,g:'🎁 Mở rương!',f:()=>openChest(kd)};
+  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả 4 việc!',t:'🎁 Mở rương báu',s:`Được 5–10 🪙 xu`,g:'🎁 Mở rương!',f:()=>openChest(kd)};
   else if(nd>=4)h={c:'done',k:'Hôm nay · con giỏi lắm!',t:'🎉 Xong hết việc hôm nay',s:'Muốn nhớ chắc hơn thì luyện thêm một bài nhé',g:'🎯 Luyện thêm',f:()=>$('pGo').click(),dis:$('pGo').disabled};
   else{const x=T[done.findIndex(d=>!d)];h={c:x.c,k:`Hôm nay · việc ${nd+1}/4`,t:x.t,s:($(x.b).textContent||'').replace(/^[▶✓]\s*/,'')}}
   box.className='nxcard hn c-'+h.c; // khung chung "Hôm nay" (index.html HN_CSS), màu theo việc
@@ -2974,9 +2974,9 @@ $('hmHist').onclick=()=>$('pHist').click();
 function chXu(kd){try{return window.THIDUA&&THIDUA.chestXu?THIDUA.chestXu(kd.id,today()):0}catch(e){return 0}}
 function openChest(kd){const st=chestState(kd);if(!st.ok||st.opened)return;
   const v=5+Math.floor(Math.random()*6),d=today().split('-').reverse().slice(0,2).join('/');
-  updRec(kd,r=>{r.chest=v});addStars(kd,v,`🎁 Rương báu ngày ${d}`,'auto');if(S&&S.earned)S.earned.pop();
+  updRec(kd,r=>{r.chest=v});if(NF(kd)){addStars(kd,v,`🎁 Rương báu ngày ${d}`,'auto');if(S&&S.earned)S.earned.pop()}   /* 14/12/2026 anh: rương của Phong, Nghị chỉ còn xu, không sao */
   $('bdPopBody').innerHTML=`<div class="rays"></div><div class="chestAnim">🎁</div><div class="bpT">Đang mở rương…</div>`;$('bdPop').classList.remove('hide');
-  setTimeout(()=>{$('bdPopBody').innerHTML=`<div class="rays"></div><div style="font-size:78px;line-height:1.2">✨🪙✨</div><div class="bpT">Rương báu!</div>${NF(kd)?`<div class="bpN" style="font-size:2.4rem">+${chXu(kd)} 🪙</div><div class="bpD">Xu đã vào túi của con, vào 🐾 Nuôi thú mua thức ăn cho thú nhé!</div>`:`<div class="bpN" style="font-size:2.4rem">+${v} ⭐</div><div class="bpD">Sao đã vào kho Sao thưởng. Con còn được thêm <b>+${chXu(kd)} 🪙</b> xu nuôi thú!</div>`}<div class="bpK">${esc(kd.name)}</div>`;confetti();setTimeout(()=>speak(pick(['Wow!','Amazing!','Treasure!'])),200)},1400);
+  setTimeout(()=>{$('bdPopBody').innerHTML=`<div class="rays"></div><div style="font-size:78px;line-height:1.2">✨🪙✨</div><div class="bpT">Rương báu!</div><div class="bpN" style="font-size:2.4rem">+${chXu(kd)} 🪙</div><div class="bpD">Xu đã vào túi của con, vào 🐾 Nuôi thú mua thức ăn cho thú nhé!</div><div class="bpK">${esc(kd.name)}</div>`;confetti();setTimeout(()=>speak(pick(['Wow!','Amazing!','Treasure!'])),200)},1400);
   renderHome()}
 let LEAGUE={docs:{},at:0};
 async function loadLeague(){if(!SYNC.db||!syncLoaded||SYNC.hold)return false;if(Date.now()-LEAGUE.at<60000)return true;
