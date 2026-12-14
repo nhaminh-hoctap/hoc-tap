@@ -147,6 +147,11 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
 .nt-g3pet img.pic{width:100%!important;height:auto!important}
 .nt-g3pet.shoot{animation:g3Kick .35s ease}
 .nt-g5pet{position:absolute;top:4px;left:50%;transform:translateX(-50%);pointer-events:none;line-height:0;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+.g5-pick{position:absolute;inset:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#FEF3C7}
+.g5-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.g5-c{min-height:52px;border:0;border-radius:14px;font-weight:900;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;line-height:1.1}
+.g5-c small{font-size:10px;font-weight:700;min-height:11px}.g5-c.dn{background:#FACC15;color:#713F12}.g5-c.cur{background:#22C55E;color:#fff;box-shadow:0 0 0 3px #BBF7D0}.g5-c.lk{background:#E5E7EB;color:#9CA3AF;cursor:default}
+.g5-info{background:#fff;border-radius:14px;padding:10px 12px;font-size:16px;font-weight:600;color:#78350F;line-height:1.45}.g5-go{font-size:19px;min-height:52px}
+@media(max-width:420px){.g5-grid{grid-template-columns:repeat(5,1fr)}}
 .nt-g5pet img.pic{width:100%!important;height:auto!important}.nt-g5pet.pull{animation:g5Pull .5s ease-in-out infinite}
 @keyframes g5Pull{0%,100%{transform:translateX(-50%) rotate(-4deg)}50%{transform:translateX(-50%) rotate(4deg) translateY(-3px)}}
 @keyframes g3Kick{0%{transform:translateX(-50%)}35%{transform:translateX(-50%) translateY(7px) scale(1.06,.9)}70%{transform:translateX(-50%) translateY(-6px) scale(.97,1.05)}100%{transform:translateX(-50%)}}
@@ -583,7 +588,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
       <div class="nt-src"><b>🎁 Thú trốn ở đâu?</b><br>Thú trốn dưới một hộp quà, các hộp đổi chỗ. Nhìn kĩ rồi chọn đúng hộp!<br><span class="mu" id="ntG2Left"></span><button class="nt-btn play" id="ntG2Go">▶ Chơi</button></div>
       <div class="nt-src"><b>🎯 Bắn bóng màu</b><br>Chạm và kéo để ngắm, thả tay để bắn. Ghép từ 3 bóng cùng màu là nổ! Bóng treo lơ lửng sẽ rơi theo.<br><span class="mu" id="ntG3Left"></span><button class="nt-btn play" id="ntG3Go">▶ Chơi</button></div>
       <div class="nt-src"><b>🃏 Lật hình ghép đôi</b><br>Lật hai thẻ một lần, tìm cặp hình thú giống nhau. Nhớ thật giỏi để lật ít lần nhất!<br><span class="mu" id="ntG4Left"></span><button class="nt-btn play" id="ntG4Go">▶ Chơi</button></div>
-      <div class="nt-src"><b>⛏️ Đào vàng</b><br>Móc câu lắc qua lắc lại. Chạm màn hình để thả móc, kéo vàng, kim cương lên. Đá nặng kéo chậm lắm đấy!<br><span class="mu" id="ntG5Left"></span><button class="nt-btn play" id="ntG5Go">▶ Chơi</button></div>
+      <div class="nt-src"><b>⛏️ Đào vàng</b><br>Móc câu lắc qua lắc lại. Chạm màn hình để thả móc, kéo vàng, kim cương lên. Đá nặng kéo chậm lắm đấy! 30 màn khó dần, qua màn nào giữ màn đó.<br><span class="mu" id="ntG5Left"></span><button class="nt-btn play" id="ntG5Go">▶ Chơi</button></div>
     </div>
   </section>
   <section id="ntG1" class="hide">
@@ -603,7 +608,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div class="nt-mem" id="ntG4Box"></div>
   </section>
   <section id="ntG5" class="hide">
-    <div class="nt-ghead"><span>⛏️ Đào vàng · <span id="ntG5S">0</span> điểm · <span id="ntG5T">45</span> giây</span><button class="nt-btn" data-back>⬅ Thôi</button></div>
+    <div class="nt-ghead"><span>⛏️ Màn <span id="ntG5L">1</span> · <span id="ntG5S">0</span>/<span id="ntG5G">0</span> điểm · <span id="ntG5T">45</span> giây</span><button class="nt-btn" data-back>⬅ Thôi</button></div>
     <div class="nt-game nt-g3 nt-g5" id="ntG5Box"></div>
   </section>
   <!-- 🏰 thủ thành (01/12/2026) -->
@@ -1064,7 +1069,7 @@ function renderGames(){var md=missionDone(),l=playsLeft();
   $('ntPlayInfo').className='nt-pinfo'+(md&&l?' ok':'');
   $('ntPlayInfo').innerHTML=!md?'🔒 Con học xong <b>📘 bài tiếng Anh hôm nay</b> rồi mới chơi nhé! Học trước, chơi sau 💪':
     l?'🎮 Hôm nay còn <b>'+l+'/'+CFG.playPerDay+'</b> lượt chơi (tính chung cho tất cả trò). Con chọn trò nào?':'😴 Hôm nay con chơi đủ '+CFG.playPerDay+' lượt rồi. Thú mệt rồi, mai chơi tiếp nhé!';
-  ['ntG1','ntG2','ntG3','ntG4','ntG5'].forEach(function(x){$(x+'Left').textContent='';$(x+'Go').disabled=!l})}
+  ['ntG1','ntG2','ntG3','ntG4','ntG5'].forEach(function(x){$(x+'Left').textContent='';$(x+'Go').disabled=!l});$('ntG5Left').textContent='⛏️ Đang ở màn '+g5Lv()+'/'+G5N}
 function gameEnd(box,score,txt,gain,gid){if(gid)usePlay(gid);snd('win');setHap(hapNow()+gain);save();
   var m=document.createElement('div');m.className='nt-msg';m.innerHTML='<div style="font-size:52px">🎉</div>'+txt+'<br><span class="mu">Thú vui thêm 💖 +'+gain+'</span><br><button class="nt-btn ok" style="background:#22C55E;color:#fff;border-color:#16A34A">Về chơi tiếp</button>';
   box.appendChild(m);m.querySelector('button').onclick=function(){renderGames();show('ntGames')}}
@@ -1199,21 +1204,37 @@ function startG4(){if(!playsLeft())return;show('ntG4');
 
 /* ---------- trò 5: đào vàng ---------- */
 var G5=null;
-function startG5(){if(!playsLeft())return;show('ntG5');
-  var box=$('ntG5Box'),p=pet()||{e:'🥚'},small=SMALL;
+/* 14/12/2026 bố mẹ chốt: Đào vàng 30 màn khó dần, qua màn nào lưu màn đó (S.g5, đồng bộ theo thú), lượt sau chơi tiếp; trượt thì chơi lại đúng màn đó. Thưởng 💖 như cũ, không thêm xu. */
+var G5N=30;
+function g5Lv(){return Math.max(1,Math.min(G5N,(S.g5&&S.g5.lv)||1))}
+function g5Plan(L){var c={gb:Math.max(0,2-Math.floor((L-1)/10)),gm:3,gs:L>10?4:3,rk:1+Math.floor(L/6),rs:2+Math.floor(L/8),dm:L>=8?2:1,bag:2,ms:L>=6?1+Math.floor((L-6)/8):0,md:L>=12?(L>=24?2:1):0},a=[];
+  for(var k in c)for(var i=0;i<c[k];i++)a.push(k);return a}
+function g5Goal(L){var V={gb:50,gm:25,gs:10,dm:100,bag:50,ms:10,md:150},sum=0;g5Plan(L).forEach(function(k){sum+=V[k]||0});return Math.round(sum*(.28+.45*(L-1)/(G5N-1))/10)*10}
+function g5Time(L){return (SMALL?50:45)-Math.max(0,L-20)}
+function g5New(L){return L===1?'Làm quen: thả móc kéo vàng, kim cương lên.':L<6?'Đá nhiều dần, mục tiêu cao dần.':L===6?'Mới: 🐭 chuột chạy qua lại, khó móc hơn.':L<12?'Chuột chạy, đá nhiều hơn.':L===12?'Mới: 🐭💎 chuột ôm kim cương (+150), kim cương nằm sâu hơn.':L<21?'Ít vàng to hơn, phải nhắm kim cương.':'Thời gian ngắn dần, cố lên!'}
+function startG5(){if(!playsLeft())return;show('ntG5');g5Pick(g5Lv())}
+function g5Pick(sel){var box=$('ntG5Box'),lv=g5Lv(),b=(S.g5&&S.g5.b)||{},h='';
+  box.style.background='#7C4A1E';$('ntG5L').textContent=sel;$('ntG5S').textContent=0;$('ntG5G').textContent=g5Goal(sel);$('ntG5T').textContent=g5Time(sel);
+  for(var i=1;i<=G5N;i++)h+='<button class="g5-c'+(i>lv?' lk':i===sel?' cur':' dn')+'" data-l="'+i+'"'+(i>lv?' disabled':'')+'>'+(i>lv?'🔒':i)+'<small>'+(i>lv?'':b[i]?'⭐'.repeat(b[i]):i===lv?'mới':'')+'</small></button>';
+  box.innerHTML='<div class="g5-pick"><div class="g5-grid">'+h+'</div><div class="g5-info">🎯 Màn '+sel+': đào đủ <b>'+g5Goal(sel)+' điểm</b> trong '+g5Time(sel)+' giây.<br>'+g5New(sel)+'</div><button class="nt-btn play g5-go" id="ntG5Play">▶ Chơi màn '+sel+'</button></div>';
+  box.querySelectorAll('.g5-c').forEach(function(x){x.onclick=function(){g5Pick(+x.dataset.l)}});
+  $('ntG5Play').onclick=function(){if(!playsLeft())return;g5Play(sel)};
+  try{box.querySelector('.g5-c.cur').scrollIntoView({block:'nearest'})}catch(e){}}
+function g5Play(L){
+  var box=$('ntG5Box'),p=pet()||{e:'🥚'},small=SMALL,goal=g5Goal(L);
   box.style.background='#7C4A1E';
   box.innerHTML='<canvas id="ntC5"></canvas><span class="nt-g5pet" id="ntG5Pet">'+PIC(p.e)+'</span>';
   var cv=$('ntC5'),g=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),pe=$('ntG5Pet');
-  var W,H,GY,OX,OY,U,items=[],score=0,left=small?50:45,run=true,last=0,t=0,ang=0,st='swing',len=0,got=null,pops=[];
+  var W,H,GY,OX,OY,U,items=[],score=0,left=g5Time(L),run=true,last=0,t=0,ang=0,st='swing',len=0,got=null,pops=[];
   /* loại vật: kích thước (theo U), điểm, độ nặng (càng nặng kéo càng chậm) */
-  var KIND={gb:{r:1.25,v:50,w:3.2},gm:{r:.85,v:25,w:2},gs:{r:.55,v:10,w:1.3},rk:{r:1,v:5,w:3.8},rs:{r:.6,v:2,w:2.4},dm:{r:.45,v:100,w:1},bag:{r:.7,v:0,w:1.3}};
+  var KIND={gb:{r:1.25,v:50,w:3.2},gm:{r:.85,v:25,w:2},gs:{r:.55,v:10,w:1.3},rk:{r:1,v:5,w:3.8},rs:{r:.6,v:2,w:2.4},dm:{r:.45,v:100,w:1},bag:{r:.7,v:0,w:1.3},ms:{r:.55,v:10,w:1},md:{r:.6,v:150,w:1.2}};
   function size(){var b=box.getBoundingClientRect();W=b.width;H=b.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(dpr,0,0,dpr,0,0);
     U=Math.min(W,H*.8)/11;GY=Math.round(H*.2);OX=W/2;OY=GY-U*.15;var pw=Math.round(U*2.3);pe.style.width=pw+'px';pe.style.top=Math.max(0,GY-pw-U*.25)+'px'}
-  function place(){var plan=small?['gb','gb','gm','gm','gm','gs','gs','gs','gs','rk','rs','rs','dm','bag','bag']:['gb','gb','gm','gm','gm','gs','gs','gs','rk','rk','rs','rs','rs','dm','dm','bag','bag'];
-    items=[];plan.forEach(function(k){var r=KIND[k].r*U,x,y,tries=0;
-      do{x=r+U*.3+Math.random()*(W-2*r-U*.6);y=GY+U*1.6+r+Math.random()*(H-GY-U*1.9-2*r);tries++}
+  function place(){var plan=g5Plan(L);
+    items=[];plan.forEach(function(k){var r=KIND[k].r*U,x,y,tries=0,deep=L>=12&&(k==='dm'||k==='md');
+      do{x=r+U*.3+Math.random()*(W-2*r-U*.6);y=GY+U*1.6+r+Math.random()*(H-GY-U*1.9-2*r);if(deep)y=Math.max(y,GY+(H-GY)*.6);tries++}
       while(tries<80&&items.some(function(o){return Math.hypot(o.x-x,o.y-y)<o.r+r+U*.25}));
-      items.push({k:k,x:x,y:y,r:r,v:k==='bag'?[20,40,60,80][Math.floor(Math.random()*4)]:KIND[k].v,w:KIND[k].w})})}
+      items.push({k:k,x:x,y:y,r:r,v:k==='bag'?[20,40,60,80][Math.floor(Math.random()*4)]:KIND[k].v,w:KIND[k].w,vx:(k==='ms'||k==='md')?(Math.random()<.5?-1:1)*(.025+L*.0012):0})})}
   size();place();
   function tip(){return[OX+Math.sin(ang)*len,OY+Math.cos(ang)*len]}
   function drop(e){if(e&&e.preventDefault)e.preventDefault();if(!run||st!=='swing')return;st='out';snd('shoot')}
@@ -1224,7 +1245,7 @@ function startG5(){if(!playsLeft())return;show('ntG5');
   function rock(x,y,r){var gr=g.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);gr.addColorStop(0,'#E5E7EB');gr.addColorStop(.6,'#9CA3AF');gr.addColorStop(1,'#4B5563');g.fillStyle=gr;
     g.beginPath();for(var i=0;i<7;i++){var a=i/7*Math.PI*2,rr=r*(i%3?.92:1.04);g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.8)}g.closePath();g.fill()}
   function emo(ch,x,y,r){g.font=Math.round(r*2)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,x,y+r*.08)}
-  function item(o,x,y){if(o.k[0]==='g')gold(x,y,o.r);else if(o.k[0]==='r')rock(x,y,o.r);else if(o.k==='dm')emo('💎',x,y,o.r*1.2);else emo('💰',x,y,o.r*1.25)}
+  function item(o,x,y){if(o.k[0]==='g')gold(x,y,o.r);else if(o.k[0]==='r')rock(x,y,o.r);else if(o.k==='dm')emo('💎',x,y,o.r*1.2);else if(o.k==='ms'||o.k==='md'){g.save();g.translate(x,y);if(o.vx>0)g.scale(-1,1);emo('🐭',0,0,o.r*1.15);if(o.k==='md')emo('💎',-o.r*.9,o.r*.25,o.r*.6);g.restore()}else emo('💰',x,y,o.r*1.25)}
   function draw(){g.clearRect(0,0,W,H);
     var sky=g.createLinearGradient(0,0,0,GY);sky.addColorStop(0,'#BAE6FD');sky.addColorStop(1,'#E0F2FE');g.fillStyle=sky;g.fillRect(0,0,W,GY);
     g.fillStyle='#22C55E';g.fillRect(0,GY-U*.18,W,U*.22);
@@ -1238,12 +1259,18 @@ function startG5(){if(!playsLeft())return;show('ntG5');
     pops.forEach(function(f){g.globalAlpha=1-f.t;g.fillStyle='#fff';g.strokeStyle='#92400E';g.lineWidth=4;g.font='900 '+Math.round(U*.75)+'px system-ui,sans-serif';g.textAlign='center';
       g.strokeText(f.s,f.x,f.y-f.t*U*1.6);g.fillText(f.s,f.x,f.y-f.t*U*1.6);g.globalAlpha=1});
     if(st==='swing'&&run&&t<4000){g.fillStyle='rgba(255,255,255,.92)';g.font='800 '+Math.round(U*.5)+'px system-ui,sans-serif';g.textAlign='center';g.fillText('👆 Chạm để thả móc!',W/2,H-U*.6)}}
-  function end(txt){if(!run)return;run=false;clearInterval(tick);box.onpointerdown=null;pe.classList.remove('pull');draw();gameEnd(box,score,txt,Math.min(20,5+Math.round(score/30)),'g5')}
+  function end(txt){if(!run)return;run=false;clearInterval(tick);box.onpointerdown=null;pe.classList.remove('pull');draw();
+    var d=S.g5||(S.g5={lv:1,b:{}}),ok=score>=goal,st=ok?(score>=goal*1.6?3:score>=goal*1.3?2:1):0;
+    if(ok){d.b[L]=Math.max(d.b[L]||0,st);if(L===g5Lv()&&L<G5N)d.lv=L+1}
+    txt+='<br>'+(ok?'✅ Qua màn '+L+' '+'⭐'.repeat(st)+(L<G5N?(d.lv>L?'<br>Màn '+(L+1)+' đã mở, lượt sau chơi tiếp nhé!':''):'<br>🏆 Con đã qua hết 30 màn!'):'Màn '+L+' cần <b>'+goal+'</b> điểm. Lượt sau chơi lại màn '+L+' nhé, không phải về màn 1!');
+    gameEnd(box,score,txt,Math.min(20,5+Math.round(score/30)),'g5')}
   var tick=setInterval(function(){if(!document.getElementById('ntG5T')){G5&&G5.stop();return}if(!run)return;left--;$('ntG5T').textContent=left;if(left<=0)end('Hết giờ! Con đào được <b>'+score+'</b> điểm.')},1000);
+  $('ntG5L').textContent=L;$('ntG5G').textContent=goal;
   function loop(ts){if(!G5||G5.id!==id)return;if(!document.getElementById('ntG5Box')){G5.stop();return}  // rời Nuôi thú giữa chừng: dừng hẳn
     var dt=last?Math.min(40,ts-last)/16:1;last=ts;t+=dt*16;
     if(run){var sp=U*.22*dt;
-      if(st==='swing'){ang=Math.sin(t/(small?950:780))*1.2;len=U*.6}
+      items.forEach(function(o){if(!o.vx)return;o.x+=o.vx*U*dt;if(o.x<o.r+U*.2||o.x>W-o.r-U*.2){o.vx=-o.vx;o.x=Math.max(o.r+U*.2,Math.min(W-o.r-U*.2,o.x))}});
+      if(st==='swing'){ang=Math.sin(t/((small?950:780)-L*5))*1.2;len=U*.6}
       else if(st==='out'){len+=sp*1.6;var q=tip();
         for(var i=0;i<items.length;i++){var o=items[i];if(Math.hypot(o.x-q[0],o.y-q[1])<o.r+U*.25){got=o;items.splice(i,1);st='back';pe.classList.add('pull');break}}
         if(!got&&(q[0]<0||q[0]>W||q[1]>H))st='back'}

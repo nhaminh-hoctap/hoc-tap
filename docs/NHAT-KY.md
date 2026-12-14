@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 14/12 | 0186 | 💡 **Giải thích rõ khi làm sai** (người lớn): 100 câu ngữ pháp bài kiểm tra có thêm vì sao đúng, vì sao từng lựa chọn kia sai, mẹo nhớ; 400 câu trắc nghiệm bài ngữ pháp có dòng "vì sao" riêng. ⛏️ **Đào vàng 30 màn** khó dần, qua màn nào lưu màn đó, lượt sau chơi tiếp, trượt thì chơi lại đúng màn (thưởng 💖 như cũ, không xu). ✍️ **Nghe chép (chỉ người lớn)**: Luyện thêm 5/50 câu nghe câu ví dụ rồi gõ lại (thay 5 câu chọn cách viết), Ôn tập thêm 2 câu; chấm bỏ qua hoa thường, dấu câu, viết tắt, sai 1 chữ vẫn đúng; câu ví dụ soạn sẵn nl-cau.json (Gemini soạn, Claude kiểm). Góp ý của Nhung. |
 | 14/12 | 0185 | 🛠️ **Trang chủ máy tính: khung tên lệch ra ngoài ô** (anh báo lần 2): ở chỗ chia 4 ô (mục Người lớn, iPad), khung tên dài hơn ô (như "Nhà Thám Hiểm Tri Thức · Định") khi thu nhỏ bị dạt sang phải, tràn mép ô → nay luôn nằm giữa ô. |
 | 14/12 | 0184 | 🛠️ **Trang chủ trên máy tính lệch ô** (anh báo): ô có phông nền dùng viền thật nên nhỏ lại bên trong, tên bị đẩy lệch so với ô không phông (rõ nhất ở mục Người lớn) → nay viền vẽ chồng lên ảnh, mọi ô cùng cỡ, tên thẳng hàng; bóng dưới ô giống các ô khác. |
 | 14/12 | 0183 | 💬 Bỏ đám mây chat ở màn hình chính (anh thấy bấm vào lại phải chọn tên, đăng nhập); đám mây vẫn có ở trang của bé và các ứng dụng học, vẫn thỉnh thoảng hiện "Khung chat đây". |
