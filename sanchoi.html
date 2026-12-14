@@ -49,11 +49,11 @@
 <div id="qc">
   <div class="qc-tt">💬 Quản lý trò chuyện</div>
   <div class="qc-card"><h3>⚙️ Mở / đóng</h3><div id="qcSet"><div class="qc-empty">⏳ Đang tải…</div></div>
-    <div class="qc-mu" style="margin-top:6px">Các bạn đọc tin lúc nào cũng được. Gửi tin khi đã xong bài tiếng Anh chính hôm nay (Sam, Soo: 4 trạm Vườn ươm; người lớn: từ mới và ôn tập), từ 6:00 đến 22:00, mỗi bạn 10 câu mỗi ngày tính chung nhóm và chat riêng. Các bé một nhóm, người lớn một nhóm riêng.</div></div>
-  <div class="qc-card"><h3>📢 Lời nhắn của bố mẹ</h3><div class="qc-mu">Hiện trong nhóm chat của các bé (khung tím).</div>
+    <div class="qc-mu" style="margin-top:6px">Các bạn đọc tin lúc nào cũng được. Gửi tin khi đã xong bài tiếng Anh chính hôm nay (Sam, Soo: 4 trạm Vườn ươm; người lớn: từ mới và ôn tập), từ 6:00 đến 22:00, mỗi bạn 10 câu mỗi ngày tính chung nhóm và chat riêng. Người lớn và các bé chung một nhóm, chat riêng được với nhau.</div></div>
+  <div class="qc-card"><h3>📢 Lời nhắn của bố mẹ</h3><div class="qc-mu">Hiện trong nhóm chat chung của cả nhà (khung tím).</div>
     <div class="qc-pm"><input id="qcPIn" maxlength="200" placeholder="Ví dụ: Tuần này bạn nào học đủ 7 ngày sẽ được khen nhé!"><button id="qcPGo">Gửi</button></div></div>
   <div class="qc-card"><h3>🗂️ Tin nhắn</h3><div class="qc-mu" style="margin-bottom:6px">Bấm <b>Ẩn</b> để các bạn không thấy tin đó nữa; <b>Xóa</b> là xóa hẳn.</div>
-    <div class="qc-tabs"><button data-t="be" class="on">👧 Nhóm các bé</button><button data-t="nl">🧑 Nhóm bố mẹ</button><button data-t="rg">🔒 Chat riêng</button></div>
+    <div class="qc-tabs"><button data-t="be" class="on">👥 Nhóm chung</button><button data-t="rg">🔒 Chat riêng</button></div>
     <div class="qc-pairs" id="qcPairs"></div>
     <div class="qc-list" id="qcList"><div class="qc-empty">⏳ Đang tải…</div></div></div>
 </div>
@@ -72,7 +72,7 @@ function toast(t){var e=document.createElement('div');e.className='qc-toast';e.t
 function ask(t,ok){var w=document.createElement('div');w.className='qc-dlg';w.innerHTML='<div>'+esc(t)+'<div class="r"><button data-a="0">Thôi</button><button data-a="1" class="red">Xóa</button></div></div>';document.body.appendChild(w);
   w.onclick=function(e){var b=e.target.closest('[data-a]');if(!b)return;w.remove();if(b.dataset.a==='1')ok()}}
 var DB=null,CFG={},DEM={},MO={},TAB='be',PAIRS=[],PAIR='',L=[],UN=null,COL='';
-function colOf(){return TAB==='be'?'sanchoi/nhom_be/m':TAB==='nl'?'sanchoi/nhom_nl/m':PAIR?'sanchoi/rg/'+PAIR:''}
+function colOf(){return TAB==='be'?'sanchoi/nhom_be/m':PAIR?'sanchoi/rg/'+PAIR:''}
 async function saveCfg(){try{await DB.doc('sanchoi/cfg_chat').set({on:CFG.on!==false,khoa:CFG.khoa||{},msg:CFG.msg||'',t:Date.now()});toast('✅ Đã lưu')}catch(e){toast('Chưa lưu được, kiểm tra mạng.')}}
 function renderSet(){var s=$('qcSet'),on=CFG.on!==false,kh=CFG.khoa||{},td=ymd();
   s.innerHTML='<div class="qc-row"><span>Trò chuyện của cả nhà</span><button class="qc-sw'+(on?'':' off')+'" data-sw="_all">'+(on?'🟢 Đang mở':'🔴 Tạm đóng')+'</button></div>'+
