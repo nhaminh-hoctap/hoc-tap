@@ -1002,7 +1002,7 @@ const curPlan=()=>ROLL?rollCur().D:PLAN;
 
 // ---------- Trạng thái & lưu ----------
 const KEY="itmc-lop2-v1"+(KID?"-"+KID:"");
-const DEF=()=>({v:1,name:"",stars:0,upd:0,tr:1,exTr:1,say:1,sayEn:0,days:{},ty:{},tp:{},bk:{},mis:[],ex:[],cur:null,pd:{},best:{},voc:{}});
+const DEF=()=>({v:1,name:"",stars:0,upd:0,tr:1,exTr:1,sayAuto:0,sayEn:0,days:{},ty:{},tp:{},bk:{},mis:[],ex:[],cur:null,pd:{},best:{},voc:{}});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 let DREF=null,SYNC="local",wT=null,writing=false,pend=false;
@@ -1233,7 +1233,7 @@ function top(title,sub,back){return `<header class="top">${back?`<button class="
 function render(){clearInterval(TICK);TICK=null;
  const f={home,kho:khoV,read:readV,topic:topicV,prac:pracV,set:setV,setsx:setsxV,exam:examV,result:resultV,plan:planV,rules:rulesV,vocab:vocabV,stats:statsV,mis:misV}[V.view]||home;
  SB.length=0;APP.innerHTML=f();if(V.view=="exam")startTick();if(V.view=="rules")rulesSpk();
- if(SAYNEXT){const x=SAYNEXT,sl=SAYSEL;SAYNEXT=SAYSEL=null;if(S.say)speak(x,document.querySelector(sl||".q .spk"))}}
+ if(SAYNEXT){const x=SAYNEXT,sl=SAYSEL;SAYNEXT=SAYSEL=null;if(S.sayAuto)speak(x,document.querySelector(sl||".q .spk"))}}
 
 // ---------- Trang chủ ----------
 function lastItmc(){return S.ex.find(e=>e.sc=="itmc")}
@@ -1460,7 +1460,7 @@ function statsV(){const tn=sum(Object.values(S.days).map(x=>x[0])),tc=sum(Object
  ${S.ex.length?`<section class="sec"><h2>Lịch sử thi thử</h2><div class="card hist">${S.ex.map((e,k)=>`<div class="h"><span>${dmy(e.d)} · ${e.kind=="set"?SI[e.sid].name:"Đề tự sinh"}</span><div class="bar"><i style="width:${Math.round(e.pts/e.max*100)}%"></i></div><button class="btn" style="min-height:40px;padding:4px 8px" data-act="res-open" data-k="${k}">${fmtP(e.pts)}</button></div>`).join("")}</div></section>`:""}
  <section class="sec"><h2>Cài đặt</h2><div class="card" style="display:grid;gap:16px">
   ${PT?"":`<label style="display:grid;gap:6px;font-weight:800">Tên của con<div class="nm" style="margin:0"><input id="nmIn" value="${esc(S.name)}" maxlength="24"><button class="btn" data-act="name-save">Lưu</button></div></label>`}
-  <div><b>Tự đọc to đề và lời giải khi luyện tập</b><div class="lvls" style="margin-top:6px"><button class="${S.say?"on":""}" data-act="say-set" data-v="1">Có</button><button class="${S.say?"":"on"}" data-act="say-set" data-v="0">Không (chỉ đọc khi bấm 🔊)</button></div></div>
+  <div><b>Tự đọc to đề và lời giải khi luyện tập</b><div class="lvls" style="margin-top:6px"><button class="${S.sayAuto?"on":""}" data-act="say-set" data-v="1">Có</button><button class="${S.sayAuto?"":"on"}" data-act="say-set" data-v="0">Không (chỉ đọc khi bấm 🔊)</button></div></div>
   ${kwOn()?"":"<!--"}<div><b>Nút “💡 Từ khoá” khi thi thử</b> <span class="muted sm">${LV?"":"(đến hết 14/12)"}</span><div class="lvls" style="margin-top:6px"><button class="${S.exTr?"on":""}" data-act="extr-set" data-v="1">Có</button><button class="${S.exTr?"":"on"}" data-act="extr-set" data-v="0">Không (giống thi thật)</button></div></div>${kwOn()?"":"-->"}
   <div class="muted sm" id="syncst">${syncText()}</div>
   ${PT&&!PAR?"":'<div><button class="btn" data-act="reset">Xóa toàn bộ tiến độ</button></div>'}
@@ -1501,7 +1501,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   case "kwt":flash(`<span style="font-size:20px">${esc(d.w||"")}</span><br>= ${esc(d.v||"")}`,1800);break;
   case "hint":P.hint=true;SAYSEL=".hintb .spk";SAYNEXT=[["Gợi ý: "+(P.q.src=="g"?GG[P.q.g].tip:(P.q.sol[0]||"")),"vi"]];render();break;
   case "say":{const x=SB[+d.i];if(b.classList.contains("on")){stopSpeak();break}if(x)speak(x,b);break}
-  case "say-set":S.say=d.v=="1"?1:0;if(!S.say)stopSpeak();save();render();break;
+  case "say-set":S.sayAuto=d.v=="1"?1:0;if(!S.sayAuto)stopSpeak();save();render();break;
   case "sayen-set":S.sayEn=d.v=="1"?1:0;save();render();break;
   case "check":check();break;
   case "next":if(P.list)P.i++;nextQ();sayQ();render();window.scrollTo(0,0);break;

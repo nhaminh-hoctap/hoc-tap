@@ -417,7 +417,7 @@ function pickQs(pool,n){const ex=shuffle(pool.filter(q=>(q.lv||1)===LV)),lo=shuf
 function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
   if(!pool.length){toast("Bài này chưa có câu hỏi");return}
   V.quiz={kind,id,L:pickQs(pool,n),i:0,ok:0,ans:null};if(kind==="per"){const x=S.p[id]||(S.p[id]={best:0,tier:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;save()}
-  go({view:"quiz",busy:true});if(LV===1)sayQ()}
+  go({view:"quiz",busy:true})}
 /* Câu hỏi Đại khảo: bé nhỏ (lớp 1–3) chỉ lấy câu dễ đúng mức, không câu năm; lớp 4–5 thêm mức trên một bậc; lớp 6–7 mức 2–3; chia đều các giai đoạn,
    thêm khoảng 1/5 câu tự tạo từ các mốc năm: "Sự kiện nào xảy ra sớm nhất?", "Mốc … gắn với sự kiện nào?" */
 const YR=/\d{3,4}|TCN|thế kỉ/i,YQ=/năm nào|năm bao nhiêu|ngày nào|thời gian nào|thứ tự đúng/i,hasYr=q=>YQ.test(q.q)||q.o.some(o=>YR.test(o)); // câu hỏi mốc năm: đáp án là năm/ngày, hoặc hỏi "năm nào"
@@ -447,31 +447,30 @@ function dkPick(c){const n=dkCfg(c).n,x=(S.dk||{})[c.id]||{},seen=new Set(x.seen
 function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=dkMax(c))return;
   const L=dkPick(c);if(!L.length){toast("Chưa có câu hỏi");return}
   S.dk=S.dk||{};const x=S.dk[c.id]||(S.dk[c.id]={best:0,lvl:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;const ids=L.map(z=>z.q.id).filter(Boolean);x.seen=ids.concat((x.seen||[]).filter(i=>ids.indexOf(i)<0)).slice(0,ids.length*2);x.sat=Date.now();save();
-  V.quiz={kind:"dk",id:c.id,L,i:0,ok:0,ans:null,rec:[]};go({view:"quiz",busy:true});if(LV===1)sayQ()}
+  V.quiz={kind:"dk",id:c.id,L,i:0,ok:0,ans:null,rec:[]};go({view:"quiz",busy:true})}
 function qParts(z){return [z.q.q].concat(z.ord.map((oi,k)=>"Đáp án "+"ABCD"[k]+": "+z.q.o[oi]+"."))}
-function sayQ(){const Z=V.quiz;if(!Z)return;const z=Z.L[Z.i];speak(qParts(z),document.querySelector("[data-act=say]"))}
 function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.L.length,a=Z.ans,q=z.q;
   const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:Z.kind==="dk"?"🏆 Đại khảo · "+dkOf(Z.id).ten+" · bình tĩnh làm hết bài nhé!":"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
   return `<div class="qtop"><button class="back" style="margin:0" data-act="qexit">✖ Dừng</button><div class="bar"><i style="width:${Math.round(Z.i/n*100)}%"></i></div><b>${Z.i+1}/${n}</b></div>
   <div class="card qcard"><div class="row"><span class="qn" style="flex:1">${esc(title)}</span>${spk(qParts(z),"Nghe câu hỏi")}</div>
   <div class="qq">${esc(q.q)}</div>
   <div class="opts${z.ord.every(i=>String(q.o[i]).length<26)?" two":""}">${z.ord.map((oi,k)=>{let c="";if(a!=null){if(oi===q.a)c=" ok";else if(oi===a)c=" bad";else c=" dim"}return `<button class="opt${c}" data-act="ans" data-o="${oi}" ${a!=null?"disabled":""}><span class="L">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span></button>`}).join("")}</div>
-  ${a!=null?`<div class="fb ${a===q.a?"ok":"bad"}"><b>${a===q.a?pick(["Chính xác! 🎉","Giỏi quá! 🌟","Đúng rồi! 👏","Tuyệt vời! 💪"]):"Chưa đúng rồi, không sao! 💪"}</b>${a!==q.a?`Đáp án đúng: <b>${esc(q.o[q.a])}</b>. `:""}${esc(q.g||"")}</div>
+  ${a!=null?`<div class="fb ${a===q.a?"ok":"bad"}"><b>${a===q.a?pick(["Chính xác! 🎉","Giỏi quá! 🌟","Đúng rồi! 👏","Tuyệt vời! 💪"]):"Chưa đúng rồi, không sao! 💪"}</b>${a!==q.a?`Đáp án đúng: <b>${esc(q.o[q.a])}</b>. `:""}${esc(q.g||"")}${spk([(a===q.a?"Chính xác! ":"Chưa đúng rồi. Đáp án đúng là: "+q.o[q.a]+". ")+(q.g||"")],"Nghe giải thích")}</div>
    <button class="btn wide next" data-act="nextq">${Z.i+1<n?"Câu tiếp theo ➜":"Xem kết quả 🏁"}</button>`:""}</div>`}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
   if(Z.kind==="dk"){Z.ans=oi;if(oi===q.a)Z.ok++;else Z.rec.push({q,oi});const b=document.querySelector('[data-act=ans][data-o="'+oi+'"]');if(b)b.classList.add("pick");
     stopSpeak();setTimeout(nextQ,350);return} // Đại khảo: không hiện đúng/sai từng câu, xem lại cuối bài
   Z.ans=oi;if(oi===q.a)Z.ok++;render();
-  const f=document.querySelector(".fb");if(LV===1||oi!==q.a)speak([(oi===q.a?"Chính xác! ":"Chưa đúng rồi. Đáp án đúng là: "+q.o[q.a]+". ")+(q.g||"")],null);if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
-function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);if(LV===1)sayQ();return}finishQuiz()}
+  const f=document.querySelector(".fb");if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);return}finishQuiz()}
 function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false};
   let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;r.rec=Z.rec;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
   else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
   save();r.gain=payAll();if(again&&r.lvl>=2&&!dkOf(r.id).fin&&LS_RW.dk.chang.lai){r.again=1;const c=dkOf(r.id),g=give("ls|dk|"+c.id+"|lai|"+today()+"|"+S.dk[c.id].n,LS_RW.dk.chang.lai,null,"Đại khảo chặng "+c.ten+" · làm lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}
   else if(again&&r.lvl>=2&&dkOf(r.id).fin&&LS_RW.dk.final.lai){r.again=1;const F=LS_RW.dk.final,nl=laiCount(),g=give("ls|dk|f|lai|"+today()+"|"+S.dk.f.n,nl<F.laiN?F.lai:F.lai2,null,"Đại khảo 4.000 năm · lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}V.quiz=null;V.res=r;go({view:"res",busy:false});
-  const say=r.kind==="dk"?(r.up?"Chúc mừng con! Con đã "+(r.up>=2?"đạt Xuất sắc":"vượt qua")+" bài Đại khảo!":"Con đúng "+r.ok+" trên "+r.n+" câu. Ôn lại rồi mai thi tiếp nhé!"):r.kind==="les"?(r.pass?"Con đã học xong bài này! ":"Con đúng "+r.ok+" trên "+r.n+" câu. Đọc lại bài rồi thử lại nhé!"):(r.up?"Chúc mừng con nhận huy chương "+MEDN[r.up]+"!":"Con đúng "+r.ok+" trên "+r.n+" câu.");speak([say],null)}
+}
 function resView(){const r=V.res;if(!r)return homeView();
   if(r.kind==="dk"){const c=dkOf(r.id),l=r.lvl;
     return `<div class="card res"><span class="bigm">${l>=2?"👑":l?"🏆":"💪"}</span><h2>${r.up?(r.up>=2?"XUẤT SẮC! Con đã chinh phục Đại khảo!":"Con đã vượt qua Đại khảo!"):r.again?(c.fin?"Lại XUẤT SẮC! Sử gia huyền thoại đây rồi!":"Lại XUẤT SẮC! Con nhớ bài rất chắc!"):l?"Con giữ vững phong độ!":"Gần được rồi, cố lên!"}</h2><div class="sc">${r.pct}%</div><p>Đúng <b>${r.ok}/${r.n}</b> câu · ${esc(c.ten)}</p>
