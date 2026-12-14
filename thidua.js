@@ -816,14 +816,14 @@
   }
   function enDoneT(kid) { var L = tasks(kid).filter(function (x) { return !x.bonus && x.app === 'tuvung'; }); return !!L.length && L.every(function (x) { return x.n >= x.of; }); }
   /* 🌷 Quà hôm nay của Sam: 4 trạm + rương (số xu khớp MNX trong mamnon.html) */
-  var MNX = { st: 8, all4: 10, chest: [5, 10], cc: 5, s3: 10 };
+  var MNX = { on: 5, st: 8, all4: 10, chest: [5, 10], cc: 5, s3: 10 };
   function mnGifts(kid) {
     var t = today(), L = tasks(kid), ch = L.filter(function (x) { return x.bonus; })[0], X = function (v) { return { v: v, u: '🪙', c: 'xu' }; };
     function row(o) { o.pills = (o.pills || []).filter(Boolean); o.ok = o.of ? o.n >= o.of : !!o.ok; return o; }
     var NOTE = { so: 'Đếm, so sánh, hình khối: 6 câu, đúng 4 câu là qua trạm', chu: 'Làm quen chữ cái, nghe và chọn đúng chữ', en: 'Học 2 từ tiếng Anh mới có hình, ôn lại từ cũ', kp: 'Nghe kể chuyện, khám phá chủ đề của tháng' };
     var main = L.slice(0, 4).map(function (x) { return row({ k: x.st, ic: x.ic, t: x.t, n: x.n, of: 1, pills: [X('+' + MNX.st)], note: NOTE[x.st], app: 'mamnon', jump: { sel: '[data-st="' + x.st + '"]', click: 1 } }); });
     var on = L.filter(function (x) { return x.st === 'on'; })[0];
-    main.push(row({ k: 'on', ic: '🔁', t: on.t, n: on.n, of: 1, lock: on.lock, pills: [], note: on.lock ? 'Qua đủ 4 trạm là mở bài ôn tập: 12 câu trộn số, chữ cái, tiếng Anh' : 'Ôn lại 12 câu trộn số, chữ cái, tiếng Anh, đúng 9 câu là qua (+2 điểm đua tuần)', app: 'mamnon', jump: { sel: '[data-st="on"]', click: 1 } }));
+    main.push(row({ k: 'on', ic: '🔁', t: on.t, n: on.n, of: 1, lock: on.lock, pills: [X('+' + MNX.on)], note: on.lock ? 'Qua đủ 4 trạm là mở bài ôn tập: 12 câu trộn số, chữ cái, tiếng Anh' : 'Ôn lại 12 câu trộn số, chữ cái, tiếng Anh, đúng 9 câu là qua: +' + MNX.on + ' 🪙 và +2 điểm đua tuần', app: 'mamnon', jump: { sel: '[data-st="on"]', click: 1 } }));
     main.push(row({ k: 'ch', ic: '🎁', t: 'Mở rương báu', ok: ch.n >= 1, lock: ch.lock, pills: [X('+' + MNX.all4), X('+' + MNX.chest[0] + '…+' + MNX.chest[1])], note: ch.n >= 1 ? 'Con đã mở rương hôm nay rồi' : ch.lock ? 'Qua đủ 4 trạm: +' + MNX.all4 + ' 🪙 và mở được rương báu' : 'Rương đã mở được, vào lấy quà nào!', app: 'mamnon', jump: { sel: '#mnChest', click: 1 } }));
     var tx = mnTcXu(kid, t);   /* 📚 Truyện cổ tích (13/12/2026): học thêm kiếm xu, ngoài 4 trạm */
     var extra = [row({ k: 'tc', ic: '📚', t: 'Truyện cổ tích', prog: tx ? '+' + tx + ' 🪙' : '', ok: mnTcN(kid, t) >= 3, pills: [X('+5 mỗi truyện')], note: 'Nghe truyện rồi trả lời 5 câu: +5 🪙, mỗi ngày 3 truyện có xu. Huy chương mỗi bộ: Đồng +20, Bạc +15, Vàng +15 🪙; cứ 10 truyện có rương đồ thú', app: 'truyen' }),
@@ -888,6 +888,7 @@
       so: function () { return [MNX.st, pick(['Mình đi Trạm Số nhé! Đếm giỏi là được +' + MNX.st + ' 🪙 đó! 🔢', nm + ' ơi, tớ thích đếm cùng ' + nm + ' lắm! Trạm Số +' + MNX.st + ' 🪙 nha'])]; },
       chu: function () { return [MNX.st, pick(['Mình học chữ cái với tớ không? Qua trạm là +' + MNX.st + ' 🪙! 🔤', 'Chữ cái xinh lắm đó ' + nm + ' ơi! Trạm Chữ cái +' + MNX.st + ' 🪙'])]; },
       en: function () { return [MNX.st + 1, pick(['Hôm nay có 2 từ tiếng Anh mới kìa! Học xong là +' + MNX.st + ' 🪙 và tớ được đi chơi đó! 🐶', nm + ' ơi, học tiếng Anh với tớ nha! +' + MNX.st + ' 🪙'])]; },
+      on: function (x) { return [MNX.on, x.lock ? 'Xong 4 trạm là mở bài Ôn tập, thêm +' + MNX.on + ' 🪙 đó! 🔁' : pick(['Mình ôn bài với tớ nhé! Bài Ôn tập +' + MNX.on + ' 🪙 🔁', nm + ' ơi, ôn lại số, chữ và tiếng Anh nha! +' + MNX.on + ' 🪙'])]; },
       kp: function () { return [MNX.st, pick(['Tớ muốn nghe kể chuyện! Trạm Khám phá +' + MNX.st + ' 🪙 nha 🌏', 'Mình đi khám phá điều mới nhé! +' + MNX.st + ' 🪙'])]; },
       fi: function (x) { return [x.lock ? 0 : 4, x.lock ? '' : pick(['Tớ muốn ra đấu trường! Thắng mỗi trận được +2 🪙 đó ⚔️', 'Cho tớ đi đấu với thú của các bạn đi! Thắng là có xu ⚔️'])]; }
     };
