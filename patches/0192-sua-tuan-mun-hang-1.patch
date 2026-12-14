@@ -1,0 +1,88 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 372c23e..caa64ef 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 14/12 | 0192 | 🏆 **Sửa kết quả đấu trường tuần 7/12–13/12** (anh chọn): tuần bị chốt hai lần, lần sau (máy khác, 4 giờ 27 sáng) ghi đè và tính thiếu 7 điểm của Mun. Bảng tuần sửa Mun 91 điểm, hạng 1 (xu hạng, rương hạng, khung Quán Quân Tuần đi theo); cúp +30 sao vẫn của Thanh Nghị (chỉ so hai con trong nhà). Tặng Mun 1 rương Sử thi–Huyền thoại bù. Từ nay máy chốt tuần hỏi lại máy chủ trước khi ghi, đã có kết quả thì không ghi đè. |
+ | 14/12 | 0191 | 🛠️ **Tin nhắn trong khung chat bị mất** (anh báo): bản tin tự động (nhặt đồ, xong nhiệm vụ…) nằm chung chỗ với tin nhắn, khung chỉ lấy 60 dòng mới nhất nên tối nhiều bản tin là đẩy mất tin của các bạn. Nay bản tin để ngăn riêng (30 tin gần nhất), tin nhắn nhóm giữ 150 tin gần nhất. |
+ | 14/12 | 0190 | 🔴 **Số tin nhắn riêng chưa đọc** (anh yêu cầu): trong khung chat, hình tròn của bạn nào có tin riêng chưa đọc hiện số đỏ đúng số tin (trước chỉ hiện 1); số trên đám mây cộng đủ các tin riêng. Mở chat với bạn đó là số mất. |
+diff --git a/index.html b/index.html
+index 9fc62ff..30901b0 100644
+--- a/index.html
++++ b/index.html
+@@ -301,10 +301,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=191"></script>
+-<script src="giongdoc.js?v=191"></script>
+-<script src="bank.js?v=191"></script>
+-<script src="thidua.js?v=191"></script>
+-<script src="monhoc.js?v=191"></script>
+-<script src="chat.js?v=191"></script>
++<script src="claude-shim.js?v=192"></script>
++<script src="giongdoc.js?v=192"></script>
++<script src="bank.js?v=192"></script>
++<script src="thidua.js?v=192"></script>
++<script src="monhoc.js?v=192"></script>
++<script src="chat.js?v=192"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/nuoithu.html b/nuoithu.html
+index 6b35bda..5622a3f 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -1411,4 +1411,5 @@ function rankShards(){try{var r=Math.min(12,rank()),had=Math.max(7,+S.rkSh||0);i
+ /* 📜 rương Lịch sử Việt Nam (lichsu.html): dòng BANK src 'ls', k 'lsr<thấp nhất><cao nhất>' (0 = không chặn trên); mỗi key mở một lần (S.lsGot) */
+ function lsDrops(){var got=[],sh=0;try{var gt=S.lsGot||(S.lsGot={});(B&&B.extList?B.extList(KID):[]).forEach(function(e){if(e&&e.src==='mn'&&e.key&&!gt[e.key]){var q=/^mnr(\d)(\d)$/.exec(e.k||'');if(q){gt[e.key]=1;got.push(giveItem(rollItem(KID+'|'+e.key,+q[1],+q[2]),'tc'))}return}   /* 📚 rương Truyện cổ tích của Sam (mamnon.html, 13/12/2026) */
++  if(e&&e.src==='px'&&e.key&&!gt[e.key]){var pr=/^pxr(\d)(\d)$/.exec(e.k||'');if(pr){gt[e.key]=1;got.push(giveItem(rollItem(KID+'|'+e.key,+pr[1],+pr[2]),'g'))}return}   // 🎁 rương bố mẹ thưởng (k 'pxr<thấp nhất><cao nhất>', 14/12/2026)
+   if(!e||e.src!=='ls'||!e.key||gt[e.key])return;
+   var s=/^lsm(\d+)$/.exec(e.k||'');if(s){gt[e.key]=1;sh+=+s[1];return}   // 🔩 mảnh rèn khi đạt huy chương Vàng (bố mẹ đổi 07/12/2026)
+diff --git a/sw.js b/sw.js
+index 27183ad..5f7b585 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v191';
++const V = 'hoc-tap-v192';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=191', 'giongdoc.js?v=191', 'bank.js?v=191', 'thidua.js?v=191', 'monhoc.js?v=191', 'chat.js?v=191', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=192', 'giongdoc.js?v=192', 'bank.js?v=192', 'thidua.js?v=192', 'monhoc.js?v=192', 'chat.js?v=192', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 9bd20c9..90da4ae 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -106,4 +106,5 @@
+         Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).forEach(function (a, i) { n.lx[a] = R[z + 3 + i] || null; });
+         L6S.forEach(function (a, i) { n.l6x[a] = R[z6 + i] || null; }); }
++      fixLg(lg);
+       try { mergeLocal(n); } catch (e) { console.error(e); }
+       n.sj = {}; n.goal = {};
+@@ -198,8 +199,15 @@
+     return s;
+   }
++  /* 🛠️ bố mẹ chốt 14/12/2026: tuần 7/12–13/12 bị chốt hai lần, lần sau (máy khác, 4 giờ 27 sáng) ghi đè và tính thiếu 7 điểm của Mun (đúng là 91).
++     Sửa điểm ở bảng tuần (cúp vẫn chỉ so giữa hai con trong nhà nên không đổi) và tặng Mun 1 rương Sử thi–Huyền thoại bù việc bị xuống hạng 2 (dòng BANK src 'px', k 'pxr30', mở trong Nuôi thú). */
++  var LG_FIX = { '2026-12-07': { s: { moon: 91 }, gift: { moon: ['bu-rk-2026-12-07', 'pxr30', '🎁 Bố mẹ thưởng rương Sử thi–Huyền thoại (bù hạng tuần 7/12–13/12)'] } } };
++  function fixLg(lg) { Object.keys(LG_FIX).forEach(function (w) { var L = lg[w], F = LG_FIX[w]; if (!L || !L.s) return; Object.keys(F.s).forEach(function (k) { if (L.s[k] !== F.s[k]) { L.s[k] = F.s[k]; L.fixW = 1; } }); }); }
+   async function finalize() {
+     var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
+     for (var wk = START; addD(wk, 7) <= cur; wk = addD(wk, 7)) {
+       var doc = D.lg[wk];
++      if (doc && doc.fixW) { delete doc.fixW; doc.fix = 1; try { await db.doc('league/' + wk).set({ s: doc.s, fix: 1 }, { merge: true }); } catch (e) { } }
++      /* 🛠️ 14/12/2026: chưa thấy kết quả tuần thì hỏi lại thẳng máy chủ trước khi ghi — máy khác đã chốt thì dùng kết quả đó, không ghi đè */
++      if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; } } catch (e) { } }
+       if (!doc) {
+         var s = {}; KIDS.forEach(function (k) { s[k] = weekPts(k, wk); });
+@@ -214,4 +222,6 @@
+       if (ext === null) ext = await BANK.extReady;
+       if (!ext) continue; // chưa đọc được kho sao: lần sau trao
++      var GF = (LG_FIX[wk] || {}).gift || {};
++      Object.keys(GF).forEach(function (k) { if (KIDS.indexOf(k) >= 0 && !BANK.hasId(k, GF[k][0])) BANK.add(k, { id: GF[k][0], v: 0, r: GF[k][2], src: 'px', k: GF[k][1], key: GF[k][0] }); });
+       doc.win.forEach(function (k) {
+         var id = 'cup-' + wk;
