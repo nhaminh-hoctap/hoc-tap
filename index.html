@@ -96,7 +96,7 @@ h2{font-size:19px;margin:24px 2px 10px}
 #pWhoGrid .whoBtn{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:96px 110px;grid-template-areas:none;align-items:center;justify-items:center;height:244px;padding:18px 12px;gap:6px;text-align:center;border-radius:28px;touch-action:manipulation}
 #pWhoGrid .whoBtn .av{grid-area:auto;font-size:92px;line-height:1;height:96px;display:grid;place-items:center}
 #pWhoGrid .whoBtn .nm{grid-area:auto;width:100%;height:110px;max-width:none;min-width:0;margin:0;display:grid;place-items:end center;overflow:visible}
-#pWhoGrid .whoBtn .nm .np{max-width:none!important;width:max-content;margin:0!important;flex:none;white-space:nowrap;flex-wrap:nowrap;transform-origin:center}
+#pWhoGrid .whoBtn .nm .np{max-width:none!important;width:max-content;margin:0!important;flex:none;justify-self:start;white-space:nowrap;flex-wrap:nowrap;transform-origin:center}
 #pWhoGrid .nlRow{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
 #pWhoGrid .whoBtn.nlK{height:200px;grid-template-rows:80px 84px}#pWhoGrid .whoBtn.nlK .av{font-size:74px;height:80px}#pWhoGrid .whoBtn.nlK .nm{height:84px}
 #pWhoGrid .whoBtn.kbA{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.28)),var(--im) center/cover!important;box-shadow:inset 0 0 0 5px var(--c2),0 8px 0 rgba(0,0,0,.18)}#pWhoGrid .whoBtn.kbA .av{filter:drop-shadow(0 0 8px rgba(255,255,255,.75))}
@@ -298,12 +298,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=184"></script>
-<script src="giongdoc.js?v=184"></script>
-<script src="bank.js?v=184"></script>
-<script src="thidua.js?v=184"></script>
-<script src="monhoc.js?v=184"></script>
-<script src="chat.js?v=184"></script>
+<script src="claude-shim.js?v=185"></script>
+<script src="giongdoc.js?v=185"></script>
+<script src="bank.js?v=185"></script>
+<script src="thidua.js?v=185"></script>
+<script src="monhoc.js?v=185"></script>
+<script src="chat.js?v=185"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -723,7 +723,7 @@ function renderWho(){
 }
 /* 🟰 khung tên trong thẻ trang chủ: đo cỡ thật rồi co lại cho vừa ô (không bóp chữ xuống dòng), mọi thẻ cao bằng nhau (13/12/2026) */
 function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;n.style.transform='';
-  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h);if(k<1)n.style.transform='scale('+k.toFixed(3)+')'})}
+  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2;n.style.transform='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'')})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
 (function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(whoFit,120)});try{document.fonts&&document.fonts.ready.then(whoFit)}catch(e){}})();
 /* 😴 CÁC BẠN ĐANG NGHỈ NGƠI (bố mẹ chọn phương án A 12/12/2026; luật ở bank.js REST, tính ở thidua.js restCalc).
    Màn chính: một dòng nhỏ, bấm mở danh sách; bé bấm "Con học lại!" → nhập mật khẩu như thường → hiện lại trên màn chính, Đấu trường, Sân chơi. */

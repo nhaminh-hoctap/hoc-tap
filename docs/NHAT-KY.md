@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 14/12 | 0185 | 🛠️ **Trang chủ máy tính: khung tên lệch ra ngoài ô** (anh báo lần 2): ở chỗ chia 4 ô (mục Người lớn, iPad), khung tên dài hơn ô (như "Nhà Thám Hiểm Tri Thức · Định") khi thu nhỏ bị dạt sang phải, tràn mép ô → nay luôn nằm giữa ô. |
 | 14/12 | 0184 | 🛠️ **Trang chủ trên máy tính lệch ô** (anh báo): ô có phông nền dùng viền thật nên nhỏ lại bên trong, tên bị đẩy lệch so với ô không phông (rõ nhất ở mục Người lớn) → nay viền vẽ chồng lên ảnh, mọi ô cùng cỡ, tên thẳng hàng; bóng dưới ô giống các ô khác. |
 | 14/12 | 0183 | 💬 Bỏ đám mây chat ở màn hình chính (anh thấy bấm vào lại phải chọn tên, đăng nhập); đám mây vẫn có ở trang của bé và các ứng dụng học, vẫn thỉnh thoảng hiện "Khung chat đây". |
 | 14/12 | 0182 | 💬 Nhóm chat (anh đổi): **người lớn và các bé chung một nhóm**, chat riêng với nhau được (bỏ nhóm bố mẹ riêng); dẫn đầu tuần trong bản tin vẫn tính riêng hai đấu trường. **Đám mây hiện cả ở màn hình chính**: bấm thì chọn tên mình rồi vào trò chuyện. Thỉnh thoảng (4 phút/lần) đám mây nhún và hiện chữ "Khung chat đây 💬"; có tin mới thì báo "Có tin mới". Góc bố mẹ → Quản lý trò chuyện: hai thẻ Nhóm chung / Chat riêng. |
