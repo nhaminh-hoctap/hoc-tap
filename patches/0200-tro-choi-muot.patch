@@ -1,0 +1,126 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 2fae80e..ad161e3 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 14/12 | 0200 | 🎮 **Trò chơi Nuôi thú mượt hơn** (anh giao tổng rà soát): Bắn bóng vẽ sẵn bóng và bàn bóng, vòng gợi ý chỉ tính lại khi đổi góc ngắm (máy chậm ~37–48 → ~56–59 khung/giây); Đào vàng vẽ sẵn nền và kim cương, chuột, túi (đỡ việc cho máy); Phi đội: lúc tạm dừng (hỏi từ tuyệt chiêu, bảng dừng) lửa đuôi không còn dồn hàng nghìn hạt làm giật khi chơi tiếp. Luật, điểm, xu, sao không đổi. Bỏ 2 mẩu mã thừa ở Tiếng Anh. |
+ | 14/12 | 0199 | 🧑 **Người lớn tự chọn 5 hay 10 từ mới mỗi ngày** (anh chọn phương án A): nút gạt "Hôm nay học 5 từ / 10 từ" ngay trên thẻ Hôm nay ở màn Tiếng Anh, máy nhớ cho các ngày sau; chỉ đổi được trước khi bắt đầu học từ mới trong ngày, ngày bận vẫn 5 từ. Xu không đổi (buổi đủ vẫn +15). Nhiệm vụ trang chính tính theo số đã chọn. |
+ | 14/12 | 0198 | 🎁 **Rương báu của Anh Phong, Thanh Nghị chỉ còn xu** (anh chốt): mở rương được 5–10 🪙, không cộng sao nữa · 🎯 **Từ 15/12, 2 điểm cúp cuối của mọi bạn (trừ Sam, Soo)** = mỗi bài Luyện thêm 50 câu đúng ngay từ 95% (48/50 câu, câu có gợi ý không tính) +1, tối đa 2 (thay điểm chính xác 90%/80% của các bé và mốc 90% của người lớn) · dải Cúp hôm nay ghi "đang xx%" và số câu môn chính đã làm. |
+diff --git a/index.html b/index.html
+index 051300e..7b9ac06 100644
+--- a/index.html
++++ b/index.html
+@@ -301,10 +301,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=199"></script>
+-<script src="giongdoc.js?v=199"></script>
+-<script src="bank.js?v=199"></script>
+-<script src="thidua.js?v=199"></script>
+-<script src="monhoc.js?v=199"></script>
+-<script src="chat.js?v=199"></script>
++<script src="claude-shim.js?v=200"></script>
++<script src="giongdoc.js?v=200"></script>
++<script src="bank.js?v=200"></script>
++<script src="thidua.js?v=200"></script>
++<script src="monhoc.js?v=200"></script>
++<script src="chat.js?v=200"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/nuoithu.html b/nuoithu.html
+index 5622a3f..79cf4f3 100644
+--- a/nuoithu.html
++++ b/nuoithu.html
+@@ -1162,15 +1162,23 @@ function startG3(){if(!playsLeft())return;show('ntG3');
+     if(rows.length>maxRows){end('Bóng xuống thấp quá rồi! Con được <b>'+score+'</b> điểm.');return}
+     if(left<=0)end('Hết lượt bắn! Con được <b>'+score+'</b> điểm.')}
+-  function bub(x,y,ci,rr,a){if(ci===RB){g.globalAlpha=a==null?1:a;var rg=g.createLinearGradient(x-rr,y-rr,x+rr,y+rr);['#F43F5E','#F59E0B','#FACC15','#22C55E','#3B82F6','#A855F7'].forEach(function(c,i){rg.addColorStop(i/5,c)});
++  function bubRaw(x,y,ci,rr,a){if(ci===RB){g.globalAlpha=a==null?1:a;var rg=g.createLinearGradient(x-rr,y-rr,x+rr,y+rr);['#F43F5E','#F59E0B','#FACC15','#22C55E','#3B82F6','#A855F7'].forEach(function(c,i){rg.addColorStop(i/5,c)});
+       g.fillStyle=rg;g.beginPath();g.arc(x,y,rr*.94,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=Math.max(1.5,rr*.1);g.stroke();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(x-rr*.32,y-rr*.38,rr*.24,rr*.15,-.6,0,7);g.fill();g.globalAlpha=1;return}
+     var c=PAL[ci];g.globalAlpha=a==null?1:a;var gr=g.createRadialGradient(x-rr*.35,y-rr*.4,rr*.1,x,y,rr);gr.addColorStop(0,c[0]);gr.addColorStop(.55,c[1]);gr.addColorStop(1,c[2]);
+     g.fillStyle=gr;g.beginPath();g.arc(x,y,rr*.94,0,7);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(x-rr*.32,y-rr*.38,rr*.24,rr*.15,-.6,0,7);g.fill();g.globalAlpha=1}
+-  function ghost(){var b={x:sx(),y:sy()},vx=Math.cos(ang)*R*.5,vy=-Math.sin(ang)*R*.5;for(var k=0;k<400;k++){b.x+=vx;b.y+=vy;if(b.x<X0+R){b.x=X0+R;vx=-vx}if(b.x>W-X0-R){b.x=W-X0-R;vx=-vx}if(hit(b))break}
+-    var c=findCell(b),q=xy(c[0],c[1]);trim();g.save();g.setLineDash([R*.35,R*.25]);g.lineWidth=Math.max(2,R*.12);g.strokeStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(q[0],q[1],R*.9,0,7);g.stroke();g.restore()}
++  /* 14/12/2026 cho mượt: mỗi màu bóng vẽ sẵn một lần thành hình nhỏ rồi dán; lớp bóng đứng yên chỉ vẽ lại khi bàn bóng đổi; vòng gợi ý chỉ tính lại khi đổi góc ngắm */
++  var SPR={},SPR_R=0,BD=document.createElement('canvas'),BDK='',GH=null,GHK='';
++  function spr(ci){if(SPR_R!==R){SPR={};SPR_R=R}var c=SPR[ci];if(c)return c;var n=Math.ceil(2*R*dpr)+2;c=document.createElement('canvas');c.width=c.height=n;var q=c.getContext('2d'),g0=g;q.setTransform(dpr,0,0,dpr,0,0);g=q;try{bubRaw(n/dpr/2,n/dpr/2,ci,R,1)}finally{g=g0}return SPR[ci]=c}
++  function bub(x,y,ci,rr,a){var c=spr(ci),h=c.width/dpr/2*rr/R;g.globalAlpha=a==null?1:a;g.drawImage(c,x-h,y-h,2*h,2*h);g.globalAlpha=1}
++  function bdKey(){return W+'x'+H+':'+maxRows+':'+rows.map(function(r,ri){return (r.s?'s':'')+r.c.slice(0,nc(ri)).join(',')}).join('|')}
++  function board(){var k=bdKey();if(k!==BDK){BDK=k;if(BD.width!==cv.width||BD.height!==cv.height){BD.width=cv.width;BD.height=cv.height}var g0=g;g=BD.getContext('2d');try{g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
++      if(X0>2){g.fillStyle='rgba(15,23,42,.28)';g.fillRect(0,0,X0,H);g.fillRect(W-X0,0,X0,H)}g.fillStyle='rgba(255,255,255,.35)';g.fillRect(X0,R+maxRows*RH-RH*.5,W-2*X0,3);
++      rows.forEach(function(r,ri){for(var c=0;c<nc(ri);c++)if(r.c[c]>=0){var q=xy(ri,c);bub(q[0],q[1],r.c[c],R)}})}finally{g=g0}}
++    g.drawImage(BD,0,0,W,H)}
++  function ghost(){var k=ang+'#'+BDK;if(k!==GHK||!GH){GHK=k;GH=ghostAt()}g.save();g.setLineDash([R*.35,R*.25]);g.lineWidth=Math.max(2,R*.12);g.strokeStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(GH[0],GH[1],R*.9,0,7);g.stroke();g.restore()}
++  function ghostAt(){var b={x:sx(),y:sy()},vx=Math.cos(ang)*R*.5,vy=-Math.sin(ang)*R*.5;for(var k=0;k<400;k++){b.x+=vx;b.y+=vy;if(b.x<X0+R){b.x=X0+R;vx=-vx}if(b.x>W-X0-R){b.x=W-X0-R;vx=-vx}if(hit(b))break}
++    var c=findCell(b),q=xy(c[0],c[1]);trim();return q}
+   function aimLine(){var x=sx(),y=sy(),vx=Math.cos(ang),vy=-Math.sin(ang),n=0;g.fillStyle='rgba(255,255,255,.9)';
+     for(var k=0;k<70;k++){x+=vx*R*.9;y+=vy*R*.9;if(x<X0+R){x=2*(X0+R)-x;vx=-vx}if(x>W-X0-R){x=2*(W-X0-R)-x;vx=-vx}if(y<R)break;if(k%2===0){g.beginPath();g.arc(x,y,Math.max(2,R*.12),0,7);g.fill()}}}
+-  function draw(){g.clearRect(0,0,W,H);
+-    if(X0>2){g.fillStyle='rgba(15,23,42,.28)';g.fillRect(0,0,X0,H);g.fillRect(W-X0,0,X0,H)}g.fillStyle='rgba(255,255,255,.35)';g.fillRect(X0,R+maxRows*RH-RH*.5,W-2*X0,3);
+-    rows.forEach(function(r,ri){for(var c=0;c<nc(ri);c++)if(r.c[c]>=0){var q=xy(ri,c);bub(q[0],q[1],r.c[c],R)}});
++  function draw(){g.clearRect(0,0,W,H);board();
+     if(run&&!ball){aimLine();if(small)ghost()}
+     if(ball)bub(ball.x,ball.y,ball.col,R);else if(run)bub(sx(),sy(),cur,R);
+@@ -1246,10 +1254,17 @@ function g5Play(L){
+     g.beginPath();for(var i=0;i<7;i++){var a=i/7*Math.PI*2,rr=r*(i%3?.92:1.04);g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.8)}g.closePath();g.fill()}
+   function emo(ch,x,y,r){g.font=Math.round(r*2)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,x,y+r*.08)}
+-  function item(o,x,y){if(o.k[0]==='g')gold(x,y,o.r);else if(o.k[0]==='r')rock(x,y,o.r);else if(o.k==='dm')emo('💎',x,y,o.r*1.2);else if(o.k==='ms'||o.k==='md'){g.save();g.translate(x,y);if(o.vx>0)g.scale(-1,1);emo('🐭',0,0,o.r*1.15);if(o.k==='md')emo('💎',-o.r*.9,o.r*.25,o.r*.6);g.restore()}else emo('💰',x,y,o.r*1.25)}
+-  function draw(){g.clearRect(0,0,W,H);
++  /* 14/12/2026 cho mượt: nền (trời, cỏ, đất) và các món vẽ bằng hình biểu tượng (kim cương, chuột, túi) vẽ sẵn một lần thành hình rồi dán, không vẽ lại chữ biểu tượng mỗi khung hình */
++  var BG=document.createElement('canvas'),BGK='',SPR={};
++  function item(o,x,y){if(o.k[0]==='g'||o.k[0]==='r'){itemRaw(o,x,y);return}var f=(o.k==='ms'||o.k==='md')&&o.vx>0,key=o.k+(f?'f':'')+Math.round(o.r*10)+'@'+dpr,c=SPR[key];
++    if(!c){var hr=o.r*(o.k==='md'?1.6:1.4),n=Math.ceil(2*hr*dpr);c=document.createElement('canvas');c.width=c.height=n;var q=c.getContext('2d'),g0=g;q.setTransform(dpr,0,0,dpr,0,0);g=q;try{itemRaw(o,hr,hr)}finally{g=g0}c.hr=hr;SPR[key]=c}
++    g.drawImage(c,x-c.hr,y-c.hr,2*c.hr,2*c.hr)}
++  function itemRaw(o,x,y){if(o.k[0]==='g')gold(x,y,o.r);else if(o.k[0]==='r')rock(x,y,o.r);else if(o.k==='dm')emo('💎',x,y,o.r*1.2);else if(o.k==='ms'||o.k==='md'){g.save();g.translate(x,y);if(o.vx>0)g.scale(-1,1);emo('🐭',0,0,o.r*1.15);if(o.k==='md')emo('💎',-o.r*.9,o.r*.25,o.r*.6);g.restore()}else emo('💰',x,y,o.r*1.25)}
++  function bgDraw(){var g0=g;g=BG.getContext('2d');try{g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+     var sky=g.createLinearGradient(0,0,0,GY);sky.addColorStop(0,'#BAE6FD');sky.addColorStop(1,'#E0F2FE');g.fillStyle=sky;g.fillRect(0,0,W,GY);
+     g.fillStyle='#22C55E';g.fillRect(0,GY-U*.18,W,U*.22);
+     var dirt=g.createLinearGradient(0,GY,0,H);dirt.addColorStop(0,'#B45309');dirt.addColorStop(1,'#78350F');g.fillStyle=dirt;g.fillRect(0,GY+U*.04,W,H-GY);
+-    g.fillStyle='rgba(0,0,0,.08)';for(var i=0;i<26;i++){var sx=(i*97.3)%W,sy=GY+U*.6+((i*53.7)%(H-GY-U));g.beginPath();g.arc(sx,sy,U*.12,0,7);g.fill()}
++    g.fillStyle='rgba(0,0,0,.08)';for(var i=0;i<26;i++){var sx=(i*97.3)%W,sy=GY+U*.6+((i*53.7)%(H-GY-U));g.beginPath();g.arc(sx,sy,U*.12,0,7);g.fill()}}finally{g=g0}}
++  function draw(){g.clearRect(0,0,W,H);
++    var k=cv.width+'x'+cv.height+':'+W+'x'+H;if(k!==BGK){BGK=k;BG.width=cv.width;BG.height=cv.height;bgDraw()}g.drawImage(BG,0,0,W,H);
+     items.forEach(function(o){if(o!==got)item(o,o.x,o.y)});
+     var q=tip();g.strokeStyle='#1F2937';g.lineWidth=Math.max(2,U*.08);g.beginPath();g.moveTo(OX,OY);g.lineTo(q[0],q[1]);g.stroke();
+@@ -2460,5 +2475,6 @@ function pdDraw(){var cv=$('pdCv');if(!cv||!PD)return;var g=cv.getContext('2d'),
+   var px=G.px*u,py=G.py*u,ps=u*2.3,im=PD.pet?tdImg('pd_pet'+PD.pet,PD.pet):null,blink=G.inv>0&&Math.floor(G.t*12)%2;
+   g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(px,py+ps*.35,ps*.35,ps*.1,0,0,7);g.fill();
+-  for(var j=0;j<2;j++){var fx=px+(Math.random()-.5)*u*.3;PD.P.push({x:fx/u,y:(py+ps*.3)/u,vx:(Math.random()-.5)*.6,vy:2.5+Math.random(),l:.25,m:.25,r:.09,c:j?'#FDE047':'#FB923C'})}
++  /* 14/12/2026: lửa đuôi chỉ phun khi đang bay; lúc tạm dừng (hỏi từ tuyệt chiêu, bảng dừng) hạt không tắt nên trước đây dồn hàng nghìn hạt, chơi tiếp bị giật */
++  if(!PD.pause)for(var j=0;j<2;j++){var fx=px+(Math.random()-.5)*u*.3;PD.P.push({x:fx/u,y:(py+ps*.3)/u,vx:(Math.random()-.5)*.6,vy:2.5+Math.random(),l:.25,m:.25,r:.09,c:j?'#FDE047':'#FB923C'})}
+   if(!blink){g.save();g.translate(px,py);g.rotate(Math.max(-.3,Math.min(.3,(G.vx||0)*.12)));if(im){var ar=im.naturalHeight/im.naturalWidth;g.drawImage(im,-ps/2,-ps*ar/2,ps,ps*ar)}else tdIc(g,'🐉',0,0,ps);g.restore()}
+   g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(px,py,PDC.hitR*u*1.1,0,7);g.fill();g.fillStyle='#fff';g.strokeStyle=X.c;g.lineWidth=u*.05;g.beginPath();g.arc(px,py,PDC.hitR*u*.55,0,7);g.fill();g.stroke();
+diff --git a/sw.js b/sw.js
+index a95ee8b..713f582 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v199';
++const V = 'hoc-tap-v200';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=199', 'giongdoc.js?v=199', 'bank.js?v=199', 'thidua.js?v=199', 'monhoc.js?v=199', 'chat.js?v=199', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=200', 'giongdoc.js?v=200', 'bank.js?v=200', 'thidua.js?v=200', 'monhoc.js?v=200', 'chat.js?v=200', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tuvung.html b/tuvung.html
+index 99ec473..9cbcd57 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -2696,5 +2696,5 @@ function lsDefs(kd){const c=lsStat(kd),B=[],add=(id,t,e,n,d,v,goal)=>B.push({id:
+    nên lên được danh hiệu, khung tới cấp 12 như các bạn (cấp 12 cần 470 điểm + 4 Huyền thoại). Đọc từ các dòng sổ BANK src 'mn' (mamnon.html),
+    máy nào cũng như nhau. Mỗi huy hiệu có xu như huy chương môn học: Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50 (bố mẹ chốt 12/12/2026, MN_XU). */
+-const mnStat=kd=>BANK.mnStat(kd.id),mnDefs=kd=>BANK.mnDefs(kd.id);   /* 🌷 định nghĩa nằm trong bank.js (dùng chung để tính xu) */
++const mnDefs=kd=>BANK.mnDefs(kd.id);   /* 🌷 định nghĩa nằm trong bank.js (dùng chung để tính xu) */
+ const BGROUP={nlg:'📗 Huy chương Ngữ pháp',nlh:'👂 Huy chương Nghe hiểu',nlo:'🎯 Huy chương theo mục tiêu',mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử'};
+ function medal(b,big){const t=TIER[b.t];const lock=!b.ok;
+@@ -2912,5 +2912,5 @@ function showTitlePop(kd,x){
+ function canDecorate(kd){return canDecorate0(kd)}
+ // ================= RƯƠNG BÁU & KHIÊN GIỮ CHUỖI =================
+-const CHEST_NEW=5,SHIELD_MAX=2;
++const SHIELD_MAX=2;
+ const PORTAL_PARENT=()=>!!(window.PORTAL&&PORTAL.parent);
+ function chestState(kd,k){k=k||today();const r=logOf(kd).days[k]||{},pl=plogOf(kd).filter(e=>e&&e.t&&ymd(new Date(e.t))===k&&e.total>0&&e.done>=e.total);
