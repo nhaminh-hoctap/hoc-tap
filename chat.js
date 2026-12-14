@@ -9,7 +9,7 @@
    Làm mới hoàn toàn (anh dặn bỏ hết mã Sân chơi cũ); dữ liệu Sân chơi cũ (sanchoi/tin, _cfg, dem_, on, tran, moc_) để nguyên, không dùng nữa.
    Kho (dưới families/<mã>/): sanchoi/cfg_chat (bố mẹ: on, khoa, msg) · sanchoi/nhom_be/m/<mã> (nhóm chung của cả nhà + bản tin + lời nhắn bố mẹ)
      · sanchoi/nhom_nl/m (nhóm người lớn cũ, bỏ từ 14/12) · sanchoi/rg/<bé1-bé2>/<mã> (chat riêng, {k,to,x,t,ty:'rg'})
-     · sanchoi/hop/<bé nhận>/<bé gửi> {t} (báo có tin riêng mới) · sanchoi/demc_<bé> (số câu hôm nay) · sanchoi/mo/k/<bé> (đang mở app)
+     · sanchoi/hop/<bé nhận>/<bé gửi> {t, ts: giờ 20 tin riêng gần nhất} (đếm số tin riêng chưa đọc) · sanchoi/demc_<bé> (số câu hôm nay) · sanchoi/mo/k/<bé> (đang mở app)
      · sanchoi/mocc_<bé> (mốc bản tin). ===== */
 (function(){
 'use strict';
@@ -68,8 +68,8 @@ function seenSave(){var a=seenAll();a[KID]=SEEN;lsSet('gc_seen_v1',a)}
 function grpShown(){return GM.filter(function(m){return !m.an&&m.x&&(m.ty==='tin'||m.ty==='bt'||m.k==='_pm')}).sort(function(a,b){return a.t-b.t})}
 function pvShown(f){return (PM[f]||[]).filter(function(m){return !m.an&&m.x}).sort(function(a,b){return a.t-b.t})}
 function unreadG(){return GM.filter(function(m){return !m.an&&m.x&&m.k!==KID&&m.t>(SEEN.g||0)}).length}
-function unreadP(f){var h=+HOP[f]||0;return h>(+SEEN[f]||0)}
-function unreadAll(){var n=unreadG();friends().forEach(function(k){if(unreadP(k.id))n++});return n}
+function unreadP(f){var h=HOP[f]||{},s=+SEEN[f]||0;if(!((+h.t||0)>s))return 0;var n=(h.ts||[]).filter(function(t){return +t>s}).length;return n||1}
+function unreadAll(){var n=unreadG();friends().forEach(function(k){n+=unreadP(k.id)});return n}
 function used(){var d=today(),n=DEM.d===d?+DEM.n||0:0,l=lsGet('gc_dem_v1',{})[KID];if(l&&l.d===d)n=Math.max(n,+l.n||0);
   var mine=GM.filter(function(m){return m.k===KID&&m.ty==='tin'&&ymd(new Date(m.t))===d}).length;
   Object.keys(PM).forEach(function(f){mine+=PM[f].filter(function(m){return m.k===KID&&ymd(new Date(m.t))===d}).length});
@@ -105,7 +105,7 @@ async function send(x){x=clean(x);if(!x||SENDING||!KID)return;var lk=sendLock();
   else{m={k:me,to:f,x:x,t:t,ty:'rg'};path='sanchoi/rg/'+pairOf(me,f)+'/'+id;(PM[f]=PM[f]||[]).push(Object.assign({id:id},m))}
   DEM={d:today(),n:n};var a=lsGet('gc_dem_v1',{});a[me]=DEM;lsSet('gc_dem_v1',a);
   var inp=$('gcIn');if(inp)inp.value='';renderPanel();
-  try{await DB.doc(path).set(m);if(f!=='g')await DB.doc('sanchoi/hop/'+f+'/'+me).set({t:t});await DB.doc('sanchoi/demc_'+me).set(DEM)}catch(e){toast('Gửi chưa được, mạng yếu. Con thử lại nhé.')}
+  try{await DB.doc(path).set(m);if(f!=='g')await DB.doc('sanchoi/hop/'+f+'/'+me).set({t:t,ts:(PM[f]||[]).filter(function(z){return z.k===me&&!z.an}).map(function(z){return +z.t}).sort(function(p,q){return p-q}).slice(-20)});await DB.doc('sanchoi/demc_'+me).set(DEM)}catch(e){toast('Gửi chưa được, mạng yếu. Con thử lại nhé.')}
   SENDING=false;try{var bk=B();if(bk&&bk.log)bk.log(me,'chat',f==='g'?'💬 Nhóm chat: '+x:'💬 Riêng với '+nm(f)+': '+x,{app:'sanchoi'})}catch(e){}}
 
 /* ---------- 🎤 nói để chuyển thành chữ ---------- */
@@ -235,12 +235,12 @@ function listHtml(L){if(!L.length)return '<div class="gc-empty">'+vo(VIEW==='g'?
 function onlineN(){var n=0;friends().forEach(function(k){if(online(k.id))n++});return n}
 function online(id){var v=ON[id];return !!(v&&v.t&&Date.now()-(+v.t)<ONLINE_MS)}
 function stripHtml(){var L=[{id:'g',name:'Cả nhóm',im:'👥'}].concat(friends().map(function(k){return {id:k.id,name:k.name,im:picOf(k.id,'44px')}}));
-  return L.map(function(o){var d=o.id==='g'?unreadG():(unreadP(o.id)?1:0);if(o.id===VIEW)d=0;
+  return L.map(function(o){var d=o.id==='g'?unreadG():unreadP(o.id);if(o.id===VIEW)d=0;
     return '<button type="button" class="gc-av'+(o.id===VIEW?' sel':'')+'" data-v="'+esc(o.id)+'" aria-label="'+(o.id==='g'?'Cả nhóm':'Chat riêng với '+esc(o.name))+'"><span class="im">'+o.im+'</span>'+(o.id!=='g'&&online(o.id)?'<span class="g"></span>':'')+(d?'<span class="d">'+(d>9?'9+':d)+'</span>':'')+esc(String(o.name).replace(/^(Thanh|Anh) /,''))+'</button>'}).join('')}
 var LASTN=-1,LASTV='';
 function toEnd(box){if(!box)return;var go=function(){box.scrollTop=box.scrollHeight};go();try{requestAnimationFrame(go)}catch(e){}[120,400,1000].forEach(function(ms){setTimeout(go,ms)});
   box.querySelectorAll('img').forEach(function(im){if(!im.complete)im.addEventListener('load',go,{once:true})})}
-function seenMark(L){var t=L.length?L[L.length-1].t:0;if(VIEW!=='g')t=Math.max(t,+HOP[VIEW]||0);if(t>(+SEEN[VIEW==='g'?'g':VIEW]||0)){SEEN[VIEW==='g'?'g':VIEW]=t;seenSave()}}
+function seenMark(L){var t=L.length?L[L.length-1].t:0;if(VIEW!=='g')t=Math.max(t,+(HOP[VIEW]||{}).t||0);if(t>(+SEEN[VIEW==='g'?'g':VIEW]||0)){SEEN[VIEW==='g'?'g':VIEW]=t;seenSave()}}
 function renderPanel(fresh){var p=$('gcPan');if(!p||!OPEN||!KID)return;
   if(fresh||!p.querySelector('.gc-list')){
     p.innerHTML='<div class="gc-ph"><span class="ic">💬</span><b id="gcTt"></b><button type="button" class="gc-x" id="gcX" aria-label="Đóng">✕</button></div>'+
@@ -330,7 +330,7 @@ async function start(k){stop();if(OPEN)close();KID=k;GM=[];PM={};HOP={};ON={};VI
   try{UNS.push(DB.collection(grpCol(k)).orderBy('t','desc').limit(60).onSnapshot(function(qs){if(KID!==k)return;
     var loc=GM.filter(function(m){return !qs.docs.some(function(x){return x.id===m.id})&&Date.now()-m.t<15000});
     GM=qs.docs.map(function(x){return Object.assign({id:x.id},x.data()||{})}).concat(loc);if(OPEN)renderPanel();else bubTick()},function(){}))}catch(e){}
-  try{UNS.push(DB.collection('sanchoi/hop/'+k).onSnapshot(function(qs){if(KID!==k)return;qs.docs.forEach(function(x){HOP[x.id]=+((x.data()||{}).t)||0});if(OPEN)renderPanel();else bubTick()},function(){}))}catch(e){}
+  try{UNS.push(DB.collection('sanchoi/hop/'+k).onSnapshot(function(qs){if(KID!==k)return;qs.docs.forEach(function(x){var dd=x.data()||{};HOP[x.id]={t:+dd.t||0,ts:Array.isArray(dd.ts)?dd.ts:[]}});if(OPEN)renderPanel();else bubTick()},function(){}))}catch(e){}
   try{var sd=await DB.doc('sanchoi/demc_'+k).get();if(KID===k&&sd&&sd.exists)DEM=sd.data()||DEM}catch(e){}
   if(t&&t.onUpdate)t.onUpdate(function(){if(OPEN)renderComp()});
   beat(true);BEAT=setInterval(function(){if(document.hidden||!KID)return;beat(true);if(OPEN){ONQ=0;onPeek()}},BEAT_MS);
