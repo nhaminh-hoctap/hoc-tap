@@ -788,7 +788,7 @@ let KIDS=[];
 function parseWord(w){const m=w.match(/^(.*?)\s*\((.*)\)\s*$/);if(!m)return{main:w.trim(),alts:[]};
   return{main:m[1].trim(),alts:m[2].replace(/hoặc\s*/i,'').split(/[\/,]/).map(s=>s.trim()).filter(Boolean)}}
 let NLRAW=null,NLCAU=null;   /* NLCAU: câu ví dụ soạn sẵn cho từ người lớn (nl-cau.json, theo số thứ tự từ), 14/12/2026 */
-let _nlcauX=0;   /* 🧑 danh sách từ người lớn (words-nl.json) */
+/* 🧑 danh sách từ người lớn (words-nl.json) */
 function buildKids(raw){KIDS=raw.map(k=>({id:k.id,name:k.name,note:k.note,young:k.id==='anhphong',
   words:k.words.map(([w,vi],i)=>{const p=parseWord(w);return{n:i+1,raw:w,main:p.main,alts:p.alts,vi}})}));
   /* các bạn học cùng (bank.js): dùng chung danh sách từ của bé ghi trong words (bố mẹ chốt: danh sách của Anh Phong), tiến độ riêng */
@@ -893,7 +893,7 @@ function sentOf(w){const kd=kid(),e=enrichOf(kd)[w.n];if(e&&e.s)return e;
    cả câu sai đúng 1 chữ cái vẫn tính đúng (chỉ ra chữ sai). Luyện thêm: 5/50 câu thay dạng chọn cách viết; Ôn tập: thêm 2 câu (không đổi lịch ôn). */
 const DICT_EXP=[[/\bcan't\b/g,'can not'],[/\bcannot\b/g,'can not'],[/\bwon't\b/g,'will not'],[/\bshan't\b/g,'shall not'],[/n't\b/g,' not'],[/'m\b/g,' am'],[/'re\b/g,' are'],[/'ll\b/g,' will'],[/'ve\b/g,' have'],[/'d\b/g,' would'],
   [/\b(it|he|she|that|what|there|here|where|who|how|this|everything|nothing)'s\b/g,'$1 is']];
-function dictWords(s){let t=String(s||'').toLowerCase().replace(/[’‘`´]/g,"'");DICT_EXP.forEach(([r,v])=>t=t.replace(r,v));
+function dictWords(s){let t=String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`´]/g,"'");DICT_EXP.forEach(([r,v])=>t=t.replace(r,v));
   return t.replace(/'/g,'').replace(/[^a-z0-9]+/g,' ').split(' ').filter(Boolean).flatMap(x=>(DICT_NA[x]||x).split(' '))}
 const DICT_NA={im:'i am',ive:'i have',youre:'you are',theyre:'they are',dont:'do not',doesnt:'does not',didnt:'did not',isnt:'is not',arent:'are not',wasnt:'was not',werent:'were not',
   cant:'can not',cannot:'can not',wont:'will not',couldnt:'could not',shouldnt:'should not',wouldnt:'would not',havent:'have not',hasnt:'has not',hadnt:'had not',mustnt:'must not',neednt:'need not'};   /* gõ thiếu dấu nháy vẫn được */
