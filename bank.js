@@ -73,11 +73,13 @@
      (đến 13/12: xu học bài, rương, chuỗi, hạng tuần, Lịch sử, ITMC, tính nhanh, xu thắng trận; từ 14/12 chỉ bài tính cúp đua tuần, xem nbCupFrom; không nhân xu bố mẹ cộng).
      Quà chào mừng một lần: gift xu + 1 rương đồ độ hiếm chest [thấp, cao] (2 = Hiếm, 3 = Sử thi), mở trong 🐾 Nuôi thú. */
   /* 🔁 Học lại (bố mẹ chốt 12/12/2026): Hưng, Pi, Khôi nếu học lại cũng được y như bạn mới; không có from mà có after:
-     ngày bắt đầu = ngày đầu tiên bé học (xong tiếng Anh / môn lớp / có bài làm tốt) từ ngày after trở đi (thidua.js tính, BANK._nkAuto). */
+     ngày bắt đầu = ngày đầu tiên bé học (xong tiếng Anh / môn lớp / có bài làm tốt) từ ngày after trở đi (thidua.js tính, BANK._nkAuto).
+     15/12/2026 bố mẹ chốt: từ nay không còn quà bắt đầu lại. Ai đã được (bắt đầu học lại đến ngày until) giữ trọn quà, xu ×2 / ×1,5 của lần này;
+     bắt đầu sau until thì không có gì. Không thêm bạn học lại mới vào NEWKID nữa, chỉ bạn mới học lần đầu. */
   var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
-    hung: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
-    bi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
-    khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    hung: { after: '2026-12-12', until: '2026-12-15', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    bi: { after: '2026-12-12', until: '2026-12-15', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    khoi: { after: '2026-12-12', until: '2026-12-15', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     sam: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     soo: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // 🐰 Soo (13/12/2026): như Sam
     zin: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // ⚡ Zin (13/12/2026): bạn mới như Su, Sam
@@ -235,7 +237,7 @@
     newKid: function (kid) { return NEWKID[kid] || null; },
     /* hệ số xu bạn mới của ngày t ('YYYY-MM-DD'): 2 / 1.5 / 1 */
     /* ngày bắt đầu tính quà bạn mới / học lại; null = chưa bắt đầu (bé học lại chưa học buổi nào) */
-    nkStart: function (kid) { var N = NEWKID[kid]; if (!N) return null; if (N.from) return N.from; try { return (B._nkAuto && B._nkAuto(kid, N.after)) || null; } catch (e) { return null; } },
+    nkStart: function (kid) { var N = NEWKID[kid]; if (!N) return null; if (N.from) return N.from; try { var s = (B._nkAuto && B._nkAuto(kid, N.after)) || null; return s && N.until && s > N.until ? null : s; } catch (e) { return null; } },   // until (15/12/2026): bắt đầu sau ngày này thì không có quà, không nhân xu
     xuMul: function (kid, t) { var N = NEWKID[kid], f = B.nkStart(kid); if (!N || !f) return 1; t = t || ymd(); if (t < f) return 1;
       var a = f.split('-').map(Number), b = t.split('-').map(Number), d = Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
       return d < N.x2 ? 2 : d < N.x2 + N.x15 ? 1.5 : 1; },
