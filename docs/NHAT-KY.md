@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 15/12 | 0217 | 🖼️ **Sửa hình minh hoạ tiếng Anh sai** (danh sách Duet 173 từ + 12 từ sót): 160 tranh Gemini mới + 8 hình số 20–90 ở `img/tu/`, dùng lại 14 tranh của Sam; `tuvung.html` hiện tranh thay emoji ở thẻ học, gợi ý nghĩa, câu nghe chọn hình (PIC_IMG; PIC_KID cho từ khác nghĩa giữa hai con: Thanh Nghị calf = bắp chân, swallow = nuốt; PIC_BAD giấu emoji sai). Vườn ươm: vẽ lại leg/big/small, câu hỏi truyện có tranh cái vung, củ cải trắng, chiếc hài. |
 | 15/12 | 0216 | 🔎 **Sửa lỗi chuyên môn các môn (Duet rà soát, Claude soát lại)**: 9 lỗi Toán ITMC (lớp 2, 3, 6); khoảng 39 lỗi mức cao, các lỗi mức trung bình và thấp ở Tiếng Anh (câu ví dụ, nghĩa, ngữ pháp), Vườn ươm, Lớp 1, 2, 3, 5, 6, 7, Lịch sử. Lịch sử ghi thêm tên tỉnh hiện nay trong ngoặc (giữ tên theo SGK); câu còn hai cách hiểu ở Lớp 5, 6, 7 đổi thành câu một đáp án (các con gặp như câu mới). Không đổi sao, xu, không đổi thứ tự từ hay câu. |
 | 15/12 | 0215 | 📘 Hướng dẫn Duet: tệp `docs/duet-ghi-chu.md` là tín hiệu đã xong; Claude tự kiểm kho 3 giờ một lần (7h–22h) và tự nhận nhánh `duet/…`. Chỉ là tài liệu. |
 | 15/12 | 0214 | 📘 **Hướng dẫn cho Duet** (anh đồng ý chia việc): thêm `docs/HUONG-DAN-DUET.md` và `AGENTS.md`. Duet chỉ làm trên nhánh `duet/…`, không đẩy lên trang chính; Claude soát, thử trên bản thử rồi mới đưa lên. Chỉ là tài liệu, trang học không đổi. |
