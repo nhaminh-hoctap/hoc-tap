@@ -8,7 +8,8 @@
 - Mỗi việc một nhánh mới tách từ `main` mới nhất: `git fetch origin && git checkout -b duet/<ten-viec-khong-dau> origin/main` (ví dụ `duet/cau-hoi-toan6-chuong3`).
 - Commit thẳng các tệp nguồn đã sửa trên nhánh đó (không cần tạo patch). Lời nhắn commit tiếng Việt, ngắn.
 - **Không** chạy `python3 tools/hoctap.py nangban`, **không** sửa số phiên bản (`?v=N`, `hoc-tap-vN` trong `sw.js`), **không** sửa `docs/NHAT-KY.md`: Claude làm khi đưa lên, để không đè lên bản khác.
-- Làm xong: ghi tóm tắt vào tệp `docs/duet-ghi-chu.md` trên nhánh (đã làm gì, tệp nào, tự thử ra sao, chỗ nào chưa chắc), đẩy nhánh lên (`git push -u origin duet/...`). Bố mẹ sẽ báo tên nhánh cho Claude. Claude soát, sửa chỗ lệch quy tắc, thử trên bản thử ở iPad, điện thoại, máy tính rồi mới đưa lên trang thật.
+- Làm xong: đẩy nhánh lên (`git push -u origin duet/...`), và **bước cuối cùng** mới thêm tệp `docs/duet-ghi-chu.md` (đã làm gì, tệp nào, tự thử ra sao, chỗ nào chưa chắc) rồi đẩy lên. Tệp này là tín hiệu "đã xong": Claude tự kiểm kho vài giờ một lần (7h–22h), thấy nhánh `duet/` có tệp này là tự nhận việc, soát, sửa chỗ lệch quy tắc, thử trên bản thử ở iPad, điện thoại, máy tính rồi mới đưa lên trang thật. Không cần nhắn ai. Chưa xong thì đừng thêm tệp này.
+- Đã có `docs/duet-ghi-chu.md` thì coi như đã giao: muốn sửa thêm thì làm nhánh mới.
 
 **Cho đỡ tốn:** tự làm trên máy của Duet (git, python, Playwright), **đừng mở phiên Claude Code** để làm hộ (phiên đó không trừ vào tín dụng Duet mà trừ vào hạn mức chung). Hợp nhất với Duet là việc soạn nhiều: bộ câu hỏi, từ vựng, bài giảng, trò chơi hay màn mới. Việc sửa nhỏ một hai dòng thì để Claude làm luôn.
 
