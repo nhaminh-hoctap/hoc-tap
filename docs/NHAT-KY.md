@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 15/12 | 0212 | 👑 **Ô thông báo trang chủ gọn lại** (anh chọn A): ô vương miện nằm bên trái, nút ⚙️ Cài đặt bên phải cùng một hàng, không còn chờm nhau; chữ vừa phải, dòng "Rất nhiều xu nhé" nằm sát ngay dưới. |
 | 15/12 | 0211 | 🎁 **Từ nay không còn quà bắt đầu lại** (anh chốt): Hưng, Pi, Khôi giữ trọn quà đã nhận lần này (500 xu, rương, xu ×2 / ×1,5); ai bắt đầu học lại sau 15/12 thì không có. Chỉ bạn mới học lần đầu còn quà chào mừng. |
 | 15/12 | 0210 | 👑 **Gameshow Vua tiếng Việt** (anh duyệt bản vẽ): đổi tên (bé mầm non: Gameshow Vua nhí), ô vàng "Rất nhiều xu nhé" nằm trong **Học thêm** cạnh các môn, bỏ nút ở Phần thưởng · trang chủ thêm dòng đầu "Mới mở Gameshow Vua tiếng Việt nhé" (bấm thì mở Bảng vàng) · dưới cùng **3 bảng thu gọn, bấm mới mở**: Đấu trường tuần, Đấu trường bố mẹ, Bảng vàng Gameshow (cả nhà chung) |
 | 15/12 | 0209 | 👑 **Vua tiếng Việt** (anh chốt): đố chữ 10 câu mỗi ván, 4 mức theo lớp và người lớn, kho 3.000 câu; **Vua nhí** cho Sam, Soo (chữ cái, số, lớn bé, đọc to). Mở sau khi xong tiếng Anh. Mỗi ngày 3 ván đạt +8/+6/+6 (tối đa 20 🪙), mốc 20/60/150/300 ván. **Bảng vàng tuần chung cả nhà** (người lớn và các bé): hạng 1–10 xu như đua tuần kèm rương đồ, hạng 1 thêm 3 mảnh rèn. Nút 👑 ở trang của bé, dòng trong Quà hôm nay, Cách kiếm xu, Góc bố mẹ → 👑 đổi mức chơi |
