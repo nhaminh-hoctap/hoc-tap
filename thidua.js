@@ -52,8 +52,9 @@
 
   /* Rương báu: đủ số từ mới trong ngày (5; Hưng lớp 1: 3) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài luyện nghe trọn vẹn (06/12/2026: bài nói đổi thành bài nghe) */
   function newN(kid) { var b = window.BANK && BANK.kid(kid); return (b && b.nw) || NEWW; }   // số từ mới mỗi ngày (Hưng 3, các bạn khác 5)
+  function mnPer(kid) { var S = lsGet('mamnon-v1-' + kid, null); return (S && +S.per) || 2; }   // 🌷 Sam, Soo: số từ tiếng Anh mới mỗi ngày (2 hoặc 5, chọn ở nút 📘 trang của bé, 15/12/2026)
   function chestCheck(r, plog, k, kid) {
-    var base = kid ? ((isNL(kid) && D && D.per && +D.per[kid]) || newN(kid)) : NEWW;   /* 🧑 người lớn tự chọn 5 hay 10 từ mới/ngày (14/12/2026) */
+    var base = kid ? ((D && D.per && +D.per[kid]) || newN(kid)) : NEWW;   /* 🧑 người lớn tự chọn 5 hay 10 từ mới/ngày (14/12/2026); 15/12/2026: mọi bạn tự chọn ở nút 📘 cạnh Quà hôm nay */
     var lg = (plog || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total; });
     /* từ mới chỉ tính khi bé học xong cả bước kiểm tra từ mới (có dấu newDone), mở ra học chưa tính */
     var nd = !!(r && (r.newDone || r.done)), nw = nd ? (r.new || []).length : 0, part = !nd && !!(r && r.new && r.new.length), rv = !!(r && (r.reviewDone || r.done));
@@ -948,7 +949,7 @@
   function mnGifts(kid) {
     var t = today(), L = tasks(kid), ch = L.filter(function (x) { return x.bonus; })[0], X = function (v) { return { v: v, u: '🪙', c: 'xu' }; };
     function row(o) { o.pills = (o.pills || []).filter(Boolean); o.ok = o.of ? o.n >= o.of : !!o.ok; return o; }
-    var NOTE = { so: 'Đếm, so sánh, nhận biết hình: 6 câu, đúng 4 câu là qua trạm', chu: 'Làm quen chữ cái, nghe và chọn đúng chữ', en: 'Học 2 từ tiếng Anh mới có hình, ôn lại từ cũ', kp: 'Nghe kể chuyện, khám phá chủ đề của tháng' };
+    var NOTE = { so: 'Đếm, so sánh, nhận biết hình: 6 câu, đúng 4 câu là qua trạm', chu: 'Làm quen chữ cái, nghe và chọn đúng chữ', en: 'Học ' + mnPer(kid) + ' từ tiếng Anh mới có hình, ôn lại từ cũ', kp: 'Nghe kể chuyện, khám phá chủ đề của tháng' };
     var main = L.slice(0, 4).map(function (x) { return row({ k: x.st, ic: x.ic, t: x.t, n: x.n, of: 1, pills: [X('+' + MNX.st)], note: NOTE[x.st], app: 'mamnon', jump: { sel: '[data-st="' + x.st + '"]', click: 1 } }); });
     var on = L.filter(function (x) { return x.st === 'on'; })[0];
     main.push(row({ k: 'on', ic: '🔁', t: on.t, n: on.n, of: 1, lock: on.lock, pills: [X('+' + MNX.on)], note: on.lock ? 'Qua đủ 4 trạm là mở bài ôn tập: 12 câu trộn số, chữ cái, tiếng Anh' : 'Ôn lại 12 câu trộn số, chữ cái, tiếng Anh, đúng 9 câu là qua: +' + MNX.on + ' 🪙 và +2 điểm đua tuần', app: 'mamnon', jump: { sel: '[data-st="on"]', click: 1 } }));
@@ -1043,7 +1044,7 @@
       it: function () { var ix = itmcXu(kid, today()), X = (B.ITMC && B.ITMC.xu) || { ir: 10, ip: 20 }; return [ix ? 3 : X.ir + X.ip, ix ? 'Luyện ITMC thêm một lượt nữa nhé, mỗi lượt tới +' + X.ir + ' 🪙! 🏅' : 'Mình luyện Toán ITMC đi! Xong lộ trình hôm nay được +' + X.ip + ' 🪙 đó! 🏅']; },
       so: function () { return [MNX.st, pick(['Mình đi Trạm Số nhé! Đếm giỏi là được +' + MNX.st + ' 🪙 đó! 🔢', nm + ' ơi, tớ thích đếm cùng ' + nm + ' lắm! Trạm Số +' + MNX.st + ' 🪙 nha'])]; },
       chu: function () { return [MNX.st, pick(['Mình học chữ cái với tớ không? Qua trạm là +' + MNX.st + ' 🪙! 🔤', 'Chữ cái xinh lắm đó ' + nm + ' ơi! Trạm Chữ cái +' + MNX.st + ' 🪙'])]; },
-      en: function () { return [MNX.st + 1, pick(['Hôm nay có 2 từ tiếng Anh mới kìa! Học xong là +' + MNX.st + ' 🪙 và tớ được đi chơi đó! 🐶', nm + ' ơi, học tiếng Anh với tớ nha! +' + MNX.st + ' 🪙'])]; },
+      en: function () { return [MNX.st + 1, pick(['Hôm nay có ' + mnPer(kid) + ' từ tiếng Anh mới kìa! Học xong là +' + MNX.st + ' 🪙 và tớ được đi chơi đó! 🐶', nm + ' ơi, học tiếng Anh với tớ nha! +' + MNX.st + ' 🪙'])]; },
       on: function (x) { return [MNX.on, x.lock ? 'Xong 4 trạm là mở bài Ôn tập, thêm +' + MNX.on + ' 🪙 đó! 🔁' : pick(['Mình ôn bài với tớ nhé! Bài Ôn tập +' + MNX.on + ' 🪙 🔁', nm + ' ơi, ôn lại số, chữ và tiếng Anh nha! +' + MNX.on + ' 🪙'])]; },
       kp: function () { return [MNX.st, pick(['Tớ muốn nghe kể chuyện! Trạm Khám phá +' + MNX.st + ' 🪙 nha 🌏', 'Mình đi khám phá điều mới nhé! +' + MNX.st + ' 🪙'])]; },
       fi: function (x) { return [x.lock ? 0 : 4, x.lock ? '' : pick(['Tớ muốn ra đấu trường! Thắng mỗi trận được +2 🪙 đó ⚔️', 'Cho tớ đi đấu với thú của các bạn đi! Thắng là có xu ⚔️'])]; }

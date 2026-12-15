@@ -264,6 +264,14 @@ h2{font-size:19px;margin:24px 2px 10px}
 @media (max-width:640px){.tdm,.qk{grid-template-columns:repeat(2,minmax(0,1fr))}.tdk-h .st{margin-left:0}.tdk-b{grid-template-columns:1fr 1fr}.tdk-b button.pri{grid-column:1/-1}.pdate{display:none}}
 /* Trang của bé · phương án A (08/12/2026) */
 #pKid .backrow{display:flex;align-items:center;gap:10px}
+/* 📘 chọn số từ mới mỗi ngày, cạnh 🎁 Quà hôm nay (15/12/2026) */
+#pKid .backrow{flex-wrap:wrap}
+#pPer{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+#pPer~#pGift{margin-left:0}
+#pPer .pp-l{font-size:22px;font-weight:800;color:var(--ink);padding:0 4px 0 6px;white-space:nowrap}#pPer .pp-t{font-size:16px}
+#pPer button{border:0;background:transparent;font:inherit;font-size:17px;font-weight:900;min-width:58px;min-height:44px;padding:0 10px;border-radius:13px;color:var(--ink);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+#pPer button.on{background:var(--kid);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+@media (max-width:640px){#pPer .pp-t{display:none}#pPer button{min-width:52px;padding:0 8px;font-size:16px}}
 .gift-fab.gift-top{position:relative;right:auto;bottom:auto;margin-left:auto;min-height:54px;font-size:18px;padding:0 18px 0 12px;box-shadow:0 4px 0 #C2410C;border-width:2px;z-index:1}.gift-fab.gift-top .gi{font-size:28px}
 #pKid{padding-bottom:30px}
 .learn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.learn4.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.learn4.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -303,12 +311,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=216"></script>
-<script src="giongdoc.js?v=216"></script>
-<script src="bank.js?v=216"></script>
-<script src="thidua.js?v=216"></script>
-<script src="monhoc.js?v=216"></script>
-<script src="chat.js?v=216"></script>
+<script src="claude-shim.js?v=217"></script>
+<script src="giongdoc.js?v=217"></script>
+<script src="bank.js?v=217"></script>
+<script src="thidua.js?v=217"></script>
+<script src="monhoc.js?v=217"></script>
+<script src="chat.js?v=217"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -788,6 +796,34 @@ function openKid(id,fromPop){if(!kidOk(id)){askPass(id,fromPop);return}kidTouch(
   show('pKid');try{localStorage.setItem('portal_last_kid',JSON.stringify(id))}catch(e){}
   DOPEN={};renderKid();window.scrollTo(0,0);
 }
+/* ---------- 📘 Số từ mới mỗi ngày (15/12/2026, anh yêu cầu): nút cạnh 🎁 Quà hôm nay trên trang của mọi bạn ----------
+   Người lớn và các bé đang học 5 từ: 5 hoặc 10 · Hưng (3 từ): 3 hoặc 5 · Sam, Soo (2 từ, Vườn ươm): 2 hoặc 5. Chỉ đổi số từ mới, không đổi xu, sao.
+   (Thay chỗ chọn 5/10 trên thẻ Hôm nay của Từ vựng; thay luật 23/11/2026 "chỉ bố mẹ đổi": bé chỉ chọn trong 2 mức trên, Góc bố mẹ vẫn đổi được như cũ.)
+   Ghi đúng chỗ ứng dụng đọc trên máy này: Từ vựng vocab_daily_v1[bé].per/perAt, Vườn ươm mamnon-v1-<bé>.per/perAt.
+   Ứng dụng mở lần sau tự gộp với kho (lần chọn mới nhất thắng, perAt) rồi gửi lên cho các máy khác. Hôm nay đã bắt đầu học từ mới thì áp dụng từ mai. */
+var PERR={};
+function perOpts(k){return k.mn?[2,5]:(k.nw&&k.nw<5)?[k.nw,5]:[5,10]}
+function perInfo(k){var t=ymdL(new Date()),c=[],d;
+  var pk=function(def){c.sort(function(a,b){return b[0]-a[0]});return c.length?c[0][1]:def};
+  if(k.mn){var S=lsGet('mamnon-v1-'+k.id)||{},R=PERR[k.id]||{};[S,R].forEach(function(x){if(x.per)c.push([+x.perAt||0,+x.per])});
+    d=(S.d||{})[t]||(R.d||{})[t]||{};return {per:pk(2),started:!!(d.w&&d.w.length)}}
+  var vd=(lsGet('vocab_daily_v1')||{})[k.id]||{},D=window.THIDUA&&THIDUA.data();
+  if(vd.per)c.push([+vd.perAt||0,+vd.per]);if(D&&D.per&&D.per[k.id])c.push([+(D.pat||{})[k.id]||0,+D.per[k.id]]);
+  d=(vd.days||{})[t]||(D&&D.vd&&D.vd[k.id]&&D.vd[k.id][t])||{};
+  return {per:pk(k.nw||5),started:!!(d.newDone||d.done||(d.new&&d.new.length)||(k.nl&&d.busy))}}
+function perBtn(){if(!CUR)return;var k=kidById(CUR);if(!k)return;var b=$('pPer');
+  if(!b){b=document.createElement('div');b.id='pPer';b.setAttribute('role','group');$('pKid').querySelector('.backrow').insertBefore(b,$('pGift'))}
+  var I=perInfo(k);b.setAttribute('aria-label','Số từ '+(k.mn?'tiếng Anh ':'')+'mới mỗi ngày');
+  b.innerHTML='<span class="pp-l" data-nosay>📘<span class="pp-t"> Mỗi ngày</span></span>'+perOpts(k).map(function(n){return '<button type="button" data-n="'+n+'" class="'+(n===I.per?'on':'')+'" aria-pressed="'+(n===I.per)+'" aria-label="Mỗi ngày học '+n+' từ mới">'+n+' từ</button>'}).join('');
+  b.querySelectorAll('button').forEach(function(x){x.onclick=function(){perSet(k,+x.dataset.n)}});
+  if(k.mn&&!PERR[k.id]&&BANK.db){PERR[k.id]={};getJSON(BANK.db,'data/users/gia-dinh/mamnon-'+k.id).then(function(R){if(R&&typeof R==='object'){PERR[k.id]=R;if(CUR===k.id&&!P.app)perBtn()}})}}
+function perSet(k,n){var I=perInfo(k),now=Date.now(),me=k.nl?'bạn':'con',w=n+' từ '+(k.mn?'tiếng Anh ':'')+'mới';if(n===I.per)return;
+  if(k.mn){var S=lsGet('mamnon-v1-'+k.id)||{};S.per=n;S.perAt=now;lsSet('mamnon-v1-'+k.id,S)}
+  else{var a=lsGet('vocab_daily_v1')||{},o=a[k.id]||{};o.per=n;o.perAt=now;a[k.id]=o;lsSet('vocab_daily_v1',a);var D=window.THIDUA&&THIDUA.data();if(D&&D.per){D.per[k.id]=n;(D.pat=D.pat||{})[k.id]=now}}
+  var d=$('pPer-toast');if(d)d.remove();d=document.createElement('div');d.id='pPer-toast';d.className='rs-toast';d.setAttribute('role','status');
+  d.textContent=I.started?'Hôm nay '+me+' đã bắt đầu học từ mới. Từ ngày mai mỗi ngày '+me+' học '+w+'.':'Từ hôm nay mỗi ngày '+me+' học '+w+'.';
+  document.body.appendChild(d);setTimeout(function(){d.classList.add('on')},30);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},400)},3600);
+  renderKid()}
 /* ---------- 🎁 Quà hôm nay (07/12/2026): nút nổi trên trang của bé → danh sách việc có thưởng; bấm việc nào thì vào thẳng việc đó ---------- */
 var GIFT=null;
 function giftBtn(){var T=window.THIDUA;if(!CUR||!T||!T.giftsHtml||!T.data())return;var G=T.giftsHtml(CUR);if(!G)return;
@@ -867,6 +903,7 @@ function renderKid0(){
   $('pMission').innerHTML=has?T.missionHtml(CUR):'';
   document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){var j=null;try{j=b.dataset.j?JSON.parse(b.dataset.j):null}catch(e){}if(j)goGift(b.dataset.app,j);else go(b.dataset.app)}});   /* 08/12/2026: Học tiếp / bước tròn nhảy thẳng vào đúng việc (như 🎁 Quà hôm nay) */
   var sy=document.querySelector('#pMission .ms-say');if(sy)sy.onclick=function(){T.say(T.missionSpeech(CUR))};
+  perBtn();   /* 📘 số từ mới mỗi ngày, đứng trước 🎁 */
   giftBtn();   /* 🎁 Quà hôm nay */
   petTalk();   /* 🐾 thú nhắc việc còn được xu */
   if(has)T.celebrate(CUR);if(T)T.load();
