@@ -1126,6 +1126,49 @@ function g5_pie(){const P=pick([[['Bóng đá',40],['Bơi',25],['Cờ vua',20],[
   return Q_number({prompt:`Biểu đồ cho biết lựa chọn của <b>${tot}</b> học sinh. Có bao nhiêu học sinh chọn <b>${P[i][0]}</b>?`,visual:pieSVG(P),answer:tot*P[i][1]/100,unit:'học sinh',explain:`${tot} ${TIMES} ${P[i][1]} : 100 = <b>${vn(tot*P[i][1]/100)}</b> học sinh.`,key:'pi1'+tot+i+P[0][0],dec:true});}
 function g5_freq(){const n=pick([10,20,25,40,50]);let k=rnd(1,n-1);if(2*k===n)k++;const [p,q]=frS(k,n);
   return Q_choice({prompt:`Tung đồng xu <b>${n}</b> lần, có <b>${k}</b> lần xuất hiện mặt sấp. Tỉ số của số lần xuất hiện mặt sấp và tổng số lần tung là:`,correct:`${p}/${q}`,wrong:uniq([`${k}/${n-k}`,`${n-k}/${n}`,`${q}/${p}`]).filter(x=>x!==`${p}/${q}`),layout:'sym',explain:`Tỉ số = ${k} : ${n} = ${FR(p,q)}.`,key:'fq'+n+k});}
+/* --- Bài 63: thu thập, phân loại, sắp xếp các số liệu --- */
+const SL5_TEN=['An','Bình','Chi','Dũng','Hà','Khoa','Lan','Minh','Nam','Ngọc','Phúc','Quân','Thảo','Vy'];
+const SL5_KD=[{h:'Môn thể thao',q:'Bạn thích môn thể thao nào nhất?',n:'Môn thể thao nào',it:['Bóng đá','Cầu lông','Bơi','Cờ vua','Đá cầu']},
+  {h:'Loại quả',q:'Bạn thích ăn loại quả nào nhất?',n:'Loại quả nào',it:['Xoài','Cam','Dưa hấu','Chuối','Nho']},
+  {h:'Loại sách',q:'Bạn thích đọc loại sách nào nhất?',n:'Loại sách nào',it:['Truyện tranh','Truyện cổ tích','Sách khoa học','Thơ']},
+  {h:'Cách đến trường',q:'Hằng ngày bạn đến trường bằng cách nào?',n:'Cách đến trường nào',it:['Đi bộ','Xe đạp','Xe máy','Xe buýt']},
+  {h:'Môn học',q:'Bạn thích môn học nào nhất?',n:'Môn học nào',it:['Toán','Tiếng Việt','Khoa học','Mĩ thuật','Tiếng Anh']}];
+/* vạch kiểm đếm: mỗi nhóm 4 vạch đứng và 1 vạch chéo là 5 */
+function tallySVG(n){const g=Math.floor(n/5),r=n%5,w=8+g*36+r*8;let s=`<svg viewBox="0 0 ${w} 28" width="${w}" height="28" role="img" aria-label="Vạch kiểm đếm" style="vertical-align:middle" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">`;
+  for(let j=0;j<g;j++){const x=6+j*36;for(let k=0;k<4;k++)s+=`<line x1="${x+k*7}" y1="4" x2="${x+k*7}" y2="24"/>`;s+=`<line x1="${x-4}" y1="20" x2="${x+25}" y2="8"/>`;}
+  for(let k=0;k<r;k++){const x=6+g*36+k*8;s+=`<line x1="${x}" y1="4" x2="${x}" y2="24"/>`;}return s+'</svg>';}
+function g5_tally(t){const T=pick(SL5_KD),k=rnd(3,Math.min(4,T.it.length)),cat=sample(T.it,k);let c;do{c=cat.map(()=>rnd(2,12));}while(new Set(c).size<k);
+  const ai=c.indexOf(Math.max(...c)),bi=c.indexOf(Math.min(...c)),tot=c.reduce((a,b)=>a+b,0),ten=pick(SL5_TEN);t=t==null?rnd(0,3):t;
+  const head=`Bạn ${ten} hỏi các bạn lớp 5A: <i>“${T.q}”</i> (mỗi bạn chọn một câu trả lời) và ghi kết quả bằng vạch kiểm đếm.`,id=cat.join()+c.join();
+  const nhom=n=>{const g=Math.floor(n/5),r=n%5;if(!g)return `${n} vạch`;const e=(g>1?`5 ${TIMES} ${g}`:'5')+(r?' + '+r:'');return `${g} nhóm 5 vạch${r?` và ${r} vạch lẻ`:''}${e===String(n)?'':`: ${e} = ${n}`}`;};
+  if(t===0){const i=rnd(0,k-1);return Q_number({prompt:`${head}<br>Hãy đếm vạch rồi cho biết: số bạn chọn <b>${cat[i]}</b> là bao nhiêu?`,visual:tableHTML([[T.h,'Kiểm đếm','Số bạn'],...cat.map((x,j)=>[x,tallySVG(c[j]),j===i?'<b>?</b>':c[j]])]),answer:c[i],unit:'bạn',explain:`Mỗi nhóm có 4 vạch đứng và 1 vạch chéo là 5 vạch. Hàng ${cat[i]} có ${nhom(c[i])}. Vậy có <b>${c[i]} bạn</b> chọn ${cat[i]}.`,key:'kd0'+id+i});}
+  const vis=tableHTML([[T.h,'Kiểm đếm','Số bạn'],...cat.map((x,j)=>[x,tallySVG(c[j]),c[j]])]);
+  if(t===1){const most=Math.random()<0.6,j=most?ai:bi;return Q_choice({prompt:`${head}<br>${T.n} được <b>${most?'nhiều':'ít'} bạn chọn nhất</b>?`,visual:vis,options:cat,answer:j,explain:`So sánh các số trong cột “Số bạn”: ${cat.map((x,m)=>x+' '+c[m]).join('; ')}. Số ${most?'lớn':'bé'} nhất là ${c[j]}, nên <b>${cat[j]}</b> được ${most?'nhiều':'ít'} bạn chọn nhất.`,key:'kd1'+id+most});}
+  if(t===2)return Q_number({prompt:`${head}<br>Có <b>tất cả</b> bao nhiêu bạn đã trả lời?`,visual:vis,answer:tot,unit:'bạn',explain:`Cộng số bạn ở tất cả các hàng: ${c.join(' + ')} = <b>${tot} bạn</b>.`,key:'kd2'+id});
+  let x=rnd(0,k-1),y=rnd(0,k-1);while(y===x)y=rnd(0,k-1);if(c[x]<c[y])[x,y]=[y,x];
+  return Q_number({prompt:`${head}<br>Số bạn chọn <b>${cat[x]}</b> nhiều hơn số bạn chọn <b>${cat[y]}</b> là bao nhiêu bạn?`,visual:vis,answer:c[x]-c[y],unit:'bạn',explain:`${cat[x]}: ${c[x]} bạn; ${cat[y]}: ${c[y]} bạn. Nhiều hơn: ${c[x]} ${MINUS} ${c[y]} = <b>${c[x]-c[y]} bạn</b>.`,key:'kd3'+id+x+y});}
+const SL5_DO=[{h:'Chiều cao (cm)',ten:'số đo chiều cao',u:'cm',v:()=>rnd(128,158),hi:'cao nhất',lo:'thấp nhất'},
+  {h:'Cân nặng (kg)',ten:'số đo cân nặng',u:'kg',v:()=>rnd(56,90)/2,hi:'nặng nhất',lo:'nhẹ nhất'},
+  {h:'Số quyển sách đã đọc',ten:'số quyển sách đã đọc trong tháng',u:'quyển',v:()=>rnd(1,15),hi:'đọc nhiều sách nhất',lo:'đọc ít sách nhất'},
+  {h:'Thời gian chạy 60 m (giây)',ten:'số đo thời gian chạy 60 m',u:'giây',v:()=>r2(rnd(90,130)/10),hi:'chạy chậm nhất',lo:'chạy nhanh nhất',ghi:' Chạy hết ít thời gian hơn là chạy nhanh hơn.'}];
+const SL5_THU=['thứ nhất','thứ hai','thứ ba','thứ tư','thứ năm','thứ sáu'];
+function g5_sortData(t){const D=pick(SL5_DO),n=5,ten=sample(SL5_TEN,n);let v;do{v=Array.from({length:n},D.v);}while(new Set(v).size<n);
+  const vis=tableHTML([['Tên',D.h],...ten.map((x,i)=>[x,vn(v[i])])]),head=`Bảng ghi ${D.ten} của các bạn tổ 1:`,id=ten.join()+v.join('_');t=t==null?rnd(0,2):t;
+  const asc=Math.random()<0.6,o=v.slice().sort((a,b)=>asc?a-b:b-a),chieu=asc?'từ bé đến lớn':'từ lớn đến bé',sx=o.map(vn).join(asc?' < ':' > ');
+  if(t===0)return Q_order({prompt:`${head}<br>Sắp xếp các số liệu theo thứ tự <b>${chieu}</b>:`,visual:vis,tokens:v.map(vn),accepts:[o.map(vn)],finish:a=>a.join(asc?' < ':' > '),explain:`So sánh các số rồi xếp ${chieu}: ${sx} (${D.u}).`,key:'xs0'+id+asc,big:true});
+  if(t===1){const p=rnd(1,3);return Qn({prompt:`${head}<br>Sắp xếp các số liệu theo thứ tự <b>${chieu}</b>. Số đứng <b>${SL5_THU[p]}</b> là bao nhiêu?`,visual:vis,answer:o[p],unit:D.u,explain:`Xếp ${chieu}: ${sx}. Số đứng ${SL5_THU[p]} là <b>${vn(o[p])} ${D.u}</b>.`,key:'xs1'+id+asc+p});}
+  const hi=Math.random()<0.5,j=v.indexOf(hi?Math.max(...v):Math.min(...v));
+  return Q_choice({prompt:`${head}<br>Bạn nào <b>${hi?D.hi:D.lo}</b>?`,visual:vis,options:ten,answer:j,explain:`Số ${hi?'lớn':'bé'} nhất trong bảng là ${vn(v[j])} ${D.u}, của bạn <b>${ten[j]}</b>.${D.ghi||''}`,key:'xs2'+id+hi});}
+const SL5_PL=[['Thể thao',['Bóng đá','Bơi','Cầu lông','Bóng rổ','Võ thuật','Điền kinh']],['Nghệ thuật',['Vẽ','Múa','Hát','Đàn ghi-ta','Đàn piano','Kịch']]];
+function g5_classify(t){t=t==null?rnd(0,2):t;
+  if(t===0){const items=[];SL5_PL.forEach((p,i)=>sample(p[1],3).forEach(w=>items.push([w,i])));
+    return Q_sort({prompt:'Các bạn lớp 5B đăng kí câu lạc bộ. Hãy <b>phân loại</b> các câu lạc bộ theo hai nhóm:',bins:SL5_PL.map(p=>p[0]),items,explain:SL5_PL.map((p,i)=>`<b>${p[0]}</b>: ${items.filter(x=>x[1]===i).map(x=>x[0]).join(', ')}`).join('<br>'),key:'pl0'+items.map(x=>x[0]).join()});}
+  if(t===1){const m=pick([135,140,145]);let v;do{v=Array.from({length:6},()=>rnd(m-12,m+12));}while(new Set(v).size<6||v.filter(x=>x<m).length<2||v.filter(x=>x>=m).length<2);
+    const items=v.map(x=>[x+' cm',x<m?0:1]),bins=[`Dưới ${m} cm`,`Từ ${m} cm trở lên`];
+    return Q_sort({prompt:`Hãy <b>phân loại</b> số đo chiều cao của một số bạn tổ 2 theo hai nhóm:`,bins,items,explain:bins.map((b,i)=>`<b>${b}</b>: ${items.filter(x=>x[1]===i).map(x=>x[0]).join(', ')}`).join('<br>'),key:'pl1'+m+'_'+v.join()});}
+  const ten=sample(SL5_TEN,8);let v;do{v=Array.from({length:8},()=>rnd(130,158));}while(new Set(v).size<8);
+  const G=[['dưới 140 cm',x=>x<140],['từ 140 cm đến 149 cm',x=>x>=140&&x<=149],['từ 150 cm trở lên',x=>x>=150]],g=rnd(0,2),ok=v.filter(G[g][1]);
+  return Q_number({prompt:`Bảng ghi chiều cao của các bạn tổ 3. Có bao nhiêu bạn cao <b>${G[g][0]}</b>?`,visual:tableHTML([['Tên','Chiều cao (cm)'],...ten.map((x,i)=>[x,v[i]])]),answer:ok.length,unit:'bạn',explain:`Chọn ra các số đo ${G[g][0]}: ${ok.length?ok.join(', '):'không có số nào'}. Vậy có <b>${ok.length} bạn</b>.`,key:'pl2'+v.join()+g});}
 /* --- danh mục --- */
 const L=(b,title,gens)=>({id:'t'+b,b,title,gens});
 const CHAPTERS=[
@@ -1166,7 +1209,7 @@ const CHAPTERS=[
   L(59,'Vận tốc của một chuyển động đều',[()=>g5_speed(0)]),L(60,'Quãng đường, thời gian của một chuyển động đều',[()=>g5_speed(1),()=>g5_speed(2)]),
   L(61,'Thực hành tính toán và ước lượng về vận tốc, quãng đường, thời gian',[g5_speed,g5_time]),L(62,'Luyện tập chung',null)]},
  {no:11,hk:2,title:'Một số yếu tố thống kê và xác suất',icon:'chart',col:'green',lessons:[
-  L(63,'Thu thập, phân loại, sắp xếp các số liệu',[g5_pie,g5_percent]),L(64,'Biểu đồ hình quạt tròn',[g5_pie,g5_pie]),
+  L(63,'Thu thập, phân loại, sắp xếp các số liệu',[g5_tally,g5_sortData,g5_classify]),L(64,'Biểu đồ hình quạt tròn',[g5_pie,g5_pie]),
   L(65,'Tỉ số của số lần lặp lại một sự kiện so với tổng số lần thực hiện',[g5_freq,g5_freq]),L(66,'Thực hành và trải nghiệm thu thập, phân tích, biểu diễn số liệu',[g5_pie,g5_freq]),L(67,'Luyện tập chung',null)]},
  {no:12,hk:2,title:'Ôn tập cuối năm',icon:'trophy',col:'yellow',review:true,lessons:[
   L(68,'Ôn tập số tự nhiên, phân số, số thập phân',{from:[1,3,4,7,10,11,13]}),L(69,'Ôn tập các phép tính với số tự nhiên, phân số, số thập phân',{from:[2,5,6,19,21,22,23]}),
