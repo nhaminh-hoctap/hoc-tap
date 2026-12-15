@@ -856,8 +856,17 @@ const FOCUS={anhphong:{from:'2026-12-15',to:'2026-12-19',newFrom:'2026-12-16',pe
 const focOn=kd=>{const f=kd&&FOCUS[kd.id];return !!f&&today()>=f.from&&today()<=f.to};
 function knownF(kd){const all=knownW(kd);if(!focOn(kd))return all;const pr=new Set(priN(kd)),f=all.filter(w=>pr.has(w.n));return f.length>=8?f:all}
 const _priN={};
+/* 📖 Từ con chưa biết trong Toán ITMC (anh chọn 15/12/2026): con chọn từ chưa hiểu trong đề ITMC (itmc.html S.uw) → đứng đầu danh sách ưu tiên:
+   từ chưa học thì học trước, từ đã học thì vào ôn (tuần thi ITMC). Từ không có trong words.json thì Claude bổ sung sau. */
+const UWN={};
+function uwStem(ix,w){const l=norm(w),c=[l];if(/ies$/.test(l))c.push(l.slice(0,-3)+'y');if(/es$/.test(l))c.push(l.slice(0,-2));if(/s$/.test(l))c.push(l.slice(0,-1));if(/ed$/.test(l))c.push(l.slice(0,-2),l.slice(0,-1));if(/ing$/.test(l))c.push(l.slice(0,-3),l.slice(0,-3)+'e');for(const x of c)if(ix[x])return ix[x];return 0}
+function uwLoad(){const id=window.PORTAL&&PORTAL.kid;if(!id||!PRI_W[id])return;
+  const use=st=>{const uw=st&&st.uw;if(!uw)return;const L=Object.values(uw).sort((a,b)=>(b.l||'').localeCompare(a.l||'')||(b.n||0)-(a.n||0)).map(x=>x.w);if(JSON.stringify(L)===JSON.stringify(UWN[id]||[]))return;UWN[id]=L;delete _priN[id];
+    try{if(KIDS[KI]&&KIDS[KI].id===id&&!$('home').classList.contains('hide'))renderHome()}catch(e){}};
+  try{use(JSON.parse(localStorage.getItem('itmc-lop2-v1-'+id)||'null'))}catch(e){}
+  Promise.resolve(window.BANK&&BANK.ready).then(()=>{const db=window.BANK&&BANK.db;if(!db)return;return db.doc('data/users/gia-dinh/itmc-'+id).get().then(sn=>{const x=sn&&sn.exists?sn.data()||{}:{};let st=null;try{st=typeof x.json==='string'?JSON.parse(x.json):x.state||null}catch(e){}use(st)})}).catch(()=>{})}
 function priN(kd){if(_priN[kd.id])return _priN[kd.id];const P=PRI_W[kd.id],out=[];
-  if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
+  if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});(UWN[kd.id]||[]).forEach(x=>{const n=uwStem(ix,x);if(n&&!out.includes(n))out.push(n)});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
   return _priN[kd.id]=out}
 function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.filter(w=>w.n>L&&srs[w.n]);/* 🧑 người lớn: từ đã biết (bài kiểm tra / Lọc nhanh) và từ đã học sau mốc */return priN(kd).filter(n=>n>L&&srs[n]).map(n=>kd.words[n-1]).filter(Boolean)}
 function knownW(kd){if(kd.nl){const srs=srsOf(kd);return kd.words.filter(w=>srs[w.n]&&!srs[w.n].k0)}return kd.words.slice(0,learned(kd)).concat(aheadW(kd))}   /* 🧑 người lớn (anh chốt 14/12/2026): chỉ từ đã học thật trong app, bỏ từ biết sẵn (k0) đoán qua bài test */
@@ -3667,6 +3676,7 @@ function ncEnd(){const kd=kid(),u=NCQ.u,n=NCQ.items.length,pct=Math.round(NCQ.ok
     buildKids(raw)}
   catch(e){document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<div class="card">Không tải được danh sách từ. Hãy tải lại trang.</div>');return}
   if(KI>=KIDS.length)KI=0;
+  uwLoad();   // 📖 từ con chưa biết trong ITMC
   // Đồng bộ: lấy dữ liệu trên kho về TRƯỚC các bước chạy một lần (để máy mới không xóa/ghi đè dữ liệu)
   const syncMode=await syncStart();
   applyFixes();
