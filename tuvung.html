@@ -828,9 +828,10 @@ function shUsed(kd){return (store.get('vocab_shield_v1',{})[kd.id]||{}).used||{}
 function streakOf(kd){const days=logOf(kd).days,u=shUsed(kd),ok=d=>dayDone(days[d])||!!u[d];let d=today(),n=0;if(!ok(d))d=addDays(d,-1);while(ok(d)){n++;d=addDays(d,-1)}return n}
 
 const LOAD_LIMIT=40; // còn quá nhiều từ đến hạn ôn -> tạm giảm từ mới để không bị dồn
-function dueCount(kd){const t=today();return Object.values(srsOf(kd)).filter(s=>s.d<=t&&!s.pr).length}
+function dueCount(kd){const t=today(),fo=focOn(kd)?new Set(priN(kd)):null;return Object.entries(srsOf(kd)).filter(([n,s])=>s.d<=t&&!s.pr&&(!fo||fo.has(+n))).length}   /* 🏅 tuần thi ITMC: chỉ đếm từ ITMC */
 function newPlan(kd){
   const r=recToday(kd);let per=logOf(kd).per;
+  const fc=FOCUS[kd.id];if(fc&&focOn(kd)&&today()>=fc.newFrom)per=fc.per;   /* 🏅 tuần thi ITMC: 10 từ mới/ngày */
   if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT)per=Math.min(per,2);
   if(kd.nl&&r.busy)per=Math.min(per,5);   // 😮‍💨 Hôm nay bận: 5 từ mới
   if(r.newDone) return {done:true,words:[],count:(r.new||[]).length};
@@ -841,13 +842,19 @@ function newPlan(kd){
    hay gặp trong đề ITMC (theo thứ tự dưới đây; từ đã học thì bỏ qua). KHÔNG đảo words.json (lịch ôn nhớ theo số thứ tự):
    chỉ chọn trước khi học từ mới. Từ học trước (có lịch ôn, nằm sau mốc "đã học đến") vẫn là từ đã học: có trong Ôn tập,
    Luyện thêm, Luyện nghe (knownW); khi mốc "đã học đến" đi tới thì tự bỏ qua (advLearned). Hết 20/12 lại học theo thứ tự cũ. */
-const PRI_W={anhphong:{until:'2099-12-31',/* anh chốt 15/12/2026: ưu tiên học kĩ từ ITMC trước, bỏ hạn 20/12 (học hết danh sách thì tự về thứ tự cũ) */w:['digit','number','sum','difference','plus','minus','add','subtract','equal','total','greater','less','than','greatest','smallest','more','fewer','even','odd','tens','ones','hundreds','times','divide','double','half','twice','each','equally','increase','decrease','altogether','remain','perimeter','side','length','width','square','rectangle','triangle','cube','figure','row','column','pattern','sequence','next','between','weigh','heavier','lighter','taller','shorter','kilogram','centimetre','metre','litre','minute','hour','older','younger','dollar','cost','value','calculate','replace','exactly','possible','result','position','clockwise','maximum','minimum','amount','piece','part','group','pair']},
+const PRI_W={anhphong:{until:'2099-12-31',/* anh chốt 15/12/2026: ưu tiên học kĩ từ ITMC trước, bỏ hạn 20/12 (học hết danh sách thì tự về thứ tự cũ) */w:['how many','greater','less','than','tens','ones','digit','calculate','find','missing','total','in all','altogether','each','sum','difference','increase','decrease','give','same','equal','odd','even','between','including','both','represent','stand for','pictogram','dot','square','unit','shaded','area','rectangle','figure','minute','lasts','perimeter','long','wide','around','edge','clue','next term','step','previous','larger','two-digit','at most','once','at first','take out','subtraction','value','respectively','shortest','longest','day of the week','remove','make sure','at least','left over','pair','stick','distinct','just before','whole number','path','number','plus','minus','add','subtract','greatest','smallest','more','fewer','hundreds','times','divide','double','half','twice','equally','remain','side','length','width','triangle','cube','row','column','pattern','sequence','next','weigh','heavier','lighter','taller','shorter','kilogram','centimetre','metre','litre','hour','older','younger','dollar','cost','replace','exactly','possible','result','position','clockwise','maximum','minimum','amount','piece','part','group']},
   /* 12/12/2026 bố mẹ yêu cầu: từ 13/12 Mun (lớp 3, dùng danh sách của Anh Phong) và Thanh Nghị (lớp 6) học trước từ Toán tiếng Anh hay gặp trong ITMC;
      không có ngày hết: học hết danh sách này thì tự về thứ tự cũ. Từ chưa có đã nối vào CUỐI words.json. */
   moon:{from:'2026-12-13',until:'2099-12-31',w:['digit','number','thousand','hundreds','tens','ones','sum','difference','total','add','subtract','multiply','divide','product','remainder','left','equally','each','times','twice','half','double','even','odd','greatest','smallest','greater','less','than','more','fewer','nearest','exactly','divisible','value','calculate','result','statement','true','pattern','sequence','next','repeat','between','kilogram','gram','litre','millilitre','metre','centimetre','millimetre','capacity','weight','weigh','heavier','lighter','minute','hour','week','calendar','depart','arrive','cost','change','price','perimeter','area','side','length','width','square','rectangle','triangle','circle','kite','polygon','pentagon','hexagon','octagon','symmetry','chart','table','represent','likely','chance','team','match','points','win','lose','tie','player','turn','different','position','row','column','older','younger','altogether','possible','at least','guarantee']},
   thanhnghi:{from:'2026-12-13',until:'2099-12-31',w:['divisible','prime','composite','factor','divisor','multiple','remainder','quotient','product','sum','difference','digit','even','odd','consecutive','fraction','numerator','denominator','decimal','percent','ratio','discount','interest','deposit','expression','equation','value','calculate','solve','power','square','cube','sequence','term','pattern','angle','triangle','parallel','perpendicular','exterior','interior','regular','polygon','hexagon','circumference','radius','diameter','area','perimeter','volume','surface','midpoint','rectangle','probability','random','outcome','arrangement','handshake','leap year','draw','tie','guarantee','twice','respectively','statement','greatest','least','exactly','at least','at most','following','total','average','integer']}};
 PRI_W.su=PRI_W.moon;PRI_W.zin=PRI_W.thanhnghi;   // ⚡ Zin (lớp 6, 13/12/2026): học trước từ ITMC y như Thanh Nghị
    // 🌸 Su (lớp 3, 12/12/2026): học trước từ ITMC y như Mun
+/* 🏅 Tuần thi ITMC (anh chốt 15/12/2026): Anh Phong đến hết thứ Bảy 19/12 chỉ ôn từ Toán ITMC (Ôn tập, Ôn thêm, Luyện thêm, Luyện nghe:
+   chỉ từ ITMC đã học; lịch ôn các từ khác giữ nguyên, dời sang sau ngày 19/12); từ 16/12 học 10 từ mới ITMC mỗi ngày
+   (danh sách PRI_W, đứng đầu là từ của 15–20 câu đầu đề thi). Hết ngày 'to' tự về như cũ. */
+const FOCUS={anhphong:{from:'2026-12-15',to:'2026-12-19',newFrom:'2026-12-16',per:10}};
+const focOn=kd=>{const f=kd&&FOCUS[kd.id];return !!f&&today()>=f.from&&today()<=f.to};
+function knownF(kd){const all=knownW(kd);if(!focOn(kd))return all;const pr=new Set(priN(kd)),f=all.filter(w=>pr.has(w.n));return f.length>=8?f:all}
 const _priN={};
 function priN(kd){if(_priN[kd.id])return _priN[kd.id];const P=PRI_W[kd.id],out=[];
   if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
@@ -869,11 +876,12 @@ const REVIEW_CAP=20; // mỗi lượt ôn tập 20 từ
 function reviewPlan(kd){
   const t=today(),srs=srsOf(kd),r=recToday(kd),L=learned(kd);
   // từ có lịch từ phần Luyện thêm (pr) xếp sau, không làm dồn bài ôn chính (Luyện thêm cũng ưu tiên ôn các từ này)
-  const due=Object.entries(srs).filter(([,s])=>s.d<=t&&!(kd.nl&&s.k0)).sort((a,b)=>(!!a[1].pr-!!b[1].pr)||(a[1].d<b[1].d?-1:a[1].d>b[1].d?1:a[1].b-b[1].b)).map(([n])=>kd.words[n-1]).filter(Boolean);
-  const mainDue=Object.values(srs).filter(s=>s.d<=t&&!s.pr&&!(kd.nl&&s.k0)).length;   /* 🧑 người lớn: từ biết sẵn (k0) không vào ôn hằng ngày (14/12/2026) */
+  const fo=focOn(kd)?new Set(priN(kd)):null;   /* 🏅 tuần thi ITMC: chỉ ôn từ ITMC, từ khác chờ sau 19/12 */
+  const due=Object.entries(srs).filter(([n,s])=>s.d<=t&&!(kd.nl&&s.k0)&&(!fo||fo.has(+n))).sort((a,b)=>(!!a[1].pr-!!b[1].pr)||(a[1].d<b[1].d?-1:a[1].d>b[1].d?1:a[1].b-b[1].b)).map(([n])=>kd.words[n-1]).filter(Boolean);
+  const mainDue=Object.entries(srs).filter(([n,s])=>s.d<=t&&!s.pr&&!(kd.nl&&s.k0)&&(!fo||fo.has(+n))).length;   /* 🧑 người lớn: từ biết sẵn (k0) không vào ôn hằng ngày (14/12/2026) */
   const words=due.slice(0,REVIEW_CAP);
   let backlog=0;
-  if(!r.reviewDone){
+  if(!r.reviewDone&&!fo){
     // từ cũ chưa có lịch: ưu tiên khối đang tính thưởng (sau mốc đã thưởng), rồi mới đến các từ trước đó
     let start=0;
     const order=[];for(let i=0;i<L;i++){const s=srs[kd.words[i].n];if(s&&s.rq)order.push(i)}for(let i=start;i<L;i++)order.push(i);for(let i=0;i<start;i++)order.push(i);
@@ -900,7 +908,10 @@ const PIC_PRIMARY=new Set(["red", "blue", "green", "black", "pink", "yellow", "o
 function picOK(w){const kd=kid(),e=emojiOf(w);if(!e)return false;
   if(!_picCnt[kd.id]){const c={};kd.words.forEach(x=>{const ee=emojiOf(x);if(ee)c[ee]=(c[ee]||0)+1});_picCnt[kd.id]=c}
   return PIC_PRIMARY.has(norm(w.main))||_picCnt[kd.id][e]<=3} // hình dùng chung cho quá nhiều từ (📅, ❓, 1️⃣…) thì không hỏi nhìn hình
+/* 🏅 câu ví dụ lấy từ đề ITMC lớp 2 (15/12/2026), dùng khi chưa có câu riêng */
+const ITMC_SENT={"how many":["How many kites are there in all?","Có tất cả bao nhiêu cái diều?"],"greater":["Which number is greater than 4 tens and 2 ones?","Số nào lớn hơn 4 chục và 2 đơn vị?"],"less":["Which number is 7 ones less than twenty-three?","Số nào bé hơn hai mươi ba 7 đơn vị?"],"than":["44 is greater than 42.","44 lớn hơn 42."],"tens":["42 has 4 tens and 2 ones.","42 gồm 4 chục và 2 đơn vị."],"ones":["37 has 3 tens and 7 ones.","37 gồm 3 chục và 7 đơn vị."],"digit":["The tens digit is greater than the ones digit.","Chữ số hàng chục lớn hơn chữ số hàng đơn vị."],"calculate":["Calculate 20 + 25 − 15 + 7.","Tính 20 + 25 − 15 + 7."],"find":["Find the missing number.","Tìm số còn thiếu."],"missing":["Find the missing number: 45 − □ = 25.","Tìm số còn thiếu: 45 − □ = 25."],"total":["There are 15 boys and 17 girls. How many students are there in total?","Có 15 bạn trai và 17 bạn gái. Có tất cả bao nhiêu học sinh?"],"in all":["There are 20 white kites and 25 striped kites. How many kites are there in all?","Có 20 diều trắng và 25 diều kẻ sọc. Có tất cả bao nhiêu diều?"],"altogether":["How many stickers were collected on Monday and Thursday altogether?","Thứ Hai và thứ Năm thu được tất cả bao nhiêu nhãn dán?"],"each":["Each small square represents 2 square units.","Mỗi ô vuông nhỏ biểu thị 2 đơn vị vuông."],"sum":["The sum of two numbers is 50.","Tổng của hai số là 50."],"difference":["The difference is 80.","Hiệu là 80."],"increase":["One number increases by 7.","Một số tăng thêm 7."],"decrease":["The other number decreases by 5.","Số kia giảm đi 5."],"give":["How many cards must Leo give Ava?","Leo phải cho Ava bao nhiêu tấm thẻ?"],"same":["They have the same number of cards.","Hai bạn có số thẻ bằng nhau."],"equal":["The number of boys equals the number of girls.","Số bạn trai bằng số bạn gái."],"odd":["How many odd numbers are there from 7 to 21?","Từ 7 đến 21 có bao nhiêu số lẻ?"],"even":["2, 4 and 6 are even numbers.","2, 4 và 6 là số chẵn."],"between":["How many people are between Leo and Ava?","Giữa Leo và Ava có bao nhiêu người?"],"including":["Count from 7 to 21, including both 7 and 21.","Đếm từ 7 đến 21, kể cả 7 và 21."],"both":["Which box fits both clues?","Hộp nào đúng với cả hai gợi ý?"],"represent":["Each small square represents 2 square units.","Mỗi ô vuông nhỏ biểu thị 2 đơn vị vuông."],"stand for":["One dot stands for 2 stickers.","Một chấm thay cho 2 nhãn dán."],"pictogram":["Use the pictogram to answer the question.","Dùng biểu đồ tranh để trả lời câu hỏi."],"dot":["One dot stands for 2 stickers.","Một chấm thay cho 2 nhãn dán."],"square":["Each small square represents 2 square units.","Mỗi ô vuông nhỏ biểu thị 2 đơn vị vuông."],"unit":["What is the shaded area in square units?","Phần tô màu có diện tích bao nhiêu đơn vị vuông?"],"shaded":["What is the shaded area?","Diện tích phần tô màu là bao nhiêu?"],"area":["What is the shaded area in square units?","Diện tích phần tô màu là bao nhiêu đơn vị vuông?"],"rectangle":["How many rectangles are there in the figure?","Hình vẽ có bao nhiêu hình chữ nhật?"],"figure":["How many sticks are in Figure 5?","Hình thứ 5 có bao nhiêu que?"],"minute":["How many minutes does the lesson last?","Buổi học kéo dài bao nhiêu phút?"],"lasts":["The lesson lasts 35 minutes.","Buổi học kéo dài 35 phút."],"perimeter":["The perimeter of the book is 62 cm.","Chu vi quyển sách là 62 cm."],"long":["The book is 21 cm long and 10 cm wide.","Quyển sách dài 21 cm và rộng 10 cm."],"wide":["The book is 21 cm long and 10 cm wide.","Quyển sách dài 21 cm và rộng 10 cm."],"around":["How many centimetres around its edge?","Đi một vòng quanh mép quyển sách là bao nhiêu xăng-ti-mét?"],"edge":["An ant crawls along the edges.","Con kiến bò dọc theo các cạnh."],"clue":["Which box fits both clues?","Hộp nào đúng với cả hai gợi ý?"],"next term":["Find the next term: 7, 9, 12, 16, 21.","Tìm số tiếp theo: 7, 9, 12, 16, 21."],"step":["Each step is one larger than the previous step.","Mỗi bước lớn hơn bước trước 1."],"previous":["Each step is one larger than the previous step.","Mỗi bước lớn hơn bước trước 1."],"larger":["Each step is one larger than the previous step.","Mỗi bước lớn hơn bước trước 1."],"two-digit":["How many two-digit numbers can be made?","Lập được bao nhiêu số có hai chữ số?"],"at most":["Use each digit at most once.","Mỗi chữ số dùng nhiều nhất một lần."],"once":["Use each digit at most once.","Mỗi chữ số dùng nhiều nhất một lần."],"at first":["How many shells were in the box at first?","Lúc đầu trong hộp có bao nhiêu vỏ sò?"],"take out":["Leo took out 6 shells.","Leo lấy ra 6 vỏ sò."],"subtraction":["In a subtraction, the difference is 80.","Trong một phép trừ, hiệu là 80."],"value":["What is the value of C?","Giá trị của C là bao nhiêu?"],"respectively":["The ropes are T, M and C long, respectively.","Ba sợi dây lần lượt dài T, M và C."],"shortest":["Arrange them from the shortest to the longest.","Xếp từ ngắn nhất đến dài nhất."],"longest":["Which rope is the longest?","Sợi dây nào dài nhất?"],"day of the week":["What day of the week is November 4th?","Ngày 4 tháng 11 là thứ mấy?"],"remove":["How many balls must be removed?","Phải lấy ra bao nhiêu quả bóng?"],"make sure":["Take out balls to make sure you have 2 red beads.","Lấy bóng ra để chắc chắn có 2 hạt đỏ."],"at least":["What is the least number to take? Take at least 10.","Ít nhất phải lấy bao nhiêu? Lấy ít nhất 10."],"left over":["Which tile is left over?","Tấm thẻ nào còn thừa?"],"pair":["Split the tiles into two pairs with equal totals.","Chia các thẻ thành hai cặp có tổng bằng nhau."],"stick":["Figure 1 uses 5 sticks.","Hình 1 dùng 5 que."],"distinct":["98 is the greatest two-digit number with distinct digits.","98 là số lớn nhất có hai chữ số khác nhau."],"just before":["13 is the number just before 14.","13 là số liền trước 14."],"whole number":["Write every whole number from 6 to 37.","Viết mọi số tự nhiên từ 6 đến 37."],"path":["How many different paths are possible?","Có bao nhiêu đường đi khác nhau?"]};
 function sentOf(w){const kd=kid(),e=enrichOf(kd)[w.n];if(e&&e.s)return e;
+  {const c=kd&&!kd.nl&&w&&ITMC_SENT[String(w.main).toLowerCase()];if(c)return {s:c[0],v:c[1]}}
   if(kd&&kd.nl&&NLCAU&&w&&w.n>0){const c=NLCAU[w.n];if(c)return {s:c[0],v:c[1]}}return null}   /* người lớn: câu soạn sẵn */
 /* ✍️ Câu nghe (chỉ người lớn). 14/12/2026 anh thấy nghe rồi gõ lại cả câu quá khó → đổi thành 2 cách dễ hơn (vẫn kiểu 'dict', it.dm):
    'gap' điền từ còn thiếu: câu hiện sẵn, từ đang học bị che (chữ cái đầu + gạch), chỉ gõ 1 từ; 'order' xếp chữ thành câu: chạm từng chữ theo thứ tự.
@@ -1009,7 +1020,7 @@ function renderHome(){
   $('sStreak').textContent=streakTxt(kd);
   renderChest(kd);if(!PORTAL_PARENT())loadLeague().then(()=>{if(kid()!==kd)return;applyShields(kd);$('sStreak').textContent=streakTxt(kd)});
   $('sLearned').textContent=kd.nl?`Đã biết và đã học ${Object.keys(srsOf(kd)).length.toLocaleString('vi-VN')}/${N.toLocaleString('vi-VN')} từ`:`Đã học ${L}/${N} từ`;try{renderNlCard(kd);renderNl2(kd)}catch(e){console.warn(e)}
-  $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3).length} từ`;$('sBar').style.width=(L/N*100).toFixed(1)+'%';
+  $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3).length} từ`+(focOn(kd)?' · 🏅 Tuần thi ITMC: ôn từ Toán ITMC đến hết 19/12':'');$('sBar').style.width=(L/N*100).toFixed(1)+'%';
   const days=logOf(kd).days,shu=shUsed(kd);let dots='';for(let i=6;i>=0;i--){const dd=addDays(today(),-i),r=days[dd];dots+=`<i class="${dayDone(r)?'on':shu[dd]?'sh':(r&&(r.newDone||r.reviewDone))?'half':''}" title="${dd}${shu[dd]?' · khiên giữ chuỗi':''}"></i>`}$('sDots').innerHTML=dots;
 
   // new words part
@@ -1069,7 +1080,7 @@ function renderHome(){
      từ khó nhất được hỏi lại lần 2 cách xa lần 1 (ít từ thì lặp theo vòng, hai lần cùng một từ luôn cách nhau). */
 let PSMART=null; // bài đã chọn sẵn cho lần bấm "Bắt đầu" (khớp với bảng xem trước)
 function smartPick(kd,N){
-  const L=knownN(kd),pool=knownW(kd);if(!pool.length)return null;
+  const L=knownN(kd),pool=knownF(kd);if(!pool.length)return null;
   const srs=srsOf(kd),ps=pstatOf(kd),sp=lstatOf(kd),t=today();
   const ago=d=>d?Math.max(0,dayDiff(d,t)):99;
   const rows=pool.map(w=>{const s=srs[w.n],p=ps[w.n],k=sp[w.n];
@@ -1212,7 +1223,7 @@ function reviewType(b,kd,w){
 const EXTRA_N=20;
 function extraPlan(kd){const srs=srsOf(kd),t=today();
   const sc=w=>{const x=srs[w.n];if(!x)return 0;return (x.pt===t?100:0)+(x.m?30:0)-(x.l||0)*3+(x.b||0)*5+Math.max(0,Math.min(60,dayDiff(t,x.d)))*0.5};
-  return shuffle(knownW(kd)).map(w=>[sc(w),w]).sort((a,b)=>a[0]-b[0]).slice(0,EXTRA_N).map(x=>x[1])}
+  return shuffle(knownF(kd)).map(w=>[sc(w),w]).sort((a,b)=>a[0]-b[0]).slice(0,EXTRA_N).map(x=>x[1])}
 function startExtra(){const kd=kid(),ws=extraPlan(kd),srs=srsOf(kd);if(ws.length<4){toast('Bé cần học thêm vài từ nhé');return}
   enrich(kd,ws);startSession('extra',shuffle(ws).map(w=>({w,t:'auto',b:srs[w.n]?srs[w.n].b:0,ph:'extra'})))}
 function startReview(){
@@ -1879,7 +1890,7 @@ function gapOf(main,young){
 /* chọn 10 từ thông minh (như Luyện thêm): trong tất cả từ đã học, ưu tiên từ nghe còn hay nhầm, chưa nghe lần nào,
    từ hay sai / cần ôn / mới học; bài Dễ trộn thêm 3 từ bé đã nghe tốt để bé tự tin, bài Khó dồn hết vào từ cần luyện */
 function lsPickWords(kd,count,lv){
-  const L=knownN(kd),st=lstatOf(kd),srs=srsOf(kd),ps=pstatOf(kd),t=today();const pool=knownW(kd);
+  const L=knownN(kd),st=lstatOf(kd),srs=srsOf(kd),ps=pstatOf(kd),t=today();const pool=knownF(kd);
   const rows=pool.map(w=>{const r=st[w.n],s=srs[w.n],p=ps[w.n];const heard=r&&(r.lo||r.lb),good=goodEar(r);
     let sc=Math.random()*2;
     if(!heard)sc+=3;else if((r.lb||0)>(r.lo||0))sc+=5;else if(!good)sc+=2;
