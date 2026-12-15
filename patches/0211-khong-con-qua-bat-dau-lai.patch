@@ -1,0 +1,94 @@
+diff --git a/bank.js b/bank.js
+index 358d354..4798702 100644
+--- a/bank.js
++++ b/bank.js
+@@ -74,9 +74,11 @@
+      Quà chào mừng một lần: gift xu + 1 rương đồ độ hiếm chest [thấp, cao] (2 = Hiếm, 3 = Sử thi), mở trong 🐾 Nuôi thú. */
+   /* 🔁 Học lại (bố mẹ chốt 12/12/2026): Hưng, Pi, Khôi nếu học lại cũng được y như bạn mới; không có from mà có after:
+-     ngày bắt đầu = ngày đầu tiên bé học (xong tiếng Anh / môn lớp / có bài làm tốt) từ ngày after trở đi (thidua.js tính, BANK._nkAuto). */
++     ngày bắt đầu = ngày đầu tiên bé học (xong tiếng Anh / môn lớp / có bài làm tốt) từ ngày after trở đi (thidua.js tính, BANK._nkAuto).
++     15/12/2026 bố mẹ chốt: từ nay không còn quà bắt đầu lại. Ai đã được (bắt đầu học lại đến ngày until) giữ trọn quà, xu ×2 / ×1,5 của lần này;
++     bắt đầu sau until thì không có gì. Không thêm bạn học lại mới vào NEWKID nữa, chỉ bạn mới học lần đầu. */
+   var NEWKID = { su: { from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+-    hung: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+-    bi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+-    khoi: { after: '2026-12-12', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
++    hung: { after: '2026-12-12', until: '2026-12-15', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
++    bi: { after: '2026-12-12', until: '2026-12-15', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
++    khoi: { after: '2026-12-12', until: '2026-12-15', back: true, x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+     sam: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+     soo: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // 🐰 Soo (13/12/2026): như Sam
+@@ -236,5 +238,5 @@
+     /* hệ số xu bạn mới của ngày t ('YYYY-MM-DD'): 2 / 1.5 / 1 */
+     /* ngày bắt đầu tính quà bạn mới / học lại; null = chưa bắt đầu (bé học lại chưa học buổi nào) */
+-    nkStart: function (kid) { var N = NEWKID[kid]; if (!N) return null; if (N.from) return N.from; try { return (B._nkAuto && B._nkAuto(kid, N.after)) || null; } catch (e) { return null; } },
++    nkStart: function (kid) { var N = NEWKID[kid]; if (!N) return null; if (N.from) return N.from; try { var s = (B._nkAuto && B._nkAuto(kid, N.after)) || null; return s && N.until && s > N.until ? null : s; } catch (e) { return null; } },   // until (15/12/2026): bắt đầu sau ngày này thì không có quà, không nhân xu
+     xuMul: function (kid, t) { var N = NEWKID[kid], f = B.nkStart(kid); if (!N || !f) return 1; t = t || ymd(); if (t < f) return 1;
+       var a = f.split('-').map(Number), b = t.split('-').map(Number), d = Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 7f7d16b..b620c12 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 15/12 | 0211 | 🎁 **Từ nay không còn quà bắt đầu lại** (anh chốt): Hưng, Pi, Khôi giữ trọn quà đã nhận lần này (500 xu, rương, xu ×2 / ×1,5); ai bắt đầu học lại sau 15/12 thì không có. Chỉ bạn mới học lần đầu còn quà chào mừng. |
+ | 15/12 | 0210 | 👑 **Gameshow Vua tiếng Việt** (anh duyệt bản vẽ): đổi tên (bé mầm non: Gameshow Vua nhí), ô vàng "Rất nhiều xu nhé" nằm trong **Học thêm** cạnh các môn, bỏ nút ở Phần thưởng · trang chủ thêm dòng đầu "Mới mở Gameshow Vua tiếng Việt nhé" (bấm thì mở Bảng vàng) · dưới cùng **3 bảng thu gọn, bấm mới mở**: Đấu trường tuần, Đấu trường bố mẹ, Bảng vàng Gameshow (cả nhà chung) |
+ | 15/12 | 0209 | 👑 **Vua tiếng Việt** (anh chốt): đố chữ 10 câu mỗi ván, 4 mức theo lớp và người lớn, kho 3.000 câu; **Vua nhí** cho Sam, Soo (chữ cái, số, lớn bé, đọc to). Mở sau khi xong tiếng Anh. Mỗi ngày 3 ván đạt +8/+6/+6 (tối đa 20 🪙), mốc 20/60/150/300 ván. **Bảng vàng tuần chung cả nhà** (người lớn và các bé): hạng 1–10 xu như đua tuần kèm rương đồ, hạng 1 thêm 3 mảnh rèn. Nút 👑 ở trang của bé, dòng trong Quà hôm nay, Cách kiếm xu, Góc bố mẹ → 👑 đổi mức chơi |
+diff --git a/docs/SUA-NOI-DUNG.md b/docs/SUA-NOI-DUNG.md
+index 55e9cfa..5a42dae 100644
+--- a/docs/SUA-NOI-DUNG.md
++++ b/docs/SUA-NOI-DUNG.md
+@@ -109,5 +109,5 @@ Hằng số ở đầu tệp:
+ | `SHIELD_MIN`, `SHIELD_MAX` | 75, 2 | Tuần đạt từ 75 điểm được 1 khiên (nhận thứ Hai tuần sau, giữ tối đa 2); khiên giữ chuỗi khi lỡ một ngày |
+ | `RK_FROM`, `RK_NEW`, `rankChests` | 2026-11-16, 2026-11-23 | Rương đồ theo hạng đấu trường tuần của tất cả các bạn (từ 50 điểm, bằng điểm cùng hạng). Từ tuần `RK_NEW` (chốt 29/11): hạng 1 → Sử thi–Huyền thoại, hạng 2–3 → Hiếm–Huyền thoại, hạng 4–7 → Thường–Hiếm (hạng 7 thêm 12/12/2026 khi có Su); trước đó (tuần 16/11) chỉ hạng 1 → từ Hiếm, hạng 2 → Thường. Khoảng độ hiếm ở `rkRange` (`nuoithu.html`); Nuôi thú trao qua `rankDrops`, đã nhận lưu `S.rkGot[tuần]` |
+-| `BANK.NEWKID` (`bank.js`), `BANK.xuMul(bé, ngày)` | `su: {from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3]}` | 🌱 Bạn mới (bố mẹ chốt 12/12/2026): 7 ngày đầu mọi xu ×2, 7 ngày sau ×1,5 (`thidua.js` `xpParts` phần `nb` tính theo từng ngày, xu tuần theo ngày Chủ nhật chốt tuần; `nuoithu.html` `nbX` nhân xu thắng trận); quà chào mừng `gift` xu (`o.gift`) + 1 rương độ hiếm `chest` (2 Hiếm – 3 Sử thi, `welcomeDrop`, đã nhận `S.wcGot`). Thêm bạn mới khác: thêm một dòng vào `NEWKID`. **Học lại** (0138): `hung`, `bi`, `khoi` có `after: '2026-12-12', back: true` thay cho `from`: bắt đầu từ ngày đầu tiên bé học lại (`BANK.nkStart`; `thidua.js` `BANK._nkAuto`: xong tiếng Anh, môn lớp hoặc có bài làm tốt); chữ hiện "Quà bắt đầu lại". |
++| `BANK.NEWKID` (`bank.js`), `BANK.xuMul(bé, ngày)` | `su: {from: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3]}` | 🌱 Bạn mới (bố mẹ chốt 12/12/2026): 7 ngày đầu mọi xu ×2, 7 ngày sau ×1,5 (`thidua.js` `xpParts` phần `nb` tính theo từng ngày, xu tuần theo ngày Chủ nhật chốt tuần; `nuoithu.html` `nbX` nhân xu thắng trận); quà chào mừng `gift` xu (`o.gift`) + 1 rương độ hiếm `chest` (2 Hiếm – 3 Sử thi, `welcomeDrop`, đã nhận `S.wcGot`). Thêm bạn mới khác: thêm một dòng vào `NEWKID`. **Học lại** (0138): `hung`, `bi`, `khoi` có `after: '2026-12-12', back: true` thay cho `from`: bắt đầu từ ngày đầu tiên bé học lại (`BANK.nkStart`; `thidua.js` `BANK._nkAuto`: xong tiếng Anh, môn lớp hoặc có bài làm tốt); chữ hiện "Quà bắt đầu lại". **Không còn quà bắt đầu lại** (0211, bố mẹ chốt 15/12/2026): ba bạn có `until: '2026-12-15'`, ai bắt đầu học lại đến ngày đó giữ trọn quà và xu ×2 / ×1,5 của lần này; bắt đầu sau đó thì `BANK.nkStart` trả `null` (không quà, không nhân xu, Cách chơi không ghi). Không thêm bạn học lại mới vào `NEWKID`, chỉ bạn mới học lần đầu. |
+ | `BANK.REST` (`bank.js`), `THIDUA.restCalc` | `days: 10, base: '2026-12-12', never: [anhphong, thanhnghi], init: {hung, bi, khoi: '2026-12-12'}` | 😴 Các bạn đang nghỉ ngơi (bố mẹ chọn A 12/12/2026): bạn đang nghỉ không hiện ở màn chính, Đấu trường, báo cáo tuần, Sân chơi, thăm thú/đấu thú. Tự vào nghỉ khi `days` ngày liền không học (đếm từ ngày học gần nhất / ngày bấm quay lại / `base`, lấy ngày muộn nhất); học là tiếng Anh, môn lớp, ITMC, Lịch sử, tính nhanh, Vườn ươm (mở trang, chơi thú không tính). Bé bấm "Con học lại!" ở màn chính, bố mẹ chỉnh ở Theo dõi học tập. Bạn đang nghỉ mà học (ngày sau ngày vào nghỉ) thì tự ra. Thưởng xu theo hạng tuần không đổi (bạn nghỉ 0 điểm không chen hạng) |
+ | `NEWW` | 5 | Rương báu: học xong bài từ mới được giao hôm nay (mặc định 5 từ, Hưng 3) (cả bước kiểm tra từ mới) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài nghe & nói trọn vẹn → ngẫu nhiên 5–10 sao |
+diff --git a/index.html b/index.html
+index 90908ac..60d6de7 100644
+--- a/index.html
++++ b/index.html
+@@ -304,10 +304,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=210"></script>
+-<script src="giongdoc.js?v=210"></script>
+-<script src="bank.js?v=210"></script>
+-<script src="thidua.js?v=210"></script>
+-<script src="monhoc.js?v=210"></script>
+-<script src="chat.js?v=210"></script>
++<script src="claude-shim.js?v=211"></script>
++<script src="giongdoc.js?v=211"></script>
++<script src="bank.js?v=211"></script>
++<script src="thidua.js?v=211"></script>
++<script src="monhoc.js?v=211"></script>
++<script src="chat.js?v=211"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/sw.js b/sw.js
+index 5e51ec2..434d15a 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v210';
++const V = 'hoc-tap-v211';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=210', 'giongdoc.js?v=210', 'bank.js?v=210', 'thidua.js?v=210', 'monhoc.js?v=210', 'chat.js?v=210', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=211', 'giongdoc.js?v=211', 'bank.js?v=211', 'thidua.js?v=211', 'monhoc.js?v=211', 'chat.js?v=211', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 2112001..680587f 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -677,5 +677,5 @@
+       '<div class="pet-nx">' + (p.next ? 'Còn <b>' + (p.next[0] - p.xp) + ' điểm lớn</b> nữa để thành <b>' + esc(p.next[2]) + '</b>' : 'Linh vật đã lớn hết cỡ. Con thật tuyệt vời! 👑') + '</div>' +
+       '<span class="pet-td">' + (td ? 'Hôm nay +' + td + ' 🪙 xu' : 'Học hôm nay để có xu mua thức ăn cho thú nhé!') + '</span></div></div>' +
+-      '<details><summary>🪙 Linh vật lớn lên thế nào?</summary><ul><li>Học đủ bài tiếng Anh: <b>+15 xu</b></li><li>Đạt mục tiêu ' + subN(kid, 1) + ' trong ngày (' + D.goal[kid] + ' câu): <b>+10 xu</b></li><li>Mở rương báu: <b>+5 đến +10 xu</b> (ngẫu nhiên)</li><li>Mỗi bài làm tốt: <b>+2 xu</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài ' + subN(kid, 0) + ')</li><li>Lần đầu làm tốt một bài ' + subN(kid, 0) + ': <b>+2 xu</b></li><li>Học liền 7 ngày: <b>+20 xu</b></li>' + (window.BANK && BANK.TN && BANK.TN.kids.indexOf(kid) >= 0 ? '<li>🧮 Tính nhanh: làm tốt +2, rất tốt +4, phá kỉ lục +2 (tối đa 10/ngày); thuộc chắc một bảng nhân hoặc bảng chia +10, đủ 8 bảng +30; vượt một mức' + (kid !== 'anhphong' && kid !== 'hung' ? ' / chặng' : '') + ' +10</li>' : '') + (window.BANK && BANK.newKid && BANK.newKid(kid) ? '<li>' + (BANK.newKid(kid).back ? '🔁 Học lại: từ ngày con học lại' : '🌱 Bạn mới:') + ' 7 ngày đầu xu bài học đua tuần (tiếng Anh, môn lớp, bài làm tốt) <b>×2</b>, 7 ngày sau <b>×1,5</b>; quà ' + (BANK.newKid(kid).back ? 'bắt đầu lại' : 'chào mừng') + ' <b>+' + BANK.newKid(kid).gift + ' xu</b> và 1 rương đồ Hiếm–Sử thi</li>' : '') + '<li>🏆 Thuộc chắc thêm 50 từ tiếng Anh: <b>+150 xu</b>' + (MAST_XU_FROM[kid] ? ' (tính từ từ thứ ' + (MAST_XU_FROM[kid] + 1) + ' trở đi)' : '') + '</li><li>Xếp hạng tuần (từ ' + WIN_MIN + ' điểm), hạng 1 đến 6: <b>+50/+40/+30/+20/+20/+20 xu</b>; đạt từ ' + GOOD_MIN + ' điểm tuần: <b>+10 xu</b></li><li>⚔️ Đấu trường thú (tối đa 5 trận/ngày): thắng thú của bạn <b>+2 xu</b>, thắng quái <b>+2 xu</b></li><li>Vào 🐾 Nuôi thú, dùng xu mua thức ăn, cho thú ăn để thú lớn.</li></ul>' +
++      '<details><summary>🪙 Linh vật lớn lên thế nào?</summary><ul><li>Học đủ bài tiếng Anh: <b>+15 xu</b></li><li>Đạt mục tiêu ' + subN(kid, 1) + ' trong ngày (' + D.goal[kid] + ' câu): <b>+10 xu</b></li><li>Mở rương báu: <b>+5 đến +10 xu</b> (ngẫu nhiên)</li><li>Mỗi bài làm tốt: <b>+2 xu</b> (mỗi ngày tối đa 3 bài tiếng Anh và 2 bài ' + subN(kid, 0) + ')</li><li>Lần đầu làm tốt một bài ' + subN(kid, 0) + ': <b>+2 xu</b></li><li>Học liền 7 ngày: <b>+20 xu</b></li>' + (window.BANK && BANK.TN && BANK.TN.kids.indexOf(kid) >= 0 ? '<li>🧮 Tính nhanh: làm tốt +2, rất tốt +4, phá kỉ lục +2 (tối đa 10/ngày); thuộc chắc một bảng nhân hoặc bảng chia +10, đủ 8 bảng +30; vượt một mức' + (kid !== 'anhphong' && kid !== 'hung' ? ' / chặng' : '') + ' +10</li>' : '') + (window.BANK && BANK.newKid && BANK.newKid(kid) && (!BANK.newKid(kid).until || BANK.nkStart(kid)) ? '<li>' + (BANK.newKid(kid).back ? '🔁 Học lại: từ ngày con học lại' : '🌱 Bạn mới:') + ' 7 ngày đầu xu bài học đua tuần (tiếng Anh, môn lớp, bài làm tốt) <b>×2</b>, 7 ngày sau <b>×1,5</b>; quà ' + (BANK.newKid(kid).back ? 'bắt đầu lại' : 'chào mừng') + ' <b>+' + BANK.newKid(kid).gift + ' xu</b> và 1 rương đồ Hiếm–Sử thi</li>' : '') + '<li>🏆 Thuộc chắc thêm 50 từ tiếng Anh: <b>+150 xu</b>' + (MAST_XU_FROM[kid] ? ' (tính từ từ thứ ' + (MAST_XU_FROM[kid] + 1) + ' trở đi)' : '') + '</li><li>Xếp hạng tuần (từ ' + WIN_MIN + ' điểm), hạng 1 đến 6: <b>+50/+40/+30/+20/+20/+20 xu</b>; đạt từ ' + GOOD_MIN + ' điểm tuần: <b>+10 xu</b></li><li>⚔️ Đấu trường thú (tối đa 5 trận/ngày): thắng thú của bạn <b>+2 xu</b>, thắng quái <b>+2 xu</b></li><li>Vào 🐾 Nuôi thú, dùng xu mua thức ăn, cho thú ăn để thú lớn.</li></ul>' +
+       '<div>' + petsOf(kid).map(function (x, i) { return '<span style="opacity:' + (i <= p.i ? 1 : .35) + '">' + (i <= p.i ? picOf(x[1], '1.4em') : '❔') + '</span>'; }).join(' → ') + '</div></details></div>';
+   }
