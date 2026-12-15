@@ -1,0 +1,98 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index e1677c0..8b7423c 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 15/12 | 0232 | ⚡ **Nút sao lưu riêng Luyện thi cấp tốc ITMC** (anh yêu cầu): Góc bố mẹ có ô "⚡ Luyện thi cấp tốc ITMC · Anh Phong" ngay trên Theo dõi học tập (đến 20/12) và trong Sao lưu và dữ liệu: tải tệp chỉ gồm phần cấp tốc của Anh Phong (từng lần làm, từng câu đúng sai, con chọn gì, thời gian, xu, mức thành thạo từng dạng) để gửi Claude phân tích mỗi ngày. |
+ | 15/12 | 0231 | ⚡ **Mở sớm Luyện thi cấp tốc ITMC từ tối 15/12** (anh yêu cầu): thẻ cấp tốc của Anh Phong hiện ngay tối nay (trước đặt từ 16/12), vẫn đến hết thứ Bảy 19/12; xu như cũ (2 lần/ngày). |
+ | 15/12 | 0230 | 👑 **Vua tiếng Việt nhẹ hơn** (anh chốt): 9 câu đầu là 7 câu chính tả + 2 câu thành ngữ, không còn câu sắp xếp; câu 10 (Vương miện) luôn là câu sắp xếp: lớp 1–2 xếp câu ngắn (≤6 từ), lớp 3–4 xếp từ thành câu, lớp 5–7 xếp câu thành ngữ 5–10 từ (dựng từ câu điền thành ngữ, chung mã câu), người lớn xếp chữ cái. **Xu: ván nào cũng chỉ cần đúng từ 7/10** (trước ván 2, 3 cần 8/10), vẫn +8/+6/+6, tối đa 3 ván/ngày; chỉ áp cho Vua tiếng Việt. `pick()` trong vuatv.html, `BANK.VT.pass` [7,7,7]. |
+diff --git a/index.html b/index.html
+index 2b79979..f8228d7 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=229"></script>
+-<script src="giongdoc.js?v=229"></script>
+-<script src="bank.js?v=229"></script>
+-<script src="thidua.js?v=229"></script>
+-<script src="monhoc.js?v=229"></script>
+-<script src="chat.js?v=229"></script>
++<script src="claude-shim.js?v=230"></script>
++<script src="giongdoc.js?v=230"></script>
++<script src="bank.js?v=230"></script>
++<script src="thidua.js?v=230"></script>
++<script src="monhoc.js?v=230"></script>
++<script src="chat.js?v=230"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -368,4 +368,5 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+     <div id="pNkAlert"></div>
+     <div id="pParAlert"></div>
++    <div id="pFlBox"></div>
+     <div id="pParToday"></div>
+     <div class="qk" id="pParStar"></div>
+@@ -396,4 +397,5 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+     <details class="sg" data-g="data"><summary><span class="si">💾</span><span><b>Sao lưu và dữ liệu</b><small>Một chỗ tải bản sao lưu cho tất cả các bạn · khôi phục, xoá dữ liệu học từ vựng</small></span></summary><div class="sgb">
+     <div class="bk"><div class="bk-t"><b>Tải bản sao lưu toàn bộ việc học</b><small>Gồm từ vựng, Toán, Tiếng Việt, Ngữ văn, sao thưởng, đấu trường, nuôi thú và nhật ký của tất cả các bạn. Nên tải mỗi tháng một lần và cất vào Tệp hoặc Google Drive.</small><small id="pBkLast"></small><small id="pSnapInfo"></small></div><button class="btnp" id="pBkBtn">💾 Tải bản sao lưu</button></div>
++    <div class="bk" style="margin-top:10px"><div class="bk-t"><b>⚡ Sao lưu Luyện thi cấp tốc ITMC (Anh Phong)</b><small>Chỉ phần luyện thi cấp tốc: từng lần làm, từng câu đúng sai, con chọn gì, thời gian, xu, mức thành thạo từng dạng. Gửi tệp này cho Claude để phân tích và chỉnh bài ôn mỗi ngày.</small></div><button class="btnp flBk">⚡ Tải sao lưu cấp tốc</button></div>
+       <div class="setList" id="pParMgData"></div>
+     </div></details>
+@@ -1288,4 +1290,33 @@ async function doBackup(){var btn=$('pBkBtn');if(!btn||btn.disabled)return;btn.d
+   btn.disabled=false}
+ 
++/* ⚡ SAO LƯU RIÊNG LUYỆN THI CẤP TỐC ITMC (anh yêu cầu 15/12/2026): chỉ dữ liệu ITMC của Anh Phong phần cấp tốc, đủ chi tiết để Claude phân tích hằng ngày.
++   Đề từng câu dựng lại được từ [dạng, mức, seed, kiểu] (itmc.html ITMC_GEN.make). Nút ở Góc bố mẹ (dưới Theo dõi học tập, trong thời gian cấp tốc + 1 ngày) và trong Sao lưu và dữ liệu. */
++function renderFlBox(){var e=$('pFlBox');if(!e)return;var F=BANK.ITMC&&BANK.ITMC.fast,t=ymdL(new Date());
++  if(!F||t<F.from||t>ymdL(new Date(new Date(F.to+'T12:00:00').getTime()+864e5))){e.innerHTML='';return}
++  e.innerHTML='<div class="bk" style="margin:0 0 14px"><div class="bk-t"><b>⚡ Luyện thi cấp tốc ITMC · Anh Phong</b><small>Tải sao lưu riêng phần cấp tốc (từng câu đúng sai) rồi gửi Claude mỗi tối để chỉnh bài ôn ngày mai.</small></div><button class="btnp flBk">⚡ Tải sao lưu cấp tốc</button></div>'}
++async function doFlBackup(btn){if(!btn||btn.disabled)return;btn.disabled=true;var old=btn.textContent;btn.textContent='⏳ Đang lấy dữ liệu…';
++  try{await BANK.ready;var db=BANK.db,kid='anhphong';if(!db)throw new Error('Chưa kết nối được dữ liệu');
++    var rf=db.doc('data/users/gia-dinh/itmc-'+kid),sn=await rf.get();if(sn&&sn.metadata&&sn.metadata.fromCache){try{sn=await rf.get({source:'server'})}catch(e){}}var x=sn.exists?sn.data()||{}:{},S=null;
++    try{S=typeof x.json==='string'?JSON.parse(x.json):x.state||null}catch(e){}
++    var loc=lsGet('itmc-lop2-v1-'+kid);if(loc&&(!S||(+loc.upd||0)>(+S.upd||0)))S=loc;
++    if(!S)throw new Error('Chưa có dữ liệu ITMC');
++    var F=BANK.ITMC.fast||{},ex=S.ex||[],xu=BANK.extList(kid).filter(function(r){return r.src==='itmc'&&/^itmc\|xf\|/.test(String(r.key||''))}).map(function(r){return{t:new Date(r.t).toISOString(),day:r.day,xu:+String(r.k).slice(2),r:r.r}});
++    var out={loai:'sao-luu-cap-toc-itmc',be:kid,luc:new Date().toISOString(),phienBan:(document.querySelector('script[src*="bank.js"]')||{}).src||'',
++      giaiThich:{fl:'Mỗi lần làm: t=f20 (bài 20 câu) hoặc weak (luyện dạng còn yếu); dur giây; it=[dạng, mức, seed, kiểu, con chọn (null=trống), đúng 1/sai 0]. Câu i của bài 20 câu là ô thứ i trong F20 của itmc.html.',ty:'Từng dạng: n câu, c đúng, h chuỗi 12 lần gần nhất (số = đúng ở mức đó, chữ a/b/c = sai ở mức 1/2/3).'},
++      capToc:{tu:F.from,den:F.to,xuMoc:BANK.ITMC.xf,xuLanMoiNgay:BANK.ITMC.xfCap},
++      fl:S.fl||[],baiCapToc:ex.filter(function(e){return e&&e.sc==='f20'}),dangLam:S.cur&&S.cur.sc==='f20'?S.cur:null,
++      thiThu:ex.filter(function(e){return e&&e.sc!=='f20'}).map(function(e){return{d:e.d,at:e.at,sc:e.sc,sid:e.sid,pts:e.pts,max:e.max,right:e.right,n:e.n,dur:e.dur,ok:e.ok}}),
++      ty:S.ty||{},tp:S.tp||{},days:S.days||{},cauSai:S.mis||[],xuCapToc:xu,upd:S.upd};
++    var txt=JSON.stringify(out),d=new Date(),p2=function(n){return String(n).padStart(2,'0')},
++      name='cap-toc-itmc-anh-phong-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+'.json';
++    var file=null;try{file=new File([txt],name,{type:'application/json'})}catch(e){}
++    var shared=false;
++    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Sao lưu luyện thi cấp tốc ITMC'});shared=true}catch(e){if(e&&e.name==='AbortError'){btn.textContent=old;btn.disabled=false;return}}}
++    if(!shared){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},3000)}
++    btn.textContent='✅ Đã tải ('+(out.fl.length)+' lần làm)';setTimeout(function(){btn.textContent=old},4000)}
++  catch(e){console.error(e);btn.textContent='⚠️ Chưa tải được, thử lại';setTimeout(function(){btn.textContent=old},4000)}
++  btn.disabled=false}
++document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.flBk');if(b)doFlBackup(b)});
++
+ /* ---------- Góc bố mẹ ---------- */
+ var PARENT=false;
+@@ -1337,5 +1368,5 @@ function renderParent0(){if(!PARENT)return;
+ /* ---------- 🏠 Bảng "Hôm nay" của Góc bố mẹ (phương án A, 08/12/2026) ---------- */
+ var TD_DAYS=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+-function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDUA,has=!!(TD&&TD.data()),KS=BANK.activeKids(),d=new Date();   /* 😴 bạn đang nghỉ ngơi gom vào một dòng cuối (12/12/2026) */
++function renderToday(){var box=$('pParToday');if(!box)return;renderFlBox();var TD=window.THIDUA,has=!!(TD&&TD.data()),KS=BANK.activeKids(),d=new Date();   /* 😴 bạn đang nghỉ ngơi gom vào một dòng cuối (12/12/2026) */
+   $('pParDate').textContent=TD_DAYS[d.getDay()]+', '+d.getDate()+'/'+(d.getMonth()+1);
+   /* 📋 THEO DÕI HỌC TẬP (bố mẹ chọn 11/12/2026): gộp bảng Hôm nay và "3 ngày qua", cả 6 bạn cùng một kiểu, đủ thông tin như nhau.
+diff --git a/sw.js b/sw.js
+index 6bf4a11..eba0f17 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v229';
++const V = 'hoc-tap-v230';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=229', 'giongdoc.js?v=229', 'bank.js?v=229', 'thidua.js?v=229', 'monhoc.js?v=229', 'chat.js?v=229', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=230', 'giongdoc.js?v=230', 'bank.js?v=230', 'thidua.js?v=230', 'monhoc.js?v=230', 'chat.js?v=230', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
