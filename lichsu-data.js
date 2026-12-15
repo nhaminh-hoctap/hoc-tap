@@ -121,7 +121,7 @@ periods: [
 /* ========== 2. BẮC THUỘC VÀ ĐẤU TRANH GIÀNH ĐỘC LẬP ========== */
 { id: 'p02', ten: 'Hơn 1.000 năm Bắc thuộc', nam: '179 TCN – năm 938', ic: '⚔️', c1: '#5b2a86', c2: '#b0567e',
   tom: 'Phong kiến phương Bắc đô hộ nước ta hơn một nghìn năm, nhưng nhân dân ta liên tục đứng lên giành độc lập, giữ gìn tiếng nói và phong tục.',
-  moc: [['40 – 43', 'Khởi nghĩa Hai Bà Trưng', 1], ['248', 'Khởi nghĩa Bà Triệu', 1], ['542 – 544', 'Lý Bí khởi nghĩa, lập nước Vạn Xuân', 2], ['713 – 722', 'Khởi nghĩa Mai Thúc Loan', 3], ['766 – 779', 'Khởi nghĩa Phùng Hưng', 3], ['905', 'Khúc Thừa Dụ giành quyền tự chủ', 2], ['938', 'Chiến thắng Bạch Đằng của Ngô Quyền', 1]],
+  moc: [['40 – 43', 'Khởi nghĩa Hai Bà Trưng', 1], ['248', 'Khởi nghĩa Bà Triệu', 1], ['542 – 544', 'Lý Bí khởi nghĩa, lập nước Vạn Xuân', 2], ['713 – 722', 'Khởi nghĩa Mai Thúc Loan', 3], ['Khoảng 776 – 791', 'Khởi nghĩa Phùng Hưng', 3], ['905', 'Khúc Thừa Dụ giành quyền tự chủ', 2], ['938', 'Chiến thắng Bạch Đằng của Ngô Quyền', 1]],
   bai: [
   { id: 'p02b1', ten: 'Thời Bắc thuộc: đất nước bị đô hộ', ic: '⛓️', mo: 'Vì sao gọi là thời Bắc thuộc?',
     doan: [
@@ -190,7 +190,7 @@ periods: [
       { lv: 1, t: 'Thời Bắc thuộc có rất nhiều anh hùng nối tiếp nhau đứng lên: **Lý Bí, Triệu Quang Phục, Mai Thúc Loan, Phùng Hưng, Khúc Thừa Dụ**… Mỗi người một thời nhưng cùng chung một mong muốn: đất nước được **độc lập**, nhân dân được sống yên vui.' },
       { lv: 1, t: 'Triệu Quang Phục đánh giặc ở **đầm Dạ Trạch** lầy lội, lau sậy um tùm. Ban ngày quân ta ẩn trong đầm, ban đêm chèo thuyền nhỏ ra đánh. Giặc không biết đâu mà lần. Nhân dân gọi ông là **Dạ Trạch Vương**.' },
       { lv: 2, t: 'Lý Nam Đế lập triều đình có hai ban **Văn, Võ**, xây **chùa Khai Quốc** (nay là chùa Trấn Quốc, Hà Nội). Sau đó, **Triệu Quang Phục** lập căn cứ ở **đầm Dạ Trạch** (Hưng Yên) tiếp tục đánh giặc, giữ nền độc lập đến năm 602.' },
-      { lv: 2, t: 'Năm **713**, **Mai Thúc Loan** khởi nghĩa ở Nghệ An, được gọi là Mai Hắc Đế. Năm **766**, **Phùng Hưng** khởi nghĩa ở Đường Lâm (Sơn Tây, Hà Nội). Nhân dân biết ơn gọi ông là **Bố Cái Đại Vương**, nghĩa là vị vua cha mẹ của dân.' },
+      { lv: 2, t: 'Năm **713**, **Mai Thúc Loan** khởi nghĩa ở Nghệ An, được gọi là Mai Hắc Đế. Khoảng năm **776**, **Phùng Hưng** khởi nghĩa ở Đường Lâm (Sơn Tây, Hà Nội). Nhân dân biết ơn gọi ông là **Bố Cái Đại Vương**, nghĩa là vị vua cha mẹ của dân.' },
       { lv: 2, t: 'Năm **905**, **Khúc Thừa Dụ** nhân lúc nhà Đường suy yếu, đánh chiếm thành Tống Bình (Hà Nội), tự xưng Tiết độ sứ, giành **quyền tự chủ** cho người Việt.' },
       { lv: 3, t: 'Việc Lý Bí đặt quốc hiệu **Vạn Xuân**, xưng **Đế** ngang hàng với hoàng đế phương Bắc, khẳng định **ý thức độc lập** và sự trưởng thành của dân tộc. Khúc Thừa Dụ và con là Khúc Hạo tiến hành cải cách: giảm thuế, tha lực dịch, làm sổ hộ khẩu… để xây dựng chính quyền tự chủ.' },
       { lv: 3, t: 'Năm 931, **Dương Đình Nghệ** đánh tan quân Nam Hán, giữ quyền tự chủ. Các cuộc đấu tranh liên tục cho thấy nhân dân ta **không bao giờ chịu khuất phục**, chuẩn bị cho chiến thắng quyết định năm 938.' },
@@ -675,7 +675,7 @@ periods: [
       { lv: 1, t: '**Gốm Chu Đậu** (Hải Dương) thời Mạc rất đẹp, vẽ hoa lá, chim muông màu xanh lam trên nền trắng. Gốm được chở bằng thuyền đi bán sang Nhật Bản và nhiều nước Đông Nam Á. Ngày nay nhiều bình gốm Chu Đậu còn được trưng bày ở bảo tàng nước ngoài.' },
       { lv: 2, t: 'Thời Mạc, **kinh tế** phát triển khá tốt: buôn bán, nghề thủ công (gốm Chu Đậu, gốm Bát Tràng) phát đạt. Nhà Mạc vẫn **tổ chức thi cử đều đặn** và chọn được nhiều người tài như **Nguyễn Bỉnh Khiêm** (Trạng Trình).' },
       { lv: 2, t: 'Năm **1533**, **Nguyễn Kim** tôn một người dòng dõi nhà Lê lên ngôi, lập **Nam triều**. Chiến tranh Nam – Bắc triều kéo dài từ **1545 đến 1592**, khi Nam triều chiếm lại Thăng Long. Con cháu nhà Mạc rút lên **Cao Bằng**.' },
-      { lv: 2, t: '**Nguyễn Bỉnh Khiêm** đỗ Trạng nguyên năm 1535, làm quan nhà Mạc ít năm rồi về quê (Vĩnh Bảo, Hải Phòng) dựng **am Bạch Vân** dạy học. Học trò của ông có nhiều người nổi tiếng như **Phùng Khắc Khoan**. Ông được nhân dân tôn là **Trạng Trình** vì hiểu biết sâu rộng.' },
+      { lv: 2, t: '**Nguyễn Bỉnh Khiêm** đỗ Trạng nguyên năm 1535, làm quan nhà Mạc ít năm rồi về quê (Vĩnh Bảo, Hải Phòng) dựng **am Bạch Vân** dạy học. Học trò của ông có nhiều người nổi tiếng như **Phùng Khắc Khoan**. Ông đỗ Trạng nguyên và được phong tước Trình Quốc công nên người đời gọi là **Trạng Trình**; ông nổi tiếng hiểu biết sâu rộng.' },
       { lv: 3, t: 'Đánh giá nhà Mạc: nhà Mạc có công **ổn định đất nước** một thời gian và phát triển kinh tế, văn hoá; nhưng việc **cắt đất, chịu thần phục nhà Minh** để tránh chiến tranh bị nhiều người phê phán. Các cuộc chiến tranh Nam – Bắc triều gây **tổn thất lớn** cho dân tộc.' },
       { lv: 3, t: 'Nhà Mạc rất coi trọng khoa cử: trong khoảng 65 năm ở Thăng Long đã tổ chức **22 khoa thi**, lấy đỗ hơn **480 tiến sĩ**, kể cả trong thời kì chiến tranh. Sau năm 1592, họ Mạc còn giữ vùng **Cao Bằng** đến năm 1677 mới chấm dứt hẳn.' }
     ],
@@ -697,7 +697,7 @@ periods: [
       { lv: 3, q: 'Họ Mạc giữ vùng Cao Bằng đến năm nào?', o: ['1677', '1592', '1802', '1527'], g: 'Sau 1592, họ Mạc còn giữ Cao Bằng đến 1677.' },
       { lv: 1, q: 'Nhà Mạc đóng đô ở đâu?', o: ['Thăng Long', 'Huế', 'Hoa Lư', 'Gia Định'], g: 'Nhà Mạc (Bắc triều) ở Thăng Long, Nam triều ở Thanh Hoá.' },
       { lv: 1, q: 'Gốm là đồ vật được làm từ gì?', o: ['Đất sét nung', 'Sắt thép', 'Nhựa', 'Giấy'], g: 'Gốm làm từ đất sét nặn rồi nung. Thời Mạc có gốm Chu Đậu nổi tiếng.' },
-      { lv: 1, q: 'Nguyễn Bỉnh Khiêm được nhân dân gọi là gì?', o: ['Trạng Trình', 'Trạng Lường', 'Trạng Quỳnh', 'Trạng Hiền'], g: 'Nguyễn Bỉnh Khiêm hiểu biết sâu rộng, được gọi là Trạng Trình.' },
+      { lv: 1, q: 'Nguyễn Bỉnh Khiêm được nhân dân gọi là gì?', o: ['Trạng Trình', 'Trạng Lường', 'Trạng Quỳnh', 'Trạng Hiền'], g: 'Nguyễn Bỉnh Khiêm đỗ Trạng nguyên, được phong tước Trình Quốc công nên gọi là Trạng Trình.' },
       { lv: 1, q: 'Trạng Trình Nguyễn Bỉnh Khiêm nổi tiếng là người thế nào?', o: ['Học rộng, hiểu biết nhiều', 'Rất lười học', 'Cưỡi voi ra trận', 'Giỏi đá bóng'], g: 'Nguyễn Bỉnh Khiêm học rộng, hiểu nhiều, dạy được rất nhiều học trò giỏi.' },
       { lv: 2, q: 'Mạc Đăng Dung thi đỗ gì trước khi làm quan?', o: ['Đô lực sĩ (thi võ)', 'Trạng nguyên', 'Thám hoa', 'Tiến sĩ văn'], g: 'Ông rất khoẻ, thi đỗ đô lực sĩ rồi làm quan võ.' },
       { lv: 2, q: 'Gốm Chu Đậu được bán sang những nước nào?', o: ['Nhật Bản và nhiều nước Đông Nam Á', 'Chỉ bán trong làng', 'Châu Mỹ và châu Úc', 'Không bán ra ngoài'], g: 'Gốm Chu Đậu được chở bằng thuyền đi bán khắp nơi.' },

@@ -854,7 +854,7 @@ window.LOP2_TV = {
     'c/k': ['<b>k</b> đứng trước <b>i, e, ê</b>; <b>c</b> đứng trước các âm còn lại (a, o, ô, ơ, u, ư…).', 'kì, kẻ, kể · cá, cô, cũ'],
     'g/gh': ['<b>gh</b> đứng trước <b>i, e, ê</b>; <b>g</b> đứng trước các âm còn lại.', 'ghi, ghế, ghé · gà, gỗ, gục'],
     'ng/ngh': ['<b>ngh</b> đứng trước <b>i, e, ê</b>; <b>ng</b> đứng trước các âm còn lại.', 'nghỉ, nghe, nghề · ngà, ngô, ngủ'],
-    'ch/tr': ['Phát âm khác nhau ở một số vùng, cần nhớ theo từ. Mẹo: từ chỉ đồ vật trong nhà thường là <b>ch</b> (chăn, chiếu, chổi, chén); từ chỉ quan hệ, vị trí thường là <b>tr</b> (trong, trên, trước, trường).', 'cái chổi, chén cơm · trường học, trên cao'],
+    'ch/tr': ['Phát âm khác nhau ở một số vùng, cần nhớ theo từ. Mẹo: từ chỉ người thân trong gia đình và đồ vật trong nhà thường viết <b>ch</b> (cha, chú, chị, cháu; chăn, chiếu, chổi, chén); từ chỉ vị trí thường viết <b>tr</b> (trong, trên, trước).', 'cái chổi, chén cơm · trường học, trên cao'],
     'tr/ch': ['Như <b>ch/tr</b>: đọc to, nhớ theo từng từ quen.', 'tre xanh, trống trường · chim chích, chăm chỉ'],
     'v/d': ['Một số vùng đọc <b>v</b> và <b>d</b> giống nhau. Mẹo: hình dung môi: <b>v</b> răng trên chạm môi dưới.', 'vui vẻ, về nhà · dạy học, dòng sông'],
     'd/gi': ['<b>gi</b> và <b>d</b> đọc giống nhau ở phía Bắc, cần nhớ theo từ. Từ Hán Việt thường là <b>gi</b> (giáo viên, gia đình).', 'giọt nước, giấy · dòng sông, dễ dàng'],
@@ -1244,7 +1244,7 @@ const MR={
  bacho:['tình cảm của thiếu nhi với Bác Hồ','feel',['kính yêu','biết ơn','nhớ ơn','kính trọng']],
  sanpham:['sản phẩm truyền thống của đất nước','obj',['nón lá','áo dài','tranh Đông Hồ','gốm Bát Tràng','lụa Vạn Phúc','chiếu cói']],
  tre:['đồ vật làm từ tre','obj',['rổ tre','rá tre','đũa tre','chõng tre','chổi tre','nong tre']]};
-function farWords(theme,n){const fam=MR[theme][1];const pool=Object.keys(MR).filter(k=>MR[k][1]!==fam&&!(fam==='obj'&&k==='tet')&&!(fam==='tet'&&MR[k][1]==='obj')).flatMap(k=>MR[k][2]);return sample(uniq(pool.filter(w=>!MR[theme][2].includes(w))),n);}
+function farWords(theme,n){const fam=MR[theme][1];/* chủ đề gần nghĩa (hoặc từ lẻ) không lấy làm từ nhiễu */const exW=({truong:['hoctap','nghe','thuvien','cô'],nghe:['truong','thuvien'],nongthon:['vatnuoi','caycoi','chamcay','tre'],nuirung:['muongthu','caycoi'],lehoi:['thethao','dochoi']}[theme]||[]).flatMap(k=>MR[k]?MR[k][2]:[k]);const pool=Object.keys(MR).filter(k=>MR[k][1]!==fam&&!(fam==='obj'&&k==='tet')&&!(fam==='tet'&&MR[k][1]==='obj')).flatMap(k=>MR[k][2]);return sample(uniq(pool.filter(w=>!MR[theme][2].includes(w)&&!exW.includes(w))),n);}
 function g_mrMulti(theme){const ws=sample(MR[theme][2],Math.min(3,MR[theme][2].length));const wrong=farWords(theme,3);
   return Q_multi({prompt:`Chạm vào <b>tất cả</b> các từ ngữ nói về <b>${MR[theme][0]}</b>:`,correct:ws,wrong,explain:`Từ ngữ nói về ${MR[theme][0]}: ${ws.join(', ')}.`,key:'mr'+theme+ws.join()});}
 function g_mrOdd(theme){const three=sample(MR[theme][2],3);const odd=farWords(theme,1)[0];
@@ -1354,8 +1354,8 @@ function g3_findMulDiv(){const n=rnd(2,9),k=rnd(2,9),p=n*k,t=rnd(0,2);
 /* --- bảng nhân, chia: bài toán có lời văn --- */
 const G3IT=[['hộp bút','cái bút'],['đĩa','quả cam'],['túi','viên kẹo'],['bó hoa','bông hoa'],['chuồng','con thỏ'],['hàng ghế','bạn'],['khay','cái bánh'],['lọ','bông hoa']];
 function g3_tableWp(ns){const n=pick(ns),k=rnd(2,9),p=n*k,[g,it]=pick(G3IT),t=rnd(0,2),nm=pick(NAMES);
-  if(t===0)return Q_number({prompt:`Mỗi ${g} có ${n} ${it}. Hỏi ${k} ${g} như thế có bao nhiêu ${it}?`,answer:p,unit:it.split(' ').pop(),explain:solve(`Số ${it} có tất cả là:`,`${n} ${TIMES} ${k} = ${p}`,it.split(' ').pop(),`${p} ${it}`),key:'tw0'+n+k});
-  if(t===1)return Q_number({prompt:`Có ${p} ${it} chia đều vào ${k} ${g}. Hỏi mỗi ${g} có bao nhiêu ${it}?`,answer:n,unit:it.split(' ').pop(),explain:solve(`Số ${it} ở mỗi ${g} là:`,`${p} : ${k} = ${n}`,it.split(' ').pop(),`${n} ${it}`),key:'tw1'+n+k});
+  if(t===0)return Q_number({prompt:`Mỗi ${g} có ${n} ${it}. Hỏi ${k} ${g} như thế có bao nhiêu ${it}?`,answer:p,unit:it.split(' ')[0],explain:solve(`Số ${it} có tất cả là:`,`${n} ${TIMES} ${k} = ${p}`,it.split(' ')[0],`${p} ${it}`),key:'tw0'+n+k});
+  if(t===1)return Q_number({prompt:`Có ${p} ${it} chia đều vào ${k} ${g}. Hỏi mỗi ${g} có bao nhiêu ${it}?`,answer:n,unit:it.split(' ')[0],explain:solve(`Số ${it} ở mỗi ${g} là:`,`${p} : ${k} = ${n}`,it.split(' ')[0],`${n} ${it}`),key:'tw1'+n+k});
   return Q_number({prompt:`${nm} có ${p} ${it}, xếp vào các ${g}, mỗi ${g} ${n} ${it}. Hỏi xếp được mấy ${g}?`,answer:k,unit:g.split(' ')[0],explain:solve(`Số ${g} xếp được là:`,`${p} : ${n} = ${k}`,g.split(' ')[0],`${k} ${g}`),key:'tw2'+n+k});}
 /* --- một phần mấy --- */
 function fracSVG(k,kind){const C='#FFD43B',E='#fff',S='#1C7ED6';let s=`<svg viewBox="0 0 260 200" class="svg-mid" role="img" aria-label="Hình chia ${k} phần bằng nhau, tô màu 1 phần">`;
@@ -1367,18 +1367,18 @@ const PHAN=k=>`<span class="frac"><span>1</span><span class="fd">${k}</span></sp
 function g3_fracShape(){const k=rnd(2,9),kind=pick(['rect','pie']);const opts=shuffle([k,...shuffle([2,3,4,5,6,7,8,9].filter(x=>x!==k)).slice(0,3)]);
   return Q_choice({prompt:'Đã tô màu vào <b>một phần mấy</b> của hình?',visual:fracSVG(k,kind),options:opts.map(x=>'1/'+x),answer:opts.indexOf(k),layout:'sym',explain:`Hình được chia thành <b>${k} phần bằng nhau</b>, tô màu 1 phần. Vậy đã tô màu ${PHAN(k)} hình (đọc là “một phần ${['','','hai','ba','tư','năm','sáu','bảy','tám','chín'][k]}”).`,key:'fs'+k+kind});}
 function g3_fracOf(){const k=rnd(2,9),q=rnd(2,9),p=k*q,[,it]=pick(G3IT);
-  return Q_number({prompt:`${PHAN(k)} của <b>${p} ${it}</b> là bao nhiêu ${it}?`,answer:q,unit:it.split(' ').pop(),explain:`Muốn tìm một phần ${k} của ${p}, ta lấy ${p} chia cho ${k}: ${p} : ${k} = <b>${q}</b>.`,key:'fo'+k+p});}
+  return Q_number({prompt:`${PHAN(k)} của <b>${p} ${it}</b> là bao nhiêu ${it}?`,answer:q,unit:it.split(' ')[0],explain:`Muốn tìm một phần ${k} của ${p}, ta lấy ${p} chia cho ${k}: ${p} : ${k} = <b>${q}</b>.`,key:'fo'+k+p});}
 /* --- trung điểm --- */
 function midSVG(l){let s=`<svg viewBox="0 0 620 120" class="svg-wide" role="img" aria-label="Đoạn thẳng có trung điểm"><line x1="80" y1="72" x2="540" y2="72" stroke="#1C7ED6" stroke-width="5"/>`;[80,310,540].forEach((x,i)=>{s+=`<circle cx="${x}" cy="72" r="9" fill="#E63946"/><text x="${x}" y="44" text-anchor="middle" font-size="27" font-weight="800">${l[i]}</text>`;});return s+'</svg>';}
 function g3_mid(){const t=rnd(0,1);if(t===0){const L=rnd(2,10)*2;return Q_number({prompt:`Đoạn thẳng AB dài <b>${L} cm</b>. M là <b>trung điểm</b> của đoạn thẳng AB. Đoạn thẳng AM dài bao nhiêu xăng-ti-mét?`,visual:midSVG(['A','M','B']),answer:L/2,unit:'cm',explain:`Trung điểm M chia đoạn AB thành hai phần dài bằng nhau: ${L} : 2 = <b>${L/2} cm</b>.`,key:'mid0'+L});}
   const h=rnd(2,9);return Q_number({prompt:`M là trung điểm của đoạn thẳng CD. Đoạn CM dài <b>${h} cm</b>. Đoạn thẳng CD dài bao nhiêu xăng-ti-mét?`,visual:midSVG(['C','M','D']),answer:h*2,unit:'cm',explain:`CD gồm hai đoạn bằng nhau CM và MD: ${h} ${TIMES} 2 = <b>${h*2} cm</b>.`,key:'mid1'+h});}
-function g3_midPick(){return Q_choice({prompt:'Điểm M là <b>trung điểm</b> của đoạn thẳng AB khi nào?',options:['M ở giữa A và B, và AM = MB','M ở giữa A và B','M nằm ngoài đoạn AB','AM dài hơn MB'],answer:0,explain:'Trung điểm phải vừa <b>ở giữa</b> hai điểm, vừa chia đoạn thẳng thành <b>hai phần bằng nhau</b>.',key:'midp'});}
+function g3_midPick(){return Q_choice({prompt:'Điểm M là <b>trung điểm</b> của đoạn thẳng AB khi nào?',correct:'M ở giữa A và B, và AM = MB',wrong:['M ở giữa A và B','M nằm ngoài đoạn AB','AM dài hơn MB'],explain:'Trung điểm phải vừa <b>ở giữa</b> hai điểm, vừa chia đoạn thẳng thành <b>hai phần bằng nhau</b>.',key:'midp'});}
 /* --- hình tròn --- */
 function circleSVG(){return `<svg viewBox="0 0 260 220" class="svg-mid" role="img" aria-label="Hình tròn tâm O"><circle cx="130" cy="110" r="90" fill="#E7F5FF" stroke="#1C7ED6" stroke-width="4"/><line x1="40" y1="110" x2="220" y2="110" stroke="#E63946" stroke-width="4"/><line x1="130" y1="110" x2="130" y2="20" stroke="#2F9E44" stroke-width="4"/>
   <circle cx="130" cy="110" r="6" fill="#111"/><text x="138" y="134" font-size="24" font-weight="800">O</text><text x="18" y="118" font-size="24" font-weight="800">C</text><text x="226" y="118" font-size="24" font-weight="800">D</text><text x="138" y="22" font-size="24" font-weight="800">A</text></svg>`;}
 function g3_circle(){const t=rnd(0,3);
-  if(t===0)return Q_choice({prompt:'Trong hình tròn tâm O, đoạn thẳng <b>OA</b> là gì?',visual:circleSVG(),options:['Bán kính','Đường kính','Tâm'],answer:0,explain:'Đoạn thẳng nối <b>tâm O</b> với một điểm trên đường tròn là <b>bán kính</b>.',key:'ci0'});
-  if(t===1)return Q_choice({prompt:'Trong hình tròn tâm O, đoạn thẳng <b>CD</b> là gì?',visual:circleSVG(),options:['Đường kính','Bán kính','Tâm'],answer:0,explain:'Đoạn thẳng đi qua tâm O, nối hai điểm trên đường tròn là <b>đường kính</b>.',key:'ci1'});
+  if(t===0)return Q_choice({prompt:'Trong hình tròn tâm O, đoạn thẳng <b>OA</b> là gì?',visual:circleSVG(),correct:'Bán kính',wrong:['Đường kính','Tâm'],explain:'Đoạn thẳng nối <b>tâm O</b> với một điểm trên đường tròn là <b>bán kính</b>.',key:'ci0'});
+  if(t===1)return Q_choice({prompt:'Trong hình tròn tâm O, đoạn thẳng <b>CD</b> là gì?',visual:circleSVG(),correct:'Đường kính',wrong:['Bán kính','Tâm'],explain:'Đoạn thẳng đi qua tâm O, nối hai điểm trên đường tròn là <b>đường kính</b>.',key:'ci1'});
   const r=rnd(2,9);if(t===2)return Q_number({prompt:`Hình tròn có bán kính <b>${r} cm</b>. Đường kính của hình tròn dài bao nhiêu xăng-ti-mét?`,answer:r*2,unit:'cm',explain:`Đường kính dài gấp 2 lần bán kính: ${r} ${TIMES} 2 = <b>${r*2} cm</b>.`,key:'ci2'+r});
   return Q_number({prompt:`Hình tròn có đường kính <b>${r*2} cm</b>. Bán kính của hình tròn dài bao nhiêu xăng-ti-mét?`,answer:r,unit:'cm',explain:`Bán kính bằng một nửa đường kính: ${r*2} : 2 = <b>${r} cm</b>.`,key:'ci3'+r});}
 /* --- góc vuông --- */
@@ -1417,12 +1417,12 @@ function g3_div31(){const b=rnd(2,9),q=rnd(Math.ceil(100/b),Math.floor(999/b));r
 function g3_divRem(){const b=rnd(2,9),q=rnd(2,Math.floor(99/b)),r=rnd(1,b-1),a=b*q+r,t=rnd(0,2);
   if(t===0)return Q_number({prompt:`<b>${a} : ${b}</b> được thương là bao nhiêu?`,answer:q,explain:`${a} : ${b} = ${q} (dư ${r}), vì ${q} ${TIMES} ${b} = ${q*b} và ${a} ${MINUS} ${q*b} = ${r}.`,key:'dr0'+a+b});
   if(t===1)return Q_number({prompt:`<b>${a} : ${b}</b> có số dư là bao nhiêu?`,answer:r,explain:`${a} : ${b} = ${q} (dư <b>${r}</b>). Số dư luôn bé hơn số chia ${b}.`,key:'dr1'+a+b});
-  const ok=b*rnd(2,9),bad=a;return Q_choice({prompt:'Phép chia nào là <b>phép chia hết</b>?',options:[`${ok} : ${b}`,`${bad} : ${b}`],answer:0,explain:`${ok} : ${b} = ${ok/b}, không dư nên là phép chia hết. Còn ${bad} : ${b} = ${q} dư ${r}.`,key:'dr2'+ok+bad});}
+  const ok=b*rnd(2,9),bad=a;return Q_choice({prompt:'Phép chia nào là <b>phép chia hết</b>?',correct:`${ok} : ${b}`,wrong:[`${bad} : ${b}`],explain:`${ok} : ${b} = ${ok/b}, không dư nên là phép chia hết. Còn ${bad} : ${b} = ${q} dư ${r}.`,key:'dr2'+ok+bad});}
 /* --- gấp lên, giảm đi, gấp mấy lần --- */
-function g3_times(){const a=rnd(2,12),k=rnd(2,9),t=rnd(0,1),nm=pick(NAMES),[,it]=pick(G3IT);
+function g3_times(){const a=rnd(2,12),k=rnd(2,Math.min(9,Math.floor(100/a))),t=rnd(0,1),nm=pick(NAMES),[,it]=pick(G3IT);
   if(t===0)return Q_number({prompt:`Gấp <b>${a}</b> lên <b>${k}</b> lần được bao nhiêu?`,answer:a*k,explain:`Muốn gấp một số lên nhiều lần, ta lấy số đó nhân với số lần: ${a} ${TIMES} ${k} = <b>${a*k}</b>.`,key:'ti0'+a+k});
-  return Q_number({prompt:`${nm} có ${a} ${it}. Mẹ có số ${it} gấp ${k} lần của ${nm}. Hỏi mẹ có bao nhiêu ${it}?`,answer:a*k,unit:it.split(' ').pop(),explain:solve(`Số ${it} của mẹ là:`,`${a} ${TIMES} ${k} = ${a*k}`,it.split(' ').pop(),`${a*k} ${it}`),key:'ti1'+a+k});}
-function g3_reduce(){const k=rnd(2,9),q=rnd(2,12),a=k*q,t=rnd(0,1);
+  return Q_number({prompt:`${nm} có ${a} ${it}. Mẹ có số ${it} gấp ${k} lần của ${nm}. Hỏi mẹ có bao nhiêu ${it}?`,answer:a*k,unit:it.split(' ')[0],explain:solve(`Số ${it} của mẹ là:`,`${a} ${TIMES} ${k} = ${a*k}`,it.split(' ')[0],`${a*k} ${it}`),key:'ti1'+a+k});}
+function g3_reduce(){const q=rnd(2,12),k=rnd(2,Math.min(9,Math.floor(100/q))),a=k*q,t=rnd(0,1);
   if(t===0)return Q_number({prompt:`Giảm <b>${a}</b> đi <b>${k}</b> lần được bao nhiêu?`,answer:q,explain:`Muốn giảm một số đi nhiều lần, ta lấy số đó chia cho số lần: ${a} : ${k} = <b>${q}</b>.`,key:'re0'+a+k});
   return Q_number({prompt:`Một sợi dây dài ${a} m. Sau khi cắt, sợi dây chỉ còn dài bằng độ dài cũ giảm đi ${k} lần. Hỏi sợi dây còn lại dài bao nhiêu mét?`,answer:q,unit:'m',explain:solve('Sợi dây còn lại dài là:',`${a} : ${k} = ${q}`,'m',`${q} m`),key:'re1'+a+k});}
 function g3_howMany(){const b=rnd(2,9),k=rnd(2,9),a=b*k,t=rnd(0,1);
@@ -1445,18 +1445,18 @@ function g3_gam(){const t=rnd(0,3);
   if(t===0)return Q_number({prompt:'1 kg = <span class="blank">?</span> g',answer:1000,unit:'g',explain:'1 ki-lô-gam bằng <b>1000 gam</b>.',key:'g0'});
   if(t===1){const a=rnd(100,600),b=rnd(50,350);return Q_number({prompt:`Tính: <b>${a} g + ${b} g = ?</b>`,answer:a+b,unit:'g',explain:`Cộng như cộng số tự nhiên rồi ghi đơn vị: ${a} + ${b} = <b>${a+b} g</b>.`,key:'g1'+a+b});}
   if(t===2){const a=rnd(2,9)*100,b=rnd(1,9)*100;const c=a>b?'>':a<b?'<':'=';return Q_choice({prompt:`Chọn dấu thích hợp: <span class="cmp">${a} g <span class="blank">?</span> ${b} g</span>`,options:['>','<','='],answer:['>','<','='].indexOf(c),layout:'sym',explain:`So sánh ${a} và ${b}: ${a} g ${c} ${b} g.`,key:'g2'+a+b});}
-  const a=rnd(2,6)*100,n=rnd(2,4);return Q_number({prompt:`Mỗi gói bánh nặng ${a} g. Hỏi ${n} gói bánh như thế nặng bao nhiêu gam?`,answer:a*n,unit:'g',explain:solve(`${n} gói bánh nặng là:`,`${a} ${TIMES} ${n} = ${a*n}`,'g',`${a*n} g`),key:'g3'+a+n});}
+  const n=rnd(2,4),a=rnd(2,Math.floor(10/n))*100;return Q_number({prompt:`Mỗi gói bánh nặng ${a} g. Hỏi ${n} gói bánh như thế nặng bao nhiêu gam?`,answer:a*n,unit:'g',explain:solve(`${n} gói bánh nặng là:`,`${a} ${TIMES} ${n} = ${a*n}`,'g',`${a*n} g`),key:'g3'+a+n});}
 function g3_ml(){const t=rnd(0,3);
   if(t===0)return Q_number({prompt:'1 l = <span class="blank">?</span> ml',answer:1000,unit:'ml',explain:'1 lít bằng <b>1000 mi-li-lít</b>.',key:'ml0'});
   if(t===1){const a=rnd(3,9)*100,b=rnd(1,2*a/100-1)*50;return Q_number({prompt:`Tính: <b>${a} ml ${MINUS} ${b} ml = ?</b>`,answer:a-b,unit:'ml',explain:`${a} ${MINUS} ${b} = <b>${a-b} ml</b>.`,key:'ml1'+a+b});}
-  if(t===2){const c=rnd(2,5),v=pick([200,250,500]);return Q_number({prompt:`Rót đầy ${c} cốc, mỗi cốc ${v} ml. Hỏi đã rót bao nhiêu mi-li-lít nước?`,answer:c*v,unit:'ml',explain:solve('Số mi-li-lít nước đã rót là:',`${v} ${TIMES} ${c} = ${c*v}`,'ml',`${c*v} ml`),key:'ml2'+c+v});}
+  if(t===2){const v=pick([200,250,500]),c=rnd(2,Math.min(5,1000/v));return Q_number({prompt:`Rót đầy ${c} cốc, mỗi cốc ${v} ml. Hỏi đã rót bao nhiêu mi-li-lít nước?`,answer:c*v,unit:'ml',explain:solve('Số mi-li-lít nước đã rót là:',`${v} ${TIMES} ${c} = ${c*v}`,'ml',`${c*v} ml`),key:'ml2'+c+v});}
   const O=[['Một giọt nước thuốc nhỏ mắt','ml'],['Một chai nước suối nhỏ','ml'],['Nước trong một cái xô','l'],['Nước trong bể bơi','l']];const o=pick(O);
   return Q_choice({prompt:`Chọn đơn vị đo thích hợp: <b>${o[0]}</b>`,options:['ml','l'],answer:o[1]==='ml'?0:1,explain:o[1]==='ml'?'Lượng nước ít nên đo bằng <b>mi-li-lít (ml)</b>.':'Lượng nước nhiều nên đo bằng <b>lít (l)</b>.',key:'ml3'+o[0]});}
 function thermoSVG(t){const h=Math.max(0,Math.min(100,t));const y=200-h*1.6;return `<svg viewBox="0 0 120 240" class="svg-small" role="img" aria-label="Nhiệt kế"><rect x="45" y="20" width="30" height="190" rx="15" fill="#fff" stroke="#495057" stroke-width="3"/><rect x="52" y="${y.toFixed(0)}" width="16" height="${(205-y).toFixed(0)}" fill="#E63946"/><circle cx="60" cy="212" r="20" fill="#E63946"/>`+
   [0,20,40,60,80,100].map(v=>`<line x1="75" y1="${200-v*1.6}" x2="88" y2="${200-v*1.6}" stroke="#495057" stroke-width="2"/><text x="92" y="${206-v*1.6}" font-size="14">${v}</text>`).join('')+'</svg>';}
 function g3_temp(){const t=rnd(0,1);
   if(t===0){const v=pick([10,20,30,40,50,60,70,80]);return Q_number({prompt:'Nhiệt kế chỉ bao nhiêu độ C?',visual:thermoSVG(v),answer:v,unit:'°C',explain:`Đỉnh cột đỏ ở vạch ${v}, nên nhiệt kế chỉ <b>${v}°C</b>.`,key:'tp0'+v});}
-  const O=[['Nước đang sôi',100],['Nước đá đang tan',0],['Nhiệt độ cơ thể người khoẻ mạnh',37],['Một ngày mùa hè nóng',35]];const o=pick(O);const opts=[0,37,100,35].filter((x,i,a)=>a.indexOf(x)===i);
+  const O=[['Nước đang sôi',100],['Nước đá đang tan',0],['Nhiệt độ cơ thể người khoẻ mạnh',37],['Một ngày mùa hè nóng',35]];const o=pick(O);const opts=[0,37,100,35].filter((x,i,a)=>a.indexOf(x)===i&&!(o[1]===35&&x===37));
   return Q_choice({prompt:`<b>${o[0]}</b> khoảng bao nhiêu độ?`,options:opts.map(x=>x+'°C'),answer:opts.indexOf(o[1]),explain:`${o[0]} khoảng <b>${o[1]}°C</b>.`,key:'tp1'+o[0]});}
 /* --- biểu thức số --- */
 function g3_expr(){const t=rnd(0,4);let e,r,ex;
@@ -1515,7 +1515,7 @@ function rectSVG(a,b,lab,grid){const u=Math.min(34,260/Math.max(a,b));const W=a*
   if(lab)s+=`<text x="${W/2}" y="-8" text-anchor="middle" font-size="18" font-weight="800">${lab[0]}</text><text x="${W+8}" y="${Hh/2+6}" font-size="18" font-weight="800">${lab[1]}</text>`;return s+'</svg>';}
 function g3_perim(){const t=rnd(0,3);
   if(t===0){const s=[rnd(3,12),rnd(3,12),rnd(3,12)].sort((x,y)=>x-y);if(s[0]+s[1]<=s[2])s[2]=s[0]+s[1]-1;const p=s[0]+s[1]+s[2];return Q_number({prompt:`Hình tam giác có độ dài các cạnh là <b>${s.join(' cm, ')} cm</b>. Tính chu vi hình tam giác.`,answer:p,unit:'cm',explain:`Chu vi hình tam giác bằng tổng độ dài ba cạnh: ${s.join(' + ')} = <b>${p} cm</b>.`,key:'pe0'+s});}
-  if(t===1){const s=[rnd(2,9),rnd(2,9),rnd(2,9),rnd(2,9)];const p=s.reduce((a,b)=>a+b);return Q_number({prompt:`Hình tứ giác có độ dài các cạnh là <b>${s.join(' dm, ')} dm</b>. Tính chu vi hình tứ giác.`,answer:p,unit:'dm',explain:`Chu vi hình tứ giác bằng tổng độ dài bốn cạnh: ${s.join(' + ')} = <b>${p} dm</b>.`,key:'pe1'+s});}
+  if(t===1){let s=[rnd(2,9),rnd(2,9),rnd(2,9),rnd(2,9)];while(Math.max(...s)*2>=s.reduce((a,b)=>a+b))s=[rnd(2,9),rnd(2,9),rnd(2,9),rnd(2,9)];const p=s.reduce((a,b)=>a+b);return Q_number({prompt:`Hình tứ giác có độ dài các cạnh là <b>${s.join(' dm, ')} dm</b>. Tính chu vi hình tứ giác.`,answer:p,unit:'dm',explain:`Chu vi hình tứ giác bằng tổng độ dài bốn cạnh: ${s.join(' + ')} = <b>${p} dm</b>.`,key:'pe1'+s});}
   if(t===2){const a=rnd(4,15),b=rnd(2,a-1);return Q_number({prompt:`Hình chữ nhật có chiều dài <b>${a} cm</b>, chiều rộng <b>${b} cm</b>. Tính chu vi.`,visual:rectSVG(a,b,[a+' cm',b+' cm']),answer:(a+b)*2,unit:'cm',explain:`Chu vi hình chữ nhật = (dài + rộng) ${TIMES} 2 = (${a} + ${b}) ${TIMES} 2 = <b>${(a+b)*2} cm</b>.`,key:'pe2'+a+b});}
   const a=rnd(3,12);return Q_number({prompt:`Hình vuông có cạnh <b>${a} cm</b>. Tính chu vi hình vuông.`,visual:rectSVG(a,a,[a+' cm',a+' cm']),answer:a*4,unit:'cm',explain:`Chu vi hình vuông = cạnh ${TIMES} 4 = ${a} ${TIMES} 4 = <b>${a*4} cm</b>.`,key:'pe3'+a});}
 function g3_areaGrid(){const a=rnd(2,7),b=rnd(2,5);return Q_number({prompt:'Mỗi ô vuông có diện tích <b>1 cm²</b>. Hình chữ nhật có diện tích bao nhiêu xăng-ti-mét vuông?',visual:rectSVG(a,b,null,true),answer:a*b,unit:'cm²',explain:`Hình gồm ${b} hàng, mỗi hàng ${a} ô: ${a} ${TIMES} ${b} = <b>${a*b} cm²</b>.`,key:'ag'+a+b});}
@@ -1528,14 +1528,14 @@ function g3_area(){const t=rnd(0,2);
 /* cộng, trừ, nhân, chia số lớn */
 function g3_addN(max){for(;;){const a=rnd(max/10,max-1),b=rnd(Math.floor(max/100),max-a);if(a+b<=max&&b>9)return calcQ(a,b,'+','ad'+max,Math.random()<0.6);}}
 function g3_subN(max){const a=rnd(max/10,max),b=rnd(Math.floor(max/100),a-1);return calcQ(a,b,'-','sb'+max,Math.random()<0.6);}
-function g3_mentalK(){const t=rnd(0,1),a=rnd(1,9)*1000,b=rnd(1,9)*1000;if(t===0||a<=b)return Q_number({prompt:`Tính nhẩm: <b>${N5(a)} + ${N5(b)} = ?</b>`,answer:a+b,explain:`${a/1000} nghìn + ${b/1000} nghìn = ${(a+b)/1000} nghìn. Vậy ${N5(a)} + ${N5(b)} = <b>${N5(a+b)}</b>.`,key:'mk0'+a+b});
+function g3_mentalK(){const t=rnd(0,1),a=rnd(1,9)*1000;let b=rnd(1,9)*1000;if(t===0||a<=b){if(a+b>10000)b=rnd(1,10-a/1000)*1000;return Q_number({prompt:`Tính nhẩm: <b>${N5(a)} + ${N5(b)} = ?</b>`,answer:a+b,explain:`${a/1000} nghìn + ${b/1000} nghìn = ${(a+b)/1000} nghìn. Vậy ${N5(a)} + ${N5(b)} = <b>${N5(a+b)}</b>.`,key:'mk0'+a+b});}
   return Q_number({prompt:`Tính nhẩm: <b>${N5(a)} ${MINUS} ${N5(b)} = ?</b>`,answer:a-b,explain:`${a/1000} nghìn − ${b/1000} nghìn = ${(a-b)/1000} nghìn. Vậy kết quả là <b>${N5(a-b)}</b>.`,key:'mk1'+a+b});}
 function g3_mulN(d){const b=rnd(2,9);const lo=10**(d-1),hi=Math.floor((d===4?9999:99999)/b);if(hi<lo)return g3_mulN(d);return mulQ(rnd(lo,hi),b,'m'+d);}
 function g3_divN(d){const b=rnd(2,9);const lo=Math.ceil(10**(d-1)/b),hi=Math.floor((10**d-1)/b);const q=rnd(lo,hi);const r=Math.random()<0.3?rnd(1,b-1):0;const a=b*q+r;if(a>=10**d)return g3_divN(d);return divQ(a,b,'d'+d);}
-function g3_wpBig(){const t=rnd(0,3);
+function g3_wpBig(max){const t=rnd(0,3);/* max=10000: bài 58 (phạm vi 10 000) */
   if(t===0){const a=rnd(12,48)*100,b=rnd(10,40)*100;return Q_number({prompt:`Một thư viện có ${N5(a)} quyển truyện và ${N5(b)} quyển sách khoa học. Hỏi thư viện có tất cả bao nhiêu quyển sách?`,answer:a+b,unit:'quyển',explain:solve('Thư viện có tất cả số quyển sách là:',`${N5(a)} + ${N5(b)} = ${N5(a+b)}`,'quyển',`${N5(a+b)} quyển sách`),key:'wb0'+a+b});}
-  if(t===1){const a=rnd(30,90)*1000,b=rnd(5,a/1000-5)*1000;return Q_number({prompt:`Mẹ có ${N5(a)} đồng, mẹ mua đồ hết ${N5(b)} đồng. Hỏi mẹ còn lại bao nhiêu tiền?`,answer:a-b,unit:'đồng',explain:solve('Mẹ còn lại số tiền là:',`${N5(a)} ${MINUS} ${N5(b)} = ${N5(a-b)}`,'đồng',`${N5(a-b)} đồng`),key:'wb1'+a+b});}
-  if(t===2){const a=rnd(11,30)*100,k=rnd(2,4);return Q_number({prompt:`Mỗi xe chở ${N5(a)} kg gạo. Hỏi ${k} xe như thế chở bao nhiêu ki-lô-gam gạo?`,answer:a*k,unit:'kg',explain:solve(`${k} xe chở được số ki-lô-gam gạo là:`,`${N5(a)} ${TIMES} ${k} = ${N5(a*k)}`,'kg',`${N5(a*k)} kg gạo`),key:'wb2'+a+k});}
+  if(t===1){const a=max===10000?rnd(50,100)*100:rnd(30,90)*1000,b=max===10000?rnd(10,a/100-10)*100:rnd(5,a/1000-5)*1000;return Q_number({prompt:`Mẹ có ${N5(a)} đồng, mẹ mua đồ hết ${N5(b)} đồng. Hỏi mẹ còn lại bao nhiêu tiền?`,answer:a-b,unit:'đồng',explain:solve('Mẹ còn lại số tiền là:',`${N5(a)} ${MINUS} ${N5(b)} = ${N5(a-b)}`,'đồng',`${N5(a-b)} đồng`),key:'wb1'+a+b});}
+  if(t===2){const a=rnd(11,30)*100,k=rnd(2,max===10000?Math.min(4,Math.floor(10000/a)):4);return Q_number({prompt:`Mỗi xe chở ${N5(a)} kg gạo. Hỏi ${k} xe như thế chở bao nhiêu ki-lô-gam gạo?`,answer:a*k,unit:'kg',explain:solve(`${k} xe chở được số ki-lô-gam gạo là:`,`${N5(a)} ${TIMES} ${k} = ${N5(a*k)}`,'kg',`${N5(a*k)} kg gạo`),key:'wb2'+a+k});}
   const k=rnd(2,6),q=rnd(105,1500);return Q_number({prompt:`Có ${N5(q*k)} cây giống chia đều cho ${k} xã. Hỏi mỗi xã nhận được bao nhiêu cây?`,answer:q,unit:'cây',explain:solve('Mỗi xã nhận được số cây là:',`${N5(q*k)} : ${k} = ${N5(q)}`,'cây',`${N5(q)} cây`),key:'wb3'+q+k});}
 /* đồng hồ đến từng phút, tháng – năm, tiền Việt Nam */
 function g3_clockMin(){const h=rnd(1,12),m=rnd(1,11)*5+pick([0,0,rnd(1,4)]);const mm=Math.min(m,59);
@@ -1632,7 +1632,7 @@ CHAPTERS.push(
   L(55,'Phép trừ trong phạm vi 10 000',[()=>g3_subN(10000),()=>g3_subN(10000),g3_mentalK]),
   L(56,'Nhân số có bốn chữ số với số có một chữ số',[()=>g3_mulN(4),()=>g3_mulN(4)]),
   L(57,'Chia số có bốn chữ số cho số có một chữ số',[()=>g3_divN(4),()=>g3_divN(4)]),
-  L(58,'Luyện tập chung',[()=>g3_addN(10000),()=>g3_subN(10000),()=>g3_mulN(4),()=>g3_divN(4),g3_wpBig])]},
+  L(58,'Luyện tập chung',[()=>g3_addN(10000),()=>g3_subN(10000),()=>g3_mulN(4),()=>g3_divN(4),()=>g3_wpBig(10000)])]},
  {no:11,hk:2,title:'Các số đến 100 000',icon:'k1000',col:'teal',lessons:[
   L(59,'Các số có năm chữ số. Số 100 000',[()=>g3_readN(true),()=>g3_readN(true),()=>g3_placeN(true),()=>g3_placeN(true)]),
   L(60,'So sánh các số trong phạm vi 100 000',[()=>g3_cmpN(true),()=>g3_cmpN(true),()=>g3_sortN(true),()=>g3_maxN(true)]),
@@ -1704,8 +1704,8 @@ function g3_colon(){const c=pick(COLON),t=rnd(0,1);
   const bad=c[0].replace(':',',');return Q_choice({prompt:'Câu nào dùng dấu câu <b>đúng</b>?',correct:c[0],wrong:[bad,c[0].replace(':','.')],explain:`Viết đúng: ${c[0]}`,key:'co1'+c[0]});}
 /* --- hỏi – đáp về sự vật, hoạt động --- */
 function g3_qa(){const s=pick(SENT.filter(x=>x[2]==='hd'));const t=rnd(0,1);
-  if(t===0)return Q_choice({prompt:`Bộ phận in đậm trả lời câu hỏi nào?<br>“<b><u>${s[0]}</u></b> ${s[1]}.”`,options:['Ai (con gì, cái gì)?','Làm gì?','Thế nào?'],answer:0,explain:`“${s[0]}” chỉ người, con vật hay sự vật được nói đến, trả lời câu hỏi “Ai (con gì, cái gì)?”.`,key:'qa0'+s[0]});
-  return Q_choice({prompt:`Câu hỏi nào đúng cho bộ phận in đậm?<br>“${s[0]} <b><u>${s[1]}</u></b>.”`,options:[`${s[0]} làm gì?`,`${s[0]} là ai?`,`${s[0]} thế nào?`],answer:0,explain:`“${s[1]}” là hoạt động, nên hỏi: “${s[0]} làm gì?”.`,key:'qa1'+s[0]});}
+  if(t===0)return Q_choice({prompt:`Bộ phận in đậm trả lời câu hỏi nào?<br>“<b><u>${s[0]}</u></b> ${s[1]}.”`,correct:'Ai (con gì, cái gì)?',wrong:['Làm gì?','Thế nào?'],explain:`“${s[0]}” chỉ người, con vật hay sự vật được nói đến, trả lời câu hỏi “Ai (con gì, cái gì)?”.`,key:'qa0'+s[0]});
+  return Q_choice({prompt:`Câu hỏi nào đúng cho bộ phận in đậm?<br>“${s[0]} <b><u>${s[1]}</u></b>.”`,correct:`${s[0]} làm gì?`,wrong:[`${s[0]} là ai?`,`${s[0]} thế nào?`],explain:`“${s[1]}” là hoạt động, nên hỏi: “${s[0]} làm gì?”.`,key:'qa1'+s[0]});}
 function g3_cityRural(){return g_mrSort('thanhthi','nongthon');}
 /* --- bài đọc soạn mới theo chủ điểm --- */
 Object.assign(STORIES,{
@@ -1786,7 +1786,7 @@ Object.assign(MR,{
 const SYN=[['to','lớn','khổng lồ'],['nhỏ','bé','tí hon'],['chăm chỉ','siêng năng','cần cù'],['đẹp','xinh','xinh xắn'],['vui','vui vẻ','vui sướng'],['nhanh','nhanh nhẹn','mau'],['thật thà','trung thực'],['yêu thương','thương yêu','yêu quý'],['đất nước','Tổ quốc','non sông'],['trẻ em','trẻ con','thiếu nhi'],['hiền','hiền lành','hiền hậu'],['bố','ba','cha'],['mẹ','má','u'],['ngọn','đỉnh']];
 function g3_syn(){const g=pick(SYN),t=rnd(0,1);if(t===0){const [a,b]=sample(g,2);
   return Q_choice({prompt:`Từ nào có nghĩa <b>giống</b> với từ <b>“${a}”</b>?`,correct:b,wrong:sample(SYN.filter(x=>x!==g).flat(),3),explain:`“${a}” và “${b}” là từ có nghĩa giống nhau. Cùng nhóm còn có: ${g.join(', ')}.`,key:'sy0'+a+b});}
-  const ws=g.length>2?g.slice(0,3):g;const wrong=sample(SYN.filter(x=>x!==g).flat(),3);
+  const ws=g.length>2?g.slice(0,3):g;const wrong=sample(SYN.filter(x=>x!==g),3).map(gr=>pick(gr));
   return Q_multi({prompt:'Chạm vào <b>các từ có nghĩa giống nhau</b>:',correct:ws,wrong,explain:`Các từ có nghĩa giống nhau: ${ws.join(', ')}.`,key:'sy1'+ws.join()});}
 /* --- đặt và trả lời câu hỏi Khi nào? Ở đâu? Bằng gì? Để làm gì? --- */
 const QW={khi:'Khi nào?',dau:'Ở đâu?',bang:'Bằng gì?',de:'Để làm gì?'};
@@ -1801,7 +1801,7 @@ function g3_qword(kinds){kinds=kinds||Object.keys(QW);const s=pick(QS.filter(x=>
 function g3_dash(){const t=rnd(0,1);
   if(t===0){const D=pick([['Mẹ hỏi:<br>– Con đã làm xong bài chưa?<br>– Con làm xong rồi ạ!','lời nói'],['Bé chuẩn bị đi học:<br>– Sách vở.<br>– Bút, thước.<br>– Bình nước.','liệt kê'],['Thỏ nói với rùa:<br>– Chúng mình thi chạy nhé!','lời nói'],['Lớp em có nhiều câu lạc bộ:<br>– Câu lạc bộ cờ vua.<br>– Câu lạc bộ vẽ.','liệt kê']]);
     return Q_choice({prompt:`Dấu gạch ngang (–) trong đoạn sau dùng để làm gì?<div class="g-eg" style="text-align:left">${D[0]}</div>`,options:['Đánh dấu lời nói của nhân vật','Đánh dấu các ý được liệt kê'],answer:D[1]==='lời nói'?0:1,explain:D[1]==='lời nói'?'Dấu gạch ngang đặt ở đầu dòng để đánh dấu lời nói của nhân vật trong đối thoại.':'Dấu gạch ngang đặt ở đầu dòng để đánh dấu các ý được liệt kê.',key:'da0'+D[0]});}
-  return Q_choice({prompt:'Đâu là cách trình bày <b>đúng</b> lời đối thoại?',options:['– Bạn tên là gì?<br>– Mình tên là Lan.','Bạn tên là gì? Mình tên là Lan.','“Bạn tên là gì?” – mình tên là Lan'],answer:0,optHtml:true,explain:'Mỗi lời nói của nhân vật xuống dòng, bắt đầu bằng dấu gạch ngang.',key:'da1'+rnd(1,9)});}
+  return Q_choice({prompt:'Đâu là cách trình bày <b>đúng</b> lời đối thoại?',correct:'– Bạn tên là gì?<br>– Mình tên là Lan.',wrong:['Bạn tên là gì? Mình tên là Lan.','“Bạn tên là gì?” – mình tên là Lan'],optHtml:true,explain:'Mỗi lời nói của nhân vật xuống dòng, bắt đầu bằng dấu gạch ngang.',key:'da1'+rnd(1,9)});}
 function g3_quote(){const D=pick([['Bạn Hà nói: “Mình thích mùa thu nhất.”','lời nói'],['Em rất thích bài thơ “Mặt trời xanh của tôi”.','tên'],['Mẹ dặn: “Con nhớ mặc áo ấm nhé!”','lời nói'],['Bố mua cho em cuốn truyện “Dế Mèn phiêu lưu kí”.','tên'],['Cô giáo khen: “Cả lớp làm bài rất tốt!”','lời nói'],['Lớp em đang tập bài hát “Em yêu trường em”.','tên']]);
   return Q_choice({prompt:`Dấu ngoặc kép trong câu sau dùng để làm gì?<br><b>${D[0]}</b>`,options:['Đánh dấu lời nói trực tiếp của nhân vật','Đánh dấu tên bài thơ, bài hát, cuốn sách'],answer:D[1]==='lời nói'?0:1,explain:D[1]==='lời nói'?'Phần trong ngoặc kép là lời nói của nhân vật (sau dấu hai chấm).':'Phần trong ngoặc kép là tên một bài thơ, bài hát hay cuốn sách.',key:'qt'+D[0]});}
 /* --- viết hoa tên riêng nước ngoài --- */
