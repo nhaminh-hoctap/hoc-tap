@@ -983,7 +983,7 @@
     ms += li('👑', (MN ? 'Vua nhí' : 'Vua tiếng Việt') + ': ' + V.miles.map(function (m) { return m[0]; }).join(' / ') + ' ván có xu', '+' + V.miles.map(function (m) { return m[1]; }).join(' / +'));
     var gm = li('⚔️', 'Đấu thú: thắng bạn ngang sức / bạn mạnh hơn / bạn kém từ 10 cấp', '+2 / +3 / +1') + li('⚔️', 'Thắng quái · thua bạn hơn ' + (NL ? 'mình' : 'con') + ' từ 10 cấp', '+2 · +1') +
       li('🏰', 'Thủ thành, Phi đội: lần đầu đạt ★ / ★★ / ★★★ ở mỗi cửa', '+2 / +4 / +8') + li('🏰', 'Cửa đã 3 sao, đánh lại được 3 sao', '+3') +
-      li('👹', 'Săn boss: lần đầu qua mỗi cấp (cấp 1 đến 100, kèm mảnh rèn, cấp chẵn có rương)', '+10 … +90') +
+      li('👹', 'Săn boss: lần đầu qua mỗi cấp (cấp 1 đến 100, kèm mảnh rèn, cứ 5 cấp có rương)', '+10 … +90') +
       li('👑', (MN ? 'Vua nhí' : 'Vua tiếng Việt') + ': ván 1 / ván 2 / ván 3 đạt mỗi ngày (tối đa ' + (V.cap || 20) + ' 🪙)', '+' + (V.day || [8, 6, 6]).join(' / +'));
     function box(h, body, note) { return '<div class="xg-b"><h4>' + h + '</h4>' + (note ? '<div class="xg-n">' + note + '</div>' : '') + '<ul>' + body + '</ul></div>'; }
     return '<div class="xg-top">Hôm nay ' + C.toLowerCase() + ' đã kiếm <b>+' + (g.xu || 0) + ' 🪙</b></div>' +
