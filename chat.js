@@ -1,6 +1,6 @@
 /* ===== 💬 Nhóm chat (Sân chơi chung thành nhóm chat, anh yêu cầu 14/12/2026) =====
-   - Đám mây tím nổi ở mọi màn của bé (trang của bé và các ứng dụng học), chấm đỏ đếm tin mới; kéo sang mép khác được, tự né nút học,
-     ẩn khi đang chơi Thủ thành / Phi đội / đấu thú và khi bé đang gõ ở ô khác.
+   - Đám mây tím nổi ở mọi màn của bé (trang của bé và các ứng dụng học), chấm đỏ đếm tin mới; luôn ở góc dưới cùng (kéo sang mép trái/phải được),
+     bàn phím bật thì nằm sát trên bàn phím (anh dặn 15/12, bản 0226); ẩn khi đang chơi Thủ thành / Phi đội / đấu thú.
    - Bấm đám mây: khung chat mở đè lên màn đang học (không rời bài). Hàng hình tròn: 👥 Cả nhóm + từng bạn (chat riêng).
    - Người lớn và các bé chung một nhóm, chat riêng với nhau được (anh đổi 14/12/2026). Bạn đang nghỉ ngơi không hiện.
    - Đọc lúc nào cũng được; gửi khi xong bài tiếng Anh chính hôm nay (Sam, Soo: xong 4 trạm Vườn ươm; người lớn: 4 việc như mở Nuôi thú),
@@ -192,22 +192,19 @@ function host(){var h=$('gcHost');if(h&&h.parentNode===document.body)return h;
   if(!$('gcCss').parentNode)document.head.appendChild($('gcCss'));
   $('gcBack').onclick=close;if(OPEN)renderPanel(true);return h}
 
-/* ---------- đám mây: kéo sang mép khác, nhớ chỗ, tự né nút học ---------- */
+/* ---------- đám mây: góc dưới cùng, kéo sang mép khác, nhớ bên ---------- */
 var POS=lsGet('gc_pos_v1',{s:'r',y:.68}),DRAG=null,NOW={x:0,y:0};
 function vw(){return window.innerWidth||document.documentElement.clientWidth}
 function vh(){return window.innerHeight||document.documentElement.clientHeight}
 function bubPlace(x,y){var b=$('gcBub');if(!b)return;NOW={x:x,y:y};b.style.left=x+'px';b.style.top=y+'px'}
-function interactiveAt(x,y){try{var L=document.elementsFromPoint(x,y)||[];for(var i=0;i<L.length;i++){var e=L[i];if(e.closest&&e.closest('#gcHost'))continue;
-    if(e.closest&&e.closest('button,a,input,select,textarea,label,[role="button"],[data-act],[onclick],.opt,.tile,.ms-it'))return true;
-    try{if(getComputedStyle(e).cursor==='pointer')return true}catch(er){}
-    if(e===document.body||e===document.documentElement)return false}}catch(er){}return false}
-function bubSpot(){var W=vw(),H=vh(),s=62,m=10,x=POS.s==='l'?m:W-s-m,top0=70,bot=H-s-16-((window.visualViewport&&0)||0);
-  var y0=Math.max(top0,Math.min(bot,Math.round(POS.y*H))),tries=[0,-80,80,-160,160,-240,240];
-  var best=[x,y0],bn=99;   /* chỗ không đè nút nào; màn kín nút thì chọn chỗ đè ít nhất (giữa đám mây tính gấp đôi) */
-  for(var i=0;i<tries.length;i++){var y=y0+tries[i];if(y<top0||y>bot)continue;
-    var n=(interactiveAt(x+s/2,y+s/2)?2:0)+(interactiveAt(x+8,y+8)?1:0)+(interactiveAt(x+s-8,y+s-8)?1:0)+(interactiveAt(x+8,y+s-8)?1:0)+(interactiveAt(x+s-8,y+8)?1:0);
-    if(!n)return [x,y];if(n<bn){bn=n;best=[x,y]}}
-  return best}
+/* 15/12 bản 0226 (anh dặn): đám mây luôn nằm góc dưới cùng (bên phải, hoặc bên trái nếu bé kéo sang); bàn phím bật thì nằm sát ngay trên bàn phím.
+   Không còn tự né lên xuống giữa màn. */
+var SABC={w:-1,v:0};
+function sab(){var w=vw();if(SABC.w===w)return SABC.v;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';
+  document.body.appendChild(d);SABC={w:w,v:d.offsetHeight||0};d.remove();return SABC.v}
+function bubSpot(){var v=window.visualViewport,W=vw(),H=vh(),ox=0,oy=0,s=62,m=12;if(v){W=v.width;H=v.height;ox=v.offsetLeft;oy=v.offsetTop}
+  var kb=!!(v&&window.innerHeight-v.height>120);   /* bàn phím đang bật: phần màn còn thấy ngắn hẳn lại */
+  return [Math.round(ox+(POS.s==='l'?m:W-s-m)),Math.round(Math.max(0,oy+H-s-(kb?8:m+sab())))]}
 function bubBind(){var b=$('gcBub');if(!b)return;
   b.addEventListener('pointerdown',function(e){DRAG={x0:e.clientX,y0:e.clientY,bx:NOW.x,by:NOW.y,mv:false,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(er){}});
   b.addEventListener('pointermove',function(e){if(!DRAG)return;var dx=e.clientX-DRAG.x0,dy=e.clientY-DRAG.y0;if(!DRAG.mv&&Math.abs(dx)+Math.abs(dy)<8)return;DRAG.mv=true;b.classList.add('drag');
@@ -219,8 +216,7 @@ function bubBind(){var b=$('gcBub');if(!b)return;
 function bubGo(){if(KID)open()}
 function vis(el){el=typeof el==='string'?$(el):el;return !!(el&&el.offsetParent!==null&&!el.classList.contains('hide'))}
 function gamesOn(){return vis('tdPlay')||vis('pdPlay')||vis('ntBattle')||!!document.querySelector('.nt-cer')}
-function typingElse(){var a=document.activeElement;return !!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!(a.closest&&a.closest('#gcHost'))||a&&a.isContentEditable)}
-function bubTick(){var b=$('gcBub');if(!b)return;var hide=!KID||OPEN||gamesOn()||typingElse()||!!document.querySelector('.sc-dlg,.nt-dlg,.gf-sh');
+function bubTick(){var b=$('gcBub');if(!b)return;var hide=!KID||OPEN||gamesOn()||!!document.querySelector('.sc-dlg,.nt-dlg,.gf-sh');
   b.classList.toggle('off',hide);if(hide||DRAG)return;var p=bubSpot();if(Math.abs(p[0]-NOW.x)>1||Math.abs(p[1]-NOW.y)>1)bubPlace(p[0],p[1]);
   var n=KID?unreadAll():0,d=$('gcDot');if(d)d.textContent=n?(n>9?'9+':String(n)):'';tipTick()}
 
@@ -346,7 +342,7 @@ async function start(k){stop();if(OPEN)close();KID=k;GM=[];PM={};HOP={};ON={};VI
 setInterval(function(){if(KID&&!document.hidden)news()},300000);
 document.addEventListener('visibilitychange',function(){if(!KID)return;beat(!document.hidden);if(!document.hidden&&OPEN){ONQ=0;onPeek();renderPanel()}});
 window.addEventListener('resize',function(){vvFit();bubTick()});
-if(window.visualViewport){visualViewport.addEventListener('resize',vvFit);visualViewport.addEventListener('scroll',vvFit)}
+if(window.visualViewport){visualViewport.addEventListener('resize',function(){vvFit();bubTick()});visualViewport.addEventListener('scroll',function(){vvFit();bubTick()})}
 document.addEventListener('focusin',function(){setTimeout(bubTick,50);if(OPEN)setTimeout(vvFit,350)});document.addEventListener('focusout',function(){setTimeout(bubTick,50);if(OPEN)setTimeout(vvFit,350)});
 /* trang thay cả phần thân khi mở ứng dụng: mỗi lúc kiểm lại khung, người học, chỗ đám mây */
 function tick(){var k=who();if(k!==KID)start(k);if(KID)host();var tp=$('gcTip');if(tp&&!KID)tp.classList.remove('on');bubTick();if(OPEN&&!document.hidden&&Date.now()%60000<1600)renderComp()}

@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 15/12 | 0226 | 💬 **Đám mây chat luôn nằm góc dưới cùng** (anh dặn, kèm ảnh): không còn tự né lên giữa màn; bàn phím bật thì đám mây nằm sát ngay trên bàn phím (trước đây ẩn khi đang gõ). Bé vẫn kéo sang góc trái được. |
 | 15/12 | 0225 | 💬 **Khung chat luôn nằm dưới cùng, không chạy lên chạy xuống** (anh dặn): iPhone, iPad, Android đều giữ ô viết sát trên bàn phím (trước chỉ điện thoại); bấm Gửi hay câu nhanh không tắt bàn phím; đang kéo lên đọc tin cũ thì không bị giật về cuối, tin mới chỉ kéo xuống khi đang ở cuối hoặc chính mình gửi; trang phía sau không cuộn theo. Không đổi số câu, xu. |
 | 15/12 | 0224 | 🏆 **Bài ít câu làm hết là tính điểm cúp môn lớp** (anh chốt "làm là tính hết", mọi bạn): bài dưới 10 câu (Ngữ văn 6 phần Viết, nói 1–4 câu, phần Đọc 9 câu) làm hết các câu của bài, đúng từ 70%, là được +4 cúp và +10 xu nhiệm vụ như bài 10 câu; áp luôn hôm nay. |
 | 15/12 | 0223 | 👹 **Săn boss** trong Nuôi thú (anh duyệt sau khi chơi thử; Duet làm, Claude soát): boss 100 cấp, 10 hình thái, thú tự đánh bằng chỉ số riêng, tuyệt chiêu trả lời 1 từ tiếng Anh; 2 lượt/ngày, mỗi lượt tối đa 5 cấp mới. Quà lần đầu qua cấp k: 10 + ⌊4k/5⌋ xu, mảnh rèn 1–5 (cấp 100 +10); **rương mỗi 5 cấp** (anh chốt): 5, 15 Hiếm; 10, 20, 25, 35 Sử thi; 30, 40, 45, 55 Sử thi 30% Huyền thoại; 65, 75, 85, 95 Sử thi 50% Huyền thoại; 50, 60, 70, 80, 90, 100 Huyền thoại. Hai máy cùng đánh lúc chưa đồng bộ không cộng xu, mảnh hai lần (bsFix). |
