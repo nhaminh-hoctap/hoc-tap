@@ -822,7 +822,7 @@ function nk(ty,txt){try{var g=growth(),p=T&&T.SPECIES?petAt(g):null;
   if(window.BANK&&BANK.log)BANK.log(KID,ty,txt,{app:'nuoithu',x:{g:g,gd:p?p.i+1:0,lv:lvOf(g),xu:xuNow(),td:prog(S)%100000}})}catch(e){}}
 function pdesc(o){o=o||{};var g=(+o.base||0)+(+o.grow||0);return g+' điểm lớn (Lv '+lvOf(g)+'), xu đã tiêu '+(+o.xuSpent||0)+', tiến độ '+(prog(o)%100000)+(o.adj?', bố mẹ đã chỉnh':'')}
 var REM=false;
-function adopt(r){S=Object.assign(blank(),r);fixFood();var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a)}
+function adopt(r){S=Object.assign(blank(),r);fixFood();bsFix(S);var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a)}
 function save(){S.t=Date.now();var lc=myLc();if(lc)S.lc=lc;var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a);if(window.PORTAL&&PORTAL.bar)PORTAL.bar();
   clearTimeout(saveT);saveT=setTimeout(push,600)}
 var PUSHING=null,PUSH_AGAIN=false;
@@ -2677,6 +2677,10 @@ function bsXu(k){return 10+Math.floor(4*k/5)}
 function bsSh(k){return 1+Math.floor((k-1)/20)+(k===BSC.max?10:0)}
 function bsChestR(k){if(k%2)return null;var t=k%10===0;   /* [độ hiếm thấp, cao, tỉ lệ Huyền thoại khi Sử thi–Huyền thoại] */
   return k<=20?(t?[2,2]:[1,2]):k<=40?(t?[3,3]:[2,3]):k<=60?(t?[3,4,.3]:[3,3]):(t?[4,4]:[3,4,.3])}
+/* sửa 15/12/2026 (soát Săn boss): hai máy cùng qua một cấp khi chưa kịp đồng bộ thì lúc gộp xu, mảnh bị cộng hai lần.
+   Quà Săn boss chỉ phụ thuộc số cấp đã qua (S.bsc), nên sau mỗi lần gộp tính lại cho đúng: S.bsr ghi tổng đã nhận, lệch bao nhiêu thì bù/trừ đúng bấy nhiêu. */
+function bsFix(o){if(!o||!o.bsr||typeof BSC==='undefined')return;var d=Math.min(BSC.max,+o.bsc||0),x=0,h=0;for(var k=1;k<=d;k++){x+=bsXu(k);h+=bsSh(k)}
+  var r=o.bsr,dx=x-(+r.xu||0),dh=h-(+r.sh||0);if(dx){o.xuWin=(+o.xuWin||0)+dx;r.xu=x}if(dh){var b=bagOf(o);b.shard=Math.max(0,(+b.shard||0)+dh);r.sh=h}}
 function bsRarT(c){return c[0]===c[1]?RAR[c[0]-1]:RAR[c[0]-1]+'–'+RAR[c[1]-1]}
 function bsGiftH(k){var c=bsChestR(k);return '+'+bsXu(k)+' 🪙 · +'+bsSh(k)+' 🔩'+(c?' · 🎁 rương '+bsRarT(c):'')}
 /* ---------- 👹 Săn boss: giao diện ---------- */
