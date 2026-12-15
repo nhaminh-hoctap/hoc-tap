@@ -774,7 +774,7 @@ const PROPER=/^(I|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Janua
 const optWord=s=>PROPER.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
 const viKey=s=>norm(s.replace(/\(.*?\)/g,''));
 function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms)}
-const KID_AV={anhphong:'🦖',thanhnghi:'🚀',hung:'🐯',moon:'🌙',su:'🌸',zin:'⚡',bi:'⚽',khoi:'🦅',sam:'🌷',soo:'🐰',dinh:'🦁',chi:'🌺',nhung:'🌻',minh:'🐬'};
+const KID_AV={anhphong:'🦖',thanhnghi:'🚀',hung:'🐯',moon:'🌙',su:'🌸',zin:'⚡',bi:'⚽',khoi:'🦅',sam:'🌷',soo:'🐰',dinh:'🦁',chi:'🌺',nhung:'🌻',minh:'🐬',minhchop:'🦊'};
 function kidAv(k){return KID_AV[k.id]||'🙂'}
 function applyKidTheme(){const kd=KIDS[KI];if(!kd)return;document.documentElement.dataset.kid=kd.id;document.documentElement.style.setProperty('--bg',{anhphong:'#FFEBD6',thanhnghi:'#E2F6E8'}[kd.id]||(window.BANK&&BANK.kid(kd.id)||{}).soft||'#FFF8EE');{const bk=window.BANK&&BANK.kid(kd.id);if(bk&&!{anhphong:1,thanhnghi:1}[kd.id]){const r=document.documentElement.style;r.setProperty('--kbg',bk.soft);r.setProperty('--kc',bk.color);r.setProperty('--ksoft',bk.soft)}}document.body.dataset.kid=kd.id;
   if(window.BANK&&BANK.nameplate&&window.PORTAL&&PORTAL.kid){const d=titleDoc(kd);$('kidChip').innerHTML=plate(kd,'S',d);$('kidChip').classList.add('hasnp')}
@@ -3478,12 +3478,27 @@ function nlHEnd(){const kd=kid(),L=NH.L,n=NH.items.length,pct=Math.round(NH.ok/n
   nlTrBind(L,$('nlTrE'));if(pct>=90)try{confetti()}catch(e){}
   $('nlHome').onclick=nlBackHome;if($('nlNx'))$('nlNx').onclick=()=>nlHStart(nx);$('nlAgain').onclick=()=>nlHStart(L)}
 
-/* ===== 🚀 HỌC NÂNG CAO (bố mẹ yêu cầu 13/12/2026): tiếng Anh sát thực tế cho người lớn, TỰ CHỌN, KHÔNG xu =====
+/* ===== 🚀 HỌC NÂNG CAO (bố mẹ yêu cầu 13/12/2026): tiếng Anh sát thực tế cho người lớn, TỰ CHỌN =====
    Nội dung ở nl-nangcao.json: 6 mảng (lỗi người Việt hay mắc, giao tiếp đời thường, công việc, cụm từ, đọc hiểu, nghe tinh), mỗi bài:
    mẹo cần nhớ + mẫu câu có đọc + 6–8 câu, câu nào cũng có giải thích. Trả lời xong bấm "Tiếp theo" mới sang câu sau;
    sai thì hiện đáp án + giải thích, đúng thì giải thích gọn trong "Vì sao?".
-   Tiến độ: vocab_nl_v1[người].nc = {mã bài:{b: % tốt nhất, n: số lần, d: ngày}}. KHÔNG ghi nhật ký luyện, KHÔNG sổ sao/xu,
-   nên không tính buổi học, học thêm, rương hay thi đua. */
+   Tiến độ: vocab_nl_v1[người].nc = {mã bài:{b: % tốt nhất, n: số lần, d: ngày}}. KHÔNG ghi nhật ký luyện,
+   nên không tính buổi học, học thêm, rương, điểm cúp hay thi đua.
+   🪙 Xu (bố mẹ chốt 15/12/2026): lần làm đầu đạt từ 70% +5, từ 90% +8; làm lại chỉ có xu khi đạt từ 90% (chưa có xu +8, đã có +5 thì +3);
+   mỗi bài tối đa 8. Xong cả một mảng (mọi bài đều đã có xu) +20. Bài học trước 15/12: tốt nhất từ 90% +8, từ 70% +5.
+   Mỗi phần là một dòng sổ src 'nc', k 'ncx<xu>', key 'nc|<bài>|5', 'nc|<bài>|3', 'nc|m|<mảng>' (mỗi key một lần, thidua.js ncXu). */
+const NC_A=5,NC_B=3,NC_TR=20;
+function ncHas(kd,k){try{return !!(window.BANK&&BANK.has(kd.id,k))}catch(e){return false}}
+function ncPut(kd,key,xu,why){try{if(!window.BANK||!BANK.add||ncHas(kd,key))return 0;return BANK.add(kd.id,{v:0,src:'nc',k:'ncx'+xu,key,r:'🚀 Học nâng cao: '+why+' (+'+xu+' xu)'})?xu:0}catch(e){return 0}}
+function ncGive(kd,u,pct,first){let x=0;   /* trả về số xu vừa được */
+  if(pct>=90||(first&&pct>=70))x+=ncPut(kd,'nc|'+u.id+'|5',NC_A,u.t);
+  if(pct>=90)x+=ncPut(kd,'nc|'+u.id+'|3',NC_B,u.t+' đúng từ 90%');
+  return x}
+function ncTrGive(kd){let x=0;if(!NCD)return 0;NCD.tracks.forEach(t=>{const us=NCD.units.filter(u=>u.tr===t[0]);
+  if(us.length&&us.every(u=>ncHas(kd,'nc|'+u.id+'|5')))x+=ncPut(kd,'nc|m|'+t[0],NC_TR,'xong cả mảng '+t[2])});return x}
+function ncSync(kd){if(!NCD||!kd.nl||PORTAL_PARENT())return;const d=ncDone(kd);   /* bài đã học trước khi có xu */
+  NCD.units.forEach(u=>{const p=d[u.id];if(p&&p.b>=70)ncGive(kd,u,p.b,true)});ncTrGive(kd)}
+function ncXuOf(kd,u){return (ncHas(kd,'nc|'+u.id+'|5')?NC_A:0)+(ncHas(kd,'nc|'+u.id+'|3')?NC_B:0)}
 let NCD=null,NCD_P=null,NCQ=null;
 function ncLoad(){if(NCD)return Promise.resolve(NCD);if(!NCD_P)NCD_P=fetch('nl-nangcao.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>(NCD=j)).catch(e=>{NCD_P=null;throw e});return NCD_P}
 function ncDone(kd){return nlOf(kd).nc||{}}
@@ -3491,17 +3506,18 @@ function ncTr(id){return (NCD.tracks.find(t=>t[0]===id))||['','📘','','']}
 function renderNcCard(kd){let c=$('ncCard');if(!kd.nl||PORTAL_PARENT()){if(c)c.remove();return}
   if(!c){const ref=document.querySelector('#home .part.ls')||$('nl2Parts')||document.querySelector('#home .parts');   /* 14/12/2026 anh: Luyện thêm 50 câu, Luyện nghe đứng trước Học nâng cao */ref.insertAdjacentHTML('afterend','<div class="nc-hc" id="ncCard"></div>');c=$('ncCard')}
   const n=Object.keys(ncDone(kd)).length,tot=NCD?NCD.units.length:0;
-  c.innerHTML=`<div class="nc-ic">🚀</div><div class="nc-tx"><b>Học nâng cao</b><span class="nc-opt">Tự chọn · không tính xu</span><small>Tiếng Anh sát thực tế: lỗi người Việt hay mắc, giao tiếp, công việc, cụm từ, đọc, nghe tinh${n?` · đã học ${n}${tot?'/'+tot:''} bài`:''}</small></div><button class="nc-go" id="ncGo">Vào học ▶</button>`;
+  c.innerHTML=`<div class="nc-ic">🚀</div><div class="nc-tx"><b>Học nâng cao</b><span class="nc-opt">Tự chọn · +5…+8 🪙 mỗi bài</span><small>Tiếng Anh sát thực tế: lỗi người Việt hay mắc, giao tiếp, công việc, cụm từ, đọc, nghe tinh${n?` · đã học ${n}${tot?'/'+tot:''} bài`:''}</small></div><button class="nc-go" id="ncGo">Vào học ▶</button>`;
   $('ncGo').onclick=ncHome}
 function ncHome(){const kd=kid(),el=nlEl();nlStopPlay();NLV={mode:'nc'};show('nlt');window.scrollTo(0,0);
   if(!NCD){el.innerHTML='<div class="nl-card"><p class="nl-sub">Đang tải bài học nâng cao…</p></div>';
     ncLoad().then(()=>{if(NLV&&NLV.mode==='nc')ncHome()}).catch(()=>{el.innerHTML='<div class="nl-card"><p class="nl-sub">Chưa tải được bài. Kiểm tra mạng rồi mở lại nhé.</p><button class="nl-go" id="nlHome">← Về trang học</button></div>';$('nlHome').onclick=nlBackHome});return}
-  const d=ncDone(kd),all=NCD.units,dn=all.filter(u=>d[u.id]).length;
+  ncSync(kd);const d=ncDone(kd),all=NCD.units,dn=all.filter(u=>d[u.id]).length;
   el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button><h2>🚀 Học nâng cao</h2>
-    <p class="nl-sub">Phần tự chọn cho ai muốn nâng trình độ theo đúng tình huống thực tế. Không tính xu, không ảnh hưởng buổi học hằng ngày. Mỗi bài 5–8 phút: đọc mẹo, nghe mẫu câu, rồi làm 6–8 câu có giải thích. Đã học <b>${dn}/${all.length}</b> bài.</p>
+    <p class="nl-sub">Phần tự chọn cho ai muốn nâng trình độ theo đúng tình huống thực tế. Không ảnh hưởng buổi học hằng ngày. Mỗi bài 5–8 phút: đọc mẹo, nghe mẫu câu, rồi làm 6–8 câu có giải thích. Đã học <b>${dn}/${all.length}</b> bài.</p>
+    <div class="nc-tips" style="text-align:left"><b>🪙 Xu Học nâng cao</b><ul class="nl-ul"><li>Lần làm đầu: đúng từ 70% <b>+5</b>, từ 90% <b>+8</b></li><li>Làm lại: đúng từ 90% mới có xu (tối đa 8 xu mỗi bài)</li><li>Xong cả một mảng (mọi bài đều có xu): <b>+20</b></li></ul><small>Không tính điểm cúp hay thi đua.</small></div>
     ${NCD.tracks.map(t=>{const us=all.filter(u=>u.tr===t[0]),k=us.filter(u=>d[u.id]).length;
       return `<div class="nc-tr"><div class="nc-trh"><span class="ic">${t[1]}</span><div><b>${esc(t[2])}</b><small>${esc(t[3])} · ${k}/${us.length} bài</small></div></div><div class="nl-list">${us.map(u=>{const p=d[u.id];
-        return `<button class="nl-li" data-id="${u.id}"><span class="ic">${p?(p.b>=90?'🌟':'✅'):'○'}</span><span><b>${esc(u.t)}</b><small>${u.lv}${u.rd?' · bài đọc':''}${t[0]==='nghe'?' · bài nghe':''}${p?' · tốt nhất '+p.b+'%':''}</small></span></button>`}).join('')}</div></div>`}).join('')}
+        return `<button class="nl-li" data-id="${u.id}"><span class="ic">${p?(p.b>=90?'🌟':'✅'):'○'}</span><span><b>${esc(u.t)}</b><small>${u.lv}${u.rd?' · bài đọc':''}${t[0]==='nghe'?' · bài nghe':''}${p?' · tốt nhất '+p.b+'%':''}${ncXuOf(kd,u)?' · đã +'+ncXuOf(kd,u)+' 🪙':''}</small></span></button>`}).join('')}</div></div>`}).join('')}
     <p class="nl-sub" style="margin-top:14px">✅ đã học · 🌟 đúng từ 90%. Bài mới sẽ được bổ sung dần.</p></div>`;
   $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-li').forEach(b=>b.onclick=()=>ncStart(all.find(u=>u.id===b.dataset.id)))}
 function ncRdHtml(u){return u.rd?`<div class="nc-rd"><div class="nc-rdk">${esc(u.rd.k)}</div><b>${esc(u.rd.t)}</b>${u.rd.x.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}
@@ -3552,10 +3568,13 @@ function ncAns(ok){const it=NCQ.items[NCQ.i],q=it.q,last=NCQ.i>=NCQ.items.length
   const say=q[0]==='o'?q[1]:q[0]==='c'?q[1].replace('___',q[2][q[3]]):q[0]==='s'?q[2][q[3]]:null;if(say&&/[a-z]/i.test(say))try{speak(say)}catch(e){}
   $('nlNext').onclick=()=>{nlStopPlay();NCQ.i++;if(NCQ.i>=NCQ.items.length)ncEnd();else ncQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 function ncEnd(){const kd=kid(),u=NCQ.u,n=NCQ.items.length,pct=Math.round(NCQ.ok/n*100),el=nlEl();window.scrollTo(0,0);
+  const first=!ncDone(kd)[u.id];
   nlSet(kd,o=>{o.nc=o.nc||{};const p=o.nc[u.id]||{n:0,b:0};p.n++;p.b=Math.max(p.b,pct);p.d=today();o.nc[u.id]=p});
+  const gx=PORTAL_PARENT()?0:ncGive(kd,u,pct,first),tx=gx?ncTrGive(kd):0,hx=ncXuOf(kd,u);
+  const xm=gx?`🪙 +${gx} xu${tx?` · 🎉 xong cả mảng +${tx} xu`:''}`:hx>=NC_A+NC_B?'Bài này đã nhận đủ 8 xu rồi. Ôn lại vẫn rất tốt!':hx?'Làm lại đạt từ 90% để nhận thêm +3 xu nhé!':'Làm lại đạt từ 90% là được +8 xu nhé!';
   const d=ncDone(kd),i=NCD.units.indexOf(u),nx=NCD.units.slice(i+1).concat(NCD.units.slice(0,i)).find(x=>!d[x.id]);
   el.innerHTML=`<div class="nl-card nl-mid"><div class="nl-big">${pct>=90?'🌟':pct>=70?'👍':'💪'}</div><h2>${pct>=90?'Xuất sắc!':pct>=70?'Làm tốt lắm!':'Đọc lại phần giải thích rồi làm lại nhé!'}</h2>
-    <p class="nl-sub">🚀 ${esc(u.t)} · đúng <b>${NCQ.ok}/${n}</b> câu (${pct}%)</p>
+    <p class="nl-sub">🚀 ${esc(u.t)} · đúng <b>${NCQ.ok}/${n}</b> câu (${pct}%)</p><div class="nl-hc">${xm}</div>
     ${NCQ.wrong.length?`<div class="nl-hc" style="text-align:left"><b>Xem lại câu chưa đúng:</b>${NCQ.wrong.map(j=>{const q=NCQ.items[j].q;return `<div class="nc-rv"><b>${esc(ncRight(q))}</b><small>💡 ${esc(ncWhy(q)||'')}</small></div>`}).join('')}</div>`:''}
     ${nx?`<button class="nl-go" id="ncNx">▶ Bài tiếp: ${esc(nx.t)}</button>`:''}<button class="nl-go ${nx?'alt':''}" id="ncBack">🚀 Danh sách bài nâng cao</button><button class="nl-link" id="ncAgain">↻ Làm lại bài này</button><button class="nl-link" id="nlHome">🏠 Về trang học</button></div>`;
   if(pct>=90)try{confetti()}catch(e){}

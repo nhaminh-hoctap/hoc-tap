@@ -35,7 +35,8 @@
     { id: 'dinh', name: 'Định', av: '🦁', grade: 'Người lớn', color: '#0F766E', soft: '#CCFBF1', light: '#2DD4BF', fam: false, words: 'nl', nw: 10, nl: true },
     { id: 'chi', name: 'Chi', av: '🌺', grade: 'Người lớn', color: '#9D174D', soft: '#FCE7F3', light: '#F472B6', fam: false, words: 'nl', nw: 10, nl: true },
     { id: 'nhung', name: 'Nhung', av: '🌻', grade: 'Người lớn', color: '#A16207', soft: '#FEF9C3', light: '#FACC15', fam: false, words: 'nl', nw: 10, nl: true },
-    { id: 'minh', name: 'Minh', av: '🐬', grade: 'Người lớn', color: '#1D4ED8', soft: '#DBEAFE', light: '#60A5FA', fam: false, words: 'nl', nw: 10, nl: true }   // 🧑 Minh (bố mẹ yêu cầu 13/12/2026): như 3 người lớn kia
+    { id: 'minh', name: 'Minh ku', av: '🐬', grade: 'Người lớn', color: '#1D4ED8', soft: '#DBEAFE', light: '#60A5FA', fam: false, words: 'nl', nw: 10, nl: true },   // 🧑 Minh (bố mẹ yêu cầu 13/12/2026): như 3 người lớn kia; 15/12/2026 đổi tên thành Minh ku
+    { id: 'minhchop', name: 'Minh Chốp', av: '🦊', grade: 'Người lớn', color: '#6D28D9', soft: '#EDE9FE', light: '#A78BFA', fam: false, words: 'nl', nw: 10, nl: true }   // 🧑 Minh Chốp (bố mẹ yêu cầu 15/12/2026): như các người lớn kia
   ];
   KIDS[0].light = '#FB923C'; KIDS[1].light = '#4ADE80';
   var SRC = {
@@ -78,7 +79,8 @@
     dinh: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     chi: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     nhung: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
-    minh: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
+    minh: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
+    minhchop: { after: '2026-12-15', x2: 7, x15: 7, gift: 500, chest: [2, 3] } };   // 🌷 Sam: bắt đầu tính 14 ngày từ ngày đầu tiên Sam học (bố mẹ chốt 12/12/2026)
   /* 😴 Các bạn đang nghỉ ngơi (bố mẹ chọn phương án A 12/12/2026): bạn đang nghỉ không hiện trên màn chính, Đấu trường tuần,
      Sân chơi, danh sách đấu thú; dữ liệu, xu, thú giữ nguyên. Màn chính có dòng "😴 Các bạn đang nghỉ ngơi", bé bấm "Con học lại!" là hiện lại.
      - init: Hưng, Pi, Khôi vào nghỉ từ 12/12 (bố mẹ chọn). Bạn khác (trừ never) tự vào nghỉ khi days ngày liền không học
@@ -262,10 +264,10 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
       var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCacheNow(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */
