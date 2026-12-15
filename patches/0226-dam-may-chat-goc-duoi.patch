@@ -1,0 +1,102 @@
+diff --git a/chat.js b/chat.js
+index 02c307d..08b94b8 100644
+--- a/chat.js
++++ b/chat.js
+@@ -1,5 +1,5 @@
+ /* ===== 💬 Nhóm chat (Sân chơi chung thành nhóm chat, anh yêu cầu 14/12/2026) =====
+-   - Đám mây tím nổi ở mọi màn của bé (trang của bé và các ứng dụng học), chấm đỏ đếm tin mới; kéo sang mép khác được, tự né nút học,
+-     ẩn khi đang chơi Thủ thành / Phi đội / đấu thú và khi bé đang gõ ở ô khác.
++   - Đám mây tím nổi ở mọi màn của bé (trang của bé và các ứng dụng học), chấm đỏ đếm tin mới; luôn ở góc dưới cùng (kéo sang mép trái/phải được),
++     bàn phím bật thì nằm sát trên bàn phím (anh dặn 15/12, bản 0226); ẩn khi đang chơi Thủ thành / Phi đội / đấu thú.
+    - Bấm đám mây: khung chat mở đè lên màn đang học (không rời bài). Hàng hình tròn: 👥 Cả nhóm + từng bạn (chat riêng).
+    - Người lớn và các bé chung một nhóm, chat riêng với nhau được (anh đổi 14/12/2026). Bạn đang nghỉ ngơi không hiện.
+@@ -193,20 +193,17 @@ function host(){var h=$('gcHost');if(h&&h.parentNode===document.body)return h;
+   $('gcBack').onclick=close;if(OPEN)renderPanel(true);return h}
+ 
+-/* ---------- đám mây: kéo sang mép khác, nhớ chỗ, tự né nút học ---------- */
++/* ---------- đám mây: góc dưới cùng, kéo sang mép khác, nhớ bên ---------- */
+ var POS=lsGet('gc_pos_v1',{s:'r',y:.68}),DRAG=null,NOW={x:0,y:0};
+ function vw(){return window.innerWidth||document.documentElement.clientWidth}
+ function vh(){return window.innerHeight||document.documentElement.clientHeight}
+ function bubPlace(x,y){var b=$('gcBub');if(!b)return;NOW={x:x,y:y};b.style.left=x+'px';b.style.top=y+'px'}
+-function interactiveAt(x,y){try{var L=document.elementsFromPoint(x,y)||[];for(var i=0;i<L.length;i++){var e=L[i];if(e.closest&&e.closest('#gcHost'))continue;
+-    if(e.closest&&e.closest('button,a,input,select,textarea,label,[role="button"],[data-act],[onclick],.opt,.tile,.ms-it'))return true;
+-    try{if(getComputedStyle(e).cursor==='pointer')return true}catch(er){}
+-    if(e===document.body||e===document.documentElement)return false}}catch(er){}return false}
+-function bubSpot(){var W=vw(),H=vh(),s=62,m=10,x=POS.s==='l'?m:W-s-m,top0=70,bot=H-s-16-((window.visualViewport&&0)||0);
+-  var y0=Math.max(top0,Math.min(bot,Math.round(POS.y*H))),tries=[0,-80,80,-160,160,-240,240];
+-  var best=[x,y0],bn=99;   /* chỗ không đè nút nào; màn kín nút thì chọn chỗ đè ít nhất (giữa đám mây tính gấp đôi) */
+-  for(var i=0;i<tries.length;i++){var y=y0+tries[i];if(y<top0||y>bot)continue;
+-    var n=(interactiveAt(x+s/2,y+s/2)?2:0)+(interactiveAt(x+8,y+8)?1:0)+(interactiveAt(x+s-8,y+s-8)?1:0)+(interactiveAt(x+8,y+s-8)?1:0)+(interactiveAt(x+s-8,y+8)?1:0);
+-    if(!n)return [x,y];if(n<bn){bn=n;best=[x,y]}}
+-  return best}
++/* 15/12 bản 0226 (anh dặn): đám mây luôn nằm góc dưới cùng (bên phải, hoặc bên trái nếu bé kéo sang); bàn phím bật thì nằm sát ngay trên bàn phím.
++   Không còn tự né lên xuống giữa màn. */
++var SABC={w:-1,v:0};
++function sab(){var w=vw();if(SABC.w===w)return SABC.v;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';
++  document.body.appendChild(d);SABC={w:w,v:d.offsetHeight||0};d.remove();return SABC.v}
++function bubSpot(){var v=window.visualViewport,W=vw(),H=vh(),ox=0,oy=0,s=62,m=12;if(v){W=v.width;H=v.height;ox=v.offsetLeft;oy=v.offsetTop}
++  var kb=!!(v&&window.innerHeight-v.height>120);   /* bàn phím đang bật: phần màn còn thấy ngắn hẳn lại */
++  return [Math.round(ox+(POS.s==='l'?m:W-s-m)),Math.round(Math.max(0,oy+H-s-(kb?8:m+sab())))]}
+ function bubBind(){var b=$('gcBub');if(!b)return;
+   b.addEventListener('pointerdown',function(e){DRAG={x0:e.clientX,y0:e.clientY,bx:NOW.x,by:NOW.y,mv:false,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(er){}});
+@@ -220,6 +217,5 @@ function bubGo(){if(KID)open()}
+ function vis(el){el=typeof el==='string'?$(el):el;return !!(el&&el.offsetParent!==null&&!el.classList.contains('hide'))}
+ function gamesOn(){return vis('tdPlay')||vis('pdPlay')||vis('ntBattle')||!!document.querySelector('.nt-cer')}
+-function typingElse(){var a=document.activeElement;return !!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!(a.closest&&a.closest('#gcHost'))||a&&a.isContentEditable)}
+-function bubTick(){var b=$('gcBub');if(!b)return;var hide=!KID||OPEN||gamesOn()||typingElse()||!!document.querySelector('.sc-dlg,.nt-dlg,.gf-sh');
++function bubTick(){var b=$('gcBub');if(!b)return;var hide=!KID||OPEN||gamesOn()||!!document.querySelector('.sc-dlg,.nt-dlg,.gf-sh');
+   b.classList.toggle('off',hide);if(hide||DRAG)return;var p=bubSpot();if(Math.abs(p[0]-NOW.x)>1||Math.abs(p[1]-NOW.y)>1)bubPlace(p[0],p[1]);
+   var n=KID?unreadAll():0,d=$('gcDot');if(d)d.textContent=n?(n>9?'9+':String(n)):'';tipTick()}
+@@ -347,5 +343,5 @@ setInterval(function(){if(KID&&!document.hidden)news()},300000);
+ document.addEventListener('visibilitychange',function(){if(!KID)return;beat(!document.hidden);if(!document.hidden&&OPEN){ONQ=0;onPeek();renderPanel()}});
+ window.addEventListener('resize',function(){vvFit();bubTick()});
+-if(window.visualViewport){visualViewport.addEventListener('resize',vvFit);visualViewport.addEventListener('scroll',vvFit)}
++if(window.visualViewport){visualViewport.addEventListener('resize',function(){vvFit();bubTick()});visualViewport.addEventListener('scroll',function(){vvFit();bubTick()})}
+ document.addEventListener('focusin',function(){setTimeout(bubTick,50);if(OPEN)setTimeout(vvFit,350)});document.addEventListener('focusout',function(){setTimeout(bubTick,50);if(OPEN)setTimeout(vvFit,350)});
+ /* trang thay cả phần thân khi mở ứng dụng: mỗi lúc kiểm lại khung, người học, chỗ đám mây */
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 6102f72..6c3a56f 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 15/12 | 0226 | 💬 **Đám mây chat luôn nằm góc dưới cùng** (anh dặn, kèm ảnh): không còn tự né lên giữa màn; bàn phím bật thì đám mây nằm sát ngay trên bàn phím (trước đây ẩn khi đang gõ). Bé vẫn kéo sang góc trái được. |
+ | 15/12 | 0225 | 💬 **Khung chat luôn nằm dưới cùng, không chạy lên chạy xuống** (anh dặn): iPhone, iPad, Android đều giữ ô viết sát trên bàn phím (trước chỉ điện thoại); bấm Gửi hay câu nhanh không tắt bàn phím; đang kéo lên đọc tin cũ thì không bị giật về cuối, tin mới chỉ kéo xuống khi đang ở cuối hoặc chính mình gửi; trang phía sau không cuộn theo. Không đổi số câu, xu. |
+ | 15/12 | 0224 | 🏆 **Bài ít câu làm hết là tính điểm cúp môn lớp** (anh chốt "làm là tính hết", mọi bạn): bài dưới 10 câu (Ngữ văn 6 phần Viết, nói 1–4 câu, phần Đọc 9 câu) làm hết các câu của bài, đúng từ 70%, là được +4 cúp và +10 xu nhiệm vụ như bài 10 câu; áp luôn hôm nay. |
+diff --git a/index.html b/index.html
+index a237c47..cf66d7e 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=223"></script>
+-<script src="giongdoc.js?v=223"></script>
+-<script src="bank.js?v=223"></script>
+-<script src="thidua.js?v=223"></script>
+-<script src="monhoc.js?v=223"></script>
+-<script src="chat.js?v=223"></script>
++<script src="claude-shim.js?v=224"></script>
++<script src="giongdoc.js?v=224"></script>
++<script src="bank.js?v=224"></script>
++<script src="thidua.js?v=224"></script>
++<script src="monhoc.js?v=224"></script>
++<script src="chat.js?v=224"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/sw.js b/sw.js
+index 6d861f1..fe6cd15 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v223';
++const V = 'hoc-tap-v224';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=223', 'giongdoc.js?v=223', 'bank.js?v=223', 'thidua.js?v=223', 'monhoc.js?v=223', 'chat.js?v=223', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=224', 'giongdoc.js?v=224', 'bank.js?v=224', 'thidua.js?v=224', 'monhoc.js?v=224', 'chat.js?v=224', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
