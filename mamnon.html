@@ -797,6 +797,7 @@ let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&type
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 let DREF=null,wT=null,writing=false,pend=false;
 function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.upd,b.upd);n.wi=mx(a.wi,b.wi);
+  {const p=(+a.perAt||0)>=(+b.perAt||0)?a:b,q=p===a?b:a,w=p.per?p:q;if(w.per){n.per=w.per;n.perAt=+w.perAt||0}}   /* 📘 số từ mới mỗi ngày: lấy lần chọn mới nhất (15/12/2026) */
   [a,b].forEach(z=>{
     for(const d in z.d||{}){const x=n.d[d]||(n.d[d]={}),y=z.d[d];for(const k in y)x[k]=k==="w"?(x.w||y.w):mx(x[k],y[k])}
     ["L","N","kp","m","tc","tcd"].forEach(f=>{for(const k in z[f]||{})n[f][k]=mx(n[f][k],z[f][k])});
@@ -904,8 +905,9 @@ function genChu(){
     else qs.push({h:`${LPIC[l][1]}. Tiếng ${LPIC[l][2]||LPIC[l][1].split(" ").pop()} bắt đầu bằng chữ gì?`,show:LPIC[l][0],o:opts,let:l});
   }
   return qs}
-/* tiếng Anh: từ mới hôm nay (2 từ) + ôn từ cũ */
-function enToday(){const d=dayOf(today());if(!d.w){const a=[];let i=S.wi||0;while(a.length<2&&i<WA.length){a.push(WA[i].w);i++}d.w=a;S.wi=i;save()}return d.w.map(w=>WA.find(x=>x.w===w)).filter(Boolean)}
+/* tiếng Anh: từ mới hôm nay (2 từ; từ 15/12/2026 chọn 2 hoặc 5 ở nút 📘 trang của bé, lưu S.per) + ôn từ cũ */
+const enPer=()=>+S.per===5?5:2;
+function enToday(){const d=dayOf(today());if(!d.w){const a=[];let i=S.wi||0,n=enPer();while(a.length<n&&i<WA.length){a.push(WA[i].w);i++}d.w=a;S.wi=i;save()}return d.w.map(w=>WA.find(x=>x.w===w)).filter(Boolean)}
 function genEn(){
   const nw=enToday(),learned=WA.slice(0,S.wi||0).filter(w=>!nw.includes(w));
   const due=shuf(learned).sort((a,b)=>((S.W[a.w]||{}).dd||0)-((S.W[b.w]||{}).dd||0)).slice(0,4);
