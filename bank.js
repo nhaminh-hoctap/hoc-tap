@@ -113,7 +113,7 @@
     xe: [[70, 75], [50, 45], [30, 23]],
     xp: 30,
     /* ⚡ Luyện thi cấp tốc 20 câu (bố mẹ chốt 15/12/2026): riêng Anh Phong 16–19/12; đúng từ 12/14/16 câu +20/30/50 xu, 2 lần/ngày có xu, không có sao */
-    fast: { kids: ['anhphong'], from: '2026-12-16', to: '2026-12-19' },
+    fast: { kids: ['anhphong'], from: '2026-12-15', to: '2026-12-19' },
     xf: [[16, 50], [14, 30], [12, 20]], xfCap: 2
   };
   /* Quy tắc nhận sao cho Toán – Tiếng Việt – Ngữ văn.
