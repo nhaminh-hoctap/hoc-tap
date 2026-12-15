@@ -668,7 +668,7 @@ window.LOP3_GIANG = {};
   var nho = function (s) { return '<div class="g-nho">' + s + '</div>'; };
   var X = '×';
   function K(n, hieu, mau, nhoS) { B(n, [['🧠 Hiểu bài', hieu]].concat(mau ? [['✍️ Làm mẫu', eg(mau)]] : []).concat(nhoS ? [['💡 Nhớ nhé', nho(nhoS)]] : [])); }
-  K(1, '<p>Số tự nhiên được viết theo các lớp: lớp đơn vị, lớp nghìn, lớp triệu. So sánh: số nào nhiều chữ số hơn thì lớn hơn; cùng số chữ số thì so từ trái sang phải.</p>', '345 678 912: chữ số 5 thuộc hàng nghìn.', null);
+  K(1, '<p>Số tự nhiên được viết theo các lớp: lớp đơn vị, lớp nghìn, lớp triệu. So sánh: số nào nhiều chữ số hơn thì lớn hơn; cùng số chữ số thì so từ trái sang phải.</p>', '345 678 912: chữ số 5 thuộc hàng triệu (lớp triệu); chữ số 8 thuộc hàng nghìn.', null);
   K(2, '<p>Ôn cộng, trừ, nhân, chia số tự nhiên: đặt tính thẳng cột; chia từ trái sang phải.</p>', null, 'Thứ tự thực hiện: ngoặc → nhân, chia → cộng, trừ.');
   K(3, '<p>Rút gọn phân số: chia cả tử và mẫu cho cùng một số khác 0. Quy đồng: nhân tử và mẫu với cùng một số để có mẫu số chung.</p>', '12/18 = (12 : 6)/(18 : 6) = 2/3', 'Phân số tối giản: tử và mẫu không cùng chia hết cho số nào lớn hơn 1.');
   K(4, '<p><b>Phân số thập phân</b> là phân số có mẫu số 10, 100, 1 000…</p>', '3/4 = 75/100 = 0,75', null);
@@ -1030,7 +1030,7 @@ function g5_frMul(){const a=rnd(1,9),b=rnd(2,9),c=rnd(1,9),d=rnd(2,9),div=Math.r
   if(div)return frQ(`Tính: ${FR(a,b)} : ${FR(c,d)} = ?`,a*d,b*c,`Chia hai phân số: nhân phân số thứ nhất với phân số thứ hai đảo ngược: ${FR(a,b)} ${TIMES} ${FR(d,c)} = ${FR(a*d,b*c)}.`,'fd'+a+b+c+d);
   return frQ(`Tính: ${FR(a,b)} ${TIMES} ${FR(c,d)} = ?`,a*c,b*d,`Nhân tử với tử, mẫu với mẫu: ${FR(a*c,b*d)}.`,'fm'+a+b+c+d);}
 function g5_decFrac(){const t=rnd(0,1);if(t===0){const d=pick([10,100,1000]),n=rnd(1,d-1);return Qn({prompt:`Viết phân số thập phân ${FR(n,d)} dưới dạng số thập phân:`,answer:n/d,explain:`${FR(n,d)} = <b>${vn(n/d)}</b> (mẫu số ${d} có ${String(d).length-1} chữ số 0 nên phần thập phân có ${String(d).length-1} chữ số).`,key:'dfr'+n+d});}
-  const [p,q]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,20],[7,25],[1,20]]);const d=q<=10?10:100;return Q_number({prompt:`${FR(p,q)} = ${FR('?',d)}`,answer:p*d/q,explain:`Nhân cả tử và mẫu với ${d/q}: ${FR(p,q)} = ${FR(p*d/q,d)}.`,key:'dfq'+p+q});}
+  const [p,q]=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,20],[7,25],[1,20]]);const d=10%q===0?10:100;return Q_number({prompt:`${FR(p,q)} = ${FR('?',d)}`,answer:p*d/q,explain:`Nhân cả tử và mẫu với ${d/q}: ${FR(p,q)} = ${FR(p*d/q,d)}.`,key:'dfq'+p+q});}
 function g5_mixed(){const w=rnd(1,5),d=rnd(2,9),n=rnd(1,d-1),t=rnd(0,1);
   if(t===0)return Q_number({prompt:`Chuyển hỗn số <b>${w}</b>${FR(n,d)} thành phân số ${FR('?',d)}:`,answer:w*d+n,explain:`Tử số = phần nguyên ${TIMES} mẫu số + tử số: ${w} ${TIMES} ${d} + ${n} = <b>${w*d+n}</b>.`,key:'mx0'+w+n+d});
   return Q_number({prompt:`Phân số ${FR(w*d+n,d)} viết thành hỗn số có phần nguyên là mấy?`,answer:w,explain:`${w*d+n} : ${d} = ${w} (dư ${n}) nên ${FR(w*d+n,d)} = ${w}${FR(n,d)}.`,key:'mx1'+w+n+d});}
@@ -1049,14 +1049,14 @@ function g5_decSort(){let s;do{s=uniq(Array.from({length:4},()=>rDec(9,2)));}whi
 const UNITC=[['m','cm',100],['m','dm',10],['km','m',1000],['kg','g',1000],['tấn','kg',1000],['m','mm',1000],['l','ml',1000],['tạ','kg',100]];
 function g5_unitDec(){const [big,small,k]=pick(UNITC),t=rnd(0,1);if(t===0){const v=rnd(1,9)*k+rnd(1,k-1);return Qn({prompt:`${vn(v)} ${small} = <span class="blank">?</span> ${big} (viết dạng số thập phân)`,answer:v/k,unit:big,explain:`1 ${big} = ${vn(k)} ${small}, nên ${vn(v)} ${small} = ${vn(v)} : ${vn(k)} = <b>${vn(v/k)} ${big}</b>.`,key:'ud0'+v+small});}
   const v=rDec(20,String(k).length-1);return Q_number({prompt:`${vn(v)} ${big} = <span class="blank">?</span> ${small}`,answer:Math.round(v*k),unit:small,explain:`${vn(v)} ${TIMES} ${vn(k)} = <b>${vn(Math.round(v*k))} ${small}</b>.`,key:'ud1'+v+big});}
-function g5_round(){const x=rDec(99,3),t=pick([0,1,2]);const r=r2(Math.round(x*10**t)/10**t);
+function g5_round(){const x=rDec(99,3),t=pick([0,1,2]);const r=r2(Math.round(Math.round(x*1000)/10**(3-t))/10**t);
   return Qn({prompt:`Làm tròn số <b>${vn(x)}</b> đến ${['hàng đơn vị (số tự nhiên gần nhất)','hàng phần mười','hàng phần trăm'][t]}:`,answer:r,explain:`Nhìn chữ số ngay sau hàng cần làm tròn: bé hơn 5 thì bỏ đi, từ 5 trở lên thì thêm 1 vào hàng đó. Kết quả: <b>${vn(r)}</b>.`,key:'ro'+x+t});}
 /* --- đơn vị đo diện tích --- */
 const AREA=[['km²','ha',100],['ha','m²',10000],['km²','m²',1e6],['m²','dm²',100],['dm²','cm²',100],['m²','cm²',10000]];
 function g5_area(){const [big,small,k]=pick(AREA),t=rnd(0,2);
   if(t===0){const v=rnd(2,9);return Q_number({prompt:`${v} ${big} = <span class="blank">?</span> ${small}`,answer:v*k,unit:small,explain:`1 ${big} = ${vn(k)} ${small}, nên ${v} ${big} = <b>${vn(v*k)} ${small}</b>.`,key:'ar0'+v+big+small});}
   if(t===1){const v=rnd(2,9);return Q_number({prompt:`${vn(v*k)} ${small} = <span class="blank">?</span> ${big}`,answer:v,unit:big,explain:`${vn(v*k)} : ${vn(k)} = <b>${v} ${big}</b>.`,key:'ar1'+v+big+small});}
-  const F=[['Diện tích một sân bóng đá khoảng 7 …','m²',['ha','km²','cm²'],'Sân bóng khoảng 7 000 m² (gần 1 ha).'],['Diện tích một khu vườn khoảng 2 …','ha',['km²','cm²','dm²'],'Khu vườn lớn đo bằng héc-ta.'],['Diện tích Thủ đô Hà Nội khoảng 3 360 …','km²',['ha','m²','dm²'],'Diện tích thành phố đo bằng ki-lô-mét vuông.'],['Diện tích một con tem khoảng 6 …','cm²',['m²','dm²','ha'],'Con tem nhỏ, đo bằng xăng-ti-mét vuông.']];const f=pick(F);
+  const F=[['Diện tích một sân bóng đá khoảng 7 000 …','m²',['ha','km²','cm²'],'Sân bóng đá dài khoảng 105 m, rộng khoảng 68 m nên diện tích khoảng 7 000 m² (chưa đến 1 ha).'],['Diện tích một khu vườn khoảng 2 …','ha',['km²','cm²','dm²'],'Khu vườn lớn đo bằng héc-ta.'],['Diện tích Thủ đô Hà Nội khoảng 3 360 …','km²',['ha','m²','dm²'],'Diện tích thành phố đo bằng ki-lô-mét vuông.'],['Diện tích một con tem khoảng 6 …','cm²',['m²','dm²','ha'],'Con tem nhỏ, đo bằng xăng-ti-mét vuông.']];const f=pick(F);
   return Q_choice({prompt:`Chọn đơn vị thích hợp: ${f[0]}`,correct:f[1],wrong:f[2],layout:'sym',explain:f[3],key:'ar2'+f[0]});}
 /* --- các phép tính với số thập phân --- */
 function g5_decAdd(){const a=rDec(99),b=rDec(99),minus=Math.random()<0.5;const [x,y]=minus&&b>a?[b,a]:[a,b];const r=r2(minus?x-y:x+y);
@@ -1086,13 +1086,13 @@ function g5_sumRatio(){const a=rnd(1,7),b=rnd(2,9),k=rnd(3,20),diff=Math.random(
 function g5_percent(){const t=rnd(0,1);if(t===0){const b=pick([20,25,40,50,80,200,400]),p=pick([5,10,15,20,25,30,40,50,60,75]);const a=r2(b*p/100);
   return Q_number({prompt:`Tìm tỉ số phần trăm của <b>${vn(a)}</b> và <b>${b}</b>.`,answer:p,unit:'%',explain:`${vn(a)} : ${b} = ${vn(p/100)} = <b>${p}%</b>.`,key:'pc0'+a+b,dec:true});}
   const b=pick([40,60,80,120,200,250,300,500,1200]),p=pick([10,15,20,25,30,40,50,75]);return Qn({prompt:`Tìm <b>${p}%</b> của <b>${vn(b)}</b>.`,answer:r2(b*p/100),explain:`${vn(b)} : 100 ${TIMES} ${p} = <b>${vn(r2(b*p/100))}</b>.`,key:'pc1'+b+p});}
-function g5_calc(){const a=r2(rDec(899,2)+100),b=rDec(99,2),op=pick(['+','−','×']);const r=r2(op==='+'?a+b:op==='−'?a-b:a*b);
+function g5_calc(){const a=r2(rDec(899,2)+100),op=pick(['+','−','×']),b=rDec(99,op==='×'?1:2);const r=r2(op==='+'?a+b:op==='−'?a-b:a*b);
   return Qn({prompt:`Dùng máy tính cầm tay (hoặc tính trên giấy): <b>${vn(a)} ${op} ${vn(b)} = ?</b>`,answer:r,explain:`Bấm: ${String(a)} ${op==='−'?'-':op==='×'?'×':'+'} ${String(b)} = → <b>${vn(r)}</b> (máy tính dùng dấu chấm thay dấu phẩy).`,key:'mt'+a+op+b});}
 /* --- thể tích --- */
 const VOL=[['m³','dm³',1000],['dm³','cm³',1000],['m³','cm³',1e6],['dm³','l',1],['l','ml',1000]];
 function g5_vol(){const [big,small,k]=pick(VOL),t=rnd(0,1),v=t?rDec(9,1):rnd(2,9);
   if(t===0)return Q_number({prompt:`${v} ${big} = <span class="blank">?</span> ${small}`,answer:v*k,unit:small,explain:`1 ${big} = ${vn(k)} ${small}, nên ${v} ${big} = <b>${vn(v*k)} ${small}</b>.`,key:'vo0'+v+big+small});
-  return Q_number({prompt:`${vn(v)} ${big} = <span class="blank">?</span> ${small}`,answer:Math.round(v*k),unit:small,explain:`${vn(v)} ${TIMES} ${vn(k)} = <b>${vn(Math.round(v*k))} ${small}</b>.`,key:'vo1'+v+big+small});}
+  return Q_number({prompt:`${vn(v)} ${big} = <span class="blank">?</span> ${small}`,answer:Math.round(v*k*10)/10,unit:small,explain:`${vn(v)} ${TIMES} ${vn(k)} = <b>${vn(Math.round(v*k*10)/10)} ${small}</b>.`,key:'vo1'+v+big+small});}
 function g5_volCube(){const t=rnd(0,1);if(t===0){const n=rnd(2,5),m=rnd(2,5),h=rnd(2,4);return Q_number({prompt:`Một hình hộp chữ nhật xếp bởi các hình lập phương cạnh 1 cm: ${n} hình mỗi hàng, ${m} hàng, ${h} lớp. Thể tích hình hộp là bao nhiêu?`,answer:n*m*h,unit:'cm³',explain:`${n} ${TIMES} ${m} ${TIMES} ${h} = <b>${n*m*h}</b> hình lập phương 1 cm³.`,key:'vc0'+n+m+h});}
   const F=[['Xăng-ti-mét khối viết tắt là:','cm³',['cm²','cm','m³']],['Thể tích hình lập phương cạnh 1 dm là:','1 dm³',['1 dm²','10 cm³','1 m³']],['1 dm³ bằng bao nhiêu lít?','1 l',['10 l','100 l','1000 l']]];const f=pick(F);
   return Q_choice({prompt:f[0],correct:f[1],wrong:f[2],layout:'sym',explain:'1 dm³ = 1 000 cm³ = 1 lít; 1 m³ = 1 000 dm³.',key:'vc1'+f[0]});}
@@ -1122,7 +1122,7 @@ function pieSVG(parts){let a0=-Math.PI/2,s='<svg viewBox="0 0 330 200" class="sv
 function g5_pie(){const P=pick([[['Bóng đá',40],['Bơi',25],['Cờ vua',20],['Khác',15]],[['Táo',50],['Cam',30],['Chuối',20]],[['Đi bộ',35],['Xe đạp',45],['Xe máy',20]]]);const tot=pick([40,60,80,120,200]);const i=rnd(0,P.length-1),t=rnd(0,1);
   if(t===0){const mx=P.reduce((a,b)=>b[1]>a[1]?b:a);return Q_choice({prompt:'Nhìn biểu đồ. Nhóm nào chiếm tỉ lệ <b>lớn nhất</b>?',visual:pieSVG(P),options:P.map(p=>p[0]),answer:P.indexOf(mx),layout:'sym',explain:`${mx[0]} chiếm ${mx[1]}%, nhiều nhất.`,key:'pi0'+P.map(p=>p[0]).join()});}
   return Q_number({prompt:`Biểu đồ cho biết lựa chọn của <b>${tot}</b> học sinh. Có bao nhiêu học sinh chọn <b>${P[i][0]}</b>?`,visual:pieSVG(P),answer:tot*P[i][1]/100,unit:'học sinh',explain:`${tot} ${TIMES} ${P[i][1]} : 100 = <b>${vn(tot*P[i][1]/100)}</b> học sinh.`,key:'pi1'+tot+i+P[0][0],dec:true});}
-function g5_freq(){const n=pick([10,20,25,40,50]),k=rnd(1,n-1);const [p,q]=frS(k,n);
+function g5_freq(){const n=pick([10,20,25,40,50]);let k=rnd(1,n-1);if(2*k===n)k++;const [p,q]=frS(k,n);
   return Q_choice({prompt:`Tung đồng xu <b>${n}</b> lần, có <b>${k}</b> lần xuất hiện mặt sấp. Tỉ số của số lần xuất hiện mặt sấp và tổng số lần tung là:`,correct:`${p}/${q}`,wrong:uniq([`${k}/${n-k}`,`${n-k}/${n}`,`${q}/${p}`]).filter(x=>x!==`${p}/${q}`),layout:'sym',explain:`Tỉ số = ${k} : ${n} = ${FR(p,q)}.`,key:'fq'+n+k});}
 /* --- danh mục --- */
 const L=(b,title,gens)=>({id:'t'+b,b,title,gens});
@@ -1212,7 +1212,7 @@ function t5_compound(t){t=t==null?rnd(0,1):t;const c=pick(t===1?CG.filter(x=>x[1
   if(t===0)return Q_choice({prompt:`Câu sau là câu đơn hay câu ghép?<br><b>${c[0]}</b>`,options:['Câu đơn','Câu ghép'],answer:c[1]==='đơn'?0:1,layout:'sym',explain:c[1]==='đơn'?'Câu chỉ có một cụm chủ ngữ – vị ngữ nên là câu đơn.':'Câu có từ hai cụm chủ ngữ – vị ngữ trở lên (hai vế câu) nên là câu ghép.',key:'cg0'+c[0]});
   const O=['dấu phẩy','kết từ','cặp kết từ','cặp từ hô ứng'];return Q_choice({prompt:`Các vế trong câu ghép sau được nối bằng cách nào?<br><b>${c[0]}</b>`,options:O.map(cap),answer:O.indexOf(c[2]),explain:`Các vế câu được nối bằng ${c[2]}.`,key:'cg1'+c[0]});}
 /* --- liên kết câu --- */
-const LK=[['Hà Nội có Hồ Gươm. Hồ Gươm là cảnh đẹp nổi tiếng của Thủ đô.','lặp từ ngữ','Hồ Gươm'],['Bé Na rất thích vẽ. Em vẽ mèo, vẽ cây, vẽ cả cầu vồng.','thay thế từ ngữ','Em'],['Trời mưa rất to. Tuy vậy, các bạn vẫn đến lớp đầy đủ.','dùng từ ngữ nối','Tuy vậy'],['Ông em là bộ đội. Ông kể nhiều chuyện chiến đấu.','lặp từ ngữ','Ông'],['Cô giáo bước vào lớp. Người mỉm cười chào chúng em.','thay thế từ ngữ','Người'],['Em học bài rất chăm. Vì thế, em đạt điểm cao.','dùng từ ngữ nối','Vì thế'],['Mẹ mua cho em một chiếc cặp. Chiếc cặp có màu xanh dương.','lặp từ ngữ','Chiếc cặp'],['Trường em nằm cạnh dòng sông. Nơi đây có nhiều cây xanh.','thay thế từ ngữ','Nơi đây'],['Em đã làm xong bài tập. Sau đó, em giúp mẹ nấu cơm.','dùng từ ngữ nối','Sau đó'],['Chú mèo mướp nằm trên bậc cửa. Nó lim dim mắt sưởi nắng.','thay thế từ ngữ','Nó'],['Cây bàng đầu ngõ đã già. Cây bàng tỏa bóng mát cho cả xóm.','lặp từ ngữ','Cây bàng'],['Trời nắng gắt. Tuy nhiên, các bác nông dân vẫn ra đồng.','dùng từ ngữ nối','Tuy nhiên']];
+const LK=[['Hà Nội có Hồ Gươm. Hồ Gươm là cảnh đẹp nổi tiếng.','lặp từ ngữ','Hồ Gươm'],['Bé Na rất thích vẽ tranh. Em thường mang theo hộp bút màu.','thay thế từ ngữ','Em'],['Trời mưa rất to. Tuy vậy, các bạn vẫn đến lớp đầy đủ.','dùng từ ngữ nối','Tuy vậy'],['Ông em là bộ đội. Ông kể nhiều chuyện chiến đấu.','lặp từ ngữ','Ông'],['Cô giáo bước vào lớp. Người mỉm cười chào chúng em.','thay thế từ ngữ','Người'],['Mẹ em làm việc chăm chỉ. Vì thế, cả nhà luôn sống đầy đủ.','dùng từ ngữ nối','Vì thế'],['Mẹ mua cho em một chiếc cặp. Chiếc cặp có màu xanh dương.','lặp từ ngữ','Chiếc cặp'],['Trường em nằm cạnh dòng sông. Nơi đây có nhiều cây xanh.','thay thế từ ngữ','Nơi đây'],['Bố đi làm từ sớm. Sau đó, mẹ đưa em đến trường.','dùng từ ngữ nối','Sau đó'],['Chú mèo mướp nằm trên bậc cửa. Nó lim dim mắt sưởi nắng.','thay thế từ ngữ','Nó'],['Cây bàng đầu ngõ đã già. Cây bàng tỏa bóng mát cho cả xóm.','lặp từ ngữ','Cây bàng'],['Trời nắng gắt. Tuy nhiên, các bác nông dân vẫn ra đồng.','dùng từ ngữ nối','Tuy nhiên']];
 function t5_link(){const l=pick(LK);const O=['lặp từ ngữ','thay thế từ ngữ','dùng từ ngữ nối'];return Q_choice({prompt:`Hai câu sau được liên kết với nhau bằng cách nào?<br><i>${l[0]}</i>`,options:O.map(cap),answer:O.indexOf(l[1]),explain:`Liên kết bằng cách ${l[1]} (từ “${l[2]}”).`,key:'lk'+l[0]});}
 /* --- viết hoa: danh từ chung tôn trọng, tên nước ngoài --- */
 function t5_capRespect(){const C=pick([['Chúng em luôn nhớ ơn Bác Hồ. Người là vị cha già kính yêu của dân tộc.','Người'],['Bác Hồ luôn dành tình yêu thương cho thiếu nhi. Bác dặn các cháu chăm ngoan, học giỏi.','Bác']]);
@@ -1936,7 +1936,7 @@ function hintFor(q){
   if(q.fm==='m5')return `Nhân với 5 = nhân với 10 rồi chia 2: ${q.a} ${TIMES} 10 = ${q.a*10}, ${q.a*10} : 2 = ${q.ans}.`;
   if(q.fm==='m25')return `Nhân với 25 = nhân với 100 rồi chia 4: ${q.a} ${TIMES} 100 = ${q.a*100}, ${q.a*100} : 4 = ${q.ans}.`;
   if(q.fm==='m11'){const t=Math.floor(q.a/10),u=q.a%10;return `Nhân với 11: viết ${t} và ${u}, ở giữa là ${t} + ${u} = ${t+u}, được ${q.ans}.`;}
-  if(q.fm==='sq'||q.fm==='x2'){const u=q.b%10;return `${q.a} ${TIMES} ${q.b} = ${q.a} ${TIMES} 10 + ${q.a} ${TIMES} ${u} = ${q.a*10} + ${q.a*u} = ${q.ans}.`;}
+  if(q.fm==='sq'||q.fm==='x2'){const u=q.b%10;if(u===0)return `${q.a} ${TIMES} ${q.b} = ${q.a} ${TIMES} ${q.b/10} ${TIMES} 10 = ${q.a*q.b/10} ${TIMES} 10 = ${q.ans}.`;return `${q.a} ${TIMES} ${q.b} = ${q.a} ${TIMES} 10 + ${q.a} ${TIMES} ${u} = ${q.a*10} + ${q.a*u} = ${q.ans}.`;}
   if(q.fm==='gap')return `Muốn gấp một số lên nhiều lần, ta lấy số đó nhân với số lần: ${q.a} ${TIMES} ${q.b} = ${q.ans}.`;
   if(q.fm==='giam')return `Muốn giảm một số đi nhiều lần, ta lấy số đó chia cho số lần: ${q.a} : ${q.b} = ${q.ans}.`;
   if(q.op==='x'&&q.b<10&&q.a>=10){if(q.a%10===0){const z=q.a%100===0?100:10,u=z===100?'trăm':'chục';return `${q.a} là ${q.a/z} ${u}. ${q.a/z} ${u} ${TIMES} ${q.b} = ${q.a/z*q.b} ${u}, vậy ${q.a} ${TIMES} ${q.b} = ${q.ans}.`;}
