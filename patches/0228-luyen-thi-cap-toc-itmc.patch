@@ -1,0 +1,341 @@
+diff --git a/bank.js b/bank.js
+index 4798702..fc4acb6 100644
+--- a/bank.js
++++ b/bank.js
+@@ -112,5 +112,8 @@
+     xr: [[100, 20], [90, 16], [80, 12], [60, 8]], xrCap: 4,
+     xe: [[70, 75], [50, 45], [30, 23]],
+-    xp: 30
++    xp: 30,
++    /* ⚡ Luyện thi cấp tốc 20 câu (bố mẹ chốt 15/12/2026): riêng Anh Phong 16–19/12; đúng từ 12/14/16 câu +20/30/50 xu, 2 lần/ngày có xu, không có sao */
++    fast: { kids: ['anhphong'], from: '2026-12-16', to: '2026-12-19' },
++    xf: [[16, 50], [14, 30], [12, 20]], xfCap: 2
+   };
+   /* Quy tắc nhận sao cho Toán – Tiếng Việt – Ngữ văn.
+@@ -624,5 +627,6 @@
+         '<li><b>Luyện 10 câu</b>: ' + (st ? steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('r') + ' <span style="opacity:.7">(tối đa ' + ITMC.xrCap + ' lượt/ngày)</span></li>' +
+         '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + (st ? steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('e') + ' <span style="opacity:.7">(1 lần/ngày)</span></li>' +
+-        '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li></ul>';
++        '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li>' +
++        (ITMC.fast && ITMC.fast.kids.indexOf(kid) >= 0 && B.ymd(new Date()) <= ITMC.fast.to ? '<li><b>⚡ Luyện thi cấp tốc 20 câu</b> (' + ITMC.fast.from.slice(8) + '–' + ITMC.fast.to.slice(8) + '/12): đúng ' + ITMC.xf.slice().reverse().map(function (x) { return 'từ ' + x[0] + ' câu +' + x[1]; }).join(', ') + ' 🪙 <span style="opacity:.7">(' + ITMC.xfCap + ' lần/ngày)</span></li>' : '') + '</ul>';
+     }
+     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index f98bace..f9c8e42 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 15/12 | 0228 | ⚡ **Luyện thi cấp tốc ITMC 20 câu cho Anh Phong** (anh chốt): từ 16/12 đến hết thứ Bảy 19/12, trang chủ ITMC có thẻ "Luyện thi cấp tốc": bài 20 câu (12 câu theo kiểu câu 1–12 đề thật, 8 câu dạng dễ nếu hiểu đề ở câu 13–24), 40 phút, đúng từ 12/14/16 câu +20/30/50 xu, mỗi ngày 2 lần có xu, không có sao; nút luyện 10 câu dạng còn yếu. Lộ trình và các phần khác giữ nguyên. **Thêm 31 dạng mới** của hai đề giấy (diện tích ô, biểu đồ tranh, hình vuông kỳ diệu, que diêm, đo dây có nút, chu vi hình chữ L, đường đi trên lưới, cho/bớt cho bằng nhau, mỗi tuần thêm, xếp chỗ, bốc chắc chắn, giải đấu, đếm chữ số…) vào chương trình lớp 2 thường. |
+ | 15/12 | 0227 | 🏅 **Tuần thi ITMC cho Anh Phong (từ vựng)** (anh chốt): từ tối 15/12 đến hết thứ Bảy 19/12, Ôn tập, Ôn thêm, Luyện thêm, Luyện nghe chỉ dùng từ Toán ITMC đã học (lịch ôn từ khác giữ nguyên, ôn lại sau 19/12); từ 16/12 học 10 từ mới ITMC mỗi ngày, ưu tiên từ của 15–20 câu đầu đề thi (thêm 26 từ mới vào cuối danh sách); câu ví dụ lấy từ đề ITMC. |
+ | 15/12 | 0226 | 💬 **Đám mây chat luôn nằm góc dưới cùng** (anh dặn, kèm ảnh): không còn tự né lên giữa màn; bàn phím bật thì đám mây nằm sát ngay trên bàn phím (trước đây ẩn khi đang gõ). Bé vẫn kéo sang góc trái được. |
+diff --git a/index.html b/index.html
+index c70bd58..8339b9a 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=225"></script>
+-<script src="giongdoc.js?v=225"></script>
+-<script src="bank.js?v=225"></script>
+-<script src="thidua.js?v=225"></script>
+-<script src="monhoc.js?v=225"></script>
+-<script src="chat.js?v=225"></script>
++<script src="claude-shim.js?v=226"></script>
++<script src="giongdoc.js?v=226"></script>
++<script src="bank.js?v=226"></script>
++<script src="thidua.js?v=226"></script>
++<script src="monhoc.js?v=226"></script>
++<script src="chat.js?v=226"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/itmc.html b/itmc.html
+index 08aed36..b27332e 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -768,4 +768,133 @@ def("l_games","L","Bắt tay, thi đấu từng đôi","Handshakes and matches",
+  return{en:`${n} friends meet. Each pair of friends shakes hands once. How many handshakes are there in total?`,vi:`${n} bạn gặp nhau, cứ hai bạn bắt tay nhau một lần. Có tất cả bao nhiêu cái bắt tay?`,ans,dis:[n*(n-1),ans+1,n,ans-1].filter(x=>x!=ans&&x>0),sol:[`Bạn thứ nhất bắt tay ${n-1} bạn, bạn thứ hai bắt thêm ${n-2} bạn mới, …`,`${Array.from({length:n-1},(_,i)=>n-1-i).join(" + ")} = ${ans}. (Không lấy ${n} × ${n-1} vì mỗi cái bắt tay bị đếm hai lần.)`]}},"Mỗi người bắt tay với những người còn lại; đừng đếm một cái bắt tay hai lần.");
+ 
++/* ===================== DẠNG MỚI 15/12/2026 (đề ITMC lớp 2 Practice Paper 03 + đề thật ITMC 2025, bố mẹ yêu cầu thêm đủ) ===================== */
++const NW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],TW=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
++const nWord=n=>n<20?NW[n]:TW[Math.floor(n/10)]+(n%10?"-"+NW[n%10]:"");
++def("n_tensones","N","Số gồm mấy chục, mấy đơn vị – số viết bằng chữ","Tens, ones and number words",(r,lv)=>{
++ if(lv==1){const t=r.int(2,8),o=r.int(1,8),x=t*10+o,big=r.ch(.6);const ans=big?x+r.int(1,3):x-r.int(1,3);const dis=big?[x,x-1,x-r.int(2,5),x-10+r.int(1,3)]:[x,x+1,x+r.int(2,5),x+10-r.int(1,3)];
++  return{nonum:true,en:`Which of these numbers is ${big?"greater":"less"} than ${t} tens and ${o} ones?`,vi:`Số nào ${big?"lớn hơn":"bé hơn"} ${t} chục và ${o} đơn vị?`,ans,dis,sol:[`${t} chục và ${o} đơn vị là số ${x}.`,`Trong các số đã cho, chỉ có ${ans} ${big?"lớn hơn":"bé hơn"} ${x}.`]}}
++ if(lv==2){const x=r.int(21,89),k=r.int(3,9),less=r.ch(.6),ans=less?x-k:x+k;
++  return{en:`Which number is ${k} ones ${less?"less":"more"} than "${nWord(x)}"?`,vi:`Số nào ${less?"bé hơn":"lớn hơn"} số “${nWord(x)}” ${k} đơn vị?`,ans,dis:[x,less?x+k:x-k,less?x-10:x+10,ans+1,ans-1],sol:[`“${nWord(x)}” là số ${x}.`,`${x} ${less?"−":"+"} ${k} = ${ans}.`]}}
++ const t=r.int(2,6),o=r.int(11,19),x=t*10+o;return{en:`What number is made of ${t} tens and ${o} ones?`,vi:`Số gồm ${t} chục và ${o} đơn vị là số nào?`,ans:x,dis:[Number(`${t}${o}`),t*10+o%10,x+10,x-10],sol:[`${o} đơn vị = 1 chục và ${o-10} đơn vị.`,`${t} chục + ${o} đơn vị = ${t*10} + ${o} = ${x}.`]}},"Đổi “chục, đơn vị” thành số trước, rồi mới so sánh. “twenty-three” = 23.");
++def("n_between","N","Đếm các số trong một khoảng","Counting numbers in a range",(r,lv)=>{
++ if(lv==1){const a=r.int(3,20),b=a+r.int(8,30),ans=b-a-1;return{en:`How many numbers are less than ${b} but greater than ${a}?`,vi:`Có bao nhiêu số bé hơn ${b} nhưng lớn hơn ${a}?`,ans,dis:[b-a,b-a+1,ans-1,b-a-2],sol:[`Các số đó là ${a+1}, ${a+2}, …, ${b-1} (không lấy ${a} và ${b}).`,`Đếm: ${b-1} − ${a+1} + 1 = ${ans} số.`]}}
++ if(lv==2){const a=r.int(5,25),b=a+r.int(10,30),ans=b-a+1;return{en:`How many whole numbers are there from ${a} to ${b}, including both ${a} and ${b}?`,vi:`Từ ${a} đến ${b} (kể cả ${a} và ${b}) có bao nhiêu số?`,ans,dis:[b-a,b-a-1,ans+1,ans-2],sol:[`Lấy số lớn trừ số bé rồi cộng 1 (vì tính cả hai đầu).`,`${b} − ${a} + 1 = ${ans}.`]}}
++ const odd=r.ch(.5),a=r.int(3,15)*2+(odd?1:0),b=a+r.int(6,14)*2,ans=(b-a)/2+1;return{en:`How many ${odd?"odd":"even"} numbers are there from ${a} to ${b}, including both endpoints?`,vi:`Từ ${a} đến ${b} (kể cả hai đầu) có bao nhiêu số ${odd?"lẻ":"chẵn"}?`,ans,dis:[ans-1,ans-2,ans+1,b-a],sol:[`Các số ${odd?"lẻ":"chẵn"}: ${a}, ${a+2}, ${a+4}, …, ${b}.`,`Mỗi số cách nhau 2: (${b} − ${a}) : 2 + 1 = ${(b-a)/2} + 1 = ${ans}.`,`Bẫy: quên tính số đầu ${a} hoặc số cuối ${b}.`]}},"Đọc kỹ: “between” (ở giữa) không lấy hai đầu; “including both” (kể cả hai đầu) thì lấy.");
++def("n_digitcount","N","Đếm số chữ số khi viết một dãy số","Counting digits written",(r,lv)=>{
++ const a=lv==1?r.int(1,6):r.int(3,9),b=lv==1?r.int(12,25):lv==2?r.int(25,49):r.int(50,99);const one=Math.max(0,Math.min(9,b)-a+1),two=b-Math.max(10,a)+1,ans=one+2*two;
++ return{en:`How many digits are needed to write every whole number from ${a} to ${b}, including both ends?`,vi:`Viết các số từ ${a} đến ${b} (kể cả hai đầu) cần bao nhiêu chữ số?`,ans,dis:[ans-1,ans+1,b-a+1,ans-2,ans+2],sol:[`Số có một chữ số: từ ${a} đến 9 có ${one} số → ${one} chữ số.`,`Số có hai chữ số: từ 10 đến ${b} có ${b} − 10 + 1 = ${two} số → ${two} × 2 = ${2*two} chữ số.`,`Tổng: ${one} + ${2*two} = ${ans}.`]}},"Tách hai nhóm: số có một chữ số (1 chữ số mỗi số) và số có hai chữ số (2 chữ số mỗi số).");
++def("n_special","N","Số lớn nhất, bé nhất, liền trước, liền sau","Special numbers",(r,lv)=>{
++ const k=r.int(12,40),opts=[[98,"the greatest 2-digit number with distinct digits","số lớn nhất có hai chữ số khác nhau"],[99,"the greatest 2-digit number","số lớn nhất có hai chữ số"],[10,"the smallest 2-digit number","số bé nhất có hai chữ số"],[98,"the greatest even 2-digit number","số chẵn lớn nhất có hai chữ số"],[11,"the smallest odd 2-digit number","số lẻ bé nhất có hai chữ số"],[10,"the smallest 2-digit number with distinct digits","số bé nhất có hai chữ số khác nhau"]];
++ const o=lv==1?r.pick(opts.slice(1,3)):r.pick(opts),bef=r.ch(.5),y=bef?k-1:k+1;
++ if(lv==1)return{en:`What is ${o[1]}?`,vi:`${o[2][0].toUpperCase()+o[2].slice(1)} là số nào?`,ans:o[0],dis:o[0]==99?[90,98,100,10]:[11,1,9,100],sol:[`${o[2][0].toUpperCase()+o[2].slice(1)} là ${o[0]}.`]};
++ const big=o[0]>=y,ans=big?o[0]-y:y-o[0];return{en:`Find the difference between ${o[1]} and the number just ${bef?"before":"after"} ${k}.`,vi:`Tìm hiệu của ${o[2]} và số liền ${bef?"trước":"sau"} ${k}.`,ans,dis:[Math.abs(o[0]-k),Math.abs(o[0]-(bef?k+1:k-1)),Math.abs((o[0]==98?99:o[0])-y),ans+1,ans-1],sol:[`${o[2][0].toUpperCase()+o[2].slice(1)} là ${o[0]}.`,`Số liền ${bef?"trước":"sau"} ${k} là ${y}.`,`Hiệu: ${big?o[0]+" − "+y:y+" − "+o[0]} = ${ans}.`]}},"“distinct digits” = các chữ số khác nhau (98, không phải 99). “just before” = liền trước.");
++def("n_plus8","N","Số có hai chữ số hơn số có một chữ số","Two-digit numbers made by adding",(r,lv)=>{
++ const k=lv==1?r.int(5,9):r.int(4,9);const L=[];for(let d=1;d<=9;d++){const x=d+k;if(x>=10&&x<=99)L.push(x)}const ans=L.length;
++ return{en:`How many 2-digit numbers are ${k} units greater than a 1-digit number?`,vi:`Có bao nhiêu số có hai chữ số lớn hơn một số có một chữ số đúng ${k} đơn vị?`,ans,dis:[9,10,ans+1,ans-1,k],sol:[`Số có một chữ số: 1, 2, …, 9 (số 0 cộng ${k} được ${k}, không phải số có hai chữ số).`,`Cộng ${k} vào từng số, giữ lại kết quả có hai chữ số: ${L.join(", ")}.`,`Có ${ans} số.`]}},"Viết ra từng số có một chữ số, cộng thêm rồi đếm các kết quả có hai chữ số.");
++def("c_chain","C","Tính dãy cộng trừ","Adding and subtracting in a row",(r,lv)=>{
++ if(lv==1){const a=r.int(2,6)*5,b=r.int(10,30),c=r.int(5,a+b-5),d=r.int(2,9),ans=a+b-c+d;return{en:`Calculate ${a} + ${b} − ${c} + ${d}.`,vi:`Tính ${a} + ${b} − ${c} + ${d}.`,ans,dis:[a+b+c+d,a+b-c-d,ans+10,ans-2],sol:[`Tính lần lượt từ trái sang phải: ${a} + ${b} = ${a+b}.`,`${a+b} − ${c} = ${a+b-c}; ${a+b-c} + ${d} = ${ans}.`]}}
++ if(lv==2){const a=r.int(40,95),b=r.int(30,90),c=r.int(20,60),ans=a+b-c;return{en:`Calculate: ${a} + ${b} − ${c}.`,vi:`Tính: ${a} + ${b} − ${c}.`,ans,dis:[a+b+c,ans+10,ans-10,ans+1,a-b+c>0?a-b+c:ans+2],sol:[`${a} + ${b} = ${a+b}.`,`${a+b} − ${c} = ${ans}.`]}}
++ const a=r.int(15,40),b=r.int(15,40),c=r.int(10,25),d=r.int(10,25),T=a+b-c-d;if(T<5)return G.c_chain.f(r,3);const M=c+d-a+b;
++ return{en:`Given T = ${a} + ${b} − ${c} − ${d} and M = ${c} + ${d} − ${a} + ${b}. If T + M = C, what is the value of C?`,vi:`Cho T = ${a} + ${b} − ${c} − ${d} và M = ${c} + ${d} − ${a} + ${b}. Biết T + M = C, tìm C.`,ans:T+M,dis:[T,M,T+M+2*c,T+M-b,T+M+10],sol:[`T = ${a+b} − ${c} − ${d} = ${T}.`,`M = ${c+d} − ${a} + ${b} = ${M}.`,`C = ${T} + ${M} = ${T+M}. (Mẹo: các số ${a}, ${c}, ${d} vừa cộng vừa trừ nên triệt tiêu, còn lại ${b} + ${b} = ${2*b}.)`]}},"Cộng trừ từ trái sang phải. Thấy một số vừa cộng vừa trừ thì bỏ cả hai cho nhanh.");
++def("c_consec","C","Tính nhanh tổng các số liên tiếp","Adding consecutive numbers quickly",(r,lv)=>{
++ const n=lv==1?5:lv==2?7:9,a=r.int(lv==3?11:2,lv==3?21:20),xs=Array.from({length:n},(_,i)=>a+i),S=xs.reduce((p,q)=>p+q,0),m=a+(n-1)/2;const sub=lv==3?r.pick([S-r.int(2,9)*10,0]):0,k=sub?S-sub:0;
++ const ex=xs.join(" + ")+(k?` − ${k}`:""),ans=S-k;
++ return{en:`Calculate: ${ex}.`,vi:`Tính: ${ex}.`,ans,dis:[ans+10,ans-10,ans+m,ans-1,ans+1],sol:[`Ghép số đầu với số cuối: ${a} + ${a+n-1} = ${2*a+n-1}; ${a+1} + ${a+n-2} = ${2*a+n-1}; … Số ở giữa là ${m}.`,`Có ${n} số, trung bình mỗi số là ${m}: tổng = ${m} × ${n} = ${S}.${k?` Trừ ${k}: ${S} − ${k} = ${ans}.`:""}`]}},"Dãy số liên tiếp: ghép đầu với cuối thành các cặp bằng nhau, hoặc lấy số ở giữa nhân số các số.");
++def("c_cards","C","Tìm số trên tấm thẻ khi biết tổng","Finding missing numbers on cards",(r,lv)=>{
++ const S=lv==1?r.int(4,9)*5:lv==2?r.int(10,16)*5:r.int(15,20)*5,L=["I","T","M","C"],n=lv==1?2:4,cards=[];let tot=0;
++ for(let i=0;i<n;i++){const x=r.int(5,Math.floor(S/2)),y=r.int(3,S-x-3),z=S-x-y;cards.push([x,y,z]);tot+=z}
++ const vis=cards.map((c,i)=>`[${c[0]}, ${c[1]}, ${L[i]}]`).join("  ");
++ return{en:`Each card has 3 numbers whose sum is ${S}: ${vis}. Find the sum of ${L.slice(0,n).join(", ")}.`,vi:`Mỗi tấm thẻ có 3 số, tổng bằng ${S}: ${vis}. Tìm tổng ${L.slice(0,n).join(" + ")}.`,ans:tot,dis:[tot+10,tot-10,tot+1,S*n-tot,tot+5],sol:[...cards.map((c,i)=>`${L[i]} = ${S} − ${c[0]} − ${c[1]} = ${c[2]}.`),`Tổng: ${cards.map(c=>c[2]).join(" + ")} = ${tot}.`]}},"Mỗi thẻ: lấy tổng trừ đi hai số đã biết.");
++def("c_magic","C","Hình vuông kì diệu 3 × 3","Magic squares",(r,lv)=>{
++ const B=[[2,7,6],[9,5,1],[4,3,8]],rot=r.int(0,3),flip=r.ch(.5);let g=B.map(x=>x.slice());for(let k=0;k<rot;k++)g=g[0].map((_,j)=>g.map(row=>row[j]).reverse());if(flip)g=g.map(x=>x.reverse());
++ const add=lv==1?0:lv==2?r.int(2,6):r.int(7,12),G2=g.map(row=>row.map(v=>v+add));const S=3*(5+add);
++ const cells=[[0,0],[0,1],[1,1],[2,1]],ask=[2,0];const show=G2.map((row,i)=>row.map((v,j)=>(i==ask[0]&&j==ask[1])?"x":cells.some(c=>c[0]==i&&c[1]==j)?String(v):""));
++ return{figd:{k:"mgrid",g:show},en:`When the square is completed, the sum of the numbers in any row, column, or diagonal will be the same. What is the value of x?`,vi:`Khi điền đủ bảng, tổng các số trên mỗi hàng, mỗi cột, mỗi đường chéo đều bằng nhau. Tìm x.`,ans:G2[2][0],dis:[G2[2][0]+1,G2[2][0]-1,G2[2][2],G2[0][2],5+add],sol:[`Số ở giữa là ${G2[1][1]}, nên tổng mỗi hàng là ${G2[1][1]} × 3 = ${S}.`,`Cột giữa: ${G2[0][1]} + ${G2[1][1]} + ${G2[2][1]} = ${S} (đúng).`,`Đường chéo qua x: ${G2[0][2]} + ${G2[1][1]} + x = ${S}. Ô ${G2[0][2]} tìm từ hàng 1: ${S} − ${G2[0][0]} − ${G2[0][1]} = ${G2[0][2]}.`,`x = ${S} − ${G2[0][2]} − ${G2[1][1]} = ${G2[2][0]}.`]}},"Hình vuông 3 × 3: tổng mỗi hàng = số ở giữa × 3. Điền dần các ô chỉ còn thiếu một số.");
++def("p_sticks","P","Quy luật que tính, que diêm","Matchstick patterns",(r,lv)=>{
++ const house=lv>=2&&r.ch(.5),a=house?6:r.int(3,6),k=house?5:r.int(2,5),n=lv==1?4:lv==2?5:r.int(7,10),ans=a+(n-1)*k;
++ if(house)return{figd:{k:"houses"},en:`Given the following pattern of matchstick houses (Figure 1, 2, 3, …), each new house adds the same number of sticks. How many matchsticks are there in Figure ${n}?`,vi:`Các hình ngôi nhà xếp bằng que diêm (hình 1, 2, 3, …), mỗi hình sau thêm số que như nhau. Hình thứ ${n} có bao nhiêu que?`,ans,dis:[ans-k,ans+k,n*a,ans+1,ans-1],sol:[`Đếm que: hình 1 có 6 que (4 que hình vuông + 2 que mái), hình 2 có 11, hình 3 có 16: mỗi hình thêm 5 que.`,`Hình ${n}: 6 + ${n-1} × 5 = ${ans}.`]};
++ return{en:`Figure 1 uses ${a} sticks, Figure 2 uses ${a+k}, and Figure 3 uses ${a+2*k}. Each new figure adds the same number of sticks. How many sticks are in Figure ${n}?`,vi:`Hình 1 dùng ${a} que, hình 2 dùng ${a+k} que, hình 3 dùng ${a+2*k} que. Mỗi hình sau thêm số que như nhau. Hình ${n} có bao nhiêu que?`,ans,dis:[ans-k,ans+k,n*a,a+n*k,ans+1],sol:[`Mỗi hình thêm ${a+k} − ${a} = ${k} que.`,`Từ hình 1 đến hình ${n} có ${n-1} lần thêm: ${a} + ${n-1} × ${k} = ${ans}.`]}},"Tìm số que thêm mỗi lần; hình thứ n = hình 1 + (n − 1) lần thêm.");
++def("p_cyclecount","P","Đếm trong dãy lặp lại","Counting in a repeating pattern",(r,lv)=>{
++ const pats=[["M","M","N","P","N"],["A","B","B","C"],["X","Y","X","Z"],["R","R","S"],["T","U","T","U","V"]];const pt=lv==1?r.pick(pats.slice(3)):r.pick(pats),L=pt.length;const n=lv==1?r.int(10,16):lv==2?r.int(17,30):r.int(31,50);
++ const ch=pt[0],per=pt.filter(c=>c==ch).length,full=Math.floor(n/L),rem=n%L,extra=pt.slice(0,rem).filter(c=>c==ch).length,ans=full*per+extra;
++ return{en:`The letters ${pt.join(", ")} repeat in that order. Starting with ${pt[0]}, how many ${ch}s are in the first ${n} letters?`,vi:`Các chữ ${pt.join(", ")} lặp lại theo thứ tự đó. Bắt đầu từ ${pt[0]}, trong ${n} chữ đầu tiên có bao nhiêu chữ ${ch}?`,ans,dis:[ans+1,ans-1,full,full*per,ans+per],sol:[`Mỗi nhóm có ${L} chữ, trong đó có ${per} chữ ${ch}.`,`${n} chữ = ${full} nhóm đủ${rem?` và ${rem} chữ lẻ (${pt.slice(0,rem).join(", ")})`:""}.`,`Số chữ ${ch}: ${full} × ${per}${rem?` + ${extra}`:""} = ${ans}.`]}},"Chia thành các nhóm lặp lại, đếm trong một nhóm rồi nhân, nhớ đếm phần lẻ còn lại.");
++def("w_give","W","Cho, chuyển để bằng nhau hoặc hơn kém","Giving to make equal",(r,lv)=>{
++ const A=r.pick(NAMES),B=r.pick(NAMES.filter(x=>x!=A)),it=r.pick([["cards","tấm thẻ"],["stamps","con tem"],["marbles","viên bi"],["stickers","nhãn dán"]]);
++ if(lv==1){const b=r.int(8,40),d=r.int(2,15)*2,a=b+d;return{en:`${A} has ${a} ${it[0]} and ${B} has ${b}. How many ${it[0]} must ${A} give ${B} so they have the same number?`,vi:`${A} có ${a} ${it[1]}, ${B} có ${b} ${it[1]}. ${A} phải cho ${B} bao nhiêu ${it[1]} để hai bạn có số ${it[1]} bằng nhau?`,ans:d/2,dis:[d,d/2+1,d/2-1,d+2,d/2+2].filter(x=>x>0),sol:[`${A} hơn ${B}: ${a} − ${b} = ${d}.`,`Cho đi một nửa phần hơn: ${d} : 2 = ${d/2} (cho ${d/2} thì ${A} bớt ${d/2}, ${B} thêm ${d/2}).`,`Kiểm tra: ${a} − ${d/2} = ${a-d/2}, ${b} + ${d/2} = ${b+d/2}.`]}}
++ if(lv==2){const big=r.ch(.5),d=r.int(5,20)*2,k=r.int(5,30),b=r.int(40,120);const a=b+d+2*k;return{en:`${A} has ${a} ${it[0]} and ${B} has ${b}. How many ${it[0]} must ${A} give ${B} so they have the same number?`,vi:`${A} có ${a} ${it[1]}, ${B} có ${b} ${it[1]}. ${A} phải cho ${B} bao nhiêu ${it[1]} để hai bạn có số ${it[1]} bằng nhau?`,ans:(a-b)/2,dis:[a-b,(a-b)/2+2,(a-b)/2-2,(a-b)/2+10],sol:[`Phần hơn: ${a} − ${b} = ${a-b}.`,`Cho một nửa phần hơn: ${a-b} : 2 = ${(a-b)/2}.`]}}
++ const d=r.int(5,20),e=r.int(1,5),ok=(d+e)%2==0?0:1,D=d+ok,ans=(D+e)/2;return{en:`The first box has ${D} more beads than the second. How many beads must be moved from the first to the second so the second has ${e} more?`,vi:`Hộp thứ nhất hơn hộp thứ hai ${D} hạt. Phải chuyển bao nhiêu hạt từ hộp thứ nhất sang hộp thứ hai để hộp thứ hai hơn hộp thứ nhất ${e} hạt?`,ans,dis:[D/2|0,D+e,D-e,ans+1,ans-1].filter(x=>x>0),sol:[`Mỗi hạt chuyển đi làm khoảng cách giữa hai hộp thay đổi 2 (hộp 1 bớt 1, hộp 2 thêm 1).`,`Lúc đầu hộp 1 hơn ${D}; lúc sau hộp 2 hơn ${e}: khoảng cách phải thay đổi ${D} + ${e} = ${D+e}.`,`Số hạt chuyển: ${D+e} : 2 = ${ans}.`]}},"Cho để bằng nhau: cho một nửa phần hơn. Mỗi lần cho 1, khoảng cách hai bạn giảm 2.");
++def("w_remove","W","Bớt đi để các nhóm bằng nhau","Removing to make groups equal",(r,lv)=>{
++ const n=lv==1?3:4,g=Array.from({length:n},()=>r.int(lv==1?3:2,lv==1?12:11));const m=Math.min(...g),ans=g.reduce((s,x)=>s+x,0)-m*n;if(!ans)return G.w_remove.f(r,lv);
++ if(lv==3){const L=["I","T","M","C"];return{en:`In a box, there are balls with letters ${L.join(", ")}: ${g.map((x,i)=>x+" ball"+(x>1?"s":"")+" with "+L[i]).join("; ")}. At least how many balls must be removed so that the numbers of balls with letters ${L.join(", ")} are equal?`,vi:`Trong hộp có các quả bóng ghi chữ ${L.join(", ")}: ${g.map((x,i)=>x+" quả chữ "+L[i]).join("; ")}. Phải lấy ra ít nhất bao nhiêu quả để số bóng mỗi chữ bằng nhau?`,ans,dis:[ans+1,ans-1,ans+n,g.reduce((s,x)=>s+x,0)-Math.max(...g),ans+2].filter(x=>x>0),sol:[`Không được thêm, chỉ được bớt: mỗi loại còn lại bằng loại ít nhất là ${m} quả.`,...g.map((x,i)=>`Chữ ${L[i]}: bớt ${x} − ${m} = ${x-m}.`),`Tổng: ${g.map(x=>x-m).join(" + ")} = ${ans}.`]}}
++ return{en:`${n==3?"Three":"Four"} groups have ${g.join(", ")} counters. Counters may be removed but not added. What is the fewest removals needed to leave equal groups?`,vi:`${n} nhóm có ${g.join(", ")} viên. Chỉ được bớt, không được thêm. Ít nhất phải bớt bao nhiêu viên để các nhóm bằng nhau?`,ans,dis:[ans+1,ans-1,ans+n,Math.max(...g)-m,ans+2].filter(x=>x>0),sol:[`Chỉ được bớt nên mỗi nhóm còn bằng nhóm ít nhất: ${m}.`,`Bớt: ${g.map(x=>`${x} − ${m} = ${x-m}`).join("; ")}.`,`Tổng số bớt: ${g.map(x=>x-m).join(" + ")} = ${ans}.`]}},"Chỉ được bớt thì mọi nhóm về bằng nhóm ít nhất.");
++def("w_picto","W","Đọc biểu đồ tranh","Reading a pictogram",(r,lv)=>{
++ const k=lv==1?2:r.pick([2,3,5]),D=["Mon","Tue","Wed","Thu"],DV=["thứ Hai","thứ Ba","thứ Tư","thứ Năm"],c=D.map(()=>r.int(2,6));const it=r.pick([["stickers","nhãn dán"],["books","quyển sách"],["shells","vỏ sò"]]);
++ const i=r.int(0,3),j=r.pick([0,1,2,3].filter(x=>x!=i)),q=lv==3?"diff":"sum",cap=x=>x[0].toUpperCase()+x.slice(1);const ans=q=="sum"?(c[i]+c[j])*k:Math.abs(c[i]-c[j])*k;if(q=="diff"&&!ans)return G.w_picto.f(r,lv);
++ return{figd:{k:"picto",rows:D.map((d,x)=>[d,c[x]])},en:`Use the pictogram. One dot stands for ${k} ${it[0]}. ${q=="sum"?`How many ${it[0]} were collected on ${D[i]} and ${D[j]} altogether?`:`How many more ${it[0]} were collected on ${c[i]>c[j]?D[i]:D[j]} than on ${c[i]>c[j]?D[j]:D[i]}?`}`,vi:`Dùng biểu đồ tranh. Mỗi chấm thay cho ${k} ${it[1]}. ${q=="sum"?`${cap(DV[i])} và ${DV[j]} thu được tất cả bao nhiêu ${it[1]}?`:`${cap(c[i]>c[j]?DV[i]:DV[j])} thu được nhiều hơn ${c[i]>c[j]?DV[j]:DV[i]} bao nhiêu ${it[1]}?`}`,ans,dis:[q=="sum"?c[i]+c[j]:Math.abs(c[i]-c[j]),ans+k,ans-k,ans+1].filter(x=>x>0),sol:[`${cap(DV[i])}: ${c[i]} chấm; ${DV[j]}: ${c[j]} chấm.`,q=="sum"?`Cộng: ${c[i]} + ${c[j]} = ${c[i]+c[j]} chấm.`:`Hơn: ${Math.max(c[i],c[j])} − ${Math.min(c[i],c[j])} = ${Math.abs(c[i]-c[j])} chấm.`,`Mỗi chấm là ${k}: ${q=="sum"?c[i]+c[j]:Math.abs(c[i]-c[j])} × ${k} = ${ans}. (Bẫy: quên nhân ${k}.)`]}},"Đếm chấm trước, rồi nhân với số mà mỗi chấm thay cho.");
++def("w_cal2","W","Ngày trong tuần khi sang tháng mới","Days of the week across months",(r,lv)=>{
++ const M=[["January","tháng 1",31],["March","tháng 3",31],["April","tháng 4",30],["October","tháng 10",31],["November","tháng 11",30]],m=r.pick(M),nx={January:["February","tháng 2"],March:["April","tháng 4"],April:["May","tháng 5"],October:["November","tháng 11"],November:["December","tháng 12"]}[m[0]];
++ const d=r.int(lv==1?24:20,m[2]),gap=lv==1?r.int(7,10):lv==2?r.int(8,16):r.int(15,25),d2=d+gap-m[2];if(d2<1||d2>28||gap%7==0)return G.w_cal2.f(r,lv);const t=r.int(0,6),ans=(t+gap)%7;
++ return{nonum:true,en:`${m[0]} ${ORD(d)} is a ${DAYS[t]}. What day of the week is ${nx[0]} ${ORD(d2)}?`,vi:`Ngày ${d} ${m[1]} là ${THU[t]}. Ngày ${d2} ${nx[1]} là thứ mấy?`,ans:DAYS[ans],dis:DAYS.filter((_,i)=>i!=ans),sol:[`${m[1][0].toUpperCase()+m[1].slice(1)} có ${m[2]} ngày. Từ ngày ${d} ${m[1]} đến ngày ${m[2]}: ${m[2]-d} ngày; thêm ${d2} ngày của ${nx[1]}: tổng ${gap} ngày.`,`${gap} ngày = ${Math.floor(gap/7)} tuần và ${gap%7} ngày.`,`${THU[t]} thêm ${gap%7} ngày → ${THU[ans]} (${DAYS[ans]}).`]}},"Nhớ số ngày của tháng (tháng 1, 3, 10 có 31 ngày; tháng 4, 11 có 30 ngày). Bỏ tuần trọn, đếm ngày lẻ.");
++def("w_catch","W","Mỗi tuần thêm, khi nào bằng nhau","When will they be equal?",(r,lv)=>{
++ const pb=1,pg=lv==1?2:r.pick([2,3]),w=r.int(2,lv==3?8:5),g=r.int(5,15),b=g+(pg-pb)*w;const B=b+w*pb,ans=2*B;
++ return{en:`There are ${b} boys and ${g} girls in the club. Each week, ${pb} new boy and ${pg} new girls join the club. When the number of boys equals the number of girls, how many children will be in the club?`,vi:`Câu lạc bộ có ${b} bạn trai và ${g} bạn gái. Mỗi tuần có thêm ${pb} bạn trai và ${pg} bạn gái. Khi số bạn trai bằng số bạn gái thì câu lạc bộ có tất cả bao nhiêu bạn?`,ans,dis:[B,b+g,ans+2,ans-2,ans+pg+pb],sol:[`Lúc đầu bạn trai hơn bạn gái: ${b} − ${g} = ${b-g}.`,`Mỗi tuần bạn gái thêm nhiều hơn bạn trai ${pg-pb}, khoảng cách giảm ${pg-pb}: sau ${b-g} : ${pg-pb} = ${w} tuần thì bằng nhau.`,`Khi đó bạn trai: ${b} + ${w} = ${B}, bạn gái cũng ${B}. Tất cả: ${B} + ${B} = ${ans}.`]}},"Tìm khoảng cách lúc đầu, mỗi tuần khoảng cách giảm bao nhiêu, rồi tính số tuần.");
++def("w_trips","W","Chở người, số chuyến ít nhất","Least number of trips",(r,lv)=>{
++ const s=r.int(lv==1?5:8,lv==1?10:20),N=r.int(s*2+3,s*4+5),f=lv==1?0:r.int(1,3);const rest=N-f,ans=(f?1:0)+Math.ceil(rest/s);
++ return{en:lv==1?`A boat has ${s} seats. There are ${N} children waiting. What is the least number of trips needed to carry all the children?`:`A boat has ${s} seats. There are ${N} children waiting. Exactly ${f} ${f>1?"children take":"child takes"} the first trip. What is the least total number of trips needed to carry all the children?`,vi:lv==1?`Thuyền có ${s} chỗ. Có ${N} bạn đang chờ. Ít nhất phải chở bao nhiêu chuyến để chở hết các bạn?`:`Thuyền có ${s} chỗ. Có ${N} bạn đang chờ. Chuyến đầu chỉ chở đúng ${f} bạn. Ít nhất cần tất cả bao nhiêu chuyến?`,ans,dis:[ans-1,ans+1,Math.floor(N/s),Math.ceil(N/s)+(f?0:1)].filter(x=>x>0&&x!=ans),sol:[...(f?[`Chuyến đầu chở ${f} bạn, còn ${N} − ${f} = ${rest} bạn.`]:[]),`${rest} bạn, mỗi chuyến tối đa ${s}: ${rest} = ${s} × ${Math.floor(rest/s)}${rest%s?` + ${rest%s}`:""}.`,`${rest%s?`Còn ${rest%s} bạn vẫn cần thêm 1 chuyến: `:""}${Math.ceil(rest/s)} chuyến${f?` + 1 chuyến đầu = ${ans}`:""}.`]}},"Còn dư vài người vẫn phải thêm một chuyến nữa.");
++def("w_ratio","W","Tổng và gấp mấy lần","Sum and times as many",(r,lv)=>{
++ const k=lv==1?2:r.pick([2,3,4]),y=r.int(3,lv==3?12:9),add=lv==3?r.int(1,5):0,x=k*y-add,S=x+y;if(x<1)return G.w_ratio.f(r,lv);
++ if(!add)return{en:`Two jars together contain ${S} buttons. The first jar has ${k==2?"twice":k+" times"} as many as the second jar. How many buttons are in the first jar?`,vi:`Hai lọ có tất cả ${S} cúc áo. Lọ thứ nhất có số cúc gấp ${k} lần lọ thứ hai. Lọ thứ nhất có bao nhiêu cúc?`,ans:x,dis:[y,S-y-1,x+k,x-k,S/2|0],sol:[`Lọ hai là 1 phần, lọ một là ${k} phần: tất cả ${k+1} phần.`,`1 phần: ${S} : ${k+1} = ${y}.`,`Lọ thứ nhất: ${y} × ${k} = ${x}.`]};
++ return{en:`Two jars together contain ${S} buttons. Adding ${add} buttons to the first jar makes it have ${k==2?"twice":k==3?"three times":k+" times"} as many as the second jar. How many buttons were originally in the first jar?`,vi:`Hai lọ có tất cả ${S} cúc áo. Thêm ${add} cúc vào lọ thứ nhất thì lọ thứ nhất gấp ${k} lần lọ thứ hai. Lúc đầu lọ thứ nhất có bao nhiêu cúc?`,ans:x,dis:[x+add,y,k*y,x-add,x+1].filter(v=>v>0),sol:[`Thêm ${add} cúc: tổng mới ${S} + ${add} = ${S+add}.`,`Lọ hai 1 phần, lọ một ${k} phần: ${S+add} : ${k+1} = ${y} (lọ hai).`,`Lọ một sau khi thêm: ${S+add} − ${y} = ${k*y}; lúc đầu: ${k*y} − ${add} = ${x}.`]}},"Vẽ sơ đồ đoạn thẳng: số bé 1 phần, số lớn gấp mấy lần thì mấy phần.");
++def("w_score","W","Tính điểm bài thi có trừ điểm","Exam score with penalties",(r,lv)=>{
++ const n=10,p=lv==1?4:5,m=lv==1?0:1,c=r.int(5,9),w=r.int(0,n-c),b=n-c-w,ans=c*p-w*m;
++ return{en:`An exam has ${n} questions. Each correct answer gets ${p} points, each blank gets 0 points${m?`, and ${m} point is deducted for each incorrect answer`:", and each incorrect answer gets 0 points"}. A student has ${c} correct, ${w} incorrect and ${b} blank answers. What is the student's score?`,vi:`Bài thi có ${n} câu. Mỗi câu đúng được ${p} điểm, để trống 0 điểm${m?`, mỗi câu sai bị trừ ${m} điểm`:", câu sai 0 điểm"}. Một bạn đúng ${c} câu, sai ${w} câu, để trống ${b} câu. Bạn đó được bao nhiêu điểm?`,ans,dis:[c*p,c*p+w*m,ans+p,ans-1,ans+1].filter(x=>x>=0&&x!=ans),sol:[`Câu đúng: ${c} × ${p} = ${c*p} điểm.`,m?`Câu sai: trừ ${w} × ${m} = ${w*m} điểm.`:`Câu sai và câu trống: 0 điểm.`,m?`Tổng: ${c*p} − ${w*m} = ${ans}.`:`Tổng: ${ans} điểm.`]}},"Cộng điểm câu đúng, trừ điểm câu sai; câu để trống không được cũng không mất.");
++def("g_area","G","Diện tích đếm ô vuông có đơn vị","Area by counting squares",(r,lv)=>{
++ const C=lv==1?2:3,R=2,k=lv==1?2:r.pick([2,3,4,5]),cells=[];for(let i=0;i<R*C;i++)cells.push(r.ch(.55)?1:0);let s=cells.reduce((a,b)=>a+b,0);if(s<2||s==R*C)return G.g_area.f(r,lv);
++ const un=lv==3;const ans=un?(R*C-s)*k:s*k;
++ return{figd:{k:"area",R,C,cells},en:`Each small square represents ${k} square units. What is the ${un?"unshaded":"shaded"} area in square units?`,vi:`Mỗi ô vuông nhỏ có diện tích ${k} đơn vị vuông. Phần ${un?"không tô màu":"tô màu"} có diện tích bao nhiêu đơn vị vuông?`,ans,dis:[un?R*C-s:s,s*k+k,ans-k,R*C*k,un?s*k:(R*C-s)*k].filter(x=>x>0&&x!=ans),sol:[`Đếm ô ${un?"không tô":"tô màu"}: ${un?R*C-s:s} ô.`,`Mỗi ô là ${k} đơn vị vuông: ${un?R*C-s:s} × ${k} = ${ans}. (Bẫy: chỉ đếm ô mà quên nhân ${k}.)`]}},"Đếm ô rồi nhân với diện tích của một ô.");
++def("g_rope","G","Đo độ dài sợi dây có nút thắt","Ropes with knots",(r,lv)=>{
++ const kn=[0,1,2].map(()=>r.int(0,lv==1?2:3));if(new Set(kn).size<3)return G.g_rope.f(r,lv);const L=["T","M","C"],ord=[0,1,2].sort((a,b)=>kn[a]-kn[b]);
++ const ans=ord.map(i=>L[i]).join(", "),all=[];const P=(a)=>{if(a.length==3){all.push(a.map(i=>L[i]).join(", "));return}for(let i=0;i<3;i++)if(!a.includes(i))P([...a,i])};P([]);
++ return{nonum:true,figd:{k:"ropes",kn},en:`The three ropes look the same length on the ruler, but some ropes have knots. Their real lengths are T, M and C, respectively. Which is the correct order of their real lengths from the shortest to the longest?`,vi:`Ba sợi dây trông dài bằng nhau trên thước, nhưng có sợi có nút thắt. Độ dài thật lần lượt là T, M, C. Xếp độ dài thật từ ngắn nhất đến dài nhất.`,ans,dis:all.filter(x=>x!=ans),sol:[`Nút thắt “ăn” bớt dây: sợi càng nhiều nút thì dây thật càng dài.`,`Số nút: T có ${kn[0]}, M có ${kn[1]}, C có ${kn[2]}.`,`Ít nút → ngắn nhất: ${ans}.`]}},"Ba dây dài bằng nhau trên thước: dây nào nhiều nút thắt hơn thì thật ra dài hơn.");
++def("g_lshape","G","Chu vi hình chữ L","Perimeter of an L shape",(r,lv)=>{
++ const w=r.int(3,lv==1?5:8),h=r.int(3,lv==1?5:8),ans=2*(w+h);
++ return{figd:{k:"lshape",w,h},en:`An ant crawls along the edges of the shape from A all the way around and back to A. The bottom edge CB is ${w} cm and the left edge AC is ${h} cm. All corners are right angles. How far does it crawl?`,vi:`Con kiến bò dọc các cạnh của hình chữ L một vòng từ A rồi về A. Cạnh đáy CB dài ${w} cm, cạnh trái AC dài ${h} cm, mọi góc đều vuông. Con kiến bò bao nhiêu xăng-ti-mét?`,ans,u:"cm",dis:[w+h,ans+2,ans-2,w*h,ans+w],sol:[`Các cạnh nằm ngang phía trên cộng lại bằng cạnh đáy CB = ${w} cm.`,`Các cạnh đứng bên phải cộng lại bằng cạnh trái AC = ${h} cm.`,`Chu vi = ${w} + ${w} + ${h} + ${h} = ${ans} cm (như hình chữ nhật ${w} × ${h}).`]}},"Hình chữ L có các góc vuông: “đẩy” các cạnh ra ngoài thành hình chữ nhật, chu vi không đổi.");
++def("g_paths","G","Đếm đường đi trên lưới ô vuông","Counting paths on a grid",(r,lv)=>{
++ const C=lv==1?2:lv==2?3:r.pick([3,4]),R=lv==1?1:2,f=n=>n<2?1:n*f(n-1),ans=f(R+C)/(f(R)*f(C));
++ return{figd:{k:"pgrid",R,C},en:`Start at the upper-left corner of the grid and finish at the lower-right corner. Move only right or down along grid lines. How many different paths are possible?`,vi:`Đi từ góc trên bên trái đến góc dưới bên phải của lưới, chỉ đi sang phải hoặc xuống dưới theo đường kẻ. Có bao nhiêu đường đi khác nhau?`,ans,dis:[ans-1,ans+1,ans+2,R*C,ans-2].filter(x=>x>0&&x!=ans),sol:[`Ghi số đường đi đến từng điểm: các điểm ở hàng trên cùng và cột trái đều có 1 đường.`,`Mỗi điểm khác = số ở bên trái + số ở phía trên.`,`Điền dần đến góc dưới bên phải được ${ans}.`]}},"Ghi số đường đến từng điểm: bằng tổng của điểm bên trái và điểm phía trên.");
++def("l_fit","L","Chọn theo điều kiện (loại trừ)","Fitting the clues",(r,lv)=>{
++ const S=[["stars","hình ngôi sao"],["hearts","hình trái tim"],["moons","hình mặt trăng"],["circles","hình tròn"],["squares","hình vuông"]];const sh=r.shuffle(S),no=sh.slice(0,2),ok=sh.slice(2,4);
++ const box=p=>`${p[0][0][0].toUpperCase()+p[0][0].slice(1)} and ${p[1][0]}`,ans=box(ok),dis=[[no[0],ok[0]],[no[0],no[1]],[no[1],ok[1]],[no[1],ok[0]]].map(box);
++ return{nonum:true,en:`${r.pick(NAMES)} wants a box with no pictures of ${no[0][0]} and no pictures of ${no[1][0]}. Which box fits both clues?`,vi:`Bạn nhỏ muốn chọn hộp không có ${no[0][1]} và không có ${no[1][1]}. Hộp nào đúng cả hai điều kiện?`,ans,dis,sol:[`Loại các hộp có ${no[0][1]} và các hộp có ${no[1][1]}.`,`Chỉ còn hộp ${ok[0][1]} và ${ok[1][1]}: ${ans}.`]}},"Đọc từng điều kiện, gạch bỏ các đáp án sai, đáp án còn lại là đúng.");
++def("l_count2","L","Lập số có điều kiện","Making numbers with a condition",(r,lv)=>{
++ const ds=r.shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,4).sort((a,b)=>a-b),cnd=lv==1?"gt":r.pick(["gt","lt","even"]);const L=[];
++ for(const a of ds)for(const b of ds){if(!a||a==b)continue;if(cnd=="gt"&&!(a>b))continue;if(cnd=="lt"&&!(a<b))continue;if(cnd=="even"&&b%2)continue;L.push(a*10+b)}const ans=L.length;if(!ans)return G.l_count2.f(r,lv);
++ const ce={gt:"with a tens digit greater than the ones digit",lt:"with a tens digit less than the ones digit",even:"that are even"}[cnd],cv={gt:"có chữ số hàng chục lớn hơn chữ số hàng đơn vị",lt:"có chữ số hàng chục bé hơn chữ số hàng đơn vị",even:"là số chẵn"}[cnd];
++ return{en:`How many two-digit numbers ${ce} can be made using ${ds.join(", ")}? Use each digit at most once in a number.`,vi:`Dùng các chữ số ${ds.join(", ")} (mỗi chữ số dùng nhiều nhất một lần trong một số), lập được bao nhiêu số có hai chữ số ${cv}?`,ans,dis:[ans+1,ans-1,ans+2,ds.length*(ds.length-1)-(ds.includes(0)?ds.length-1:0)].filter(x=>x>0&&x!=ans),sol:[`Liệt kê theo chữ số hàng chục: ${L.join(", ")}.`,`Có ${ans} số.${ds.includes(0)?" (0 không đứng đầu.)":""}`]}},"Liệt kê có thứ tự theo chữ số hàng chục, gạch số không thỏa điều kiện.");
++def("l_tiles","L","Ghép cặp có tổng bằng nhau","Pairs with equal totals",(r,lv)=>{
++ for(let t=0;t<50;t++){const v=r.shuffle([2,3,4,5,6,7,8,9,10,11,12,13,14,15]).slice(0,5).sort((a,b)=>a-b),L="ABCDE";const sol=[];
++  for(let x=0;x<5;x++){const rest=v.filter((_,i)=>i!=x);const pr=[[0,1,2,3],[0,2,1,3],[0,3,1,2]].find(p=>rest[p[0]]+rest[p[1]]==rest[p[2]]+rest[p[3]]);if(pr)sol.push([x,pr,rest])}
++  if(sol.length!=1)continue;const [x,pr,rest]=sol[0],ans="Tile "+L[x];
++  return{nonum:true,en:`Four of the five tiles can be split into two pairs with equal totals. Which tile is left over? The tile values are ${v.map((n,i)=>L[i]+" = "+n).join(", ")}.`,vi:`Bốn trong năm tấm thẻ chia được thành hai cặp có tổng bằng nhau. Tấm thẻ nào còn thừa? Các thẻ: ${v.map((n,i)=>L[i]+" = "+n).join(", ")}.`,ans,dis:[...L].filter((_,i)=>i!=x).map(c=>"Tile "+c),sol:[`Thử bỏ từng thẻ. Bỏ thẻ ${L[x]} (= ${v[x]}): còn ${rest.join(", ")}.`,`${rest[pr[0]]} + ${rest[pr[1]]} = ${rest[pr[2]]} + ${rest[pr[3]]} = ${rest[pr[0]]+rest[pr[1]]}.`,`Thẻ thừa là ${L[x]}.`]}}
++ return G.l_fit.f(r,lv)},"Thử bỏ từng thẻ, xem bốn thẻ còn lại có ghép được hai cặp bằng nhau không.");
++def("l_seats","L","Xếp chỗ ngồi cạnh nhau","Seating side by side",(r,lv)=>{
++ const n=lv==1?r.int(3,5):r.int(5,8),e=lv==3?1:0,free=n-e,pairs=free-1,ans=pairs*2,A=r.pick(NAMES),B=r.pick(NAMES.filter(x=>x!=A));
++ return{en:`There are ${n} seats in a row. Two children, ${A} and ${B}, sit side by side.${e?" The first seat must stay empty.":""} In how many ways can they choose and take their seats?`,vi:`Có ${n} ghế xếp thành một hàng. Hai bạn ${A} và ${B} ngồi cạnh nhau.${e?" Ghế đầu tiên phải để trống.":""} Có bao nhiêu cách chọn chỗ và ngồi?`,ans,dis:[pairs,ans+2,ans-2,n*2,ans+1].filter(x=>x>0&&x!=ans),sol:[`${e?`Bỏ ghế đầu, còn ${free} ghế liền nhau. `:""}Số cặp ghế cạnh nhau: ${free} − 1 = ${pairs}.`,`Mỗi cặp ghế, hai bạn đổi chỗ được 2 cách (${A} trái hoặc ${B} trái).`,`${pairs} × 2 = ${ans} cách.`]}},"Đếm số cặp ghế liền nhau, rồi nhân 2 vì hai bạn đổi chỗ cho nhau được.");
++def("l_sure","L","Bốc ít nhất để chắc chắn","Picking to be sure",(r,lv)=>{
++ const c=[["blue","xanh"],["red","đỏ"],["yellow","vàng"]],n=c.map(()=>r.int(4,9)),t=r.int(0,2),k=lv==1?1:2,others=n.reduce((a,b)=>a+b,0)-n[t],ans=others+k;
++ return{en:`A bag contains ${n[0]} blue, ${n[1]} red and ${n[2]} yellow beads. What is the least number to take without looking to be sure of at least ${k} ${c[t][0]} bead${k>1?"s":""}?`,vi:`Túi có ${n[0]} hạt xanh, ${n[1]} hạt đỏ, ${n[2]} hạt vàng. Không nhìn, phải lấy ít nhất bao nhiêu hạt để chắc chắn có ít nhất ${k} hạt ${c[t][1]}?`,ans,dis:[k,others,ans+1,ans-1,n[t]+k].filter(x=>x>0&&x!=ans),sol:[`Trường hợp xui nhất: lấy hết các hạt màu khác trước: ${others} hạt.`,`Sau đó lấy thêm ${k} hạt thì chắc chắn có ${k} hạt ${c[t][1]}.`,`${others} + ${k} = ${ans}.`]}},"Nghĩ đến trường hợp xui nhất: các hạt khác màu ra hết trước.");
++def("l_league","L","Giải đấu vòng tròn – số trận thắng","Round-robin wins",(r,lv)=>{
++ const T=lv==1?4:lv==2?r.int(5,6):8,pos=r.int(2,T-1),C=["Turkey","Brazil","Japan","Peru","Chile","Spain","Italy","Kenya"].slice(0,T),ans=pos-1;
++ return{en:`${T} teams are in a contest. Each team plays every other team exactly once, and there are no draws. The numbers of wins are all different. In increasing order of wins the teams are ${C.join(", ")}. How many games did ${C[pos-1]} win?`,vi:`${T} đội thi đấu, mỗi đội gặp mỗi đội khác đúng một lần, không có hoà. Số trận thắng của các đội đều khác nhau. Xếp theo số trận thắng tăng dần: ${C.join(", ")}. Đội ${C[pos-1]} thắng mấy trận?`,ans,dis:[pos,ans+2,T-pos,ans-1].filter(x=>x>=0&&x!=ans),sol:[`Mỗi đội đá ${T-1} trận, nên số trận thắng chỉ có thể là 0, 1, …, ${T-1}: đúng ${T} số khác nhau cho ${T} đội.`,`Xếp tăng dần: đội 1 thắng 0, đội 2 thắng 1, … đội thứ ${pos} thắng ${ans}.`]}},"Mỗi đội đá với tất cả đội khác: số trận thắng chỉ từ 0 đến (số đội − 1).");
++def("l_race","L","Số cách xếp thứ tự","Number of orders",(r,lv)=>{
++ const n=lv==1?3:lv==2?r.pick([3,4]):4,P=["Ann","Beth","Carol","Dan"].slice(0,n),ans=n==3?6:24;
++ return{en:`${P.slice(0,-1).join(", ")} and ${P[n-1]} are having a race. If there are no ties, in how many different orders can they finish?`,vi:`${P.slice(0,-1).join(", ")} và ${P[n-1]} chạy thi. Không ai về cùng lúc, có bao nhiêu thứ tự về đích khác nhau?`,ans,dis:n==3?[3,9,5,8]:[12,16,20,10],sol:[`Người về nhất: ${n} cách; về nhì: ${n-1} cách; ${n==3?"về ba: 1 cách":"về ba: 2 cách; về bét: 1 cách"}.`,`${n==3?"3 × 2 × 1":"4 × 3 × 2 × 1"} = ${ans}.`]}},"Chọn lần lượt người về nhất, nhì, ba… rồi nhân số cách.");
++def("l_coins","L","Đếm số cách lấy đủ tiền","Ways to make an amount",(r,lv)=>{
++ const H=lv==1?[[20,2],[10,4]]:[[50,1],[20,r.int(2,4)],[10,r.int(4,8)]],X=lv==1?r.pick([30,40]):r.pick([60,70,80]);
++ const W=[];const go=(i,left,pick)=>{if(left==0){W.push(pick.slice());return}if(i>=H.length)return;for(let c=0;c<=H[i][1]&&c*H[i][0]<=left;c++){pick.push(c);go(i+1,left-c*H[i][0],pick);pick.pop()}};go(0,X,[]);const ans=W.length;if(ans<2)return G.l_coins.f(r,lv);
++ const show=H.map(h=>`${h[1]} coupon${h[1]>1?"s":""} of ${h[0]} dollars`).join(", ");
++ return{en:`Galoi has ${show}. He wants to take out exactly ${X} dollars. How many different ways are there?`,vi:`Galoi có ${H.map(h=>`${h[1]} phiếu ${h[0]} đô`).join(", ")}. Bạn muốn lấy ra đúng ${X} đô. Có bao nhiêu cách khác nhau?`,ans,dis:[ans+1,ans-1,ans+2,X/10].filter(x=>x>0&&x!=ans),sol:[`Liệt kê từng cách (đếm số tờ mỗi loại):`,...W.map(w=>w.map((c,i)=>c?`${c} × ${H[i][0]}`:"").filter(Boolean).join(" + ")+` = ${X}`),`Có ${ans} cách.`]}},"Liệt kê từ tờ tiền lớn nhất xuống, nhớ kiểm tra có đủ số tờ không.");
++
++
+ /* ===================== Dựng câu hỏi ===================== */
+ function make(gid,lv,seed,mode){
+@@ -785,5 +914,5 @@ window.ITMC_GEN={G,make,RNG,ORD,def,NAMES,DAYS,THU,digits,tm,near,perms3};   /*
+ /* Bài giảng 7 chủ đề, từ vựng tiếng Anh, lộ trình 14 ngày tới vòng Quốc gia ITMC (CN 20/12/2026). */
+ window.ITMC_TOPICS=[
+-{id:"N",c:"c1",vi:"Số và cấu tạo số",en:"Number sense & place value",gens:["n_place","n_value","n_order","n_form","n_digitsum","n_cmpdigit","n_oddeven"],
++{id:"N",c:"c1",vi:"Số và cấu tạo số",en:"Number sense & place value",gens:["n_place","n_value","n_order","n_form","n_digitsum","n_cmpdigit","n_oddeven","n_tensones","n_between","n_digitcount","n_special","n_plus8"],
+  core:"Số có ba chữ số gồm <b>hàng trăm – hàng chục – hàng đơn vị</b>: 462 = 4 trăm + 6 chục + 2 đơn vị = 400 + 60 + 2. Cùng một chữ số nhưng đứng ở hàng khác thì giá trị khác: chữ số 7 trong 573 có giá trị 70, trong 735 có giá trị 700. Đề ITMC thích đố số theo điều kiện: tổng các chữ số, chữ số này gấp đôi chữ số kia, số chẵn/lẻ, lập số từ thẻ số.",
+  tips:["Kẻ 3 ô <b>trăm | chục | đơn vị</b> ra nháp rồi điền dần từng điều kiện.","10 chục = 1 trăm: 6 trăm + 14 chục = 6 trăm + 1 trăm + 4 chục = 740.","Lập số lớn nhất: chữ số lớn đứng trước. Bé nhất: chữ số bé đứng trước, nhưng <b>0 không đứng đầu</b>.","So sánh hai số: cùng hàng trăm thì so hàng chục, cùng hàng chục thì so hàng đơn vị.","Số chẵn tận cùng 0, 2, 4, 6, 8; số lẻ tận cùng 1, 3, 5, 7, 9.","Câu có nhiều điều kiện: thử từng đáp án vào đề, đáp án nào thỏa hết mới chọn."],
+@@ -791,5 +920,5 @@ window.ITMC_TOPICS=[
+  ex:["W1-21","W1-25","D1-30"],
+  words:[["hundreds","trăm"],["tens","chục"],["ones","đơn vị"],["digit","chữ số"],["value","giá trị"],["greatest","lớn nhất"],["smallest","bé nhất"],["increasing order","thứ tự tăng dần"],["even / odd","chẵn / lẻ"],["sum of digits","tổng các chữ số"],["different digits","các chữ số khác nhau"],["reversed","đổi chỗ, đảo ngược"]]},
+-{id:"C",c:"c2",vi:"Tính nhanh và tìm số",en:"Mental math & missing numbers",gens:["c_comp","c_pair","c_missing","c_sumchange","c_diffchange","c_backward","c_sumdiff","c_shapes"],
++{id:"C",c:"c2",vi:"Tính nhanh và tìm số",en:"Mental math & missing numbers",gens:["c_comp","c_pair","c_missing","c_sumchange","c_diffchange","c_backward","c_sumdiff","c_shapes","c_chain","c_consec","c_cards","c_magic"],
+  core:"Phần lớn câu 1–12 của đề là tính nhanh. Có 4 “vũ khí”: <b>làm tròn</b> (99 + 36 = 100 + 36 − 1), <b>ghép cặp</b> (18 + 42 + 25 + 15 = 60 + 40), <b>tìm số trong ô trống</b> bằng phép tính ngược, và <b>quy luật tổng – hiệu thay đổi</b>. Câu khó hơn: tính ngược từ kết quả, tổng – hiệu (□ + △ = 90, □ − △ = 20), mỗi hình là một số.",
+  tips:["Thấy 9, 99, 199 → cộng số tròn rồi bớt lại. Trừ 99 → trừ 100 rồi cộng 1.","Trước khi cộng nhiều số, tìm cặp có tổng tròn chục, tròn trăm.","Số hạng tăng bao nhiêu, tổng tăng bấy nhiêu. Số bị trừ tăng → hiệu tăng; <b>số trừ tăng → hiệu giảm</b>.","Số bị trừ và số trừ cùng tăng (cùng giảm) một số → hiệu không đổi.","Tính ngược: đi từ kết quả về đầu, cộng thành trừ, trừ thành cộng, gấp đôi thành chia đôi.","Số lớn = (tổng + hiệu) chia đôi; số bé = (tổng − hiệu) chia đôi."],
+@@ -797,5 +926,5 @@ window.ITMC_TOPICS=[
+  ex:["W2-21","W2-31","D1-3"],
+  words:[["sum","tổng"],["difference","hiệu"],["addend","số hạng"],["minuend","số bị trừ"],["subtrahend","số trừ"],["increase / decrease","tăng / giảm"],["double","gấp đôi"],["result","kết quả"],["original number","số ban đầu"],["stands for","thay cho, đại diện cho"],["calculate","tính"],["find □","tìm □"]]},
+-{id:"P",c:"c3",vi:"Quy luật",en:"Patterns & sequences",gens:["p_arith","p_mult","p_letters","p_cycle"],
++{id:"P",c:"c3",vi:"Quy luật",en:"Patterns & sequences",gens:["p_arith","p_mult","p_letters","p_cycle","p_sticks","p_cyclecount"],
+  core:"Dãy số, dãy chữ, dãy hình luôn có một quy luật. Cách tìm: viết <b>khoảng cách</b> giữa các số liền nhau ra dưới dãy. Khoảng cách đều → cộng/trừ đều; khoảng cách gấp đôi → dãy kiểu 1, 3, 7, 15; mỗi số bằng tổng hai số trước → 3, 5, 8, 13, 21. Dãy lặp lại (đỏ, xanh, vàng, đỏ…) thì chia nhóm.",
+  tips:["Luôn viết khoảng cách ra nháp.","Chữ cái: viết A–Z và đánh số 1–26 (A = 1, Z = 26).","Phần tử thứ n của dãy lặp: chia n thành các nhóm, xem phần dư.","Số thứ n của dãy cộng đều: số đầu + (n − 1) bước.","Bảng số: thử cộng, trừ, nhân giữa các số trong một hàng, rồi kiểm tra ở hàng khác."],
+@@ -803,5 +932,5 @@ window.ITMC_TOPICS=[
+  ex:["D3-1","D2-11","D4-19"],
+  words:[["sequence","dãy"],["pattern","quy luật"],["next term","số hạng tiếp theo"],["comes next","đứng tiếp theo"],["missing number","số còn thiếu"],["letter","chữ cái"],["figure","hình"],["9th","thứ 9"]]},
+-{id:"W",c:"c4",vi:"Toán lời văn và đại lượng",en:"Word problems & measures",gens:["w_chain","w_updown","w_age","w_dur","w_clock","w_cal","w_units","w_money","w_steps"],
++{id:"W",c:"c4",vi:"Toán lời văn và đại lượng",en:"Word problems & measures",gens:["w_chain","w_updown","w_age","w_dur","w_clock","w_cal","w_units","w_money","w_steps","w_give","w_remove","w_picto","w_cal2","w_catch","w_trips","w_ratio","w_score"],
+  core:"Đề ITMC có nhiều bài toán đời sống: nặng hơn – nhẹ hơn, tuổi, thời gian, lịch, tiền, đổi đơn vị. Đọc chậm, <b>gạch chân con số và từ khóa</b>, vẽ sơ đồ. Thời gian: 1 giờ = 60 phút; “half past two” = 2 giờ 30; a.m. là buổi sáng, p.m. là chiều tối.",
+  tips:["Tính khoảng thời gian: đếm đến giờ tròn trước rồi đếm tiếp.","Lịch: cứ 7 ngày lại về thứ cũ – bỏ tuần trọn, chỉ đếm ngày lẻ.","Tuổi: mỗi năm ai cũng thêm 1 tuổi; hiệu số tuổi không đổi.","1 m = 100 cm, 1 dm = 10 cm, 1 lít = 1000 ml, 1 kg = 1000 g.","“each” = mỗi; “in total / altogether” = tất cả; “left” = còn lại."],
+@@ -815,5 +944,5 @@ window.ITMC_TOPICS=[
+  ex:["D1-10","D1-14","D3-25"],
+  words:[["each","mỗi"],["pair","đôi, cặp"],["equally","đều nhau"],["share","chia"],["pack / package","đóng gói / gói"],["trade / exchange","đổi"],["left over","thừa ra"],["product","tích"],["times","lần, nhân"],["consecutive","liền nhau"]]},
+-{id:"G",c:"c6",vi:"Hình học",en:"Geometry",gens:["g_rect","g_square","g_fan","g_rects","g_dir","g_cuts"],
++{id:"G",c:"c6",vi:"Hình học",en:"Geometry",gens:["g_rect","g_square","g_fan","g_rects","g_dir","g_cuts","g_area","g_rope","g_lshape","g_paths"],
+  core:"Gồm chu vi hình chữ nhật, hình vuông, đếm hình tam giác – hình chữ nhật, đếm khối lập phương, hướng (Bắc – Đông – Nam – Tây), cắt hình, gấp hình lập phương. Chu vi là <b>tổng độ dài các cạnh</b>.",
+  tips:["Chu vi hình chữ nhật = dài + rộng + dài + rộng.","Chu vi hình vuông = cạnh × 4; biết chu vi thì cạnh = chu vi : 4.","Đếm hình: đặt tên đỉnh, đếm hình 1 phần, rồi 2 phần ghép, 3 phần ghép…","Đáy chia n đoạn, nối với đỉnh: số tam giác = n + (n − 1) + … + 1.","Theo chiều kim đồng hồ: Bắc → Đông → Nam → Tây.","Cắt bỏ hình vuông ở góc hình chữ nhật: chu vi không đổi."],
+@@ -821,5 +950,5 @@ window.ITMC_TOPICS=[
+  ex:["D1-16","D4-10","D2-30"],
+  words:[["perimeter","chu vi"],["rectangle","hình chữ nhật"],["square","hình vuông"],["triangle","hình tam giác"],["cube","khối lập phương"],["width / length","chiều rộng / chiều dài"],["side","cạnh"],["clockwise","theo chiều kim đồng hồ"],["anti-clockwise","ngược chiều kim đồng hồ"],["right angle","góc vuông"],["north / east / south / west","Bắc / Đông / Nam / Tây"],["cut","cắt"]]},
+-{id:"L",c:"c7",vi:"Logic và tổ hợp",en:"Logic & counting",gens:["l_order","l_row","l_count","l_colors","l_games"],
++{id:"L",c:"c7",vi:"Logic và tổ hợp",en:"Logic & counting",gens:["l_order","l_row","l_count","l_colors","l_games","l_fit","l_count2","l_tiles","l_seats","l_sure","l_league","l_race","l_coins"],
+  core:"Suy luận từ gợi ý (ai cao nhất, ai mặc váy màu gì, ai ngồi ở đâu), vị trí trong hàng, đếm số cách lập số, bắt tay. Bí quyết: <b>vẽ ra</b> – một hàng tên, một bảng người × màu, hay sơ đồ chỗ ngồi.",
+  tips:["Mỗi gợi ý “A hơn B” là một mũi tên; xếp tất cả thành một hàng.","Kẻ bảng, gạch ô “không”, ô nào còn một khả năng thì chốt.","Từ trái + từ phải − 1 = số người cả hàng.","Lập số: chọn từng hàng; có chữ số 0 thì hàng đầu bớt 1 cách.","Bắt tay: 3 + 2 + 1 (4 người), 4 + 3 + 2 + 1 (5 người)…"],
+@@ -1139,4 +1268,12 @@ function figRect(Lb,Wb,ratio){const w=200,h=Math.max(70,Math.min(150,Math.round(
+ function FIG(q){const f=q.figd||q.fig;if(!f)return "";const k=typeof f=="string"?f:f.k;
+  switch(k){
++ /* hình của các dạng mới 15/12/2026 */
++ case "area":{const z=46;let s="";f.cells.forEach((c,i)=>{const x=10+(i%f.C)*z,y=10+Math.floor(i/f.C)*z;s+=`<rect x="${x}" y="${y}" width="${z}" height="${z}" class="ln" style="fill:${c?"#9CA3AF":"#fff"}"/>`});return sv(`0 0 ${f.C*z+20} ${f.R*z+20}`,s,Math.min(240,f.C*z+20))}
++ case "picto":return `<table class="tb" aria-label="Biểu đồ tranh">${f.rows.map(x=>`<tr><td class="hd">${x[0]}</td><td style="text-align:left;letter-spacing:4px;font-size:22px">${"●".repeat(x[1])}</td></tr>`).join("")}</table>`;
++ case "mgrid":return `<table class="tb" aria-label="Bảng 3 × 3">${f.g.map(row=>`<tr>${row.map(v=>`<td${v=="x"?' class="y"':""}>${v}</td>`).join("")}</tr>`).join("")}</table>`;
++ case "houses":{let s="",x0=8;for(let n=1;n<=3;n++){const z=26;for(let k=0;k<n;k++){const x=x0+k*z;s+=`<path d="M${x} 36L${x+z/2} 12L${x+z} 36" class="ln"/>`+L(x,36,x+z,36)+L(x,62,x+z,62)}for(let k=0;k<=n;k++)s+=L(x0+k*z,36,x0+k*z,62);s+=T(x0+n*z/2,78,n==1?"1st":n==2?"2nd":"3rd","sm");x0+=n*z+24}return sv(`0 0 ${x0} 88`,s,340)}
++ case "ropes":{let s="";const N=["T","M","C"];f.kn.forEach((k,i)=>{const y=22+i*34;s+=T(14,y,N[i],"","middle")+L(30,y,270,y);for(let j=0;j<k;j++){const cx=150+(j-(k-1)/2)*34;s+=`<circle cx="${cx}" cy="${y-8}" r="9" class="ln"/>`}});s+=L(30,118,270,118,"thin");for(let j=0;j<=12;j++)s+=L(30+j*20,118,30+j*20,j%2?124:128,"thin");s+=T(30,136,"0","sm")+T(270,136,"12 cm","sm");return sv("0 0 290 144",s,320)}
++ case "lshape":{const W=220,H=160,a=[20,14],c=[20,14+H],b=[20+W,14+H],d=[20+W*.5,14+H*.45],p=`M${a}L${d[0]},${a[1]}L${d[0]},${d[1]}L${b[0]},${d[1]}L${b}L${c}Z`;return sv(`0 0 ${W+60} ${H+40}`,`<path d="${p}" class="ln fa"/>`+T(10,a[1],"A")+T(10,c[1]+6,"C")+T(b[0]+12,b[1]+6,"B")+T(d[0]+12,d[1]-10,"D"),300)}
++ case "pgrid":{const z=56;let s="";for(let i=0;i<f.R;i++)for(let j=0;j<f.C;j++)s+=`<rect x="${14+j*z}" y="${14+i*z}" width="${z}" height="${z}" class="ln"/>`;s+=`<circle cx="14" cy="14" r="6" class="pt"/><circle cx="${14+f.C*z}" cy="${14+f.R*z}" r="6" class="pt"/>`;return sv(`0 0 ${f.C*z+28} ${f.R*z+28}`,s,Math.min(300,f.C*z+28))}
+  case "rect3":return figRect("","3 cm",2);
+  case "rect10":return figRect("","10 cm",1.5);
+@@ -1237,4 +1374,23 @@ function render(){clearInterval(TICK);TICK=null;
+ 
+ // ---------- Trang chủ ----------
++/* ⚡ LUYỆN THI CẤP TỐC 20 CÂU (bố mẹ chốt 15/12/2026): riêng Anh Phong, từ 16/12 đến hết thứ Bảy 19/12 (bank.js ITMC.fast); lộ trình và mọi phần khác giữ nguyên.
++   12 câu đầu đúng kiểu câu 1–12 đề thật, 8 câu sau là các dạng dễ nếu hiểu đề ở câu 13–24. Thưởng: đúng từ 12/14/16 câu +20/30/50 xu (RW.xf), 2 lần/ngày có xu (RW.xfCap); không có sao. */
++const F20=[["So sánh số chục, đơn vị",["n_tensones","n_order"]],["Tính dãy cộng trừ",["c_chain"]],["Tìm số, số viết bằng chữ",["c_missing","n_tensones"]],["Toán có lời văn",["w_steps"]],["Diện tích, đếm hình",["g_area","g_rects"]],["Đếm số trong khoảng",["n_between","c_chain"]],["Tổng, hiệu thay đổi",["c_sumchange","c_diffchange"]],["Cho để bằng nhau",["w_give"]],["Biểu đồ tranh, đếm số",["w_picto","n_between"]],["Tính thời gian",["w_dur","w_clock"]],["Chu vi, đo dây",["g_rect","g_rope"]],["Ngày tháng, chọn theo điều kiện",["w_cal2","l_fit"]],
++ ["Dãy số, tính nhanh",["p_arith","c_consec"]],["Lập số, bớt cho bằng nhau",["l_count2","w_remove","n_plus8"]],["Tính ngược",["c_backward"]],["Tìm số trên thẻ",["c_cards"]],["Que diêm",["p_sticks"]],["Nhiều hơn, ít hơn",["w_chain"]],["Xếp thứ tự, lập số",["l_order","l_count"]],["Số đặc biệt, dãy lặp",["n_special","p_cyclecount","n_digitcount"]]].map(x=>[x[0],x[1].filter(g=>GG[g])]);
++const FAST=RW&&RW.fast&&(RW.fast.kids||[]).includes(KID)?RW.fast:null;
++const fastOn=()=>!!FAST&&today()>=FAST.from&&today()<=FAST.to;
++const exNm=e=>e.kind=="set"?SI[e.sid].name:e.kind=="f20"?"Luyện thi cấp tốc 20 câu":"Đề tự sinh";
++function genF20(){return F20.map(([,gs],i)=>{const g=gs[Math.floor(Math.random()*gs.length)];return{g,lv:Math.random()<(i<12?.3:.4)?2:1,s:seed(),k:"mc"}})}
++const f20Ok=g=>{const h=S.ty[g]&&S.ty[g].h;return !!h&&h.length>=2&&/\d\d$/.test(h)};   // đúng 2 lần gần nhất
++function f20Weak(n){const gs=[...new Set(F20.flatMap(x=>x[1]))].map(g=>[g,(f20Ok(g)?60:0)+mast(g)+Math.random()*20]).sort((a,b)=>a[1]-b[1]).slice(0,n);return shuf(gs.map(([g])=>({g,lv:mast(g)>=60?2:1,s:seed(),k:"mc"})))}
++function awardF20(c,n){if(!rwOn()||!RW.xf)return null;const x=xuStep(RW.xf,c),left=(RW.xfCap||2)-xuRows("f").length;
++ if(!x)return{msg:`Luyện thi cấp tốc: đúng ${c}/${n} câu. Đúng từ ${RW.xf[RW.xf.length-1][0]} câu là có xu, cố lên nhé!`,bad:1};
++ if(left<=0)return{msg:`Luyện thi cấp tốc: đúng ${c}/${n} câu. Hôm nay con đã nhận đủ ${RW.xfCap||2} lần xu rồi, giỏi lắm!`,bad:1};
++ const g=giveXu("f",x,`luyện thi cấp tốc 20 câu (${c}/${n})`);return{msg:`Luyện thi cấp tốc: đúng ${c}/${n} câu → +${g} 🪙`}}
++function fastH(){if(!fastOn())return "";const on=rwOn(),used=on?xuRows("f").length:0,best=S.ex.filter(e=>e.kind=="f20"&&e.d==today()).reduce((m,e)=>Math.max(m,e.right),-1),xs=RW.xf.slice().reverse();
++ return `<section class="hn ih-fast"><div class="hn-h"><div><div class="hn-k">⚡ Luyện thi cấp tốc · đến hết thứ Bảy ${dmy(FAST.to)}</div><div class="hn-t">Làm thật chắc 20 câu đầu của đề thi</div></div></div>
++ <div class="hn-s">Đúng từ ${xs.map(x=>`<b>${x[0]} câu +${x[1]} 🪙</b>`).join(", ")} · mỗi ngày ${RW.xfCap||2} lần có xu${on?` · hôm nay: ${used}/${RW.xfCap||2} lần${best>=0?`, tốt nhất ${best}/20`:""}`:""}</div>
++ <button class="hn-go" data-act="f20"><span>▶ Làm bài 20 câu<small>40 phút · đề tiếng Anh như thi thật · xong xem lời giải câu sai</small></span></button>
++ <div class="hn-st">${F20.map(([nm,gs],i)=>{const ok=gs.some(f20Ok);return `<span class="s${ok?" ok":""}">${ok?"✓ ":""}${i+1} · ${esc(nm)}</span>`}).join("")}<button class="s" data-act="f20-weak">🎯 Luyện 10 câu dạng còn yếu</button></div></section>`}
+ function lastItmc(){return S.ex.find(e=>e.sc=="itmc")}
+ function sheetH(){const e=lastItmc();const st=i=>{if(!e)return "";const a=e.ans[i];if(blank(a))return " bl";return e.ok&&e.ok[i]?" ok":" bad"};
+@@ -1257,6 +1413,7 @@ function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItm
+  return (PT?"":top("Luyện ITMC lớp "+GRADE,(ROLL?"Luyện tư duy":"Vòng Quốc gia")+" · 30 câu · 90 phút · bằng tiếng Anh"))+`<main class="wrap ih">
+  ${ROLL?`<div class="ih-cd"><span class="num">🧠</span><span><b>${EXAM?"Vòng Quốc gia đã xong. Mình luyện tiếp cho giỏi hơn nữa nhé!":`Luyện tư duy Toán ITMC lớp ${GRADE}`}</b>${hi}Mỗi ngày một buổi luyện ngắn, đề bằng tiếng Anh như thi thật · vòng ${rollCur().c} · con cố lên nhé! 💪</span></div>`:`<div class="ih-cd"><span class="num">${dl>0?dl:dl==0?"0":"✓"}</span><span><b>${dl>0?"ngày nữa đến vòng Quốc gia":dl==0?"Hôm nay thi vòng Quốc gia!":"Vòng Quốc gia đã diễn ra"}</b>${PT&&kidName()?`Chào ${esc(kidName())}! `:S.name?`Chào ${esc(S.name)}! `:""}Chủ nhật 20/12/2026 · con cố lên nhé! 💪</span></div>`}
++ ${fastH()}
+  ${S.name||PT?"":`<div class="nm"><input id="nmIn" placeholder="Tên của con" maxlength="24" aria-label="Tên của con"><button class="btn" data-act="name-save">Lưu</button></div>`}
+- ${cur?`<button class="btn red wide lft" data-act="ex-resume" style="margin-top:12px"><span><b>Làm tiếp bài thi đang dở</b><small>${cur.kind=="set"?SI[cur.sid].name:"Đề tự sinh"} · đã làm ${Object.values(cur.ans).filter(a=>!blank(a)).length}/${cur.specs.length} câu</small></span></button>`:""}
++ ${cur?`<button class="btn red wide lft" data-act="ex-resume" style="margin-top:12px"><span><b>Làm tiếp bài thi đang dở</b><small>${exNm(cur)} · đã làm ${Object.values(cur.ans).filter(a=>!blank(a)).length}/${cur.specs.length} câu</small></span></button>`:""}
+  ${tp?`<section class="hn ih-day"><div class="hn-h"><div><div class="hn-k">${ROLL?(isT?"Hôm nay":"Buổi tiếp theo (học trước)")+` · buổi ${di}/${PL.length}`:`${isT?"Hôm nay":"Buổi tiếp theo · "+dmy(tp.d)} · ngày ${di}/${PL.length}`}</div><div class="hn-t">${esc(tp.t)}</div></div>${spk([[(PT&&kidName()?"Chào "+kidName()+"! ":"Chào con! ")+"","vi"],...planParts()],"Nghe")}</div>
+   ${allDn||(ROLL&&rdT&&!isT&&!V.ahead&&!tp.tasks.some((t,i)=>S.pd[tp.d+"#"+i]))?`<div class="hn-s" style="margin-top:8px;font-size:17px;color:#15803D">🎉 Con đã xong buổi luyện hôm nay! Muốn luyện thêm thì bấm 🎯 Luyện thêm bên dưới nhé.${ROLL?' <button class="s" data-act="ahead" style="margin-left:6px">⏭ Học trước buổi sau</button>':""}</div>`
+@@ -1369,4 +1526,5 @@ function genExam(){const all=shuf(GIDS.slice());const p1=all.slice(0,12),p2=all.
+ function startExam(kind,sid){let specs,lim,sc;
+  if(kind=="set"){const st=SI[sid];specs=window.IQ.filter(b=>b.s==sid).sort((a,b)=>a.n-b.n).map(b=>({b:b.id}));lim=st.min*60;sc=st.kind}
++ else if(kind=="f20"){specs=genF20();lim=40*60;sc="f20";sid="f20"}
+  else{specs=genExam();lim=90*60;sc="itmc";sid="gen"}
+  S.cur={kind,sid,specs,ans:{},fl:[],i:0,lim,el:0,t0:Date.now(),sc};EQ=null;save();go("exam")}
+@@ -1380,5 +1538,5 @@ function examV(){const c=S.cur;if(!c)return home();if(!c.t0)c.t0=Date.now();cons
+  const nav=`<div class="nav">${groups.map(g=>`<span class="ph ${g.p.c}">${g.p.n}</span>${g.idx.map(k=>`<button class="${g.p.c}${!blank(c.ans[k])?" done":""}${k==i?" cur":""}${c.fl.includes(k)?" fl":""}" data-act="ex-go" data-i="${k}" aria-label="Câu ${k+1}">${k+1}</button>`).join("")}`).join("")}</div>`;
+  const done=Object.values(c.ans).filter(x=>!blank(x)).length;const vi=!!(V.vi&&V.vi[i]);
+- return top(c.kind=="set"?SI[c.sid].name:"Đề tự sinh",`Đã làm ${done}/${qs.length} câu`,true)+`<main class="wrap">
++ return top(exNm(c),`Đã làm ${done}/${qs.length} câu`,true)+`<main class="wrap">
+  <div class="exbar"><span class="tmr${remain()<300?" low":""}" id="tmr">${fmtT(remain())}</span>${tags}<span style="flex:1"></span><button class="btn red" data-act="ex-submit" style="min-height:42px">Nộp bài</button></div>
+  <div class="exgrid"><div class="card">${qBlock(q,"",vi,!!S.exTr)}${ansBlock(q,a,false,false)}
+@@ -1394,5 +1552,5 @@ function submitExam(){const c=S.cur;if(!c)return;pauseExam();const qs=exQs(),r=s
+  qs.forEach((q,i)=>{if(!blank(c.ans[i]))record(q,!!r.ok[i],c.specs[i],true);else if(c.sc!="itmc"){const key=spKey(c.specs[i]);if(!S.mis.some(m=>m.key==key))S.mis.unshift({key,sp:c.specs[i],at:today(),k:0})}});
+  const rec={d:today(),at:Date.now(),kind:c.kind,sid:c.sid,sc:c.sc,pts:r.pts,max:r.max,right:r.right,n:qs.length,parts:r.parts,ok:r.ok,dur:Math.round(c.el),specs:c.specs,ans:c.ans};
+- if(rwOn()){const rw=[];if(c.sc=="itmc"){const a=awardExam(rec);if(a)rw.push(a.msg)}else for(let b=0;b+10<=qs.length;b+=10){let cc=0;for(let k=b;k<b+10;k++)cc+=r.ok[k];const a=awardRound(cc,10,`${SI[c.sid].name} câu ${b+1}–${b+10}`);if(a)rw.push(a.msg)}if(rw.length)rec.rw=rw}
++ if(rwOn()){const rw=[];if(c.sc=="f20"){const a=awardF20(r.right,qs.length);if(a)rw.push(a.msg)}else if(c.sc=="itmc"){const a=awardExam(rec);if(a)rw.push(a.msg)}else for(let b=0;b+10<=qs.length;b+=10){let cc=0;for(let k=b;k<b+10;k++)cc+=r.ok[k];const a=awardRound(cc,10,`${SI[c.sid].name} câu ${b+1}–${b+10}`);if(a)rw.push(a.msg)}if(rw.length)rec.rw=rw}
+  S.ex.unshift(rec);S.ex=S.ex.slice(0,24);const b=S.best[c.sid];if(!b||r.pts>b.pts)S.best[c.sid]={pts:r.pts,max:r.max,d:rec.d};
+  S.cur=null;markTask(c.kind=="set"?"set:"+c.sid:"gen");save();V={view:"result",k:0};render();window.scrollTo(0,0)}
+@@ -1400,5 +1558,5 @@ function medal(e){const p=e.pts/e.max*100;return p>=70?["g","Mức Huy chương
+ function resultV(){const e=S.ex[V.k];if(!e)return home();const qs=e.specs.map(mk),itm=e.sc=="itmc",md=medal(e);
+  const w12=itm?e.parts[0].w+e.parts[1].w:0,gain=itm?e.parts[0].w*1+e.parts[1].w*1.5:0;
+- return top("Kết quả",(e.kind=="set"?SI[e.sid].name:"Đề tự sinh")+" · "+fmtT(e.dur)+" phút",true)+`<main class="wrap">
++ return top("Kết quả",(exNm(e))+" · "+fmtT(e.dur)+" phút",true)+`<main class="wrap">
+  <div class="card pop"><div class="score"><div class="big">${fmtP(e.pts)}</div><div><div style="font-weight:800;font-size:18px">${itm?`điểm / ${MAXP} · ${e.right}/${e.n} câu đúng`:`câu đúng / ${e.n}`}</div>${itm?`<span class="medal ${md[0]}">${md[1]} (${Math.round(e.pts/e.max*100)}%)</span>`:""}</div></div>
+  ${itm?`<table class="ptab"><thead><tr><th>Phần</th><th>Đúng</th><th>Sai</th><th>Trống</th><th>Điểm</th></tr></thead><tbody>${PART.map((p,k)=>{const x=e.parts[k];return `<tr class="${p.c}"><td><b>${p.n}</b> <span class="muted sm">${p.r}</span></td><td>${x.c}</td><td>${x.w}</td><td>${x.b}</td><td><b>${fmtP(x.p)}</b></td></tr>`}).join("")}</tbody></table>
+@@ -1406,5 +1564,5 @@ function resultV(){const e=S.ex[V.k];if(!e)return home();const qs=e.specs.map(mk
+  ${w12?`<div class="hintb">Chiến thuật: con có ${w12} câu sai ở phần 1–2. Câu nào con chỉ đoán bừa, nếu để trống sẽ được thêm 1 điểm (phần 1) hoặc 1,5 điểm (phần 2). Nếu tất cả đều là đoán bừa thì tối đa được thêm ${fmtP(gain)} điểm.</div>`:""}`:""}
+  ${e.rw&&e.rw.length?`<div class="rwm">${e.rw.join("<br>")}</div>`:""}${itm&&e===S.ex[0]?gNext(Math.round(e.pts/e.max*100)):""}
+- <div class="row" style="margin-top:12px">${e.kind=="set"?`<button class="btn" data-act="set" data-s="${e.sid}">Về đề này</button>`:`<button class="btn" data-act="gen-exam">Làm đề tự sinh mới</button>`}${S.mis.length?`<button class="btn pri" data-act="mis-go">Ôn câu sai ngay</button>`:""}<button class="btn" data-act="go" data-to="home">Trang chủ</button></div></div>
++ <div class="row" style="margin-top:12px">${e.kind=="set"?`<button class="btn" data-act="set" data-s="${e.sid}">Về đề này</button>`:(e.kind=="f20"?`<button class="btn" data-act="f20">Làm bài cấp tốc mới</button>`:`<button class="btn" data-act="gen-exam">Làm đề tự sinh mới</button>`)}${S.mis.length?`<button class="btn pri" data-act="mis-go">Ôn câu sai ngay</button>`:""}<button class="btn" data-act="go" data-to="home">Trang chủ</button></div></div>
+  <section class="sec"><h2>Xem lại từng câu</h2>${qs.map((q,k)=>{const a=e.ans[k],bl=blank(a),o=e.ok[k];const pt=itm?PART[partOf(k)]:null;return `<details class="rv"><summary>${itm?`<span class="tag ${pt.c} tg">${k+1}</span>`:`<span class="tag">${k+1}</span>`}<span class="${o?"okk":bl?"blk":"badk"}">${o?"✓ Đúng":bl?"○ Để trống":"✗ Sai"}</span><span class="muted sm">${esc(TP[q.t].vi)}</span></summary>${qBlock(q,"",true)}<p><b>Con trả lời:</b> ${ansText(q,a)} &nbsp; <b>Đáp án:</b> ${rightText(q)}</p>${stepsH(q)}</details>`}).join("")}</section></main>`}
+ 
+@@ -1458,5 +1616,5 @@ function statsV(){const tn=sum(Object.values(S.days).map(x=>x[0])),tc=sum(Object
+  <div class="st-grid"><div class="card"><div class="num">${tn}</div>câu đã làm</div><div class="card"><div class="num">${tn?Math.round(tc/tn*100):0}%</div>tỉ lệ đúng</div><div class="card"><div class="num">${PT?itmcStars():S.stars}</div>${PT?"sao từ ITMC":"sao thưởng"}</div><div class="card"><div class="num">${streak()}</div>ngày học liên tiếp</div><div class="card"><div class="num">${S.ex.length}</div>bài thi thử</div></div>
+  <section class="sec"><h2>Theo chủ đề</h2><div class="tl">${TOPICS.map(t=>{const x=S.tp[t.id]||{n:0,c:0},m=topicM(t.id);return `<button class="ti ${t.c}" data-act="topic" data-t="${t.id}"><span><h3>${t.vi}</h3><span class="en">${x.n?`${x.c}/${x.n} câu đúng`:"Chưa làm"} · thành thạo ${m}%</span></span>${starsH(m)}<div class="bar"><i style="width:${m}%"></i></div></button>`}).join("")}</div></section>
+- ${S.ex.length?`<section class="sec"><h2>Lịch sử thi thử</h2><div class="card hist">${S.ex.map((e,k)=>`<div class="h"><span>${dmy(e.d)} · ${e.kind=="set"?SI[e.sid].name:"Đề tự sinh"}</span><div class="bar"><i style="width:${Math.round(e.pts/e.max*100)}%"></i></div><button class="btn" style="min-height:40px;padding:4px 8px" data-act="res-open" data-k="${k}">${fmtP(e.pts)}</button></div>`).join("")}</div></section>`:""}
++ ${S.ex.length?`<section class="sec"><h2>Lịch sử thi thử</h2><div class="card hist">${S.ex.map((e,k)=>`<div class="h"><span>${dmy(e.d)} · ${exNm(e)}</span><div class="bar"><i style="width:${Math.round(e.pts/e.max*100)}%"></i></div><button class="btn" style="min-height:40px;padding:4px 8px" data-act="res-open" data-k="${k}">${fmtP(e.pts)}</button></div>`).join("")}</div></section>`:""}
+  <section class="sec"><h2>Cài đặt</h2><div class="card" style="display:grid;gap:16px">
+   ${PT?"":`<label style="display:grid;gap:6px;font-weight:800">Tên của con<div class="nm" style="margin:0"><input id="nmIn" value="${esc(S.name)}" maxlength="24"><button class="btn" data-act="name-save">Lưu</button></div></label>`}
+@@ -1507,4 +1665,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
+   case "next":if(P.list)P.i++;nextQ();sayQ();render();window.scrollTo(0,0);break;
+   case "ex-start":if(S.cur){confirmBox("Đang có một bài thi làm dở. Bỏ bài đó và bắt đầu đề mới?","Bắt đầu đề mới",()=>{S.cur=null;startExam("set",d.s)});break}startExam("set",d.s);break;
++  case "f20":if(S.cur){confirmBox("Đang có một bài làm dở. Bỏ bài đó và làm bài cấp tốc mới?","Làm bài mới",()=>{S.cur=null;startExam("f20")});break}startExam("f20");break;
++  case "f20-weak":newPrac({mode:"smart",list:f20Weak(10)});break;
+   case "gen-exam":if(S.cur){confirmBox("Đang có một bài thi làm dở. Bỏ bài đó và làm đề tự sinh mới?","Làm đề mới",()=>{S.cur=null;startExam("gen")});break}startExam("gen");break;
+   case "ex-resume":go("exam");break;
+diff --git a/sw.js b/sw.js
+index c1764a5..9103f86 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v225';
++const V = 'hoc-tap-v226';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=225', 'giongdoc.js?v=225', 'bank.js?v=225', 'thidua.js?v=225', 'monhoc.js?v=225', 'chat.js?v=225', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=226', 'giongdoc.js?v=226', 'bank.js?v=226', 'thidua.js?v=226', 'monhoc.js?v=226', 'chat.js?v=226', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
