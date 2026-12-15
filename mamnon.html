@@ -2,6 +2,7 @@
 <html lang="vi">
 <!-- 🌷 Vườn ươm của bé (bé Sam, mầm non 5 tuổi, bố mẹ chốt 12/12/2026)
      Mỗi ngày 4 trạm × 6 câu (đúng ngay từ 4 câu là qua trạm): 🔢 Số · 🔤 Chữ cái · 🐶 Tiếng Anh (2 từ mới có ảnh) · 🌏 Khám phá (nghe kể theo chủ đề tháng).
+     15/12/2026: ngày học 5 từ tiếng Anh mới thì trạm Tiếng Anh 10 câu, đúng từ 7 câu là qua.
      Mọi câu đều được đọc to, bé chỉ cần chạm. Không có sao, chỉ có xu nuôi thú. Bám chương trình mẫu giáo 5–6 tuổi (VBHN 01/VBHN-BGDĐT 2021). -->
 <head>
 <meta charset="utf-8">
@@ -132,7 +133,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 <script>
 /* ================================================================
    🌷 VƯỜN ƯƠM CỦA BÉ: thưởng và lưu
-   - Mỗi trạm qua lần đầu trong ngày: một dòng BANK (src 'mn', v 0) k 'mnx8', key 'mn|t|<ngày>|<trạm>|<đúng ngay>|6' (thidua.js đọc key để tính điểm ngày, Nhiệm vụ, huy hiệu).
+   - Mỗi trạm qua lần đầu trong ngày: một dòng BANK (src 'mn', v 0) k 'mnx8', key 'mn|t|<ngày>|<trạm>|<đúng ngay>|<số câu: 6, trạm Tiếng Anh 10 câu là 10>' (thidua.js đọc key để tính điểm ngày, Nhiệm vụ, huy hiệu).
    - Trạm đầu tiên trong ngày: chuyên cần +5 (key 'mn|cc|<ngày>'). Đủ 4 trạm +10 ('mn|a4|<ngày>'); ngày thứ 3 của chuỗi (3, 10, 17…) thêm +10 ('mn|s3|<ngày>').
    - Rương báu sau 4 trạm: 5–10 xu (cố định theo bé và ngày), key 'mn|ch|<ngày>'.
    - Mốc một lần: thuộc một chữ cái +10 ('mn|L|<chữ>'), thuộc số 0–10 +10, số 11–20 ghi mốc 0 xu ('mn|N|<số>'), xong chủ đề Khám phá +30 ('mn|K|<chủ đề>'),
@@ -159,6 +160,9 @@ const kidName=()=>{try{const k=BK&&BK.kid(KID);return k?k.name:"con"}catch(e){re
 
 const MNX={on:5,st:8,cc:5,all4:10,s3:10,chest:[5,10],letter:10,num:10,topic:30,words:40};
 const QN=6,PASS=4;
+/* 15/12/2026 anh chốt: ngày học 5 từ tiếng Anh mới thì trạm Tiếng Anh có 10 câu (mỗi từ mới 2 lần), đúng từ 7 câu là qua; xu trạm vẫn +8 */
+const EN_QN=10,EN_PASS=7,enQN=nw=>nw>=5?EN_QN:QN,passOf=Q=>Q.st==="on"?ON_PASS:Q.st==="en"&&Q.qs.length>=EN_QN?EN_PASS:PASS,stQ=sc=>sc>QN?EN_QN:QN;
+const enBig=()=>{const w=(S.d[today()]||{}).w;return w?w.length>=5:+S.per===5};   /* hôm nay trạm Tiếng Anh có 10 câu không (chưa vào trạm thì theo số từ đã chọn) */   /* stQ: số câu của trạm đã qua (đúng trên 6 thì đó là lượt 10 câu) */
 const ST={so:{ic:"🔢",t:"Trạm Số",s:"Đếm, so sánh, hình"},chu:{ic:"🔤",t:"Trạm Chữ cái",s:"Làm quen chữ cái"},en:{ic:"🐶",t:"Trạm Tiếng Anh",s:"2 từ mới có hình"},kp:{ic:"🌏",t:"Trạm Khám phá",s:"Nghe kể, khám phá"}};
 const ORDER=["so","chu","en","kp"];
 /* 🔁 14/12/2026 bố mẹ chọn (cách A): sau 4 trạm có bài Ôn tập 12 câu trộn số, chữ, tiếng Anh; đúng 9 câu là qua (+2 điểm ngày; anh chốt 14/12: +5 xu mỗi ngày); key sổ mn|on|<ngày>|<đúng>|12 */
@@ -828,7 +832,7 @@ function chestAmt(d){try{const T=window.THIDUA;if(T&&T.chestXu)return T.chestXu(
 function payAll(){
   if(!BK)return;
   Object.keys(S.d).sort().slice(-14).forEach(d=>{const x=S.d[d];
-    ORDER.forEach(s=>{if(x[s])pay(`mn|t|${d}|${s}|${x[s]-1}|${QN}`,MNX.st,`${ST[s].t}: đúng ${x[s]-1}/${QN}`)});
+    ORDER.forEach(s=>{if(x[s])pay(`mn|t|${d}|${s}|${x[s]-1}|${stQ(x[s]-1)}`,MNX.st,`${ST[s].t}: đúng ${x[s]-1}/${stQ(x[s]-1)}`)});
     if(ORDER.some(s=>x[s]))pay(`mn|cc|${d}`,MNX.cc,"Chăm chỉ đến Vườn ươm");
     if(all4(d)){pay(`mn|a4|${d}`,MNX.all4,"Qua đủ 4 trạm");if(streakTo(d)%7===3)pay(`mn|s3|${d}`,MNX.s3,"Học đủ 4 trạm "+streakTo(d)+" ngày liền")}
     if(x.ch)pay(`mn|ch|${d}`,chestAmt(d),"Mở rương báu");
@@ -909,11 +913,11 @@ function enToday(){const d=dayOf(today());if(!d.w){const a=[];let i=S.wi||0;whil
 function genEn(){
   const nw=enToday(),learned=WA.slice(0,S.wi||0).filter(w=>!nw.includes(w));
   const due=shuf(learned).sort((a,b)=>((S.W[a.w]||{}).dd||0)-((S.W[b.w]||{}).dd||0)).slice(0,4);
-  const list=nw.concat(nw).concat(due);while(list.length<QN)list.push(pick(nw.length?nw:WA.slice(0,4)));
+  const qn=enQN(nw.length),list=nw.concat(nw).concat(due);while(list.length<qn)list.push(pick(nw.length?nw:WA.slice(0,4)));
   const CONF=[['brother','boy'],['sister','girl','mom'],['head','face','hair','nose'],['car','taxi'],['cup','glass'],['big','small']],same=(a,b)=>CONF.some(g=>g.includes(a.w)&&g.includes(b.w));   /* hình dễ nhầm thì không đặt cạnh nhau */
   const near=w=>{const lo=Math.max(0,w.i-12),hi=Math.min(WA.length,Math.max(S.wi||0,w.i+12));return WA.slice(lo,hi).filter(x=>x!==w&&!same(x,w))};
   /* 12/12/2026 (anh đồng ý): thêm dạng "nhìn hình, nghe 2 từ, chọn từ đúng" khi bé đã học từ 4 từ: 2 câu/lượt, lần đầu gặp từ mới vẫn là tìm hình */
-  const L=shuf(list.slice(0,QN)),pk=(S.wi||0)>=4?shuf(L.map((w,j)=>j).filter(j=>!(nw.includes(L[j])&&L.indexOf(L[j])===j))).slice(0,2):[];
+  const L=shuf(list.slice(0,qn)),pk=(S.wi||0)>=4?shuf(L.map((w,j)=>j).filter(j=>!(nw.includes(L[j])&&L.indexOf(L[j])===j))).slice(0,2):[];
   return L.map((w,j)=>{
     if(pk.includes(j)){const d=pick(near(w).filter(x=>x.i<(S.wi||0)))||pick(near(w)),two=shuf([w,d]);
       return {h:[["Hình này là gì? Số một:","vi"],[enW(two[0]),"en"],["Số hai:","vi"],[enW(two[1]),"en"]],ht:"Hình này là gì? Con nghe và chọn nhé.",show:`<img class="wbig" src="${wImg(w)}" alt="" decoding="async">`,o2:1,
@@ -952,7 +956,7 @@ function homeHtml(){
   const ch=x.ch?`<button class="chest" id="mnChest" data-act="chest"><span class="ic">🪙</span><span><b>Rương hôm nay: +${chestAmt(t)} xu</b><small>Con đã mở rương rồi. Mai mình học tiếp nhé!</small></span></button>`
     :can?`<button class="chest open" id="mnChest" data-act="chest"><span class="ic">🎁</span><span><b>Mở rương báu!</b><small>Con đã qua đủ 4 trạm. Chạm để mở nào!</small></span></button>`
     :`<button class="chest lock" id="mnChest" data-act="chest"><span class="ic">🔒</span><span><b>Rương báu</b><small>Qua đủ 4 trạm là mở được rương (còn ${4-n4} trạm)</small></span></button>`;
-  return `<div class="hello"><span class="av">🌷</span><div><h1>Chào ${esc(kidName())}!</h1><p>Hôm nay con đi ${n4}/4 trạm. Mỗi trạm 6 câu, đúng 4 câu là qua. Xong 4 trạm thì làm bài ôn tập nhé.</p></div>${spkBtn("Chào "+kidName()+". Hôm nay con đã đi "+n4+" trên 4 trạm. Con chạm vào một trạm để học nhé.","hello")}</div>
+  return `<div class="hello"><span class="av">🌷</span><div><h1>Chào ${esc(kidName())}!</h1><p>Hôm nay con đi ${n4}/4 trạm. Mỗi trạm 6 câu, đúng 4 câu là qua${enBig()?". Trạm Tiếng Anh 10 câu, đúng 7 câu là qua":""}. Xong 4 trạm thì làm bài ôn tập nhé.</p></div>${spkBtn("Chào "+kidName()+". Hôm nay con đã đi "+n4+" trên 4 trạm. Con chạm vào một trạm để học nhé.","hello")}</div>
    <div class="sts">${sts}${onBtn(x,can)}</div>${ch}
    <!-- 📚 Truyện cổ tích: từ 13/12/2026 là ô riêng ở trang chính (bố mẹ dặn), không còn nút ở Vườn ươm -->
    <div class="prog"><div><b>${numsKnown()}</b><small>số đã thuộc</small></div><div><b>${lettersKnown()}/29</b><small>chữ cái đã thuộc</small></div><div><b>${S.wi||0}</b><small>từ tiếng Anh đã học</small></div><div><b>${streakTo(can?t:addD(t,-1))}</b><small>ngày đủ 4 trạm liền</small></div></div>
@@ -982,9 +986,9 @@ function quizHtml(){
    <div class="cheer" id="cheer"></div></div>`}
 function endHtml(){
   if(V.q&&V.q.st==="tc")return tcEndHtml();
-  const Q=V.q,N=Q.qs.length,isOn=Q.st==="on",c=Q.res.filter(Boolean).length,ok=c>=(isOn?ON_PASS:PASS),first=Q.first;
+  const Q=V.q,N=Q.qs.length,isOn=Q.st==="on",c=Q.res.filter(Boolean).length,ok=c>=passOf(Q),first=Q.first;
   const x=S.d[today()]||{},n4=ORDER.filter(s=>x[s]).length;
-  const msg=ok?(isOn?(first?`Con ôn bài giỏi quá! +${MNX.on} xu`:"Con ôn lại giỏi lắm!"):first?`Con qua ${ST[Q.st].t}! +${MNX.st} xu`:"Con chơi lại giỏi lắm!"):(isOn?`Con cần đúng ${ON_PASS} câu. Mình ôn lại nhé, con sẽ làm được!`:"Gần được rồi! Mình làm lại nhé, con sẽ làm được!");
+  const msg=ok?(isOn?(first?`Con ôn bài giỏi quá! +${MNX.on} xu`:"Con ôn lại giỏi lắm!"):first?`Con qua ${ST[Q.st].t}! +${MNX.st} xu`:"Con chơi lại giỏi lắm!"):(isOn?`Con cần đúng ${ON_PASS} câu. Mình ôn lại nhé, con sẽ làm được!`:passOf(Q)>PASS?`Con cần đúng ${passOf(Q)} câu. Mình làm lại nhé, con sẽ làm được!`:"Gần được rồi! Mình làm lại nhé, con sẽ làm được!");
   SB.push([`Con đúng ${c} trên ${N} câu.`,msg.replace(/\+(\d+) xu/,"thêm $1 xu")+(ok&&n4===4&&first&&!isOn?" Con đã qua đủ 4 trạm, vào mở rương báu nào!":"")]);
   return `<div class="card end"><div class="em">${ok?(c===N?"🏆":"🌟"):"💪"}</div><h2>${ok?(c===N?"Đúng hết! Tuyệt vời!":"Giỏi quá!"):"Cố lên nào!"}</h2>
    <p>Con đúng <b>${c}/${N}</b> câu</p><p>${esc(msg)}</p>${ok&&n4===4&&first&&!isOn?"<p>🎁 Con đã qua đủ 4 trạm, mở rương báu thôi!</p>":""}
@@ -1042,7 +1046,7 @@ function finish(){
   const Q=V.q,c=Q.res.filter(Boolean).length,t=today(),d=dayOf(t);
   if(Q.st==="tc"){const id=V.les.id;if(c>=TC_OK){if(c>(S.tc[id]||0))S.tc[id]=c;confetti()}save();Q.got=tcPay();payAll();V.view="end";render();setTimeout(()=>{const b=$("#app .end .spk");if(b)b.click()},300);
     try{window.THIDUA&&THIDUA.load&&THIDUA.load()}catch(e){}return}
-  const pass=Q.st==="on"?ON_PASS:PASS;
+  const pass=passOf(Q);
   if(c>=pass&&!d[Q.st]){d[Q.st]=c+1;if(Q.st==="kp"&&V.les)S.kp[V.les.id]=1;confetti()}
   else if(c>=pass&&Q.st==="kp"&&V.les)S.kp[V.les.id]=1;
   save();payAll();V.view="end";render();setTimeout(()=>{const b=$("#app .end .spk");if(b)b.click()},300);
