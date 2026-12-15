@@ -1,0 +1,73 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index a08ec0e..81c7153 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 15/12 | 0221 | ⚡ **Quy tắc chung ô môn lớp (bản 0220) áp luôn từ hôm nay 15/12** (anh dặn): điểm cúp và xu môn lớp của hôm nay cũng tính theo quy tắc mới (chưa đạt tối đa, từ 10 câu, đúng từ 70%). |
+ | 15/12 | 0220 | 🏆 **Quy tắc chung ô môn lớp +4 điểm cúp và xu môn lớp, áp từ 16/12** (anh chốt): mỗi môn 1 bài Toán + 1 bài Tiếng Việt / Ngữ văn **chưa đạt tối đa trước lượt đó** (lớp 1, 2, 3, 5, 7 chưa 3 sao; lớp 6 chưa 10 điểm; chưa học cũng tính), làm trọn 1 lượt **từ 10 câu, đúng từ 70%** · môn đã đạt tối đa mọi bài thì làm lại bài nào cũng tính · lên tối đa ngay trong ngày vẫn tính. Lớp 6 (`lop6.html` record) ghi bài theo điểm trước lượt; `thidua.js` CUP4_FROM, subAllMax. Ngày 15/12 giữ luật cũ để không đổi điểm đã có. |
+ | 15/12 | 0219 | 📘 **Chọn số từ mới ngay trên trang học** (anh yêu cầu, Duet làm, Claude soát): nút 📘 cạnh 🎁 Quà hôm nay cho mọi bạn: 5 hoặc 10 từ (Hưng 3 hoặc 5; Sam, Soo 2 hoặc 5), đã học hôm nay thì áp dụng từ mai; bỏ nút chọn trong Từ vựng (Góc bố mẹ vẫn đổi được). Rương báu cần đủ số từ đã chọn. Vườn ươm chọn 5 từ thì trạm Tiếng Anh 10 câu, đúng 7 là qua. Không đổi con số xu, sao. Thêm câu mới: câu sắp xếp tiếng Anh nhận nhiều thứ tự đúng; Lớp 5 Bài 63 (kiểm đếm, sắp xếp, phân loại số liệu); Lớp 7 Bài 9 (dấu hiệu song song), Bài 13 (c.c.c), Bài 36 (hình lập phương). |
+diff --git a/index.html b/index.html
+index f6cddbc..e24b8bb 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=218"></script>
+-<script src="giongdoc.js?v=218"></script>
+-<script src="bank.js?v=218"></script>
+-<script src="thidua.js?v=218"></script>
+-<script src="monhoc.js?v=218"></script>
+-<script src="chat.js?v=218"></script>
++<script src="claude-shim.js?v=219"></script>
++<script src="giongdoc.js?v=219"></script>
++<script src="bank.js?v=219"></script>
++<script src="thidua.js?v=219"></script>
++<script src="monhoc.js?v=219"></script>
++<script src="chat.js?v=219"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lop6.html b/lop6.html
+index 4ff30cc..1aefa6e 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -4193,6 +4193,6 @@ function record(q, ok, opts) {
+   if (q.t !== 'c') {
+     var was = lessonDone(q.lid);   /* 🏆 điểm cúp từ 16/12/2026: ghi số câu làm hôm nay ở bài chưa thành thạo (d.l[bài] = [câu, đúng]) */
+-    var dk0 = dayKey(today()), d0 = (S.days[dk0] || {})[DEV], c4 = dk0 >= '2026-12-16';
+-    /* 🏆 anh chốt 15/12/2026, áp từ 16/12: ghi bài chưa đạt 10 điểm (hoặc chưa học) trước lượt hôm nay; đã ghi hôm nay thì ghi tiếp (lên 10 trong ngày vẫn tính);
++    var dk0 = dayKey(today()), d0 = (S.days[dk0] || {})[DEV], c4 = dk0 >= '2026-12-15';
++    /* 🏆 anh chốt 15/12/2026, áp luôn từ 15/12: ghi bài chưa đạt 10 điểm (hoặc chưa học) trước lượt hôm nay; đã ghi hôm nay thì ghi tiếp (lên 10 trong ngày vẫn tính);
+        môn đã đạt 10 điểm mọi bài thì bài nào cũng ghi. thidua.js xét từ 10 câu, đúng từ 70%. */
+     var ok4 = c4 && (!!(d0 && d0.l && d0.l[q.lid]) || lessonScore(q.lid) !== 10 || (ORDER[/^v/.test(q.lid) ? 'van' : 'toan'] || []).every(function (L) { return lessonScore(L.id) === 10; }));
+diff --git a/sw.js b/sw.js
+index 1f276e5..4d13a47 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v218';
++const V = 'hoc-tap-v219';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=218', 'giongdoc.js?v=218', 'bank.js?v=218', 'thidua.js?v=218', 'monhoc.js?v=218', 'chat.js?v=218', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=219', 'giongdoc.js?v=219', 'bank.js?v=219', 'thidua.js?v=219', 'monhoc.js?v=219', 'chat.js?v=219', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index dfec617..d3bbf26 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -200,8 +200,8 @@
+   var CUP3_FROM = '2026-12-15';   // anh dặn 15/12 10:45: áp ngay từ hôm nay
+   function cup3(kid, k) { return !isMN(kid) && !isNL(kid) && (k || today()) >= CUP3_FROM; }
+-  /* 🏆 15/12/2026 anh chốt quy tắc chung, áp từ 16/12: mỗi bài chưa đạt tối đa trước lượt đó (lớp 1/2/3/5/7 chưa 3 sao, lớp 6 chưa 10 điểm; chưa học cũng tính),
++  /* 🏆 15/12/2026 anh chốt quy tắc chung, áp từ 15/12 (anh dặn 19:42: áp luôn từ bây giờ): mỗi bài chưa đạt tối đa trước lượt đó (lớp 1/2/3/5/7 chưa 3 sao, lớp 6 chưa 10 điểm; chưa học cũng tính),
+      làm trọn 1 lượt từ 10 câu, đúng từ 70% · môn đã đạt tối đa mọi bài thì làm lại bài nào cũng tính · lên tối đa ngay trong ngày vẫn tính.
+      Lớp 6 chọn bài ngay lúc làm (lop6.html record ghi d.l); ở đây chỉ xét từ 10 câu, đúng từ 70%. */
+-  var CUP4_FROM = '2026-12-16';
++  var CUP4_FROM = '2026-12-15';
+   function subAllMax(kid, sj, best) {   /* mọi bài của môn (danh mục MONHOC.CAT) đã đạt 3 sao */
+     var M = window.MONHOC, C = M && M.CAT && M.CAT[appOf(kid)], L = C && C[sj] && C[sj].all;
