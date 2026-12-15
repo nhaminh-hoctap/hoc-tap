@@ -1,0 +1,52 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 81c7153..c20b561 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 15/12 | 0222 | ✓ **Dấu ✓ Hôm nay / Hôm qua trên thẻ các bé chỉ hiện khi bé thật sự học** (anh hỏi Su): trước đây chỉ mở Từ vựng vài giây cũng hiện ✓ dù không có điểm cúp. Không đổi điểm. |
+ | 15/12 | 0221 | ⚡ **Quy tắc chung ô môn lớp (bản 0220) áp luôn từ hôm nay 15/12** (anh dặn): điểm cúp và xu môn lớp của hôm nay cũng tính theo quy tắc mới (chưa đạt tối đa, từ 10 câu, đúng từ 70%). |
+ | 15/12 | 0220 | 🏆 **Quy tắc chung ô môn lớp +4 điểm cúp và xu môn lớp, áp từ 16/12** (anh chốt): mỗi môn 1 bài Toán + 1 bài Tiếng Việt / Ngữ văn **chưa đạt tối đa trước lượt đó** (lớp 1, 2, 3, 5, 7 chưa 3 sao; lớp 6 chưa 10 điểm; chưa học cũng tính), làm trọn 1 lượt **từ 10 câu, đúng từ 70%** · môn đã đạt tối đa mọi bài thì làm lại bài nào cũng tính · lên tối đa ngay trong ngày vẫn tính. Lớp 6 (`lop6.html` record) ghi bài theo điểm trước lượt; `thidua.js` CUP4_FROM, subAllMax. Ngày 15/12 giữ luật cũ để không đổi điểm đã có. |
+diff --git a/index.html b/index.html
+index e24b8bb..6f01c9c 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=219"></script>
+-<script src="giongdoc.js?v=219"></script>
+-<script src="bank.js?v=219"></script>
+-<script src="thidua.js?v=219"></script>
+-<script src="monhoc.js?v=219"></script>
+-<script src="chat.js?v=219"></script>
++<script src="claude-shim.js?v=220"></script>
++<script src="giongdoc.js?v=220"></script>
++<script src="bank.js?v=220"></script>
++<script src="thidua.js?v=220"></script>
++<script src="monhoc.js?v=220"></script>
++<script src="chat.js?v=220"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1051,5 +1051,5 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
+     var lg=(log||[]).filter(function(e){return e&&e.t&&ymdL(new Date(e.t))===k});
+     var pr=lg.filter(function(e){return e.type!=='ls'}),ls=lg.filter(function(e){return e.type==='ls'});
+-    if(!r&&!lg.length)return out;var parts=[];
++    if(!lg.length&&!(r&&((r.new&&r.new.length)||r.reviewDone||r.done||r.q)))return out;var parts=[];
+     if(r&&r.new&&r.new.length)parts.push(r.new.length+' từ mới ('+rangeTxt(r.new)+')'+(r.newDone||r.done?'':' <span class="dở" title="Chưa làm bước kiểm tra từ mới">chưa xong bước kiểm tra</span>'));
+     if(r&&r.reviewDone)parts.push('ôn tập ✓');
+diff --git a/sw.js b/sw.js
+index 4d13a47..51a95b9 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v219';
++const V = 'hoc-tap-v220';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=219', 'giongdoc.js?v=219', 'bank.js?v=219', 'thidua.js?v=219', 'monhoc.js?v=219', 'chat.js?v=219', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=220', 'giongdoc.js?v=220', 'bank.js?v=220', 'thidua.js?v=220', 'monhoc.js?v=220', 'chat.js?v=220', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
