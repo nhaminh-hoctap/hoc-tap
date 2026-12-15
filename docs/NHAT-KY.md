@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 15/12 | 0214 | 📘 **Hướng dẫn cho Duet** (anh đồng ý chia việc): thêm `docs/HUONG-DAN-DUET.md` và `AGENTS.md`. Duet chỉ làm trên nhánh `duet/…`, không đẩy lên trang chính; Claude soát, thử trên bản thử rồi mới đưa lên. Chỉ là tài liệu, trang học không đổi. |
 | 15/12 | 0213 | 👑 **Soát cả kho Vua tiếng Việt (3.000 câu)**: sửa 86 câu ngay tại chỗ (giữ mã câu): thay phương án sai mà cũng hợp nghĩa (vd "Chị ngã em đỡ", "Nước đến chân mới chạy", "Văn hay chữ đẹp", "trăn trối", "yếu điểm"), chuyển chỗ trống ở vài câu ca dao có nhiều đáp án, chép đúng thơ Tế Hanh ("Làng tôi ở vốn làm nghề chài lưới"), sửa chi tiết Thạch Sanh, "mỗi chúng ta" → "mỗi người", Giỗ Tổ ghi rõ tháng ba âm lịch; thêm cách xếp khác cho 8 câu xếp câu. Tắt 1 câu (mức 3 "xum xuê", từ điển ghi sum suê) bằng dòng `-|lý do` (không bao giờ ra, giữ chỗ). Câu xếp câu chấm theo thứ tự từ, bỏ qua dấu câu dính ở ô (`sForm`). `tools/vuatv-kiem.py` nhận dòng `-|` và so cách xếp khác theo từ. |
 | 15/12 | 0212 | 👑 **Ô thông báo trang chủ gọn lại** (anh chọn A): ô vương miện nằm bên trái, nút ⚙️ Cài đặt bên phải cùng một hàng, không còn chờm nhau; chữ vừa phải, dòng "Rất nhiều xu nhé" nằm sát ngay dưới. |
 | 15/12 | 0211 | 🎁 **Từ nay không còn quà bắt đầu lại** (anh chốt): Hưng, Pi, Khôi giữ trọn quà đã nhận lần này (500 xu, rương, xu ×2 / ×1,5); ai bắt đầu học lại sau 15/12 thì không có. Chỉ bạn mới học lần đầu còn quà chào mừng. |
