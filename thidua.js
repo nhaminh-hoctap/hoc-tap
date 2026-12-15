@@ -199,10 +199,10 @@
      môn lớp 4: học trọn 1 lượt (từ 10 câu, đạt từ 1 sao) một bài chưa đạt 3 sao hoặc chưa học (lớp 6: bài chưa thành thạo, từ 10 câu, đúng từ 60%). */
   var CUP3_FROM = '2026-12-15';   // anh dặn 15/12 10:45: áp ngay từ hôm nay
   function cup3(kid, k) { return !isMN(kid) && !isNL(kid) && (k || today()) >= CUP3_FROM; }
-  /* 🏆 15/12/2026 anh chốt quy tắc chung, áp từ 16/12: mỗi bài chưa đạt tối đa trước lượt đó (lớp 1/2/3/5/7 chưa 3 sao, lớp 6 chưa 10 điểm; chưa học cũng tính),
+  /* 🏆 15/12/2026 anh chốt quy tắc chung, áp từ 15/12 (anh dặn 19:42: áp luôn từ bây giờ): mỗi bài chưa đạt tối đa trước lượt đó (lớp 1/2/3/5/7 chưa 3 sao, lớp 6 chưa 10 điểm; chưa học cũng tính),
      làm trọn 1 lượt từ 10 câu, đúng từ 70% · môn đã đạt tối đa mọi bài thì làm lại bài nào cũng tính · lên tối đa ngay trong ngày vẫn tính.
      Lớp 6 chọn bài ngay lúc làm (lop6.html record ghi d.l); ở đây chỉ xét từ 10 câu, đúng từ 70%. */
-  var CUP4_FROM = '2026-12-16';
+  var CUP4_FROM = '2026-12-15';
   function subAllMax(kid, sj, best) {   /* mọi bài của môn (danh mục MONHOC.CAT) đã đạt 3 sao */
     var M = window.MONHOC, C = M && M.CAT && M.CAT[appOf(kid)], L = C && C[sj] && C[sj].all;
     if (!L || !L.length) return false;
