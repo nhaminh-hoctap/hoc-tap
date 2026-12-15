@@ -1028,7 +1028,7 @@ function stepsSub(a,b){const A=digitsR(a),B=digitsR(b);let br=0;const st=[];
 const PLACE=['Hàng đơn vị','Hàng chục','Hàng trăm','Hàng nghìn'];
 function explainCol(a,b,op,r){const st=op==='+'?stepsAdd(a,b):stepsSub(a,b);return `Đặt tính rồi tính từ phải sang trái:<br>`+st.map((t,i)=>`• ${PLACE[i]||''}: ${t}.`).join('<br>')+`<br>Vậy ${a} ${sym(op)} ${b} = <b>${r}</b>.`;}
 function calcQ(a,b,op,key,vert){const r=op==='+'?a+b:a-b;
-  return Q_number({prompt:vert?'Đặt tính rồi tính:':`Tính: <b>${a} ${sym(op)} ${b} = ?</b>`,visual:vert?vcalc(a,b,op):'',answer:r,explain:explainCol(a,b,op,r),key:key+a+op+b,speak:`${a} ${op==='+'?'cộng':'trừ'} ${b} bằng mấy?`});}
+  return Q_number({prompt:vert?'Đặt tính rồi tính:':`Tính: <b>${N5(a)} ${sym(op)} ${N5(b)} = ?</b>`,visual:vert?vcalc(a,b,op):'',answer:r,explain:explainCol(a,b,op,r),key:key+a+op+b,speak:`${a} ${op==='+'?'cộng':'trừ'} ${b} bằng mấy?`});}
 function noCarry2(){const ta=rnd(1,8),tb=rnd(1,9-ta),ua=rnd(0,9),ub=rnd(0,9-ua);return [ta*10+ua,tb*10+ub];}
 function noBorrow2(){const ta=rnd(2,9),tb=rnd(1,ta-1),ua=rnd(0,9),ub=rnd(0,ua);return [ta*10+ua,tb*10+ub];}
 function add21(){for(;;){const a=rnd(11,95),ua=a%10;if(ua===0)continue;const b=rnd(Math.max(10-ua,2),9);if(a+b<=100)return[a,b];}}
@@ -1405,13 +1405,13 @@ function vmul(a,b){const A=String(a),n=Math.max(A.length,1)+1;const cells=s=>s.p
   return `<div class="vcalc" style="grid-template-columns:repeat(${n},.72em)" role="img" aria-label="Đặt tính ${a} nhân ${b}"><span></span>${cells(A)}<span class="op">${TIMES}</span>${cells(String(b))}<span class="bar"></span></div>`;}
 function stepsMul(a,b){const A=digitsR(a);let c=0;const st=[];const PL=['Hàng đơn vị','Hàng chục','Hàng trăm','Hàng nghìn','Hàng chục nghìn'];
   A.forEach((x,i)=>{const p=x*b+c;st.push(`${PL[i]}: ${b} nhân ${x} bằng ${x*b}${c?`, thêm ${c} bằng ${p}`:''}, viết ${i===A.length-1?p:p%10}${i<A.length-1&&p>=10?`, nhớ ${Math.floor(p/10)}`:''}`);c=Math.floor(p/10);});return st;}
-function mulQ(a,b,key){const r=a*b,vert=Math.random()<0.6;return Q_number({prompt:vert?'Đặt tính rồi tính:':`Tính: <b>${a} ${TIMES} ${b} = ?</b>`,visual:vert?vmul(a,b):'',answer:r,explain:'Nhân từ phải sang trái:<br>'+stepsMul(a,b).map(t=>'• '+t+'.').join('<br>')+`<br>Vậy ${a} ${TIMES} ${b} = <b>${r}</b>.`,key:key+a+'x'+b,speak:`${a} nhân ${b} bằng mấy?`});}
+function mulQ(a,b,key){const r=a*b,vert=Math.random()<0.6;return Q_number({prompt:vert?'Đặt tính rồi tính:':`Tính: <b>${N5(a)} ${TIMES} ${N5(b)} = ?</b>`,visual:vert?vmul(a,b):'',answer:r,explain:'Nhân từ phải sang trái:<br>'+stepsMul(a,b).map(t=>'• '+t+'.').join('<br>')+`<br>Vậy ${N5(a)} ${TIMES} ${N5(b)} = <b>${N5(r)}</b>.`,key:key+a+'x'+b,speak:`${a} nhân ${b} bằng mấy?`});}
 function g3_mul21(){const b=rnd(2,9);const a=rnd(11,Math.floor(99/b));return mulQ(Math.max(a,11),b,'m21');}
 function g3_mul31(){const b=rnd(2,9);const a=rnd(100,Math.floor(999/b));return mulQ(a,b,'m31');}
 function divSteps(a,b){const D=String(a).split('').map(Number);let r=0,q='';const st=[];let started=false;
   D.forEach((d,i)=>{const cur=r*10+d;if(!started&&cur<b&&i<D.length-1){r=cur;st.push(`${cur} không chia được cho ${b}, lấy thêm chữ số tiếp theo`);return;}started=true;const qq=Math.floor(cur/b);q+=qq;r=cur-qq*b;st.push(`${cur} chia ${b} được ${qq}, viết ${qq}; ${qq} nhân ${b} bằng ${qq*b}; ${cur} trừ ${qq*b} bằng ${r}`);});
   return {st,q:+q,r};}
-function divQ(a,b,key){const {st,q,r}=divSteps(a,b);return Q_number({prompt:r?`<b>${a} : ${b}</b> được thương là bao nhiêu?`:`Tính: <b>${a} : ${b} = ?</b>`,answer:q,explain:'Chia từ trái sang phải:<br>'+st.map(t=>'• '+t+'.').join('<br>')+`<br>Vậy ${a} : ${b} = <b>${q}</b>${r?` (dư ${r})`:''}.`,key:key+a+':'+b,speak:r?`${a} chia ${b} được thương là bao nhiêu?`:`${a} chia ${b} bằng mấy?`});}
+function divQ(a,b,key){const {st,q,r}=divSteps(a,b);return Q_number({prompt:r?`<b>${N5(a)} : ${N5(b)}</b> được thương là bao nhiêu?`:`Tính: <b>${N5(a)} : ${N5(b)} = ?</b>`,answer:q,explain:'Chia từ trái sang phải:<br>'+st.map(t=>'• '+t+'.').join('<br>')+`<br>Vậy ${N5(a)} : ${N5(b)} = <b>${N5(q)}</b>${r?` (dư ${r})`:''}.`,key:key+a+':'+b,speak:r?`${a} chia ${b} được thương là bao nhiêu?`:`${a} chia ${b} bằng mấy?`});}
 function g3_div21(){const b=rnd(2,9),q=rnd(Math.ceil(10/b)+1,Math.floor(99/b));return divQ(b*q,b,'d21');}
 function g3_div31(){const b=rnd(2,9),q=rnd(Math.ceil(100/b),Math.floor(999/b));return divQ(b*q,b,'d31');}
 function g3_divRem(){const b=rnd(2,9),q=rnd(2,Math.floor(99/b)),r=rnd(1,b-1),a=b*q+r,t=rnd(0,2);
@@ -1477,7 +1477,7 @@ const DIGW=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','ch
 function w3(n,full){/* đọc số dưới 1000; full: đứng sau hàng nghìn nên phải đọc đủ "không trăm", "linh" */
   const h=Math.floor(n/100),r=n%100,t=Math.floor(r/10),u=r%10;let s=[];
   if(h||full)s.push(DIGW[h]+' trăm');
-  if(t===0){if(u){if(h||full)s.push('linh');s.push(DIGW[u]);}}
+  if(t===0){if(u){if(h||full)s.push('linh');s.push(u===4&&(h||full)?'tư':DIGW[u]);}}   /* SGK: 8 204 đọc “linh tư” */
   else{s.push(t===1?'mười':DIGW[t]+' mươi');if(u===1)s.push(t===1?'một':'mốt');else if(u===4)s.push(t===1?'bốn':'tư');else if(u===5)s.push('lăm');else if(u)s.push(DIGW[u]);}
   return s.join(' ');}
 function words5(n){if(n===100000)return 'một trăm nghìn';if(n<1000)return words(n);const th=Math.floor(n/1000),r=n%1000;let s=w3(th,false)+' nghìn';if(r)s+=' '+w3(r,true);return s;}
