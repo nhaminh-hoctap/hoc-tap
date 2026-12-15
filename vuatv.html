@@ -132,9 +132,11 @@ button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
    👑 VUA TIẾNG VIỆT (anh chốt 15/12/2026)
    - Mức theo lớp: lớp 1–2 mức 1, lớp 3–5 mức 2, lớp 6–7 mức 3, người lớn mức 4; bé mầm non chơi Vua nhí (câu máy tạo, đọc to mọi thứ).
      Bố mẹ đổi mức từng người ở Góc bố mẹ (data/users/<id>/vuatv-cfg, json {lv:{bé:1..4}}).
-   - Ván 10 câu, câu 10 là câu Vương miện (điểm nhân đôi). Đúng +10, nhanh thêm tới +5. Câu dùng 💡 gợi ý vẫn +10 nhưng không tính câu đúng để xét xu.
+   - Ván 10 câu (anh chốt 15/12): 9 câu đầu là 7 câu chính tả + 2 câu thành ngữ, không có câu sắp xếp. Câu 10 là câu Vương miện (điểm nhân đôi), luôn là câu sắp xếp:
+     mức 1 (lớp 1–2) xếp câu ngắn ≤6 từ (lấy câu xếp của mức 2); mức 2 lớp 3–4 xếp từ thành câu; lớp 5 trở lên ở mức 2–3 xếp câu thành ngữ (5–10 từ, dựng từ câu điền thành ngữ cùng mức, dùng chung mã câu); mức 4 (người lớn) xếp chữ cái thành từ.
+     Đúng +10, nhanh thêm tới +5. Câu dùng 💡 gợi ý vẫn +10 nhưng không tính câu đúng để xét xu.
      Hết giờ là sai. Chỉ ván chơi hết 10 câu mới tính.
-   - Xu (BANK.VT): ván đạt thứ 1 trong ngày (từ 7/10 câu đúng) +8, ván đạt thứ 2 và 3 (từ 8/10) mỗi ván +6, tối đa 20/ngày. Vua nhí ván nào cũng 7/10.
+   - Xu (BANK.VT): ván nào cũng cần từ 7/10 câu đúng (anh chốt 15/12): ván đạt thứ 1 trong ngày +8, ván đạt thứ 2 và 3 mỗi ván +6, tối đa 20/ngày. Vua nhí ván nào cũng 7/10.
      Dòng sổ src 'vt' v 0 k 'vtx<xu>', key 'vt|d|<ngày>|<1-3>' (hai máy không trả trùng). Mốc theo số ván có xu: key 'vt|m|<số ván>'.
    - Bảng vàng tuần: MỘT BẢNG CHUNG cả bé và người lớn. Điểm tuần = tổng điểm các ván có xu (tối đa 3 ván/ngày), cần từ BANK.VT.minR ván có xu.
      Bằng điểm cùng hạng. Từ thứ Hai, máy đầu tiên mở trò chơi ghi thưởng tuần trước cho cả bảng: key 'vt|w|<thứ Hai>' xu theo hạng,
@@ -147,7 +149,7 @@ const PT=window.PORTAL&&window.PORTAL.app==="vuatv"?window.PORTAL:null;
 const KID=PT?PT.kid:(new URLSearchParams(location.search).get("be")||"");
 const PAR=!!(PT&&PT.parent);
 const BK=window.BANK&&window.BANK.add?window.BANK:null;
-const VT=(BK&&BK.VT)||{day:[8,6,6],pass:[7,8,8],passMN:7,cap:20,miles:[[20,20],[60,30],[150,50],[300,100]],rank:[100,80,65,50,40,30,30,30,30,30],minR:5,from:"2026-12-14",shard1:3};
+const VT=(BK&&BK.VT)||{day:[8,6,6],pass:[7,7,7],passMN:7,cap:20,miles:[[20,20],[60,30],[150,50],[300,100]],rank:[100,80,65,50,40,30,30,30,30,30],minR:5,from:"2026-12-14",shard1:3};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -244,13 +246,21 @@ function parseQ(line,lv,i){const p=line.split("|");const q={id:lv+":"+i,k:p[0]};
   if(q.k==="x"){q.a=p[1]}else if(q.k==="c"||q.k==="t"){q.h=p[1];q.a=p[2];q.w=p.slice(3,6)}else if(q.k==="s"){q.a=p[1];q.alt=p[2]||""}return q}
 function bankOf(lv){if(!window.VT_DATA)return [];if(!BANKQ)BANKQ={};if(!BANKQ[lv])BANKQ[lv]=(window.VT_DATA.L[lv]||[]).map((l,i)=>parseQ(l,lv,i));return BANKQ[lv]}
 function pick(lv){const B=bankOf(lv),lim=addD(today(),-14),fresh=q=>!S.seen[q.id]||S.seen[q.id]<lim,age=q=>S.seen[q.id]||"";
-  const take=(k,n,used)=>{let L=B.filter(q=>q.k===k&&!used[q.id]);const f=shuffle(L.filter(fresh));const old=L.filter(q=>!fresh(q)).sort((a,b)=>age(a)<age(b)?-1:1);return f.concat(old).slice(0,n)};
-  const used={};const mix=lv===1?{x:4,c:3,t:3}:{x:3,c:3,t:2,s:2};let L=[];
-  /* câu Vương miện: từ dài nhất / câu dài nhất trong các câu chưa gặp */
-  const ck=lv===1?"x":(Math.random()<.5?"x":"s");let pool=take(ck,40,used);const len=q=>q.k==="s"?q.a.split(" ").length*3:q.a.replace(/ /g,"").length;
-  pool.sort((a,b)=>len(b)-len(a));const crown=pool[rnd(Math.min(6,pool.length))]||take("c",1,used)[0];if(crown){used[crown.id]=1;mix[crown.k]--}
-  Object.keys(mix).forEach(k=>{take(k,mix[k],used).forEach(q=>{used[q.id]=1;L.push(q)})});
-  L=shuffle(L);while(L.length<9){const q=take("c",1,used)[0]||take("x",1,used)[0];if(!q)break;used[q.id]=1;L.push(q)}
+  const order=L=>{const f=shuffle(L.filter(fresh));const old=L.filter(q=>!fresh(q)).sort((a,b)=>age(a)<age(b)?-1:1);return f.concat(old)};
+  const take=(k,n,used)=>order(B.filter(q=>q.k===k&&!used[q.id])).slice(0,n);
+  const used={};let L=[];
+  /* câu Vương miện (câu 10): câu sắp xếp, mỗi mức một kiểu (anh chốt 15/12/2026) */
+  const g=isNL(KID)?99:gradeOf(KID),nw=q=>q.a.split(" ").length;let crown=null;
+  if(lv===4){/* người lớn: xếp chữ cái thành từ, lấy từ dài trong các từ chưa gặp */const pool=take("x",40,used);pool.sort((a,b)=>b.a.replace(/ /g,"").length-a.a.replace(/ /g,"").length);crown=pool[rnd(Math.min(6,pool.length))]}
+  else{let cand;
+    if(lv===1)cand=bankOf(2).filter(q=>q.k==="s"&&nw(q)<=6);/* bé nhỏ: xếp câu ngắn */
+    else if(lv===3||g>=5)cand=B.filter(q=>q.k==="t"&&!/^___/.test(q.h)).map(q=>({id:q.id,k:"s",a:q.h.replace("___",q.a),alt:""})).filter(q=>nw(q)>=5&&nw(q)<=10);/* lớp 5 trở lên: xếp câu thành ngữ, dài vừa phải */
+    else cand=B.filter(q=>q.k==="s");/* lớp 3–4: xếp từ thành câu */
+    crown=order(cand)[0]}
+  if(crown)used[crown.id]=1;
+  /* 9 câu đầu: 7 câu chính tả + 2 câu thành ngữ, không có câu sắp xếp */
+  [["c",7],["t",2]].forEach(([k,n])=>take(k,n,used).forEach(q=>{used[q.id]=1;L.push(q)}));
+  L=shuffle(L);while(L.length<9){const q=take("c",1,used)[0]||take("t",1,used)[0];if(!q)break;used[q.id]=1;L.push(q)}
   L=L.slice(0,9);if(crown)L.push(Object.assign({},crown,{crown:1}));return L}
 
 /* ---------- Vua nhí: câu do máy tạo ---------- */
