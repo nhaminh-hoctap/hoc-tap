@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 15/12 | 0234 | 📖 **Từ Anh Phong chọn là chưa biết: rõ hơn trong nhật ký và sao lưu cấp tốc** (anh yêu cầu): Nhật ký luyện thi cấp tốc ghi mỗi từ chọn lúc mấy giờ, ở câu nào, câu đó đúng hay sai, từ chọn nhiều lần lên trước; câu sai có thêm dòng từ con chưa biết. Tệp ⚡ Sao lưu cấp tốc có thêm bảng `tuChuaBietCapToc` (từ, số lần, ngày đầu, ngày gần nhất, từng câu: giờ, bài, số câu, dạng, đúng sai), gồm cả từ chọn khi thi thử. Không đổi dữ liệu đã lưu. |
 | 15/12 | 0233 | 📖 **Từ con chưa biết trong đề ITMC** (anh chọn): dưới đáp án mỗi câu ITMC có ô "Có từ nào con chưa biết không?", con chạm vào từ trong đề để đánh dấu. Khi luyện tập hiện nghĩa ngay; trong bài 20 câu cấp tốc và thi thử chỉ đánh dấu, nộp bài xong mới xem nghĩa. Từ đã chọn được lưu, đưa lên đầu danh sách ưu tiên của Từ vựng tiếng Anh (chưa học thì học trước, đã học thì vào ôn), có trong nhật ký cấp tốc và tệp sao lưu cấp tốc. |
 | 15/12 | 0232 | ⚡ **Nút sao lưu riêng Luyện thi cấp tốc ITMC** (anh yêu cầu): Góc bố mẹ có ô "⚡ Luyện thi cấp tốc ITMC · Anh Phong" ngay trên Theo dõi học tập (đến 20/12) và trong Sao lưu và dữ liệu: tải tệp chỉ gồm phần cấp tốc của Anh Phong (từng lần làm, từng câu đúng sai, con chọn gì, thời gian, xu, mức thành thạo từng dạng) để gửi Claude phân tích mỗi ngày. |
 | 15/12 | 0231 | ⚡ **Mở sớm Luyện thi cấp tốc ITMC từ tối 15/12** (anh yêu cầu): thẻ cấp tốc của Anh Phong hiện ngay tối nay (trước đặt từ 16/12), vẫn đến hết thứ Bảy 19/12; xu như cũ (2 lần/ngày). |
