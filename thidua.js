@@ -939,7 +939,7 @@
   /* 👑 dòng Vua tiếng Việt / Vua nhí trong Quà hôm nay (cả bé, Sam/Soo, người lớn) */
   function vtRow(kid, t, lock, lockTxt) {
     var V = (window.BANK && BANK.VT) || { day: [8, 6, 6], pass: [7, 8, 8], passMN: 7, cap: 20 }, mn = isMN(kid), x = vtXu(kid, t, 'd'), C = isNL(kid) ? 'Bạn' : 'Con';
-    var o = { k: 'vt', ic: '👑', t: mn ? 'Vua nhí' : 'Vua tiếng Việt', ok: x >= V.cap, lock: lock && x < V.cap, prog: x >= V.cap ? '' : x + '/' + V.cap + ' 🪙', pills: [{ v: 'tới +' + V.cap, u: '🪙', c: 'xu' }],
+    var o = { k: 'vt', ic: '👑', t: mn ? 'Gameshow Vua nhí' : 'Gameshow Vua tiếng Việt', ok: x >= V.cap, lock: lock && x < V.cap, prog: x >= V.cap ? '' : x + '/' + V.cap + ' 🪙', pills: [{ v: 'tới +' + V.cap, u: '🪙', c: 'xu' }],
       note: (lock ? lockTxt : '') + (mn ? 'Mỗi ván 10 câu chữ cái, số, so sánh (đọc to), đúng từ ' + V.passMN + ' câu là đạt: ván 1 +' + V.day[0] + ', ván 2 và 3 mỗi ván +' + V.day[1] + ' 🪙'
         : 'Mỗi ván 10 câu đố chữ: ván 1 đúng từ ' + V.pass[0] + '/10 +' + V.day[0] + ', ván 2 và 3 đúng từ ' + V.pass[1] + '/10 mỗi ván +' + V.day[1] + ' 🪙') + '. ' + C + ' vào Bảng vàng tuần chung với cả nhà', app: 'vuatv' };
     if (o.ok) o.note = C + ' đã nhận đủ ' + V.cap + ' 🪙 hôm nay. Chơi thêm cho vui, không có xu và không tính điểm Bảng vàng';
