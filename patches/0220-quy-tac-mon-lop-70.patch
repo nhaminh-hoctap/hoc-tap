@@ -1,0 +1,116 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index d6c2f80..a08ec0e 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 15/12 | 0220 | 🏆 **Quy tắc chung ô môn lớp +4 điểm cúp và xu môn lớp, áp từ 16/12** (anh chốt): mỗi môn 1 bài Toán + 1 bài Tiếng Việt / Ngữ văn **chưa đạt tối đa trước lượt đó** (lớp 1, 2, 3, 5, 7 chưa 3 sao; lớp 6 chưa 10 điểm; chưa học cũng tính), làm trọn 1 lượt **từ 10 câu, đúng từ 70%** · môn đã đạt tối đa mọi bài thì làm lại bài nào cũng tính · lên tối đa ngay trong ngày vẫn tính. Lớp 6 (`lop6.html` record) ghi bài theo điểm trước lượt; `thidua.js` CUP4_FROM, subAllMax. Ngày 15/12 giữ luật cũ để không đổi điểm đã có. |
+ | 15/12 | 0219 | 📘 **Chọn số từ mới ngay trên trang học** (anh yêu cầu, Duet làm, Claude soát): nút 📘 cạnh 🎁 Quà hôm nay cho mọi bạn: 5 hoặc 10 từ (Hưng 3 hoặc 5; Sam, Soo 2 hoặc 5), đã học hôm nay thì áp dụng từ mai; bỏ nút chọn trong Từ vựng (Góc bố mẹ vẫn đổi được). Rương báu cần đủ số từ đã chọn. Vườn ươm chọn 5 từ thì trạm Tiếng Anh 10 câu, đúng 7 là qua. Không đổi con số xu, sao. Thêm câu mới: câu sắp xếp tiếng Anh nhận nhiều thứ tự đúng; Lớp 5 Bài 63 (kiểm đếm, sắp xếp, phân loại số liệu); Lớp 7 Bài 9 (dấu hiệu song song), Bài 13 (c.c.c), Bài 36 (hình lập phương). |
+ | 15/12 | 0218 | 🔎 **Sửa tiếp các mục Duet để bố mẹ xem**: lời giải 2 câu ngữ pháp, nghĩa "rose", "outdated", "Left" (thêm "còn lại"), 2 câu ngữ pháp có hai đáp án; Vườn ươm: "bé trai, bé gái", biểu tượng truyện Củ cải khổng lồ, Cáo mời Cò, truyện con Niên ghi rõ là truyện của người Trung Hoa; Lớp 1: bỏ tiếng vô nghĩa khi ghép, bài âm a, e, ô… gọi là "âm", câu tay phải; Lớp 2: "ét-xì", chữ hoa 2,5 đơn vị, bàn học dài 1 mét; Lớp 3: đọc "linh tư" (anh chọn), số lớn tách lớp; Lịch sử: "vị tổ trung hưng" là lời Phan Bội Châu. |
+diff --git a/index.html b/index.html
+index ba1f55b..f6cddbc 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=217"></script>
+-<script src="giongdoc.js?v=217"></script>
+-<script src="bank.js?v=217"></script>
+-<script src="thidua.js?v=217"></script>
+-<script src="monhoc.js?v=217"></script>
+-<script src="chat.js?v=217"></script>
++<script src="claude-shim.js?v=218"></script>
++<script src="giongdoc.js?v=218"></script>
++<script src="bank.js?v=218"></script>
++<script src="thidua.js?v=218"></script>
++<script src="monhoc.js?v=218"></script>
++<script src="chat.js?v=218"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lop6.html b/lop6.html
+index f98e2c9..4ff30cc 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -4193,9 +4193,13 @@ function record(q, ok, opts) {
+   if (q.t !== 'c') {
+     var was = lessonDone(q.lid);   /* 🏆 điểm cúp từ 16/12/2026: ghi số câu làm hôm nay ở bài chưa thành thạo (d.l[bài] = [câu, đúng]) */
++    var dk0 = dayKey(today()), d0 = (S.days[dk0] || {})[DEV], c4 = dk0 >= '2026-12-16';
++    /* 🏆 anh chốt 15/12/2026, áp từ 16/12: ghi bài chưa đạt 10 điểm (hoặc chưa học) trước lượt hôm nay; đã ghi hôm nay thì ghi tiếp (lên 10 trong ngày vẫn tính);
++       môn đã đạt 10 điểm mọi bài thì bài nào cũng ghi. thidua.js xét từ 10 câu, đúng từ 70%. */
++    var ok4 = c4 && (!!(d0 && d0.l && d0.l[q.lid]) || lessonScore(q.lid) !== 10 || (ORDER[/^v/.test(q.lid) ? 'van' : 'toan'] || []).every(function (L) { return lessonScore(L.id) === 10; }));
+     var ls = S.lessons[q.lid] || { h: '' };
+     ls.h = (ls.h + (ok ? '1' : '0')).slice(-20); ls.t = today(); ls.u = now;
+     S.lessons[q.lid] = ls;
+     var d = dayRec(); d.q++; if (ok) d.c++;
+-    if (!was) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; d.l[q.lid] = lx; }
++    if (c4 ? ok4 : !was) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; d.l[q.lid] = lx; }
+     if (!ok) addMistake(q, opts.given);
+     else if (opts.fix) removeMistake(q.sid);
+diff --git a/sw.js b/sw.js
+index 621f8a0..1f276e5 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v217';
++const V = 'hoc-tap-v218';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=217', 'giongdoc.js?v=217', 'bank.js?v=217', 'thidua.js?v=217', 'monhoc.js?v=217', 'chat.js?v=217', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=218', 'giongdoc.js?v=218', 'bank.js?v=218', 'thidua.js?v=218', 'monhoc.js?v=218', 'chat.js?v=218', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index aebecc7..dfec617 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -200,4 +200,14 @@
+   var CUP3_FROM = '2026-12-15';   // anh dặn 15/12 10:45: áp ngay từ hôm nay
+   function cup3(kid, k) { return !isMN(kid) && !isNL(kid) && (k || today()) >= CUP3_FROM; }
++  /* 🏆 15/12/2026 anh chốt quy tắc chung, áp từ 16/12: mỗi bài chưa đạt tối đa trước lượt đó (lớp 1/2/3/5/7 chưa 3 sao, lớp 6 chưa 10 điểm; chưa học cũng tính),
++     làm trọn 1 lượt từ 10 câu, đúng từ 70% · môn đã đạt tối đa mọi bài thì làm lại bài nào cũng tính · lên tối đa ngay trong ngày vẫn tính.
++     Lớp 6 chọn bài ngay lúc làm (lop6.html record ghi d.l); ở đây chỉ xét từ 10 câu, đúng từ 70%. */
++  var CUP4_FROM = '2026-12-16';
++  function subAllMax(kid, sj, best) {   /* mọi bài của môn (danh mục MONHOC.CAT) đã đạt 3 sao */
++    var M = window.MONHOC, C = M && M.CAT && M.CAT[appOf(kid)], L = C && C[sj] && C[sj].all;
++    if (!L || !L.length) return false;
++    for (var i = 0; i < L.length; i++) if ((best[L[i]] || 0) < 3) return false;
++    return true;
++  }
+   /* 15/12/2026 anh chốt: ô môn lớp +4 cần CẢ 1 bài Toán VÀ 1 bài Tiếng Việt / Ngữ văn (subCnt = số môn đã đạt trong ngày, 0–2).
+      Mã bài: lớp 1/2/3/5/7 Tiếng Việt w…, ru…, on…, còn lại Toán; lớp 6 Ngữ văn v…, Toán t…. */
+@@ -209,12 +219,15 @@
+       Object.keys(tp).forEach(function (id) { best[id] = +tp[id].best || 0; });
+       var rs = (doc.rounds || []).filter(Array.isArray).slice().sort(function (a, b) { return a[0] - b[0]; }), ok = false;
+-      rs.forEach(function (r) { var d = dayOf(r[0]); if (d > k) return; var pre = best[r[2]] || 0; if (d === k && pre < 3 && (+r[4] || 0) >= 10 && (+r[5] || 0) >= 1) tv[/^(w|r|on)/.test(String(r[2])) ? 'v' : 't'] = 1; best[r[2]] = Math.max(pre, +r[5] || 0); });
++      var c4 = k >= CUP4_FROM;
++      rs.forEach(function (r) { var d = dayOf(r[0]); if (d > k) return; var pre = best[r[2]] || 0, sj = /^(w|r|on)/.test(String(r[2])) ? 'v' : 't', n = +r[4] || 0;
++        if (d === k && n >= 10 && (c4 ? (+r[3] || 0) >= 0.7 * n && (pre < 3 || subAllMax(kid, sj === 'v' ? 'tv' : 'toan', best)) : pre < 3 && (+r[5] || 0) >= 1)) tv[sj] = 1;
++        best[r[2]] = Math.max(pre, +r[5] || 0); });
+       return cnt();
+     }
+     var S = l6Of(kid, n); if (!S || !S.days || !S.days[k]) return 0;
+-    Object.keys(S.days[k]).forEach(function (dv) { var L = (S.days[k][dv] || {}).l || {}; Object.keys(L).forEach(function (id) { var x = L[id] || []; if ((+x[0] || 0) >= 10 && (+x[1] || 0) >= 0.6 * x[0]) tv[/^v/.test(id) ? 'v' : 't'] = 1; }); });
++    Object.keys(S.days[k]).forEach(function (dv) { var L = (S.days[k][dv] || {}).l || {}; Object.keys(L).forEach(function (id) { var x = L[id] || []; if ((+x[0] || 0) >= 10 && (+x[1] || 0) >= (k >= CUP4_FROM ? 0.7 : 0.6) * x[0]) tv[/^v/.test(id) ? 'v' : 't'] = 1; }); });
+     return cnt();
+   }
+-  function subPair(kid) { var a = appOf(kid), v = a === 'lop6' || a === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt'; return '1 bài Toán + 1 bài ' + v + (a === 'lop6' ? ' chưa thành thạo' : ' chưa đạt 3 sao'); }
++  function subPair(kid) { var a = appOf(kid), v = a === 'lop6' || a === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt'; return today() >= CUP4_FROM ? '1 bài Toán + 1 bài ' + v + (a === 'lop6' ? ' chưa 10 điểm' : ' chưa 3 sao') + ' (đúng từ 70%)' : '1 bài Toán + 1 bài ' + v + (a === 'lop6' ? ' chưa thành thạo' : ' chưa đạt 3 sao'); }
+   function lblOf(kid, k) { return isMN(kid) ? mnLbl(k) : nl3(kid, k) ? TODAY_NL : cup3(kid, k) ? cup3Lbl(kid) : acc95(kid, k) ? TODAY_LBL2 : TODAY_LBL; }
+   function prGood(kid, k) {   /* bài Luyện thêm xong trong ngày: số bài đúng từ 95%, % bài gần nhất (anh dặn hiện "đang xx%") */
+@@ -784,5 +797,5 @@
+     h += '<details><summary>📜 Luật đấu trường</summary><ul>' +
+       '<li>Mỗi bạn được chấm theo <b>mục tiêu riêng của mình</b>, nên bạn lớn hay bạn nhỏ đều có cơ hội như nhau.</li>' +
+-      (!NLG && today() >= CUP3_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 từ mới + ôn tập +4 · 🎯 Luyện thêm +1 mỗi bài (2 bài) · 🎧 Luyện nghe +1, Khó +2 · ✨ bài từ 95% +1 (tối đa 2) · 💪 bài thứ 3 +1 · 🧮 1 bài Toán + 1 bài Tiếng Việt/Văn chưa đạt 3 sao +4.</li>' : '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 từ 15/12: mỗi bài Luyện thêm 50 câu đúng ngay từ 95% +1, tối đa 2 (trước đó: đúng từ 90% +2, từ 80% +1) · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>') +
++      (!NLG && today() >= CUP3_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 từ mới + ôn tập +4 · 🎯 Luyện thêm +1 mỗi bài (2 bài) · 🎧 Luyện nghe +1, Khó +2 · ✨ bài từ 95% +1 (tối đa 2) · 💪 bài thứ 3 +1 · 🧮 1 bài Toán + 1 bài Tiếng Việt/Văn ' + (today() >= CUP4_FROM ? 'chưa đạt tối đa (chưa 3 sao, lớp 6 chưa 10 điểm), từ 10 câu, đúng từ 70%' : 'chưa đạt 3 sao') + ' +4.</li>' : '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 từ 15/12: mỗi bài Luyện thêm 50 câu đúng ngay từ 95% +1, tối đa 2 (trước đó: đúng từ 90% +2, từ 80% +1) · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>') +
+       (NLG ? '<li>🧑 Người lớn (từ 15/12/2026): 📘 học từ mới +3 · 🔁 ôn tập +2 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu +2 · 🎯 1 bài Luyện thêm 50 câu +2 · 🎧 1 bài Luyện nghe +2 · mỗi bài Luyện thêm đúng từ 95% +1 (tối đa 2) → làm đủ 6 bài mới đủ 15.</li>' : '') +
+       (focus && isMN(focus) ? '<li>🌷 Riêng ' + ((window.BANK && BANK.kid(focus) || {}).name || 'bé') + ': 🐶 trạm Tiếng Anh +3 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🔁 bài Ôn tập (đúng 9/12 câu) +2 · 🎯 đúng ngay từ 90% +1 · 🎁 mở rương báu +1 · 📚 nghe hết truyện cổ tích và đúng từ 4/5 câu: truyện thứ nhất +2, truyện thứ hai +1 → đủ 15.</li>' : '') +
+@@ -897,5 +910,5 @@
+     ];
+     if (sb) main.push(row({ k: 'sb', ic: sb.ic, t: sb.t, n: sb.n, of: sb.of, nb: sb.nb, pills: [X('+' + XU.sub), S('+' + Math.min.apply(null, rs) + '…+' + Math.max.apply(null, rs) + ' mỗi bài')],
+-      note: (sb.nb ? 'Học trọn 1 lượt (đạt từ 1 sao) 1 bài Toán và 1 bài ' + (appOf(kid) === 'lop6' || appOf(kid) === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa đạt 3 sao hoặc chưa học: +' + XU.sub + ' 🪙. ' : 'Đủ ' + g + ' câu hôm nay: +' + XU.sub + ' 🪙. ') + (fam ? 'Mỗi bài 10 câu đúng từ 90% +1 ⭐, đúng hết +2 ⭐ (tối đa ' + (R && R.round ? R.round.cap : 4) + ' bài). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodSub + ' bài), lần đầu làm tốt một bài thêm +' + XU.first + ' 🪙', app: app }));
++      note: (sb.nb ? (today() >= CUP4_FROM ? 'Học trọn 1 lượt (từ 10 câu, đúng từ 70%) 1 bài Toán và 1 bài ' + (appOf(kid) === 'lop6' || appOf(kid) === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt') + (appOf(kid) === 'lop6' ? ' chưa đạt 10 điểm' : ' chưa đạt 3 sao') + ' hoặc chưa học (môn đã đạt tối đa mọi bài thì bài nào cũng được): +' : 'Học trọn 1 lượt (đạt từ 1 sao) 1 bài Toán và 1 bài ' + (appOf(kid) === 'lop6' || appOf(kid) === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa đạt 3 sao hoặc chưa học: +') + XU.sub + ' 🪙. ' : 'Đủ ' + g + ' câu hôm nay: +' + XU.sub + ' 🪙. ') + (fam ? 'Mỗi bài 10 câu đúng từ 90% +1 ⭐, đúng hết +2 ⭐ (tối đa ' + (R && R.round ? R.round.cap : 4) + ' bài). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodSub + ' bài), lần đầu làm tốt một bài thêm +' + XU.first + ' 🪙', app: app }));
+     main.push(row({ k: 'ch', ic: '🎁', t: 'Mở rương báu', ok: ch.n >= ch.of, lock: !en4 && !(ch.n >= ch.of), pills: [X('+' + XU.chest[0] + '…+' + XU.chest[1])], note: ch.n >= ch.of ? 'Con đã mở rương hôm nay rồi' : en4 ? 'Rương đã mở được, vào lấy quà nào!' : 'Làm xong 4 việc tiếng Anh ở trên là mở được rương, mở luôn 🐾 Nuôi thú', app: 'tuvung', jump: { sel: '#chestGo', click: 1, card: '.chestcard' } }));
+     var extra = [];
