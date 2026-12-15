@@ -948,7 +948,7 @@
   function mnGifts(kid) {
     var t = today(), L = tasks(kid), ch = L.filter(function (x) { return x.bonus; })[0], X = function (v) { return { v: v, u: '🪙', c: 'xu' }; };
     function row(o) { o.pills = (o.pills || []).filter(Boolean); o.ok = o.of ? o.n >= o.of : !!o.ok; return o; }
-    var NOTE = { so: 'Đếm, so sánh, hình khối: 6 câu, đúng 4 câu là qua trạm', chu: 'Làm quen chữ cái, nghe và chọn đúng chữ', en: 'Học 2 từ tiếng Anh mới có hình, ôn lại từ cũ', kp: 'Nghe kể chuyện, khám phá chủ đề của tháng' };
+    var NOTE = { so: 'Đếm, so sánh, nhận biết hình: 6 câu, đúng 4 câu là qua trạm', chu: 'Làm quen chữ cái, nghe và chọn đúng chữ', en: 'Học 2 từ tiếng Anh mới có hình, ôn lại từ cũ', kp: 'Nghe kể chuyện, khám phá chủ đề của tháng' };
     var main = L.slice(0, 4).map(function (x) { return row({ k: x.st, ic: x.ic, t: x.t, n: x.n, of: 1, pills: [X('+' + MNX.st)], note: NOTE[x.st], app: 'mamnon', jump: { sel: '[data-st="' + x.st + '"]', click: 1 } }); });
     var on = L.filter(function (x) { return x.st === 'on'; })[0];
     main.push(row({ k: 'on', ic: '🔁', t: on.t, n: on.n, of: 1, lock: on.lock, pills: [X('+' + MNX.on)], note: on.lock ? 'Qua đủ 4 trạm là mở bài ôn tập: 12 câu trộn số, chữ cái, tiếng Anh' : 'Ôn lại 12 câu trộn số, chữ cái, tiếng Anh, đúng 9 câu là qua: +' + MNX.on + ' 🪙 và +2 điểm đua tuần', app: 'mamnon', jump: { sel: '[data-st="on"]', click: 1 } }));
