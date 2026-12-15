@@ -333,9 +333,11 @@
   var XU = { en: 15, sub: 10, chest: [5, 10], good: 2, goodEn: 3, goodSub: 2, first: 2, streak: 20, rank: [50, 40, 30, 20, 20, 20, 20, 20, 20, 20], prog: 30, progMin: 10, team: 10, teamMin: 400 };   // 12/12/2026 thêm Su (7 bạn): hạng 7 cũng +20 xu và rương Thường–Hiếm (bố mẹ chọn)   // bố mẹ chốt 21/11 tối: tiến bộ nhất tuần +30, cả nhóm từ 400 điểm mỗi bạn +10   // bố mẹ chốt 21/11 tối: bỏ +10 xu khi tuần đạt từ 60 điểm
   /* 🏆 thưởng hạng tuần mới cho các bé (anh chọn phương án A 15/12/2026, từ tuần 14/12–20/12): +100/+80/+65/+50/+40, hạng 6–10 +30 xu;
      rương (anh sửa 15/12): hạng 1 Huyền thoại (3 mảnh), 2–3 Sử thi, 4–6 Hiếm hoặc Sử thi (40% Sử thi), 7–10 Hiếm — nuoithu.html rkRoll.
-     Người lớn giữ luật cũ (XU.rank). */
+     Người lớn cũng áp dụng (anh chốt 15/12 10:01). Các tuần trước giữ XU.rank. */
   var RKA_FROM = '2026-12-14'; XU.rankA = [100, 80, 65, 50, 40, 30, 30, 30, 30, 30];
-  function rkXu(kid, w) { return (w >= RKA_FROM && !isNL(kid)) ? XU.rankA : XU.rank; }
+  function rkXu(kid, w) { return w >= RKA_FROM ? XU.rankA : XU.rank; }   // anh chốt 15/12: người lớn cũng theo luật mới
+  /* dòng xu tuần ngắn cho các khung giải thích (đúng luật hạng của tuần này) */
+  function rkLine(kid) { var a = rkXu(kid, monday(today())).slice(0, 6); while (a.length > 1 && a[a.length - 1] === a[a.length - 2]) a.pop(); return 'xếp hạng tuần +' + a.join('/+') + ', trên 70 điểm/tuần +' + PASS_XU + ', tiến bộ nhất tuần +' + XU.prog; }
   var RKA_TXT = 'hạng 1 <b>Huyền thoại</b>, hạng 2–3 <b>Sử thi</b>, hạng 4–6 <b>Hiếm hoặc Sử thi</b>, hạng 7–10 <b>Hiếm</b>';
   /* 🏆 Thuộc chắc → xu (bố mẹ chốt 22/11/2026): mỗi mốc 50 từ thuộc chắc +150 xu. Bạn học cùng: mọi mốc;
      Anh Phong: mốc từ 401 từ trở đi (450, 500…); Thanh Nghị: từ 601 trở đi (650, 700…). Đọc từ sổ sao Từ vựng ("🏆 Thuộc chắc N từ"). */
@@ -645,7 +647,7 @@
     var pct = p.next ? Math.round((p.xp - p.from) / (p.next[0] - p.from) * 100) : 100, td = xpToday(kid);
     return '<details class="pet-line"><summary><span class="pl-n">' + picOf(p.e, '1.5em') + ' ' + esc(p.name) + ' <small>· cấp ' + (p.i + 1) + '/' + p.n + '</small></span>' +
       '<span class="pl-bar"><i style="width:' + Math.max(3, pct) + '%"></i></span><span class="pl-x">' + (p.next ? 'còn ' + (p.next[0] - p.xp) + ' điểm nữa để lớn' : 'đã lớn hết cỡ 👑') + (td ? ' · hôm nay +' + td + ' 🪙' : '') + ' ⓘ</span></summary>' +
-      '<div class="pl-how"><b>Học được xu 🪙, xu mua thức ăn, cho ăn thì thú lớn</b><br>Học đủ bài tiếng Anh +15 xu · Đạt mục tiêu ' + subN(kid, 1) + ' +10 · Mở rương báu +5…+10 · Mỗi bài làm tốt +2 (3 tiếng Anh + 2 ' + subN(kid, 0) + '/ngày) · Lần đầu làm tốt một bài +2 · Học liền 7 ngày +20 · ' + (window.BANK && BANK.TN && BANK.TN.kids.indexOf(kid) >= 0 ? '🧮 Tính nhanh: làm tốt +2, rất tốt +4, phá kỉ lục +2 (tối đa 10/ngày); thuộc chắc một bảng nhân hoặc bảng chia +10, đủ 8 bảng +30; vượt một mức' + (kid !== 'anhphong' && kid !== 'hung' ? ' / chặng' : '') + ' +10 · ' : '') + 'Xếp hạng tuần +50/+40/+30/+20/+20/+20 · Thắng thú của bạn +2, thắng quái +2<br>' +
+      '<div class="pl-how"><b>Học được xu 🪙, xu mua thức ăn, cho ăn thì thú lớn</b><br>Học đủ bài tiếng Anh +15 xu · Đạt mục tiêu ' + subN(kid, 1) + ' +10 · Mở rương báu +5…+10 · Mỗi bài làm tốt +2 (3 tiếng Anh + 2 ' + subN(kid, 0) + '/ngày) · Lần đầu làm tốt một bài +2 · Học liền 7 ngày +20 · ' + (window.BANK && BANK.TN && BANK.TN.kids.indexOf(kid) >= 0 ? '🧮 Tính nhanh: làm tốt +2, rất tốt +4, phá kỉ lục +2 (tối đa 10/ngày); thuộc chắc một bảng nhân hoặc bảng chia +10, đủ 8 bảng +30; vượt một mức' + (kid !== 'anhphong' && kid !== 'hung' ? ' / chặng' : '') + ' +10 · ' : '') + rkLine(kid).replace(/^x/, 'X').replace(/, /g, ' · ') + ' · Thắng thú của bạn +2, thắng quái +2<br>' +
       petsOf(kid).map(function (x, i) { return '<span style="opacity:' + (i <= p.i ? 1 : .35) + '">' + (i <= p.i ? picOf(x[1], '1.6em') : '❔') + '</span>'; }).join(' → ') + '</div></details>';
   }
 
@@ -899,7 +901,7 @@
     var td = g.main.concat(g.extra).filter(function (r) { return r.k !== 'fi'; }).map(function (r) {
       var st = r.ok ? '<span class="xg-s ok">✅</span>' : r.lock ? '<span class="xg-s">🔒</span>' : r.prog ? '<span class="xg-s">' + r.prog + '</span>' : '';
       return li(r.ic, esc(r.t), xuOf(r), st); }).join('');
-    var rk = rkXu(kid, monday(today())), wk = (rk === XU.rankA ? li('🏆', 'Đấu trường tuần (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3', '+' + rk.slice(0, 3).join(' / +')) + li('🏆', 'Hạng 4 / 5 / 6–' + rk.length, '+' + rk.slice(3, 6).join(' / +')) : li('🏆', (NL ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3 / 4–' + rk.length, '+' + rk[0] + ' / +' + rk[1] + ' / +' + rk[2] + ' / +' + rk[3])) +
+    var rk = rkXu(kid, monday(today())), wk = (rk === XU.rankA ? li('🏆', (NL ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3', '+' + rk.slice(0, 3).join(' / +')) + li('🏆', 'Hạng 4 / 5 / 6–' + rk.length, '+' + rk.slice(3, 6).join(' / +')) : li('🏆', (NL ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3 / 4–' + rk.length, '+' + rk[0] + ' / +' + rk[1] + ' / +' + rk[2] + ' / +' + rk[3])) +
       li('🎯', 'Trên 70 điểm cúp trong tuần', '+' + PASS_XU) + li('🌱', 'Tiến bộ nhất so với tuần trước (tăng từ ' + XU.progMin + ' điểm)', '+' + XU.prog) +
       li('🔥', 'Học liền 7 ngày', '+' + XU.streak) + (MN ? li('🔥', 'Ngày thứ 3, 10, 17… của chuỗi đủ 4 trạm', '+' + MNX.s3) : '');
     var mf = MAST_XU_FROM[kid], ms = MN ? li('🔤', 'Thuộc một chữ cái', '+10') + li('🔢', 'Thuộc các số 0–10', '+10') + li('🌏', 'Xong một chủ đề Khám phá', '+30') + li('🐶', 'Mỗi 10 từ tiếng Anh thuộc chắc', '+40') + li('📚', 'Xong cả bộ 5 truyện: Đồng / Bạc / Vàng', '+20 / +15 / +15') + li('🏅', 'Huy hiệu mới: Đồng / Bạc / Vàng / Kim cương / Huyền thoại', '+3 / +6 / +12 / +25 / +50')
@@ -1145,7 +1147,7 @@
     return '<div class="hw"><p class="hw-lead">Con chỉ cần nhớ <b>3 điều chính</b> dưới đây. Mỗi ngày làm hết <b>🎯 Nhiệm vụ hôm nay</b> là con có đủ cả ba!</p>' +
       '<div class="hw-main">' +
       '<div class="hw-c s1"><div class="ic">⭐</div><h3>1. Sao thưởng</h3><p>Sao dùng để <b>đổi quà</b> với bố mẹ. Con nhận sao khi:</p><ul>' +
-        '<li>Học từ vựng tiếng Anh, làm đúng nhiều</li><li>Làm bài ' + sub + ' đúng từ 90%</li><li>Mở 🎁 rương báu: <b>5–10 sao</b></li>' +
+        '<li>Học từ vựng tiếng Anh, làm đúng nhiều</li><li>Làm bài ' + sub + ' đúng từ 90%</li><li>Thuộc chắc thêm 50 từ tiếng Anh: <b>+150 sao</b></li>' +
         '<li>Thắng đấu trường tuần: <b>+' + CUP + ' sao</b></li><li>Làm việc tốt ở nhà: bố mẹ thưởng</li></ul><p style="font-size:15px;color:#64748B">Chưa ngoan thì bố mẹ có thể trừ sao.</p></div>' +
       '<div class="hw-c s2"><div class="ic">🔥</div><h3>2. Chuỗi ngày học</h3><p>Mỗi ngày con học <b>đủ bài tiếng Anh</b> (' + newN(kid) + ' từ mới và ôn tập), chuỗi tăng thêm 1 ngày.</p>' +
         '<p>Nghỉ một ngày thì chuỗi về 0, <b>trừ khi con có khiên 🛡️</b>.</p><p>Chuỗi càng dài, con càng giỏi!</p></div>' +
@@ -1155,9 +1157,9 @@
         '<p>Hết Chủ nhật, ai nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) được <b>cúp +' + CUP + ' sao</b>. Không thắng nhưng đạt từ ' + GOOD_MIN + ' điểm vẫn được <b>+' + GOOD + ' sao</b>.</p></div>' +
       '</div>' +
       '<h2 class="hw-sub">🎈 Quà thêm cho con chăm chỉ</h2><div class="hw-ex">' +
-      '<div class="hw-x"><span class="ic">🎁</span><div><b>Rương báu mỗi ngày</b><span>Làm xong 4 việc tiếng Anh (' + newN(kid) + ' từ mới, ôn tập, 2 bài luyện thêm, 1 bài luyện nghe) thì mở được rương, nhận ngẫu nhiên 5 đến 10 sao.</span></div></div>' +
+      '<div class="hw-x"><span class="ic">🎁</span><div><b>Rương báu mỗi ngày</b><span>Làm xong 4 việc tiếng Anh (' + newN(kid) + ' từ mới, ôn tập, 2 bài luyện thêm, 1 bài luyện nghe) thì mở được rương, nhận ngẫu nhiên 5 đến 10 xu 🪙.</span></div></div>' +
       '<div class="hw-x"><span class="ic">🛡️</span><div><b>Khiên giữ chuỗi</b><span>Tuần nào đạt từ ' + SHIELD_MIN + ' điểm, con được 1 khiên (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học cho con.</span></div></div>' +
-      '<div class="hw-x"><span class="ic">' + mas + '</span><div><b>Nuôi thú</b><span>Học được xu 🪙: học đủ tiếng Anh +15, đạt mục tiêu ' + subN(kid, 0) + ' +10, mở rương +5…+10, mỗi bài làm tốt +2, lần đầu làm tốt một bài +2, học liền 7 ngày +20, xếp hạng tuần +50/+40/+30/+20/+20/+20, thắng thú của bạn +2, thắng quái +2. Vào 🐾 Nuôi thú dùng xu mua thức ăn, cho ăn thì ' + mn + ' lớn lên (9 cấp). Học xong Nhiệm vụ hôm nay được chơi 5 lượt trò chơi cùng thú.</span></div></div>' +
+      '<div class="hw-x"><span class="ic">' + mas + '</span><div><b>Nuôi thú</b><span>Học được xu 🪙: học đủ tiếng Anh +15, đạt mục tiêu ' + subN(kid, 0) + ' +10, mở rương +5…+10, mỗi bài làm tốt +2, lần đầu làm tốt một bài +2, học liền 7 ngày +20, ' + rkLine(kid) + ', thắng thú của bạn +2, thắng quái +2. Vào 🐾 Nuôi thú dùng xu mua thức ăn, cho ăn thì ' + mn + ' lớn lên (9 cấp). Xong 4 việc tiếng Anh hôm nay là mở trò chơi cùng thú (3 lượt mỗi ngày), đấu thú, Thủ thành, Phi đội.</span></div></div>' +
       '<div class="hw-x"><span class="ic">🏅</span><div><b>Huy hiệu và danh hiệu</b><span>Học chăm tiếng Anh, Toán, Tiếng Việt và Lịch sử sẽ mở khóa huy hiệu, huy chương. Đủ điểm thì con lên cấp danh hiệu (12 cấp) và được trang trí khung tên.</span></div></div>' +
       '</div>' +
       '<div class="hw-day">💡 <b>Mẹo:</b> mỗi ngày mở trang của con, xem <b>🎯 Nhiệm vụ hôm nay</b> và bấm vào từng việc để làm. Xong hết là con có sao, chuỗi ngày và điểm thi đua!</div>' +
@@ -1165,7 +1167,7 @@
       '</div>';
   }
   function howSpeech(kid) {
-    return 'Cách chơi. Con chỉ cần nhớ 3 điều. Một: sao thưởng, dùng để đổi quà với bố mẹ. Con nhận sao khi học bài, làm đúng, mở rương báu và thắng đấu trường. ' +
+    return 'Cách chơi. Con chỉ cần nhớ 3 điều. Một: sao thưởng, dùng để đổi quà với bố mẹ. Con nhận sao khi học bài, làm đúng, thuộc chắc từ mới và thắng đấu trường. ' +
       'Hai: chuỗi ngày học. Mỗi ngày học đủ bài tiếng Anh thì chuỗi tăng thêm một ngày. ' +
       'Ba: đấu trường tuần. Mỗi ngày được tối đa 15 điểm. Hết Chủ nhật, ai nhiều điểm hơn được cúp và 30 sao. ' +
       'Mỗi ngày con chỉ cần làm hết nhiệm vụ hôm nay là có đủ cả ba.';
