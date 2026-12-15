@@ -300,12 +300,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=205"></script>
-<script src="giongdoc.js?v=205"></script>
-<script src="bank.js?v=205"></script>
-<script src="thidua.js?v=205"></script>
-<script src="monhoc.js?v=205"></script>
-<script src="chat.js?v=205"></script>
+<script src="claude-shim.js?v=206"></script>
+<script src="giongdoc.js?v=206"></script>
+<script src="bank.js?v=206"></script>
+<script src="thidua.js?v=206"></script>
+<script src="monhoc.js?v=206"></script>
+<script src="chat.js?v=206"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1282,6 +1282,9 @@ function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDU
       if(I){var dd=(I.days||{})[t]||[0,0],ex=(I.ex||[]).filter(function(e){return e&&e.d===t}).length;if(dd[0]||ex)a.push('🏅 ITMC '+(dd[0]?dd[0]+' câu, đúng '+dd[1]:'')+(ex?' · thi thử '+ex+' lần':''))}
       if(L){var nb=Object.keys(L.b||{}).filter(function(q){var b=L.b[q];return b&&b.at&&ymdL(new Date(b.at))===t}).length,nc=Object.keys(L.p||{}).reduce(function(s,q){var p=L.p[q];return s+(p&&p.day?+p.day[t]||0:0)},0);if(nb||nc)a.push('📜 Lịch sử '+(nb?nb+' bài':'')+(nc?(nb?' · ':'')+nc+' thử thách':''))}
       return '<div class="tk-day"><b>'+x.d.lab+'</b>'+(a.length?'<div class="ln">'+a.join(' · ')+'</div>':'<span class="tk-no">Chưa học</span>')+'</div>'}).join('')}
+  /* 🏆 15/12/2026 anh dặn: Theo dõi học tập ghi điểm cúp hôm nay theo đúng từng mục như trang của bé */
+  function cupRow(id){if(!TD.dayPts||!TD.cupLbl)return '';var p=TD.dayPts(id),L=TD.cupLbl(id);if(!p||!L)return '';
+    return '<div class="tk-m">🏆 Cúp hôm nay <b>'+p.t+'/15</b></div><div class="tk-c">'+Object.keys(L).map(function(q){var g=+p[q]||0,mx=L[q][2],ok=g>=mx;return '<span class="'+(ok?'ok':g?'hf':'')+'">'+(ok?'✓ ':'')+L[q][0]+' '+esc(L[q][1])+' '+g+'/'+mx+'</span>'}).join('')+'</div>'}
   var subjOf={lop1:'🧮 Toán · 📖 Tiếng Việt lớp 1',lop2:'🧮 Toán · 📖 Tiếng Việt lớp 2',lop3:'🧮 Toán · 📖 Tiếng Việt lớp 3',lop5:'🧮 Toán · 📖 Tiếng Việt lớp 5',lop6:'📐 Toán · 📚 Ngữ văn lớp 6',lop7:'🧮 Toán · 📚 Ngữ văn lớp 7'};
   var appBtn={anhphong:['p-lop2','🧮 Toán, TV'],thanhnghi:['p-lop6','📐 Toán, Văn'],zin:['p-lop6z','📐 Toán, Văn']};
   var html=KS.map(function(k){var t=tk(k),pc=t.main.length?Math.round(t.done*100/t.main.length):0,r=rank[k.id],fam=k.fam!==false;
@@ -1292,7 +1295,7 @@ function renderToday(){var box=$('pParToday');if(!box)return;var TD=window.THIDU
     var xo=TD&&TD.tcOf?TD.tcOf(k.id):null,xb=has&&TD.xu&&xo&&xo.xu0!=null?Math.max(0,TD.xu(k.id)-(+xo.xu0||0)-(+xo.xuSpent||0)+(+xo.xuWin||0)):null;   // xu đang có, tính như Nuôi thú (xuNow)
     var st=fam?'⭐ '+showTotal(k.id)+(td?' · hôm nay +'+td:''):'🪙 '+(xb==null?'…':xb)+' xu đang có';   // bố mẹ yêu cầu 11/12/2026: các bạn không có sao thì hiện xu
     var V=D3&&D3[k.id]||[],vN=V.filter(function(x){return x.V.length}).length,mN=V.filter(function(x){return x.M.length}).length;
-    var body=sec(k.id,'td','✅ Việc hôm nay',has&&t.main.length?t.done+'/'+t.main.length:'','<div class="tk-c">'+chips+'</div>'+(has?'<div class="tk-m">🏆 Đấu trường tuần: '+(r===1?'đang dẫn đầu':r?'hạng '+r:'chưa có điểm')+'</div>':''),true)+
+    var body=sec(k.id,'td','✅ Việc hôm nay',has&&t.main.length?t.done+'/'+t.main.length:'','<div class="tk-c">'+chips+'</div>'+(has?cupRow(k.id)+'<div class="tk-m">🏆 Đấu trường tuần: '+(r===1?'đang dẫn đầu':r?'hạng '+r:'chưa có điểm')+(TD.weekPts?' · '+TD.weekPts(k.id)+' điểm':'')+'</div>':''),true)+
       sec(k.id,'vo','📘 Từ vựng tiếng Anh · 3 ngày',D3?vN+'/3 ngày':'',dayBlock(V,'V'))+
       sec(k.id,'mo',subjOf[k.app]||'🧮 Toán · Tiếng Việt',D3?mN+'/3 ngày':'',dayBlock(V,'M'))+
       sec(k.id,'ex',(APPS.itmc.kids.indexOf(k.id)>=0?'🏅 ITMC · ':'')+'📜 Lịch sử · 3 ngày','',exBlock(k)||'<div class="mu">Đang tải…</div>')+
