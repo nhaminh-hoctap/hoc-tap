@@ -132,7 +132,7 @@ button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
    👑 VUA TIẾNG VIỆT (anh chốt 15/12/2026)
    - Mức theo lớp: lớp 1–2 mức 1, lớp 3–5 mức 2, lớp 6–7 mức 3, người lớn mức 4; bé mầm non chơi Vua nhí (câu máy tạo, đọc to mọi thứ).
      Bố mẹ đổi mức từng người ở Góc bố mẹ (data/users/<id>/vuatv-cfg, json {lv:{bé:1..4}}).
-   - Ván 10 câu (anh chốt 15/12): 9 câu đầu là 7 câu chính tả + 2 câu thành ngữ, không có câu sắp xếp. Câu 10 là câu Vương miện (điểm nhân đôi), luôn là câu sắp xếp:
+   - Ván 10 câu (anh chốt 15/12): 8 câu đầu là 7 câu chính tả + 1 câu thành ngữ thường; câu 9 là một câu thành ngữ ít gặp của mức đó (⭐ Câu khó, danh sách VT_HARD); không có câu sắp xếp trước câu 10. Câu 10 là câu Vương miện (điểm nhân đôi), luôn là câu sắp xếp:
      mức 1 (lớp 1–2) xếp câu ngắn ≤6 từ (lấy câu xếp của mức 2); mức 2 lớp 3–4 xếp từ thành câu; lớp 5 trở lên ở mức 2–3 xếp câu thành ngữ (5–10 từ, dựng từ câu điền thành ngữ cùng mức, dùng chung mã câu); mức 4 (người lớn) xếp chữ cái thành từ.
      Đúng +10, nhanh thêm tới +5. Câu dùng 💡 gợi ý vẫn +10 nhưng không tính câu đúng để xét xu.
      Hết giờ là sai. Chỉ ván chơi hết 10 câu mới tính.
@@ -245,6 +245,7 @@ const TONE_SH={"̀":"`","́":"´","̃":"~","̉":"?","̣":"."};
 function parseQ(line,lv,i){const p=line.split("|");const q={id:lv+":"+i,k:p[0]};
   if(q.k==="x"){q.a=p[1]}else if(q.k==="c"||q.k==="t"){q.h=p[1];q.a=p[2];q.w=p.slice(3,6)}else if(q.k==="s"){q.a=p[1];q.alt=p[2]||""}return q}
 function bankOf(lv){if(!window.VT_DATA)return [];if(!BANKQ)BANKQ={};if(!BANKQ[lv])BANKQ[lv]=(window.VT_DATA.L[lv]||[]).map((l,i)=>parseQ(l,lv,i));return BANKQ[lv]}
+const VT_HARD={1:[564,565,570,573,575,576,577,582,584,586,592,594,596,597,599,600,601,603,605,606,607,608,610,611,612,614,615,621,625,627,629,631,633,634,647,650,669,672],2:[497,499,501,504,506,508,514,515,516,517,522,523,525,528,532,533,536,538,539,541,548,549,551,558,565,566,567,573,576,577,584,591,592,597,600,613,618,621,626,629],3:[467,469,472,475,481,484,493,497,500,501,502,503,504,505,506,507,508,509,510,517,520,533,534,539,540,541,542,543,544,545,548,553,555,556,570,571,572,574,577],4:[458,459,460,465,469,471,472,473,477,478,479,480,485,487,494,497,498,499,508,509,512,514,515,519]};/* câu 9: thứ tự các câu thành ngữ ít gặp của từng mức trong vuatv-data.js (mã câu <mức>:<thứ tự>) */
 function pick(lv){const B=bankOf(lv),lim=addD(today(),-14),fresh=q=>!S.seen[q.id]||S.seen[q.id]<lim,age=q=>S.seen[q.id]||"";
   const order=L=>{const f=shuffle(L.filter(fresh));const old=L.filter(q=>!fresh(q)).sort((a,b)=>age(a)<age(b)?-1:1);return f.concat(old)};
   const take=(k,n,used)=>order(B.filter(q=>q.k===k&&!used[q.id])).slice(0,n);
@@ -258,10 +259,16 @@ function pick(lv){const B=bankOf(lv),lim=addD(today(),-14),fresh=q=>!S.seen[q.id
     else cand=B.filter(q=>q.k==="s");/* lớp 3–4: xếp từ thành câu */
     crown=order(cand)[0]}
   if(crown)used[crown.id]=1;
-  /* 9 câu đầu: 7 câu chính tả + 2 câu thành ngữ, không có câu sắp xếp */
-  [["c",7],["t",2]].forEach(([k,n])=>take(k,n,used).forEach(q=>{used[q.id]=1;L.push(q)}));
-  L=shuffle(L);while(L.length<9){const q=take("c",1,used)[0]||take("t",1,used)[0];if(!q)break;used[q.id]=1;L.push(q)}
-  L=L.slice(0,9);if(crown)L.push(Object.assign({},crown,{crown:1}));return L}
+  /* câu 9 (anh chốt 15/12): một câu thành ngữ ít gặp của mức đó, khó hơn câu thường nhưng chưa khó bằng câu Vương miện */
+  const hs={};(VT_HARD[lv]||[]).forEach(i=>hs[lv+":"+i]=1);const isH=q=>!!hs[q.id];
+  let q9=order(B.filter(q=>q.k==="t"&&isH(q)&&!used[q.id]))[0]||take("t",1,used)[0]||null;if(q9)used[q9.id]=1;
+  /* 8 câu đầu: 7 câu chính tả + 1 câu thành ngữ thường (không lấy câu ít gặp), không có câu sắp xếp */
+  take("c",7,used).forEach(q=>{used[q.id]=1;L.push(q)});
+  order(B.filter(q=>q.k==="t"&&!isH(q)&&!used[q.id])).slice(0,1).forEach(q=>{used[q.id]=1;L.push(q)});
+  L=shuffle(L);while(L.length<8){const q=take("c",1,used)[0]||take("t",1,used)[0];if(!q)break;used[q.id]=1;L.push(q)}
+  L=L.slice(0,8);if(q9)L.push(Object.assign({},q9,{q9:1}));
+  while(L.length<9){const q=take("c",1,used)[0];if(!q)break;used[q.id]=1;L.push(q)}
+  if(crown)L.push(Object.assign({},crown,{crown:1}));return L}
 
 /* ---------- Vua nhí: câu do máy tạo ---------- */
 const LSAY={o:"o",ô:"ô",ơ:"ơ",a:"a",ă:"á",â:"ớ",e:"e",ê:"ê",u:"u",ư:"ư",i:"i",t:"tờ",c:"cờ",b:"bờ",d:"dờ",đ:"đờ",l:"lờ",m:"mờ",n:"nờ",h:"hờ",k:"ca",p:"pờ",q:"quy",g:"gờ",y:"i dài",s:"sờ",x:"xờ",v:"vờ",r:"rờ"};
@@ -376,7 +383,7 @@ function boardCard(){if(!BOARD)return `<div class="card"><h2 style="font-size:24
    ${L.length?`<ol class="board">${L.map(x=>{const k=kidInfo(x.id)||{};const med=x.rk===1?"🥇":x.rk===2?"🥈":x.rk===3?"🥉":x.rk?x.rk:"–";
      return `<li class="${x.id===KID?"me":""}${x.rk?"":" out"}"><span class="rk">${med}</span><span class="nm">${esc(k.av||"")} ${esc(k.name||x.id)}<small>${LVN[lvOf(x.id)]}${x.rk&&x.rk<=VT.rank.length?" · 🪙 +"+VT.rank[x.rk-1]+" và rương":""}${x.rk?"":" · cần "+VT.minR+" ván"}</small></span><span class="pt">${x.p}<small>${x.r} ván</small></span></li>`}).join("")}</ol>`:`<p>Chưa ai chơi tuần này. ${C()} mở hàng nhé!</p>`}
    <p class="prize">Hạng 1 +${VT.rank[0]}, hạng 2 +${VT.rank[1]}, hạng 3 +${VT.rank[2]}, hạng 4 +${VT.rank[3]}, hạng 5 +${VT.rank[4]}, hạng 6–${VT.rank.length} +${VT.rank[5]} 🪙. Rương đồ: hạng 1 Huyền thoại (thêm ${VT.shard1} mảnh rèn), 2 Sử thi–Huyền thoại, 3 Sử thi, 4–6 Hiếm hoặc Sử thi, 7–10 Hiếm. Thưởng tuần ghi từ thứ Hai, rương mở trong 🐾 Nuôi thú.</p></div>`}
-function qHead(q){const t=MN?{l:"Nghe và chọn chữ",g:"Chữ nào giống hệt?",n:"Nghe và chọn số",d:"Đếm hình",cmp:"Lớn hơn, bé hơn hay bằng?"}[q.k]:{x:"Xếp chữ thành từ",c:"Chọn từ viết đúng chính tả",t:"Điền từ còn thiếu",s:"Xếp từ thành câu"}[q.k];return (q.crown?"👑 Câu Vương miện · ":"")+t}
+function qHead(q){const t=MN?{l:"Nghe và chọn chữ",g:"Chữ nào giống hệt?",n:"Nghe và chọn số",d:"Đếm hình",cmp:"Lớn hơn, bé hơn hay bằng?"}[q.k]:{x:"Xếp chữ thành từ",c:"Chọn từ viết đúng chính tả",t:"Điền từ còn thiếu",s:"Xếp từ thành câu"}[q.k];return (q.crown?"👑 Câu Vương miện · ":q.q9?"⭐ Câu khó · ":"")+t}
 function gameView(){const q=G.qs[G.i],left=Math.max(0,G.lim-(Date.now()-G.t0));
   const dots=G.qs.map((x,i)=>`<i class="${i<G.res.length?(G.res[i].ok?"ok":"no"):i===G.i?"now":""}"></i>`).join("");
   let body="";
@@ -478,7 +485,7 @@ async function boot(){
   await initSync();payMiles();
   loadBoard()}
 boot();
-window.VT_APP={S:()=>S,G:()=>G,VT,rankWeek,weekOf,pick,nhiQs,prepQ,xForm,sForm,mergeS,lvOf,LV,startGame,finishQ,board:()=>BOARD};   // để thử nghiệm
+window.VT_APP={S:()=>S,G:()=>G,VT,rankWeek,weekOf,pick,nhiQs,prepQ,xForm,sForm,mergeS,lvOf,LV,HARD:VT_HARD,bankOf,startGame,finishQ,board:()=>BOARD};   // để thử nghiệm
 })();
 </script>
 </body>
