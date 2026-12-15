@@ -1557,10 +1557,13 @@ var WORDS=null;
 function loadWords(){if(WORDS)return Promise.resolve(WORDS);var NLK=!!(window.BANK&&BANK.nl&&BANK.nl(KID));/* 🧑 người lớn: câu hỏi tuyệt chiêu lấy từ danh sách người lớn */return fetch(NLK?'words-nl.json':'words.json').then(function(r){return r.json()}).then(function(d){var k=NLK?d:(d.filter(function(x){return x.id===KID})[0]||d[0]);WORDS=k.words.map(function(w){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim()]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
 function learnedN(){var n=+(lsGet('vocab_progress_v1',{})[KID])||0;return Math.max(20,n)}
 function speak(w){if(window.GIONG){GIONG.say(w,{lang:'en',rate:.85});return}/* giọng đọc chung (giongdoc.js): đúng giọng tiếng Anh */try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* hai nghĩa coi là trùng nếu giống nhau khi bỏ chữ hoa, hoặc có chung một nghĩa con (tách theo dấu phẩy, chấm phẩy) */
+function wClash(a,b){a=String(a).toLowerCase().trim();b=String(b).toLowerCase().trim();if(a===b)return true;var pb=b.split(/\s*[,;]\s*/);return a.split(/\s*[,;]\s*/).some(function(p){return p&&pb.indexOf(p)>=0})}
+function wHas(opts,x){return opts.some(function(o){return wClash(o,x)})}
 function askWord(cb){loadWords().then(function(W){if(!W.length){cb(true);return}
   var pool=W.slice(0,Math.min(W.length,learnedN())),q=pool[Math.floor(Math.random()*pool.length)],opts=[q[1]],tries=0;
-  while(opts.length<4&&tries<200){tries++;var x=pool[Math.floor(Math.random()*pool.length)][1];if(opts.indexOf(x)<0)opts.push(x)}
-  if(opts.length<4)W.forEach(function(w){if(opts.length<4&&opts.indexOf(w[1])<0)opts.push(w[1])});
+  while(opts.length<4&&tries<200){tries++;var x=pool[Math.floor(Math.random()*pool.length)][1];if(!wHas(opts,x))opts.push(x)}
+  if(opts.length<4)W.forEach(function(w){if(opts.length<4&&!wHas(opts,w[1]))opts.push(w[1])});
   opts.sort(function(){return Math.random()-.5});
   var w=document.createElement('div');w.className='nt-dlg';
   w.innerHTML='<div class="nt-q">✨ Nạp sức mạnh tuyệt chiêu!<div class="w">'+esc(q[0])+'</div><button class="nt-btn say" id="ntQSay">🔊 Nghe</button><div class="mu" style="font-size:17px;margin-top:6px">Từ này nghĩa là gì?</div><div class="opts">'+opts.map(function(o,i){return '<button class="nt-btn" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div></div>';

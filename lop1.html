@@ -668,7 +668,7 @@ window.LOP3_GIANG = {};
   B(7, [['👀 Cùng nhìn', '<ul><li>⬛ Hình vuông: 4 cạnh dài bằng nhau.</li><li>⚪ Hình tròn: tròn như cái đĩa.</li><li>🔺 Hình tam giác: có 3 cạnh.</li><li>▬ Hình chữ nhật: 2 cạnh dài, 2 cạnh ngắn.</li></ul>']]);
   B(8, [['👀 Cùng chơi', '<p>Dùng các hình vuông, hình tam giác ghép thành ngôi nhà, con thuyền… Đếm xem đã dùng mấy hình mỗi loại.</p>']]);
   B(10, [['🧠 Hiểu bài', '<p><b>Thêm</b> vào thì làm phép <b>cộng</b> (+).</p>' + eg('🐥🐥🐥 thêm 🐥🐥 → 3 + 2 = 5')], ['💡 Nhớ nhé', nho('Đổi chỗ hai số, kết quả không đổi: 3 + 2 = 2 + 3.')]]);
-  B(11, [['🧠 Hiểu bài', '<p><b>Bớt</b> đi, <b>bay mất</b>, <b>ăn hết</b> thì làm phép <b>trừ</b> (−).</p>' + eg('🎈🎈🎈🎈🎈 bay mất 2 → 5 − 2 = 3')]]);
+  B(11, [['🧠 Hiểu bài', '<p><b>Bớt</b> đi, <b>bay mất</b>, <b>ăn mất</b> thì làm phép <b>trừ</b> (−).</p>' + eg('🎈🎈🎈🎈🎈 bay mất 2 → 5 − 2 = 3')]]);
   B(12, [['🧠 Hiểu bài', '<p>Học thuộc bảng cộng, bảng trừ trong phạm vi 10.</p>' + eg('1 + 9 = 10 · 2 + 8 = 10 · 3 + 7 = 10 · 4 + 6 = 10 · 5 + 5 = 10')], ['💡 Nhớ nhé', nho('Phép trừ là ngược của phép cộng: 6 + 4 = 10 nên 10 − 4 = 6.')]]);
   B(14, [['👀 Cùng nhìn', '<p>🎲 Con xúc xắc có dạng <b>khối lập phương</b>. 📦 Hộp quà, 🧱 viên gạch có dạng <b>khối hộp chữ nhật</b>.</p>']]);
   B(15, [['🧠 Hiểu bài', '<p>Trên – dưới, trái – phải, trước – sau, ở giữa.</p>' + eg('Tay cầm bút là tay phải.')]]);
@@ -1105,11 +1105,11 @@ function g1_miss(){const s=rnd(2,10),a=rnd(1,s-1),t=rnd(0,1);
   return Q_number({prompt:`Số nào? <b>${s} ${MINUS} <span class="blank">?</span> = ${a}</b>`,answer:s-a,explain:`${s} bớt ${s-a} thì còn ${a}.`,key:'ms1'+a+s,speak:`${s} trừ mấy bằng ${a}?`});}
 function g1_wp(){const t=rnd(0,1),e=pick(['🐥','🐟','🎈','🌸']);
   if(t===0){const a=rnd(1,6),b=rnd(1,10-a);return Q_number({prompt:`Có ${a} ${EMN[e]}, thêm ${b} ${EMN[e]}. Có tất cả bao nhiêu ${EMN[e]}?`,visual:`<div style="font-size:40px;text-align:center">${e.repeat(a)} | ${e.repeat(b)}</div>`,answer:a+b,explain:`Phép tính: ${a} + ${b} = <b>${a+b}</b>.`,key:'wp0'+a+b+e});}
-  const a=rnd(3,10),b=rnd(1,a-1);return Q_number({prompt:`Có ${a} ${EMN[e]}, bay (đi) mất ${b}. Còn lại bao nhiêu ${EMN[e]}?`,visual:`<div style="font-size:40px;text-align:center">${e.repeat(a-b)}<span style="opacity:.25">${e.repeat(b)}</span></div>`,answer:a-b,explain:`Phép tính: ${a} ${MINUS} ${b} = <b>${a-b}</b>.`,key:'wp1'+a+b+e});}
+  const a=rnd(3,10),b=rnd(1,a-1),di={'🐥':'chạy đi mất','🐟':'bơi đi mất','🎈':'bay mất','🌸':'bé hái đi'}[e];return Q_number({prompt:`Có ${a} ${EMN[e]}, ${di} ${b}. Còn lại bao nhiêu ${EMN[e]}?`,visual:`<div style="font-size:40px;text-align:center">${e.repeat(a-b)}<span style="opacity:.25">${e.repeat(b)}</span></div>`,answer:a-b,explain:`Phép tính: ${a} ${MINUS} ${b} = <b>${a-b}</b>.`,key:'wp1'+a+b+e});}
 function g1_tableMatch(){const pairs=[],used=new Set();let g=0;while(pairs.length<4&&g++<200){const plus=Math.random()<0.5;let e,r;if(plus){const a=rnd(0,9),b=rnd(0,10-a);e=`${a} + ${b}`;r=a+b;}else{const a=rnd(1,10),b=rnd(0,a);e=`${a} ${MINUS} ${b}`;r=a-b;}if(used.has(r))continue;used.add(r);pairs.push([e,String(r)]);}
   return Q_match({prompt:'Nối phép tính với kết quả đúng:',pairs,big:true,explain:pairs.map(p=>`${p[0]} = ${p[1]}`).join(' · '),key:'tm1'+pairs.map(p=>p[0]).join()});}
 /* hình khối, vị trí */
-const SOL1=[['🎲','Con xúc xắc','lp'],['🧊','Viên đá lạnh','lp'],['🧸','Hộp đồ chơi vuông','lp'],['📦','Hộp quà','hcn'],['🧱','Viên gạch','hcn'],['🧃','Hộp nước quả','hcn'],['🥛','Hộp sữa','hcn'],['📚','Quyển từ điển','hcn'],['🗄️','Tủ đựng hồ sơ','hcn']];
+const SOL1=[['🎲','Con xúc xắc','lp'],['🧊','Viên đá lạnh','lp'],['🎁','Hộp quà vuông','lp'],['📦','Hộp quà','hcn'],['🧱','Viên gạch','hcn'],['🧃','Hộp nước quả','hcn'],['🍫','Thanh sô-cô-la','hcn'],['📚','Quyển từ điển','hcn'],['🗄️','Tủ đựng hồ sơ','hcn']];
 function g1_solid(){const t=rnd(0,1);if(t===0){const o=pick(SOL1);
   return Q_choice({prompt:`<b>${o[1]}</b> có dạng khối gì?`,visual:`<div style="font-size:90px;text-align:center">${o[0]}</div>`,options:['Khối lập phương','Khối hộp chữ nhật'],answer:o[2]==='lp'?0:1,explain:o[2]==='lp'?'Các mặt đều là hình vuông bằng nhau: khối lập phương.':'Các mặt là hình chữ nhật: khối hộp chữ nhật.',key:'so'+o[1],speak:`${o[1]} có dạng khối gì?`});}
   const a=rnd(1,4),b=rnd(1,4),lp=Math.random()<0.5;const all=shuffle([...Array(a).fill('🎲'),...Array(b).fill('🧱')]);
@@ -1131,9 +1131,9 @@ function g1_longer(){const a=rnd(3,10),b=rnd(3,10)===a?a+1:rnd(3,10);const L=Mat
   const vis=`<svg viewBox="0 0 400 130" class="svg-wide" role="img" aria-label="Hai cây bút chì"><rect x="20" y="20" width="${a*34}" height="30" rx="6" fill="#74C0FC" stroke="#2D2A5C" stroke-width="3"/><text x="${a*34+30}" y="44" font-size="22" font-weight="800">A</text><rect x="20" y="80" width="${b*34}" height="30" rx="6" fill="#FFA94D" stroke="#2D2A5C" stroke-width="3"/><text x="${b*34+30}" y="104" font-size="22" font-weight="800">B</text></svg>`;
   if(a===b)return g1_longer();
   return Q_choice({prompt:t?'Bút chì nào <b>dài hơn</b>?':'Bút chì nào <b>ngắn hơn</b>?',visual:vis,options:['Bút A','Bút B'],answer:t?(L?0:1):(L?1:0),layout:'sym',explain:`Đặt hai bút thẳng đầu bên trái: bút ${L?'A':'B'} dài hơn, bút ${L?'B':'A'} ngắn hơn.`,key:'lg'+a+b+t,speak:t?'Bút chì nào dài hơn?':'Bút chì nào ngắn hơn?'});}
-function g1_add2(){const t=rnd(0,2);let a,b;if(t===0){a=rnd(10,95);b=rnd(1,9-a%10);if(b<1)return g1_add2();}else if(t===1){[a,b]=noCarry2();}else{a=rnd(1,9)*10;b=rnd(1,9-a/10)*10;if(b<=0)return g1_add2();}
+function g1_add2(){const t=rnd(0,2);let a,b;if(t===0){a=rnd(10,95);if(9-a%10<1)return g1_add2();b=rnd(1,9-a%10);}else if(t===1){[a,b]=noCarry2();}else{a=rnd(1,8)*10;b=rnd(1,9-a/10)*10;if(b<=0)return g1_add2();}
   return calcQ(a,b,'+','a1',t<2&&Math.random()<0.6);}
-function g1_sub2(){const t=rnd(0,2);let a,b;if(t===0){a=rnd(11,99);b=rnd(1,a%10);if(b<1)return g1_sub2();}else if(t===1){[a,b]=noBorrow2();}else{a=rnd(2,9)*10;b=rnd(1,a/10-1)*10;}
+function g1_sub2(){const t=rnd(0,2);let a,b;if(t===0){a=rnd(11,99);if(a%10<1)return g1_sub2();b=rnd(1,a%10);}else if(t===1){[a,b]=noBorrow2();}else{a=rnd(2,9)*10;b=rnd(1,a/10-1)*10;}
   return calcQ(a,b,'-','s1',t<2&&Math.random()<0.6);}
 const WD1=['thứ Hai','thứ Ba','thứ Tư','thứ Năm','thứ Sáu','thứ Bảy','Chủ nhật'];
 function g1_week(){const i=rnd(0,6),t=rnd(0,2);
@@ -1201,8 +1201,8 @@ const CHAPTERS=[
 
 /* ================= TIẾNG VIỆT 1 (SGK Kết nối tri thức) — học âm, vần, dấu thanh; đọc hiểu đoạn ngắn =================
    Mỗi câu hỏi có lời đọc (speak) để bé chưa đọc thạo vẫn làm được. Bài đọc học kì 2 do ứng dụng soạn mới. */
-const WB1=`cá🐟 gà🐔 lá🍃 bà👵 nhà🏠 xe🚲 bò🐄 mẹ👩 bé👶 dê🐐 hổ🐯 ô☂️ cờ🚩 tre🎋 mũ🧢 thỏ🐰 rùa🐢 cua🦀 dưa🍉 ngựa🐴 phở🍜 quà🎁 nho🍇 khỉ🐒 kéo✂️ kẹo🍬 ghế🪑 gấu🐻 sư tử🦁 tô🥣 cà chua🍅 cà rốt🥕 vở📒 dừa🥥 đu đủ🍈 hồ🏞️ củ tỏi🧄 sữa🥛 lửa🔥 mưa🌧️ ca nô🚤
-bàn⚪ khăn🧣 cân⚖️ con⚪ lợn🐷 đèn💡 nến🕯️ pin🔋 giun🪱 cam🍊 nấm🍄 tôm🦐 cơm🍚 kem🍦 đêm🌃 chim🐦 tai👂 tay✋ mây☁️ voi🐘 chổi🧹 bơi🏊 núi⛰️ sao⭐ mèo🐈 rau🥬 gấu🐻 rìu🪓 nhạc🎵 sóc🐿️ ốc🐌 mực🦑 bát🥣 mắt👁️ hạt🌰 ớt🌶️ vẹt🦜 Tết🧧 vịt🦆 bút✏️ mứt🍬 xe đạp🚲 cặp🎒 hộp📦 lớp🏫 dép🩴 bếp🍳 búp bê🪆 chanh🍋 kính👓 sách📖 ếch🐸 lịch📅 thang🪜 trăng🌙 ong🐝 trống🥁 trứng🥚 xiếc🎪 tiền💵 thiệp💌 kiếm🗡️ viết✍️ diều🪁 yêu❤️ chuối🍌 buồm⛵ thuốc💊 chuột🐭 cuộn len🧶 chuông🔔 cười😄 hươu🦌 thước📏 bướm🦋 vườn🏡 giường🛏️ hoa🌸 khoẻ💪 khoai🥔 tàu thủy🚢 nghệ thuật🎨 thuyền⛵ tuyết❄️ mía🎋 nghé🐃 nhện🕷️ chó🐕 khế⭐ giày👟 gió🌬️ quạt🪭 vàng🟨 thìa🥄 đũa🥢 răng🦷 mũi👃 nắng☀️ lê🍐 ngô🌽 dứa🍍 cáo🦊 cừu🐑 rắn🐍 kiến🐜 tên lửa🚀 trường🏫 cây🌳 biển🌊 sên🐌 ngủ😴 nụ🌷 bí🎃 phố🏙️ quả🍎 vó⚪ xoài🥭 táo🍎 áo👕 tàu🚢 súng🔫 bóng⚽ đàn🎸 hoa sen🪷 nhẫn💍 lược🪮 xoăn⚪ khoan⚪ hoạt hình📺 tuần📅 nhuộm⚪ thuê⚪`.trim().split(/\s+/).map(x=>{const m=/^(.*?)([^\p{L}\s].*)$/u.exec(x);return m?[m[1],m[2]==='⚪'?'':m[2]]:[x,''];});
+const WB1=`cá🐟 gà🐔 lá🍃 bà👵 nhà🏠 xe🚲 bò🐄 mẹ👩 bé👶 dê🐐 hổ🐯 ô☂️ cờ🚩 tre🎋 mũ🧢 thỏ🐰 rùa🐢 cua🦀 dưa🍉 ngựa🐴 phở🍜 quà🎁 nho🍇 khỉ🐒 kéo✂️ kẹo🍬 ghế🪑 gấu🐻 sư tử🦁 tô🥣 cà chua🍅 cà rốt🥕 vở📒 dừa🥥 đu đủ⚪ hồ🏞️ củ tỏi🧄 sữa🥛 lửa🔥 mưa🌧️ ca nô🚤
+bàn⚪ khăn🧣 cân⚖️ con⚪ lợn🐷 đèn💡 nến🕯️ pin🔋 giun🪱 cam🍊 nấm🍄 tôm🦐 cơm🍚 kem🍦 đêm🌃 chim🐦 tai👂 tay✋ mây☁️ voi🐘 chổi🧹 bơi🏊 núi⛰️ sao⭐ mèo🐈 rau🥬 rìu🪓 nhạc🎵 sóc🐿️ ốc🐌 mực🦑 bát🥣 mắt👁️ hạt🌰 ớt🌶️ vẹt🦜 Tết🧧 vịt🦆 bút✏️ mứt🍬 xe đạp🚲 cặp🎒 hộp📦 lớp🏫 dép🩴 bếp🍳 búp bê🪆 chanh🍋 kính👓 sách📖 ếch🐸 lịch📅 thang🪜 trăng🌙 ong🐝 trống🥁 trứng🥚 xiếc🎪 tiền💵 thiệp💌 kiếm🗡️ viết✍️ diều🪁 yêu❤️ chuối🍌 buồm⛵ thuốc💊 chuột🐭 cuộn len🧶 chuông🔔 cười😄 hươu🦌 thước📏 bướm🦋 vườn🏡 giường🛏️ hoa🌸 khoẻ💪 khoai🥔 tàu thủy🚢 nghệ thuật🎨 thuyền⛵ tuyết❄️ mía🎋 nghé🐃 nhện🕷️ chó🐕 khế⚪ giày👟 gió🌬️ quạt🪭 vàng🟨 thìa🥄 đũa🥢 răng🦷 mũi👃 nắng☀️ lê🍐 ngô🌽 dứa🍍 cáo🦊 cừu🐑 rắn🐍 kiến🐜 tên lửa🚀 trường🏫 cây🌳 biển🌊 sên🐌 ngủ😴 nụ🌷 bí🎃 phố🏙️ quả🍎 vó⚪ xoài🥭 táo🍎 áo👕 tàu🚢 súng🔫 bóng⚽ đàn🎸 hoa sen🪷 nhẫn💍 lược🪮 xoăn⚪ khoan⚪ hoạt hình📺 tuần📅 nhuộm⚪ thuê⚪`.trim().split(/\s+/).map(x=>{const m=/^(.*?)([^\p{L}\s].*)$/u.exec(x);return m?[m[1],m[2]==='⚪'?'':m[2]]:[x,''];});
 const SIMPLE1='ba bà bá bả bã bạ be bé bè bẻ bẹ bê bế bề bể bệ ca cà cả cỏ có cò cọ cô cố cổ cỗ cộ cơ cớ cỡ da dạ dê dế dễ đa đá đà đe đè đê đế đề đo đó đỏ đồ đổ đỗ đơ đờ ho hò hỏ họ hè hẹ hồ hổ hộ hơ hở hè lá lạ lo lò lọ lê lễ lệ ki kì kẻ kể kí li lì lí hi hí hu hú hũ lu lũ cu củ cú dù dữ đu đủ đũ ngư hư chè chó cho chú chữ khe khế khó khô khi mẹ me mè mỏ mơ mờ mũ na nó nơ nở no nề gà gỗ gò gõ giỏ giò giá gió ghế ghi ghé nhà nho nhớ nhỏ nhẹ ngô ngà ngõ nghé nghỉ rổ rá rễ rế sẻ sò số sợ su tô tổ tre trê trở thỏ thu thư thợ phở phố quả quê qua vẽ vở vó vỗ xe xẻ xé xô xu ý'.split(' ');
 /* gộp từ hai tiếng viết liền trong danh sách (vd: “sư tử”) */
 const W1=[];for(let i=0;i<WB1.length;i++){const [w,e]=WB1[i];if(!e&&i+1<WB1.length&&!WB1[i+1][0].match(/^[A-ZĐ]/)&&['sư','cà','củ','đu','ca','xe','búp','cuộn','tàu','nghệ','tên','hoa','hoạt','đu'].includes(w)){W1.push([w+' '+WB1[i+1][0],WB1[i+1][1]]);i++;}else W1.push([w,e]);}
@@ -1221,12 +1221,12 @@ const SPNAME=spec=>{const [k,v]=spec.split(':');return k==='o'?`âm <b>${v}</b>`
 const SPSAY=spec=>{const [k,v]=spec.split(':');return k==='o'?`âm ${v}`:k==='v'?`vần ${v}`:`dấu ${v}`;};
 let LV1=99;   // tuần đang luyện (đặt trước khi sinh câu hỏi)
 const POOLC={};
-function learnedUpTo(lv){const ls=B1.slice(0,lv*5+5).filter(x=>x[2]).flatMap(x=>x[2]);return {o:new Set(['',...ls.filter(x=>x[0]==='o').map(x=>x.slice(2))]),v:new Set(ls.filter(x=>x[0]==='v').map(x=>x.slice(2)))};}
-function P1(){if(LV1>=15)return W1;if(POOLC[LV1])return POOLC[LV1];const L=learnedUpTo(LV1);const p=W1.filter(x=>sylOf(x[0]).every(t=>L.o.has(t[0])&&L.v.has(t[1])));return POOLC[LV1]=p.length>=8?p:W1;}
+function learnedUpTo(lv){const ls=B1.slice(0,lv*5+5).filter(x=>x[2]).flatMap(x=>x[2]);return {o:new Set(['',...ls.filter(x=>x[0]==='o').map(x=>x.slice(2))]),v:new Set(ls.filter(x=>x[0]==='v').map(x=>x.slice(2))),t:new Set(['ngang',...ls.filter(x=>x[0]==='t').map(x=>x.slice(2))])};}
+function P1(){if(LV1>=15)return W1;if(POOLC[LV1])return POOLC[LV1];const L=learnedUpTo(LV1);const p=W1.filter(x=>sylOf(x[0]).every(t=>L.o.has(t[0])&&L.v.has(t[1])&&L.t.has(t[2])));return POOLC[LV1]=p.length>=8?p:W1;}
 function wordsWith(spec){const p=P1().filter(x=>hasT(x[0],spec));return p.length?p:W1.filter(x=>hasT(x[0],spec));}
 function v1_pick(specs){const sp=pick(specs);const good=wordsWith(sp);if(good.length<1)return v1_tone();const g=pick(good);let bad=sample(P1().filter(x=>!specs.some(s=>hasT(x[0],s))&&x[0]!==g[0]),3);if(bad.length<3)bad=sample(P1().filter(x=>!hasT(x[0],sp)&&x[0]!==g[0]),3);if(bad.length<3)bad=sample(W1.filter(x=>!hasT(x[0],sp)),3);
-  const opts=shuffle([g,...bad]);
-  return Q_choice({prompt:`Tiếng nào có ${SPNAME(sp)}?`,options:opts.map(x=>`${x[1]?`<span style="font-size:42px">${x[1]}</span><br>`:''}<b style="font-size:26px">${x[0]}</b>`),answer:opts.indexOf(g),optHtml:true,layout:'pics',explain:`“${g[0]}” có ${SPNAME(sp)}.`,key:'vp'+sp+g[0],speak:`Tiếng nào có ${SPSAY(sp)}? ${opts.map(x=>x[0]).join(', ')}.`});}
+  const opts=shuffle([g,...bad]);const TW=opts.some(x=>x[0].includes(' '))?'Từ':'Tiếng';/* có phương án hai tiếng thì hỏi “Từ nào” */
+  return Q_choice({prompt:`${TW} nào có ${SPNAME(sp)}?`,options:opts.map(x=>`${x[1]?`<span style="font-size:42px">${x[1]}</span><br>`:''}<b style="font-size:26px">${x[0]}</b>`),answer:opts.indexOf(g),optHtml:true,layout:'pics',explain:`“${g[0]}” có ${SPNAME(sp)}.`,key:'vp'+sp+g[0],speak:`${TW} nào có ${SPSAY(sp)}? ${opts.map(x=>x[0]).join(', ')}.`});}
 function v1_which(specs,kind){/* nhìn tranh, nghe từ: tiếng này có âm đầu / vần gì? */
   const sp=pick(specs.filter(s=>s[0]===kind))||pick(specs);const k=sp[0];const good=wordsWith(sp).filter(x=>x[0].split(' ').length===1);if(!good.length)return v1_pick(specs);const g=pick(good);const s=syl(g[0]);const right=k==='o'?s[0]:s[1];if(!right)return v1_pick(specs);
   const lp=uniq(P1().map(x=>syl(x[0].split(' ')[0])[k==='o'?0:1]).filter(Boolean));const pool=lp.length>=4?lp:k==='o'?ONSETS:uniq(W1.map(x=>syl(x[0].split(' ')[0])[1]));const wrong=sample(pool.filter(x=>x!==right&&x.length<=right.length+1),3);
@@ -1243,7 +1243,7 @@ function v1_build(specs){const sp=pick(specs);const good=wordsWith(sp).filter(x=
   return Q_choice({prompt:`Ghép: ${parts} = ?`,correct:g[0],wrong:sample(wrong.length>=3?wrong:W1.map(x=>x[0]).filter(x=>x!==g[0]),3),layout:'sym',explain:`${o||''}${o?' + ':''}${v}${t!=='ngang'?' + dấu '+t:''} → <b>${g[0]}</b>.`,key:'vb'+g[0],speak:`Ghép ${o?o+' với ':''}vần ${v}${t!=='ngang'?', dấu '+t:''}, được tiếng gì?`});}
 function v1_rule(){return g_spell([pick(['c/k','g/gh','ng/ngh'])]);}
 /* đọc câu ngắn, chọn tranh đúng */
-const SENT1=[['Bé có quả na.','🍈'],['Bà cho bé quả táo.','🍎'],['Mẹ mua cá.','🐟'],['Bố đi xe đạp.','🚲'],['Chú mèo nằm ngủ.','🐈'],['Bé thả diều.','🪁'],['Ông câu cá.','🎣'],['Chị đọc sách.','📖'],['Đàn vịt bơi dưới ao.','🦆'],['Bé uống sữa.','🥛'],['Trời mưa to.','🌧️'],['Ông trăng tròn.','🌙']];
+const SENT1=[['Bé có quả dưa hấu.','🍉'],['Bà cho bé quả táo.','🍎'],['Mẹ mua cá.','🐟'],['Bố đi xe đạp.','🚲'],['Chú mèo nằm ngủ.','🐈'],['Bé thả diều.','🪁'],['Ông câu cá.','🎣'],['Chị đọc sách.','📖'],['Đàn vịt bơi dưới ao.','🦆'],['Bé uống sữa.','🥛'],['Trời mưa to.','🌧️'],['Ông trăng tròn.','🌕']];
 function v1_sentPic(){const s=pick(SENT1);const opts=shuffle([s[1],...sample(SENT1.filter(x=>x!==s).map(x=>x[1]),2)]);
   return Q_choice({prompt:`Đọc câu rồi chọn tranh đúng:<br><b style="font-size:1.3em">${s[0]}</b>`,options:opts.map(e=>`<span style="font-size:56px">${e}</span>`),answer:opts.indexOf(s[1]),optHtml:true,layout:'pics',explain:`“${s[0]}”`,key:'vs'+s[0],speak:s[0]});}
 /* --- danh mục Tiếng Việt 1 học kì 1: mỗi tuần 5 bài theo mục lục SGK --- */
@@ -1252,7 +1252,7 @@ const B1=[[1,'A a',['v:a']],[2,'B b, dấu huyền',['o:b','t:huyền']],[3,'C c
  [11,'I i, K k',['v:i','o:k']],[12,'H h, L l',['o:h','o:l']],[13,'U u, Ư ư',['v:u','v:ư']],[14,'Ch ch, Kh kh',['o:ch','o:kh']],[15,'Ôn tập và kể chuyện',null],
  [16,'M m, N n',['o:m','o:n']],[17,'G g, Gi gi',['o:g','o:gi']],[18,'Gh gh, Nh nh',['o:gh','o:nh']],[19,'Ng ng, Ngh ngh',['o:ng','o:ngh']],[20,'Ôn tập và kể chuyện',null],
  [21,'R r, S s',['o:r','o:s']],[22,'T t, Tr tr',['o:t','o:tr']],[23,'Th th, ia',['o:th','v:ia']],[24,'ua, ưa',['v:ua','v:ưa']],[25,'Ôn tập và kể chuyện',null],
- [26,'Ph ph, Qu qu',['o:ph','o:qu']],[27,'V v, X x',['o:v','o:x']],[28,'Y y',['v:y','v:uy']],[29,'Luyện tập chính tả',['o:c','o:k','o:g','o:gh','o:ng','o:ngh']],[30,'Ôn tập và kể chuyện',null],
+ [26,'Ph ph, Qu qu',['o:ph','o:qu']],[27,'V v, X x',['o:v','o:x']],[28,'Y y',['v:y']],[29,'Luyện tập chính tả',['o:c','o:k','o:g','o:gh','o:ng','o:ngh']],[30,'Ôn tập và kể chuyện',null],
  [31,'an, ăn, ân',['v:an','v:ăn','v:ân']],[32,'on, ôn, ơn',['v:on','v:ôn','v:ơn']],[33,'en, ên, in, un',['v:en','v:ên','v:in','v:un']],[34,'am, ăm, âm',['v:am','v:ăm','v:âm']],[35,'Ôn tập và kể chuyện',null],
  [36,'om, ôm, ơm',['v:om','v:ôm','v:ơm']],[37,'em, êm, im, um',['v:em','v:êm','v:im','v:um']],[38,'ai, ay, ây',['v:ai','v:ay','v:ây']],[39,'oi, ôi, ơi',['v:oi','v:ôi','v:ơi']],[40,'Ôn tập và kể chuyện',null],
  [41,'ui, ưi',['v:ui','v:ưi']],[42,'ao, eo',['v:ao','v:eo']],[43,'au, âu, êu',['v:au','v:âu','v:êu']],[44,'iu, ưu',['v:iu','v:ưu']],[45,'Ôn tập và kể chuyện',null],
@@ -1314,7 +1314,7 @@ const UNITS=[
 if(window.LOP2_TV)LOP2_TV.skill.unshift(
  [/A a|B b|C c|E e|O o|Ô ô|D d|Ơ ơ|I i|H h|U u|Ch ch|M m|G g|Gh gh|Ng ng|R r|T t|Th th|Ph ph|V v|Y y/,'🔤 Học âm, chữ','<p>Con nhìn chữ, nghe cô đọc rồi <b>đọc to theo</b>. Tìm tiếng có âm mới học trong tên đồ vật, con vật quanh mình.</p><div class="g-eg">b → bà, bé, bò · c → cá, cò, cờ</div>'],
  [/dấu (huyền|sắc|hỏi|ngã|nặng)/,'✏️ Dấu thanh','<p>Tiếng Việt có 6 thanh: ngang (ma), huyền (mà), sắc (má), hỏi (mả), ngã (mã), nặng (mạ).</p>'],
- [/(^|· )(an|on|en|am|om|em|ai|oi|ui|ao|au|iu|ac|oc|at|ot|et|ut|ap|op|ep|anh|ach|ang|ong|iêc|iêng|iêt|uôi|uôc|uôn|ươi|ươc|ươm|ươn|oa|oan|oai|uân|uyên),/,'🔡 Học vần','<p>Vần gồm âm chính và âm cuối. Ghép <b>âm đầu + vần + dấu thanh</b> thành tiếng.</p><div class="g-eg">b + an + dấu huyền → bàn</div>'],
+ [/(^|· )(an|on|en|am|om|em|ai|oi|ui|ao|au|iu|ac|oc|at|ot|et|ut|ap|op|ep|anh|ach|ang|ong|iêc|iêng|iêt|uôi|uôc|uôn|ươi|ươc|ươm|ươn|oa|oan|oai|uân|uyên),/,'🔡 Học vần','<p>Vần có thể chỉ có một âm (a, o…) hoặc gồm nhiều âm (an, oa, oan…). Ghép <b>âm đầu + vần + dấu thanh</b> thành tiếng.</p><div class="g-eg">b + an + dấu huyền → bàn</div>'],
  [/Đọc hiểu/,'📖 Đọc hiểu','<p>Con đọc chậm từng câu. Đọc câu hỏi rồi tìm câu trả lời trong bài. Bấm 🔊 để nghe đọc lại.</p>']);
 
 /* ---- sổ đăng ký chủ đề ---- */
@@ -1925,15 +1925,15 @@ function renderTResult(){const T=round.test,{c,n,score,stars,sec}=round.summary;
 
 /* ================= LUYỆN TÍNH NHANH & BẢNG CỬU CHƯƠNG ================= */
 const SPEED_LV=[
- {id:'L1',name:'Trong phạm vi 10',ex:`6 + 3 · 9 ${MINUS} 4`,note:'Khởi động, ôn lại lớp 1',target:20,col:'green'},
- {id:'L2',name:'Qua 10, trong phạm vi 20',ex:`8 + 7 · 15 ${MINUS} 8`,note:'Bài 7–12: bảng cộng, bảng trừ qua 10',target:15,col:'blue'},
- {id:'L3',name:'Phạm vi 100, không nhớ',ex:`34 + 25 · 70 ${MINUS} 30`,note:'Bài 5 và các số tròn chục',target:12,col:'teal'},
- {id:'L4',name:'Phạm vi 100, có nhớ',ex:`38 + 5 · 52 ${MINUS} 17`,note:'Bài 19–24',target:8,col:'orange'},
- {id:'L5',name:'Tròn chục, tròn trăm đến 1000',ex:`500 + 300 · 870 ${MINUS} 50`,note:'Bài 48–63',target:12,col:'purple'}];
+ {id:'L1',name:'Trong phạm vi 10',ex:`6 + 3 · 9 ${MINUS} 4`,note:'Toán 1 Bài 10–12: cộng, trừ trong phạm vi 10',target:20,col:'green'},
+ {id:'L2',name:'Qua 10, trong phạm vi 20',ex:`8 + 7 · 15 ${MINUS} 8`,note:'Nâng cao – học ở lớp 2 (cộng, trừ qua 10)',target:15,col:'blue'},
+ {id:'L3',name:'Phạm vi 100, không nhớ',ex:`34 + 25 · 70 ${MINUS} 30`,note:'Toán 1 Bài 29–32: cộng, trừ không nhớ',target:12,col:'teal'},
+ {id:'L4',name:'Phạm vi 100, có nhớ',ex:`38 + 5 · 52 ${MINUS} 17`,note:'Nâng cao – học ở lớp 2 (có nhớ)',target:8,col:'orange'},
+ {id:'L5',name:'Tròn chục, tròn trăm đến 1000',ex:`500 + 300 · 870 ${MINUS} 50`,note:'Nâng cao – học ở lớp 2',target:12,col:'purple'}];
 const DMODES={c60:{name:'Thử thách 1 phút',desc:'Làm được bao nhiêu câu đúng trong 60 giây',ic:'clock'},q20:{name:'20 câu nhanh',desc:'Làm xong 20 câu, tính thời gian',ic:'test'},free:{name:'Luyện liên tục',desc:'Không giới hạn; câu sai sẽ quay lại để nhớ',ic:'star'},ord:{name:'Theo thứ tự',desc:'Lần lượt từ đầu bảng, lặp lại',ic:'star'}};
 const OPS_AS={as:'Cả cộng và trừ',a:'Chỉ cộng',s:'Chỉ trừ'},OPS_MT={m:'Nhân',d:'Chia',md:'Cả nhân và chia'};
 const TCOL={2:'blue',3:'orange',4:'teal',5:'purple',6:'green',7:'red',8:'yellow',9:'pink'};
-const spCfg={level:'L2',ops:'as',mode:'c60'};
+const spCfg={level:'L1',ops:'as',mode:'c60'};
 const mtCfg={tables:[2,3,4,5,6,7,8,9],ops:'m',mode:'free'};
 let drill=null,dTimer=0,dNext=0;
 const opSym=o=>o==='+'?'+':o==='-'?MINUS:o==='x'?TIMES:':';

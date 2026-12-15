@@ -429,13 +429,24 @@ function dkPool(c){const B=dkBank(),keys=c.fin?DK.filter(x=>!x.fin).map(x=>x.id)
     okB=q=>LV===1?q.lv===1&&!hasYr(q):SMALL?q.lv<=2&&!hasYr(q):LV===2?q.lv<=2:q.lv>=2;
   dkPers(c).forEach(p=>{let a=[];p.bai.forEach(b=>a=a.concat((b.hoi||[]).filter(okL)));if(a.length)G.push(a)});
   keys.forEach(k=>{const a=(B[k]||[]).filter(okB);if(a.length)G.push(a)});return G}
-function mocQs(c,n){const hi=LV===1?2:3,M=[];dkPers(c).forEach(p=>(p.moc||[]).forEach((m,k)=>{if((m[2]||1)<=hi)M.push({y:m[0],e:m[1],o:p.i*100+k,p})}));
-  const out=[],vague=/xa xưa|khoảng|^thế kỉ/i,used={};let guard=0;
+/* Mốc năm → khoảng thời gian {lo,hi} (năm*10000 + tháng*100 + ngày; TCN là số âm; khoảng năm "1545 – 1592" tính theo năm bắt đầu); "xa xưa", "thế kỉ…" không có năm cụ thể → null */
+function mocKey(y){y=String(y).replace(/^khoảng\s*/i,"");if(/xa xưa|thế kỉ/i.test(y))return null;const n=y.match(/\d+/g);if(!n)return null;let Y,m1=1,m2=12,d1=1,d2=31;
+  if(/^\d{1,2}\s*[–-]\s*\d{1,2}\s*[–-]\s*\d{3,4}/.test(y)){Y=+n[2];m1=m2=+n[1];d1=d2=+n[0]}else if(/^\d{1,2}\s*[–-]\s*\d{3,4}$/.test(y)&&+n[0]<=12){Y=+n[1];m1=m2=+n[0]}else{Y=+n[0];if(/^\d+\s*TCN/i.test(y))Y=-Y}
+  return {lo:Y*10000+m1*100+d1,hi:Y*10000+m2*100+d2}}
+/* Mốc năm → khoảng năm [đầu, cuối] để chọn phương án nhiễu: khoảng "1545 – 1592" tính cả năm cuối; "thế kỉ XVII" là 1601–1700; "xa xưa" → null */
+function mocSpan(y){y=String(y).replace(/^khoảng\s*/i,"");const R={I:1,V:5,X:10},tk=y.match(/thế kỉ\s+([IVX]+)(?:\s*[–-]\s*([IVX]+))?/i);
+  if(tk){const rn=r=>{let v=0;for(let i=0;i<r.length;i++){const a=R[r[i].toUpperCase()],b=R[(r[i+1]||"").toUpperCase()]||0;v+=a<b?-a:a}return v},c1=rn(tk[1]),c2=tk[2]?rn(tk[2]):c1;return /TCN/i.test(y)?[-c2*100,-(c1-1)*100-1]:[(c1-1)*100+1,c2*100]}
+  const t=mocKey(y);if(!t)return null;const Y=Math.floor(t.lo/10000),r=y.match(/^(\d+)\s*[–-]\s*(\d+)$/);return [Y,r&&+r[1]===Y?+r[2]:Y]}
+function mocQs(c,n){const hi=LV===1?2:3,M=[];dkPers(c).forEach(p=>(p.moc||[]).forEach((m,k)=>{if((m[2]||1)<=hi)M.push({y:m[0],e:m[1],o:p.i*100+k,p,t:mocKey(m[0])})}));
+  const out=[],vague=/xa xưa|khoảng|^thế kỉ/i,used={},Y=M.filter(x=>x.t);let guard=0;
   while(out.length<n&&guard++<200&&M.length>=4){const four=shuffle(M).slice(0,4);if(new Set(four.map(x=>x.e)).size<4)continue;
-    if(out.length%2===0){const s4=four.slice().sort((x,y)=>x.o-y.o),k="t"+s4.map(x=>x.o).join(",");if(used[k])continue;used[k]=1;
+    if(out.length%2===0&&Y.length>=4){/* câu "SỚM NHẤT": so theo năm thật, chỉ dùng mốc có năm; bốn mốc phải xếp được trước sau rõ ràng (không trùng năm) để chỉ có một đáp án đúng */
+      const s4=shuffle(Y).slice(0,4).sort((x,y)=>x.t.lo-y.t.lo||x.t.hi-y.t.hi),k="t"+s4.map(x=>x.o).sort((a,b)=>a-b).join(",");if(new Set(s4.map(x=>x.e)).size<4||s4.some((x,i)=>i&&s4[i-1].t.hi>=x.t.lo)||used[k])continue;used[k]=1;
       out.push({lv:hi,q:"Trong các sự kiện sau, sự kiện nào xảy ra SỚM NHẤT?",o:[s4[0].e,s4[1].e,s4[2].e,s4[3].e],a:0,g:"Thứ tự đúng: "+s4.map(x=>x.y+": "+x.e).join(" → ")+".",gen:1})}
-    else{const m=four[0];if(vague.test(m.y)||used["y"+m.o])continue;used["y"+m.o]=1;
-      out.push({lv:hi,q:"Mốc “"+m.y+"” gắn với sự kiện nào?",o:[m.e].concat(four.slice(1).map(x=>x.e)),a:0,g:m.y+": "+m.e+" ("+m.p.ten+").",gen:1})}}
+    else{const m=four[0];if(vague.test(m.y)||used["y"+m.o])continue;
+      /* phương án nhiễu không được trùng năm (hay có khoảng năm chứa năm) của mốc được hỏi, để chỉ có một đáp án đúng */
+      const sp=mocSpan(m.y),es=new Set([m.e]),d3=shuffle(M).filter(x=>{const q=mocSpan(x.y);if(es.has(x.e)||(sp&&q&&q[0]<=sp[1]&&sp[0]<=q[1]))return false;es.add(x.e);return true}).slice(0,3);if(d3.length<3)continue;used["y"+m.o]=1;
+      out.push({lv:hi,q:"Mốc “"+m.y+"” gắn với sự kiện nào?",o:[m.e].concat(d3.map(x=>x.e)),a:0,g:m.y+": "+m.e+" ("+m.p.ten+").",gen:1})}}
   return out}
 /* Chọn đề: chia đều các nhóm; câu con chưa gặp ở 2 lần thi gần nhất được ưu tiên, nên thi lại sẽ ra đề khác */
 function dkPick(c){const n=dkCfg(c).n,x=(S.dk||{})[c.id]||{},seen=new Set(x.seen||[]),ord=a=>shuffle(a.filter(q=>!seen.has(q.id))).concat(shuffle(a.filter(q=>seen.has(q.id))));
