@@ -965,8 +965,8 @@ window.LOP2_GIANG = window.LOP2_GIANG || {};
   ]);
   B(64, [
     ['👀 Cùng nhìn', '<p>Cô hỏi lớp: “Con thích quả gì?”. Con đếm có bao nhiêu bạn thích cam, bao nhiêu bạn thích xoài… Đó là <b>thu thập và kiểm đếm số liệu</b>.</p>'],
-    ['🧠 Hiểu bài', '<ul><li><b>Thu thập</b>: hỏi, quan sát, đếm.</li><li><b>Phân loại</b>: xếp vào từng nhóm (cam, xoài, chuối…).</li><li><b>Kiểm đếm</b>: dùng vạch, cứ 5 vạch gom thành một nhóm cho dễ đếm (||||).</li></ul>'],
-    ['✍️ Làm mẫu', eg('Cam: |||| | → 6 bạn. Xoài: ||| → 3 bạn. Thích cam nhiều hơn xoài: 6 − 3 = <b>3 bạn</b>.')],
+    ['🧠 Hiểu bài', '<ul><li><b>Thu thập</b>: hỏi, quan sát, đếm.</li><li><b>Phân loại</b>: xếp vào từng nhóm (cam, xoài, chuối…).</li><li><b>Kiểm đếm</b>: dùng vạch, cứ 4 vạch đứng thì vạch thứ 5 gạch chéo qua, thành một nhóm 5 vạch cho dễ đếm (||||/ là 5).</li></ul>'],
+    ['✍️ Làm mẫu', eg('Cam: ||||/ | → 6 bạn. Xoài: ||| → 3 bạn. Thích cam nhiều hơn xoài: 6 − 3 = <b>3 bạn</b>.')],
     ['💡 Nhớ nhé', nho('Đếm theo nhóm 5 vạch để không bị sót.')]
   ]);
   B(65, [
@@ -1716,7 +1716,7 @@ const MR={
  bacho:['tình cảm của thiếu nhi với Bác Hồ','feel',['kính yêu','biết ơn','nhớ ơn','kính trọng']],
  sanpham:['sản phẩm truyền thống của đất nước','obj',['nón lá','áo dài','tranh Đông Hồ','gốm Bát Tràng','lụa Vạn Phúc','chiếu cói']],
  tre:['đồ vật làm từ tre','obj',['rổ tre','rá tre','đũa tre','chõng tre','chổi tre','nong tre']]};
-function farWords(theme,n){const fam=MR[theme][1];const pool=Object.keys(MR).filter(k=>MR[k][1]!==fam&&!(fam==='obj'&&k==='tet')&&!(fam==='tet'&&MR[k][1]==='obj')).flatMap(k=>MR[k][2]);return sample(uniq(pool.filter(w=>!MR[theme][2].includes(w))),n);}
+function farWords(theme,n){const fam=MR[theme][1];const pool=Object.keys(MR).filter(k=>MR[k][1]!==fam&&!(fam==='obj'&&k==='tet')&&!(fam==='tet'&&MR[k][1]==='obj')&&!(theme==='thiennhien'&&(MR[k][1]==='plant'||MR[k][1]==='animal'))).flatMap(k=>MR[k][2]);return sample(uniq(pool.filter(w=>!MR[theme][2].includes(w)&&!((fam==='plant'||theme==='thiennhien')&&(w==='hoa đào'||w==='hoa mai')))),n);}
 function g_mrMulti(theme){const ws=sample(MR[theme][2],Math.min(3,MR[theme][2].length));const wrong=farWords(theme,3);
   return Q_multi({prompt:`Chạm vào <b>tất cả</b> các từ ngữ nói về <b>${MR[theme][0]}</b>:`,correct:ws,wrong,explain:`Từ ngữ nói về ${MR[theme][0]}: ${ws.join(', ')}.`,key:'mr'+theme+ws.join()});}
 function g_mrOdd(theme){const three=sample(MR[theme][2],3);const odd=farWords(theme,1)[0];

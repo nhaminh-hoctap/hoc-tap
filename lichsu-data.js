@@ -783,20 +783,20 @@ periods: [
   { id: 'p10b1', ten: 'Ba anh em Tây Sơn và trận Rạch Gầm – Xoài Mút', ic: '🚣', mo: 'Từ ấp Tây Sơn đến dòng sông Tiền',
     doan: [
       { lv: 1, t: 'Năm **1771**, ở ấp **Tây Sơn** (Bình Định), ba anh em **Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Lữ** dựng cờ khởi nghĩa. Họ “lấy của nhà giàu chia cho dân nghèo” nên được nhân dân theo rất đông.' },
-      { lv: 1, t: 'Năm **1785**, quân **Xiêm** (Thái Lan ngày nay) kéo sang xâm lược. **Nguyễn Huệ** bày trận mai phục trên **sông Tiền**, đoạn từ **Rạch Gầm đến Xoài Mút** (Tiền Giang). Chỉ trong một ngày, **hai vạn quân Xiêm** gần như bị tiêu diệt.' },
+      { lv: 1, t: 'Năm **1785**, quân **Xiêm** (Thái Lan ngày nay) kéo sang xâm lược. **Nguyễn Huệ** bày trận mai phục trên **sông Tiền**, đoạn từ **Rạch Gầm đến Xoài Mút** (Tiền Giang). Chỉ trong một ngày, **gần 4 vạn quân Xiêm** bị tiêu diệt.' },
       { lv: 1, t: 'Khi khởi nghĩa, **Nguyễn Huệ mới 18 tuổi**. Ông thông minh, mắt sáng, tiếng nói vang như chuông, rất giỏi võ. Nghĩa quân Tây Sơn còn có nữ tướng **Bùi Thị Xuân** giỏi võ nghệ, nổi tiếng với tài **luyện voi chiến**.' },
       { lv: 2, t: 'Nghĩa quân Tây Sơn lần lượt đánh đổ **chính quyền chúa Nguyễn** ở Đàng Trong. Năm **1786**, Nguyễn Huệ kéo quân ra Bắc với khẩu hiệu “phù Lê diệt Trịnh”, **lật đổ chúa Trịnh**, xoá bỏ ranh giới sông Gianh, bước đầu thống nhất đất nước.' },
       { lv: 2, t: 'Trận Rạch Gầm – Xoài Mút (19 – 1 – 1785): Nguyễn Huệ cho quân **mai phục** trên bờ, trên các cù lao giữa sông; khi đoàn thuyền giặc lọt vào trận địa thì bất ngờ tấn công từ nhiều phía. Đây là **một trong những trận thuỷ chiến lớn nhất** lịch sử nước ta.' },
       { lv: 2, t: 'Năm **1778**, Nguyễn Nhạc lên ngôi Hoàng đế, đóng đô ở thành Hoàng Đế (Bình Định). Nguyễn Huệ được giao chỉ huy quân đội, nhiều lần đánh vào Gia Định, đánh tan quân của chúa Nguyễn. Chúa Nguyễn là **Nguyễn Ánh** phải chạy trốn.' },
       { lv: 3, t: 'Nguyên nhân phong trào Tây Sơn bùng nổ: chính quyền phong kiến ở cả hai Đàng **mục nát**, quan lại tham nhũng, thuế khoá nặng nề, nhân dân đói khổ. Ở Đàng Trong, quyền thần **Trương Phúc Loan** chuyên quyền làm dân oán giận.' },
       { lv: 3, t: 'Chiến thắng Rạch Gầm – Xoài Mút **đập tan âm mưu xâm lược** của quân Xiêm, thể hiện **tài cầm quân xuất sắc** của Nguyễn Huệ: chọn đúng trận địa, mai phục bí mật, đánh nhanh, thắng nhanh.' },
-      { lv: 3, t: 'Vì sao quân Xiêm sang nước ta? Vì **Nguyễn Ánh** thua trận đã sang **cầu cứu vua Xiêm**. Năm 1784, vua Xiêm sai hai vạn quân thuỷ, bộ sang chiếm miền Tây Gia Định, cướp bóc, tàn phá. Vì vậy chiến thắng Rạch Gầm – Xoài Mút không chỉ đánh tan ngoại xâm mà còn làm **thất bại** ý đồ dựa vào nước ngoài của Nguyễn Ánh.' }
+      { lv: 3, t: 'Vì sao quân Xiêm sang nước ta? Vì **Nguyễn Ánh** thua trận đã sang **cầu cứu vua Xiêm**. Năm 1784, vua Xiêm sai 5 vạn quân thuỷ, bộ sang chiếm miền Tây Gia Định, cướp bóc, tàn phá. Vì vậy chiến thắng Rạch Gầm – Xoài Mút không chỉ đánh tan ngoại xâm mà còn làm **thất bại** ý đồ dựa vào nước ngoài của Nguyễn Ánh.' }
     ],
     nho: [['Năm 1771, ba anh em Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Lữ khởi nghĩa ở Tây Sơn (Bình Định).', 1], ['Năm 1785, trận Rạch Gầm – Xoài Mút đánh tan quân Xiêm.', 1], ['Nguyễn Huệ khởi nghĩa năm 18 tuổi.', 1], ['Bùi Thị Xuân là nữ tướng Tây Sơn giỏi luyện voi.', 1], ['Năm 1786, Nguyễn Huệ lật đổ chúa Trịnh, xoá bỏ ranh giới sông Gianh.', 2], ['Phong trào Tây Sơn bùng nổ do chính quyền phong kiến mục nát.', 3]],
     hoi: [
       { lv: 1, q: 'Ba anh em Tây Sơn gồm những ai?', o: ['Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Lữ', 'Trưng Trắc, Trưng Nhị, Bà Triệu', 'Lê Lợi, Lê Lai, Nguyễn Trãi', 'Lý Bí, Lý Thường Kiệt, Lý Công Uẩn'], g: 'Ba anh em họ Nguyễn ở ấp Tây Sơn, Bình Định.' },
       { lv: 1, q: 'Anh hùng nổi tiếng nhất của nhà Tây Sơn là ai?', o: ['Nguyễn Huệ (vua Quang Trung)', 'Thánh Gióng', 'Lý Thái Tổ', 'Hùng Vương'], g: 'Nguyễn Huệ, sau là vua Quang Trung, là người anh hùng áo vải đất Tây Sơn (khởi nghĩa năm 1771).' },
-      { lv: 1, q: 'Ở trận Rạch Gầm – Xoài Mút, Nguyễn Huệ đánh tan quân nào?', o: ['Quân Xiêm', 'Quân Pháp', 'Quân Mỹ', 'Quân Nhật'], g: 'Năm 1785 Nguyễn Huệ đánh tan 2 vạn quân Xiêm.' },
+      { lv: 1, q: 'Ở trận Rạch Gầm – Xoài Mút, Nguyễn Huệ đánh tan quân nào?', o: ['Quân Xiêm', 'Quân Pháp', 'Quân Mỹ', 'Quân Nhật'], g: 'Năm 1785 Nguyễn Huệ đánh tan quân Xiêm (gần 4 vạn tên bị diệt).' },
       { lv: 2, q: 'Trận Rạch Gầm – Xoài Mút diễn ra trên con sông nào?', o: ['Sông Tiền', 'Sông Hồng', 'Sông Gianh', 'Sông Bạch Đằng'], g: 'Đoạn sông Tiền ở Tiền Giang.' },
       { lv: 2, q: 'Năm 1786, Nguyễn Huệ ra Bắc với khẩu hiệu gì?', o: ['Phù Lê diệt Trịnh', 'Phá cường địch, báo hoàng ân', 'Sát Thát', 'Quyết chiến, quyết thắng'], g: '“Phù Lê diệt Trịnh”: giúp vua Lê, diệt chúa Trịnh.' },
       { lv: 2, q: 'Khởi nghĩa Tây Sơn được nhân dân ủng hộ vì sao?', o: ['Lấy của nhà giàu chia cho dân nghèo', 'Thu thuế thật nặng', 'Bắt dân đi lính xa', 'Theo lệnh nhà Thanh'], g: 'Tây Sơn giúp đỡ người nghèo khổ.' },
@@ -807,7 +807,7 @@ periods: [
       { lv: 1, q: 'Nữ tướng Tây Sơn nổi tiếng với tài luyện voi chiến là ai?', o: ['Bùi Thị Xuân', 'Lê Chân', 'Ỷ Lan', 'Võ Thị Sáu'], g: 'Bùi Thị Xuân là nữ tướng dũng cảm của Tây Sơn.' },
       { lv: 2, q: 'Năm 1778, Nguyễn Nhạc lên ngôi đóng đô ở đâu?', o: ['Thành Hoàng Đế (Bình Định)', 'Thăng Long', 'Gia Định', 'Phú Xuân'], g: 'Thành Hoàng Đế ở Bình Định là kinh đô của Nguyễn Nhạc.' },
       { lv: 3, q: 'Vì sao quân Xiêm kéo sang nước ta năm 1784?', o: ['Vì Nguyễn Ánh sang cầu cứu', 'Vì Nguyễn Huệ mời sang', 'Vì vua Lê mời sang', 'Vì đi buôn bán'], g: 'Nguyễn Ánh thua trận nên sang cầu cứu vua Xiêm.' },
-      { lv: 3, q: 'Số quân Xiêm sang xâm lược năm 1784 khoảng bao nhiêu?', o: ['Hai vạn quân', '29 vạn quân', 'Một trăm quân', 'Một triệu quân'], g: 'Khoảng hai vạn quân thuỷ, bộ; gần như bị diệt ở Rạch Gầm – Xoài Mút.' }
+      { lv: 3, q: 'Số quân Xiêm sang xâm lược năm 1784 khoảng bao nhiêu?', o: ['Khoảng 5 vạn quân', '29 vạn quân', 'Một trăm quân', 'Một triệu quân'], g: 'Khoảng 5 vạn quân thuỷ, bộ; gần 4 vạn bị diệt ở Rạch Gầm – Xoài Mút.' }
     ] },
   { id: 'p10b2', ten: 'Quang Trung đại phá quân Thanh', ic: '🌸', mo: 'Thần tốc ra Bắc, đón Tết Kỷ Dậu ở Thăng Long',
     doan: [
