@@ -646,7 +646,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div class="card"><h2>🛡️ Đang đeo</h2><div class="nt-eqs" id="ntGearSlots"></div>
       <div class="nt-sets" id="ntGearSet"></div></div>
     <div class="card"><div class="nt-gxu" id="ntGearXu"></div><div class="nt-gtabs" id="ntGearTabs"></div><div class="nt-items" id="ntGearList"></div>
-      <p class="mu" style="margin:12px 0 0">🎁 Làm bài tốt (được sao) có cơ hội nhận rương: mỗi bài 8%, tối đa 2 rương/ngày; 10 bài tốt liền chưa có rương thì bài thứ 10 chắc chắn có. Xếp hạng đấu trường tuần (cả 6 bạn, từ 50 điểm) đều có rương đồ: hạng 1 Sử thi đến Huyền thoại, hạng 2 và 3 Hiếm đến Huyền thoại, hạng 4, 5, 6 Thường đến Hiếm. Rơi trùng món thì đổi thành 🔩 mảnh rèn.</p></div>
+      <p class="mu" style="margin:12px 0 0">🎁 Làm bài tốt (được sao) có cơ hội nhận rương: mỗi bài 8%, tối đa 2 rương/ngày; 10 bài tốt liền chưa có rương thì bài thứ 10 chắc chắn có. Xếp hạng đấu trường tuần (từ 50 điểm) đều có rương đồ: các bé hạng 1 Huyền thoại (kèm 3 mảnh rèn), hạng 2 và 3 Sử thi, hạng 4 đến 6 Hiếm hoặc Sử thi, hạng 7 đến 10 Hiếm; người lớn hạng 1 Sử thi đến Huyền thoại, hạng 2 và 3 Hiếm đến Huyền thoại, còn lại Thường đến Hiếm. Rơi trùng món thì đổi thành 🔩 mảnh rèn.</p></div>
   </section>
   <!-- chọn đối thủ -->
   <section id="ntArena" class="hide">
@@ -1417,12 +1417,18 @@ function RK_NEW(){return (T&&T.RULE&&T.RULE.RK_NEW)||'2026-11-23'}
 /* rương theo hạng đấu trường tuần (cả 6 bạn), mỗi tuần một lần (S.rkGot). Độ hiếm [thấp nhất, cao nhất] (0 = không chặn trên):
    từ tuần 23/11 (bố mẹ chốt 29/11): hạng 1 Sử thi–Huyền thoại, hạng 2–3 Hiếm–Huyền thoại, hạng 4–6 Thường–Hiếm; tuần 16/11: hạng 1 từ Hiếm, hạng 2 Thường. 12/12/2026 thêm Su (7 bạn): hạng 7 cũng Thường–Hiếm (bố mẹ chọn) */
 function rkRange(wk,r){if(wk<RK_NEW())return r===1?[2,0]:[1,1];return r===1?[3,0]:r<=3?[2,0]:[1,2]}
+/* 🏆 rương hạng tuần mới của các bé (anh chốt 15/12/2026, từ tuần 14/12): hạng 1 Huyền thoại (kèm 3 mảnh rèn), hạng 2–3 Sử thi,
+   hạng 4–6 Hiếm hoặc Sử thi (40% Sử thi), hạng 7–10 Hiếm. Người lớn và các tuần trước giữ rkRange. */
+function RKA_FROM(){return (T&&T.RULE&&T.RULE.RKA_FROM)||'2026-12-14'}
+function rkNew(wk){return wk>=RKA_FROM()&&!NL_ME}
+function rkRoll(seed,wk,r){if(!rkNew(wk)){var q=rkRange(wk,r);return rollItem(seed,q[0],q[1])}
+  var u=hash(seed+'q')*100,R=r===1?4:r<=3?3:r<=6?(u<40?3:2):2;return rollItem(seed,R,R)}
 /* 🌱 bạn mới (BANK.NEWKID, bố mẹ chốt 12/12/2026): xu thắng trận ×2 trong 7 ngày đầu, ×1,5 trong 7 ngày sau; quà chào mừng 1 rương đồ (Hiếm–Sử thi) một lần */
 function nbX(x){if(B&&B.nbCupFrom&&today()>=B.nbCupFrom)return x;/* 13/12/2026: xu thắng trận không thuộc bài đua tuần, thôi nhân */var m=B&&B.xuMul?B.xuMul(KID,today()):1;return m>1&&x>0?Math.round(x*m):x}
 function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID),f=N&&B.nkStart?B.nkStart(KID):null;if(!N||!N.chest||S.wcGot||!f||today()<f)return null;S.wcGot=Date.now();
   var it=giveItem(rollItem(KID+'|welcome',N.chest[0],N.chest[1]),'wc');return it}
 function rankDrops(){var got=[];try{var wc=welcomeDrop();if(wc)got.push(wc);var L=T&&T.rankChests?T.rankChests(KID):[],rg=S.rkGot||(S.rkGot={});
-  L.forEach(function(x){if(rg[x.wk]||x.r>10)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,q=rkRange(x.wk,x.r),it=giveItem(rollItem(seed,q[0],q[1]),'r'+x.r);bagOf(S).shard+=DROP.rkShard;it.bsh=DROP.rkShard;got.push(it)});
+  L.forEach(function(x){if(rg[x.wk]||x.r>10)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,it=giveItem(rkRoll(seed,x.wk,x.r),'r'+x.r),sh=rkNew(x.wk)&&x.r===1?3:DROP.rkShard;bagOf(S).shard+=sh;it.bsh=sh;got.push(it)});
   if(got.length)save()}catch(e){}rankShards();return got}
 /* 🔩 lên cấp danh hiệu 8–12: mỗi cấp +2 mảnh rèn (bố mẹ chốt 02/12/2026); S.rkSh = cấp cao nhất đã thưởng */
 function rankShards(){try{var r=Math.min(12,rank()),had=Math.max(7,+S.rkSh||0);if(r<=had)return;var n=(r-had)*2;bagOf(S).shard+=n;S.rkSh=r;save();
