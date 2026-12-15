@@ -4200,7 +4200,7 @@ function record(q, ok, opts) {
     ls.h = (ls.h + (ok ? '1' : '0')).slice(-20); ls.t = today(); ls.u = now;
     S.lessons[q.lid] = ls;
     var d = dayRec(); d.q++; if (ok) d.c++;
-    if (c4 ? ok4 : !was) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; d.l[q.lid] = lx; }
+    if (c4 ? ok4 : !was) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; var LL = LESSON[q.lid]; if (LL) lx[2] = LL.gen.length ? 10 : Math.min(10, LL.qs.length); d.l[q.lid] = lx; }   /* x[2]: số câu một lượt của bài (bài ít câu làm hết là tính, anh chốt 15/12) */
     if (!ok) addMistake(q, opts.given);
     else if (opts.fix) removeMistake(q.sid);
   }
