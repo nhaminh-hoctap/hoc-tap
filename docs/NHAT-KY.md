@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 15/12 | 0208 | 🏆 **Ô môn lớp +4 điểm cúp (và +10 xu nhiệm vụ) cần cả 1 bài Toán và 1 bài Tiếng Việt / Ngữ văn** chưa đạt 3 sao (anh chốt); Nhiệm vụ hôm nay đếm 0/2 · 1/2 · 2/2, sửa lời ở Quà hôm nay, Cách chơi, báo cáo tuần |
 | 15/12 | 0207 | 🚀 **Học nâng cao của bố mẹ có xu** (anh chốt): lần làm đầu đúng từ 70% +5, từ 90% +8; làm lại đúng từ 90% mới có xu (tối đa 8 mỗi bài); xong cả một mảng +20; bài đã học trước được tính theo điểm tốt nhất; không tính cúp, thi đua · 🧑 thêm người lớn **Minh Chốp** 🦊 (quà 500 xu + rương như bạn mới) · đổi tên Minh thành **Minh ku** |
 | 15/12 | 0206 | ⚡ **Luật cúp mới áp ngay từ 15/12** (anh dặn) · 🪙 xu môn lớp +10 = học trọn 1 bài chưa đạt 3 sao (Nhiệm vụ, Quà hôm nay, thú nhắc việc, báo cáo tuần) · 🎁 rương hạng 2: Sử thi–Huyền thoại (40% HT) · 📋 Theo dõi học tập (Góc bố mẹ) thêm Cúp hôm nay từng mục và điểm tuần. |
 | 15/12 | 0205 | 🏆 **Điểm cúp ngày của các bé từ 16/12, ưu tiên tiếng Anh** (anh chọn A): từ mới + ôn tập +4 · mỗi bài Luyện thêm +1 (2 bài) · Luyện nghe Dễ +1, Khó +2 · bài Luyện thêm từ 95% +1 (tối đa 2) · bài Luyện thêm thứ 3 +1 · học trọn 1 bài Toán/TV (Toán/Văn) chưa đạt 3 sao hoặc chưa học, đạt từ 1 sao +4 (lớp 6: bài chưa thành thạo, từ 10 câu đúng 60%; lop6 ghi thêm câu theo bài trong ngày). Bỏ mục rương và gấp đôi 40 câu. Xu môn lớp vẫn 20 câu. |
