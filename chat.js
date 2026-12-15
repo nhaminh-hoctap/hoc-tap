@@ -238,23 +238,26 @@ function online(id){var v=ON[id];return !!(v&&v.t&&Date.now()-(+v.t)<ONLINE_MS)}
 function stripHtml(){var L=[{id:'g',name:'Cả nhóm',im:'👥'}].concat(friends().map(function(k){return {id:k.id,name:k.name,im:picOf(k.id,'44px')}}));
   return L.map(function(o){var d=o.id==='g'?unreadG():unreadP(o.id);if(o.id===VIEW)d=0;
     return '<button type="button" class="gc-av'+(o.id===VIEW?' sel':'')+'" data-v="'+esc(o.id)+'" aria-label="'+(o.id==='g'?'Cả nhóm':'Chat riêng với '+esc(o.name))+'"><span class="im">'+o.im+'</span>'+(o.id!=='g'&&online(o.id)?'<span class="g"></span>':'')+(d?'<span class="d">'+(d>9?'9+':d)+'</span>':'')+esc(String(o.name).replace(/^(Thanh|Anh) /,''))+'</button>'}).join('')}
-var LASTN=-1,LASTV='';
-function toEnd(box){if(!box)return;var go=function(){box.scrollTop=box.scrollHeight};go();try{requestAnimationFrame(go)}catch(e){}[120,400,1000].forEach(function(ms){setTimeout(go,ms)});
-  box.querySelectorAll('img').forEach(function(im){if(!im.complete)im.addEventListener('load',go,{once:true})})}
+var LASTN=-1,LASTV='',LASTH='',STICK=true,SY=0;   /* 15/12 bản 0225: STICK = khung tin đang ở cuối (bé chưa kéo lên đọc tin cũ) */
+var DESK=window.matchMedia?matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)'):null;
+function desk(){return !!(DESK&&DESK.matches)}
+function toEnd(box){if(!box)return;var go=function(){box.scrollTop=box.scrollHeight},later=function(){if(STICK)go()};STICK=true;go();try{requestAnimationFrame(later)}catch(e){}[120,400,1000].forEach(function(ms){setTimeout(later,ms)});
+  box.querySelectorAll('img').forEach(function(im){if(!im.complete)im.addEventListener('load',later,{once:true})})}
 function seenMark(L){var t=L.length?L[L.length-1].t:0;if(VIEW!=='g')t=Math.max(t,+(HOP[VIEW]||{}).t||0);if(t>(+SEEN[VIEW==='g'?'g':VIEW]||0)){SEEN[VIEW==='g'?'g':VIEW]=t;seenSave()}}
 function renderPanel(fresh){var p=$('gcPan');if(!p||!OPEN||!KID)return;
   if(fresh||!p.querySelector('.gc-list')){
     p.innerHTML='<div class="gc-ph"><span class="ic">💬</span><b id="gcTt"></b><button type="button" class="gc-x" id="gcX" aria-label="Đóng">✕</button></div>'+
       '<div class="gc-strip" id="gcStrip"></div><div class="gc-sub" id="gcSub"></div><div class="gc-list" id="gcList"></div><div id="gcComp"></div>';
-    $('gcX').onclick=close;LASTN=-1;
+    $('gcX').onclick=close;LASTN=-1;LASTH='';STICK=true;
+    $('gcList').addEventListener('scroll',function(){STICK=this.scrollHeight-this.scrollTop-this.clientHeight<80},{passive:true});
     $('gcStrip').onclick=function(e){var b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
     $('gcList').onclick=function(e){var b=e.target.closest('[data-say]');if(!b)return;var L=VIEW==='g'?GM:(PM[VIEW]||[]),m=L.filter(function(x){return x.id===b.dataset.say})[0];if(m)sayIt(nm(m.k)+' nói: '+m.x)}}
   $('gcTt').textContent=VIEW==='g'?'Trò chuyện':nm(VIEW);
   var st=$('gcStrip'),sl=st.scrollLeft;st.innerHTML=stripHtml();st.scrollLeft=sl;
   var on=onlineN();$('gcSub').textContent=VIEW==='g'?'👥 Cả nhóm'+(on?' · '+on+' bạn đang mở app':''):'💬 Chat riêng với '+nm(VIEW)+(online(VIEW)?' · đang mở app 🟢':'');
-  var box=$('gcList'),L=VIEW==='g'?grpShown():pvShown(VIEW),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<120;
-  if(VIEW!=='g'&&!PM[VIEW])box.innerHTML='<div class="gc-empty">⏳ Đang tải tin nhắn…</div>';else box.innerHTML=listHtml(L);
-  if(atEnd||L.length!==LASTN||VIEW!==LASTV)toEnd(box);LASTN=L.length;LASTV=VIEW;if(VIEW==='g'||PM[VIEW])seenMark(L);
+  var box=$('gcList'),L=VIEW==='g'?grpShown():pvShown(VIEW),mine=L.length&&L[L.length-1].k===KID,html=VIEW!=='g'&&!PM[VIEW]?'<div class="gc-empty">⏳ Đang tải tin nhắn…</div>':listHtml(L);
+  if(html!==LASTH){var st0=box.scrollTop;box.innerHTML=html;LASTH=html;if(!STICK&&VIEW===LASTV)box.scrollTop=st0}
+  if(STICK||VIEW!==LASTV||LASTN<0||(mine&&L.length!==LASTN))toEnd(box);LASTN=L.length;LASTV=VIEW;if(VIEW==='g'||PM[VIEW])seenMark(L);
   renderComp();bubTick()}
 function renderComp(){var c=$('gcComp');if(!c)return;var lk=sendLock();
   if(lk){lk=[vo(lk[0]),lk[1]];var key='L'+lk[0];if(c.dataset.k===key)return;c.dataset.k=key;
@@ -266,7 +269,8 @@ function renderComp(){var c=$('gcComp');if(!c)return;var lk=sendLock();
       '<div class="gc-cmp"><button type="button" class="mic" id="gcMic" aria-label="Nói để viết">🎤</button><input id="gcIn" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="Viết lời nhắn…"><button type="button" class="go" id="gcSend" aria-label="Gửi">➤</button></div>';
     $('gcQk').onclick=function(e){var b=e.target.closest('[data-q]');if(b)send(QUICK[+b.dataset.q])};
     $('gcMic').onclick=micStart;$('gcSend').onclick=function(){send($('gcIn').value)};
-    $('gcIn').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();send(this.value)}};dicInit()}
+    $('gcIn').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();send(this.value)}};
+    var keep=function(e){var i=$('gcIn');if(i&&document.activeElement===i)e.preventDefault()};$('gcSend').addEventListener('pointerdown',keep);$('gcQk').addEventListener('pointerdown',keep);dicInit()}
   else $('gcCnt').innerHTML=cnt}
 function goLearn(){var app=isMN(KID)?'mamnon':'tuvung',P=window.PORTAL||{};close();
   if(P.app===app)return;
@@ -277,13 +281,15 @@ function subPV(){if(PUNS){try{PUNS()}catch(e){}PUNS=null}if(VIEW==='g'||!DB||!KI
   try{PUNS=DB.collection('sanchoi/rg/'+pairOf(me,f)).orderBy('t','desc').limit(60).onSnapshot(function(qs){if(KID!==me)return;
     var loc=(PM[f]||[]).filter(function(m){return !qs.docs.some(function(x){return x.id===m.id})&&Date.now()-m.t<15000});
     PM[f]=qs.docs.map(function(x){return Object.assign({id:x.id},x.data()||{})}).concat(loc);if(OPEN&&VIEW===f)renderPanel()},function(){})}catch(e){}}
-function vvFit(){var p=$('gcPan'),v=window.visualViewport;if(!p)return;if(!OPEN||!v||vw()>640){p.style.height='';p.style.top='';return}
-  p.style.top=v.offsetTop+'px';p.style.height=v.height+'px';p.style.bottom='auto'}
+/* 15/12 bản 0225 (anh dặn khung chat luôn ở dưới cùng): iPhone, iPad, Android đều bám phần màn còn thấy, bàn phím bật thì ô viết nằm sát trên bàn phím;
+   đang ở cuối thì giữ tin mới nhất trong tầm nhìn. Máy tính có chuột giữ khung nổi góc dưới. */
+function vvFit(){var p=$('gcPan'),v=window.visualViewport;if(!p)return;if(!OPEN||!v||desk()){p.style.height='';p.style.top='';p.style.bottom='';return}
+  p.style.top=Math.max(0,v.offsetTop)+'px';p.style.height=v.height+'px';p.style.bottom='auto';if(STICK){var bx=$('gcList');if(bx)bx.scrollTop=bx.scrollHeight}}
 function open(){if(!KID)return;host();OPEN=true;$('gcPan').classList.remove('gc-hide');$('gcBack').classList.remove('gc-hide');
-  if(vw()<=640)document.documentElement.classList.add('gc-lockscroll');
+  SY=window.pageYOffset||0;if(!desk())document.documentElement.classList.add('gc-lockscroll');
   subPV();renderPanel(true);vvFit();onPeek();bubTick()}
 function close(){OPEN=false;var p=$('gcPan');if(p){p.classList.add('gc-hide');p.innerHTML=''}var b=$('gcBack');if(b)b.classList.add('gc-hide');
-  document.documentElement.classList.remove('gc-lockscroll');if(MICON)micStart();if(PUNS){try{PUNS()}catch(e){}PUNS=null}bubTick()}
+  if(document.documentElement.classList.contains('gc-lockscroll')){document.documentElement.classList.remove('gc-lockscroll');if((window.pageYOffset||0)!==SY)window.scrollTo(window.pageXOffset||0,SY)}if(MICON)micStart();if(PUNS){try{PUNS()}catch(e){}PUNS=null}bubTick()}
 
 /* ---------- ai đang mở app (chấm xanh): báo mỗi phút; khung chat mở thì hỏi lại mỗi phút ---------- */
 function beat(on){if(!DB||!KID)return;DB.doc('sanchoi/mo/k/'+KID).set({k:KID,t:on===false?0:Date.now()}).catch(function(){})}
@@ -341,7 +347,7 @@ setInterval(function(){if(KID&&!document.hidden)news()},300000);
 document.addEventListener('visibilitychange',function(){if(!KID)return;beat(!document.hidden);if(!document.hidden&&OPEN){ONQ=0;onPeek();renderPanel()}});
 window.addEventListener('resize',function(){vvFit();bubTick()});
 if(window.visualViewport){visualViewport.addEventListener('resize',vvFit);visualViewport.addEventListener('scroll',vvFit)}
-document.addEventListener('focusin',function(){setTimeout(bubTick,50)});document.addEventListener('focusout',function(){setTimeout(bubTick,50)});
+document.addEventListener('focusin',function(){setTimeout(bubTick,50);if(OPEN)setTimeout(vvFit,350)});document.addEventListener('focusout',function(){setTimeout(bubTick,50);if(OPEN)setTimeout(vvFit,350)});
 /* trang thay cả phần thân khi mở ứng dụng: mỗi lúc kiểm lại khung, người học, chỗ đám mây */
 function tick(){var k=who();if(k!==KID)start(k);if(KID)host();var tp=$('gcTip');if(tp&&!KID)tp.classList.remove('on');bubTick();if(OPEN&&!document.hidden&&Date.now()%60000<1600)renderComp()}
 setInterval(tick,1500);setTimeout(tick,300);
