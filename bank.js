@@ -48,6 +48,7 @@
     cup: { e: '🏆', n: 'Đấu trường tuần' },
     itmc: { e: '🏅', n: 'Luyện thi ITMC' },
     ls: { e: '📜', n: 'Lịch sử Việt Nam' },
+    vt: { e: '👑', n: 'Vua tiếng Việt' },
     mn: { e: '🌷', n: 'Vườn ươm của bé' },
     px: { e: '🎁', n: 'Bố mẹ thưởng xu' },
     sx: { e: '🔄', n: 'Đổi sao lấy xu' }
@@ -60,6 +61,11 @@
   /* 🧮 Xu tính nhanh (cộng trừ nhanh, bảng cửu chương, nhân chia nhanh / tính nhanh) cho cả 6 bạn (bố mẹ chốt 06/12/2026; Anh Phong, Mun trước, cả nhóm cùng ngày).
      Chỉ xu, KHÔNG có sao (dòng ghi v = 0, src 'tn'); số xu nằm trong k: 'tnd<xu>' = thưởng hằng ngày (cộng chung tối đa cap xu/ngày),
      'tnm<xu>' = mốc một lần (key riêng, không trùng). Xu tính trong thidua.js (tnXu). Mốc đạt từ trước ngày bật vẫn trả một lần. */
+  /* 👑 Vua tiếng Việt / Vua nhí (vuatv.html, anh chốt 15/12/2026): mỗi ngày 3 ván đạt có xu (ván 1 đúng từ 7/10 +8, ván 2 và 3 đúng từ 8/10 +6, tối đa 20);
+     Vua nhí (Sam, Soo) ván nào cũng chỉ cần 7/10. Mốc một lần theo tổng số ván có xu. Bảng vàng tuần MỘT BẢNG CHUNG cả bé và người lớn (khác đua cúp tuần),
+     cần từ minR ván có xu trong tuần; xu hạng như đua tuần mới (rank) và rương như đua tuần (nuoithu.html vtDrops), hạng 1 thêm 3 mảnh rèn.
+     Dòng sổ src 'vt', v 0: k 'vtx<xu>' xu, 'vtk<hạng>' rương hạng tuần, 'vts<số>' mảnh rèn; key 'vt|d|<ngày>|<1-3>', 'vt|m|<số ván>', 'vt|w|<thứ Hai>' (+'|r', '|s'). */
+  var VT = { day: [8, 6, 6], pass: [7, 8, 8], passMN: 7, cap: 20, miles: [[20, 20], [60, 30], [150, 50], [300, 100]], rank: [100, 80, 65, 50, 40, 30, 30, 30, 30, 30], minR: 5, from: '2026-12-14', shard1: 3 };
   var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'su', 'zin', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
      end: ngày thi của Anh Phong (để hiện chữ); ends[kid]: hết thưởng (không có = thưởng mãi); starEnds[kid]: hết sao, vẫn còn xu. */
@@ -188,7 +194,7 @@
   var TNREV = {}; Object.keys(TNM).forEach(function (s) { Object.keys(TNM[s]).forEach(function (id) { if (id !== 'f' && !/^x/.test(id)) TNREV[TNM[s][id][1]] = id; }); });
   var listeners = [], PIN = null;
   var B = {
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
     REST: REST,
     /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
     restInfo: function () { var o = null; try { o = JSON.parse(localStorage.getItem(REST.key) || 'null'); } catch (e) { }
@@ -264,10 +270,10 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
       var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCacheNow(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */

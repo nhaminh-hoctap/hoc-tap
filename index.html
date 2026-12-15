@@ -221,7 +221,7 @@ h2{font-size:19px;margin:24px 2px 10px}
 .mini2 button{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 18px;border-radius:20px;border:2px solid var(--line);background:#fff;text-align:left;box-shadow:0 4px 0 var(--line)}
 .mini2 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .mini2 .mi{font-size:36px;line-height:1}.mini2 b{display:block;font-size:19px}.mini2 small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}
-.mini2 .star{background:#FFFBEB;border-color:#FCD34D;box-shadow:0 4px 0 #FCD34D}.mini2 .pet{background:#FDF2F8;border-color:#F9A8D4;box-shadow:0 4px 0 #F9A8D4}
+.mini2 .star{background:#FFFBEB;border-color:#FCD34D;box-shadow:0 4px 0 #FCD34D}.mini2 .vt{background:#FEF3C7;border-color:#F59E0B;box-shadow:0 4px 0 #F59E0B}.mini2 .pet{background:#FDF2F8;border-color:#F9A8D4;box-shadow:0 4px 0 #F9A8D4}
 /* Góc bố mẹ · bảng Hôm nay (phương án A, 08/12/2026) */
 .pdate{margin-left:auto;color:var(--ink2);font-size:15px;font-weight:600}
 .tdk{background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 0 var(--line)}
@@ -300,12 +300,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=208"></script>
-<script src="giongdoc.js?v=208"></script>
-<script src="bank.js?v=208"></script>
-<script src="thidua.js?v=208"></script>
-<script src="monhoc.js?v=208"></script>
-<script src="chat.js?v=208"></script>
+<script src="claude-shim.js?v=209"></script>
+<script src="giongdoc.js?v=209"></script>
+<script src="bank.js?v=209"></script>
+<script src="thidua.js?v=209"></script>
+<script src="monhoc.js?v=209"></script>
+<script src="chat.js?v=209"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -454,6 +454,7 @@ var APPS={
   thu:{file:'nuoithu.html',ic:'🐾',t:'Nuôi thú',s:'Cho thú ăn, vuốt ve, chơi cùng thú'},
   chat:{file:'sanchoi.html',ic:'💬',t:'Trò chuyện',s:'Quản lý nhóm chat'},   /* 14/12/2026: chỉ còn trang quản lý cho bố mẹ; các bé chat ở đám mây nổi (chat.js) */
   tinhnhanh:{file:'lop7.html',ic:'⚡',t:'Tính nhanh',s:'Cộng, trừ, nhân, chia nền tảng, nhanh dần mỗi ngày',kids:['thanhnghi','zin']},   /* 13/12/2026: Zin (lớp 6) cũng có, lưu riêng tinhnhanh-zin. 06/12/2026: Thanh Nghị luyện tính nhanh (lop7.html ở chế độ TNM, lưu riêng tài liệu tinhnhanh) */
+  vuatv:{bt:'Vua tiếng Việt',file:'vuatv.html',ic:'👑',t:'Vua tiếng Việt',s:'Đố chữ tiếng Việt 10 câu mỗi ván, Bảng vàng tuần chung cả nhà'},   /* 15/12/2026 anh chốt: trò chơi Vua tiếng Việt (Sam, Soo: Vua nhí), mở sau khi xong tiếng Anh */
   lichsu:{bt:'Lịch sử',file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
   mamnon:{bt:'Vườn ươm',file:'mamnon.html',ic:'🌷',t:'Vườn ươm của bé',s:'Số, chữ cái, tiếng Anh, khám phá — mọi câu đều đọc to'},
   truyen:{bt:'Truyện cổ tích',file:'mamnon.html',ic:'📚',t:'Truyện cổ tích của bé',s:'Nghe kể truyện có tranh, trả lời câu hỏi để có xu'},   /* 13/12/2026 bố mẹ: Truyện cổ tích của Sam thành ô riêng (mamnon.html chế độ TCM) */   /* 12/12/2026: bé Sam (mầm non 5 tuổi) */
@@ -614,7 +615,7 @@ var BAR_CSS='html.pmount body>*:not(#pbar){visibility:hidden!important}html.pmou
   'html.pbar .btn.small{min-height:44px}html.pbar .icon-btn{min-width:48px;min-height:48px}';
 function barTitle(){var m=P.mode,a=P.app;
   if(m==='parent-sao')return['⭐','Thưởng · Phạt · Tiêu sao'];if(m==='parent-report')return['📊','Báo cáo học từ vựng'];if(m==='parent-set')return['📘','Cài đặt Học từ vựng'];
-  if(m==='parent')return a==='chat'?['💬','Quản lý trò chuyện']:a==='lop2'?['🧮','Cài đặt Lớp 2']:a==='itmc'?['🏅','Luyện ITMC · '+((BANK.kid(P.kid)||{}).name||'')]:a==='lichsu'?['📜','Lịch sử · tiến độ các bạn']:['📐','Cài đặt Lớp 6'];var A=APPS[a]||{ic:'',t:''};return[A.ic,A.bt||A.t]} /* 08/12/2026: tên ngắn trên thanh đầu (bố mẹ chọn A thống nhất giao diện) */
+  if(m==='parent')return a==='chat'?['💬','Quản lý trò chuyện']:a==='lop2'?['🧮','Cài đặt Lớp 2']:a==='itmc'?['🏅','Luyện ITMC · '+((BANK.kid(P.kid)||{}).name||'')]:a==='lichsu'?['📜','Lịch sử · tiến độ các bạn']:a==='vuatv'?['👑','Vua tiếng Việt · cả nhà']:['📐','Cài đặt Lớp 6'];if(a==='vuatv'&&P.kid&&BANK.mn&&BANK.mn(P.kid))return['👑','Vua nhí'];var A=APPS[a]||{ic:'',t:''};return[A.ic,A.bt||A.t]} /* 08/12/2026: tên ngắn trên thanh đầu (bố mẹ chọn A thống nhất giao diện) */
 /* 🪙 (đồng xu) không có trên Windows 10 và iPad đời cũ (hiện ô vuông): thay mọi chữ 🪙 trên trang bằng hình đồng xu 3D */
 (function(){var SRC='img/fe/1fa99.webp',C='🪙',SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|OPTION|INPUT)$/;
   function css(){if(document.getElementById('xuIcCss'))return;var st=document.createElement('style');st.id='xuIcCss';st.textContent='img.xu-ic{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;margin:0 .04em;object-fit:contain}';(document.head||document.documentElement).appendChild(st)}
@@ -646,6 +647,7 @@ function backTarget(){var a=APPS[P.app]||{},f=a.file;
   if(f==='lop6.html'){if(q1('.dialog'))return null;var x=q1('[data-act="quit"]')||q1('a[data-act="home"]');if(x)return x;var h=(location.hash||'#home').slice(1);if(h==='home'||!h||(P.parent&&h==='phuhuynh'))return null;
     var c=q1('.crumb a[href^="#"]');if(c&&c.getAttribute('href')!=='#'+h)return c;return function(){location.hash='#home'}}
   if(f==='nuoithu.html'){var nb=document.querySelector('#nt section:not(.hide) [data-back]');return nb||null}
+  if(f==='vuatv.html'){if(q1('#vtDlg'))return null;return q1('#app [data-act="back"]')||q1('#app [data-act="home"]')}   /* 👑 Vua tiếng Việt: màn chơi có nút thoát riêng (hỏi trước khi bỏ ván) */
   return null}
 var BACK_ON=null,BACK_RAF=0;
 function syncBack(){var b=$('pbar');if(!b)return;var on=!!backTarget();if(on===BACK_ON)return;BACK_ON=on;var e=b.querySelector('.pb-back');if(e)e.hidden=!on;b.classList.toggle('has-back',on)}
@@ -818,8 +820,9 @@ function renderKid0(){
   $('pMini').className='mini2';
   $('pMini').innerHTML=(fam?'<button class="star" data-app="sao"><span class="mi">⭐</span><span><b>Sao thưởng</b><small>Xem sao, đổi quà</small></span></button>':'')+
     '<button data-app="huyhieu"><span class="mi">🏅</span><span><b>Huy hiệu</b><small>'+(ti&&ti.rank?'Cấp '+ti.rank+'/12 · '+(ti.pts||0)+' điểm':'Bộ sưu tập, trang trí tên')+'</small></span></button>'+
-    '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?(kidById(CUR).mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
-  if(fam)$('pMini').className='mini2 m3';
+    '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?(kidById(CUR).mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Cho thú ăn, chơi cùng thú')+'</small></span></button>'+
+    '<button class="vt" data-app="vuatv"><span class="mi">👑</span><span><b>'+(kidById(CUR).mn?'Vua nhí':'Vua tiếng Việt')+'</b><small>'+(has&&!enDoneHome(CUR)?(kidById(CUR).mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):(kidById(CUR).mn?'Chữ cái, số, lớn bé':'Đố chữ, Bảng vàng tuần'))+'</small></span></button>';   /* 👑 15/12/2026 */   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
+  if(!fam)$('pMini').className='mini2 m3';   /* 15/12/2026: thêm nút Vua tiếng Việt → bạn có sao 4 nút (2×2), bạn không sao 3 nút */
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app]').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
   if(has){var KS=BANK.activeKids().filter(function(x){return !x.nl===!k.nl}).map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
@@ -1254,7 +1257,8 @@ function renderParent0(){if(!PARENT)return;
     R('p-itmc3','🏅','Toán ITMC · Mun','Lớp 3: kết quả thi thử, tiến độ 7 chủ đề')+
     R('p-itmc3s','🏅','Toán ITMC · Su','Lớp 3: kết quả thi thử, tiến độ 7 chủ đề')+
     R('p-itmc6z','🏅','Toán ITMC · Zin','Lớp 6: kết quả thi thử, tiến độ 7 chủ đề')+
-    R('p-lichsu','📜','Lịch sử Việt Nam','Tiến độ, huy chương, xu và rương của tất cả các bạn');
+    R('p-lichsu','📜','Lịch sử Việt Nam','Tiến độ, huy chương, xu và rương của tất cả các bạn')+
+    R('p-vuatv','👑','Vua tiếng Việt','Bảng vàng tuần, ván chơi, đổi mức chơi cho từng người');
   document.querySelectorAll('#pParMg .setList button').forEach(function(b){b.onclick=function(){goParent(b.dataset.app)}});
 }
 /* ---------- 🏠 Bảng "Hôm nay" của Góc bố mẹ (phương án A, 08/12/2026) ---------- */
@@ -1339,7 +1343,7 @@ function openMg(fromPop){if(!PARENT)return;if(!fromPop)pushNav({p:'parmg'});mgFl
 function renderLeagueFold(){var TD=window.THIDUA,box=$('pParLeague');if(!TD||!TD.data()||!box)return;var was=box.querySelector('details.lg-fold'),op=was?was.open:false;
   var sc=BANK.activeKids().filter(function(k){return !k.nl}).map(function(k){return {k:k,p:TD.weekPts?TD.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p}),top=sc[0];
   box.innerHTML='<details class="lg-fold"'+(op?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(top&&top.p?'dẫn đầu: '+esc(top.k.name)+' '+top.p+' điểm':'tuần mới chưa có điểm')+' · bấm để xem bảng</small></summary>'+TD.leagueHtml(null,true)+(BANK.activeKids().some(function(k){return k.nl})?TD.leagueHtml('#nl',true):'')+'</details>'}   /* 🧑 Đấu trường bố mẹ riêng */
-function goParent(app){if(app==='p-arena'){openArAdm();return}if(app==='p-nk'){openNk();return}pushNav({p:'app',app:app});if(!P.pin){try{P.pin=sessionStorage.getItem('portal_pin')}catch(e){}}P.pin=P.pin||'5789';var m={'p-chat':['chat','parent'],'p-sao':['tuvung','parent-sao'],'p-report':['tuvung','parent-report'],'p-tuvung':['tuvung','parent-set'],'p-lop2':['lop2','parent'],'p-lop6':['lop6','parent'],'p-lop6z':['lop6','parent'],'p-itmc6z':['itmc','parent'],'p-itmc':['itmc','parent'],'p-itmc3':['itmc','parent'],'p-itmc3s':['itmc','parent'],'p-itmc6':['itmc','parent'],'p-lichsu':['lichsu','parent']}[app];if(!m)return;
+function goParent(app){if(app==='p-arena'){openArAdm();return}if(app==='p-nk'){openNk();return}pushNav({p:'app',app:app});if(!P.pin){try{P.pin=sessionStorage.getItem('portal_pin')}catch(e){}}P.pin=P.pin||'5789';var m={'p-chat':['chat','parent'],'p-sao':['tuvung','parent-sao'],'p-report':['tuvung','parent-report'],'p-tuvung':['tuvung','parent-set'],'p-lop2':['lop2','parent'],'p-lop6':['lop6','parent'],'p-lop6z':['lop6','parent'],'p-itmc6z':['itmc','parent'],'p-itmc':['itmc','parent'],'p-itmc3':['itmc','parent'],'p-itmc3s':['itmc','parent'],'p-itmc6':['itmc','parent'],'p-lichsu':['lichsu','parent'],'p-vuatv':['vuatv','parent']}[app];if(!m)return;
   var kid=app==='p-lop2'||app==='p-itmc'?'anhphong':app==='p-lop6'||app==='p-itmc6'?'thanhnghi':app==='p-itmc3'?'moon':app==='p-itmc3s'?'su':app==='p-lop6z'||app==='p-itmc6z'?'zin':(lsGet('portal_last_kid')||'anhphong');
   mount(m[0],kid,m[1])}
 function restorePortal(){

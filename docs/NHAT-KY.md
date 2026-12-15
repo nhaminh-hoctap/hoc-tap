@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 15/12 | 0209 | 👑 **Vua tiếng Việt** (anh chốt): đố chữ 10 câu mỗi ván, 4 mức theo lớp và người lớn, kho 3.000 câu; **Vua nhí** cho Sam, Soo (chữ cái, số, lớn bé, đọc to). Mở sau khi xong tiếng Anh. Mỗi ngày 3 ván đạt +8/+6/+6 (tối đa 20 🪙), mốc 20/60/150/300 ván. **Bảng vàng tuần chung cả nhà** (người lớn và các bé): hạng 1–10 xu như đua tuần kèm rương đồ, hạng 1 thêm 3 mảnh rèn. Nút 👑 ở trang của bé, dòng trong Quà hôm nay, Cách kiếm xu, Góc bố mẹ → 👑 đổi mức chơi |
 | 15/12 | 0208 | 🏆 **Ô môn lớp +4 điểm cúp (và +10 xu nhiệm vụ) cần cả 1 bài Toán và 1 bài Tiếng Việt / Ngữ văn** chưa đạt 3 sao (anh chốt); Nhiệm vụ hôm nay đếm 0/2 · 1/2 · 2/2, sửa lời ở Quà hôm nay, Cách chơi, báo cáo tuần |
 | 15/12 | 0207 | 🚀 **Học nâng cao của bố mẹ có xu** (anh chốt): lần làm đầu đúng từ 70% +5, từ 90% +8; làm lại đúng từ 90% mới có xu (tối đa 8 mỗi bài); xong cả một mảng +20; bài đã học trước được tính theo điểm tốt nhất; không tính cúp, thi đua · 🧑 thêm người lớn **Minh Chốp** 🦊 (quà 500 xu + rương như bạn mới) · đổi tên Minh thành **Minh ku** |
 | 15/12 | 0206 | ⚡ **Luật cúp mới áp ngay từ 15/12** (anh dặn) · 🪙 xu môn lớp +10 = học trọn 1 bài chưa đạt 3 sao (Nhiệm vụ, Quà hôm nay, thú nhắc việc, báo cáo tuần) · 🎁 rương hạng 2: Sử thi–Huyền thoại (40% HT) · 📋 Theo dõi học tập (Góc bố mẹ) thêm Cúp hôm nay từng mục và điểm tuần. |
