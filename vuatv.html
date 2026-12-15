@@ -309,7 +309,7 @@ function xForm(q){/* chuỗi các ô đã chọn → so với đáp án */const 
   const s=P.map(x=>x.t).join("");if(s===q.syl.join(""))return true;
   /* cách xếp khác cũng là một từ trong kho (cùng bộ chữ) thì vẫn đúng */
   return bankOf(LV).some(o=>o.k==="x"&&o.a.replace(/ /g,"")===s)}
-function sForm(q){const s=q.pick.map(i=>q.pool[i].t).join(" ").toLowerCase();return s===q.a.toLowerCase()||(q.alt&&s===q.alt.toLowerCase())}
+function sForm(q){/* so theo từ, bỏ dấu câu dính ở ô: xếp đúng thứ tự từ là đúng */const N=x=>x.toLowerCase().replace(/[.,!?;:…"“”]/g,"").replace(/\s+/g," ").trim();const s=N(q.pick.map(i=>q.pool[i].t).join(" "));return s===N(q.a)||(!!q.alt&&s===N(q.alt))}
 function finishQ(ok,timeout){const q=G.qs[G.i];if(q.done)return;q.done=true;clearInterval(TM);
   const used=Date.now()-G.t0,left=Math.max(0,G.lim-used);let pts=0;
   if(ok){pts=10+(q.hint?0:Math.round(5*left/G.lim));if(q.crown)pts*=2}

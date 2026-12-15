@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Kiểm kho câu Vua tiếng Việt: python3 -I tools/vuatv-kiem.py (kiểm vuatv-data.js) hoặc ... m1.txt [m2.txt ...]
-Dòng: x|từ  ·  c|gợi ý (có ___ hoặc rỗng)|đúng|sai|sai|sai  ·  t|câu có ___|đúng|sai|sai|sai  ·  s|câu đúng[|cách xếp khác]"""
+Dòng: x|từ  ·  c|gợi ý (có ___ hoặc rỗng)|đúng|sai|sai|sai  ·  t|câu có ___|đúng|sai|sai|sai  ·  s|câu đúng[|cách xếp khác]  ·  -|lý do (câu đã tắt, giữ chỗ cho mã câu)"""
 import sys, unicodedata, re, collections
 TONES = {'̀', '́', '̃', '̉', '̣'}
 VI = set("aăâbcdđeêghiklmnoôơpqrstuưvxy")
@@ -23,6 +23,7 @@ def check(path):
         if not line.strip() or line.startswith('#'): continue
         if line != unicodedata.normalize('NFC', line): err.append((n, 'chưa NFC')); line = unicodedata.normalize('NFC', line)
         p = [x.strip() for x in line.split('|')]; k = p[0]; cnt[k] += 1
+        if k == '-': continue
         key = (k, '|'.join(p[1:3]).lower())
         if key in seen: err.append((n, 'trùng dòng %d' % seen[key]))
         seen[key] = n
@@ -48,7 +49,7 @@ def check(path):
             if len(p) not in (2, 3): err.append((n, 's cần 2 hoặc 3 phần')); continue
             nw = len(p[1].split()); a, b = SW[lv] if lv in SW else (4, 13)
             if not (a <= nw <= b): err.append((n, 's: %d từ, ngoài khung %d–%d' % (nw, a, b)))
-            if len(p) == 3 and sorted(p[2].lower().split()) != sorted(p[1].lower().split()): err.append((n, 's: cách xếp khác không cùng bộ từ'))
+            if len(p) == 3 and sorted(w.lower() for w in words(p[2])) != sorted(w.lower() for w in words(p[1])): err.append((n, 's: cách xếp khác không cùng bộ từ'))
             if not re.search(r"[.!?…]$", p[1]): err.append((n, 's: câu cần dấu kết thúc'))
         else: err.append((n, 'loại câu lạ: ' + k))
     want = dict(zip('xcts', LIM[lv]))
