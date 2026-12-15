@@ -982,10 +982,11 @@
     ms += li('👑', (MN ? 'Vua nhí' : 'Vua tiếng Việt') + ': ' + V.miles.map(function (m) { return m[0]; }).join(' / ') + ' ván có xu', '+' + V.miles.map(function (m) { return m[1]; }).join(' / +'));
     var gm = li('⚔️', 'Đấu thú: thắng bạn ngang sức / bạn mạnh hơn / bạn kém từ 10 cấp', '+2 / +3 / +1') + li('⚔️', 'Thắng quái · thua bạn hơn ' + (NL ? 'mình' : 'con') + ' từ 10 cấp', '+2 · +1') +
       li('🏰', 'Thủ thành, Phi đội: lần đầu đạt ★ / ★★ / ★★★ ở mỗi cửa', '+2 / +4 / +8') + li('🏰', 'Cửa đã 3 sao, đánh lại được 3 sao', '+3') +
+      li('👹', 'Săn boss: lần đầu qua mỗi cấp (cấp 1 đến 100, kèm mảnh rèn, cấp chẵn có rương)', '+10 … +90') +
       li('👑', (MN ? 'Vua nhí' : 'Vua tiếng Việt') + ': ván 1 / ván 2 / ván 3 đạt mỗi ngày (tối đa ' + (V.cap || 20) + ' 🪙)', '+' + (V.day || [8, 6, 6]).join(' / +'));
     function box(h, body, note) { return '<div class="xg-b"><h4>' + h + '</h4>' + (note ? '<div class="xg-n">' + note + '</div>' : '') + '<ul>' + body + '</ul></div>'; }
     return '<div class="xg-top">Hôm nay ' + C.toLowerCase() + ' đã kiếm <b>+' + (g.xu || 0) + ' 🪙</b></div>' +
-      box('📅 Hôm nay', td, '✅ đã xong · 🔒 chưa mở') + box('🗓️ Mỗi tuần', wk) + box('⭐ Mốc một lần', ms) + box('🎮 Trò chơi', gm, 'Mỗi ngày 5 trận đấu thú (tối đa 2 trận có xu với cùng một bạn); Thủ thành, Phi đội mỗi trò 2 lượt.');
+      box('📅 Hôm nay', td, '✅ đã xong · 🔒 chưa mở') + box('🗓️ Mỗi tuần', wk) + box('⭐ Mốc một lần', ms) + box('🎮 Trò chơi', gm, 'Mỗi ngày 5 trận đấu thú (tối đa 2 trận có xu với cùng một bạn); Thủ thành, Phi đội, Săn boss mỗi trò 2 lượt.');
   }
   var GIFT_CSS = '.gf-sh{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));animation:gfIn .18s ease-out}' +
     '.gf-p{background:#fff;border-radius:26px;width:min(680px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(15,23,42,.35);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.3}' +
