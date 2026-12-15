@@ -111,7 +111,10 @@
     xuFrom: '2026-12-09', xuOld: { ir: 2, it: 10, ip: 10 },
     xr: [[100, 20], [90, 16], [80, 12], [60, 8]], xrCap: 4,
     xe: [[70, 75], [50, 45], [30, 23]],
-    xp: 30
+    xp: 30,
+    /* ⚡ Luyện thi cấp tốc 20 câu (bố mẹ chốt 15/12/2026): riêng Anh Phong 16–19/12; đúng từ 12/14/16 câu +20/30/50 xu, 2 lần/ngày có xu, không có sao */
+    fast: { kids: ['anhphong'], from: '2026-12-16', to: '2026-12-19' },
+    xf: [[16, 50], [14, 30], [12, 20]], xfCap: 2
   };
   /* Quy tắc nhận sao cho Toán – Tiếng Việt – Ngữ văn.
      cap: số lần tối đa có sao trong một ngày (tính chung các môn của ứng dụng đó) */
@@ -623,7 +626,8 @@
       it += '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện Toán ITMC (' + (p ? 'đến hết ' + p[2] + '/' + p[1] + ', ' : '') + (st ? '' : 'chỉ xu, ') + 'tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
         '<li><b>Luyện 10 câu</b>: ' + (st ? steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('r') + ' <span style="opacity:.7">(tối đa ' + ITMC.xrCap + ' lượt/ngày)</span></li>' +
         '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + (st ? steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('e') + ' <span style="opacity:.7">(1 lần/ngày)</span></li>' +
-        '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li></ul>';
+        '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li>' +
+        (ITMC.fast && ITMC.fast.kids.indexOf(kid) >= 0 && B.ymd(new Date()) <= ITMC.fast.to ? '<li><b>⚡ Luyện thi cấp tốc 20 câu</b> (' + ITMC.fast.from.slice(8) + '–' + ITMC.fast.to.slice(8) + '/12): đúng ' + ITMC.xf.slice().reverse().map(function (x) { return 'từ ' + x[0] + ' câu +' + x[1]; }).join(', ') + ' 🪙 <span style="opacity:.7">(' + ITMC.xfCap + ' lần/ngày)</span></li>' : '') + '</ul>';
     }
     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };
