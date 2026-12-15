@@ -936,7 +936,7 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ymd(new Date());
 /* 💡 từ khoá tiếng Anh (12/12/2026): dò cụm trong bảng ITMC_KW, cụm dài trước, không chồng nhau */
-const kwOn=()=>!!window.ITMC_LV||today()<(window.ITMC_KW_UNTIL||"2026-12-15");   // Mun, Thanh Nghị (luyện tư duy, không có ngày thi): luôn có nút 💡 Từ khoá
+const kwOn=()=>today()<(window.ITMC_KW_UNTIL||"2026-12-15");   // anh chốt 15/12/2026: từ 15/12 bỏ Từ khoá cho mọi bạn (cả Mun, Su, Thanh Nghị, Zin), đề chỉ tiếng Anh; ưu tiên học kĩ từ vựng ITMC
 let KWR=null;
 function kwRules(){if(KWR)return KWR;KWR=[];(window.ITMC_KW||[]).forEach(([p,v])=>p.split("|").forEach(a=>{a=a.trim();if(!a)return;const e=a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const one=/^[A-Za-z]+$/.test(a);KWR.push({a,v,n:a.length,rx:new RegExp("(^|[^A-Za-z'])("+e+(one?"(?:s|es|ed|d|ing)?":"")+")(?![A-Za-z])","gi")})}));KWR.sort((x,y)=>y.n-x.n);return KWR}
 function kwFind(t){const sp=[];kwRules().forEach(r=>{r.rx.lastIndex=0;let m;while((m=r.rx.exec(t))){const st=m.index+m[1].length,en=st+m[2].length;if(!sp.some(x=>st<x.en&&en>x.st))sp.push({st,en,w:m[2],v:r.v});if(r.rx.lastIndex===m.index)r.rx.lastIndex++}});return sp.sort((a,b)=>a.st-b.st)}

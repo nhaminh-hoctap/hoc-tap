@@ -18,6 +18,8 @@
   /* 🤝 bố mẹ chốt 13/12/2026: từ tuần 14/12 mục tiêu chung của nhóm các bé tính theo số bạn đang học (400 điểm cho 7 bạn, không quá 400):
      tuần đang chạy đếm bạn không nghỉ ngơi; tuần đã chốt đếm bạn có điểm trong tuần (nên số đã chốt không đổi về sau). Tuần trước 14/12 giữ 400. */
   var TEAM_FROM = '2026-12-14', TEAM_BASE = 7;
+  /* 🎯 anh chốt 15/12/2026: từ tuần 14/12 bỏ mục tiêu tổng cả nhóm; mỗi bạn (cả người lớn) được trên 70 điểm cúp một tuần (từ 71) thì +30 xu. Tuần trước 14/12 giữ luật cũ. */
+  var PASS_FROM = '2026-12-14', PASS_MIN = 71, PASS_XU = 30;
   function teamMinOf(G, w, sc) { var nk = KIDS.filter(function (x) { return !isNL(x); }).length || 1; if (isNL(G[0])) return Math.round(XU.teamMin * G.length / nk);
     if (!w || w < TEAM_FROM) return XU.teamMin;
     var n = addD(w, 6) < today() ? G.filter(function (k) { return (+(sc || {})[k] || 0) > 0; }).length : G.filter(function (k) { return !(window.BANK && BANK.resting && BANK.resting(k)); }).length;
@@ -393,7 +395,8 @@
       var L = D.lg[w], sc = (L && L.s) || {}, me = +sc[kid] || 0; if (!L) return; var w0 = o.week;
       var pv = D.lg[addD(w, -7)];   // 🌱 tiến bộ nhất so với tuần trước (tăng từ XU.progMin điểm)
       if (pv && pv.s) { var dl = function (k) { return (+sc[k] || 0) - (+pv.s[k] || 0); }, best = Math.max.apply(null, GK.map(dl)); if (best >= XU.progMin && dl(kid) === best) o.week += XU.prog; }
-      if (GK.reduce(function (a, k) { return a + (+sc[k] || 0); }, 0) >= teamMinOf(GK, w, sc)) o.week += XU.team;   // 🤝 mục tiêu chung cả nhóm
+      if (w >= PASS_FROM) { if (me >= PASS_MIN) o.week += PASS_XU; }   // 🎯 từ tuần 14/12: mỗi bạn trên 70 điểm +30 xu
+      else if (GK.reduce(function (a, k) { return a + (+sc[k] || 0); }, 0) >= teamMinOf(GK, w, sc)) o.week += XU.team;   // 🤝 mục tiêu chung cả nhóm (đến tuần 7/12)
       if (me >= WIN_MIN) { var better = {}; GK.forEach(function (k) { var v = +sc[k] || 0; if (v > me) better[v] = 1; }); var r = Object.keys(better).length; if (r < XU.rank.length) o.week += XU.rank[r]; }
       var mw = MUL(addD(w, 6)); if (mw > 1 && addD(w, 6) < CUPF) o.nb += Math.round((o.week - w0) * (mw - 1));   // xu tuần tính theo ngày chốt tuần (Chủ nhật)
     });
@@ -658,7 +661,7 @@
   }
   function leagueHtml(focus, withHist, mode) {
     if (!D) return ''; css();
-    var G = focus === '#nl' ? KIDS.filter(isNL) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isNL(x); }), NLG = isNL(G[0]), TMIN = teamMinOf(G, monday(today())); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
+    var G = focus === '#nl' ? KIDS.filter(isNL) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isNL(x); }), NLG = isNL(G[0]); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
     var AK = activeIds(); G = G.filter(function (k) { return AK.indexOf(k) >= 0; });   // 😴 bạn đang nghỉ ngơi không hiện trên bảng (bảng các tuần cũ vẫn đủ)
     var t = today(), wk = monday(t), left = 6 - Math.round((parse(t) - parse(wk)) / 864e5);
     var s = {}; G.forEach(function (k) { s[k] = weekPts(k, wk); });
@@ -669,10 +672,11 @@
       return '<div class="lg-row"><div style="min-width:0">' + plate(k) + '</div>' +
         '<div class="lg-bar"><i class="' + k + '" style="width:' + Math.min(100, s[k] / 105 * 100) + '%;background:linear-gradient(90deg,' + (kk.light || '#94A3B8') + ',' + (kk.color || '#475569') + ')"></i></div><div class="lg-pt">' + (lead ? '<span title="' + (nTop > 1 ? 'Ngang điểm' : 'Đang dẫn') + '">👑</span> ' : '') + s[k] + ' <small>/105</small></div></div>';
     }).join('');
-    var sum = G.reduce(function (a, k) { return a + (s[k] || 0); }, 0), pw = D.lg[addD(wk, -7)], pg = '';
+    var pw = D.lg[addD(wk, -7)], pg = '';
     if (pw && pw.s) { var dl = function (k) { return (s[k] || 0) - (+pw.s[k] || 0); }, bst = Math.max.apply(null, G.map(dl)), who = G.filter(function (k) { return dl(k) === bst; });
       pg = bst >= XU.progMin ? '🌱 Tiến bộ nhất (so với tuần trước): <b>' + who.map(function (k) { return (BANK.kid(k) || {}).name || k; }).join(', ') + '</b> +' + bst + ' điểm → <b>+' + XU.prog + ' 🪙</b>' : '🌱 Tiến bộ nhất tuần: bạn nào tăng nhiều điểm nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' 🪙</b>'; }
-    var extra = '<div class="lg-x"><div>🤝 Cả nhóm: <b>' + sum + '/' + TMIN + '</b> điểm' + (sum >= TMIN ? ' ✅ mỗi bạn <b>+' + XU.team + ' 🪙</b>' : ' · đạt thì mỗi bạn <b>+' + XU.team + ' 🪙</b>') + '<span class="lg-tb"><i style="width:' + Math.min(100, sum / TMIN * 100) + '%"></i></span></div>' + (pg ? '<div>' + pg + '</div>' : '') + '</div>';
+    var pOk = G.filter(function (k) { return (s[k] || 0) >= PASS_MIN; }).map(function (k) { return (BANK.kid(k) || {}).name || k; });
+    var extra = '<div class="lg-x"><div>🎯 Ai trên 70 điểm trong tuần: <b>+' + PASS_XU + ' 🪙</b>' + (pOk.length ? ' · đã đạt: <b>' + pOk.join(', ') + '</b> ✅' : '') + '</div>' + (pg ? '<div>' + pg + '</div>' : '') + '</div>';
     var head = '<h3>' + (NLG ? '🏆 Đấu trường bố mẹ' : '🏆 Đấu trường tuần') + ' <small>' + dm(wk) + ' – ' + dm(addD(wk, 6)) + '</small></h3><div class="lg-rows">' + rows + '</div>' + extra;
     var meta = '<div class="lg-meta">' + (left > 0 ? 'Còn <b>' + left + ' ngày</b> nữa (tính cả hôm nay là ' + (left + 1) + ')' : '<b>Hôm nay là ngày cuối!</b>') + ' · Hạng 1–' + Math.min(XU.rank.length, G.length) + ' (từ ' + WIN_MIN + ' điểm): <b>+' + XU.rank.slice(0, G.length).join('/+') + ' 🪙</b> · 🎁 Rương đồ: hạng 1 <b>Sử thi–Huyền thoại</b>, hạng 2–3 <b>Hiếm–Huyền thoại</b>' + (G.length > 3 ? ', hạng 4–' + G.length + ' <b>Thường–Hiếm</b>' : '') + (focus && famOf(focus) ? ' · Con nhất nhà: <b>+' + CUP + ' ⭐</b>' : '') + ' · Từ ' + SHIELD_MIN + ' điểm: <b>+1 🛡️</b></div>';
     if (mode === 'mini') return '<div class="td-card lg-mini">' + head + meta + '</div>';
@@ -719,7 +723,7 @@
       '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 từ 15/12: mỗi bài Luyện thêm 50 câu đúng ngay từ 95% +1, tối đa 2 (trước đó: đúng từ 90% +2, từ 80% +1) · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>' +
       (NLG ? '<li>🧑 Người lớn (từ 15/12/2026): 📘 học từ mới +3 · 🔁 ôn tập +2 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu +2 · 🎯 1 bài Luyện thêm 50 câu +2 · 🎧 1 bài Luyện nghe +2 · mỗi bài Luyện thêm đúng từ 95% +1 (tối đa 2) → làm đủ 6 bài mới đủ 15.</li>' : '') +
       (focus && isMN(focus) ? '<li>🌷 Riêng ' + ((window.BANK && BANK.kid(focus) || {}).name || 'bé') + ': 🐶 trạm Tiếng Anh +3 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🔁 bài Ôn tập (đúng 9/12 câu) +2 · 🎯 đúng ngay từ 90% +1 · 🎁 mở rương báu +1 · 📚 nghe hết truyện cổ tích và đúng từ 4/5 câu: truyện thứ nhất +2, truyện thứ hai +1 → đủ 15.</li>' : '') +
-      '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến ' + XU.rank.length + ' lần lượt <b>+' + XU.rank.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến ' + XU.rank.length + ' <b>Thường đến Hiếm</b>. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Cả nhóm cộng lại từ ' + TMIN + ' điểm' + (NLG ? '' : ' (tính theo số bạn đang học)') + ': mỗi bạn <b>+' + XU.team + ' xu</b>.</li>' +
+      '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến ' + XU.rank.length + ' lần lượt <b>+' + XU.rank.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến ' + XU.rank.length + ' <b>Thường đến Hiếm</b>. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Bạn nào được trên 70 điểm trong tuần (từ ' + PASS_MIN + ' điểm) được thêm <b>+' + PASS_XU + ' xu</b>.</li>' +
       (focus && famOf(focus) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
       '<li>Tuần nào đạt từ <b>' + SHIELD_MIN + ' điểm</b> được thưởng <b>1 khiên 🛡️</b> (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học 🔥.</li></ul></details>' + (mode === 'compact' ? '</details>' : '</div>');
     return h;
@@ -878,6 +882,28 @@
       row({ k: 'fi', ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !enOk(kid, t), pills: [X('+1…+3 mỗi trận thắng')], note: (enOk(kid, t) ? '' : 'Mở khi xong trạm Tiếng Anh. ') + 'Thắng thú của bạn +2 🪙, thắng quái +2 🪙', app: 'thu' })];
     var left = main.filter(function (x) { return !x.ok; }).length;
     return { fam: false, main: main, extra: extra, star: 0, xu: xpToday(kid), pts: dayPts(kid, t).t, left: left };
+  }
+  /* 🪙 "Cách kiếm xu" trong Nuôi thú (anh chốt 15/12/2026): ghi đúng theo từng nhóm (bé lớn, Sam/Soo, người lớn), chia 4 phần để dễ theo dõi:
+     Hôm nay (từng việc, đã xong chưa, lấy từ gifts) · Mỗi tuần · Mốc một lần · Trò chơi. Số lấy thẳng từ luật (XU, MNX, BANK.TN…), không ghi tay. */
+  function xuGuide(kid) {
+    if (!D) return ''; var g = gifts(kid), NL = isNL(kid), MN = isMN(kid), C = NL ? 'Bạn' : 'Con', B = window.BANK || {};
+    function xuOf(r) { return (r.pills || []).filter(function (p) { return p && p.u === '🪙'; }).map(function (p) { return p.v; }).join(' · '); }
+    function li(ic, t, x, st) { return '<li><span class="xg-i">' + ic + '</span><span class="xg-t">' + t + '</span>' + (x ? '<b class="xg-x">' + x + ' 🪙</b>' : '') + (st || '') + '</li>'; }
+    var td = g.main.concat(g.extra).filter(function (r) { return r.k !== 'fi'; }).map(function (r) {
+      var st = r.ok ? '<span class="xg-s ok">✅</span>' : r.lock ? '<span class="xg-s">🔒</span>' : r.prog ? '<span class="xg-s">' + r.prog + '</span>' : '';
+      return li(r.ic, esc(r.t), xuOf(r), st); }).join('');
+    var rk = XU.rank, wk = li('🏆', (NL ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3 / 4–' + rk.length, '+' + rk[0] + ' / +' + rk[1] + ' / +' + rk[2] + ' / +' + rk[3]) +
+      li('🎯', 'Trên 70 điểm cúp trong tuần', '+' + PASS_XU) + li('🌱', 'Tiến bộ nhất so với tuần trước (tăng từ ' + XU.progMin + ' điểm)', '+' + XU.prog) +
+      li('🔥', 'Học liền 7 ngày', '+' + XU.streak) + (MN ? li('🔥', 'Ngày thứ 3, 10, 17… của chuỗi đủ 4 trạm', '+' + MNX.s3) : '');
+    var mf = MAST_XU_FROM[kid], ms = MN ? li('🔤', 'Thuộc một chữ cái', '+10') + li('🔢', 'Thuộc các số 0–10', '+10') + li('🌏', 'Xong một chủ đề Khám phá', '+30') + li('🐶', 'Mỗi 10 từ tiếng Anh thuộc chắc', '+40') + li('📚', 'Xong cả bộ 5 truyện: Đồng / Bạc / Vàng', '+20 / +15 / +15') + li('🏅', 'Huy hiệu mới: Đồng / Bạc / Vàng / Kim cương / Huyền thoại', '+3 / +6 / +12 / +25 / +50')
+      : li('🏆', 'Thuộc chắc thêm 50 từ tiếng Anh' + (mf ? ' (mốc đầu có xu: ' + (mf + 50) + ' từ)' : ''), '+' + XU.mast) + li('🏅', 'Huy chương mới: Đồng / Bạc / Vàng / Kim cương / Huyền thoại', '+3 / +6 / +12 / +25 / +50') +
+        (B.TN && B.TN.kids.indexOf(kid) >= 0 ? li('⚡', 'Tính nhanh: thuộc một bảng nhân hoặc chia / đủ 8 bảng / vượt một mức', '+' + B.TN.table + ' / +' + B.TN.all + ' / +' + B.TN.level) : '') +
+        li('📜', 'Lịch sử: huy chương Đồng / Bạc / Vàng mỗi thời kỳ', '+20 / +15 / +15');
+    var gm = li('⚔️', 'Đấu thú: thắng bạn ngang sức / bạn mạnh hơn / bạn kém từ 10 cấp', '+2 / +3 / +1') + li('⚔️', 'Thắng quái · thua bạn hơn ' + (NL ? 'mình' : 'con') + ' từ 10 cấp', '+2 · +1') +
+      li('🏰', 'Thủ thành, Phi đội: lần đầu đạt ★ / ★★ / ★★★ ở mỗi cửa', '+2 / +4 / +8') + li('🏰', 'Cửa đã 3 sao, đánh lại được 3 sao', '+3');
+    function box(h, body, note) { return '<div class="xg-b"><h4>' + h + '</h4>' + (note ? '<div class="xg-n">' + note + '</div>' : '') + '<ul>' + body + '</ul></div>'; }
+    return '<div class="xg-top">Hôm nay ' + C.toLowerCase() + ' đã kiếm <b>+' + (g.xu || 0) + ' 🪙</b></div>' +
+      box('📅 Hôm nay', td, '✅ đã xong · 🔒 chưa mở') + box('🗓️ Mỗi tuần', wk) + box('⭐ Mốc một lần', ms) + box('🎮 Trò chơi', gm, 'Mỗi ngày 5 trận đấu thú (tối đa 2 trận có xu với cùng một bạn); Thủ thành, Phi đội mỗi trò 2 lượt.');
   }
   var GIFT_CSS = '.gf-sh{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));animation:gfIn .18s ease-out}' +
     '.gf-p{background:#fff;border-radius:26px;width:min(680px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(15,23,42,.35);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.3}' +
@@ -1226,7 +1252,7 @@
 
   window.THIDUA = { l6Of: l6Of, cupTip: cupTip, cupLeft: cupLeft,
     load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
-    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
+    chestXu: chestXu, rankChests: rankChests, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, xuGuide: function (k) { return D ? xuGuide(k) : ''; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
     restCalc: restCalc, restSet: restSet, lastStudy: function (k) { return lastStudy(k); },
     streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },

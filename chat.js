@@ -3,7 +3,7 @@
      ẩn khi đang chơi Thủ thành / Phi đội / đấu thú và khi bé đang gõ ở ô khác.
    - Bấm đám mây: khung chat mở đè lên màn đang học (không rời bài). Hàng hình tròn: 👥 Cả nhóm + từng bạn (chat riêng).
    - Người lớn và các bé chung một nhóm, chat riêng với nhau được (anh đổi 14/12/2026). Bạn đang nghỉ ngơi không hiện.
-   - Đọc lúc nào cũng được; gửi khi xong bài tiếng Anh chính hôm nay (Sam, Soo: xong 4 trạm Vườn ươm; người lớn: từ mới + ôn tập),
+   - Đọc lúc nào cũng được; gửi khi xong bài tiếng Anh chính hôm nay (Sam, Soo: xong 4 trạm Vườn ươm; người lớn: 4 việc như mở Nuôi thú),
      từ 6:00 đến 22:00, 10 câu/ngày tính chung nhóm và riêng. Không còn thách đấu.
    - 📣 Bản tin tự động hiện xen trong Cả nhóm.
    Làm mới hoàn toàn (anh dặn bỏ hết mã Sân chơi cũ); dữ liệu Sân chơi cũ (sanchoi/tin, _cfg, dem_, on, tran, moc_) để nguyên, không dùng nữa.
@@ -54,9 +54,9 @@ function tipTick(){var b=$('gcBub');if(!b||b.classList.contains('off'))return;va
 
 /* ---------- điều kiện gửi ---------- */
 function hourOpen(){var h=new Date().getHours();return h>=OPEN_H&&h<CLOSE_H}
-/* xong bài tiếng Anh chính hôm nay: bé = 4 việc tiếng Anh của Nhiệm vụ; Sam, Soo = 4 trạm Vườn ươm; người lớn = từ mới + ôn tập */
+/* xong bài tiếng Anh chính hôm nay: bé = 4 việc tiếng Anh của Nhiệm vụ; Sam, Soo = 4 trạm Vườn ươm; người lớn = 4 việc như điều kiện mở Nuôi thú (anh chốt 15/12/2026, trước là từ mới + ôn tập) */
 function enOK(id){var t=T(),L=(t&&t.tasks&&t.data&&t.data())?t.tasks(id):[];
-  L=L.filter(function(x){return !x.bonus&&(isNL(id)?(x.ic==='📘'||x.ic==='🔁'):isMN(id)?x.app==='mamnon':x.app==='tuvung')});
+  L=L.filter(function(x){return !x.bonus&&(isNL(id)?(x.app==='tuvung'||x.en):isMN(id)?x.app==='mamnon':x.app==='tuvung')});
   return !!L.length&&L.every(function(x){return x.n>=x.of})}
 function missionDone(id){var t=T(),L=(t&&t.tasks)?t.tasks(id).filter(function(x){return !x.bonus}):[];return !!L.length&&L.every(function(x){return x.n>=x.of})}
 
