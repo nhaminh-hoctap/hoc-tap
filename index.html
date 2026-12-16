@@ -311,12 +311,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=234"></script>
-<script src="giongdoc.js?v=234"></script>
-<script src="bank.js?v=234"></script>
-<script src="thidua.js?v=234"></script>
-<script src="monhoc.js?v=234"></script>
-<script src="chat.js?v=234"></script>
+<script src="claude-shim.js?v=235"></script>
+<script src="giongdoc.js?v=235"></script>
+<script src="bank.js?v=235"></script>
+<script src="thidua.js?v=235"></script>
+<script src="monhoc.js?v=235"></script>
+<script src="chat.js?v=235"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1123,8 +1123,12 @@ async function renderNk(){var box=$('pNkBody');if(!box)return;box.innerHTML='<p>
   box.querySelectorAll('[data-nkr]').forEach(function(b){b.onclick=renderNk});
   var go=function(){NK.q=$('nkQ').value;renderNk()};$('nkQGo').onclick=go;$('nkQ').onkeydown=function(e){if(e.key==='Enter')go()}}
 /* cảnh báo dữ liệu 3 ngày qua (dòng tụt / chặn đè / thú lùi) hiện ở đầu Góc bố mẹ */
-async function renderNkAlert(){var box=$('pNkAlert');if(!box)return;try{await BANK.ready;if(!BANK.db)return;var since=Date.now()-3*864e5,hits=[];
-  for(var i=0;i<BANK.KIDS.length;i++){var k=BANK.KIDS[i];try{var q=await BANK.db.collection('nhatky/'+k.id+'/e').where('t','>',since).get();q.docs.forEach(function(d){var e=d.data()||{};if(/^(tut|chan|lui)$/.test(e.ty))hits.push({k:k,e:e})})}catch(e){}}
+/* 16/12/2026: trước đây mỗi lần Góc bố mẹ vẽ lại đọc cả nhật ký 3 ngày của mọi bạn (~6.000 lượt đọc), làm hết 50.000 lượt đọc miễn phí mỗi ngày.
+   Nay chỉ đọc các dòng cảnh báo (tut/chan/lui) và đọc lại từ kho nhiều nhất 10 phút một lần; giữa các lần thì dùng kết quả cũ. */
+var NKAL={at:0,p:null};
+function nkAlHits(){if(NKAL.p&&Date.now()-NKAL.at<6e5)return NKAL.p;NKAL.at=Date.now();
+  NKAL.p=(async function(){var hits=[];for(var i=0;i<BANK.KIDS.length;i++){var k=BANK.KIDS[i];try{var q=await BANK.db.collection('nhatky/'+k.id+'/e').where('ty','in',['tut','chan','lui']).get();q.docs.forEach(function(d){var e=d.data()||{};if(/^(tut|chan|lui)$/.test(e.ty))hits.push({k:k,e:e})})}catch(e){}}return hits})();return NKAL.p}
+async function renderNkAlert(){var box=$('pNkAlert');if(!box)return;try{await BANK.ready;if(!BANK.db)return;var since=Date.now()-3*864e5,hits=(await nkAlHits()).filter(function(h){return +h.e.t>since});
   if(!hits.length){box.innerHTML='';return}var by={};hits.forEach(function(h){by[h.k.id]=(by[h.k.id]||0)+1});
   box.innerHTML='<div class="nk-alert">🚨 Cảnh báo dữ liệu 3 ngày qua: '+Object.keys(by).map(function(id){return esc(BANK.kid(id).name)+' ('+by[id]+')'}).join(', ')+'<button class="ghost" id="nkAlGo">Xem nhật ký</button></div>';
   $('nkAlGo').onclick=function(){openNk(false,{kid:Object.keys(by)[0],f:'warn'})}}catch(e){}}
