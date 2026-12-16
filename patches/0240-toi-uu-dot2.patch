@@ -1,0 +1,182 @@
+diff --git a/bank.js b/bank.js
+index 39de65d..8beffda 100644
+--- a/bank.js
++++ b/bank.js
+@@ -140,4 +140,7 @@
+   function ymd(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+   function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
++  /* 16/12/2026 (Đợt 2): dòng thưởng có key (lần đầu, mốc, rương...) dùng mã cố định suy từ key, nên hai máy cùng ghi một phần thưởng
++     trước khi kịp đồng bộ chỉ thành MỘT dòng (trước đây mỗi máy một mã ngẫu nhiên, có thể nhận đôi) */
++  function kid53(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 'k' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+ 
+   var CACHE_KEY = 'bank_ext_cache_v1';
+@@ -277,5 +280,7 @@
+     add: function (kid, o) {
+       if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
+-      var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
++      var fid = o.id || (o.key ? kid53(String(o.key)) : '');
++      if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
++      var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
+       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCacheNow(); B._emit(); B._flush();
+       B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index af4955e..ae7fb5e 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 16/12 | 0240 | 🛡️ **Đợt 2 tối ưu, phần không đụng dữ liệu đã lưu** (anh đồng ý): (1) `bank.js` dòng thưởng có key dùng mã cố định suy từ key (`kid53`), hai máy cùng ghi một phần thưởng trước khi đồng bộ chỉ thành một dòng; đã có dòng còn hiệu lực thì không ghi lại, dòng cũ đã huỷ thì ghi dòng mới như trước; dòng không có key (bài làm tốt, phá kỉ lục) giữ mã ngẫu nhiên. (2) ITMC, Vua tiếng Việt, Lịch sử, Vườn ươm: trước khi lưu (cách nhau từ 20 giây) đọc bản trên mạng một lần, máy khác đã ghi thì gộp bằng `mergeS` rồi mới ghi (`RM`/`SV`/`RCK`), không ghi đè mất bài của máy kia; bản gộp chỉ để ghi, không thay `S` đang chạy. (3) `tuvung.html` chỉ tải `nl-cau.json` (~765 KB) khi người lớn học hoặc ở Góc bố mẹ (`nlcauLoad`). (4) `sw.js` khi lên bản mới tải lại danh sách lưu sẵn bằng `cache:'no-cache'` (tệp không đổi chỉ nhận 304) thay vì `reload`. Chưa làm (cần thử trên iPad hoặc chờ sao lưu): Từ vựng chỉ nghe dữ liệu bé đang học, tài liệu tóm tắt kho sao, thu gọn nhật ký cũ. |
+ | 16/12 | 0239 | 📉 **Đợt 1 tối ưu lượt đọc và sao lưu** (anh đồng ý): (1) bảng thi đua giữ kết quả đọc kho 5 phút qua các lần về trang chủ (`td_raw_v1` trong sessionStorage), phần bé vừa học trên máy vẫn hiện ngay; ghi vào thú cưng, nghỉ ngơi, khiên, bảng tuần thì `claude-shim.js` bỏ bản giữ; bản giữ không dùng để chốt tuần, báo tụt; (2) nút Sao lưu chỉ lấy nhật ký 2 ngày gần nhất; (3) nút Sao lưu và bản chụp tự động lấy trọn bộ `data/users/gia-dinh` và `tien-do` (đủ ITMC, Lịch sử, Vua tiếng Việt, Mầm non và phần chia nhỏ), đọc bộ lỗi thì theo danh sách cũ; (4) quy trình "Ap dung ban sua" chạy `hoctap.py kiemtra` trước khi lưu, kiểm thêm mamnon.html, vuatv.html. Lớp 6 đã chỉ hỏi lại máy chủ khi kênh nghe mất, không đổi. |
+ | 16/12 | 0238 | 🚨 **Sửa gấp vòng đọc lặp ở trang chủ** (anh đồng ý): ngày 16/12 trang đọc 404.000 lượt (hạn mức miễn phí 50.000). Nguyên nhân: trang chủ, trang của bé, Góc bố mẹ cứ vẽ lại khi có dữ liệu đổi là đọc lại bảng thi đua (~80 tài liệu) nếu đã quá 20 giây, nên máy để mở trang chủ tốn ~14.400 lượt/giờ. Nay chỉ đọc lại khi đổi màn (chọn bé, vào Góc bố mẹ, về trang chủ) hoặc sau 5 phút (`tdRefresh` trong index.html); Bảng vàng Gameshow 5 phút một lần (trước 60 giây). Sao mới vẫn hiện ngay. |
+diff --git a/index.html b/index.html
+index 8c08a8e..caec416 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=237"></script>
+-<script src="giongdoc.js?v=237"></script>
+-<script src="bank.js?v=237"></script>
+-<script src="thidua.js?v=237"></script>
+-<script src="monhoc.js?v=237"></script>
+-<script src="chat.js?v=237"></script>
++<script src="claude-shim.js?v=238"></script>
++<script src="giongdoc.js?v=238"></script>
++<script src="bank.js?v=238"></script>
++<script src="thidua.js?v=238"></script>
++<script src="monhoc.js?v=238"></script>
++<script src="chat.js?v=238"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/itmc.html b/itmc.html
+index 73d0310..677a974 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -1171,10 +1171,16 @@ async function initSync(){
+   if(snap&&snap.metadata&&snap.metadata.fromCache){try{snap=await ref.get({source:"server"})}catch(e){}}
+   if(snap&&snap.metadata&&snap.metadata.fromCache){setSync("err");return}   // chỉ đọc được bản cũ trong máy: chưa ghi đè lên mạng
+-  DREF=ref;const R=snap&&snap.exists?decS(snap.data()):null;
++  DREF=ref;RCK=Date.now();const R=snap&&snap.exists?decS(snap.data()):null;SV=R?R.upd:null;
+   if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&V.view!="exam"&&V.view!="prac")render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
+   else if(S.upd)queueSync(true);
+   setSync("on")}catch(e){setSync("local")}}
+ function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:2500)}
+-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{await DREF.set({upd:S.upd,json:JSON.stringify(S),t:Date.now()});setSync("on")}catch(e){setSync("err")}writing=false;if(pend){pend=false;return doWrite()}}
++/* 16/12/2026 (Đợt 2): gộp trước khi lưu. Trước đây mỗi lần lưu ghi đè cả tài liệu nên khi hai máy cùng mở một bé, máy lưu sau làm mất bài của máy kia.
++   Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
++   Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
++let RM=null,SV=null,RCK=0;
++async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
++ if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=decS(d);if(R&&R.upd!==SV)RM=R}catch(e){}}
++ const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd;setSync("on")}catch(e){setSync("err")}writing=false;if(pend){pend=false;return doWrite()}}
+ function flushNow(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()}
+ 
+diff --git a/lichsu.html b/lichsu.html
+index 4e690b6..d557a07 100644
+--- a/lichsu.html
++++ b/lichsu.html
+@@ -266,10 +266,16 @@ async function initSync(){
+     if(snap&&snap.metadata&&snap.metadata.fromCache){try{snap=await ref.get({source:"server"})}catch(e){}}
+     if(snap&&snap.metadata&&snap.metadata.fromCache)return;   // chỉ có bản cũ trong máy: chưa ghi đè lên mạng
+-    DREF=ref;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}
++    DREF=ref;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}RCK=Date.now();SV=R?R.upd:null;
+     if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&!V.busy)render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
+     else if(S.upd)queueSync(true);
+     payAll()}catch(e){}}
+ function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:2000)}
+-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{await DREF.set({upd:S.upd,json:JSON.stringify(S),t:Date.now()})}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
++/* 16/12/2026 (Đợt 2): gộp trước khi lưu. Trước đây mỗi lần lưu ghi đè cả tài liệu nên khi hai máy cùng mở một bé, máy lưu sau làm mất bài của máy kia.
++   Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
++   Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
++let RM=null,SV=null,RCK=0;
++async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
++ if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=(d&&d.json?JSON.parse(d.json):null);if(R&&R.upd!==SV)RM=R}catch(e){}}
++ const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
+ window.__beforeHome=function(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()};
+ 
+diff --git a/mamnon.html b/mamnon.html
+index 1f6bcf8..9c7dffe 100644
+--- a/mamnon.html
++++ b/mamnon.html
+@@ -816,10 +816,16 @@ async function initSync(){
+     if(snap&&snap.metadata&&snap.metadata.fromCache){try{snap=await ref.get({source:"server"})}catch(e){}}
+     if(snap&&snap.metadata&&snap.metadata.fromCache)return;
+-    DREF=ref;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}
++    DREF=ref;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}RCK=Date.now();SV=R?R.upd:null;
+     if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&!V.q)render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
+     else if(S.upd)queueSync(true);
+     payAll()}catch(e){}}
+ function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:2000)}
+-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{await DREF.set({upd:S.upd,json:JSON.stringify(S),t:Date.now()})}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
++/* 16/12/2026 (Đợt 2): gộp trước khi lưu. Trước đây mỗi lần lưu ghi đè cả tài liệu nên khi hai máy cùng mở một bé, máy lưu sau làm mất bài của máy kia.
++   Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
++   Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
++let RM=null,SV=null,RCK=0;
++async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
++ if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=(d&&d.json?JSON.parse(d.json):null);if(R&&R.upd!==SV)RM=R}catch(e){}}
++ const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
+ window.__beforeHome=function(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()};
+ 
+diff --git a/sw.js b/sw.js
+index 89c8804..aaef61a 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,11 +5,11 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v237';
++const V = 'hoc-tap-v238';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=237', 'giongdoc.js?v=237', 'bank.js?v=237', 'thidua.js?v=237', 'monhoc.js?v=237', 'chat.js?v=237', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=238', 'giongdoc.js?v=238', 'bank.js?v=238', 'thidua.js?v=238', 'monhoc.js?v=238', 'chat.js?v=238', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+   e.waitUntil(caches.open(V)
+-    .then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => { }))))
++    .then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => { }))))   // 16/12/2026 (Đợt 2): 'no-cache' hỏi lại máy chủ, tệp không đổi chỉ nhận trả lời ngắn (304) thay vì tải lại trọn (trước là 'reload')
+     .then(() => self.skipWaiting()));
+ });
+diff --git a/tuvung.html b/tuvung.html
+index 52bf3bd..3b72aa9 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -922,5 +922,8 @@ const ITMC_SENT={"think of":["I think of a number. I add 27 and get 66.","Mình
+ function sentOf(w){const kd=kid(),e=enrichOf(kd)[w.n];if(e&&e.s)return e;
+   {const c=kd&&!kd.nl&&w&&ITMC_SENT[String(w.main).toLowerCase()];if(c)return {s:c[0],v:c[1]}}
++  if(kd&&kd.nl&&!NLCAU)nlcauLoad();
+   if(kd&&kd.nl&&NLCAU&&w&&w.n>0){const c=NLCAU[w.n];if(c)return {s:c[0],v:c[1]}}return null}   /* người lớn: câu soạn sẵn */
++/* 16/12/2026 (Đợt 2): nl-cau.json (~765 KB) chỉ tải khi người lớn học hoặc ở Góc bố mẹ; các bé không cần (trước đây máy bé nào mở Từ vựng cũng tải và đọc cả tệp) */
++let NLCAU_P=null;function nlcauLoad(){if(!NLCAU_P)NLCAU_P=fetch('nl-cau.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{NLCAU=d&&d.c||null}).catch(()=>{NLCAU_P=null})}
+ /* ✍️ Câu nghe (chỉ người lớn). 14/12/2026 anh thấy nghe rồi gõ lại cả câu quá khó → đổi thành 2 cách dễ hơn (vẫn kiểu 'dict', it.dm):
+    'gap' điền từ còn thiếu: câu hiện sẵn, từ đang học bị che (chữ cái đầu + gạch), chỉ gõ 1 từ; 'order' xếp chữ thành câu: chạm từng chữ theo thứ tự.
+@@ -3673,5 +3676,5 @@ function ncEnd(){const kd=kid(),u=NCQ.u,n=NCQ.items.length,pct=Math.round(NCQ.ok
+   try{const r=await fetch('words.json',{cache:'no-cache'});const raw=await r.json();
+     if(window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')){try{NLRAW=await (await fetch('words-nl.json',{cache:'no-cache'})).json()}catch(e){NLRAW=null}   /* 🧑 người lớn */
+-      fetch('nl-cau.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{NLCAU=d&&d.c||null}).catch(()=>{})}
++      try{const P=window.PORTAL;if(!P||!P.kid||P.parent||(BANK.nl&&BANK.nl(P.kid)))nlcauLoad()}catch(e){nlcauLoad()}}
+     buildKids(raw)}
+   catch(e){document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<div class="card">Không tải được danh sách từ. Hãy tải lại trang.</div>');return}
+diff --git a/vuatv.html b/vuatv.html
+index 53c2202..0623719 100644
+--- a/vuatv.html
++++ b/vuatv.html
+@@ -199,9 +199,15 @@ async function initSync(){
+     const snap=await getServer(ref);
+     if(snap&&snap.metadata&&snap.metadata.fromCache)return;   // chỉ có bản cũ trong máy: chưa ghi đè lên mạng
+-    DREF=ref;SYNC=true;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}
++    DREF=ref;SYNC=true;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}RCK=Date.now();SV=R?R.upd:null;
+     if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&!G)render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
+     else if(S.upd)queueSync(true)}catch(e){}}
+ function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:1500)}
+-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{await DREF.set({upd:S.upd,json:JSON.stringify(S),t:Date.now()})}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
++/* 16/12/2026 (Đợt 2): gộp trước khi lưu. Trước đây mỗi lần lưu ghi đè cả tài liệu nên khi hai máy cùng mở một bé, máy lưu sau làm mất bài của máy kia.
++   Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
++   Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
++let RM=null,SV=null,RCK=0;
++async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
++ if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=(d&&d.json?JSON.parse(d.json):null);if(R&&R.upd!==SV)RM=R}catch(e){}}
++ const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
+ window.__beforeHome=function(){stopSpeak();clearInterval(TM);clearTimeout(wT);return DREF?doWrite():Promise.resolve()};
+ 
