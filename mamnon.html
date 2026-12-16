@@ -815,12 +815,18 @@ async function initSync(){
     let snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),10000))]);
     if(snap&&snap.metadata&&snap.metadata.fromCache){try{snap=await ref.get({source:"server"})}catch(e){}}
     if(snap&&snap.metadata&&snap.metadata.fromCache)return;
-    DREF=ref;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}
+    DREF=ref;let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}RCK=Date.now();SV=R?R.upd:null;
     if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&!V.q)render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
     else if(S.upd)queueSync(true);
     payAll()}catch(e){}}
 function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:2000)}
-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{await DREF.set({upd:S.upd,json:JSON.stringify(S),t:Date.now()})}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
+/* 16/12/2026 (Đợt 2): gộp trước khi lưu. Trước đây mỗi lần lưu ghi đè cả tài liệu nên khi hai máy cùng mở một bé, máy lưu sau làm mất bài của máy kia.
+   Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
+   Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
+let RM=null,SV=null,RCK=0;
+async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
+ if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=(d&&d.json?JSON.parse(d.json):null);if(R&&R.upd!==SV)RM=R}catch(e){}}
+ const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
 window.__beforeHome=function(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()};
 
 /* ---------- Ghi xu (mỗi key một lần, máy nào cũng như nhau) ---------- */

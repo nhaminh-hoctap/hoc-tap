@@ -139,6 +139,9 @@
   function pad(n) { return String(n).padStart(2, '0'); }
   function ymd(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  /* 16/12/2026 (Đợt 2): dòng thưởng có key (lần đầu, mốc, rương...) dùng mã cố định suy từ key, nên hai máy cùng ghi một phần thưởng
+     trước khi kịp đồng bộ chỉ thành MỘT dòng (trước đây mỗi máy một mã ngẫu nhiên, có thể nhận đôi) */
+  function kid53(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 'k' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
 
   var CACHE_KEY = 'bank_ext_cache_v1';
   var cache = {};   // id -> dòng sao (Toán/TV/Văn), mỗi bé một ngăn
@@ -276,7 +279,9 @@
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
       if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
-      var e = { id: o.id || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
+      var fid = o.id || (o.key ? kid53(String(o.key)) : '');
+      if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
+      var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCacheNow(); B._emit(); B._flush();
       B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;

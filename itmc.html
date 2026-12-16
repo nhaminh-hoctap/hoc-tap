@@ -1170,12 +1170,18 @@ async function initSync(){
   let snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),10000))]);
   if(snap&&snap.metadata&&snap.metadata.fromCache){try{snap=await ref.get({source:"server"})}catch(e){}}
   if(snap&&snap.metadata&&snap.metadata.fromCache){setSync("err");return}   // chỉ đọc được bản cũ trong máy: chưa ghi đè lên mạng
-  DREF=ref;const R=snap&&snap.exists?decS(snap.data()):null;
+  DREF=ref;RCK=Date.now();const R=snap&&snap.exists?decS(snap.data()):null;SV=R?R.upd:null;
   if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&V.view!="exam"&&V.view!="prac")render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
   else if(S.upd)queueSync(true);
   setSync("on")}catch(e){setSync("local")}}
 function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:2500)}
-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{await DREF.set({upd:S.upd,json:JSON.stringify(S),t:Date.now()});setSync("on")}catch(e){setSync("err")}writing=false;if(pend){pend=false;return doWrite()}}
+/* 16/12/2026 (Đợt 2): gộp trước khi lưu. Trước đây mỗi lần lưu ghi đè cả tài liệu nên khi hai máy cùng mở một bé, máy lưu sau làm mất bài của máy kia.
+   Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
+   Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
+let RM=null,SV=null,RCK=0;
+async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
+ if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=decS(d);if(R&&R.upd!==SV)RM=R}catch(e){}}
+ const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd;setSync("on")}catch(e){setSync("err")}writing=false;if(pend){pend=false;return doWrite()}}
 function flushNow(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()}
 
 // ---------- Câu hỏi ----------
