@@ -501,7 +501,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 
     <!-- 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": Nhiệm vụ lên đầu, Sân chơi (3 tin mới nhất) dưới Học thêm (bố mẹ dặn thêm), môn học thành ô gọn, phần thưởng một hàng, đấu trường thu gọn -->
     <div id="pMission"></div>
-    <h2>📚 Học thêm</h2>
+    <h2 id="pLtH">📚 Học thêm</h2>
     <div class="learn4" id="pTiles"></div>
     <h2>🎁 Phần thưởng của con</h2>
     <div class="mini2" id="pMini"></div>
@@ -543,6 +543,9 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return JSON.st
 
 /* Thông tin chung cho ứng dụng con */
 var P=window.PORTAL={kid:null,app:null,mode:null,
+  tnOk:function(){return !!(P.kid&&APPS.tinhnhanh.kids.indexOf(P.kid)>=0)},   /* ⚡ 16/12/2026: Tính nhanh lớp 6 mở từ trong trang Toán */
+  open:function(app){if(!APPS[app])return;kidTouch(P.kid);lsSet(NAV_KEY,{app:app,kid:P.kid,mode:'',t:Date.now()});showLoading();
+    var go=function(){if(go.d)return;go.d=1;location.reload()};try{var f=window.__beforeHome&&window.__beforeHome();if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()}catch(e){go()}},
   home:function(){ // về trang chính (giữ bé đang chọn)
     if(!P.parent)kidTouch(P.kid);
     lsSet(NAV_KEY,{app:'',kid:P.parent?null:P.kid,parent:!!P.parent,t:Date.now()});
@@ -956,7 +959,8 @@ function renderKid0(){
   var SHORT={tuvung:['Tiếng Anh','Học từ vựng'],lop1:['Toán · TV','Lớp 1'],lop2:['Toán · TV','Lớp 2'],lop3:['Toán · TV','Lớp 3'],lop5:['Toán · TV','Lớp 5'],lop6:['Toán · Văn','Lớp 6'],lop7:['Toán · Văn','Lớp 7'],tinhnhanh:['Tính nhanh','Cộng trừ nhân chia'],lichsu:['Lịch sử','Việt Nam']};
   var itS=function(){var A=APPS.itmc;if(k.id!=='anhphong')return 'tư duy lớp '+(parseInt(String(k.grade||'').replace(/\D/g,''))||6);var p=A.exam.split('-'),d=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);return d>0?'còn '+d+' ngày':d===0?'thi hôm nay!':'luyện tập'};
   var LT=k.nl?[['tuvung',APPS.tuvung],['lichsu',APPS.lichsu]]:k.mn?[['mamnon',APPS.mamnon],['truyen',APPS.truyen]]:[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat(k.mn?[]:[['lichsu',APPS.lichsu]]);   /* bé mầm non chỉ có Vườn ươm */
-  LT.push(['vuatv',APPS.vuatv]);   /* 👑 15/12/2026 anh chốt: Gameshow Vua tiếng Việt đứng trong Học thêm cạnh các môn (bỏ nút ở Phần thưởng) */
+  LT.push(['vuatv',APPS.vuatv]);
+  if(T&&T.learnOn&&T.learnOn(CUR))LT=LT.filter(function(x){return x[0]!=='tuvung'&&x[0]!==k.app&&x[0]!=='tinhnhanh'});   /* 🧩 16/12/2026: Tiếng Anh, Toán, TV thành ba khối trong Nhiệm vụ hôm nay; anh dặn Tính nhanh cất vào trong trang Toán (lớp 6: nút trong lop6.html), ITMC và Vua TV ở Học thêm */   /* 👑 15/12/2026 anh chốt: Gameshow Vua tiếng Việt đứng trong Học thêm cạnh các môn (bỏ nút ở Phần thưởng) */
   $('pTiles').className='learn4'+(LT.length===1?' c1':LT.length===2?' c2':LT.length===4?'':' c3')+(LT.length%2?' odd':'');   /* 5–6 ô: 3 cột */
   $('pTiles').innerHTML=LT.map(function(x){var sh=k.nl&&x[0]==='tuvung'?['Tiếng Anh','Từ vựng · Ngữ pháp · Nghe hiểu']:x[0]==='itmc'?['Toán ITMC',itS()]:x[0]==='mamnon'?['Vườn ươm của bé','Số · Chữ cái · Tiếng Anh · Khám phá']:x[0]==='truyen'?['Truyện cổ tích','Nghe truyện, trả lời câu hỏi']:x[0]==='vuatv'?[k.mn?'Gameshow Vua nhí':'Gameshow Vua tiếng Việt',has&&!enDoneHome(CUR)?(k.mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Rất nhiều xu nhé']:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4'+(x[0]==='vuatv'?' gs':'')+'" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
   var ti=BANK.title(CUR);
@@ -965,6 +969,8 @@ function renderKid0(){
     '<button data-app="huyhieu"><span class="mi">🏅</span><span><b>Huy hiệu</b><small>'+(ti&&ti.rank?'Cấp '+ti.rank+'/12 · '+(ti.pts||0)+' điểm':'Bộ sưu tập, trang trí tên')+'</small></span></button>'+
     '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?(kidById(CUR).mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 👑 15/12/2026: nút Vua tiếng Việt đã chuyển sang Học thêm */   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
   if(fam)$('pMini').className='mini2 m3';
+  var lon=!!(T&&T.learnOn&&T.learnOn(CUR));if(lon){$('pTiles').className+=' gon';$('pMini').className+=' gon'}
+  $('pLtH').innerHTML=lon?'📚 Học thêm khi thích <small style="font-size:15px;font-weight:700;color:#64748B">· không đua cúp</small>':'📚 Học thêm';   /* 16/12/2026 anh dặn ghi rõ */   /* 🧩 16/12/2026 anh: Học thêm, Phần thưởng thành hàng ô nhỏ gọn */
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app]').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
   if(has){var KS=BANK.activeKids().filter(function(x){return !x.nl===!k.nl}).map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});

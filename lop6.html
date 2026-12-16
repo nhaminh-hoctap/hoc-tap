@@ -448,6 +448,15 @@ details.howto{margin-top:18px;border:2px solid var(--grid-strong,#CBD5E1);border
 details.howto>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;font-size:18px;touch-action:manipulation}
 details.howto>summary::-webkit-details-marker{display:none}
 details.howto .i{border-radius:99px;background:#F1F5F9;padding:5px 12px;font-size:14.5px;font-weight:700}
+/* Bài hôm nay (16/12/2026) */
+.tc6w{display:grid;gap:14px;margin:14px 0 6px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.tc6{border-radius:22px;padding:16px;color:#fff;background:linear-gradient(135deg,#22594B,#2F7D67);box-shadow:0 5px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
+.tc6.van{background:linear-gradient(135deg,#B4235A,#E0457B)}.tc6.done{opacity:.95}
+.tc6 .ch{align-self:flex-start;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px;letter-spacing:.3px}
+.tc6 h3{margin:2px 0 0;font-size:22px;line-height:1.25;color:#fff}.tc6 .sb{font-size:15px;opacity:.95}
+.tc6 .go{display:block;text-align:center;min-height:52px;line-height:52px;border-radius:16px;background:#fff;color:#1F2937;font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.2);touch-action:manipulation}
+.tn6{display:block;width:100%;margin:4px 0 8px;min-height:52px;border:2px solid #FCD34D;border-radius:16px;background:#FFF9DB;color:#7A4A00;font:800 17px inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}.tn6 small{font-weight:600;color:#92400E}
+.tc6 .other{display:block;text-align:center;color:#fff;font-weight:800;text-decoration:underline;padding:6px;min-height:36px;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -4397,6 +4406,43 @@ function ring(v, goal) {
   var p = Math.min(1, goal ? v / goal : 0), r = 44, c = 2 * Math.PI * r;
   return '<div class="ring" aria-label="' + v + ' trên ' + goal + ' câu hôm nay"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="' + r + '" fill="none" stroke="#E3EAF6" stroke-width="9"/>' + (p > 0 ? '<circle cx="52" cy="52" r="' + r + '" fill="none" stroke="' + (p >= 1 ? '#1D8455' : '#3B2A86') + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (c * p) + ' ' + c + '"/>' : '') + '</svg><div class="n">' + v + '<small>/ ' + goal + ' câu</small></div></div>';
 }
+/* ---------- Bài hôm nay (16/12/2026, bố mẹ chọn phương án A cho mọi lớp) ----------
+   Mỗi môn gợi ý một bài: bài đúng tuần đang học trên lớp nếu em chưa thành thạo; thành thạo rồi thì gợi ý dần bài từ đầu chưa thành thạo.
+   Tuần trên lớp: năm học từ 07/09/2026, tập một chia đều tuần 1–18, tập hai tuần 19–35. */
+var SCHOOL0 = Date.UTC(2026, 8, 7) / 864e5;
+function weekNo() { return Math.max(1, Math.min(35, Math.floor((today() - SCHOOL0) / 7) + 1)); }
+function volOf(L) { return L.vol || (L.ch && L.ch.vol) || 1; }
+function weekLs(s) {
+  var w = weekNo(), v = w <= 18 ? 1 : 2, A = ORDER[s].filter(function (L) { return volOf(L) === v; }), w0 = v === 1 ? 1 : 19, nW = v === 1 ? 18 : 17;
+  var wk = A.map(function (L, i) { return w0 + Math.floor(i * nW / A.length); }), hit = A.filter(function (L, i) { return wk[i] === w; });
+  if (!hit.length) { for (var i = A.length - 1; i >= 0; i--) if (wk[i] <= w) { hit = [A[i]]; break; } }
+  return hit;
+}
+function suggestL(s) {
+  var W = weekLs(s);
+  for (var i = 0; i < W.length; i++) if (!lessonDone(W[i].id)) return W[i];
+  for (var j = 0; j < ORDER[s].length; j++) if (!lessonDone(ORDER[s][j].id)) return ORDER[s][j];
+  return null;
+}
+function doneToday(s) {
+  var r = S.days[dayKey(today())], ok = false; if (!r) return false;
+  Object.keys(r).forEach(function (dv) { var L = (r[dv] || {}).l || {}; Object.keys(L).forEach(function (id) { var x = L[id] || []; if ((/^v/.test(id) ? 'van' : 'toan') === s && (+x[0] || 0) >= Math.min(10, +x[2] || 10) && (+x[1] || 0) >= 0.7 * x[0]) ok = true; }); });
+  return ok;
+}
+function todayCards6() {
+  var out = { toan: null, tv: null }, card = function (s) {
+    var L = suggestL(s), d = doneToday(s), nm = s === 'toan' ? 'Toán' : 'Ngữ văn', ic = s === 'toan' ? '📐' : '📖';
+    if (!L) return '<section class="tc6 ' + s + '"><span class="ch">' + nm.toUpperCase() + '</span><h3>🎉 Em đã thành thạo tất cả các bài!</h3><a class="other" href="#' + s + '">Chọn bài để ôn ›</a></section>';
+    var wkNow = weekLs(s).indexOf(L) >= 0;
+    out[s === 'toan' ? 'toan' : 'tv'] = { t: lname(L), s: wkNow ? 'Bài tuần này trên lớp' : 'Ôn bài cũ' };
+    return '<section class="tc6 ' + s + (d ? ' done' : '') + '"><span class="ch">' + (d ? '✅ ' : ic + ' ') + nm.toUpperCase() + ' · ' + (d ? 'XONG HÔM NAY' : 'BÀI HÔM NAY') + '</span><h3>' + esc(lname(L)) + '</h3>' +
+      '<div class="sb">' + (wkNow ? 'Bài tuần ' + weekNo() + ' trên lớp' : 'Ôn bài cũ') + ' · ' + lessonStatus(L.id) + '</div>' +
+      '<a class="go" href="#bai-' + L.id + '">' + (d ? '▶ Học thêm bài này' : '▶ Học bài này') + '</a><a class="other" href="#' + s + '">Chọn bài khác ›</a></section>';
+  };
+  var h = '<div class="tc6w">' + card('toan') + card('van') + '</div>' + (window.PORTAL && PORTAL.tnOk && PORTAL.tnOk() ? '<button type="button" class="tn6" onclick="PORTAL.open(\'tinhnhanh\')">⚡ Luyện tính nhanh <small>cộng, trừ, nhân, chia</small></button>' : '');
+  try { var k = window.PORTAL && PORTAL.kid; if (k) localStorage.setItem('tc_sug_' + k, JSON.stringify(out)); } catch (e) { }
+  return h;
+}
 function vHome() {
   var d = dayTot(dayKey(today()));
   var due = dueList();
@@ -4408,17 +4454,16 @@ function vHome() {
   var msg = d.q >= S.cfg.goal ? 'Em đã xong mục tiêu hôm nay. Làm thêm vài câu ôn để nhớ lâu hơn nhé.' : d.q > 0 ? 'Còn ' + (S.cfg.goal - d.q) + ' câu nữa là đạt mục tiêu hôm nay.' : 'Mỗi ngày ' + S.cfg.goal + ' câu, đều đặn là giỏi lên rất nhanh.';
   var todo = '';
   if (!due.length) todo += '<li><span class="ic">' + ICON.review + '</span><span class="tx"><b>Ôn tập đến hạn</b><span>' + (due.length ? due.length + ' câu cần ôn hôm nay — làm trước khi học bài mới' : 'Chưa có câu nào đến hạn ôn') + '</span></span>' + (due.length ? '<button class="btn small" data-act="review">Ôn ngay</button>' : '') + '</li>';
-  todo += '<li><span class="ic" style="background:#E2F0EB;color:var(--board)">' + ICON.toan + '</span><span class="tx"><b>Toán: ' + esc(lname(nt)) + '</b><span>' + lessonStatus(nt.id) + '</span></span><a class="btn small board" href="#bai-' + nt.id + '">Học</a></li>';
-  todo += '<li><span class="ic">' + ICON.van + '</span><span class="tx"><b>Ngữ văn: ' + esc(lname(nv)) + '</b><span>' + lessonStatus(nv.id) + '</span></span><a class="btn small" href="#bai-' + nv.id + '">Học</a></li>';
+  /* 16/12/2026: bài Toán, Ngữ văn hôm nay thành hai thẻ to (todayCards6) */
   if (S.mistakes.length) todo += '<li><span class="ic" style="background:var(--red-soft);color:var(--red)">' + ICON.pen + '</span><span class="tx"><b>Sổ lỗi sai</b><span>' + S.mistakes.length + ' câu từng làm sai đang chờ sửa</span></span><a class="btn small ghost" href="#soloi">Xem</a></li>';
   /* 08/12/2026 bố mẹ chọn A: nút to "Học tiếp" vào đúng việc đầu tiên, dòng sao hôm nay của môn, Cách học gấp lại */
   var goNext = due.length ? '<button class="gonext rv" data-act="review"><span class="e">🔁</span><span class="t">Học tiếp: Ôn tập đến hạn<small>' + due.length + ' câu cần ôn hôm nay, làm trước khi học bài mới</small></span><span class="a">▶</span></button>'
-    : '<a class="gonext" href="#bai-' + nt.id + '"><span class="e">🧮</span><span class="t">Học tiếp Toán: ' + esc(lname(nt)) + '<small>' + lessonStatus(nt.id) + '</small></span><span class="a">▶</span></a>';
+    : '';
   var starLine = '';
   try { if (window.BANK && BANK.todayBySrc && (function () { return true; })()) { var k6 = (window.PORTAL && PORTAL.kid) || 'thanhnghi'; if (BANK.fam && !BANK.fam(k6)) throw 0; var bs = BANK.todayBySrc(k6); starLine = '<p class="streak">⭐ Hôm nay từ Toán, Ngữ văn: <b>+' + ((bs.toan || 0) + (bs.van || 0)) + ' sao</b> · xong mục tiêu được +10 🪙 xu</p>'; } } catch (e) { }
   return '<div class="homegrid"><div class="hl"><p class="hello">' + hi + ', ' + esc(S.name) + '!</p>' +
     '<div class="today">' + ring(d.q, S.cfg.goal) + '<div><p style="margin:0 0 6px">' + msg + '</p><p class="streak">' + (st ? 'Chuỗi học liên tục: <b>' + st + '</b> ngày' : 'Học hôm nay để bắt đầu chuỗi ngày học liên tục.') + '</p>' + starLine + '</div></div>' +
-    goNext +
+    goNext + todayCards6() +
     '<h2>Việc nên làm hôm nay</h2><ul class="todo">' + todo + '</ul></div><div class="hr">' +
     '<div class="subjects"><a class="subj toan" href="#toan"><div class="t">Toán 6</div><div class="s">43 bài · 9 chương</div><div class="bar"><i style="width:' + (pt.done / pt.total * 100) + '%"></i></div><div class="pc">Thành thạo ' + pt.done + '/' + pt.total + ' bài</div></a>' +
     '<a class="subj van" href="#van"><div class="t">Ngữ văn 6</div><div class="s">10 bài học · 2 tập</div><div class="bar"><i style="width:' + (pv.done / pv.total * 100) + '%"></i></div><div class="pc">Thành thạo ' + pv.done + '/' + pv.total + ' phần</div></a></div>' +
