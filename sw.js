@@ -4,9 +4,9 @@
    - Thư viện Firebase: dùng bản đã lưu, cập nhật ngầm
    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
-const V = 'hoc-tap-v249';
+const V = 'hoc-tap-v250';
 const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
-const CORE = ['./', 'index.html', 'claude-shim.js?v=249', 'giongdoc.js?v=249', 'bank.js?v=249', 'thidua.js?v=249', 'monhoc.js?v=249', 'chat.js?v=249', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=249', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+const CORE = ['./', 'index.html', 'claude-shim.js?v=250', 'giongdoc.js?v=250', 'bank.js?v=250', 'thidua.js?v=250', 'monhoc.js?v=250', 'chat.js?v=250', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=250', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
@@ -16,8 +16,20 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k !== V && k !== IMG).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    .then(() => cleanImg().catch(() => { })));
 });
+/* 16/12/2026 (anh chọn: dọn ảnh cũ trên máy): ảnh đổi số ?v= thì bản cũ vẫn nằm lại trong kho hình.
+   Mỗi lần có bản mới: ảnh nào có nhiều bản (cùng tên, khác ?v=) thì chỉ giữ bản lấy về gần nhất. */
+function cleanImg() {
+  return caches.open(IMG).then(c => c.keys().then(reqs => {
+    const by = {};
+    reqs.forEach(r => { const p = new URL(r.url).pathname; (by[p] = by[p] || []).push(r); });
+    const many = Object.keys(by).filter(p => by[p].length > 1);
+    return Promise.all(many.map(p => Promise.all(by[p].map(r => c.match(r).then(res => ({ r, t: Date.parse(res && res.headers.get('date')) || 0 }))))
+      .then(L => { L.sort((a, b) => b.t - a.t); return Promise.all(L.slice(1).map(x => c.delete(x.r))); })));
+  }));
+}
 
 function fromCache(req) {
   return caches.match(req).then(h => h || caches.match(req, { ignoreSearch: true }));

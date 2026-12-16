@@ -12,9 +12,9 @@ function lib() {
   if (!LIB) LIB = Promise.all([cat(CFG.F.ort), cat(CFG.F.phw), cat(CFG.F.phd)]).then(function (b) {
     importScripts(CFG.dir + 'ort.wasm.min.js' + CFG.q, CFG.dir + 'piper_phonemize.js' + CFG.q);
     var e = self.ort.env.wasm; e.numThreads = 1; e.wasmBinary = b[0].buffer; e.wasmPaths = CFG.dir; e.proxy = false;
-    return self.createPiperPhonemize({ wasmBinary: b[1].buffer, getPreloadedPackage: function () { return b[2].buffer; }, noInitialRun: true,
-      print: function (d) { try { PHOUT = JSON.parse(d).phoneme_ids; } catch (x) { } }, printErr: function () { } });
-  }).then(function (m) { PH = m; });
+    PHB = [b[1].buffer, b[2].buffer];
+    return mkPh();
+  });
   LIB.catch(function () { LIB = null; });
   return LIB;
 }
@@ -29,6 +29,14 @@ function session(key) {
     }, function (e) { delete MK[key]; throw e; });
   return MK[key];
 }
+/* 16/12/2026: bộ tách âm dùng lại mãi thì sau ~155 câu làm sập cả trang (đo trên máy thử, lần nào cũng đúng câu ~155).
+   Nay cứ 40 câu dựng lại bộ tách âm mới một lần (dựng ~0,2 giây), bộ cũ được dọn. */
+var PHB = null, PHN = 0;
+function mkPh() {
+  return self.createPiperPhonemize({ wasmBinary: PHB[0], getPreloadedPackage: function () { return PHB[1]; }, noInitialRun: true,
+    print: function (d) { try { PHOUT = JSON.parse(d).phoneme_ids; } catch (x) { } }, printErr: function () { } }).then(function (m) { PH = m; PHN = 0; });
+}
+function phReady() { return ++PHN > 40 ? (PH = null, mkPh()) : Promise.resolve(); }
 function phon(text, lang) {
   PHOUT = null;
   try { PH.callMain(['-l', lang, '--input', JSON.stringify([{ text: text }]), '--espeak_data', '/espeak-ng-data']); } catch (x) { }
@@ -36,7 +44,8 @@ function phon(text, lang) {
   return PHOUT;
 }
 function say(o) {
-  return session(o.key).then(function (s) {
+  var s;
+  return session(o.key).then(function (x) { s = x; return phReady(); }).then(function () {
     var ids = phon(o.text, o.esp);
     if (ids.length > 3 && ids[0] === 1 && ids[ids.length - 1] === 2) ids = [1, 0, 3, 0].concat(ids.slice(2, -1), [3, 0, 2]);
     var O = self.ort;

@@ -322,17 +322,19 @@
         }, function (e) { delete MK[key]; if (++FAILAI >= 2) dead = true; throw e; });
       return MK[key];
     }
-    var FAILAI = 0, WARMED = false;
-    function warm(only) {   // only: 'vi' | 'en' — chỉ dựng giọng ứng dụng cần (14/12/2026), giọng kia dựng khi cần đọc
+    var FAILAI = 0, WARMED = false, WONLY;
+    function warm(only, now) {   // only: 'vi' | 'en' — chỉ dựng giọng ứng dụng cần (14/12/2026), giọng kia dựng khi cần đọc
       WARMED = true;
+      if (now) { setTimeout(function () { (keyOf('vi') && only !== 'en' ? session('vi') : Promise.resolve()).then(function () { var e = keyOf('en'); if (e && ready(e) && only !== 'vi') return session(e); }).catch(function () { }); }, 0); return; }   // 16/12/2026: môn gọi thì dựng ngay, không chờ máy rảnh
       var go = function () { (keyOf('vi') && only !== 'en' ? session('vi') : Promise.resolve()).then(function () { var e = keyOf('en'); if (e && ready(e) && only !== 'vi') return session(e); }).catch(function () { }); };
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
     }
     /* 16/12/2026: dùng lại MỘT bộ tách âm (trước đây mỗi câu dựng lại bộ tách âm, chép 18 MB dữ liệu; thử trên máy: 15 câu dùng lại ra đúng như dựng mới) */
-    var PHM = null, PHRES = null;
+    var PHM = null, PHRES = null, PHMN = 0;
     function phon(text, lang) {
-      if (!PHM) PHM = window.createPiperPhonemize({ wasmBinary: BIN.phw, getPreloadedPackage: function () { return BIN.phd; }, noInitialRun: true,
-        print: function (d) { try { PHRES = JSON.parse(d).phoneme_ids; } catch (e) { } }, printErr: function () { } });
+      if (PHM && ++PHMN > 40) PHM = null;   // 16/12/2026: dùng lại quá ~155 câu làm sập trang → 40 câu dựng lại một lần
+      if (!PHM) { PHMN = 1; PHM = window.createPiperPhonemize({ wasmBinary: BIN.phw, getPreloadedPackage: function () { return BIN.phd; }, noInitialRun: true,
+        print: function (d) { try { PHRES = JSON.parse(d).phoneme_ids; } catch (e) { } }, printErr: function () { } }); }
       PHM.catch(function () { PHM = null; });
       return PHM.then(function (m) { PHRES = null; try { m.callMain(['-l', lang, '--input', JSON.stringify([{ text: text }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { } if (!PHRES) throw new Error('không tách được âm'); return PHRES; });
     }
@@ -371,12 +373,12 @@
     if (OK) {
       var start = function () {
         // bộ giọng đã có trên máy: khởi động ngay để lần bấm đầu tiên không phải chờ; còn thiếu thì 3 giây sau tải ngầm
-        Promise.all(order().map(function (n) { return has(n).then(function (h) { if (h) HAVE[n] = 1; }); })).then(function () { if (ready('vi') && !window.GIONG_LAZY) warm(); });   // 14/12/2026 (rà soát lần 4): trang chính đặt GIONG_LAZY — chỉ khởi động bộ giọng khi mở ứng dụng có đọc (dựng bộ giọng tốn ~8 giây máy, trước đây chạy ở mọi lần mở trang)
+        Promise.all(order().map(function (n) { return has(n).then(function (h) { if (h) HAVE[n] = 1; }); })).then(function () { if (ready('vi') && (!window.GIONG_LAZY || WARMED)) warm(WONLY, WARMED); });   // 16/12/2026: môn đã xin dựng giọng trước khi kiểm xong tệp → dựng ngay khi kiểm xong   // 14/12/2026 (rà soát lần 4): trang chính đặt GIONG_LAZY — chỉ khởi động bộ giọng khi mở ứng dụng có đọc (dựng bộ giọng tốn ~8 giây máy, trước đây chạy ở mọi lần mở trang)
         setTimeout(download, 3000);
       };
       if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
     }
-    return { warm: function (only) { if (OK && !dead && ready('vi')) warm(only); else WARMED = true; }, on: on, can: can, session: function (lg) { return session(keyOf(lg)); }, synth: synth, enKey: enKey,
+    return { warm: function (only) { WONLY = only; if (OK && !dead && ready('vi')) warm(only, true); else WARMED = true; }, on: on, can: can, session: function (lg) { return session(keyOf(lg)); }, synth: synth, enKey: enKey,
       setEn: function (v) { try { localStorage.setItem('giong_en_v1', v === 'enm' || v === 'may' ? v : 'enf'); } catch (e) { } if (v !== 'may') warm(); },
       setVi: function (v) { try { localStorage.setItem('giong_vi_v1', v === 'may' ? 'may' : 'ai'); } catch (e) { } if (v !== 'may') warm(); },
       status: function () { return { ok: OK && !dead, loading: busyDl, pct: pct(), vi: ready('vi'), enf: ready('enf'), enm: ready('enm'), en: enKey(), viPref: viKey() }; },
