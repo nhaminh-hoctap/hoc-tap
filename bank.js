@@ -147,9 +147,14 @@
   var cache = {};   // id -> dòng sao (Toán/TV/Văn), mỗi bé một ngăn
   KIDS.forEach(function (k) { cache[k.id] = {}; });
   var pending = {};                               // id -> dòng chưa lên kho
+  /* 17/12/2026 (rà soát giả lập 1 tuần): lưu dòng chưa lên kho vào máy — trước đây chỉ giữ trong bộ nhớ, tải lại trang lúc đang gửi thì mất dòng xu/sao */
+  var BKP_KEY = 'bank_pending_v1';
+  try { var bp = JSON.parse(localStorage.getItem(BKP_KEY) || '{}') || {}; Object.keys(bp).forEach(function (p) { var e = bp[p], kid = p.split('/')[0]; if (e && e.id && KIDS.some(function (k) { return k.id === kid; })) pending[p] = e; }); } catch (e) { }
+  function savePending() { try { var ks = Object.keys(pending); if (ks.length) localStorage.setItem(BKP_KEY, JSON.stringify(pending)); else localStorage.removeItem(BKP_KEY); } catch (e) { } }
   var vocab = { anhphong: null, thanhnghi: null };// {bal, led} của Học từ vựng (đọc từ kho)
   try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && c.anhphong) { cache = c; KIDS.forEach(function (k) { if (!cache[k.id]) cache[k.id] = {}; }); } } catch (e) { }
   /* 14/12/2026 (rà soát lần 4): gom các lần lưu bản sao kho sao — lúc mở trang mỗi bạn báo 2–3 lần, trước đây mỗi lần chép lại cả bản (~100 KB) */
+  Object.keys(pending).forEach(function (p) { var kid = p.split('/')[0], e = pending[p]; if (cache[kid]) cache[kid][e.id] = e; });
   var cacheT = 0;
   function saveCacheNow() { clearTimeout(cacheT); cacheT = 0; try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) { } }
   function saveCache() { if (!cacheT) cacheT = setTimeout(saveCacheNow, 600); }
@@ -158,7 +163,7 @@
   /* ---------- 📋 NHẬT KÝ TOÀN DIỆN (bố mẹ yêu cầu 23/11/2026) ----------
      Mỗi thay đổi (sao, xu, lượt học, thú, đồ, đồng bộ, bố mẹ chỉnh) là MỘT tài liệu riêng: nhatky/<bé>/e/<mã>,
      chỉ thêm, không sửa, nên nhiều máy cùng ghi không đè nhau. Mã (vd. NK-MWQ3ZK8A1B2C) dùng để tra cứu, khôi phục sau này. */
-  var NKP_KEY = 'nhatky_pending_v1', nkp = {}, nkSent = {}, bkSent = {};   // nkSent/bkSent: dòng đang gửi dở (sửa 0064)
+  var NKP_KEY = 'nhatky_pending_v1', nkp = {}, nkSent = {}, bkSent = {}, bkAt = {}, bkRetry = 0;   // nkSent/bkSent: dòng đang gửi dở (sửa 0064)
   try { nkp = JSON.parse(localStorage.getItem(NKP_KEY) || '{}') || {}; } catch (e) { nkp = {}; }
   function saveNkp() { try { localStorage.setItem(NKP_KEY, JSON.stringify(nkp)); } catch (e) { } }
   var DEV = (function () {   // tên máy: iPad / iPhone / máy tính… kèm 4 ký tự riêng (dùng chung với Nuôi thú)
@@ -288,7 +293,7 @@
       var fid = o.id || (o.key ? kid53(String(o.key)) : '');
       if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
       var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
-      cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; saveCacheNow(); B._emit(); B._flush();
+      cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; savePending(); saveCacheNow(); B._emit(); B._flush();
       B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
@@ -300,7 +305,7 @@
       /* 16/12/2026 (Đợt 2): kèm một dòng đánh dấu mới (vo = mã dòng bị huỷ, bản thân đã huỷ nên máy cũ bỏ qua),
          để máy chỉ đọc dòng gần đây (dòng cũ nằm trong bản tóm tắt bankx/<bé>) vẫn biết dòng cũ đã bị huỷ */
       if (!e.vo) { var mk = { id: 'vx' + id, t: Date.now(), v: 0, r: '', src: e.src, k: 'vo', key: '', day: ymd(), void: true, vt: Date.now(), vo: id }; cache[kid][mk.id] = mk; pending[kid + '/' + mk.id] = mk; }
-      saveCacheNow(); B._emit(); B._flush();
+      savePending(); saveCacheNow(); B._emit(); B._flush();
       B.log(kid, 'huy', '✖ Hủy dòng sao: ' + e.r, { v: -e.v, app: e.src, x: { bank: e.id } });
       return true;
     },
@@ -326,9 +331,10 @@
       if (!B.db) return;
       Object.keys(pending).forEach(function (p) {
         var e = pending[p], kid = p.split('/')[0];
-        if (bkSent[p] === e) return;   // sửa 0064: đang gửi thì không gửi lại
-        bkSent[p] = e;
-        B.db.doc('bankx/' + kid + '/e/' + e.id).set(e).then(function () { if (bkSent[p] === e) delete bkSent[p]; if (pending[p] === e) delete pending[p]; }).catch(function () { if (bkSent[p] === e) delete bkSent[p]; setTimeout(B._flush, 15000); });
+        if (bkSent[p] === e && Date.now() - (bkAt[p] || 0) < 90000) return;   // sửa 0064: đang gửi thì không gửi lại (quá 90 giây chưa xong thì gửi lại, cùng mã nên không trùng)
+        bkSent[p] = e; bkAt[p] = Date.now();
+        if (!bkRetry) bkRetry = setTimeout(function () { bkRetry = 0; if (Object.keys(pending).length) B._flush(); }, 95000);
+        B.db.doc('bankx/' + kid + '/e/' + e.id).set(e).then(function () { if (bkSent[p] === e) delete bkSent[p]; if (pending[p] === e) { delete pending[p]; savePending(); } }).catch(function () { if (bkSent[p] === e) delete bkSent[p]; setTimeout(B._flush, 15000); });
       });
     }
   };

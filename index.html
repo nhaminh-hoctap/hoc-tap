@@ -2,6 +2,14 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>/* ⚡ 16/12/2026: về trang chính từ môn học thì vẽ ngay ảnh tĩnh trang của bé (chụp lúc rời trang) trong lúc trang tải lại, không nháy trang "Ai đang học" */
+window.__snapPaint=function(S){try{var o=document.createElement('div');o.id='pSnap';o.setAttribute('aria-hidden','true');
+  o.style.cssText='position:fixed;inset:0;z-index:2147483000;overflow:hidden;transition:opacity .18s;background:'+(S.bg&&S.bg!=='rgba(0, 0, 0, 0)'?S.bg:'#fff')+';--soft:'+(S.soft||'');
+  var r=o.attachShadow({mode:'open'}),css=String(S.css||'').replace(/:root/g,':host').replace(/(^|[\s,}>])(html|body)(?=[\s,{.:\[>#])/g,function(m,a,b){return a+(b==='html'?':host':'.sb')});
+  r.innerHTML='<style>'+css+'\n:host{display:block}.sb{margin:0;min-height:100%}.sb *{animation:none!important;transition:none!important}</style><div class="sb '+(S.cls||'')+'" style="transform:translateY('+(-(S.y||0))+'px)">'+S.h+'</div>';
+  document.documentElement.appendChild(o);return o}catch(e){return null}};
+(function(){try{var n=JSON.parse(localStorage.getItem('portal_nav_v1')||'null');if(!n||n.app||Date.now()-(+n.t||0)>30000)return;var S=JSON.parse(sessionStorage.getItem('portal_snap')||'null');sessionStorage.removeItem('portal_snap');
+  if(S&&S.kid&&S.kid===n.kid&&Date.now()-(+S.t||0)<30000)window.__snapPaint(S)}catch(e){}})();</script>
 <meta name="app-version" content="2026-11-18a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* ===== ÂM THANH TRÊN iPAD, iPHONE: vẫn phát tiếng khi máy đang để chế độ im lặng ===== */
@@ -143,6 +151,7 @@ h2{font-size:19px;margin:24px 2px 10px}
 .rules .grp{padding:4px 0 12px;font-size:15px}
 .foot{margin-top:22px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--ink2);font-size:13px}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--soft);z-index:50;font-size:20px;font-weight:700;color:var(--ink2)}
+.loading:not(.hide){animation:ldIn .25s .35s both}@keyframes ldIn{from{opacity:0}}
 .loading .sp{font-size:54px;animation:b 1s infinite alternate;display:block;text-align:center}
 @keyframes b{to{transform:translateY(-10px)}}
 /* 🟰 Trang chủ đều đẹp mọi máy (bố mẹ chọn phương án A 13/12/2026): mọi thẻ cao bằng nhau, vùng thú và vùng tên cố định,
@@ -370,12 +379,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=253"></script>
-<script src="giongdoc.js?v=253"></script>
-<script src="bank.js?v=253"></script>
-<script src="thidua.js?v=253"></script>
-<script src="monhoc.js?v=253"></script>
-<script src="chat.js?v=253"></script>
+<script src="claude-shim.js?v=255"></script>
+<script src="giongdoc.js?v=255"></script>
+<script src="bank.js?v=255"></script>
+<script src="thidua.js?v=255"></script>
+<script src="monhoc.js?v=255"></script>
+<script src="chat.js?v=255"></script>
+<script src="ruong.js?v=255"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -501,7 +511,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 
     <!-- 08/12/2026 bố mẹ chọn phương án A "Con đường hôm nay": Nhiệm vụ lên đầu, Sân chơi (3 tin mới nhất) dưới Học thêm (bố mẹ dặn thêm), môn học thành ô gọn, phần thưởng một hàng, đấu trường thu gọn -->
     <div id="pMission"></div>
-    <h2>📚 Học thêm</h2>
+    <h2 id="pLtH">📚 Học thêm</h2>
     <div class="learn4" id="pTiles"></div>
     <h2>🎁 Phần thưởng của con</h2>
     <div class="mini2" id="pMini"></div>
@@ -529,6 +539,8 @@ var APPS={
   chat:{file:'sanchoi.html',ic:'💬',t:'Trò chuyện',s:'Quản lý nhóm chat'},   /* 14/12/2026: chỉ còn trang quản lý cho bố mẹ; các bé chat ở đám mây nổi (chat.js) */
   tinhnhanh:{file:'lop7.html',ic:'⚡',t:'Tính nhanh',s:'Cộng, trừ, nhân, chia nền tảng, nhanh dần mỗi ngày',kids:['thanhnghi','zin']},   /* 13/12/2026: Zin (lớp 6) cũng có, lưu riêng tinhnhanh-zin. 06/12/2026: Thanh Nghị luyện tính nhanh (lop7.html ở chế độ TNM, lưu riêng tài liệu tinhnhanh) */
   vuatv:{bt:'Gameshow Vua tiếng Việt',file:'vuatv.html',ic:'👑',t:'Gameshow Vua tiếng Việt',s:'Đố chữ tiếng Việt 10 câu mỗi ván, Bảng vàng tuần chung cả nhà'},   /* 15/12/2026 anh chốt: trò chơi Vua tiếng Việt (Sam, Soo: Vua nhí), mở sau khi xong tiếng Anh */
+  nangcao:{bt:'Học nâng cao',file:'tuvung.html',ic:'🚀',t:'Học nâng cao',s:'Tiếng Anh sát thực tế cho người lớn: lỗi hay mắc, giao tiếp, công việc, đọc, nghe'},   /* 16/12/2026 anh: Học nâng cao và Học từ sâu thành 2 ô riêng cạnh Lịch sử (không nằm trong Tiếng Anh nữa) */
+  tusau:{bt:'Học từ sâu',file:'tuvung.html',ic:'🔍',t:'Học từ sâu',s:'Loại từ, họ từ, cụm từ đi kèm, chỗ dễ nhầm; lên mức 💎 Hiểu sâu'},
   lichsu:{bt:'Lịch sử',file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
   mamnon:{bt:'Vườn ươm',file:'mamnon.html',ic:'🌷',t:'Vườn ươm của bé',s:'Số, chữ cái, tiếng Anh, khám phá — mọi câu đều đọc to'},
   truyen:{bt:'Truyện cổ tích',file:'mamnon.html',ic:'📚',t:'Truyện cổ tích của bé',s:'Nghe kể truyện có tranh, trả lời câu hỏi để có xu'},   /* 13/12/2026 bố mẹ: Truyện cổ tích của Sam thành ô riêng (mamnon.html chế độ TCM) */   /* 12/12/2026: bé Sam (mầm non 5 tuổi) */
@@ -543,11 +555,13 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return JSON.st
 
 /* Thông tin chung cho ứng dụng con */
 var P=window.PORTAL={kid:null,app:null,mode:null,
+  tnOk:function(){return !!(P.kid&&APPS.tinhnhanh.kids.indexOf(P.kid)>=0)},   /* ⚡ 16/12/2026: Tính nhanh lớp 6 mở từ trong trang Toán */
   home:function(){ // về trang chính (giữ bé đang chọn)
     if(!P.parent)kidTouch(P.kid);
     lsSet(NAV_KEY,{app:'',kid:P.parent?null:P.kid,parent:!!P.parent,t:Date.now()});
     try{history.replaceState(P.parent?{p:'par'}:{p:'kid',kid:P.kid},'',location.pathname+location.search)}catch(e){}
-    showLoading();
+    if(SNAP)SNAP.y=0;   /* trang tải lại luôn ở đầu trang */
+    if(!(SNAP&&!P.parent&&snapShow()))showLoading();else{try{SNAP.t=Date.now();sessionStorage.setItem('portal_snap',JSON.stringify(SNAP))}catch(e){}}
     // gửi nốt dữ liệu học vừa làm (sao, tiến độ) lên kho rồi mới tải lại trang
     var go=function(){if(go.d)return;go.d=1;location.reload();setTimeout(restorePortal,2500)};
     try{var f=window.__beforeHome&&window.__beforeHome();if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()}catch(e){go()} // dự phòng: không tải lại được trang thì dựng lại trang chính tại chỗ
@@ -563,6 +577,20 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
     return h}
 };
 function showLoading(){var l=$('pLoading');if(l)l.classList.remove('hide')}
+/* ⚡ 16/12/2026 (anh: bấm bài ở trang chính vào thẳng bài, không nháy menu / "Đang mở"; quay lại nhanh hơn):
+   lúc rời trang của bé thì chụp lại trang (chữ + kiểu) và phủ một lớp ảnh tĩnh y hệt lên trên. Môn học dựng ngầm bên dưới, mở xong (hoặc đã vào thẳng bài) mới gỡ lớp phủ.
+   Khi về trang chính: hiện ngay lớp phủ trang của bé trong lúc gửi nốt dữ liệu và tải lại trang. Lớp phủ chỉ để nhìn, không bấm được. */
+var SNAP=null;
+function snapTake(){try{var k=$('pKid');if(!k||k.classList.contains('hide')||P.app){SNAP=null;return}
+  SNAP={kid:CUR,t:0,h:document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/gi,''),y:window.scrollY||0,cls:document.body.className,
+    css:[].map.call(document.querySelectorAll('head style'),function(e){return e.textContent}).join('\n'),
+    bg:getComputedStyle(document.body).backgroundColor,soft:getComputedStyle(document.documentElement).getPropertyValue('--soft')}}catch(e){SNAP=null}}
+function snapShow(){if(!SNAP)return null;var o=document.getElementById('pSnap');if(o){o.style.opacity='1';return o}return window.__snapPaint?window.__snapPaint(SNAP):null}
+function snapHide(){var o=document.getElementById('pSnap');if(!o)return;o.style.opacity='0';setTimeout(function(){if(o.parentNode)o.remove()},200)}
+/* môn học đã hiện đúng màn chưa (Từ vựng: chờ báo P.mounted; môn khác: đã chạy mã và có nội dung) */
+function snapWait(jump){var t0=Date.now(),de=document.documentElement;clearInterval(P._sw);
+  P._sw=setInterval(function(){var late=Date.now()-t0>(jump?7000:5000);
+    if(late||(!jump&&!de.classList.contains('pmount')&&P._scr&&document.getElementById('pbar'))){clearInterval(P._sw);requestAnimationFrame(function(){requestAnimationFrame(snapHide)})}},60)}
 
 /* ---------- Mở một ứng dụng con trong cùng trang ---------- */
 /* 🧑 người lớn (Định, Chi, Nhung): lời gọi "con"/"bé" trong các ứng dụng đổi thành "bạn" (12/12/2026).
@@ -596,11 +624,11 @@ async function mount(app,kid,mode){
      Nay tải lại trang rồi mở thẳng ứng dụng (đúng bé, đúng màn: Sao thưởng, Góc bố mẹ…) */
   if(P._ran&&Object.keys(P._ran).length){   /* 14/12/2026 (rà soát lần 4): ứng dụng KHÁC đã chạy trong trang (Nuôi thú → Từ vựng, nút Quay lại của máy rồi mở ô khác…) cũng tải lại trang: chạy chồng hai ứng dụng trong một trang làm lỗi "đã khai báo" và ứng dụng mới đứng im */
     lsSet(NAV_KEY,{app:app,kid:kid,mode:mode||'',t:Date.now()});showLoading();location.reload();return}
-  P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
+  P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':app==='nangcao'?'nc':app==='tusau'?'sau':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
   showLoading();
   /* 14/12/2026: khởi động bộ giọng tải về chỉ ở ứng dụng có đọc (không ở Nuôi thú, Sân chơi, Sao thưởng, Huy hiệu, Góc bố mẹ).
      16/12/2026 (anh muốn giọng đọc nhanh): dựng giọng ngay lúc bắt đầu mở môn, song song với lúc tải môn (trước chờ 1,2 giây sau khi môn chạy xong) */
-  if(A.file!=='nuoithu.html'&&A.file!=='sanchoi.html'&&!(A.file==='tuvung.html'&&P.mode!=='learn')&&!P.parent){try{GIONG.ai.warm(A.file==='tuvung.html'?'en':A.file==='mamnon.html'||A.file==='itmc.html'?'':'vi')}catch(e){}}
+  if(A.file!=='nuoithu.html'&&A.file!=='sanchoi.html'&&!(A.file==='tuvung.html'&&!/^(learn|nc|sau)$/.test(P.mode))&&!P.parent){try{GIONG.ai.warm(A.file==='tuvung.html'?'en':A.file==='mamnon.html'||A.file==='itmc.html'?'':'vi')}catch(e){}}
   var html;
   try{var r=await fetch(A.file,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);html=await r.text()}
   catch(e){$('pLoading').innerHTML='<div style="text-align:center;padding:20px">Chưa mở được ứng dụng. Kiểm tra mạng rồi tải lại trang.<br><br><button class="ghost" onclick="location.reload()">Tải lại</button></div>';return}
@@ -618,7 +646,7 @@ async function mount(app,kid,mode){
   clearTimeout(P._mt);
   if(A.file==='tuvung.html'){document.documentElement.classList.add('pmount');document.body.classList.add('in-portal','pm-'+P.mode);if(P.parent)document.body.classList.add('parent');
     P._mt=setTimeout(P.mounted,5000)}else document.documentElement.classList.remove('pmount');
-  var scripts=[];(P._ran=P._ran||{})[A.file]=1;
+  P._scr=0;var scripts=[];(P._ran=P._ran||{})[A.file]=1;
   [].slice.call(doc.body.childNodes).forEach(function(n){
     if(n.nodeName==='SCRIPT'){scripts.push(n);return}
     var c=document.importNode(n,true);
@@ -634,7 +662,7 @@ async function mount(app,kid,mode){
   var si=0;(function runNext(){for(;si<scripts.length;si++){var s=scripts[si],e=document.createElement('script');[].slice.call(s.attributes).forEach(function(a){e.setAttribute(a.name,a.value)});e.textContent=s.textContent;
       if(s.getAttribute('src')){e.async=false;e.onload=e.onerror=function(){si++;runNext()};document.body.appendChild(e);return}
       document.body.appendChild(e)}
-    setTimeout(function(){document.addEventListener=dAdd;window.addEventListener=wAdd},50)})();
+    setTimeout(function(){document.addEventListener=dAdd;window.addEventListener=wAdd;P._scr=1},50)})();
   window.scrollTo(0,0);
 }
 
@@ -654,7 +682,7 @@ var HN_CSS='.hn{background:#fff;color:#1F2937;border-radius:22px;padding:14px 16
   '.hn-ft{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px}'+
   '.hn-ft>button,.hn-ft>a{border:0;background:rgba(255,255,255,.85);color:#475569;font:800 15.5px/1.2 Nunito,system-ui,sans-serif;border-radius:999px;padding:11px 18px;min-height:46px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.06);text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}'+
   '@media (max-width:520px){.hn-t{font-size:20px}.hn-go{font-size:19px;min-height:56px}}';
-var BAR_CSS='html.pmount body>*:not(#pbar){visibility:hidden!important}html.pmount body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#64748B}'+
+var BAR_CSS='html.pmount body>*:not(#pbar){visibility:hidden!important}html.pmount body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#64748B;animation:ldIn .25s .6s both}@keyframes ldIn{from{opacity:0}}'+
   '#pbar{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:12px;min-height:68px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));'+
   'background:rgba(255,255,255,.98);border-bottom:3px solid var(--pbk,#CBD5E1);box-shadow:0 2px 12px rgba(15,23,42,.07);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.2;box-sizing:border-box}'+
   '#pbar *{box-sizing:border-box}#pbar .pb-back{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 18px 0 14px;border-radius:15px;border:2px solid #1E293B;background:#1E293B;color:#fff;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #0F172A;flex:none;font-family:inherit;touch-action:manipulation}'+
@@ -906,15 +934,15 @@ function openGifts(){var T=window.THIDUA;if(!CUR||!T||!T.giftsHtml)return;var G=
     var it=e.target.closest('[data-gi]');if(!it||!GIFT)return;var x=GIFT.rows[+it.dataset.gi];closeGifts();if(x&&x.app)goGift(x.app,x.ok?null:x.jump)}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('pGiftS'))closeGifts()});
 /* mở ứng dụng rồi tìm đúng nút / thẻ của việc đó: click = bấm luôn (học từ mới, ôn tập, mở rương); còn lại cuộn tới và làm sáng thẻ để bé chọn dạng bài */
-function goGift(app,j){pushNav({p:'app',app:app});mount(app,CUR);if(!j)return;
-  var t0=Date.now(),de=document.documentElement,iv=setInterval(function(){if(Date.now()-t0>9000){clearInterval(iv);return}
+function goGift(app,j){pushNav({p:'app',app:app});snapTake();if(snapShow())snapWait(!!j);mount(app,CUR);if(!j)return;
+  var t0=Date.now(),de=document.documentElement,iv=setInterval(function(){if(Date.now()-t0>9000){clearInterval(iv);snapHide();return}
     if(de.classList.contains('pmount')||!document.getElementById('pbar'))return;
     var re=j.text?new RegExp(j.text,'i'):null,els=[].slice.call(document.querySelectorAll(j.sel)).filter(function(e){return e.offsetParent&&(!re||re.test(e.textContent))});
     if(!els.length)return;clearInterval(iv);
-    if(j.click&&!els[0].disabled){setTimeout(function(){els[0].click()},350);return}
+    if(j.click&&!els[0].disabled){els[0].click();setTimeout(function(){clearInterval(P._sw);snapHide()},250);return}clearInterval(P._sw);snapHide();
     if(!document.getElementById('gfGlow')){var st=document.createElement('style');st.id='gfGlow';st.textContent='.gf-glow{outline:4px solid #F59E0B!important;outline-offset:4px;animation:gfGlow 1.1s ease-in-out 4}@keyframes gfGlow{50%{box-shadow:0 0 0 12px rgba(245,158,11,.35)}}';document.head.appendChild(st)}
     var box=els.map(function(e){return j.card?(e.closest(j.card)||e):e});box.forEach(function(b){b.classList.add('gf-glow')});
-    setTimeout(function(){box[0].scrollIntoView({behavior:'smooth',block:'center'})},150);setTimeout(function(){box.forEach(function(b){b.classList.remove('gf-glow')})},6000)},200)}
+    setTimeout(function(){box[0].scrollIntoView({behavior:'smooth',block:'center'})},150);setTimeout(function(){box.forEach(function(b){b.classList.remove('gf-glow')})},6000)},60)}
 /* ---------- 🐾 Thú nhắc việc còn được xu (08/12/2026, bố mẹ yêu cầu): bong bóng lời thú trên trang của bé ----------
    Lời nhắc lấy từ THIDUA.petNudge (việc nhiều xu nói trước). Cứ 9 giây đổi sang việc kế tiếp; bấm vào là vào thẳng việc đó (như 🎁 Quà hôm nay). */
 var PT={i:0,key:''};
@@ -943,6 +971,7 @@ function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(
   return '🌱 bài đua tuần xu ×'+(m>=2?'2':'1,5')+' · còn '+left+' ngày'}
 function renderKid0(){
   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
+  $('pKid').classList.toggle('nu',!!(BANK.girl&&BANK.girl(CUR)&&!k.nl));   /* 🌸 16/12/2026 anh chọn A: trang học bé gái tông hồng pastel, hoa */
   $('pAv').innerHTML=T&&T.pet(CUR)?T.petScene(CUR,150):'<span style="font-size:80px">'+BANK.avOf(k.id)+'</span>';$('pAv').style.cursor='pointer';$('pAv').title='Vào chuồng nuôi thú';$('pAv').onclick=function(){go('thu')};
   $('pHi').innerHTML=BANK.nameplate(CUR,'L');$('pGr').textContent='· '+k.grade;$('pGr').previousSibling.textContent=k.nl?'Chào bạn! 👋 ':'Chào con! 👋 ';
   $('pPetLine').innerHTML=has?T.petLine(CUR):'';
@@ -953,10 +982,11 @@ function renderKid0(){
     '<div class="b3i"><span class="e">🔥</span><b>'+(stk==null?'…':stk)+'</b><small>ngày liên tiếp</small><i>'+(shG?'🛡️ khiên giữ chuỗi':shN?'🛡️ '+shN+' khiên':'')+'</i></div>'+
     '<div class="b3i"><span class="e">🏆</span><b>'+(wp==null?'…':wp)+'</b><small>điểm tuần /105</small><i>'+(has?T.leadTxt(CUR):'')+'</i></div>';
   var sub=APPS[k.app];
-  var SHORT={tuvung:['Tiếng Anh','Học từ vựng'],lop1:['Toán · TV','Lớp 1'],lop2:['Toán · TV','Lớp 2'],lop3:['Toán · TV','Lớp 3'],lop5:['Toán · TV','Lớp 5'],lop6:['Toán · Văn','Lớp 6'],lop7:['Toán · Văn','Lớp 7'],tinhnhanh:['Tính nhanh','Cộng trừ nhân chia'],lichsu:['Lịch sử','Việt Nam']};
+  var SHORT={tuvung:['Tiếng Anh','Học từ vựng'],lop1:['Toán · TV','Lớp 1'],lop2:['Toán · TV','Lớp 2'],lop3:['Toán · TV','Lớp 3'],lop5:['Toán · TV','Lớp 5'],lop6:['Toán · Văn','Lớp 6'],lop7:['Toán · Văn','Lớp 7'],tinhnhanh:['Tính nhanh','Cộng trừ nhân chia'],lichsu:['Lịch sử','Việt Nam'],nangcao:['Học nâng cao','Tự chọn · có xu'],tusau:['Học từ sâu','💎 Hiểu sâu · có xu']};
   var itS=function(){var A=APPS.itmc;if(k.id!=='anhphong')return 'tư duy lớp '+(parseInt(String(k.grade||'').replace(/\D/g,''))||6);var p=A.exam.split('-'),d=Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);return d>0?'còn '+d+' ngày':d===0?'thi hôm nay!':'luyện tập'};
-  var LT=k.nl?[['tuvung',APPS.tuvung],['lichsu',APPS.lichsu]]:k.mn?[['mamnon',APPS.mamnon],['truyen',APPS.truyen]]:[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat(k.mn?[]:[['lichsu',APPS.lichsu]]);   /* bé mầm non chỉ có Vườn ươm */
-  LT.push(['vuatv',APPS.vuatv]);   /* 👑 15/12/2026 anh chốt: Gameshow Vua tiếng Việt đứng trong Học thêm cạnh các môn (bỏ nút ở Phần thưởng) */
+  var LT=k.nl?[['tuvung',APPS.tuvung],['nangcao',APPS.nangcao],['tusau',APPS.tusau],['lichsu',APPS.lichsu]]:k.mn?[['mamnon',APPS.mamnon],['truyen',APPS.truyen]]:[['tuvung',APPS.tuvung]].concat(k.app&&sub?[[k.app,sub]]:[]).concat(APPS.tinhnhanh.kids.indexOf(k.id)>=0?[['tinhnhanh',APPS.tinhnhanh]]:[]).concat(APPS.itmc.kids.indexOf(k.id)>=0?[['itmc',APPS.itmc]]:[]).concat(k.mn?[]:[['lichsu',APPS.lichsu]]);   /* bé mầm non chỉ có Vườn ươm */
+  LT.push(['vuatv',APPS.vuatv]);
+  if(T&&T.learnOn&&T.learnOn(CUR))LT=LT.filter(function(x){return x[0]!=='tuvung'&&x[0]!==k.app&&x[0]!=='tinhnhanh'});   /* 🧩 16/12/2026: Tiếng Anh, Toán, TV thành ba khối trong Nhiệm vụ hôm nay; anh dặn Tính nhanh cất vào trong trang Toán (lớp 6: nút trong lop6.html), ITMC và Vua TV ở Học thêm */   /* 👑 15/12/2026 anh chốt: Gameshow Vua tiếng Việt đứng trong Học thêm cạnh các môn (bỏ nút ở Phần thưởng) */
   $('pTiles').className='learn4'+(LT.length===1?' c1':LT.length===2?' c2':LT.length===4?'':' c3')+(LT.length%2?' odd':'');   /* 5–6 ô: 3 cột */
   $('pTiles').innerHTML=LT.map(function(x){var sh=k.nl&&x[0]==='tuvung'?['Tiếng Anh','Từ vựng · Ngữ pháp · Nghe hiểu']:x[0]==='itmc'?['Toán ITMC',itS()]:x[0]==='mamnon'?['Vườn ươm của bé','Số · Chữ cái · Tiếng Anh · Khám phá']:x[0]==='truyen'?['Truyện cổ tích','Nghe truyện, trả lời câu hỏi']:x[0]==='vuatv'?[k.mn?'Gameshow Vua nhí':'Gameshow Vua tiếng Việt',has&&!enDoneHome(CUR)?(k.mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Rất nhiều xu nhé']:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4'+(x[0]==='vuatv'?' gs':'')+'" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
   var ti=BANK.title(CUR);
@@ -965,6 +995,8 @@ function renderKid0(){
     '<button data-app="huyhieu"><span class="mi">🏅</span><span><b>Huy hiệu</b><small>'+(ti&&ti.rank?'Cấp '+ti.rank+'/12 · '+(ti.pts||0)+' điểm':'Bộ sưu tập, trang trí tên')+'</small></span></button>'+
     '<button class="pet" data-app="thu"><span class="mi">🐾</span><span><b>Nuôi thú</b><small>'+(has&&!enDoneHome(CUR)?(kidById(CUR).mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Cho thú ăn, chơi cùng thú')+'</small></span></button>';   /* 👑 15/12/2026: nút Vua tiếng Việt đã chuyển sang Học thêm */   /* 02/12/2026: chưa xong tiếng Anh thì Nuôi thú khoá */   /* bố mẹ chốt 21/11 tối: bỏ nút Cách chơi */
   if(fam)$('pMini').className='mini2 m3';
+  var lon=!!(T&&T.learnOn&&T.learnOn(CUR));if(lon){$('pTiles').className+=' gon';$('pMini').className+=' gon'}
+  $('pLtH').innerHTML=lon?'📚 Học thêm khi thích <small style="font-size:15px;font-weight:700;color:#64748B">· không đua cúp</small>':'📚 Học thêm';   /* 16/12/2026 anh dặn ghi rõ */   /* 🧩 16/12/2026 anh: Học thêm, Phần thưởng thành hàng ô nhỏ gọn */
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app]').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
   if(has){var KS=BANK.activeKids().filter(function(x){return !x.nl===!k.nl}).map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
@@ -1070,6 +1102,7 @@ function enDoneHome(k){var T=window.THIDUA,t=(T&&T.tasks?T.tasks(k):[]).filter(f
 function go(app){
   // mở thẳng ứng dụng trong trang (nhanh hơn tải lại); về trang chính thì tải lại trang cho sạch
   pushNav({p:'app',app:app});
+  snapTake();if(snapShow())snapWait(false);
   mount(app,CUR);
 }
 /* Nút Quay lại của trình duyệt / vuốt quay lại trên iPad */
@@ -1345,7 +1378,7 @@ async function showLoi(){var box=$('pLoiList'),btn=$('pLoiBtn');if(!box||!btn||b
   btn.disabled=false;btn.textContent='🔄 Xem lại'}
 /* 🐢 Độ mượt từng máy (16/12/2026): từ muot_v1 mà mỗi máy gửi kèm loi/<máy>. Độ mượt = khung hình mỗi giây lúc bé đang chạm, 60 là mượt. */
 var MUOT_TEN={pWho:'Trang chủ',pKid:'Trang của bé',pPar:'Góc bố mẹ',pParMg:'Quản lý, cài đặt',pHow:'Cách chơi',pArAdm:'Quản lý đấu thú',pNk:'Nhật ký',pKp:'Mật khẩu bé',pPin:'Mã bố mẹ',
-  tuvung:'Từ vựng','tuvung·sao':'Sao thưởng','tuvung·badges':'Huy hiệu',thu:'Nuôi thú',chat:'Nhóm chat',itmc:'Toán ITMC',lichsu:'Lịch sử',vuatv:'Vua tiếng Việt',mamnon:'Vườn ươm'};
+  tuvung:'Từ vựng','tuvung·sao':'Sao thưởng','tuvung·badges':'Huy hiệu','tuvung·nc':'Học nâng cao','tuvung·sau':'Học từ sâu',thu:'Nuôi thú',chat:'Nhóm chat',itmc:'Toán ITMC',lichsu:'Lịch sử',vuatv:'Vua tiếng Việt',mamnon:'Vườn ươm'};
 function muotTen(k){if(MUOT_TEN[k])return MUOT_TEN[k];var m=/^lop(\d)(.*)$/.exec(k);if(m)return 'Lớp '+m[1]+(m[2]?' (bố mẹ)':'');return k.replace('·',' · ')}
 function muotHtml(JD,since){var R=[];JD.forEach(function(d){Object.keys(d.j||{}).forEach(function(k){var x=d.j[k];if(!x||(x.t||0)<since||(x.s||0)<20)return;
     var fps=Math.min(60,Math.round(x.f/x.s));R.push({dev:d.dev,may:d.may,k:k,fps:fps,a:x.a||0,b:x.b||0,m:x.m||0,s:x.s,bad:(fps<45?60-fps:0)*2+(x.b||0)*5+(x.a||0)/Math.max(1,x.s/60)})})});
@@ -1378,7 +1411,8 @@ async function gatherAll(db,withLog){
 /* 📸 Bản chụp tự động (bố mẹ chốt 23/11/2026): mỗi ngày, máy đầu tiên mở trang sẽ chụp toàn bộ dữ liệu lên chup/<ngày> (chia phần), giữ 14 ngày */
 var SNAP_CHUNK=600000;
 async function autoSnap(){try{await BANK.ready;var db=BANK.db;if(!db)return;var day=ymdL(new Date());if(lsGet('chup_day')===day)return;
-  var h=await db.doc('chup/'+day).get();if(h.exists&&(h.data()||{}).c){lsSet('chup_day',day);return}
+  var h=await db.doc('chup/'+day).get(),hd=h.exists?(h.data()||{}):{};if(hd.c){lsSet('chup_day',day);return}
+  if(hd.busy&&hd.busy!==BANK.dev&&Math.abs(Date.now()-(+hd.t||0))<15*60000)return;   // 17/12/2026: máy khác đang chụp (giữ chỗ dưới 15 phút) → thôi, khỏi đọc lại toàn bộ kho lần nữa
   await db.doc('chup/'+day).set({busy:BANK.dev,t:Date.now()});   // giữ chỗ, máy khác thấy thì thôi
   var out=await gatherAll(db,false);if(out.cached)return;   // sửa 0064: mạng chập chờn, dữ liệu đọc được có thể thiếu → không lưu bản chụp hôm nay trên máy này (máy khác / lần mở sau sẽ chụp)
   var txt=JSON.stringify(out,function(k,v){return v&&typeof v==='object'&&typeof v.toDate==='function'?v.toDate().toISOString():v}),c=Math.ceil(txt.length/SNAP_CHUNK);
@@ -1766,7 +1800,7 @@ function restorePortal(){
   document.head.appendChild(SHELL.style.cloneNode(true));
   [].slice.call(document.body.attributes).forEach(function(a){document.body.removeAttribute(a.name)});
   document.documentElement.classList.remove('pbar');document.body.innerHTML=SHELL.body;P.app=null;P.mode=null;document.title='Góc học tập';
-  bindPortal();renderSync();if(P.parent){var mg1=false;try{mg1=sessionStorage.getItem('portal_mg')==='1'}catch(e){}P.parent=false;openParent(true);if(mg1)openMg(true)}else if(P.kid)openKid(P.kid,true);else renderWho();window.scrollTo(0,0); // 12/12/2026: không ghi thêm lịch sử ở đây, kẻo huỷ lần tải lại trang đang chờ
+  bindPortal();renderSync();if(P.parent){var mg1=false;try{mg1=sessionStorage.getItem('portal_mg')==='1'}catch(e){}P.parent=false;openParent(true);if(mg1)openMg(true)}else if(P.kid)openKid(P.kid,true);else renderWho();window.scrollTo(0,0);snapHide(); // 12/12/2026: không ghi thêm lịch sử ở đây, kẻo huỷ lần tải lại trang đang chờ
 }
 function bindPortal(){kpBind();$('pPinOk').onclick=tryPin;$('pPinIn').onkeydown=function(e){if(e.key==='Enter')tryPin()};$('pPinCancel').onclick=function(){show('pWho');renderWho()};
   $('pParBack').onclick=function(){$('pParOut').onclick()};
@@ -1783,6 +1817,15 @@ var RRQ=0,RRHOW=false;function reRender(how){if(how)RRHOW=true;if(RRQ)return;RRQ
   if(PARENT)renderParent();else if(!$('pHow').classList.contains('hide')){if(h)renderHow()}else if(CUR)renderKid();else if(!$('pWho').classList.contains('hide'))renderWho()},80)}
 if(window.THIDUA)THIDUA.onUpdate(function(){if(P.app)return;reRender(true)});
 BANK.onChange(function(){if(P.app){renderBar();return}renderSync();reRender(false)});
+/* 🎁 16/12/2026: bé được rương đồ thì hiện rương ngay (trang của bé, đang trong môn học, vừa học xong…), bé chạm mới mở. Không hiện ở Nuôi thú (Nuôi thú tự mở), Góc bố mẹ, trang chọn người học */
+if(window.RUONG)RUONG.watch(function(){if(PARENT||P.parent)return null;if(P.app)return P.app==='thu'?null:P.kid;var k=$('pKid');return CUR&&k&&!k.classList.contains('hide')?CUR:null});
+/* 🎁 Rương hằng ngày (16/12/2026 anh chốt): đủ 10 cúp là hiện rương ngay, kể cả đang ở trong bài học; mỗi bé mỗi ngày một lần trên máy.
+   Xu rương tính từ dữ liệu học (THIDUA.chestXu), cửa sổ chạm-mở là RUONG.showXu (ruong.js). Chờ cửa sổ báo sao / hộp thoại khác đóng rồi mới hiện. */
+setInterval(function(){try{var T=window.THIDUA;if(PARENT||P.parent||!T||!T.data()||!T.chest5Ready||!window.RUONG||!RUONG.showXu)return;
+  var k=P.app?P.kid:(CUR&&$('pKid')&&!$('pKid').classList.contains('hide')?CUR:null);if(!k)return;var r=T.chest5Ready(k);if(!r)return;
+  var key='dchest_'+k+'_'+r.d;if(lsGet(key))return;
+  var busy=[].some.call(document.querySelectorAll('[role=dialog],#bdPop,.rg-ov,.ru-ov'),function(e){return e.offsetParent!==null||getComputedStyle(e).position==='fixed'&&getComputedStyle(e).display!=='none'&&!e.classList.contains('hide')});if(busy)return;
+  lsSet(key,1);RUONG.showXu({kid:k,xu:r.xu,why:(kidById(k)&&kidById(k).nl?'Bạn':'Con')+' đạt đủ 10/15 cúp hôm nay.'})}catch(e){}},2500);
 
 /* ---------- Chạy như ứng dụng trên iPad (lưu sẵn để mở nhanh, học được khi mạng yếu) ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
@@ -1807,6 +1850,7 @@ var fresh=nav&&Date.now()-(+nav.t||0)<30000;
 if(fresh)lsSet(NAV_KEY,{app:'',kid:nav.kid,t:0}); // dùng một lần
 if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){if(/^parent/.test(nav.mode||'')){PARENT=true;try{P.pin=sessionStorage.getItem('portal_pin')||P.pin}catch(e){}}mount(nav.app,nav.kid,nav.mode||undefined)}
 else{renderWho();renderSync();if(fresh&&nav.parent){var mg0=false;try{mg0=sessionStorage.getItem('portal_mg')==='1'}catch(e){}openParent(true);if(mg0)openMg()}else if(fresh&&nav.kid&&kidById(nav.kid))openKid(nav.kid,true)}
+if(document.getElementById('pSnap'))requestAnimationFrame(function(){requestAnimationFrame(snapHide)});
 
 /* ---------- 🌷 Đọc to cho bé chưa biết đọc (Sam, bố mẹ chốt 12/12/2026) ----------
    Bé mầm non (BANK.mn): chạm vào nút nào là nghe đọc tên nút đó (vẫn làm việc của nút như thường); cửa sổ mới hiện ra (quà, huy hiệu, rương, thông báo)

@@ -659,7 +659,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=253"></script>
+<script src="lop-chung.js?v=255"></script>
 <script>
 /* Toán lớp 5 – bài giảng ngắn */
 window.LOP3_GIANG = {};
@@ -888,8 +888,6 @@ const PAIR_LABEL=p=>p==='hoi/nga'?'dấu hỏi/dấu ngã':p;
 /* --- viết hoa --- */
 
 /* --- từ loại --- */
-const SV=['cái bàn','cái ghế','quyển vở','cây bút','cô giáo','học sinh','con mèo','con chó','cây bàng','bông hoa','mặt trời','dòng sông','ngôi nhà','quả cam','xe đạp','bác sĩ','cặp sách','đám mây','con đường','lá cờ'];
-const HD=['chạy','nhảy dây','đọc sách','viết bài','hát','múa','quét nhà','tưới cây','đá bóng','bơi','vẽ tranh','nấu cơm','rửa bát','gấp quần áo','nhặt rau','bay lượn','trồng cây','tập thể dục','kể chuyện','học bài'];
 const DD=['đỏ thắm','xanh biếc','cao','thấp','to lớn','nhỏ xíu','xinh đẹp','chăm chỉ','ngoan ngoãn','dài','tròn xoe','vàng óng','thơm ngát','ngọt lịm','mềm mại','nhanh nhẹn','hiền lành','sáng sủa','nóng bức','trắng tinh'];
 
 /* --- mở rộng vốn từ theo chủ đề trong SGK --- */
@@ -1459,16 +1457,6 @@ function perParentTable(){const cell=(s,i)=>{const a=perStats(s,i),pct=a.max?Mat
   return `<div class="tablewrap"><table class="stat-table per-table"><thead><tr><th></th>${PERIODS.map((p,i)=>`<th>${p.short}<br><span class="muted">Tuần ${p.weeks[0]}–${p.weeks[1]}${perStatus(i).cls==='cur'?' · đang học':''}</span></th>`).join('')}</tr></thead><tbody><tr><th>Toán</th>${PERIODS.map((_,i)=>cell('toan',i)).join('')}</tr>${HAS_TV?`<tr><th>Tiếng Việt</th>${PERIODS.map((_,i)=>cell('tv',i)).join('')}</tr>`:''}</tbody></table></div>`;}
 
 /* --- 08/12/2026 bố mẹ chọn A "Hôm nay con học": màn đầu có mục tiêu câu hôm nay và nút vào thẳng bài kế tiếp --- */
-function todayBand(){let g=null;try{const T=window.THIDUA;g=T&&T.tasks?T.tasks(KID2).find(x=>x.app==='lop5'&&!x.bonus):null;}catch(e){g=null}
-  const go=(s,cls,ic,name)=>{const id=nextUp(s,1)[0];if(!id)return `<div class="td-go ${cls}" style="cursor:default"><span class="e">🎉</span><span class="t">${name}: con đã làm tốt tất cả các bài!<small>Ôn lại bài nào cũng được nhé.</small></span></div>`;
-    const st=stat(id),bp=bestPct(id),act=/^(t|w)\d+$/.test(id)?'learn':'start';
-    const sub=esc(nxLab(s,id))+(st.plays?` · cố thêm chút nữa${bp>=0?' (đang '+Math.round(bp*100)+'%)':''}`:'');
-    return `<button class="td-go ${cls}" data-act="${act}" data-t="${id}"><span class="e">${ic}</span><span class="t">Học tiếp ${name}<small>${sub}</small></span><span class="a">▶</span></button>`;};
-  let top='';
-  if(g&&g.of){const n=Math.min(g.n,g.of),pct=Math.round(n/g.of*100),done=n>=g.of;
-    top=`<div class="td-top"><div class="td-ring" style="--p:${pct}"><b>${n}<small>/ ${g.of} câu</small></b></div><div><div class="td-h">${done?'🎉 Xong mục tiêu hôm nay rồi!':'<span class="hn-k" style="display:block;font-family:Nunito,sans-serif">Hôm nay · '+n+'/'+g.of+' câu</span>Mục tiêu '+g.of+' câu'}</div><div class="td-s">${done?'Con giỏi quá! Học thêm bài nào cũng được nhé.':'Còn '+(g.of-n)+' câu nữa là xong. Xong được +10 🪙 xu nuôi thú.'}</div></div></div>`;}
-  else top=`<div class="td-h">⭐ Hôm nay con học tiếp nhé!</div>`;
-  return `<section class="td-band" aria-label="Hôm nay con học">${top}${go('toan','toan','🧮','Toán')}${(typeof HAS_TV==='undefined'||HAS_TV)?go('tv','tv','📖','Tiếng Việt'):''}</section>`;}
 function perFold(){const i=curPerIdx(),p=PERIODS[i],a=perStats('toan',i),b=(typeof HAS_TV==='undefined'||HAS_TV)?perStats('tv',i):null;
   return `<details class="pers-all"><summary>📅 Tiến độ ${p.short.toLowerCase()} · Toán ${a.got}/${a.max}${b?' · Tiếng Việt '+b.got+'/'+b.max:''} sao <small>· chạm để xem</small></summary>${perCards()}</details>`;}
 
@@ -1477,13 +1465,9 @@ function renderHome(){
   const ls=allToanLessons(),ws=allWeeks();const ts=ls.reduce((a,l)=>a+stat(l.id).best,0),vs=ws.reduce((a,w)=>a+stat(w.id).best,0);
   $app.className='app';
   const inBar=!!document.getElementById('pbar');
-  $app.innerHTML=(inBar?`<header class="top top-lite"><div class="brand"><div style="width:72px;height:72px;flex:none">${mascot('happy')}</div><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div><button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></header>`:`<header class="top"><div class="brand">${window.PORTAL&&PORTAL.homeBtnHtml?PORTAL.homeBtnHtml('width:58px;height:58px;font-size:26px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)'):''}<div style="width:96px;height:96px">${mascot('happy')}</div><div><h1>Vở Vui Lớp 5</h1><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div></div>
+  $app.innerHTML=(inBar?`<header class="top top-lite"><div class="brand"><div style="width:72px;height:72px;flex:none">${mascot('happy')}</div><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay con học 2 bài này nhé!</div></div><button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></header>`:`<header class="top"><div class="brand">${window.PORTAL&&PORTAL.homeBtnHtml?PORTAL.homeBtnHtml('width:58px;height:58px;font-size:26px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)'):''}<div style="width:96px;height:96px">${mascot('happy')}</div><div><h1>Vở Vui Lớp 5</h1><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay con học 2 bài này nhé!</div></div></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span data-sync-chip>${syncChipHTML()}</span>${window.BANK?`<div class="pill" aria-label="Sao thưởng: ${BANK.total(KID2)}" title="Sao thưởng (chung mọi môn)">${starSVG(true)}<span>${BANK.total(KID2)}</span><small style="font-size:14px;font-weight:700;margin-left:2px">sao thưởng</small></div>`:`<div class="pill" aria-label="Tổng số sao: ${P.totalStars}">${starSVG(true)}<span>${P.totalStars}</span></div>`}<button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></div></header>`)+`
-  ${todayBand()}
-  <section class="subjects" aria-label="Chọn môn">
-    <button class="subj" style="background:#D0EBFF" data-act="toan"><span class="subj-name">Toán 5</span><span class="subj-meta">${CHAPTERS.length} chủ đề · ${ls.length} bài theo SGK Kết nối tri thức</span><span class="subj-meta">${ts}/${ls.length*3} sao</span><span class="bar"><i style="width:${Math.round(ts/(ls.length*3)*100)}%"></i></span><span class="art">${icon('plus')}</span></button>
-    ${HAS_TV?`<button class="subj" style="background:#FFDEEB" data-act="tv"><span class="subj-name">Tiếng Việt 5</span><span class="subj-meta">35 tuần · 8 chủ điểm theo SGK Kết nối tri thức</span><span class="subj-meta">${vs}/${ws.length*3} sao</span><span class="bar"><i style="width:${Math.round(vs/(ws.length*3)*100)}%"></i></span><span class="art">${icon('abc')}</span></button>`:`<div class="subj" style="background:#F1F3F5;cursor:default" aria-disabled="true"><span class="subj-name">Tiếng Việt 3</span><span class="subj-meta">Đang soạn theo SGK Kết nối tri thức</span><span class="subj-meta">Sắp có nhé! 🌱</span><span class="art">${icon('abc')}</span></div>`}
-  </section>
+  ${todayCards('Tiếng Việt')}
   ${toolCards()}
   ${perFold()}
   <footer class="foot"><p>Bài học xếp theo mục lục SGK <i>Toán 5</i> và <i>Tiếng Việt 5</i> (bộ Kết nối tri thức với cuộc sống). Câu hỏi và bài đọc do ứng dụng soạn mới, không chép từ sách.</p><button class="btn" data-act="parent">Góc phụ huynh</button></footer>`;
