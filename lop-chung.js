@@ -59,6 +59,8 @@ function buildRound(id,n){const t=REG[id];
     return qs.map(finalizeQ);}
   const out=[],keys=new Set();let bag=[],guard=0;
   while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){console.error(e);continue;}if(!q||keys.has(q.key))continue;keys.add(q.key);out.push(finalizeQ(q));}
+  if(out.length&&out.length<n){const rep={};guard=0;   /* 16/12/2026: bài ít câu khác nhau thì cho lặp lại (mỗi câu thêm tối đa 1 lần, không liền nhau) để lượt đủ số câu đã chọn, bài vẫn được tính "làm tốt" */
+    while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){continue;}if(!q||rep[q.key]||out[out.length-1].key===q.key)continue;rep[q.key]=1;out.push(finalizeQ(q));}}
   return out;}
 function mascot(mood){
   const eyes=mood==='happy'?`<path d="M42 50q6-7 12 0M66 50q6-7 12 0" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`:mood==='think'?`<circle cx="48" cy="50" r="6" fill="${K}"/><circle cx="72" cy="50" r="6" fill="${K}"/><path d="M42 40l10 3M78 40l-10 3" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="48" cy="50" r="7" fill="${K}"/><circle cx="72" cy="50" r="7" fill="${K}"/><circle cx="50" cy="47" r="2.5" fill="#fff"/><circle cx="74" cy="47" r="2.5" fill="#fff"/>`;

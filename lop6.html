@@ -4606,7 +4606,10 @@ function buildPractice(L, n) {
   for (var i = 0; i < pickList.length && out.length < n; i++) out.push(pickList[i]);
   var guard = 0;
   while (out.length < n && gens.length && guard++ < 50) out.push(pick(gens));
-  return shuffle(out).map(makeQ).filter(Boolean);
+  if (out.length && out.length < n) { var again = shuffle(out.slice()); while (out.length < n && again.length) out.push(again.shift()); }   // 16/12/2026: bài ít câu (không có câu tự sinh) cho lặp lại câu để đủ 10 câu như nút ghi
+  out = shuffle(out);
+  for (var j = 1; j < out.length; j++) if (out[j] === out[j - 1]) for (var m = 0; m < out.length; m++) if (out[m] !== out[j] && (m === 0 || out[m - 1] !== out[j]) && (m === out.length - 1 || out[m + 1] !== out[j])) { var tmp = out[m]; out[m] = out[j]; out[j] = tmp; break; }
+  return out.map(makeQ).filter(Boolean);
 }
 function startSession(kind, qs, meta) {
   if (!qs.length) { toast('Chưa có câu hỏi phù hợp.'); return; }
@@ -4815,7 +4818,7 @@ function startTest() {
   var s = testCfg.subj, chs = SUBJ[s].chapters;
   var lessons = ORDER[s].filter(function (L) { return testCfg.chs.on[chs.indexOf(L.ch)] && (L.qs.length || L.gen.length); });
   if (!lessons.length) { toast('Hãy chọn ít nhất một chương.'); return; }
-  var pools = lessons.map(function (L) { return shuffle(skillIds(L)); });
+  var pools = shuffle(lessons).map(function (L) { return shuffle(skillIds(L)); });   // 16/12/2026: xáo thứ tự bài, trước đây đề ít câu chỉ lấy các bài đầu năm
   var ids = [], used = {}, k = 0, guard = 0;
   while (ids.length < testCfg.n && guard++ < 2000) {
     var p = pools[k % pools.length]; k++;

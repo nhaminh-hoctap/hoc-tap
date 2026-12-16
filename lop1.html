@@ -653,7 +653,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=252"></script>
+<script src="lop-chung.js?v=253"></script>
 <script>
 /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
 window.LOP3_GIANG = {};
@@ -1048,6 +1048,13 @@ function g1_shape(){const k=pick(Object.keys(SH1)),t=rnd(0,1);
   const ks=shuffle(Object.keys(SH1));return Q_choice({prompt:`Chọn <b>${SH1[k][0].toLowerCase()}</b>:`,options:ks.map(x=>shSVG(x,pick(['#FFD43B','#74C0FC','#FF8787','#8CE99A']))),answer:ks.indexOf(k),optHtml:true,layout:'pics',explain:`${SH1[k][0]} là hình thứ ${ks.indexOf(k)+1}.`,key:'sp'+k+ks.join(),speak:`Chọn ${SH1[k][0].toLowerCase()}.`});}
 function g1_shapeCount(){const k=pick(Object.keys(SH1)),n=rnd(1,4);const all=shuffle([...Array(n).fill(k),...Array.from({length:rnd(2,4)},()=>pick(Object.keys(SH1).filter(x=>x!==k)))]);
   return Q_number({prompt:`Có bao nhiêu <b>${SH1[k][0].toLowerCase()}</b>?`,visual:`<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px">${all.map(x=>`<div style="width:90px">${shSVG(x,'#FFE8CC').replace('svg-mid','')}</div>`).join('')}</div>`,answer:n,explain:`Có ${n} ${SH1[k][0].toLowerCase()}.`,key:'sc'+all.join(),speak:`Có bao nhiêu ${SH1[k][0].toLowerCase()}?`});}
+/* 16/12/2026: Bài 8 "Thực hành lắp ghép, xếp hình" có câu xếp que tính, ghép hình (trước đây chỉ có câu nhận hình như Bài 7) */
+const QT1='<span style="display:inline-block;width:7px;height:46px;margin:0 3px;border-radius:3px;background:#E8A33D;vertical-align:middle"></span>';
+function g1_ghep(){const t=rnd(0,1);
+  if(t===0){const L=[['1 hình tam giác',3],['1 hình vuông',4],['2 hình tam giác rời nhau',6],['2 hình vuông rời nhau',8],['1 hình tam giác và 1 hình vuông rời nhau',7]],x=pick(L);
+    return Q_number({prompt:`Dùng que tính xếp <b>${x[0]}</b>. Cần bao nhiêu que tính?`,visual:`<div style="text-align:center">${QT1.repeat(4)}</div>`,answer:x[1],explain:`Hình tam giác có 3 cạnh nên cần 3 que, hình vuông có 4 cạnh nên cần 4 que. Vậy cần <b>${x[1]}</b> que tính.`,key:'gq'+x[1],speak:`Dùng que tính xếp ${x[0]}. Cần bao nhiêu que tính?`});}
+  const L=[['Ghép 2 hình vuông bằng nhau đặt sát cạnh nhau, ta được hình gì?','cn','Hai hình vuông đặt sát nhau thành một hình dài hơn, có 4 góc vuông: đó là hình chữ nhật.'],['Cắt một hình vuông theo đường chéo, ta được 2 hình gì?','tamgiac','Mỗi nửa có 3 cạnh, 3 góc: đó là hình tam giác.'],['Ghép 2 hình tam giác bằng nhau (hai nửa của một chiếc khăn vuông) lại như cũ, ta được hình gì?','vuong','Hai nửa khăn vuông ghép lại thành chiếc khăn hình vuông.']],x=pick(L),ks=Object.keys(SH1);
+  return Q_choice({prompt:x[0],options:ks.map(k=>SH1[k][0]),answer:ks.indexOf(x[1]),explain:x[2],key:'gh'+x[1],speak:x[0]});}
 /* cộng, trừ trong phạm vi 10 */
 function g1_add(max,pic){const s=rnd(1,max),a=rnd(0,s),b=s-a;const e=pick(EM1);
   return Q_number({prompt:`Tính: <b>${a} + ${b} = ?</b>`,visual:pic?`<div style="font-size:40px;text-align:center">${e.repeat(a)} <b style="color:#E8590C">+</b> ${e.repeat(b)}</div>`:'',answer:s,explain:`${a} thêm ${b} được ${s}. Vậy ${a} + ${b} = <b>${s}</b>.`,key:'ad'+a+'_'+b,speak:`${a} cộng ${b} bằng mấy?`});}
@@ -1109,7 +1116,7 @@ const CHAPTERS=[
   L(6,'Luyện tập chung',null)]},
  {no:2,hk:1,title:'Làm quen với một số hình phẳng',icon:'shapes',col:'green',lessons:[
   L(7,'Hình vuông, hình tròn, hình tam giác, hình chữ nhật',[g1_shape,g1_shape,g1_shapeCount]),
-  L(8,'Thực hành lắp ghép, xếp hình',[g1_shapeCount,g1_shape]),
+  L(8,'Thực hành lắp ghép, xếp hình',[g1_ghep,g1_ghep,g1_shapeCount]),
   L(9,'Luyện tập chung',null)]},
  {no:3,hk:1,title:'Phép cộng, phép trừ trong phạm vi 10',icon:'plus',col:'orange',lessons:[
   L(10,'Phép cộng trong phạm vi 10',[()=>g1_add(10,true),()=>g1_add(10,false),g1_wp]),

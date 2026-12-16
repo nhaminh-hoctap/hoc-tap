@@ -418,7 +418,7 @@ function lesView(){const b=LES[V.bid];if(!b)return homeView();const P=paras(b),n
 /* ---------- Câu hỏi ---------- */
 const LES_N=5,LES_PASS=3;   // câu hỏi nhanh mỗi bài, số câu đúng để xong bài
 const nQ=()=>LV===1?10:12;
-function shuffle(a,seed){a=a.slice();let s=seed||Date.now()%2147483647;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function shuffle(a,seed){a=a.slice();let s=seed||0;const r=seed?()=>(s=s*16807%2147483647)/2147483647:Math.random;   /* 16/12/2026: trước đây hạt là giờ máy, các câu tạo cùng lúc xáo y hệt nên đáp án đúng cùng một vị trí */for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pickQs(pool,n){const ex=shuffle(pool.filter(q=>(q.lv||1)===LV)),lo=shuffle(pool.filter(q=>(q.lv||1)<LV));let L=ex.slice(0,Math.ceil(n*(SMALL&&LV>1?0.4:0.6)));   /* lớp 3: chỉ 40% câu mức 2, còn lại câu mức 1 */L=L.concat(lo.slice(0,n-L.length));if(L.length<n)L=L.concat(ex.slice(L.length).filter(q=>L.indexOf(q)<0).slice(0,n-L.length));return shuffle(L).map(q=>{const ord=shuffle(q.o.map((_,i)=>i));return{q,ord}})}
 function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
   if(!pool.length){toast("Bài này chưa có câu hỏi");return}

@@ -1335,7 +1335,7 @@ async function startPractice(ws,type,meta){
   /* 13/12/2026: thêm dạng chọn cách viết đúng: 40% số câu, chỉ cho từ tạo được 3 cách viết sai hợp lý; mỗi từ chỉ một lần dạng này;
      phần còn lại chia đều nghe → nghĩa, nghĩa → từ; từ hỏi lần 2 thì khác dạng lần đầu */
   let bag=null;
-  if(type==='mix'){const N=seq.length,SPN=Math.round(N*0.4),spOK={},spUsed=new Set();bag=new Array(N).fill(null);
+  if(type==='mix'){const N=seq.length,SPN=Math.round(N*(kd.young?0.2:0.4)),   /* 16/12/2026 anh chốt: lớp 1–3 = 10 câu chính tả, 20 nghe → nghĩa, 20 nghĩa → từ */spOK={},spUsed=new Set();bag=new Array(N).fill(null);
     shuffle(seq.map((w,i)=>i)).forEach(i=>{const w=seq[i];if(spUsed.size>=SPN||spUsed.has(w.n))return;if(spOK[w.n]===undefined)spOK[w.n]=!!spellWrong(w.main);if(spOK[w.n]){bag[i]='wspell';spUsed.add(w.n)}});
     if(spUsed.size<SPN){let c=spUsed.size;shuffle(seq.map((w,i)=>i)).forEach(i=>{if(c<SPN&&!bag[i]&&spOK[seq[i].n]){bag[i]='wspell';c++}})} // ít từ (bé mới học): một từ có thể ra dạng này 2 lần
     const restI=seq.map((w,i)=>i).filter(i=>!bag[i]),half=Math.floor((restI.length+(Math.random()<.5?1:0))/2),rt=shuffle(restI.map((_,k)=>k<half?'listen':'vi2en'));
@@ -1853,7 +1853,7 @@ function lsPlan(kd,lv){const g=gradeOf(kd),h=lv==='hard';
   if(g<=2)return h?['lsPick','lsNear','lsGap']:['listen','lsPick','listen'];
   if(g<=4)return h?['lsNear','lsGap','lsSpell']:['listen','lsPick','lsNear'];
   return h?['lsNear','lsSent','spell']:['lsPick','lsNear','lsSpell']}
-const LS_WORDS=10;
+const LS_WORDS=10,lsW=kd=>kd&&kd.young?5:LS_WORDS;   /* 16/12/2026 anh chọn phương án B: lớp 1–3 Luyện nghe 5 từ × 3 = 15 câu (lớp 5–7, người lớn giữ 10 từ) */
 const LS_Q=30;
 const lsName=lv=>LS_BY[lv]?LS_BY[lv].ic+' '+LS_BY[lv].n:'Mức Vừa';
 // thống kê nghe từng từ (dùng chung chỗ lưu cũ vocab_speak_v1, trường mới lo = nghe đúng, lb = nghe nhầm)
@@ -1928,14 +1928,14 @@ function renderLsCard(){
   $('lsLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=store.get('vocab_ls_lv',{});s[kd.id]=b.dataset.k;store.set('vocab_ls_lv',s);renderHome();
     if($('home').classList.contains('cmp')&&L>=4)startLS()}); // màn gọn: bấm Dễ / Khó là vào bài luôn
   $('lsGo').closest('.part').classList.toggle('lk',L<4);
-  $('lsDesc').textContent=`🧠 Máy chọn ${LS_WORDS} từ con cần luyện nghe · mỗi từ nghe 3 lần, khó dần: `+lsPlan(kd,lv).map(k=>LS_BY[k].n).join(' → ');
-  $('lsGo').disabled=L<4;$('lsGo').textContent=L<4?'Học ít nhất 4 từ trước nhé':`▶ Bắt đầu bài ${lv==='hard'?'Khó':'Dễ'} · ${LS_Q} câu`;
+  $('lsDesc').textContent=`🧠 Máy chọn ${lsW(kd)} từ con cần luyện nghe · mỗi từ nghe 3 lần, khó dần: `+lsPlan(kd,lv).map(k=>LS_BY[k].n).join(' → ');
+  $('lsGo').disabled=L<4;$('lsGo').textContent=L<4?'Học ít nhất 4 từ trước nhé':`▶ Bắt đầu bài ${lv==='hard'?'Khó':'Dễ'} · ${lsW(kd)*3} câu`;
 }
 async function startLS(){
   const kd=kid(),lv=lsLevel(kd),seq=lsPlan(kd,lv);
-  const ws=lsPickWords(kd,LS_WORDS,lv);if(ws.length<3){toast('Bé cần học ít nhất 3 từ');return}
+  const ws=lsPickWords(kd,lsW(kd),lv);if(ws.length<3){toast('Bé cần học ít nhất 3 từ');return}
   if(seq.includes('lsSent')&&V.sample&&ws.some(w=>!sentOf(w))){$('lsGo').disabled=true;toast('Đang chuẩn bị câu nghe…',4000);try{await enrich(kd,ws)}finally{$('lsGo').disabled=false}}
-  const items=[],base=build50(ws,LS_WORDS),g=gradeOf(kd);
+  const items=[],base=build50(ws,lsW(kd)),g=gradeOf(kd);
   // vòng 1 hết các từ ở dạng 1, rồi vòng 2, vòng 3: cùng một từ luôn cách xa nhau; lớp 1–2 bài Dễ chỉ 3 lựa chọn
   seq.forEach(t=>shuffle(base.slice()).forEach(w=>items.push({w,t,ph:'ls',e3:g<=2&&lv!=='hard'})));
   S.meta={type:'ls',level:lv,start:Date.now(),words:ws.length,src:'ls',from:0,to:0};
@@ -2987,7 +2987,7 @@ function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').
   const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp'},
     {c:'rev',t:'🔁 Ôn tập',s:'Ôn lại những từ đến hạn hôm nay',b:'rGo',g:'▶ Học tiếp'},
     {c:'prac',t:`🎯 Luyện thêm · bài ${Math.min(st.pr+1,2)}/2`,s:'Máy chọn những từ con cần luyện',b:rsOn?'pResume':'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Học tiếp'},
-    {c:'ls',t:`🎧 Luyện nghe · bài ${lv==='hard'?'Khó':'Dễ'}`,s:`${LS_Q} câu: nghe rồi chọn hình, nghĩa, từ`,b:'lsGo',g:'▶ Học tiếp'}];
+    {c:'ls',t:`🎧 Luyện nghe · bài ${lv==='hard'?'Khó':'Dễ'}`,s:`${lsW(kd)*3} câu: nghe rồi chọn hình, nghĩa, từ`,b:'lsGo',g:'▶ Học tiếp'}];
   const ok=k=>{const b=$(T[k].b);return b&&!b.disabled};
   let i=done.findIndex((d,k)=>!d&&ok(k)),h;
   if(i>=0){const x=T[i];h={c:x.c,k:`Hôm nay · việc ${nd+1}/4`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()}}
