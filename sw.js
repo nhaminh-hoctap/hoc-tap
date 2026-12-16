@@ -4,9 +4,9 @@
    - Thư viện Firebase: dùng bản đã lưu, cập nhật ngầm
    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
-const V = 'hoc-tap-v250';
+const V = 'hoc-tap-v251';
 const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
-const CORE = ['./', 'index.html', 'claude-shim.js?v=250', 'giongdoc.js?v=250', 'bank.js?v=250', 'thidua.js?v=250', 'monhoc.js?v=250', 'chat.js?v=250', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=250', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+const CORE = ['./', 'index.html', 'claude-shim.js?v=251', 'giongdoc.js?v=251', 'bank.js?v=251', 'thidua.js?v=251', 'monhoc.js?v=251', 'chat.js?v=251', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=251', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
@@ -69,6 +69,7 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'www.gstatic.com') { e.respondWith(cacheFirst(r)); return; }
   if (u.origin !== location.origin) return;
   if (/\/giong\/.*\.(onnx|wasm|data|txt)$/.test(u.pathname)) return;   // bộ giọng tải về máy (~90 MB): giongdoc.js tự cất trong IndexedDB
+  if (/\/am\//.test(u.pathname)) return;   // 16/12/2026: âm thanh từ vựng thu sẵn: giongdoc.js tự cất trong IndexedDB 'giong-am'
   if (/\/img\//.test(u.pathname)) { e.respondWith(cacheFirst(r, IMG)); return; }
   e.respondWith(fastFirst(r, e));
 });

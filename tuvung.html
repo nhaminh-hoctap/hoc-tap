@@ -1022,7 +1022,7 @@ function prefetchEnrich(){clearTimeout(prefetchEnrich.t);prefetchEnrich.t=setTim
   if(!V.sample||Date.now()-_pfAt<10*60e3||$('home').classList.contains('hide'))return;_pfAt=Date.now();
   const kd=kid(),L=learned(kd),c=enrichOf(kd);const next=kd.words.slice(L,L+36).filter(w=>!c[w.n]);
   for(let i=0;i<next.length&&i<36;i+=12){if($('home').classList.contains('hide'))break;await enrich(kd,next.slice(i,i+12))}},5000)}
-function renderHome(){
+function renderHome(){setTimeout(amPreKid,1500);
   prefetchEnrich();
   const kd=kid();
   $('home').classList.toggle('cmp',!PORTAL_PARENT());
@@ -1160,7 +1160,10 @@ function syncPracticeRange(kd){
 // ================= SESSION ENGINE =================
 // S.items: [{w, t:type, ph:'new'|'review'|'retry'|'practice'}]
 const S={kind:null,items:[],i:0,score:0,wrong:[],answered:false,seen:new Set(),newWords:[]};
-function startSession(kind,items){Object.assign(S,{kind,items,i:0,score:0,wrong:[],seen:new Set(),hintOk:0,credited:0,newMast:0,t0:Date.now()});$('quizCard').classList.toggle('pink',kind==='phon');$('quizCard').classList.toggle('blue',kind==='review'||kind==='extra');$('quizCard').classList.toggle('purple',kind==='ls');$('quizCard').classList.toggle('teal',kind==='practice');show('quiz');renderQ()}
+/* 16/12/2026 (anh muốn giọng đọc nhanh): tải sẵn âm thanh thu sẵn của từ sắp học và từ đã học (giongdoc.js GIONG.ai.pre), từ trong bài đang làm lên đầu */
+function amPre(texts,front){try{if(window.GIONG&&GIONG.ai&&GIONG.ai.pre)GIONG.ai.pre(texts.filter(Boolean),'en',front)}catch(e){}}
+function amPreKid(){try{const kd=kid();if(!kd||amPreKid.k===kd.id)return;amPreKid.k=kd.id;const L=learned(kd),W=kd.words||[];amPre(W.slice(L,L+40).concat(W.slice(0,L).reverse()).map(w=>w.main))}catch(e){}}
+function startSession(kind,items){amPre((items||[]).map(x=>x&&x.w&&x.w.main),true);Object.assign(S,{kind,items,i:0,score:0,wrong:[],seen:new Set(),hintOk:0,credited:0,newMast:0,t0:Date.now()});$('quizCard').classList.toggle('pink',kind==='phon');$('quizCard').classList.toggle('blue',kind==='review'||kind==='extra');$('quizCard').classList.toggle('purple',kind==='ls');$('quizCard').classList.toggle('teal',kind==='practice');show('quiz');renderQ()}
 
 // ----- Học từ mới -----
 function startNew(extra){
