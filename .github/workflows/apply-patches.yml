@@ -30,6 +30,12 @@ jobs:
           done
           # 16/12/2026: kiểm tra cú pháp, số phiên bản, lộ mã gia đình trước khi lưu; lỗi thì dừng, trang các con giữ bản cũ
           python3 -I tools/hoctap.py kiemtra
+          # 16/12/2026 (anh chọn): mở thử 69 màn (iPad, iPhone, Android, máy tính) bằng trình duyệt trước khi lưu.
+          # Màn nào lỗi hay kẹt (như trang chủ kẹt "Đang kết nối" ở bản 0249) thì dừng, trang các con giữ bản cũ.
+          # Lỗi lần đầu thì thử lại một lần cho chắc (máy GitHub đôi khi chậm), lỗi cả hai lần mới dừng.
+          pip install -q playwright --break-system-packages >/dev/null 2>&1 || pip install -q playwright
+          python3 tools/hoctap.py trinhduyet --anh /tmp/anh > /tmp/tdlog1.txt 2>&1 || { tail -40 /tmp/tdlog1.txt; echo "== thu lai"; python3 tools/hoctap.py trinhduyet --anh /tmp/anh > /tmp/tdlog2.txt 2>&1 || { grep -E "❌|Lỗi" /tmp/tdlog2.txt | head -40; echo "BAN SUA LAM HONG TRANG: khong ap dung"; exit 1; }; }
+          tail -2 /tmp/tdlog1.txt /tmp/tdlog2.txt 2>/dev/null || true
           git add -A
           git commit -m "Ap dung ban sua tu Claude"
           git push
