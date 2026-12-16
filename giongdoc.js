@@ -220,7 +220,7 @@
     try { me = (document.currentScript && document.currentScript.src) || ''; } catch (e) { }
     var G = window.GIONG_GOI || {};
     var DIR = G.dir || (me ? me.replace(/[?#].*$/, '').replace(/[^\/]*$/, '') : '') + 'giong/';
-    var B64 = !!G.b64, VER = G.ver || '1';
+    var B64 = !!G.b64, VER = G.ver || '1', QV = (/\?v=\d+/.exec(me) || [''])[0];
     var F = { ort: G.ort || ['ort-wasm-simd-threaded.wasm'], phw: G.phw || ['piper_phonemize.wasm'], phd: G.phd || ['piper_phonemize.data'],
       vi: G.vi || ['vi.onnx'], enf: G.enf || ['enf.onnx'], enm: G.enm || ['enm2.onnx'] };
     var SZ = G.sz || { 'ort-wasm-simd-threaded.wasm': 14848852, 'piper_phonemize.wasm': 635212, 'piper_phonemize.data': 18077249,
@@ -290,11 +290,30 @@
       LIB.catch(function () { LIB = null; });
       return LIB;
     }
+    /* 16/12/2026 (Đợt 3 tối ưu): dựng bộ giọng và đọc câu trong Web Worker (giong/doc-nen.js) để iPad không khựng ~8 giây sau khi mở môn.
+       Worker lỗi lần nào thì tắt hẳn chạy nền (WKBAD) và dùng cách cũ ngay trên luồng chính như trước. */
+    var WK = null, WKBAD = !window.Worker, WSEQ = 0, WCB = {};
+    function wkOff() { WKBAD = true; try { if (WK) WK.terminate(); } catch (e) { } WK = null; Object.keys(WCB).forEach(function (i) { var c = WCB[i]; delete WCB[i]; c[1](new Error('worker dừng')); }); Object.keys(SESS).forEach(function (q) { if (SESS[q] === 'wk') delete SESS[q]; }); }
+    function wkCall(m, tr) {
+      if (WKBAD) return Promise.reject(new Error('không chạy nền'));
+      if (!WK) {
+        try { WK = new Worker(DIR + 'doc-nen.js' + QV); } catch (e) { wkOff(); return Promise.reject(e); }
+        WK.onmessage = function (ev) { var d = ev.data || {}, c = WCB[d.id]; if (!c) return; delete WCB[d.id]; d.ok ? c[0](d.r) : c[1](new Error(d.err)); };
+        WK.onerror = function (ev) { try { ev.preventDefault(); } catch (e) { } wkOff(); };
+        WK.postMessage({ id: ++WSEQ, op: 'cfg', cfg: { ver: VER, F: F, dir: new URL(DIR, location.href).href, q: QV } });
+      }
+      return new Promise(function (ok, no) { m.id = ++WSEQ; var t = setTimeout(function () { if (WCB[m.id]) { delete WCB[m.id]; wkOff(); no(new Error('worker quá lâu')); } }, m.op === 'sess' ? 90000 : 30000); WCB[m.id] = [function (r) { clearTimeout(t); ok(r); }, function (e) { clearTimeout(t); no(e); }]; WK.postMessage(m, tr || []); });
+    }
     function session(key) {
       if (!key || dead) return Promise.reject(new Error('không dùng'));
       if (SESS[key]) return Promise.resolve(SESS[key]);
       if (MK[key]) return MK[key];
       if (!ready(key)) return Promise.reject(new Error('chưa tải xong'));
+      if (!WKBAD) {
+        MK[key] = wkCall({ op: 'sess', key: key }).then(function () { SESS[key] = 'wk'; delete MK[key]; ['enf', 'enm'].forEach(function (o) { if (key !== 'vi' && o !== key && SESS[o] === 'wk') delete SESS[o]; }); return 'wk'; },
+          function () { delete MK[key]; wkOff(); return session(key); });
+        return MK[key];
+      }
       MK[key] = lib().then(function () { return cat(F[key]); }).then(function (m) { return window.ort.InferenceSession.create(m, { executionProviders: ['wasm'] }); })
         .then(function (s) {
           SESS[key] = s; delete MK[key];
@@ -309,13 +328,13 @@
       var go = function () { (keyOf('vi') && only !== 'en' ? session('vi') : Promise.resolve()).then(function () { var e = keyOf('en'); if (e && ready(e) && only !== 'vi') return session(e); }).catch(function () { }); };
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
     }
+    /* 16/12/2026: dùng lại MỘT bộ tách âm (trước đây mỗi câu dựng lại bộ tách âm, chép 18 MB dữ liệu; thử trên máy: 15 câu dùng lại ra đúng như dựng mới) */
+    var PHM = null, PHRES = null;
     function phon(text, lang) {
-      return new Promise(function (ok, no) {
-        var res = null;
-        window.createPiperPhonemize({ wasmBinary: BIN.phw, getPreloadedPackage: function () { return BIN.phd; }, noInitialRun: true,
-          print: function (d) { try { res = JSON.parse(d).phoneme_ids; } catch (e) { } }, printErr: function () { } })
-          .then(function (m) { try { m.callMain(['-l', lang, '--input', JSON.stringify([{ text: text }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { } res ? ok(res) : no(new Error('không tách được âm')); }, no);
-      });
+      if (!PHM) PHM = window.createPiperPhonemize({ wasmBinary: BIN.phw, getPreloadedPackage: function () { return BIN.phd; }, noInitialRun: true,
+        print: function (d) { try { PHRES = JSON.parse(d).phoneme_ids; } catch (e) { } }, printErr: function () { } });
+      PHM.catch(function () { PHM = null; });
+      return PHM.then(function (m) { PHRES = null; try { m.callMain(['-l', lang, '--input', JSON.stringify([{ text: text }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { } if (!PHRES) throw new Error('không tách được âm'); return PHRES; });
     }
     function wav(pcm) {
       var mx = 0, i; for (i = 0; i < pcm.length; i++) { var a = Math.abs(pcm[i]); if (a > mx) mx = a; }
@@ -330,6 +349,10 @@
     function synth(text, lg, rate) {
       var key = keyOf(lg);
       return session(key).then(function (s) {
+        if (s === 'wk') {
+          var t0 = String(text).trim(); if (!/[.!?…;:,]$/.test(t0)) t0 += '.';
+          return wkCall({ op: 'say', key: key, text: t0, esp: ESP[key], ls: Math.max(0.6, Math.min(2, BASE_LS[key] / (rate || 1))) }).then(wav, function () { wkOff(); return synth(text, lg, rate); });
+        }
         // 13/12 (anh nghe "score" của cô Lessac mất âm s): giọng AI hay nuốt âm đầu / âm cuối của câu ngắn →
         // thêm dấu chấm cuối câu và một khoảng lặng ngắn ở đầu, ở cuối chuỗi âm (đo lại: âm s đầu và cuối đều ra rõ)
         var tx = String(text).trim(); if (!/[.!?…;:,]$/.test(tx)) tx += '.';
