@@ -311,12 +311,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=235"></script>
-<script src="giongdoc.js?v=235"></script>
-<script src="bank.js?v=235"></script>
-<script src="thidua.js?v=235"></script>
-<script src="monhoc.js?v=235"></script>
-<script src="chat.js?v=235"></script>
+<script src="claude-shim.js?v=236"></script>
+<script src="giongdoc.js?v=236"></script>
+<script src="bank.js?v=236"></script>
+<script src="thidua.js?v=236"></script>
+<script src="monhoc.js?v=236"></script>
+<script src="chat.js?v=236"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -744,10 +744,13 @@ var WHO_H='';function renderWho(){
 /* 🏆 TRANG CHỦ: 3 bảng thu gọn, bấm vào mới mở (anh chốt 15/12/2026): Đấu trường tuần, Đấu trường bố mẹ, Bảng vàng Gameshow Vua tiếng Việt.
    Bảng vàng đọc sổ vuatv-<bạn> của mọi người (chỉ để xem; thưởng tuần vẫn do vuatv.html ghi, luật xếp hạng giống rankWeek trong vuatv.html). */
 var HB={open:{},vt:null,vtT:0,busy:false};
+/* 16/12/2026 (bản sửa gấp lượt đọc): trước đây mỗi lần vẽ lại trang chủ / trang bé / Góc bố mẹ (vẽ lại mỗi khi có dữ liệu đổi) là đọc lại bảng thi đua (~80 tài liệu) nếu đã quá 20 giây.
+   Nay chỉ đọc lại khi đổi màn (chọn bé khác, vào Góc bố mẹ, về trang chủ) hoặc đã quá 5 phút. */
+var TDR={t:0,k:''};function tdRefresh(k){var T=window.THIDUA;if(!T||!T.load)return;if(T.data()&&k===TDR.k&&Date.now()-TDR.t<300000)return;TDR.k=k;TDR.t=Date.now();T.load()}
 function hbMon(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d}
 function hbYmd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function hbDm(d){return d.getDate()+'/'+(d.getMonth()+1)}
-function vtHomeLoad(){if(HB.busy||Date.now()-HB.vtT<60000)return;HB.busy=true;HB.vtT=Date.now();
+function vtHomeLoad(){if(HB.busy||Date.now()-HB.vtT<300000)return;HB.busy=true;HB.vtT=Date.now();
   (async function(){try{var CL=window.claude;if(!CL||!CL.use)return;var r=await Promise.all([CL.use('db'),CL.use('user')]),db=r[0],us=r[1];if(!db||!us)return;var uid=await us.id();if(!uid)return;
     var o={};await Promise.all(BANK.activeKids().map(async function(k){try{var sn=await db.doc('data/users/'+uid+'/vuatv-'+k.id).get();var d=sn&&sn.exists?sn.data():null;o[k.id]=d&&d.json?JSON.parse(d.json):null}catch(e){o[k.id]=null}}));
     HB.vt=o;if(!P.app)homeBoards()}catch(e){}finally{HB.busy=false}})()}
@@ -767,7 +770,7 @@ function homeBoards(){var box=$('pLeagueW');if(!box)return;var T=window.THIDUA,o
   if(T){if(T.data()){var grp=function(nl){var G=BANK.activeKids().filter(function(k){return !k.nl===!nl}).map(function(k){return {k:k,p:T.weekPts(k.id)}}).sort(function(a,b){return b.p-a.p});return G[0]&&G[0].p?'dẫn đầu: '+esc(G[0].k.name)+' '+G[0].p+' điểm':'tuần mới chưa có điểm'};
       out+=homeFold('kid','','🏆 Đấu trường tuần',grp(false),T.leagueHtml(null,false,'mini'));
       if(BANK.activeKids().some(function(k){return k.nl}))out+=homeFold('nl','','🏆 Đấu trường bố mẹ',grp(true),T.leagueHtml('#nl',false,'mini'))}
-    T.load()}
+    tdRefresh('who')}
   var L=HB.vt?vtHomeRank():[],top=L.filter(function(x){return x.rk===1});
   out+=homeFold('vt','vt','👑 Bảng vàng Gameshow Vua tiếng Việt',HB.vt?(top.length?'dẫn đầu: '+top.map(function(x){return esc((kidById(x.id)||{}).name||x.id)}).join(', ')+' '+top[0].p+' điểm':'tuần này chưa ai đủ '+((BANK.VT||{}).minR||5)+' ván'):'đang tải…',vtHomeHtml());
   box.innerHTML=out;
@@ -908,7 +911,7 @@ function renderKid0(){
   perBtn();   /* 📘 số từ mới mỗi ngày, đứng trước 🎁 */
   giftBtn();   /* 🎁 Quà hôm nay */
   petTalk();   /* 🐾 thú nhắc việc còn được xu */
-  if(has)T.celebrate(CUR);if(T)T.load();
+  if(has)T.celebrate(CUR);tdRefresh('kid:'+CUR);
   mnHome();   /* 🌷 bé mầm non: đọc nhiệm vụ */
 }
 /* ---------- 🔐 Mật khẩu 4 số của từng bạn (bản 0086, bố mẹ yêu cầu 06/12/2026) ----------
@@ -1340,7 +1343,7 @@ function openParent(fromPop){if(!fromPop)pushNav({p:'par'});PARENT=true;mgFlag(f
 function renderParent(){if(!PARENT)return;keepOpen($('pPar'),renderParent0)}
 function renderParent0(){if(!PARENT)return;
   /* 23/11/2026: bố mẹ bỏ 6 ô màu của các con, Góc bố mẹ bắt đầu từ "Các con đã học gì 3 ngày qua" */
-  var TD=window.THIDUA;if(TD){if(TD.data()){renderLeagueFold();$('pParAlert').innerHTML=TD.alertsHtml();renderWeek()}TD.load()}
+  var TD=window.THIDUA;if(TD){if(TD.data()){renderLeagueFold();$('pParAlert').innerHTML=TD.alertsHtml();renderWeek()}tdRefresh('par')}
   renderBkLast();renderSnapInfo();
   renderRecent();renderNkAlert();renderMkAdm();
   var T=function(app,ic,t,sub,cls){return '<button class="tile '+(cls||'par')+'" data-app="'+app+'"><span class="ic">'+ic+'</span><span class="t">'+t+'</span><span class="s">'+sub+'</span><span class="go">Mở →</span></button>'};
