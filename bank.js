@@ -544,6 +544,9 @@
     '@media (prefers-reduced-motion:reduce){.np.npi,.np.f8::before,.np.fxlx::before,.np.fxlx::after,.np.fxqq::before{animation:none!important}}' +
     /* 12/12/2026 (iPhone lag ở Huy hiệu): đang cuộn, hoặc khung tên nằm ngoài màn hình, thì tạm dừng hiệu ứng khung tên để máy vẽ kịp */
     'html.npscr .np,html.npscr .np *,html.npscr .np::before,html.npscr .np::after,html.npscr .np *::before,html.npscr .np *::after,.np.npoff,.np.npoff *,.np.npoff::before,.np.npoff::after,.np.npoff *::before,.np.npoff *::after{animation-play-state:paused!important}' +
+    /* 16/12/2026 (anh chọn: bảng tên nhẹ hơn): chữ chạy màu, vệt sáng, ánh lấp lánh của bảng tên chỉ chạy ở tên to trang của bé (#pHi),
+       Trang trí tên (#npCard) và bảng chúc mừng (#bdPop); thanh trên cùng, bảng thi đua, danh sách... đứng yên (như trang chủ, bản 0189) để máy không vẽ lại suốt giờ học */
+    '.np:not(#pHi .np):not(#npCard .np):not(#bdPop .np),.np:not(#pHi .np):not(#npCard .np):not(#bdPop .np) *,.np:not(#pHi .np):not(#npCard .np):not(#bdPop .np)::before,.np:not(#pHi .np):not(#npCard .np):not(#bdPop .np)::after,.np:not(#pHi .np):not(#npCard .np):not(#bdPop .np) *::before,.np:not(#pHi .np):not(#npCard .np):not(#bdPop .np) *::after{animation:none!important}.np.npi:not(#pHi .np):not(#npCard .np):not(#bdPop .np){background-image:var(--npI)!important;background-size:100% 100%!important}' +
     /* 🌸 bé gái (bố mẹ chốt 12/12/2026, phương án A): khung cấp 1–6 tông hồng, tím, ngọc trai; khung 8 Hoa Hồng Lửa, khung 11 Thiên Nga Hoàng Kim (ảnh img/np/khung8g, khung11g). Cùng cấp, cùng điều kiện như khung của các bạn */
     '.np.g.f1{border-color:#FBCFE8}.np.g.f1 .npN>b{color:#9D174D}' +
     '.np.g.f2{border:3px solid transparent;background:linear-gradient(#FFF7FB,#FDF2F8) padding-box,linear-gradient(135deg,#F472B6,#FBCFE8,#DB2777,#F9A8D4) border-box;box-shadow:0 3px 8px -3px rgba(219,39,119,.5)}.np.g.f2 .npN>b{color:#BE185D}' +

@@ -33,9 +33,30 @@ async function send(force){try{if(localStorage.getItem('loi_dirty')!=='1'&&!forc
   var B=window.BANK;if(!B||!B.ready){plan(6e4);return}await B.ready;var db=B.db;if(!db||!B.dev)return;
   var a=rd().filter(function(e){return Date.now()-e.t<7*864e5});
   localStorage.setItem('loi_sent_at',String(Date.now()));
-  await db.doc('loi/'+String(B.dev).replace(/[^A-Za-z0-9]+/g,'-')).set({dev:B.dev,v:ver(),at:Date.now(),a:a});
+  await db.doc('loi/'+String(B.dev).replace(/[^A-Za-z0-9]+/g,'-')).set({dev:B.dev,v:ver(),at:Date.now(),a:a,j:jRd(),may:may()});
   localStorage.removeItem('loi_dirty')}catch(e){}}
-window.LOI={list:rd,send:send};
+/* 🐢 ĐỘ MƯỢT (16/12/2026, anh chọn "đo trên máy thật"): khi bé đang chạm, cuộn, gõ (và 4 giây sau đó) trang đếm khung hình;
+   ghi theo từng màn: số giây đo, số khung, số lần khựng (một khung lâu từ 0,15 giây), đứng hình (từ 0,5 giây), lâu nhất. Giữ 7 ngày, ở muot_v1.
+   Gửi kèm tài liệu loi/<máy> (không thêm lần đọc): có lần đứng hình mới thì gửi như lỗi, còn lại tối đa 6 giờ một lần. Không chạm thì không đếm (đỡ pin). */
+var JK='muot_v1',jOn=0,jLast=0,jUntil=0,jCur='',jAcc={},jT=0,jVis=0;
+function jRd(){try{return JSON.parse(localStorage.getItem(JK)||'{}')||{}}catch(e){return{}}}
+function may(){var u=navigator.userAgent||'',m=/(iPad|iPhone|Android[^;)]*|Windows NT [\d.]+|Mac OS X [\d_]+|CrOS)/.exec(u),o=/OS (\d+)_(\d+)/.exec(u),b=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/Firefox|FxiOS/.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'?';
+  var nm=m?m[1]:'?';if(nm==='Mac OS X'||/^Mac OS X/.test(nm)){if(navigator.maxTouchPoints>1)nm='iPad'}if(o&&/iPad|iPhone/.test(nm))nm+=' iOS '+o[1]+'.'+o[2];
+  return (nm+' · '+b+' · '+screen.width+'×'+screen.height+' · '+(navigator.hardwareConcurrency||'?')+' nhân'+(navigator.deviceMemory?' · '+navigator.deviceMemory+' GB':'')).slice(0,120)}
+function jKey(){var P=window.PORTAL||{};if(P.app)return String(P.app)+(P.mode&&P.mode!=='learn'?'·'+P.mode:'');
+  var L=['pWho','pKid','pPar','pParMg','pHow','pArAdm','pNk','pKp','pPin'];for(var i=0;i<L.length;i++){var e=document.getElementById(L[i]);if(e&&!e.classList.contains('hide'))return L[i]}return 'trang'}
+function jFrame(t){if(!jOn)return;if(document.hidden||Date.now()>jUntil){jOn=0;jLast=0;return}
+  if(jLast&&!jVis){var d=t-jLast;if(d>0&&d<3000){var x=jAcc[jCur]||(jAcc[jCur]={s:0,f:0,a:0,b:0,m:0});x.s+=d;x.f++;if(d>=150)x.a++;if(d>=500)x.b++;if(d>x.m)x.m=d}}
+  jVis=0;jLast=t;requestAnimationFrame(jFrame)}
+function jPoke(){var n=Date.now();if(jOn&&n<jUntil-3500)return;jUntil=n+4000;jCur=jKey();if(!jOn&&!document.hidden){jOn=1;jLast=0;requestAnimationFrame(jFrame)}if(!jT)jT=setInterval(jSave,15000)}
+function jSave(){var ks=Object.keys(jAcc);if(jOn)jCur=jKey();if(!ks.length){if(!jOn){clearInterval(jT);jT=0}return}
+  var o=jRd(),now=Date.now(),hit=0;ks.forEach(function(k){var a=jAcc[k],x=o[k]||(o[k]={s:0,f:0,a:0,b:0,m:0});x.s=Math.round(x.s+a.s/1000);x.f+=a.f;x.a+=a.a;x.b+=a.b;if(a.b)hit=1;x.m=Math.max(x.m,Math.round(a.m));x.t=now;x.v=ver()});jAcc={};
+  for(var k in o)if(!o[k]||now-(o[k].t||0)>7*864e5)delete o[k];try{localStorage.setItem(JK,JSON.stringify(o))}catch(e){}
+  if(hit||now-(+localStorage.getItem('loi_sent_at')||0)>216e5){try{localStorage.setItem('loi_dirty','1')}catch(e){}plan(6e4)}}
+['pointerdown','touchstart','wheel','keydown','scroll'].forEach(function(t){window.addEventListener(t,jPoke,{capture:true,passive:true})});
+document.addEventListener('visibilitychange',function(){jVis=1;jLast=0;if(document.hidden)jSave()});
+window.addEventListener('pagehide',jSave);
+window.LOI={list:rd,send:send,jank:jRd,may:may};
 window.addEventListener('error',function(e){var t=e.target;
   if(t&&t!==window&&t.tagName){if(t.tagName==='SCRIPT')add('Không tải được tệp '+String(t.src||'').split('?')[0].replace(/^.*\//,''),t.src,0);return}
   add(e.message,e.filename,e.lineno,e.error&&e.error.stack)},true);
@@ -349,12 +370,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=248"></script>
-<script src="giongdoc.js?v=248"></script>
-<script src="bank.js?v=248"></script>
-<script src="thidua.js?v=248"></script>
-<script src="monhoc.js?v=248"></script>
-<script src="chat.js?v=248"></script>
+<script src="claude-shim.js?v=249"></script>
+<script src="giongdoc.js?v=249"></script>
+<script src="bank.js?v=249"></script>
+<script src="thidua.js?v=249"></script>
+<script src="monhoc.js?v=249"></script>
+<script src="chat.js?v=249"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -440,7 +461,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
     </div></details>
     <details class="sg" data-g="nk"><summary><span class="si">📋</span><span><b>Nhật ký và cảnh báo</b><small>Mọi thay đổi sao, xu, lượt học, thú, đồ; cảnh báo khi dữ liệu giảm bất thường</small></span></summary><div class="sgb">
       <div class="setList" id="pParMgNk"></div>
-      <div class="bk" style="margin-top:10px"><div class="bk-t"><b>🐞 Sổ lỗi 7 ngày</b><small>Lỗi trang gặp trên các máy của các con (gộp lỗi trùng). Gửi Claude ảnh chụp mục này khi cần sửa.</small><div id="pLoiList"></div></div><button class="btnp" id="pLoiBtn">🐞 Xem sổ lỗi</button></div>
+      <div class="bk" style="margin-top:10px"><div class="bk-t"><b>🐞 Sổ lỗi và độ mượt 7 ngày</b><small>Lỗi trang và chỗ giật gặp trên các máy của các con (gộp lỗi trùng). Gửi Claude ảnh chụp mục này khi cần sửa.</small><div id="pLoiList"></div></div><button class="btnp" id="pLoiBtn">🐞 Xem sổ lỗi, độ mượt</button></div>
     </div></details>
     <h2 style="margin-top:22px">📊 Kết quả từng môn <small style="font-size:15px;color:var(--mu);font-weight:600">(chỉ để xem)</small></h2>
     <div class="setList" id="pParMgList"></div>
@@ -1308,16 +1329,30 @@ function bindBuff(box,nm){
 async function showLoi(){var box=$('pLoiList'),btn=$('pLoiBtn');if(!box||!btn||btn.disabled)return;btn.disabled=true;box.innerHTML='<small>Đang đọc…</small>';
   try{await BANK.ready;var db=BANK.db,me=BANK.dev,since=Date.now()-7*864e5,rows=[];
     var docs=db?(await db.collection('loi').get()).docs:[];
-    docs.forEach(function(d){var x=d.data()||{};if(x.dev===me)return;(x.a||[]).forEach(function(e){if(e&&e.t>=since)rows.push({e:e,dev:x.dev||d.id})})});
+    var JD=[];docs.forEach(function(d){var x=d.data()||{};if(x.dev===me)return;if(x.j)JD.push({dev:x.dev||d.id,may:x.may||'',j:x.j});(x.a||[]).forEach(function(e){if(e&&e.t>=since)rows.push({e:e,dev:x.dev||d.id})})});
     if(window.LOI)LOI.list().forEach(function(e){if(e&&e.t>=since)rows.push({e:e,dev:me})});
+    if(window.LOI&&LOI.jank)JD.push({dev:me+' (máy này)',may:LOI.may(),j:LOI.jank()});
     var G={};rows.forEach(function(r){var e=r.e,k=e.m+'|'+e.f+'|'+e.l;var g=G[k]||(G[k]={m:e.m,f:e.f,l:e.l,s:e.s,n:0,t:0,v:0,dev:{},app:{},kid:{}});
       g.n+=e.n||1;if(e.t>g.t){g.t=e.t;g.v=e.v||g.v}g.dev[r.dev]=1;if(e.a)g.app[e.a]=1;if(e.k){var kk=(BANK.KIDS||[]).filter(function(q){return q.id===e.k})[0];g.kid[kk?kk.name:e.k]=1}});
     var L=Object.keys(G).map(function(k){return G[k]}).sort(function(p,q){return q.t-p.t});
     if(!L.length){box.innerHTML='<small style="color:#15803D;font-weight:700">✅ 7 ngày qua chưa máy nào ghi lỗi.</small>'}
     else box.innerHTML=L.slice(0,20).map(function(g){var d=new Date(g.t),tt=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' '+d.getDate()+'/'+(d.getMonth()+1);
-      return '<div class="loi-r"><b>'+g.n+' lần</b> · '+esc(g.m)+'<small>'+esc(g.f+(g.l?':'+g.l:''))+(Object.keys(g.app).length?' · '+esc(Object.keys(g.app).join(', ')):'')+(Object.keys(g.kid).length?' · '+esc(Object.keys(g.kid).join(', ')):'')+' · '+esc(Object.keys(g.dev).join(', '))+' · lần cuối '+tt+(g.v?' · bản '+g.v:'')+(g.s?'<br>'+esc(g.s):'')+'</small></div>'}).join('')+(L.length>20?'<small>… và '+(L.length-20)+' lỗi khác</small>':'')}
+      return '<div class="loi-r"><b>'+g.n+' lần</b> · '+esc(g.m)+'<small>'+esc(g.f+(g.l?':'+g.l:''))+(Object.keys(g.app).length?' · '+esc(Object.keys(g.app).join(', ')):'')+(Object.keys(g.kid).length?' · '+esc(Object.keys(g.kid).join(', ')):'')+' · '+esc(Object.keys(g.dev).join(', '))+' · lần cuối '+tt+(g.v?' · bản '+g.v:'')+(g.s?'<br>'+esc(g.s):'')+'</small></div>'}).join('')+(L.length>20?'<small>… và '+(L.length-20)+' lỗi khác</small>':'');
+    box.innerHTML+=muotHtml(JD,since)}
   catch(e){console.error(e);box.innerHTML='<small>Chưa đọc được sổ lỗi, thử lại khi có mạng.</small>'}
   btn.disabled=false;btn.textContent='🔄 Xem lại'}
+/* 🐢 Độ mượt từng máy (16/12/2026): từ muot_v1 mà mỗi máy gửi kèm loi/<máy>. Độ mượt = khung hình mỗi giây lúc bé đang chạm, 60 là mượt. */
+var MUOT_TEN={pWho:'Trang chủ',pKid:'Trang của bé',pPar:'Góc bố mẹ',pParMg:'Quản lý, cài đặt',pHow:'Cách chơi',pArAdm:'Quản lý đấu thú',pNk:'Nhật ký',pKp:'Mật khẩu bé',pPin:'Mã bố mẹ',
+  tuvung:'Từ vựng','tuvung·sao':'Sao thưởng','tuvung·badges':'Huy hiệu',thu:'Nuôi thú',chat:'Nhóm chat',itmc:'Toán ITMC',lichsu:'Lịch sử',vuatv:'Vua tiếng Việt',mamnon:'Vườn ươm'};
+function muotTen(k){if(MUOT_TEN[k])return MUOT_TEN[k];var m=/^lop(\d)(.*)$/.exec(k);if(m)return 'Lớp '+m[1]+(m[2]?' (bố mẹ)':'');return k.replace('·',' · ')}
+function muotHtml(JD,since){var R=[];JD.forEach(function(d){Object.keys(d.j||{}).forEach(function(k){var x=d.j[k];if(!x||(x.t||0)<since||(x.s||0)<20)return;
+    var fps=Math.min(60,Math.round(x.f/x.s));R.push({dev:d.dev,may:d.may,k:k,fps:fps,a:x.a||0,b:x.b||0,m:x.m||0,s:x.s,bad:(fps<45?60-fps:0)*2+(x.b||0)*5+(x.a||0)/Math.max(1,x.s/60)})})});
+  var h='<div class="bk-t" style="margin-top:12px"><b>🐢 Độ mượt từng máy, 7 ngày</b><small>Đo lúc các con đang chạm, cuộn. Độ mượt 60/60 là mượt; dưới 45 là thấy giật. Khựng: chậm từ 0,15 giây; đứng hình: từ 0,5 giây.</small></div>';
+  if(!R.length)return h+'<small>Chưa có số đo (cần các máy mở bản mới và học một lúc).</small>';
+  R.sort(function(p,q){return q.bad-p.bad});var bad=R.filter(function(r){return r.fps<45||r.b>0}).length;
+  return h+(bad?'':'<small style="color:#15803D;font-weight:700">✅ Các màn đều mượt.</small>')+R.slice(0,15).map(function(r){var w=r.fps<45||r.b>0;
+    return '<div class="loi-r"><b>'+(w?'⚠️ ':'')+esc(muotTen(r.k))+'</b> · độ mượt '+r.fps+'/60 · khựng '+r.a+' lần'+(r.b?' · đứng hình '+r.b+' lần (lâu nhất '+(r.m/1000).toFixed(1).replace('.',',')+' giây)':'')+
+      '<small>'+esc(r.dev)+(r.may?' · '+esc(r.may):'')+' · đo '+Math.round(r.s/60)+' phút</small></div>'}).join('')+(R.length>15?'<small>… và '+(R.length-15)+' màn khác</small>':'')}
 /* ---------- Sao lưu ---------- */
 function renderBkLast(){var e=$('pBkLast');if(!e)return;var t=lsGet('portal_backup_at');
   if(!t){e.innerHTML='<span style="color:#B45309;font-weight:700">Chưa sao lưu lần nào.</span>';return}
