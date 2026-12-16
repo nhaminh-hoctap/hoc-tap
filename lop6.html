@@ -2183,6 +2183,103 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
   });
 })(window.LOP6_PLUS);
 
+/* ===== 16/12/2026: anh dặn mỗi bài có ít nhất 10 câu khác nhau → soạn thêm câu cho các bài còn dưới 10 câu (chỉ nối vào cuối) ===== */
+(function (P) {
+  function A(id, q) { var x = P[id] = P[id] || {}; x.q = (x.q || []).concat(q); }
+  A('t19', [
+    ['m', 'Hình nào có bốn cạnh bằng nhau nhưng các góc không nhất thiết vuông?', ['Hình thoi', 'Hình chữ nhật', 'Hình thang cân', 'Hình bình hành (bất kì)'], 0, 'Hình thoi có bốn cạnh bằng nhau; góc không nhất thiết vuông.'],
+    ['t', 'Hai đường chéo của hình chữ nhật bằng nhau.', true, 'Hình chữ nhật có hai đường chéo bằng nhau.'],
+    ['m', 'Hình thang cân có đặc điểm nào sau đây?', ['Hai góc kề một đáy bằng nhau', 'Bốn cạnh bằng nhau', 'Bốn góc vuông', 'Hai đường chéo vuông góc'], 0, 'Hình thang cân có hai góc kề một đáy bằng nhau, hai cạnh bên bằng nhau.']
+  ]);
+  A('t21', [
+    ['m', 'Hình chữ nhật (không phải hình vuông) có bao nhiêu trục đối xứng?', ['2', '4', '1', '0'], 0, 'Hai đường thẳng đi qua trung điểm của hai cặp cạnh đối.'],
+    ['m', 'Hình thoi (không phải hình vuông) có bao nhiêu trục đối xứng?', ['2', '4', '1', '0'], 0, 'Hai trục đối xứng là hai đường chéo của hình thoi.']
+  ]);
+  A('t22', [
+    ['m', 'Tâm đối xứng của hình chữ nhật là:', ['Giao điểm hai đường chéo', 'Một đỉnh của hình', 'Trung điểm một cạnh', 'Hình không có tâm đối xứng'], 0, 'Hình chữ nhật có tâm đối xứng là giao điểm hai đường chéo.'],
+    ['t', 'Hình tròn có tâm đối xứng là tâm của hình tròn.', true, 'Quay hình tròn nửa vòng quanh tâm thì hình chồng khít hình ban đầu.'],
+    ['m', 'Để kiểm tra một hình có tâm đối xứng O không, ta quay hình quanh O:', ['Nửa vòng (180°)', 'Một phần tư vòng (90°)', 'Một vòng (360°)', 'Không cần quay'], 0, 'Quay nửa vòng quanh O mà hình chồng khít hình ban đầu thì O là tâm đối xứng.']
+  ]);
+  A('t33', [
+    ['m', 'Tia Ox là hình gồm:', ['Điểm O và một phần đường thẳng bị chia ra bởi điểm O', 'Hai điểm O và x', 'Mọi điểm nằm giữa O và x', 'Một đường thẳng đi qua O'], 0, 'Mỗi phần đường thẳng cùng với điểm O là một tia gốc O.'],
+    ['t', 'Tia Ox và tia xO là cách gọi khác nhau của cùng một tia.', false, 'Khi gọi tên tia phải đọc gốc trước: tia Ox có gốc O.'],
+    ['m', 'Điểm M nằm giữa hai điểm A và B. Điểm nào là gốc chung của hai tia đối nhau MA và MB?', ['M', 'A', 'B', 'Không có điểm nào'], 0, 'Hai tia MA và MB chung gốc M.'],
+    ['m', 'Ba điểm A, B, C thẳng hàng, A nằm giữa B và C. Hai tia nào đối nhau?', ['AB và AC', 'BA và BC', 'CA và CB', 'AB và BA'], 0, 'A nằm giữa B và C nên hai tia AB và AC đối nhau.'],
+    ['t', 'Hai tia đối nhau thì chung gốc và tạo thành một đường thẳng.', true, 'Đó chính là định nghĩa hai tia đối nhau.']
+  ]);
+  A('t38', [
+    ['m', 'Dữ liệu nào sau đây là <b>số</b> (số liệu)?', ['Cân nặng của các bạn trong lớp', 'Màu sắc yêu thích', 'Tên các loài hoa', 'Môn thể thao yêu thích'], 0, 'Cân nặng đo được bằng số nên là số liệu.'],
+    ['m', 'Muốn biết loại cây nào nảy mầm nhanh hơn, cách thu thập dữ liệu phù hợp là:', ['Làm thí nghiệm gieo hạt rồi quan sát, ghi chép', 'Lập phiếu hỏi các bạn', 'Tra từ điển', 'Đoán theo cảm nhận'], 0, 'Làm thí nghiệm và quan sát cho dữ liệu chính xác.'],
+    ['m', 'Điểm kiểm tra môn Toán (thang điểm 10) của một lớp, giá trị nào <b>không hợp lí</b>?', ['12', '7', '9', '10'], 0, 'Điểm theo thang 10 không thể lớn hơn 10.'],
+    ['t', 'Tên các tỉnh, thành phố là dữ liệu không phải là số.', true, 'Tên gọi là dữ liệu không phải là số.'],
+    ['m', 'Danh sách “số anh chị em ruột” của các bạn trong lớp, giá trị nào <b>không hợp lí</b>?', ['−1', '0', '2', '3'], 0, 'Số người không thể là số âm.']
+  ]);
+  A('v2w', [
+    ['m', 'Đoạn văn ghi lại cảm xúc về một bài thơ được viết theo ngôi thứ mấy?', ['Ngôi thứ nhất', 'Ngôi thứ hai', 'Ngôi thứ ba', 'Không dùng ngôi kể'], 0, 'Người viết bày tỏ cảm xúc của mình nên dùng ngôi thứ nhất.'],
+    ['m', 'Câu kết đoạn của đoạn văn cảm xúc về bài thơ nên:', ['Khẳng định lại cảm xúc, ý nghĩa của bài thơ với bản thân', 'Giới thiệu tên bài thơ lần đầu', 'Chép thêm một khổ thơ', 'Kể một câu chuyện khác'], 0, 'Câu kết đoạn khẳng định lại cảm xúc.'],
+    ['t', 'Khi trình bày ý kiến trước lớp, em cần lắng nghe và tôn trọng ý kiến khác mình.', true, 'Lắng nghe, tôn trọng ý kiến khác là yêu cầu khi trình bày, trao đổi.'],
+    ['m', 'Khi nêu cảm xúc về bài thơ, em nên viết về:', ['Cả nội dung và nghệ thuật (từ ngữ, hình ảnh, vần nhịp)', 'Chỉ số dòng của bài thơ', 'Giá bán cuốn sách', 'Chỉ năm sinh của tác giả'], 0, 'Cảm xúc nên gắn với nội dung và nghệ thuật của bài thơ.']
+  ]);
+  A('v3w', [
+    ['m', 'Bài văn kể lại một trải nghiệm được kể theo ngôi thứ mấy?', ['Ngôi thứ nhất (xưng “tôi”, “em”)', 'Ngôi thứ hai', 'Ngôi thứ ba', 'Không cần ngôi kể'], 0, 'Người kể là người trong cuộc nên dùng ngôi thứ nhất.'],
+    ['m', 'Phần mở bài của bài kể trải nghiệm nên:', ['Giới thiệu trải nghiệm và ấn tượng chung của em', 'Kể toàn bộ diễn biến', 'Nêu bài học cuối cùng', 'Liệt kê tên tất cả các bạn'], 0, 'Mở bài giới thiệu trải nghiệm và cảm xúc chung.'],
+    ['m', 'Phần thân bài của bài kể trải nghiệm cần:', ['Kể diễn biến theo trình tự hợp lí, có miêu tả và cảm xúc', 'Chỉ nêu cảm nghĩ', 'Chép lại một bài thơ', 'Liệt kê đồ dùng học tập'], 0, 'Thân bài kể sự việc theo trình tự, kết hợp miêu tả, biểu cảm.'],
+    ['t', 'Trong bài kể trải nghiệm, em có thể bộc lộ cảm xúc của mình ở cả thân bài và kết bài.', true, 'Cảm xúc có thể đan xen trong lúc kể.'],
+    ['m', 'Câu nào bộc lộ cảm xúc của người kể?', ['Lúc ấy, tim em đập thình thịch vì xúc động.', 'Hôm ấy là thứ Hai.', 'Lớp em có 40 bạn.', 'Trường em ở gần chợ.'], 0, 'Câu nói rõ cảm xúc “xúc động” của người kể.']
+  ]);
+  A('v4w', [
+    ['m', 'Trong thơ lục bát, tiếng thứ sáu của dòng sáu vần với tiếng nào của dòng tám?', ['Tiếng thứ sáu', 'Tiếng thứ nhất', 'Tiếng thứ tám', 'Tiếng thứ tư'], 0, 'Tiếng 6 dòng sáu vần với tiếng 6 dòng tám.'],
+    ['i', 'Dòng “Chồng cày, vợ cấy, con trâu đi bừa” có bao nhiêu tiếng?', 8, 'Chồng / cày / vợ / cấy / con / trâu / đi / bừa: 8 tiếng (dòng tám của cặp lục bát).'],
+    ['t', 'Đề tài gần gũi như quê hương, gia đình, thiên nhiên rất phù hợp khi tập làm thơ lục bát.', true, 'Chọn đề tài gần gũi giúp em dễ bộc lộ cảm xúc.'],
+    ['m', 'Khi nói về tình cảm với quê hương, em nên:', ['Nêu suy nghĩ của mình kèm lí lẽ, dẫn chứng từ đời sống', 'Chỉ đọc thuộc một bài thơ', 'Kể chuyện cười', 'Nói thật nhanh cho xong'], 0, 'Trình bày suy nghĩ cần có lí lẽ và dẫn chứng.']
+  ]);
+  A('v5w', [
+    ['m', 'Phần mở bài của bài văn tả cảnh sinh hoạt cần:', ['Giới thiệu cảnh sinh hoạt, thời gian, địa điểm và ấn tượng chung', 'Tả chi tiết từng người', 'Nêu cảm xúc cuối cùng', 'Kể một câu chuyện cổ tích'], 0, 'Mở bài giới thiệu khái quát cảnh.'],
+    ['m', 'Câu nào dùng phép nhân hoá?', ['Hàng cây phượng vẫy tay chào các bạn nhỏ.', 'Sân trường rộng.', 'Các bạn chơi đá cầu.', 'Trống đánh tùng tùng.'], 0, '“Vẫy tay chào” là hoạt động của người được gán cho cây.'],
+    ['t', 'Bài tả cảnh sinh hoạt chỉ cần tả cây cối, nhà cửa, không cần tả con người.', false, 'Trọng tâm là hoạt động của con người trong cảnh.'],
+    ['m', 'Phần kết bài của bài tả cảnh sinh hoạt nên:', ['Nêu cảm xúc, suy nghĩ của em về cảnh', 'Giới thiệu thời gian, địa điểm', 'Tả thêm một cảnh khác', 'Liệt kê đồ vật'], 0, 'Kết bài nêu cảm xúc, suy nghĩ.']
+  ]);
+  A('v6w', [
+    ['m', 'Phần thân bài của bài thuật lại một sự kiện nên sắp xếp theo:', ['Trình tự thời gian: chuẩn bị, diễn biến chính, kết thúc', 'Ngẫu nhiên', 'Từ cuối lên đầu', 'Theo màu sắc'], 0, 'Thuật lại sự kiện theo trình tự thời gian.'],
+    ['t', 'Bài thuật lại sự kiện có thể dùng số liệu, hình ảnh để minh hoạ.', true, 'Số liệu, hình ảnh làm thông tin rõ ràng, tin cậy hơn.'],
+    ['m', 'Khi kể lại một truyền thuyết, em cần giữ:', ['Cốt truyện và các chi tiết kì ảo tiêu biểu', 'Chỉ tên nhân vật', 'Chỉ phần kết thúc', 'Lời bình luận của em là chính'], 0, 'Kể lại truyền thuyết phải đảm bảo cốt truyện và chi tiết tiêu biểu.'],
+    ['m', 'Giọng kể phù hợp khi kể lại truyền thuyết Thánh Gióng là:', ['Trang trọng, ngợi ca', 'Đùa cợt, chế giễu', 'Buồn bã, than vãn', 'Lạnh lùng, vô cảm'], 0, 'Truyền thuyết ca ngợi người anh hùng nên giọng kể trang trọng.'],
+    ['m', 'Bài thuật lại sự kiện thuộc kiểu văn bản nào?', ['Văn bản thông tin (thuyết minh)', 'Văn bản thơ', 'Truyện cổ tích', 'Văn bản nghị luận'], 0, 'Thuật lại sự kiện là bài văn thuyết minh, cung cấp thông tin.']
+  ]);
+  A('v7w', [
+    ['m', 'Mở bài của bài đóng vai nhân vật kể lại truyện cổ tích nên:', ['Nhân vật “tôi” tự giới thiệu và giới thiệu câu chuyện', 'Kể ngay phần kết', 'Nêu bài học', 'Tả cảnh thiên nhiên dài'], 0, 'Nhân vật tự giới thiệu mình và câu chuyện sẽ kể.'],
+    ['t', 'Khi đóng vai nhân vật, em có thể thêm suy nghĩ, cảm xúc của nhân vật mình đóng vai.', true, 'Đó là điểm làm bài kể đóng vai sinh động.'],
+    ['m', 'Khi đóng vai người em trong truyện Cây khế, nhân vật “tôi” là:', ['Người em', 'Người anh', 'Con chim thần', 'Người kể giấu mặt'], 0, 'Người đóng vai xưng “tôi” là nhân vật được chọn.'],
+    ['m', 'Phần kết bài của bài đóng vai kể chuyện nên:', ['Kể kết cục và suy nghĩ của nhân vật “tôi”', 'Giới thiệu lại tên truyện', 'Liệt kê các nhân vật', 'Bỏ trống'], 0, 'Kết bài nêu kết cục và suy nghĩ của nhân vật.']
+  ]);
+  A('v8d', [
+    ['m', 'Những lời diễn giải có lí để khẳng định ý kiến trong văn bản nghị luận gọi là:', ['Lí lẽ', 'Bằng chứng', 'Nhan đề', 'Sa-pô'], 0, 'Lí lẽ là lời diễn giải có lí.'],
+    ['t', 'Trong văn bản nghị luận, bằng chứng dùng để chứng minh cho lí lẽ.', true, 'Bằng chứng làm rõ, chứng minh cho lí lẽ.']
+  ]);
+  A('v8w', [
+    ['m', 'Kết bài của bài văn trình bày ý kiến nên:', ['Khẳng định lại ý kiến, có thể nêu đề xuất, lời khuyên', 'Đưa ra một vấn đề mới', 'Kể một câu chuyện cổ tích', 'Chép lại mở bài'], 0, 'Kết bài khẳng định lại ý kiến.'],
+    ['t', 'Khi nghe bạn trình bày, em nên tóm tắt được ý kiến chính của bạn.', true, 'Tóm tắt ý kiến người khác là một yêu cầu của phần nói và nghe.'],
+    ['m', 'Từ ngữ nào giúp nối các lí lẽ theo trình tự?', ['Thứ nhất, thứ hai, bên cạnh đó, ngoài ra', 'Ngày xửa ngày xưa', 'Ôi, chao ôi', 'Rì rào, róc rách'], 0, 'Các từ ngữ chuyển ý giúp sắp xếp lí lẽ.'],
+    ['m', '“Dùng điện thoại quá nhiều làm em ít vận động và hại mắt” là:', ['Lí lẽ', 'Mở bài', 'Bằng chứng cụ thể', 'Lời chào'], 0, 'Đây là lời giải thích có lí để làm rõ ý kiến.']
+  ]);
+  A('v9d', [
+    ['m', 'Đề mục trong văn bản thông tin có tác dụng:', ['Chia văn bản thành các phần, giúp người đọc dễ theo dõi', 'Làm văn bản dài hơn', 'Thay cho nhan đề', 'Kết thúc văn bản'], 0, 'Đề mục giúp nhận ra các phần, nội dung chính.'],
+    ['t', 'Một đoạn văn có thể gồm một hoặc nhiều câu cùng nói về một ý.', true, 'Đoạn văn xoay quanh một ý nhỏ.']
+  ]);
+  A('v9w', [
+    ['m', 'Người điều khiển cuộc họp gọi là:', ['Chủ toạ', 'Thư kí', 'Khách mời', 'Người dự họp'], 0, 'Chủ toạ điều khiển cuộc họp; thư kí ghi biên bản.'],
+    ['t', 'Biên bản cần có chữ kí của chủ toạ và thư kí.', true, 'Chữ kí xác nhận biên bản ghi đúng nội dung cuộc họp.'],
+    ['m', 'Khi thảo luận nhóm về giải pháp bảo vệ môi trường, em nên:', ['Nêu ý kiến, lắng nghe các bạn và cùng thống nhất giải pháp', 'Chỉ nói ý của mình', 'Im lặng suốt buổi', 'Chê ý kiến của bạn'], 0, 'Thảo luận cần lắng nghe và thống nhất giải pháp chung.']
+  ]);
+  A('v10w', [
+    ['m', 'Mở bài của bài trình bày ý kiến về hiện tượng gợi ra từ cuốn sách cần:', ['Giới thiệu cuốn sách, hiện tượng và nêu ý kiến của em', 'Kể hết nội dung cuốn sách', 'Chỉ nêu giá tiền', 'Liệt kê nhân vật'], 0, 'Mở bài giới thiệu sách, hiện tượng và ý kiến.'],
+    ['t', 'Khi giới thiệu sách, em nên nói điều mình thích nhất trong cuốn sách.', true, 'Điều em thích giúp lời giới thiệu hấp dẫn, chân thật.'],
+    ['m', 'Hiện tượng đời sống nào có thể được gợi ra từ một cuốn sách?', ['Tình bạn, lòng dũng cảm, bảo vệ môi trường', 'Giá xăng hôm nay', 'Số trang của sách', 'Màu mực in'], 0, 'Đó là những vấn đề đời sống sách thường gợi ra.'],
+    ['m', 'Kết bài của bài trình bày ý kiến về hiện tượng gợi ra từ sách nên:', ['Khẳng định ý kiến và rút ra bài học cho bản thân', 'Kể lại toàn bộ cuốn sách', 'Giới thiệu một cuốn sách khác', 'Bỏ trống'], 0, 'Kết bài khẳng định ý kiến, bài học.'],
+    ['t', 'Bằng chứng trong bài chỉ được lấy từ cuốn sách, không được lấy từ đời sống.', false, 'Có thể lấy bằng chứng cả từ sách và đời sống.']
+  ]);
+})(window.LOP6_PLUS);
+
 </script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
