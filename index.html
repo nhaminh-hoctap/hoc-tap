@@ -311,12 +311,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=236"></script>
-<script src="giongdoc.js?v=236"></script>
-<script src="bank.js?v=236"></script>
-<script src="thidua.js?v=236"></script>
-<script src="monhoc.js?v=236"></script>
-<script src="chat.js?v=236"></script>
+<script src="claude-shim.js?v=237"></script>
+<script src="giongdoc.js?v=237"></script>
+<script src="bank.js?v=237"></script>
+<script src="thidua.js?v=237"></script>
+<script src="monhoc.js?v=237"></script>
+<script src="chat.js?v=237"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1258,10 +1258,14 @@ async function gatherAll(db,withLog){
   var out={app:'goc-hoc-tap',ver:2,at:new Date().toISOString(),docs:{}},n=0;
   function put(path,data){out.docs[path]=data;n++}
   var cols=['sync','league','thu-cung'].concat(BANK.KIDS.map(function(k){return 'bankx/'+k.id+'/e'}));
-  if(withLog)cols=cols.concat(BANK.KIDS.map(function(k){return 'nhatky/'+k.id+'/e'}));
+  /* 16/12/2026 (Đợt 1): nút Sao lưu chỉ lấy nhật ký 2 ngày gần nhất (như sao lưu Drive bản 3), bớt ~12.000 lượt đọc mỗi lần bấm */
+  var LOGD=2,since=Date.now()-LOGD*864e5;if(withLog){cols=cols.concat(BANK.KIDS.map(function(k){return 'nhatky/'+k.id+'/e'}));out.logDays=LOGD}
   async function fresh(r){var x=await r.get();if(x&&x.metadata&&x.metadata.fromCache){try{x=await r.get({source:'server'})}catch(e){}}return x}   // sửa 0066: đọc ra bản cũ trong máy thì đọc lại thẳng từ mạng một lần
-  for(var i=0;i<cols.length;i++){try{var sn=await fresh(db.collection(cols[i]));if(sn.metadata&&sn.metadata.fromCache)out.cached=(out.cached||0)+1;sn.docs.forEach(function(d){put(cols[i]+'/'+d.id,d.data())})}catch(e){out.cached=(out.cached||0)+1}}   // sửa 0064: đếm phần chỉ đọc được bản cũ trong máy (mất mạng / mạng chập chờn)
+  for(var i=0;i<cols.length;i++){try{var cq=db.collection(cols[i]);if(/^nhatky\//.test(cols[i]))cq=cq.where('t','>=',since);var sn=await fresh(cq);if(sn.metadata&&sn.metadata.fromCache)out.cached=(out.cached||0)+1;sn.docs.forEach(function(d){put(cols[i]+'/'+d.id,d.data())})}catch(e){out.cached=(out.cached||0)+1}}   // sửa 0064: đếm phần chỉ đọc được bản cũ trong máy (mất mạng / mạng chập chờn)
+  /* 16/12/2026 (Đợt 1): lấy cả hai kho tiến độ theo bộ (đủ ITMC, Lịch sử, Vua tiếng Việt, Mầm non, các lớp và phần chia nhỏ ~0, ~1 của tài liệu lớn); đọc bộ không được thì lấy theo danh sách cũ */
+  var gotC={};for(var gi=0,GC=['data/users/gia-dinh','tien-do'];gi<GC.length;gi++){try{var gs=await fresh(db.collection(GC[gi]));if(gs.metadata&&gs.metadata.fromCache)throw 0;gs.docs.forEach(function(d){put(GC[gi]+'/'+d.id,d.data())});gotC[GC[gi]]=1}catch(e){}}
   var docs=['data/users/gia-dinh/sync','data/users/gia-dinh/progress','tien-do/hoc-sinh','data/users/gia-dinh/lop1','data/users/gia-dinh/lop3','data/users/gia-dinh/lop5','data/users/gia-dinh/lop7','data/users/gia-dinh/lop3-su','data/users/gia-dinh/tinhnhanh','tien-do/lop6-zin','data/users/gia-dinh/tinhnhanh-zin'].concat(BANK.KIDS.filter(function(k){return k.mn&&k.store}).map(function(k){return 'data/users/gia-dinh/'+k.store})).concat(BANK.KIDS.map(function(k){return 'nhatky/'+k.id}));
+  docs=docs.filter(function(p){return !gotC[p.slice(0,p.lastIndexOf('/'))]});
   for(var j=0;j<docs.length;j++){try{var s1=await fresh(db.doc(docs[j]));if(s1.metadata&&s1.metadata.fromCache)out.cached=(out.cached||0)+1;if(s1.exists)put(docs[j],s1.data())}catch(e){out.cached=(out.cached||0)+1}}
   if(!n)throw new Error('Không đọc được dữ liệu nào');
   out.count=n;return out}

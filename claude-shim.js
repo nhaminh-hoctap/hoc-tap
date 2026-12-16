@@ -38,7 +38,9 @@
           /* onSnapshot luôn kèm includeMetadataChanges để biết khi nào dữ liệu đã được máy chủ xác nhận (fromCache=false) */
           function snapOpts(r) { return function (a, b, c) { if (typeof a === 'function') return r.onSnapshot({ includeMetadataChanges: true }, a, b); return r.onSnapshot(a, b, c); }; }
           function wq(q) { return { get: function (o) { return q.get(o); }, onSnapshot: snapOpts(q), where: function () { return wq(q.where.apply(q, arguments)); }, orderBy: function () { return wq(q.orderBy.apply(q, arguments)); }, limit: function (n) { return wq(q.limit(n)); } }; }
-          function wd(r) { return { id: r.id, path: r.path, get: function (o) { return r.get(o); }, set: function (v, o) { return o ? r.set(v, o) : r.set(v); }, update: function (v) { return r.update(v); }, delete: function () { return r.delete(); }, onSnapshot: snapOpts(r), collection: function (c) { return wc(r.collection(c)); } }; }
+          /* 16/12/2026: ghi vào chỗ bảng thi đua đọc mà máy này không tự gộp được (thú cưng, nghỉ ngơi, khiên, bảng tuần) thì bỏ bản giữ 5 phút của thidua.js */
+          function td(r) { var q = String(r.path || '').slice(pre.length); if (/^(thu-cung\/|league\/|sync\/vocab_shield)/.test(q)) try { sessionStorage.removeItem('td_raw_v1'); } catch (e) { } }
+          function wd(r) { return { id: r.id, path: r.path, get: function (o) { return r.get(o); }, set: function (v, o) { td(r); return o ? r.set(v, o) : r.set(v); }, update: function (v) { td(r); return r.update(v); }, delete: function () { td(r); return r.delete(); }, onSnapshot: snapOpts(r), collection: function (c) { return wc(r.collection(c)); } }; }
           function wc(c) { var q = wq(c); q.id = c.id; q.doc = function (id) { return wd(id ? c.doc(id) : c.doc()); }; q.add = function (v) { return c.add(v); }; return q; }
           resolve({
             doc: function (p) { return wd(fs.doc(pre + p)); },

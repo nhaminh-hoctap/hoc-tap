@@ -84,23 +84,41 @@
       return x;
     } catch (e) { RD_BAD++; return null; }
   }
+  /* 16/12/2026 (Đợt 1 tối ưu lượt đọc): giữ kết quả đọc kho 5 phút qua các lần tải lại trang (về trang chủ),
+     để mỗi lần về không đọc lại ~85 tài liệu. Phần bé vừa học trên máy này vẫn hiện ngay nhờ mergeLocal;
+     ghi vào thú cưng, khiên, bảng tuần, nghỉ ngơi thì claude-shim.js xoá bản giữ này. Bản giữ không dùng để chốt tuần, báo tụt. */
+  var TDC = 'td_raw_v1', TDC_MS = 300000;
+  function rawGet(nj, uid) {
+    try { var c = JSON.parse(sessionStorage.getItem(TDC) || 'null'); if (!c || c.nj !== nj || c.uid !== uid || !(Date.now() - c.t < TDC_MS) || !Array.isArray(c.R)) return null; return c; } catch (e) { return null; }
+  }
+  function rawSave(R, nj, uid, lq) {
+    try { var C = R.slice(0, nj); if (lq >= 0) C[lq] = C[lq] ? C[lq].docs.map(function (d) { return d.data(); }) : null; sessionStorage.setItem(TDC, JSON.stringify({ t: Date.now(), nj: nj, uid: uid, R: C })); } catch (e) { try { sessionStorage.removeItem(TDC); } catch (e2) { } }
+  }
   async function load(force) {
     if (D && !force && Date.now() - AT < 20000) return D;
     if (LOADING) return LOADING;
+    var first = !D && !force;
     LOADING = (async function () {
-      await BANK.ready; var db = BANK.db; var bad0 = RD_BAD;
+      await BANK.ready; var db = BANK.db; var bad0 = RD_BAD, cached = false, lq = -1, uid = 'gia-dinh';
       var per = ['sync/vocab_daily_v1.', 'sync/vocab_practice_log_v1.', 'sync/vocab_shield_v1.', 'thu-cung/'], jobs = [];
-      if (db) {
+      /* uid: cả nhà dùng chung một tài khoản trên trang thật */
+      if (db) try { var us = window.claude && claude.use && await claude.use('user'); var u2 = us && await us.id(); if (u2) uid = u2; } catch (e) { }
+      var nj = db ? KIDS.length * 4 + 3 + Object.keys(L2F).filter(function (a) { return a !== 'lop2'; }).length + L6S.length + (BANK.REST ? 1 : 0) : 0;
+      var CR = db && first ? rawGet(nj, uid) : null;
+      if (CR) {   /* dùng bản giữ: không đọc kho */
+        cached = true; lq = KIDS.length * 4 + 2;
+        jobs = CR.R.map(function (x, i) { return i === lq ? (x ? { metadata: { fromCache: false }, docs: x.map(function (v) { return { data: function () { return v; } }; }) } : null) : x; });
+      } else if (db) {
         KIDS.forEach(function (k) { per.forEach(function (p) { jobs.push(readDoc(db, p + k)); }); });
-        var uid = 'gia-dinh';   // cả nhà dùng chung một tài khoản trên trang thật
-        try { var us = window.claude && claude.use && await claude.use('user'); var u2 = us && await us.id(); if (u2) uid = u2; } catch (e) { }
+        lq = jobs.length + 2;
         jobs.push(readDoc(db, 'data/users/' + uid + '/sync'), readDoc(db, 'tien-do/hoc-sinh'), db.collection('league').get().catch(function () { return null; }));
         Object.keys(L2F).forEach(function (a) { if (a !== 'lop2') jobs.push(readDoc(db, 'data/users/' + uid + '/' + L2F[a][0])); });
         L6S.forEach(function (a) { jobs.push(readDoc(db, 'tien-do/' + a)); });
       }
-      var ngIx = -1; if (db && BANK.REST) { ngIx = jobs.length; jobs.push(readDoc(db, BANK.REST.doc)); }   /* 😴 trạng thái nghỉ ngơi (12/12/2026) */
+      var ngIx = -1; if (db && BANK.REST) { ngIx = nj - 1; if (!cached) jobs.push(readDoc(db, BANK.REST.doc)); }   /* 😴 trạng thái nghỉ ngơi (12/12/2026) */
       jobs.push(WORDS || fetch('words.json').then(function (r) { return r.json(); }).catch(function () { return null; }));
       var R = await Promise.all(jobs), W = R[R.length - 1];
+      if (db && !cached && RD_BAD === bad0 && R.length === nj + 1) rawSave(R, nj, uid, lq);
       if (W) WORDS = W;
       var lg = {}, n = { vd: {}, per: {}, pat: {}, pl: {}, sh: {}, tc: {}, l2: null, l6: null, l6x: {}, lx: {}, lg: lg };
       KIDS.forEach(function (k, i) { var o = i * 4; n.vd[k] = (db && R[o] && R[o].days) || {}; n.per[k] = (db && R[o] && R[o].per) || 0; n.pat[k] = (db && R[o] && +R[o].perAt) || 0; n.pl[k] = (db && R[o + 1]) || []; n.sh[k] = (db && R[o + 2]) || {}; n.tc[k] = (db && R[o + 3]) || null; });
@@ -114,12 +132,13 @@
       KIDS.forEach(function (k) { n.sj[k] = subjDays(k, n); var s6 = appOf(k) === 'lop6' ? l6Of(k, n) : null; n.goal[k] = s6 ? ((s6.cfg && +s6.cfg.goal) || 20) : 20; });
       n.ng = ngIx >= 0 ? (R[ngIx] || {}) : ((BANK.restInfo && BANK.restInfo().ng) || {});
       n.partial = RD_BAD > bad0;   // có tài liệu đọc lỗi / chỉ có bản cũ: số liệu có thể thiếu → không dùng để báo tụt
-      D = n; AT = Date.now(); LOADING = null;
+      n.cached = cached;
+      D = n; AT = cached ? CR.t : Date.now(); LOADING = null;
       if (db) try { tcKeep(n); } catch (e) { }
       if (!n.partial) try { restCalc(); } catch (e) { console.error(e); }
       if (n.partial && db && RETRY_N < 3) { RETRY_N++; setTimeout(function () { load(true).catch(function () { }); }, 4000 * RETRY_N); } else if (!n.partial) RETRY_N = 0;   // sửa 0064: tải thiếu thì tự tải lại (số sao, xu hiện đúng như máy khác)
-      try { await finalize(); } catch (e) { console.error(e); }
-      if (db) setTimeout(function () { snapLog().catch(function (e) { console.error(e); }); }, 1500);
+      if (!cached) try { await finalize(); } catch (e) { console.error(e); }
+      if (db && !cached) setTimeout(function () { snapLog().catch(function (e) { console.error(e); }); }, 1500);
       subs.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
       return D;
     })();
