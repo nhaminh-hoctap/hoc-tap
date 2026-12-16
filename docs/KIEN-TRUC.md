@@ -1,6 +1,6 @@
 # Kiến trúc Góc học tập
 
-Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cuối: 19/11/2026, mã ở phiên bản v19 (sau patch 0019).
+Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cuối: 16/12/2026 (bản 0245, sau đợt tối ưu lượt đọc 0237–0244). Một số mục bên dưới còn mô tả từ thời bản v19; mục nào có ghi ngày là đã kiểm lại.
 
 ## Tóm tắt
 
@@ -16,13 +16,15 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 |---|---|
 | `index.html` | Trang chính (khung chung): chọn bé, trang của bé, Góc bố mẹ, Cách chơi, báo cáo tuần, sao lưu; tải và "gắn" từng ứng dụng con vào cùng trang; thanh trên cùng chung `#pbar`. |
 | `claude-shim.js` | Cầu nối Firebase: đọc mã gia đình từ link, đăng nhập ẩn danh, bọc Firestore để mọi đường dẫn tự thêm tiền tố `families/<mã>/`. `user.id()` luôn trả `gia-dinh`. |
-| `giongdoc.js` | `window.GIONG`: giọng đọc chung cho mọi máy (bản 0120). `GIONG.say(chữ | [[chữ,'vi'|'en'],…], {lang, rate, voice:{en}, onend})`, `GIONG.stop()`. Chọn giọng có sẵn đúng ngôn ngữ (giọng tốt trước), không có thì hiện lời nhắc cách cài giọng theo loại máy (đọc qua mạng đã tắt ở bản 0122 vì Chrome chặn). **Từ bản 0165: giọng tải về máy** — bộ giọng Piper trong `giong/` (vi.onnx, enf.onnx cô Lessac, enm.onnx thầy Ryan + onnxruntime-web + piper_phonemize, ~90 MB), tải ngầm sau 3 giây, cất IndexedDB `giong-ai`; có thì ưu tiên (`GIONG.ai.status()`, `GIONG.setEn('enf'|'enm'|'may')`, `say(..., {ai:false})` để dùng giọng máy). sw.js bỏ qua tệp lớn trong `giong/`. Bản thử đặt `window.GIONG_GOI` (tệp .txt base64) trong htc-shim.js. Mọi môn gọi nó khi có; mở riêng lẻ (không qua trang chính) thì dùng mã đọc cũ của từng tệp. |
-| `bank.js` | `window.BANK`: kho Sao thưởng chung, quy tắc sao Toán / Tiếng Việt / Ngữ văn (`RULES`), khung tên & danh hiệu (`nameplate`), cửa sổ chúc mừng nhận sao. |
+| `giongdoc.js` | `window.GIONG`: giọng đọc chung cho mọi máy (bản 0120). `GIONG.say(chữ | [[chữ,'vi'|'en'],…], {lang, rate, voice:{en}, onend})`, `GIONG.stop()`. Chọn giọng có sẵn đúng ngôn ngữ (giọng tốt trước), không có thì hiện lời nhắc cách cài giọng theo loại máy (đọc qua mạng đã tắt ở bản 0122 vì Chrome chặn). **Từ bản 0165: giọng tải về máy** — bộ giọng Piper trong `giong/` (vi.onnx, enf.onnx cô Lessac, enm.onnx thầy Ryan + onnxruntime-web + piper_phonemize, ~90 MB), tải ngầm sau 3 giây, cất IndexedDB `giong-ai`; có thì ưu tiên (`GIONG.ai.status()`, `GIONG.setEn('enf'|'enm'|'may')`, `say(..., {ai:false})` để dùng giọng máy). sw.js bỏ qua tệp lớn trong `giong/`. Bản thử đặt `window.GIONG_GOI` (tệp .txt base64) trong htc-shim.js. Mọi môn gọi nó khi có; mở riêng lẻ (không qua trang chính) thì dùng mã đọc cũ của từng tệp. **Từ bản 0242 (16/12/2026):** bộ giọng tải về dựng và đọc câu trong Web Worker `giong/doc-nen.js` (nhận `cfg` / `sess` / `say`, đọc tệp giọng từ IndexedDB `giong-ai`, trả âm thanh), trang không khựng; máy không có Worker hay Worker lỗi thì tự quay về đọc ngay trên trang như cũ. Một bộ tách âm piper dùng lại cho mọi câu. |
+| `bank.js` | `window.BANK`: kho Sao thưởng chung, quy tắc sao Toán / Tiếng Việt / Ngữ văn (`RULES`), khung tên & danh hiệu (`nameplate`), cửa sổ chúc mừng nhận sao, nhật ký toàn diện (`BANK.log`). Danh sách các bé `KIDS`. **Danh mục chỗ lưu tiến độ (bản 0243):** `BANK.PROG = {lop1, lop2, lop3, 'lop3-su', lop5, lop7: [tài liệu dưới data/users/gia-dinh/, khoá máy]}` và `BANK.PROG6` (các `store` lớp 6); `thidua.js`, Theo dõi học tập và Sao lưu đọc từ đây, thêm lớp hay bé dùng chung thì sửa một chỗ này. |
 | `thidua.js` | `window.THIDUA`: đấu trường tuần, điểm ngày/tuần, linh vật lớn lên, khiên giữ chuỗi, rương báu, nhiệm vụ hôm nay, cảnh báo bố mẹ, Cách chơi, báo cáo tuần. |
 | `monhoc.js` | `window.MONHOC`: huy chương Toán (20) và Tiếng Việt / Ngữ văn (20) cho cả 6 bạn: chặng theo mục lục SGK, điều kiện, đếm từ dữ liệu `THIDUA` (`MONHOC.defs`, `MONHOC.ready`). Từ vựng nối vào `badgeDefs`. |
 | `tuvung.html` | Ứng dụng Học từ vựng tiếng Anh (cả 2 bé). Cũng là nơi chạy **Sao thưởng**, **Huy hiệu** và các mục bố mẹ: chấm sao, báo cáo, cài đặt từ vựng. |
 | `words.json` | Danh sách 3.000 từ của mỗi bé, đúng thứ tự học. |
 | `lop2.html` | "Vở Vui Lớp 2": Toán 2 và Tiếng Việt 2 (SGK Kết nối tri thức), bài giảng, luyện tập, kiểm tra, cộng trừ nhanh, bảng cửu chương. |
+| `lop1.html`, `lop3.html`, `lop5.html`, `lop7.html` | Cùng khung với Lớp 2 cho Hưng (lớp 1), Mun và Su (lớp 3), Pi (lớp 5), Khôi (lớp 7); mỗi tệp có bài học, luật thưởng, kì thi riêng của lớp. |
+| `lop-chung.js` | **Phần chung của các môn lớp 1, 2, 3, 5, 7 (bản 0244):** 111 hàm trước đây chép y hệt trong cả năm trang lớp (lưu và đồng bộ tiến độ `lsGet`, `flush`, `syncNow`…, đọc to, làm bài, kiểm tra, tính nhanh, cửa sổ). Nạp bằng `<script src="lop-chung.js?v=N">` trước các khối mã của trang lớp. Hàm ở đây dùng biến riêng của từng lớp (`LS`, `KID2`, `st`, `REG`, `PERIODS`…) nên chỉ gọi được sau khi trang lớp chạy. Sửa hàm ở đây là sửa cho cả năm lớp; hàm cần khác nhau giữa các lớp thì chép về tệp lớp và xoá khỏi đây (tên hàm không được trùng ở hai nơi). |
 | `itmc.html` | "🏅 Luyện thi Toán ITMC" (app `itmc`, từ 0080 Anh Phong; từ 0134 cả Mun lớp 3, Thanh Nghị lớp 6: trình tải đầu tệp đọc `PORTAL.kid` hoặc `#lop=3|6`, nạp `itmc-l3.js` / `itmc-l6.js` (đặt `window.ITMC_LV`: đề, chủ đề, bộ sinh câu `t3_`/`t6_` qua `window.ITMC_GEN`) rồi gọi `ITMC_BOOT`; bé không có ngày thi và Anh Phong sau 20/12 dùng lộ trình vòng `ROLL` (buổi tự sinh, `S.rc`, `S.rdd`)): luyện đề thi Toán quốc tế ITMC lớp 2 vòng Quốc gia (20/12/2026): 6 đề / phiếu bố mẹ tìm (190 câu), 7 chủ đề × đề sinh tự động, thi thử 90 phút chấm điểm như ITMC, lộ trình 14 ngày, sổ câu sai, từ vựng tiếng Anh của đề. Một tệp duy nhất (mã đề, bộ sinh câu, nội dung gộp sẵn); hình đề trong `img/itmc/`. Thưởng ⭐ và 🪙 riêng (`src: 'itmc'`, xem `SUA-NOI-DUNG.md`). Giọng đọc (từ 0081): khối "Giọng đọc" (`speak`, `spk()` dựng nút 🔊, `qParts`/`solParts`/`fbParts`, `SAYNEXT` đọc tự động sau khi vẽ màn), cài đặt `S.say`, `S.sayEn`; khối "ÂM THANH TRÊN iPAD" ở đầu tệp chép từ `lop2.html`. |
 | `lop6.html` | "Vở ôn luyện lớp 6": Toán 6 và Ngữ văn 6 (SGK Kết nối tri thức), bài giảng, Hỏi thầy, luyện tập, sổ lỗi sai, ôn đến hạn, luyện viết, kiểm tra. |
 | `nuoithu.html` | "🐾 Nuôi thú" (app `thu`): chọn trứng, mua thức ăn bằng xu hoặc sao, cho ăn thì thú lớn, đặt tên, lễ nở trứng / lên cấp, 5 trò chơi (chưa xong tiếng Anh hôm nay thì cả Nuôi thú khoá; học xong tiếng Anh mới chơi, 3 lượt/ngày, chỉ tính khi chơi hết ván), 🏰 Thủ thành 20 cửa (ảnh `img/td/`) và ✈️ Phi đội thú (ảnh `img/pd/`), mỗi trò 2 lượt/ngày, phông nền, thăm thú của anh/em, âm thanh. Không cộng sao hay điểm. Mua bằng sao = `BANK.add` dòng sao âm (`k: petfood`). |
@@ -43,7 +45,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
    - `#pWho` chọn bé · `#pKid` trang của bé (linh vật, 3 ô: sao / chuỗi ngày / điểm tuần, nhiệm vụ hôm nay, ô vào học, đấu trường)
    - `#pPin` nhập mã bố mẹ · `#pPar` Góc bố mẹ (bảng Hôm nay `renderToday()`, 4 nút to, Tuần này) · `#pParMg` ⚙️ Quản lý và cài đặt (đấu thú, Sân chơi, mật khẩu, cài đặt từng môn, sao lưu; từ bản 0095) · `#pHow` Cách chơi
 4. Bấm vào một ô học → `go(app)` → `mount(app, kid, mode)`:
-   - tải tệp ứng dụng bằng `fetch(…, {cache:'no-cache'})`, tách bằng `DOMParser`, chép `<style>` vào `<head>`, thay toàn bộ `<body>`, chạy lại từng `<script>`;
+   - tải tệp ứng dụng bằng `fetch(…, {cache:'no-cache'})`, tách bằng `DOMParser`, chép `<style>` vào `<head>`, thay toàn bộ `<body>`, chạy lại từng `<script>` theo thứ tự; gặp tệp ngoài (`<script src>`, như `lop-chung.js`) thì chờ tải xong mới chạy khối sau (bản 0244);
    - tạm "giả" sự kiện `DOMContentLoaded`/`load` để mã khởi động của ứng dụng chạy ngay;
    - chèn thanh chung `#pbar` lên đầu trang.
 5. `window.PORTAL = {kid, app, mode, parent, home(), homeBtnHtml()}` cho ứng dụng con biết đang mở cho bé nào, ở chế độ nào. Về trang chính = `PORTAL.home()`: ghi `portal_nav_v1` rồi tải lại trang (sạch bộ nhớ).
@@ -75,14 +77,16 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 
 ## Số phiên bản
 
-Năm tệp `claude-shim.js`, `giongdoc.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp kèm `?v=N`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`) để iPad bỏ bản cũ và tải bản mới. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
+Năm tệp `claude-shim.js`, `giongdoc.js`, `bank.js`, `thidua.js`, `monhoc.js` được nạp kèm `?v=N`; `lop-chung.js?v=N` trong năm trang lớp; `giong/doc-nen.js` mang theo số `?v=` của `giongdoc.js`; `sw.js` có `V = 'hoc-tap-vN'` và danh sách `CORE` cùng số đó. **Mỗi bản sửa nâng N lên 1** (lệnh `python3 -I tools/hoctap.py nangban`, nâng cả số trong các trang lớp) để iPad bỏ bản cũ và tải bản mới; `kiemtra` báo lỗi nếu số không khớp. Các tệp `.html` luôn tải `no-cache` nên không cần số phiên bản.
 
 ## Bản đồ dữ liệu Firestore (dưới `families/<mã>/`)
 
 | Đường dẫn | Ai ghi | Nội dung |
 |---|---|---|
 | `sync/<khóa>` hoặc `sync/<khóa>.<bé>` | Từ vựng | Mỗi khóa `localStorage` trong `SYNC_KEYS` là một tài liệu `{v: "<json>", t, d}`. Dữ liệu theo bé tách `.anhphong` / `.thanhnghi`. Quá 60.000 ký tự thì chia mảnh: tài liệu chính `{c: số mảnh}` và các mảnh `sync/<id>~0`, `~1`… `{p: "…"}`. |
-| `bankx/<bé>/e/<id>` | `bank.js` | Mỗi lần nhận sao Toán / Tiếng Việt / Ngữ văn / cúp tuần là **một tài liệu riêng** `{id, t, v, r, src, k, key, day, void?}` để nhiều máy ghi cùng lúc không đè nhau. Huỷ một dòng = đặt `void: true`. |
+| `bankx/<bé>/e/<id>` | `bank.js` | Mỗi lần nhận sao Toán / Tiếng Việt / Ngữ văn / cúp tuần là **một tài liệu riêng** `{id, t, v, r, src, k, key, day, void?}` để nhiều máy ghi cùng lúc không đè nhau. Huỷ một dòng = đặt `void: true` (từ 0241 kèm một dòng đánh dấu huỷ mới để máy chỉ đọc dòng gần vẫn biết). Thưởng có `key` dùng mã cố định suy từ key (0240), hai máy không ghi trùng. |
+| `bankx/<bé>` | `bank.js` (bản 0241) | **Bản tóm tắt kho sao** `{v:1, upTo, n, a: chuỗi JSON các dòng, at, dev}`: các dòng trước mốc `upTo` chép gọn vào một tài liệu; máy mở trang đọc tài liệu này (1 lượt) rồi chỉ đọc các dòng có `t >= upTo`. Không xoá dòng nào. Khoảng 10 ngày một máy dựng lại (mốc = dòng mới nhất − 7 ngày). |
+| `nhatky/<bé>/e/<id>` | `bank.js` (`BANK.log`) | Nhật ký toàn diện: mỗi việc một dòng `{t, ma, ty, …}` (nhận/tiêu sao, xu, tụt chuỗi…). Đọc ở Góc bố mẹ → Nhật ký (400 dòng mới nhất của một bé, chỉ khi mở), ô cảnh báo (chỉ dòng `ty` ∈ tut, chan, lui, 10 phút một lần, bản 0237), Sao lưu (2 ngày gần nhất, bản 0239), sao lưu Drive (từ đầu hôm qua). Tài liệu đầu `nhatky/<bé>` là mốc nhật ký của `thidua.js`. |
 | `league/<thứ Hai yyyy-mm-dd>` | `thidua.js` | Kết quả tuần `{wk, s:{bé: điểm}, win, good, sh, at}`; tự chốt khi mở trang vào tuần sau. |
 | `data/users/gia-dinh/sync` | Lớp 2 | Tiến độ Lớp 2 (các lượt luyện, bài kiểm tra, luyện nhanh, cài đặt), lưu dạng `{json: "<chuỗi JSON>", t}` vì Firestore không nhận mảng lồng mảng. `…/progress` là bản cũ. |
 | `data/users/gia-dinh/lop3-su` | `lop3.html` (khi bé là Su) | Tiến độ Toán · Tiếng Việt lớp 3 **riêng của Su** (từ 0137), cùng dạng `data/users/gia-dinh/lop3` của Mun. Bé dùng chung một ứng dụng với bạn khác thì có `store` trong `bank.js` KIDS: `lop3.html` đọc `BANK.kid(bé).store` để chọn tài liệu và khoá máy (`vovui-lop3-su-sync-v4`); `thidua.js` (`L2F`, `lxOf`), `monhoc.js` (`lxOf`), `index.html` (Theo dõi, sao lưu) đọc theo `store`. |
@@ -114,9 +118,18 @@ Firestore bật bộ nhớ đệm trên máy (`enablePersistence`): khi mất m�
 - `bank.js`: dòng sao (`bkSent`) và dòng nhật ký (`nkSent`) đang gửi dở thì không gửi lại (trước đây mất mạng lâu làm hàng chờ phình to).
 - Sao lưu và bản chụp tự động: có phần chỉ đọc được bản cũ → không tạo bản thiếu, báo bố mẹ thử lại.
 
+## Đọc Firestore tiết kiệm (gói miễn phí 50.000 lượt đọc/ngày, đặt lại khoảng 15 giờ giờ Việt Nam)
+
+Ngày 15–16/12/2026 trang vượt gói (404.000 lượt một ngày). Các bản 0237–0244 sửa; khi thêm tính năng, giữ các điều sau:
+
+- **Bảng thi đua** (`thidua.js` `load()`, ~50 tài liệu): chỉ đọc lại khi đổi màn hoặc sau 5 phút, giữ 5 phút qua các lần tải lại trang (`sessionStorage` `td_raw_v1`). Màn khác cần tiến độ thì dùng lại `THIDUA.data()` (vd, pl, sh, tc, l2, l6, lx, l6x; `partial`, `cached`) thay vì đọc lại; Theo dõi học tập làm vậy từ 0243 (0 lượt thay vì ~38).
+- Không đọc cả bộ `nhatky` hay `bankx/*/e` khi vẽ màn; cần lọc thì dùng `where` và giữ kết quả vài phút. Không đặt lệnh đọc trong vòng lặp hay hàm chạy theo giờ.
+- Bảng vàng Vua tiếng Việt: 5 phút một lần. `nl-cau.json` chỉ tải cho người lớn. `sw.js` hỏi lại máy chủ kiểu `no-cache` (tệp không đổi chỉ nhận trả lời 304).
+- Xem số lượt đọc: Firebase console → Firestore → Usage.
+
 ## Sao lưu
 
-Góc bố mẹ → ⚙️ Quản lý và cài đặt → **Sao lưu**: gom mọi tài liệu `sync`, `league`, `bankx/*/e`, tiến độ Lớp 2, Lớp 6 thành tệp `sao-luu-hoc-tap-YYYY-MM-DD.json` (`{app:'goc-hoc-tap', ver:1, at, docs:{đường dẫn: dữ liệu}}`). Chưa có nút khôi phục toàn bộ; nếu cần, viết công cụ đọc tệp này rồi ghi lại từng `docs[đường dẫn]`.
+Góc bố mẹ → ⚙️ Quản lý và cài đặt → **Sao lưu** (từ bản 0239: nhật ký chỉ lấy 2 ngày gần nhất, lấy trọn hai kho tiến độ và các tài liệu trong `BANK.PROG`; ~14.000 lượt đọc một lần bấm): gom mọi tài liệu `sync`, `league`, `bankx/*/e`, tiến độ các lớp thành tệp `sao-luu-hoc-tap-YYYY-MM-DD.json` (`{app:'goc-hoc-tap', ver:1, at, docs:{đường dẫn: dữ liệu}}`). Chưa có nút khôi phục toàn bộ; nếu cần, viết công cụ đọc tệp này rồi ghi lại từng `docs[đường dẫn]`.
 
 ## An toàn
 

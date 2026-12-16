@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 16/12/2026 | 0245 | Đợt 3 tối ưu: cập nhật tài liệu kỹ thuật. `KIEN-TRUC.md`: tệp `lop-chung.js`, các trang lớp 1/3/5/7, danh mục `BANK.PROG`, giọng đọc chạy nền `giong/doc-nen.js`, cách trình mở môn chạy tệp ngoài, số phiên bản, bản tóm tắt `bankx/<bé>`, `nhatky/<bé>/e`, mục mới "Đọc Firestore tiết kiệm", Sao lưu từ 0239. `QUY-TRINH-SUA.md`: cách chia bản sửa lớn. Không đổi mã chạy. |
 | 16/12/2026 | 0244 | Đợt 3 tối ưu: gom phần chung các môn lớp 1, 2, 3, 5, 7. 111 hàm chép y hệt trong cả năm trang lớp chuyển sang một tệp `lop-chung.js?v=N` (mỗi trang lớp nhẹ đi ~52 KB, sửa một chỗ là đúng cả năm lớp); hàm khác nhau giữa các lớp (luật sao, xu, kì thi, bài học) vẫn ở trang lớp. `index.html` mount chạy tệp ngoài xong mới chạy khối mã sau; `hoctap.py nangban` nâng cả số `lop-chung.js?v=`. Đã thử bằng trình duyệt giả lập: mỗi lớp bấm ngẫu nhiên 400–600 lần, màn hiện ra giống hệt bản cũ, không lỗi. |
 | 16/12/2026 | 0243 | Đợt 3 tối ưu: một danh mục chỗ lưu tiến độ (`BANK.PROG`, `BANK.PROG6` trong bank.js) dùng chung cho bảng thi đua, Theo dõi học tập và Sao lưu; Theo dõi học tập trong Góc bố mẹ dùng lại số liệu bảng thi đua đã đọc, bớt ~26 lượt đọc mỗi lần vẽ. |
 | 16/12/2026 | 0242 | Đợt 3 tối ưu: giọng đọc tải về dựng và đọc câu trong Web Worker (`giong/doc-nen.js`), iPad hết khựng ~8 giây sau khi mở môn; dùng lại một bộ tách âm thay vì dựng lại và chép 18 MB mỗi câu. Worker lỗi thì tự quay về cách cũ. |

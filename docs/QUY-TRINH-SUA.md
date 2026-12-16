@@ -30,6 +30,8 @@ python3 -I tools/hoctap.py taopatch ten-ngan-khong-dau
 #    bản sửa lớn (> 300 KB): chia theo tệp
 python3 -I tools/hoctap.py taopatch ten --so 0021a --tep index.html sw.js
 python3 -I tools/hoctap.py taopatch ten --so 0021b --tep lop6.html
+#    chia sao cho từng phần áp riêng vẫn chạy được: tệp mới (như lop-chung.js) và index.html, sw.js đi phần đầu,
+#    các tệp dùng tệp mới đi phần sau; đẩy từng phần, chờ phần trước áp xong mới đẩy phần sau (bản 0244a, b, c)
 ```
 
 7. **Đẩy lên GitHub** bằng git (phiên Claude trên mây, kho gắn quyền ghi): commit **chỉ tệp patch** trên nhánh tạm tách từ `origin/main`, lời nhắn `patch NNNN: <mô tả ngắn tiếng Việt>`, rồi `git push origin <nhánh>:main`. Xem `git status` trước để không gói nhầm thư mục lạ. Nhiều phần thì đẩy theo thứ tự tên.
