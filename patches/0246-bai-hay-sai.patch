@@ -1,0 +1,130 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index b2b7b5b..96dd7cf 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 16/12/2026 | 0246 | Đợt 3 (anh chọn làm): Góc bố mẹ → 📋 Theo dõi học tập thêm mục **📉 Bài hay sai · 14 ngày**: các bài lớp 1, 2, 3, 5, 6, 7 đúng dưới 80% (từ 10 câu trở lên), thấp nhất lên đầu, tối đa 10 bài, ghi số câu đúng, số lượt và bạn nào làm. Tính từ chính số liệu tiến độ Theo dõi học tập đã có, không đọc thêm và không ghi thêm tài liệu nào. (Phần "đọc bản tóm tắt thay cả nhật ký" của việc này đã xong qua các bản 0237–0239.) |
+ | 16/12/2026 | 0245 | Đợt 3 tối ưu: cập nhật tài liệu kỹ thuật. `KIEN-TRUC.md`: tệp `lop-chung.js`, các trang lớp 1/3/5/7, danh mục `BANK.PROG`, giọng đọc chạy nền `giong/doc-nen.js`, cách trình mở môn chạy tệp ngoài, số phiên bản, bản tóm tắt `bankx/<bé>`, `nhatky/<bé>/e`, mục mới "Đọc Firestore tiết kiệm", Sao lưu từ 0239. `QUY-TRINH-SUA.md`: cách chia bản sửa lớn. Không đổi mã chạy. |
+ | 16/12/2026 | 0244 | Đợt 3 tối ưu: gom phần chung các môn lớp 1, 2, 3, 5, 7. 111 hàm chép y hệt trong cả năm trang lớp chuyển sang một tệp `lop-chung.js?v=N` (mỗi trang lớp nhẹ đi ~52 KB, sửa một chỗ là đúng cả năm lớp); hàm khác nhau giữa các lớp (luật sao, xu, kì thi, bài học) vẫn ở trang lớp. `index.html` mount chạy tệp ngoài xong mới chạy khối mã sau; `hoctap.py nangban` nâng cả số `lop-chung.js?v=`. Đã thử bằng trình duyệt giả lập: mỗi lớp bấm ngẫu nhiên 400–600 lần, màn hiện ra giống hệt bản cũ, không lỗi. |
+diff --git a/index.html b/index.html
+index 034765b..cda1b01 100644
+--- a/index.html
++++ b/index.html
+@@ -128,4 +128,7 @@ h2{font-size:19px;margin:24px 2px 10px}
+ .tkr-t small{font-size:14px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tkr-ar{flex:none;font-size:24px;color:#94A3B8;transition:transform .15s}.tkr[open] .tkr-ar{transform:rotate(90deg)}
++.tkw-b{padding:0 12px 12px;display:grid;gap:6px}.tkw-r{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px}
++.tkw-p{flex:none;min-width:56px;text-align:center;font-weight:900;font-size:17px;color:#B45309;background:#FEF3C7;border-radius:10px;padding:6px 4px}.tkw-p.lo{color:#B91C1C;background:#FEE2E2}
++.tkw-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tkw-n b{font-size:16px;color:#1F2937}.tkw-n small{font-size:13.5px;color:#64748B}
+ .tkr-b{padding:0 12px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+ .tkr-k{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;border-left:5px solid var(--kc)}
+@@ -312,10 +315,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=243"></script>
+-<script src="giongdoc.js?v=243"></script>
+-<script src="bank.js?v=243"></script>
+-<script src="thidua.js?v=243"></script>
+-<script src="monhoc.js?v=243"></script>
+-<script src="chat.js?v=243"></script>
++<script src="claude-shim.js?v=244"></script>
++<script src="giongdoc.js?v=244"></script>
++<script src="bank.js?v=244"></script>
++<script src="thidua.js?v=244"></script>
++<script src="monhoc.js?v=244"></script>
++<script src="chat.js?v=244"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1089,4 +1092,12 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
+   var D3={};KS.forEach(function(kd,ix){var vd=R[ix][0],vl=R[ix][1],app=kd.app,sto=kd.store||app;
+     D3[kd.id]=days.map(function(d){var V=vocabLines(vd,vl,d.k),M=app==='lop6'?l6Lines(sto==='lop6'?L6:L6X[sto],d.k):app==='lop2'?l2Lines(L2,d.k,'lop2'):LX[sto]?l2Lines(LX[sto],d.k,app):[];return {d:d,V:V,M:M}})});
++  /* 📉 16/12/2026 (Đợt 3, anh chọn làm): bài hay sai 14 ngày gần đây, tính từ chính số liệu tiến độ ở trên (không đọc thêm tài liệu nào) */
++  var since=Date.now()-14*864e5,WK={};
++  function wAdd(key,name,c,n,kid){if(!(n>0))return;var o=WK[key]||(WK[key]={nm:name,c:0,n:0,x:0,k:{}});o.c+=c;o.n+=n;o.x++;o.k[kid]=1}
++  KS.forEach(function(kd){var app=kd.app,sto=kd.store||app,doc=app==='lop6'?(sto==='lop6'?L6:L6X[sto]):app==='lop2'?L2:LX[sto];if(!doc)return;
++    if(app==='lop6')Object.keys(doc.days||{}).forEach(function(dk){if(new Date(dk+'T23:59:59').getTime()<since)return;var dd=doc.days[dk]||{};
++      Object.keys(dd).forEach(function(dv){var l=dd[dv]&&dd[dv].l||{};Object.keys(l).forEach(function(lid){var a=l[lid]||[];wAdd(sto+':'+lid,l6Name(lid),+a[1]||0,+a[0]||0,kd.id)})})});
++    else (doc.rounds||[]).forEach(function(r){if(Array.isArray(r)&&+r[0]>=since)wAdd(sto+':'+r[2],lxName(app,r[2]),+r[3]||0,+r[4]||0,kd.id)})});
++  RECENT.wk=Object.keys(WK).map(function(id){return WK[id]}).filter(function(o){return o.n>=10&&o.c<o.n*0.8}).sort(function(a,b){return a.c/a.n-b.c/b.n||b.n-a.n});
+   RECENT.d=D3;RECENT.html='';if(PARENT)renderToday()}
+ 
+@@ -1440,4 +1451,8 @@ function renderToday(){var box=$('pParToday');if(!box)return;renderFlBox();var T
+     RS.map(function(id){var k=kidById(id);return '<div class="tkr-k" style="--kc:'+(k.color||'#64748B')+';--ks:'+(k.soft||'#F1F5F9')+'"><span class="tkr-av">'+esc(k.av)+'</span><span class="tkr-n"><b>'+esc(k.name)+'</b><small>'+esc(k.grade)+' · '+restWhy(id)+'</small></span><button data-k="'+id+'" data-rs="hoc">▶ Cho quay lại</button></div>'}).join('')+
+     '<div class="tkr-note">Các bạn này tạm ẩn khỏi màn chính, Đấu trường và nhóm chat. Bạn nào '+BANK.REST.days+' ngày liền không học sẽ tự vào đây (trừ Anh Phong, Thanh Nghị). Xu, thú, bài đã học vẫn giữ nguyên.</div></div></details>';
++  /* 📉 Bài hay sai · 14 ngày (16/12/2026): bài đúng dưới 80%, từ 10 câu trở lên, thấp nhất lên đầu */
++  var WL=(RECENT.wk||[]).filter(function(o){return KS.some(function(k){return o.k[k.id]})}).slice(0,10);
++  if(D3)html+='<details class="tkr tkw" data-k="_wk"'+(open._wk?' open':'')+'><summary><span class="tkr-ic">📉</span><span class="tkr-t"><b>Bài hay sai · 14 ngày'+(WL.length?' · '+WL.length+' bài':'')+'</b><small>'+(WL.length?'Bài đúng dưới 80%, từ 10 câu trở lên':'Chưa có bài nào đúng dưới 80%')+'</small></span><span class="tkr-ar">›</span></summary><div class="tkw-b">'+
++    (WL.map(function(o){var p=Math.round(o.c*100/o.n);return '<div class="tkw-r"><span class="tkw-p'+(p<60?' lo':'')+'">'+p+'%</span><span class="tkw-n"><b>'+o.nm+'</b><small>đúng '+o.c+'/'+o.n+' câu'+(o.x>1?' · '+o.x+' lượt':'')+' · '+Object.keys(o.k).map(function(id){var k=kidById(id);return esc(k?k.name:id)}).join(', ')+'</small></span></div>'}).join('')||'<div class="tk-no">14 ngày qua các bạn làm bài nào cũng đúng từ 80% trở lên.</div>')+'</div></details>';
+   box.innerHTML='<h2 class="tk-h">📋 Theo dõi học tập <small>bấm vào tên để mở chi tiết</small></h2>'+html;
+   box.querySelectorAll('button[data-rs]').forEach(function(b){b.onclick=function(e){e.stopPropagation();if(window.THIDUA&&THIDUA.restSet){THIDUA.restSet(b.dataset.k,b.dataset.rs,'bm');renderToday();try{renderLeagueFold()}catch(x){}}}});
+diff --git a/lop1.html b/lop1.html
+index 0f4d97c..985ab61 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=243"></script>
++<script src="lop-chung.js?v=244"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index ce56c26..cdbc7a3 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -652,5 +652,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=243"></script>
++<script src="lop-chung.js?v=244"></script>
+ <script>
+ /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
+diff --git a/lop3.html b/lop3.html
+index 01e1633..90eb7c4 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,5 +661,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=243"></script>
++<script src="lop-chung.js?v=244"></script>
+ <script>
+ /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
+diff --git a/lop5.html b/lop5.html
+index fb2b2a3..c7e2a11 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=243"></script>
++<script src="lop-chung.js?v=244"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop7.html b/lop7.html
+index a9705ee..06cacae 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=243"></script>
++<script src="lop-chung.js?v=244"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index 306453b..a97dc1c 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v243';
++const V = 'hoc-tap-v244';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=243', 'giongdoc.js?v=243', 'bank.js?v=243', 'thidua.js?v=243', 'monhoc.js?v=243', 'chat.js?v=243', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=243', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=244', 'giongdoc.js?v=244', 'bank.js?v=244', 'thidua.js?v=244', 'monhoc.js?v=244', 'chat.js?v=244', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=244', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
