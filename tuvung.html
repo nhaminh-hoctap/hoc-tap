@@ -2270,6 +2270,10 @@ async function syncStart(){
     const finish=async(snap,confirmed)=>{if(done)return;done=true;clearTimeout(tm);
       const n=snap?await applySnapDocs(snap.docs):0;syncLoaded=true;
       if(!confirmed)SYNC.hold=true; // chưa chắc dữ liệu kho -> chưa ghi gì lên kho
+      else if(snap){   /* 17/12/2026 (giả lập 1 tuần): phần trên máy chưa từng có trên kho (vd. bạn mới học lần đầu lúc chưa kết nối) trước đây chỉ được gửi khi có thay đổi tiếp theo → nay gửi ngay */
+        const ids=new Set(snap.docs.map(d=>d.id.split('~')[0]));
+        SYNC_KEYS.forEach(k=>{if(Object.keys(docsFor(k)).some(id=>!ids.has(id)&&!lh[id]))SYNC.dirty.add(k)});
+        if(SYNC.dirty.size){clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncFlush,1500)}}
       if(n>0){setSyncBadge(confirmed?'ok':'err',confirmed?'':'Chưa xác nhận được với kho — dữ liệu có thể chưa mới nhất');resolve('cloud')}
       else if(confirmed){resolve('empty')}
       else{setSyncBadge('err','Chưa kết nối được kho dữ liệu — đang dùng dữ liệu trên máy');resolve('cloud')}};
