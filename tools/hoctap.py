@@ -131,6 +131,10 @@ def check_version():
         say(ERR, f'sw.js chưa khớp phiên bản {v} (V = hoc-tap-v{swv}, CORE ?v={sorted(set(core))}) — chạy: hoctap.py nangban')
     else:
         say(OK, f'Số phiên bản thống nhất: v{v}')
+    for h in sorted(ROOT.glob('lop*.html')):
+        for lv in re.findall(r'lop-chung\.js\?v=(\d+)', h.read_text(encoding='utf-8')):
+            if lv != str(v):
+                say(ERR, f'{h.name}: lop-chung.js?v={lv} chưa khớp phiên bản {v} — chạy: hoctap.py nangban')
     m = re.search(r'const CORE = \[(.*?)\];', sw, re.S)
     for u in re.findall(r"'([^']+)'", m.group(1) if m else ''):
         f = u.split('?')[0]
@@ -188,6 +192,10 @@ def cmd_nangban(_a):
     for f in VERSIONED:
         idx = idx.replace(f'{f}?v={v}"', f'{f}?v={n}"')
     (ROOT / 'index.html').write_text(idx, encoding='utf-8')
+    for h in sorted(ROOT.glob('lop*.html')):   # 16/12/2026: tệp chung lop-chung.js?v=N trong các trang lớp
+        t = h.read_text(encoding='utf-8')
+        if f'lop-chung.js?v={v}"' in t:
+            h.write_text(t.replace(f'lop-chung.js?v={v}"', f'lop-chung.js?v={n}"'), encoding='utf-8')
     sw = read('sw.js').replace(f"'hoc-tap-v{v}'", f"'hoc-tap-v{n}'")
     sw = re.sub(r'\?v=' + str(v) + r"'", f"?v={n}'", sw)
     (ROOT / 'sw.js').write_text(sw, encoding='utf-8')

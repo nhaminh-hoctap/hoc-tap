@@ -311,12 +311,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=241"></script>
-<script src="giongdoc.js?v=241"></script>
-<script src="bank.js?v=241"></script>
-<script src="thidua.js?v=241"></script>
-<script src="monhoc.js?v=241"></script>
-<script src="chat.js?v=241"></script>
+<script src="claude-shim.js?v=242"></script>
+<script src="giongdoc.js?v=242"></script>
+<script src="bank.js?v=242"></script>
+<script src="thidua.js?v=242"></script>
+<script src="monhoc.js?v=242"></script>
+<script src="chat.js?v=242"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -566,8 +566,11 @@ async function mount(app,kid,mode){
   var dAdd=document.addEventListener.bind(document),wAdd=window.addEventListener.bind(window);
   document.addEventListener=function(t,f,o){if(t==='DOMContentLoaded'){setTimeout(function(){f.call(document,new Event(t))},0);return}return dAdd(t,f,o)};
   window.addEventListener=function(t,f,o){if(t==='load'||t==='DOMContentLoaded'){setTimeout(function(){f.call(window,new Event(t))},0);return}return wAdd(t,f,o)};
-  scripts.forEach(function(s){var e=document.createElement('script');[].slice.call(s.attributes).forEach(function(a){e.setAttribute(a.name,a.value)});e.textContent=s.textContent;document.body.appendChild(e)});
-  setTimeout(function(){document.addEventListener=dAdd;window.addEventListener=wAdd},50);
+  /* 16/12/2026 (Đợt 3): tệp ngoài (<script src>, như lop-chung.js) phải chạy xong trước khối mã sau nó, nên chạy lần lượt, chờ tệp tải xong */
+  var si=0;(function runNext(){for(;si<scripts.length;si++){var s=scripts[si],e=document.createElement('script');[].slice.call(s.attributes).forEach(function(a){e.setAttribute(a.name,a.value)});e.textContent=s.textContent;
+      if(s.getAttribute('src')){e.async=false;e.onload=e.onerror=function(){si++;runNext()};document.body.appendChild(e);return}
+      document.body.appendChild(e)}
+    setTimeout(function(){document.addEventListener=dAdd;window.addEventListener=wAdd},50)})();
   window.scrollTo(0,0);
   /* 14/12/2026: khởi động bộ giọng tải về chỉ ở ứng dụng có đọc (không ở Nuôi thú, Sân chơi, Sao thưởng, Huy hiệu, Góc bố mẹ) */
   if(A.file!=='nuoithu.html'&&A.file!=='sanchoi.html'&&!(A.file==='tuvung.html'&&P.mode!=='learn')&&!P.parent)setTimeout(function(){try{GIONG.ai.warm(A.file==='tuvung.html'?'en':A.file==='mamnon.html'||A.file==='itmc.html'?'':'vi')}catch(e){}},1200);
