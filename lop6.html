@@ -4418,25 +4418,37 @@ function weekLs(s) {
   if (!hit.length) { for (var i = A.length - 1; i >= 0; i--) if (wk[i] <= w) { hit = [A[i]]; break; } }
   return hit;
 }
-function suggestL(s) {
-  var W = weekLs(s);
-  for (var i = 0; i < W.length; i++) if (!lessonDone(W[i].id)) return W[i];
-  for (var j = 0; j < ORDER[s].length; j++) if (!lessonDone(ORDER[s][j].id)) return ORDER[s][j];
+/* 16/12/2026 tối anh chốt: đạt từ 80% (8 điểm, từ 10 câu) là qua bài. Đề xuất: bài tuần này chưa qua → bài từ đầu năm đến tuần này chưa qua
+   → (qua hết) bài từ đầu năm chưa đạt 90% (9 điểm) → bài sau tuần này chưa qua. Bài đề xuất giữ nguyên trong ngày, hôm sau mới đổi. */
+function top90(lid) { var x = lessonScore(lid), ls = S.lessons[lid]; return x !== null && x >= 9 && ls.h.length >= 10; }
+function suggestCalc(s) {
+  var A = ORDER[s], W = weekLs(s), last = -1, i;
+  W.forEach(function (L) { last = Math.max(last, A.indexOf(L)); }); if (last < 0) last = A.length - 1;
+  for (i = 0; i < W.length; i++) if (!lessonDone(W[i].id)) return W[i];
+  for (i = 0; i <= last; i++) if (!lessonDone(A[i].id)) return A[i];
+  for (i = 0; i <= last; i++) if (!top90(A[i].id)) return A[i];
+  for (i = last + 1; i < A.length; i++) if (!lessonDone(A[i].id)) return A[i];
   return null;
+}
+function suggestL(s) {
+  var k = 'tc6_pin_' + ((window.PORTAL && PORTAL.kid) || '') + '_' + s, td = dayKey(today()), o = null;
+  try { o = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { }
+  if (o && o.d === td) { var P0 = ORDER[s].filter(function (L) { return L.id === o.id; })[0]; if (P0) return P0; }
+  var L = suggestCalc(s); try { if (L) localStorage.setItem(k, JSON.stringify({ d: td, id: L.id })); } catch (e) { } return L;
 }
 function doneToday(s) {
   var r = S.days[dayKey(today())], ok = false; if (!r) return false;
-  Object.keys(r).forEach(function (dv) { var L = (r[dv] || {}).l || {}; Object.keys(L).forEach(function (id) { var x = L[id] || []; if ((/^v/.test(id) ? 'van' : 'toan') === s && (+x[0] || 0) >= Math.min(10, +x[2] || 10) && (+x[1] || 0) >= 0.7 * x[0]) ok = true; }); });
+  Object.keys(r).forEach(function (dv) { var L = (r[dv] || {}).l || {}; Object.keys(L).forEach(function (id) { var x = L[id] || []; if ((/^v/.test(id) ? 'van' : 'toan') === s && (+x[0] || 0) >= Math.min(10, +x[2] || 10) && (+x[1] || 0) >= 0.8 * x[0]) ok = true; }); });
   return ok;
 }
 function todayCards6() {
   var out = { toan: null, tv: null }, card = function (s) {
     var L = suggestL(s), d = doneToday(s), nm = s === 'toan' ? 'Toán' : 'Ngữ văn', ic = s === 'toan' ? '📐' : '📖';
     if (!L) return '<section class="tc6 ' + s + '"><span class="ch">' + nm.toUpperCase() + '</span><h3>🎉 Em đã thành thạo tất cả các bài!</h3><a class="other" href="#' + s + '">Chọn bài để ôn ›</a></section>';
-    var wkNow = weekLs(s).indexOf(L) >= 0;
-    out[s === 'toan' ? 'toan' : 'tv'] = { t: lname(L), s: wkNow ? 'Bài tuần này trên lớp' : 'Ôn bài cũ' };
+    var wkNow = weekLs(s).indexOf(L) >= 0; var why = wkNow ? 'Bài tuần ' + weekNo() + ' trên lớp' : lessonDone(L.id) ? 'Làm lại cho điểm cao hơn' : 'Ôn bài cũ chưa đạt 8 điểm';
+    out[s === 'toan' ? 'toan' : 'tv'] = { t: lname(L), s: wkNow ? 'Bài tuần này trên lớp' : why };
     return '<section class="tc6 ' + s + (d ? ' done' : '') + '"><span class="ch">' + (d ? '✅ ' : ic + ' ') + nm.toUpperCase() + ' · ' + (d ? 'XONG HÔM NAY' : 'BÀI HÔM NAY') + '</span><h3>' + esc(lname(L)) + '</h3>' +
-      '<div class="sb">' + (wkNow ? 'Bài tuần ' + weekNo() + ' trên lớp' : 'Ôn bài cũ') + ' · ' + lessonStatus(L.id) + '</div>' +
+      '<div class="sb">' + why + ' · ' + lessonStatus(L.id) + '</div>' +
       '<a class="go" href="#bai-' + L.id + '">' + (d ? '▶ Học thêm bài này' : '▶ Học bài này') + '</a><a class="other" href="#' + s + '">Chọn bài khác ›</a></section>';
   };
   var h = '<div class="tc6w">' + card('toan') + card('van') + '</div>' + (window.PORTAL && PORTAL.tnOk && PORTAL.tnOk() ? '<button type="button" class="tn6" onclick="PORTAL.open(\'tinhnhanh\')">⚡ Luyện tính nhanh <small>cộng, trừ, nhân, chia</small></button>' : '');

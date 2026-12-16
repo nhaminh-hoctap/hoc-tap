@@ -246,10 +246,13 @@ const TC_CSS=`.tc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;margi
 .tc .tc-go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;font:inherit;font-size:21px;font-weight:800;box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation}
 .tc .tc-go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .tc .tc-other{margin-top:10px;align-self:center;background:none;border:0;color:#fff;font:inherit;font-size:16px;font-weight:800;text-decoration:underline;padding:8px 14px;min-height:44px;cursor:pointer;touch-action:manipulation}
-.tc.done{filter:saturate(.85)}`;
+.tc.done{filter:saturate(.85)}
+.tc-wrap.nu .tc{border-color:#BE185D;box-shadow:0 6px 0 #BE185D;overflow:hidden}.tc-wrap.nu .tc.toan{background:linear-gradient(135deg,#A78BFA,#C4B5FD)}.tc-wrap.nu .tc.tv{background:linear-gradient(135deg,#F472B6,#FBA4CF)}.tc-wrap.nu .tc.van{background:linear-gradient(135deg,#FB7185,#FDA4AF)}
+.tc-wrap.nu .tc::after{content:"🌸";position:absolute;right:-8px;bottom:-10px;font-size:70px;opacity:.3;transform:rotate(18deg);pointer-events:none}.tc-wrap.nu .tc>*{position:relative;z-index:1}.tc-wrap.nu .tc .tc-ic{position:absolute}
+.tc-wrap.nu .tc .tc-go{color:#9D174D;border-color:#BE185D;box-shadow:0 4px 0 #BE185D;background:linear-gradient(180deg,#fff,#FFE4F1)}.tc-wrap.nu .tc-note{border-color:#F9A8D4;border-style:dashed;background:linear-gradient(135deg,#FFF1F7,#F5EDFF)}`;
 function tcToday(){const d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
 function tcDone(s){let rs=[];try{rs=viewDoc().rounds||[];}catch(e){rs=[];}const td=tcToday(),gn=Math.min(10,goodNP()[0]);
-  return rs.some(r=>{const d=new Date(r[0]),t=REG[r[2]];return t&&t.subj===s&&(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate())===td&&r[4]>=gn&&r[3]>=r[4]*0.7;});}
+  return rs.some(r=>{const d=new Date(r[0]),t=REG[r[2]];return t&&t.subj===s&&(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate())===td&&r[4]>=gn&&r[3]>=r[4]*0.8;});}
 /* 16/12/2026 anh chốt: mỗi môn đề xuất bài đúng tuần đang học trên lớp (nếu con chưa làm tốt); làm tốt rồi thì đề xuất dần các bài từ đầu năm chưa làm tốt.
    Tiếng Việt theo số tuần của bài; Toán chưa có tuần nên chia đều các bài của mỗi giai đoạn (giữa kì, cuối kì) theo số tuần của giai đoạn đó */
 function weekIds(s){const wk=schoolWeek();if(!wk||typeof PERIODS==='undefined')return [];const i=PERIODS.findIndex(p=>wk>=p.weeks[0]&&wk<=p.weeks[1]);if(i<0)return [];
@@ -257,10 +260,19 @@ function weekIds(s){const wk=schoolWeek();if(!wk||typeof PERIODS==='undefined')r
     if(!W.length){let best=0;(typeof UNITS!=='undefined'?UNITS:[]).forEach(u=>(u.weeks||[]).forEach(w=>{if(w.tuan<=wk&&w.tuan>best)best=w.tuan;}));if(best)UNITS.forEach(u=>(u.weeks||[]).forEach(w=>{if(w.tuan===best)W.push(w.id);}));}   /* lớp 7: một bài học nhiều tuần, lấy bài bắt đầu gần nhất */
     return W.filter(id=>REG[id]);}
   const p=PERIODS[i],W=p.weeks[1]-p.weeks[0]+1,n=ids.length,a=Math.floor((wk-p.weeks[0])/W*n),b=Math.max(a+1,Math.floor((wk-p.weeks[0]+1)/W*n));return ids.slice(a,b);}
-function suggestId(s){const w=weekIds(s).find(id=>!isGood(id));return w||nextUp(s,1)[0];}
+/* 16/12/2026 tối anh chốt: lượt từ 10 câu đúng từ 80% là qua bài. Đề xuất: bài tuần này nếu chưa qua → bài từ đầu năm đến tuần này chưa qua → (đã qua hết) bài từ đầu năm chưa đạt 90% → bài sau tuần này chưa qua.
+   Bài đề xuất giữ nguyên trong ngày (qua bài thì hôm sau mới đổi). */
+function p80(id){return bestPct(id)>=0.8-1e-9;}
+function p90(id){return bestPct(id)>=0.9-1e-9;}
+function tcPinK(s){return 'tc_pin_'+((window.PORTAL&&PORTAL.kid)||'')+'_'+(typeof KID2!=='undefined'?KID2:'')+'_'+s;}
+function suggestCalc(s){const all=PERIODS.flatMap((p,i)=>perItems(s,i)).filter(id=>REG[id]),W=weekIds(s),last=W.length?Math.max(...W.map(id=>all.indexOf(id))):all.length-1,up=all.slice(0,last+1);
+  return W.find(id=>!p80(id))||up.find(id=>!p80(id))||up.find(id=>!p90(id))||all.slice(last+1).find(id=>!p80(id))||nextUp(s,1)[0];}
+function suggestId(s){const td=tcToday();let o=null;try{o=JSON.parse(localStorage.getItem(tcPinK(s))||'null');}catch(e){}
+  if(o&&o.d===td&&REG[o.id])return o.id;const id=suggestCalc(s);try{if(id)localStorage.setItem(tcPinK(s),JSON.stringify({d:td,id}));}catch(e){}return id;}
+function sugWhy(s,id){return weekIds(s).includes(id)?'Bài tuần này trên lớp':p80(id)?'Làm lại cho điểm cao hơn':'Ôn bài cũ chưa đạt 80%';}
 /* 16/12/2026: lưu bài gợi ý hôm nay trên máy để trang của bé (khối Toán, Tiếng Việt) ghi đúng tên bài */
-function tcSug(s){const id=suggestId(s);if(!id)return null;const t=REG[id]||{};if(s==='toan')return {t:(t.b?'Bài '+t.b+' · ':'')+(t.title||''),s:weekIds(s).includes(id)?'Bài tuần này trên lớp':'Ôn bài cũ'};
-  return {t:/^r/.test(id)?'Đọc hiểu: '+(t.title||''):(t.tuan?'Tuần '+t.tuan+' · ':'')+(t.titles?t.titles.join(' · '):(t.title||'')),s:weekIds(s).includes(id)?'Bài tuần này trên lớp':'Ôn bài cũ'};}
+function tcSug(s){const id=suggestId(s);if(!id)return null;const t=REG[id]||{};if(s==='toan')return {t:(t.b?'Bài '+t.b+' · ':'')+(t.title||''),s:sugWhy(s,id)};
+  return {t:/^r/.test(id)?'Đọc hiểu: '+(t.title||''):(t.tuan?'Tuần '+t.tuan+' · ':'')+(t.titles?t.titles.join(' · '):(t.title||'')),s:sugWhy(s,id)};}
 function tcSave(hasTV){try{const k=window.PORTAL&&PORTAL.kid;if(k)localStorage.setItem('tc_sug_'+k,JSON.stringify({toan:tcSug('toan'),tv:hasTV?tcSug('tv'):null}));}catch(e){}}
 function todayCards(tvName){if(!document.getElementById('tc-css')){const st=document.createElement('style');st.id='tc-css';st.textContent=TC_CSS;document.head.appendChild(st);}
   tvName=tvName||'Tiếng Việt';const hasTV=(typeof HAS_TV==='undefined'||HAS_TV);const N=(P.settings&&P.settings.n)||10;
@@ -271,13 +283,14 @@ function todayCards(tvName){if(!document.getElementById('tc-css')){const st=docu
     else if(/^r/.test(id)){title='Đọc hiểu: '+(t.title||'');sub='Đọc bài rồi trả lời câu hỏi';}
     else{title=t.titles?t.titles.join(' · '):(t.title||'');sub=t.tuan?'Tuần '+t.tuan:'';}
     const fresh=!st.plays,lect=fresh&&/^(t|w)\d+$/.test(id)&&typeof lectureFor==='function'&&lectureFor(id);
-    const stars=`${starRow(st.best||0)}<small>${wkNow?'Bài tuần này trên lớp · ':'Ôn bài cũ · '}${fresh?'Bài mới':bp>=0?'Lần trước đúng '+Math.round(bp*100)+'%':'Cố thêm chút nữa'}</small>`;
+    const stars=`${starRow(st.best||0)}<small>${sugWhy(s,id)} · ${fresh?'Bài mới':bp>=0?'Lần trước đúng '+Math.round(bp*100)+'%':'Cố thêm chút nữa'}</small>`;
     return `<section class="tc ${cls}${done?' done':''}"><span class="tc-ic">${done?'✅':ic}</span><span class="tc-chip">${name.toUpperCase()} · ${done?'XONG HÔM NAY':'BÀI HÔM NAY'}</span><h3>${esc(title)}</h3><div class="tc-sub">${esc(sub)}</div><div class="tc-st" aria-label="Bài này được ${st.best||0} sao">${stars}</div>`+
       `<button class="tc-go" data-act="${lect?'learn':'start'}" data-t="${id}">${done?'▶ Học thêm bài này':lect?'▶ Học bài mới':'▶ Bắt đầu · '+N+' câu'}</button><button class="tc-other" data-act="${s}">Chọn bài khác ›</button></section>`;};
   const dT=tcDone('toan'),dV=hasTV&&tcDone('tv');
   const note=`<div class="tc-note">${dT&&(dV||!hasTV)?'🎉 Con đã học xong bài hôm nay. Giỏi quá!':'⭐ Hôm nay con học 1 bài Toán'+(hasTV?' và 1 bài '+tvName:'')+(window.BANK?' · xong được +10 🪙':'')}<span class="${dT?'ok':''}">${dT?'✅':'⬜'} Toán</span>${hasTV?`<span class="${dV?'ok':''}">${dV?'✅':'⬜'} ${tvName}</span>`:''}</div>`;
   tcSave(hasTV);
-  return `<div class="tc-wrap" aria-label="Bài hôm nay">${note}${card('toan','toan','🧮','Toán')}${hasTV?card('tv',tvName==='Ngữ văn'?'van':'tv','📖',tvName):''}</div>`;}
+  const nu=!!(window.BANK&&BANK.girl&&typeof KID2!=='undefined'&&BANK.girl(KID2));   /* 🌸 bé gái: tông hồng pastel (16/12/2026 anh chọn A) */
+  return `<div class="tc-wrap${nu?' nu':''}" aria-label="Bài hôm nay">${note}${card('toan','toan','🧮','Toán')}${hasTV?card('tv',tvName==='Ngữ văn'?'van':'tv','📖',tvName):''}</div>`;}
 function startTopic(id){const qs=buildRound(id,P.settings.n||10);if(!qs.length)return;
   round={id,topic:REG[id],qs,i:0,results:[],state:freshState(qs[0])};go({name:'quiz'});if(P.settings.autoRead)setTimeout(speakCurrent,300);}
 function freshState(q){return {answered:false,num:'',sel:[],pick:null,links:{},lsel:null,placed:{},isel:null,on:[],gaps:[],tray:[],h:12,m:0};}
