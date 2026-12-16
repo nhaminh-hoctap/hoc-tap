@@ -127,6 +127,9 @@ h2{font-size:19px;margin:24px 2px 10px}
 .tkr-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tkr-t b{font-size:17px;color:#334155}
 .tkr-t small{font-size:14px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tkr-ar{flex:none;font-size:24px;color:#94A3B8;transition:transform .15s}.tkr[open] .tkr-ar{transform:rotate(90deg)}
+.tkw-b{padding:0 12px 12px;display:grid;gap:6px}.tkw-r{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px}
+.tkw-p{flex:none;min-width:56px;text-align:center;font-weight:900;font-size:17px;color:#B45309;background:#FEF3C7;border-radius:10px;padding:6px 4px}.tkw-p.lo{color:#B91C1C;background:#FEE2E2}
+.tkw-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tkw-n b{font-size:16px;color:#1F2937}.tkw-n small{font-size:13.5px;color:#64748B}
 .tkr-b{padding:0 12px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
 .tkr-k{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;border-left:5px solid var(--kc)}
 .tkr-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--ks);display:flex;align-items:center;justify-content:center;font-size:22px}
@@ -311,12 +314,12 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=243"></script>
-<script src="giongdoc.js?v=243"></script>
-<script src="bank.js?v=243"></script>
-<script src="thidua.js?v=243"></script>
-<script src="monhoc.js?v=243"></script>
-<script src="chat.js?v=243"></script>
+<script src="claude-shim.js?v=244"></script>
+<script src="giongdoc.js?v=244"></script>
+<script src="bank.js?v=244"></script>
+<script src="thidua.js?v=244"></script>
+<script src="monhoc.js?v=244"></script>
+<script src="chat.js?v=244"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1088,6 +1091,14 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
   /* 11/12/2026 (bố mẹ chọn gộp): dữ liệu 3 ngày của từng bạn đưa vào bảng 📋 Theo dõi học tập (renderToday), tách Từ vựng / môn chính */
   var D3={};KS.forEach(function(kd,ix){var vd=R[ix][0],vl=R[ix][1],app=kd.app,sto=kd.store||app;
     D3[kd.id]=days.map(function(d){var V=vocabLines(vd,vl,d.k),M=app==='lop6'?l6Lines(sto==='lop6'?L6:L6X[sto],d.k):app==='lop2'?l2Lines(L2,d.k,'lop2'):LX[sto]?l2Lines(LX[sto],d.k,app):[];return {d:d,V:V,M:M}})});
+  /* 📉 16/12/2026 (Đợt 3, anh chọn làm): bài hay sai 14 ngày gần đây, tính từ chính số liệu tiến độ ở trên (không đọc thêm tài liệu nào) */
+  var since=Date.now()-14*864e5,WK={};
+  function wAdd(key,name,c,n,kid){if(!(n>0))return;var o=WK[key]||(WK[key]={nm:name,c:0,n:0,x:0,k:{}});o.c+=c;o.n+=n;o.x++;o.k[kid]=1}
+  KS.forEach(function(kd){var app=kd.app,sto=kd.store||app,doc=app==='lop6'?(sto==='lop6'?L6:L6X[sto]):app==='lop2'?L2:LX[sto];if(!doc)return;
+    if(app==='lop6')Object.keys(doc.days||{}).forEach(function(dk){if(new Date(dk+'T23:59:59').getTime()<since)return;var dd=doc.days[dk]||{};
+      Object.keys(dd).forEach(function(dv){var l=dd[dv]&&dd[dv].l||{};Object.keys(l).forEach(function(lid){var a=l[lid]||[];wAdd(sto+':'+lid,l6Name(lid),+a[1]||0,+a[0]||0,kd.id)})})});
+    else (doc.rounds||[]).forEach(function(r){if(Array.isArray(r)&&+r[0]>=since)wAdd(sto+':'+r[2],lxName(app,r[2]),+r[3]||0,+r[4]||0,kd.id)})});
+  RECENT.wk=Object.keys(WK).map(function(id){return WK[id]}).filter(function(o){return o.n>=10&&o.c<o.n*0.8}).sort(function(a,b){return a.c/a.n-b.c/b.n||b.n-a.n});
   RECENT.d=D3;RECENT.html='';if(PARENT)renderToday()}
 
 /* ---------- Báo cáo tuần ---------- */
@@ -1439,6 +1450,10 @@ function renderToday(){var box=$('pParToday');if(!box)return;renderFlBox();var T
   if(RS.length)html+='<details class="tkr" data-k="_rest"'+(open._rest?' open':'')+'><summary><span class="tkr-ic">😴</span><span class="tkr-t"><b>Đang nghỉ ngơi · '+RS.length+' bạn</b><small>'+RS.map(function(id){return esc(kidById(id).name)}).join(' · ')+'</small></span><span class="tkr-ar">›</span></summary><div class="tkr-b">'+
     RS.map(function(id){var k=kidById(id);return '<div class="tkr-k" style="--kc:'+(k.color||'#64748B')+';--ks:'+(k.soft||'#F1F5F9')+'"><span class="tkr-av">'+esc(k.av)+'</span><span class="tkr-n"><b>'+esc(k.name)+'</b><small>'+esc(k.grade)+' · '+restWhy(id)+'</small></span><button data-k="'+id+'" data-rs="hoc">▶ Cho quay lại</button></div>'}).join('')+
     '<div class="tkr-note">Các bạn này tạm ẩn khỏi màn chính, Đấu trường và nhóm chat. Bạn nào '+BANK.REST.days+' ngày liền không học sẽ tự vào đây (trừ Anh Phong, Thanh Nghị). Xu, thú, bài đã học vẫn giữ nguyên.</div></div></details>';
+  /* 📉 Bài hay sai · 14 ngày (16/12/2026): bài đúng dưới 80%, từ 10 câu trở lên, thấp nhất lên đầu */
+  var WL=(RECENT.wk||[]).filter(function(o){return KS.some(function(k){return o.k[k.id]})}).slice(0,10);
+  if(D3)html+='<details class="tkr tkw" data-k="_wk"'+(open._wk?' open':'')+'><summary><span class="tkr-ic">📉</span><span class="tkr-t"><b>Bài hay sai · 14 ngày'+(WL.length?' · '+WL.length+' bài':'')+'</b><small>'+(WL.length?'Bài đúng dưới 80%, từ 10 câu trở lên':'Chưa có bài nào đúng dưới 80%')+'</small></span><span class="tkr-ar">›</span></summary><div class="tkw-b">'+
+    (WL.map(function(o){var p=Math.round(o.c*100/o.n);return '<div class="tkw-r"><span class="tkw-p'+(p<60?' lo':'')+'">'+p+'%</span><span class="tkw-n"><b>'+o.nm+'</b><small>đúng '+o.c+'/'+o.n+' câu'+(o.x>1?' · '+o.x+' lượt':'')+' · '+Object.keys(o.k).map(function(id){var k=kidById(id);return esc(k?k.name:id)}).join(', ')+'</small></span></div>'}).join('')||'<div class="tk-no">14 ngày qua các bạn làm bài nào cũng đúng từ 80% trở lên.</div>')+'</div></details>';
   box.innerHTML='<h2 class="tk-h">📋 Theo dõi học tập <small>bấm vào tên để mở chi tiết</small></h2>'+html;
   box.querySelectorAll('button[data-rs]').forEach(function(b){b.onclick=function(e){e.stopPropagation();if(window.THIDUA&&THIDUA.restSet){THIDUA.restSet(b.dataset.k,b.dataset.rs,'bm');renderToday();try{renderLeagueFold()}catch(x){}}}});
   box.querySelectorAll('details.tk,details.tkr').forEach(function(x){x.ontoggle=function(){TRK.open[x.dataset.k]=x.open}});
