@@ -674,7 +674,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div class="nt-ghead"><span id="tdHead">🏰 Thủ thành</span><button class="nt-btn" data-back>⬅ Về chuồng</button></div>
     <div id="tdIntro"></div>
     <div id="tdPlay" class="hide">
-      <div class="td-hud"><button class="nt-btn td-ps" id="tdPause">⏸</button><b class="td-tt" id="tdTT"></b><span class="td-ch hp">❤️ <b id="tdLives">10</b></span><span class="td-ch gd">💰 <b id="tdGold">0</b></span><span class="td-ch wv">🌊 <b id="tdWave">0/8</b></span><button class="nt-btn" id="tdSpd">▶ ×1</button></div>
+      <div class="td-hud"><button class="nt-btn td-ps" id="tdPause">⏸</button><b class="td-tt" id="tdTT"></b><span class="td-ch hp">❤️ <b id="tdLives">10</b></span><span class="td-ch gd">💰 <b id="tdGold">0</b></span><span class="td-ch wv">🌊 <b id="tdWave">0/8</b></span><button class="nt-btn" id="tdSpd" style="display:none">▶ ×1</button></div>
       <div class="td-wrap" id="tdWrap"><canvas id="tdCv"></canvas><div id="tdPop" class="td-pop hide"></div><div id="tdTip" class="td-tip"></div></div>
       <div class="td-bar"><button class="nt-btn td-call" id="tdCall">▶ Bắt đầu đợt 1</button><button class="nt-btn td-ult" id="tdUlt">✨</button></div>
           </div>
@@ -684,7 +684,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div class="nt-ghead"><span>✈️ Phi đội thú</span><button class="nt-btn" data-back>⬅ Về chuồng</button></div>
     <div id="pdIntro"></div>
     <div id="pdPlay" class="hide"><div class="pd-pl">
-      <div class="pd-sd"><button class="nt-btn" id="pdPause">⏸</button><span class="pd-ch pd-hp" id="pdLives"></span><span class="pd-ch">🌊 Chặng <b id="pdSeg">1/3</b></span><button class="nt-btn" id="pdSpd">▶ ×1</button></div>
+      <div class="pd-sd"><button class="nt-btn" id="pdPause">⏸</button><span class="pd-ch pd-hp" id="pdLives"></span><span class="pd-ch">🌊 Chặng <b id="pdSeg">1/3</b></span><button class="nt-btn" id="pdSpd" style="display:none">▶ ×1</button></div>
       <div class="pd-wrap" id="pdWrap"><canvas id="pdCv"></canvas><div id="pdTip" class="td-tip"></div></div>
       <div class="pd-sd"><b class="pd-tt" id="pdTT"></b><span class="pd-ch">🔫 Đạn cấp <b id="pdP">1/5</b></span><button class="nt-btn pd-ult" id="pdUlt">✨</button></div>
     </div></div>
@@ -724,7 +724,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div id="ntArInfo" class="nt-pinfo"></div>
     <div class="nt-rec" id="ntArRec"></div>
     <div class="nt-foes" id="ntFoes"></div>
-    <p class="mu" style="margin:12px 4px 0">Học xong bài tiếng Anh hôm nay thì mỗi ngày được đấu 5 trận (tính riêng, không trừ lượt trò chơi). Thoát giữa trận thì không tính. Đến lượt mình, con chọn <b>⚔️ Tấn công</b>, <b>🛡️ Thủ thế</b> (đỡ một nửa đòn tiếp theo) hoặc <b>✨ Tuyệt chiêu</b> khi thanh nộ đầy 3 vạch. Tung tuyệt chiêu phải trả lời đúng một câu hỏi tiếng Anh thì mới mạnh hết sức!</p>
+    <p class="mu" style="margin:12px 4px 0">Học xong bài tiếng Anh hôm nay thì mỗi ngày được đấu 3 trận (tính riêng, không trừ lượt trò chơi). Thoát giữa trận thì không tính. Đến lượt mình, con chọn <b>⚔️ Tấn công</b>, <b>🛡️ Thủ thế</b> (đỡ một nửa đòn tiếp theo) hoặc <b>✨ Tuyệt chiêu</b> khi thanh nộ đầy 3 vạch. Tung tuyệt chiêu phải trả lời đúng một câu hỏi tiếng Anh thì mới mạnh hết sức!</p>
   </section>
   <!-- trận đấu -->
   <section id="ntBattle" class="hide">
@@ -1123,7 +1123,7 @@ function admKid(){return (ADM.kids&&ADM.kids[KID])||{}}
 function hm(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 function arenaLock(){if(ADM.on===false)return '🔒 Bố mẹ đang tạm đóng đấu trường.'+(ADM.msg?' <b>'+esc(ADM.msg)+'</b>':'');var k=admKid();if(k.on===false)return '🔒 Bố mẹ đang tạm đóng đấu trường của con.'+(k.msg?' <b>'+esc(k.msg)+'</b>':ADM.msg?' <b>'+esc(ADM.msg)+'</b>':'');
   if(ADM.from&&ADM.to){var n=hm();if(n<ADM.from||n>=ADM.to)return '⏰ Đấu trường mở từ <b>'+ADM.from+'</b> đến <b>'+ADM.to+'</b> mỗi ngày. Hẹn con lúc đó nhé!'}return ''}
-function fightCap(){var b=(admKid().bonus||{})[today()]||0;return Math.max(0,(ADM.perDay>0?+ADM.perDay:FIGHT.perDay)+(+b||0))}
+function fightCap(){var b=(admKid().bonus||{})[today()]||0,p=+ADM.perDay||0;if(!ADM.pd3&&p===5)p=0;return Math.max(0,(p>0?p:FIGHT.perDay)+(+b||0))}   // 16/12: cài đặt cũ 5 (mặc định trước) coi như 3
 function sibOk(){return ADM.sib!==false}
 function energy(){return Math.max(0,fightCap()-((S.play[today()]||{}).fight||0))}
 /* Hết ⚡ năng lượng và hết lượt trò chơi: chỉ ở thêm ADM.xtMin phút (mặc định 15), rồi Nuôi thú đóng đến hôm sau (bố mẹ chốt 21/11/2026 tối) */
@@ -1382,7 +1382,7 @@ function g5Play(L){
 var LUCK={vr:.25,lk:.1,lkm:1.6,rally:.3,rallyAt:.3};   // bố mẹ chốt 21/11/2026 tối: dao động ±25%, 10% đòn may mắn ×1,6, hăng máu +30% sát thương khi còn dưới 30% máu (1 lần/trận), bằng tốc thì bốc thăm đánh trước
 var FIGHT={lvStep:30,lvMax:100,lvAw:61,   // Lv 1–61: mỗi 30 điểm lớn (Lv 61 = 1.800 điểm, hình cuối). 11/12/2026 bố mẹ yêu cầu: trong lúc Thức tỉnh thú vẫn lên cấp, Lv 62–100 trải đều trên 7.500 điểm Thức tỉnh (Lv 100 = ★5); chỉ số tăng theo Lv như cũ
   dodge:7,spdK:.2,spdCap:8,dgMax:38,   // bố mẹ chốt 22/11/2026: nhanh hơn đối thủ 10% thì né thêm 2%, tối đa +8%; phần này được vượt mức trần né 30%, tổng né không quá 38%
- rageMax:3,K:1.6,maxRound:12,perDay:5,   // bố mẹ chốt 21/11/2026: 5 trận/ngày sau khi xong Nhiệm vụ, tính riêng, không chung với trò chơi
+ rageMax:3,K:1.6,maxRound:12,perDay:3,   // bố mẹ chốt 16/12/2026: 3 trận/ngày (trước 5) sau khi xong Nhiệm vụ, tính riêng, không chung với trò chơi
  
   win:{sib:2,sibUp:3,q1:2,q2:2,q3:2},   // 13/12/2026 bố mẹ chọn: thắng quái +2 (game tự chọn đối thủ, đa số trận gặp quái)
   far:10,sibLow:1,brave:1,sameMax:2};   // 02/12/2026 (bố mẹ giao chọn mức): thắng bạn kém mình từ 10 Lv chỉ +1; thua bạn hơn mình từ 10 Lv vẫn +1 (dũng cảm); mỗi ngày chỉ 2 trận thắng có xu trước cùng một bạn   // bố mẹ chốt 21/11 tối: thắng thú của bạn có cấp cao hơn mình +3 xu   // bố mẹ chốt lại 21/11/2026: thắng thú của bạn +2 xu, thắng quái +1 xu; tổng cả hai loại tối đa 5 trận/ngày; thua không mất gì
@@ -1975,7 +1975,7 @@ function tdHowH(){return '<div style="text-align:left"><b style="font-size:20px"
   '<li>Quái đi theo con đường tới 🏰 lâu đài. Giữ cho lâu đài còn nhiều ❤️ nhất!</li>'+
   '<li>Chạm vào <b>ô đất trống ⭕</b> để xây tháp: '+Object.keys(TDC.tw).map(function(k){var T=TDC.tw[k];return T.e+' <b>'+T.n+'</b> ('+T.cost[0]+' 💰'+(T.from?', mở từ cửa '+T.from:'')+')'}).join(', ')+'. Chạm vào tháp để nâng cấp.</li>'+
   '<li>Chạm bên đường để gọi <b>thú</b> chạy đến canh. Thú đứng ngoài đường, đánh quái đi ngang qua. <b>Lực chiến</b> càng cao thì thú càng mạnh.</li>'+
-  '<li>Hạ quái được 💰 vàng để xây thêm tháp. Thanh ✨ đầy thì bấm <b>Tuyệt chiêu</b> và trả lời 1 từ tiếng Anh: đúng thì tuyệt chiêu mạnh hết cỡ, sai chỉ mạnh một nửa (trận tạm dừng lúc trả lời).</li><li>⏩ Trận chạy nhanh ×2, bấm nút tốc độ để đổi ×1, ×2, ×3. Bấm ⏸ để tạm dừng.</li>'+
+  '<li>Hạ quái được 💰 vàng để xây thêm tháp. Thanh ✨ đầy thì bấm <b>Tuyệt chiêu</b> và trả lời 1 từ tiếng Anh: đúng thì tuyệt chiêu mạnh hết cỡ, sai chỉ mạnh một nửa (trận tạm dừng lúc trả lời).</li><li>⏩ Trận chạy nhanh ×3. Bấm ⏸ để tạm dừng.</li>'+
   '<li>⭐ Thắng được 1 sao, còn từ '+TDC.star[1]+' ❤️ được 2 sao, còn từ '+TDC.star[2]+' ❤️ được 3 sao. Lần đầu đạt mỗi mức sao được xu: ★ '+TDC.starXu[0]+' 🪙, ★★ '+TDC.starXu[1]+' 🪙, ★★★ '+TDC.starXu[2]+' 🪙. Cửa đã 3 sao, đánh lại được 3 sao thì thêm '+TDC.replayXu+' 🪙.</li>'+
   '<li>👑 💀 Cửa có trùm: thắng có cơ hội rơi đồ (đánh lại cửa đã thắng thì trùm rơi đồ Thường hoặc Hiếm). 🎁 Lần đầu 3 sao ở cửa 5, 10, 15, 20 được rương đồ xịn!</li>'+
   '<li>Mỗi ngày '+TDC.perDay+' lượt'+(TDC.needMission?' (học xong bài tiếng Anh hôm nay mới chơi)':'')+'. Bắt đầu đợt quái đầu tiên là tính một lượt.</li></ol></div>'}
@@ -2022,7 +2022,6 @@ function tdStart(){tdPre();document.querySelectorAll('#tdWrap .td-end').forEach(
   $('tdIntro').classList.add('hide');$('tdPlay').classList.remove('hide');$('tdPop').classList.add('hide');
   $('tdHead').innerHTML='🏰 Cửa '+L.id+' · '+esc(L.n);$('ntTD').classList.add('td-on');$('tdTT').textContent='Cửa '+L.id+' · '+L.n;
   var cv=$('tdCv');cv.onpointerdown=tdTap;
-  $('tdSpd').onclick=function(){TD.spd=TD.spd>=3?1:TD.spd+1;try{localStorage.setItem('td_spd',String(TD.spd))}catch(e){}snd('tap');tdHud()};
   $('tdPause').onclick=tdPauseDlg;
   $('tdCall').onclick=tdCallBtn;$('tdUlt').onclick=tdUltAsk;
   tdSize();tdHud();snd('tap');var id=TD.id;requestAnimationFrame(function f(ts){if(!TD||TD.id!==id)return;if(!document.getElementById('tdCv')){TD=null;return}try{tdFrame(ts)}catch(e){}requestAnimationFrame(f)});
@@ -2031,8 +2030,8 @@ function tdStart(){tdPre();document.querySelectorAll('#tdWrap .td-end').forEach(
   else if(L.id===TDC.tw.stone.from)setTimeout(function(){if(TD&&TD.id===id)tdSay('🪨 Mở khoá <b>Tháp đá</b>: ném đá thật mạnh, phá được giáp!',4500)},d0)
   var ft=L.id===2?'⛰️ <b>Ô đồi</b>: tháp xây trên đồi bắn xa hơn!':L.id===7?'⚠️ Cửa này quái đến từ <b>2 cổng</b>!':L.id===16?'🌀 <b>Cổng sao</b>: quái chui vào cổng này sẽ hiện ra ở cổng kia!':'';
   if(ft)setTimeout(function(){if(TD&&TD.id===id)tdSay(ft,4500)},d0+(L.nw.length?6300:0))}
-/* tốc độ: mặc định ×2, nhớ lựa chọn của máy (anh dặn 09/12: mặc định nhanh, có ×3) */
-function tdSpd0(){var v=2;try{v=+localStorage.getItem('td_spd')||2}catch(e){}return Math.max(1,Math.min(3,v))}
+/* tốc độ: cố định ×3, không có nút đổi (anh chốt 16/12) */
+function tdSpd0(){return 3}
 /* tuyệt chiêu: trả lời 1 từ tiếng Anh (trận tạm dừng khi hỏi); đúng = mạnh hết cỡ, sai = một nửa */
 function tdUltAsk(){if(!TD||TD.pause||TD.ask||TD.G.over)return;var G=TD.G,H=G.H;if(H.dead||H.ult<H.ultMax)return;TD.ask=true;TD.pause=true;snd('tap');tdHud();var id=TD.id;
   askWord(function(ok,q){if(!TD||TD.id!==id)return;TD.ask=false;TD.pause=false;if(tdUlt(TD.G,ok?1:.5))snd('level');
@@ -2439,7 +2438,7 @@ function pdHowH(){return '<div style="text-align:left"><b style="font-size:20px"
   '<li>Nhặt <b>P</b> để đạn mạnh hơn (tối đa cấp '+PDC.pMax+'). Nhặt ❤️ được thêm tim.</li>'+
   '<li>Mỗi cửa có vài chặng. Cuối chặng có quái đầu đàn, cuối cửa có trùm hoặc 2 quái đầu đàn. <b>Lực chiến</b> càng cao thì đạn càng mạnh.</li>'+
   '<li>Thanh ✨ đầy thì bấm <b>Tuyệt chiêu</b> và trả lời 1 từ tiếng Anh: đúng thì mạnh hết cỡ, sai chỉ mạnh một nửa. Tuyệt chiêu xoá hết đạn của quái.</li>'+
-  '<li>Bấm nút tốc độ để đổi ×1, ×1,5, ×2. Bấm ⏸ để tạm dừng.</li>'+
+  '<li>Trận chạy nhanh ×2. Bấm ⏸ để tạm dừng.</li>'+
   '<li>⭐ Thắng được 1 sao, còn từ '+PDC.star[1]+' ❤️ được 2 sao, không mất tim nào được 3 sao. Lần đầu đạt mỗi mức sao được xu: ★ '+PDC.starXu[0]+' 🪙, ★★ '+PDC.starXu[1]+' 🪙, ★★★ '+PDC.starXu[2]+' 🪙. Cửa đã 3 sao, đánh lại được 3 sao thì thêm '+PDC.replayXu+' 🪙.</li>'+
   '<li>👑 💀 Cửa có trùm: thắng có cơ hội rơi đồ. 🎁 Lần đầu 3 sao ở cửa 5, 10, 15, 20 được rương đồ xịn!</li>'+
   '<li>Mỗi ngày '+PDC.perDay+' lượt, tính riêng với Thủ thành. Vào cửa là tính một lượt.</li></ol></div>'}
@@ -2470,14 +2469,13 @@ function pdDetailH(L){var w=pdWhy(),lc=myLc(),r=lc/L.rec,s=pdStarOf(L.id),R=PDC.
     (gift?'<div class="td-gf">'+gift+'</div>':'')+
     '<details class="td-qd"><summary>ⓘ Quái trong cửa</summary><div class="td-fs">'+ks.map(function(k){var f=PDC.foe[k];return '<div class="td-f"><img alt="" draggable="false" src="img/thu/q_'+(f.img||k)+'.webp"><b>'+esc(f.n)+'</b></div>'}).join('')+'</div></details>'+
     (w?'<div class="nt-pinfo">'+w+'</div>':'')}
-function pdSpd0(){var v=1;try{v=+localStorage.getItem('pd_spd')||1}catch(e){}return [1,1.5,2].indexOf(v)>=0?v:1}
+function pdSpd0(){return 2}   // tốc độ cố định ×2, không có nút đổi (anh chốt 16/12)
 function pdStart(){document.querySelectorAll('#pdWrap .pd-end').forEach(function(e){e.remove()});var p=pet(),L=PDC.lv[(PDSEL||1)-1];
   PD={G:pdNew(L,myLc(),S.sp,SMALL),spd:pdSpd0(),pause:false,last:0,id:Math.random(),done:false,P:[],T:[],bn:null,shk:0,red:0,scr:0,drag:null};
   usePlay('pd');nk('thanh','✈️ Phi đội thú: vào cửa '+L.id+' ('+L.n+')');pdBtn();
   PD.pet=srcOf(p.e);
   $('pdIntro').classList.add('hide');$('pdPlay').classList.remove('hide');$('ntPD').classList.add('pd-on');$('pdTT').textContent='Cửa '+L.id+' · '+L.n;
   var wr=$('pdWrap');wr.onpointerdown=pdDown;wr.onpointermove=pdMove;wr.onpointerup=wr.onpointercancel=function(){if(PD)PD.drag=null};
-  $('pdSpd').onclick=function(){PD.spd=PD.spd>=2?1:PD.spd+.5;try{localStorage.setItem('pd_spd',String(PD.spd))}catch(e){}snd('tap');pdHud()};
   $('pdPause').onclick=pdPauseDlg;$('pdUlt').onclick=pdUltAsk;
   window.scrollTo(0,0);pdSize();pdHud();snd('tap');var id=PD.id;requestAnimationFrame(function f(ts){if(!PD||PD.id!==id)return;if(!document.getElementById('pdCv')){PD=null;return}try{pdFrame(ts)}catch(e){}requestAnimationFrame(f)});
   pdBanner(pdTotal()?'Cửa '+L.id+' · '+L.n:'👆 Kéo ngón tay để bay, né đạn nhé!',2.6)}
