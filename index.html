@@ -1411,7 +1411,8 @@ async function gatherAll(db,withLog){
 /* 📸 Bản chụp tự động (bố mẹ chốt 23/11/2026): mỗi ngày, máy đầu tiên mở trang sẽ chụp toàn bộ dữ liệu lên chup/<ngày> (chia phần), giữ 14 ngày */
 var SNAP_CHUNK=600000;
 async function autoSnap(){try{await BANK.ready;var db=BANK.db;if(!db)return;var day=ymdL(new Date());if(lsGet('chup_day')===day)return;
-  var h=await db.doc('chup/'+day).get();if(h.exists&&(h.data()||{}).c){lsSet('chup_day',day);return}
+  var h=await db.doc('chup/'+day).get(),hd=h.exists?(h.data()||{}):{};if(hd.c){lsSet('chup_day',day);return}
+  if(hd.busy&&hd.busy!==BANK.dev&&Math.abs(Date.now()-(+hd.t||0))<15*60000)return;   // 17/12/2026: máy khác đang chụp (giữ chỗ dưới 15 phút) → thôi, khỏi đọc lại toàn bộ kho lần nữa
   await db.doc('chup/'+day).set({busy:BANK.dev,t:Date.now()});   // giữ chỗ, máy khác thấy thì thôi
   var out=await gatherAll(db,false);if(out.cached)return;   // sửa 0064: mạng chập chờn, dữ liệu đọc được có thể thiếu → không lưu bản chụp hôm nay trên máy này (máy khác / lần mở sau sẽ chụp)
   var txt=JSON.stringify(out,function(k,v){return v&&typeof v==='object'&&typeof v.toDate==='function'?v.toDate().toISOString():v}),c=Math.ceil(txt.length/SNAP_CHUNK);
