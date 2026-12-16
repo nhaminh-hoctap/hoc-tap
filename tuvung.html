@@ -2116,7 +2116,7 @@ const KID_KEY_SET=new Set(['vocab_enrich_v1','vocab_progress_v1','vocab_srs_v1',
    Muốn xóa thật (bố mẹ bấm Xóa dữ liệu học) thì đặt SYNC.replace = true trong lần gửi đó. */
 const canonJ=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);   // so sánh không phụ thuộc thứ tự khóa
 const MERGE_KEYS=new Set(['vocab_daily_v1','vocab_practice_log_v1','vocab_stars_v1','vocab_badges_v1','vocab_bstat_v1','vocab_title_v1',
-  'vocab_srs_v1','vocab_progress_v1','vocab_pstat_v1','vocab_speak_v1']);   // sửa 0062 (kiểm thử 4 tuần): lịch ôn, số từ đã học, thống kê luyện/nói cũng gộp, hai máy học cùng ngày không đè nhau
+  'vocab_srs_v1','vocab_progress_v1','vocab_pstat_v1','vocab_speak_v1','vocab_nl_v1']);   // sửa 0062 (kiểm thử 4 tuần): lịch ôn, số từ đã học, thống kê luyện/nói cũng gộp, hai máy học cùng ngày không đè nhau
 function mRec(o,n){ // gộp một bản ghi: số lấy lớn hơn, đúng/sai lấy "có", mảng lấy dài hơn, đối tượng gộp sâu
   if(o==null)return n;if(n==null)return o;
   if(Array.isArray(o)||Array.isArray(n))return (Array.isArray(n)?n:[]).length>=(Array.isArray(o)?o:[]).length?n:o;
@@ -2140,6 +2140,15 @@ function mergeKidVal(k,o,n){ // o: bản cũ hơn, n: bản mới hơn (cùng m�
     const r=Object.assign({},o);Object.keys(n).forEach(w=>{const a=o[w],b=n[w];if(!a||typeof a!=='object'){r[w]=b;return}if(!b||typeof b!=='object')return;
       const xa=+a.x||0,xb=+b.x||0,c=Object.assign({},xb>xa?b:xa>xb?a:(String(b.r||'')+String(b.d||''))>=(String(a.r||'')+String(a.d||''))?b:a);
       if(a.m||b.m){c.m=1;c.ma=[a.ma,b.ma].filter(Boolean).sort()[0]||c.ma}r[w]=c});return r}
+  if(k==='vocab_nl_v1'){ /* 17/12/2026: người lớn học trên 2 máy cùng lúc không đè nhau: bài đã làm (ngữ pháp, nghe hiểu, nâng cao) lấy lần làm nhiều/điểm cao hơn, Học từ sâu lấy số lần đúng lớn hơn; phần khác theo bản mới hơn */
+    const r=Object.assign({},o,n);
+    ['gd','hd','nc'].forEach(f=>{const A=o[f]||{},B=n[f]||{};if(!o[f]&&!n[f])return;const m=Object.assign({},A);Object.keys(B).forEach(id=>{const a=A[id],b=B[id];
+      m[id]=!a||typeof a!=='object'?b:!b||typeof b!=='object'?a:Object.assign({},a,b,{n:Math.max(+a.n||0,+b.n||0),b:Math.max(+a.b||0,+b.b||0),d:String(a.d||'')>String(b.d||'')?a.d:b.d})});r[f]=m});
+    if(o.sd||n.sd){const A=o.sd||{},B=n.sd||{},m=Object.assign({},A);Object.keys(B).forEach(w=>{const a=Array.isArray(A[w])?A[w]:[0,0],b=Array.isArray(B[w])?B[w]:[0,0];m[w]=[Math.max(+a[0]||0,+b[0]||0),Math.max(+a[1]||0,+b[1]||0)]});r.sd=m}
+    if(o.no||n.no)r.no=Object.assign({},o.no||{},n.no||{});
+    ['sdn','sdp'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});
+    if(o.st&&n.st&&(+o.st.at||0)>(+n.st.at||0))r.st=o.st;
+    return r}
   return mRec(o,n)}
 const CHUNK=60000; // ký tự mỗi phần (kho giới hạn 256 KiB/tài liệu)
 async function writeDoc(id,str){
