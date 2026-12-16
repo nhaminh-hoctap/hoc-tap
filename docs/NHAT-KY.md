@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 17/12/2026 | 0257 | 🛡️ **Rà soát (tiếp)**: giả lập ngày cuối thấy nhật ký luyện từ của bạn **mới học lần đầu trên một máy** (chưa có trên kho) chưa được gửi nếu bạn đó học lúc máy chưa kết nối xong; nay tải xong kho là gửi ngay phần trên máy chưa từng có trên kho. |
 | 17/12/2026 | 0256 | 🛡️ **Rà soát toàn bộ (anh giao qua đêm 16/12)**: giả lập 1 tuần 15 bạn trên 8 máy (kho giả), đo chuyển cảnh và đọc/ghi kho khi để yên từng màn. Sửa: dòng xu/sao chờ gửi nay **lưu vào máy** (trước chỉ trong bộ nhớ, tải lại trang lúc đang gửi có thể mất xu; quá 90 giây chưa gửi xong thì gửi lại, cùng mã nên không trùng); bản chụp hằng ngày không còn hai máy cùng chụp (đỡ một lần đọc cả kho); tiến độ tiếng Anh người lớn **gộp** khi học 2 máy; bỏ mã thừa (hàm mở ứng dụng trùng, dải Hôm nay cũ của lớp 1/2/3/5/7). Luật cúp/xu mới tính từ 17/12. |
 | 17/12/2026 | 0256 | 🔍 **Học từ sâu cho người lớn** (anh chốt 16/12): ô riêng cạnh Lịch sử (Học nâng cao cũng thành ô riêng, giữ xu cũ); đủ 5.292 từ có thẻ từ (loại từ, phát âm, họ từ, cụm đi kèm, gần/trái nghĩa, chỗ dễ nhầm) và 2 dạng bài (Chọn đúng dạng từ, Chọn từ đi kèm); chỉ từ đã thuộc chắc mới vào; 💎 Hiểu sâu = mỗi dạng đúng 2 lần; lượt đúng từ 80% +5 xu (tối đa 2 lượt/ngày, không cúp); 11 huy chương Hiểu sâu. |
 | 17/12/2026 | 0256 | 🎁 **Rương bấm mở**: rương hiện ngay ở mọi màn, chạm để mở; 5 loại rương vẽ Gemini có tên và lý do; cách rơi đồ chuyển sang ruong.js, số không đổi. |
