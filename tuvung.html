@@ -1854,7 +1854,7 @@ function lsPlan(kd,lv){const g=gradeOf(kd),h=lv==='hard';
   if(g<=4)return h?['lsNear','lsGap','lsSpell']:['listen','lsPick','lsNear'];
   return h?['lsNear','lsSent','spell']:['lsPick','lsNear','lsSpell']}
 const LS_WORDS=10,lsW=kd=>LS_WORDS;   /* 16/12/2026 tối anh chốt: bài nghe 30 câu cho mọi bạn */
-const CUP5_FROM='2026-12-16',c5=kd=>!!(kd&&!kd.nl&&today()>=CUP5_FROM);   /* 🏆 luật 16/12: bỏ Ôn tập (từ đến hạn vào Luyện thêm), rương tự mở khi đủ 10 cúp (index.html) */   /* 16/12/2026 anh chọn phương án B: lớp 1–3 Luyện nghe 5 từ × 3 = 15 câu (lớp 5–7, người lớn giữ 10 từ) */
+const CUP5_FROM='2026-12-16',c5=kd=>!!(kd&&today()>=CUP5_FROM);   /* 🧑 người lớn cũng vậy từ 16/12 20:57 (anh duyệt) */   /* 🏆 luật 16/12: bỏ Ôn tập (từ đến hạn vào Luyện thêm), rương tự mở khi đủ 10 cúp (index.html) */   /* 16/12/2026 anh chọn phương án B: lớp 1–3 Luyện nghe 5 từ × 3 = 15 câu (lớp 5–7, người lớn giữ 10 từ) */
 const LS_Q=30;
 const lsName=lv=>LS_BY[lv]?LS_BY[lv].ic+' '+LS_BY[lv].n:'Mức Vừa';
 // thống kê nghe từng từ (dùng chung chỗ lưu cũ vocab_speak_v1, trường mới lo = nghe đúng, lb = nghe nhầm)
@@ -2983,8 +2983,8 @@ function renderChest(kd){const box=$('chestCard');if(!box)return;{const rv=docum
   $('chestGo').onclick=()=>openChest(kd);try{renderNext(kd)}catch(e){}}
 /* thẻ "Việc tiếp theo" (màn gọn, bố mẹ chọn 08/12/2026): việc đầu tiên chưa xong trong 4 việc của rương báu; bấm là vào đúng bài */
 function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').classList.contains('cmp');box.classList.toggle('hide',!on);if(!on)return;
-  const st0=chestState(kd);if(st0.nl2)return renderNextNL(kd,st0,box);
-  if(c5(kd))return renderNext5(kd,st0,box);
+  const st0=chestState(kd);if(c5(kd))return st0.nl2?renderNextNL5(kd,st0,box):renderNext5(kd,st0,box);
+  if(st0.nl2)return renderNextNL(kd,st0,box);
   const st=st0,done=[st.nw>=st.need,st.rv,st.pr>=2,st.ls>=1],nd=done.filter(Boolean).length,lv=lsLevel(kd),rs=$('pResume');
   const rsOn=rs&&!rs.classList.contains('hide');
   const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp'},
@@ -3009,6 +3009,19 @@ function renderNext5(kd,st,box){const rs=$('pResume'),rsOn=rs&&!rs.classList.con
   if(x)h={c:x.c,k:`Hôm nay · việc ${nd+1}/3`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()};
   else if(nd>=3)h={c:'done',k:'Hôm nay · con giỏi lắm!',t:'🎉 Xong tiếng Anh hôm nay',s:'Học thêm bài Luyện thêm để nhớ chắc hơn nhé',g:'▶ Học thêm bài',f:()=>$(rsOn?'pResume':'pGo').click(),dis:$('pGo').disabled};
   else{const y=T.find(y=>!y.d);h={c:y.c,k:`Hôm nay · việc ${nd+1}/3`,t:y.t,s:y.s}}
+  box.className='nxcard hn c-'+h.c;
+  box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
+  if(h.g)$('nxGo').onclick=h.f}
+function renderNextNL5(kd,st,box){const rs=$('pResume'),rsOn=rs&&!rs.classList.contains('hide');   /* 🧑 16/12: 5 việc, rương tự hiện khi đủ 10 cúp */
+  const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh · +3 🏆',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp',d:st.nw>=st.need},
+    {c:'prac',t:'📗 Ngữ pháp',s:'Đọc giải thích ngắn rồi làm khoảng 10 câu · +2 🏆',b:'nlGGo',g:'▶ Học tiếp',d:st.ng>=1},
+    {c:'ls',t:'👂 Nghe hiểu',s:'Nghe hội thoại hoặc bài nói rồi trả lời câu hỏi · +2 🏆',b:'nlHGo',g:'▶ Học tiếp',d:st.nh>=1},
+    {c:'prac',t:`🎯 Luyện thêm · bài ${Math.min(st.pr+1,2)}/2`,s:'Có cả từ đến hạn ôn · đạt 45/50 được +2 🏆',b:rsOn?'pResume':'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Học tiếp',d:st.pr>=2},
+    {c:'ls',t:'🎧 Luyện nghe',s:'+2 🏆',b:'lsGo',g:'▶ Học tiếp',d:st.ls>=1}];
+  const nd=T.filter(x=>x.d).length,ok=x=>{const b=$(x.b);return b&&!b.disabled};let h;const x=T.find(x=>!x.d&&ok(x));
+  if(x)h={c:x.c,k:`Hôm nay · việc ${nd+1}/5`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()};
+  else if(nd>=5)h={c:'done',k:'Hôm nay · bạn giỏi lắm!',t:'🎉 Xong hết việc hôm nay',s:'Học thêm bài Luyện thêm thứ 3, đạt 45/50 được thêm +2 🏆',g:'▶ Học thêm bài',f:()=>$(rsOn?'pResume':'pGo').click(),dis:$('pGo').disabled};
+  else{const y=T.find(y=>!y.d);h={c:y.c,k:`Hôm nay · việc ${nd+1}/5`,t:y.t,s:y.s}}
   box.className='nxcard hn c-'+h.c;
   box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
   if(h.g)$('nxGo').onclick=h.f}
