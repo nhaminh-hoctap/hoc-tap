@@ -229,7 +229,10 @@
   function subXu(kid, d) { if (cupN5(kid, d)) return 0; if (cup5(kid, d) && appOf(kid)) { var tv = subTV(kid, d); return (tv.t ? 10 : 0) + (tv.v ? 10 : 0); } return subOk(kid, d) ? XU.sub : 0; }
   /* 🪙 xu luật 16/12 (anh chốt 20:33): học xong từ mới +10; Luyện thêm đạt 45/50 +5, từ 48/50 +10 mỗi bài (tối đa 4 bài); Luyện nghe làm tốt (từ 80%) +5 (tối đa 2 bài);
      Toán +10, Tiếng Việt/Văn +10 (subXu). Thay cho xu "bài làm tốt" +2 cũ của tiếng Anh, Toán, TV. */
-  function enXu(kid, d) { return cup5(kid, d) || cupN5(kid, d) ? 10 : XU.en; }
+  function enXu(kid, d) { return cup5(kid, d) || cupN5(kid, d) ? 10 * nwX(kid, d) : XU.en; }
+  /* ✖️2 xu học từ mới khi chọn học nhiều hơn số từ mặc định (bố mẹ chốt 16/12) */
+  function nwBase(kid) { var k = BANK.kid(kid) || {}; return +k.nw || (k.nl ? 10 : 5); }
+  function nwX(kid, d) { var r = (D.vd[kid] || {})[d || today()]; return r && r.new && r.new.length > nwBase(kid) ? 2 : 1; }
   function en5Xu(kid, d) { if (!cup5(kid, d) && !cupN5(kid, d)) return 0;
     var A = (D.pl[kid] || []).filter(function (e) { return e && e.t && dayOf(e.t) === d && e.total > 0 && e.done >= e.total; }), L = A.filter(function (e) { return e.type !== 'ng' && e.type !== 'nh'; }).sort(function (a, b) { return a.t - b.t; });
     var pc = function (e) { return ((e.clean != null ? e.clean : e.score) || 0) / e.total; }, x = 0, np = 0, nl = 0;
@@ -975,7 +978,7 @@
     var h = '<div class="td-card lb-sum"><div class="ms-ring" style="--p:' + Math.round(done / main.length * 100) + '"><b>' + done + '/' + main.length + '</b></div><div class="lb-st"><h3>🎯 Nhiệm vụ hôm nay</h3><div class="ms-sub">' + sub + '</div>' +
       '<div class="lb-cup">🏆 Cúp <b>' + p.t + '/15</b><span class="lb-bar"><i style="width:' + Math.min(100, Math.round(p.t / 15 * 100)) + '%"></i><u style="left:' + Math.round(CHEST_MIN / 15 * 100) + '%">🎁</u></span>' + (p.t >= 15 ? ' 🎉' : '') + '</div></div>' +
       '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>';
-    var C = [['+3 🏆 +10 🪙', p.nw], ['+2 🏆 +5 🪙', p.ng], ['+2 🏆 +5 🪙', p.nh], [(p.acc / 2) + '/2 bài đạt', p.acc >= 4], ['+2 🏆 +5 🪙', p.ls]], nx = main.filter(function (x) { return x.n < x.of; })[0], accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 };
+    var C = [['+3 🏆 +' + 10 * nwX(kid) + ' 🪙', p.nw], ['+2 🏆 +5 🪙', p.ng], ['+2 🏆 +5 🪙', p.nh], [(p.acc / 2) + '/2 bài đạt', p.acc >= 4], ['+2 🏆 +5 🪙', p.ls]], nx = main.filter(function (x) { return x.n < x.of; })[0], accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 };
     var rows = main.map(function (x, i) { var t = x.ic === '🎯' ? 'Luyện thêm ' + Math.min(x.n, 2) + '/2<small>Mỗi bài đạt 45/50: +2 🏆 +5 🪙 · từ 48/50: +10 🪙' + (p.prPct != null ? ' · bài vừa rồi ' + p.prPct + '%' : '') + '</small>' : x.t + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '');
       return lbRow({ ok: x.n >= x.of, nx: x === nx, ic: x.ic, t: t, c: C[i][0], cok: !!C[i][1], app: 'tuvung', j: msJ(x.ic === '🎯' && x.n >= x.of ? accGo : x) }); }).join('');
     rows += lbRow({ y: 1, ok: !!p.p3, ic: '💪', t: 'Bài Luyện thêm thứ 3 đạt 45/50', c: '+2 🏆', cok: !!p.p3, app: 'tuvung', j: p.p3 ? '' : msJ(accGo) });
@@ -1007,7 +1010,7 @@
       '<div class="lb-cup">🏆 Cúp <b>' + p.t + '/15</b><span class="lb-bar"><i style="width:' + Math.min(100, Math.round(p.t / 15 * 100)) + '%"></i><u style="left:' + Math.round(CHEST_MIN / 15 * 100) + '%">🎁</u></span>' + (p.t >= 15 ? ' 🎉' : '') + '</div></div>' +
       '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>';
     var nx = [nw, pr, ls].filter(function (x) { return x.n < x.of; })[0], accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 };
-    var rows = lbRow({ ok: nw.n >= nw.of, nx: nx === nw, ic: '📘', t: nw.t + (nw.sub ? '<small>' + esc(nw.sub) + '</small>' : ''), c: '+4 🏆 +10 🪙', cok: p.en > 0, app: 'tuvung', j: msJ(nw) }) +
+    var rows = lbRow({ ok: nw.n >= nw.of, nx: nx === nw, ic: '📘', t: nw.t + (nw.sub ? '<small>' + esc(nw.sub) + '</small>' : '') + '<small>' + (nwX(kid) > 1 ? 'Học nhiều từ hơn: xu ×2 🎉' : 'Chọn học nhiều từ hơn mỗi ngày: xu ×2') + '</small>', c: '+4 🏆 +' + 10 * nwX(kid) + ' 🪙', cok: p.en > 0, app: 'tuvung', j: msJ(nw) }) +
       lbRow({ ok: pr.n >= pr.of, nx: nx === pr, ic: '🎯', t: 'Luyện thêm ' + Math.min(pr.n, 2) + '/2' + '<small>Mỗi bài đạt 45/50: +2 🏆 +5 🪙 · từ 48/50: +10 🪙' + (p.prPct != null ? ' · bài vừa rồi ' + p.prPct + '%' : '') + '</small>', c: (p.acc / 2) + '/2 bài đạt', cok: p.acc >= 4, app: 'tuvung', j: msJ(pr.n < pr.of ? pr : accGo) }) +
       lbRow({ ok: ls.n >= ls.of, nx: nx === ls, ic: '🎧', t: 'Luyện nghe 30 câu', c: '+3 🏆 +5 🪙', cok: p.ls > 0, app: 'tuvung', j: msJ(ls) });
     var go = nx ? { t: '▶ Học tiếp: ' + (nx === nw ? 'Học từ mới' : nx === pr ? 'Luyện thêm' : 'Luyện nghe'), j: msJ(nx) } : { t: '▶ Học thêm bài', j: msJ(accGo) };
@@ -1123,7 +1126,7 @@
     if (cup5(kid, t) && app) {   /* 🏆 16/12: Quà hôm nay theo luật mới (cúp + xu từng việc) */
       var p5 = dayPts(kid, t), T5 = tasks(kid), J5 = { en: { sel: '#nGo', click: 1 }, acc: { sel: '#pGo', card: '.part' }, ls: { sel: '.part.ls' } };
       main = T5.filter(function (x) { return !x.bonus; }).map(function (x) {
-        var c = { en: ['+4 🏆', '+10', 'Học xong cả bước kiểm tra nhanh'], acc: ['+2 🏆 mỗi bài', '+5…+10 mỗi bài', 'Mỗi bài đạt 45/50: +2 cúp, +5 xu; từ 48/50: +10 xu. Xu tính tối đa 4 bài/ngày. Bài Luyện thêm có cả từ đến hạn ôn'], ls: ['+3 🏆', '+5', 'Làm tốt (đúng từ 80%): +5 xu, tối đa 2 bài/ngày'], toan: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 70%'], tv: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 70%'] }[x.k5];
+        var c = { en: ['+4 🏆', '+' + 10 * nwX(kid, t), 'Học xong cả bước kiểm tra nhanh. Chọn học nhiều từ hơn mặc định (' + nwBase(kid) + ' từ): xu ×2'], acc: ['+2 🏆 mỗi bài', '+5…+10 mỗi bài', 'Mỗi bài đạt 45/50: +2 cúp, +5 xu; từ 48/50: +10 xu. Xu tính tối đa 4 bài/ngày. Bài Luyện thêm có cả từ đến hạn ôn'], ls: ['+3 🏆', '+5', 'Làm tốt (đúng từ 80%): +5 xu, tối đa 2 bài/ngày'], toan: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 70%'], tv: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 70%'] }[x.k5];
         return row({ k: x.k5, ic: x.ic, t: x.t, n: x.n, of: x.of, pills: [{ v: c[0], u: '' }, X(c[1])], note: c[2], app: x.app, jump: x.app === 'tuvung' ? J5[x.k5] : null });
       });
       main.push(row({ k: 'ch', ic: '🎁', t: 'Rương hằng ngày', ok: p5.t >= CHEST_MIN, lock: p5.t < CHEST_MIN, pills: [X('+' + CHEST5[0] + '…+' + CHEST5[1])], note: p5.t >= CHEST_MIN ? 'Đã mở rương hôm nay: +' + chestXu(kid, t) + ' 🪙' : 'Đủ ' + CHEST_MIN + ' cúp là rương tự hiện, chạm để mở (đang ' + p5.t + '/15)', app: 'tuvung' }));
