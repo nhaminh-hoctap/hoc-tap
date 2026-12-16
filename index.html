@@ -1792,6 +1792,13 @@ if(window.THIDUA)THIDUA.onUpdate(function(){if(P.app)return;reRender(true)});
 BANK.onChange(function(){if(P.app){renderBar();return}renderSync();reRender(false)});
 /* 🎁 16/12/2026: bé được rương đồ thì hiện rương ngay (trang của bé, đang trong môn học, vừa học xong…), bé chạm mới mở. Không hiện ở Nuôi thú (Nuôi thú tự mở), Góc bố mẹ, trang chọn người học */
 if(window.RUONG)RUONG.watch(function(){if(PARENT||P.parent)return null;if(P.app)return P.app==='thu'?null:P.kid;var k=$('pKid');return CUR&&k&&!k.classList.contains('hide')?CUR:null});
+/* 🎁 Rương hằng ngày (16/12/2026 anh chốt): đủ 10 cúp là hiện rương ngay, kể cả đang ở trong bài học; mỗi bé mỗi ngày một lần trên máy.
+   Xu rương tính từ dữ liệu học (THIDUA.chestXu), cửa sổ chạm-mở là RUONG.showXu (ruong.js). Chờ cửa sổ báo sao / hộp thoại khác đóng rồi mới hiện. */
+setInterval(function(){try{var T=window.THIDUA;if(PARENT||P.parent||!T||!T.data()||!T.chest5Ready||!window.RUONG||!RUONG.showXu)return;
+  var k=P.app?P.kid:(CUR&&$('pKid')&&!$('pKid').classList.contains('hide')?CUR:null);if(!k)return;var r=T.chest5Ready(k);if(!r)return;
+  var key='dchest_'+k+'_'+r.d;if(lsGet(key))return;
+  var busy=[].some.call(document.querySelectorAll('[role=dialog],#bdPop,.rg-ov,.ru-ov'),function(e){return e.offsetParent!==null||getComputedStyle(e).position==='fixed'&&getComputedStyle(e).display!=='none'&&!e.classList.contains('hide')});if(busy)return;
+  lsSet(key,1);RUONG.showXu({kid:k,xu:r.xu,why:(kidById(k)&&kidById(k).nl?'Bạn':'Con')+' đạt đủ 10/15 cúp hôm nay.'})}catch(e){}},2500);
 
 /* ---------- Chạy như ứng dụng trên iPad (lưu sẵn để mở nhanh, học được khi mạng yếu) ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
