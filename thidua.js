@@ -510,7 +510,7 @@
     /* 🏅 xu huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026): Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50; ứng dụng Từ vựng tính sẵn (mxu), chỉ huy chương đạt từ ngày bật */
     o.mh = 0; try { var tt = window.BANK && BANK.title && BANK.title(kid); o.mh = Math.max(0, +(tt && tt.mxu) || 0); } catch (e) { }
     if (isMN(kid)) o.mh = BANK.mnBadgeXu(kid);   /* 🌷 Sam: xu huy hiệu tính thẳng từ sổ, không cần mở Huy hiệu */
-    o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.vt = vtXu(kid); o.nc = ncXu(kid); o.px = pxXu(kid); o.mn = mnXu(kid);   /* 🌷 Sam: xu trạm học, rương, chuyên cần, mốc (dòng 'mn') */   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
+    o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.vt = vtXu(kid); o.nc = ncXu(kid) + ncXu(kid, null, 'sau'); o.px = pxXu(kid); o.mn = mnXu(kid);   /* 🌷 Sam: xu trạm học, rương, chuyên cần, mốc (dòng 'mn') */   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
     var NK = window.BANK && BANK.newKid && BANK.newKid(kid), NF = NK && BANK.nkStart ? BANK.nkStart(kid) : null;
     o.gift = 0;
     if (NK && NF && today() >= NF) {
@@ -540,10 +540,10 @@
     return n;
   }
   /* 🚀 xu Học nâng cao của người lớn (tuvung.html, bố mẹ chốt 15/12/2026): dòng src 'nc', k 'ncx<xu>'; mỗi key chỉ tính một lần; không tính cúp, thi đua */
-  function ncXu(kid, day) {
-    var n = 0, seen = {};
+  function ncXu(kid, day, src) {
+    var n = 0, seen = {}; src = src || 'nc';   /* 🔍 Học từ sâu (16/12/2026): cùng cách, dòng src 'sau' */
     try { BANK.extList(kid).forEach(function (e) {
-      var m = e && e.src === 'nc' && /^ncx(\d+)$/.exec(e.k || ''); if (!m) return; if (day && ymdOf(e.t) !== day) return;
+      var m = e && e.src === src && /^ncx(\d+)$/.exec(e.k || ''); if (!m) return; if (day && ymdOf(e.t) !== day) return;
       if (e.key) { if (seen[e.key]) return; seen[e.key] = 1; } n += +m[1];
     }); } catch (e) { }
     return n;
@@ -625,7 +625,7 @@
     BANK.extList(kid).forEach(function (e) { if (!e || e.src !== 'itmc') return; var d = ymdOf(e.t); if (day && d !== day) return;
       var m = /^ix(\d+)$/.exec(e.k || ''); if (m) { if (e.key) { if (seen[e.key]) return; seen[e.key] = 1; } n += +m[1]; return; }
       if (e.v > 0 && d < F) n += +X[e.k] || 0; }); } catch (e) { } return n; }
-  function xpToday(kid) { var t = today(), r = D.vd[kid][t], g = goodDays(kid)[t]; return itmcXu(kid, t) + tnXu(kid, t) + lsXu(kid, t) + vtXu(kid, t) + ncXu(kid, t) + pxXu(kid, t) + (isMN(kid) ? mnXu(kid, t) : (enOk(kid, t) ? enXu(kid, t) : nlBusyOk(kid, t) ? XU.busy : 0) + en5Xu(kid, t) + subXu(kid, t)) + (chestOn(kid, t) ? chestXu(kid, t) : 0) + goodN(g) * XU.good + goodHardN(g) * XU.hardLs + (g ? g.first : 0) * XU.first + mastMiles(kid).filter(function (x) { return ymdOf(x.t) === t; }).length * XU.mast; }
+  function xpToday(kid) { var t = today(), r = D.vd[kid][t], g = goodDays(kid)[t]; return itmcXu(kid, t) + tnXu(kid, t) + lsXu(kid, t) + vtXu(kid, t) + ncXu(kid, t) + ncXu(kid, t, 'sau') + pxXu(kid, t) + (isMN(kid) ? mnXu(kid, t) : (enOk(kid, t) ? enXu(kid, t) : nlBusyOk(kid, t) ? XU.busy : 0) + en5Xu(kid, t) + subXu(kid, t)) + (chestOn(kid, t) ? chestXu(kid, t) : 0) + goodN(g) * XU.good + goodHardN(g) * XU.hardLs + (g ? g.first : 0) * XU.first + mastMiles(kid).filter(function (x) { return ymdOf(x.t) === t; }).length * XU.mast; }
   function pet(kid) {
     /* không chờ tải dữ liệu học: vẽ ngay thú đã lưu trên máy, khỏi chớp hình mặc định khi mở trang */
     var tc = tcOf(kid), xp = (+tc.base || 0) + (+tc.grow || 0), L = petsOf(kid), i = 0;  // thú lớn nhờ được cho ăn (🐾 Nuôi thú)
@@ -1167,7 +1167,9 @@
     var lx = lsXu(kid, t), extra = [];
     if (!cupN5(kid, t)) extra.push(row({ k: 'bz', ic: '😮‍💨', t: 'Hôm nay bận', ok: nlBusyOk(kid, t), pills: [X('+' + XU.busy)], note: 'Chỉ ôn tập và 5 từ mới (khoảng 10 phút): +' + XU.busy + ' 🪙, vẫn giữ chuỗi ngày, không có rương', app: 'tuvung', jump: { sel: '#nlBusy', click: 1 } }));
     var ncx = ncXu(kid, t);
-    extra.push(row({ k: 'nc', ic: '🚀', t: 'Học nâng cao', prog: ncx ? '+' + ncx + ' 🪙' : '', pills: [X('+5…+8 mỗi bài')], note: 'Lần làm đầu đúng từ 70% +5 🪙, từ 90% +8 🪙; làm lại đúng từ 90% mới có xu (tối đa 8 mỗi bài); xong cả một mảng +20 🪙', app: 'tuvung', jump: { sel: '#ncGo', click: 1, card: '#ncCard' } }));
+    extra.push(row({ k: 'nc', ic: '🚀', t: 'Học nâng cao', prog: ncx ? '+' + ncx + ' 🪙' : '', pills: [X('+5…+8 mỗi bài')], note: 'Lần làm đầu đúng từ 70% +5 🪙, từ 90% +8 🪙; làm lại đúng từ 90% mới có xu (tối đa 8 mỗi bài); xong cả một mảng +20 🪙', app: 'nangcao' }));
+    var sdx = ncXu(kid, t, 'sau');
+    extra.push(row({ k: 'sd', ic: '🔍', t: 'Học từ sâu', prog: sdx ? '+' + sdx + ' 🪙' : '', pills: [X('+5 mỗi lượt')], note: 'Lượt 10 câu với từ đã thuộc chắc, đúng từ 80% +5 🪙, tối đa 2 lượt mỗi ngày; không tính cúp', app: 'tusau' }));
     extra.push(row({ k: 'hs', ic: '📜', t: 'Lịch sử Việt Nam', prog: lx ? '+' + lx + ' 🪙' : '', pills: [X('+5 mỗi bài')], note: 'Huy chương mỗi thời kỳ: Đồng +20, Bạc +15, Vàng +15 🪙 và 2 mảnh rèn; cứ 10 bài có rương đồ', app: 'lichsu' }));
     extra.push(vtRow(kid, t, !enDoneT(kid), 'Mở khi xong buổi học. '));
     extra.push(row({ k: 'fi', ic: '⚔️', t: 'Đấu thú và Thủ thành', lock: !enDoneT(kid), pills: [X('+1…+3 mỗi trận thắng')], note: (enDoneT(kid) ? '' : 'Mở khi xong buổi học. ') + '5 trận mỗi ngày: thắng thú của bạn +2 🪙 (thú cấp cao hơn +3), thắng quái +2 🪙. Thủ thành 2 lượt, mỗi lượt tới +3 🪙', app: 'thu' }));
