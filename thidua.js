@@ -26,11 +26,11 @@
     return Math.min(XU.teamMin, Math.max(1, Math.round(XU.teamMin * n / TEAM_BASE))); }
   function appOf(kid) { var k = window.BANK && BANK.kid(kid); return k ? k.app || null : null; }
   /* các ứng dụng Toán/TV cùng kiểu Vở Vui (lớp 2, lớp 3…): [tên tài liệu trên kho, khoá lưu trên máy] */
-  var L2F = { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };
+  var L2F = (window.BANK && BANK.PROG) || { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };   // danh mục chung ở bank.js (BANK.PROG, 16/12/2026)
   /* chỗ lưu tiến độ của bé: thường trùng tên ứng dụng; bé dùng chung ứng dụng với bạn khác thì có store riêng (Su: 'lop3-su', 12/12/2026) */
   function lxOf(kid) { var k = window.BANK && BANK.kid(kid); return k ? k.store || k.app || null : null; }
   /* 📐 Lớp 6: Thanh Nghị lưu ở tien-do/hoc-sinh (n.l6); bạn lớp 6 khác có store riêng (Zin: tien-do/lop6-zin, khoá máy vo-on-luyen-lop6-zin-v1), 13/12/2026 */
-  var L6S = (window.BANK && BANK.KIDS ? BANK.KIDS : []).filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
+  var L6S = (window.BANK && BANK.PROG6) || (window.BANK && BANK.KIDS ? BANK.KIDS : []).filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
   function l6Of(kid, n) { n = n || D; if (!n) return null; var a = lxOf(kid); return a === 'lop6' ? n.l6 : (n.l6x || {})[a] || null; }
   function vvDoc(kid, n) { var a = lxOf(kid); return L2F[a] ? (n || D).lx[a] : null; }
   /* tên môn chính theo bé: 0 ngắn, 1 vừa, 2 dài (bạn chưa có ứng dụng lớp: tạm tính theo 4 việc tiếng Anh) */

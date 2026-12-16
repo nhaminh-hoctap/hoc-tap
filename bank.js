@@ -201,7 +201,13 @@
   TNM.nf.f = Object.assign({}, TNM.g.f, TNM.nf.f); ['xqq', 'xa2', 'xa3', 'xa4'].forEach(function (x) { TNM.nf[x] = TNM.g[x]; });
   var TNREV = {}; Object.keys(TNM).forEach(function (s) { Object.keys(TNM[s]).forEach(function (id) { if (id !== 'f' && !/^x/.test(id)) TNREV[TNM[s][id][1]] = id; }); });
   var listeners = [], PIN = null;
+  /* 🗂️ DANH MỤC CHỖ LƯU TIẾN ĐỘ (Đợt 3 tối ưu, 16/12/2026): một nơi duy nhất cho bảng thi đua (thidua.js), Theo dõi học tập và Sao lưu (index.html).
+     Ứng dụng kiểu Vở Vui (lớp 1, 2, 3, 5, 7): [tên tài liệu dưới data/users/gia-dinh/, khoá lưu trên máy]. Thêm ứng dụng mới thì thêm một dòng ở đây.
+     Lớp 6 kiểu riêng: tien-do/hoc-sinh (Thanh Nghị) và tien-do/<store> của bé có app 'lop6' và store riêng. */
+  var PROG = { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };
+  var PROG6 = KIDS.filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
   var B = {
+    PROG: PROG, PROG6: PROG6,
     KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
     REST: REST,
     /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
