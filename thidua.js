@@ -220,7 +220,7 @@
   function cup3(kid, k) { return !isMN(kid) && !isNL(kid) && (k || today()) >= CUP3_FROM; }
   /* 🏆 luật cúp 16/12/2026 tối (anh chốt): bỏ Ôn tập; từ mới 4, Luyện thêm mỗi bài đạt 45/50 +2 (tối đa 2), Luyện nghe 3, Toán 2, Tiếng Việt/Văn 2 = 15.
      Rương hằng ngày tự mở khi đủ 10 cúp, 10–15 xu (cả người lớn). CUP5_FROM: ngày bắt đầu áp dụng (đặt lại đúng ngày lên trang thật). */
-  var CUP5_FROM = '2026-12-16', CHEST_MIN = 10, CHEST5 = [10, 15];
+  var CUP5_FROM = '2026-12-17', CHEST_MIN = 10, CHEST5 = [10, 15];
   function cup5(kid, k) { return !isMN(kid) && !isNL(kid) && (k || today()) >= CUP5_FROM; }
   function cupN5(kid, k) { return isNL(kid) && (k || today()) >= CUP5_FROM; }   /* 🧑 người lớn (anh duyệt 16/12 20:57): bỏ Ôn tập, rương tự mở khi đủ 10 cúp */
   var NL5_LBL = { nw: ['📘', 'Học từ mới', 3], ng: ['📗', '1 bài ngữ pháp', 2], nh: ['👂', '1 bài nghe hiểu', 2], acc: ['🎯', 'Luyện thêm đạt 45/50 (mỗi bài +2)', 4], ls: ['🎧', '1 bài Luyện nghe', 2], p3: ['💪', 'Bài Luyện thêm thứ 3 đạt 45/50', 2] };
