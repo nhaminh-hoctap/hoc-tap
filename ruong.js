@@ -113,6 +113,7 @@
     '.rg-box .rg-c{animation:rgWob 1.6s ease-in-out infinite;transform-origin:50% 92%}.rg-box .rg-o{opacity:0}'+
     '.rg-box.op .rg-c{animation:none;opacity:0}.rg-box.op .rg-o{opacity:1;animation:rgPop .45s cubic-bezier(.3,1.6,.5,1)}'+
     '.rg-sp{position:absolute;font-size:26px;animation:rgTw 1.4s ease-in-out infinite;z-index:2;pointer-events:none}'+
+    '.rg-kn{display:inline-block;margin-top:4px;padding:4px 16px;border-radius:999px;color:#fff;font-weight:900;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.18)}.rg-why{margin:6px auto 0;max-width:340px;font-size:16px;font-weight:700;color:#475569}'+
     '.rg-hint{margin-top:6px;font-size:20px;font-weight:900;color:#B45309;animation:rgBob 1s ease-in-out infinite}'+
     '.rg-rays{position:absolute;left:50%;top:44%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:repeating-conic-gradient(var(--rc) 0 10deg,transparent 10deg 24deg);opacity:0;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}'+
     '.rg-card.op .rg-rays,.rg-card.op1 .rg-rays{animation:rgRay 6s linear infinite,rgIn .4s ease-out forwards}'+
@@ -128,29 +129,45 @@
     '@media (prefers-reduced-motion:reduce){.rg-box .rg-c,.rg-sp,.rg-hint,.rg-card.op .rg-rays{animation:none}}';
   function css(){if(document.getElementById('rgCss'))return;var s=document.createElement('style');s.id='rgCss';s.textContent=CSS;(document.head||document.documentElement).appendChild(s)}
   /* ảnh rương vẽ bằng Gemini (16/12/2026): rương gỗ cho đồ Thường/Hiếm, rương tím hoàng gia cho đồ Sử thi/Huyền thoại */
-  function BOX(r){var k=r>=3?'tim':'go';return '<img class="rg-c" alt="" draggable="false" src="img/ruong/'+k+'-dong.webp"><img class="rg-o" alt="" draggable="false" src="img/ruong/'+k+'-mo.webp">'}
+  /* 5 loại rương, ảnh vẽ bằng Gemini (16/12/2026, anh chọn): r1 Thường (gỗ, đai sắt), r2 Hiếm (xanh, bạc), r3 Sử thi (tím hoàng gia), r4 Huyền thoại (vàng), ngay = rương báu hàng ngày (xu) */
+  var KCOL={ngay:'#F97316'};
+  function BOX(k){return '<img class="rg-c" alt="" draggable="false" src="img/ruong/'+k+'-dong.webp"><img class="rg-o" alt="" draggable="false" src="img/ruong/'+k+'-mo.webp">'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  /* vì sao con được rương này */
+  function why(x,kid){var c=x.cup,B=window.BANK,m;
+    var s=c==='td'?'Lần đầu con đạt 3 sao ở cửa 5, 10, 15 hoặc 20 của Thủ thành.':c==='pd'?'Lần đầu con đạt 3 sao ở cửa 5, 10, 15 hoặc 20 của Phi đội thú.':c==='tdb'?'Con hạ được trùm trong Thủ thành, trùm rơi rương.':c==='pdb'?'Con hạ được trùm trên trời trong Phi đội thú.':
+      c==='bs'?'Cứ qua 5 cấp Săn boss con được một rương.':c==='ls'?'Con học Lịch sử Việt Nam chăm và giỏi.':c==='vt'?'Con có tên trên Bảng vàng Vua tiếng Việt của tuần.':c==='tc'?'Con nghe đủ 10 truyện cổ tích và trả lời giỏi.':
+      c==='g'?'Bố mẹ tặng con vì con cố gắng.':c==='wc'?((B&&B.newKid&&(B.newKid(kid)||{}).back)?'Quà mừng con quay lại học.':'Quà chào mừng bạn mới vào Góc học tập.'):(m=/^r(\d+)$/.exec(c||''))?'Con đứng hạng '+m[1]+' đấu trường tuần.':
+      c?'Con giành cúp vô địch tuần.':'Con làm bài tốt, được sao nên may mắn trúng rương.';
+    return B&&B.nl&&B.nl(kid)?s.replace(/\bcon\b/g,'bạn').replace(/^Con/,'Bạn'):s}
   var AC=null;
   function chime(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var t=AC.currentTime,f=k==='level'?[523,659,784,1047]:[523,659,784];
     f.forEach(function(hz,i){var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.35);o.connect(g);g.connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.4)})}catch(e){}}
   function readMn(kid,txt){try{if(window.BANK&&BANK.mn&&BANK.mn(kid)&&window.GIONG&&GIONG.say)GIONG.say([[txt,'vi']],{rate:{vi:.92}})}catch(e){}}
-  /* list: [{id, cup, dup, sh, bsh}]; opt: {kid, snd(k), stats(x) → chữ chỉ số, note: dòng dưới món, onOpen(x): lúc bé chạm mở} */
-  function show(list,done,opt){opt=opt||{};css();if(!list.length){done&&done();return}
-    var x=list.shift(),r=itParse(x.id).r||1,kid=opt.kid,snd=opt.snd||chime,t=title(x,kid);
+  /* khung chung: rương đóng có tên loại rương và lý do; chạm → nắp mở → reveal() trả về phần hiện sau khi mở. o: {k, col, t, name, why, more, kid, snd, onOpen, reveal, after} */
+  function chest(o){css();var snd=o.snd||chime;
     var w=document.createElement('div');w.className='nt-dlg rg-ov';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
-    w.innerHTML='<div class="rg-card" style="--rc:'+RCOL[r-1]+';--rb:'+RCOL[r-1]+'55"><div class="rg-rays"></div><div class="rg-t">'+esc(t)+'</div>'+
-      '<div class="rg-s1"><button class="rg-box" type="button" aria-label="Chạm để mở rương">'+BOX(r)+'<span class="rg-sp" style="left:4%;top:8%">✨</span><span class="rg-sp" style="right:2%;top:30%;animation-delay:.5s">✨</span><span class="rg-sp" style="left:12%;bottom:6%;animation-delay:.9s">⭐</span></button>'+
-      '<div class="rg-hint">👆 Chạm vào rương để mở!</div>'+(list.length?'<div class="rg-n">Còn '+list.length+' rương nữa đang chờ con</div>':'')+'</div></div>';
-    document.body.appendChild(w);readMn(kid,t.replace(/^[^\wÀ-ỹ]+/,'')+' Chạm vào rương để mở nhé!');
+    w.innerHTML='<div class="rg-card" style="--rc:'+o.col+';--rb:'+o.col+'55"><div class="rg-rays"></div><div class="rg-t">'+esc(o.t)+'</div>'+
+      '<div class="rg-s1"><button class="rg-box" type="button" aria-label="Chạm để mở '+esc(o.name)+'">'+BOX(o.k)+'<span class="rg-sp" style="left:4%;top:8%">✨</span><span class="rg-sp" style="right:2%;top:30%;animation-delay:.5s">✨</span><span class="rg-sp" style="left:12%;bottom:6%;animation-delay:.9s">⭐</span></button>'+
+      '<div class="rg-kn" style="background:'+o.col+'">'+esc(o.name)+'</div><div class="rg-why">'+esc(o.why)+'</div>'+
+      '<div class="rg-hint">👆 Chạm vào rương để mở!</div>'+(o.more?'<div class="rg-n">Còn '+o.more+' rương nữa đang chờ con</div>':'')+'</div></div>';
+    document.body.appendChild(w);readMn(o.kid,o.name+'! '+o.why+' Chạm vào rương để mở nhé!');
     var card=w.firstChild,box=w.querySelector('.rg-box'),opened=false;
-    function open(){if(opened)return;opened=true;box.classList.add('op');card.classList.add('op1');snd('win');try{opt.onOpen&&opt.onOpen(x)}catch(e){}
-      setTimeout(function(){card.classList.add('op');var s1=w.querySelector('.rg-s1');var st=opt.stats?opt.stats(x):'';
-        s1.outerHTML='<div class="rg-it"><img alt="" draggable="false" src="img/do/'+esc(x.id)+'.webp"></div><div class="rg-r" style="color:'+RCOL[r-1]+'">'+RAR[r-1]+'</div><div class="rg-nm">'+esc(itName(x.id))+'</div>'+(st?'<div class="rg-st">'+st+'</div>':'')+
+    box.onclick=function(){if(opened)return;opened=true;box.classList.add('op');card.classList.add('op1');snd('win');try{o.onOpen&&o.onOpen()}catch(e){}
+      setTimeout(function(){card.classList.add('op');w.querySelector('.rg-s1').outerHTML=o.reveal();
+        var b=w.querySelector('.rg-btn');b.onclick=function(){w.remove();o.after&&o.after()};try{b.focus({preventScroll:true})}catch(e){}o.shown&&o.shown(snd)},700)}}
+  /* rương đồ. list: [{id, cup, dup, sh, bsh}]; opt: {kid, snd(k), stats(x) → chữ chỉ số, note: dòng dưới món, onOpen(x): lúc bé chạm mở} */
+  function show(list,done,opt){opt=opt||{};if(!list.length){done&&done();return}
+    var x=list.shift(),r=itParse(x.id).r||1,kid=opt.kid;
+    chest({k:'r'+r,col:RCOL[r-1],t:title(x,kid),name:'Rương '+RAR[r-1],why:why(x,kid),more:list.length,kid:kid,snd:opt.snd,onOpen:function(){opt.onOpen&&opt.onOpen(x)},
+      reveal:function(){var st=opt.stats?opt.stats(x):'';return '<div class="rg-it"><img alt="" draggable="false" src="img/do/'+esc(x.id)+'.webp"></div><div class="rg-r" style="color:'+RCOL[r-1]+'">'+RAR[r-1]+'</div><div class="rg-nm">'+esc(itName(x.id))+'</div>'+(st?'<div class="rg-st">'+st+'</div>':'')+
           (x.dup?'<div class="rg-d">Con đã có món này rồi → đổi thành <b>'+x.sh+' 🔩 mảnh rèn</b></div>':'')+(x.bsh?'<div class="rg-d">Kèm theo <b>+'+x.bsh+' 🔩 mảnh rèn</b></div>':'')+(opt.note?'<div class="rg-n">'+opt.note+'</div>':'')+
-          '<button class="rg-btn nt-btn ok" type="button">'+(list.length?'Mở rương tiếp ('+list.length+')':'Tuyệt vời!')+'</button>';
-        snd(r>=3?'level':'win');readMn(kid,'Con nhận được '+itName(x.id)+'!');
-        var b=w.querySelector('.rg-btn');b.onclick=function(){w.remove();show(list,done,opt)};try{b.focus({preventScroll:true})}catch(e){}},700)}
-    box.onclick=open;}
+          '<button class="rg-btn nt-btn ok" type="button">'+(list.length?'Mở rương tiếp ('+list.length+')':'Tuyệt vời!')+'</button>'},
+      shown:function(snd){snd(r>=3?'level':'win');readMn(kid,'Con nhận được '+itName(x.id)+'!')},after:function(){show(list,done,opt)}})}
+  /* 🎁 rương báu hàng ngày (xu): o = {kid, xu, why, note, done} */
+  function showXu(o){chest({k:'ngay',col:KCOL.ngay,t:'🎁 Rương báu hôm nay!',name:'Rương báu hàng ngày',why:o.why||'Con đạt đủ 10/15 cúp hôm nay.',kid:o.kid,
+    reveal:function(){return '<div class="rg-it"><img alt="" draggable="false" src="img/ruong/ngay-mo.webp"></div><div class="rg-nm">+'+(+o.xu||0)+' 🪙 xu</div>'+(o.note?'<div class="rg-n">'+o.note+'</div>':'')+'<button class="rg-btn nt-btn ok" type="button">Tuyệt vời!</button>'},
+    shown:function(snd){snd('level');readMn(o.kid,'Con nhận được '+o.xu+' xu!')},after:o.done})}
 
   /* ---------- xem trước ở các màn khác: tính trên bản sao, không ghi dữ liệu thú ---------- */
   function admin(){var a=lsGet('thu_admin_v1',null),B=window.BANK,t=+lsGet('ruong_adm_t',0)||0;
@@ -169,5 +186,5 @@
   /* trang chính gọi một lần: getKid() trả về bé đang dùng màn hiện tại (null = không hiện rương ở đây) */
   function watch(getKid){GET=getKid;var B=window.BANK;if(B&&B.onChange)B.onChange(function(){poke()});document.addEventListener('visibilitychange',function(){if(!document.hidden)poke()});poke(2500)}
 
-  window.RUONG = { DROP: DROP, NAMES: NAMES, RAR: RAR, RCOL: RCOL, hash: hash, rollItem: rollItem, itName: itName, drops: drops, title: title, show: show, unseen: unseen, peek: peek, watch: watch, poke: poke };
+  window.RUONG = { DROP: DROP, NAMES: NAMES, RAR: RAR, RCOL: RCOL, hash: hash, rollItem: rollItem, itName: itName, drops: drops, title: title, show: show, showXu: showXu, unseen: unseen, peek: peek, watch: watch, poke: poke };
 })();
