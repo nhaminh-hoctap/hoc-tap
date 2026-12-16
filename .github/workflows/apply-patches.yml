@@ -35,7 +35,7 @@ jobs:
           # Lỗi lần đầu thì thử lại một lần cho chắc (máy GitHub đôi khi chậm), lỗi cả hai lần mới dừng.
           pip install -q playwright --break-system-packages >/dev/null 2>&1 || pip install -q playwright
           python3 tools/hoctap.py trinhduyet --anh /tmp/anh > /tmp/tdlog1.txt 2>&1 || { tail -40 /tmp/tdlog1.txt; echo "== thu lai"; python3 tools/hoctap.py trinhduyet --anh /tmp/anh > /tmp/tdlog2.txt 2>&1 || { grep -E "❌|Lỗi" /tmp/tdlog2.txt | head -40; echo "BAN SUA LAM HONG TRANG: khong ap dung"; exit 1; }; }
-          tail -2 /tmp/tdlog1.txt /tmp/tdlog2.txt 2>/dev/null || true
+          echo "== Ket qua mo thu:"; grep -h -E "màn hình|❌" /tmp/tdlog1.txt /tmp/tdlog2.txt 2>/dev/null | tail -5 || true
           git add -A
           git commit -m "Ap dung ban sua tu Claude"
           git push
