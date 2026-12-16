@@ -2084,7 +2084,9 @@ function isKidKeyed(v){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.
 function setSyncBadge(state,msg){SYNC.state=state;const b=$('syncBadge');if(!b)return;
   b.textContent=state==='ok'?'☁️ Đã đồng bộ':state==='saving'?'☁️ Đang lưu…':state==='loading'?'☁️ Đang tải dữ liệu…':state==='off'?'💾 Chỉ lưu trên máy này':'⚠️ Chưa đồng bộ';
   b.title=msg||'';b.className='sync '+state}
-window.__syncDirty=k=>{if(!SYNC.db||!SYNC_KEYS.includes(k))return;SYNC.dirty.add(k);clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncFlush,1500)};
+/* 16/12/2026 (giảm lượt ghi, anh chọn): trước đây mỗi câu trả lời gửi lên kho sau 1,5 giây (lịch ôn chia 3–4 phần: mỗi lần gửi ~6 lượt ghi, ~4 lượt đọc).
+   Nay gom lại, tối đa 30 giây gửi một lần. Ẩn trang, đóng trang, về Trang chính vẫn gửi ngay như cũ; máy tắt đột ngột thì lần mở sau tự gửi phần còn thiếu (so dấu lh). */
+window.__syncDirty=k=>{if(!SYNC.db||!SYNC_KEYS.includes(k))return;SYNC.dirty.add(k);if(SYNC.lazyT)return;SYNC.lazyT=setTimeout(()=>{SYNC.lazyT=0;if(SYNC.dirty.size)syncFlush()},30000)};
 function docsFor(k){
   let v=null;try{const s=LS.getItem(k);v=s==null?null:JSON.parse(s)}catch(e){}
   const out={};

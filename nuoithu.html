@@ -823,9 +823,11 @@ function nk(ty,txt){try{var g=growth(),p=T&&T.SPECIES?petAt(g):null;
 function pdesc(o){o=o||{};var g=(+o.base||0)+(+o.grow||0);return g+' điểm lớn (Lv '+lvOf(g)+'), xu đã tiêu '+(+o.xuSpent||0)+', tiến độ '+(prog(o)%100000)+(o.adj?', bố mẹ đã chỉnh':'')}
 var REM=false;
 function adopt(r){S=Object.assign(blank(),r);fixFood();bsFix(S);var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a)}
-function save(){S.t=Date.now();var lc=myLc();if(lc)S.lc=lc;var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a);if(window.PORTAL&&PORTAL.bar)PORTAL.bar();
+function save(lazy){S.t=Date.now();var lc=myLc();if(lc)S.lc=lc;var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a);if(window.PORTAL&&PORTAL.bar)PORTAL.bar();
+  /* 16/12/2026 (giảm lượt ghi): đồng hồ giờ chơi thêm (mỗi 15 giây) chỉ lưu trên máy, 2 phút mới gửi lên kho một lần (trước: mỗi 15 giây 1 lượt đọc + 1 lượt ghi) */
+  if(lazy){if(!saveLz)saveLz=setTimeout(function(){saveLz=0;push()},120000);return}
   clearTimeout(saveT);saveT=setTimeout(push,600)}
-var PUSHING=null,PUSH_AGAIN=false;
+var saveLz=0,PUSHING=null,PUSH_AGAIN=false;
 function push(){if(PUSHING){PUSH_AGAIN=true;return PUSHING}   // sửa 0064: mỗi lúc chỉ gửi một lần (gửi chồng nhau thì phần gộp bị tính hai lần)
   PUSHING=push1().catch(function(){}).then(function(){PUSHING=null;if(PUSH_AGAIN){PUSH_AGAIN=false;return push()}});return PUSHING}
 async function push1(){if(!REM||!B||!B.db)return;var ref=B.db.doc('thu-cung/'+KID);
@@ -1133,7 +1135,7 @@ function xtLockShow(){if(document.getElementById('ntXtLock'))return;stopBattle&&
   m.innerHTML='<div class="bx"><div style="font-size:64px">🌙</div><b>Hôm nay con chơi với thú đủ rồi!</b><p>Thú đã hết ⚡ năng lượng và con đã chơi hết lượt trò chơi. Thú đi ngủ để mai khoẻ lại nhé. Hẹn gặp con ngày mai! 💖</p><button class="nt-btn ok" id="ntXtHome">🏠 Về trang chính</button></div>';
   document.body.appendChild(m);$('ntXtHome').onclick=function(){if(window.PORTAL&&PORTAL.home)PORTAL.home();else location.href='index.html'}}
 function xtTick(sec){var box=$('ntTime');if(!box)return;var on=allUsed();
-  if(on&&sec){var d=today(),p=S.play[d]||(S.play[d]={});p.xt=(+p.xt||0)+sec;save()}
+  if(on&&sec){var d=today(),p=S.play[d]||(S.play[d]={});p.xt=(+p.xt||0)+sec;save(true)}
   if(on&&!xtLeft()){xtLockShow();return}
   box.classList.toggle('hide',!on);if(on)box.innerHTML='⏳ Thú hết ⚡ năng lượng và con đã chơi hết lượt trò chơi. Con còn khoảng <b>'+Math.ceil(xtLeft()/60)+' phút</b> ở với thú hôm nay nhé.'}
 function fightsLeft(){return missionDone()&&!arenaLock()?Math.max(0,fightCap()-((S.play[today()]||{}).fight||0)):0}

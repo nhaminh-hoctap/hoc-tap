@@ -14,7 +14,7 @@
 (function(){
 'use strict';
 if(window.GCHAT)return;
-var MAX=10,CLOSE_H=22,OPEN_H=6,BEAT_MS=60000,ONLINE_MS=150000;
+var MAX=10,CLOSE_H=22,OPEN_H=6,BEAT_MS=120000,ONLINE_MS=300000;
 var $=function(id){return document.getElementById(id)};
 function B(){return window.BANK}
 function T(){return window.THIDUA}

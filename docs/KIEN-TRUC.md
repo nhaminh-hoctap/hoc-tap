@@ -128,6 +128,8 @@ Ngày 15–16/12/2026 trang vượt gói (404.000 lượt một ngày). Các b�
 - Bảng vàng Vua tiếng Việt: 5 phút một lần. `nl-cau.json` chỉ tải cho người lớn. `sw.js` hỏi lại máy chủ kiểu `no-cache` (tệp không đổi chỉ nhận trả lời 304).
 - Xem số lượt đọc: Firebase console → Firestore → Usage.
 
+**Ghi tiết kiệm (bản 0248):** Từ vựng (`__syncDirty`) và Lớp 6 (`schedulePush()` không số) gom thay đổi, tối đa 30 giây gửi một lần; ẩn trang, đóng trang, về Trang chính vẫn gửi ngay, lần mở sau tự gửi phần còn thiếu. Nuôi thú: đồng hồ giờ chơi thêm chỉ gửi 2 phút một lần (`save(true)`). Chấm "đang online" (`chat.js`): ghi 2 phút một lần, coi là online trong 5 phút. Không thêm chỗ nào ghi theo từng câu trả lời.
+
 ## Sao lưu
 
 Góc bố mẹ → ⚙️ Quản lý và cài đặt → **Sao lưu** (từ bản 0239: nhật ký chỉ lấy 2 ngày gần nhất, lấy trọn hai kho tiến độ và các tài liệu trong `BANK.PROG`; ~14.000 lượt đọc một lần bấm): gom mọi tài liệu `sync`, `league`, `bankx/*/e`, tiến độ các lớp thành tệp `sao-luu-hoc-tap-YYYY-MM-DD.json` (`{app:'goc-hoc-tap', ver:1, at, docs:{đường dẫn: dữ liệu}}`). Chưa có nút khôi phục toàn bộ; nếu cần, viết công cụ đọc tệp này rồi ghi lại từng `docs[đường dẫn]`.

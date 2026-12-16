@@ -4069,11 +4069,17 @@ function syncInfoHtml() {
   return '<p class="syncline"><span class="syncpill ' + sync.st + '"><i></i><span>' + (SYNC_TEXT[sync.st] || '') + '</span></span> ' + msg + '</p>' +
     (devs.length ? '<table class="list"><tr><th>Máy đã dùng</th><th>Lần cuối</th></tr>' + devs.map(function (d) { return '<tr><td>' + esc(d.n) + (d.id === DEV ? ' <span class="tag">máy này</span>' : '') + '</td><td>' + timeText(d.s) + '</td></tr>'; }).join('') + '</table>' : '');
 }
+/* 16/12/2026 (giảm lượt ghi, anh chọn): lưu sau mỗi câu trả lời trước đây gửi lên kho sau 1,5 giây (mỗi lần 1 lượt đọc + 1 lượt ghi).
+   Nay gom lại, tối đa 30 giây gửi một lần; ẩn trang, đóng trang, về Trang chính vẫn gửi ngay; lần mở sau tự gửi phần còn thiếu. */
 function schedulePush(delay) {
   if (!sync.ref || !sync.canWrite) return;
+  if (delay == null) { if (sync.timer) return; delay = 30000; }
   clearTimeout(sync.timer);
   sync.timer = setTimeout(function () { sync.timer = null; push(); }, delay == null ? 1500 : delay);
 }
+function pushNowIfPending() { if (sync.timer) { clearTimeout(sync.timer); sync.timer = null; push(); } }
+window.addEventListener('pagehide', pushNowIfPending);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pushNowIfPending(); });
 /* về trang chính: gửi nốt tiến độ vừa làm lên kho rồi mới chuyển trang (để nhiệm vụ, điểm tuần ghi nhận ngay) */
 window.__beforeHome = function () {
   if (!sync.ref || !sync.canWrite || (!sync.timer && !sync.busy)) return Promise.resolve();
