@@ -108,16 +108,14 @@
   var CSS='.rg-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:9500;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;touch-action:manipulation}'+
     '.rg-ov>.rg-card{position:relative;background:#fff;border-radius:24px;padding:20px 18px;max-width:440px;width:100%;text-align:center;font-size:18px;font-weight:700;line-height:1.45;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}'+
     '.rg-t{font-weight:900;font-size:21px}.rg-n{color:#64748B;font-size:15px;margin-top:4px}'+
-    '.rg-box{position:relative;display:block;margin:6px auto 0;width:240px;max-width:72vw;aspect-ratio:200/175;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
-    '.rg-box svg{position:relative;width:100%;height:100%;overflow:visible;z-index:1}'+
-    '.rg-box:not(.op) svg{animation:rgWob 1.6s ease-in-out infinite;transform-origin:50% 90%}'+
-    '.rg-lid{transform-box:fill-box;transform-origin:10% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}'+
-    '.rg-box.op .rg-lid{transform:translate(-6px,-46px) rotate(-18deg)}'+
-    '.rg-glow{opacity:0;transition:opacity .3s}.rg-box.op .rg-glow{opacity:1}'+
+    '.rg-box{position:relative;display:block;margin:6px auto 0;width:240px;max-width:72vw;aspect-ratio:1/1;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
+    '.rg-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;-webkit-user-drag:none;user-select:none}'+
+    '.rg-box .rg-c{animation:rgWob 1.6s ease-in-out infinite;transform-origin:50% 92%}.rg-box .rg-o{opacity:0}'+
+    '.rg-box.op .rg-c{animation:none;opacity:0}.rg-box.op .rg-o{opacity:1;animation:rgPop .45s cubic-bezier(.3,1.6,.5,1)}'+
     '.rg-sp{position:absolute;font-size:26px;animation:rgTw 1.4s ease-in-out infinite;z-index:2;pointer-events:none}'+
     '.rg-hint{margin-top:6px;font-size:20px;font-weight:900;color:#B45309;animation:rgBob 1s ease-in-out infinite}'+
     '.rg-rays{position:absolute;left:50%;top:44%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:repeating-conic-gradient(var(--rc) 0 10deg,transparent 10deg 24deg);opacity:0;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}'+
-    '.rg-card.op .rg-rays{animation:rgRay 6s linear infinite,rgIn .4s ease-out forwards}'+
+    '.rg-card.op .rg-rays,.rg-card.op1 .rg-rays{animation:rgRay 6s linear infinite,rgIn .4s ease-out forwards}'+
     '.rg-it{position:relative;z-index:1;margin:6px auto;width:190px;height:190px;max-width:56vw;max-height:56vw;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--rb),#fff 70%);animation:rgPop .6s cubic-bezier(.3,1.6,.5,1)}'+
     '.rg-it img{width:86%;height:86%;object-fit:contain;animation:rgSpin 1.1s ease-out}'+
     '.rg-r{position:relative;z-index:1;font-weight:900;font-size:19px;margin-top:2px}.rg-nm{position:relative;z-index:1;font-weight:900;font-size:23px}.rg-st{color:#64748B;font-size:16px}.rg-d{margin-top:8px;font-weight:700}'+
@@ -127,18 +125,10 @@
     '@keyframes rgTw{0%,100%{transform:scale(.6);opacity:.3}50%{transform:scale(1.1);opacity:1}}@keyframes rgBob{0%,100%{transform:none}50%{transform:translateY(-4px)}}'+
     '@keyframes rgRay{to{transform:rotate(360deg)}}@keyframes rgIn{to{opacity:.55}}@keyframes rgPop{0%{transform:scale(.2)}100%{transform:scale(1)}}@keyframes rgSpin{0%{transform:rotate(-25deg) scale(.6);filter:brightness(3)}100%{transform:none;filter:none}}'+
     '@media (max-height:560px){.rg-box{width:170px}.rg-it{width:130px;height:130px}.rg-ov>.rg-card{padding:12px 16px}.rg-btn{margin-top:8px}}'+
-    '@media (prefers-reduced-motion:reduce){.rg-box:not(.op) svg,.rg-sp,.rg-hint,.rg-card.op .rg-rays{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.rg-box .rg-c,.rg-sp,.rg-hint,.rg-card.op .rg-rays{animation:none}}';
   function css(){if(document.getElementById('rgCss'))return;var s=document.createElement('style');s.id='rgCss';s.textContent=CSS;(document.head||document.documentElement).appendChild(s)}
-  var BOX='<svg viewBox="0 0 200 175" aria-hidden="true"><ellipse cx="100" cy="164" rx="80" ry="9" fill="rgba(0,0,0,.18)"/>'+
-    '<ellipse class="rg-glow" cx="100" cy="86" rx="62" ry="12" fill="#FEF3C7"/>'+
-    '<rect x="26" y="84" width="148" height="76" rx="10" fill="#B45309"/><rect x="26" y="84" width="148" height="76" rx="10" fill="none" stroke="#78350F" stroke-width="4"/>'+
-    '<path d="M30 110H170M30 135H170" stroke="#92400E" stroke-width="3"/>'+
-    '<rect x="46" y="84" width="14" height="76" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><rect x="140" y="84" width="14" height="76" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>'+
-    '<g class="rg-lid"><path d="M24 88V62Q24 30 100 30Q176 30 176 62V88Z" fill="#D97706" stroke="#78350F" stroke-width="4"/>'+
-    '<path d="M46 86V40M60 86V36M140 86V36M154 86V40" stroke="#FBBF24" stroke-width="0"/>'+
-    '<path d="M46 87V42Q52 37 60 35V87Z" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><path d="M154 87V42Q148 37 140 35V87Z" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>'+
-    '<path d="M36 62Q40 42 100 40" stroke="#FDE68A" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></g>'+
-    '<rect x="86" y="76" width="28" height="32" rx="6" fill="#FCD34D" stroke="#B45309" stroke-width="3"/><circle cx="100" cy="89" r="4.5" fill="#78350F"/><rect x="98" y="91" width="4" height="9" rx="2" fill="#78350F"/></svg>';
+  /* ảnh rương vẽ bằng Gemini (16/12/2026): rương gỗ cho đồ Thường/Hiếm, rương tím hoàng gia cho đồ Sử thi/Huyền thoại */
+  function BOX(r){var k=r>=3?'tim':'go';return '<img class="rg-c" alt="" draggable="false" src="img/ruong/'+k+'-dong.webp"><img class="rg-o" alt="" draggable="false" src="img/ruong/'+k+'-mo.webp">'}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var AC=null;
   function chime(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var t=AC.currentTime,f=k==='level'?[523,659,784,1047]:[523,659,784];
@@ -149,17 +139,17 @@
     var x=list.shift(),r=itParse(x.id).r||1,kid=opt.kid,snd=opt.snd||chime,t=title(x,kid);
     var w=document.createElement('div');w.className='nt-dlg rg-ov';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
     w.innerHTML='<div class="rg-card" style="--rc:'+RCOL[r-1]+';--rb:'+RCOL[r-1]+'55"><div class="rg-rays"></div><div class="rg-t">'+esc(t)+'</div>'+
-      '<div class="rg-s1"><button class="rg-box" type="button" aria-label="Chạm để mở rương">'+BOX+'<span class="rg-sp" style="left:4%;top:8%">✨</span><span class="rg-sp" style="right:2%;top:30%;animation-delay:.5s">✨</span><span class="rg-sp" style="left:12%;bottom:6%;animation-delay:.9s">⭐</span></button>'+
+      '<div class="rg-s1"><button class="rg-box" type="button" aria-label="Chạm để mở rương">'+BOX(r)+'<span class="rg-sp" style="left:4%;top:8%">✨</span><span class="rg-sp" style="right:2%;top:30%;animation-delay:.5s">✨</span><span class="rg-sp" style="left:12%;bottom:6%;animation-delay:.9s">⭐</span></button>'+
       '<div class="rg-hint">👆 Chạm vào rương để mở!</div>'+(list.length?'<div class="rg-n">Còn '+list.length+' rương nữa đang chờ con</div>':'')+'</div></div>';
     document.body.appendChild(w);readMn(kid,t.replace(/^[^\wÀ-ỹ]+/,'')+' Chạm vào rương để mở nhé!');
     var card=w.firstChild,box=w.querySelector('.rg-box'),opened=false;
-    function open(){if(opened)return;opened=true;box.classList.add('op');snd('win');try{opt.onOpen&&opt.onOpen(x)}catch(e){}
+    function open(){if(opened)return;opened=true;box.classList.add('op');card.classList.add('op1');snd('win');try{opt.onOpen&&opt.onOpen(x)}catch(e){}
       setTimeout(function(){card.classList.add('op');var s1=w.querySelector('.rg-s1');var st=opt.stats?opt.stats(x):'';
         s1.outerHTML='<div class="rg-it"><img alt="" draggable="false" src="img/do/'+esc(x.id)+'.webp"></div><div class="rg-r" style="color:'+RCOL[r-1]+'">'+RAR[r-1]+'</div><div class="rg-nm">'+esc(itName(x.id))+'</div>'+(st?'<div class="rg-st">'+st+'</div>':'')+
           (x.dup?'<div class="rg-d">Con đã có món này rồi → đổi thành <b>'+x.sh+' 🔩 mảnh rèn</b></div>':'')+(x.bsh?'<div class="rg-d">Kèm theo <b>+'+x.bsh+' 🔩 mảnh rèn</b></div>':'')+(opt.note?'<div class="rg-n">'+opt.note+'</div>':'')+
           '<button class="rg-btn nt-btn ok" type="button">'+(list.length?'Mở rương tiếp ('+list.length+')':'Tuyệt vời!')+'</button>';
         snd(r>=3?'level':'win');readMn(kid,'Con nhận được '+itName(x.id)+'!');
-        var b=w.querySelector('.rg-btn');b.onclick=function(){w.remove();show(list,done,opt)};try{b.focus({preventScroll:true})}catch(e){}},520)}
+        var b=w.querySelector('.rg-btn');b.onclick=function(){w.remove();show(list,done,opt)};try{b.focus({preventScroll:true})}catch(e){}},700)}
     box.onclick=open;}
 
   /* ---------- xem trước ở các màn khác: tính trên bản sao, không ghi dữ liệu thú ---------- */
