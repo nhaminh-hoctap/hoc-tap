@@ -158,6 +158,8 @@ const pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const kidName=()=>{try{const k=BK&&BK.kid(KID);return k?k.name:"con"}catch(e){return "con"}};
 
+/* ✖️2 xu trạm Tiếng Anh khi bé chọn học 5 từ thay vì 2 (bố mẹ chốt 16/12/2026) */
+const stXu=(s,d)=>s==='en'&&d>='2026-12-16'&&((S.d[d]||{}).w||[]).length>=5?MNX.st*2:MNX.st;
 const MNX={on:5,st:8,cc:5,all4:10,s3:10,chest:[5,10],letter:10,num:10,topic:30,words:40};
 const QN=6,PASS=4;
 /* 15/12/2026 anh chốt: ngày học 5 từ tiếng Anh mới thì trạm Tiếng Anh có 10 câu (mỗi từ mới 2 lần), đúng từ 7 câu là qua; xu trạm vẫn +8 */
@@ -839,7 +841,7 @@ function chestAmt(d){try{const T=window.THIDUA;if(T&&T.chestXu)return T.chestXu(
 function payAll(){
   if(!BK)return;
   Object.keys(S.d).sort().slice(-14).forEach(d=>{const x=S.d[d];
-    ORDER.forEach(s=>{if(x[s])pay(`mn|t|${d}|${s}|${x[s]-1}|${stQ(x[s]-1)}`,MNX.st,`${ST[s].t}: đúng ${x[s]-1}/${stQ(x[s]-1)}`)});
+    ORDER.forEach(s=>{if(x[s])pay(`mn|t|${d}|${s}|${x[s]-1}|${stQ(x[s]-1)}`,stXu(s,d),`${ST[s].t}: đúng ${x[s]-1}/${stQ(x[s]-1)}`)});
     if(ORDER.some(s=>x[s]))pay(`mn|cc|${d}`,MNX.cc,"Chăm chỉ đến Vườn ươm");
     if(all4(d)){pay(`mn|a4|${d}`,MNX.all4,"Qua đủ 4 trạm");if(streakTo(d)%7===3)pay(`mn|s3|${d}`,MNX.s3,"Học đủ 4 trạm "+streakTo(d)+" ngày liền")}
     if(x.ch)pay(`mn|ch|${d}`,chestAmt(d),"Mở rương báu");
@@ -968,7 +970,7 @@ function homeHtml(){
    <div class="sts">${sts}${onBtn(x,can)}</div>${ch}
    <!-- 📚 Truyện cổ tích: từ 13/12/2026 là ô riêng ở trang chính (bố mẹ dặn), không còn nút ở Vườn ươm -->
    <div class="prog"><div><b>${numsKnown()}</b><small>số đã thuộc</small></div><div><b>${lettersKnown()}/29</b><small>chữ cái đã thuộc</small></div><div><b>${S.wi||0}</b><small>từ tiếng Anh đã học</small></div><div><b>${streakTo(can?t:addD(t,-1))}</b><small>ngày đủ 4 trạm liền</small></div></div>
-   <div class="xu">🪙 Mỗi trạm +${MNX.st} xu · đủ 4 trạm +${MNX.all4} xu · rương +${MNX.chest[0]}…+${MNX.chest[1]} xu · ôn tập +${MNX.on} xu</div>`}
+   <div class="xu">🪙 Mỗi trạm +${MNX.st} xu (trạm Tiếng Anh học 5 từ: +${MNX.st*2}) · đủ 4 trạm +${MNX.all4} xu · rương +${MNX.chest[0]}…+${MNX.chest[1]} xu · ôn tập +${MNX.on} xu</div>`}
 const SB=[];
 function spkBtn(text,lab){SB.push(text);return `<button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="Nghe đọc">🔊</button>`}
 function introHtml(){
@@ -996,7 +998,7 @@ function endHtml(){
   if(V.q&&V.q.st==="tc")return tcEndHtml();
   const Q=V.q,N=Q.qs.length,isOn=Q.st==="on",c=Q.res.filter(Boolean).length,ok=c>=passOf(Q),first=Q.first;
   const x=S.d[today()]||{},n4=ORDER.filter(s=>x[s]).length;
-  const msg=ok?(isOn?(first?`Con ôn bài giỏi quá! +${MNX.on} xu`:"Con ôn lại giỏi lắm!"):first?`Con qua ${ST[Q.st].t}! +${MNX.st} xu`:"Con chơi lại giỏi lắm!"):(isOn?`Con cần đúng ${ON_PASS} câu. Mình ôn lại nhé, con sẽ làm được!`:passOf(Q)>PASS?`Con cần đúng ${passOf(Q)} câu. Mình làm lại nhé, con sẽ làm được!`:"Gần được rồi! Mình làm lại nhé, con sẽ làm được!");
+  const msg=ok?(isOn?(first?`Con ôn bài giỏi quá! +${MNX.on} xu`:"Con ôn lại giỏi lắm!"):first?`Con qua ${ST[Q.st].t}! +${stXu(Q.st,today())} xu`:"Con chơi lại giỏi lắm!"):(isOn?`Con cần đúng ${ON_PASS} câu. Mình ôn lại nhé, con sẽ làm được!`:passOf(Q)>PASS?`Con cần đúng ${passOf(Q)} câu. Mình làm lại nhé, con sẽ làm được!`:"Gần được rồi! Mình làm lại nhé, con sẽ làm được!");
   SB.push([`Con đúng ${c} trên ${N} câu.`,msg.replace(/\+(\d+) xu/,"thêm $1 xu")+(ok&&n4===4&&first&&!isOn?" Con đã qua đủ 4 trạm, vào mở rương báu nào!":"")]);
   return `<div class="card end"><div class="em">${ok?(c===N?"🏆":"🌟"):"💪"}</div><h2>${ok?(c===N?"Đúng hết! Tuyệt vời!":"Giỏi quá!"):"Cố lên nào!"}</h2>
    <p>Con đúng <b>${c}/${N}</b> câu</p><p>${esc(msg)}</p>${ok&&n4===4&&first&&!isOn?"<p>🎁 Con đã qua đủ 4 trạm, mở rương báu thôi!</p>":""}

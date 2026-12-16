@@ -189,6 +189,7 @@ table.rules tr.g td{background:#FFF7E0;font-weight:800;color:var(--ink)}
 .say-sent .hit{color:#22A06B}
 #quizCard.purple .bar i{background:#7C3AED}
 .part h2{margin:0;font-size:1.3rem}
+.qrw{margin:8px 0 0;padding:7px 12px;border-radius:12px;background:#FFF8DB;color:#92400E;font:800 14.5px/1.35 Nunito,system-ui,sans-serif;text-align:center}.qrw span{color:#B45309;font-weight:700}
 .part .num{font-size:2.6rem;font-weight:800;line-height:1}
 .part .sub{opacity:.95;font-weight:600;font-size:.95rem}
 .part .go{margin-top:auto;border:none;background:#fff;border-radius:14px;padding:12px;font-size:1.15rem;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.18)}
@@ -681,6 +682,7 @@ body.in-portal.parent #bkSave{display:none}
 <section id="quiz" class="hide">
   <div class="card" id="quizCard">
     <div class="top"><button class="x" data-exit>✕</button><div class="bar"><i id="qBar"></i></div><div class="qtag" id="qTag"></div></div>
+    <div class="qrw hide" id="qRw"></div>
     <div class="kidline" data-kidline></div><div class="tagline" id="qLine"></div>
     <div class="center" id="qBody"></div>
     <div class="fb" id="fb"><span id="fbText"></span><button class="btn" id="qNext">Tiếp theo ➡</button></div>
@@ -1434,6 +1436,10 @@ function distractors(w,k=3,noSameEmoji=false){
 const LINE={ls:'🎧 Luyện nghe',place:'🧭 Kiểm tra từ cũ',new:'Bước 2/2 · Kiểm tra từ mới',review:'Ôn tập',extra:'🔁 Ôn thêm cho chắc',retry:'Làm lại câu sai',practice:'Luyện thêm'};
 const PROMPT={wspell:'✍️ Chọn cách viết đúng chính tả',pic:'🖼️ Nhìn hình, chọn từ',cloze:'🧩 Chọn từ điền vào câu',listen:'🎧 Nghe và chọn hình, nghĩa',see:'👀 Từ này nghĩa là gì?',vi2en:'🇻🇳 Chọn từ tiếng Anh',spell:'✍️ Nghe rồi viết lại',dict:'✍️ Nghe câu',say:'🎤 Bấm micro và đọc to'};
 let autoTimer=null;
+/* 🏆 16/12/2026 (anh dặn): thưởng Luyện thêm hiện ngay trong bài (không ghi ở trang chính nữa) */
+function qRw(){const el=$('qRw');if(!el)return;const kd=kid(),on=S&&S.kind==='practice'&&c5(kd)&&S.items&&S.items.length>=40;el.classList.toggle('hide',!on);if(!on)return;
+  const n=S.items.length,need=Math.ceil(n*0.9),top=Math.ceil(n*0.96),wrong=(S.i+(S.answered?1:0))-S.score,left=n-need-wrong;
+  el.innerHTML=`🏆 Đúng ${need}/${n}: <b>+2 🏆 +5 🪙</b> · từ ${top}/${n}: <b>+10 🪙</b>`+(left>=0?` <span>· còn được sai ${left} câu</span>`:` <span>· bài sau cố lên nhé!</span>`)}
 function renderQ(){
   stopListening();clearTimeout(autoTimer);
   const it=S.items[S.i],w=it.w;if(it.t==='auto')it.t=reviewType(it.b||0,kid(),w);
@@ -1441,7 +1447,7 @@ function renderQ(){
   if(it.t==='pic'||(it.t==='see'&&it.ph!=='retry'))it.t=kid().young?'vi2en':'spell'; /* đã bỏ dạng nhìn hình đoán từ */ if(it.t==='cloze'&&!sentOf(w))it.t='vi2en';
   if(it.t==='wspell'&&!(S.spOpts&&S.spOpts.i===S.i&&S.spOpts.it===it)){const m=spellWrong(w.main);if(m)S.spOpts={i:S.i,it,o:shuffle([w.main,...m])};else it.t='vi2en'}
   const t=it.t;S.answered=false;S.sayTries=0;S.hinted=false;prSave(S.i);
-  $('qBar').style.width=(S.i/S.items.length*100)+'%';$('qTag').textContent=`${S.i+1}/${S.items.length} · ⭐${S.score}`;
+  $('qBar').style.width=(S.i/S.items.length*100)+'%';$('qTag').textContent=`${S.i+1}/${S.items.length} · ⭐${S.score}`;qRw();
   $('fb').className='fb';
   if(LS_PROMPT[t]){renderLS(it);return}
   if(it.ph==='phon'){renderPhon(it);return}
@@ -1523,7 +1529,7 @@ function answer(ok,extra){
   if((it.ph==='practice'||it.ph==='ls'||it.ph==='extra')&&!soft)creditFromPractice(it.w,okS,S.hinted); // Luyện thêm và Luyện nghe đều tính vào thuộc chắc
   if(ok&&S.hinted)S.hintOk=(S.hintOk||0)+1;
   if(ok)S.score++;else if(soft&&it.ph!=='ls'){}else{S.wrong.push(it.w);if(it.t!=='dict'&&it.ph!=='retry'&&it.ph!=='practice'&&it.ph!=='place'&&it.ph!=='phon')S.items.push({w:it.w,t:it.ph==='ls'?'lsPick':(it.t==='listen'?'vi2en':'listen'),ph:'retry'})}
-  $('qTag').textContent=`${S.i+1}/${S.items.length} · ⭐${S.score}`;
+  $('qTag').textContent=`${S.i+1}/${S.items.length} · ⭐${S.score}`;qRw();
   const _em=it.w&&it.w.n>0?emoH(it.w):(it.w&&it.w.emo)||'';
   $('fbText').innerHTML=(ok?`${pick(PRAISE)} <b>${esc(it.w.main)}</b>`:`😅 ${extra||''}`)+(_em?` <span class="emoS">${_em}</span>`:'');
   $('fb').className='fb '+(ok?'ok':'bad');
@@ -1557,7 +1563,7 @@ function finishSession(){
   let btns='';
   if(S.kind==='new'){
     const Lnow=lrnN(kd),Lbefore=Lnow-S.newWords.length;const mile=Math.floor(Lnow/50)>Math.floor(Lbefore/50)?Math.floor(Lnow/50)*50:0;
-    updRec(kd,r=>{r.newDone=true;if(!reviewPlan(kd).words.length)r.reviewDone=true});
+    updRec(kd,r=>{r.newDone=true;if(c5(kd)||!reviewPlan(kd).words.length)r.reviewDone=true});
     if(!S.extra){if(!starFlag(kd,'new'))addStars(kd,STAR.newDone,'📘 Học xong từ mới hôm nay')}else if(!starFlag(kd,'extra'))addStars(kd,STAR.extra,'📘 Học thêm từ mới');
     $('rTitle').textContent=`Học xong ${S.newWords.length} từ mới!`;
     $('rMsg').innerHTML=`${S.newWords.map(w=>`${emoH(w)} <b>${esc(w.main)}</b>`).join(', ')}<br>Đúng ngay lần đầu ${right}/${firstTry} câu · ngày mai sẽ ôn lại`+(mile?`<br>🏅 <b>Mốc mới: bé đã học ${mile} từ!</b>`:'');
@@ -1853,7 +1859,8 @@ function lsPlan(kd,lv){const g=gradeOf(kd),h=lv==='hard';
   if(g<=2)return h?['lsPick','lsNear','lsGap']:['listen','lsPick','listen'];
   if(g<=4)return h?['lsNear','lsGap','lsSpell']:['listen','lsPick','lsNear'];
   return h?['lsNear','lsSent','spell']:['lsPick','lsNear','lsSpell']}
-const LS_WORDS=10,lsW=kd=>kd&&kd.young?5:LS_WORDS;   /* 16/12/2026 anh chọn phương án B: lớp 1–3 Luyện nghe 5 từ × 3 = 15 câu (lớp 5–7, người lớn giữ 10 từ) */
+const LS_WORDS=10,lsW=kd=>LS_WORDS;   /* 16/12/2026 tối anh chốt: bài nghe 30 câu cho mọi bạn */
+const CUP5_FROM='2026-12-16',c5=kd=>!!(kd&&today()>=CUP5_FROM);   /* 🧑 người lớn cũng vậy từ 16/12 20:57 (anh duyệt) */   /* 🏆 luật 16/12: bỏ Ôn tập (từ đến hạn vào Luyện thêm), rương tự mở khi đủ 10 cúp (index.html) */   /* 16/12/2026 anh chọn phương án B: lớp 1–3 Luyện nghe 5 từ × 3 = 15 câu (lớp 5–7, người lớn giữ 10 từ) */
 const LS_Q=30;
 const lsName=lv=>LS_BY[lv]?LS_BY[lv].ic+' '+LS_BY[lv].n:'Mức Vừa';
 // thống kê nghe từng từ (dùng chung chỗ lưu cũ vocab_speak_v1, trường mới lo = nghe đúng, lb = nghe nhầm)
@@ -2960,14 +2967,18 @@ function chestState(kd,k){k=k||today();const r=logOf(kd).days[k]||{},pl=plogOf(k
   if(kd.nl&&k>=NL2_FROM){o.nl2=1;o.ng=pl.filter(e=>e.type==='ng').length;o.nh=pl.filter(e=>e.type==='nh').length;o.busy=!!r.busy;
     o.buoi=nd&&rv&&o.ng>=1&&o.nh>=1;o.ok=o.buoi&&pr>=1}   /* 🧑 người lớn: buổi học = từ mới + ôn tập + ngữ pháp + nghe; rương = buổi học + 1 bài Luyện thêm (khớp thidua.js) */
   return o}
-function renderChest(kd){const box=$('chestCard');if(!box)return;if(PORTAL_PARENT()){box.classList.add('hide');return}box.classList.remove('hide');
+function renderChest(kd){const box=$('chestCard');if(!box)return;{const rv=document.querySelector('.part.rev');if(rv)rv.classList.toggle('hide',c5(kd))}
+  if(c5(kd)){try{const s5=chestState(kd),nl=!!s5.nl2;   /* 16/12/2026: bỏ Ôn tập nên đánh số lại các việc (trẻ em 1–3; người lớn 1 từ mới, 2 ngữ pháp, 3 nghe hiểu, 4–5) */
+    [[1,1,s5.nw>=s5.need,s5.part?'Còn bước kiểm tra':`${Math.min(s5.nw,s5.need)}/${s5.need} từ`],[3,nl?4:2,s5.pr>=(nl?1:2),nl?'':`${Math.min(s5.pr,2)}/2 bài`],[4,nl?5:3,s5.ls>=1,nl?'':`${Math.min(s5.ls,1)}/1 bài`]].forEach(([id,n,ok,t])=>{
+      const a=$('st'+id),b=$('ss'+id);if(!a)return;a.classList.toggle('ok',!!ok);a.textContent=ok?'✓':String(n);b.textContent=ok?'Xong':t;b.classList.toggle('ok',!!ok)})}catch(e){}}
+  if(PORTAL_PARENT()||c5(kd)){box.classList.add('hide');try{renderNext(kd)}catch(e){}return}box.classList.remove('hide');
   const st=chestState(kd),CHEST_NEW=st.need,it=(ok,t)=>`<span class="${ok?'ok':''}">${ok?'✅':'⬜'} ${t}</span>`;
   if(st.nl2){const D4=[st.nw>=CHEST_NEW,st.rv,st.ng>=1,st.nh>=1,st.pr>=1],left=D4.filter(x=>!x).length;   /* 🧑 người lớn */
     const items=[it(D4[0],st.part?`${CHEST_NEW} từ mới (còn bước kiểm tra)`:`${CHEST_NEW} từ mới (${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW})`),it(D4[1],'Ôn tập'),it(D4[2],'1 bài ngữ pháp'),it(D4[3],'1 bài nghe'),it(D4[4],'1 bài Luyện thêm 50 câu')];
     [[D4[0],st.part?'Còn bước kiểm tra':`${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW} từ`],[D4[1],''],[D4[4],'Học thêm'],[st.ls>=1,'Tự chọn']].forEach(([ok,t],i)=>{
       const a=$('st'+(i+1)),b=$('ss'+(i+1));if(!a)return;a.classList.toggle('ok',!!ok);a.textContent=ok?'✓':(i<2?String(i+1):'+');b.textContent=ok?'Xong':t;b.classList.toggle('ok',!!ok)});
     box.className='card chestcard '+(st.opened?'open':st.ok?'ready':'');
-    box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">xong buổi học và 1 bài Luyện thêm để mở, </span>được 5–10 🪙 xu</span><div class="chL">${items.join('')}</div></div>
+    box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">xong buổi học và 1 bài Luyện thêm để mở, </span>được 10–15 🪙 xu</span><div class="chL">${items.join('')}</div></div>
       <button class="btn" id="chestGo" ${st.opened||!st.ok?'disabled':''}>${st.opened?`Đã mở: +${chXu(kd)} 🪙`:st.ok?'🎁 Mở rương!':`Còn ${left} việc`}</button>`;
     $('chestGo').onclick=()=>openChest(kd);try{renderNext(kd)}catch(e){}return}
   const items=[it(st.nw>=CHEST_NEW,st.part?`${CHEST_NEW} từ mới (còn bước kiểm tra)`:`${CHEST_NEW} từ mới (${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW})`),it(st.rv,'Ôn tập'),it(st.pr>=2,`2 bài luyện thêm (${Math.min(st.pr,2)}/2)`),it(st.ls>=1,`1 bài luyện nghe (${Math.min(st.ls,1)}/1)`)];
@@ -2975,13 +2986,14 @@ function renderChest(kd){const box=$('chestCard');if(!box)return;if(PORTAL_PAREN
   [[st.nw>=CHEST_NEW,st.part?'Còn bước kiểm tra':`${Math.min(st.nw,CHEST_NEW)}/${CHEST_NEW} từ`],[st.rv,''],[st.pr>=2,`${Math.min(st.pr,2)}/2 bài`],[st.ls>=1,`${Math.min(st.ls,1)}/1 bài`]].forEach(([ok,t],i)=>{
     const a=$('st'+(i+1)),b=$('ss'+(i+1));if(!a)return;a.classList.toggle('ok',!!ok);a.textContent=ok?'✓':String(i+1);b.textContent=ok?'Xong':t;b.classList.toggle('ok',!!ok)});
   box.className='card chestcard '+(st.opened?'open':st.ok?'ready':'');
-  box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">làm xong 4 bước để mở, </span>được 5–10 🪙 xu</span><div class="chL">${items.join('')}</div>
+  box.innerHTML=`<div class="chIc">${st.opened?'🪙':'🎁'}</div><div class="chB"><b>Rương báu hôm nay</b> <span class="sub">· <span class="xd">làm xong 4 bước để mở, </span>được 10–15 🪙 xu</span><div class="chL">${items.join('')}</div>
     </div>
     <button class="btn" id="chestGo" ${st.opened||!st.ok?'disabled':''}>${st.opened?`Đã mở: +${chXu(kd)} 🪙`:st.ok?'🎁 Mở rương!':`Còn ${left} việc`}</button>`;
   $('chestGo').onclick=()=>openChest(kd);try{renderNext(kd)}catch(e){}}
 /* thẻ "Việc tiếp theo" (màn gọn, bố mẹ chọn 08/12/2026): việc đầu tiên chưa xong trong 4 việc của rương báu; bấm là vào đúng bài */
 function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').classList.contains('cmp');box.classList.toggle('hide',!on);if(!on)return;
-  const st0=chestState(kd);if(st0.nl2)return renderNextNL(kd,st0,box);
+  const st0=chestState(kd);if(c5(kd))return st0.nl2?renderNextNL5(kd,st0,box):renderNext5(kd,st0,box);
+  if(st0.nl2)return renderNextNL(kd,st0,box);
   const st=st0,done=[st.nw>=st.need,st.rv,st.pr>=2,st.ls>=1],nd=done.filter(Boolean).length,lv=lsLevel(kd),rs=$('pResume');
   const rsOn=rs&&!rs.classList.contains('hide');
   const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp'},
@@ -2991,10 +3003,35 @@ function renderNext(kd){const box=$('nxCard');if(!box)return;const on=$('home').
   const ok=k=>{const b=$(T[k].b);return b&&!b.disabled};
   let i=done.findIndex((d,k)=>!d&&ok(k)),h;
   if(i>=0){const x=T[i];h={c:x.c,k:`Hôm nay · việc ${nd+1}/4`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()}}
-  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả 4 việc!',t:'🎁 Mở rương báu',s:`Được 5–10 🪙 xu`,g:'🎁 Mở rương!',f:()=>openChest(kd)};
+  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả 4 việc!',t:'🎁 Mở rương báu',s:`Được 10–15 🪙 xu`,g:'🎁 Mở rương!',f:()=>openChest(kd)};
   else if(nd>=4)h={c:'done',k:'Hôm nay · con giỏi lắm!',t:'🎉 Xong hết việc hôm nay',s:'Muốn nhớ chắc hơn thì luyện thêm một bài nhé',g:'🎯 Luyện thêm',f:()=>$('pGo').click(),dis:$('pGo').disabled};
   else{const x=T[done.findIndex(d=>!d)];h={c:x.c,k:`Hôm nay · việc ${nd+1}/4`,t:x.t,s:($(x.b).textContent||'').replace(/^[▶✓]\s*/,'')}}
   box.className='nxcard hn c-'+h.c; // khung chung "Hôm nay" (index.html HN_CSS), màu theo việc
+  box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
+  if(h.g)$('nxGo').onclick=h.f}
+/* 🏆 16/12/2026: thẻ Hôm nay theo luật mới: 3 việc tiếng Anh (từ mới, 2 bài Luyện thêm, 1 bài nghe); rương tự hiện khi đủ 10 cúp, không còn nút rương */
+function renderNext5(kd,st,box){const rs=$('pResume'),rsOn=rs&&!rs.classList.contains('hide');
+  const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh · +4 🏆',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp',d:st.nw>=st.need},
+    {c:'prac',t:`🎯 Luyện thêm · bài ${Math.min(st.pr+1,2)}/2`,s:'Có cả từ đến hạn ôn · đạt 45/50 được +2 🏆',b:rsOn?'pResume':'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Học tiếp',d:st.pr>=2},
+    {c:'ls',t:'🎧 Luyện nghe 30 câu',s:'Nghe rồi chọn hình, nghĩa, từ · +3 🏆',b:'lsGo',g:'▶ Học tiếp',d:st.ls>=1}];
+  const nd=T.filter(x=>x.d).length,ok=x=>{const b=$(x.b);return b&&!b.disabled};let h;const x=T.find(x=>!x.d&&ok(x));
+  if(x)h={c:x.c,k:`Hôm nay · việc ${nd+1}/3`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()};
+  else if(nd>=3)h={c:'done',k:'Hôm nay · con giỏi lắm!',t:'🎉 Xong tiếng Anh hôm nay',s:'Học thêm bài Luyện thêm để nhớ chắc hơn nhé',g:'▶ Học thêm bài',f:()=>$(rsOn?'pResume':'pGo').click(),dis:$('pGo').disabled};
+  else{const y=T.find(y=>!y.d);h={c:y.c,k:`Hôm nay · việc ${nd+1}/3`,t:y.t,s:y.s}}
+  box.className='nxcard hn c-'+h.c;
+  box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
+  if(h.g)$('nxGo').onclick=h.f}
+function renderNextNL5(kd,st,box){const rs=$('pResume'),rsOn=rs&&!rs.classList.contains('hide');   /* 🧑 16/12: 5 việc, rương tự hiện khi đủ 10 cúp */
+  const T=[{c:'new',t:`📘 Học ${st.need} từ mới`,s:st.part?'Còn bước kiểm tra nhanh nữa là xong!':'Nghe, đọc theo, rồi làm bài kiểm tra nhanh · +3 🏆',b:'nGo',g:st.part?'⏯ Làm tiếp':'▶ Học tiếp',d:st.nw>=st.need},
+    {c:'prac',t:'📗 Ngữ pháp',s:'Đọc giải thích ngắn rồi làm khoảng 10 câu · +2 🏆',b:'nlGGo',g:'▶ Học tiếp',d:st.ng>=1},
+    {c:'ls',t:'👂 Nghe hiểu',s:'Nghe hội thoại hoặc bài nói rồi trả lời câu hỏi · +2 🏆',b:'nlHGo',g:'▶ Học tiếp',d:st.nh>=1},
+    {c:'prac',t:`🎯 Luyện thêm · bài ${Math.min(st.pr+1,2)}/2`,s:'Có cả từ đến hạn ôn · đạt 45/50 được +2 🏆',b:rsOn?'pResume':'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Học tiếp',d:st.pr>=2},
+    {c:'ls',t:'🎧 Luyện nghe',s:'+2 🏆',b:'lsGo',g:'▶ Học tiếp',d:st.ls>=1}];
+  const nd=T.filter(x=>x.d).length,ok=x=>{const b=$(x.b);return b&&!b.disabled};let h;const x=T.find(x=>!x.d&&ok(x));
+  if(x)h={c:x.c,k:`Hôm nay · việc ${nd+1}/5`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()};
+  else if(nd>=5)h={c:'done',k:'Hôm nay · bạn giỏi lắm!',t:'🎉 Xong hết việc hôm nay',s:'Học thêm bài Luyện thêm thứ 3, đạt 45/50 được thêm +2 🏆',g:'▶ Học thêm bài',f:()=>$(rsOn?'pResume':'pGo').click(),dis:$('pGo').disabled};
+  else{const y=T.find(y=>!y.d);h={c:y.c,k:`Hôm nay · việc ${nd+1}/5`,t:y.t,s:y.s}}
+  box.className='nxcard hn c-'+h.c;
   box.innerHTML=`<div class="hn-k">${h.k}</div><div class="hn-t">${h.t}</div><div class="hn-s">${h.s}</div>`+(h.g?`<button class="hn-go" id="nxGo" ${h.dis?'disabled':''}>${h.g}</button>`:'');
   if(h.g)$('nxGo').onclick=h.f}
 /* 🧑 người lớn: thẻ Hôm nay theo buổi học 4 việc (Hôm nay bận: 2 việc), rồi Luyện thêm để mở rương */
@@ -3006,8 +3043,8 @@ function renderNextNL(kd,st,box){const bz=st.busy&&!st.buoi,rs=$('pResume'),rsOn
   const need=bz?T.slice(0,2):T,nd=need.filter(x=>x.d).length,ok=x=>{const b=$(x.b);return b&&!b.disabled};let h;
   const x=need.find(x=>!x.d&&ok(x));
   if(x)h={c:x.c,k:`Hôm nay · việc ${nd+1}/${need.length}${bz?' · ngày bận':''}`,t:x.t,s:x.s,g:x.g,f:()=>$(x.b).click()};
-  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả buổi học!',t:'🎁 Mở rương báu',s:'Được 5–10 🪙 xu',g:'🎁 Mở rương!',f:()=>openChest(kd)};
-  else if(nd>=need.length&&st.buoi&&!st.opened)h={c:'prac',k:'Hôm nay · xong buổi học! (+15 🪙)',t:'🎯 Luyện thêm 50 câu để mở rương',s:'Học thêm 1 bài: +10 🪙, rồi mở rương 5–10 🪙',b:'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Luyện thêm',f:()=>$(rsOn?'pResume':'pGo').click()};
+  else if(st.ok&&!st.opened)h={c:'chest',k:'Hôm nay · xong cả buổi học!',t:'🎁 Mở rương báu',s:'Được 10–15 🪙 xu',g:'🎁 Mở rương!',f:()=>openChest(kd)};
+  else if(nd>=need.length&&st.buoi&&!st.opened)h={c:'prac',k:'Hôm nay · xong buổi học! (+15 🪙)',t:'🎯 Luyện thêm 50 câu để mở rương',s:'Học thêm 1 bài: +10 🪙, rồi mở rương 10–15 🪙',b:'pGo',g:rsOn?'⏯ Làm tiếp':'▶ Luyện thêm',f:()=>$(rsOn?'pResume':'pGo').click()};
   else if(nd>=need.length)h={c:'done',k:bz?'Hôm nay bận · đã giữ chuỗi (+8 🪙)':'Hôm nay · bạn giỏi lắm!',t:bz?'👍 Xong phần ngày bận':'🎉 Xong hết việc hôm nay',s:bz?'Còn thời gian thì học thêm ngữ pháp và nghe để thành buổi học đủ (+15 🪙)':'Muốn nhớ chắc hơn thì học thêm một bài nhé',g:bz?'📗 Học ngữ pháp':'🎯 Luyện thêm',f:()=>$(bz?'nlGGo':'pGo').click()};
   else{const y=need.find(y=>!y.d);h={c:y.c,k:`Hôm nay · việc ${nd+1}/${need.length}`,t:y.t,s:y.s}}
   /* 15/12/2026 anh yêu cầu: nút chọn 5 hay 10 từ mới (chốt 14/12, phương án A) chuyển ra trang học chính, cạnh 🎁 Quà hôm nay (index.html perBtn) */
@@ -3347,10 +3384,10 @@ function renderNl2(kd){let box=$('nl2Parts');
   const g=nlGNext(kd),h=nlHNext(kd),gn=nlTodayN(kd,'ng'),hn=nlTodayN(kd,'nh'),r=recToday(kd),busy=!!r.busy,M=nlGM(kd),gd=nlOf(kd).gd||{},hd=nlOf(kd).hd||{};
   const gAll=nlGSeq(kd),gDone=gAll.filter(x=>gd[x.id]).length,hAll=nlHSeq(kd),hDone=hAll.filter(x=>hd[x.id]).length;
   const st=(ok,i,t)=>`<span class="stp ${ok?'ok':''}">${ok?'✓':i}</span>`;
-  box.innerHTML=`<div class="part nlg"><h2>${st(gn>0,3)}📗 Ngữ pháp <span class="sst ${gn?'ok':''}">${gn?'Xong'+(gn>1?' '+gn+' bài':''):''}</span><button class="nlpick" id="nlGList">📚 Bài khác</button></h2>
+  box.innerHTML=`<div class="part nlg"><h2>${st(gn>0,c5(kd)?2:3)}📗 Ngữ pháp <span class="sst ${gn?'ok':''}">${gn?'Xong'+(gn>1?' '+gn+' bài':''):''}</span><button class="nlpick" id="nlGList">📚 Bài khác</button></h2>
       <div class="xd"><div class="num" style="font-size:1.25rem">${esc(g?g.t:'')}</div><div class="sub">${g?(NL_GCEFR[g.lv-1]+(g.goal?' · bài theo mục tiêu':'')+(g.tp&&M.has(g.tp)?' · đã nắm qua bài kiểm tra':'')):''} · đã học ${gDone}/${gAll.length} bài</div></div>
       <button class="go" id="nlGGo">${gn?'📗 Học thêm 1 bài ngữ pháp':'▶ Học bài này'}</button></div>
-    <div class="part nlh"><h2>${st(hn>0,4)}👂 Nghe hiểu <span class="sst ${hn?'ok':''}">${hn?'Xong'+(hn>1?' '+hn+' bài':''):''}</span><button class="nlpick" id="nlHList">🎧 Bài khác</button></h2>
+    <div class="part nlh"><h2>${st(hn>0,c5(kd)?3:4)}👂 Nghe hiểu <span class="sst ${hn?'ok':''}">${hn?'Xong'+(hn>1?' '+hn+' bài':''):''}</span><button class="nlpick" id="nlHList">🎧 Bài khác</button></h2>
       <div class="xd"><div class="num" style="font-size:1.25rem">${esc(h?h.t:'')}</div><div class="sub">${h?esc(h.vi)+' · '+NL_LVN[h.lv]:''} · đã nghe ${hDone}/${hAll.length} bài</div></div>
       <button class="go" id="nlHGo">${hn?'👂 Nghe thêm 1 bài':'▶ Nghe bài này'}</button></div>`
     +(nl2On()&&!(gn&&hn)?`<div class="nlbz">${busy?'😮‍💨 Hôm nay bận: chỉ cần ôn tập và 5 từ mới (+8 🪙, giữ chuỗi). Làm thêm ngữ pháp và nghe thì thành buổi học đủ (+15 🪙).':'<button class="nl-link" id="nlBusy">😮‍💨 Hôm nay bận? Chỉ ôn tập và 5 từ mới (+8 🪙, vẫn giữ chuỗi)</button>'}</div>`:'');
