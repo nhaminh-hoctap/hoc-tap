@@ -260,7 +260,7 @@
     vocabBal: function (kid) { return vocab[kid] ? (+vocab[kid].bal || 0) : null; },
     vocabLed: function (kid) { return vocab[kid] && vocab[kid].led ? vocab[kid].led : []; },
     vocabDel: function (kid) { return vocab[kid] && vocab[kid].del ? vocab[kid].del : []; },   // dòng sao Từ vựng bố mẹ đã hủy ("lúc|lí do|số sao")
-    voidList: function (kid) { var m = cache[kid] || {}; return Object.keys(m).map(function (k) { return m[k]; }).filter(function (e) { return e && e.void; }); },   // dòng sao bố mẹ đã hủy
+    voidList: function (kid) { var m = cache[kid] || {}; return Object.keys(m).map(function (k) { return m[k]; }).filter(function (e) { return e && e.void && !e.vo; }); },   // dòng sao bố mẹ đã hủy
     total: function (kid) { var v = B.vocabBal(kid); return (v == null ? 0 : v) + B.extSum(kid); },
     /* sao nhận hôm nay theo nguồn: {vocab, toan, tv, van, home} */
     todayBySrc: function (kid) {
@@ -290,7 +290,11 @@
     pxAdd: function (kid, n, note) { n = Math.round(+n || 0); if (!(n > 0) || n > 1000) return null; return B.add(kid, { v: 0, r: '🎁 Bố mẹ thưởng ' + n + ' xu' + (note ? ': ' + note : ''), src: 'px', k: 'px' + n }); },
     void: function (kid, id) {
       var e = cache[kid] && cache[kid][id]; if (!e) return false;
-      e.void = true; e.vt = Date.now(); pending[kid + '/' + id] = e; saveCacheNow(); B._emit(); B._flush();
+      e.void = true; e.vt = Date.now(); pending[kid + '/' + id] = e;
+      /* 16/12/2026 (Đợt 2): kèm một dòng đánh dấu mới (vo = mã dòng bị huỷ, bản thân đã huỷ nên máy cũ bỏ qua),
+         để máy chỉ đọc dòng gần đây (dòng cũ nằm trong bản tóm tắt bankx/<bé>) vẫn biết dòng cũ đã bị huỷ */
+      if (!e.vo) { var mk = { id: 'vx' + id, t: Date.now(), v: 0, r: '', src: e.src, k: 'vo', key: '', day: ymd(), void: true, vt: Date.now(), vo: id }; cache[kid][mk.id] = mk; pending[kid + '/' + mk.id] = mk; }
+      saveCacheNow(); B._emit(); B._flush();
       B.log(kid, 'huy', '✖ Hủy dòng sao: ' + e.r, { v: -e.v, app: e.src, x: { bank: e.id } });
       return true;
     },
@@ -336,6 +340,54 @@
     }
     try { return JSON.parse(s); } catch (e) { return null; }
   }
+  /* ---------- 📦 Bản tóm tắt kho sao (16/12/2026, Đợt 2 tối ưu lượt đọc) ----------
+     Trước đây mỗi lần mở trang (quá 30 phút từ lần trước) đọc lại TOÀN BỘ dòng sao, xu của mọi bạn (~900 dòng, mỗi ngày thêm ~35).
+     Nay các dòng cũ (trước mốc upTo) được chép gọn vào MỘT tài liệu bankx/<bé> {v:1, upTo, n, a: chuỗi JSON các dòng};
+     máy mở trang đọc tài liệu đó (1 lượt) rồi chỉ nghe các dòng có t >= upTo. Không xoá dòng nào: bankx/<bé>/e vẫn đủ như cũ
+     (sao lưu, máy chưa cập nhật vẫn đọc đủ). Bản tóm tắt cũ hơn vẫn đúng (chỉ đọc nhiều dòng hơn).
+     Dựng lại: khoảng 10 ngày một lần, một máy đọc trọn bộ dòng từ máy chủ rồi ghi bản mới với mốc = đầu ngày (dòng mới nhất − 7 ngày). */
+  var ARCH = {}, ARCH_KEEP = 7 * 864e5, ARCH_EVERY = 10 * 864e5, ARCH_MIN = 60, archTried = {};
+  function applyExt(kid, docs) {
+    var m = {}, a = ARCH[kid];
+    if (a) Object.keys(a.m).forEach(function (id) { m[id] = a.m[id]; });
+    docs.forEach(function (x) { if (x && x.id) m[x.id] = x; });
+    Object.keys(pending).forEach(function (p) { if (p.indexOf(kid + '/') === 0) { var e = pending[p]; m[e.id] = e; } });
+    Object.keys(m).forEach(function (id) { var x = m[id]; if (x && x.vo && m[x.vo] && !m[x.vo].void) { var o = {}; for (var f in m[x.vo]) o[f] = m[x.vo][f]; o.void = true; o.vt = x.t; m[x.vo] = o; } });
+    cache[kid] = m; saveCache(); extGot[kid] = 1; if (KIDS.every(function (x) { return extGot[x.id]; })) extDone(true); B._emit();
+  }
+  function readArch(d) {
+    if (!(d && d.v === 1 && d.upTo > 0 && typeof d.a === 'string')) return null;
+    var arr = JSON.parse(d.a); if (!Array.isArray(arr) || arr.length !== d.n) return null;
+    var m = {}; arr.forEach(function (x) { if (x && x.id) m[x.id] = x; }); return { u: d.upTo, m: m };
+  }
+  function startExt(db, kid) {
+    var col = db.collection('bankx/' + kid + '/e');
+    withTimeout(db.doc('bankx/' + kid).get(), 8000).then(function (s) {
+      try { var a = s && s.exists ? readArch(s.data()) : null; if (a) { ARCH[kid] = a; return a.u; } } catch (e) { }
+      ARCH[kid] = null; return 0;
+    }, function () { ARCH[kid] = null; return 0; }).then(function (u) {
+      (u ? col.where('t', '>=', u) : col).onSnapshot(function (snap) {
+        var docs = snap.docs.map(function (d) { return d.data(); });
+        applyExt(kid, docs);
+        if (!archTried[kid] && ((!u && docs.length >= ARCH_MIN && docs.filter(function (x) { return +x.t < Date.now() - ARCH_KEEP - 864e5; }).length >= 40) || (u && Date.now() - u > ARCH_EVERY))) { archTried[kid] = 1; setTimeout(function () { buildArch(db, kid, u); }, 20000 + Math.random() * 20000); }
+      }, function () { B.state = 'err'; B._emit(); });
+    });
+  }
+  function buildArch(db, kid, u) {
+    var tk = 'bk_arch_try_v1', tr = {}; try { tr = JSON.parse(localStorage.getItem(tk) || '{}') || {}; } catch (e) { tr = {}; }
+    if (tr[kid] === ymd()) return; tr[kid] = ymd(); try { localStorage.setItem(tk, JSON.stringify(tr)); } catch (e) { }   // mỗi máy mỗi bạn tối đa 1 lần/ngày
+    db.collection('bankx/' + kid + '/e').get({ source: 'server' }).then(function (snap) {
+      var rows = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.id && +x.t > 0; });
+      if (!rows.length) return;
+      var maxT = Math.max.apply(null, rows.map(function (x) { return +x.t; }));
+      var d0 = new Date(Math.min(Date.now(), maxT) - ARCH_KEEP); d0.setHours(0, 0, 0, 0); var U = d0.getTime();   // theo giờ dòng mới nhất trên máy chủ, máy lệch giờ không làm mốc vượt quá
+      if (u && U <= u) return;
+      var arr = rows.filter(function (x) { return +x.t < U; }).sort(function (a, b) { return a.t - b.t || (a.id < b.id ? -1 : 1); });
+      if (arr.length < 20) return;
+      var str = JSON.stringify(arr); if (str.length > 900000) return;   // quá gần giới hạn 1 MB một tài liệu: thôi, đọc đủ như cũ
+      return db.doc('bankx/' + kid).set({ v: 1, upTo: U, n: arr.length, a: str, at: Date.now(), dev: DEV });
+    }).catch(function () { });
+  }
   var extGot = {}, extDone; B.extReady = new Promise(function (r) { extDone = r; setTimeout(function () { r(false); }, 20000); });
   B.ready = (async function () {
     var db = null;
@@ -344,12 +396,7 @@
     B.db = db; B.state = 'ok';
     KIDS.forEach(function (k) {
       try {
-        db.collection('bankx/' + k.id + '/e').onSnapshot(function (snap) {
-          var m = {};
-          snap.docs.forEach(function (d) { var x = d.data(); if (x && x.id) m[x.id] = x; });
-          Object.keys(pending).forEach(function (p) { if (p.indexOf(k.id + '/') === 0) { var e = pending[p]; m[e.id] = e; } });
-          cache[k.id] = m; saveCache(); extGot[k.id] = 1; if (KIDS.every(function (x) { return extGot[x.id]; })) extDone(true); B._emit();
-        }, function () { B.state = 'err'; B._emit(); });
+        startExt(db, k.id);
       } catch (e) { }
       try {
         db.doc('sync/vocab_stars_v1.' + k.id).onSnapshot(function (snap) {
