@@ -1,0 +1,97 @@
+diff --git a/bank.js b/bank.js
+index bc8e48b..a3ed650 100644
+--- a/bank.js
++++ b/bank.js
+@@ -202,5 +202,11 @@
+   var TNREV = {}; Object.keys(TNM).forEach(function (s) { Object.keys(TNM[s]).forEach(function (id) { if (id !== 'f' && !/^x/.test(id)) TNREV[TNM[s][id][1]] = id; }); });
+   var listeners = [], PIN = null;
++  /* 🗂️ DANH MỤC CHỖ LƯU TIẾN ĐỘ (Đợt 3 tối ưu, 16/12/2026): một nơi duy nhất cho bảng thi đua (thidua.js), Theo dõi học tập và Sao lưu (index.html).
++     Ứng dụng kiểu Vở Vui (lớp 1, 2, 3, 5, 7): [tên tài liệu dưới data/users/gia-dinh/, khoá lưu trên máy]. Thêm ứng dụng mới thì thêm một dòng ở đây.
++     Lớp 6 kiểu riêng: tien-do/hoc-sinh (Thanh Nghị) và tien-do/<store> của bé có app 'lop6' và store riêng. */
++  var PROG = { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };
++  var PROG6 = KIDS.filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
+   var B = {
++    PROG: PROG, PROG6: PROG6,
+     KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
+     REST: REST,
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index fb2665f..d1cf70b 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 16/12/2026 | 0243 | Đợt 3 tối ưu: một danh mục chỗ lưu tiến độ (`BANK.PROG`, `BANK.PROG6` trong bank.js) dùng chung cho bảng thi đua, Theo dõi học tập và Sao lưu; Theo dõi học tập trong Góc bố mẹ dùng lại số liệu bảng thi đua đã đọc, bớt ~26 lượt đọc mỗi lần vẽ. |
+ | 16/12/2026 | 0242 | Đợt 3 tối ưu: giọng đọc tải về dựng và đọc câu trong Web Worker (`giong/doc-nen.js`), iPad hết khựng ~8 giây sau khi mở môn; dùng lại một bộ tách âm thay vì dựng lại và chép 18 MB mỗi câu. Worker lỗi thì tự quay về cách cũ. |
+ | 16/12 | 0241 | 📦 **Bản tóm tắt kho sao** (Đợt 2, anh đồng ý làm tiếp): `bank.js` không còn đọc lại toàn bộ dòng sao, xu của mọi bạn mỗi lần mở trang. Dòng cũ (trước mốc `upTo` = đầu ngày của dòng mới nhất − 7 ngày) được chép gọn vào một tài liệu `bankx/<bé>` `{v:1, upTo, n, a}`; máy đọc tài liệu đó rồi chỉ nghe `bankx/<bé>/e` có `t >= upTo` (`startExt`, `applyExt`). Khoảng 10 ngày một lần một máy đọc trọn bộ từ máy chủ và dựng lại (`buildArch`, mỗi máy mỗi bạn tối đa 1 lần/ngày, chỉ khi có từ 40 dòng cũ; quá 900 KB thì thôi). Không xoá dòng nào; bản tóm tắt hỏng hoặc không đọc được thì đọc đủ như cũ. Huỷ dòng sao ghi thêm dòng đánh dấu `vx<mã>` (`vo`, đã huỷ nên máy cũ bỏ qua, `voidList` không hiện) để máy chỉ đọc dòng gần đây vẫn biết. Thử bằng node với 918 dòng thật từ tệp sao lưu 16/12: màn hình giống hệt khi đọc đủ, kể cả huỷ dòng cũ, bản tóm tắt cũ hơn, bản hỏng. Thu gọn nhật ký: chưa làm vì dòng cũ nhất từ 23/11, xem lại cuối tháng 1/2027. |
+diff --git a/index.html b/index.html
+index 35b380f..fbafbaa 100644
+--- a/index.html
++++ b/index.html
+@@ -312,10 +312,10 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=240"></script>
+-<script src="giongdoc.js?v=240"></script>
+-<script src="bank.js?v=240"></script>
+-<script src="thidua.js?v=240"></script>
+-<script src="monhoc.js?v=240"></script>
+-<script src="chat.js?v=240"></script>
++<script src="claude-shim.js?v=241"></script>
++<script src="giongdoc.js?v=241"></script>
++<script src="bank.js?v=241"></script>
++<script src="thidua.js?v=241"></script>
++<script src="monhoc.js?v=241"></script>
++<script src="chat.js?v=241"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1051,6 +1051,10 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
+   var days=[0,1,2].map(function(i){var d=new Date();d.setDate(d.getDate()-i);return {k:ymdL(d),lab:i===0?'Hôm nay':i===1?'Hôm qua':d.getDate()+'/'+(d.getMonth()+1)}});
+   var KS=BANK.KIDS;
+-  var R=await Promise.all(KS.map(function(k){return Promise.all([getJSON(db,'sync/vocab_daily_v1.'+k.id),getJSON(db,'sync/vocab_practice_log_v1.'+k.id)])}).concat([getJSON(db,'data/users/gia-dinh/sync'),getJSON(db,'tien-do/hoc-sinh')]).concat(['lop1','lop3','lop5','lop7','lop3-su'].map(function(a){return getJSON(db,'data/users/gia-dinh/'+a)})).concat([getJSON(db,'tien-do/lop6-zin')]));
+-  var L2=R[KS.length],L6=R[KS.length+1],LX={lop1:R[KS.length+2],lop3:R[KS.length+3],lop5:R[KS.length+4],lop7:R[KS.length+5],'lop3-su':R[KS.length+6]},L6X={'lop6-zin':R[KS.length+7]};   /* lop3-su: tiến độ riêng của Su (12/12/2026) */
++  /* 16/12/2026 (Đợt 3 tối ưu): bảng thi đua (THIDUA) đã đọc đủ các tài liệu này cho Góc bố mẹ → dùng lại, khỏi đọc thêm ~26 tài liệu mỗi lần vẽ; chưa có hoặc đọc thiếu thì đọc như cũ */
++  var LXK=Object.keys(BANK.PROG).filter(function(a){return a!=='lop2'}),L6K=BANK.PROG6;   /* danh mục chung BANK.PROG (16/12/2026) */
++  var TD=window.THIDUA&&THIDUA.data&&THIDUA.data(),R;
++  if(TD&&TD.vd&&TD.pl&&TD.lx&&!TD.partial)R=KS.map(function(k){return [{days:TD.vd[k.id]||{}},TD.pl[k.id]||[]]}).concat([TD.l2||null,TD.l6||null]).concat(LXK.map(function(a){return TD.lx[a]||null})).concat(L6K.map(function(a){return (TD.l6x||{})[a]||null}));
++  else R=await Promise.all(KS.map(function(k){return Promise.all([getJSON(db,'sync/vocab_daily_v1.'+k.id),getJSON(db,'sync/vocab_practice_log_v1.'+k.id)])}).concat([getJSON(db,'data/users/gia-dinh/sync'),getJSON(db,'tien-do/hoc-sinh')]).concat(LXK.map(function(a){return getJSON(db,'data/users/gia-dinh/'+BANK.PROG[a][0])})).concat(L6K.map(function(a){return getJSON(db,'tien-do/'+a)})));
++  var L2=R[KS.length],L6=R[KS.length+1],LX={},L6X={};LXK.forEach(function(a,i){LX[a]=R[KS.length+2+i]});L6K.forEach(function(a,i){L6X[a]=R[KS.length+2+LXK.length+i]});   /* lop3-su: tiến độ riêng của Su (12/12/2026) */
+   function vocabLines(daily,log,k){var out=[],r=daily&&daily.days&&daily.days[k];
+     var lg=(log||[]).filter(function(e){return e&&e.t&&ymdL(new Date(e.t))===k});
+@@ -1265,5 +1269,5 @@ async function gatherAll(db,withLog){
+   /* 16/12/2026 (Đợt 1): lấy cả hai kho tiến độ theo bộ (đủ ITMC, Lịch sử, Vua tiếng Việt, Mầm non, các lớp và phần chia nhỏ ~0, ~1 của tài liệu lớn); đọc bộ không được thì lấy theo danh sách cũ */
+   var gotC={};for(var gi=0,GC=['data/users/gia-dinh','tien-do'];gi<GC.length;gi++){try{var gs=await fresh(db.collection(GC[gi]));if(gs.metadata&&gs.metadata.fromCache)throw 0;gs.docs.forEach(function(d){put(GC[gi]+'/'+d.id,d.data())});gotC[GC[gi]]=1}catch(e){}}
+-  var docs=['data/users/gia-dinh/sync','data/users/gia-dinh/progress','tien-do/hoc-sinh','data/users/gia-dinh/lop1','data/users/gia-dinh/lop3','data/users/gia-dinh/lop5','data/users/gia-dinh/lop7','data/users/gia-dinh/lop3-su','data/users/gia-dinh/tinhnhanh','tien-do/lop6-zin','data/users/gia-dinh/tinhnhanh-zin'].concat(BANK.KIDS.filter(function(k){return k.mn&&k.store}).map(function(k){return 'data/users/gia-dinh/'+k.store})).concat(BANK.KIDS.map(function(k){return 'nhatky/'+k.id}));
++  var docs=['data/users/gia-dinh/progress','tien-do/hoc-sinh','data/users/gia-dinh/tinhnhanh','data/users/gia-dinh/tinhnhanh-zin'].concat(Object.keys(BANK.PROG).map(function(a){return 'data/users/gia-dinh/'+BANK.PROG[a][0]})).concat(BANK.PROG6.map(function(a){return 'tien-do/'+a})).concat(BANK.KIDS.filter(function(k){return k.mn&&k.store}).map(function(k){return 'data/users/gia-dinh/'+k.store})).concat(BANK.KIDS.map(function(k){return 'nhatky/'+k.id}));
+   docs=docs.filter(function(p){return !gotC[p.slice(0,p.lastIndexOf('/'))]});
+   for(var j=0;j<docs.length;j++){try{var s1=await fresh(db.doc(docs[j]));if(s1.metadata&&s1.metadata.fromCache)out.cached=(out.cached||0)+1;if(s1.exists)put(docs[j],s1.data())}catch(e){out.cached=(out.cached||0)+1}}
+diff --git a/sw.js b/sw.js
+index 6b002d3..e4e8d84 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v240';
++const V = 'hoc-tap-v241';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=240', 'giongdoc.js?v=240', 'bank.js?v=240', 'thidua.js?v=240', 'monhoc.js?v=240', 'chat.js?v=240', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=241', 'giongdoc.js?v=241', 'bank.js?v=241', 'thidua.js?v=241', 'monhoc.js?v=241', 'chat.js?v=241', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index dd98d49..89ee709 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -27,9 +27,9 @@
+   function appOf(kid) { var k = window.BANK && BANK.kid(kid); return k ? k.app || null : null; }
+   /* các ứng dụng Toán/TV cùng kiểu Vở Vui (lớp 2, lớp 3…): [tên tài liệu trên kho, khoá lưu trên máy] */
+-  var L2F = { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };
++  var L2F = (window.BANK && BANK.PROG) || { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };   // danh mục chung ở bank.js (BANK.PROG, 16/12/2026)
+   /* chỗ lưu tiến độ của bé: thường trùng tên ứng dụng; bé dùng chung ứng dụng với bạn khác thì có store riêng (Su: 'lop3-su', 12/12/2026) */
+   function lxOf(kid) { var k = window.BANK && BANK.kid(kid); return k ? k.store || k.app || null : null; }
+   /* 📐 Lớp 6: Thanh Nghị lưu ở tien-do/hoc-sinh (n.l6); bạn lớp 6 khác có store riêng (Zin: tien-do/lop6-zin, khoá máy vo-on-luyen-lop6-zin-v1), 13/12/2026 */
+-  var L6S = (window.BANK && BANK.KIDS ? BANK.KIDS : []).filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
++  var L6S = (window.BANK && BANK.PROG6) || (window.BANK && BANK.KIDS ? BANK.KIDS : []).filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
+   function l6Of(kid, n) { n = n || D; if (!n) return null; var a = lxOf(kid); return a === 'lop6' ? n.l6 : (n.l6x || {})[a] || null; }
+   function vvDoc(kid, n) { var a = lxOf(kid); return L2F[a] ? (n || D).lx[a] : null; }
