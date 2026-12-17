@@ -379,13 +379,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=256"></script>
-<script src="giongdoc.js?v=256"></script>
-<script src="bank.js?v=256"></script>
-<script src="thidua.js?v=256"></script>
-<script src="monhoc.js?v=256"></script>
-<script src="chat.js?v=256"></script>
-<script src="ruong.js?v=256"></script>
+<script src="claude-shim.js?v=257"></script>
+<script src="giongdoc.js?v=257"></script>
+<script src="bank.js?v=257"></script>
+<script src="thidua.js?v=257"></script>
+<script src="monhoc.js?v=257"></script>
+<script src="chat.js?v=257"></script>
+<script src="ruong.js?v=257"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -550,8 +550,11 @@ var NAV_KEY='portal_nav_v1';
 var SHELL={style:document.querySelector('style[data-shell]').cloneNode(true),body:document.body.innerHTML};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return JSON.stringify(lsGet(k))===JSON.stringify(v)}catch(e){return false}}
+/* 17/12/2026 (sửa gấp): bộ nhớ trang trên máy đầy thì ghi localStorage hỏng âm thầm → nhập đúng mật khẩu vẫn bị hỏi lại mãi.
+   Nay ghi không được thì giữ tạm trong sessionStorage (khoá 'ls~'+k, còn tới khi đóng tab), đọc ưu tiên bản tạm đó. */
+function lsGet(k){try{var t=sessionStorage.getItem('ls~'+k);if(t!=null)return JSON.parse(t)}catch(e){}try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function lsSet(k,v){var s=JSON.stringify(v);try{localStorage.setItem(k,s);if(localStorage.getItem(k)===s){try{sessionStorage.removeItem('ls~'+k)}catch(e){}return true}}catch(e){}
+  try{sessionStorage.setItem('ls~'+k,s)}catch(e){}return false}
 
 /* Thông tin chung cho ứng dụng con */
 var P=window.PORTAL={kid:null,app:null,mode:null,
@@ -1028,9 +1031,10 @@ function mkSave(k,p,doi,by){var r={p:String(p),doi:!!doi,by:by,t:Date.now()};MK[
   if(!BANK.db)return Promise.resolve(false);var o={};o[k]=r;
   try{var w=BANK.db.doc('thu-cung/_matkhau').set(o,{merge:true}).then(function(){return true},function(){return false});return Promise.race([w,new Promise(function(r){setTimeout(function(){r(false)},5000)})])}catch(e){return Promise.resolve(false)}}
 function mkReady(){return MKOK||!BANK.db||BANK.state==='off'||BANK.state==='err'||Date.now()-KP.at>8000}
-function kidOk(k){var o=lsGet('portal_kid_ok');return !!(o&&o.k===k&&Date.now()-(+o.t||0)<MK_TTL)}
-function kidTouch(k){var o=lsGet('portal_kid_ok');if(k&&o&&o.k===k)lsSet('portal_kid_ok',{k:k,t:Date.now()})}
-function kidLock(){try{localStorage.removeItem('portal_kid_ok')}catch(e){}}
+var KOK=null;   /* 17/12/2026: nhớ cả trong trang, phòng khi máy không ghi được bộ nhớ */
+function kidOk(k){var o=lsGet('portal_kid_ok');if(!(o&&o.k===k))o=KOK;return !!(o&&o.k===k&&Date.now()-(+o.t||0)<MK_TTL)}
+function kidTouch(k){var o=lsGet('portal_kid_ok')||KOK;if(k&&o&&o.k===k){KOK={k:k,t:Date.now()};lsSet('portal_kid_ok',KOK)}}
+function kidLock(){KOK=null;try{localStorage.removeItem('portal_kid_ok')}catch(e){}try{sessionStorage.removeItem('ls~portal_kid_ok')}catch(e){}}
 function askPass(id,fromPop){var k=kidById(id);if(!k)return;mkSub();
   CUR=null;KP={kid:id,st:'in',a:'',n1:'',pop:!!fromPop,bad:0,at:Date.now(),busy:false};
   document.documentElement.style.setProperty('--soft',k.soft||'#FFF7ED');
@@ -1061,7 +1065,7 @@ function kpDone(){var v=KP.a,id=KP.kid,cur=mkOf(id);
   if(KP.st==='n2'){if(v!==KP.n1){KP.st='n1';KP.n1='';kpBad('Hai lần nhập chưa giống nhau, con chọn lại nhé!');return}
     KP.busy=true;mkSave(id,v,true,'be');kpPass(id,'✅ Xong rồi! Từ nay con vào bằng mật khẩu mới nhé.')}}
 function kpPass(id,msg){KP.busy=true;$('pKpDots').classList.add('ok');kpErr(msg||'🎉 Chào con!',true);kpPaint();
-  lsSet('portal_kid_ok',{k:id,t:Date.now()});
+  KOK={k:id,t:Date.now()};lsSet('portal_kid_ok',KOK);
   setTimeout(function(){$('pKpDots').classList.remove('ok');var pop=KP.pop;KP.kid=null;KP.busy=false;openKid(id,pop)},msg?1400:450)}
 function kpBind(){var pad=$('pKpPad');if(!pad)return;
   pad.querySelectorAll('button').forEach(function(b){b.onclick=function(){kpKey(b.dataset.d)}});
