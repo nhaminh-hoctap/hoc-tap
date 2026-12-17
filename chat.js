@@ -5,7 +5,7 @@
    - Người lớn và các bé chung một nhóm, chat riêng với nhau được (anh đổi 14/12/2026). Bạn đang nghỉ ngơi không hiện.
    - Đọc lúc nào cũng được; gửi khi xong bài tiếng Anh chính hôm nay (Sam, Soo: xong 4 trạm Vườn ươm; người lớn: 4 việc như mở Nuôi thú),
      từ 6:00 đến 22:00, 10 câu/ngày tính chung nhóm và riêng. Không còn thách đấu.
-   - 📣 Bản tin tự động hiện xen trong Cả nhóm.
+   - 📣 Bản tin tự động hiện xen trong Cả nhóm: từ 17/12 chỉ chuyện học (chuỗi ngày học, xong Nhiệm vụ hôm nay); số tin mới chỉ đếm tin nhắn thật.
    Làm mới hoàn toàn (anh dặn bỏ hết mã Sân chơi cũ); dữ liệu Sân chơi cũ (sanchoi/tin, _cfg, dem_, on, tran, moc_) để nguyên, không dùng nữa.
    Kho (dưới families/<mã>/): sanchoi/cfg_chat (bố mẹ: on, khoa, msg) · sanchoi/nhom_be/m/<mã> (nhóm chung của cả nhà + lời nhắn bố mẹ; bản tin cũ trước 0191) · sanchoi/nhom_be/bt/<mã> (bản tin tự động, từ 0191)
      · sanchoi/nhom_nl/m (nhóm người lớn cũ, bỏ từ 14/12) · sanchoi/rg/<bé1-bé2>/<mã> (chat riêng, {k,to,x,t,ty:'rg'})
@@ -66,9 +66,10 @@ function seenAll(){return lsGet('gc_seen_v1',{})}
 function seenLoad(){var a=seenAll();SEEN=a[KID]||{};
   if(SEEN.g==null)SEEN.g=Date.now()-864e5}   /* lần đầu: tin trong 24 giờ */
 function seenSave(){var a=seenAll();a[KID]=SEEN;lsSet('gc_seen_v1',a)}
-function grpShown(){return GM.filter(function(m){return !m.an&&m.x&&(m.ty==='tin'||m.ty==='bt'||m.k==='_pm')}).sort(function(a,b){return a.t-b.t})}
+var BT_HOC=/^bt_(st|nv)_/;   /* 17/12/2026 anh dặn: khung chat để giao lưu, bản tin chỉ giữ chuyện học (chuỗi ngày học, xong Nhiệm vụ hôm nay); bỏ nở/lên cấp thú, nhặt đồ, điểm và dẫn đầu đấu trường */
+function grpShown(){return GM.filter(function(m){return !m.an&&m.x&&(m.ty==='tin'||(m.ty==='bt'&&BT_HOC.test(m.id))||m.k==='_pm')}).sort(function(a,b){return a.t-b.t})}
 function pvShown(f){return (PM[f]||[]).filter(function(m){return !m.an&&m.x}).sort(function(a,b){return a.t-b.t})}
-function unreadG(){return GM.filter(function(m){return !m.an&&m.x&&m.k!==KID&&m.t>(SEEN.g||0)}).length}
+function unreadG(){return GM.filter(function(m){return !m.an&&m.x&&m.ty!=='bt'&&m.k!==KID&&m.t>(SEEN.g||0)}).length}   /* 17/12: số tin mới chỉ đếm tin nhắn thật */
 function unreadP(f){var h=HOP[f]||{},s=+SEEN[f]||0;if(!((+h.t||0)>s))return 0;var n=(h.ts||[]).filter(function(t){return +t>s}).length;return n||1}
 function unreadAll(){var n=unreadG();friends().forEach(function(k){n+=unreadP(k.id)});return n}
 function used(){var d=today(),n=DEM.d===d?+DEM.n||0:0,l=lsGet('gc_dem_v1',{})[KID];if(l&&l.d===d)n=Math.max(n,+l.n||0);
@@ -295,11 +296,7 @@ async function onPeek(){if(!DB||!OPEN||Date.now()-ONQ<20000)return;ONQ=Date.now(
 
 /* ---------- 📣 BẢN TIN TỰ ĐỘNG: máy nào đang học cũng tính cho cả nhóm; mã tin cố định nên nhiều máy cùng đăng vẫn chỉ một tin.
  ---------- */
-var RARN=['Thường','Hiếm','Sử thi','Huyền thoại'],GRPN={vk:'Vũ khí',gi:'Áo giáp',gy:'Giày',bu:'Bùa'},LOIK=['cong','bao','trau','toc','hoi'];
-var IN={vk:['Đại kiếm lửa','Song đao sấm sét','Búa đá khổng lồ','Thương gió','Gậy phép rừng xanh'],gi:['Giáp gai lửa','Giáp tia chớp','Giáp đá núi','Giáp lông vũ','Giáp lá rừng'],gy:['Giày lửa gai','Giày sấm sét','Giày đá tảng','Giày có cánh','Giày hoa lá'],bu:['Bùa nanh lửa','Bùa sao sét','Bùa khiên đá','Bùa lông gió','Bùa tim ngọc']};
-function itName(id){var p=String(id).split('_'),li=LOIK.indexOf(p[1]);return ((IN[p[0]]||[])[li]||GRPN[p[0]]||'món đồ')+' ('+(RARN[(+p[2]||1)-1]||'')+')'}
 var STK=[3,5,7,10,14,21,30,50,75,100,150,200,365];
-function tcOf(id){var t=T();return (t&&t.tcOf)?t.tcOf(id)||{}:{}}
 async function post(col,id,o){if(!DB)return false;if(GM.some(function(m){return m.id===id}))return false;
   try{var r=DB.doc(col+'/'+id),s=await r.get();if(s&&s.exists)return false;o=Object.assign({ty:'bt',t:Date.now()},o);await r.set(o);if(!GM.some(function(m){return m.id===id}))GM.push(Object.assign({id:id},o));return true}catch(e){return false}}
 var NEWS_BUSY=false;
@@ -313,14 +310,9 @@ async function news(){var t=T(),b=B();if(NEWS_BUSY||!DB||!KID||!t||!t.data||!t.d
       var p=t.pet(k)||{i:0,xp:0,name:''},lv=Math.min(50,1+Math.floor((+p.xp||0)/30)),lvM=Math.floor(lv/5)*5,st=t.streak?t.streak(k):0,stM=0;STK.forEach(function(x){if(st>=x)stM=x});
       var wp=t.weekPts?t.weekPts(k):0,wM=wp>=100?100:wp>=75?75:wp>=50?50:0,cur={gd:p.i,lv:lvM,st:stM,wk:wk,wM:mc&&mc.wk===wk?Math.max(+mc.wM||0,wM):wM,lead:mc&&mc.wk===wk?mc.lead||0:0,t:Date.now()};
       if(!mc){await ref.set(cur).catch(function(){});continue}   // lần đầu: chỉ ghi mốc, không đăng lại chuyện cũ
-      if(p.i>(+mc.gd||0)&&p.i>=1)await post(col,'bt_gd_'+k+'_'+p.i,{k:k,ic:'✨',img:/^sp:/.test(p.e)?'img/thu/'+p.e.split(':')[1]+p.e.split(':')[2]+'.webp':'',x:p.i===1?'🐣 Trứng của '+N+' đã nở!':'Thú của '+N+' tiến hóa thành '+p.name+' (giai đoạn '+(p.i+1)+'/9)!'});
-      else if(lvM>(+mc.lv||0)&&lvM>=5)await post(col,'bt_lv_'+k+'_'+lvM,{k:k,ic:'⬆️',x:'Thú của '+N+' đã lên Lv '+lvM+'! 💪'});
       if(stM>(+mc.st||0))await post(col,'bt_st_'+k+'_'+stM+'_'+d,{k:k,ic:'🔥',x:N+' đã học tiếng Anh '+stM+' ngày liên tiếp! Giỏi quá!'});
-      if(cur.wM>(mc.wk===wk?+mc.wM||0:0))await post(col,'bt_w_'+k+'_'+wk+'_'+cur.wM,{k:k,ic:'🏆',x:N+' đã có '+cur.wM+' điểm đấu trường tuần này!'});
-      if(lead&&lead.k===k&&!cur.lead){await post(col,'bt_lead_'+wk+'_'+k,{k:k,ic:'👑',x:N+' đang dẫn đầu '+(ks[i].nl?'Đấu trường bố mẹ':'đấu trường tuần')+' với '+lead.p+' điểm! Ai đuổi kịp nào?'});cur.lead=1}
+      if(lead&&lead.k===k&&!cur.lead){cur.lead=1}
       if(missionDone(k)&&!GM.some(function(m){return m.id==='bt_nv_'+k+'_'+d})){if(await post(col,'bt_nv_'+k+'_'+d,{k:k,ic:'✅',x:N+' đã xong 🎯 Nhiệm vụ hôm nay'+(nvToday<3?' — bạn thứ '+(nvToday+1)+' trong nhóm!':'!')}))nvToday++}
-      var dl=(tcOf(k).dlog||[]).filter(function(r){return r&&r[0]>Date.now()-36*36e5&&(+String(r[1]).split('_')[2]||1)>=2&&!r[3]});
-      for(var j=0;j<dl.length;j++){var r=dl[j];await post(col,'bt_do_'+k+'_'+r[0],{k:k,img:'img/do/'+r[1]+'.webp',x:'🎁 '+N+' vừa nhặt được '+itName(r[1])+'!'})}
       if(cur.gd!==mc.gd||cur.lv!==mc.lv||cur.st!==mc.st||cur.wk!==mc.wk||cur.wM!==mc.wM||cur.lead!==mc.lead){if(cur.gd<(+mc.gd||0))cur.gd=+mc.gd;if(cur.lv<(+mc.lv||0))cur.lv=+mc.lv;await ref.set(cur).catch(function(){})}}
   }catch(e){console.error(e)}NEWS_BUSY=false;if(OPEN)renderPanel();else bubTick()}
 
