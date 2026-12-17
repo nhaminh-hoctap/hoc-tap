@@ -1008,8 +1008,8 @@
     var C = [['+3 🏆 +' + 10 * nwX(kid) + ' 🪙', p.nw], ['+2 🏆 +5 🪙', p.ng], ['+2 🏆 +5 🪙', p.nh], ['+4 🏆 đến +20 🪙', p.acc >= 4], ['+2 🏆 +5 🪙', p.ls]], nx = main.filter(function (x) { return x.n < x.of; })[0], accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 };
     var gA = Math.min(2, Math.round((p.acc || 0) / 2));   /* 17/12/2026: đủ 2 bài mà chưa đạt 45/50 → nói rõ cần làm thêm bài mới có cúp */
     var rows = main.map(function (x, i) { var aM = x.ic === '🎯' && x.n >= x.of && gA < 2;
-      var t = x.ic === '🎯' ? (aM ? 'Luyện thêm · đạt ' + gA + '/2 bài<small>Cần đúng từ ' + prT(kid) + (p.prPct != null ? ' (vừa rồi ' + p.prPct + '%)' : '') + '. Làm thêm bài nhé!</small>' : 'Luyện thêm ' + Math.min(x.n, 2) + '/2' + (x.n < x.of ? '<small>Đúng từ ' + prT(kid) + ' câu mới được cúp</small>' : '')) : x.t + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '');
-      return lbRow({ ok: x.n >= x.of && !aM, nx: x === nx || (aM && !nx), ic: x.ic, t: t, c: C[i][0], cok: !!C[i][1], app: 'tuvung', j: msJ(x.ic === '🎯' && x.n >= x.of ? accGo : x) }); }).join('');
+      var t = x.ic === '🎯' ? (aM ? 'Luyện thêm 2/2<small>Đã làm đủ bài 👍 Muốn có cúp: làm thêm bài, đúng từ ' + prT(kid) + ' câu' + (p.prPct != null ? ' (vừa rồi ' + p.prPct + '%)' : '') + '</small>' : 'Luyện thêm ' + Math.min(x.n, 2) + '/2' + (x.n < x.of ? '<small>Đúng từ ' + prT(kid) + ' câu mới được cúp</small>' : '')) : x.t + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '');
+      return lbRow({ ok: x.n >= x.of, nx: x === nx, ic: x.ic, t: t, c: C[i][0], cok: !!C[i][1], app: 'tuvung', j: msJ(x.ic === '🎯' && x.n >= x.of ? accGo : x) }); }).join('');
     rows += lbRow({ y: 1, ok: !!p.p3, ic: '💪', t: 'Bài Luyện thêm thứ 3 đạt 45/50', c: '+2 🏆', cok: !!p.p3, app: 'tuvung', j: p.p3 ? '' : msJ(accGo) });
     var go = nx ? { t: '▶ Học tiếp: ' + nx.t, j: msJ(nx) } : { t: '▶ Học thêm bài', j: msJ(accGo) }, left = main.length - done;
     return h + '<div class="lb-grid"><section class="lb lb-en lb-nl"><div class="lb-hd"><span class="lb-e">📘</span><div><b>Tiếng Anh</b><small>' + (left ? 'Còn ' + left + ' việc' : 'Xong rồi! 🎉') + '</small></div><span class="lb-ct">' + done + '/' + main.length + '</span></div>' +
@@ -1043,12 +1043,12 @@
     var accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 }, T = prT(kid), gA = Math.min(2, Math.round((p.acc || 0) / 2)), accMiss = pr.n >= pr.of && gA < 2;
     var nx = nw.n < nw.of ? nw : pr.n < pr.of || accMiss ? pr : ls.n < ls.of ? ls : null;
     var prT2 = pr.n < pr.of ? 'Luyện thêm ' + Math.min(pr.n, 2) + '/2<small>Đúng từ ' + T + ' câu mới được cúp' + (gA ? ' · đã đạt ' + gA + '/2 bài' : '') + '</small>'
-      : accMiss ? 'Luyện thêm · đạt ' + gA + '/2 bài<small>Cần đúng từ ' + T + (p.prPct != null ? ' (vừa rồi ' + p.prPct + '%)' : '') + '. Làm thêm bài nhé!</small>' : 'Luyện thêm 2/2';
+      : accMiss ? 'Luyện thêm 2/2<small>Đã làm đủ bài 👍 Muốn có cúp: làm thêm bài, đúng từ ' + T + ' câu' + (p.prPct != null ? ' (vừa rồi ' + p.prPct + '%)' : '') + '</small>' : 'Luyện thêm 2/2';
     var rows = lbRow({ ok: nw.n >= nw.of, nx: nx === nw, ic: '📘', t: nw.t + (nw.sub ? '<small>' + esc(nw.sub) + '</small>' : ''), c: '+4 🏆 +' + 10 * nwX(kid) + ' 🪙', cok: p.en > 0, app: 'tuvung', j: msJ(nw) }) +
-      lbRow({ ok: pr.n >= pr.of && !accMiss, nx: nx === pr, ic: '🎯', t: prT2, c: accMiss ? 'còn +' + (2 - gA) * 2 + ' 🏆' : '+4 🏆 đến +20 🪙', cok: p.acc >= 4, app: 'tuvung', j: msJ(pr.n < pr.of ? pr : accGo) }) +
+      lbRow({ ok: pr.n >= pr.of, nx: nx === pr && !accMiss, ic: '🎯', t: prT2, c: accMiss ? 'còn +' + (2 - gA) * 2 + ' 🏆' : '+4 🏆 đến +20 🪙', cok: p.acc >= 4, app: 'tuvung', j: msJ(pr.n < pr.of ? pr : accGo) }) +
       lbRow({ ok: ls.n >= ls.of, nx: nx === ls, ic: '🎧', t: 'Luyện nghe 30 câu', c: '+3 🏆 +5 🪙', cok: p.ls > 0, app: 'tuvung', j: msJ(ls) });
     var go = nx ? { t: nx === pr && accMiss ? '▶ Làm thêm bài Luyện thêm' : '▶ Học tiếp: ' + (nx === nw ? 'Học từ mới' : nx === pr ? 'Luyện thêm' : 'Luyện nghe'), j: msJ(nx === pr && accMiss ? accGo : nx) } : { t: '▶ Học thêm bài', j: msJ(accGo) };
-    var enL = [nw, pr, ls].filter(function (x) { return x.n < x.of || (x === pr && accMiss); }).length;
+    var enL = [nw, pr, ls].filter(function (x) { return x.n < x.of; }).length;
     var jS = function (key) { return ' data-j="' + esc(JSON.stringify({ sel: app === 'lop6' ? (key === 'toan' ? '.tc6.toan .go' : '.tc6.van .go') : key === 'toan' ? '.tc.toan .tc-go' : '.tc:not(.toan) .tc-go', click: 1 })) + '"'; };
     var HN = [];
     if (!p.en) HN.push({ t: '📘 Học từ mới', n: 4, a: 'tuvung', j: msJ(nw) });
@@ -1058,7 +1058,7 @@
     if (!p.tv) HN.push({ t: '📖 1 bài ' + v, n: 2, a: app, j: jS('tv') });
     if (HN.length) h = h.replace('</div></div><button class="ms-say"', '</div><div class="lb-hint"><span>💡 Còn lấy được <b>' + HN.reduce(function (a, x) { return a + x.n; }, 0) + ' 🏆</b>:</span>' +
       HN.map(function (x) { return '<button class="ms-it lb-hc" type="button" data-app="' + x.a + '"' + x.j + '>' + x.t + ' <b>+' + x.n + '</b></button>'; }).join('') + '</div></div><button class="ms-say"');
-    h += '<div class="lb-grid"><section class="lb lb-en"><div class="lb-hd"><span class="lb-e">📘</span><div><b>Tiếng Anh</b><small>' + (enL ? (enL === 1 && accMiss ? 'Còn cúp Luyện thêm chưa lấy' : 'Còn ' + enL + ' việc') : 'Xong rồi! Giỏi quá 🎉') + '</small></div><span class="lb-ct">' + (3 - enL) + '/3</span></div><div class="lb-its lb-3">' + rows + '</div>' +
+    h += '<div class="lb-grid"><section class="lb lb-en"><div class="lb-hd"><span class="lb-e">📘</span><div><b>Tiếng Anh</b><small>' + (enL ? 'Còn ' + enL + ' việc' : accMiss ? 'Xong rồi! Còn cúp Luyện thêm chưa lấy' : 'Xong rồi! Giỏi quá 🎉') + '</small></div><span class="lb-ct">' + (3 - enL) + '/3</span></div><div class="lb-its lb-3">' + rows + '</div>' +
       '<button class="ms-it lb-go" type="button" data-app="tuvung"' + go.j + '>' + go.t + '</button></section>';
     var sg = null; try { sg = JSON.parse(localStorage.getItem('tc_sug_' + kid) || 'null'); } catch (e) { }
     var blk = function (cls, ic, name, key, x) {
