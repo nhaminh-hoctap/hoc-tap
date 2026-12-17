@@ -659,7 +659,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=260"></script>
+<script src="lop-chung.js?v=261"></script>
 <script>
 /* Toán lớp 5 – bài giảng ngắn */
 window.LOP3_GIANG = {};
@@ -1548,17 +1548,19 @@ function renderQuiz(){
 function speakCurrent(){const q=curQ();if(q)speak(q.speak||toSpeech(q.prompt));}
 function evaluate(q=curQ(),st=round.state){
   switch(q.type){
-    case 'choice':return [st.pick===q.answer,q.optHtml?'(hình em chọn)':(q.options[st.pick]!==undefined?q.options[st.pick]:'(chưa làm)')];
+    case 'choice':return [st.pick===q.answer,optLabel(q,st.pick)];
     case 'number':return [st.num!==''&&numEq(st.num,q.answer),st.num];
     case 'order':{const a=st.sel.map(i=>q.tokens[i]).join('|');return [q.accepts.some(x=>x.join('|')===a),q.finish(st.sel.map(i=>q.tokens[i]))];}
     case 'match':return [q.left.every((_,i)=>q.perm[st.links[i]]===i),'(nối cặp)'];
     case 'sort':return [q.items.every((it,i)=>st.placed[i]===it.b),'(phân loại)'];
-    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>q.optHtml?'(hình)':q.options[i]).join(', ')];}
+    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>optLabel(q,i)).join(', ')];}
     case 'gaps':{const a=[...st.gaps].sort().join(),b=[...q.commas].sort().join();return [a===b,q.tokens.map((t,i)=>t+(st.gaps.includes(i)?',':'')).join(' ')+q.end];}
     case 'pay':{const s=st.tray.reduce((a,b)=>a+b,0);return [s===q.target,`${s} đồng`];}
     case 'clockset':return [st.h===q.h&&st.m===q.m,tl(st.h,st.m)];
   }}
-function correctLabel(q){if(q.type==='choice')return q.optHtml?'(xem lại hình)':q.options[q.answer];if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+/* 17/12/2026: đáp án dạng hình cũng ghi ra chữ ở mục Xem lại (thay chữ “(hình em chọn)”) */
+function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
+function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
 function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
   addRound(id,c,n,s);
   round.earned=[];round.bankNote='';
@@ -1936,7 +1938,7 @@ document.addEventListener('click',e=>{
     case 'parent':if(window.PORTAL&&PORTAL.parent){go({name:'parent'});break;}if(window.PORTAL&&PORTAL.app)break;openGate();break;
     case 'speak':speakCurrent();break;
     case 'speak-passage':{const q=curQ();if(q&&q.passage)speak(q.passage.speak||(q.passage.title+'. '+q.passage.text));break;}
-    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,curQ().optHtml?'(hình em chọn)':curQ().options[st.pick]);break;
+    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,optLabel(curQ(),st.pick));break;
     case 'key':keyIn(b.dataset.k);break;
     case 'pick':if(st.answered)return;{const ti=+b.dataset.ti;if(!st.sel.includes(ti)){st.sel.push(ti);render();}}break;
     case 'unpick':if(st.answered)return;st.sel.splice(+b.dataset.k,1);render();break;
