@@ -243,7 +243,7 @@ label.l{font-weight:700;display:block;margin:10px 0 4px}
 .fb{display:none;margin-top:12px;border-radius:14px;padding:8px 12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px}
 .fb.ok{display:flex;background:var(--okbg);color:#0F5132}
 .fb.bad{display:flex;background:var(--badbg);color:#8B1A1D}
-.fb .why{font-weight:500;font-size:.95em;margin-top:6px;color:#334155;line-height:1.45}.fb .why .spl{letter-spacing:.04em;color:#0F172A}.fb .why .vi{color:#64748B}
+#qNext:disabled{opacity:.6;cursor:default}.fb .why.vd{font-size:1em}.fb .why{font-weight:500;font-size:.95em;margin-top:6px;color:#334155;line-height:1.45}.fb .why .spl{letter-spacing:.04em;color:#0F172A}.fb .why .vi{color:#64748B}
 .typebox{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .typebox input{font-family:inherit;font-size:1.4rem;padding:8px 12px;border-radius:12px;border:3px solid var(--line);width:min(300px,100%);text-align:center}
 .dsent{font-size:1.35rem;line-height:1.8;margin:10px 0;font-weight:600}.dgap{display:inline-block;min-width:3em;border-bottom:3px solid #3B82F6;color:#1D4ED8;letter-spacing:2px;font-weight:800;padding:0 4px}
@@ -926,11 +926,19 @@ function picOK(w){const kd=kid(),e=emojiOf(w);if(!e)return false;
   return PIC_PRIMARY.has(norm(w.main))||_picCnt[kd.id][e]<=3} // hình dùng chung cho quá nhiều từ (📅, ❓, 1️⃣…) thì không hỏi nhìn hình
 /* 🏅 câu ví dụ lấy từ đề ITMC lớp 2 (15/12/2026), dùng khi chưa có câu riêng */
 const ITMC_SENT={"think of":["I think of a number. I add 27 and get 66.","Mình nghĩ ra một số. Mình cộng thêm 27 thì được 66."],"knot":["The rope has two knots, so it is longer than it looks.","Sợi dây có hai nút thắt nên thật ra dài hơn nhìn thấy."],"minuend":["The minuend increases by 14, so the difference also increases by 14.","Số bị trừ tăng 14 thì hiệu cũng tăng 14."],"addend":["One addend decreases by 33 and the other increases by 12.","Một số hạng giảm 33, số hạng kia tăng 12."],"how many":["How many kites are there in all?","Có tất cả bao nhiêu cái diều?"],"greater":["Which number is greater than 4 tens and 2 ones?","Số nào lớn hơn 4 chục và 2 đơn vị?"],"less":["Which number is 7 ones less than twenty-three?","Số nào bé hơn hai mươi ba 7 đơn vị?"],"than":["44 is greater than 42.","44 lớn hơn 42."],"tens":["42 has 4 tens and 2 ones.","42 gồm 4 chục và 2 đơn vị."],"ones":["37 has 3 tens and 7 ones.","37 gồm 3 chục và 7 đơn vị."],"digit":["The tens digit is greater than the ones digit.","Chữ số hàng chục lớn hơn chữ số hàng đơn vị."],"calculate":["Calculate 20 + 25 − 15 + 7.","Tính 20 + 25 − 15 + 7."],"find":["Find the missing number.","Tìm số còn thiếu."],"missing":["Find the missing number: 45 − □ = 25.","Tìm số còn thiếu: 45 − □ = 25."],"total":["There are 15 boys and 17 girls. How many students are there in total?","Có 15 bạn trai và 17 bạn gái. Có tất cả bao nhiêu học sinh?"],"in all":["There are 20 white kites and 25 striped kites. How many kites are there in all?","Có 20 diều trắng và 25 diều kẻ sọc. Có tất cả bao nhiêu diều?"],"altogether":["How many stickers were collected on Monday and Thursday altogether?","Thứ Hai và thứ Năm thu được tất cả bao nhiêu nhãn dán?"],"each":["Each small square represents 2 square units.","Mỗi ô vuông nhỏ biểu thị 2 đơn vị vuông."],"sum":["The sum of two numbers is 50.","Tổng của hai số là 50."],"difference":["The difference is 80.","Hiệu là 80."],"increase":["One number increases by 7.","Một số tăng thêm 7."],"decrease":["The other number decreases by 5.","Số kia giảm đi 5."],"give":["How many cards must Leo give Ava?","Leo phải cho Ava bao nhiêu tấm thẻ?"],"same":["They have the same number of cards.","Hai bạn có số thẻ bằng nhau."],"equal":["The number of boys equals the number of girls.","Số bạn trai bằng số bạn gái."],"odd":["How many odd numbers are there from 7 to 21?","Từ 7 đến 21 có bao nhiêu số lẻ?"],"even":["2, 4 and 6 are even numbers.","2, 4 và 6 là số chẵn."],"between":["How many people are between Leo and Ava?","Giữa Leo và Ava có bao nhiêu người?"],"including":["Count from 7 to 21, including both 7 and 21.","Đếm từ 7 đến 21, kể cả 7 và 21."],"both":["Which box fits both clues?","Hộp nào đúng với cả hai gợi ý?"],"represent":["Each small square represents 2 square units.","Mỗi ô vuông nhỏ biểu thị 2 đơn vị vuông."],"stand for":["One dot stands for 2 stickers.","Một chấm thay cho 2 nhãn dán."],"pictogram":["Use the pictogram to answer the question.","Dùng biểu đồ tranh để trả lời câu hỏi."],"dot":["One dot stands for 2 stickers.","Một chấm thay cho 2 nhãn dán."],"square":["Each small square represents 2 square units.","Mỗi ô vuông nhỏ biểu thị 2 đơn vị vuông."],"unit":["What is the shaded area in square units?","Phần tô màu có diện tích bao nhiêu đơn vị vuông?"],"shaded":["What is the shaded area?","Diện tích phần tô màu là bao nhiêu?"],"area":["What is the shaded area in square units?","Diện tích phần tô màu là bao nhiêu đơn vị vuông?"],"rectangle":["How many rectangles are there in the figure?","Hình vẽ có bao nhiêu hình chữ nhật?"],"figure":["How many sticks are in Figure 5?","Hình thứ 5 có bao nhiêu que?"],"minute":["How many minutes does the lesson last?","Buổi học kéo dài bao nhiêu phút?"],"lasts":["The lesson lasts 35 minutes.","Buổi học kéo dài 35 phút."],"perimeter":["The perimeter of the book is 62 cm.","Chu vi quyển sách là 62 cm."],"long":["The book is 21 cm long and 10 cm wide.","Quyển sách dài 21 cm và rộng 10 cm."],"wide":["The book is 21 cm long and 10 cm wide.","Quyển sách dài 21 cm và rộng 10 cm."],"around":["How many centimetres around its edge?","Đi một vòng quanh mép quyển sách là bao nhiêu xăng-ti-mét?"],"edge":["An ant crawls along the edges.","Con kiến bò dọc theo các cạnh."],"clue":["Which box fits both clues?","Hộp nào đúng với cả hai gợi ý?"],"next term":["Find the next term: 7, 9, 12, 16, 21.","Tìm số tiếp theo: 7, 9, 12, 16, 21."],"step":["Each step is one larger than the previous step.","Mỗi bước lớn hơn bước trước 1."],"previous":["Each step is one larger than the previous step.","Mỗi bước lớn hơn bước trước 1."],"larger":["Each step is one larger than the previous step.","Mỗi bước lớn hơn bước trước 1."],"two-digit":["How many two-digit numbers can be made?","Lập được bao nhiêu số có hai chữ số?"],"at most":["Use each digit at most once.","Mỗi chữ số dùng nhiều nhất một lần."],"once":["Use each digit at most once.","Mỗi chữ số dùng nhiều nhất một lần."],"at first":["How many shells were in the box at first?","Lúc đầu trong hộp có bao nhiêu vỏ sò?"],"take out":["Leo took out 6 shells.","Leo lấy ra 6 vỏ sò."],"subtraction":["In a subtraction, the difference is 80.","Trong một phép trừ, hiệu là 80."],"value":["What is the value of C?","Giá trị của C là bao nhiêu?"],"respectively":["The ropes are T, M and C long, respectively.","Ba sợi dây lần lượt dài T, M và C."],"shortest":["Arrange them from the shortest to the longest.","Xếp từ ngắn nhất đến dài nhất."],"longest":["Which rope is the longest?","Sợi dây nào dài nhất?"],"day of the week":["What day of the week is November 4th?","Ngày 4 tháng 11 là thứ mấy?"],"remove":["How many balls must be removed?","Phải lấy ra bao nhiêu quả bóng?"],"make sure":["Take out balls to make sure you have 2 red beads.","Lấy bóng ra để chắc chắn có 2 hạt đỏ."],"at least":["What is the least number to take? Take at least 10.","Ít nhất phải lấy bao nhiêu? Lấy ít nhất 10."],"left over":["Which tile is left over?","Tấm thẻ nào còn thừa?"],"pair":["Split the tiles into two pairs with equal totals.","Chia các thẻ thành hai cặp có tổng bằng nhau."],"stick":["Figure 1 uses 5 sticks.","Hình 1 dùng 5 que."],"distinct":["98 is the greatest two-digit number with distinct digits.","98 là số lớn nhất có hai chữ số khác nhau."],"just before":["13 is the number just before 14.","13 là số liền trước 14."],"whole number":["Write every whole number from 6 to 37.","Viết mọi số tự nhiên từ 6 đến 37."],"path":["How many different paths are possible?","Có bao nhiêu đường đi khác nhau?"]};
-function sentOf(w){const kd=kid(),e=enrichOf(kd)[w.n];if(e&&e.s)return e;
+function sentOf0(w){const kd=kid(),e=enrichOf(kd)[w.n];if(e&&e.s)return e;
   {const c=kd&&!kd.nl&&w&&ITMC_SENT[String(w.main).toLowerCase()];if(c)return {s:c[0],v:c[1]}}
   if(kd&&kd.nl&&!NLCAU)nlcauLoad();
   if(kd&&kd.nl&&NLCAU&&w&&w.n>0){const c=NLCAU[w.n];if(c)return {s:c[0],v:c[1]}}return null}   /* người lớn: câu soạn sẵn */
 /* 16/12/2026 (Đợt 2): nl-cau.json (~765 KB) chỉ tải khi người lớn học hoặc ở Góc bố mẹ; các bé không cần (trước đây máy bé nào mở Từ vựng cũng tải và đọc cả tệp) */
+/* 📖 17/12/2026 (anh duyệt): câu ví dụ soạn sẵn cho danh sách của các bé (cau-vd.json, khóa "<từ trong words.json>||<nghĩa>" → [[câu Anh, câu Việt],…],
+   từ nhiều nghĩa có nhiều câu). Từ đã có câu của người lớn thì dùng đúng câu đó (thống nhất), chỉ soạn mới khi chưa có hoặc sai nghĩa. */
+let CAUVD=null,CAUVD_P=null;function cauvdLoad(){if(!CAUVD_P)CAUVD_P=fetch('cau-vd.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{CAUVD=d&&d.c||null}).catch(()=>{CAUVD_P=null})}
+function sentsOf(w){const kd=kid();if(!w||!kd)return [];
+  if(kd.nl){if(!NLCAU)nlcauLoad();const c=NLCAU&&w.n>0&&NLCAU[w.n];if(c)return [{s:c[0],v:c[1]}]}
+  else{if(!CAUVD)cauvdLoad();const c=CAUVD&&CAUVD[String(w.raw||w.main).trim()+'||'+w.vi];if(c&&c.length)return c.map(x=>({s:x[0],v:x[1]}))}
+  const e=sentOf0(w);return e&&e.s?[e]:[]}
+function sentOf(w){const a=sentsOf(w);return a.length?a[0]:null}
 let NLCAU_P=null;function nlcauLoad(){if(!NLCAU_P)NLCAU_P=fetch('nl-cau.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{NLCAU=d&&d.c||null}).catch(()=>{NLCAU_P=null})}
 /* ✍️ Câu nghe (chỉ người lớn). 14/12/2026 anh thấy nghe rồi gõ lại cả câu quá khó → đổi thành 2 cách dễ hơn (vẫn kiểu 'dict', it.dm):
    'gap' điền từ còn thiếu: câu hiện sẵn, từ đang học bị che (chữ cái đầu + gạch), chỉ gõ 1 từ; 'order' xếp chữ thành câu: chạm từng chữ theo thứ tự.
@@ -1538,10 +1546,15 @@ function answer(ok,extra){
   const _em=it.w&&it.w.n>0?emoH(it.w):(it.w&&it.w.emo)||'';
   $('fbText').innerHTML=(ok?`${pick(PRAISE)} <b>${esc(it.w.main)}</b>`:`😅 ${extra||''}`)+(_em?` <span class="emoS">${_em}</span>`:'');
   $('fb').className='fb '+(ok?'ok':'bad');
-  setTimeout(()=>speak(it.w.main),200);
+  /* 📖 17/12/2026 anh chốt: mọi bài Luyện thêm (người lớn và trẻ em) trả lời xong hiện câu ví dụ (nhiều nghĩa thì nhiều câu) kèm nghĩa tiếng Việt,
+     máy đọc to câu tiếng Anh, nút Tiếp khóa 5 giây để đọc kỹ rồi mới sang câu sau */
+  const _vd=it.ph==='practice'?sentsOf(it.w):[];
+  if(_vd.length)$('fbText').insertAdjacentHTML('beforeend',`<div class="why vd">${_vd.map(x=>`📖 <i>${esc(x.s)}</i>${x.v?`<br><span class="vi">${esc(x.v)}</span>`:''}`).join('<br>')}</div>`);
+  setTimeout(()=>speak(_vd.length?it.w.main+'. '+_vd.map(x=>x.s).join(' '):it.w.main),200);
+  if(it.ph==='practice')vdLock(5);
   prSave(S.i+1); // câu đã trả lời được lưu, mở lại sẽ làm tiếp câu sau
   /* 13/12/2026 bố mẹ yêu cầu: trả lời xong KHÔNG tự chuyển câu, bấm "Tiếp" mới sang (cả khi đúng); sai thì có thêm phần giải thích */
-  if(!ok){const why=whyWrong(it);if(why)$('fbText').insertAdjacentHTML('beforeend',`<div class="why">${why}</div>`)}
+  if(!ok){const why=whyWrong(it);if(why&&!(_vd.length&&why.startsWith('📖')))$('fbText').insertAdjacentHTML('beforeend',`<div class="why">${why}</div>`)}
   try{$('qNext').focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
 }
 /* giải thích khi làm sai: dạng chính tả thì đánh vần từng chữ; dạng nghĩa thì đưa câu ví dụ (nếu có) */
@@ -1550,10 +1563,14 @@ function whyWrong(it){const w=it&&it.w;if(!w||!w.main)return '';const t=it.t||''
   if(sp)return `✍️ Đánh vần: <b class="spl">${esc(w.main).split('').map(c=>c===' '?'&nbsp;':c).join(' - ')}</b>`;
   const e=kid().young?null:sentOf(w);if(e&&e.s)return `📖 Ví dụ: <i>${esc(e.s)}</i>${e.v?` <span class="vi">(${esc(e.v)})</span>`:''}`;
   return ''}
-function next(){clearTimeout(autoTimer);S.i++;if(S.i>=S.items.length)finishSession();else renderQ()}
+function vdLock(sec){const b=$('qNext');clearInterval(S.lockT);S.lockUntil=Date.now()+sec*1000;b.disabled=true;
+  const tick=()=>{const r=Math.ceil((S.lockUntil-Date.now())/1000);if(r<=0||$('quiz').classList.contains('hide')){vdUnlock();try{if(!$('quiz').classList.contains('hide'))b.focus({preventScroll:true})}catch(e){}}else b.textContent=`📖 Đọc ví dụ… ${r}`};
+  tick();S.lockT=setInterval(tick,250)}
+function vdUnlock(){clearInterval(S.lockT);S.lockT=0;S.lockUntil=0;const b=$('qNext');b.disabled=false;b.textContent='Tiếp theo ➡'}
+function next(){if(S.lockUntil&&Date.now()<S.lockUntil)return;clearTimeout(autoTimer);S.i++;if(S.i>=S.items.length)finishSession();else renderQ()}
 $('qNext').onclick=next;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('quiz').classList.contains('hide')&&S.answered&&document.activeElement!==$('qNext')){e.preventDefault();next()}});
-document.querySelectorAll('[data-exit]').forEach(b=>b.onclick=()=>{if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classList.contains('hide'))savePracticeLog(true);statTime();stopListening();clearTimeout(autoTimer);S.practiceFlash=false;renderHome();show('home')});
+document.querySelectorAll('[data-exit]').forEach(b=>b.onclick=()=>{vdUnlock();if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classList.contains('hide'))savePracticeLog(true);statTime();stopListening();clearTimeout(autoTimer);S.practiceFlash=false;renderHome();show('home')});
 
 // ================= RESULT =================
 function finishSession(){
@@ -3853,7 +3870,7 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
   try{const r=await fetch('words.json',{cache:'no-cache'});const raw=await r.json();
     if(window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')){try{NLRAW=await (await fetch('words-nl.json',{cache:'no-cache'})).json()}catch(e){NLRAW=null}   /* 🧑 người lớn */
       try{const P=window.PORTAL;if(!P||!P.kid||P.parent||(BANK.nl&&BANK.nl(P.kid)))nlcauLoad()}catch(e){nlcauLoad()}}
-    buildKids(raw)}
+    buildKids(raw);if(KIDS.some(k=>!k.nl))cauvdLoad()}
   catch(e){document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<div class="card">Không tải được danh sách từ. Hãy tải lại trang.</div>');return}
   if(KI>=KIDS.length)KI=0;
   uwLoad();   // 📖 từ con chưa biết trong ITMC
