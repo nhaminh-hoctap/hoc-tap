@@ -25,6 +25,12 @@
     var n = addD(w, 6) < today() ? G.filter(function (k) { return (+(sc || {})[k] || 0) > 0; }).length : G.filter(function (k) { return !(window.BANK && BANK.resting && BANK.resting(k)); }).length;
     return Math.min(XU.teamMin, Math.max(1, Math.round(XU.teamMin * n / TEAM_BASE))); }
   function appOf(kid) { var k = window.BANK && BANK.kid(kid); return k ? k.app || null : null; }
+  /* 17/12/2026 anh chốt: bé cấp 1 (lớp 1–5) Luyện thêm 30 câu, đạt từ 27/30; cấp 2 vẫn 50 câu, đạt từ 45/50 */
+  function isC1(kid) { var a = appOf(kid); return a === 'lop1' || a === 'lop2' || a === 'lop3' || a === 'lop5'; }
+  function prT(kid) { return isC1(kid) ? '27/30' : '45/50'; }
+  /* 17/12/2026 anh chốt: bài Luyện thêm đúng dưới 50% không tính là đã làm (không vào cúp, xu, rương, báo cáo), vẫn lưu trong lịch sử. LOW_FROM: ngày bắt đầu (đặt lại đúng ngày lên trang thật) */
+  var LOW_FROM = '2026-12-18';
+  function prLow(e) { return !!e && e.type !== 'ls' && e.type !== 'ng' && e.type !== 'nh' && e.total > 0 && !!e.t && dayOf(e.t) >= LOW_FROM && (+e.score || 0) * 2 < e.total; }
   /* các ứng dụng Toán/TV cùng kiểu Vở Vui (lớp 2, lớp 3…): [tên tài liệu trên kho, khoá lưu trên máy] */
   var L2F = (window.BANK && BANK.PROG) || { lop1: ['lop1', 'vovui-lop1-sync-v4'], lop2: ['sync', 'vovui-lop2-sync-v4'], lop3: ['lop3', 'vovui-lop3-sync-v4'], 'lop3-su': ['lop3-su', 'vovui-lop3-su-sync-v4'], lop5: ['lop5', 'vovui-lop5-sync-v4'], lop7: ['lop7', 'vovui-lop7-sync-v4'] };   // danh mục chung ở bank.js (BANK.PROG, 16/12/2026)
   /* chỗ lưu tiến độ của bé: thường trùng tên ứng dụng; bé dùng chung ứng dụng với bạn khác thì có store riêng (Su: 'lop3-su', 12/12/2026) */
@@ -55,7 +61,7 @@
   function mnPer(kid) { var S = lsGet('mamnon-v1-' + kid, null); return (S && +S.per) || 2; }   // 🌷 Sam, Soo: số từ tiếng Anh mới mỗi ngày (2 hoặc 5, chọn ở nút 📘 trang của bé, 15/12/2026)
   function chestCheck(r, plog, k, kid) {
     var base = kid ? ((D && D.per && +D.per[kid]) || newN(kid)) : NEWW;   /* 🧑 người lớn tự chọn 5 hay 10 từ mới/ngày (14/12/2026); 15/12/2026: mọi bạn tự chọn ở nút 📘 cạnh Quà hôm nay */
-    var lg = (plog || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total; });
+    var lg = (plog || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total && !prLow(e); });
     /* từ mới chỉ tính khi bé học xong cả bước kiểm tra từ mới (có dấu newDone), mở ra học chưa tính */
     var nd = !!(r && (r.newDone || r.done)), nw = nd ? (r.new || []).length : 0, part = !nd && !!(r && r.new && r.new.length), rv = !!(r && (r.reviewDone || r.done));
     var pr = lg.filter(function (e) { return e.type !== 'ls'; }).length, ls = lg.filter(function (e) { return e.type === 'ls'; }).length;
@@ -224,7 +230,7 @@
   function cup5(kid, k) { return !isMN(kid) && !isNL(kid) && (k || today()) >= CUP5_FROM; }
   function cupN5(kid, k) { return isNL(kid) && (k || today()) >= CUP5_FROM; }   /* 🧑 người lớn (anh duyệt 16/12 20:57): bỏ Ôn tập, rương tự mở khi đủ 10 cúp */
   var NL5_LBL = { nw: ['📘', 'Học từ mới', 3], ng: ['📗', '1 bài ngữ pháp', 2], nh: ['👂', '1 bài nghe hiểu', 2], acc: ['🎯', 'Luyện thêm đạt 45/50 (mỗi bài +2)', 4], ls: ['🎧', '1 bài Luyện nghe', 2], p3: ['💪', 'Bài Luyện thêm thứ 3 đạt 45/50', 2] };
-  function cup5Lbl(kid) { var a = appOf(kid), v = a === 'lop6' || a === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt'; return { en: ['📘', 'Học từ mới', 4], acc: ['🎯', 'Luyện thêm đạt 45/50 (mỗi bài +2)', 4], ls: ['🎧', '1 bài Luyện nghe', 3], toan: [subIc(kid), '1 bài Toán', 2], tv: ['📖', '1 bài ' + v, 2] }; }
+  function cup5Lbl(kid) { var a = appOf(kid), v = a === 'lop6' || a === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt'; return { en: ['📘', 'Học từ mới', 4], acc: ['🎯', 'Luyện thêm đạt ' + prT(kid) + ' (mỗi bài +2)', 4], ls: ['🎧', '1 bài Luyện nghe', 3], toan: [subIc(kid), '1 bài Toán', 2], tv: ['📖', '1 bài ' + v, 2] }; }
   function chestOn(kid, d) { var r = D.vd[kid] && D.vd[kid][d]; if (cup5(kid, d) && appOf(kid) || cupN5(kid, d)) return dayPts(kid, d).t >= CHEST_MIN; return !!(r && r.chest); }
   function subXu(kid, d) { if (cupN5(kid, d)) return 0; if (cup5(kid, d) && appOf(kid)) { var tv = subTV(kid, d); return (tv.t ? 10 : 0) + (tv.v ? 10 : 0); } return subOk(kid, d) ? XU.sub : 0; }
   /* 🪙 xu luật 16/12 (anh chốt 20:33): học xong từ mới +10; Luyện thêm đạt 45/50 +5, từ 48/50 +10 mỗi bài (tối đa 4 bài); Luyện nghe làm tốt (từ 80%) +5 (tối đa 2 bài);
@@ -234,7 +240,7 @@
   function nwBase(kid) { var k = BANK.kid(kid) || {}; return +k.nw || (k.nl ? 10 : 5); }
   function nwX(kid, d) { var r = (D.vd[kid] || {})[d || today()]; return r && r.new && r.new.length > nwBase(kid) ? 2 : 1; }
   function en5Xu(kid, d) { if (!cup5(kid, d) && !cupN5(kid, d)) return 0;
-    var A = (D.pl[kid] || []).filter(function (e) { return e && e.t && dayOf(e.t) === d && e.total > 0 && e.done >= e.total; }), L = A.filter(function (e) { return e.type !== 'ng' && e.type !== 'nh'; }).sort(function (a, b) { return a.t - b.t; });
+    var A = (D.pl[kid] || []).filter(function (e) { return e && e.t && dayOf(e.t) === d && e.total > 0 && e.done >= e.total && !prLow(e); }), L = A.filter(function (e) { return e.type !== 'ng' && e.type !== 'nh'; }).sort(function (a, b) { return a.t - b.t; });
     var pc = function (e) { return ((e.clean != null ? e.clean : e.score) || 0) / e.total; }, x = 0, np = 0, nl = 0;
     if (cupN5(kid, d)) { var ng = A.some(function (e) { return e.type === 'ng'; }), nh = A.some(function (e) { return e.type === 'nh'; }); x += (ng ? 5 : 0) + (nh ? 5 : 0); }
     L.forEach(function (e) { var v = pc(e); if (e.type === 'ls') { if (v >= 0.8 && nl < 2) { nl++; x += 5; } } else if (v >= 0.9 && np < 4) { np++; x += v >= 0.96 ? 10 : 5; } });
@@ -277,7 +283,7 @@
   function lblOf(kid, k) { return isMN(kid) ? mnLbl(k) : cupN5(kid, k) ? NL5_LBL : nl3(kid, k) ? TODAY_NL : cup5(kid, k) && appOf(kid) ? cup5Lbl(kid) : cup3(kid, k) ? cup3Lbl(kid) : acc95(kid, k) ? TODAY_LBL2 : TODAY_LBL; }
   var ACC90_FROM = '2026-12-16';
   function prGood(kid, k) {   /* bài Luyện thêm xong trong ngày: số bài đúng từ 95%, % bài gần nhất (anh dặn hiện "đang xx%") */
-    var pr = (D.pl[kid] || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total && e.type !== 'ls' && e.type !== 'ng' && e.type !== 'nh'; }).sort(function (a, b) { return b.t - a.t; });
+    var pr = (D.pl[kid] || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total && e.type !== 'ls' && e.type !== 'ng' && e.type !== 'nh' && !prLow(e); }).sort(function (a, b) { return b.t - a.t; });
     var pc = function (e) { return ((e.clean != null ? e.clean : e.score) || 0) / e.total; };
     var th = k >= ACC90_FROM ? 0.9 : 0.95;   /* 16/12/2026 anh chốt: từ 16/12 chỉ cần đúng từ 90% (45/50 câu) */
     return { g: pr.filter(function (e) { return pc(e) >= th; }).length, pct: pr.length ? Math.floor(pc(pr[0]) * 100) : null };
@@ -653,7 +659,7 @@
         .forEach(function (v) { var a = Math.abs(v); o.saoc += a; o.saot += a; });
     }   // sao Từ vựng chưa tải xong thì bỏ qua, tránh ghi nhầm
     o.en = Object.keys(vd).filter(function (d) { return dayDone(vd[d]); }).length;
-    o.lt = pl.filter(function (e) { return e && e.total > 0 && e.done >= e.total; }).length;
+    o.lt = pl.filter(function (e) { return e && e.total > 0 && e.done >= e.total && !prLow(e); }).length;
     o.cau = Object.keys(sj).reduce(function (a, d) { return a + (+sj[d].q || 0); }, 0);
     if (tc.sp) o.g = (+tc.base || 0) + (+tc.grow || 0);
     return o;
@@ -856,7 +862,7 @@
     }
     h += '<details><summary>📜 Luật đấu trường</summary><ul>' +
       '<li>Mỗi bạn được chấm theo <b>mục tiêu riêng của mình</b>, nên bạn lớn hay bạn nhỏ đều có cơ hội như nhau.</li>' +
-      (!NLG && today() >= CUP5_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học từ mới +4 · 🎯 Luyện thêm mỗi bài đạt 45/50 câu +2 (tối đa 2 bài) · 🎧 1 bài Luyện nghe +3 · 🧮 1 bài Toán +2 · 📖 1 bài Tiếng Việt/Ngữ văn +2. Đủ 10 điểm là mở rương hằng ngày 10–15 xu.</li>' : '') +
+      (!NLG && today() >= CUP5_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học từ mới +4 · 🎯 Luyện thêm mỗi bài đạt 45/50 câu (bé cấp 1: 27/30 câu) +2 (tối đa 2 bài) · 🎧 1 bài Luyện nghe +3 · 🧮 1 bài Toán +2 · 📖 1 bài Tiếng Việt/Ngữ văn +2. Đủ 10 điểm là mở rương hằng ngày 10–15 xu.</li>' : '') +
       (!NLG && today() >= CUP3_FROM && today() < CUP5_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 từ mới + ôn tập +4 · 🎯 Luyện thêm +1 mỗi bài (2 bài) · 🎧 Luyện nghe +1, Khó +2 · ✨ bài từ 90% (45/50 câu) +1 (tối đa 2) · 💪 bài thứ 3 +1 · 🧮 1 bài Toán + 1 bài Tiếng Việt/Văn ' + (today() >= CUP4_FROM ? 'chưa đạt tối đa (chưa 3 sao, lớp 6 chưa 10 điểm), từ 10 câu (bài ít câu thì làm hết bài), đúng từ 70%' : 'chưa đạt 3 sao') + ' +4.</li>' : '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 từ 15/12: mỗi bài Luyện thêm 50 câu đúng ngay từ 90% (từ 16/12; 15/12 là 95%) +1, tối đa 2 (trước đó: đúng từ 90% +2, từ 80% +1) · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>') +
       (NLG && today() >= CUP5_FROM ? '<li>🧑 Người lớn: 📘 học từ mới +3 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu +2 · 🎯 Luyện thêm mỗi bài đạt 45/50 +2 (tối đa 2 bài) · 🎧 1 bài Luyện nghe +2 · 💪 bài Luyện thêm thứ 3 đạt 45/50 +2. Đủ 10 điểm là mở rương hằng ngày 10–15 xu.</li>' : '') +
       (NLG && today() < CUP5_FROM ? '<li>🧑 Người lớn (từ 15/12/2026): 📘 học từ mới +3 · 🔁 ôn tập +2 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu +2 · 🎯 1 bài Luyện thêm 50 câu +2 · 🎧 1 bài Luyện nghe +2 · mỗi bài Luyện thêm đúng từ 90% +1 (tối đa 2) → làm đủ 6 bài mới đủ 15.</li>' : '') +
@@ -1140,7 +1146,7 @@
     if (cup5(kid, t) && app) {   /* 🏆 16/12: Quà hôm nay theo luật mới (cúp + xu từng việc) */
       var p5 = dayPts(kid, t), T5 = tasks(kid), J5 = { en: { sel: '#nGo', click: 1 }, acc: { sel: '#pGo', card: '.part' }, ls: { sel: '.part.ls' } };
       main = T5.filter(function (x) { return !x.bonus; }).map(function (x) {
-        var c = { en: ['+4 🏆', '+' + 10 * nwX(kid, t), 'Học xong cả bước kiểm tra nhanh. Chọn học nhiều từ hơn mặc định (' + nwBase(kid) + ' từ): xu ×2'], acc: ['+2 🏆 mỗi bài', '+5…+10 mỗi bài', 'Mỗi bài đạt 45/50: +2 cúp, +5 xu; từ 48/50: +10 xu. Xu tính tối đa 4 bài/ngày. Bài Luyện thêm có cả từ đến hạn ôn'], ls: ['+3 🏆', '+5', 'Làm tốt (đúng từ 80%): +5 xu, tối đa 2 bài/ngày'], toan: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 80%'], tv: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 80%'] }[x.k5];
+        var c = { en: ['+4 🏆', '+' + 10 * nwX(kid, t), 'Học xong cả bước kiểm tra nhanh. Chọn học nhiều từ hơn mặc định (' + nwBase(kid) + ' từ): xu ×2'], acc: ['+2 🏆 mỗi bài', '+5…+10 mỗi bài', 'Mỗi bài đạt ' + prT(kid) + ': +2 cúp, +5 xu; từ ' + (isC1(kid) ? '29/30' : '48/50') + ': +10 xu. Xu tính tối đa 4 bài/ngày. Bài Luyện thêm có cả từ đến hạn ôn'], ls: ['+3 🏆', '+5', 'Làm tốt (đúng từ 80%): +5 xu, tối đa 2 bài/ngày'], toan: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 80%'], tv: ['+2 🏆', '+10', 'Học trọn 1 lượt, đúng từ 80%'] }[x.k5];
         return row({ k: x.k5, ic: x.ic, t: x.t, n: x.n, of: x.of, pills: [{ v: c[0], u: '' }, X(c[1])], note: c[2], app: x.app, jump: x.app === 'tuvung' ? J5[x.k5] : null });
       });
       main.push(row({ k: 'ch', ic: '🎁', t: 'Rương hằng ngày', ok: p5.t >= CHEST_MIN, lock: p5.t < CHEST_MIN, pills: [X('+' + CHEST5[0] + '…+' + CHEST5[1])], note: p5.t >= CHEST_MIN ? 'Đã mở rương hôm nay: +' + chestXu(kid, t) + ' 🪙' : 'Đủ ' + CHEST_MIN + ' cúp là rương tự hiện, chạm để mở (đang ' + p5.t + '/15)', app: 'tuvung' }));
@@ -1506,7 +1512,7 @@
     });
     pl.forEach(function (e) {
       var full = e.total > 0 && e.done >= e.total;
-      if (!full && e.total > 0) o.part++; else if (e.type === 'ls') o.ls++; else o.pr++;
+      if (prLow(e)) o.low = (o.low || 0) + 1; else if (!full && e.total > 0) o.part++; else if (e.type === 'ls') o.ls++; else o.pr++;
       if (e.wrong) Object.keys(e.wrong).forEach(function (n) { o.wrong[n] = (o.wrong[n] || 0) + e.wrong[n]; });
     });
     var vv = vvDoc(kid);
@@ -1550,7 +1556,7 @@
         '<div class="wr-stats"><div><b>' + o.act + '/' + o.days + '</b><small>ngày có học</small></div><div><b>' + o.en + '</b><small>ngày đủ tiếng Anh</small></div><div><b>' + o.newW.length + '</b><small>từ mới</small></div>' +
         '<div><b>' + (o.plus ? '+' + o.plus : 0) + (o.minus ? ' / ' + o.minus : '') + '</b><small>sao trong tuần</small></div></div>' +
         '<h4>📘 Tiếng Anh</h4><ul><li>' + (o.vq ? o.vq + ' câu, đúng <b>' + pctTxt(o.vc, o.vq) + '</b>' + (o.sec ? ', khoảng ' + Math.round(o.sec / 60) + ' phút' : '') : 'Chưa làm câu nào') + '</li>' +
-        '<li>Luyện thêm <b>' + o.pr + '</b> bài · Luyện nghe <b>' + o.ls + '</b> bài' + (o.part ? ' · <span class="wr-warn">làm dở ' + o.part + ' bài</span>' : '') + '</li>' +
+        '<li>Luyện thêm <b>' + o.pr + '</b> bài · Luyện nghe <b>' + o.ls + '</b> bài' + (o.part ? ' · <span class="wr-warn">làm dở ' + o.part + ' bài</span>' : '') + (o.low ? ' · <span class="wr-warn">' + o.low + ' bài đúng dưới 50% không tính</span>' : '') + '</li>' +
         (words.length ? '<li>Từ mới: ' + words.join(', ') + '</li>' : '') + (wr.length ? '<li>Hay sai: ' + wr.join(', ') + '</li>' : '') + '</ul>' +
         '<h4>' + subIc(k) + ' ' + sub + '</h4><ul><li>' + (o.sq ? o.sq + ' câu, đúng <b>' + pctTxt(o.sc, o.sq) + '</b> · đạt mục tiêu ' + (cup3(k) ? '(1 bài Toán + 1 bài ' + (appOf(k) === 'lop6' || appOf(k) === 'lop7' ? 'Văn' : 'TV') + ')' : D.goal[k] + ' câu') + ': <b>' + o.goalDays + '/' + o.days + '</b> ngày' : 'Chưa làm bài') + '</li>' +
         (o.tests.length ? '<li>Kiểm tra: ' + o.tests.map(function (t) { return t.s + ' ' + t.c + '/' + t.n + ' (' + dm(t.d) + ')'; }).join(' · ') + '</li>' : '') + '</ul>' +
