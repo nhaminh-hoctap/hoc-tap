@@ -1,0 +1,148 @@
+diff --git a/chat.js b/chat.js
+index 581e71a..892194e 100644
+--- a/chat.js
++++ b/chat.js
+@@ -6,5 +6,5 @@
+    - Đọc lúc nào cũng được; gửi khi xong bài tiếng Anh chính hôm nay (Sam, Soo: xong 4 trạm Vườn ươm; người lớn: 4 việc như mở Nuôi thú),
+      từ 6:00 đến 22:00, 10 câu/ngày tính chung nhóm và riêng. Không còn thách đấu.
+-   - 📣 Bản tin tự động hiện xen trong Cả nhóm.
++   - 📣 Bản tin tự động hiện xen trong Cả nhóm: từ 17/12 chỉ chuyện học (chuỗi ngày học, xong Nhiệm vụ hôm nay); số tin mới chỉ đếm tin nhắn thật.
+    Làm mới hoàn toàn (anh dặn bỏ hết mã Sân chơi cũ); dữ liệu Sân chơi cũ (sanchoi/tin, _cfg, dem_, on, tran, moc_) để nguyên, không dùng nữa.
+    Kho (dưới families/<mã>/): sanchoi/cfg_chat (bố mẹ: on, khoa, msg) · sanchoi/nhom_be/m/<mã> (nhóm chung của cả nhà + lời nhắn bố mẹ; bản tin cũ trước 0191) · sanchoi/nhom_be/bt/<mã> (bản tin tự động, từ 0191)
+@@ -67,7 +67,8 @@ function seenLoad(){var a=seenAll();SEEN=a[KID]||{};
+   if(SEEN.g==null)SEEN.g=Date.now()-864e5}   /* lần đầu: tin trong 24 giờ */
+ function seenSave(){var a=seenAll();a[KID]=SEEN;lsSet('gc_seen_v1',a)}
+-function grpShown(){return GM.filter(function(m){return !m.an&&m.x&&(m.ty==='tin'||m.ty==='bt'||m.k==='_pm')}).sort(function(a,b){return a.t-b.t})}
++var BT_HOC=/^bt_(st|nv)_/;   /* 17/12/2026 anh dặn: khung chat để giao lưu, bản tin chỉ giữ chuyện học (chuỗi ngày học, xong Nhiệm vụ hôm nay); bỏ nở/lên cấp thú, nhặt đồ, điểm và dẫn đầu đấu trường */
++function grpShown(){return GM.filter(function(m){return !m.an&&m.x&&(m.ty==='tin'||(m.ty==='bt'&&BT_HOC.test(m.id))||m.k==='_pm')}).sort(function(a,b){return a.t-b.t})}
+ function pvShown(f){return (PM[f]||[]).filter(function(m){return !m.an&&m.x}).sort(function(a,b){return a.t-b.t})}
+-function unreadG(){return GM.filter(function(m){return !m.an&&m.x&&m.k!==KID&&m.t>(SEEN.g||0)}).length}
++function unreadG(){return GM.filter(function(m){return !m.an&&m.x&&m.ty!=='bt'&&m.k!==KID&&m.t>(SEEN.g||0)}).length}   /* 17/12: số tin mới chỉ đếm tin nhắn thật */
+ function unreadP(f){var h=HOP[f]||{},s=+SEEN[f]||0;if(!((+h.t||0)>s))return 0;var n=(h.ts||[]).filter(function(t){return +t>s}).length;return n||1}
+ function unreadAll(){var n=unreadG();friends().forEach(function(k){n+=unreadP(k.id)});return n}
+@@ -296,9 +297,5 @@ async function onPeek(){if(!DB||!OPEN||Date.now()-ONQ<20000)return;ONQ=Date.now(
+ /* ---------- 📣 BẢN TIN TỰ ĐỘNG: máy nào đang học cũng tính cho cả nhóm; mã tin cố định nên nhiều máy cùng đăng vẫn chỉ một tin.
+  ---------- */
+-var RARN=['Thường','Hiếm','Sử thi','Huyền thoại'],GRPN={vk:'Vũ khí',gi:'Áo giáp',gy:'Giày',bu:'Bùa'},LOIK=['cong','bao','trau','toc','hoi'];
+-var IN={vk:['Đại kiếm lửa','Song đao sấm sét','Búa đá khổng lồ','Thương gió','Gậy phép rừng xanh'],gi:['Giáp gai lửa','Giáp tia chớp','Giáp đá núi','Giáp lông vũ','Giáp lá rừng'],gy:['Giày lửa gai','Giày sấm sét','Giày đá tảng','Giày có cánh','Giày hoa lá'],bu:['Bùa nanh lửa','Bùa sao sét','Bùa khiên đá','Bùa lông gió','Bùa tim ngọc']};
+-function itName(id){var p=String(id).split('_'),li=LOIK.indexOf(p[1]);return ((IN[p[0]]||[])[li]||GRPN[p[0]]||'món đồ')+' ('+(RARN[(+p[2]||1)-1]||'')+')'}
+ var STK=[3,5,7,10,14,21,30,50,75,100,150,200,365];
+-function tcOf(id){var t=T();return (t&&t.tcOf)?t.tcOf(id)||{}:{}}
+ async function post(col,id,o){if(!DB)return false;if(GM.some(function(m){return m.id===id}))return false;
+   try{var r=DB.doc(col+'/'+id),s=await r.get();if(s&&s.exists)return false;o=Object.assign({ty:'bt',t:Date.now()},o);await r.set(o);if(!GM.some(function(m){return m.id===id}))GM.push(Object.assign({id:id},o));return true}catch(e){return false}}
+@@ -314,12 +311,7 @@ async function news(){var t=T(),b=B();if(NEWS_BUSY||!DB||!KID||!t||!t.data||!t.d
+       var wp=t.weekPts?t.weekPts(k):0,wM=wp>=100?100:wp>=75?75:wp>=50?50:0,cur={gd:p.i,lv:lvM,st:stM,wk:wk,wM:mc&&mc.wk===wk?Math.max(+mc.wM||0,wM):wM,lead:mc&&mc.wk===wk?mc.lead||0:0,t:Date.now()};
+       if(!mc){await ref.set(cur).catch(function(){});continue}   // lần đầu: chỉ ghi mốc, không đăng lại chuyện cũ
+-      if(p.i>(+mc.gd||0)&&p.i>=1)await post(col,'bt_gd_'+k+'_'+p.i,{k:k,ic:'✨',img:/^sp:/.test(p.e)?'img/thu/'+p.e.split(':')[1]+p.e.split(':')[2]+'.webp':'',x:p.i===1?'🐣 Trứng của '+N+' đã nở!':'Thú của '+N+' tiến hóa thành '+p.name+' (giai đoạn '+(p.i+1)+'/9)!'});
+-      else if(lvM>(+mc.lv||0)&&lvM>=5)await post(col,'bt_lv_'+k+'_'+lvM,{k:k,ic:'⬆️',x:'Thú của '+N+' đã lên Lv '+lvM+'! 💪'});
+       if(stM>(+mc.st||0))await post(col,'bt_st_'+k+'_'+stM+'_'+d,{k:k,ic:'🔥',x:N+' đã học tiếng Anh '+stM+' ngày liên tiếp! Giỏi quá!'});
+-      if(cur.wM>(mc.wk===wk?+mc.wM||0:0))await post(col,'bt_w_'+k+'_'+wk+'_'+cur.wM,{k:k,ic:'🏆',x:N+' đã có '+cur.wM+' điểm đấu trường tuần này!'});
+-      if(lead&&lead.k===k&&!cur.lead){await post(col,'bt_lead_'+wk+'_'+k,{k:k,ic:'👑',x:N+' đang dẫn đầu '+(ks[i].nl?'Đấu trường bố mẹ':'đấu trường tuần')+' với '+lead.p+' điểm! Ai đuổi kịp nào?'});cur.lead=1}
++      if(lead&&lead.k===k&&!cur.lead){cur.lead=1}
+       if(missionDone(k)&&!GM.some(function(m){return m.id==='bt_nv_'+k+'_'+d})){if(await post(col,'bt_nv_'+k+'_'+d,{k:k,ic:'✅',x:N+' đã xong 🎯 Nhiệm vụ hôm nay'+(nvToday<3?' — bạn thứ '+(nvToday+1)+' trong nhóm!':'!')}))nvToday++}
+-      var dl=(tcOf(k).dlog||[]).filter(function(r){return r&&r[0]>Date.now()-36*36e5&&(+String(r[1]).split('_')[2]||1)>=2&&!r[3]});
+-      for(var j=0;j<dl.length;j++){var r=dl[j];await post(col,'bt_do_'+k+'_'+r[0],{k:k,img:'img/do/'+r[1]+'.webp',x:'🎁 '+N+' vừa nhặt được '+itName(r[1])+'!'})}
+       if(cur.gd!==mc.gd||cur.lv!==mc.lv||cur.st!==mc.st||cur.wk!==mc.wk||cur.wM!==mc.wM||cur.lead!==mc.lead){if(cur.gd<(+mc.gd||0))cur.gd=+mc.gd;if(cur.lv<(+mc.lv||0))cur.lv=+mc.lv;await ref.set(cur).catch(function(){})}}
+   }catch(e){console.error(e)}NEWS_BUSY=false;if(OPEN)renderPanel();else bubTick()}
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 73a62e0..1d39df3 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 17/12/2026 | 0267 | 💬 **Khung chat chỉ để giao lưu** (anh dặn): bỏ bản tin tự động về nở/lên cấp thú, nhặt đồ, điểm và dẫn đầu đấu trường; chỉ giữ bản tin về học (chuỗi ngày học tiếng Anh, xong Nhiệm vụ hôm nay). Số tin mới trên đám mây chỉ đếm tin nhắn thật. |
+ | 17/12/2026 | 0266 | 💡 **Gợi ý việc còn thiếu cúp** (anh góp ý): dưới thanh Cúp trên trang bé hiện "Còn lấy được N 🏆" kèm nút từng việc (từ mới, Luyện thêm đúng 27/30 hoặc 45/50, Luyện nghe, Toán, Tiếng Việt), bấm vào thẳng việc đó. Làm đủ Luyện thêm 2/2 mà chưa đạt mốc thì dòng vẫn tích xong (vẫn tính đã học tiếng Anh, Nuôi thú như cũ), thêm dòng nhắc làm thêm bài để có cúp; nút lớn thành "Làm thêm bài Luyện thêm". Góc người lớn cũng vậy. |
+ | 17/12/2026 | 0265 | 📚 **Kho câu ví dụ đa dạng, đợt 2 (anh duyệt 17/12)**: mọi từ còn lại đều có đủ 5 câu ví dụ mỗi nghĩa (thêm 9.600 câu cho 2.406 nghĩa của trẻ em, 8.709 câu cho 2.178 từ người lớn; Gemini và ChatGPT soạn, Claude kiểm từng câu). Vẫn để ở cau/tre, cau/nl, chỉ tải tệp của bài đang học, không thêm lượt đọc Firestore. |
+diff --git a/index.html b/index.html
+index 8e35076..c055e5d 100644
+--- a/index.html
++++ b/index.html
+@@ -383,11 +383,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=265"></script>
+-<script src="giongdoc.js?v=265"></script>
+-<script src="bank.js?v=265"></script>
+-<script src="thidua.js?v=265"></script>
+-<script src="monhoc.js?v=265"></script>
+-<script src="chat.js?v=265"></script>
+-<script src="ruong.js?v=265"></script>
++<script src="claude-shim.js?v=266"></script>
++<script src="giongdoc.js?v=266"></script>
++<script src="bank.js?v=266"></script>
++<script src="thidua.js?v=266"></script>
++<script src="monhoc.js?v=266"></script>
++<script src="chat.js?v=266"></script>
++<script src="ruong.js?v=266"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lop1.html b/lop1.html
+index ebe712d..453c0d8 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=265"></script>
++<script src="lop-chung.js?v=266"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index 337ab8e..eaa1993 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -652,5 +652,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=265"></script>
++<script src="lop-chung.js?v=266"></script>
+ <script>
+ /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
+diff --git a/lop3.html b/lop3.html
+index 2f55174..830897d 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,5 +661,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=265"></script>
++<script src="lop-chung.js?v=266"></script>
+ <script>
+ /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
+diff --git a/lop5.html b/lop5.html
+index d12aec4..a4afd80 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=265"></script>
++<script src="lop-chung.js?v=266"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop7.html b/lop7.html
+index e5b70ec..10f7375 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=265"></script>
++<script src="lop-chung.js?v=266"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index 2cf4892..cdb465b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v265';
++const V = 'hoc-tap-v266';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=265', 'giongdoc.js?v=265', 'bank.js?v=265', 'thidua.js?v=265', 'monhoc.js?v=265', 'chat.js?v=265', 'ruong.js?v=265', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=265', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=266', 'giongdoc.js?v=266', 'bank.js?v=266', 'thidua.js?v=266', 'monhoc.js?v=266', 'chat.js?v=266', 'ruong.js?v=266', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=266', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
