@@ -1,0 +1,444 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 1b343a8..6cb897d 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 17/12/2026 | 0262 | 🎯 **Đợt 1 sửa theo bản trải nghiệm (anh duyệt 17/12)**: ITMC cấp tốc cho Anh Phong có ô "Hôm nay làm gì" 3 bước (bài 20 câu, luyện 5 dạng hay sai, ôn câu sai), dòng điểm tính như thi thật, nộp bài còn câu trống thì nhắc số câu; từ vựng sửa nghĩa counter, original, thêm rope, câu ví dụ Toán hợp trẻ em; sửa 6 lỗi Mức 1: lời thú cưng đúng luật từng bé, lớp 6 phải chọn đáp án mới bấm Tiếp, xem lại đáp án bằng hình ghi rõ (lớp 1/2/3/5/7), lời hình bình hành, hình vần lớp 1 không lẫn chữ và hình, cảnh báo Góc bố mẹ gọn và đúng người. Không đổi số sao, xu. |
+ | 17/12/2026 | 0261 | 🧩 **Từ vựng · Luyện thêm theo phương án anh chốt 17/12**: bé cấp 1 (lớp 1–5) bài 30 câu, đạt 27/30 (sao 27→1, 28→3, 29–30→5; từ bài thứ 3 trong ngày chỉ 29–30→3; cúp, xu theo tỉ lệ). Cấp 2 vẫn 50 câu, có 5 câu điền từ vào câu ví dụ. Người lớn: 10 câu chọn cách viết đúng, 5 câu nghe rồi viết lại, 5 câu điền từ, phần còn lại nghe và dịch. Bài đúng dưới 50% không tính là đã làm (vẫn lưu lịch sử, ghi "không tính"), áp từ 17/12. Hết bài báo số từ thuộc chắc thêm, tổng đã thuộc chắc và còn cần ôn. Bé làm đúng có biểu tượng chúc mừng (không tiếng), đúng trọn bài bắn pháo hoa. Chữ "Hôm nay bận" của người lớn sửa theo luật mới (5 từ mới giữ chuỗi). |
+ | 17/12/2026 | 0260 | 📖 **Từ vựng · Luyện thêm có câu ví dụ, khóa Tiếp 5 giây (anh chốt 17/12)**: mọi bài Luyện thêm (người lớn và trẻ em) trả lời xong hiện câu ví dụ tiếng Anh kèm nghĩa tiếng Việt (từ nhiều nghĩa nhiều câu), máy đọc to câu tiếng Anh, nút Tiếp khóa 5 giây có đếm ngược. Tệp mới cau-vd.json (3.600 nghĩa của hai danh sách các bé, khóa "từ\|\|nghĩa"): từ đã có câu người lớn thì dùng đúng câu đó (anh dặn thống nhất), câu sai nghĩa với trẻ hoặc chưa có thì soạn mới; sửa 54 câu người lớn sai trong nl-cau.json. |
+diff --git a/index.html b/index.html
+index 721bab8..d1cac9a 100644
+--- a/index.html
++++ b/index.html
+@@ -380,11 +380,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=260"></script>
+-<script src="giongdoc.js?v=260"></script>
+-<script src="bank.js?v=260"></script>
+-<script src="thidua.js?v=260"></script>
+-<script src="monhoc.js?v=260"></script>
+-<script src="chat.js?v=260"></script>
+-<script src="ruong.js?v=260"></script>
++<script src="claude-shim.js?v=261"></script>
++<script src="giongdoc.js?v=261"></script>
++<script src="bank.js?v=261"></script>
++<script src="thidua.js?v=261"></script>
++<script src="monhoc.js?v=261"></script>
++<script src="chat.js?v=261"></script>
++<script src="ruong.js?v=261"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/itmc.html b/itmc.html
+index 677a974..7b3a894 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -42,5 +42,5 @@ a{color:var(--pri)}
+ .ih-all{margin-top:10px}.ih-all .btn{min-height:44px;font-size:14px}
+ .ih-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.ih-b{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:16px 10px;text-align:center;box-shadow:0 4px 0 var(--line);touch-action:manipulation}.ih-b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}.ih-b .i{display:block;font-size:42px;line-height:1.1}.ih-b b{display:block;font-size:19px;margin-top:6px}.ih-b small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px}
+-.ih-rw{margin-top:14px;background:#FFFBEB;border:2px solid #FCD34D;border-radius:18px;color:#78350F}.ih-rw>summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:800;font-size:15.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-height:48px}.ih-rw>summary::-webkit-details-marker{display:none}.ih-i{margin-left:auto;color:#B45309}.ih-rw .rwc{margin:0 12px 12px}
++.ih-rw{margin-top:14px;background:#FFFBEB;border:2px solid #FCD34D;border-radius:18px;color:#78350F}.ih-rw>summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:800;font-size:15.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;min-height:48px}.ih-rw>summary::-webkit-details-marker{display:none}.ih-more{margin-top:10px}.ih-more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;background:#F1F5F9;color:#475569;font-weight:800;font-size:15px;touch-action:manipulation}.ih-more>summary::-webkit-details-marker{display:none}.ih-more>summary::before{content:"▸"}.ih-more[open]>summary::before{content:"▾"}.ih-mh{margin:12px 0}.ih-mh[open]>summary{margin-bottom:4px}.ih-i{margin-left:auto;color:#B45309}.ih-rw .rwc{margin:0 12px 12px}
+ .ih-tp{margin-top:14px}.ih-tp h2{margin:0 0 6px;font-size:20px}.ih-tr{display:grid;grid-template-columns:minmax(0,1fr) 140px 48px;align-items:center;gap:12px;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:700;min-height:48px;color:var(--ink)}.ih-tr:first-of-type{border-top:0}.ih-tr b{text-align:right;color:var(--ink2);font-size:14px}.ih-tr .bar{display:block}
+ .ih-sh{margin-top:14px}.ih-sh>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:6px}
+@@ -1408,4 +1408,8 @@ const f20Ok=g=>{const h=S.ty[g]&&S.ty[g].h;return !!h&&h.length>=2&&/\d\d$/.test
+ const F6=[["c_sumchange","c_diffchange","c_sumchange"],["n_digitcount","n_digitcount","n_digitcount"]];
+ function f20Six(){return shuf(F6.flat().filter(g=>GG[g]).map((g,i)=>({g,lv:i%3==2?2:1,s:seed(),k:"mc"})))}
++/* 🎯 Luyện 10 câu 5 dạng con hay sai (anh duyệt 17/12/2026, Đợt 1): sao lưu 15–16/12 cho thấy Anh Phong gần như chưa làm được 5 dạng này.
++   Mỗi dạng 2 câu đi liền nhau, câu đầu mức dễ; câu sau mức vừa khi con đã khá dạng đó. Thưởng như các nút luyện khác (mỗi 10 câu một lượt). */
++const F5=[["c_sumchange","c_diffchange"],["c_backward"],["l_count2","w_remove","n_plus8"],["p_sticks"],["n_special","p_cyclecount","n_digitcount"]];
++function f20Five(){return F5.flatMap(g0=>{const gs=g0.filter(g=>GG[g]);if(!gs.length)return[];const a=gs[Math.floor(Math.random()*gs.length)],o=gs.filter(g=>g!=a),b=o.length?o[Math.floor(Math.random()*o.length)]:a;return[{g:a,lv:1,s:seed(),k:"mc"},{g:b,lv:mast(b)>=60?2:1,s:seed(),k:"mc"}]})}
+ function f20Weak(n){const gs=[...new Set(F20.flatMap(x=>x[1]))].map(g=>[g,(f20Ok(g)?60:0)+mast(g)+Math.random()*20]).sort((a,b)=>a[1]-b[1]).slice(0,n);return shuf(gs.map(([g])=>({g,lv:mast(g)>=60?2:1,s:seed(),k:"mc"})))}
+ function awardF20(c,n){if(!rwOn()||!RW.xf)return null;const x=xuStep(RW.xf,c),left=(RW.xfCap||2)-xuRows("f").length;
+@@ -1413,9 +1417,14 @@ function awardF20(c,n){if(!rwOn()||!RW.xf)return null;const x=xuStep(RW.xf,c),le
+  if(left<=0)return{msg:`Luyện thi cấp tốc: đúng ${c}/${n} câu. Hôm nay con đã nhận đủ ${RW.xfCap||2} lần xu rồi, giỏi lắm!`,bad:1};
+  const g=giveXu("f",x,`luyện thi cấp tốc 20 câu (${c}/${n})`);return{msg:`Luyện thi cấp tốc: đúng ${c}/${n} câu → +${g} 🪙`}}
+-function fastH(){if(!fastOn())return "";const on=rwOn(),used=on?xuRows("f").length:0,best=S.ex.filter(e=>e.kind=="f20"&&e.d==today()).reduce((m,e)=>Math.max(m,e.right),-1),xs=RW.xf.slice().reverse();
+- return `<section class="hn ih-fast"><div class="hn-h"><div><div class="hn-k">⚡ Luyện thi cấp tốc · đến hết thứ Bảy ${dmy(FAST.to)}</div><div class="hn-t">Làm thật chắc 20 câu đầu của đề thi</div></div></div>
+- <div class="hn-s">Đúng từ ${xs.map(x=>`<b>${x[0]} câu +${x[1]} 🪙</b>`).join(", ")} · mỗi ngày ${RW.xfCap||2} lần có xu${on?` · hôm nay: ${used}/${RW.xfCap||2} lần${best>=0?`, tốt nhất ${best}/20`:""}`:""}</div>
+- <button class="hn-go" data-act="f20"><span>▶ Làm bài 20 câu<small>40 phút · đề tiếng Anh như thi thật · xong xem lời giải câu sai</small></span></button>
+- <div class="hn-st">${F20.map(([nm,gs],i)=>{const ok=gs.some(f20Ok);return `<span class="s${ok?" ok":""}">${ok?"✓ ":""}${i+1} · ${esc(nm)}</span>`}).join("")}<button class="s" data-act="f20-weak">🎯 Luyện 10 câu dạng còn yếu</button><button class="s" data-act="f20-six">🔁 Luyện 6 câu: tổng, hiệu thay đổi và đếm chữ số</button>${S.fl.length?`<button class="s" data-act="flog">📒 Nhật ký kết quả</button>`:""}</div></section>`}
++/* ⚡ "Hôm nay làm gì" (anh duyệt 17/12/2026, Đợt 1): 3 bước rõ ràng trong những ngày cấp tốc: bài 20 câu → luyện 10 câu 5 dạng hay sai → thêm một bài 20 câu.
++   Bước tự đánh dấu ✓ theo lịch sử hôm nay (S.ex, nhật ký S.fl t:"f5"); 20 dạng câu, luyện dạng còn yếu, nhật ký vào "Xem thêm". */
++function fastH(){if(!fastOn())return "";const on=rwOn(),used=on?xuRows("f").length:0,T=today(),L20=S.ex.filter(e=>e.kind=="f20"&&e.d==T),best=L20.reduce((m,e)=>Math.max(m,e.right),-1),xs=RW.xf.slice().reverse();
++ const f5=S.fl.some(e=>e.t=="f5"&&e.d==T&&e.it.length>=10),st=[["Làm bài 20 câu","f20",L20.length>=1],["Luyện 10 câu 5 dạng con hay sai","f20-five",f5],["Làm thêm một bài 20 câu","f20",L20.length>=2]],nx=st.findIndex(x=>!x[2]),
++  sub={"f20":"40 phút · đề tiếng Anh như thi thật · xong xem lời giải câu sai","f20-five":"Tổng hiệu thay đổi, tính ngược, lập số, que diêm, số đặc biệt · có gợi ý, lời giải ngay"};
++ return `<section class="hn ih-fast"><div class="hn-h"><div><div class="hn-k">⚡ Luyện thi cấp tốc đến hết thứ Bảy ${dmy(FAST.to)} · hôm nay làm gì</div><div class="hn-t">${nx<0?"🎉 Con đã xong cả 3 bước hôm nay!":`Bước ${nx+1}/3: ${st[nx][0]}`}</div></div></div>
++ <div class="hn-s">Bài 20 câu đúng từ ${xs.map(x=>`<b>${x[0]} câu +${x[1]} 🪙</b>`).join(", ")} · mỗi ngày ${RW.xfCap||2} lần có xu${on?` · hôm nay: ${used}/${RW.xfCap||2} lần${best>=0?`, tốt nhất ${best}/20`:""}`:""}</div>
++ ${nx<0?`<div class="hn-s" style="margin-top:8px;color:#15803D">Con muốn luyện thêm thì chọn lại một bước bên dưới nhé.</div>`:`<button class="hn-go" data-act="${st[nx][1]}"><span>▶ ${st[nx][0]}<small>${sub[st[nx][1]]}</small></span></button>`}
++ <div class="hn-st">${st.map((x,k)=>`<button class="s${x[2]?" ok":k==nx?" now":""}" data-act="${x[1]}">${x[2]?"✓ ":""}${k+1} · ${x[0]}</button>`).join("")}</div>
++ <details class="ih-more"><summary>Xem thêm: 20 dạng câu, luyện dạng còn yếu, nhật ký</summary><div class="hn-st">${F20.map(([nm,gs],i)=>{const ok=gs.some(f20Ok);return `<span class="s${ok?" ok":""}">${ok?"✓ ":""}${i+1} · ${esc(nm)}</span>`}).join("")}<button class="s" data-act="f20-weak">🎯 Luyện 10 câu dạng còn yếu</button><button class="s" data-act="f20-six">🔁 Luyện 6 câu: tổng, hiệu thay đổi và đếm chữ số</button>${S.fl.length?`<button class="s" data-act="flog">📒 Nhật ký kết quả</button>`:""}</div></details></section>`}
+ /* 📒 NHẬT KÝ LUYỆN THI CẤP TỐC (anh yêu cầu 15/12/2026): ghi từng lần làm bài 20 câu và luyện dạng còn yếu, từng câu đúng/sai, bé chọn gì, để bố mẹ xem theo ngày và chỉnh chương trình.
+    S.fl = [{at,d,t:"f20"|"weak",dur,it:[[g,lv,s,k,ans,ok],…]}]; đề dựng lại được từ (g,lv,s,k) nên chỉ lưu gọn. */
+@@ -1435,5 +1444,5 @@ function flogV(){const days=[...new Set(S.fl.map(e=>e.d))].sort().reverse(),dd=V
+  return top("Nhật ký luyện thi cấp tốc",dmy(dd),true)+`<main class="wrap">
+  <div class="hn-st">${days.map(d=>`<button class="s${d==dd?" ok":""}" data-act="flday" data-d="${d}">${dmy(d)}</button>`).join("")}</div>
+- <section class="sec"><h2>Các lần làm trong ngày</h2><table class="ptab"><thead><tr><th>Giờ</th><th>Bài</th><th>Đúng</th><th>Thời gian</th></tr></thead><tbody>${L.map(e=>{const c=sum(e.it.map(x=>x[5]));return `<tr><td>${hm(e.at)}</td><td>${e.t=="f20"?"Bài 20 câu":"Luyện dạng còn yếu"}</td><td><b>${c}/${e.it.length}</b></td><td>${e.dur?fmtT(e.dur):"–"}</td></tr>`}).join("")}</tbody></table></section>
++ <section class="sec"><h2>Các lần làm trong ngày</h2><table class="ptab"><thead><tr><th>Giờ</th><th>Bài</th><th>Đúng</th><th>Thời gian</th></tr></thead><tbody>${L.map(e=>{const c=sum(e.it.map(x=>x[5]));return `<tr><td>${hm(e.at)}</td><td>${e.t=="f20"?"Bài 20 câu":e.t=="f5"?"Luyện 5 dạng hay sai":"Luyện dạng còn yếu"}</td><td><b>${c}/${e.it.length}</b></td><td>${e.dur?fmtT(e.dur):"–"}</td></tr>`}).join("")}</tbody></table></section>
+  ${weak.length?`<section class="sec"><h2>🎯 Dạng cần luyện thêm</h2><p>${weak.map(esc).join(" · ")}</p></section>`:""}
+  <section class="sec"><h2>Theo dạng (gộp các lần trong ngày)</h2><table class="ptab"><thead><tr><th>Dạng</th><th>Đúng</th></tr></thead><tbody>${ty.map(([k,o])=>`<tr><td>${o.ex<99?(o.ex+1)+" · ":""}${esc(k)}</td><td><b style="color:${o.c==o.n?"#15803d":o.c/o.n<.6?"#dc2626":"#b45309"}">${o.c}/${o.n}</b></td></tr>`).join("")}</tbody></table></section>
+@@ -1489,4 +1498,5 @@ function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItm
+  ${S.name||PT?"":`<div class="nm"><input id="nmIn" placeholder="Tên của con" maxlength="24" aria-label="Tên của con"><button class="btn" data-act="name-save">Lưu</button></div>`}
+  ${cur?`<button class="btn red wide lft" data-act="ex-resume" style="margin-top:12px"><span><b>Làm tiếp bài thi đang dở</b><small>${exNm(cur)} · đã làm ${Object.values(cur.ans).filter(a=>!blank(a)).length}/${cur.specs.length} câu</small></span></button>`:""}
++ ${fastOn()?`<details class="ih-more ih-mh"><summary>Xem thêm: buổi luyện theo lộ trình, thi thử, luyện thêm, kho luyện tập</summary>`:""}
+  ${tp?`<section class="hn ih-day"><div class="hn-h"><div><div class="hn-k">${ROLL?(isT?"Hôm nay":"Buổi tiếp theo (học trước)")+` · buổi ${di}/${PL.length}`:`${isT?"Hôm nay":"Buổi tiếp theo · "+dmy(tp.d)} · ngày ${di}/${PL.length}`}</div><div class="hn-t">${esc(tp.t)}</div></div>${spk([[(PT&&kidName()?"Chào "+kidName()+"! ":"Chào con! ")+"","vi"],...planParts()],"Nghe")}</div>
+   ${allDn||(ROLL&&rdT&&!isT&&!V.ahead&&!tp.tasks.some((t,i)=>S.pd[tp.d+"#"+i]))?`<div class="hn-s" style="margin-top:8px;font-size:17px;color:#15803D">🎉 Con đã xong buổi luyện hôm nay! Muốn luyện thêm thì bấm 🎯 Luyện thêm bên dưới nhé.${ROLL?' <button class="s" data-act="ahead" style="margin-left:6px">⏭ Học trước buổi sau</button>':""}</div>`
+@@ -1498,4 +1508,5 @@ function home(){KHO=false;const dl=daysLeft(),tp=todayPlan(),cur=S.cur,e=lastItm
+   <button class="ih-b" data-act="go" data-to="kho"><span class="i">📚</span><b>Kho luyện tập</b><small>Đề, chủ đề, câu sai (${S.mis.length})</small></button>
+  </div>
++ ${fastOn()?"</details>":""}
+  ${RW?`<details class="ih-rw"><summary>${STARON?"⭐":"🪙"} ${on?`Hôm nay: ${STARON?`luyện 10 câu ${ir}/${RW.round.cap} lượt có sao · thi thử ${it}/${RW.exam.cap} · `:`luyện 10 câu ${xuRows("r").length}/${RW.xrCap} lượt có xu · `}🪙 +${xuSum("r")+xuSum("e")+xuSum("p")} xu`:"Thưởng luyện thi đã kết thúc"}<span class="ih-i">ⓘ Cách nhận quà</span></summary>${rwCard()}</details>`:""}
+  <section class="card ih-tp"><h2>📈 Con đang giỏi dần</h2>${TOPICS.map(t=>{const m=topicM(t.id);return `<button class="ih-tr" data-act="topic" data-t="${t.id}"><span>${t.vi}</span><span class="bar"><i style="width:${m}%"></i></span><b>${m}%</b></button>`}).join("")}</section>
+@@ -1556,5 +1567,5 @@ function nextQ(){P.inp="";P.done=false;P.hint=false;P.vi=false;P.kw=false;P.rw=n
+  P.q=mk(P.sp)}
+ function lvlH(){return P.list?"":`<div class="lvls" role="group" aria-label="Mức độ">${[["auto","Tự động"],["1","Dễ"],["2","Vừa"],["3","Khó"]].map(([k,l])=>`<button class="${P.sel==k?"on":""}" data-act="lv" data-lv="${k}">${l}</button>`).join("")}</div>`}
+-function pracTitle(){if(P.mode=="topic")return[TP[P.t].vi,"Luyện chủ đề · câu "+(P.all+1)];if(P.mode=="gen")return[GG[P.g].vi,TP[GG[P.g].t].vi];if(P.mode=="set")return[SI[P.sid].name,"Luyện từng câu · "+Math.min(P.i+1,P.list.length)+"/"+P.list.length];if(P.mode=="bank")return["Câu trong đề: "+TP[P.t].vi,Math.min(P.i+1,P.list.length)+"/"+P.list.length];if(P.mode=="mis")return["Ôn câu sai",Math.min(P.i+1,P.list.length)+"/"+P.list.length];return["Luyện thông minh",Math.min(P.i+1,P.list.length)+"/"+P.list.length]}
++function pracTitle(){if(P.mode=="topic")return[TP[P.t].vi,"Luyện chủ đề · câu "+(P.all+1)];if(P.mode=="gen")return[GG[P.g].vi,TP[GG[P.g].t].vi];if(P.mode=="set")return[SI[P.sid].name,"Luyện từng câu · "+Math.min(P.i+1,P.list.length)+"/"+P.list.length];if(P.mode=="bank")return["Câu trong đề: "+TP[P.t].vi,Math.min(P.i+1,P.list.length)+"/"+P.list.length];if(P.mode=="mis")return["Ôn câu sai",Math.min(P.i+1,P.list.length)+"/"+P.list.length];return[P.flt=="f5"?"Luyện 5 dạng hay sai":"Luyện thông minh",Math.min(P.i+1,P.list.length)+"/"+P.list.length]}
+ function pracV(){const [ti,sub]=pracTitle();
+  if(!P.q)return top(ti,"Hoàn thành",true)+`<main class="wrap"><div class="card pop"><h2>Xong rồi!</h2><p class="q">Con làm đúng <b>${P.ok}/${P.all}</b> câu.</p><div class="row"><button class="btn pri" data-act="go" data-to="home">Về trang chủ</button>${P.mode=="mis"&&S.mis.length?'<button class="btn" data-act="mis-go">Ôn tiếp câu sai</button>':""}</div></div></main>`;
+@@ -1576,5 +1587,5 @@ function check(){if(!P||!P.q||P.done)return;if(blank(P.inp)){flash("Con chưa ch
+  if(P.sel=="auto"&&!P.list){if(ok&&P.run>=2&&P.al<3){P.al++;P.run=0}if(!ok&&P.al>1)P.al--}
+  record(P.q,ok,P.sp,false);
+- if(P.fl){let e=S.fl.find(x=>x.at==P.fl);if(!e)e=flAdd({at:P.fl,d:today(),t:"weak",it:[]});e.it.push(flIt(P.sp,P.inp,ok,P.tw))}
++ if(P.fl){let e=S.fl.find(x=>x.at==P.fl);if(!e)e=flAdd({at:P.fl,d:today(),t:P.flt||"weak",it:[]});e.it.push(flIt(P.sp,P.inp,ok,P.tw))}
+  P.rw=null;if(rwOn()){P.blk.n++;if(ok)P.blk.c++;(P.blk.ok=P.blk.ok||[]).push(ok);if(P.blk.n>=10){P.rw=awardRound(P.blk.c,10,pracTitle()[0]);P.blk={n:0,c:0,ok:[]}}}
+  if(P.mode=="topic"&&P.all==15)markTask("topic:"+P.t);
+@@ -1631,4 +1642,7 @@ function submitExam(){const c=S.cur;if(!c)return;pauseExam();const qs=exQs(),r=s
+  S.cur=null;markTask(c.kind=="set"?"set:"+c.sid:"gen");save();V={view:"result",k:0};render();window.scrollTo(0,0)}
+ function medal(e){const p=e.pts/e.max*100;return p>=70?["g","Mức Huy chương Vàng"]:p>=60?["s","Mức Huy chương Bạc"]:p>=50?["b","Mức Huy chương Đồng"]:p>=40?["m","Mức Khuyến khích"]:["n","Chưa tới mức giải"]}
++/* 📊 Bài 20 câu: thêm dòng điểm tính như thi thật (anh duyệt 17/12/2026): câu 1–12 đúng +4, trống +1; câu 13–20 đúng +6, trống +1,5; sai 0 (bảng PART). Xu vẫn theo số câu đúng. */
++function f20Pts(e){let p=0,w=0;(e.ok||[]).forEach((o,i)=>{const P2=PART[i<12?0:1];if(o)p+=P2.ok;else if(blank((e.ans||{})[i]))p+=P2.bl;else w++});const mx=12*PART[0].ok+8*PART[1].ok;
++ return `<div class="hintb">Nếu tính điểm như thi thật, bài này được <b>${fmtP(p)}/${mx} điểm</b> (câu 1–12 đúng +${PART[0].ok}, để trống +${PART[0].bl}; câu 13–20 đúng +${PART[1].ok}, để trống +${fmtP(PART[1].bl)}; sai 0).${w?` Con sai ${w} câu: câu nào chỉ đoán bừa thì để trống còn được điểm.`:""}</div>`}
+ function resultV(){const e=S.ex[V.k];if(!e)return home();const qs=e.specs.map(mk),itm=e.sc=="itmc",md=medal(e);
+  const w12=itm?e.parts[0].w+e.parts[1].w:0,gain=itm?e.parts[0].w*1+e.parts[1].w*1.5:0;
+@@ -1638,5 +1652,5 @@ function resultV(){const e=S.ex[V.k];if(!e)return home();const qs=e.specs.map(mk
+  <p class="muted sm">Mốc giải tham khảo theo thể lệ ITMC 2027: Vàng cần đạt từ 70% tổng điểm và nằm trong top 7%; Bạc từ 60%; Đồng từ 50%; Khuyến khích từ 40%. Ứng dụng tính phần trăm trên 175 điểm (mức thận trọng); thứ hạng thật còn phụ thuộc các bạn cùng thi.</p>
+  ${w12?`<div class="hintb">Chiến thuật: con có ${w12} câu sai ở phần 1–2. Câu nào con chỉ đoán bừa, nếu để trống sẽ được thêm 1 điểm (phần 1) hoặc 1,5 điểm (phần 2). Nếu tất cả đều là đoán bừa thì tối đa được thêm ${fmtP(gain)} điểm.</div>`:""}`:""}
+- ${e.tw?twRes(e):""}${e.rw&&e.rw.length?`<div class="rwm">${e.rw.join("<br>")}</div>`:""}${itm&&e===S.ex[0]?gNext(Math.round(e.pts/e.max*100)):""}
++ ${e.kind=="f20"?f20Pts(e):""}${e.tw?twRes(e):""}${e.rw&&e.rw.length?`<div class="rwm">${e.rw.join("<br>")}</div>`:""}${itm&&e===S.ex[0]?gNext(Math.round(e.pts/e.max*100)):""}
+  <div class="row" style="margin-top:12px">${e.kind=="set"?`<button class="btn" data-act="set" data-s="${e.sid}">Về đề này</button>`:(e.kind=="f20"?`<button class="btn" data-act="f20">Làm bài cấp tốc mới</button>`:`<button class="btn" data-act="gen-exam">Làm đề tự sinh mới</button>`)}${S.mis.length?`<button class="btn pri" data-act="mis-go">Ôn câu sai ngay</button>`:""}<button class="btn" data-act="go" data-to="home">Trang chủ</button></div></div>
+  <section class="sec"><h2>Xem lại từng câu</h2>${qs.map((q,k)=>{const a=e.ans[k],bl=blank(a),o=e.ok[k];const pt=itm?PART[partOf(k)]:null;return `<details class="rv"><summary>${itm?`<span class="tag ${pt.c} tg">${k+1}</span>`:`<span class="tag">${k+1}</span>`}<span class="${o?"okk":bl?"blk":"badk"}">${o?"✓ Đúng":bl?"○ Để trống":"✗ Sai"}</span><span class="muted sm">${esc(TP[q.t].vi)}</span></summary>${qBlock(q,"",true)}<p><b>Con trả lời:</b> ${ansText(q,a)} &nbsp; <b>Đáp án:</b> ${rightText(q)}</p>${stepsH(q)}</details>`}).join("")}</section></main>`}
+@@ -1704,4 +1718,7 @@ function statsV(){const tn=sum(Object.values(S.days).map(x=>x[0])),tc=sum(Object
+ // ---------- Hộp thoại, giấy nháp ----------
+ /* ⏳ nhắc còn nhiều thời gian (anh chốt 16/12/2026): còn từ 10 phút trở lên thì nhắc đọc lại câu trống, soát lại bài */
++/* Nộp bài còn câu trống (anh duyệt 17/12/2026): ghi rõ số câu còn trống; nộp khi mới làm dưới 10 phút thì nhắc con xem lại. */
++function blLeft(){const c=S.cur,L=c.specs.map((_,i)=>i).filter(i=>blank(c.ans[i])).map(i=>i+1);if(!L.length)return "";const m=Math.floor((c.el||0)/60);
++ return `Câu ${L.length>8?L.slice(0,8).join(", ")+"…":L.join(", ")} con còn để trống (${L.length} câu).${m<10?` Con mới làm ${m<1?"chưa tới 1":m} phút, còn nhiều thời gian, xem lại các câu này nhé!`:""}`}
+ function subLeft(){const m=Math.floor(remain()/60);return m>=10?` Con còn ${m} phút, thử đọc lại ${Object.values(S.cur.ans).filter(x=>!blank(x)).length<S.cur.specs.length?"các câu trống":"và soát lại từng câu"} nhé!`:""}
+ function confirmBox(msg,okL,fn){$("#dlg").innerHTML=`<div class="dlg"><div class="card pop"><p style="margin-top:0;font-weight:700">${msg}</p><div class="row"><button class="btn" data-act="dlg-no">Hủy</button><button class="btn red" data-act="dlg-yes">${okL}</button></div></div></div>`;DLG=fn}
+@@ -1747,4 +1764,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
+   case "flog":go("flog");break;
+   case "f20-six":newPrac({mode:"smart",list:f20Six(),fl:Date.now()});break;
++  case "f20-five":newPrac({mode:"smart",list:f20Five(),fl:Date.now(),flt:"f5"});break;
+   case "tw-open":TWO=true;render();break;
+   case "tw-close":TWO=false;render();break;
+@@ -1756,7 +1774,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
+   case "ex-prev":stopSpeak();TWO=false;if(S.cur.i>0){S.cur.i--;render();window.scrollTo(0,0)}break;
+   case "ex-clear":setExAns("");render();break;
+-  case "ex-next":stopSpeak();TWO=false;if(S.cur.i<S.cur.specs.length-1){S.cur.i++;save();render();window.scrollTo(0,0)}else{const bl=S.cur.specs.length-Object.values(S.cur.ans).filter(x=>!blank(x)).length;confirmBox(bl?`Còn ${bl} câu để trống.${subLeft()} Nộp bài luôn?`:"Con đã làm hết."+subLeft()+" Nộp bài nhé?","Nộp bài",submitExam)}break;
++  case "ex-next":stopSpeak();TWO=false;if(S.cur.i<S.cur.specs.length-1){S.cur.i++;save();render();window.scrollTo(0,0)}else{const bl=S.cur.specs.length-Object.values(S.cur.ans).filter(x=>!blank(x)).length;confirmBox(bl?`${blLeft()}${(S.cur.el||0)<600?"":subLeft()} Nộp bài luôn?`:"Con đã làm hết."+subLeft()+" Nộp bài nhé?","Nộp bài",submitExam)}break;
+   case "ex-flag":{const c=S.cur,k=c.fl.indexOf(c.i);if(k<0)c.fl.push(c.i);else c.fl.splice(k,1);save();render();break}
+-  case "ex-submit":{const bl=S.cur.specs.length-Object.values(S.cur.ans).filter(x=>!blank(x)).length;confirmBox(bl?`Còn ${bl} câu để trống.${subLeft()} Nộp bài ngay?`:"Nộp bài ngay bây giờ?"+subLeft(),"Nộp bài",submitExam);break}
++  case "ex-submit":{const bl=S.cur.specs.length-Object.values(S.cur.ans).filter(x=>!blank(x)).length;confirmBox(bl?`${blLeft()}${(S.cur.el||0)<600?"":subLeft()} Nộp bài ngay?`:"Nộp bài ngay bây giờ?"+subLeft(),"Nộp bài",submitExam);break}
+   case "res-open":go("result",{k:+d.k});break;
+   case "dlg-no":$("#dlg").innerHTML="";DLG=null;break;
+diff --git a/lop1.html b/lop1.html
+index 4211a20..d9b33d3 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=260"></script>
++<script src="lop-chung.js?v=261"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+@@ -1186,6 +1186,7 @@ function P1(){if(LV1>=15)return W1;if(POOLC[LV1])return POOLC[LV1];const L=learn
+ function wordsWith(spec){const p=P1().filter(x=>hasT(x[0],spec));return p.length?p:W1.filter(x=>hasT(x[0],spec));}
+ function v1_pick(specs){const sp=pick(specs);const good=wordsWith(sp);if(good.length<1)return v1_tone();const g=pick(good);let bad=sample(P1().filter(x=>!specs.some(s=>hasT(x[0],s))&&x[0]!==g[0]),3);if(bad.length<3)bad=sample(P1().filter(x=>!hasT(x[0],sp)&&x[0]!==g[0]),3);if(bad.length<3)bad=sample(W1.filter(x=>!hasT(x[0],sp)),3);
+-  const opts=shuffle([g,...bad]);const TW=opts.some(x=>x[0].includes(' '))?'Từ':'Tiếng';/* có phương án hai tiếng thì hỏi “Từ nào” */
+-  return Q_choice({prompt:`${TW} nào có ${SPNAME(sp)}?`,options:opts.map(x=>`${x[1]?`<span style="font-size:42px">${x[1]}</span><br>`:''}<b style="font-size:26px">${x[0]}</b>`),answer:opts.indexOf(g),optHtml:true,layout:'pics',explain:`“${g[0]}” có ${SPNAME(sp)}.`,key:'vp'+sp+g[0],speak:`${TW} nào có ${SPSAY(sp)}? ${opts.map(x=>x[0]).join(', ')}.`});}
++  if(g[1]&&bad.some(x=>!x[1])){const alt=sample(P1().filter(x=>x[1]&&!specs.some(s=>hasT(x[0],s))&&x[0]!==g[0]),3);if(alt.length===3)bad=alt;}   /* 17/12/2026: có hình thì mọi phương án đều có hình */
++  const opts=shuffle([g,...bad]),PIC=opts.every(x=>x[1]);const TW=opts.some(x=>x[0].includes(' '))?'Từ':'Tiếng';/* có phương án hai tiếng thì hỏi “Từ nào” */
++  return Q_choice({prompt:`${TW} nào có ${SPNAME(sp)}?`,options:opts.map(x=>`${PIC?`<span style="font-size:42px">${x[1]}</span><br>`:''}<b style="font-size:26px">${x[0]}</b>`),answer:opts.indexOf(g),optHtml:true,layout:'pics',explain:`“${g[0]}” có ${SPNAME(sp)}.`,key:'vp'+sp+g[0],speak:`${TW} nào có ${SPSAY(sp)}? ${opts.map(x=>x[0]).join(', ')}.`});}
+ function v1_which(specs,kind){/* nhìn tranh, nghe từ: tiếng này có âm đầu / vần gì? */
+   const sp=pick(specs.filter(s=>s[0]===kind))||pick(specs);const k=sp[0];const good=wordsWith(sp).filter(x=>x[0].split(' ').length===1);if(!good.length)return v1_pick(specs);const g=pick(good);const s=syl(g[0]);const right=k==='o'?s[0]:s[1];if(!right)return v1_pick(specs);
+@@ -1558,15 +1559,17 @@ function speakCurrent(){const q=curQ();if(!q)return;let t=q.speak||toSpeech(q.pr
+ function evaluate(q=curQ(),st=round.state){
+   switch(q.type){
+-    case 'choice':return [st.pick===q.answer,q.optHtml?'(hình em chọn)':(q.options[st.pick]!==undefined?q.options[st.pick]:'(chưa làm)')];
++    case 'choice':return [st.pick===q.answer,optLabel(q,st.pick)];
+     case 'number':return [st.num!==''&&numEq(st.num,q.answer),st.num];
+     case 'order':{const a=st.sel.map(i=>q.tokens[i]).join('|');return [q.accepts.some(x=>x.join('|')===a),q.finish(st.sel.map(i=>q.tokens[i]))];}
+     case 'match':return [q.left.every((_,i)=>q.perm[st.links[i]]===i),'(nối cặp)'];
+     case 'sort':return [q.items.every((it,i)=>st.placed[i]===it.b),'(phân loại)'];
+-    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>q.optHtml?'(hình)':q.options[i]).join(', ')];}
++    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>optLabel(q,i)).join(', ')];}
+     case 'gaps':{const a=[...st.gaps].sort().join(),b=[...q.commas].sort().join();return [a===b,q.tokens.map((t,i)=>t+(st.gaps.includes(i)?',':'')).join(' ')+q.end];}
+     case 'pay':{const s=st.tray.reduce((a,b)=>a+b,0);return [s===q.target,`${s} đồng`];}
+     case 'clockset':return [st.h===q.h&&st.m===q.m,tl(st.h,st.m)];
+   }}
+-function correctLabel(q){if(q.type==='choice')return q.optHtml?'(xem lại hình)':q.options[q.answer];if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
++/* 17/12/2026: đáp án dạng hình cũng ghi ra chữ ở mục Xem lại (thay chữ “(hình em chọn)”) */
++function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
++function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+ function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s);
+@@ -1863,5 +1866,5 @@ document.addEventListener('click',e=>{
+     case 'speak':speakCurrent();break;
+     case 'speak-passage':{const q=curQ();if(q&&q.passage)speak(q.passage.speak||(q.passage.title+'. '+q.passage.text));break;}
+-    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,curQ().optHtml?'(hình em chọn)':curQ().options[st.pick]);break;
++    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,optLabel(curQ(),st.pick));break;
+     case 'key':keyIn(b.dataset.k);break;
+     case 'pick':if(st.answered)return;{const ti=+b.dataset.ti;if(!st.sel.includes(ti)){st.sel.push(ti);render();}}break;
+diff --git a/lop2.html b/lop2.html
+index 949f657..1260bab 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -652,5 +652,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=260"></script>
++<script src="lop-chung.js?v=261"></script>
+ <script>
+ /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
+@@ -2105,15 +2105,17 @@ function speakCurrent(){const q=curQ();if(q)speak(q.speak||toSpeech(q.prompt));}
+ function evaluate(q=curQ(),st=round.state){
+   switch(q.type){
+-    case 'choice':return [st.pick===q.answer,q.optHtml?'(hình em chọn)':(q.options[st.pick]!==undefined?q.options[st.pick]:'(chưa làm)')];
++    case 'choice':return [st.pick===q.answer,optLabel(q,st.pick)];
+     case 'number':return [st.num!==''&&parseInt(st.num,10)===q.answer,st.num];
+     case 'order':{const a=st.sel.map(i=>q.tokens[i]).join('|');return [q.accepts.some(x=>x.join('|')===a),q.finish(st.sel.map(i=>q.tokens[i]))];}
+     case 'match':return [q.left.every((_,i)=>q.perm[st.links[i]]===i),'(nối cặp)'];
+     case 'sort':return [q.items.every((it,i)=>st.placed[i]===it.b),'(phân loại)'];
+-    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>q.optHtml?'(hình)':q.options[i]).join(', ')];}
++    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>optLabel(q,i)).join(', ')];}
+     case 'gaps':{const a=[...st.gaps].sort().join(),b=[...q.commas].sort().join();return [a===b,q.tokens.map((t,i)=>t+(st.gaps.includes(i)?',':'')).join(' ')+q.end];}
+     case 'pay':{const s=st.tray.reduce((a,b)=>a+b,0);return [s===q.target,`${s} đồng`];}
+     case 'clockset':return [st.h===q.h&&st.m===q.m,tl(st.h,st.m)];
+   }}
+-function correctLabel(q){if(q.type==='choice')return q.optHtml?'(xem lại hình)':q.options[q.answer];if(q.type==='number')return q.answer+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
++/* 17/12/2026: đáp án dạng hình cũng ghi ra chữ ở mục Xem lại (thay chữ “(hình em chọn)”) */
++function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
++function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return q.answer+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+ function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s);
+@@ -2408,5 +2410,5 @@ document.addEventListener('click',e=>{
+     case 'speak':speakCurrent();break;
+     case 'speak-passage':{const q=curQ();if(q&&q.passage)speak(q.passage.speak||(q.passage.title+'. '+q.passage.text));break;}
+-    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,curQ().optHtml?'(hình em chọn)':curQ().options[st.pick]);break;
++    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,optLabel(curQ(),st.pick));break;
+     case 'key':keyIn(b.dataset.k);break;
+     case 'pick':if(st.answered)return;{const ti=+b.dataset.ti;if(!st.sel.includes(ti)){st.sel.push(ti);render();}}break;
+diff --git a/lop3.html b/lop3.html
+index e1e5b63..cdce19f 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,5 +661,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=260"></script>
++<script src="lop-chung.js?v=261"></script>
+ <script>
+ /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
+@@ -2100,15 +2100,17 @@ function speakCurrent(){const q=curQ();if(q)speak(q.speak||toSpeech(q.prompt));}
+ function evaluate(q=curQ(),st=round.state){
+   switch(q.type){
+-    case 'choice':return [st.pick===q.answer,q.optHtml?'(hình em chọn)':(q.options[st.pick]!==undefined?q.options[st.pick]:'(chưa làm)')];
++    case 'choice':return [st.pick===q.answer,optLabel(q,st.pick)];
+     case 'number':return [st.num!==''&&numEq(st.num,q.answer),st.num];
+     case 'order':{const a=st.sel.map(i=>q.tokens[i]).join('|');return [q.accepts.some(x=>x.join('|')===a),q.finish(st.sel.map(i=>q.tokens[i]))];}
+     case 'match':return [q.left.every((_,i)=>q.perm[st.links[i]]===i),'(nối cặp)'];
+     case 'sort':return [q.items.every((it,i)=>st.placed[i]===it.b),'(phân loại)'];
+-    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>q.optHtml?'(hình)':q.options[i]).join(', ')];}
++    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>optLabel(q,i)).join(', ')];}
+     case 'gaps':{const a=[...st.gaps].sort().join(),b=[...q.commas].sort().join();return [a===b,q.tokens.map((t,i)=>t+(st.gaps.includes(i)?',':'')).join(' ')+q.end];}
+     case 'pay':{const s=st.tray.reduce((a,b)=>a+b,0);return [s===q.target,`${s} đồng`];}
+     case 'clockset':return [st.h===q.h&&st.m===q.m,tl(st.h,st.m)];
+   }}
+-function correctLabel(q){if(q.type==='choice')return q.optHtml?'(xem lại hình)':q.options[q.answer];if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
++/* 17/12/2026: đáp án dạng hình cũng ghi ra chữ ở mục Xem lại (thay chữ “(hình em chọn)”) */
++function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
++function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+ function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s);
+@@ -2478,5 +2480,5 @@ document.addEventListener('click',e=>{
+     case 'speak':speakCurrent();break;
+     case 'speak-passage':{const q=curQ();if(q&&q.passage)speak(q.passage.speak||(q.passage.title+'. '+q.passage.text));break;}
+-    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,curQ().optHtml?'(hình em chọn)':curQ().options[st.pick]);break;
++    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,optLabel(curQ(),st.pick));break;
+     case 'key':keyIn(b.dataset.k);break;
+     case 'pick':if(st.answered)return;{const ti=+b.dataset.ti;if(!st.sel.includes(ti)){st.sel.push(ti);render();}}break;
+diff --git a/lop5.html b/lop5.html
+index 853643a..e003d79 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=260"></script>
++<script src="lop-chung.js?v=261"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+@@ -1549,15 +1549,17 @@ function speakCurrent(){const q=curQ();if(q)speak(q.speak||toSpeech(q.prompt));}
+ function evaluate(q=curQ(),st=round.state){
+   switch(q.type){
+-    case 'choice':return [st.pick===q.answer,q.optHtml?'(hình em chọn)':(q.options[st.pick]!==undefined?q.options[st.pick]:'(chưa làm)')];
++    case 'choice':return [st.pick===q.answer,optLabel(q,st.pick)];
+     case 'number':return [st.num!==''&&numEq(st.num,q.answer),st.num];
+     case 'order':{const a=st.sel.map(i=>q.tokens[i]).join('|');return [q.accepts.some(x=>x.join('|')===a),q.finish(st.sel.map(i=>q.tokens[i]))];}
+     case 'match':return [q.left.every((_,i)=>q.perm[st.links[i]]===i),'(nối cặp)'];
+     case 'sort':return [q.items.every((it,i)=>st.placed[i]===it.b),'(phân loại)'];
+-    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>q.optHtml?'(hình)':q.options[i]).join(', ')];}
++    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>optLabel(q,i)).join(', ')];}
+     case 'gaps':{const a=[...st.gaps].sort().join(),b=[...q.commas].sort().join();return [a===b,q.tokens.map((t,i)=>t+(st.gaps.includes(i)?',':'')).join(' ')+q.end];}
+     case 'pay':{const s=st.tray.reduce((a,b)=>a+b,0);return [s===q.target,`${s} đồng`];}
+     case 'clockset':return [st.h===q.h&&st.m===q.m,tl(st.h,st.m)];
+   }}
+-function correctLabel(q){if(q.type==='choice')return q.optHtml?'(xem lại hình)':q.options[q.answer];if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
++/* 17/12/2026: đáp án dạng hình cũng ghi ra chữ ở mục Xem lại (thay chữ “(hình em chọn)”) */
++function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
++function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+ function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s);
+@@ -1937,5 +1939,5 @@ document.addEventListener('click',e=>{
+     case 'speak':speakCurrent();break;
+     case 'speak-passage':{const q=curQ();if(q&&q.passage)speak(q.passage.speak||(q.passage.title+'. '+q.passage.text));break;}
+-    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,curQ().optHtml?'(hình em chọn)':curQ().options[st.pick]);break;
++    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,optLabel(curQ(),st.pick));break;
+     case 'key':keyIn(b.dataset.k);break;
+     case 'pick':if(st.answered)return;{const ti=+b.dataset.ti;if(!st.sel.includes(ti)){st.sel.push(ti);render();}}break;
+diff --git a/lop6.html b/lop6.html
+index 6d649b6..c74d32f 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -987,5 +987,5 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+       ['📖 Hiểu bài', '<table><tr><th>Hình</th><th>Cạnh</th><th>Góc</th><th>Đường chéo</th></tr><tr><td>Chữ nhật</td><td>cạnh đối bằng nhau, song song</td><td>4 góc vuông</td><td>bằng nhau</td></tr><tr><td>Thoi</td><td>4 cạnh bằng nhau</td><td>góc đối bằng nhau</td><td>vuông góc với nhau</td></tr><tr><td>Bình hành</td><td>cạnh đối song song, bằng nhau</td><td>góc đối bằng nhau</td><td>cắt nhau tại trung điểm mỗi đường</td></tr><tr><td>Thang cân</td><td>2 đáy song song, 2 cạnh bên bằng nhau</td><td>2 góc kề một đáy bằng nhau</td><td>bằng nhau</td></tr></table>'],
+       ['✍️ Làm mẫu từng bước', '<div class="eg"><b>Nhận dạng:</b> Tứ giác có 4 cạnh bằng nhau và hai đường chéo vuông góc nhưng các góc không vuông → <b>hình thoi</b>.<br>Nếu thêm 4 góc vuông → hình vuông (vừa là thoi, vừa là chữ nhật).</div>'],
+-      ['⚠️ Lỗi hay gặp', '<div class="warn">• Nhầm thoi với bình hành: thoi có 4 cạnh <b>bằng nhau</b>, bình hành chỉ cần cạnh đối bằng nhau.<br>• Thang cân: cạnh bên bằng nhau, nhưng hai đáy khác nhau.</div>']
++      ['⚠️ Lỗi hay gặp', '<div class="warn">• Nhầm thoi với bình hành: thoi có 4 cạnh <b>bằng nhau</b>, bình hành chỉ cần các cạnh đối bằng nhau từng đôi một.<br>• Thang cân: cạnh bên bằng nhau, nhưng hai đáy khác nhau.</div>']
+     ],
+     h: [
+@@ -2761,5 +2761,5 @@ C.push({ title: 'Chương IV. Một số hình phẳng trong thực tiễn', vol
+     '<b>Hình chữ nhật</b>: hai cạnh đối bằng nhau và song song; bốn góc vuông; hai đường chéo bằng nhau.',
+     '<b>Hình thoi</b>: bốn cạnh bằng nhau; hai cạnh đối song song; hai góc đối bằng nhau; hai đường chéo vuông góc với nhau.',
+-    '<b>Hình bình hành</b>: hai cạnh đối song song và bằng nhau; hai góc đối bằng nhau; hai đường chéo cắt nhau tại trung điểm của mỗi đường.',
++    '<b>Hình bình hành</b>: các cạnh đối song song và bằng nhau (từng đôi một); hai góc đối bằng nhau; hai đường chéo cắt nhau tại trung điểm của mỗi đường.',
+     '<b>Hình thang cân</b>: hai cạnh đáy song song; hai cạnh bên bằng nhau; hai đường chéo bằng nhau; hai góc kề một đáy bằng nhau.'
+   ],
+@@ -2770,5 +2770,5 @@ C.push({ title: 'Chương IV. Một số hình phẳng trong thực tiễn', vol
+     ['m', 'Hình nào có bốn góc vuông?', ['Hình chữ nhật', 'Hình thoi', 'Hình bình hành', 'Hình thang cân'], 0, ''],
+     ['t', 'Hình thang cân có hai cạnh bên bằng nhau.', true, ''],
+-    ['t', 'Hình bình hành có bốn cạnh bằng nhau.', false, 'Hình bình hành chỉ có hai cạnh đối bằng nhau; hình có bốn cạnh bằng nhau là hình thoi.'],
++    ['t', 'Hình bình hành có bốn cạnh bằng nhau.', false, 'Hình bình hành có các cạnh đối bằng nhau từng đôi một, nhưng bốn cạnh chưa chắc bằng nhau; hình bình hành có bốn cạnh bằng nhau là hình thoi.'],
+     ['m', 'Hình bình hành có đặc điểm nào sau đây?', ['Hai đường chéo cắt nhau tại trung điểm mỗi đường', 'Bốn góc vuông', 'Bốn cạnh bằng nhau', 'Hai đường chéo vuông góc'], 0, ''],
+     ['t', 'Hai đường chéo của hình thang cân bằng nhau.', true, ''],
+@@ -4831,5 +4831,5 @@ function renderSession() {
+     h += '<button class="btn" data-act="check"' + (g == null || g === '' ? ' disabled' : '') + '>Kiểm tra</button>';
+   } else {
+-    h += '<button class="btn" data-act="next">' + (ss.i < ss.qs.length - 1 ? 'Câu tiếp theo' : 'Xem kết quả') + '</button>' + (!ss.ok[ss.i] && LESSON[q.lid] && (LESSON[q.lid].giang || LESSON[q.lid].sum.length) ? '<button class="btn ghost" data-act="relearn">' + ICON.book + ' Xem lại bài giảng</button>' : '');
++    h += '<button class="btn" data-act="next"' + (done ? '' : ' disabled') + '>' + (ss.i < ss.qs.length - 1 ? 'Câu tiếp theo' : 'Xem kết quả') + '</button>' + (!done ? '<p class="small muted" style="width:100%;margin:6px 0 0">Chọn một đáp án để làm tiếp nhé.</p>' : '') + (done && !ss.ok[ss.i] && LESSON[q.lid] && (LESSON[q.lid].giang || LESSON[q.lid].sum.length) ? '<button class="btn ghost" data-act="relearn">' + ICON.book + ' Xem lại bài giảng</button>' : '');
+   }
+   h += '</div>';
+@@ -4861,4 +4861,5 @@ function doNext() {
+   var ss = session;
+   if (ss.kind === 'test') { if (ss.i < ss.qs.length - 1) { ss.i++; renderSession(); } return; }
++  if (!ss.checked && ss.qs[ss.i].t !== 'c') return;   /* 17/12/2026: chưa trả lời thì chưa sang câu sau */
+   if (ss.i < ss.qs.length - 1) { ss.i++; ss.checked = false; ss.flip = false; renderSession(); window.scrollTo(0, 0); }
+   else { ss.finished = true; ss.t1 = Date.now(); afterFinish(); renderSession(); window.scrollTo(0, 0); }
+diff --git a/lop7.html b/lop7.html
+index 056d5fe..9016458 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=260"></script>
++<script src="lop-chung.js?v=261"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+@@ -1524,15 +1524,17 @@ function speakCurrent(){const q=curQ();if(q)speak(q.speak||toSpeech(q.prompt));}
+ function evaluate(q=curQ(),st=round.state){
+   switch(q.type){
+-    case 'choice':return [st.pick===q.answer,q.optHtml?'(hình em chọn)':(q.options[st.pick]!==undefined?q.options[st.pick]:'(chưa làm)')];
++    case 'choice':return [st.pick===q.answer,optLabel(q,st.pick)];
+     case 'number':return [st.num!==''&&numEq(st.num,q.answer),st.num];
+     case 'order':{const a=st.sel.map(i=>q.tokens[i]).join('|');return [q.accepts.some(x=>x.join('|')===a),q.finish(st.sel.map(i=>q.tokens[i]))];}
+     case 'match':return [q.left.every((_,i)=>q.perm[st.links[i]]===i),'(nối cặp)'];
+     case 'sort':return [q.items.every((it,i)=>st.placed[i]===it.b),'(phân loại)'];
+-    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>q.optHtml?'(hình)':q.options[i]).join(', ')];}
++    case 'multi':{const a=[...st.on].sort((x,y)=>x-y).join(),b=[...q.correct].sort((x,y)=>x-y).join();return [a===b,q.inline?q.options.map((t,i)=>st.on.includes(i)?cap(t):t).join(' '):st.on.map(i=>optLabel(q,i)).join(', ')];}
+     case 'gaps':{const a=[...st.gaps].sort().join(),b=[...q.commas].sort().join();return [a===b,q.tokens.map((t,i)=>t+(st.gaps.includes(i)?',':'')).join(' ')+q.end];}
+     case 'pay':{const s=st.tray.reduce((a,b)=>a+b,0);return [s===q.target,`${s} đồng`];}
+     case 'clockset':return [st.h===q.h&&st.m===q.m,tl(st.h,st.m)];
+   }}
+-function correctLabel(q){if(q.type==='choice')return q.optHtml?'(xem lại hình)':q.options[q.answer];if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
++/* 17/12/2026: đáp án dạng hình cũng ghi ra chữ ở mục Xem lại (thay chữ “(hình em chọn)”) */
++function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
++function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+ function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s);
+@@ -1912,5 +1914,5 @@ document.addEventListener('click',e=>{
+     case 'speak':speakCurrent();break;
+     case 'speak-passage':{const q=curQ();if(q&&q.passage)speak(q.passage.speak||(q.passage.title+'. '+q.passage.text));break;}
+-    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,curQ().optHtml?'(hình em chọn)':curQ().options[st.pick]);break;
++    case 'choose':if(st.answered)return;if(round.test){st.pick=+b.dataset.i;render();break;}st.pick=+b.dataset.i;settle(st.pick===curQ().answer,optLabel(curQ(),st.pick));break;
+     case 'key':keyIn(b.dataset.k);break;
+     case 'pick':if(st.answered)return;{const ti=+b.dataset.ti;if(!st.sel.includes(ti)){st.sel.push(ti);render();}}break;
+diff --git a/sw.js b/sw.js
+index 091cc2d..f4e8aea 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v260';
++const V = 'hoc-tap-v261';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=260', 'giongdoc.js?v=260', 'bank.js?v=260', 'thidua.js?v=260', 'monhoc.js?v=260', 'chat.js?v=260', 'ruong.js?v=260', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=260', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=261', 'giongdoc.js?v=261', 'bank.js?v=261', 'thidua.js?v=261', 'monhoc.js?v=261', 'chat.js?v=261', 'ruong.js?v=261', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=261', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index 1c2f78b..daf22dd 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -1285,7 +1285,11 @@
+       rv: function () { return [XU.en, done.nw ? 'Còn ôn tập từ cũ nữa thôi! Ôn xong là +' + XU.en + ' 🪙 ngay, ' + nm + ' cố lên! 💪' : pick(['Ôn lại từ cũ với tớ không? Xong cả từ mới và ôn tập là +' + XU.en + ' 🪙 đó!', nm + ' ôn từ cũ cho nhớ lâu nha, tớ chờ +' + XU.en + ' 🪙 nè!'])]; },
+       pr: function (x) { var n = 2 - x.n; return [n * XU.good, pick(['Làm ' + (n > 1 ? '2 bài' : 'thêm 1 bài') + ' luyện thêm nhé! Bài nào làm tốt là +' + XU.good + ' 🪙 đó!', nm + ' ơi, còn ' + n + ' bài luyện thêm, làm tốt mỗi bài +' + XU.good + ' 🪙 cho tớ nha!'])]; },
+-      ls: function () { return [XU.good + XU.hardLs, pick(['Mình nghe tiếng Anh một bài nha! Làm tốt +' + XU.good + ' 🪙, bài Khó tới +' + (XU.good + XU.hardLs) + ' 🪙 lận! 🎧', 'Tai tớ vểnh lên rồi nè! ' + nm + ' làm 1 bài luyện nghe để được xu nhé 🎧'])]; },
++      ls: function () { if (cup5(kid, today())) return [5, pick(['Mình nghe tiếng Anh một bài nha! Đúng từ 80% là +5 🪙 đó! 🎧', 'Tai tớ vểnh lên rồi nè! ' + nm + ' làm 1 bài luyện nghe, làm tốt là +5 🪙 nhé 🎧'])];
++        return [XU.good + XU.hardLs, pick(['Mình nghe tiếng Anh một bài nha! Làm tốt +' + XU.good + ' 🪙, bài Khó tới +' + (XU.good + XU.hardLs) + ' 🪙 lận! 🎧', 'Tai tớ vểnh lên rồi nè! ' + nm + ' làm 1 bài luyện nghe để được xu nhé 🎧'])]; },
+       sb: function (x) { if (x.nb) return [XU.sub + XU.good * XU.goodSub, 'Học 1 bài ' + String(x.t).replace(/^1 bài /, '') + ' là được +' + XU.sub + ' 🪙! ' + pick(['Tớ tin ' + nm + ' làm được! 💪', 'Cố lên ' + nm + ' ơi! ✨'])]; return [XU.sub + XU.good * XU.goodSub, 'Còn ' + Math.max(0, x.of - x.n) + ' câu ' + String(x.t).replace(/^\d+ câu /, '').replace(/ lớp \d+$/, '').replace(' / ', ' hoặc ') + ' nữa là đủ mục tiêu, được +' + XU.sub + ' 🪙! ' + pick(['Tớ tin ' + nm + ' làm được! 💪', 'Cố lên ' + nm + ' ơi! ✨'])]; },
+-      ch: function (x) { if (isMN(kid)) return [MNX.chest[1] + MNX.all4, x.lock ? 'Qua đủ 4 trạm là được +' + MNX.all4 + ' 🪙 và mở rương báu đó! 🎁' : 'Rương báu mở được rồi kìa! Vào lấy xu nào ' + nm + ' ơi! 🎁']; return [XU.chest[1], x.lock ? 'Làm xong 4 việc tiếng Anh là mở được rương báu, tới +' + XU.chest[1] + ' 🪙 đó! 🎁' : pick(['Rương báu mở được rồi kìa! Vào lấy +' + XU.chest[0] + ' đến +' + XU.chest[1] + ' 🪙 đi ' + nm + ' ơi! 🎁', 'Ơ kìa, rương báu đang chờ ' + nm + ' đó! Mở nhanh lấy xu nào! 🎁'])]; },
++      ch: function (x) { if (x.t === 'Rương hằng ngày') return [CHEST5[1], x.lock ? 'Đủ ' + CHEST_MIN + ' cúp là rương hằng ngày tự hiện, tới +' + CHEST5[1] + ' 🪙 đó! 🎁' : 'Rương mở được rồi kìa! Vào lấy +' + CHEST5[0] + ' đến +' + CHEST5[1] + ' 🪙 đi ' + nm + ' ơi! 🎁'];
++        if (isMN(kid)) return [MNX.chest[1] + MNX.all4, x.lock ? 'Qua đủ 4 trạm là được +' + MNX.all4 + ' 🪙 và mở rương báu đó! 🎁' : 'Rương báu mở được rồi kìa! Vào lấy xu nào ' + nm + ' ơi! 🎁']; return [XU.chest[1], x.lock ? 'Làm xong 4 việc tiếng Anh là mở được rương báu, tới +' + XU.chest[1] + ' 🪙 đó! 🎁' : pick(['Rương báu mở được rồi kìa! Vào lấy +' + XU.chest[0] + ' đến +' + XU.chest[1] + ' 🪙 đi ' + nm + ' ơi! 🎁', 'Ơ kìa, rương báu đang chờ ' + nm + ' đó! Mở nhanh lấy xu nào! 🎁'])]; },
++      acc: function (x) { var n = Math.max(0, x.of - x.n), hi = isC1(kid) ? '29/30' : '48/50'; return [n * 5, pick(['Làm ' + (n > 1 ? '2 bài' : 'thêm 1 bài') + ' Luyện thêm nhé! Bài đạt ' + prT(kid) + ' là +5 🪙, từ ' + hi + ' là +10 🪙 đó! 🎯', nm + ' ơi, còn ' + n + ' bài Luyện thêm, đạt ' + prT(kid) + ' mỗi bài +5 🪙 cho tớ nha!'])]; },
++      toan: function (x) { return [10, pick(['Mình học ' + String(x.t).replace(/^1 bài /, 'một bài ') + ' nhé! Học trọn một lượt, đúng từ 80% là +10 🪙 đó! 💪', nm + ' ơi, làm ' + String(x.t).replace(/^1 bài /, 'một bài ') + ' với tớ nha! Đúng từ 80% được +10 🪙 ✨'])]; },
+       tn: function (x) { var r = Math.max(0, (x.cap || 0) - (x.tx || 0)); return [r, 'Chơi ' + String(x.t).toLowerCase() + ' với tớ không? Hôm nay còn được tới +' + r + ' 🪙 đó! ⚡']; },
+       tc: function () { var r = Math.max(0, 3 - mnTcN(kid, today())); return [r * 5, r ? pick(['Kể tớ nghe một truyện cổ tích đi! Mỗi truyện +5 🪙 đó 📚', nm + ' ơi, mình nghe truyện cổ tích nhé! Nghe xong trả lời câu hỏi là có xu 📚']) : '']; },
+@@ -1294,9 +1298,11 @@
+       so: function () { return [MNX.st, pick(['Mình đi Trạm Số nhé! Đếm giỏi là được +' + MNX.st + ' 🪙 đó! 🔢', nm + ' ơi, tớ thích đếm cùng ' + nm + ' lắm! Trạm Số +' + MNX.st + ' 🪙 nha'])]; },
+       chu: function () { return [MNX.st, pick(['Mình học chữ cái với tớ không? Qua trạm là +' + MNX.st + ' 🪙! 🔤', 'Chữ cái xinh lắm đó ' + nm + ' ơi! Trạm Chữ cái +' + MNX.st + ' 🪙'])]; },
+-      en: function () { return [MNX.st + 1, pick(['Hôm nay có ' + mnPer(kid) + ' từ tiếng Anh mới kìa! Học xong là +' + MNX.st + ' 🪙 và tớ được đi chơi đó! 🐶', nm + ' ơi, học tiếng Anh với tớ nha! +' + MNX.st + ' 🪙'])]; },
++      en: function (x) { if (!isMN(kid)) { var ex = 10 * nwX(kid, today()); return [ex, pick([nm + ' ơi, mình học ' + x.of + ' từ mới nhé! Xong cả bước kiểm tra là được +' + ex + ' 🪙 đó! 📘', 'Tớ đói bụng rồi… ' + nm + ' học ' + x.of + ' từ mới là có +' + ex + ' 🪙 mua đồ ăn cho tớ nha! 🥺'])]; }
++        return [MNX.st + 1, pick(['Hôm nay có ' + mnPer(kid) + ' từ tiếng Anh mới kìa! Học xong là +' + MNX.st + ' 🪙 và tớ được đi chơi đó! 🐶', nm + ' ơi, học tiếng Anh với tớ nha! +' + MNX.st + ' 🪙'])]; },
+       on: function (x) { return [MNX.on, x.lock ? 'Xong 4 trạm là mở bài Ôn tập, thêm +' + MNX.on + ' 🪙 đó! 🔁' : pick(['Mình ôn bài với tớ nhé! Bài Ôn tập +' + MNX.on + ' 🪙 🔁', nm + ' ơi, ôn lại số, chữ và tiếng Anh nha! +' + MNX.on + ' 🪙'])]; },
+       kp: function () { return [MNX.st, pick(['Tớ muốn nghe kể chuyện! Trạm Khám phá +' + MNX.st + ' 🪙 nha 🌏', 'Mình đi khám phá điều mới nhé! +' + MNX.st + ' 🪙'])]; },
+       fi: function (x) { return [x.lock ? 0 : 4, x.lock ? '' : pick(['Tớ muốn ra đấu trường! Thắng mỗi trận được +2 🪙 đó ⚔️', 'Cho tớ đi đấu với thú của các bạn đi! Thắng là có xu ⚔️'])]; }
+     };
++    NX.tv = NX.toan;
+     var L = [];
+     G.main.concat(G.extra).forEach(function (x) {
+@@ -1367,6 +1373,8 @@
+       function lastDay(f) { for (var i = 0; i < 30; i++) { var d = addD(t, -i); if (f(d)) return i; } return 30; }
+       var en = lastDay(function (d) { return dayDone(vd[d]); }), sb = lastDay(function (d) { return sj[d] && sj[d].q > 0; });
+-      if (en >= 2) out.push(['warn', nm + ' đã <b>' + (en >= 30 ? 'hơn 30' : en) + ' ngày</b> chưa học đủ bài tiếng Anh' + (en >= 30 ? '' : ' (lần gần nhất: ' + dm(addD(t, -en)) + ')') + '.']);
+-      if (sb >= 3) out.push(['warn', nm + ' đã <b>' + (sb >= 30 ? 'hơn 30' : sb) + ' ngày</b> chưa làm bài ' + sub + '.']);
++      /* 17/12/2026: bé mầm non nhắc theo trạm học; bé khác gộp tiếng Anh và môn lớp vào một dòng */
++      var nd = function (n) { return '<b>' + (n >= 30 ? 'hơn 30' : n) + ' ngày</b>'; }, last = function (n) { return n >= 30 ? '' : ' (lần gần nhất: ' + dm(addD(t, -n)) + ')'; };
++      if (isMN(k)) { var md = mnDays(k), mn = lastDay(function (d) { var x = md[d]; return x && (x.so || x.chu || x.en || x.kp); }); if (mn >= 2) out.push(['warn', nm + ' đã ' + nd(mn) + ' chưa học trạm nào ở Mầm non' + last(mn) + '.']); }
++      else { var ws = []; if (en >= 2) ws.push(nd(en) + ' chưa học đủ bài tiếng Anh' + last(en)); if (sb >= 3 && /^lop/.test(appOf(k) || '')) ws.push(nd(sb) + ' chưa làm bài ' + sub); if (ws.length) out.push(['warn', nm + ' đã ' + ws.join(', và ') + '.']); }
+       // độ chính xác 3 ngày gần nhất
+       var q = 0, c = 0; for (var i = 1; i <= 3; i++) { var d = addD(t, -i), r = vd[d] || {}, x = sj[d] || { q: 0, c: 0 }; q += (+r.q || 0) + x.q; c += (+r.ok || 0) + x.c; }
