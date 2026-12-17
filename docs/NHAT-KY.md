@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 17/12/2026 | 0268 | 📚 **Kho câu ví dụ đa dạng, đợt 3 (anh duyệt 17/12)**: mỗi nghĩa của trẻ em và mỗi từ của người lớn có thêm 5 câu, đủ 10 câu ví dụ (3.601 nghĩa trẻ em, 3.244 từ người lớn; Gemini và ChatGPT soạn, Claude kiểm từng tệp). Câu mới nằm trong cau/tre, cau/nl như đợt 1, 2. |
 | 17/12/2026 | 0267 | 💬 **Khung chat chỉ để giao lưu** (anh dặn): bỏ bản tin tự động về nở/lên cấp thú, nhặt đồ, điểm và dẫn đầu đấu trường; chỉ giữ bản tin về học (chuỗi ngày học tiếng Anh, xong Nhiệm vụ hôm nay). Số tin mới trên đám mây chỉ đếm tin nhắn thật. |
 | 17/12/2026 | 0266 | 💡 **Gợi ý việc còn thiếu cúp** (anh góp ý): dưới thanh Cúp trên trang bé hiện "Còn lấy được N 🏆" kèm nút từng việc (từ mới, Luyện thêm đúng 27/30 hoặc 45/50, Luyện nghe, Toán, Tiếng Việt), bấm vào thẳng việc đó. Làm đủ Luyện thêm 2/2 mà chưa đạt mốc thì dòng vẫn tích xong (vẫn tính đã học tiếng Anh, Nuôi thú như cũ), thêm dòng nhắc làm thêm bài để có cúp; nút lớn thành "Làm thêm bài Luyện thêm". Góc người lớn cũng vậy. |
 | 17/12/2026 | 0265 | 📚 **Kho câu ví dụ đa dạng, đợt 2 (anh duyệt 17/12)**: mọi từ còn lại đều có đủ 5 câu ví dụ mỗi nghĩa (thêm 9.600 câu cho 2.406 nghĩa của trẻ em, 8.709 câu cho 2.178 từ người lớn; Gemini và ChatGPT soạn, Claude kiểm từng câu). Vẫn để ở cau/tre, cau/nl, chỉ tải tệp của bài đang học, không thêm lượt đọc Firestore. |
