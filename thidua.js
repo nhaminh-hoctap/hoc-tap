@@ -1006,7 +1006,9 @@
       '<div class="lb-cup">🏆 Cúp <b>' + p.t + '/15</b><span class="lb-bar"><i style="width:' + Math.min(100, Math.round(p.t / 15 * 100)) + '%"></i><u style="left:' + Math.round(CHEST_MIN / 15 * 100) + '%">🎁</u></span>' + (p.t >= 15 ? ' 🎉' : '') + '</div></div>' +
       '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>';
     var C = [['+3 🏆 +' + 10 * nwX(kid) + ' 🪙', p.nw], ['+2 🏆 +5 🪙', p.ng], ['+2 🏆 +5 🪙', p.nh], ['+4 🏆 đến +20 🪙', p.acc >= 4], ['+2 🏆 +5 🪙', p.ls]], nx = main.filter(function (x) { return x.n < x.of; })[0], accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 };
-    var rows = main.map(function (x, i) { var t = x.ic === '🎯' ? 'Luyện thêm ' + Math.min(x.n, 2) + '/2' : x.t + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '');
+    var gA = Math.min(2, Math.round((p.acc || 0) / 2));   /* 17/12/2026: đủ 2 bài mà chưa đạt 45/50 → nói rõ cần làm thêm bài mới có cúp */
+    var rows = main.map(function (x, i) { var aM = x.ic === '🎯' && x.n >= x.of && gA < 2;
+      var t = x.ic === '🎯' ? (aM ? 'Luyện thêm 2/2<small>Đã làm đủ bài 👍 Muốn có cúp: làm thêm bài, đúng từ ' + prT(kid) + ' câu' + (p.prPct != null ? ' (vừa rồi ' + p.prPct + '%)' : '') + '</small>' : 'Luyện thêm ' + Math.min(x.n, 2) + '/2' + (x.n < x.of ? '<small>Đúng từ ' + prT(kid) + ' câu mới được cúp</small>' : '')) : x.t + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '');
       return lbRow({ ok: x.n >= x.of, nx: x === nx, ic: x.ic, t: t, c: C[i][0], cok: !!C[i][1], app: 'tuvung', j: msJ(x.ic === '🎯' && x.n >= x.of ? accGo : x) }); }).join('');
     rows += lbRow({ y: 1, ok: !!p.p3, ic: '💪', t: 'Bài Luyện thêm thứ 3 đạt 45/50', c: '+2 🏆', cok: !!p.p3, app: 'tuvung', j: p.p3 ? '' : msJ(accGo) });
     var go = nx ? { t: '▶ Học tiếp: ' + nx.t, j: msJ(nx) } : { t: '▶ Học thêm bài', j: msJ(accGo) }, left = main.length - done;
@@ -1036,13 +1038,27 @@
     var h = '<div class="td-card lb-sum"><div class="ms-ring" style="--p:' + Math.round(done / main.length * 100) + '"><b>' + done + '/' + main.length + '</b></div><div class="lb-st"><h3>🎯 Nhiệm vụ hôm nay</h3><div class="ms-sub">' + sub + '</div>' +
       '<div class="lb-cup">🏆 Cúp <b>' + p.t + '/15</b><span class="lb-bar"><i style="width:' + Math.min(100, Math.round(p.t / 15 * 100)) + '%"></i><u style="left:' + Math.round(CHEST_MIN / 15 * 100) + '%">🎁</u></span>' + (p.t >= 15 ? ' 🎉' : '') + '</div></div>' +
       '<button class="ms-say" type="button" aria-label="Đọc to nhiệm vụ">🔊</button></div>';
-    var nx = [nw, pr, ls].filter(function (x) { return x.n < x.of; })[0], accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 };
+    /* 17/12/2026 (anh góp ý): làm đủ 2 bài Luyện thêm mà chưa đúng từ 27/30 (45/50) thì chưa có cúp → dòng Luyện thêm chưa tích xong, nói rõ cần làm thêm bài;
+       dưới thanh Cúp gợi ý các việc còn lấy được cúp, bấm vào thẳng việc đó */
+    var accGo = { app: 'tuvung', ic: '🎯', n: 0, of: 1 }, T = prT(kid), gA = Math.min(2, Math.round((p.acc || 0) / 2)), accMiss = pr.n >= pr.of && gA < 2;
+    var nx = nw.n < nw.of ? nw : pr.n < pr.of || accMiss ? pr : ls.n < ls.of ? ls : null;
+    var prT2 = pr.n < pr.of ? 'Luyện thêm ' + Math.min(pr.n, 2) + '/2<small>Đúng từ ' + T + ' câu mới được cúp' + (gA ? ' · đã đạt ' + gA + '/2 bài' : '') + '</small>'
+      : accMiss ? 'Luyện thêm 2/2<small>Đã làm đủ bài 👍 Muốn có cúp: làm thêm bài, đúng từ ' + T + ' câu' + (p.prPct != null ? ' (vừa rồi ' + p.prPct + '%)' : '') + '</small>' : 'Luyện thêm 2/2';
     var rows = lbRow({ ok: nw.n >= nw.of, nx: nx === nw, ic: '📘', t: nw.t + (nw.sub ? '<small>' + esc(nw.sub) + '</small>' : ''), c: '+4 🏆 +' + 10 * nwX(kid) + ' 🪙', cok: p.en > 0, app: 'tuvung', j: msJ(nw) }) +
-      lbRow({ ok: pr.n >= pr.of, nx: nx === pr, ic: '🎯', t: 'Luyện thêm ' + Math.min(pr.n, 2) + '/2', c: '+4 🏆 đến +20 🪙', cok: p.acc >= 4, app: 'tuvung', j: msJ(pr.n < pr.of ? pr : accGo) }) +
+      lbRow({ ok: pr.n >= pr.of, nx: nx === pr && !accMiss, ic: '🎯', t: prT2, c: accMiss ? 'còn +' + (2 - gA) * 2 + ' 🏆' : '+4 🏆 đến +20 🪙', cok: p.acc >= 4, app: 'tuvung', j: msJ(pr.n < pr.of ? pr : accGo) }) +
       lbRow({ ok: ls.n >= ls.of, nx: nx === ls, ic: '🎧', t: 'Luyện nghe 30 câu', c: '+3 🏆 +5 🪙', cok: p.ls > 0, app: 'tuvung', j: msJ(ls) });
-    var go = nx ? { t: '▶ Học tiếp: ' + (nx === nw ? 'Học từ mới' : nx === pr ? 'Luyện thêm' : 'Luyện nghe'), j: msJ(nx) } : { t: '▶ Học thêm bài', j: msJ(accGo) };
+    var go = nx ? { t: nx === pr && accMiss ? '▶ Làm thêm bài Luyện thêm' : '▶ Học tiếp: ' + (nx === nw ? 'Học từ mới' : nx === pr ? 'Luyện thêm' : 'Luyện nghe'), j: msJ(nx === pr && accMiss ? accGo : nx) } : { t: '▶ Học thêm bài', j: msJ(accGo) };
     var enL = [nw, pr, ls].filter(function (x) { return x.n < x.of; }).length;
-    h += '<div class="lb-grid"><section class="lb lb-en"><div class="lb-hd"><span class="lb-e">📘</span><div><b>Tiếng Anh</b><small>' + (enL ? 'Còn ' + enL + ' việc' : 'Xong rồi! Giỏi quá 🎉') + '</small></div><span class="lb-ct">' + (3 - enL) + '/3</span></div><div class="lb-its lb-3">' + rows + '</div>' +
+    var jS = function (key) { return ' data-j="' + esc(JSON.stringify({ sel: app === 'lop6' ? (key === 'toan' ? '.tc6.toan .go' : '.tc6.van .go') : key === 'toan' ? '.tc.toan .tc-go' : '.tc:not(.toan) .tc-go', click: 1 })) + '"'; };
+    var HN = [];
+    if (!p.en) HN.push({ t: '📘 Học từ mới', n: 4, a: 'tuvung', j: msJ(nw) });
+    if (gA < 2) HN.push({ t: '🎯 Luyện thêm đúng ' + T + (gA ? '' : ' ×2'), n: (2 - gA) * 2, a: 'tuvung', j: msJ(pr.n < pr.of ? pr : accGo) });
+    if (!p.ls) HN.push({ t: '🎧 Luyện nghe', n: 3, a: 'tuvung', j: msJ(ls) });
+    if (!p.toan) HN.push({ t: subIc(kid) + ' 1 bài Toán', n: 2, a: app, j: jS('toan') });
+    if (!p.tv) HN.push({ t: '📖 1 bài ' + v, n: 2, a: app, j: jS('tv') });
+    if (HN.length) h = h.replace('</div></div><button class="ms-say"', '</div><div class="lb-hint"><span>💡 Còn lấy được <b>' + HN.reduce(function (a, x) { return a + x.n; }, 0) + ' 🏆</b>:</span>' +
+      HN.map(function (x) { return '<button class="ms-it lb-hc" type="button" data-app="' + x.a + '"' + x.j + '>' + x.t + ' <b>+' + x.n + '</b></button>'; }).join('') + '</div></div><button class="ms-say"');
+    h += '<div class="lb-grid"><section class="lb lb-en"><div class="lb-hd"><span class="lb-e">📘</span><div><b>Tiếng Anh</b><small>' + (enL ? 'Còn ' + enL + ' việc' : accMiss ? 'Xong rồi! Còn cúp Luyện thêm chưa lấy' : 'Xong rồi! Giỏi quá 🎉') + '</small></div><span class="lb-ct">' + (3 - enL) + '/3</span></div><div class="lb-its lb-3">' + rows + '</div>' +
       '<button class="ms-it lb-go" type="button" data-app="tuvung"' + go.j + '>' + go.t + '</button></section>';
     var sg = null; try { sg = JSON.parse(localStorage.getItem('tc_sug_' + kid) || 'null'); } catch (e) { }
     var blk = function (cls, ic, name, key, x) {
@@ -1096,7 +1112,8 @@
     if (sb) h += blk('lb-toan', subIc(kid), 'Toán', 'toan', v === 'Ngữ văn' ? 'Văn' : 'TV') + blk('lb-tv', '📖', v, 'tv', 'Toán');
     return h + '</div>';
   }
-  var LB_CSS = '.lb-sum .ms-ring,.lb-sum .ms-sub{display:none}.lb-sum .lb-cup{margin-top:4px;font-size:17px}.lb-sum{display:flex;align-items:center;gap:14px}.lb-st{flex:1;min-width:0}.lb-st h3{margin:0 0 2px;font-size:20px}' +
+  var LB_CSS = '.lb-hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;color:#92400E}.lb-hint>span{width:100%}.lb-sum:has(.lb-hint){align-items:flex-start}.lb-hint .lb-hc{min-height:36px;padding:6px 11px;border-radius:999px;border:2px solid #FCD34D;background:#FFFBEB;color:#92400E;font:inherit;font-size:14px;font-weight:800;cursor:pointer;touch-action:manipulation;width:auto;margin:0}.lb-hint .lb-hc b{color:#B45309}.nu .lb-hint{color:#9D174D}.nu .lb-hint .lb-hc{border-color:#F9A8D4;background:#FDF2F8;color:#9D174D}.nu .lb-hint .lb-hc b{color:#BE185D}' +
+    '.lb-sum .ms-ring,.lb-sum .ms-sub{display:none}.lb-sum .lb-cup{margin-top:4px;font-size:17px}.lb-sum{display:flex;align-items:center;gap:14px}.lb-st{flex:1;min-width:0}.lb-st h3{margin:0 0 2px;font-size:20px}' +
     '.lb-cup{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;font-weight:800;color:#B45309}.lb-bar{flex:1;max-width:180px;height:10px;border-radius:9px;background:#FEF3C7;border:1px solid #FCD34D;overflow:hidden}.lb-bar{position:relative;overflow:visible}.lb-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#FBBF24,#F59E0B)}.lb-bar u{position:absolute;top:-9px;transform:translateX(-50%);font-size:15px;text-decoration:none}@media(min-width:720px){.lb-en .lb-its.lb-3{grid-template-columns:1fr 1fr 1fr}}' +
     '.lb-grid{display:grid;gap:14px;margin:14px 0}@media(min-width:720px){.lb-grid{grid-template-columns:1fr 1fr;align-items:start}.lb-en{grid-column:1/3}.lb-en .lb-its{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}' +
     '.lb{border-radius:24px;padding:14px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12)}.lb-en{background:linear-gradient(135deg,#F76707,#FF922B)}.lb-toan{background:linear-gradient(135deg,#2F6FE4,#4C8DFF)}.lb-tv{background:linear-gradient(135deg,#D6336C,#F06595)}' +
