@@ -79,6 +79,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .op .let{font-size:72px;line-height:1;color:var(--rose)}
 .op .lb{font-size:16px;color:var(--ink2);font-family:Nunito,system-ui,sans-serif}
 .op .grp{font-size:34px;line-height:1.2;letter-spacing:2px;word-break:break-word}
+.op .grp{display:grid;grid-template-columns:repeat(var(--c,3),auto);justify-content:center;gap:.06em .1em;letter-spacing:0}.op .grp i{font-style:normal}
 .op img{width:100%;max-width:170px;height:auto;border-radius:16px}
 .show img.wbig{width:min(44vw,220px)}
 .op .wn{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#FCE7F3;color:var(--rose);font-size:30px;font-weight:800;margin:0 auto 6px}
@@ -126,6 +127,19 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 #ovl{position:fixed;inset:0;background:rgba(59,29,42,.45);display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
 #ovl .card{max-width:520px;width:100%;text-align:center}
 @media (max-width:620px){.st{min-height:150px}.st .ic{font-size:54px}.op{min-height:96px}.op .big{font-size:46px}.op .let{font-size:56px}.show{font-size:48px}.prog{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.o4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 17/12/2026: phóng to hình trong câu hỏi cho đỡ trống phía dưới; co giãn theo bề ngang (vw) và chiều cao màn (dvh) để iPad dọc/ngang, điện thoại 360 px
+   vẫn thấy hết nút trả lời, không tràn ngang. Số nhỏ nhất giữ đúng cỡ cũ của điện thoại; máy không hiểu dvh thì dùng cỡ cũ ở trên. */
+.show{font-size:clamp(48px,min(11.5vw,10dvh),120px)}
+.show.sm{font-size:clamp(48px,min(7.8vw,7dvh),92px)}
+.show img{width:clamp(min(46vw,250px),min(46vw,28dvh),340px)}
+.show img.wbig{width:clamp(min(44vw,220px),min(44vw,26dvh),300px)}
+.op{min-height:clamp(96px,24dvh - 60px,240px)}
+.op .let{font-size:clamp(56px,min(13vw,10dvh),120px)}
+.op .big{font-size:clamp(46px,min(11vw,8.5dvh),110px)}
+.op .grp{font-size:clamp(28px,min(calc((min(100vw,980px) - 2*max(3.5vw,12px) - 86px)/8.4),7.5dvh),96px)}   /* 3 hình một hàng vừa nửa thẻ */
+.op img{max-width:clamp(170px,18dvh,240px)}
+.op img.opimg{max-width:clamp(190px,18dvh,240px)}
+@media (max-width:480px){.op .grp{grid-template-columns:repeat(var(--c2,2),auto);font-size:clamp(34px,calc((100vw - 110px)/5.6),52px)}}
 </style>
 </head>
 <body>
@@ -889,13 +903,20 @@ const SHP=[["tròn",'<svg viewBox="0 0 100 100" width="84" height="84"><circle c
 const days=s=>Object.keys(S.d).filter(d=>S.d[d][s]).length;
 function numOpts(a,lo,hi,n){const o=new Set([a]);let g=0;while(o.size<n&&g++<50){const v=Math.max(lo,Math.min(hi,a+pick([-2,-1,1,2,3,-3])));o.add(v)}while(o.size<n)o.add(lo+rnd(hi-lo+1));return shuf([...o])}
 function rowOf(e,n){return Array(n).fill(e).join("")}
+/* 17/12/2026: câu "Bên nào nhiều hơn / ít hơn?" sắp độ khó theo vị trí trong lượt (i trên n câu):
+   câu ở đầu lượt hai nhóm chênh nhau nhiều (3–5, như 2 và 5), giữa lượt chênh 2, cuối lượt mới đến hai nhóm gần nhau (chênh 1, như 5 và 6).
+   Mỗi nhóm 1–6 hình, xếp hàng 3 (4 thì 2 hàng 2; điện thoại hẹp xếp hàng 2 cho hình to) cho bé dễ nhìn. */
+function cmpGap(i,n){const f=n>1?i/(n-1):0;return f<.4?3+rnd(3):f<.75?2:1}
+function grpOf(e,n){return `<span class="grp" style="--c:${n<=3?n:n===4?2:3};--c2:${Math.min(n,2)}">${Array(n).fill(`<i>${e}</i>`).join("")}</span>`}
+function qNhieu(i,n){const g=cmpGap(i,n),lo=1+rnd(6-g);let a=lo,b=lo+g;if(rnd(2))[a,b]=[b,a];const e=pick(EMO),more=rnd(2);
+  return {h:more?"Bên nào nhiều hơn?":"Bên nào ít hơn?",o:[a,b].map(v=>({h:grpOf(e,v),ok:more?v===Math.max(a,b):v===Math.min(a,b)})),o2:1,cmp:1}}
 function genSo(){
   const dn=days("so"),hi=dn<10?5:dn<30?10:20,types=dn<10?["dem","nhan","dem","nhieu","hinh","nhan"]:dn<30?["dem","nhan","nhieu","them","hinh","quyluat","sau"]:["dem","nhan","them","bot","sau","quyluat","nhieu","nhan"];
   const T=shuf(types).slice(0,QN);while(T.length<QN)T.push("dem");
-  return T.map(t=>{
+  return T.map((t,i)=>{
     if(t==="dem"){const n=1+rnd(Math.min(hi,10)),e=pick(EMO);return {h:`Có mấy ${EMN[e]}? Con đếm nhé.`,show:rowOf(e,n),sm:n>6,o:numOpts(n,1,Math.min(hi,10),3).map(v=>({h:`<span class="let" style="color:#0369A1">${v}</span>`,ok:v===n,num:v})),num:n}}
     if(t==="nhan"){const n=(hi>10?0:1)+rnd(hi+(hi>10?1:0));return {h:`Con chạm vào số ${n}.`,o:numOpts(n,0,hi,hi>5?4:3).map(v=>({h:`<span class="let" style="color:#0369A1">${v}</span>`,ok:v===n,num:v})),num:n}}
-    if(t==="nhieu"){let a=1+rnd(6),b=1+rnd(6);while(a===b)b=1+rnd(6);const e=pick(EMO),more=rnd(2);return {h:more?"Bên nào nhiều hơn?":"Bên nào ít hơn?",o:[a,b].map(v=>({h:`<span class="grp">${rowOf(e,v)}</span>`,ok:more?v===Math.max(a,b):v===Math.min(a,b)})),o2:1}}
+    if(t==="nhieu")return qNhieu(i,T.length);
     if(t==="them"){const a=1+rnd(4),b=1+rnd(Math.min(4,10-a)),e=pick(EMO);return {h:`Có ${a} ${EMN[e]}, thêm ${b} nữa. Có tất cả mấy ${EMN[e]}?`,show:rowOf(e,a)+" ➕ "+rowOf(e,b),sm:1,o:numOpts(a+b,1,10,3).map(v=>({h:`<span class="let" style="color:#0369A1">${v}</span>`,ok:v===a+b}))}}
     if(t==="bot"){const a=3+rnd(6),b=1+rnd(a-1),e=pick(EMO);return {h:`Có ${a} ${EMN[e]}, bớt đi ${b}. Còn lại mấy ${EMN[e]}?`,show:rowOf(e,a-b)+`<span style="opacity:.25">${rowOf(e,b)}</span>`,sm:1,o:numOpts(a-b,0,10,3).map(v=>({h:`<span class="let" style="color:#0369A1">${v}</span>`,ok:v===a-b}))}}
     if(t==="sau"){const n=rnd(Math.min(hi,10));return {h:`Đếm tiếp nhé: sau số ${n} là số mấy?`,show:(n>0?(n-1)+" ➡️ ":"")+n+" ➡️ ❓",sm:1,o:numOpts(n+1,0,hi,3).map(v=>({h:`<span class="let" style="color:#0369A1">${v}</span>`,ok:v===n+1}))}}
@@ -1040,7 +1061,7 @@ function startStation(s){
   if(s==="kp"){V.les=curLesson();V.view="intro";render();return}
   beginQuiz();
 }
-function genOn(){const a=shuf(genSo()).slice(0,4),b=shuf(genChu().slice(1)).slice(0,4),c=shuf(genEn()).slice(0,4);return shuf(a.concat(b,c)).slice(0,ON_N)}
+function genOn(){const a=shuf(genSo()).slice(0,4),b=shuf(genChu().slice(1)).slice(0,4),c=shuf(genEn()).slice(0,4);return shuf(a.concat(b,c)).slice(0,ON_N).map((q,i,L)=>q.cmp?qNhieu(i,L.length):q)}   /* câu so sánh tạo lại theo chỗ đứng trong bài ôn (đầu bài chênh nhiều, cuối bài mới gần nhau) */
 function beginQuiz(){const s=V.st;const qs=s==="on"?genOn():s==="so"?genSo():s==="chu"?genChu():s==="en"?genEn():genKp(V.les);   /* tc: cùng dạng câu chạm hình như Khám phá */
   V.q={st:s,qs,i:0,res:[],tried:false,lock:false,first:!(S.d[today()]||{})[s]};V.view="quiz";render()}
 function answer(j){

@@ -653,7 +653,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=261"></script>
+<script src="lop-chung.js?v=262"></script>
 <script>
 /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
 window.LOP3_GIANG = {};
@@ -1272,6 +1272,94 @@ const UNITS=[
   hk2w(33,[5,6,7],['Những cánh cò','Buổi trưa hè','Hoa phượng'],['h9'],'Đọc hiểu · Dấu câu'),
   hk2w(34,[1,2,3,4,5,6],['Cậu bé thông minh','Lính cứu hoả','Lớn lên bạn làm gì?','Ruộng bậc thang ở Sa Pa','Nhớ ơn','Du lịch biển Việt Nam'],['h10'],'Đọc hiểu · Vần khó · Dấu câu')]},
  {id:'on4',hk:2,review:true,title:'Ôn tập và đánh giá cuối năm học',tuan:35,from:['w19','w20','w21','w22','w23','w24','w25','w26','w28','w29','w30','w31','w32','w33','w34'],read:['h1','h2','h3','h4','h5','h6','h7','h8','h9','h10']}];
+/* --- 17/12/2026: bài giảng tuần của Tiếng Việt 1 gắn đúng âm, vần của từng tuần, kèm một bài đọc ngắn (ứng dụng tự soạn, chỉ dùng âm, vần bé đã học đến tuần đó) --- */
+/* ví dụ cho từng âm, vần, dấu thanh: [từ, hình]; từ hai tiếng thì tách tiếng có âm, vần đó */
+const TV1_VD={
+ 'v:a':['ba','3️⃣'],'o:b':['bà','👵'],'t:huyền':['cà','🍆'],'o:c':['cá','🐟'],'t:sắc':['bé','👶'],'v:e':['bè','🛶'],'v:ê':['bê','🐮'],
+ 'v:o':['bò','🐄'],'t:hỏi':['cỏ','🌿'],'v:ô':['cô','👩‍🏫'],'t:nặng':['cọ','🖌️'],'o:d':['dê','🐐'],'o:đ':['đá','🪨'],'v:ơ':['cờ','🚩'],'t:ngã':['đỗ','🫘'],
+ 'v:i':['bí','🎃'],'o:k':['kì đà','🦎'],'o:h':['hổ','🐯'],'o:l':['lá','🍃'],'v:u':['cú','🦉'],'v:ư':['chữ','🔤'],'o:ch':['chó','🐕'],'o:kh':['khỉ','🐒'],
+ 'o:m':['mẹ','👩'],'o:n':['nơ','🎀'],'o:g':['gà','🐔'],'o:gi':['giỏ','🧺'],'o:gh':['ghế','🪑'],'o:nh':['nho','🍇'],'o:ng':['ngô','🌽'],'o:ngh':['nghé','🐃'],
+ 'o:r':['rùa','🐢'],'o:s':['sư tử','🦁'],'o:t':['tô','🥣'],'o:tr':['tre','🎋'],'o:th':['thỏ','🐰'],'v:ia':['tía tô','🌿'],'v:ua':['cua','🦀'],'v:ưa':['dưa','🍉'],
+ 'o:ph':['phở','🍜'],'o:qu':['quà','🎁'],'o:v':['vở','📒'],'o:x':['xe','🚲'],'v:y':['y tá','👩‍⚕️'],
+ 'v:an':['đàn','🎸'],'v:ăn':['khăn','🧣'],'v:ân':['cân','⚖️'],'v:on':['nón','👒'],'v:ôn':['bốn','4️⃣'],'v:ơn':['lợn','🐷'],'v:en':['đèn','💡'],'v:ên':['nến','🕯️'],'v:in':['pin','🔋'],'v:un':['giun','🪱'],'v:am':['cam','🍊'],'v:ăm':['tằm','🐛'],'v:âm':['nấm','🍄'],
+ 'v:om':['xóm','🏘️'],'v:ôm':['tôm','🦐'],'v:ơm':['cơm','🍚'],'v:em':['kem','🍦'],'v:êm':['đêm','🌃'],'v:im':['chim','🐦'],'v:um':['chùm nho','🍇'],'v:ai':['tai','👂'],'v:ay':['tay','✋'],'v:ây':['mây','☁️'],'v:oi':['voi','🐘'],'v:ôi':['chổi','🧹'],'v:ơi':['bơi','🏊'],
+ 'v:ui':['núi','⛰️'],'v:ưi':['gửi thư','✉️'],'v:ao':['sao','⭐'],'v:eo':['mèo','🐈'],'v:au':['rau','🥬'],'v:âu':['cầu','🌉'],'v:êu':['lều','⛺'],'v:iu':['rìu','🪓'],'v:ưu':['cừu','🐑'],
+ 'v:ac':['nhạc','🎵'],'v:ăc':['mặc áo','👕'],'v:âc':['bậc thang','🪜'],'v:oc':['sóc','🐿️'],'v:ôc':['ốc','🐌'],'v:uc':['cúc','🌼'],'v:ưc':['mực','🦑'],'v:at':['hát','🎤'],'v:ăt':['mắt','👁️'],'v:ât':['mật ong','🍯'],'v:ot':['gót chân','🦶'],'v:ôt':['cà rốt','🥕'],'v:ơt':['ớt','🌶️'],
+ 'v:et':['vẹt','🦜'],'v:êt':['Tết','🧧'],'v:it':['vịt','🦆'],'v:ut':['bút','✏️'],'v:ưt':['mứt','🍬'],'v:ap':['xe đạp','🚲'],'v:ăp':['cặp sách','🎒'],'v:âp':['tập thể dục','🤸'],'v:op':['cọp','🐯'],'v:ôp':['hộp','📦'],'v:ơp':['lớp học','🏫'],
+ 'v:ep':['dép','🩴'],'v:êp':['bếp','🍳'],'v:ip':['nhịp trống','🥁'],'v:up':['búp bê','🪆'],'v:anh':['chanh','🍋'],'v:ênh':['bập bênh',''],'v:inh':['kính','👓'],'v:ach':['sách','📖'],'v:êch':['ếch','🐸'],'v:ich':['lịch','📅'],'v:ang':['thang','🪜'],'v:ăng':['trăng','🌙'],'v:âng':['tầng','🏢'],
+ 'v:ong':['ong','🐝'],'v:ông':['ông','👴'],'v:ung':['thùng','🪣'],'v:ưng':['trứng','🥚'],'v:iêc':['xiếc','🎪'],'v:iên':['biển','🌊'],'v:iêp':['thiếp mời','💌'],'v:iêng':['miệng','👄'],'v:iêm':['kiếm','🗡️'],'v:yên':['yên ngựa','🐴'],'v:iêt':['viết','✍️'],'v:iêu':['diều','🪁'],'v:yêu':['yêu','❤️'],
+ 'v:uôi':['chuối','🍌'],'v:uôm':['buồm','⛵'],'v:uôc':['thuốc','💊'],'v:uôt':['chuột','🐭'],'v:uôn':['cuộn len','🧶'],'v:uông':['chuông','🔔'],'v:ươi':['mười','🔟'],'v:ươu':['hươu','🦌'],
+ 'v:ươc':['thước','📏'],'v:ươt':['lướt ván','🏄'],'v:ươm':['bướm','🦋'],'v:ươp':['quả mướp','🥒'],'v:ươn':['vườn','🏡'],'v:ương':['giường','🛏️'],'v:oa':['hoa','🌸'],'v:oe':['khoẻ','💪'],
+ 'v:oan':['bài toán','🧮'],'v:oăn':['tóc xoăn','🧑‍🦱'],'v:oat':['hoạt hình','📺'],'v:oăt':['rẽ ngoặt','↪️'],'v:oai':['khoai','🍠'],'v:uê':['hoa huệ','💐'],'v:uy':['tàu thuỷ','🚢'],'v:uân':['mùa xuân','🌱'],'v:uât':['võ thuật','🥋'],'v:uyên':['thuyền','🚣'],'v:uyêt':['tuyết','❄️']};
+/* bài đọc ngắn theo tuần: [tên bài, lời]; on1, on2 là hai tuần ôn tập học kì 1 */
+const TV1_DOC={
+ 1:['Bà và bé','Bà bế bé. Bé ê a: “Bà! Bà!” Bà ca: “À à, à à…”'],
+ 2:['Bờ đê','Bờ đê có cỏ. Bò, dê ở bờ đê. Bé có cờ đỏ. Bố bế bé.'],
+ 3:['Quà của bà','Hè, bé Lê đi chợ. Bà cho bé lê, cho bé khế. Bé cho chị Hà lê.'],
+ 4:['Nhà bà','Nhà bà ở ngõ nhỏ. Nhà bà có gà mẹ, gà nhỏ. Bé Na nhổ cỏ cho nghé. Bà nghỉ ở ghế gỗ.'],
+ 5:['Thỏ và rùa','Thỏ rủ rùa thi ra bờ hồ. Thỏ đi tí ti thì ngủ. Rùa cứ đi, đi. Rùa đã ra bờ hồ. Thỏ thua rùa.'],
+ 6:['Về quê','Nghỉ hè, bố chở bé về quê. Quê có bờ đê, có cả hồ cá. Bà cho bé quả na, quả khế. Bé vẽ quê nhà ở vở.'],
+ 7:['Bạn thân','Lan và Hân là bạn thân. Lan có khăn đỏ, Hân có nơ đỏ. Lan chỉ cho Hân vẽ con lợn. Hân cảm ơn Lan.'],
+ 8:['Trời mưa','Trời mưa to. Bé ngồi bên cửa sổ, nhìn mưa rơi. Mẹ thổi cơm. Tối, cả nhà ăn cơm. Cơm mẹ thổi thơm ngon.'],
+ 9:['Chú mèo nhỏ','Nhà bé có chú mèo nhỏ. Mèo hay leo cây cau. Bé gọi, mèo kêu “meo meo” rồi chạy lại. Bé vui lắm.'],
+ 10:['Bé học bài','Tối, bé ngồi học bài. Bé đọc to, đọc rõ. Mẹ ngồi gọt táo cho bé. Học bài rồi, bé ăn táo. Táo ngọt lắm!'],
+ 11:['Tết đến','Tết đến. Bà làm mứt dừa. Bé mặc áo mới, chúc Tết bà. Bà cho bé một bao lì xì đỏ. Bé cảm ơn bà.'],
+ 12:['Sáng sớm','Sáng sớm, nắng vàng. Bé quét sân, xếp dép ngăn nắp. Bên ao, chú ếch kêu “ộp ộp”. Bé thích lắm.'],
+ 13:['Đi biển','Hè, cả nhà đi biển. Biển xanh, sóng vỗ rì rào. Bé nhặt vỏ ốc trên cát. Bố thả diều cho bé. Bé yêu biển lắm.'],
+ 14:['Gà trống','Nhà bà nuôi chú gà trống. Sáng sớm, gà gáy “ò ó o”. Bé thức dậy, uống một cốc sữa. Bà dắt bé ra ruộng xem lúa.'],
+ 15:['Vườn hoa','Bé Hà ra vườn. Trong vườn, hoa nở đỏ tươi. Bé tưới nước cho hoa. Có chú bướm bay lượn quanh vườn. Bé khoe với mẹ: “Vườn nhà mình đẹp quá!”'],
+ 16:['Mùa xuân','Mùa xuân đến, cây cối xanh tươi. Bé và bạn Tuấn ngồi thuyền đi ngắm hoa. Bà kể chuyện cho hai bạn nghe. Hai bạn ngồi ngoan, nghe say sưa.'],
+ on1:['Giờ ra chơi','Giờ ra chơi, bé ra sân. Lan và Mai chơi ô ăn quan. Bé và Sơn chơi nhảy dây.'],
+ on2:['Bé ngoan','Sắp hết học kì một. Bé chăm chỉ ôn bài. Bé đọc to, viết đẹp. Cô khen bé ngoan. Về nhà, bé khoe với mẹ. Mẹ ôm bé, thơm lên má.'],
+ 19:['Em vào lớp Một','Năm nay, em vào lớp Một. Sáng nào em cũng dậy sớm, tự đánh răng, rửa mặt. Em đeo cặp sách đến trường. Ở lớp, em có thêm nhiều bạn mới. Em thích đi học lắm.'],
+ 20:['Quà sinh nhật','Hôm nay là sinh nhật Voi Con. Khỉ tặng Voi Con một nải chuối. Hươu tặng một bó hoa. Voi Con cảm ơn các bạn. Cả nhóm cùng nhau ca hát vui vẻ.'],
+ 21:['Em bé nhà em','Mẹ mới sinh em bé. Em bé nhỏ xíu, đỏ hỏn. Em nhẹ nhàng nắm bàn tay em bé. Em hứa sẽ làm anh ngoan, giúp mẹ trông em.'],
+ 22:['Ngôi nhà của em','Nhà em nhỏ xinh, có mái ngói đỏ. Trước nhà có cây na, sau nhà có giàn mướp. Tối tối, cả nhà quây quần bên mâm cơm. Em yêu ngôi nhà của em.'],
+ 23:['Đường đến trường','Mỗi sáng, bố chở em đến trường. Hai bên đường có hàng cây xanh mát. Chim hót líu lo trên cành. Đến cổng trường, em chào bố rồi vào lớp.'],
+ 24:['Tiếng trống','Ở góc sân trường có bác trống. Mỗi sáng, bác trống kêu “tùng, tùng, tùng” gọi chúng em vào lớp. Giờ ra chơi, tiếng trống lại vang lên. Chúng em ùa ra sân chơi.'],
+ 25:['Rửa tay','Trước khi ăn, em rửa tay bằng xà phòng. Em xoa đều hai bàn tay và các kẽ ngón tay. Sau đó, em rửa lại bằng nước sạch rồi lau khô. Tay sạch giúp em không bị ốm.'],
+ 26:['Đi chợ đông người','Em theo mẹ đi chợ. Chợ rất đông người. Mẹ dặn em luôn nắm chặt tay mẹ. Nếu bị lạc, em đứng yên một chỗ và nhờ cô chú bảo vệ giúp. Em nhớ số điện thoại của mẹ.'],
+ 28:['Rễ cây','Cây xanh có rễ nằm sâu dưới đất. Rễ hút nước để nuôi cây. Nhờ có rễ, cây đứng vững khi gió to. Rễ không ai nhìn thấy nhưng rất chăm chỉ.'],
+ 29:['Nói thật','Bi làm vỡ cái cốc. Bi sợ lắm. Nhưng Bi vẫn đến nói với mẹ: “Con xin lỗi mẹ.” Mẹ xoa đầu Bi: “Con nói thật, mẹ rất vui.”'],
+ 30:['Hải âu','Hải âu là loài chim sống ở biển. Hải âu bay rất giỏi, bơi cũng giỏi. Các chú thuỷ thủ đi biển hay thấy hải âu bay theo thuyền. Ai cũng yêu quý loài chim này.'],
+ 31:['Hội thi trong rừng','Trong rừng có hội thi tài năng. Chim sơn ca hát hay. Sóc nhảy từ cành này sang cành khác. Voi dùng vòi phun nước như mưa. Bạn nào cũng được khen.'],
+ 32:['Mặt trời đi ngủ','Tối, em hỏi mẹ: “Mẹ ơi, ông mặt trời đi ngủ ở đâu?” Mẹ cười: “Ông mặt trời sang bên kia trái đất. Sáng mai, ông lại về chào con.” Em mong trời mau sáng.'],
+ 33:['Mùa hè đến','Hè đến, hoa phượng nở đỏ rực sân trường. Ve kêu râm ran trên cành. Chúng em nhặt cánh phượng ép vào vở. Sắp được nghỉ hè rồi!'],
+ 34:['Ước mơ của em','Lớn lên, Nam muốn làm chú lính cứu hoả. Mai muốn làm cô giáo. Còn em, em muốn làm bác sĩ để chữa bệnh cho mọi người. Muốn vậy, bây giờ em phải chăm học.']};
+/* các tiếng trong một câu, viết thường */
+const tv1Tieng=s=>(s.toLowerCase().match(/[a-zà-ỹđ]+/g)||[]);
+/* tách một ví dụ: chọn tiếng có âm, vần, dấu cần học; trả về dòng “b + ươm + dấu sắc → bướm” */
+function tv1Ghep(sp,w){const [k,v]=sp.split(':');const ts=w.split(' ');const t=ts.find(x=>hasT(x,sp))||ts[0];const [o,r,tn]=syl(t);
+  const B=(on,s)=>on?`<b style="color:#C2255C">${s}</b>`:s;
+  const parts=[o?B(k==='o',o):'',B(k==='v',r),tn!=='ngang'?B(k==='t','dấu '+tn):''].filter(Boolean).join(' + ');
+  return `${parts} → <b>${esc(t)}</b>${t!==w?` (${esc(w)})`:''}${o?'':' · không có âm đầu'}`;}
+function tv1Doc(key){const d=TV1_DOC[key];if(!d)return '';
+  return `<p style="font-size:25px;line-height:1.75;font-weight:600">${esc(d[1])}</p>`;}
+/* các tiếng trong bài đọc có âm, vần mới của tuần */
+function tv1Tim(key,specs){const d=TV1_DOC[key];if(!d)return '';const ts=uniq(tv1Tieng(d[1]));
+  const rows=specs.map(sp=>{const m=ts.filter(t=>hasT(t,sp));return m.length?`<div>${SPNAME(sp)}: ${m.map(esc).join(', ')}</div>`:'';}).filter(Boolean);
+  return rows.length?`<div class="g-eg">🔎 Con tìm trong bài tiếng có âm, vần mới:${rows.join('')}</div>`:'';}
+/* bài giảng tuần học kì 1 (tuần 1–16) */
+function tv1LectureHK1(w,T){const ls=B1.filter(x=>w.b.includes(x[0])),out=[];
+  const hoc=ls.filter(x=>x[2]&&!/chính tả/.test(x[1])),specs=hoc.flatMap(x=>x[2]);
+  const am=w.tuan<=6;
+  const rule=am?'<p>Ghép <b>âm đầu</b> với <b>âm</b>, thêm <b>dấu thanh</b> (nếu có), ta được <b>tiếng</b>.</p>':'<p><b>Âm đầu</b> + <b>vần</b> + <b>dấu thanh</b> → <b>tiếng</b>. Có tiếng không có âm đầu, có tiếng không có dấu thanh.</p>';
+  const box=hoc.map(x=>`<div class="g-eg"><b>Bài ${x[0]} · ${esc(x[1])}</b>${x[2].map(sp=>{const e=TV1_VD[sp];return e?`<div style="margin:6px 0">${e[1]?`<span style="font-size:1.6em">${e[1]}</span> `:''}${SPNAME(sp)}: ${tv1Ghep(sp,e[0])}</div>`:'';}).join('')}</div>`).join('');
+  const ten=ls.filter(x=>x[2]).map(x=>esc(x[1])).join(' · '),on=ls.some(x=>!x[2]);
+  out.push([(am?'🔤 Bài học tuần ':'🔡 Vần tuần ')+w.tuan,`<p>Tuần này con học: <b>${ten}</b>${on?', rồi ôn tập và kể chuyện':''}.</p>${rule}${box}`]);
+  /* tuần luyện chính tả: quy tắc c/k, g/gh, ng/ngh; tuần học vần: các cặp vần dễ lẫn có trong tuần */
+  const vans=specs.filter(s=>s[0]==='v').map(s=>s.slice(2));
+  const sp=ls.some(x=>/chính tả/.test(x[1]))?['c/k','g/gh','ng/ngh']:Object.keys(T.spell).filter(k=>k.split('/').every(v=>vans.includes(v)));
+  if(sp.length)out.push([ls.some(x=>/chính tả/.test(x[1]))?'✏️ Chính tả':'👂 Đọc, viết cho đúng',sp.map(k=>{const x=T.spell[k];return x?`<div class="g-sp"><b>${esc(PAIR_LABEL(k))}</b>: ${x[0]}<div class="g-eg">${x[1]}</div></div>`:'';}).join('')]);
+  const seen={};T.skill.forEach(([re,h,html])=>{if(/Học âm|Học vần/.test(h))return;if(re.test(w.extra)&&!seen[h]){seen[h]=1;out.push([h,html]);}});
+  if(TV1_DOC[w.tuan])out.push(['📖 Bài đọc: '+TV1_DOC[w.tuan][0],tv1Doc(w.tuan)+tv1Tim(w.tuan,specs)+'<p>Con đọc to, chậm từng câu. Bấm 🔊 để nghe cô đọc.</p>']);
+  return out;}
+/* bài giảng hai tuần ôn tập học kì 1 (tuần 9, tuần 18) */
+function tv1LectureOn(u){const d=TV1_DOC[u.id];if(!d)return null;const ws=u.from.map(id=>allWeeks().find(w=>w.id===id)).filter(Boolean);
+  const last=ws[ws.length-1],eg=last&&B1.filter(x=>last.b.includes(x[0])&&x[2]).flatMap(x=>x[2]).find(sp=>TV1_VD[sp]);
+  const li=ws.map(w=>{const ls=B1.filter(x=>w.b.includes(x[0])&&x[2]&&!/chính tả/.test(x[1]));return ls.length?`<li>Tuần ${w.tuan}: ${ls.map(x=>esc(x[1])).join(' · ')}</li>`:'';}).join('');
+  return [['🔁 '+esc(u.title),`<p>Con ôn lại các âm, vần đã học:</p><ul>${li}</ul>${eg?`<div class="g-nho">Âm đầu + vần + dấu thanh → tiếng: ${tv1Ghep(eg,TV1_VD[eg][0])}</div>`:''}`],
+    ['📖 Bài đọc: '+d[0],tv1Doc(u.id)+'<p>Con đọc to, chậm từng câu. Bấm 🔊 để nghe cô đọc.</p>']];}
 if(window.LOP2_TV)LOP2_TV.skill.unshift(
  [/A a|B b|C c|E e|O o|Ô ô|D d|Ơ ơ|I i|H h|U u|Ch ch|M m|G g|Gh gh|Ng ng|R r|T t|Th th|Ph ph|V v|Y y/,'🔤 Học âm, chữ','<p>Con nhìn chữ, nghe cô đọc rồi <b>đọc to theo</b>. Tìm tiếng có âm mới học trong tên đồ vật, con vật quanh mình.</p><div class="g-eg">b → bà, bé, bò · c → cá, cò, cờ</div>'],
  [/dấu (huyền|sắc|hỏi|ngã|nặng)/,'✏️ Dấu thanh','<p>Tiếng Việt có 6 thanh: ngang (ma), huyền (mà), sắc (má), hỏi (mả), ngã (mã), nặng (mạ).</p>'],
@@ -1412,11 +1500,13 @@ function render(){
 if(window.BANK)BANK.onChange(()=>{if(view&&['home'].includes(view.name)&&!modal){const y=window.scrollY,op=dOpen();render();dOpen(op);window.scrollTo({top:y});}});
 /* ================= BÀI GIẢNG (soạn sẵn) ================= */
 const KID2=(window.PORTAL&&PORTAL.kid)||'hung';
+window.LC_GOI_CON=1;   /* 17/12/2026 (bố mẹ duyệt, mục 23): màn kết quả ghi "Con trả lời" */
 const KIDNAME=(window.BANK&&BANK.kid&&BANK.kid(KID2)&&BANK.kid(KID2).name)||'bạn nhỏ';
 const FAM=!window.BANK||!BANK.fam||BANK.fam(KID2);   // bé nhà mình có sao thưởng; các bạn học cùng chỉ có xu nuôi thú
 const HAS_TV=true;
 const SHOW_MUL=false;   // lớp 1 chưa học bảng nhân
-/* thưởng: bé nhà mình theo quy tắc sao; bạn học cùng: mỗi bài làm tốt (từ 10 câu, đúng từ 90%) ghi một dòng để được +2 xu nuôi thú, tối đa 5 bài/ngày */
+/* thưởng: bé nhà mình theo quy tắc sao; bạn học cùng: mỗi bài làm tốt (từ 10 câu, đúng từ 90%) ghi một dòng để được +2 xu nuôi thú, tối đa 5 bài/ngày.
+   Từ 17/12/2026 (luật cúp CUP5_FROM): "bài làm tốt" không còn được xu, chỉ "lần đầu làm tốt" +2 xu; bài môn mỗi ngày +cúp +xu theo THIDUA.subRule (thidua.js) */
 const GOOD_N=10,GOOD_P=0.9;   // bài làm tốt: từ GOOD_N câu, đúng từ GOOD_P
 function award(src,c,n,lbl,opt){if(!window.BANK)return [];if(FAM)return BANK.awardRound(KID2,src,c,n,lbl,opt);opt=opt||{};const out=[],ic=src==='tv'?'📖':'🧮';
   if(n<GOOD_N||c/n<GOOD_P)return out;
@@ -1430,15 +1520,19 @@ function lectureFor(id){const G=window.LOP3_GIANG||{},T=window.LOP2_TV;const t=R
     if(!from.length)return null;
     return [['🔁 Bài này ôn lại',`<p>Bài <b>Luyện tập chung</b> giúp con ôn lại các bài vừa học:</p><ul>${from.map(l=>`<li>Bài ${l.b}. ${esc(l.title)}</li>`).join('')}</ul>`],
       ...from.map(l=>{const sec=G[l.id].find(x=>/Nhớ nhé/.test(x[0]))||G[l.id][G[l.id].length-1];return ['💡 '+esc(l.title),sec[1]];})];}
+  if(t.subj==='tv'&&t.review&&T){const u=UNITS.find(x=>x.id===id);return u?tv1LectureOn(u):null;}   /* 17/12/2026: tuần ôn tập học kì 1 có bài giảng và bài đọc */
   const wk=t.subj==='tv'?allWeeks().find(w=>w.id===id):null;
-  if(wk&&T){const t=wk;const out=[];
-    out.push(['📖 Bài đọc tuần '+t.tuan,`<p>Tuần này con học: <b>${t.titles.map(esc).join('</b> và <b>')}</b>.</p>${T.read}`]);
+  if(wk&&T&&UNITS.some(u=>u.hk===1&&u.weeks&&u.weeks.includes(wk)))return tv1LectureHK1(wk,T);   /* 17/12/2026: học kì 1 gắn đúng âm, vần của tuần */
+  if(wk&&T){const t=wk;const out=[];const D=TV1_DOC[t.tuan];
+    out.push(['📖 Bài đọc tuần '+t.tuan+(D?': '+D[0]:''),`<p>Tuần này con học: <b>${t.titles.map(esc).join('</b> và <b>')}</b>.</p>${D?tv1Doc(t.tuan):''}${T.read}`]);
     if(t.spell&&t.spell.length)out.push(['✏️ Chính tả',t.spell.map(k=>{const x=T.spell[k];return x?`<div class="g-sp"><b>${esc(PAIR_LABEL(k))}</b>: ${x[0]}<div class="g-eg">${x[1]}</div></div>`:'';}).join('')]);
     const seen={};T.skill.forEach(([re,h,html])=>{if(re.test(t.extra)&&!seen[h]){seen[h]=1;out.push([h,html]);}});
     if(t.hoa)out.push(['🖊️ Chữ hoa',T.hoa(esc(t.hoa))]);
     return out;}
   return null;}
 function starBoxHTML(list,note){if(!window.BANK)return '';
+  const R=window.THIDUA&&THIDUA.subRule?THIDUA.subRule(KID2):null,RL=R&&R.on&&view.name==='result'?`<div class="bb-l">🏆 ${R.day}</div>`:'';   /* 🏷️ 17/12/2026 (mục 8): dòng thưởng bài môn ở màn kết quả, cùng chữ với thẻ môn ở trang của bé (THIDUA.subRule, thidua.js) */
+  if(!FAM&&R&&R.on){const L=(list||[]).filter(e=>e.k==='first');return L.length?`<div class="bank-box"><div class="bb-big">🪙 Giỏi quá!</div><div class="bb-l">🌟 Lần đầu làm tốt bài này: <b>+2 xu</b></div>${RL}<div class="bb-s">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>`:RL?`<div class="bank-box off">${RL}</div>`:'';}   /* từ 17/12 "bài làm tốt" không còn được xu (chỉ còn lần đầu làm tốt), nên không ghi nữa */
   if(!FAM){if(list&&list.length){const nr=BANK.countToday(KID2,'round');const L=list.map(e=>e.k==='first'?'🌟 Lần đầu làm tốt bài này: <b>+2 xu</b>':nr<=2?'🪙 Bài làm tốt: <b>+2 xu</b>':'🪙 Bài làm tốt (hôm nay đã đủ 2 bài được xu, vẫn giỏi lắm!)');return `<div class="bank-box"><div class="bb-big">🪙 Giỏi quá!</div>${L.map(x=>`<div class="bb-l">${x}</div>`).join('')}<div class="bb-s">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>`;}return `<div class="bank-box off"><div class="bb-l">${BANK.countToday(KID2,'round')>=5?'Hôm nay con đã được đủ bài làm tốt. Luyện thêm vẫn giỏi lắm!':`Đúng từ ${Math.round(GOOD_P*100)}% (bài từ ${GOOD_N} câu) là được +2 xu nuôi thú nhé.`}</div></div>`;}
   if(list&&list.length){const tot=list.reduce((a,e)=>a+e.v,0);return `<div class="bank-box"><div class="bb-big">⭐ +${tot} sao thưởng</div>${list.map(e=>`<div class="bb-l">${esc(e.r)} <b>+${e.v}</b></div>`).join('')}<div class="bb-s">Con đang có ${BANK.total(KID2)} sao thưởng</div></div>`;}
   return note?`<div class="bank-box off"><div class="bb-l">${note}</div></div>`:'';}
@@ -1495,7 +1589,7 @@ function renderChapter(){const c=CHAPTERS.find(x=>x.no===view.c);$app.className=
 /* --- Tiếng Việt --- */
 function renderTV(){const pi=uiPer.tv??nextPer('tv')??curPerIdx();$app.className='app s-tv';const cur=schoolWeek();
   const body=UNITS.filter(u=>PERIODS[pi].tv.includes(u.id)).map(u=>{
-    if(u.review){const s=stat(u.id);return `<div class="grid3" style="margin-top:18px"><button class="tile review-tile" style="${cv('yellow')}" data-act="start" data-t="${u.id}"><div class="tile-top"><div class="ic">${icon('star')}</div><span class="kicker">Tuần ${u.tuan}</span></div><div class="tile-title">${esc(u.title)}</div><div class="tile-sub">Trộn các dạng bài của những tuần trước</div><div class="tstars">${starRow(s.best)}</div></button></div>`;}
+    if(u.review){const s=stat(u.id);return `<div class="grid3" style="margin-top:18px"><button class="tile review-tile" style="${cv('yellow')}" data-act="learn" data-t="${u.id}"><div class="tile-top"><div class="ic">${icon('star')}</div><span class="kicker">Tuần ${u.tuan}</span></div><div class="tile-title">${esc(u.title)}</div><div class="tile-sub">Trộn các dạng bài của những tuần trước</div><div class="tstars">${starRow(s.best)}</div></button></div>`;}
     const wk=u.weeks.map(w=>{const s=stat(w.id);return `<button class="tile" style="${cv(u.col)}" data-act="learn" data-t="${w.id}"><div class="tile-top"><span class="kicker">Tuần ${w.tuan}${cur===w.tuan?' · tuần này':''}</span><span class="tile-sub">Bài ${w.b.join(' – ')}</span></div><div class="tile-title">${esc(w.titles.join(' · '))}</div><div class="tile-sub">${esc(w.extra)}</div><div>${w.spell.length?`<span class="tag">${esc(w.spell.map(PAIR_LABEL).join(' · '))}</span>`:''}${w.hoa?`<span class="tag">Chữ hoa ${esc(w.hoa)}</span>`:''}</div><div class="tstars">${starRow(s.best)}</div></button>`;}).join('');
     const rs=stat('r'+u.id);
     const rd=`<button class="tile" style="${cv(u.col)};background:#fff" data-act="start" data-t="r${u.id}"><div class="tile-top"><div class="ic">${icon('book')}</div><span class="kicker">Đọc hiểu</span></div><div class="tile-title">${u.read.map(r=>esc(STORIES[r].title)).join(' · ')}</div><div class="tile-sub">Bài đọc viết mới theo chủ điểm</div><div class="tstars">${starRow(rs.best)}</div></button>`;
@@ -1503,6 +1597,20 @@ function renderTV(){const pi=uiPer.tv??nextPer('tv')??curPerIdx();$app.className
   $app.innerHTML=`<div class="pagehead"><button class="icon-btn" data-act="home" aria-label="Về trang chủ">${UI.back}</button><h1>Tiếng Việt 1</h1><button class="btn tbtn" data-act="tsetup" data-s="tv">${icon('test',30)}Kiểm tra</button></div>${nextBand('tv')}${perTabs('tv',pi)}${perHead('tv',pi)}${body}`;}
 
 /* ================= LÀM BÀI ================= */
+/* 17/12/2026: chọn câu cho một bài (Toán, Tiếng Việt lớp 1): bỏ câu trùng nội dung hoặc cùng mẫu (cùng lời hỏi và cùng lời đọc, vd hai câu “Quả bóng ở đâu so với cái hộp?”) dù mã câu khác nhau.
+   Cùng mẫu = cùng lời hỏi (vd hai câu “Tiếng nào có vần ươc?”); riêng câu nghe đọc (lời hỏi chung, lời đọc là một chữ khác) thì xét thêm lời đọc.
+   Không đủ câu khác mẫu thì mới dùng câu cùng mẫu (không đặt liền nhau), rồi mới cho lặp như cũ. Bài đọc hiểu giữ cách chọn cũ. */
+const qSig1=q=>{const pl=String(q.prompt||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().toLowerCase(),sp=String(q.speak||'').trim().toLowerCase();
+  return sp&&!sp.startsWith(pl.slice(0,12))?pl+'|'+sp:pl;};
+const buildRoundChung=buildRound;
+buildRound=function(id,n){const t=REG[id];if(!t||t.reading||!Array.isArray(t.gens)||!t.gens.length)return buildRoundChung(id,n);
+  const out=[],keys=new Set(),sigs=new Set(),spare=[];let bag=[],guard=0;
+  while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){console.error(e);continue;}if(!q||keys.has(q.key))continue;
+    const sg=qSig1(q);if(sigs.has(sg)){if(spare.length<n&&!spare.some(x=>x.key===q.key))spare.push(q);continue;}keys.add(q.key);sigs.add(sg);out.push(finalizeQ(q));}
+  for(const lien of [false,true])for(const q of spare){if(out.length>=n)break;if(keys.has(q.key)||(!lien&&out.length&&qSig1(out[out.length-1])===qSig1(q)))continue;keys.add(q.key);out.push(finalizeQ(q));}   /* bài chỉ có một mẫu (vd xem giờ) thì đành để liền nhau */
+  if(out.length&&out.length<n){const rep={};guard=0;   /* như lop-chung: mỗi câu lặp thêm tối đa 1 lần, không liền nhau */
+    while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){continue;}if(!q||rep[q.key]||out[out.length-1].key===q.key)continue;rep[q.key]=1;out.push(finalizeQ(q));}}
+  return out;};
 const curQ=()=>round.qs[round.i];
 const LINKC=['#FF6B6B','#4DABF7','#51CF66','#FCC419','#9775FA'];
 const LINKS=['#FFE3E3','#D0EBFF','#D3F9D8','#FFF3BF','#E5DBFF'];
@@ -1850,7 +1958,7 @@ document.addEventListener('click',e=>{
   if(bin&&!e.target.closest('[data-drag]')&&round&&view.name==='quiz'){const st=round.state;if(!st.answered&&st.isel!==null){placeItem(st.isel,+bin.dataset.bin);}return;}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const st=round&&round.state;
   switch(a){
-    case 'home':uiPer.toan=uiPer.tv=null;if(window.PORTAL&&PORTAL.parent){PORTAL.home();break;}go({name:'home'});break;
+    case 'home':uiPer.toan=uiPer.tv=null;if(window.PORTAL&&(PORTAL.parent||(e.isTrusted&&PORTAL.app&&/result$/.test(view.name)))){PORTAL.home();break;}go({name:'home'});break;   /* 17/12/2026 (mục 23): con bấm "Trang chủ" ở màn kết quả thì về trang chính */
     case 'toan':go({name:'toan'});break;
     case 'tv':go({name:'tv'});break;
     case 'per':uiPer[b.dataset.s]=+b.dataset.p;render();break;
@@ -1951,7 +2059,7 @@ document.addEventListener('keydown',e=>{
 document.getElementById('scenery').innerHTML=SCENERY;document.getElementById('clouds').innerHTML=CLOUDS;
 if(window.PORTAL&&PORTAL.app){document.body.classList.add(PORTAL.parent?'portal-parent':'portal-kid');}
 if(window.PORTAL&&PORTAL.parent){view={name:'parent'};}
-render();
+render();if(typeof lcGiao==="function")lcGiao();   /* 📌 17/12/2026 (mục 22): bài bố mẹ giao ôn */
 
 </script>
 </body>

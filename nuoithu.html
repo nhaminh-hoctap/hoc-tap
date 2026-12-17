@@ -716,7 +716,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div id="ntArInfo" class="nt-pinfo"></div>
     <div class="nt-rec" id="ntArRec"></div>
     <div class="nt-foes" id="ntFoes"></div>
-    <p class="mu" style="margin:12px 4px 0">Học xong bài tiếng Anh hôm nay thì mỗi ngày được đấu 3 trận (tính riêng, không trừ lượt trò chơi). Thoát giữa trận thì không tính. Đến lượt mình, con chọn <b>⚔️ Tấn công</b>, <b>🛡️ Thủ thế</b> (đỡ một nửa đòn tiếp theo) hoặc <b>✨ Tuyệt chiêu</b> khi thanh nộ đầy 3 vạch. Tung tuyệt chiêu phải trả lời đúng một câu hỏi tiếng Anh thì mới mạnh hết sức!</p>
+    <p class="mu" style="margin:12px 4px 0">Học xong bài tiếng Anh hôm nay thì mỗi ngày được đấu 3 trận (tính riêng, không trừ lượt trò chơi). Thoát giữa trận thì không tính. Đến lượt mình, con chọn <b>⚔️ Tấn công</b>, <b>🛡️ Thủ thế</b> (đỡ một nửa đòn tiếp theo) hoặc <b>✨ Tuyệt chiêu</b> khi thanh nộ đầy 3 vạch. Tung tuyệt chiêu phải trả lời đúng một câu hỏi tiếng Anh thì mới mạnh hết sức! Một tuyệt chiêu hạ tối đa 40% máu của đối thủ.</p>
   </section>
   <!-- trận đấu -->
   <section id="ntBattle" class="hide">
@@ -887,7 +887,7 @@ function badgeCount(){var b=BADGES||(lsGet('vocab_badges_v1',{})[KID])||{};retur
 function rank(){var t=B&&B.title&&B.title(KID);return Math.max(1,+(t&&t.rank)||1)}
 /* xu = năng lượng học tích được (trang thật: THIDUA.xu) trừ phần đã có trước khi đổi sang xu, trừ phần đã tiêu */
 function earned(){return T&&T.xu?T.xu(KID):0}
-function xuNow(){if(S.xu0==null)return 0;return Math.max(0,earned()-S.xu0-S.xuSpent+(+S.xuWin||0))}  // + xu thắng ở Đấu trường thú
+function xuNow(){if(S.xu0==null)return 0;var v=T&&T.xuBal?T.xuBal(KID,S):null;return v!=null?v:Math.max(0,earned()-S.xu0-S.xuSpent+(+S.xuWin||0))}  // + xu thắng ở Đấu trường thú; 17/12/2026 (mục 9): cùng công thức THIDUA.xuBal với các màn khác
 function migrate(){if(S.xu0==null){S.xu0=0;S.base=0;save()}
   /* bố mẹ chốt 21/11/2026 tối: Anh Phong, Thanh Nghị bắt đầu lại từ 0 xu và bỏ thức ăn còn thừa (một lần, chỉ khi đã tải đủ dữ liệu xu) */
   if((KID==='anhphong'||KID==='thanhnghi')&&!S.rs1121&&B&&B.db&&T&&T.data&&T.data()){S.xu0=earned();S.xuSpent=0;S.xuWin=0;S.inv={n:0,s:0};S.rs1121=1;save()}}  // bố mẹ chốt 20/11/2026: năng lượng các con đã có chuyển hết thành xu; thú lớn lại từ trứng nhờ được cho ăn
@@ -1378,6 +1378,7 @@ var FIGHT={lvStep:30,lvMax:100,lvAw:61,   // Lv 1–61: mỗi 30 điểm lớn (
  rageMax:3,K:1.6,maxRound:12,perDay:3,   // bố mẹ chốt 16/12/2026: 3 trận/ngày (trước 5) sau khi xong Nhiệm vụ, tính riêng, không chung với trò chơi
  
   win:{sib:2,sibUp:3,q1:2,q2:2,q3:2},   // 13/12/2026 bố mẹ chọn: thắng quái +2 (game tự chọn đối thủ, đa số trận gặp quái)
+  ultCap:.4,   // 17/12/2026 (bố mẹ duyệt, mục 24): một tuyệt chiêu hạ tối đa 40% máu tối đa của đối thủ, trận không kết thúc đột ngột (chỉ là sát thương, không đổi xu)
   far:10,sibLow:1,brave:1,sameMax:2};   // 02/12/2026 (bố mẹ giao chọn mức): thắng bạn kém mình từ 10 Lv chỉ +1; thua bạn hơn mình từ 10 Lv vẫn +1 (dũng cảm); mỗi ngày chỉ 2 trận thắng có xu trước cùng một bạn   // bố mẹ chốt 21/11 tối: thắng thú của bạn có cấp cao hơn mình +3 xu   // bố mẹ chốt lại 21/11/2026: thắng thú của bạn +2 xu, thắng quái +1 xu; tổng cả hai loại tối đa 5 trận/ngày; thua không mất gì
 var KIND={   // 13/12/2026 bố mẹ duyệt: Rồng công 1,15→1,11, Phượng hoàng công 1→1,03 (máy tự đấu: 4 loài thắng 46–55%)
   dino:{h:1.14,a:.95,d:1.15,s:.85,c:5,u:'Địa chấn',ud:'Đòn ×1,7 và tự thủ thế',ue:'💥',m:1.7},
@@ -1553,16 +1554,64 @@ function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]=
 
 /* ---------- câu hỏi tiếng Anh khi tung tuyệt chiêu (lấy trong các từ con đã học) ---------- */
 var WORDS=null;
-function loadWords(){if(WORDS)return Promise.resolve(WORDS);var NLK=!!(window.BANK&&BANK.nl&&BANK.nl(KID));/* 🧑 người lớn: câu hỏi tuyệt chiêu lấy từ danh sách người lớn */return fetch(NLK?'words-nl.json':'words.json').then(function(r){return r.json()}).then(function(d){var k=NLK?d:(d.filter(function(x){return x.id===KID})[0]||d[0]);WORDS=k.words.map(function(w){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim()]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
+/* 17/12/2026 (bố mẹ duyệt, mục 24): mỗi từ giữ số thứ tự n trong danh sách của bé ([Anh, Việt, n], khớp vocab_daily_v1 / vocab_srs_v1 của Từ vựng);
+   bạn học cùng dùng danh sách ghi ở BANK.KIDS[].words như tuvung.html (Zin: danh sách lớp 6 của Thanh Nghị) */
+function wSrc(){var b=window.BANK&&BANK.KIDS?BANK.KIDS.filter(function(k){return k.id===KID})[0]:null;return{id:(b&&b.words)||KID,easy:!!(b&&b.easyFirst)}}
+function loadWords(){if(WORDS)return Promise.resolve(WORDS);var NLK=!!(window.BANK&&BANK.nl&&BANK.nl(KID));/* 🧑 người lớn: câu hỏi tuyệt chiêu lấy từ danh sách người lớn */return fetch(NLK?'words-nl.json':'words.json').then(function(r){return r.json()}).then(function(d){var src=wSrc().id,k=NLK?d:(d.filter(function(x){return x.id===src})[0]||d[0]);WORDS=k.words.map(function(w,i){return[String(w[0]).split(/[\/(]/)[0].trim(),String(w[1]).replace(/\s*\(.*?\)\s*/g,' ').split(/\s+-\s+/)[0].trim(),i+1]}).filter(function(w){return w[0]&&w[1]});return WORDS}).catch(function(){WORDS=[];return WORDS})}
 function learnedN(){var n=+(lsGet('vocab_progress_v1',{})[KID])||0;return Math.max(20,n)}
 function speak(w){if(window.GIONG){GIONG.say(w,{lang:'en',rate:.85});return}/* giọng đọc chung (giongdoc.js): đúng giọng tiếng Anh */try{var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 /* hai nghĩa coi là trùng nếu giống nhau khi bỏ chữ hoa, hoặc có chung một nghĩa con (tách theo dấu phẩy, chấm phẩy) */
 function wClash(a,b){a=String(a).toLowerCase().trim();b=String(b).toLowerCase().trim();if(a===b)return true;var pb=b.split(/\s*[,;]\s*/);return a.split(/\s*[,;]\s*/).some(function(p){return p&&pb.indexOf(p)>=0})}
 function wHas(opts,x){return opts.some(function(o){return wClash(o,x)})}
+/* 17/12/2026 (bố mẹ duyệt, mục 24): câu tuyệt chiêu lấy trong từ con vừa học gần đây ở Từ vựng; nhiễu cùng chủ đề, cùng loại với đáp án.
+   Từ học gần đây: vocab_daily_v1.<bé>.days[ngày].new (số thứ tự từ, Từ vựng ghi sẵn trên máy; không đọc thêm Firestore), mới nhất trước, tối đa 30 từ.
+   Bạn học từ dễ trước (easyFirst, Hưng): số thứ tự theo thứ tự riêng của Từ vựng, ở đây không dựng lại được, nên dùng cách cũ. Chưa có từ nào thì cũng dùng cách cũ. */
+function recentW(W){if(wSrc().easy)return[];
+  var by={},out=[],seen={},days=((lsGet('vocab_daily_v1',{})[KID]||{}).days)||{};W.forEach(function(w){by[w[2]]=w});
+  Object.keys(days).sort().reverse().forEach(function(t){var a=days[t]&&days[t].new;if(!Array.isArray(a))return;
+    a.slice().reverse().forEach(function(n){if(out.length<30&&by[n]&&!seen[n]){seen[n]=1;out.push(by[n])}})});
+  return out}
+/* loại từ thô theo nghĩa tiếng Việt (và động từ tiếng Anh) để nhiễu cùng loại: con vật, quả/rau củ, màu, số, hình, môn học, ngày tháng, đồ vật, hoạt động; '' = chưa rõ.
+   Ranh giới chữ viết bằng (?=$|[\s,;\/]) vì \b của JS không hiểu chữ có dấu */
+var WK_E='(?=$|[\\s,;\\/])',WK_STRONG={vat:1,qua:1,mau:1,so:1,hinh:1,mon:1,ngay:1},
+  WK_CON=new RegExp('^con (mắt|dao|số|trai|gái|đường|tem|rối|người|sóng|ma)'+WK_E),
+  WK_QX=new RegExp('^(quả (bóng|bom|địa cầu|phạt)|trái đất)'+WK_E),
+  WK_CA=new RegExp('^cá (nhân|tính|cược)'+WK_E),
+  WK_TV=new RegExp('^(hươu|ngựa vằn|gấu trúc|chó sói|khủng long|khỉ đột|đà điểu|hải cẩu|sao biển|báo săn|bọ rùa|ốc sên|đại bàng)'+WK_E),   /* con vật không có chữ "con" */
+  WK_EN=/^(do|go|eat|drink|take|get|have|make|play|brush|wash|wake|read|write|watch|listen|ride|drive|clean|cook|fly|swim|sing|dance|draw|paint|help|sit|stand|run|walk|jump|climb|open|close|put|turn|pick|look|feed|catch|throw|kick|push|pull|wave|hop|skip|sleep|study|learn|speak|talk|tell|say|buy|call|wait|find|visit|tidy|sweep|fold|give|bring|send|keep|leave|come|meet|use|fix|build|cut|grow|hug|cry|laugh|knock|count|spell|practise|practice)\s/i,
+  WK_VI=new RegExp('^(làm|đi|ăn|uống|chơi|học|đọc|viết|nghe|lắng nghe|nói|vẽ|leo|nhảy|chạy|bơi|ngủ|thức dậy|rửa|giặt|chải|đánh răng|giúp|dọn|quét|lau|xem|mỉm cười|vẫy|lái|cưỡi|đẩy|kéo|bắt|ném|sút|mặc|cởi|tắm|nấu|hát|múa|đạp|ngồi|đứng|mở|đóng|cầm|nhặt|lấy|đưa|mua|bán|gọi|chờ|đợi|tìm|trồng|tưới|ôm|khóc|hét|gõ|đếm|đánh vần|luyện|thăm|gặp|bay|xếp|cắt|xây|sửa)'+WK_E);
+function wKind(en,vi){vi=String(vi||'').toLowerCase().trim();en=String(en||'').trim();
+  if((/^con /.test(vi)&&!WK_CON.test(vi))||(/^(chim|cá) /.test(vi)&&!WK_CA.test(vi))||WK_TV.test(vi))return 'vat';
+  if(/^(quả|trái|củ|rau|bắp) /.test(vi)&&!WK_QX.test(vi))return 'qua';
+  if(/^màu /.test(vi))return 'mau';
+  if(/^(số |một trăm|một nghìn)/.test(vi))return 'so';
+  if(/^hình /.test(vi))return 'hinh';
+  if(/^môn /.test(vi))return 'mon';
+  if(/^(thứ (hai|ba|tư|năm|sáu|bảy)$|chủ nhật|tháng )/.test(vi))return 'ngay';
+  if(/^(cái|chiếc|tấm|bức|cuốn|quyển|đôi|hòn|cành|hạt|ngôi|căn|tờ|lọ|chai|hộp|thùng|khu|cục) /.test(vi)&&!/^cái (này|kia|gì|nào)/.test(vi))return 'do';
+  if((/\s/.test(en)&&WK_EN.test(en))||WK_VI.test(vi))return 'hd';
+  return ''}
+/* nghĩa quá gần thì không làm nhiễu: trùng (wClash, tách thêm theo "/"), hoặc nghĩa này nằm trọn trong nghĩa kia ("Bài tập về nhà" / "Làm bài tập về nhà") */
+function wNear(a,b){if(wClash(a,b))return true;var pa=String(a).toLowerCase().split(/\s*[,;\/]\s*/),pb=String(b).toLowerCase().split(/\s*[,;\/]\s*/);
+  return pa.some(function(x){x=x.trim();return x&&pb.some(function(y){y=y.trim();return y&&((' '+y+' ').indexOf(' '+x+' ')>=0||(' '+x+' ').indexOf(' '+y+' ')>=0)})})}
+/* nhiễu: từ đứng gần đáp án trong danh sách (danh sách xếp theo chủ đề) và cùng loại; loại rõ (con vật, màu, quả…) thì tìm xa hơn cho đủ;
+   cuối cùng mới lấy từ gần bên chưa rõ loại, không bao giờ lấy từ khác loại rõ (đáp án hoạt động thì không có con vật) */
+function wDistract(W,q){var p=W.indexOf(q),ka=wKind(q[0],q[1]),en=q[0].toLowerCase(),opts=[q[1]];
+  function ok(w){return w&&w!==q&&w[0].toLowerCase()!==en&&!opts.some(function(o){return wNear(o,w[1])})}
+  function near(maxD,test){var c=[];for(var d=1;d<=maxD&&c.length<6;d++)[p-d,p+d].forEach(function(i){var w=W[i];if(c.length<6&&ok(w)&&test(wKind(w[0],w[1])))c.push(w)});return c}
+  function take(c){c.sort(function(){return Math.random()-.5});c.forEach(function(w){if(opts.length<4&&ok(w))opts.push(w[1])})}
+  if(p<0)return opts;
+  take(near(12,function(k){return k===ka}));
+  if(opts.length<4&&WK_STRONG[ka])take(near(W.length,function(k){return k===ka}));
+  if(opts.length<4)take(near(8,function(k){return !WK_STRONG[k]||k===ka}));
+  if(opts.length<4&&!ka)take(near(6,function(){return true}));   // đáp án chưa rõ loại (Hươu cao cổ giữa các con vật): lấy từ ngay cạnh, cùng chủ đề
+  return opts}
 function askWord(cb){loadWords().then(function(W){if(!W.length){cb(true);return}
-  var pool=W.slice(0,Math.min(W.length,learnedN())),q=pool[Math.floor(Math.random()*pool.length)],opts=[q[1]],tries=0;
-  while(opts.length<4&&tries<200){tries++;var x=pool[Math.floor(Math.random()*pool.length)][1];if(!wHas(opts,x))opts.push(x)}
-  if(opts.length<4)W.forEach(function(w){if(opts.length<4&&!wHas(opts,w[1]))opts.push(w[1])});
+  var R=recentW(W),pool=W.slice(0,Math.min(W.length,learnedN())),L=R.length>1?R.filter(function(w){return w!==askWord.last}):R,
+    q=L.length?L[Math.floor(Math.random()*L.length)]:pool[Math.floor(Math.random()*pool.length)],opts=wDistract(W,q),tries=0;askWord.last=q;
+  /* cách cũ (bù khi chưa đủ 4 lựa chọn): từ bất kỳ trong các từ đã học, không trùng nghĩa, không cùng chữ tiếng Anh với đáp án */
+  while(opts.length<4&&tries<200){tries++;var y=pool[Math.floor(Math.random()*pool.length)];if(y[0].toLowerCase()!==q[0].toLowerCase()&&!wHas(opts,y[1]))opts.push(y[1])}
+  if(opts.length<4)W.forEach(function(w){if(opts.length<4&&w[0].toLowerCase()!==q[0].toLowerCase()&&!wHas(opts,w[1]))opts.push(w[1])});
   opts.sort(function(){return Math.random()-.5});
   var w=document.createElement('div');w.className='nt-dlg';
   w.innerHTML='<div class="nt-q">✨ Nạp sức mạnh tuyệt chiêu!<div class="w">'+esc(q[0])+'</div><button class="nt-btn say" id="ntQSay">🔊 Nghe</button><div class="mu" style="font-size:17px;margin-top:6px">Từ này nghĩa là gì?</div><div class="opts">'+opts.map(function(o,i){return '<button class="nt-btn" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div></div>';
@@ -1596,10 +1645,10 @@ function renderArena(){var p=pet(),md=missionDone(),l=fightsLeft(),r=fightRec(),
 var MM={n:3,gap:.35,sim:80};   // bốc ngẫu nhiên trong 3 bạn gần lực chiến nhất; bạn nào chênh hơn bạn gần nhất quá ~40% lực chiến thì bỏ
 function simFight(A,B){var F=FIGHT,LU=LUCK,R=Math.random,mk=function(x){return{sp:x.sp,st:x.st,H:x.st.h,r:x.st.r0||0,g:false}},X={me:mk(A),fo:mk(B)};
   X.me.dgE=dgIn(X.me,X.fo);X.fo.dgE=dgIn(X.fo,X.me);var od=X.me.st.s>X.fo.st.s||(X.me.st.s===X.fo.st.s&&R()<.5)?['me','fo']:['fo','me'];
-  function hit(c,mul,crit,nd){var a=X[c],d=X[c==='me'?'fo':'me'];if(!nd&&R()*100<d.dgE)return;var cr=crit!=null?crit:R()*100<a.st.c,v=a.st.a*a.st.a/(a.st.a+d.st.d)*F.K*mul*(a.st.dm||1)*(d.st.tk||1)*(1-LU.vr+R()*2*LU.vr)*(cr?(a.st.cm||1.5):1)*(d.g?.5:1)*(a.ral?1+LU.rally:1);if(R()<LU.lk)v*=LU.lkm;v=Math.max(1,Math.round(v));
+  function hit(c,mul,crit,nd,cap){var a=X[c],d=X[c==='me'?'fo':'me'];if(!nd&&R()*100<d.dgE)return;var cr=crit!=null?crit:R()*100<a.st.c,v=a.st.a*a.st.a/(a.st.a+d.st.d)*F.K*mul*(a.st.dm||1)*(d.st.tk||1)*(1-LU.vr+R()*2*LU.vr)*(cr?(a.st.cm||1.5):1)*(d.g?.5:1)*(a.ral?1+LU.rally:1);if(R()<LU.lk)v*=LU.lkm;v=Math.max(1,Math.round(v));if(cap)v=Math.min(v,Math.max(1,Math.floor(d.st.h*cap)));
     d.H=Math.max(0,d.H-v);if(!d.ral&&d.H>0&&d.H/d.st.h<LU.rallyAt)d.ral=1;if(a.st.ls&&a.H<a.st.h)a.H=Math.min(a.st.h,a.H+Math.round(v*a.st.ls/100))}
   for(var t=0;t<F.maxRound;t++)for(var s=0;s<2;s++){var c=od[s],x=X[c],o=X[c==='me'?'fo':'me'];x.g=false;if(x.st.rg&&x.H<x.st.h)x.H=Math.min(x.st.h,x.H+Math.round(x.st.h*x.st.rg/100));
-    if(x.r>=F.rageMax){var k=KIND[x.sp]||KIND.quai,ok=R()<.85,km=k.m*(x.st.um||1);x.r=0;hit(c,ok?km:1+(km-1)*.5,x.sp==='unicorn'&&ok?true:null,true);if(ok&&x.sp==='phoenix')x.H=Math.min(x.st.h,x.H+Math.round(x.st.h*.12));if(ok&&x.sp==='dino')x.g=true}
+    if(x.r>=F.rageMax){var k=KIND[x.sp]||KIND.quai,ok=R()<.85,km=k.m*(x.st.um||1);x.r=0;hit(c,ok?km:1+(km-1)*.5,x.sp==='unicorn'&&ok?true:null,true,F.ultCap);if(ok&&x.sp==='phoenix')x.H=Math.min(x.st.h,x.H+Math.round(x.st.h*.12));if(ok&&x.sp==='dino')x.g=true}
     else if((x.H/x.st.h<.35&&o.r>=F.rageMax&&R()<.6)||R()<.12){x.g=true;x.r=Math.min(F.rageMax,x.r+1)}else{hit(c,1,null);x.r=Math.min(F.rageMax,x.r+1)}
     ['me','fo'].forEach(function(q){var y=X[q];if(y.H<=0&&y.st.rv&&!y.rvd){y.rvd=1;y.H=Math.max(1,Math.round(y.st.h*.3))}});if(X.me.H<=0)return 0;if(X.fo.H<=0)return 1}
   return X.me.H/X.me.st.h>=X.fo.H/X.fo.st.h?1:0}
@@ -1660,11 +1709,11 @@ function aiMove(){if(!alive())return;var x=BT.fo,me=BT.me;
   else doAtk('fo',1,null)}
 function dmgOf(A,D,mul,crit){var cr=crit!=null?crit:RND()*100<A.st.c,a=A.st.a;
   var v=a*a/(a+D.st.d)*FIGHT.K*mul*(A.st.dm||1)*(D.st.tk||1)*(1-LUCK.vr+RND()*2*LUCK.vr)*(cr?(A.st.cm||1.5):1)*(D.g?.5:1)*(A.ral?1+LUCK.rally:1);var lk=RND()<LUCK.lk;if(lk)v*=LUCK.lkm;return{v:Math.max(1,Math.round(v)),cr:cr,lk:lk}}
-function strike(c,mul,crit,after,nd){var A=BT[c],D=BT[c==='me'?'fo':'me'],fa=$('bFt'+c),fd=$('bFt'+D.cls);
+function strike(c,mul,crit,after,nd,cap){var A=BT[c],D=BT[c==='me'?'fo':'me'],fa=$('bFt'+c),fd=$('bFt'+D.cls);
   fa.classList.add('lunge');snd('shoot');
   setTimeout(function(){fa.classList.remove('lunge');if(!alive())return;
     if(!nd&&RND()*100<(D.dgE!=null?D.dgE:(D.st.dg||FIGHT.dodge))){pop(D.cls,'Né!','miss');snd('pat');log('💨 <b>'+esc(D.name)+'</b> né được đòn!');after&&after(0);return}
-    var r=dmgOf(A,D,mul,crit);D.H=Math.max(0,D.H-r.v);fd.classList.remove('hurt');void fd.offsetWidth;fd.classList.add('hurt');
+    var r=dmgOf(A,D,mul,crit);if(cap)r.v=Math.min(r.v,Math.max(1,Math.floor(D.st.h*cap)));D.H=Math.max(0,D.H-r.v);fd.classList.remove('hurt');void fd.offsetWidth;fd.classList.add('hurt');
     pop(D.cls,(r.cr?'💥 ':r.lk?'🍀 ':'')+'-'+r.v,r.cr||r.lk?'cr':'');snd(r.cr?'crack':'pop');if(r.cr)banner('💥 BẠO KÍCH!');else if(r.lk)banner('🍀 Đòn may mắn!');
     if(!D.ral&&D.H>0&&D.H/D.st.h<LUCK.rallyAt){D.ral=1;setTimeout(function(){if(!alive())return;banner('🔥 '+esc(D.name)+' hăng máu!');pop(D.cls,'🔥 +'+Math.round(LUCK.rally*100)+'% sức đánh','heal')},700)}
     var was=D.g;if(A.st.ls){var hv=Math.round(r.v*A.st.ls/100);if(hv>0&&A.H<A.st.h){A.H=Math.min(A.st.h,A.H+hv);setTimeout(function(){pop(A.cls,'+'+hv,'heal')},250)}}bars();after&&after(r.v,r.cr,was)},300)}
@@ -1683,7 +1732,7 @@ function doUlt(c,ok){BT.busy=true;var A=BT[c],k=KIND[A.sp],km=k.m*((A.st&&A.st.u
   setTimeout(function(){if(!alive())return;strike(c,m,A.sp==='unicorn'&&ok?true:null,function(v,cr){var t='✨ <b>'+esc(A.name)+'</b> tung <b>'+k.u+'</b>'+(ok?'':' (chưa đủ sức)')+': −'+v+' máu.';
     if(A.sp==='phoenix'&&ok){var hv=Math.round(A.st.h*.12);A.H=Math.min(A.st.h,A.H+hv);pop(c,'+'+hv,'heal');t+=' Hồi '+hv+' máu!'}
     if(A.sp==='dino'&&ok){A.g=true;t+=' Tự thủ thế!'}
-    bars();log(t);endTurn()},true)},500)}
+    bars();log(t);endTurn()},true,FIGHT.ultCap)},500)}
 function sibGain(win,me,fo,wid){var d=fo.st.lv-me.st.lv;var dd=S.play[today()]||{},n=(dd.vsx||{})[wid]||0;if(n>=FIGHT.sameMax)return 0;if(!win)return d>=FIGHT.far?FIGHT.brave:0;return d>0?FIGHT.win.sibUp:d<=-FIGHT.far?FIGHT.sibLow:FIGHT.win.sib}
 function sibTag(me,o,wid){var d=o.st.lv-me.lv,n=((S.play[today()]||{}).vsx||{})[wid]||0;
   if(n>=FIGHT.sameMax)return '<small class="ftag">Hôm nay đã nhận xu 2 trận với bạn này · đấu tiếp không có xu</small>';

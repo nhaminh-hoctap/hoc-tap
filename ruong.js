@@ -182,6 +182,7 @@
   function poke(ms){clearTimeout(PT);PT=setTimeout(run,ms==null?1500:ms)}
   function run(){var kid=GET&&GET();if(!kid)return;if(document.hidden){poke(3000);return}if(busy()){poke(1500);return}
     var L=unseen(kid,peek(kid));if(!L.length)return;
+    var Q=window.POPQ;if(Q&&Q.free&&!Q.free()){poke(Q.ok()?1500:3000);return}   // 🪟 17/12/2026 (mục 7): chỉ hiện ở màn kết quả / khi về trang chính, mỗi lần một cửa sổ (hàng chờ POPQ ở index.html)
     show(L,function(){poke(800)},{kid:kid,note:'🎒 Đồ đã cất vào túi đồ trong 🐾 Nuôi thú',onOpen:function(x){seenAdd(kid,x)}})}
   /* trang chính gọi một lần: getKid() trả về bé đang dùng màn hiện tại (null = không hiện rương ở đây) */
   function watch(getKid){GET=getKid;var B=window.BANK;if(B&&B.onChange)B.onChange(function(){poke()});document.addEventListener('visibilitychange',function(){if(!document.hidden)poke()});poke(2500)}

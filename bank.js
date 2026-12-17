@@ -401,6 +401,8 @@
     }).catch(function () { });
   }
   var extGot = {}, extDone; B.extReady = new Promise(function (r) { extDone = r; setTimeout(function () { r(false); }, 20000); });
+  /* 🪙 đã có dòng sao/xu của bạn này chưa (từ máy chủ, từ bản lưu trong máy, hoặc không có máy chủ): chưa có thì THIDUA.xuBal trả null để màn hình hiện "…" thay vì một số xu thiếu (17/12/2026, mục 9) */
+  B.extHas = function (kid) { return !!extGot[kid] || Object.keys(cache[kid] || {}).length > 0 || B.state === 'off' || B.state === 'err'; };
   B.ready = (async function () {
     var db = null;
     try { if (window.claude && claude.use) db = await withTimeout(claude.use('db'), 15000); } catch (e) { db = null; }

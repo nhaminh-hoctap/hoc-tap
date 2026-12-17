@@ -48,7 +48,7 @@ function who(){var P=window.PORTAL||{};if(P.parent)return null;
 var TIP={next:Date.now()+4000,n:0};
 function tipShow(t){var h=$('gcTip'),b=$('gcBub');if(!h||!b||b.classList.contains('off'))return;h.textContent=t;var left=NOW.x+31>vw()/2;
   h.style.top=(NOW.y+14)+'px';h.style.left=left?'':(NOW.x+70)+'px';h.style.right=left?(vw()-NOW.x+8)+'px':'';h.classList.add('on');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');clearTimeout(TIP.h);TIP.h=setTimeout(function(){h.classList.remove('on')},4500)}
-function tipTick(){var b=$('gcBub');if(!b||b.classList.contains('off'))return;var n=KID?unreadAll():0;
+function tipTick(){var b=$('gcBub');if(!b||b.classList.contains('off'))return;var q=window.POPQ;if(q&&q.free&&!q.free())return;var n=KID?unreadAll():0;   /* 🪟 17/12/2026 (mục 7): lời báo tin mới chờ lúc vừa về trang chính, không chen cửa sổ khác */
   if(n>TIP.n){TIP.n=n;tipShow(n>1?'💬 Có '+n+' tin mới!':'💬 Có tin mới!');TIP.next=Date.now()+240000;return}TIP.n=n;
   if(Date.now()>TIP.next){TIP.next=Date.now()+240000;tipShow('Khung chat đây 💬')}}
 
@@ -216,7 +216,8 @@ function bubBind(){var b=$('gcBub');if(!b)return;
 function bubGo(){if(KID)open()}
 function vis(el){el=typeof el==='string'?$(el):el;return !!(el&&el.offsetParent!==null&&!el.classList.contains('hide'))}
 function gamesOn(){return vis('tdPlay')||vis('pdPlay')||vis('ntBattle')||!!document.querySelector('.nt-cer')}
-function bubTick(){var b=$('gcBub');if(!b)return;var hide=!KID||OPEN||gamesOn()||!!document.querySelector('.sc-dlg,.nt-dlg,.gf-sh');
+/* 🫧 17/12/2026 (mục 15): đám mây chat chỉ hiện ở trang chính của bé, ẩn trong mọi bài học, ứng dụng (PORTAL.app) */
+function bubTick(){var b=$('gcBub');if(!b)return;var hide=!KID||OPEN||gamesOn()||!!(window.PORTAL&&PORTAL.app)||!!document.querySelector('.sc-dlg,.nt-dlg,.gf-sh');
   b.classList.toggle('off',hide);if(hide||DRAG)return;var p=bubSpot();if(Math.abs(p[0]-NOW.x)>1||Math.abs(p[1]-NOW.y)>1)bubPlace(p[0],p[1]);
   var n=KID?unreadAll():0,d=$('gcDot');if(d)d.textContent=n?(n>9?'9+':String(n)):'';tipTick()}
 

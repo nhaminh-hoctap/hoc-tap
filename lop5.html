@@ -291,7 +291,7 @@ svg text{fill:currentColor;font-family:var(--body)}
 .result{text-align:center}
 .result h1{font-size:40px;font-weight:800}
 .res-top{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
-.score{width:190px;height:190px;border-radius:50%;border:6px solid var(--pen);display:grid;place-items:center;font-family:var(--hand);color:var(--pen);font-size:72px;line-height:1;transform:rotate(-7deg);background:#fff}
+.score{width:190px;height:190px;border-radius:50%;border:6px solid var(--pen);display:grid;place-items:center;font-family:"Patrick Hand",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--pen);font-size:72px;line-height:1;transform:rotate(-7deg);background:#fff}/* 17/12/2026: chữ điểm có phông dự phòng của máy khi phông Google bị chặn */
 .score small{display:block;font-size:26px}
 .rstars{display:flex;gap:12px;justify-content:center;margin:10px 0}
 .rstars svg{width:78px;height:78px}
@@ -659,7 +659,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=261"></script>
+<script src="lop-chung.js?v=262"></script>
 <script>
 /* Toán lớp 5 – bài giảng ngắn */
 window.LOP3_GIANG = {};
@@ -1402,11 +1402,13 @@ function render(){
 if(window.BANK)BANK.onChange(()=>{if(view&&['home'].includes(view.name)&&!modal){const y=window.scrollY,op=dOpen();render();dOpen(op);window.scrollTo({top:y});}});
 /* ================= BÀI GIẢNG (soạn sẵn) ================= */
 const KID2=(window.PORTAL&&PORTAL.kid)||'bi';
+window.LC_LOC_TRUNG=1;window.LC_GOI_CON=1;   /* 17/12/2026 (bố mẹ duyệt): lop-chung.js tránh lặp câu trong một lượt (mục 18), màn kết quả ghi "Con trả lời" (mục 23); lớp 1 chưa bật */
 const KIDNAME=(window.BANK&&BANK.kid&&BANK.kid(KID2)&&BANK.kid(KID2).name)||'bạn nhỏ';
 const FAM=!window.BANK||!BANK.fam||BANK.fam(KID2);   // bé nhà mình có sao thưởng; các bạn học cùng chỉ có xu nuôi thú
 const HAS_TV=true;
 const SHOW_MUL=false;
-/* thưởng: bé nhà mình theo quy tắc sao; bạn học cùng: mỗi bài làm tốt (từ 10 câu, đúng từ 90%) ghi một dòng để được +2 xu nuôi thú, tối đa 5 bài/ngày */
+/* thưởng: bé nhà mình theo quy tắc sao; bạn học cùng: mỗi bài làm tốt (từ 10 câu, đúng từ 90%) ghi một dòng để được +2 xu nuôi thú, tối đa 5 bài/ngày.
+   Từ 17/12/2026 (luật cúp CUP5_FROM): "bài làm tốt" không còn được xu, chỉ "lần đầu làm tốt" +2 xu; bài môn mỗi ngày +cúp +xu theo THIDUA.subRule (thidua.js) */
 const GOOD_N=10,GOOD_P=0.9;   // bài làm tốt: từ GOOD_N câu, đúng từ GOOD_P
 function award(src,c,n,lbl,opt){if(!window.BANK)return [];if(FAM)return BANK.awardRound(KID2,src,c,n,lbl,opt);opt=opt||{};const out=[],ic=src==='tv'?'📖':'🧮';
   if(n<GOOD_N||c/n<GOOD_P)return out;
@@ -1429,6 +1431,8 @@ function lectureFor(id){const G=window.LOP3_GIANG||{},T=window.LOP2_TV;const t=R
     return out;}
   return null;}
 function starBoxHTML(list,note){if(!window.BANK)return '';
+  const R=window.THIDUA&&THIDUA.subRule?THIDUA.subRule(KID2):null,RL=R&&R.on&&view.name==='result'?`<div class="bb-l">🏆 ${R.day}</div>`:'';   /* 🏷️ 17/12/2026 (mục 8): dòng thưởng bài môn ở màn kết quả, cùng chữ với thẻ môn ở trang của bé (THIDUA.subRule, thidua.js) */
+  if(!FAM&&R&&R.on){const L=(list||[]).filter(e=>e.k==='first');return L.length?`<div class="bank-box"><div class="bb-big">🪙 Giỏi quá!</div><div class="bb-l">🌟 Lần đầu làm tốt bài này: <b>+2 xu</b></div>${RL}<div class="bb-s">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>`:RL?`<div class="bank-box off">${RL}</div>`:'';}   /* từ 17/12 "bài làm tốt" không còn được xu (chỉ còn lần đầu làm tốt), nên không ghi nữa */
   if(!FAM){if(list&&list.length){const nr=BANK.countToday(KID2,'round');const L=list.map(e=>e.k==='first'?'🌟 Lần đầu làm tốt bài này: <b>+2 xu</b>':nr<=2?'🪙 Bài làm tốt: <b>+2 xu</b>':'🪙 Bài làm tốt (hôm nay đã đủ 2 bài được xu, vẫn giỏi lắm!)');return `<div class="bank-box"><div class="bb-big">🪙 Giỏi quá!</div>${L.map(x=>`<div class="bb-l">${x}</div>`).join('')}<div class="bb-s">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>`;}return `<div class="bank-box off"><div class="bb-l">${BANK.countToday(KID2,'round')>=5?'Hôm nay con đã được đủ bài làm tốt. Luyện thêm vẫn giỏi lắm!':`Đúng từ ${Math.round(GOOD_P*100)}% (bài từ ${GOOD_N} câu) là được +2 xu nuôi thú nhé.`}</div></div>`;}
   if(list&&list.length){const tot=list.reduce((a,e)=>a+e.v,0);return `<div class="bank-box"><div class="bb-big">⭐ +${tot} sao thưởng</div>${list.map(e=>`<div class="bb-l">${esc(e.r)} <b>+${e.v}</b></div>`).join('')}<div class="bb-s">Con đang có ${BANK.total(KID2)} sao thưởng</div></div>`;}
   return note?`<div class="bank-box off"><div class="bb-l">${note}</div></div>`:'';}
@@ -1923,7 +1927,7 @@ document.addEventListener('click',e=>{
   if(bin&&!e.target.closest('[data-drag]')&&round&&view.name==='quiz'){const st=round.state;if(!st.answered&&st.isel!==null){placeItem(st.isel,+bin.dataset.bin);}return;}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const st=round&&round.state;
   switch(a){
-    case 'home':uiPer.toan=uiPer.tv=null;if(window.PORTAL&&PORTAL.parent){PORTAL.home();break;}go({name:'home'});break;
+    case 'home':uiPer.toan=uiPer.tv=null;if(window.PORTAL&&(PORTAL.parent||(e.isTrusted&&PORTAL.app&&/result$/.test(view.name)))){PORTAL.home();break;}go({name:'home'});break;   /* 17/12/2026 (mục 23): con bấm "Trang chủ" ở màn kết quả (bài học, kiểm tra, tính nhanh) → về trang chính của con; nút ⬅ Quay lại của khung chung bấm hộ bằng .click() (isTrusted=false) nên vẫn về trang môn như cũ */
     case 'toan':go({name:'toan'});break;
     case 'tv':go({name:'tv'});break;
     case 'per':uiPer[b.dataset.s]=+b.dataset.p;render();break;
@@ -2030,7 +2034,7 @@ document.addEventListener('keydown',e=>{
 document.getElementById('scenery').innerHTML=SCENERY;document.getElementById('clouds').innerHTML=CLOUDS;
 if(window.PORTAL&&PORTAL.app){document.body.classList.add(PORTAL.parent?'portal-parent':'portal-kid');}
 if(window.PORTAL&&PORTAL.parent){view={name:'parent'};}
-render();
+render();if(typeof lcGiao==="function")lcGiao();   /* 📌 17/12/2026 (mục 22): bài bố mẹ giao ôn */
 
 </script>
 </body>

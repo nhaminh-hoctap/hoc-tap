@@ -58,10 +58,29 @@ function buildRound(id,n){const t=REG[id];
     if(qs.length<n&&t.fill&&t.fill.length){const keys=new Set(qs.map(q=>q.key));let bag=[],g2=0;while(qs.length<n&&g2++<600){if(!bag.length)bag=shuffle(t.fill);let q;try{q=bag.pop()();}catch(e){continue;}if(!q||keys.has(q.key))continue;keys.add(q.key);qs.push(q);}}
     return qs.map(finalizeQ);}
   const out=[],keys=new Set();let bag=[],guard=0;
-  while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){console.error(e);continue;}if(!q||keys.has(q.key))continue;keys.add(q.key);out.push(finalizeQ(q));}
+  const loc=!!window.LC_LOC_TRUNG,gOf=new WeakMap();   /* gOf: câu nào do hàm sinh nào tạo (để xếp câu cùng dạng xa nhau) */
+  if(loc){const tps=new Set(),spare=[];let miss=0,ga=0;   /* 17/12/2026 (mục 18): lấy trước các câu khác mẫu; câu cùng mẫu để dành, chỉ dùng khi thiếu */
+    while(out.length<n&&ga++<800&&miss<20+3*t.gens.length){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){console.error(e);continue;}
+      if(!q||keys.has(q.key)){miss++;continue;}const tp=qTpl(q);gOf.set(q,g);if(tps.has(tp)){miss++;if(spare.length<n&&!spare.some(x=>x.key===q.key))spare.push(q);continue;}
+      miss=0;keys.add(q.key);tps.add(tp);out.push(finalizeQ(q));}
+    for(const q of spare){if(out.length>=n)break;if(keys.has(q.key))continue;keys.add(q.key);out.push(finalizeQ(q));}}
+  while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){console.error(e);continue;}if(!q||keys.has(q.key))continue;keys.add(q.key);if(loc)gOf.set(q,g);out.push(finalizeQ(q));}
   if(out.length&&out.length<n){const rep={};guard=0;   /* 16/12/2026: bài ít câu khác nhau thì cho lặp lại (mỗi câu thêm tối đa 1 lần, không liền nhau) để lượt đủ số câu đã chọn, bài vẫn được tính "làm tốt" */
-    while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){continue;}if(!q||rep[q.key]||out[out.length-1].key===q.key)continue;rep[q.key]=1;out.push(finalizeQ(q));}}
-  return out;}
+    while(out.length<n&&guard++<800){if(!bag.length)bag=shuffle(t.gens);const g=bag.pop();let q;try{q=g();}catch(e){continue;}if(!q||rep[q.key]||out[out.length-1].key===q.key)continue;rep[q.key]=1;if(loc)gOf.set(q,g);out.push(finalizeQ(q));}}
+  return loc?spreadQs(out,out.map(q=>gOf.get(q))):out;}
+/* ===== 17/12/2026 (mục 18, bố mẹ duyệt): tránh lặp trong một lượt — chỉ bật ở lớp 2, 3, 5, 7 (trang lớp đặt window.LC_LOC_TRUNG); lớp 1 giữ như cũ =====
+   Chỉ lọc lúc chọn câu, không đụng mảng câu hỏi hay mã câu. "Cùng mẫu" = lời câu giống nhau khi bỏ số, dấu câu.
+   Bài ít mẫu câu thì vẫn đủ số câu như cũ, nhưng câu lặp lại, câu cùng mẫu, câu cùng một dạng (cùng hàm sinh) được đặt xa nhau. */
+function qTpl(q){return String(q.prompt||'').replace(/<[^>]*>/g,' ').replace(/&[a-z]+;|&#\d+;/gi,' ').toLowerCase().replace(/[0-9]+/g,' ').replace(/[^a-z\u00c0-\u024f\u0300-\u036f\u1e00-\u1eff ]+/g,' ').replace(/\s+/g,' ').trim();}
+function spreadQs(qs,gs){const n=qs.length;if(n<3)return qs;const tp=qs.map(qTpl),W=[];let any=false;
+  for(let i=0;i<n;i++){W[i]=[];for(let j=0;j<n;j++){W[i][j]=i===j?0:qs[i].key===qs[j].key?3:tp[i]===tp[j]?2:gs&&gs[i]&&gs[i]===gs[j]?1:0;if(W[i][j])any=true;}}
+  if(!any)return qs;
+  const cost=p=>{let c=0;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)if(W[p[a]][p[b]])c+=W[p[a]][p[b]]/(b-a);return c;};
+  let best=qs.map((_,i)=>i),bc=cost(best);
+  for(let r=0,R=n>20?6:n>12?12:40;r<R;r++){const p=shuffle(best);let c=cost(p),imp=true,pass=0;   /* thử nhiều cách xếp, đổi chỗ từng cặp cho câu giống nhau cách xa nhau nhất */
+    while(imp&&pass++<4){imp=false;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){[p[a],p[b]]=[p[b],p[a]];const c2=cost(p);if(c2<c-1e-9){c=c2;imp=true;}else[p[a],p[b]]=[p[b],p[a]];}}
+    if(c<bc-1e-9){bc=c;best=p.slice();}}
+  return best.map(i=>qs[i]);}
 function mascot(mood){
   const eyes=mood==='happy'?`<path d="M42 50q6-7 12 0M66 50q6-7 12 0" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`:mood==='think'?`<circle cx="48" cy="50" r="6" fill="${K}"/><circle cx="72" cy="50" r="6" fill="${K}"/><path d="M42 40l10 3M78 40l-10 3" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="48" cy="50" r="7" fill="${K}"/><circle cx="72" cy="50" r="7" fill="${K}"/><circle cx="50" cy="47" r="2.5" fill="#fff"/><circle cx="74" cy="47" r="2.5" fill="#fff"/>`;
   const beak=mood==='happy'?`<path d="M52 62h16l-8 12z" fill="#FF922B" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`:`<path d="M53 62h14l-7 9z" fill="#FF922B" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`;
@@ -291,6 +310,9 @@ function todayCards(tvName){if(!document.getElementById('tc-css')){const st=docu
   tcSave(hasTV);
   const nu=!!(window.BANK&&BANK.girl&&typeof KID2!=='undefined'&&BANK.girl(KID2));   /* 🌸 bé gái: tông hồng pastel (16/12/2026 anh chọn A) */
   return `<div class="tc-wrap${nu?' nu':''}" aria-label="Bài hôm nay">${note}${card('toan','toan','🧮','Toán')}${hasTV?card('tv',tvName==='Ngữ văn'?'van':'tv','📖',tvName):''}</div>`;}
+/* 📌 17/12/2026 (mục 22): con chạm "Bố mẹ giao: ôn bài …" ở trang chính → mở thẳng lượt luyện bài đó (trang chính ghi portal_want vào sessionStorage) */
+function lcGiao(){try{const w=JSON.parse(sessionStorage.getItem('portal_want')||'null');const Q=window.PORTAL;if(!w||!Q||w.kid!==Q.kid||w.app!==Q.app||Date.now()-w.t>120000)return;
+  sessionStorage.removeItem('portal_want');if(typeof REG!=='undefined'&&REG[w.lid])setTimeout(()=>startTopic(w.lid),60)}catch(e){}}
 function startTopic(id){const qs=buildRound(id,P.settings.n||10);if(!qs.length)return;
   round={id,topic:REG[id],qs,i:0,results:[],state:freshState(qs[0])};go({name:'quiz'});if(P.settings.autoRead)setTimeout(speakCurrent,300);}
 function freshState(q){return {answered:false,num:'',sel:[],pick:null,links:{},lsel:null,placed:{},isel:null,on:[],gaps:[],tray:[],h:12,m:0};}
@@ -306,7 +328,7 @@ function renderResult(){const {c,n,s}=round.summary;const t=round.topic;$app.cla
    <div class="res-top"><div style="width:140px;height:140px">${mascot(s>=1?'happy':'think')}</div><div class="score" aria-label="Đúng ${c} trên ${n} câu">${c}<small>/ ${n} câu</small></div></div>
    <div class="rstars" aria-label="Được ${s} sao">${starRow(s)}</div><p class="comment">${comment}${s?` Con được ${s} sao.`:''}</p>${starBoxHTML(round.earned,round.bankNote)}
    <div class="actions"><button class="btn primary" data-act="start" data-t="${round.id}">Làm lượt mới</button><button class="btn" data-act="back">Chọn bài khác</button><button class="btn" data-act="home">Trang chủ</button></div>
-   ${wrong.length?`<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>${wrong.map(r=>`<div class="rv"><div class="rq">${r.passage?`<span class="muted">Bài “${esc(r.passage)}”: </span>`:''}${r.prompt}</div><div class="ra">Em trả lời: ${esc(r.yours||'—')} · Đáp án: <b>${esc(r.right)}</b></div><div class="rx">${r.explain}</div></div>`).join('')}</div>`:''}</section>`;}
+   ${wrong.length?`<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>${wrong.map(r=>`<div class="rv"><div class="rq">${r.passage?`<span class="muted">Bài “${esc(r.passage)}”: </span>`:''}${r.prompt}</div><div class="ra">${window.LC_GOI_CON?'Con':'Em'} trả lời: ${esc(r.yours||'—')} · Đáp án: <b>${esc(r.right)}</b></div><div class="rx">${r.explain}</div></div>`).join('')}</div>`:''}</section>`;}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.id='confetti';document.body.appendChild(c);const x=c.getContext('2d');const W=c.width=innerWidth,H=c.height=innerHeight;
   const ps=Array.from({length:120},()=>({x:Math.random()*W,y:-20-Math.random()*H*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*6,c:pick(['#FF6B6B','#4DABF7','#51CF66','#FCC419','#9775FA','#F06595']),a:Math.random()*6}));let t=0;
   (function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore();});if(++t<150)requestAnimationFrame(f);else c.remove();})();}
