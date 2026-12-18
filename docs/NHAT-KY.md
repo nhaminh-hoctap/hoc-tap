@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 18/12/2026 | 0270 | 🔎 **Soát trang thật sau bản 0269**: Luyện nghe người lớn nghe mỗi từ 3 vòng; trước đây cả 3 vòng dùng chung một câu (vòng sau đã thấy chữ ở vòng trước), nay câu điền từ và câu nghe chép lấy câu khác trong kho câu ví dụ. Trẻ em giữ như cũ. |
 | 18/12/2026 | 0269 | 🎧 **Đợt 4: đa dạng bài tiếng Anh cho người lớn (anh duyệt 17/12)**: Luyện nghe có 3 dạng câu; Học từ sâu có đủ 4 dạng (thêm Dạng 3 chọn câu dùng từ đúng, 5.292 bộ câu, và Dạng 4 nghe rồi gõ từ), mỗi lượt vẫn 10 câu, 💎 cần đạt cả 4 dạng; Nghe hiểu thêm 150 bài (tổng 210); Học nâng cao thêm 168 bài (tổng 192, 32 bài mỗi nhánh, nhiều bài khó, có mẹo). Gemini soạn, Claude kiểm từng tệp. Trẻ em giữ như cũ. |
 | 17/12/2026 | 0268 | 📚 **Kho câu ví dụ đa dạng, đợt 3 (anh duyệt 17/12)**: mỗi nghĩa của trẻ em và mỗi từ của người lớn có thêm 5 câu, đủ 10 câu ví dụ (3.601 nghĩa trẻ em, 3.244 từ người lớn; Gemini và ChatGPT soạn, Claude kiểm từng tệp). Câu mới nằm trong cau/tre, cau/nl như đợt 1, 2. |
 | 17/12/2026 | 0267 | 💬 **Khung chat chỉ để giao lưu** (anh dặn): bỏ bản tin tự động về nở/lên cấp thú, nhặt đồ, điểm và dẫn đầu đấu trường; chỉ giữ bản tin về học (chuỗi ngày học tiếng Anh, xong Nhiệm vụ hôm nay). Số tin mới trên đám mây chỉ đếm tin nhắn thật. |

@@ -982,6 +982,9 @@ function vdPick(w){const kd=kid(),a=sentsOf(w);if(!kd||!a.length)return null;if(
   const R=vdRot(),last=Number.isInteger(R[k])?R[k]:-1;let pi=-1;
   for(let j=1;j<=a.length;j++){const i=(last+j)%a.length;if(!S.vdUsed.has(a[i].s)){pi=i;break}}
   if(pi<0)pi=(last+1)%a.length;R[k]=pi;vdRotSave();S.vdUsed.add(a[pi].s);S.vdp.set(k,a[pi]);return a[pi]}
+/* 18/12/2026 (soát sau 0269): Luyện nghe người lớn nghe một từ 3 vòng; câu điền từ, nghe chép lấy câu khác câu đã nghe ở vòng trước của cùng từ */
+function lsAlt(w,full){const kd=kid();if(!kd||!kd.nl||!w)return null;if(!S.lsU)S.lsU=new Map();const u=S.lsU.get(w.n)||new Set(),own=S.vdp&&S.vdp.get(vdKey(kd,w));if(own)u.add(own.s);S.lsU.set(w.n,u);
+  const c=shuffle(sentsOf(w).filter(e=>e&&e.s&&!u.has(e.s)&&(full?dictTiles(e.s).length<=12:!!dictGap(w,e.s))));if(!c.length)return null;u.add(c[0].s);return c[0]}
 /* câu hiện sau mỗi câu Luyện thêm: từ của bé có nhiều nghĩa (cau-vd.json có hơn 1 câu) thì vẫn hiện đủ các nghĩa như trước, còn lại 1 câu đổi lần lượt */
 function vdShow(w){const kd=kid(),b=sentsBase(w);if(kd&&!kd.nl&&b.length>1)return b;const e=vdPick(w);return e?[e]:[]}
 let NLCAU_P=null;function nlcauLoad(){if(!NLCAU_P)NLCAU_P=fetch('nl-cau.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{NLCAU=d&&d.c||null}).catch(()=>{NLCAU_P=null})}
@@ -1587,10 +1590,10 @@ function renderQ(){
   else if(t==='say') h=`<div class="word">${esc(w.raw)}</div><div class="hint" style="font-size:1rem">${esc(w.vi)}</div>
       <div style="margin-top:8px"><button class="spk s" id="qSpk">🔊</button> <button class="mic" id="qMic">🎤</button></div>
       <div class="heard" id="qHeard"></div><button class="skip" id="qSkip">Bỏ qua</button>`;
-  else if(t==='dict'&&it.dm==='full'&&(it.de||(it.de=vdPick(w)||sentOf(w)))&&dictTiles(it.de.s).length<=12){const e=it.de;$('qLine').textContent=`${LINE[it.ph]} · 📝 Nghe và chép lại cả câu`;   /* 🧑 đợt 4: nghe chép câu ngắn */
+  else if(t==='dict'&&it.dm==='full'&&(it.de||(it.de=(it.ph==='ls'&&lsAlt(w,it.dm==='full'))||vdPick(w)||sentOf(w)))&&dictTiles(it.de.s).length<=12){const e=it.de;$('qLine').textContent=`${LINE[it.ph]} · 📝 Nghe và chép lại cả câu`;   /* 🧑 đợt 4: nghe chép câu ngắn */
     h=`<div style="margin:6px 0">${spk}</div><div class="hint">Câu có ${dictTiles(e.s).length} chữ · nghĩa: ${esc(e.v||'')}</div>
       <form class="typebox" id="dF"><input id="dI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ lại cả câu bạn nghe…"><button class="btn" type="submit">Kiểm tra</button></form>`}
-  else if(t==='dict'){if(it.dm==='full')it.dm='gap';const e=it.de||(it.de=vdPick(w)||sentOf(w)),g=it.dm!=='order'&&dictGap(w,e.s);if(!g)it.dm='order';$('qLine').textContent=`${LINE[it.ph]} · ${g?'✍️ Nghe câu, điền từ còn thiếu':'🧩 Nghe câu, xếp chữ thành câu'}`;
+  else if(t==='dict'){if(it.dm==='full')it.dm='gap';const e=it.de||(it.de=(it.ph==='ls'&&lsAlt(w,it.dm==='full'))||vdPick(w)||sentOf(w)),g=it.dm!=='order'&&dictGap(w,e.s);if(!g)it.dm='order';$('qLine').textContent=`${LINE[it.ph]} · ${g?'✍️ Nghe câu, điền từ còn thiếu':'🧩 Nghe câu, xếp chữ thành câu'}`;
     if(g)h=`<div style="margin:6px 0">${spk}</div><div class="dsent">${esc(g.pre)}<span class="dgap">${esc(g.mask)}</span>${esc(g.post)}</div><div class="hint">Từ cần điền nghĩa là “${esc(nlVi?nlVi(w):w.vi)}”</div>
       <form class="typebox" id="dF"><input id="dI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ từ còn thiếu…"><button class="btn" type="submit">Kiểm tra</button></form>`;
     else{S.dTiles=dictTiles(e.s);const ord=shuffle(S.dTiles.map((_,k)=>k));if(ord.length>2&&ord.every((x,k)=>x===k))ord.reverse();S.dBank=ord;S.dAns=[];
@@ -2121,7 +2124,7 @@ function renderLsCard(){
 async function startLS(){
   const kd=kid(),lv=lsLevel(kd),seq=lsPlan(kd,lv);
   const ws=lsPickWords(kd,lsW(kd),lv);if(ws.length<3){toast('Bé cần học ít nhất 3 từ');return}
-  vdReset();try{await ctReady(ws)}catch(e){}
+  vdReset();S.lsU=new Map();try{await ctReady(ws)}catch(e){}
   if(seq.some(t=>t==='lsSent'||t==='lsSM'||t==='dict'||t==='dictF')&&V.sample&&ws.some(w=>!sentOf(w))){$('lsGo').disabled=true;toast('Đang chuẩn bị câu nghe…',4000);try{await enrich(kd,ws)}finally{$('lsGo').disabled=false}}
   const items=[],base=build50(ws,lsW(kd)),g=gradeOf(kd);
   // vòng 1 hết các từ ở dạng 1, rồi vòng 2, vòng 3: cùng một từ luôn cách xa nhau; lớp 1–2 bài Dễ chỉ 3 lựa chọn
