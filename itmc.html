@@ -1666,7 +1666,9 @@ const flBk=g=>{const m=/^b:R2(\d)-(\d+)$/.exec(g||"");return m?`Đề thật 202
 const flAns=(q,a)=>a==null?"(bỏ trống)":q.k=="num"?esc(String(a))+(q.u?" "+q.u:""):LET[+a]+". "+esc(String(q.o[+a]));
 const flNm=(e,i)=>e.t=="f20"&&F20[i]&&F20[i][1].includes(e.it[i][0])?F20[i][0]:flBk(e.it[i][0])||(GG[e.it[i][0]]||{}).vi||e.it[i][0];
 /* 🛠 18/12/2026 tối (anh báo nhật ký không lưu): bài đề thật làm trong Thi thử cũng ghi vào nhật ký; bài đã làm trước bản này được ghi bù từ lịch sử S.ex */
-function flBack(){let n=0;(S.ex||[]).forEach(e=>{if(e&&/^R2[456]$/.test(e.sid)&&e.specs&&!S.fl.some(f=>f.at==e.at)){flAdd({at:e.at,d:e.d,t:e.sid,dur:e.dur,it:e.specs.map((sp,i)=>flIt(sp,(e.ans||{})[i],(e.ok||[])[i]))});n++}});if(n)save();return n}
+function flBack(){let n=0;(S.ex||[]).forEach(e=>{if(!e||!e.specs||!(/^R2[456]$/.test(e.sid)||e.sc=="f20"))return;const tw=e.tw||{},f=S.fl.find(x=>x.at==e.at);
+  if(!f){if(/^R2/.test(e.sid)){flAdd({at:e.at,d:e.d,t:e.sid,dur:e.dur,it:e.specs.map((sp,i)=>flIt(sp,(e.ans||{})[i],(e.ok||[])[i],tw[i]))});n++}return}
+  for(const i in tw){const x=f.it[i];if(x&&tw[i]&&tw[i].length&&!(x[6]&&x[6].length)){x.length=6;x.push(tw[i].slice());n++}}});if(n)save();return n}   /* 18/12 21:22 anh dặn: nhật ký đủ đúng sai và từ chưa biết — ghi bù cả từ chưa biết */
 function flogV(){flBack();const days=[...new Set(S.fl.map(e=>e.d))].sort().reverse(),dd=V.d&&days.includes(V.d)?V.d:days[0];
  if(!dd)return top("Nhật ký luyện thi cấp tốc","",true)+`<main class="wrap"><p class="muted">Chưa có bài nào.</p></main>`;
  const L=S.fl.filter(e=>e.d==dd).sort((a,b)=>a.at-b.at),hm=t=>{const x=new Date(t);return pad(x.getHours())+":"+pad(x.getMinutes())};

@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 18/12/2026 | 0284 | 📒 **Nhật ký cấp tốc đủ từ chưa biết (anh dặn 18/12)**: bài đề thật ghi bù vào nhật ký nay có cả các từ con chọn là chưa biết; bài nào trong nhật ký còn thiếu từ chưa biết thì tự điền lại từ lịch sử bài làm. |
 | 18/12/2026 | 0283 | 🎯 **Bài 20 câu đề thật chỉ lấy câu dễ kiếm điểm (anh nhắc 18/12)**: 8 câu sau (phần 2) bỏ 5 câu khó: dời đồng xu trên bảng, đếm chữ cái và chữ số trong dãy lặp đến 50, chuyển sách để hơn 6 quyển (đề 2026); chuyển bóng để biết lúc đầu hơn bao nhiêu, đếm khối lập phương bị che (đề 2024). |
 | 18/12/2026 | 0282 | 🛠 **Sửa ôn cấp tốc ITMC tối 18/12 (anh báo)**: nhật ký cấp tốc nay ghi cả đề thật làm trong Thi thử và bài làm lại câu sai (bài đề thật đã làm trước bản này được ghi bù từ lịch sử, không mất); tệp sao lưu cấp tốc có cả đề thật; thẻ "Hôm nay làm gì" trở lại 3 bước cũ (bài 20 câu, luyện theo lỗi đề giấy, thêm bài 20 câu), bài 20 câu ngày 18–19/12 lấy câu từ 3 đề thật (12 câu phần 1, 8 câu phần 2, bỏ câu 🙈, ưu tiên câu chưa làm đúng); đề thật, cụm từ, làm lại câu sai, 4 dạng mới thành hàng nút "Thêm từ đề thật". Không đổi số sao, xu. |
 | 18/12/2026 | 0281 | 🔤 **Nhiễu đáp án các bé (anh chọn cách A, 18/12)**: câu ôn tập, ôn thêm, làm lại câu sai, Luyện thêm của các bé có 1 đáp án nhiễu là từ đã học viết na ná từ đúng (red/bed, chin/thin, sun/run; `lookAlike` trong `tuvung.html`). Từ mới, kiểm tra từ cũ, người lớn, Sam, Soo giữ như cũ; xu, cúp không đổi. |
