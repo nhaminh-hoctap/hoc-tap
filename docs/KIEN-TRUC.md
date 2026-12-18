@@ -127,7 +127,7 @@ Ngày 15–16/12/2026 trang vượt gói (404.000 lượt một ngày). Các b�
 
 - **Bảng thi đua** (`thidua.js` `load()`, ~50 tài liệu): chỉ đọc lại khi đổi màn hoặc sau 5 phút, giữ 5 phút qua các lần tải lại trang (`sessionStorage` `td_raw_v1`). Màn khác cần tiến độ thì dùng lại `THIDUA.data()` (vd, pl, sh, tc, l2, l6, lx, l6x; `partial`, `cached`) thay vì đọc lại; Theo dõi học tập làm vậy từ 0243 (0 lượt thay vì ~38).
 - Không đọc cả bộ `nhatky` hay `bankx/*/e` khi vẽ màn; cần lọc thì dùng `where` và giữ kết quả vài phút. Không đặt lệnh đọc trong vòng lặp hay hàm chạy theo giờ.
-- Bảng vàng Vua tiếng Việt: 5 phút một lần. `nl-cau.json`, `nl-nhieu.json` (đáp án nhiễu: loại từ, từ na ná, bẫy; dựng bằng `/mnt/project-files/nhieu-dap-an/tao.py`) chỉ tải cho người lớn. `sw.js` hỏi lại máy chủ kiểu `no-cache` (tệp không đổi chỉ nhận trả lời 304).
+- Bảng vàng Vua tiếng Việt: 5 phút một lần. `nl-cau.json`, `nl-nhieu.json` (đáp án nhiễu: loại từ, từ na ná, bẫy; dựng bằng `/mnt/project-files/nhieu-dap-an/tao.py`), `nl-np/1..10.json` (bài học + kho ~110–200 câu mỗi chủ đề ngữ pháp, tải theo bài; dựng bằng `/mnt/project-files/ngu-phap-nl/dung.py`) chỉ tải cho người lớn. `sw.js` hỏi lại máy chủ kiểu `no-cache` (tệp không đổi chỉ nhận trả lời 304).
 - Xem số lượt đọc: Firebase console → Firestore → Usage.
 
 **Ghi tiết kiệm (bản 0248):** Từ vựng (`__syncDirty`) và Lớp 6 (`schedulePush()` không số) gom thay đổi, tối đa 30 giây gửi một lần; ẩn trang, đóng trang, về Trang chính vẫn gửi ngay, lần mở sau tự gửi phần còn thiếu. Nuôi thú: đồng hồ giờ chơi thêm chỉ gửi 2 phút một lần (`save(true)`). Chấm "đang online" (`chat.js`): ghi 2 phút một lần, coi là online trong 5 phút. Không thêm chỗ nào ghi theo từng câu trả lời.

@@ -481,6 +481,7 @@ body.in-portal.parent #bkSave{display:none}
 .nc-tx small{display:block;color:#475569;font-size:15px;margin-top:3px;line-height:1.4}
 .nc-go{flex:none;border:0;border-radius:14px;background:#4338CA;color:#fff;font-size:18px;font-weight:800;padding:12px 16px;min-height:50px;cursor:pointer;touch-action:manipulation}
 .nc-tr{margin:16px 0 4px}.nc-trh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.nc-trh .ic{font-size:30px}.nc-trh b{font-size:19px;color:#0F172A}.nc-trh small{display:block;color:#64748B;font-size:14px}
+.np-sec{font-size:18px;margin:14px 0 4px;color:#0F172A}.np-trap{background:#FEF2F2;border:2px solid #FECACA;border-radius:16px;padding:10px 14px;margin:10px 0}.np-trap>b{color:#991B1B;font-size:17px}.np-tr{padding:8px 0;border-top:1px dashed #FECACA;font-size:16px;line-height:1.5}.np-tr:first-of-type{border-top:0}.np-tr s{color:#B91C1C}.np-tr .ok{color:#047857;font-weight:700}.np-tr small{display:block;color:#475569}
 .nc-tips{background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;margin:10px 0}.nc-tips b{color:#92400E;font-size:17px}.nc-tips .nl-ul{margin:6px 0 0}
 .nc-rd{background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:12px 16px;margin:8px 0;text-align:left;font-size:18px;line-height:1.55}.nc-rd p{margin:6px 0}.nc-rdk{font-size:13px;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:.04em}
 .nc-rdq{margin:0 0 10px;text-align:left}.nc-rdq summary{cursor:pointer;font-weight:700;color:#0F766E;font-size:16px;min-height:40px;display:flex;align-items:center}
@@ -1076,7 +1077,7 @@ setInterval(()=>{const S=document.getElementById('settings');if(S&&!S.classList.
 function playing(b,on){if(b)b.classList.toggle('playing',on)}
 /* 17/12/2026 (mục 10): o.onend: máy đọc xong; o.onfail: máy không có giọng hoặc đọc lỗi (dùng để mở nút Tiếp đúng lúc) */
 function speak(text,o={}){
-  const rate=(o.slow?0.6:1)*V.rate,btn=o.btn||null,end=()=>{try{o.onend&&o.onend()}catch(e){}},fail=()=>{try{o.onfail&&o.onfail()}catch(e){}};
+  const rate=(o.slow?0.6:1)*V.rate*(!o.slow&&typeof nlHardLs==='function'&&nlHardLs()?1.15:1),btn=o.btn||null,end=()=>{try{o.onend&&o.onend()}catch(e){}},fail=()=>{try{o.onfail&&o.onfail()}catch(e){}};
   const useClaude=V.src==='claude'||(V.src==='auto'&&!V.voices.length);
   // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): dùng giọng tiếng Anh đã chọn; máy không có giọng tiếng Anh thì đọc qua mạng
   if(window.GIONG&&(V.src!=='claude'||!V.tts)){const dv=enDev(),v=dv&&V.voices.length?(V.voices.find(v=>v.name===($('voicePick').value||V.voiceName))||V.voices[0]):null;
@@ -1319,8 +1320,10 @@ function reviewType(b,kd,w){
   // 06/12/2026: thêm các dạng nghe (nghe chọn từ, phân biệt từ gần âm, chọn cách viết đúng, điền chữ, nghe câu)
   if(b<=0) return kd.young?P('listen','vi2en','lsPick'):P('listen','vi2en','lsPick');
   if(b===1) return kd.young?P('vi2en','listen','lsNear'):P('vi2en','listen','lsNear',clz&&'cloze');
-  if(b===2) return kd.young?P('vi2en','lsNear','lsGap'):P(clz&&'cloze','vi2en','spell','lsSpell',clz&&'lsSent');
+  if(b===2) return kd.young?P('vi2en','lsNear','lsGap'):P(clz&&'cloze','vi2en','spell','lsSpell',clz&&'lsSent',kd.nl&&'vtype');
   if(kd.young) return P('vi2en','lsGap','lsSpell');
+  /* 🧑 18/12/2026 anh chọn: người lớn ôn từ đã thuộc chuyển dần sang tự nhớ ra từ (nhìn nghĩa, gõ từ tiếng Anh, chỉ gợi số chữ) */
+  if(kd.nl) return b===3?P('vtype','vtype','spell',clz&&'cloze','lsGap',clz&&'lsSent'):P('vtype','vtype','vtype','spell',clz&&'cloze');
   return P('spell',clz&&'cloze','lsGap',clz&&'lsSent');
 }
 /* Ôn thêm (bố mẹ muốn 22/11): hết từ đến hạn vẫn ôn thêm được cho chắc. Chọn từ chưa thuộc chắc, hay sai, mức thấp, sắp đến hạn;
@@ -1588,7 +1591,7 @@ function distractors(w,k=3,noSameEmoji=false){
   return out;
 }
 const LINE={ls:'🎧 Luyện nghe',place:'🧭 Kiểm tra từ cũ',new:'Bước 2/2 · Kiểm tra từ mới',review:'Ôn tập',extra:'🔁 Ôn thêm cho chắc',retry:'Làm lại câu sai',practice:'Luyện thêm'};
-const PROMPT={wspell:'✍️ Chọn cách viết đúng chính tả',pic:'🖼️ Nhìn hình, chọn từ',cloze:'🧩 Chọn từ điền vào câu',listen:'🎧 Nghe và chọn hình, nghĩa',see:'👀 Từ này nghĩa là gì?',vi2en:'🇻🇳 Chọn từ tiếng Anh',spell:'✍️ Nghe rồi viết lại',dict:'✍️ Nghe câu',say:'🎤 Bấm micro và đọc to'};
+const PROMPT={wspell:'✍️ Chọn cách viết đúng chính tả',pic:'🖼️ Nhìn hình, chọn từ',cloze:'🧩 Chọn từ điền vào câu',listen:'🎧 Nghe và chọn hình, nghĩa',see:'👀 Từ này nghĩa là gì?',vi2en:'🇻🇳 Chọn từ tiếng Anh',spell:'✍️ Nghe rồi viết lại',vtype:'⌨️ Nhìn nghĩa, gõ từ tiếng Anh',dict:'✍️ Nghe câu',say:'🎤 Bấm micro và đọc to'};
 let autoTimer=null;
 /* 🏆 16/12/2026 (anh dặn): thưởng Luyện thêm hiện ngay trong bài (không ghi ở trang chính nữa) */
 function qRw(){const el=$('qRw');if(!el)return;const kd=kid(),on=S&&S.kind==='practice'&&c5(kd)&&S.items&&S.items.length>=Math.min(40,pracN(kd));el.classList.toggle('hide',!on);if(!on)return;
@@ -1623,6 +1626,8 @@ function renderQ(){
     h=`<div class="clz">${blank}</div><div class="hint">${esc(e.v||'')}</div>`}
   else if(t==='spell') h=`<div style="margin:6px 0">${spk}</div><div class="hint">${esc(viCase(w.vi,w))} · ${w.main.length} ký tự · bắt đầu bằng “${esc(optWord(w.main)[0])}”</div>
       <form class="typebox" id="spF"><input id="spI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ ở đây…"><button class="btn" type="submit">Kiểm tra</button></form>`;
+  else if(t==='vtype') h=`<div class="vi" style="font-size:1.6rem;margin:8px 0">${esc(viCase(w.vi,w))}</div><div class="hint">${esc(optWord(w.main).split(/\s+/).map(x=>x.replace(/[a-z]/gi,'_ ').trim()).join('   '))} · ${optWord(w.main).replace(/[^a-z]/gi,'').length} chữ cái</div>
+      <form class="typebox" id="spF"><input id="spI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ từ tiếng Anh…"><button class="btn" type="submit">Kiểm tra</button></form>`;
   else if(t==='say') h=`<div class="word">${esc(w.raw)}</div><div class="hint" style="font-size:1rem">${esc(w.vi)}</div>
       <div style="margin-top:8px"><button class="spk s" id="qSpk">🔊</button> <button class="mic" id="qMic">🎤</button></div>
       <div class="heard" id="qHeard"></div><button class="skip" id="qSkip">Bỏ qua</button>`;
@@ -1641,7 +1646,7 @@ function renderQ(){
     const ec={};if(t==='listen')opts.forEach(o=>{const e=emojiOf(o);if(e)ec[e]=(ec[e]||0)+1});   /* mục 13: hình trùng nhau thì không hiện hình ở các phương án đó */
     h+=`<div class="opts${easy?' three':''}">${opts.map(o=>`<button class="opt" data-n="${o.n}">${t==='listen'&&emojiOf(o)&&ec[emojiOf(o)]===1?`<span class="oem">${emoH(o)}</span> `:''}${esc(en?optWord(o.raw):viCase(o.vi,o))}</button>`).join('')}</div>`;
   }
-  if((OPT||t==='spell'||t==='wspell'||t==='dict')&&it.ph!=='place') h+=`<button class="hintb" id="qHint">💡 Gợi ý</button>`;
+  if((OPT||t==='spell'||t==='vtype'||t==='wspell'||t==='dict')&&it.ph!=='place') h+=`<button class="hintb" id="qHint">💡 Gợi ý</button>`;
   if(it.ph==='place') h+=`<button class="hintb" id="qDunno">🤷 Bé không nhớ từ này</button>`;
   $('qBody').innerHTML=h;
   const a=$('qSpk'),s=$('qSlow');if(a)a.onclick=e=>speak(w.main,{btn:e.currentTarget});if(s)s.onclick=e=>speak(w.main,{slow:true,btn:e.currentTarget});
@@ -1658,6 +1663,7 @@ function renderQ(){
   if($('qHint')&&t!=='wspell')$('qHint').onclick=()=>{if(S.answered)return;S.hinted=true;$('qHint').disabled=true;
     if(t==='dict'&&it.dm==='order'){S.dAns=S.dTiles.map((_,k)=>k).slice(0,Math.min(3,S.dTiles.length-1));S.dBank=shuffle(S.dTiles.map((_,k)=>k).filter(k=>!S.dAns.includes(k)));dictDraw();return}
     if(t==='dict'){$('dF').insertAdjacentHTML('beforebegin',`<div class="hint">💡 ${it.dm==='full'?esc(dictTiles((it.de||sentOf(w)).s).slice(0,3).join(' '))+' …':esc((it.de||sentOf(w)).v||'')}</div>`);$('dI').focus();return}
+    if(t==='vtype'){const i=$('spI');i.value=optWord(w.main).slice(0,1);i.focus();return}
     if(t==='spell'){const i=$('spI');const k=Math.min(w.main.length,Math.max(2,Math.ceil(w.main.length/3)));i.value=w.main.slice(0,k);i.focus();return}
     shuffle([...document.querySelectorAll('#qBody .opt')].filter(b=>+b.dataset.n!==w.n)).slice(0,document.querySelectorAll('#qBody .opt').length>3?2:1).forEach(b=>{b.disabled=true;b.style.opacity=.25});
     if(t==='vi2en'||t==='pic'||t==='cloze')speak(w.main.slice(0,1)); };
@@ -1674,14 +1680,15 @@ function renderQ(){
         const A=dictN(g.ans),ok=v===A||dictN(g.ans[0]+I.value)===A||(A.length>=6&&lev(v,A)<=1);I.disabled=true;fin(ok);if(!ok)typoShow(I.value,g.ans);
         if(ok&&v!==A&&dictN(g.ans[0]+I.value)!==A)$('fbText').insertAdjacentHTML('beforeend',`<div class="why">👍 Gần đúng, viết đúng là <b>${esc(g.ans)}</b></div>`)}}
     setTimeout(()=>{speak(e.s,{btn:a});if(I)try{I.focus({preventScroll:true})}catch(x){}},250)}
-  if(t==='spell'){$('spF').onsubmit=e=>{e.preventDefault();if(S.answered)return;const v=norm($('spI').value);if(!v){toast('Bé gõ từ trước nhé');return}
-    $('spI').disabled=true;const ok=[w.main,...w.alts].some(x=>norm(x)===v);answer(ok,`Đáp án: ${esc(optWord(w.main))}`);
+  if(t==='spell'||t==='vtype'){$('spF').onsubmit=e=>{e.preventDefault();if(S.answered)return;const v=norm($('spI').value);if(!v){toast('Bé gõ từ trước nhé');return}
+    $('spI').disabled=true;const ok=[w.main,...w.alts].some(x=>norm(x)===v);answer(ok,`Đáp án: ${esc(optWord(w.main))}${t==='vtype'?' = '+esc(viCase(w.vi,w)):''}`);if(t==='vtype')speak(w.main);
     if(!ok){const raw=$('spI').value,tg=[w.main,...w.alts].reduce((a,x)=>lev(norm(raw),norm(x))<lev(norm(raw),norm(a))?x:a,w.main);typoShow(raw,optWord(tg))}};setTimeout(()=>{const i=$('spI');if(i)i.focus()},250)}
   if(t==='say'){$('qMic').onclick=()=>listenFor(w,{onBlocked:()=>{if(!S.answered)renderQ()},mic:$('qMic'),heard:$('qHeard'),onOk:()=>answer(true),
       onFail:txt=>{S.sayTries++;if(S.sayTries>=3)answer(false,txt?`Máy nghe thành “${esc(txt)}”. Đọc là: ${esc(w.main)}`:`Đọc là: ${esc(w.main)}`);
         else $('qHeard').textContent=txt?`Máy nghe thành “${txt}” — nghe mẫu rồi thử lại (${S.sayTries}/3)`:'Máy chưa nghe rõ, đọc to hơn nhé'}});
     $('qSkip').onclick=()=>{if(!S.answered){stopListening();answer(false,`Đọc là: ${esc(w.main)}`)}}}
   if(t==='listen'||t==='see'||t==='spell'||(t==='wspell'&&kid().young)) setTimeout(()=>speak(w.main,{btn:$('qSpk')}),200);
+  nlHardEar();
 }
 const PRAISE=['Giỏi quá! 🎉','Chính xác! ⭐','Tuyệt vời! 🚀','Đúng rồi! 👏'];
 function answer(ok,extra){
@@ -2207,8 +2214,14 @@ function renderLS(it){
     answer(ok,`Từ đúng là <b>${esc(optWord(w.main))}</b> (${esc(viCase(w.vi,w))})`+(chain?`<br><i>${esc(chain.map(x=>x.main).join(', '))}</i>`:t==='lsSent'||t==='lsSM'?`<br><i>${esc(e.s)}</i>`+(sm?`<br><span class="dvi">${esc(e.v)}</span>`:''):''))});
   $('qHint').onclick=()=>{if(S.answered)return;S.hinted=true;$('qHint').disabled=true;
     shuffle(bs.filter(b=>!opts[+b.dataset.i].ok)).slice(0,bs.length>3?2:1).forEach(b=>{b.disabled=true;b.style.opacity=.25});speak(say,{slow:true,btn:$('qSpk')})};
-  setTimeout(()=>speak(say,{btn:$('qSpk')}),250);
+  setTimeout(()=>speak(say,{btn:$('qSpk')}),250);nlHardEar();
 }
+/* 🧑 18/12/2026 anh chọn: Luyện nghe Khó của người lớn khó hơn: đọc nhanh hơn (×1,15, gần tốc độ thật), không có nút đọc chậm,
+   mỗi câu chỉ nghe lại tối đa 2 lần (sau khi trả lời thì nghe thoải mái) */
+const nlHardLs=()=>{const it=S&&S.items&&S.items[S.i],k=kid();return !!(it&&it.ph==='ls'&&S.meta&&S.meta.level==='hard'&&k&&k.nl)};
+function nlHardEar(){if(!nlHardLs())return;const sl=$('qSlow');if(sl)sl.remove();const a=$('qSpk');if(!a||a.dataset.hard)return;a.dataset.hard=1;
+  const f=a.onclick;let n=0;a.title='Nghe lại còn 2 lần';
+  a.onclick=ev=>{if(!S.answered){if(n>=2){toast('Bài Khó: mỗi câu chỉ nghe lại 2 lần');return}n++;a.title='Nghe lại còn '+(2-n)+' lần';if(n>=2)a.style.opacity=.45}f&&f(ev)}}
 
 // ================= PRACTICE HISTORY =================
 function plogOf(kd){return store.get('vocab_practice_log_v1',{})[kd.id]||[]}
@@ -3733,20 +3746,35 @@ function nlOrdOK(got,s){return nlOrdSet(s).includes(nlNorm(got))}
 
 /* ---------- 📗 bài ngữ pháp ---------- */
 let NG=null;   // {L, items, i, ok, first, done}
-function nlGItems(L){const it=L.q.map(q=>({q}));
-  L.ex.filter(e=>{const n=nlWords(e[0]).length;return n>=4&&n<=10&&!/[→"“”]/.test(e[0])}).slice(0,2).forEach(e=>it.push({q:['o',e[0],e[1]]}));   /* bỏ câu ví dụ có → hoặc ngoặc kép: không phải một câu để xếp */
+/* 🧑 18/12/2026 anh yêu cầu: ngữ pháp người lớn có phần học kỹ (giải thích, ví dụ, mẹo, bẫy hay gặp) và kho ~200 câu mỗi bài;
+   mỗi lượt làm 20 câu (18 câu trong kho + 2 câu xếp từ ví dụ), xoay vòng theo số lần đã làm nên không lặp lại cho tới khi đi hết kho.
+   Kho nằm ở nl-np/<số>.json (L.np), chỉ tải khi mở bài; tải hỏng thì bài dùng 8 câu cũ như trước. */
+let NP={},NP_P={};
+function npLoad(k){if(!NP_P[k])NP_P[k]=fetch('nl-np/'+k+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)Object.assign(NP,j)}).catch(()=>{setTimeout(()=>{delete NP_P[k]},30000)});return NP_P[k]}
+function npSeedShuffle(a,seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);const r=()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^=h>>>16)>>>0)/4294967296};
+  const o=a.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+function nlGItems(L){const X=NP[L.id];let it;
+  if(X&&X.q&&X.q.length){const pool=X.q.concat(L.q),kd=kid(),k=((nlOf(kd).gd||{})[L.id]||{}).n||0,ord=npSeedShuffle(pool.map((_,i)=>i),kd.id+'|'+L.id),N=Math.min(18,pool.length),st=(k*N)%pool.length;
+    it=[];for(let i=0;i<N;i++)it.push({q:pool[ord[(st+i)%pool.length]]})}
+  else it=L.q.map(q=>({q}));
+  const exs=X&&X.vd&&X.vd.length?X.vd:L.ex;
+  shuffle(exs.filter(e=>{const n=nlWords(e[0]).length;return n>=4&&n<=10&&!/[→"“”]/.test(e[0])})).slice(0,2).forEach(e=>it.push({q:['o',e[0],e[1]]}));   /* bỏ câu ví dụ có → hoặc ngoặc kép: không phải một câu để xếp */
   const c=it.filter(x=>x.q[0]==='c'),o=it.filter(x=>x.q[0]!=='c');   // xen kẽ: câu chọn đáp án rải đều giữa các dạng khác
-  const out=[];let i=0,j=0;const O=shuffle(o);while(i<c.length||j<O.length){if(i<c.length)out.push(c[i++]);if(j<O.length)out.push(O[j++])}
+  const out=[];let i=0,j=0;const C=shuffle(c),O=shuffle(o);while(i<C.length||j<O.length){if(i<C.length)out.push(C[i++]);if(j<O.length)out.push(O[j++])}
   return out}
 function nlGStart(L){if(!L)return;const kd=kid();NLV={mode:'gram'};const el=nlEl();show('nlt');const P=(nlOf(kd).gd||{})[L.id],M=nlGM(kd);
-  NG={L,items:nlGItems(L),i:0,ok:0,t0:Date.now(),wrong:[]};
+  if(L.np&&!NP[L.id]&&!L._npw){L._npw=1;el.innerHTML='<div class="nl-card nl-mid"><p class="nl-sub">📗 Đang mở bài…</p></div>';npLoad(L.np).then(()=>{if(NLV&&NLV.mode==='gram')nlGStart(L)});return}
+  delete L._npw;const X=NP[L.id];
+  NG={L,items:nlGItems(L),i:0,ok:0,t0:Date.now(),wrong:[]};const exs=X&&X.vd&&X.vd.length?X.vd:L.ex;
   el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button>
     <div class="nl-tags"><span>📗 Ngữ pháp · ${NL_GCEFR[L.lv-1]}</span>${L.goal?'<span>🎯 Theo mục tiêu</span>':''}${P?`<span>✅ Đã làm · tốt nhất ${P.b}%</span>`:''}${L.tp&&M.has(L.tp)?'<span>☑️ Đã nắm qua bài kiểm tra</span>':''}</div>
-    <h2>${esc(L.t)}</h2><ul class="nl-ul">${L.vi.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>
-    <div class="nl-exs">${L.ex.map((e,i)=>`<div class="nl-ex"><button class="nl-say sm" data-i="${i}" aria-label="Nghe">🔊</button><div><b>${esc(e[0])}</b><small>${esc(e[1])}</small></div></div>`).join('')}</div>
+    <h2>${esc(L.t)}</h2>${X&&X.gt?`<button class="nl-go alt" id="nlGq0">✍️ Đã nắm, làm bài tập ngay · ${NG.items.length} câu</button><h3 class="np-sec">📖 Giải thích</h3>`:''}<ul class="nl-ul">${(X&&X.gt||L.vi).map(v=>`<li>${esc(v)}</li>`).join('')}</ul>
+    ${X&&X.gt?'<h3 class="np-sec">🗣️ Ví dụ</h3>':''}<div class="nl-exs">${exs.map((e,i)=>`<div class="nl-ex"><button class="nl-say sm" data-i="${i}" aria-label="Nghe">🔊</button><div><b>${esc(e[0])}</b><small>${esc(e[1])}</small></div></div>`).join('')}</div>
+    ${X&&X.meo&&X.meo.length?`<div class="nc-tips"><b>💡 Mẹo nhớ</b><ul class="nl-ul">${X.meo.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:''}
+    ${X&&X.bay&&X.bay.length?`<div class="np-trap"><b>⚠️ Bẫy hay gặp</b>${X.bay.map(b=>`<div class="np-tr">❌ <s>${esc(b[0])}</s><br>✅ <span class="ok">${esc(b[1])}</span><small>${esc(b[2]||'')}</small></div>`).join('')}</div>`:''}
     <button class="nl-go" id="nlGq">✍️ Làm bài tập · ${NG.items.length} câu</button></div>`;
-  $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-ex .nl-say').forEach(b=>b.onclick=()=>speak(L.ex[+b.dataset.i][0],{btn:b}));
-  $('nlGq').onclick=()=>{NG.t0=Date.now();nlGQ()}}
+  $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-ex .nl-say').forEach(b=>b.onclick=()=>speak(exs[+b.dataset.i][0],{btn:b}));
+  $('nlGq').onclick=()=>{NG.t0=Date.now();nlGQ()};if($('nlGq0'))$('nlGq0').onclick=$('nlGq').onclick}
 const NL_GT={c:'Chọn đáp án đúng',r:'Chọn câu có nghĩa giống câu đã cho',e:'Chạm vào phần bị sai',f:'Điền dạng đúng của từ',o:'Sắp xếp thành câu đúng'};
 function nlGQ(){const el=nlEl(),it=NG.items[NG.i],q=it.q,n=NG.items.length;NG.lock=false;
   let body='';
@@ -3763,10 +3791,10 @@ function nlGQ(){const el=nlEl(),it=NG.items[NG.i],q=it.q,n=NG.items.length;NG.lo
   if(qs)$('nlQs').onclick=e=>speak(qs,{btn:e.currentTarget});
   $('nlHome').onclick=()=>{if(NG.i>0&&!confirm('Thoát bài này? Bài làm dở sẽ không được tính.'))return;nlBackHome()};
   if(q[0]==='c'||q[0]==='r')el.querySelectorAll('.nl-a').forEach(b=>b.onclick=()=>{if(NG.lock)return;const ok=+b.dataset.i===q[3];b.classList.add(ok?'ok':'bad');if(!ok)el.querySelector(`.nl-a[data-i="${q[3]}"]`).classList.add('ok');
-    nlGAns(ok,q[0]==='c'?q[1].replace('___',q[2][q[3]]):q[2][q[3]],'',q[0]==='c'?q[4]:'')});
-  if(q[0]==='e')el.querySelectorAll('.nl-seg').forEach(b=>b.onclick=()=>{if(NG.lock)return;const ok=+b.dataset.i===q[2];b.classList.add(ok?'ok':'bad');if(!ok)el.querySelector(`.nl-seg[data-i="${q[2]}"]`).classList.add('ok');nlGAns(ok,null,'Sửa: '+q[3])});
+    nlGAns(ok,q[0]==='c'?q[1].replace('___',q[2][q[3]]):q[2][q[3]],'',q[4]||'')});
+  if(q[0]==='e')el.querySelectorAll('.nl-seg').forEach(b=>b.onclick=()=>{if(NG.lock)return;const ok=+b.dataset.i===q[2];b.classList.add(ok?'ok':'bad');if(!ok)el.querySelector(`.nl-seg[data-i="${q[2]}"]`).classList.add('ok');nlGAns(ok,null,'Sửa: '+q[3],q[4]||'')});
   if(q[0]==='f'){const inp=$('nlIn');setTimeout(()=>{try{inp.focus()}catch(e){}},50);const go=()=>{if(NG.lock)return;const v=nlNorm(inp.value);if(!v){inp.focus();return}const ok=q[2].some(a=>nlNorm(a)===v);inp.classList.add(ok?'ok':'bad');inp.disabled=true;
-      nlGAns(ok,q[1].replace('___',q[2][0]),ok?'':'Đáp án: '+q[2].join(' / '))};$('nlChk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+      nlGAns(ok,q[1].replace('___',q[2][0]),ok?'':'Đáp án: '+q[2].join(' / '),q[3]||'')};$('nlChk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
   if(q[0]==='o'){const draw=()=>{$('nlOrd').innerHTML=it.pick.map((k,j)=>`<button class="nl-chip on" data-j="${j}">${esc(it.w[k])}</button>`).join('')||'<span class="nl-ph">Chạm các từ bên dưới theo đúng thứ tự</span>';
       $('nlChips').innerHTML=it.w.map((w,k)=>`<button class="nl-chip" data-k="${k}" ${it.pick.includes(k)?'disabled':''}>${esc(w)}</button>`).join('');
       $('nlOrd').querySelectorAll('.nl-chip').forEach(b=>b.onclick=()=>{if(NG.lock)return;it.pick.splice(+b.dataset.j,1);draw()});
