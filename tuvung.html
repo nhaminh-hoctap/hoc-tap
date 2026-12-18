@@ -839,13 +839,20 @@ function parseWord(w){const m=w.match(/^(.*?)\s*\((.*)\)\s*$/);if(!m)return{main
   return{main:m[1].trim(),alts:m[2].replace(/hoặc\s*/i,'').split(/[\/,]/).map(s=>s.trim()).filter(Boolean)}}
 let NLRAW=null,NLCAU=null;   /* NLCAU: câu ví dụ soạn sẵn cho từ người lớn (nl-cau.json, theo số thứ tự từ), 14/12/2026 */
 /* 🧑 danh sách từ người lớn (words-nl.json) */
-function buildKids(raw){KIDS=raw.map(k=>({id:k.id,name:k.name,note:k.note,young:k.id==='anhphong',c1:k.id==='anhphong',ctl:k.id,
-  words:k.words.map(([w,vi],i)=>{const p=parseWord(w);return{n:i+1,oi:i+1,raw:w,main:p.main,alts:p.alts,vi}})}));
+/* 📚 18/12/2026 anh duyệt (rà soát tiếng Anh): words.json có thêm danh sách riêng (list: true) cho bạn ghi words:'lop5' / 'lop7' trong bank.js;
+   mỗi từ [từ, nghĩa, mức, "<danh sách gốc>:<vị trí>"] để lấy kho câu cau/tre của danh sách gốc (từ mới soạn thì không có phần tử thứ 4).
+   HIDE_W: từ đã học nhưng không hợp tuổi (từ giải phẫu chuyên sâu, tính từ tiêu cực) trong danh sách lớp 6: không ôn lại, không vào bài, không học mới; vẫn tính là đã học. */
+const HIDE_W={thanhnghi:[11, 12, 13, 19, 20, 32, 34, 35, 36, 37, 39, 40, 42, 47, 48, 49, 50, 51, 53, 54, 55, 56, 58, 59, 60, 68, 97, 98, 107, 113, 123, 125, 140, 155, 157, 158, 159, 165, 189, 200, 204]};
+function buildKids(raw){const LST={};raw.forEach(k=>{if(k.list)LST[k.id]=k});raw=raw.filter(k=>!k.list);
+  KIDS=raw.map(k=>{const hd=new Set(HIDE_W[k.id]||[]);return{id:k.id,name:k.name,note:k.note,young:k.id==='anhphong',c1:k.id==='anhphong',ctl:k.id,
+  words:k.words.map(([w,vi],i)=>{const p=parseWord(w),o={n:i+1,oi:i+1,raw:w,main:p.main,alts:p.alts,vi};if(hd.has(i+1))o.hide=1;return o})}});
+  const fromList=L=>L.words.map(([w,vi,lv,src],i)=>{const p=parseWord(w),m=src?String(src).split(':'):null;return{n:i+1,oi:m?+m[1]:0,ctl:m?m[0]:null,raw:w,main:p.main,alts:p.alts,vi}});
   /* các bạn học cùng (bank.js): dùng chung danh sách từ của bé ghi trong words (bố mẹ chốt: danh sách của Anh Phong), tiến độ riêng */
   const NLW=NLRAW&&NLRAW.words?NLRAW.words.map(([w,vi,bd],i)=>{const p=parseWord(w);return{n:i+1,raw:w,main:p.main,alts:p.alts,vi,b:bd}}):null;
   if(NLRAW&&NLRAW.gram)NL_GRAM=NLRAW.gram;
   if(window.BANK&&BANK.KIDS)BANK.KIDS.forEach(b=>{if(KIDS.some(k=>k.id===b.id))return;
     if(b.words==='nl'){if(NLW)KIDS.push({id:b.id,name:b.name,note:b.grade,young:false,nl:true,nw:b.nw||10,words:NLW});return}   /* 🧑 người lớn */
+    if(LST[b.words]){const g=parseInt(String(b.grade||'').replace(/\D/g,''))||1;KIDS.push({id:b.id,name:b.name,note:b.grade,young:g<=3,c1:!b.mn&&g<=5,mn:!!b.mn,nw:b.nw||0,ctl:null,words:fromList(LST[b.words])});return}   /* 📚 danh sách riêng (Pi lớp 5, Khôi lớp 7) */
     const src=KIDS.find(k=>k.id===(b.words||'anhphong'));if(!src)return;
     const g=parseInt(String(b.grade||'').replace(/\D/g,''))||1;KIDS.push({id:b.id,name:b.name,note:b.grade,young:g<=3,c1:!b.mn&&g<=5,mn:!!b.mn,nw:b.nw||0,ctl:src.ctl||src.id,words:b.easyFirst?easyOrder(src.words):src.words})})}
 /* từ dễ lên trước (bạn lớp 1): từ một tiếng, ngắn, có hình minh hoạ trước; cụm từ dài để sau. Giữ thứ tự gốc trong cùng mức */
@@ -909,40 +916,44 @@ const _priN={};
 const UWN={};
 function uwStem(ix,w){const l=norm(w),c=[l];if(/ies$/.test(l))c.push(l.slice(0,-3)+'y');if(/es$/.test(l))c.push(l.slice(0,-2));if(/s$/.test(l))c.push(l.slice(0,-1));if(/ed$/.test(l))c.push(l.slice(0,-2),l.slice(0,-1));if(/ing$/.test(l))c.push(l.slice(0,-3),l.slice(0,-3)+'e');for(const x of c)if(ix[x])return ix[x];return 0}
 function uwLoad(){const id=window.PORTAL&&PORTAL.kid;if(!id||!PRI_W[id])return;
-  const use=st=>{const uw=st&&st.uw;if(!uw)return;const L=Object.values(uw).sort((a,b)=>(b.l||'').localeCompare(a.l||'')||(b.n||0)-(a.n||0)).map(x=>x.w);if(JSON.stringify(L)===JSON.stringify(UWN[id]||[]))return;UWN[id]=L;delete _priN[id];
+  const use=st=>{const uw=st&&st.uw;if(!uw)return;const L=Object.values(uw).sort((a,b)=>(b.l||'').localeCompare(a.l||'')||(b.n||0)-(a.n||0)).map(x=>x.w);if(JSON.stringify(L)===JSON.stringify(UWN[id]||[]))return;UWN[id]=L;delete _priN[id];delete _priN[id+':g'];
     try{if(KIDS[KI]&&KIDS[KI].id===id&&!$('home').classList.contains('hide'))renderHome()}catch(e){}};
   try{use(JSON.parse(localStorage.getItem('itmc-lop2-v1-'+id)||'null'))}catch(e){}
   Promise.resolve(window.BANK&&BANK.ready).then(()=>{const db=window.BANK&&BANK.db;if(!db)return;return db.doc('data/users/gia-dinh/itmc-'+id).get().then(sn=>{const x=sn&&sn.exists?sn.data()||{}:{};let st=null;try{st=typeof x.json==='string'?JSON.parse(x.json):x.state||null}catch(e){}use(st)})}).catch(()=>{})}
-function priN(kd){if(_priN[kd.id])return _priN[kd.id];const P=PRI_W[kd.id],out=[];
-  if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});(PRI_TOP[kd.id]||[]).forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)});(UWN[kd.id]||[]).forEach(x=>{const n=uwStem(ix,x);if(n&&!out.includes(n))out.push(n)});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
-  return _priN[kd.id]=out}
+/* 📗 Từ SGK học trước (anh chọn 18/12/2026, rà soát tiếng Anh, việc 1): từ 21/12 (sau ngày thi ITMC) từ mới lấy trước các từ trong SGK Tiếng Anh
+   Global Success (Kết nối tri thức) theo thứ tự Unit 1 → hết năm; từ đã học thì bỏ qua; học hết thì về danh sách ưu tiên cũ (từ ITMC) rồi thứ tự thường.
+   Lớp 2: Phong; lớp 6: Thanh Nghị và Zin. Không đảo words.json (từ SGK còn thiếu đã nối vào CUỐI danh sách lớp 6). */
+const SGK_PRI={anhphong:{from:'2026-12-21',w:["pasta", "popcorn", "pizza", "kite", "bicycle", "kitten", "sail", "sand", "sea", "rainbow", "river", "road", "question", "square", "quiz", "box", "fox", "ox", "juice", "jelly", "jam", "village", "van", "volleyball", "yogurt", "yam", "yo-yo", "zoo", "zebu", "zebra", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "grapes", "grape juice", "green beans", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "whale", "watch", "water", "window", "shirt", "shoes", "shorts", "skirt", "tent", "teapot", "blanket"]},thanhnghi:{from:'2026-12-21',w:["school bag", "compass", "calculator", "pencil sharpener", "rubber", "ruler", "uniform", "textbook", "notebook", "homework", "lesson", "vocabulary", "activity", "art", "boarding school", "classmate", "creative", "equipment", "excited", "greenhouse", "international", "interview", "knock", "overseas", "pocket money", "poem", "remember", "share", "smart", "swimming pool", "town house", "country house", "villa", "stilt house", "apartment", "living room", "bedroom", "kitchen", "bathroom", "hall", "attic", "lamp", "cupboard", "chest of drawers", "refrigerator", "sofa", "dishwasher", "wardrobe", "air conditioner", "behind", "between", "in front of", "next to", "under", "messy", "crazy", "department store", "move", "arm", "finger", "leg", "cheek", "tall", "curly", "straight", "active", "careful", "caring", "clever", "confident", "friendly", "funny", "hard-working", "kind", "patient", "serious", "shy", "talkative", "firefighter", "prepare", "museum", "picnic", "superhero", "choir", "competition", "art gallery", "cathedral", "temple", "square", "railway station", "memorial", "pagoda", "statue", "narrow", "wide", "noisy", "quiet", "modern", "historic", "convenient", "inconvenient", "crowded", "peaceful", "polluted", "suburb", "exciting", "boring", "fantastic", "terrible", "incredibly", "backyard", "sandy", "workshop", "desert", "mountain", "waterfall", "forest", "cave", "island", "beach", "lake", "valley", "rock", "scenery", "wonder", "travel", "plaster", "sun cream", "scissors", "painkiller", "backpack", "sleeping bag", "torch", "walking boots", "tent", "celebrate", "cheer", "decorate", "family gathering", "firework", "lucky money", "peach flower", "apricot flower", "rice cake", "wish", "relative", "behave", "kumquat tree", "special food", "cartoon", "channel", "comedy", "programme", "character", "documentary", "game show", "news", "reporter", "viewer", "educational", "entertaining", "live", "popular", "cute", "national", "talent show", "animated film", "marathon", "racket", "goggles", "boat", "skateboard", "skis", "cycling", "chess", "karate", "swimming", "table tennis", "volleyball", "aerobics", "fit", "champion", "congratulations", "gym", "last", "score", "sporty", "match", "prize", "Olympic Games", "landmark", "tower", "palace", "creature", "delicious", "local", "famous", "stall", "postcard", "continent", "cottage", "skyscraper", "houseboat", "motorhome", "UFO", "robot", "smart clock", "wireless TV", "solar energy", "appliance", "hi-tech", "look after", "washing machine", "electric cooker", "helicopter", "space", "ocean", "reduce", "reuse", "recycle", "rubbish", "plastic bag", "bottle", "glass", "pollution", "environment", "charity", "donate", "swap", "waste", "check out", "cloth bag", "reusable", "noise", "air pollution", "water pollution", "exchange", "instead of", "plant trees", "gardening", "guard", "do the dishes", "make the bed", "lift heavy things", "recognise", "understand", "iron", "put away", "take care of", "move around", "feeling"]}};SGK_PRI.zin=SGK_PRI.thanhnghi;
+function priN(kd){const G=SGK_PRI[kd.id],gOn=!!G&&today()>=G.from,ck=kd.id+(gOn?':g':'');if(_priN[ck])return _priN[ck];const P=PRI_W[kd.id],out=[];
+  if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});if(gOn)G.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n)&&!kd.words[n-1].hide)out.push(n)});(PRI_TOP[kd.id]||[]).forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)});(UWN[kd.id]||[]).forEach(x=>{const n=uwStem(ix,x);if(n&&!out.includes(n))out.push(n)});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
+  return _priN[ck]=out}
 function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.filter(w=>w.n>L&&srs[w.n]);/* 🧑 người lớn: từ đã biết (bài kiểm tra / Lọc nhanh) và từ đã học sau mốc */return priN(kd).filter(n=>n>L&&srs[n]).map(n=>kd.words[n-1]).filter(Boolean)}
-function knownW(kd){if(kd.nl){const srs=srsOf(kd);return kd.words.filter(w=>srs[w.n]&&!srs[w.n].k0)}return kd.words.slice(0,learned(kd)).concat(aheadW(kd))}   /* 🧑 người lớn (anh chốt 14/12/2026): chỉ từ đã học thật trong app, bỏ từ biết sẵn (k0) đoán qua bài test */
+function knownW(kd){if(kd.nl){const srs=srsOf(kd);return kd.words.filter(w=>srs[w.n]&&!srs[w.n].k0)}return kd.words.slice(0,learned(kd)).concat(aheadW(kd)).filter(w=>!w.hide)}   /* 🧑 người lớn (anh chốt 14/12/2026): chỉ từ đã học thật trong app, bỏ từ biết sẵn (k0) đoán qua bài test */
 function knownN(kd){return kd.nl?knownW(kd).length:learned(kd)} /* 🧑 người lớn: số từ đã học thật (mở Luyện thêm, Luyện nghe) */
 function lrnN(kd){if(!kd.nl)return learned(kd);const srs=srsOf(kd);let c=0;for(const k in srs)if(!srs[k].k0)c++;return c} /* 🧑 người lớn: chỉ từ học thật trong app (hành trình, huy hiệu) */
 function nextNew(kd,per){if(kd.nl&&NLRAW&&NLRAW.packs)return nlNextNew(kd,per);const L=learned(kd),srs=srsOf(kd),P=PRI_W[kd.id],out=[];
   if(P&&today()<=P.until&&today()>=(P.from||''))for(const n of priN(kd)){if(out.length>=per)break;if(n>L&&!srs[n])out.push(kd.words[n-1])}
   const pr=new Set(priN(kd));
-  for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if((pr.has(w.n)||kd.nl)&&srs[w.n])continue;if(!out.includes(w))out.push(w)}
+  for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if(w.hide||(pr.has(w.n)||kd.nl)&&srs[w.n])continue;if(!out.includes(w))out.push(w)}
   return out}
 /* sau khi học: dời mốc "đã học đến" qua các từ vừa học và các từ ITMC đã học trước (liền nhau) */
 function advLearned(kd,ns){const s=new Set(ns),pr=new Set(priN(kd)),srs=srsOf(kd),L0=learned(kd);let L=L0;
-  const LE=kd.nl?nlCN(kd):kd.words.length;while(L<LE){const n=kd.words[L].n;if(s.has(n)||((pr.has(n)||kd.nl)&&srs[n]))L++;else break}
+  const LE=kd.nl?nlCN(kd):kd.words.length;while(L<LE){const n=kd.words[L].n;if(s.has(n)||kd.words[L].hide||((pr.has(n)||kd.nl)&&srs[n]))L++;else break}
   if(L>L0)setLearned(kd,L)}
 const REVIEW_CAP=20; // mỗi lượt ôn tập 20 từ
 function reviewPlan(kd){
   const t=today(),srs=srsOf(kd),r=recToday(kd),L=learned(kd);
   // từ có lịch từ phần Luyện thêm (pr) xếp sau, không làm dồn bài ôn chính (Luyện thêm cũng ưu tiên ôn các từ này)
   const fo=focOn(kd)?new Set(priN(kd)):null;   /* 🏅 tuần thi ITMC: chỉ ôn từ ITMC, từ khác chờ sau 19/12 */
-  const due=Object.entries(srs).filter(([n,s])=>s.d<=t&&!(kd.nl&&s.k0)&&(!fo||fo.has(+n))).sort((a,b)=>(!!a[1].pr-!!b[1].pr)||(a[1].d<b[1].d?-1:a[1].d>b[1].d?1:a[1].b-b[1].b)).map(([n])=>kd.words[n-1]).filter(Boolean);
-  const mainDue=Object.entries(srs).filter(([n,s])=>s.d<=t&&!s.pr&&!(kd.nl&&s.k0)&&(!fo||fo.has(+n))).length;   /* 🧑 người lớn: từ biết sẵn (k0) không vào ôn hằng ngày (14/12/2026) */
+  const due=Object.entries(srs).filter(([n,s])=>s.d<=t&&!(kd.nl&&s.k0)&&(!fo||fo.has(+n))).sort((a,b)=>(!!a[1].pr-!!b[1].pr)||(a[1].d<b[1].d?-1:a[1].d>b[1].d?1:a[1].b-b[1].b)).map(([n])=>kd.words[n-1]).filter(w=>w&&!w.hide);
+  const mainDue=Object.entries(srs).filter(([n,s])=>s.d<=t&&!s.pr&&!(kd.nl&&s.k0)&&(!fo||fo.has(+n))&&!(kd.words[n-1]||{}).hide).length;   /* 🧑 người lớn: từ biết sẵn (k0) không vào ôn hằng ngày (14/12/2026) */
   const words=due.slice(0,REVIEW_CAP);
   let backlog=0;
   if(!r.reviewDone&&!fo){
     // từ cũ chưa có lịch: ưu tiên khối đang tính thưởng (sau mốc đã thưởng), rồi mới đến các từ trước đó
     let start=0;
     const order=[];for(let i=0;i<L;i++){const s=srs[kd.words[i].n];if(s&&s.rq)order.push(i)}for(let i=start;i<L;i++)order.push(i);for(let i=0;i<start;i++)order.push(i);
-    for(const i of order){if(words.length>=REVIEW_CAP||backlog>=logOf(kd).old)break;const w=kd.words[i];const s=srs[w.n];if((!s||s.rq)&&!words.includes(w)){words.push(w);backlog++}}}
+    for(const i of order){if(words.length>=REVIEW_CAP||backlog>=logOf(kd).old)break;const w=kd.words[i];if(w.hide)continue;const s=srs[w.n];if((!s||s.rq)&&!words.includes(w)){words.push(w);backlog++}}}
   let untracked=0;for(let i=0;i<L;i++){const s=srs[kd.words[i].n];if(!s||s.rq)untracked++}
   return {words,backlog,untracked,more:Math.max(0,mainDue-REVIEW_CAP),moreAll:Math.max(0,due.length-REVIEW_CAP),done:!!r.reviewDone,tracked:Object.keys(srs).length};
 }
@@ -985,13 +996,20 @@ function sentOf(w){const a=sentsOf(w);return a.length?a[0]:null}
    Câu đầu vẫn là câu trong cau-vd.json / nl-cau.json. Mỗi lần gặp lại từ thì lấy câu kế tiếp (vị trí lưu trên máy, vd_rot_v1, không đồng bộ),
    trong một bài hai từ không dùng chung một câu, câu điền từ khác câu ví dụ đã hiện. Không thêm lượt đọc/ghi Firestore. */
 const CT_B=200,CTHEM={},CTHEM_P={};
-function ctFile(kd,w){const i=kd.nl?w.n:(w.oi||w.n);return {f:kd.nl?'cau/nl/'+Math.floor((i-1)/CT_B)+'.json':'cau/tre/'+(kd.ctl||'anhphong')+'-'+Math.floor((i-1)/CT_B)+'.json',i}}
+function ctFile(kd,w){const i=kd.nl?w.n:(w.oi||w.n),cl=w.ctl!==undefined?w.ctl:(kd.ctl||'anhphong');if(!kd.nl&&!cl)return {f:'',i};return {f:kd.nl?'cau/nl/'+Math.floor((i-1)/CT_B)+'.json':'cau/tre/'+cl+'-'+Math.floor((i-1)/CT_B)+'.json',i}}   /* 📚 18/12: từ của danh sách riêng lấy kho câu theo danh sách gốc (w.ctl); từ mới soạn (ctl null) không có kho câu thêm */
 function ctLoad(f){if(!CTHEM_P[f])CTHEM_P[f]=fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{CTHEM[f]=d&&d.c||{}}).catch(()=>{CTHEM[f]={};setTimeout(()=>{delete CTHEM[f];delete CTHEM_P[f]},60000)});return CTHEM_P[f]}
-function ctOf(kd,w){if(!w||!(w.n>0)||kd.mn)return [];const c=ctFile(kd,w);if(!(c.f in CTHEM)){ctLoad(c.f);return []}const a=CTHEM[c.f][c.i];return a?a.map(x=>({s:x[0],v:x[1]})):[]}
-function ctReady(ws,ms){const kd=kid();if(!kd||kd.mn)return Promise.resolve();const fs=[...new Set((ws||[]).filter(w=>w&&w.n>0).map(w=>ctFile(kd,w).f))];
+function ctOf(kd,w){if(!w||!(w.n>0)||kd.mn)return [];const c=ctFile(kd,w);if(!c.f)return [];if(!(c.f in CTHEM)){ctLoad(c.f);return []}const a=CTHEM[c.f][c.i];return a?a.map(x=>({s:x[0],v:x[1]})):[]}
+function ctReady(ws,ms){const kd=kid();if(!kd||kd.mn)return Promise.resolve();const fs=[...new Set((ws||[]).filter(w=>w&&w.n>0).map(w=>ctFile(kd,w).f).filter(Boolean))];
   return Promise.race([Promise.all(fs.map(ctLoad)),new Promise(r=>setTimeout(r,ms||2500))])}
-function sentsOf(w){const kd=kid(),a=sentsBase(w);if(!w||!kd)return a;const x=ctOf(kd,w);if(!x.length)return a;
-  const z=new Set(a.map(e=>e.s.trim().toLowerCase()));return a.concat(x.filter(e=>{const k=e.s.trim().toLowerCase();if(z.has(k))return false;z.add(k);return true}))}
+function sentsOf(w){const kd=kid(),a=sentsBase(w);if(!w||!kd)return a;const x=ctOf(kd,w);
+  const z=new Set(a.map(e=>e.s.trim().toLowerCase())),r=x.length?a.concat(x.filter(e=>{const k=e.s.trim().toLowerCase();if(z.has(k))return false;z.add(k);return true})):a;
+  if(kd.young&&!kd.nl&&!kd.mn&&r.length>1){const sh=r.filter(e=>shortSent(e.s,w));if(sh.length)return sh}return r}
+/* 📖 18/12/2026 anh chọn (rà soát tiếng Anh, việc 5): bạn lớp 1–3 chỉ gặp câu ví dụ ngắn (tối đa 7 chữ), thì hiện tại; câu dài, câu quá khứ để cho lớp lớn.
+   Từ nào chưa có câu ngắn thì đã soạn thêm một câu ngắn trong cau-vd.json. Chữ có đuôi -ed chính là từ đang học (tired, excited…) không tính là quá khứ. */
+const PAST_RE=/\b(was|were|did|had|went|took|made|got|came|saw|ate|wore|gave|found|told|said|bought|felt|left|ran|sat|won|lost|fell|flew|swam|sang|drank|wrote|met|brought|thought|caught|taught)\b/i;
+function shortSent(s,w){const t=String(s||'').trim().split(/\s+/);if(t.length>7)return false;const m=norm(w.main||'');
+  if(PAST_RE.test(s)&&!new RegExp('\\b'+m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(s.replace(/[-_.,!?;:"]/g,' ')))return false;
+  return !t.some(x=>{const y=x.toLowerCase().replace(/[^a-z]/g,'');return /^[a-z]{2,}[^e]ed$/.test(y)&&!m.split(' ').includes(y)&&y!==m.replace(/\s/g,'')&&!/^(need|seed|feed|speed|bleed|red|bed|shed|sled|indeed|ted)$/.test(y)})}
 let VD_ROT=null,VD_T=0;function vdRot(){if(!VD_ROT){try{VD_ROT=JSON.parse(localStorage.getItem('vd_rot_v1')||'{}')||{}}catch(e){VD_ROT={}}}return VD_ROT}
 function vdRotSave(){clearTimeout(VD_T);VD_T=setTimeout(()=>{try{localStorage.setItem('vd_rot_v1',JSON.stringify(VD_ROT||{}))}catch(e){}},800)}
 function vdKey(kd,w){return kd.id+':'+(kd.nl?w.n:String(w.raw||w.main).trim()+'||'+w.vi)}

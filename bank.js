@@ -27,8 +27,8 @@
     /* ⚡ Zin (lớp 6), bố mẹ yêu cầu 13/12/2026: chương trình như Thanh Nghị (Toán & Ngữ văn lớp 6, từ vựng danh sách lớp 6, ITMC lớp 6, Lịch sử), nhưng chỉ xu như các bạn học cùng.
        Dùng chung lop6.html, tiến độ lưu RIÊNG (store: tài liệu tien-do/lop6-zin, khoá máy vo-on-luyen-lop6-zin-v1); Tính nhanh lưu ở data/users/<nhà>/tinhnhanh-zin */
     { id: 'zin', name: 'Zin', av: '⚡', grade: 'Lớp 6', color: '#0891B2', soft: '#CFFAFE', light: '#22D3EE', app: 'lop6', store: 'lop6-zin', fam: false, words: 'thanhnghi' },
-    { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'anhphong' },
-    { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'anhphong' },
+    { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'lop5' },
+    { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'lop7' },
     /* 🧑 Người lớn học tiếng Anh (bố mẹ chốt 12/12/2026, phương án B): Định, Chi, Nhung. Chỉ học tiếng Anh ở tuvung.html với danh sách riêng
        words-nl.json (NGSL + từ nâng cao, 10 bậc), có bài kiểm tra đầu vào (chọn mục tiêu, tự chọn bậc, 150 câu từ + 50 câu ngữ pháp).
        Không sao (fam:false), xu y như các bé, nuôi thú và đấu thú với các bé; Đấu trường tuần RIÊNG của người lớn (nl: true, thidua.js grpOf). */

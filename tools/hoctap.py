@@ -59,13 +59,15 @@ def check_json():
         say(ERR, f'words.json không đọc được: {e}')
         return
     ids = [k.get('id') for k in w] if isinstance(w, list) else []
-    if ids != list(KIDS):
+    # 18/12/2026: sau 2 bé là các danh sách riêng (list: true) cho bạn học cùng (lop5 của Pi, lop7 của Khôi)
+    if ids[:len(KIDS)] != list(KIDS) or any(not k.get('list') for k in w[len(KIDS):]):
         say(ERR, f'words.json phải là danh sách 2 bé theo thứ tự {KIDS}, đang là {ids}')
         return
     for k in w:
         bad = [i + 1 for i, x in enumerate(k.get('words', []))
-               if not (isinstance(x, list) and len(x) == 3 and isinstance(x[0], str) and x[0].strip()
-                       and isinstance(x[1], str) and x[1].strip() and isinstance(x[2], int))]
+               if not (isinstance(x, list) and len(x) in (3, 4) and isinstance(x[0], str) and x[0].strip()
+                       and isinstance(x[1], str) and x[1].strip() and isinstance(x[2], int)
+                       and (len(x) == 3 or (k.get('list') and isinstance(x[3], str) and ':' in x[3])))]
         if bad:
             say(ERR, f'words.json/{k["id"]}: từ số {bad[:10]} sai dạng ["tiếng Anh", "nghĩa", mức 0–5]')
         seen, dup = set(), []
