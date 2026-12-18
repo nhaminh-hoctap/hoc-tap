@@ -1589,6 +1589,15 @@ function nlDis(kd,w,k){
   for(const x of traps){if(out.length>=Math.min(nT,k))break;add(x,false)}   // bẫy đã được lọc trùng nghĩa khi soạn
   for(const loose of [false,true])for(const x of same){if(out.length>=k)break;add(x,!loose)}
   return out.length>=k?out:null}
+/* 🔤 18/12/2026 anh chọn (nhiễu đáp án các bé, cách A): câu ôn tập, ôn thêm, làm lại câu sai, Luyện thêm của các bé (không áp cho người lớn, Sam, Soo)
+   có 1 đáp án nhiễu là từ đã học viết na ná từ đúng (red/bread, chin/thin, blue/glue). Từ mới, kiểm tra từ cũ giữ như cũ. Không đổi xu, cúp. */
+const LA_PH=new Set(['review','extra','retry','practice']);
+function laSim(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return 1-p[n]/Math.max(m,n)}
+function lookAlike(w,ws){const it=S&&S.items&&S.items[S.i];if(!it||!LA_PH.has(it.ph))return null;
+  const a=norm(w.main);if(a.length<3)return null;const r=enRoot(w.main),c=[];
+  ws.forEach(x=>{if(x===w)return;const b=norm(x.main);if(b.length<3||b===a||(r&&enRoot(x.main)===r))return;const v=laSim(a,b);if(v>=0.6)c.push([v,x])});
+  if(!c.length)return null;c.sort((p,q)=>q[0]-p[0]);const top=c.slice(0,3);return top[Math.floor(Math.random()*top.length)][1]}
 function distractors(w,k=3,noSameEmoji=false){
   const kd=kid();let ws;
   if(kd.nl&&NLNH){const r=nlDis(kd,w,k);if(r)return r}
@@ -1599,8 +1608,9 @@ function distractors(w,k=3,noSameEmoji=false){
   const P=S&&S.kind==='practice'&&S.items&&S.t0;if(P&&S.dUsedT!==S.t0){S.dUsedT=S.t0;S.dUsed=new Set()}
   const asked=P?new Set(S.items.map(x=>x.w&&x.w.n)):null,tier=x=>!P?0:asked.has(x.n)?2:S.dUsed.has(x.n)?1:0;
   const cand=[...shuffle(near),...shuffle(far)].map((x,i)=>[tier(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]);
+  const la=!kd.nl&&!kd.mn?lookAlike(w,ws):null,cand2=la?[la,...cand.filter(x=>x!==la)]:cand;   // 🔤 18/12/2026 anh chọn A: khi ôn có 1 đáp án viết na ná
   const out=[],es=new Set();if(noSameEmoji&&emojiOf(w))es.add(emojiOf(w));
-  for(const loose of [false,true]){for(const x of cand){if(out.length>=k)break;   // loose: rất ít từ thì mới chấp nhận phương án gần nghĩa
+  for(const loose of [false,true]){for(const x of cand2){if(out.length>=k)break;   // loose: rất ít từ thì mới chấp nhận phương án gần nghĩa
     const e=noSameEmoji?emojiOf(x):'';if(e&&es.has(e))continue;
     if(used.has(norm(x.main))||usedVi.has(viKey(x.vi)))continue;
     const nk=viNearKey(x.vi),r=enRoot(x.main);if(!loose&&(nk.some(t=>nearK.has(t))||(r&&roots.has(r))))continue;
