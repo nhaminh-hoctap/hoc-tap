@@ -18,13 +18,13 @@ function lib() {
   LIB.catch(function () { LIB = null; });
   return LIB;
 }
-function session(key) {
+function session(key, both) {
   if (SESS[key]) return Promise.resolve(SESS[key]);
   if (MK[key]) return MK[key];
   MK[key] = lib().then(function () { return cat(CFG.F[key]); }).then(function (m) { return self.ort.InferenceSession.create(m, { executionProviders: ['wasm'] }); })
     .then(function (s) {
       SESS[key] = s; delete MK[key];
-      ['enf', 'enm'].forEach(function (o) { if (key !== 'vi' && o !== key && SESS[o]) { try { SESS[o].release(); } catch (x) { } delete SESS[o]; } });   // chỉ giữ một giọng Anh cho nhẹ máy
+      if (!both) ['enf', 'enm'].forEach(function (o) { if (key !== 'vi' && o !== key && SESS[o]) { try { SESS[o].release(); } catch (x) { } delete SESS[o]; } });   // chỉ giữ một giọng Anh cho nhẹ máy (hội thoại hai người nói: giữ cả hai)
       return s;
     }, function (e) { delete MK[key]; throw e; });
   return MK[key];
@@ -45,7 +45,7 @@ function phon(text, lang) {
 }
 function say(o) {
   var s;
-  return session(o.key).then(function (x) { s = x; return phReady(); }).then(function () {
+  return session(o.key, o.both).then(function (x) { s = x; return phReady(); }).then(function () {
     var ids = phon(o.text, o.esp);
     if (ids.length > 3 && ids[0] === 1 && ids[ids.length - 1] === 2) ids = [1, 0, 3, 0].concat(ids.slice(2, -1), [3, 0, 2]);
     var O = self.ort;
@@ -60,7 +60,8 @@ self.onmessage = function (ev) {
   function fail(e) { self.postMessage({ id: id, ok: false, err: String((e && e.message) || e) }); }
   try {
     if (m.op === 'cfg') { CFG = m.cfg; done(1); return; }
-    if (m.op === 'sess') { session(m.key).then(function () { done(1); }, fail); return; }
+    if (m.op === 'drop') { if (SESS[m.key]) { try { SESS[m.key].release(); } catch (x) { } delete SESS[m.key]; } done(1); return; }
+    if (m.op === 'sess') { session(m.key, m.both).then(function () { done(1); }, fail); return; }
     if (m.op === 'say') { say(m).then(function (pcm) { done(pcm, [pcm.buffer]); }, fail); return; }
     fail('không rõ việc');
   } catch (e) { fail(e); }

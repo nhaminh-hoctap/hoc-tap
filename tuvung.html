@@ -3619,7 +3619,7 @@ function nlList(k){const kd=kid(),el=nlEl();NLV={mode:'list',k};show('nlt');
   el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button><h2>${k==='g'?'📚 Các bài ngữ pháp':'🎧 Các bài nghe'}</h2>
     <p class="nl-sub">✅ đã làm · 🌟 đúng từ 90% · 🎯 bài theo mục tiêu của bạn${k==='g'?' · ☑️ đã nắm qua bài kiểm tra':''}</p><div class="nl-list">${h}</div></div>`;
   $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-li').forEach(b=>b.onclick=()=>{const x=S.find(y=>y.id===b.dataset.id);if(k==='g')nlGStart(x);else nlHStart(x)})}
-function nlBackHome(){try{if(window.GIONG)GIONG.stop();else if(synth)synth.cancel()}catch(e){}NLV=null;show('home');renderHome()}
+function nlBackHome(){try{if(window.GIONG)GIONG.stop();else if(synth)synth.cancel()}catch(e){}try{if(window.GIONG&&GIONG.ai&&GIONG.ai.one)GIONG.ai.one()}catch(e){}NLV=null;show('home');renderHome()}
 
 /* ---------- chấm chữ gõ ---------- */
 function nlNorm(s){return String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"()]/g,' ').replace(/\s+/g,' ').trim()}
@@ -3767,15 +3767,24 @@ function nlHItems(L){const it=L.q.map(q=>({q}));const lines=L.l.map(x=>x[1]);
 function nlVoices(){const V0=(typeof V!=='undefined'&&V.voices)||[];if(!V0.length)return [];const pref=V0.find(v=>v.name===($('voicePick')&&$('voicePick').value||V.voiceName))||V0[0];
   const rest=V0.filter(v=>v!==pref),diff=rest.find(v=>v.lang!==pref.lang)||rest[0];return [pref,diff||pref,rest[1]||pref]}
 function nlSpkIdx(L,sp){const S=[...new Set(L.l.map(x=>x[0]))];return Math.max(0,S.indexOf(sp))%3}
+/* 18/12/2026 (góp ý người học: hội thoại một giọng khó biết ai đang nói): mỗi người nói một giọng tải về.
+   Tên nữ đọc giọng cô Lessac, tên nam giọng thầy Daniel; A = cô Lessac, B = thầy Daniel; hai người đầu luôn khác giọng;
+   người thứ ba đọc giọng hợp tên, chậm hơn một chút cho dễ phân biệt. Bài một người nói (thông báo, lời nhắn) giữ giọng đang chọn. */
+const NL_NU=new Set('Lan Mai Linh Sarah Claire Rachel Emma Elena Hannah Vy Thu Maya Hoa Trang Phuong Clara Emily Kate Anna Ngoc Priya Sofia Thao A'.split(' ')),
+  NL_NAM=new Set('Tom Minh Tuan Nam David Huy Mark Hung Daniel Ben Liam Khanh Marcus Kevin Raj Leo Duc Josh Kien Alex Khang Ken Jason Quang Khoa Greg B'.split(' '));
+function nlSpkVoice(L,sp){if(L.k!=='dlg')return null;if(!L._sv){const S=[...new Set(L.l.map(x=>x[0]))],m={},g=n=>NL_NU.has(n)?'enf':NL_NAM.has(n)?'enm':'';
+    S.forEach((n,i)=>{let k=g(n);if(i===1){const o=m[S[0]].k==='enf'?'enm':'enf';k=o}else if(i===0){if(!k){const g2=g(S[1]||'');k=g2?(g2==='enf'?'enm':'enf'):'enf'}}else if(!k)k=i%2?'enm':'enf';
+      m[n]={k,r:i>=2?0.9:1}});L._sv=m}
+  return L._sv[sp]||null}
 let NLPLAY=0;
 function nlPlayLines(L,idx,o={}){const my=++NLPLAY,vs=nlVoices(),rate=(o.slow?0.75:(L.lv<=2?0.9:1))*((typeof V!=='undefined'&&V.rate)||0.85)/0.85;const btn=o.btn;if(btn)btn.classList.add('playing');
   const end=()=>{if(btn)btn.classList.remove('playing');if(o.onend)o.onend()};let k=0;
-  const next=()=>{if(my!==NLPLAY)return;if(k>=idx.length){end();return}const ln=L.l[idx[k++]],v=vs[nlSpkIdx(L,ln[0])]||null;
-    if(window.GIONG)GIONG.say([[ln[1],'en']],{ai:enDev()?false:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,Math.min(1.4,rate))},onend:()=>{if(my===NLPLAY)setTimeout(next,idx.length>1?350:0)}});
+  const next=()=>{if(my!==NLPLAY)return;if(k>=idx.length){end();return}const ln=L.l[idx[k++]],v=vs[nlSpkIdx(L,ln[0])]||null,sv=nlSpkVoice(L,ln[0]);
+    if(window.GIONG)GIONG.say([[ln[1],'en']],{ai:enDev()?false:undefined,en:sv?sv.k:undefined,voice:v?{en:v}:null,rate:{en:Math.max(.5,Math.min(1.4,rate*(sv?sv.r:1)))},onend:()=>{if(my===NLPLAY)setTimeout(next,idx.length>1?350:0)}});
     else{speak(ln[1]);setTimeout(next,1500+ln[1].length*70)}};
   next();return my}
 function nlStopPlay(){NLPLAY++;try{if(window.GIONG)GIONG.stop();else if(synth)synth.cancel()}catch(e){}}
-function nlHStart(L){if(!L)return;const kd=kid();nlStopPlay();NLV={mode:'nghe'};const el=nlEl();show('nlt');const P=(nlOf(kd).hd||{})[L.id];
+function nlHStart(L){if(!L)return;const kd=kid();nlStopPlay();if(L.k==='dlg'&&window.GIONG&&GIONG.ai&&!enDev())try{['enf','enm'].forEach(x=>GIONG.ai.session('en',x).catch(()=>{}))}catch(e){}NLV={mode:'nghe'};const el=nlEl();show('nlt');const P=(nlOf(kd).hd||{})[L.id];
   NH={L,items:nlHItems(L),i:0,ok:0,t0:Date.now(),played:0,wrong:[]};const all=L.l.map((x,i)=>i);
   el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">← Về trang học</button>
     <div class="nl-tags"><span>👂 Nghe hiểu · ${NL_LVN[L.lv]}</span>${L.goal?'<span>🎯 Theo mục tiêu</span>':''}${P?`<span>✅ Đã nghe · tốt nhất ${P.b}%</span>`:''}</div>
@@ -3783,7 +3792,7 @@ function nlHStart(L){if(!L)return;const kd=kid();nlStopPlay();NLV={mode:'nghe'};
     <div class="nl-play"><button class="nl-go" id="nlP1">▶ Nghe</button><button class="nl-go alt" id="nlP2">🐢 Nghe chậm</button></div>
     <button class="nl-link" id="nlTr">📄 Xem lời (nên nghe trước đã)</button><div id="nlTrB" class="hide"></div>
     <button class="nl-go" id="nlHq" disabled>✍️ Trả lời câu hỏi</button></div>`;
-  const played=()=>{NH.played++;$('nlHq').disabled=false};
+  const played=()=>{NH.played++;const b=$('nlHq');if(b)b.disabled=false};
   $('nlHome').onclick=nlBackHome;$('nlP1').onclick=e=>{nlStopPlay();nlPlayLines(L,all,{btn:e.currentTarget,onend:played});setTimeout(played,3000)};
   $('nlP2').onclick=e=>{nlStopPlay();nlPlayLines(L,all,{slow:true,btn:e.currentTarget,onend:played});setTimeout(played,3000)};
   $('nlTr').onclick=()=>{const b=$('nlTrB');b.classList.toggle('hide');b.innerHTML=nlTrHtml(L);nlTrBind(L,b)};
