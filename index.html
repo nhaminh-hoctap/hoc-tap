@@ -383,13 +383,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=280"></script>
-<script src="giongdoc.js?v=280"></script>
-<script src="bank.js?v=280"></script>
-<script src="thidua.js?v=280"></script>
-<script src="monhoc.js?v=280"></script>
-<script src="chat.js?v=280"></script>
-<script src="ruong.js?v=280"></script>
+<script src="claude-shim.js?v=281"></script>
+<script src="giongdoc.js?v=281"></script>
+<script src="bank.js?v=281"></script>
+<script src="thidua.js?v=281"></script>
+<script src="monhoc.js?v=281"></script>
+<script src="chat.js?v=281"></script>
+<script src="ruong.js?v=281"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1655,9 +1655,9 @@ async function doFlBackup(btn){if(!btn||btn.disabled)return;btn.disabled=true;va
     if(!S)throw new Error('Chưa có dữ liệu ITMC');
     var F=BANK.ITMC.fast||{},ex=S.ex||[],xu=BANK.extList(kid).filter(function(r){return r.src==='itmc'&&/^itmc\|xf\|/.test(String(r.key||''))}).map(function(r){return{t:new Date(r.t).toISOString(),day:r.day,xu:+String(r.k).slice(2),r:r.r}});
     var out={loai:'sao-luu-cap-toc-itmc',be:kid,luc:new Date().toISOString(),phienBan:(document.querySelector('script[src*="bank.js"]')||{}).src||'',
-      giaiThich:{fl:'Mỗi lần làm: t=f20 (bài 20 câu) hoặc weak (luyện dạng còn yếu); dur giây; it=[dạng, mức, seed, kiểu, con chọn (null=trống), đúng 1/sai 0, các từ con chưa biết trong câu (nếu có)]. Câu i của bài 20 câu là ô thứ i trong F20 của itmc.html.',ty:'Từng dạng: n câu, c đúng, h chuỗi 12 lần gần nhất (số = đúng ở mức đó, chữ a/b/c = sai ở mức 1/2/3).',tuChuaBietCapToc:'Các từ con chọn là chưa biết trong bài cấp tốc, luyện dạng còn yếu và thi thử, từ chọn nhiều lần lên trước: soLan, ngayDau, ngayCuoi, cau=[luc (giờ chọn), bai (f20 / weak / thi-thu-…), cau (số câu), dang, dung 1/0].',tuChuaBiet:'Mọi từ con chọn là chưa biết trong ITMC (cả luyện tập thường): w từ, n số lần chọn, d ngày đầu, l ngày gần nhất.'},
+      giaiThich:{fl:'Mỗi lần làm: t=f20 (bài 20 câu) hoặc weak (luyện dạng còn yếu), R26/R25/R24 (đề thật), rw (làm lại câu sai); câu đề thật ghi dạng b:R26-7; dur giây; it=[dạng, mức, seed, kiểu, con chọn (null=trống), đúng 1/sai 0, các từ con chưa biết trong câu (nếu có)]. Câu i của bài 20 câu là ô thứ i trong F20 của itmc.html.',ty:'Từng dạng: n câu, c đúng, h chuỗi 12 lần gần nhất (số = đúng ở mức đó, chữ a/b/c = sai ở mức 1/2/3).',tuChuaBietCapToc:'Các từ con chọn là chưa biết trong bài cấp tốc, luyện dạng còn yếu và thi thử, từ chọn nhiều lần lên trước: soLan, ngayDau, ngayCuoi, cau=[luc (giờ chọn), bai (f20 / weak / thi-thu-…), cau (số câu), dang, dung 1/0].',tuChuaBiet:'Mọi từ con chọn là chưa biết trong ITMC (cả luyện tập thường): w từ, n số lần chọn, d ngày đầu, l ngày gần nhất.'},
       capToc:{tu:F.from,den:F.to,xuMoc:BANK.ITMC.xf,xuLanMoiNgay:BANK.ITMC.xfCap},
-      fl:S.fl||[],baiCapToc:ex.filter(function(e){return e&&e.sc==='f20'}),dangLam:S.cur&&S.cur.sc==='f20'?S.cur:null,
+      fl:S.fl||[],baiCapToc:ex.filter(function(e){return e&&(e.sc==='f20'||/^R2[456]$/.test(e.sid||''))}),dangLam:S.cur&&(S.cur.sc==='f20'||/^R2[456]$/.test(S.cur.sid||''))?S.cur:null,
       thiThu:ex.filter(function(e){return e&&e.sc!=='f20'}).map(function(e){var r={d:e.d,at:e.at,sc:e.sc,sid:e.sid,pts:e.pts,max:e.max,right:e.right,n:e.n,dur:e.dur,ok:e.ok};if(e.tw)r.tw=e.tw;return r}),
       ty:S.ty||{},tp:S.tp||{},days:S.days||{},cauSai:S.mis||[],tuChuaBiet:S.uw||{},xuCapToc:xu,upd:S.upd};
     /* 📖 bảng từ con chưa biết của cấp tốc (anh yêu cầu 15/12/2026): gom từ ghi theo từng câu (fl, thi thử) thành một danh sách dễ đọc, không đổi dữ liệu đã lưu */
