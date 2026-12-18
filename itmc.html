@@ -1607,8 +1607,10 @@ const exNm=e=>e.kind=="set"?SI[e.sid].name:e.kind=="f20"?"Luyện thi cấp tố
 const FNEW=["l_order2","l_pick","p_cyclecount2","w_clock2","g_sqgrid","c_sumdiff2","w_give2"];
 const pk=a=>a[Math.floor(Math.random()*a.length)];
 /* 📝 anh yêu cầu tối 18/12/2026: 18–19/12 bài 20 câu lấy câu từ 3 đề thật (12 câu phần 1, 8 câu phần 2, bỏ câu 🙈), câu chưa làm đúng được ưu tiên */
+/* anh nhắc 18/12 21:21: 8 câu sau chỉ lấy câu dễ nếu hiểu đề — bỏ các câu khó ở phần 2 */
+const F20HARD=["R26-20","R26-21","R26-22","R24-23","R24-24"];
 function genF20R(){const okd=new Set();S.fl.forEach(e=>e.it.forEach(x=>{if(x[5]&&/^b:/.test(x[0]))okd.add(x[0].slice(2))}));
- const pool=a=>{const L=shuf(window.IQ.filter(q=>/^R2[456]$/.test(q.s)&&!q.skip&&(a?q.n<=12:q.n>=13&&q.n<=24)));return[...L.filter(q=>!okd.has(q.id)),...L.filter(q=>okd.has(q.id))]};
+ const pool=a=>{const L=shuf(window.IQ.filter(q=>/^R2[456]$/.test(q.s)&&!q.skip&&(a?q.n<=12:q.n>=13&&q.n<=24&&!F20HARD.includes(q.id))));return[...L.filter(q=>!okd.has(q.id)),...L.filter(q=>okd.has(q.id))]};
  return[...pool(1).slice(0,12),...pool(0).slice(0,8)].map(q=>({b:q.id}))}
 const realOn=()=>!!FAST&&today()>="2026-12-18"&&today()<="2026-12-19";
 function genF20(){if(realOn())return genF20R();return F20.map(([,gs],i)=>{const nw=gs.filter(g=>FNEW.includes(g)),od=gs.filter(g=>!FNEW.includes(g)),g=nw.length&&(!od.length||Math.random()<.5)?pk(nw):pk(od);return{g,lv:Math.random()<(i<12?.3:.4)?2:1,s:seed(),k:"mc"}})}
