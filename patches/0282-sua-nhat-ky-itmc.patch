@@ -1,0 +1,196 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 76939eb..7f56787 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 18/12/2026 | 0282 | 🛠 **Sửa ôn cấp tốc ITMC tối 18/12 (anh báo)**: nhật ký cấp tốc nay ghi cả đề thật làm trong Thi thử và bài làm lại câu sai (bài đề thật đã làm trước bản này được ghi bù từ lịch sử, không mất); tệp sao lưu cấp tốc có cả đề thật; thẻ "Hôm nay làm gì" trở lại 3 bước cũ (bài 20 câu, luyện theo lỗi đề giấy, thêm bài 20 câu), bài 20 câu ngày 18–19/12 lấy câu từ 3 đề thật (12 câu phần 1, 8 câu phần 2, bỏ câu 🙈, ưu tiên câu chưa làm đúng); đề thật, cụm từ, làm lại câu sai, 4 dạng mới thành hàng nút "Thêm từ đề thật". Không đổi số sao, xu. |
+ | 18/12/2026 | 0281 | 🔤 **Nhiễu đáp án các bé (anh chọn cách A, 18/12)**: câu ôn tập, ôn thêm, làm lại câu sai, Luyện thêm của các bé có 1 đáp án nhiễu là từ đã học viết na ná từ đúng (red/bed, chin/thin, sun/run; `lookAlike` trong `tuvung.html`). Từ mới, kiểm tra từ cũ, người lớn, Sam, Soo giữ như cũ; xu, cúp không đổi. |
+ | 18/12/2026 | 0280 | 📖 **Tiếng Anh các con theo SGK (anh chọn việc 1, 2, 3, 5, 7 trong rà soát 18/12)**: từ 21/12 Anh Phong, Thanh Nghị, Zin học trước từ SGK Global Success theo Unit (SGK_PRI; 90 từ SGK 6 còn thiếu nối cuối danh sách lớp 6); 780 từ người lớn chưa ai học trong danh sách Anh Phong (từ ~1.750) thay tại chỗ bằng từ hợp tuổi (giữ các vị trí đã có bé học); 41 từ không hợp tuổi Nghị/Zin đã học bỏ khỏi ôn tập (HIDE_W); lớp 1–3 chỉ gặp câu ví dụ ngắn (≤7 chữ, thì hiện tại; thêm ~900 câu ngắn trong cau-vd.json); Pi (lop5) và Khôi (lop7) có danh sách riêng trong words.json (đầu danh sách giữ đúng các từ đã học). |
+diff --git a/index.html b/index.html
+index 6b571c4..c75249e 100644
+--- a/index.html
++++ b/index.html
+@@ -384,11 +384,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=280"></script>
+-<script src="giongdoc.js?v=280"></script>
+-<script src="bank.js?v=280"></script>
+-<script src="thidua.js?v=280"></script>
+-<script src="monhoc.js?v=280"></script>
+-<script src="chat.js?v=280"></script>
+-<script src="ruong.js?v=280"></script>
++<script src="claude-shim.js?v=281"></script>
++<script src="giongdoc.js?v=281"></script>
++<script src="bank.js?v=281"></script>
++<script src="thidua.js?v=281"></script>
++<script src="monhoc.js?v=281"></script>
++<script src="chat.js?v=281"></script>
++<script src="ruong.js?v=281"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1656,7 +1656,7 @@ async function doFlBackup(btn){if(!btn||btn.disabled)return;btn.disabled=true;va
+     var F=BANK.ITMC.fast||{},ex=S.ex||[],xu=BANK.extList(kid).filter(function(r){return r.src==='itmc'&&/^itmc\|xf\|/.test(String(r.key||''))}).map(function(r){return{t:new Date(r.t).toISOString(),day:r.day,xu:+String(r.k).slice(2),r:r.r}});
+     var out={loai:'sao-luu-cap-toc-itmc',be:kid,luc:new Date().toISOString(),phienBan:(document.querySelector('script[src*="bank.js"]')||{}).src||'',
+-      giaiThich:{fl:'Mỗi lần làm: t=f20 (bài 20 câu) hoặc weak (luyện dạng còn yếu); dur giây; it=[dạng, mức, seed, kiểu, con chọn (null=trống), đúng 1/sai 0, các từ con chưa biết trong câu (nếu có)]. Câu i của bài 20 câu là ô thứ i trong F20 của itmc.html.',ty:'Từng dạng: n câu, c đúng, h chuỗi 12 lần gần nhất (số = đúng ở mức đó, chữ a/b/c = sai ở mức 1/2/3).',tuChuaBietCapToc:'Các từ con chọn là chưa biết trong bài cấp tốc, luyện dạng còn yếu và thi thử, từ chọn nhiều lần lên trước: soLan, ngayDau, ngayCuoi, cau=[luc (giờ chọn), bai (f20 / weak / thi-thu-…), cau (số câu), dang, dung 1/0].',tuChuaBiet:'Mọi từ con chọn là chưa biết trong ITMC (cả luyện tập thường): w từ, n số lần chọn, d ngày đầu, l ngày gần nhất.'},
++      giaiThich:{fl:'Mỗi lần làm: t=f20 (bài 20 câu) hoặc weak (luyện dạng còn yếu), R26/R25/R24 (đề thật), rw (làm lại câu sai); câu đề thật ghi dạng b:R26-7; dur giây; it=[dạng, mức, seed, kiểu, con chọn (null=trống), đúng 1/sai 0, các từ con chưa biết trong câu (nếu có)]. Câu i của bài 20 câu là ô thứ i trong F20 của itmc.html.',ty:'Từng dạng: n câu, c đúng, h chuỗi 12 lần gần nhất (số = đúng ở mức đó, chữ a/b/c = sai ở mức 1/2/3).',tuChuaBietCapToc:'Các từ con chọn là chưa biết trong bài cấp tốc, luyện dạng còn yếu và thi thử, từ chọn nhiều lần lên trước: soLan, ngayDau, ngayCuoi, cau=[luc (giờ chọn), bai (f20 / weak / thi-thu-…), cau (số câu), dang, dung 1/0].',tuChuaBiet:'Mọi từ con chọn là chưa biết trong ITMC (cả luyện tập thường): w từ, n số lần chọn, d ngày đầu, l ngày gần nhất.'},
+       capToc:{tu:F.from,den:F.to,xuMoc:BANK.ITMC.xf,xuLanMoiNgay:BANK.ITMC.xfCap},
+-      fl:S.fl||[],baiCapToc:ex.filter(function(e){return e&&e.sc==='f20'}),dangLam:S.cur&&S.cur.sc==='f20'?S.cur:null,
++      fl:S.fl||[],baiCapToc:ex.filter(function(e){return e&&(e.sc==='f20'||/^R2[456]$/.test(e.sid||''))}),dangLam:S.cur&&(S.cur.sc==='f20'||/^R2[456]$/.test(S.cur.sid||''))?S.cur:null,
+       thiThu:ex.filter(function(e){return e&&e.sc!=='f20'}).map(function(e){var r={d:e.d,at:e.at,sc:e.sc,sid:e.sid,pts:e.pts,max:e.max,right:e.right,n:e.n,dur:e.dur,ok:e.ok};if(e.tw)r.tw=e.tw;return r}),
+       ty:S.ty||{},tp:S.tp||{},days:S.days||{},cauSai:S.mis||[],tuChuaBiet:S.uw||{},xuCapToc:xu,upd:S.upd};
+diff --git a/itmc.html b/itmc.html
+index b00b942..8206ec0 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -1607,5 +1607,10 @@ const exNm=e=>e.kind=="set"?SI[e.sid].name:e.kind=="f20"?"Luyện thi cấp tố
+ const FNEW=["l_order2","l_pick","p_cyclecount2","w_clock2","g_sqgrid","c_sumdiff2","w_give2"];
+ const pk=a=>a[Math.floor(Math.random()*a.length)];
+-function genF20(){return F20.map(([,gs],i)=>{const nw=gs.filter(g=>FNEW.includes(g)),od=gs.filter(g=>!FNEW.includes(g)),g=nw.length&&(!od.length||Math.random()<.5)?pk(nw):pk(od);return{g,lv:Math.random()<(i<12?.3:.4)?2:1,s:seed(),k:"mc"}})}
++/* 📝 anh yêu cầu tối 18/12/2026: 18–19/12 bài 20 câu lấy câu từ 3 đề thật (12 câu phần 1, 8 câu phần 2, bỏ câu 🙈), câu chưa làm đúng được ưu tiên */
++function genF20R(){const okd=new Set();S.fl.forEach(e=>e.it.forEach(x=>{if(x[5]&&/^b:/.test(x[0]))okd.add(x[0].slice(2))}));
++ const pool=a=>{const L=shuf(window.IQ.filter(q=>/^R2[456]$/.test(q.s)&&!q.skip&&(a?q.n<=12:q.n>=13&&q.n<=24)));return[...L.filter(q=>!okd.has(q.id)),...L.filter(q=>okd.has(q.id))]};
++ return[...pool(1).slice(0,12),...pool(0).slice(0,8)].map(q=>({b:q.id}))}
++const realOn=()=>!!FAST&&today()>="2026-12-18"&&today()<="2026-12-19";
++function genF20(){if(realOn())return genF20R();return F20.map(([,gs],i)=>{const nw=gs.filter(g=>FNEW.includes(g)),od=gs.filter(g=>!FNEW.includes(g)),g=nw.length&&(!od.length||Math.random()<.5)?pk(nw):pk(od);return{g,lv:Math.random()<(i<12?.3:.4)?2:1,s:seed(),k:"mc"}})}
+ const f20Ok=g=>{const h=S.ty[g]&&S.ty[g].h;return !!h&&h.length>=2&&/\d\d$/.test(h)};   // đúng 2 lần gần nhất
+ /* 🔁 Luyện 6 câu dạng con hay sai (anh chọn 16/12/2026, giữ nguyên bài 20 câu): 3 câu tổng/hiệu thay đổi + 3 câu đếm chữ số, xem lời giải ngay từng câu. */
+@@ -1626,5 +1631,5 @@ function awardF20(c,n){if(!rwOn()||!RW.xf)return null;const x=xuStep(RW.xf,c),le
+  const g=giveXu("f",x,`luyện thi cấp tốc 20 câu (${c}/${n})`);return{msg:`Luyện thi cấp tốc: đúng ${c}/${n} câu → +${g} 🪙`}}
+ /* 📝 18–19/12/2026 (anh duyệt): "Hôm nay làm gì" theo 3 đề thật. Tối 18: cụm từ → đề thật 2026 → làm lại câu sai. 19: cụm từ → đề 2025 → làm lại câu sai → 4 dạng mới. Đề 2024, bài 20 câu ở "Xem thêm". */
+-function realSteps(T){if(!FAST||T<"2026-12-18"||T>"2026-12-19")return null;const cum=S.cumD==T,did=x=>S.ex.some(e=>e.sid==x),rw=x=>(S.rwd||{})[x]==T,nw=S.fl.some(e=>e.t=="fn"&&e.d==T&&e.it.length>=8);
++function realSteps(T){return null;const cum=S.cumD==T,did=x=>S.ex.some(e=>e.sid==x),rw=x=>(S.rwd||{})[x]==T,nw=S.fl.some(e=>e.t=="fn"&&e.d==T&&e.it.length>=8);
+  return T=="2026-12-18"?[["Đọc 30 cụm từ đề thật","cum",cum],["Làm đề thật 2026","set|R26",did("R26")],["Làm lại câu sai đề 2026","rw|R26",rw("R26")]]
+   :[["Ôn 30 cụm từ đề thật","cum",cum],["Làm đề thật 2025","set|R25",did("R25")],["Làm lại câu sai đề 2025","rw|R25",rw("R25")],["Luyện 8 câu 4 dạng mới","f20-new",nw]]}
+@@ -1632,7 +1637,7 @@ const actA=a=>{const[x,y]=a.split("|");return `data-act="${x}"${y?` data-s="${y}
+ const F4=["n_hasdigit","n_reverse","n_missdig","w_award"];
+ function f20New(){return shuf(F4.filter(g=>GG[g]).flatMap(g=>[{g,lv:1,s:seed(),k:"mc"},{g,lv:2,s:seed(),k:"mc"}]))}
+-function rwGo(sid){const e=S.ex.filter(x=>x.sid==sid).sort((a,b)=>b.at-a.at)[0];if(!e){flash("Con làm đề trước rồi mới làm lại câu sai nhé!");return}
++function rwGo(sid){const e=S.ex.filter(x=>sid=="last"?(x.sc=="f20"||/^R2[456]$/.test(x.sid)):x.sid==sid).sort((a,b)=>b.at-a.at)[0];if(!e){flash("Con làm đề trước rồi mới làm lại câu sai nhé!");return}
+  const L=e.specs.filter((sp,i)=>!e.ok[i]&&!(sp.b&&BK[sp.b]&&BK[sp.b].skip));if(!L.length){flash("Con không sai câu nào, giỏi quá! 🎉");return}
+- S.rwd=Object.assign({},S.rwd,{[sid]:today()});save();newPrac({mode:"mis",list:L})}
++ S.rwd=Object.assign({},S.rwd,{[sid]:today()});save();newPrac({mode:"mis",list:L,fl:Date.now(),flt:"rw"})}
+ /* 📖 Cụm từ hay gặp trong 3 đề thật ITMC lớp 2 (anh duyệt 18/12/2026) */
+ const CUM=[["Which of the following …?","Cái nào sau đây …?"],["How many … are there?","Có bao nhiêu …?"],["How many different ways …?","Có bao nhiêu cách khác nhau …?"],["in total / in all / altogether","tất cả"],["How many … are left?","Còn lại bao nhiêu …?"],["5 units greater than 27","lớn hơn 27 đúng 5 đơn vị"],["7 ones less than 23","bé hơn 23 đúng 7 đơn vị"],["8 more than / 39 less than","nhiều hơn 8 / ít hơn 39"],["the sum of 27 and 18","tổng của 27 và 18"],["the difference between","hiệu của (lấy số lớn trừ số bé)"],["so that they have the same number","để hai bạn có số bằng nhau"],["such that","sao cho"],["at least / at most","ít nhất / nhiều nhất"],["respectively","lần lượt (theo đúng thứ tự)"],["from the shortest to the longest","từ ngắn nhất đến dài nhất"],["2-digit number / 1-digit number","số có hai chữ số / số có một chữ số"],["distinct digits","các chữ số khác nhau"],["consecutive numbers","các số liên tiếp"],["when its digits are reversed","khi đổi chỗ hai chữ số"],["the number just before 14","số liền trước của 14"],["between 25 and 32","nằm giữa 25 và 32 (không lấy 25 và 32)"],["I think of a number … and get …","Mình nghĩ ra một số … thì được …"],["Given …","Cho …"],["at first","lúc đầu"],["to make sure","để chắc chắn"],["None from A to D","không có đáp án nào từ A đến D"],["move … from … to …","chuyển … từ … sang …"],["in the figure beside","trong hình bên"],["the smallest / the greatest","bé nhất / lớn nhất"],["in increasing order","theo thứ tự tăng dần"]];
+@@ -1641,30 +1646,34 @@ function cumV(){if(S.cumD!=today()){S.cumD=today();save()}
+ /* ⚡ "Hôm nay làm gì" (anh duyệt 17/12/2026, Đợt 1): 3 bước rõ ràng trong những ngày cấp tốc: bài 20 câu → luyện 10 câu 5 dạng hay sai → thêm một bài 20 câu.
+    Bước tự đánh dấu ✓ theo lịch sử hôm nay (S.ex, nhật ký S.fl t:"fp"; từ 18/12 bước 2 là luyện theo lỗi đề giấy, 5 dạng cũ ở "Xem thêm"); 20 dạng câu, luyện dạng còn yếu, nhật ký vào "Xem thêm". */
+-function fastH(){if(!fastOn())return "";const on=rwOn(),used=on?xuRows("f").length:0,T=today(),L20=S.ex.filter(e=>e.kind=="f20"&&e.d==T),best=L20.reduce((m,e)=>Math.max(m,e.right),-1),xs=RW.xf.slice().reverse();
++function fastH(){if(!fastOn())return "";flBack();const on=rwOn(),used=on?xuRows("f").length:0,T=today(),L20=S.ex.filter(e=>e.kind=="f20"&&e.d==T),best=L20.reduce((m,e)=>Math.max(m,e.right),-1),xs=RW.xf.slice().reverse();
+  const fp=S.fl.some(e=>e.t=="fp"&&e.d==T&&e.it.length>=10),st=realSteps(T)||[["Làm bài 20 câu","f20",L20.length>=1],["Luyện 10 câu theo lỗi đề giấy","f20-paper",fp],["Làm thêm một bài 20 câu","f20",L20.length>=2]],nx=st.findIndex(x=>!x[2]),
+-  sub={"f20":"40 phút · đề tiếng Anh như thi thật · xong xem lời giải câu sai","f20-paper":"Cao thứ hai, loại trừ, dãy lặp, giờ có nghỉ, tổng hiệu bằng lời · có gợi ý, lời giải ngay","cum":"5 phút · bấm loa nghe, nhớ nghĩa từng cụm","set|R26":"Làm như thi thật · câu 1–24 chưa hiểu thì để trống","set|R25":"Làm như thi thật · câu 1–24 chưa hiểu thì để trống","rw|R26":"Chỉ các câu con làm sai hoặc để trống, có lời giải ngay","rw|R25":"Chỉ các câu con làm sai hoặc để trống, có lời giải ngay","f20-new":"Đổi chỗ chữ số, bảng xếp giải, đếm số có chữ số, chữ số thiếu"};
++  sub={"f20":realOn()?"40 phút · câu lấy từ 3 đề thật 2024–2026 · xong xem lời giải câu sai":"40 phút · đề tiếng Anh như thi thật · xong xem lời giải câu sai","f20-paper":"Cao thứ hai, loại trừ, dãy lặp, giờ có nghỉ, tổng hiệu bằng lời · có gợi ý, lời giải ngay","cum":"5 phút · bấm loa nghe, nhớ nghĩa từng cụm","set|R26":"Làm như thi thật · câu 1–24 chưa hiểu thì để trống","set|R25":"Làm như thi thật · câu 1–24 chưa hiểu thì để trống","rw|R26":"Chỉ các câu con làm sai hoặc để trống, có lời giải ngay","rw|R25":"Chỉ các câu con làm sai hoặc để trống, có lời giải ngay","f20-new":"Đổi chỗ chữ số, bảng xếp giải, đếm số có chữ số, chữ số thiếu"};
+  return `<section class="hn ih-fast"><div class="hn-h"><div><div class="hn-k">⚡ Luyện thi cấp tốc đến hết thứ Bảy ${dmy(FAST.to)} · hôm nay làm gì</div><div class="hn-t">${nx<0?"🎉 Con đã xong cả "+st.length+" bước hôm nay!":`Bước ${nx+1}/${st.length}: ${st[nx][0]}`}</div></div></div>
+  <div class="hn-s">Bài 20 câu đúng từ ${xs.map(x=>`<b>${x[0]} câu +${x[1]} 🪙</b>`).join(", ")} · ${XUFREE?"lần nào đạt cũng có xu":`mỗi ngày ${RW.xfCap||2} lần có xu`}${on?` · hôm nay: ${XUFREE?`đã nhận ${used} lần`:`${used}/${RW.xfCap||2} lần`}${best>=0?`, tốt nhất ${best}/20`:""}`:""}</div>
+  ${nx<0?`<div class="hn-s" style="margin-top:8px;color:#15803D">Con muốn luyện thêm thì chọn lại một bước bên dưới nhé.</div>`:`<button class="hn-go" ${actA(st[nx][1])}><span>▶ ${st[nx][0]}<small>${sub[st[nx][1]]}</small></span></button>`}
+  <div class="hn-st">${st.map((x,k)=>`<button class="s${x[2]?" ok":k==nx?" now":""}" ${actA(x[1])}>${x[2]?"✓ ":""}${k+1} · ${x[0]}</button>`).join("")}</div>
+- <details class="ih-more"><summary>Xem thêm: 20 dạng câu, luyện dạng còn yếu, nhật ký</summary><div class="hn-st">${realSteps(T)?`<button class="s" data-act="set" data-s="R24">📝 Đề thật 2024 (nếu con còn sức)</button><button class="s" data-act="f20">⚡ Bài 20 câu</button><button class="s" data-act="f20-paper">🔁 Luyện 10 câu theo lỗi đề giấy</button>`:""}<button class="s" data-act="cum">📖 Cụm từ hay gặp trong đề thật</button><button class="s" data-act="f20-new">🆕 Luyện 8 câu 4 dạng mới</button>${F20.map(([nm,gs],i)=>{const ok=gs.some(f20Ok);return `<span class="s${ok?" ok":""}">${ok?"✓ ":""}${i+1} · ${esc(nm)}</span>`}).join("")}<button class="s" data-act="f20-weak">🎯 Luyện 10 câu dạng còn yếu</button><button class="s" data-act="f20-five">🔁 Luyện 10 câu: tổng hiệu thay đổi, tính ngược, lập số, que diêm, số đặc biệt</button><button class="s" data-act="f20-six">🔁 Luyện 6 câu: tổng, hiệu thay đổi và đếm chữ số</button>${S.fl.length?`<button class="s" data-act="flog">📒 Nhật ký kết quả</button>`:""}</div></details></section>`}
++ ${realOn()?`<div class="hn-s" style="margin-top:10px"><b>Thêm từ đề thật:</b></div><div class="hn-st"><button class="s" data-act="rw" data-s="last">🔁 Làm lại câu sai bài vừa làm</button><button class="s" data-act="cum">📖 30 cụm từ đề thật</button><button class="s" data-act="set" data-s="R26">📝 Đề thật 2026 đủ 30 câu</button><button class="s" data-act="set" data-s="R25">📝 Đề thật 2025</button><button class="s" data-act="set" data-s="R24">📝 Đề thật 2024</button><button class="s" data-act="f20-new">🆕 Luyện 8 câu 4 dạng mới</button></div>`:""}
++ <details class="ih-more"><summary>Xem thêm: 20 dạng câu, luyện dạng còn yếu, nhật ký</summary><div class="hn-st">${F20.map(([nm,gs],i)=>{const ok=gs.some(f20Ok);return `<span class="s${ok?" ok":""}">${ok?"✓ ":""}${i+1} · ${esc(nm)}</span>`}).join("")}<button class="s" data-act="f20-weak">🎯 Luyện 10 câu dạng còn yếu</button><button class="s" data-act="f20-five">🔁 Luyện 10 câu: tổng hiệu thay đổi, tính ngược, lập số, que diêm, số đặc biệt</button><button class="s" data-act="f20-six">🔁 Luyện 6 câu: tổng, hiệu thay đổi và đếm chữ số</button>${S.fl.length?`<button class="s" data-act="flog">📒 Nhật ký kết quả</button>`:""}</div></details></section>`}
+ /* 📒 NHẬT KÝ LUYỆN THI CẤP TỐC (anh yêu cầu 15/12/2026): ghi từng lần làm bài 20 câu và luyện dạng còn yếu, từng câu đúng/sai, bé chọn gì, để bố mẹ xem theo ngày và chỉnh chương trình.
+    S.fl = [{at,d,t:"f20"|"weak",dur,it:[[g,lv,s,k,ans,ok],…]}]; đề dựng lại được từ (g,lv,s,k) nên chỉ lưu gọn. */
+ const FLMAX=80;
+-const flIt=(sp,a,ok,tw)=>{const r=[sp.g,sp.lv,sp.s,sp.k||"mc",blank(a)?null:a,ok?1:0];if(tw&&tw.length)r.push(tw.slice());return r};
++const flIt=(sp,a,ok,tw)=>{const r=sp.b?["b:"+sp.b,0,0,(BK[sp.b]||{}).k||"mc",blank(a)?null:a,ok?1:0]:[sp.g,sp.lv,sp.s,sp.k||"mc",blank(a)?null:a,ok?1:0];if(tw&&tw.length)r.push(tw.slice());return r};
+ function flAdd(e){S.fl=[e,...(S.fl||[]).filter(x=>x.at!=e.at)].slice(0,FLMAX);return S.fl[0]}
+-const flQ=x=>{try{return mk({g:x[0],lv:x[1],s:x[2],k:x[3]})}catch(e){return null}};
++const flQ=x=>{try{return /^b:/.test(x[0])?mk({b:x[0].slice(2)}):mk({g:x[0],lv:x[1],s:x[2],k:x[3]})}catch(e){return null}};
++const flBk=g=>{const m=/^b:R2(\d)-(\d+)$/.exec(g||"");return m?`Đề thật 202${m[1]} · câu ${m[2]}`:null};
+ const flAns=(q,a)=>a==null?"(bỏ trống)":q.k=="num"?esc(String(a))+(q.u?" "+q.u:""):LET[+a]+". "+esc(String(q.o[+a]));
+-const flNm=(e,i)=>e.t=="f20"&&F20[i]&&F20[i][1].includes(e.it[i][0])?F20[i][0]:(GG[e.it[i][0]]||{}).vi||e.it[i][0];
+-function flogV(){const days=[...new Set(S.fl.map(e=>e.d))].sort().reverse(),dd=V.d&&days.includes(V.d)?V.d:days[0];
++const flNm=(e,i)=>e.t=="f20"&&F20[i]&&F20[i][1].includes(e.it[i][0])?F20[i][0]:flBk(e.it[i][0])||(GG[e.it[i][0]]||{}).vi||e.it[i][0];
++/* 🛠 18/12/2026 tối (anh báo nhật ký không lưu): bài đề thật làm trong Thi thử cũng ghi vào nhật ký; bài đã làm trước bản này được ghi bù từ lịch sử S.ex */
++function flBack(){let n=0;(S.ex||[]).forEach(e=>{if(e&&/^R2[456]$/.test(e.sid)&&e.specs&&!S.fl.some(f=>f.at==e.at)){flAdd({at:e.at,d:e.d,t:e.sid,dur:e.dur,it:e.specs.map((sp,i)=>flIt(sp,(e.ans||{})[i],(e.ok||[])[i]))});n++}});if(n)save();return n}
++function flogV(){flBack();const days=[...new Set(S.fl.map(e=>e.d))].sort().reverse(),dd=V.d&&days.includes(V.d)?V.d:days[0];
+  if(!dd)return top("Nhật ký luyện thi cấp tốc","",true)+`<main class="wrap"><p class="muted">Chưa có bài nào.</p></main>`;
+  const L=S.fl.filter(e=>e.d==dd).sort((a,b)=>a.at-b.at),hm=t=>{const x=new Date(t);return pad(x.getHours())+":"+pad(x.getMinutes())};
+  // theo dạng (gộp mọi lần trong ngày)
+- const by={};L.forEach(e=>e.it.forEach((x,i)=>{const k=flNm(e,i),o=by[k]||(by[k]={n:0,c:0,ex:e.t=="f20"?i:99});o.n++;o.c+=x[5];if(e.t=="f20")o.ex=Math.min(o.ex,i)}));
++ const by={};L.forEach(e=>e.it.forEach((x,i)=>{if(/^b:/.test(x[0]))return;const k=flNm(e,i),o=by[k]||(by[k]={n:0,c:0,ex:e.t=="f20"?i:99});o.n++;o.c+=x[5];if(e.t=="f20")o.ex=Math.min(o.ex,i)}));
+  const ty=Object.entries(by).sort((a,b)=>a[1].ex-b[1].ex||a[0].localeCompare(b[0])),weak=ty.filter(([,o])=>o.c/o.n<.6).map(([k])=>k);
+  const wr=[];L.forEach((e,j)=>e.it.forEach((x,i)=>{if(!x[5])wr.push([e,j,i,x])}));
+  return top("Nhật ký luyện thi cấp tốc",dmy(dd),true)+`<main class="wrap">
+  <div class="hn-st">${days.map(d=>`<button class="s${d==dd?" ok":""}" data-act="flday" data-d="${d}">${dmy(d)}</button>`).join("")}</div>
+- <section class="sec"><h2>Các lần làm trong ngày</h2><table class="ptab"><thead><tr><th>Giờ</th><th>Bài</th><th>Đúng</th><th>Thời gian</th></tr></thead><tbody>${L.map(e=>{const c=sum(e.it.map(x=>x[5]));return `<tr><td>${hm(e.at)}</td><td>${e.t=="f20"?"Bài 20 câu":e.t=="f5"?"Luyện 5 dạng hay sai":e.t=="fp"?"Luyện theo lỗi đề giấy":"Luyện dạng còn yếu"}</td><td><b>${c}/${e.it.length}</b></td><td>${e.dur?fmtT(e.dur):"–"}</td></tr>`}).join("")}</tbody></table></section>
++ <section class="sec"><h2>Các lần làm trong ngày</h2><table class="ptab"><thead><tr><th>Giờ</th><th>Bài</th><th>Đúng</th><th>Thời gian</th></tr></thead><tbody>${L.map(e=>{const c=sum(e.it.map(x=>x[5]));return `<tr><td>${hm(e.at)}</td><td>${/^R2/.test(e.t)?"Đề thật 202"+e.t[2]+" (30 câu)":e.t=="rw"?"Làm lại câu sai":e.t=="fn"?"Luyện 4 dạng mới":e.t=="f20"?"Bài 20 câu":e.t=="f5"?"Luyện 5 dạng hay sai":e.t=="fp"?"Luyện theo lỗi đề giấy":"Luyện dạng còn yếu"}</td><td><b>${c}/${e.it.length}</b></td><td>${e.dur?fmtT(e.dur):"–"}</td></tr>`}).join("")}</tbody></table></section>
+  ${weak.length?`<section class="sec"><h2>🎯 Dạng cần luyện thêm</h2><p>${weak.map(esc).join(" · ")}</p></section>`:""}
+  <section class="sec"><h2>Theo dạng (gộp các lần trong ngày)</h2><table class="ptab"><thead><tr><th>Dạng</th><th>Đúng</th></tr></thead><tbody>${ty.map(([k,o])=>`<tr><td>${o.ex<99?(o.ex+1)+" · ":""}${esc(k)}</td><td><b style="color:${o.c==o.n?"#15803d":o.c/o.n<.6?"#dc2626":"#b45309"}">${o.c}/${o.n}</b></td></tr>`).join("")}</tbody></table></section>
+@@ -1860,5 +1869,5 @@ function submitExam(){const c=S.cur;if(!c)return;pauseExam();const qs=exQs(),r=s
+  const rec={d:today(),at:Date.now(),kind:c.kind,sid:c.sid,sc:c.sc,pts:r.pts,max:r.max,right:r.right,n:qs.length,parts:r.parts,ok:r.ok,dur:Math.round(c.el),specs:c.specs,ans:c.ans};if(c.tw&&Object.keys(c.tw).length)rec.tw=c.tw;
+  if(rwOn()){const rw=[];if(c.sc=="f20"){const a=awardF20(r.right,qs.length);if(a)rw.push(a.msg)}else if(c.sc=="itmc"){const a=awardExam(rec);if(a)rw.push(a.msg)}else for(let b=0;b+10<=qs.length;b+=10){let cc=0;for(let k=b;k<b+10;k++)cc+=r.ok[k];const a=awardRound(cc,10,`${SI[c.sid].name} câu ${b+1}–${b+10}`);if(a)rw.push(a.msg)}if(rw.length)rec.rw=rw}
+- if(c.sc=="f20")flAdd({at:rec.at,d:rec.d,t:"f20",dur:rec.dur,it:qs.map((q,i)=>flIt(c.specs[i],c.ans[i],r.ok[i],(c.tw||{})[i]))});
++ if(c.sc=="f20"||/^R2[456]$/.test(c.sid||""))flAdd({at:rec.at,d:rec.d,t:c.sc=="f20"?"f20":c.sid,dur:rec.dur,it:qs.map((q,i)=>flIt(c.specs[i],c.ans[i],r.ok[i],(c.tw||{})[i]))});
+  S.ex.unshift(rec);S.ex=S.ex.slice(0,24);const b=S.best[c.sid];if(!b||r.pts>b.pts)S.best[c.sid]={pts:r.pts,max:r.max,d:rec.d};
+  S.cur=null;markTask(c.kind=="set"?"set:"+c.sid:"gen");save();V={view:"result",k:0};render();window.scrollTo(0,0)}
+diff --git a/lop1.html b/lop1.html
+index e5b022f..decaca6 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=280"></script>
++<script src="lop-chung.js?v=281"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index a4c2560..3046352 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -652,5 +652,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=280"></script>
++<script src="lop-chung.js?v=281"></script>
+ <script>
+ /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
+diff --git a/lop3.html b/lop3.html
+index 4a06ce4..9b966be 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,5 +661,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=280"></script>
++<script src="lop-chung.js?v=281"></script>
+ <script>
+ /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
+diff --git a/lop5.html b/lop5.html
+index 86b5c6c..a759a2d 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=280"></script>
++<script src="lop-chung.js?v=281"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop7.html b/lop7.html
+index 80d68ed..601182d 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=280"></script>
++<script src="lop-chung.js?v=281"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index c280c09..d744d29 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v280';
++const V = 'hoc-tap-v281';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=280', 'giongdoc.js?v=280', 'bank.js?v=280', 'thidua.js?v=280', 'monhoc.js?v=280', 'chat.js?v=280', 'ruong.js?v=280', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=280', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=281', 'giongdoc.js?v=281', 'bank.js?v=281', 'thidua.js?v=281', 'monhoc.js?v=281', 'chat.js?v=281', 'ruong.js?v=281', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=281', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
