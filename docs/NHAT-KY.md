@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 18/12/2026 | 0269 | 🎧 **Đợt 4: đa dạng bài tiếng Anh cho người lớn (anh duyệt 17/12)**: Luyện nghe có 3 dạng câu; Học từ sâu có đủ 4 dạng (thêm Dạng 3 chọn câu dùng từ đúng, 5.292 bộ câu, và Dạng 4 nghe rồi gõ từ), mỗi lượt vẫn 10 câu, 💎 cần đạt cả 4 dạng; Nghe hiểu thêm 150 bài (tổng 210); Học nâng cao thêm 168 bài (tổng 192, 32 bài mỗi nhánh, nhiều bài khó, có mẹo). Gemini soạn, Claude kiểm từng tệp. Trẻ em giữ như cũ. |
 | 17/12/2026 | 0268 | 📚 **Kho câu ví dụ đa dạng, đợt 3 (anh duyệt 17/12)**: mỗi nghĩa của trẻ em và mỗi từ của người lớn có thêm 5 câu, đủ 10 câu ví dụ (3.601 nghĩa trẻ em, 3.244 từ người lớn; Gemini và ChatGPT soạn, Claude kiểm từng tệp). Câu mới nằm trong cau/tre, cau/nl như đợt 1, 2. |
 | 17/12/2026 | 0267 | 💬 **Khung chat chỉ để giao lưu** (anh dặn): bỏ bản tin tự động về nở/lên cấp thú, nhặt đồ, điểm và dẫn đầu đấu trường; chỉ giữ bản tin về học (chuỗi ngày học tiếng Anh, xong Nhiệm vụ hôm nay). Số tin mới trên đám mây chỉ đếm tin nhắn thật. |
 | 17/12/2026 | 0266 | 💡 **Gợi ý việc còn thiếu cúp** (anh góp ý): dưới thanh Cúp trên trang bé hiện "Còn lấy được N 🏆" kèm nút từng việc (từ mới, Luyện thêm đúng 27/30 hoặc 45/50, Luyện nghe, Toán, Tiếng Việt), bấm vào thẳng việc đó. Làm đủ Luyện thêm 2/2 mà chưa đạt mốc thì dòng vẫn tích xong (vẫn tính đã học tiếng Anh, Nuôi thú như cũ), thêm dòng nhắc làm thêm bài để có cúp; nút lớn thành "Làm thêm bài Luyện thêm". Góc người lớn cũng vậy. |
