@@ -1,0 +1,116 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 7f56787..cfc99c5 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 18/12/2026 | 0283 | 🎯 **Bài 20 câu đề thật chỉ lấy câu dễ kiếm điểm (anh nhắc 18/12)**: 8 câu sau (phần 2) bỏ 5 câu khó: dời đồng xu trên bảng, đếm chữ cái và chữ số trong dãy lặp đến 50, chuyển sách để hơn 6 quyển (đề 2026); chuyển bóng để biết lúc đầu hơn bao nhiêu, đếm khối lập phương bị che (đề 2024). |
+ | 18/12/2026 | 0282 | 🛠 **Sửa ôn cấp tốc ITMC tối 18/12 (anh báo)**: nhật ký cấp tốc nay ghi cả đề thật làm trong Thi thử và bài làm lại câu sai (bài đề thật đã làm trước bản này được ghi bù từ lịch sử, không mất); tệp sao lưu cấp tốc có cả đề thật; thẻ "Hôm nay làm gì" trở lại 3 bước cũ (bài 20 câu, luyện theo lỗi đề giấy, thêm bài 20 câu), bài 20 câu ngày 18–19/12 lấy câu từ 3 đề thật (12 câu phần 1, 8 câu phần 2, bỏ câu 🙈, ưu tiên câu chưa làm đúng); đề thật, cụm từ, làm lại câu sai, 4 dạng mới thành hàng nút "Thêm từ đề thật". Không đổi số sao, xu. |
+ | 18/12/2026 | 0281 | 🔤 **Nhiễu đáp án các bé (anh chọn cách A, 18/12)**: câu ôn tập, ôn thêm, làm lại câu sai, Luyện thêm của các bé có 1 đáp án nhiễu là từ đã học viết na ná từ đúng (red/bed, chin/thin, sun/run; `lookAlike` trong `tuvung.html`). Từ mới, kiểm tra từ cũ, người lớn, Sam, Soo giữ như cũ; xu, cúp không đổi. |
+diff --git a/index.html b/index.html
+index c75249e..cdb1ef4 100644
+--- a/index.html
++++ b/index.html
+@@ -384,11 +384,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=281"></script>
+-<script src="giongdoc.js?v=281"></script>
+-<script src="bank.js?v=281"></script>
+-<script src="thidua.js?v=281"></script>
+-<script src="monhoc.js?v=281"></script>
+-<script src="chat.js?v=281"></script>
+-<script src="ruong.js?v=281"></script>
++<script src="claude-shim.js?v=282"></script>
++<script src="giongdoc.js?v=282"></script>
++<script src="bank.js?v=282"></script>
++<script src="thidua.js?v=282"></script>
++<script src="monhoc.js?v=282"></script>
++<script src="chat.js?v=282"></script>
++<script src="ruong.js?v=282"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/itmc.html b/itmc.html
+index 8206ec0..e412cea 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -1608,6 +1608,8 @@ const FNEW=["l_order2","l_pick","p_cyclecount2","w_clock2","g_sqgrid","c_sumdiff
+ const pk=a=>a[Math.floor(Math.random()*a.length)];
+ /* 📝 anh yêu cầu tối 18/12/2026: 18–19/12 bài 20 câu lấy câu từ 3 đề thật (12 câu phần 1, 8 câu phần 2, bỏ câu 🙈), câu chưa làm đúng được ưu tiên */
++/* anh nhắc 18/12 21:21: 8 câu sau chỉ lấy câu dễ nếu hiểu đề — bỏ các câu khó ở phần 2 */
++const F20HARD=["R26-20","R26-21","R26-22","R24-23","R24-24"];
+ function genF20R(){const okd=new Set();S.fl.forEach(e=>e.it.forEach(x=>{if(x[5]&&/^b:/.test(x[0]))okd.add(x[0].slice(2))}));
+- const pool=a=>{const L=shuf(window.IQ.filter(q=>/^R2[456]$/.test(q.s)&&!q.skip&&(a?q.n<=12:q.n>=13&&q.n<=24)));return[...L.filter(q=>!okd.has(q.id)),...L.filter(q=>okd.has(q.id))]};
++ const pool=a=>{const L=shuf(window.IQ.filter(q=>/^R2[456]$/.test(q.s)&&!q.skip&&(a?q.n<=12:q.n>=13&&q.n<=24&&!F20HARD.includes(q.id))));return[...L.filter(q=>!okd.has(q.id)),...L.filter(q=>okd.has(q.id))]};
+  return[...pool(1).slice(0,12),...pool(0).slice(0,8)].map(q=>({b:q.id}))}
+ const realOn=()=>!!FAST&&today()>="2026-12-18"&&today()<="2026-12-19";
+diff --git a/lop1.html b/lop1.html
+index decaca6..42506be 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=281"></script>
++<script src="lop-chung.js?v=282"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index 3046352..4f6a43d 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -652,5 +652,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=281"></script>
++<script src="lop-chung.js?v=282"></script>
+ <script>
+ /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
+diff --git a/lop3.html b/lop3.html
+index 9b966be..b39ac25 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,5 +661,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=281"></script>
++<script src="lop-chung.js?v=282"></script>
+ <script>
+ /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
+diff --git a/lop5.html b/lop5.html
+index a759a2d..2703248 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=281"></script>
++<script src="lop-chung.js?v=282"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop7.html b/lop7.html
+index 601182d..7af6847 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=281"></script>
++<script src="lop-chung.js?v=282"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index d744d29..f45ecbf 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v281';
++const V = 'hoc-tap-v282';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=281', 'giongdoc.js?v=281', 'bank.js?v=281', 'thidua.js?v=281', 'monhoc.js?v=281', 'chat.js?v=281', 'ruong.js?v=281', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=281', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=282', 'giongdoc.js?v=282', 'bank.js?v=282', 'thidua.js?v=282', 'monhoc.js?v=282', 'chat.js?v=282', 'ruong.js?v=282', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=282', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
