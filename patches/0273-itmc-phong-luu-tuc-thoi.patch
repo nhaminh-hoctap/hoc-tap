@@ -1,0 +1,134 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 6cd18cb..0fda311 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 18/12 | 0273 | 🏅 **ITMC của Anh Phong lưu lên mạng ngay sau từng câu** (Duet làm, Claude soát): mỗi câu con làm, mỗi lần chọn từ chưa biết, mỗi lần nộp bài đều ghi lên mạng trong khoảng 1 giây; tắt ứng dụng hay tắt màn hình iPad thì ghi ngay phần còn chờ, không còn mất bài như tối 17/12. Các bạn khác giữ như cũ. |
+ | 18/12/2026 | 0272 | ✍️ **Rà lại câu tiếng Anh người lớn bằng Gemini (anh chọn 18/12)**: Học từ sâu Dạng 3 thay 387 bộ câu sai mà thật ra vẫn đúng hoặc chưa rõ sai; kho câu ví dụ người lớn viết lại 3.525 câu nghe giọng trẻ con (đồ chơi, "chúng em", lớp học…) thành câu đời sống, công việc của người lớn, giữ nguyên từ cần học và vị trí câu. Trẻ em giữ như cũ. |
+ | 18/12/2026 | 0271 | 🏅 **ITMC của Anh Phong theo đề giấy số 07 (anh duyệt 18/12)**: bước 2 "Hôm nay làm gì" là 10 câu theo đúng lỗi đề giấy (cao thứ hai, chọn theo điều kiện, đếm dãy lặp nhớ phần dư, giờ có nghỉ, tổng hiệu bằng lời; câu thứ hai mỗi nhóm khó hơn), bài 10 câu cũ vào Xem thêm; thêm 7 dạng mới vào bài 20 câu (khoảng 3–4 câu mỗi bài); Anh Phong không giới hạn số bài ITMC có xu (luyện 10 câu, bài 20 câu, thi thử lần nào đạt cũng có xu; sao giữ giới hạn cũ); từ vựng 18 và 19/12 học 15 từ mới mỗi ngày, 30 từ then chốt theo đề giấy đứng đầu (thêm tallest, smaller, among, in order vào cuối danh sách, sửa nghĩa shortest). |
+diff --git a/index.html b/index.html
+index 29d792d..c806e27 100644
+--- a/index.html
++++ b/index.html
+@@ -383,11 +383,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=271"></script>
+-<script src="giongdoc.js?v=271"></script>
+-<script src="bank.js?v=271"></script>
+-<script src="thidua.js?v=271"></script>
+-<script src="monhoc.js?v=271"></script>
+-<script src="chat.js?v=271"></script>
+-<script src="ruong.js?v=271"></script>
++<script src="claude-shim.js?v=272"></script>
++<script src="giongdoc.js?v=272"></script>
++<script src="bank.js?v=272"></script>
++<script src="thidua.js?v=272"></script>
++<script src="monhoc.js?v=272"></script>
++<script src="chat.js?v=272"></script>
++<script src="ruong.js?v=272"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/itmc.html b/itmc.html
+index ea840d5..a6111a3 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -1216,4 +1216,7 @@ let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&type
+ function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
+ let DREF=null,SYNC="local",wT=null,writing=false,pend=false;
++/* 18/12/2026: riêng Anh Phong lưu lên mạng gần như tức thời. Mỗi câu con làm, mỗi lần chọn hay bỏ từ chưa biết, mỗi lần nộp bài đều ghi lên mạng trong khoảng 1 giây (không chờ 2,5 giây yên lặng như các bạn khác).
++   Các lần lưu sát nhau (gõ từng chữ số) gom thành một lần ghi; trang bị ẩn hay đóng thì ghi ngay phần còn chờ. Đọc bản trên mạng để gộp vẫn cách nhau từ 20 giây như cũ. */
++const NOWSYNC=KID=="anhphong";
+ const syncText=()=>SYNC=="on"?"Đã bật đồng bộ: tiến độ lưu theo tài khoản Claude, mở trên máy khác (iPad, máy tính) vẫn thấy.":SYNC=="err"?"Lần lưu lên tài khoản gần nhất chưa thành công; tiến độ vẫn được giữ trên máy này.":"Tiến độ đang lưu trên máy này.";
+ function setSync(s){SYNC=s;const el=$("#syncst");if(el)el.textContent=syncText()}
+@@ -1245,5 +1248,5 @@ async function initSync(){
+   else if(S.upd)queueSync(true);
+   setSync("on")}catch(e){setSync("local")}}
+-function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:2500)}
++function queueSync(now){if(!DREF)return;if(NOWSYNC&&!now){if(!wT)wT=setTimeout(()=>{wT=null;doWrite()},800);return}clearTimeout(wT);wT=setTimeout(()=>{wT=null;doWrite()},now?200:2500)}
+ /* 16/12/2026 (Đợt 2): gộp trước khi lưu. Trước đây mỗi lần lưu ghi đè cả tài liệu nên khi hai máy cùng mở một bé, máy lưu sau làm mất bài của máy kia.
+    Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
+@@ -1253,5 +1256,5 @@ async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=tr
+  if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=decS(d);if(R&&R.upd!==SV)RM=R}catch(e){}}
+  const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd;setSync("on")}catch(e){setSync("err")}writing=false;if(pend){pend=false;return doWrite()}}
+-function flushNow(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()}
++function flushNow(){clearTimeout(wT);wT=null;return DREF?doWrite():Promise.resolve()}
+ 
+ // ---------- Câu hỏi ----------
+@@ -1881,4 +1884,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
+ document.addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;if(/^[0-9]$/.test(e.key)){keyIn(e.key);e.preventDefault()}else if(e.key=="Backspace"){keyIn("B");e.preventDefault()}else if(e.key=="Enter"&&V.view=="prac"&&P){if(P.done){const nb=$("#nextBtn");if(nb)nb.click()}else check()}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&V.view=="exam")pauseExam();else if(!document.hidden&&V.view=="exam"&&S.cur&&!S.cur.t0)S.cur.t0=Date.now()});
++if(NOWSYNC){const fh=()=>{if(wT)flushNow()};document.addEventListener("visibilitychange",()=>{if(document.hidden)fh()});window.addEventListener("pagehide",fh)}   // Anh Phong: trang ẩn hay đóng thì ghi ngay phần còn chờ
+ if(S.cur)S.cur.t0=null;
+ if(PT){window.__beforeHome=()=>{try{stopSpeak()}catch(e){}try{pauseExam()}catch(e){}return flushNow()};if(PAR)V={view:"stats"}}
+diff --git a/lop1.html b/lop1.html
+index c7a777a..1e8d7e5 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=271"></script>
++<script src="lop-chung.js?v=272"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index 53a03ef..83f6e54 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -652,5 +652,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=271"></script>
++<script src="lop-chung.js?v=272"></script>
+ <script>
+ /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
+diff --git a/lop3.html b/lop3.html
+index 26e6a5f..7ea0229 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,5 +661,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=271"></script>
++<script src="lop-chung.js?v=272"></script>
+ <script>
+ /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
+diff --git a/lop5.html b/lop5.html
+index 2fc9847..e15763a 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=271"></script>
++<script src="lop-chung.js?v=272"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop7.html b/lop7.html
+index d502438..1e7cb15 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=271"></script>
++<script src="lop-chung.js?v=272"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index c52f798..db5e69d 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v271';
++const V = 'hoc-tap-v272';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=271', 'giongdoc.js?v=271', 'bank.js?v=271', 'thidua.js?v=271', 'monhoc.js?v=271', 'chat.js?v=271', 'ruong.js?v=271', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=271', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=272', 'giongdoc.js?v=272', 'bank.js?v=272', 'thidua.js?v=272', 'monhoc.js?v=272', 'chat.js?v=272', 'ruong.js?v=272', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=272', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
