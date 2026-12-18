@@ -1536,9 +1536,27 @@ const VI_NEAR=[['lười','biếng','nhác','uể oải'],['vui','hân hoan','h�
 function viNearKey(vi){const k=' '+viKey(String(vi||'')).replace(/[\/,;()\[\]~]+/g,' ').replace(/\s+/g,' ')+' ',tok=k.trim().split(' ').filter(x=>x&&!VI_STOP.has(x));
   const g=[];VI_NEAR.forEach((c,i)=>{if(c.some(x=>k.includes(' '+x+' ')))g.push('#'+i)});return tok.concat(g)}
 const enRoot=s=>{const m=norm(String(s||'')).replace(/\s+/g,'');return m.length>=5?m.slice(0,5):''};
+/* 🧑 18/12/2026 (anh chọn C): đáp án nhiễu cho người lớn khó hơn. nl-nhieu.json d[số từ] = "loại từ|số các từ viết na ná|bẫy=nghĩa|…"
+   (loại từ n v a d o; từ na ná máy tìm sẵn; 3 bẫy soạn bằng ChatGPT/Gemini, Claude lọc bỏ bẫy cùng họ hoặc trùng nghĩa).
+   Mỗi câu: từ mới học 1 bẫy, ôn và luyện 2 bẫy; còn lại là từ cùng loại từ, cùng bậc ±1 (không còn kiểu hỏi động từ mà 3 đáp án kia là danh từ). */
+let NLNH=null,NLNH_P=null;
+function nlnhLoad(){if(!NLNH_P)NLNH_P=fetch('nl-nhieu.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const d=j&&j.d;if(!d)return;const o={};
+  Object.keys(d).forEach(n=>{const f=d[n].split('|');o[n]={p:f[0]||'o',la:(f[1]||'').split(',').filter(Boolean).map(Number),t:f.slice(2).map(x=>{const i=x.indexOf('=');return i>0?[x.slice(0,i),x.slice(i+1)]:null}).filter(Boolean)}});NLNH=o}).catch(()=>{NLNH_P=null})}
+function nlDis(kd,w,k){
+  const E=NLNH[w.n];if(!E)return null;const it=S&&S.items&&S.items[S.i],nT=it&&it.ph==='new'?1:2;
+  const byMain={};kd.words.forEach(x=>{byMain[norm(x.main)]=x});
+  const traps=shuffle(E.t.map(([m,vi],i)=>byMain[norm(m)]||{n:-(w.n*10+i+1),raw:m,main:m,alts:[],vi}).concat(E.la.map(n=>kd.words[n-1]).filter(Boolean)));
+  const pos=new Set(E.p.split('')),same=shuffle(kd.words.filter(x=>x!==w&&Math.abs((x.b||0)-(w.b||0))<=1&&NLNH[x.n]&&NLNH[x.n].p.split('').some(c=>pos.has(c))));
+  const used=new Set([norm(w.main)]),usedVi=new Set([viKey(w.vi)]),nearK=new Set(viNearKey(w.vi)),out=[];
+  const add=(x,strict)=>{if(!x||used.has(norm(x.main))||usedVi.has(viKey(x.vi)))return false;const nk=viNearKey(x.vi);if(strict&&nk.some(t=>nearK.has(t)))return false;
+    used.add(norm(x.main));usedVi.add(viKey(x.vi));nk.forEach(t=>nearK.add(t));out.push(x);return true};
+  for(const x of traps){if(out.length>=Math.min(nT,k))break;add(x,false)}   // bẫy đã được lọc trùng nghĩa khi soạn
+  for(const loose of [false,true])for(const x of same){if(out.length>=k)break;add(x,!loose)}
+  return out.length>=k?out:null}
 function distractors(w,k=3,noSameEmoji=false){
   const kd=kid();let ws;
-  if(kd.nl)ws=kd.words;   // 🧑 người lớn: giữ như cũ (cả danh sách người lớn)
+  if(kd.nl&&NLNH){const r=nlDis(kd,w,k);if(r)return r}
+  if(kd.nl)ws=kd.words;   // 🧑 người lớn: khi chưa tải được nl-nhieu.json thì như cũ (cả danh sách người lớn)
   else{ws=knownW(kd);if(ws.length<12){const h=new Set(ws);ws=ws.concat(kd.words.slice(0,30).filter(x=>!h.has(x)))}}   // ưu tiên đáp án nhiễu là từ bé đã học
   const used=new Set([norm(w.main)]),usedVi=new Set([viKey(w.vi)]),nearK=new Set(viNearKey(w.vi)),roots=new Set([enRoot(w.main)].filter(Boolean)),near=[],far=[];
   ws.forEach(x=>{if(x!==w)(Math.abs(x.n-w.n)<=15?near:far).push(x)});
@@ -3410,10 +3428,16 @@ function nlBandW(kd,b){return kd.words.filter(w=>w.b===b)}
 function nlShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function nlVi(w){return String(w.vi||'').replace(/\s*\(.*?\)\s*/g,' ').trim()}
 /* một chặng 20 câu: 15 câu từ (quanh nhóm đang xét) + 5 câu ngữ pháp (bậc đang xét), xen kẽ */
+/* 18/12/2026: bài kiểm tra đầu vào: 2 đáp án nhiễu là bẫy hoặc từ viết na ná (có trong danh sách), còn lại cùng loại từ, cùng bậc */
+function nlTestDs(kd,w,b){const all=nlShuf(nlBandW(kd,b).filter(x=>x.n!==w.n&&nlVi(x)!==nlVi(w))),E=NLNH&&NLNH[w.n];if(!E)return all;
+  const byMain={};kd.words.forEach(x=>{byMain[norm(x.main)]=x});const vk=new Set(viNearKey(w.vi));
+  const tr=nlShuf(E.t.map(([m])=>byMain[norm(m)]).concat(E.la.map(n=>kd.words[n-1])).filter(x=>x&&x.n!==w.n&&nlVi(x)!==nlVi(w))).slice(0,2);
+  const pos=new Set(E.p.split('')),sp=all.filter(x=>NLNH[x.n]&&NLNH[x.n].p.split('').some(c=>pos.has(c))&&!viNearKey(x.vi).some(t=>vk.has(t)));
+  return [...new Set([...tr,...sp,...all])]}
 function nlStage(kd,st){
   const used=new Set(st.uw||[]),ug=new Set(st.ug||[]),c=st.cur,plan=[[c-2,1],[c-1,4],[c,6],[c+1,3],[c+2,1]],V=[];
   plan.forEach(([b,k])=>{b=Math.max(1,Math.min(10,b));const pool=nlShuf(nlBandW(kd,b).filter(w=>!used.has(w.n)));
-    pool.slice(0,k).forEach(w=>{used.add(w.n);const same=nlShuf(nlBandW(kd,b).filter(x=>x.n!==w.n&&nlVi(x)!==nlVi(w))),ds=[],seen=new Set([nlVi(w)]);
+    pool.slice(0,k).forEach(w=>{used.add(w.n);const same=nlTestDs(kd,w,b),ds=[],seen=new Set([nlVi(w)]);
       for(const x of same){if(ds.length>=3)break;if(!seen.has(nlVi(x))){seen.add(nlVi(x));ds.push(x.n)}}
       V.push({t:'v',n:w.n,b,o:nlShuf([w.n,...ds])})})});
   const G=[];for(let d=0;G.length<5&&d<5;d++){[st.g-d,st.g+d].forEach(l=>{if(G.length>=5)return;nlShuf(NL_GRAM.map((g,i)=>i).filter(i=>NL_GRAM[i][0]===l&&!ug.has(i))).forEach(i=>{if(G.length<5&&!ug.has(i)){ug.add(i);G.push({t:'g',k:i,o:nlShuf([0,1,2,3])})}})})}
@@ -4072,7 +4096,7 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
 (async function(){
   try{const r=await fetch('words.json',{cache:'no-cache'});const raw=await r.json();
     if(window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')){try{NLRAW=await (await fetch('words-nl.json',{cache:'no-cache'})).json()}catch(e){NLRAW=null}   /* 🧑 người lớn */
-      try{const P=window.PORTAL;if(!P||!P.kid||P.parent||(BANK.nl&&BANK.nl(P.kid)))nlcauLoad()}catch(e){nlcauLoad()}}
+      try{const P=window.PORTAL;if(!P||!P.kid||P.parent||(BANK.nl&&BANK.nl(P.kid))){nlcauLoad();nlnhLoad()}}catch(e){nlcauLoad();nlnhLoad()}}
     buildKids(raw);if(KIDS.some(k=>!k.nl))cauvdLoad()}
   catch(e){document.querySelector('.wrap').insertAdjacentHTML('afterbegin','<div class="card">Không tải được danh sách từ. Hãy tải lại trang.</div>');return}
   if(KI>=KIDS.length)KI=0;
