@@ -859,8 +859,8 @@ const LOAD_LIMIT=40; // còn quá nhiều từ đến hạn ôn -> tạm giảm 
 function dueCount(kd){const t=today(),fo=focOn(kd)?new Set(priN(kd)):null;return Object.entries(srsOf(kd)).filter(([n,s])=>s.d<=t&&!s.pr&&(!fo||fo.has(+n))).length}   /* 🏅 tuần thi ITMC: chỉ đếm từ ITMC */
 function newPlan(kd){
   const r=recToday(kd);let per=logOf(kd).per;
-  const fc=FOCUS[kd.id];if(fc&&focOn(kd)&&today()>=fc.newFrom)per=fc.per;   /* 🏅 tuần thi ITMC: 10 từ mới/ngày */
-  if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT)per=Math.min(per,2);
+  const fc=FOCUS[kd.id],fby=fc&&focOn(kd)&&fc.perBy&&fc.perBy[today()];if(fc&&focOn(kd)&&today()>=fc.newFrom)per=fby||fc.per;   /* 🏅 tuần thi ITMC: 10 từ mới/ngày (18–19/12: 15 từ) */
+  if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT&&!fby)per=Math.min(per,2);
   if(kd.nl&&r.busy)per=Math.min(per,5);   // 😮‍💨 Hôm nay bận: 5 từ mới
   if(r.newDone) return {done:true,words:[],count:(r.new||[]).length};
   if(r.new&&r.new.length) return {done:false,words:r.new.map(n=>kd.words[n-1])};
@@ -880,7 +880,11 @@ PRI_W.su=PRI_W.moon;PRI_W.zin=PRI_W.thanhnghi;   // ⚡ Zin (lớp 6, 13/12/2026
 /* 🏅 Tuần thi ITMC (anh chốt 15/12/2026): Anh Phong đến hết thứ Bảy 19/12 chỉ ôn từ Toán ITMC (Ôn tập, Ôn thêm, Luyện thêm, Luyện nghe:
    chỉ từ ITMC đã học; lịch ôn các từ khác giữ nguyên, dời sang sau ngày 19/12); từ 16/12 học 10 từ mới ITMC mỗi ngày
    (danh sách PRI_W, đứng đầu là từ của 15–20 câu đầu đề thi). Hết ngày 'to' tự về như cũ. */
-const FOCUS={anhphong:{from:'2026-12-15',to:'2026-12-19',newFrom:'2026-12-16',per:10}};
+const FOCUS={anhphong:{from:'2026-12-15',to:'2026-12-19',newFrom:'2026-12-16',per:10,perBy:{'2026-12-18':15,'2026-12-19':15}}};   /* anh chốt 18/12/2026: 18 và 19/12 học 15 từ mới mỗi ngày */
+/* 📝 30 từ then chốt theo đề giấy ITMC số 07 (anh chốt 18/12/2026): đứng đầu danh sách ưu tiên, trước cả từ con chọn chưa biết.
+   15 từ đầu học 18/12, 15 từ sau học 19/12 (từ đã học thì tự bỏ qua). */
+const PRI_TOP={anhphong:['taller','shorter','shortest','tallest','in order','choose','different','pattern','repeat','letter','among','break','game','finish','lasts',
+  'after','at first','pair','possible','row','column','size','step','previous','larger','smaller','same','together','height','at least']};
 const focOn=kd=>{const f=kd&&FOCUS[kd.id];return !!f&&today()>=f.from&&today()<=f.to};
 function knownF(kd){const all=knownW(kd);if(!focOn(kd))return all;const pr=new Set(priN(kd)),f=all.filter(w=>pr.has(w.n));return f.length>=8?f:all}
 const _priN={};
@@ -894,7 +898,7 @@ function uwLoad(){const id=window.PORTAL&&PORTAL.kid;if(!id||!PRI_W[id])return;
   try{use(JSON.parse(localStorage.getItem('itmc-lop2-v1-'+id)||'null'))}catch(e){}
   Promise.resolve(window.BANK&&BANK.ready).then(()=>{const db=window.BANK&&BANK.db;if(!db)return;return db.doc('data/users/gia-dinh/itmc-'+id).get().then(sn=>{const x=sn&&sn.exists?sn.data()||{}:{};let st=null;try{st=typeof x.json==='string'?JSON.parse(x.json):x.state||null}catch(e){}use(st)})}).catch(()=>{})}
 function priN(kd){if(_priN[kd.id])return _priN[kd.id];const P=PRI_W[kd.id],out=[];
-  if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});(UWN[kd.id]||[]).forEach(x=>{const n=uwStem(ix,x);if(n&&!out.includes(n))out.push(n)});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
+  if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});(PRI_TOP[kd.id]||[]).forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)});(UWN[kd.id]||[]).forEach(x=>{const n=uwStem(ix,x);if(n&&!out.includes(n))out.push(n)});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
   return _priN[kd.id]=out}
 function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.filter(w=>w.n>L&&srs[w.n]);/* 🧑 người lớn: từ đã biết (bài kiểm tra / Lọc nhanh) và từ đã học sau mốc */return priN(kd).filter(n=>n>L&&srs[n]).map(n=>kd.words[n-1]).filter(Boolean)}
 function knownW(kd){if(kd.nl){const srs=srsOf(kd);return kd.words.filter(w=>srs[w.n]&&!srs[w.n].k0)}return kd.words.slice(0,learned(kd)).concat(aheadW(kd))}   /* 🧑 người lớn (anh chốt 14/12/2026): chỉ từ đã học thật trong app, bỏ từ biết sẵn (k0) đoán qua bài test */

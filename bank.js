@@ -114,7 +114,9 @@
     xp: 30,
     /* ⚡ Luyện thi cấp tốc 20 câu (bố mẹ chốt 15/12/2026): riêng Anh Phong 16–19/12; đúng từ 12/14/16 câu +20/30/50 xu, 2 lần/ngày có xu, không có sao */
     fast: { kids: ['anhphong'], from: '2026-12-15', to: '2026-12-19' },
-    xf: [[16, 50], [14, 30], [12, 20]], xfCap: 2
+    xf: [[16, 50], [14, 30], [12, 20]], xfCap: 2,
+    /* 🪙 anh chốt 18/12/2026: Anh Phong không giới hạn số bài ITMC có xu (bỏ xrCap, xfCap, thi thử 1 lần/ngày); sao giữ giới hạn cũ */
+    xuFree: ['anhphong']
   };
   /* Quy tắc nhận sao cho Toán – Tiếng Việt – Ngữ văn.
      cap: số lần tối đa có sao trong một ngày (tính chung các môn của ứng dụng đó) */
@@ -691,12 +693,12 @@
       '<li><b>Làm tốt</b> (một lượt từ 20 câu, đúng từ 90%): +' + TN.good + ' 🪙 · <b>Rất tốt</b> (đúng hết 20 câu hoặc đạt mục tiêu Thử thách 1 phút): +' + TN.great + ' 🪙 · <b>Phá kỉ lục</b>: +' + TN.rec + ' 🪙 <span style="opacity:.7">(tối đa ' + TN.cap + ' 🪙/ngày)</span></li>' +
       '<li><b>Thuộc chắc một bảng nhân</b> hoặc <b>một bảng chia</b>: +' + TN.table + ' 🪙 · đủ 8 bảng nhân và chia 2–9: thêm +' + TN.all + ' 🪙 · <b>vượt một mức Cộng trừ nhanh</b>' + (kid === 'anhphong' ? '' : ' hoặc <b>một chặng Tính nhanh</b>') + ': +' + TN.level + ' 🪙 (mỗi mốc một lần)</li></ul>';
     if (B.itmcOn(kid)) {   /* 🏅 Luyện thi ITMC (06/12/2026; mở cho Mun, Thanh Nghị 12/12/2026) */
-      var st = B.itmcStar(kid), e = ITMC.ends[kid] || (st && ITMC.starEnds[kid]), p = e ? e.split('-') : null;
+      var st = B.itmcStar(kid), fr = (ITMC.xuFree || []).indexOf(kid) >= 0, e = ITMC.ends[kid] || (st && ITMC.starEnds[kid]), p = e ? e.split('-') : null;
       it += '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện Toán ITMC (' + (p ? 'đến hết ' + p[2] + '/' + p[1] + ', ' : '') + (st ? '' : 'chỉ xu, ') + 'tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
-        '<li><b>Luyện 10 câu</b>: ' + (st ? steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('r') + ' <span style="opacity:.7">(tối đa ' + ITMC.xrCap + ' lượt/ngày)</span></li>' +
-        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + (st ? steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('e') + ' <span style="opacity:.7">(1 lần/ngày)</span></li>' +
+        '<li><b>Luyện 10 câu</b>: ' + (st ? steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('r') + ' <span style="opacity:.7">(' + (fr ? 'không giới hạn' : 'tối đa ' + ITMC.xrCap + ' lượt/ngày') + ')</span></li>' +
+        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + (st ? steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('e') + ' <span style="opacity:.7">(' + (fr ? 'lần nào đạt cũng có xu' : '1 lần/ngày') + ')</span></li>' +
         '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li>' +
-        (ITMC.fast && ITMC.fast.kids.indexOf(kid) >= 0 && B.ymd(new Date()) <= ITMC.fast.to ? '<li><b>⚡ Luyện thi cấp tốc 20 câu</b> (' + ITMC.fast.from.slice(8) + '–' + ITMC.fast.to.slice(8) + '/12): đúng ' + ITMC.xf.slice().reverse().map(function (x) { return 'từ ' + x[0] + ' câu +' + x[1]; }).join(', ') + ' 🪙 <span style="opacity:.7">(' + ITMC.xfCap + ' lần/ngày)</span></li>' : '') + '</ul>';
+        (ITMC.fast && ITMC.fast.kids.indexOf(kid) >= 0 && B.ymd(new Date()) <= ITMC.fast.to ? '<li><b>⚡ Luyện thi cấp tốc 20 câu</b> (' + ITMC.fast.from.slice(8) + '–' + ITMC.fast.to.slice(8) + '/12): đúng ' + ITMC.xf.slice().reverse().map(function (x) { return 'từ ' + x[0] + ' câu +' + x[1]; }).join(', ') + ' 🪙 <span style="opacity:.7">(' + (fr ? 'không giới hạn' : ITMC.xfCap + ' lần/ngày') + ')</span></li>' : '') + '</ul>';
     }
     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };
