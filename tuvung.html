@@ -1743,9 +1743,10 @@ function answer(ok,extra){
   const _vd=it.ph==='practice'?vdShow(it.w):[];
   if(_vd.length)$('fbText').insertAdjacentHTML('beforeend',`<div class="why vd">${_vd.map(x=>`📖 <i>${esc(x.s)}</i>${x.v?`<br><span class="vi">${esc(x.v)}</span>`:''}`).join('<br>')}</div>`);
   const _say=_vd.length?it.w.main+'. '+_vd.map(x=>x.s).join(' '):it.w.main;
-  if(it.ph==='practice'){const L=vdLock(_say);setTimeout(()=>speak(_say,L),200)}else setTimeout(()=>speak(_say),200);
+  if(it.ph==='practice'){const L=vdLock(_say,kid().nl?null:(ok?0:3000));setTimeout(()=>speak(_say,L),200)}else setTimeout(()=>speak(_say),200);
   prSave(S.i+1); // câu đã trả lời được lưu, mở lại sẽ làm tiếp câu sau
-  /* 13/12/2026 bố mẹ yêu cầu: trả lời xong KHÔNG tự chuyển câu, bấm "Tiếp" mới sang (cả khi đúng); sai thì có thêm phần giải thích */
+  /* 13/12/2026 bố mẹ yêu cầu: trả lời xong KHÔNG tự chuyển câu, bấm "Tiếp" mới sang (cả khi đúng); sai thì có thêm phần giải thích
+     (19/12/2026: riêng Luyện thêm của các bé tự sang câu sau khi đọc xong câu ví dụ, xem vdLock) */
   if(!ok){const why=whyWrong(it);if(why&&!(_vd.length&&why.startsWith('📖')))$('fbText').insertAdjacentHTML('beforeend',`<div class="why">${why}</div>`)}
   try{$('qNext').focus({preventScroll:true});$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
 }
@@ -1784,10 +1785,12 @@ function cheer(n){const el=document.createElement('div');el.className='cheer';
 /* 17/12/2026 bố mẹ duyệt (mục 10): nút Tiếp mở 1 giây sau khi máy đọc xong câu ví dụ (trước đây khóa cố định 5 giây).
    Máy không có giọng hoặc đọc lỗi (báo xong quá sớm): tính theo độ dài câu, 0,5 giây mỗi từ, ít nhất 2 giây.
    Giọng không báo đọc xong: mở muộn nhất sau độ dài câu + vài giây để không kẹt. Trả về {onend,onfail} để đưa vào speak(). */
-function vdLock(txt){const b=$('qNext'),tok=S.vdTok=(S.vdTok||0)+1,t0=Date.now(),nw=String(txt||'').split(/\s+/).filter(Boolean).length,F=Math.max(2000,nw*500);
+/* 19/12/2026 anh yêu cầu: Luyện thêm của các bé (không áp cho người lớn) đọc xong câu ví dụ thì TỰ sang câu tiếp, khỏi phải bấm.
+   auto = số mili giây chờ thêm sau khi nút Tiếp mở (đúng: 0, tức 1 giây sau khi đọc xong; sai: thêm 3 giây để xem lời sửa). Bé vẫn bấm Tiếp được để đi nhanh hơn. */
+function vdLock(txt,auto){const b=$('qNext'),tok=S.vdTok=(S.vdTok||0)+1,t0=Date.now(),nw=String(txt||'').split(/\s+/).filter(Boolean).length,F=Math.max(2000,nw*500);
   clearInterval(S.lockT);S.lockUntil=t0+200+F+Math.max(5000,F);S.lockFix=false;b.disabled=true;
   const at=ms=>{if(S.vdTok!==tok||S.lockFix)return;S.lockFix=true;S.lockUntil=Math.min(S.lockUntil,Math.max(Date.now(),ms))};
-  const tick=()=>{const r=Math.ceil((S.lockUntil-Date.now())/1000);if(r<=0||$('quiz').classList.contains('hide')){vdUnlock();try{if(!$('quiz').classList.contains('hide'))b.focus({preventScroll:true})}catch(e){}}else b.textContent=S.lockFix?`📖 Đọc ví dụ… ${r}`:'📖 Đọc ví dụ…'};
+  const tick=()=>{const r=Math.ceil((S.lockUntil-Date.now())/1000);if(r<=0||$('quiz').classList.contains('hide')){vdUnlock();if(!$('quiz').classList.contains('hide')&&auto!=null&&S.vdTok===tok+1){const i0=S.i;clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(S.i===i0&&S.answered&&!$('quiz').classList.contains('hide'))next()},auto)}try{if(!$('quiz').classList.contains('hide'))b.focus({preventScroll:true})}catch(e){}}else b.textContent=S.lockFix?`📖 Đọc ví dụ… ${r}`:'📖 Đọc ví dụ…'};
   tick();S.lockT=setInterval(tick,100);
   return {onfail:()=>at(t0+F),onend:()=>{const el=Date.now()-t0-200;at(el<Math.max(600,nw*120)?t0+F:Date.now()+1000)}}}
 function vdUnlock(){clearInterval(S.lockT);S.lockT=0;S.lockUntil=0;S.lockFix=false;S.vdTok=(S.vdTok||0)+1;const b=$('qNext');b.disabled=false;b.textContent='Tiếp theo ➡'}
