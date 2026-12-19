@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 19/12/2026 | 0286 | 🔢 **Bài 20 câu đề thật đổi số mỗi lần (anh yêu cầu 19/12)**: 48 câu trong bài 20 câu (lấy từ 3 đề thật) nay mỗi lần làm có số mới, cùng dạng câu, máy tự tính đáp án và lời giải (kiểm 4.000 lần mỗi câu, không sai đáp án). 18 câu có hình vẽ hoặc suy luận không số giữ nguyên. Thi thử đề thật vẫn nguyên văn. Nhật ký nhớ đúng câu đã đổi số. |
 | 19/12/2026 | 0285 | ⏭ **Luyện thêm tự sang câu (anh yêu cầu 19/12)**: bài Luyện thêm của các bé đọc xong câu ví dụ thì tự sang câu tiếp (đúng: 1 giây sau khi đọc xong; sai: thêm 3 giây để xem lời sửa); bé vẫn bấm Tiếp để đi nhanh hơn. Người lớn giữ như cũ (bấm Tiếp). |
 | 18/12/2026 | 0284 | 📒 **Nhật ký cấp tốc đủ từ chưa biết (anh dặn 18/12)**: bài đề thật ghi bù vào nhật ký nay có cả các từ con chọn là chưa biết; bài nào trong nhật ký còn thiếu từ chưa biết thì tự điền lại từ lịch sử bài làm. |
 | 18/12/2026 | 0283 | 🎯 **Bài 20 câu đề thật chỉ lấy câu dễ kiếm điểm (anh nhắc 18/12)**: 8 câu sau (phần 2) bỏ 5 câu khó: dời đồng xu trên bảng, đếm chữ cái và chữ số trong dãy lặp đến 50, chuyển sách để hơn 6 quyển (đề 2026); chuyển bóng để biết lúc đầu hơn bao nhiêu, đếm khối lập phương bị che (đề 2024). |
