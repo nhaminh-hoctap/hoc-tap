@@ -1,0 +1,223 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 69fdf7d..adbc123 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 19/12/2026 | 0286 | 🔢 **Bài 20 câu đề thật đổi số mỗi lần (anh yêu cầu 19/12)**: 48 câu trong bài 20 câu (lấy từ 3 đề thật) nay mỗi lần làm có số mới, cùng dạng câu, máy tự tính đáp án và lời giải (kiểm 4.000 lần mỗi câu, không sai đáp án). 18 câu có hình vẽ hoặc suy luận không số giữ nguyên. Thi thử đề thật vẫn nguyên văn. Nhật ký nhớ đúng câu đã đổi số. |
+ | 19/12/2026 | 0285 | ⏭ **Luyện thêm tự sang câu (anh yêu cầu 19/12)**: bài Luyện thêm của các bé đọc xong câu ví dụ thì tự sang câu tiếp (đúng: 1 giây sau khi đọc xong; sai: thêm 3 giây để xem lời sửa); bé vẫn bấm Tiếp để đi nhanh hơn. Người lớn giữ như cũ (bấm Tiếp). |
+ | 18/12/2026 | 0284 | 📒 **Nhật ký cấp tốc đủ từ chưa biết (anh dặn 18/12)**: bài đề thật ghi bù vào nhật ký nay có cả các từ con chọn là chưa biết; bài nào trong nhật ký còn thiếu từ chưa biết thì tự điền lại từ lịch sử bài làm. |
+diff --git a/index.html b/index.html
+index 32a3015..3d6f0b5 100644
+--- a/index.html
++++ b/index.html
+@@ -384,11 +384,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=284"></script>
+-<script src="giongdoc.js?v=284"></script>
+-<script src="bank.js?v=284"></script>
+-<script src="thidua.js?v=284"></script>
+-<script src="monhoc.js?v=284"></script>
+-<script src="chat.js?v=284"></script>
+-<script src="ruong.js?v=284"></script>
++<script src="claude-shim.js?v=285"></script>
++<script src="giongdoc.js?v=285"></script>
++<script src="bank.js?v=285"></script>
++<script src="thidua.js?v=285"></script>
++<script src="monhoc.js?v=285"></script>
++<script src="chat.js?v=285"></script>
++<script src="ruong.js?v=285"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/itmc.html b/itmc.html
+index c090d2a..667f32c 100644
+--- a/itmc.html
++++ b/itmc.html
+@@ -1288,4 +1288,85 @@ const kidName=()=>{try{const k=BK0&&BK0.kid(KID);return k?k.name:""}catch(e){ret
+ // ---------- Dữ liệu ----------
+ const BK={};window.IQ.forEach(q=>{q.id=q.s+"-"+q.n;q.k=q.k||"mc";if(!q.lv)q.lv=q.n<=12?1:q.n<=24?2:3;BK[q.id]=q});
++/* Bài 20 câu đề thật: đổi số mỗi lần (anh dặn 19/12/2026 17:09: đổi số nhưng đáp án phải đúng, hợp lý).
++   RV[id](r) trả về {en,vi,o,a,sol} cùng dạng câu đề thật, số mới; máy tự tính đáp án. Câu có hình vẽ hay câu suy luận không số thì giữ nguyên. */
++const {RNG,ORD,NAMES,DAYS,THU}=window.ITMC_GEN,RNW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],RTW=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"],nWord=n=>n<20?RNW[n]:RTW[Math.floor(n/10)]+(n%10?"-"+RNW[n%10]:"");
++const rvO=(r,ans,ds,o2)=>{o2=o2||{};const f=o2.f||String,s=new Set([ans]),L=[ans];for(const d of ds){if(L.length>=5)break;if(d==null||!(d>=(o2.min||0))||s.has(d))continue;s.add(d);L.push(d)}
++ let k=1;while(L.length<5){for(const d of [ans+k,ans-k])if(L.length<5&&d>=(o2.min||0)&&!s.has(d)){s.add(d);L.push(d)}k++}
++ const o=o2.sort?L.slice().sort((x,y)=>x-y):r.shuffle(L);return{o:o.map(f),a:o.indexOf(ans)}};
++const rvRun=(r,ans,w)=>{const st=ans-r.int(0,4),L=[0,1,2,3,4].map(i=>st+i*(w||1)).filter(x=>x>=0);return rvO(r,ans,L,{sort:1})};   // 5 đáp án liền nhau
++const VNW=["không","một","hai","ba","bốn","năm","sáu","bảy","tám","chín"];
++const vnW=n=>{if(n>=100){const t=n%100;return "một trăm"+(t==0?"":t<10?" linh "+VNW[t]:" "+vnW(t))}if(n<10)return VNW[n];const c=Math.floor(n/10),u=n%10;
++ return (c==1?"mười":VNW[c]+" mươi")+(u==0?"":u==1&&c>1?" mốt":u==5?" lăm":u==4&&c>1?" tư":" "+VNW[u])};
++const enW=n=>n>=100?"one hundred"+(n%100?" and "+nWord(n%100):""):nWord(n);
++const rvSum=(r,lo,hi,carry)=>{for(;;){const a=r.int(lo,hi),b=r.int(lo,hi);if(carry==null||(a%10+b%10>=10)==carry)return[a,b]}};
++const RV={
++"R26-1":r=>{let t,u;do{t=r.int(2,9);u=r.int(1,9)}while(t==u||t+u==10*t+u);const x=10*t+u;return{en:`Which of the following numbers is ${t} tens and ${u} ones?`,vi:`Số nào dưới đây gồm ${t} chục và ${u} đơn vị?`,...rvO(r,x,[t,u,10*u+t,t+u,x+10]),sol:[`${t} chục là ${10*t}. Thêm ${u} đơn vị: ${10*t} + ${u} = ${x}.`,`Chữ số ${t} ở hàng chục, chữ số ${u} ở hàng đơn vị.`]}},
++"R26-2":r=>{let d,u;do{d=r.int(1,9);u=r.int(0,9)}while(d==u);const x=10*d+u;return{en:`What is the place of digit ${d} in number ${x}?`,vi:`Trong số ${x}, chữ số ${d} ở hàng nào?`,o:["One","Ones","Units","Tens","Ten"],a:3,sol:[`${x} = ${10*d} + ${u}. Chữ số ${d} chỉ ${d} chục.`,`Hàng chục trong tiếng Anh là "Tens". Ones và Units đều là hàng đơn vị.`]}},
++"R26-3":r=>{const S=r.shuffle(Array.from({length:24},(_,i)=>i+20)).slice(0,5),E=S.map(s=>{const a=r.int(3,s-3);return[a,s-a]}),m=Math.max(...S),k=S.indexOf(m);
++ return{en:"Which of the following expressions has the greatest value?",vi:"Biểu thức nào dưới đây có giá trị lớn nhất?",o:E.map(e=>`${e[0]} + ${e[1]}`),a:k,sol:[`Tính từng phép: ${S.join(", ")}.`,`${m} lớn nhất, đó là ${E[k][0]} + ${E[k][1]}.`]}},
++"R26-4":r=>{let A,B;do{A=r.int(11,59);B=r.int(11,49)}while(A+B>99);const ds=[...String(A),...String(B)].map(Number),s=ds.reduce((x,y)=>x+y,0),x=A+B-s;
++ return{en:`Calculate: (${A} + ${B}) − (${ds.join(" + ")}).`,vi:`Tính (${A} + ${B}) − (${ds.join(" + ")}).`,...rvO(r,x,[A+B,x+10,x-10,x+20,A+B+s]),sol:[`Tính trong ngoặc trước: ${A} + ${B} = ${A+B}; ${ds.join(" + ")} = ${s}.`,`${A+B} − ${s} = ${x}.`]}},
++"R26-5":r=>{const a=r.int(15,39),b=r.int(11,29),k=r.int(2,9),S=a+b,x=S+k;return{en:`Which number is ${k} units greater than the sum of ${a} and ${b}?`,vi:`Số nào lớn hơn tổng của ${a} và ${b} đúng ${k} đơn vị?`,...rvO(r,x,[S,S-k,x+10,x-10,S+10]),sol:[`Tổng (sum) của ${a} và ${b}: ${a} + ${b} = ${S}.`,`Lớn hơn ${k} đơn vị (${k} units greater): ${S} + ${k} = ${x}.`]}},
++"R26-6":r=>{const[a,b]=rvSum(r,15,45,true),x=a+b,t=Math.floor(b/10)*10;return{en:`There are ${a} green balls and ${b} red balls in the bag. How many balls are there in total?`,vi:`Trong túi có ${a} quả bóng xanh lá và ${b} quả bóng đỏ. Có tất cả bao nhiêu quả bóng?`,...rvO(r,x,[x-10,x-1,x+1,x-11,x+10]),sol:[`"in total" là tất cả: ${a} + ${b}.`,`${a} + ${t} = ${a+t}, ${a+t} + ${b-t} = ${x}.`]}},
++"R26-8":r=>{const s=r.int(1,6),d0=r.int(1,2),L=[s];for(let i=0;i<8;i++)L.push(L[i]+d0+i);const I=L[7],T=L[8],x=I+T;
++ return{en:`Given the following number pattern: ${L.slice(0,7).join(", ")}, I, T, … Find the value of I + T.`,vi:`Cho dãy số ${L.slice(0,7).join(", ")}, I, T, … Tìm I + T.`,...rvRun(r,x),sol:[`Khoảng cách tăng dần: ${L.slice(1,7).map((v,i)=>"+"+(v-L[i])).join(", ")}.`,`I = ${L[6]} + ${I-L[6]} = ${I}, T = ${I} + ${T-I} = ${T}.`,`I + T = ${I} + ${T} = ${x}.`]}},
++"R26-9":r=>{const N=r.int(30,60),a=r.int(5,9),b=r.int(5,9),x=N-a-b,n=r.shuffle(NAMES).slice(0,2);return{en:`There are ${N} candies in the box. ${n[0]} takes out ${a} candies and ${n[1]} takes out ${b} candies. How many candies are left?`,vi:`Hộp có ${N} viên kẹo. ${n[0]} lấy ra ${a} viên, ${n[1]} lấy ra ${b} viên. Còn lại bao nhiêu viên?`,...rvRun(r,x),sol:[`Hai bạn lấy ra (take out) ${a} + ${b} = ${a+b} viên.`,`Còn lại (left): ${N} − ${a+b} = ${x} viên.`]}},
++"R26-11":r=>{const h=r.int(5,8),m=r.pick([15,30,45]),e=h+r.int(1,2),x=(e-h)*60-m,f=v=>v+" minutes";return{en:`The film starts at ${h}:${m} p.m. and finishes at ${e}:00 p.m. How long does it last?`,vi:`Bộ phim bắt đầu lúc ${h} giờ ${m} tối, kết thúc lúc ${e} giờ tối. Phim dài bao lâu?`,...rvO(r,x,[x-10,x+10,60-m,x-30,x+15,(e-h)*60],{f}),sol:[`Từ ${h}:${m} đến ${h+1}:00 là ${60-m} phút.`,...(e>h+1?[`Từ ${h+1}:00 đến ${e}:00 là ${(e-h-1)*60} phút.`]:[]),`Phim dài ${x} phút.`]}},
++"R26-13":r=>{const[a,b]=rvSum(r,10,19,false),x=a+b,fl=r.pick([["orange","cam"],["lemon","chanh"],["strawberry","dâu"],["apple","táo"]]),f2=r.pick([["mint","bạc hà"],["grape","nho"],["milk","sữa"]]);return{en:`There are ${a} ${fl[0]} candies and ${b} ${f2[0]} candies. How many candies are there in all?`,vi:`Có ${a} viên kẹo vị ${fl[1]} và ${b} viên kẹo vị ${f2[1]}. Có tất cả bao nhiêu viên?`,...rvO(r,x,[x+6,x+7,x+1,x+2]),sol:[`"in all" là tất cả: ${a} + ${b} = ${x} viên.`]}},
++"R26-14":r=>{const k=r.int(2,5),s=r.int(2,15),L=[0,1,2,3,4,5].map(i=>s+i*k),x=L[4];return{en:`Find the missing number in the following number pattern: ${L.slice(0,4).join(", ")}, ___, ${L[5]}.`,vi:`Tìm số còn thiếu trong dãy ${L.slice(0,4).join(", ")}, …, ${L[5]}.`,...rvO(r,x,[s-k,L[5]+k,L[1],L[3],x+1]),sol:[`Mỗi số hơn số trước ${k} đơn vị.`,`${L[3]} + ${k} = ${x}; kiểm tra ${x} + ${k} = ${L[5]}.`]}},
++"R26-16":r=>{const one=r.shuffle([2,3,4,5,6,7,8,9]).slice(0,3),two=r.shuffle(Array.from({length:19},(_,i)=>i+11)).slice(0,3),all=r.shuffle([...one,...two]);
++ const s1=one.reduce((a,b)=>a+b),s2=two.reduce((a,b)=>a+b),x=s2-s1,o1=all.filter(v=>v<10),o2=all.filter(v=>v>9);
++ return{en:`Given six numbers: ${all.join(", ")}. Find the difference between the sum of these 1-digit numbers and the sum of these 2-digit numbers.`,vi:`Cho sáu số ${all.join(", ")}. Tìm hiệu giữa tổng các số có một chữ số và tổng các số có hai chữ số.`,...rvRun(r,x),sol:[`Số có một chữ số: ${o1.join(" + ")} = ${s1}.`,`Số có hai chữ số: ${o2.join(" + ")} = ${s2}.`,`Hiệu (difference): ${s2} − ${s1} = ${x}.`]}},
++"R26-18":r=>{const D=[0,...r.shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3)].sort((a,b)=>a-b),L=[];D.forEach(a=>{if(a)D.forEach(b=>{if(b%2==0)L.push(10*a+b)})});const x=L.length,ev=D.filter(v=>v%2==0);
++ return{en:`How many 2-digit even numbers can be made from ${D.join("; ")}?`,vi:`Từ các chữ số ${D.join(", ")} lập được bao nhiêu số chẵn có hai chữ số?`,...rvRun(r,x),sol:[`Số chẵn tận cùng là ${ev.join(" hoặc ")}. Hàng chục là ${D.filter(v=>v).join(", ")} (không là 0).`,`Các số: ${L.join(", ")}.`,`Có ${x} số (đề không cấm lặp chữ số nên tính cả số có hai chữ số giống nhau).`]}},
++"R26-19":r=>{const sm=r.ch(.5),k=sm?10:9,a=r.int(15,39),R=r.int(25,59),x=R-k+a;if(x>99)return RV["R26-19"](r);const nm=sm?["the smallest 2-digit number","số nhỏ nhất có hai chữ số"]:["the greatest 1-digit number","số lớn nhất có một chữ số"];
++ return{en:`Find a number such that when subtracting ${a} from it and then adding ${nm[0]}, the result is ${R}.`,vi:`Tìm một số, biết lấy số đó trừ ${a} rồi cộng với ${nm[1]} thì được ${R}.`,...rvO(r,x,[x-10,x-20,x+20,x+10,R+a+k]),sol:[`${nm[1][0].toUpperCase()+nm[1].slice(1)} là ${k}.`,`Làm ngược từ ${R}: trước khi cộng ${k} là ${R} − ${k} = ${R-k}; trước khi trừ ${a} là ${R-k} + ${a} = ${x}.`,`Thử lại: ${x} − ${a} = ${R-k}, ${R-k} + ${k} = ${R}.`]}},
++"R26-23":r=>{const a=r.int(15,35),b=r.int(40,64),c=r.int(10,25),x=a+b-c;return{en:`There were ${a} cars parking in a parking lot. After an hour, ${b} more cars came to park. After the next hour, there were only ${c} cars left. If no new cars came to park, how many cars had left the parking lot?`,vi:`Bãi có ${a} ô tô. Sau một giờ có thêm ${b} ô tô đến. Hết giờ tiếp theo bãi chỉ còn ${c} ô tô (không có xe mới đến). Có bao nhiêu ô tô đã rời bãi?`,...rvO(r,x,[b,b+1,x-1,x-3,a+b]),sol:[`Lúc đông nhất: ${a} + ${b} = ${a+b} xe.`,`Còn ${c} xe nên đã đi: ${a+b} − ${c} = ${x} xe.`]}},
++"R26-24":r=>{const s=r.int(4,12),L=[];for(let n=10;n<100;n++)if(Math.floor(n/10)+n%10==s)L.push(n);const x=L.length;return{en:`How many 2-digit numbers have a sum of digits equal to ${s}?`,vi:`Có bao nhiêu số có hai chữ số mà tổng hai chữ số bằng ${s}?`,...rvO(r,x,[x-2,x-1,x+1,x-3,x+2],{min:1,sort:1}),sol:[`Liệt kê: ${L.join(", ")}.`,`Có ${x} số.`]}},
++"R25-1":r=>{const t=r.int(2,8),u=r.int(2,8),N=10*t+u,x=N+1;return{en:`Which of the following numbers is greater than ${t} tens and ${u} ones?`,vi:`Số nào dưới đây lớn hơn số gồm ${t} chục và ${u} đơn vị?`,...rvO(r,x,[N,N-8,10*t,N-16,N-10]),sol:[`${t} chục và ${u} đơn vị là ${N}.`,`${N} bằng chứ không lớn hơn. Chỉ ${x} lớn hơn ${N}.`]}},
++"R25-2":r=>{const c=r.int(21,49),a=c+10*r.int(2,4),b=r.int(51,89),x=a+b-c;if(a>99)return RV["R25-2"](r);return{en:`Calculate: ${a} + ${b} − ${c}.`,vi:`Tính ${a} + ${b} − ${c}.`,...rvO(r,x,[a+b,x-1,x+39,x+1,x-19]),sol:[`Bớt ${c} ở ${a} trước cho tròn: ${a} − ${c} = ${a-c}.`,`${a-c} + ${b} = ${x}.`]}},
++"R25-3":r=>{const N=r.int(21,59),k=r.int(3,9),x=N-k;if(N%10==0)return RV["R25-3"](r);return{en:`Which number is ${k} ones less than "${enW(N)}"?`,vi:`Số nào bé hơn "${enW(N)}" (${vnW(N)}) ${k} đơn vị?`,...rvO(r,x,[N+k,N,x+4,x-3]),sol:[`${enW(N)} là ${N}.`,`${k} ones less (bé hơn ${k} đơn vị): ${N} − ${k} = ${x}.`]}},
++"R25-4":r=>{const[a,b]=rvSum(r,11,19,true),x=a+b;return{en:`There are ${a} boys and ${b} girls in class 2A. How many students are there in total?`,vi:`Lớp 2A có ${a} bạn nam và ${b} bạn nữ. Lớp có tất cả bao nhiêu học sinh?`,...rvO(r,x,[x-10,b,x+10,a]),sol:[`${a} + ${b} = ${x} học sinh.`]}},
++"R25-6":r=>{let a,b,c,d;do{a=r.int(15,40);b=r.int(15,40);c=r.int(15,30);d=r.int(15,30)}while(a+b-c-d<5||c+d-a<0||a==c);const T=a+b-c-d,M=c+d-a+b,x=T+M;
++ return{en:`Given T = ${a} + ${b} − ${c} − ${d} and M = ${c} + ${d} − ${a} + ${b}. If T + M = C, what is the value of C?`,vi:`Cho T = ${a} + ${b} − ${c} − ${d} và M = ${c} + ${d} − ${a} + ${b}. Biết T + M = C. Tìm C.`,...rvO(r,x,[T,M,x-10,x-24,x+6]),sol:[`T = ${a+b} − ${c} − ${d} = ${T}.`,`M = ${c+d} − ${a} + ${b} = ${M}.`,`C = ${T} + ${M} = ${x}.`]}},
++"R25-7":r=>{const D=r.int(50,90),k=r.int(5,15),m=r.int(16,30),x=D-k-m;return{en:`In a subtraction of two numbers, the difference is ${D}. If the subtrahend is increased by ${k} units and the minuend is decreased by ${m} units, what is the new difference?`,vi:`Một phép trừ có hiệu là ${D}. Tăng số trừ thêm ${k} và giảm số bị trừ đi ${m} thì hiệu mới là bao nhiêu?`,...rvO(r,x,[D+k-m,D+k+m,D-k+m,D]),sol:["subtrahend là số trừ, minuend là số bị trừ.",`Số trừ tăng ${k} thì hiệu giảm ${k}: ${D} − ${k} = ${D-k}.`,`Số bị trừ giảm ${m} thì hiệu giảm ${m}: ${D-k} − ${m} = ${x}.`]}},
++"R25-8":r=>{const h=r.int(10,40),B=r.int(50,99),A=B+2*h,n=r.pick([["James","Mia"],["Tom","Anna"],["Ben","Lily"]]);if(A>199)return RV["R25-8"](r);return{en:`${n[0]} has ${A} stamps, ${n[1]} has ${B} stamps. How many stamps does ${n[0]} give to ${n[1]} so that their stamps are the same?`,vi:`${n[0]} có ${A} con tem, ${n[1]} có ${B} con tem. ${n[0]} cho ${n[1]} bao nhiêu con tem để hai bạn bằng nhau?`,...rvO(r,h,[2*h,h-12,h-10,h+18]),sol:[`${n[0]} hơn ${n[1]} ${A} − ${B} = ${2*h} con tem.`,`Cho một nửa phần hơn: ${h} + ${h} = ${2*h} nên cho ${h}.`,`Kiểm tra: ${A} − ${h} = ${A-h}, ${B} + ${h} = ${B+h}.`]}},
++"R25-9":r=>{const a=r.int(5,15),b=r.int(30,60),x=b-a-1;return{en:`How many numbers less than ${b} but greater than ${a} are there?`,vi:`Có bao nhiêu số bé hơn ${b} và lớn hơn ${a}?`,...rvRun(r,x),sol:[`Các số từ ${a+1} đến ${b-1} (không lấy ${a} và ${b}).`,`Từ 1 đến ${b-1} có ${b-1} số, bỏ ${a} số từ 1 đến ${a}: ${b-1} − ${a} = ${x}.`]}},
++"R25-10":r=>{const h=r.int(2,6),k=r.int(1,3),x=h+1+k,st=Math.max(2,Math.min(x-r.int(0,4),7)),L=[0,1,2,3,4].map(i=>st+i),f=v=>v+":00 p.m";return{en:`Brian does his mathematics homework from ${h}:00 p.m until ${h+1}:00 p.m. He has dinner and rest for ${k} hour${k>1?"s":""} then he continues to do his homework. What time does he start to do his homework again?`,vi:`Brian làm bài Toán từ ${h} giờ đến ${h+1} giờ chiều. Rồi bạn ăn tối và nghỉ ${k} giờ, sau đó làm bài tiếp. Mấy giờ Brian làm bài trở lại?`,o:L.map(f),a:L.indexOf(x),sol:[`Bắt đầu đếm từ lúc dừng làm bài: ${h+1} giờ.`,`Nghỉ ${k} giờ: ${h+1} + ${k} = ${x} giờ.`]}},
++"R25-12":r=>{const M=[["October","tháng 10",31,"November","tháng 11"],["March","tháng 3",31,"April","tháng 4"],["April","tháng 4",30,"May","tháng 5"],["November","tháng 11",30,"December","tháng 12"],["January","tháng 1",31,"February","tháng 2"]],m=r.pick(M),d=r.int(20,28),w=r.int(0,6),d2=r.int(1,9),off=m[2]-d+d2,x=(w+off)%7;
++ const L=r.shuffle([0,1,2,3,4,5,6].filter(i=>i!=x)).slice(0,4),o=r.shuffle([x,...L]);
++ return{en:`${m[0]} ${ORD(d)} is ${DAYS[w]}. What day of the week is ${m[3]} ${ORD(d2)}?`,vi:`Ngày ${d} ${m[1]} là ${THU[w]}. Ngày ${d2} ${m[4]} là thứ mấy?`,o:o.map(i=>DAYS[i]),a:o.indexOf(x),
++  sol:[`${m[1][0].toUpperCase()+m[1].slice(1)} có ${m[2]} ngày. Từ ngày ${d} ${m[1]} đến ngày ${d2} ${m[4]} là ${m[2]-d} + ${d2} = ${off} ngày.`,`${off} ngày = ${Math.floor(off/7)} tuần và ${off%7} ngày. Đếm thêm ${off%7} ngày từ ${THU[w]}: ${THU[x]} (${DAYS[x]}).`]}},
++"R25-13":r=>{const a=r.int(10,15),T=Array.from({length:9},(_,i)=>a+i),S=9*(a+4),k=r.int(4,7)*10+5,x=S-k;return{en:`Calculate: ${T.join(" + ")} − ${k}.`,vi:`Tính ${T.join(" + ")} − ${k}.`,...rvO(r,x,[x+10,x-20,x-10,x+20]),sol:[`Ghép đầu với cuối: ${a} + ${a+8}, ${a+1} + ${a+7}, ${a+2} + ${a+6}, ${a+3} + ${a+5}, mỗi cặp ${2*a+8}. Còn ${a+4}.`,`${2*a+8} × 4 + ${a+4} = ${S}.`,`${S} − ${k} = ${x}.`]}},
++"R25-15":r=>{const k=r.int(2,9),L=[];for(let n=0;n<10;n++)if(n+k>=10)L.push(n+k);return{en:`How many 2-digit numbers are ${k} units greater than 1-digit numbers?`,vi:`Có bao nhiêu số có hai chữ số lớn hơn một số có một chữ số đúng ${k} đơn vị?`,...rvO(r,k,[k-1,k+1,k+2,k-2,10],{min:1}),sol:[`Cộng ${k} vào số có một chữ số; chỉ lấy kết quả có hai chữ số (từ 10 trở lên).`,`${10-k} + ${k} = 10 đến 9 + ${k} = ${9+k}: các số ${L.join(", ")}.`,`Có ${k} số.`]}},
++"R25-17":r=>{const z=r.ch(.7),n=r.pick([3,4]),D=[...(z?[0]:[]),...r.shuffle([1,2,3,4,5,6,7,8,9]).slice(0,z?n-1:n)].sort((a,b)=>a-b),nz=D.filter(v=>v),x=nz.length*D.length;
++ return{en:`How many 2-digit numbers can be made from ${D.join("; ")}?`,vi:`Từ các chữ số ${D.join(", ")} lập được bao nhiêu số có hai chữ số?`,...rvO(r,x,[9,16,12,14,15,6,8],{sort:1}),sol:[z?`Hàng chục không là 0: chọn ${nz.join(", ")}.`:`Hàng chục chọn ${nz.join(", ")}.`,`Mỗi hàng chục có ${D.length} cách chọn hàng đơn vị (${D.join(", ")}), ví dụ ${D.map(v=>10*nz[0]+v).join(", ")}.`,`${Array(nz.length).fill(D.length).join(" + ")} = ${x} số.`]}},
++"R25-19":r=>{const R=r.int(40,60),k=r.int(25,38),y=r.int(5,15),G=R-k,Y=G+y,x=R+G+Y;if(x>99)return RV["R25-19"](r);return{en:`In a box, there are ${R} red marbles. The number of green marbles is ${k} less than the number of red marbles. The number of yellow marbles is ${y} more than the number of green marbles. How many red, green and yellow marbles are there in all?`,vi:`Hộp có ${R} bi đỏ. Bi xanh lá ít hơn bi đỏ ${k} viên. Bi vàng nhiều hơn bi xanh lá ${y} viên. Có tất cả bao nhiêu bi?`,...rvO(r,x,[x+6,R+G,R+Y,x-4,x-10]),sol:[`marbles là viên bi. Xanh lá: ${R} − ${k} = ${G}.`,`Vàng: ${G} + ${y} = ${Y}.`,`Tất cả: ${R} + ${G} + ${Y} = ${x}.`]}},
++"R25-20":r=>{const dd=r.ch(.6),B=dd?98:99,N=r.int(12,40),bf=r.ch(.6),ref=bf?N-1:N+1,x=B-ref;const bn=dd?["the greatest 2-distinct-digit number","số lớn nhất có hai chữ số khác nhau"]:["the greatest 2-digit number","số lớn nhất có hai chữ số"],rn=bf?["the number just before","số liền trước của"]:["the number just after","số liền sau của"];
++ return{en:`Find the difference of ${bn[0]} and ${rn[0]} ${N}.`,vi:`Tìm hiệu của ${bn[1]} và ${rn[1]} ${N}.`,...rvO(r,x,[(dd?99:98)-ref,B-N,B-(bf?N+1:N-1),x-2,x+2]),sol:[dd?"distinct-digit là các chữ số khác nhau: bỏ 99, lấy 98.":"Số lớn nhất có hai chữ số là 99.",`${bf?"just before":"just after"} ${N} (${bf?"liền trước":"liền sau"} ${N}) là ${ref}.`,`${B} − ${ref} = ${x}.`]}},
++"R25-24":r=>{const a=r.int(3,9),b=r.int(25,60),x=(10-a)+2*(b-9);return{en:`How many digits are needed to write consecutive numbers from ${a} to ${b}?`,vi:`Cần bao nhiêu chữ số để viết các số liên tiếp từ ${a} đến ${b}?`,...rvRun(r,x),sol:[`Từ ${a} đến 9: ${10-a} số, mỗi số 1 chữ số: ${10-a} chữ số.`,`Từ 10 đến ${b} có ${b-9} số, mỗi số 2 chữ số: ${2*(b-9)} chữ số.`,`${10-a} + ${2*(b-9)} = ${x}.`]}},
++"R24-1":r=>{let t,u;do{t=r.int(2,9);u=r.int(2,9)}while(t==u);const x=10*t+u;return{en:`Which of the following numbers has ${t} tens and ${u} ones?`,vi:`Số nào dưới đây gồm ${t} chục và ${u} đơn vị?`,...rvO(r,x,[10*u+t,x-1,11*u,11*t]),sol:[`${t} chục là ${10*t}, thêm ${u} đơn vị: ${x}.`]}},
++"R24-2":r=>{const a=r.int(61,89),c=100-a,b=r.int(11,29),x=100+b;return{en:`Calculate: ${a} + ${b} + ${c}.`,vi:`Tính ${a} + ${b} + ${c}.`,...rvO(r,x,[x-20,x+70,x+40,100]),sol:[`Ghép ${a} + ${c} = 100.`,`100 + ${b} = ${x}.`]}},
++"R24-3":r=>{const N=r.int(105,139),x=N+1;return{en:`Which number is greater than "${enW(N)}"?`,vi:`Số nào lớn hơn "${enW(N)}" (${vnW(N)})?`,...rvO(r,x,[100,99,N-5,N-2]),sol:[`${enW(N)} là ${N}.`,`Chỉ ${x} lớn hơn ${N}.`]}},
++"R24-4":r=>{const g=r.int(11,19),k=r.int(5,9),R=g+k,x=g+R;return{en:`There are ${g} green balloons in the party. The number of red balloons is ${k} more than the number of green balloons. How many balloons are there altogether?`,vi:`Có ${g} bóng bay xanh lá. Bóng đỏ nhiều hơn bóng xanh lá ${k} quả. Có tất cả bao nhiêu bóng bay?`,...rvO(r,x,[R,R-1,x-3,g]),sol:[`Bóng đỏ: ${g} + ${k} = ${R}.`,`Tất cả: ${g} + ${R} = ${x}. (Bẫy: ${R} chỉ là số bóng đỏ.)`]}},
++"R24-6":r=>{for(;;){const a=r.int(10,14),s3=3*a+3,p=r.int(12,25),q=r.int(15,29),d1=r.int(80,95),d2=r.int(40,65),n1=r.int(20,45),n2=r.int(20,48);
++  const O=[[`${a} + ${a+1} + ${a+2}`,s3],[`${p} + ${q}`,p+q],[`${d1} − ${d2}`,d1-d2],[String(n1),n1],[String(n2),n2]],V=O.map(o=>o[1]),m=Math.max(...V);
++  if(new Set(V).size<5||V.filter(v=>v>=m-2).length>1)continue;const o=r.shuffle(O),k=o.findIndex(e=>e[1]==m);
++  return{en:"Which of the following has the largest value?",vi:"Lựa chọn nào có giá trị lớn nhất?",o:o.map(e=>e[0]),a:k,sol:[`Tính từng lựa chọn: ${o.map(e=>e[1]).join(", ")}.`,`${m} lớn nhất.`]}}},
++"R24-7":r=>{const N=r.int(40,69),k=r.int(11,19),x=N+k;return{en:`Which number is ${k} units greater than ${N}?`,vi:`Số nào lớn hơn ${N} đúng ${k} đơn vị?`,...rvO(r,x,[N-k,x-10,x-30,x-20]),sol:[`${N} + ${k} = ${x}.`]}},
++"R24-8":r=>{const S=r.int(50,80),k=r.int(8,15),m=r.int(16,25),x=S+k-m;return{en:`In an addition of two numbers, the sum is ${S}. If the first number is increased by ${k} units and the second number is decreased by ${m} units, what is the new sum?`,vi:`Tổng hai số là ${S}. Tăng số thứ nhất ${k} và giảm số thứ hai ${m} thì tổng mới bằng bao nhiêu?`,...rvO(r,x,[S+k+m,S-k-m,S-k+m,x-10]),sol:[`Tăng ${k}: ${S} + ${k} = ${S+k}.`,`Giảm ${m}: ${S+k} − ${m} = ${x}.`]}},
++"R24-10":r=>{const a=r.int(15,55),b=a+r.int(6,8),E=[];for(let n=a+1;n<b;n++)if(n%2==0)E.push(n);const x=E.reduce((p,q)=>p+q,0),Od=[];for(let n=a+1;n<b;n++)if(n%2)Od.push(n);
++ return{en:`Find the sum of even numbers between ${a} and ${b}.`,vi:`Tìm tổng các số chẵn nằm giữa ${a} và ${b}.`,...rvO(r,x,[E[0],b%2==0?x+b:x+E[0]+2,Od.reduce((p,q)=>p+q,0),x-E[0],a%2==0?x+a:x-E[E.length-1]]),sol:[`Số chẵn giữa ${a} và ${b}: ${E.join(", ")} (không lấy ${a} và ${b}).`,`${E.join(" + ")} = ${x}.`]}},
++"R24-11":r=>{const d=r.int(1,3),b=r.int(28,45),L=[];for(let n=11;n<b;n++)if(String(n).includes(String(d)))L.push(n);const x=L.length;
++ return{en:`How many numbers between 10 and ${b} have digit ${d}?`,vi:`Có bao nhiêu số nằm giữa 10 và ${b} có chữ số ${d}?`,...rvRun(r,x),sol:[`Các số đó: ${L.join(", ")}.`,`Có ${x} số.`]}},
++"R24-13":r=>{const a=r.int(40,90),c=r.int(11,35),x=a-c;return{en:`Find the missing number: ${a} − ? = ${c}.`,vi:`Tìm số còn thiếu: ${a} − ? = ${c}.`,...rvO(r,x,[x-7,x-6,c,x+6,a+c]),sol:[`Số trừ = số bị trừ − hiệu: ${a} − ${c} = ${x}.`]}},
++"R24-15":r=>{const one=r.ch(.6),d=one?r.int(0,9):r.int(1,9),x=one?9:10,L=one?[1,2,3,4,5,6,7,8,9].map(t=>10*t+d):[0,1,2,3,4,5,6,7,8,9].map(u=>10*d+u);
++ return{en:`How many 2-digit numbers having ${d} as the ${one?"ones":"tens"} digit are there?`,vi:`Có bao nhiêu số có hai chữ số có chữ số hàng ${one?"đơn vị":"chục"} là ${d}?`,...rvO(r,x,[10,15,11,12,9,8],{sort:1}),sol:[`${L[0]}, ${L[1]}, ${L[2]}, …, ${L[L.length-1]}.`,`Có ${x} số.`]}},
++"R24-16":r=>{const b=r.int(10,20),k=r.int(2,6),R=b+k,m=r.int(3,8),Y=R-m,x=b+R+Y;return{en:`There are ${b} candies in the blue bag. The number of candies in the red bag is ${k} more than the number in the blue bag. The number of candies in the yellow bag is ${m} less than the number in the red bag. How many candies are there in total?`,vi:`Túi xanh ${b} viên. Túi đỏ nhiều hơn túi xanh ${k} viên. Túi vàng ít hơn túi đỏ ${m} viên. Cả ba túi bao nhiêu viên?`,...rvO(r,x,[x+2,x+3,x-2,x-1,b+R]),sol:[`Đỏ: ${b} + ${k} = ${R}. Vàng: ${R} − ${m} = ${Y}.`,`${b} + ${R} + ${Y} = ${x}.`]}},
++"R24-18":r=>{const P=[[10,9,"+","the smallest 2-digit number","the greatest 1-digit number","số nhỏ nhất có hai chữ số","số lớn nhất có một chữ số"],[99,10,"−","the greatest 2-digit number","the smallest 2-digit number","số lớn nhất có hai chữ số","số nhỏ nhất có hai chữ số"],[99,9,"−","the greatest 2-digit number","the greatest 1-digit number","số lớn nhất có hai chữ số","số lớn nhất có một chữ số"],[10,1,"+","the smallest 2-digit number","the smallest 1-digit number other than 0","số nhỏ nhất có hai chữ số","số nhỏ nhất có một chữ số khác 0"]],p=r.pick(P),add=p[2]=="+",x=add?p[0]+p[1]:p[0]-p[1];
++ return{en:`Find the ${add?"sum":"difference"} of ${p[3]} and ${p[4]}.`,vi:`Tìm ${add?"tổng":"hiệu"} của ${p[5]} và ${p[6]}.`,...rvO(r,x,add?[p[0]+p[1]+80,20,99,x+1]:[x-1,x+1,p[0]+p[1],x-10]),sol:[`${p[5][0].toUpperCase()+p[5].slice(1)}: ${p[0]}. ${p[6][0].toUpperCase()+p[6].slice(1)}: ${p[1]}.`,`${p[0]} ${p[2]} ${p[1]} = ${x}.`]}},
++"R24-19":r=>{const a=r.int(11,25),b=r.int(20,35),c=r.int(5,15),x=2*a+b+c;if(x>99)return RV["R24-19"](r);const n=r.pick([["Jack","Joe","Peter","Brian"],["Tom","Ben","Sam","Kevin"]]);return{en:`${n[0]} had some marbles. He gave ${n[1]} ${a} marbles, ${n[2]} ${b} marbles and ${n[3]} the same number of marbles as ${n[1]}. Then he had ${c} marbles left. How many marbles did he have at first?`,vi:`${n[0]} cho ${n[1]} ${a} viên bi, cho ${n[2]} ${b} viên, cho ${n[3]} bằng số đã cho ${n[1]}. ${n[0]} còn ${c} viên. Lúc đầu ${n[0]} có bao nhiêu viên?`,...rvO(r,x,[a+b+c,a+b,2*a+b,x-5]),sol:[`Đã cho: ${a} + ${b} + ${a} = ${2*a+b}.`,`Lúc đầu (at first): ${2*a+b} + ${c} = ${x}.`]}},
++"R24-21":r=>{const a=r.int(15,30),k=r.int(3,8),L=r.int(30,50),T=a-k,x=a+T+L;return{en:`James bought a new book. On Monday, he read ${a} pages. On Tuesday, he read ${k} pages less than on Monday and had ${L} pages left. How many pages were there in the book?`,vi:`Thứ Hai đọc ${a} trang. Thứ Ba đọc ít hơn thứ Hai ${k} trang và còn ${L} trang chưa đọc. Cuốn sách có bao nhiêu trang?`,...rvO(r,x,[a+L+(a+k),a+T,x+2*k,a+L]),sol:[`Thứ Ba: ${a} − ${k} = ${T}.`,`Đã đọc ${a} + ${T} = ${a+T}, cộng ${L} trang còn lại: ${x} trang.`]}},
++};
+ const SETS=LV?LV.SETS:[
+  {id:"R26",name:"Đề thật 2026",sub:"ITMC vòng sơ loại lớp 2 năm 2026",min:90,kind:"itmc",real:1,info:"Đề thi thật năm 2026, 30 câu, chấm điểm như thi thật."},
+@@ -1374,5 +1455,5 @@ function flushNow(){clearTimeout(wT);wT=null;return DREF?doWrite():Promise.resol
+ 
+ // ---------- Câu hỏi ----------
+-function mk(sp){if(sp.b){const b=BK[sp.b];return Object.assign({},b,{src:"b"})}const q=make(sp.g,sp.lv,sp.s,sp.k||"mc");q.src="g";return q}
++function mk(sp){if(sp.b){const b=BK[sp.b];if(sp.s&&RV[sp.b])return Object.assign({},b,RV[sp.b](RNG(sp.s)),{src:"b"});return Object.assign({},b,{src:"b"})}const q=make(sp.g,sp.lv,sp.s,sp.k||"mc");q.src="g";return q}
+ const norm=s=>String(s==null?"":s).replace(/[\s.,]/g,"").replace(/^0+(?=\d)/,"").toUpperCase();
+ const blank=a=>a==null||a==="";
+@@ -1380,5 +1461,5 @@ const isOk=(q,a)=>!blank(a)&&(q.k=="num"?norm(a)==norm(q.a):Number(a)===q.a);
+ const ansText=(q,a)=>{if(blank(a))return "(để trống)";if(q.k=="num")return esc(a)+(q.u?" "+esc(q.u):"");return LET[a]+". "+symH(esc(q.o[a]))};
+ const rightText=q=>q.k=="num"?esc(q.a)+(q.u?" "+esc(q.u):""):LET[q.a]+". "+symH(esc(q.o[q.a]));
+-const spKey=sp=>sp.b||`${sp.g}|${sp.lv}|${sp.s}|${sp.k||"mc"}`;
++const spKey=sp=>sp.b?sp.b+(sp.s?"|"+sp.s:""):`${sp.g}|${sp.lv}|${sp.s}|${sp.k||"mc"}`;
+ const qName=q=>q.src=="b"?`${SI[q.s].name} · câu ${q.n}`:GG[q.g].vi;
+ const symH=s=>String(s).replace(/■/g,'<span class="sy1">■</span>').replace(/▲/g,'<span class="sy2">▲</span>').replace(/●/g,'<span class="sy3">●</span>');
+@@ -1612,5 +1693,5 @@ const F20HARD=["R26-20","R26-21","R26-22","R24-23","R24-24"];
+ function genF20R(){const okd=new Set();S.fl.forEach(e=>e.it.forEach(x=>{if(x[5]&&/^b:/.test(x[0]))okd.add(x[0].slice(2))}));
+  const pool=a=>{const L=shuf(window.IQ.filter(q=>/^R2[456]$/.test(q.s)&&!q.skip&&(a?q.n<=12:q.n>=13&&q.n<=24&&!F20HARD.includes(q.id))));return[...L.filter(q=>!okd.has(q.id)),...L.filter(q=>okd.has(q.id))]};
+- return[...pool(1).slice(0,12),...pool(0).slice(0,8)].map(q=>({b:q.id}))}
++ return[...pool(1).slice(0,12),...pool(0).slice(0,8)].map(q=>RV[q.id]?{b:q.id,s:seed()}:{b:q.id})}
+ const realOn=()=>!!FAST&&today()>="2026-12-18"&&today()<="2026-12-19";
+ function genF20(){if(realOn())return genF20R();return F20.map(([,gs],i)=>{const nw=gs.filter(g=>FNEW.includes(g)),od=gs.filter(g=>!FNEW.includes(g)),g=nw.length&&(!od.length||Math.random()<.5)?pk(nw):pk(od);return{g,lv:Math.random()<(i<12?.3:.4)?2:1,s:seed(),k:"mc"}})}
+@@ -1660,7 +1741,7 @@ function fastH(){if(!fastOn())return "";flBack();const on=rwOn(),used=on?xuRows(
+    S.fl = [{at,d,t:"f20"|"weak",dur,it:[[g,lv,s,k,ans,ok],…]}]; đề dựng lại được từ (g,lv,s,k) nên chỉ lưu gọn. */
+ const FLMAX=80;
+-const flIt=(sp,a,ok,tw)=>{const r=sp.b?["b:"+sp.b,0,0,(BK[sp.b]||{}).k||"mc",blank(a)?null:a,ok?1:0]:[sp.g,sp.lv,sp.s,sp.k||"mc",blank(a)?null:a,ok?1:0];if(tw&&tw.length)r.push(tw.slice());return r};
++const flIt=(sp,a,ok,tw)=>{const r=sp.b?["b:"+sp.b,0,sp.s||0,(BK[sp.b]||{}).k||"mc",blank(a)?null:a,ok?1:0]:[sp.g,sp.lv,sp.s,sp.k||"mc",blank(a)?null:a,ok?1:0];if(tw&&tw.length)r.push(tw.slice());return r};
+ function flAdd(e){S.fl=[e,...(S.fl||[]).filter(x=>x.at!=e.at)].slice(0,FLMAX);return S.fl[0]}
+-const flQ=x=>{try{return /^b:/.test(x[0])?mk({b:x[0].slice(2)}):mk({g:x[0],lv:x[1],s:x[2],k:x[3]})}catch(e){return null}};
++const flQ=x=>{try{return /^b:/.test(x[0])?mk({b:x[0].slice(2),s:x[2]||0}):mk({g:x[0],lv:x[1],s:x[2],k:x[3]})}catch(e){return null}};
+ const flBk=g=>{const m=/^b:R2(\d)-(\d+)$/.exec(g||"");return m?`Đề thật 202${m[1]} · câu ${m[2]}`:null};
+ const flAns=(q,a)=>a==null?"(bỏ trống)":q.k=="num"?esc(String(a))+(q.u?" "+q.u:""):LET[+a]+". "+esc(String(q.o[+a]));
+diff --git a/lop1.html b/lop1.html
+index 4da54a1..548b9bc 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=284"></script>
++<script src="lop-chung.js?v=285"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index fdad3cb..14451de 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -652,5 +652,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=284"></script>
++<script src="lop-chung.js?v=285"></script>
+ <script>
+ /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
+diff --git a/lop3.html b/lop3.html
+index dc5755a..8b412b3 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,5 +661,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=284"></script>
++<script src="lop-chung.js?v=285"></script>
+ <script>
+ /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
+diff --git a/lop5.html b/lop5.html
+index 9d0db86..3b29a93 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=284"></script>
++<script src="lop-chung.js?v=285"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop7.html b/lop7.html
+index 8155426..4e4476e 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=284"></script>
++<script src="lop-chung.js?v=285"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index c71a693..b38546f 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v284';
++const V = 'hoc-tap-v285';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=284', 'giongdoc.js?v=284', 'bank.js?v=284', 'thidua.js?v=284', 'monhoc.js?v=284', 'chat.js?v=284', 'ruong.js?v=284', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=284', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=285', 'giongdoc.js?v=285', 'bank.js?v=285', 'thidua.js?v=285', 'monhoc.js?v=285', 'chat.js?v=285', 'ruong.js?v=285', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=285', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
