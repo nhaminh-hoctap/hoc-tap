@@ -47,6 +47,8 @@
     home: { e: '🏠', n: 'Bố mẹ thưởng / đổi quà' },
     cup: { e: '🏆', n: 'Đấu trường tuần' },
     itmc: { e: '🏅', n: 'Luyện thi ITMC' },
+    tnc: { e: '🧠', n: 'Toán nâng cao' },
+    tusach: { e: '📚', n: 'Tủ sách' },
     ls: { e: '📜', n: 'Lịch sử Việt Nam' },
     vt: { e: '👑', n: 'Vua tiếng Việt' },
     mn: { e: '🌷', n: 'Vườn ươm của bé' },
@@ -65,6 +67,11 @@
      Vua nhí (Sam, Soo) ván nào cũng chỉ cần 7/10. Mốc một lần theo tổng số ván có xu. Bảng vàng tuần MỘT BẢNG CHUNG cả bé và người lớn (khác đua cúp tuần),
      cần từ minR ván có xu trong tuần; xu hạng như đua tuần mới (rank) và rương như đua tuần (nuoithu.html vtDrops), hạng 1 thêm 3 mảnh rèn.
      Dòng sổ src 'vt', v 0: k 'vtx<xu>' xu, 'vtk<hạng>' rương hạng tuần, 'vts<số>' mảnh rèn; key 'vt|d|<ngày>|<1-3>', 'vt|m|<số ván>', 'vt|w|<thứ Hai>' (+'|r', '|s'). */
+  /* 🧠 Toán nâng cao (toannc.html, anh chốt 19/12/2026, chỉ Anh Phong, Thanh Nghị; không trần ngày):
+     lv: lượt 10 câu lần đầu đạt ≥8/10 ở mức Cơ bản / Nâng cao / HSG; full: thêm khi 10/10; kt: kiểm tra chuyên đề lần đầu [sao, xu];
+     de: đề chặng / đề cả vòng 20 câu [điểm đạt, sao, xu]; de2: [điểm, sao, xu] thêm khi 19–20/20; week: số đề có thưởng mỗi tuần (mỗi ngày 1).
+     Dòng sổ src 'tnc', k 'tncx<xu>'. 📚 Tủ sách (tusach.html): src 'tusach', k 'tsx<xu>', luật ghi trong tệp. */
+  var TNC = { lv: [4, 6, 8], full: 2, kt: [10, 20], de: [16, 15, 30], de2: [19, 5, 10], week: 5 };
   var VT = { day: [8, 6, 6], pass: [7, 7, 7], passMN: 7, cap: 20, miles: [[20, 20], [60, 30], [150, 50], [300, 100]], rank: [100, 80, 65, 50, 40, 30, 30, 30, 30, 30], minR: 5, from: '2026-12-14', shard1: 3 };
   var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'su', 'zin', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
@@ -98,7 +105,7 @@
   var REST = { days: 10, base: '2026-12-12', never: ['anhphong', 'thanhnghi'], init: { hung: '2026-12-12', bi: '2026-12-12', khoi: '2026-12-12' }, key: 'portal_rest_v1', doc: 'thu-cung/_nghi' };
   var ITMC = {
     end: '2026-12-20',
-    kids: ['anhphong', 'moon', 'su', 'thanhnghi', 'zin'], stars: ['anhphong', 'thanhnghi'], ends: {}, starEnds: {},
+    kids: ['moon', 'su', 'zin'], stars: [], ends: {}, starEnds: {},   /* 20/12/2026 anh chốt: Anh Phong, Thanh Nghị thôi ITMC, sang Toán nâng cao + Tủ sách (dòng sổ ITMC cũ giữ nguyên) */
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
     exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
     plan: { v: 2 },
@@ -215,7 +222,7 @@
   var PROG6 = KIDS.filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
   var B = {
     PROG: PROG, PROG6: PROG6,
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TNC: TNC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
     REST: REST,
     /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
     restInfo: function () { var o = null; try { o = JSON.parse(localStorage.getItem(REST.key) || 'null'); } catch (e) { }
