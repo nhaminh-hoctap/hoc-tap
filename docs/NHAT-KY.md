@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 20/12/2026 | 0287 | 🔊 **Loa ở từng đáp án Truyện cổ tích của Sam (góp ý 20/12)**: mỗi ô đáp án trong Truyện cổ tích và Khám phá có nút loa nhỏ, bé chạm loa thì nghe đọc đáp án (không tính là chọn); chạm vào ô mới là chọn. Điện thoại: loa nằm dưới chữ cho khỏi che hình. |
 | 19/12/2026 | 0286 | 🔢 **Bài 20 câu đề thật đổi số mỗi lần (anh yêu cầu 19/12)**: 48 câu trong bài 20 câu (lấy từ 3 đề thật) nay mỗi lần làm có số mới, cùng dạng câu, máy tự tính đáp án và lời giải (kiểm 4.000 lần mỗi câu, không sai đáp án). 18 câu có hình vẽ hoặc suy luận không số giữ nguyên. Thi thử đề thật vẫn nguyên văn. Nhật ký nhớ đúng câu đã đổi số. |
 | 19/12/2026 | 0285 | ⏭ **Luyện thêm tự sang câu (anh yêu cầu 19/12)**: bài Luyện thêm của các bé đọc xong câu ví dụ thì tự sang câu tiếp (đúng: 1 giây sau khi đọc xong; sai: thêm 3 giây để xem lời sửa); bé vẫn bấm Tiếp để đi nhanh hơn. Người lớn giữ như cũ (bấm Tiếp). |
 | 18/12/2026 | 0284 | 📒 **Nhật ký cấp tốc đủ từ chưa biết (anh dặn 18/12)**: bài đề thật ghi bù vào nhật ký nay có cả các từ con chọn là chưa biết; bài nào trong nhật ký còn thiếu từ chưa biết thì tự điền lại từ lịch sử bài làm. |

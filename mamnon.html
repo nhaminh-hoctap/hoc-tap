@@ -74,6 +74,8 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .opts.o2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opts.o4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .op{min-height:120px;border-radius:24px;background:#fff;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800}
+.op{position:relative}.op .opk{position:absolute;top:6px;right:6px;width:44px;height:44px;font-size:22px;box-shadow:0 2px 0 #FCD34D;touch-action:manipulation}
+@media (max-width:620px){.op .opk{position:static;margin-top:2px}}
 .op:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
 .op .big{font-size:60px;line-height:1}.op .big .emimg{width:1.4em;height:1.4em;object-fit:contain;display:block;margin:0 auto;-webkit-user-drag:none}
 .op .let{font-size:72px;line-height:1;color:var(--rose)}
@@ -958,7 +960,7 @@ function genEn(){
 function curTopic(){const m=new Date().getMonth()+1;if(KP[m])return KP[m];   /* 12/12/2026: học đúng chủ đề tháng này, học hết bài thì ôn lại bài trong tháng (không nhảy sớm sang chủ đề tháng sau) */
   for(const k of KP_ORDER){const T=KP[k];if(T&&T.bai.some(b=>!S.kp[b.id]))return T}return KP[KP_ORDER[0]]}
 function curLesson(){const T=curTopic();return T.bai.find(b=>!S.kp[b.id])||pick(T.bai)}
-function genKp(b){const qs=b.q.map(q=>{const op=q[1].map((o,j)=>({h:`<span class="big">${o[0].startsWith("img:")?`<img class="emimg" src="img/${o[0].slice(4)}.webp" alt="" draggable="false">`:o[0]}</span><span class="lb">${esc(o[1])}</span>`,ok:j===q[2]}));return {h:q[0],o:shuf(op)}});
+function genKp(b){const qs=b.q.map(q=>{const op=q[1].map((o,j)=>({h:`<span class="big">${o[0].startsWith("img:")?`<img class="emimg" src="img/${o[0].slice(4)}.webp" alt="" draggable="false">`:o[0]}</span><span class="lb">${esc(o[1])}</span>`,ok:j===q[2],t:o[1]}));return {h:q[0],o:shuf(op)}});
   /* 📚 truyện có tranh đoạn: câu 2 đổi thành "chạm vào tranh đúng" (vẫn 5 câu) — đoạn 3 hoặc đoạn 2 xen kẽ theo truyện, 2 tranh sai là đoạn khác */
   if(TCL.some(x=>x.id===b.id)&&TCS.has(b.id)){const n=+b.id.slice(2),t=n%2?3:2,w=t===3?[1,4]:[4,1],ln=b.ke[TCP[t-1][0]]||"";
     qs[1]={h:"Tranh nào kể đoạn này: "+ln,ht:"Chạm vào tranh kể đoạn: “"+ln+"”",o:shuf([t,...w].map(k=>({h:`<img class="opimg" src="${tcSc(b.id,k)}" alt="">`,ok:k===t})))}}
@@ -1013,7 +1015,7 @@ function quizHtml(){
   return `<div class="qbar"><button class="icon-btn" data-act="back" aria-label="Thoát">✕</button><div class="dots">${dots}</div><span style="font-size:34px">${Q.st==="tc"?"📚":ST[Q.st].ic}</span></div>
    <div class="card qcard"><div class="qh"><button class="spk" data-act="sayq" aria-label="Nghe lại">🔊</button><p>${esc(q.ht||q.h)}</p></div>
    ${q.show?`<div class="show${q.sm?" sm":""}">${q.show}</div>`:""}
-   <div class="opts${cls}">${q.o.map((o,j)=>`<button class="op" data-act="ans" data-o="${j}">${o.h}</button>`).join("")}</div>
+   <div class="opts${cls}">${q.o.map((o,j)=>`<button class="op" data-act="ans" data-o="${j}">${o.h}${o.t?`<span class="spk opk" data-act="sayo" data-o="${j}" role="button" aria-label="Nghe đáp án">🔊</span>`:""}</button>`).join("")}</div>
    <div class="cheer" id="cheer"></div></div>`}
 function endHtml(){
   if(V.q&&V.q.st==="tc")return tcEndHtml();
@@ -1097,6 +1099,7 @@ document.addEventListener("click",e=>{
   if(a==="sayq"){sayQ();return}
   if(a==="st"){startStation(el.dataset.st);return}
   if(a==="go"){if(V.st==="tc"&&V.view==="intro"&&Date.now()<V.tcUn){say("Con nghe cô kể hết truyện đã nhé, rồi mình trả lời câu hỏi.");return}beginQuiz();return}
+  if(a==="sayo"){const q=V.q&&V.q.qs[V.q.i],o=q&&q.o[+el.dataset.o];if(o&&o.t)say(o.t,el);return}   /* 20/12/2026 bố mẹ: loa ở từng đáp án Truyện cổ tích/Khám phá để bé nghe trước khi chọn */
   if(a==="ans"){answer(+el.dataset.o);return}
   if(a==="retry"){if(V.st==="kp"||V.st==="tc")V.view="intro",render();else beginQuiz();return}
   if(a==="back"&&(V.view==="tcl"||V.view==="tcb"||V.st==="tc"&&V.view!=="home")){SB.length=0;V.q=null;V.view=V.view==="tcl"?(TCM?"tcl":"home"):V.view==="tcb"?"tcl":"tcb";render();return}   /* 📚 lùi từng bước: truyện → bộ → danh sách → vườn ươm */
