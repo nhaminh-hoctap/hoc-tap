@@ -196,8 +196,9 @@ def cmd_nangban(_a):
     (ROOT / 'index.html').write_text(idx, encoding='utf-8')
     for h in sorted(ROOT.glob('lop*.html')):   # 16/12/2026: tệp chung lop-chung.js?v=N trong các trang lớp
         t = h.read_text(encoding='utf-8')
-        if f'lop-chung.js?v={v}"' in t:
-            h.write_text(t.replace(f'lop-chung.js?v={v}"', f'lop-chung.js?v={n}"'), encoding='utf-8')
+        t2 = re.sub(r'((?:lop-chung|muc[\w-]*)\.js)\?v=' + str(v) + '"', lambda m: f'{m.group(1)}?v={n}"', t)   # 21/12/2026: thêm muc.js, muc-l*.js (Toán, Tiếng Việt các mức)
+        if t2 != t:
+            h.write_text(t2, encoding='utf-8')
     sw = read('sw.js').replace(f"'hoc-tap-v{v}'", f"'hoc-tap-v{n}'")
     sw = re.sub(r'\?v=' + str(v) + r"'", f"?v={n}'", sw)
     (ROOT / 'sw.js').write_text(sw, encoding='utf-8')

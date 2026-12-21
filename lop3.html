@@ -660,7 +660,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=286"></script>
+<script src="lop-chung.js?v=288"></script>
 <script>
 /* Vở Vui Lớp 3 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài (viết mới, bám mục lục SGK Kết nối tri thức) */
 window.LOP3_GIANG = {};
@@ -1063,7 +1063,7 @@ function g_m6_cal(){const [y,m]=pick(MONTHS);const days=new Date(y,m,0).getDate(
     return Q_number({prompt:`${wd} tuần này là ngày <b>${d} tháng ${m}</b>. ${wd} tuần sau là ngày bao nhiêu?`,visual:vis,answer:d+7,explain:`Một tuần có 7 ngày: ${d} + 7 = ${d+7}.`,key:'cn'+y+m+d});}
   return Q_number({prompt:`Xem tờ lịch. Tháng <b>${m}</b> năm ${y} có bao nhiêu ngày?`,visual:vis,answer:days,unit:'ngày',explain:`Ngày cuối cùng trên tờ lịch là ngày ${days}.`,key:'cd'+y+m});}
 function g_daysMonth(){const m=pick([1,3,4,5,6,7,8,9,10,11,12]);const d=[4,6,9,11].includes(m)?30:31;
-  return Q_choice({prompt:`Tháng <b>${m}</b> có bao nhiêu ngày?`,options:['30 ngày','31 ngày'],answer:d===30?0:1,explain:'Tháng 1, 3, 5, 7, 8, 10, 12 có 31 ngày. Tháng 4, 6, 9, 11 có 30 ngày. Tháng 2 có 28 hoặc 29 ngày.',key:'dm'+m});}
+  return Q_choice({prompt:`Tháng <b>${m}</b> có bao nhiêu ngày?`,options:['28 ngày','30 ngày','31 ngày'],answer:d===30?1:2,explain:'Tháng 1, 3, 5, 7, 8, 10, 12 có 31 ngày. Tháng 4, 6, 9, 11 có 30 ngày. Tháng 2 có 28 hoặc 29 ngày.',key:'dm'+m});}
 /* Bài 37–45 */
 function g_mul(ns){const n=pick(ns),k=rnd(1,10);return Q_number({prompt:`Tính nhẩm: <b>${n} ${TIMES} ${k} = ?</b>`,answer:n*k,explain:`Bảng nhân ${n}: ${n} ${TIMES} ${k} = ${n*k}.`+(k>1?` (Bằng ${Array(k).fill(n).join(' + ')}.)`:''),key:'ml'+n+k,speak:`${n} nhân ${k} bằng mấy?`});}
 function g_div(ns){const n=pick(ns),k=rnd(1,10),p=n*k;return Q_number({prompt:`Tính nhẩm: <b>${p} : ${n} = ?</b>`,answer:k,explain:`Vì ${n} ${TIMES} ${k} = ${p} nên ${p} : ${n} = ${k}.`,key:'dv'+p+n,speak:`${p} chia ${n} bằng mấy?`});}
@@ -1224,7 +1224,7 @@ function g_sentPart(types){const s=pick(SENT.filter(x=>(types||['gt','hd','dd'])
   return Q_choice({prompt:`Bộ phận in đậm trả lời cho câu hỏi nào?<br>“${s[0]} <b><u>${s[1]}</u></b>.”`,options:opts,answer:['gt','hd','dd'].indexOf(s[2]),explain:`“${s[1]}” trả lời câu hỏi “${STYPE[s[2]][1]}”.`,key:'pt'+s[0]+s[1]});}
 const ENDS=[['Sáng nay, em dậy sớm tập thể dục','.'],['Mẹ em là y tá','.'],['Mùa thu, lá vàng rơi đầy ngõ','.'],['Em rất thích đọc truyện tranh','.'],['Cả lớp em đi tham quan vườn bách thảo','.'],['Bạn tên là gì','?'],['Nhà bạn ở đâu','?'],['Hôm nay là thứ mấy','?'],['Vì sao bạn đến lớp muộn','?'],['Bạn có thích vẽ tranh không','?'],['Ôi, bông hoa đẹp quá','!'],['Chà, con diều bay cao quá','!'],['A, mẹ về rồi','!'],['Hoan hô, đội mình thắng rồi','!'],['Ồ, cầu vồng kìa','!'],['Mẹ đưa em đến trường','.'],['Đàn gà con theo mẹ đi kiếm mồi','.'],['Chiều nay, lớp em học vẽ','.'],['Ai đang hát ngoài sân','?'],['Bạn đã làm xong bài tập chưa','?'],['Con mèo nhà bạn màu gì','?'],['Ôi, chú mèo con đáng yêu quá','!'],['Chà, chiếc bánh ngon quá','!'],['Ôi, trời mưa to quá','!']];
 const MARKNM={'.':'Dấu chấm (.)','?':'Dấu chấm hỏi (?)','!':'Dấu chấm than (!)'};
-function g_end(marks){const s=pick(ENDS.filter(e=>marks.includes(e[1])));const opts=marks.map(m=>MARKNM[m]);
+function g_end(marks){const s=pick(ENDS.filter(e=>marks.includes(e[1])));const opts=marks.map(m=>MARKNM[m]);if(opts.length<3)opts.push('Dấu phẩy (,)');
   return Q_choice({prompt:`Chọn dấu câu thích hợp cuối câu:<br>“${s[0]}${BLE}”`,options:opts,answer:marks.indexOf(s[1]),explain:s[1]==='.'?'Câu kể, giới thiệu, nêu hoạt động, nêu đặc điểm kết thúc bằng dấu chấm.':s[1]==='?'?'Câu dùng để hỏi kết thúc bằng dấu chấm hỏi.':'Câu bộc lộ cảm xúc (vui mừng, ngạc nhiên…) kết thúc bằng dấu chấm than.',key:'en'+s[0],speak:`Chọn dấu câu cuối câu: ${s[0]}`});}
 function g_endSort(marks){const items=marks.map((m,i)=>[pick(ENDS.filter(e=>e[1]===m))[0]+' …',i]);
   return Q_sort({prompt:'Mỗi câu cần dấu gì ở cuối? Xếp vào đúng nhóm:',bins:marks.map(m=>MARKNM[m]),items,explain:items.map(i=>`${i[0].replace(' …','')}${marks[i[1]]}`).join('<br>'),key:'es'+items.map(i=>i[0]).join()});}
@@ -1335,12 +1335,13 @@ function g3_circle(){const t=rnd(0,3);
   const r=rnd(2,9);if(t===2)return Q_number({prompt:`Hình tròn có bán kính <b>${r} cm</b>. Đường kính của hình tròn dài bao nhiêu xăng-ti-mét?`,answer:r*2,unit:'cm',explain:`Đường kính dài gấp 2 lần bán kính: ${r} ${TIMES} 2 = <b>${r*2} cm</b>.`,key:'ci2'+r});
   return Q_number({prompt:`Hình tròn có đường kính <b>${r*2} cm</b>. Bán kính của hình tròn dài bao nhiêu xăng-ti-mét?`,answer:r,unit:'cm',explain:`Bán kính bằng một nửa đường kính: ${r*2} : 2 = <b>${r} cm</b>.`,key:'ci3'+r});}
 /* --- góc vuông --- */
-function angleSVG(deg){const r=110,a=deg*Math.PI/180,rot=rnd(0,3)*90+(Math.random()<0.5?0:rnd(5,25));const cx=130,cy=110;
+function angleSVG(deg,noMark){const r=110,a=deg*Math.PI/180,rot=rnd(0,3)*90+(Math.random()<0.5?0:rnd(5,25));const cx=130,cy=110;
   const p=(ang)=>[cx+r*Math.cos(ang*Math.PI/180),cy-r*Math.sin(ang*Math.PI/180)];const [x1,y1]=p(rot),[x2,y2]=p(rot+deg);
-  let mark='';if(deg===90){const q=(ang,d)=>[cx+d*Math.cos(ang*Math.PI/180),cy-d*Math.sin(ang*Math.PI/180)];const [ax,ay]=q(rot,22),[bx,by]=q(rot+90,22),[mx,my]=q(rot+45,31);mark=`<polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="#E63946" stroke-width="3"/>`;}
+  let mark='';if(deg===90&&!noMark){const q=(ang,d)=>[cx+d*Math.cos(ang*Math.PI/180),cy-d*Math.sin(ang*Math.PI/180)];const [ax,ay]=q(rot,22),[bx,by]=q(rot+90,22),[mx,my]=q(rot+45,31);mark=`<polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="#E63946" stroke-width="3"/>`;}
   return `<svg viewBox="0 0 260 220" class="svg-mid" role="img" aria-label="Một góc"><line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#1C7ED6" stroke-width="5"/><line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1C7ED6" stroke-width="5"/>${mark}<circle cx="${cx}" cy="${cy}" r="6" fill="#111"/></svg>`;}
-function g3_angle(){const right=Math.random()<0.5,deg=right?90:pick([40,55,120,140]);
-  return Q_choice({prompt:'Góc dưới đây là <b>góc vuông</b> hay <b>góc không vuông</b>?<br><small>(Con có thể dùng ê ke để kiểm tra)</small>',visual:angleSVG(deg),options:['Góc vuông','Góc không vuông'],answer:right?0:1,explain:right?'Hai cạnh của góc vuông góc với nhau giống góc của tờ giấy, góc của ê ke: đây là <b>góc vuông</b>.':'Đặt ê ke vào thì góc này không trùng với góc vuông của ê ke: đây là <b>góc không vuông</b>.',key:'an'+deg+Math.random().toFixed(1)});}
+function g3_angle(){const notQ=Math.random()<0.35,odd=sample([40,55,65,120,140],notQ?1:2),degs=notQ?[odd[0],90,90]:[90,...odd];
+  const sv=d=>angleSVG(d,true).replace('class="svg-mid"','style="width:100%;max-width:130px;height:auto"');const opts=degs.map((d,i)=>sv(d).replace('<svg ','<svg data-i="'+i+'" '));
+  return Q_choice({prompt:notQ?'Góc nào dưới đây là <b>góc không vuông</b>?<br><small>(Con có thể dùng ê ke để kiểm tra)</small>':'Góc nào dưới đây là <b>góc vuông</b>?<br><small>(Con có thể dùng ê ke để kiểm tra)</small>',correct:opts[0],wrong:opts.slice(1),optHtml:true,layout:'pics',explain:notQ?'Đặt góc vuông của ê ke vào: góc không trùng với góc của ê ke là <b>góc không vuông</b>.':'Đặt góc vuông của ê ke vào: góc có hai cạnh trùng khít với hai cạnh góc vuông của ê ke là <b>góc vuông</b>.',key:'an3'+(notQ?'n':'v')+odd.join('-')});}
 /* --- tam giác, tứ giác, hình chữ nhật, hình vuông --- */
 const SHAPE3={tg:['Hình tam giác','<polygon points="130,25 230,190 30,190"/>',3],tgc:['Hình tứ giác','<polygon points="50,40 210,60 235,190 25,170"/>',4],hcn:['Hình chữ nhật','<rect x="25" y="55" width="210" height="110"/>',4],hv:['Hình vuông','<rect x="55" y="35" width="150" height="150"/>',4]};
 function g3_shape(){const k=pick(Object.keys(SHAPE3)),S=SHAPE3[k],t=rnd(0,1);const vis=`<svg viewBox="0 0 260 210" class="svg-mid" role="img" aria-label="Một hình"><g fill="#FFF3BF" stroke="#E8590C" stroke-width="5">${S[1]}</g></svg>`;
@@ -1370,7 +1371,7 @@ function g3_div31(){const b=rnd(2,9),q=rnd(Math.ceil(100/b),Math.floor(999/b));r
 function g3_divRem(){const b=rnd(2,9),q=rnd(2,Math.floor(99/b)),r=rnd(1,b-1),a=b*q+r,t=rnd(0,2);
   if(t===0)return Q_number({prompt:`<b>${a} : ${b}</b> được thương là bao nhiêu?`,answer:q,explain:`${a} : ${b} = ${q} (dư ${r}), vì ${q} ${TIMES} ${b} = ${q*b} và ${a} ${MINUS} ${q*b} = ${r}.`,key:'dr0'+a+b});
   if(t===1)return Q_number({prompt:`<b>${a} : ${b}</b> có số dư là bao nhiêu?`,answer:r,explain:`${a} : ${b} = ${q} (dư <b>${r}</b>). Số dư luôn bé hơn số chia ${b}.`,key:'dr1'+a+b});
-  const ok=b*rnd(2,9),bad=a;return Q_choice({prompt:'Phép chia nào là <b>phép chia hết</b>?',correct:`${ok} : ${b}`,wrong:[`${bad} : ${b}`],explain:`${ok} : ${b} = ${ok/b}, không dư nên là phép chia hết. Còn ${bad} : ${b} = ${q} dư ${r}.`,key:'dr2'+ok+bad});}
+  const ok=b*rnd(2,9),bad=a;let bad2;do{bad2=b*rnd(2,9)+rnd(1,b-1);}while(bad2===bad);return Q_choice({prompt:'Phép chia nào là <b>phép chia hết</b>?',correct:`${ok} : ${b}`,wrong:[`${bad} : ${b}`,`${bad2} : ${b}`],explain:`${ok} : ${b} = ${ok/b}, không dư nên là phép chia hết. Còn ${bad} : ${b} = ${q} dư ${r}; ${bad2} : ${b} = ${Math.floor(bad2/b)} dư ${bad2%b}.`,key:'dr2'+ok+bad});}
 /* --- gấp lên, giảm đi, gấp mấy lần --- */
 function g3_times(){const a=rnd(2,12),k=rnd(2,Math.min(9,Math.floor(100/a))),t=rnd(0,1),nm=pick(NAMES),[,it]=pick(G3IT.filter(x=>x[1]!=='bạn'));
   if(t===0)return Q_number({prompt:`Gấp <b>${a}</b> lên <b>${k}</b> lần được bao nhiêu?`,answer:a*k,explain:`Muốn gấp một số lên nhiều lần, ta lấy số đó nhân với số lần: ${a} ${TIMES} ${k} = <b>${a*k}</b>.`,key:'ti0'+a+k});
@@ -1405,7 +1406,7 @@ function g3_ml(){const t=rnd(0,3);
   if(t===1){const a=rnd(3,9)*100,b=rnd(1,2*a/100-1)*50;return Q_number({prompt:`Tính: <b>${a} ml ${MINUS} ${b} ml = ?</b>`,answer:a-b,unit:'ml',explain:`${a} ${MINUS} ${b} = <b>${a-b} ml</b>.`,key:'ml1'+a+b});}
   if(t===2){const v=pick([200,250,500]),c=rnd(2,Math.min(5,1000/v));return Q_number({prompt:`Rót đầy ${c} cốc, mỗi cốc ${v} ml. Hỏi đã rót bao nhiêu mi-li-lít nước?`,answer:c*v,unit:'ml',explain:solve('Số mi-li-lít nước đã rót là:',`${v} ${TIMES} ${c} = ${c*v}`,'ml',`${c*v} ml`),key:'ml2'+c+v});}
   const O=[['Một lọ thuốc nhỏ mắt','ml'],['Một chai nước suối nhỏ','ml'],['Nước trong một cái xô','l'],['Nước trong bể bơi','l']];const o=pick(O);
-  return Q_choice({prompt:`Chọn đơn vị đo thích hợp: <b>${o[0]}</b>`,options:['ml','l'],answer:o[1]==='ml'?0:1,explain:o[1]==='ml'?'Lượng nước ít nên đo bằng <b>mi-li-lít (ml)</b>.':'Lượng nước nhiều nên đo bằng <b>lít (l)</b>.',key:'ml3'+o[0]});}
+  return Q_choice({prompt:`Chọn đơn vị đo thích hợp: <b>${o[0]}</b>`,options:['ml','l','kg'],answer:o[1]==='ml'?0:1,explain:(o[1]==='ml'?'Lượng nước ít nên đo bằng <b>mi-li-lít (ml)</b>.':'Lượng nước nhiều nên đo bằng <b>lít (l)</b>.')+' Ki-lô-gam (kg) dùng để đo cân nặng, không đo lượng nước.',key:'ml3'+o[0]});}
 function thermoSVG(t){const h=Math.max(0,Math.min(100,t));const y=200-h*1.6;return `<svg viewBox="0 0 120 240" class="svg-small" role="img" aria-label="Nhiệt kế"><rect x="45" y="20" width="30" height="190" rx="15" fill="#fff" stroke="#495057" stroke-width="3"/><rect x="52" y="${y.toFixed(0)}" width="16" height="${(205-y).toFixed(0)}" fill="#E63946"/><circle cx="60" cy="212" r="20" fill="#E63946"/>`+
   [0,20,40,60,80,100].map(v=>`<line x1="75" y1="${200-v*1.6}" x2="88" y2="${200-v*1.6}" stroke="#495057" stroke-width="2"/><text x="92" y="${206-v*1.6}" font-size="14">${v}</text>`).join('')+'</svg>';}
 function g3_temp(){const t=rnd(0,1);
@@ -1633,7 +1634,7 @@ const KS=[['Sáng nay, em đến trường sớm.','ke'],['Ngôi trường của
  ['Bạn đã làm xong bài tập chưa?','hoi'],['Vì sao lá cây lại có màu xanh?','hoi'],['Thư viện mở cửa lúc mấy giờ?','hoi'],['Ai là người đến lớp sớm nhất?','hoi'],['Bạn thích mùa nào nhất?','hoi'],['Quê bạn ở đâu?','hoi'],
  ['Ôi, bầu trời đầy sao đẹp quá!','cam'],['Chà, chiếc bánh thơm quá!','cam'],['Ồ, cầu vồng xuất hiện rồi!','cam'],['Biển rộng mênh mông làm sao!','cam'],['A, mẹ đã về!','cam'],['Ôi, em vui quá!','cam'],
  ['Con hãy cất sách vở gọn gàng nhé!','khien'],['Cả lớp trật tự nào!','khien'],['Bạn cho mình mượn cái thước nhé!','khien'],['Hãy tắt đèn khi ra khỏi phòng.','khien'],['Em đừng chạy nhảy ngoài hành lang!','khien'],['Mời bà uống nước ạ!','khien']];
-function g3_kind(types){types=types||['ke','hoi','cam','khien'];const s=pick(KS.filter(x=>types.includes(x[1])));
+function g3_kind(types){types=types||['ke','hoi','cam','khien'];if(types.length<3)return g3_kindPick(pick(types),types);const s=pick(KS.filter(x=>types.includes(x[1])));
   return Q_choice({prompt:`Câu <b>“${s[0]}”</b> là kiểu câu gì?`,options:types.map(t=>KIND3[t][0]),answer:types.indexOf(s[1]),layout:types.length>3?'grid':'sym',explain:`${KIND3[s[1]][0]} ${KIND3[s[1]][1]}.`,key:'kd'+s[0]});}
 function g3_kindPick(t,types){types=types||['ke','hoi','cam','khien'];const right=pick(KS.filter(x=>x[1]===t));const wrong=sample(KS.filter(x=>x[1]!==t&&types.includes(x[1])),3);
   return Q_choice({prompt:`Câu nào là <b>${KIND3[t][0].toLowerCase()}</b>?`,correct:right[0],wrong:wrong.map(x=>x[0]),explain:`“${right[0]}” là ${KIND3[t][0].toLowerCase()}: ${KIND3[t][1]}.`,key:'kp'+t+right[0]});}
@@ -1654,7 +1655,7 @@ function g3_antonym(){const p=pick(ANT),t=rnd(0,1);if(t===0){const [a,b]=Math.ra
 /* --- dấu hai chấm --- */
 const COLON=[['Trong vườn nhà em có nhiều loài hoa: hoa hồng, hoa cúc, hoa lan.','liệt kê'],['Mẹ dặn em: “Con nhớ đội mũ khi ra đường nhé!”','lời nói'],['Cặp sách của em có: sách, vở, bút và thước kẻ.','liệt kê'],['Cô giáo hỏi: “Ai đã làm xong bài?”','lời nói'],['Bé reo lên: “Mẹ ơi, hoa nở rồi!”','lời nói'],['Bữa sáng nhà em có: bánh mì, sữa và trứng.','liệt kê']];
 function g3_colon(){const c=pick(COLON),t=rnd(0,1);
-  if(t===0)return Q_choice({prompt:`Dấu hai chấm trong câu sau dùng để làm gì?<br><b>${c[0]}</b>`,options:['Báo hiệu phần liệt kê','Báo hiệu lời nói của nhân vật'],answer:c[1]==='liệt kê'?0:1,explain:c[1]==='liệt kê'?'Sau dấu hai chấm là các sự vật được kể ra (liệt kê).':'Sau dấu hai chấm là lời nói của nhân vật, đặt trong dấu ngoặc kép.',key:'co0'+c[0]});
+  if(t===0)return Q_choice({prompt:`Dấu hai chấm trong câu sau dùng để làm gì?<br><b>${c[0]}</b>`,options:['Báo hiệu phần liệt kê','Báo hiệu lời nói của nhân vật','Kết thúc một câu kể'],answer:c[1]==='liệt kê'?0:1,explain:c[1]==='liệt kê'?'Sau dấu hai chấm là các sự vật được kể ra (liệt kê).':'Sau dấu hai chấm là lời nói của nhân vật, đặt trong dấu ngoặc kép.',key:'co0'+c[0]});
   const bad=c[0].replace(':',',');return Q_choice({prompt:'Câu nào dùng dấu câu <b>đúng</b>?',correct:c[0],wrong:[bad,c[0].replace(':','.')],explain:`Viết đúng: ${c[0]}`,key:'co1'+c[0]});}
 /* --- hỏi – đáp về sự vật, hoạt động --- */
 function g3_qa(){const s=pick(SENT.filter(x=>x[2]==='hd'));const t=rnd(0,1);
@@ -1749,15 +1750,15 @@ const QS=[['Sáng sớm,','đàn chim bay đi kiếm mồi.','khi',0],['Mùa xu�
  ['Ông đan rổ','bằng tre.','bang',1],['Em đến trường','bằng xe đạp.','bang',1],['Mẹ nấu cơm','bằng nồi cơm điện.','bang',1],['Chim làm tổ','bằng rơm và cỏ khô.','bang',1],
  ['Em tưới cây','để cây mau lớn.','de',1],['Chúng em trồng cây','để có bóng mát.','de',1],['Bố đội mũ bảo hiểm','để giữ an toàn.','de',1],['Em chăm chỉ học bài','để được điểm tốt.','de',1]];
 function g3_qword(kinds){kinds=kinds||Object.keys(QW);const s=pick(QS.filter(x=>kinds.includes(x[2])));const part=s[3]===0?s[0].replace(/,$/,''):s[1].replace(/\.$/,'');
-  const sent=s[3]===0?`<b><u>${s[0]}</u></b> ${s[1]}`:`${s[0]} <b><u>${s[1].replace(/\.$/,'')}</u></b>.`;const opts=kinds.length>=2?kinds:['khi','dau','bang','de'];
+  const sent=s[3]===0?`<b><u>${s[0]}</u></b> ${s[1]}`:`${s[0]} <b><u>${s[1].replace(/\.$/,'')}</u></b>.`;const opts=kinds.length>=3?kinds:kinds.length===2?shuffle([...kinds,pick(Object.keys(QW).filter(k=>!kinds.includes(k)))]):['khi','dau','bang','de'];
   return Q_choice({prompt:`Bộ phận in đậm trả lời cho câu hỏi nào?<br>“${sent}”`,options:opts.map(k=>QW[k]),answer:opts.indexOf(s[2]),layout:'sym',explain:`“${part}” cho biết ${{khi:'thời gian',dau:'nơi chốn',bang:'phương tiện, chất liệu',de:'mục đích'}[s[2]]}, trả lời câu hỏi “${QW[s[2]]}”.`,key:'qw'+s[1]});}
 /* --- dấu gạch ngang, dấu ngoặc kép --- */
 function g3_dash(){const t=rnd(0,1);
   if(t===0){const D=pick([['Mẹ hỏi:<br>– Con đã làm xong bài chưa?<br>– Con làm xong rồi ạ!','lời nói'],['Bé chuẩn bị đi học:<br>– Sách vở.<br>– Bút, thước.<br>– Bình nước.','liệt kê'],['Thỏ nói với rùa:<br>– Chúng mình thi chạy nhé!','lời nói'],['Lớp em có nhiều câu lạc bộ:<br>– Câu lạc bộ cờ vua.<br>– Câu lạc bộ vẽ.','liệt kê']]);
-    return Q_choice({prompt:`Dấu gạch ngang (–) trong đoạn sau dùng để làm gì?<div class="g-eg" style="text-align:left">${D[0]}</div>`,options:['Đánh dấu lời nói của nhân vật','Đánh dấu các ý được liệt kê'],answer:D[1]==='lời nói'?0:1,explain:D[1]==='lời nói'?'Dấu gạch ngang đặt ở đầu dòng để đánh dấu lời nói của nhân vật trong đối thoại.':'Dấu gạch ngang đặt ở đầu dòng để đánh dấu các ý được liệt kê.',key:'da0'+D[0]});}
+    return Q_choice({prompt:`Dấu gạch ngang (–) trong đoạn sau dùng để làm gì?<div class="g-eg" style="text-align:left">${D[0]}</div>`,options:['Đánh dấu lời nói của nhân vật','Đánh dấu các ý được liệt kê','Đánh dấu tên bài hát, cuốn sách'],answer:D[1]==='lời nói'?0:1,explain:D[1]==='lời nói'?'Dấu gạch ngang đặt ở đầu dòng để đánh dấu lời nói của nhân vật trong đối thoại.':'Dấu gạch ngang đặt ở đầu dòng để đánh dấu các ý được liệt kê.',key:'da0'+D[0]});}
   return Q_choice({prompt:'Đâu là cách trình bày <b>đúng</b> lời đối thoại?',correct:'– Bạn tên là gì?<br>– Mình tên là Lan.',wrong:['Bạn tên là gì? Mình tên là Lan.','“Bạn tên là gì?” – mình tên là Lan'],optHtml:true,explain:'Mỗi lời nói của nhân vật xuống dòng, bắt đầu bằng dấu gạch ngang.',key:'da1'+rnd(1,9)});}
 function g3_quote(){const D=pick([['Bạn Hà nói: “Mình thích mùa thu nhất.”','lời nói'],['Em rất thích bài thơ “Mặt trời xanh của tôi”.','tên'],['Mẹ dặn: “Con nhớ mặc áo ấm nhé!”','lời nói'],['Bố mua cho em cuốn truyện “Dế Mèn phiêu lưu kí”.','tên'],['Cô giáo khen: “Cả lớp làm bài rất tốt!”','lời nói'],['Lớp em đang tập bài hát “Em yêu trường em”.','tên']]);
-  return Q_choice({prompt:`Dấu ngoặc kép trong câu sau dùng để làm gì?<br><b>${D[0]}</b>`,options:['Đánh dấu lời nói trực tiếp của nhân vật','Đánh dấu tên bài thơ, bài hát, cuốn sách'],answer:D[1]==='lời nói'?0:1,explain:D[1]==='lời nói'?'Phần trong ngoặc kép là lời nói của nhân vật (sau dấu hai chấm).':'Phần trong ngoặc kép là tên một bài thơ, bài hát hay cuốn sách.',key:'qt'+D[0]});}
+  return Q_choice({prompt:`Dấu ngoặc kép trong câu sau dùng để làm gì?<br><b>${D[0]}</b>`,options:['Đánh dấu lời nói trực tiếp của nhân vật','Đánh dấu tên bài thơ, bài hát, cuốn sách','Đánh dấu các ý được liệt kê'],answer:D[1]==='lời nói'?0:1,explain:D[1]==='lời nói'?'Phần trong ngoặc kép là lời nói của nhân vật (sau dấu hai chấm).':'Phần trong ngoặc kép là tên một bài thơ, bài hát hay cuốn sách.',key:'qt'+D[0]});}
 /* --- viết hoa tên riêng nước ngoài --- */
 const FOREIGN=['Ô-lim-pích','Y-éc-xanh','Pa-ri','Mát-xcơ-va','Lu-i Pa-xtơ','An-đéc-xen','Ga-ga-rin','Niu Oóc','Am-xtéc-đam','Ma-ri Quy-ri'];
 function g3_foreign(){const f=pick(FOREIGN.filter(x=>x.includes('-')));const capAll=f.split(' ').map(w=>w.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join('-')).join(' ');
@@ -1843,6 +1844,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
+<script src="muc.js?v=288"></script>
+<script src="muc-l3.js?v=288"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -2117,8 +2120,10 @@ function evaluate(q=curQ(),st=round.state){
 function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
 function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
 function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
-  addRound(id,c,n,s);
+  addRound(id,c,n,s,round.lv);
   round.earned=[];round.bankNote='';
+  const xu=window.MUC?MUC.finish(round,c,n):null;   /* 🪜 21/12/2026: Toán, Tiếng Việt chỉ có xu theo các mức (muc.js); luyện thêm không có sao, xu */
+  if(xu){round.summary={c,n,s,xu:round.lv?xu:null};go({name:'result'});if(s>=2)confetti();return;}
   if(window.BANK){const t=round.topic||REG[id]||{},src=t.subj==='toan'?'toan':'tv',lbl=(t.b?'Bài '+t.b+'. ':t.tuan?'Tuần '+t.tuan+'. ':'')+(t.title||(t.titles||[]).join(' · '));
     round.bankNote=bankNote('round');round.earned=award(src,c,n,lbl,{kind:'round',title:'Luyện bài',firstKey:/^(t|w)\d+$/.test(id)?'l3:'+id:''});
     if(round.earned.length)round.bankNote='';}
@@ -2154,6 +2159,7 @@ function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearIn
   T.done=true;T.auto=!!auto;round.summary={c,n,score,stars,sec};
   addTest(T.subj,n,c,stars,sec,T.label);
   round.earned=[];round.bankNote='';
+  const mx=window.MUC?MUC.finishTest(T,c,n):null;if(mx){round.mlXu=mx;round.i=0;round.state=T.states[0];go({name:'tresult'});if(stars>=2)confetti();return;}   /* 🪜 21/12/2026: đề kì 30 câu chỉ có xu (muc.js) */
   if(window.BANK){round.bankNote=bankNote('test');round.earned=award(T.subj==='toan'?'toan':'tv',c,n,T.label,{kind:'test',title:'Bài kiểm tra'});if(round.earned.length)round.bankNote='';}
   round.i=0;round.state=T.states[0];
   go({name:'tresult'});if(stars>=2)confetti();}
@@ -2575,6 +2581,7 @@ document.addEventListener('keydown',e=>{
 document.getElementById('scenery').innerHTML=SCENERY;document.getElementById('clouds').innerHTML=CLOUDS;
 if(window.PORTAL&&PORTAL.app){document.body.classList.add(PORTAL.parent?'portal-parent':'portal-kid');}
 if(window.PORTAL&&PORTAL.parent){view={name:'parent'};}
+if(window.MUC)MUC.init('lop3');   /* 🪜 21/12/2026: Toán, Tiếng Việt các mức, chỉ xu (muc.js) */
 render();if(typeof lcGiao==="function")lcGiao();   /* 📌 17/12/2026 (mục 22): bài bố mẹ giao ôn */
 
 </script>

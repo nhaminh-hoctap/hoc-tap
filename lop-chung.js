@@ -135,7 +135,7 @@ function derive(){const M=viewDoc();const b=applyRounds(clone(M.base),M.rounds);
   return p;}
 function saveS(){lsSet(LS2,S);}
 function commit(){P=derive();saveS();renderSyncChip();scheduleFlush(250);}
-function addRound(id,c,n,s){S.L.rounds.push([uts(),S.dev,id,c,n,s]);commit();}
+function addRound(id,c,n,s,lv){const r=[uts(),S.dev,id,c,n,s];if(lv!=null)r.push(lv);S.L.rounds.push(r);commit();}   /* 21/12/2026: lv = mức của lượt (muc.js: 1, 2, 3, 'k' kiểm tra bài, 'd' đề chặng) */
 function addTest(subj,n,c,s,sec,label){S.L.tests.push([uts(),S.dev,subj,n,c,s,sec,label]);commit();}
 function addDrill(r){S.L.drills.push([uts(),S.dev,...r]);commit();}
 function setName(nm){S.L.pref.name=nm;S.L.pref.nameAt=Date.now();commit();}
