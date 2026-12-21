@@ -36,7 +36,7 @@
     return num('Nếu tăng chiều dài một hình chữ nhật thêm ' + d + ' m (giữ nguyên chiều rộng) thì diện tích tăng thêm ' + (w * d) + ' m². Chiều rộng hình chữ nhật là bao nhiêu mét?', w, 'Phần tăng thêm là hình chữ nhật ' + d + ' m × chiều rộng. Chiều rộng = ' + (w * d) + ' : ' + d + ' = ' + w + ' m.'); }
   function t20_cmp() { var a = ri(5, 12), h = ri(3, a - 1), side = ri(h + 1, 14), sP = a * h, sW = 2 * (a + side);
     return ch('Hình bình hành có đáy ' + a + ' cm, cạnh bên ' + side + ' cm, chiều cao ứng với đáy là ' + h + ' cm. Chu vi và diện tích của nó là:', 'Chu vi ' + sW + ' cm; diện tích ' + sP + ' cm²',
-      ['Chu vi ' + sW + ' cm; diện tích ' + (a * side) + ' cm²', 'Chu vi ' + (2 * (a + h)) + ' cm; diện tích ' + sP + ' cm²', 'Chu vi ' + (a + side) + ' cm; diện tích ' + (sP / 2) + ' cm²'],
+      ['Chu vi ' + sW + ' cm; diện tích ' + (a * side) + ' cm²', 'Chu vi ' + (2 * (a + h)) + ' cm; diện tích ' + sP + ' cm²', 'Chu vi ' + (a + side) + ' cm; diện tích ' + vn(sP / 2) + ' cm²'],
       'Chu vi = 2 × (' + a + ' + ' + side + ') = ' + sW + ' cm. Diện tích = đáy × chiều cao = ' + a + ' × ' + h + ' = ' + sP + ' cm² (không nhân với cạnh bên).'); }
   D.t20 = { 2: [t20_fence, t20_tile, t20_rhombus, t20_paraH, t20_trap, t20_sqP, t20_tf], 3: [t20_yield, t20_rectP, t20_frame, t20_grow, t20_cmp] };
 
@@ -102,7 +102,7 @@
 
   /* ---------- Toán · Bài 23, 24. Phân số bằng nhau, so sánh phân số, hỗn số ---------- */
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
-  function fr(n, d) { return n + '/' + d; }
+  function fr(n, d) { return String(n).replace('-', '−') + '/' + d; }
   function cop() { var d, n; do { d = ri(3, 12); n = ri(1, d - 1); } while (gcd(n, d) !== 1); return [n, d]; }
   function t23_fill() { var x = cop(), k = ri(2, 9), up = Math.random() < 0.5;
     return up ? num('Điền số thích hợp: <b>' + fr(x[0], x[1]) + ' = ?/' + (x[1] * k) + '</b>', x[0] * k, 'Mẫu nhân với ' + k + ' thì tử cũng nhân với ' + k + ': ' + x[0] + ' × ' + k + ' = ' + (x[0] * k) + '.')
@@ -151,4 +151,51 @@
   function v6_cp() { var x = pick(CP); return ch('Câu nào dùng <b>dấu chấm phẩy</b> đúng?', x[0], x.slice(1), 'Dấu chấm phẩy dùng để ngăn cách các vế (bộ phận) có cấu tạo giống nhau trong câu: ' + x[0]); }
   function v6_cpN() { var x = pick(CP); var n = (x[0].match(/;/g) || []).length; return num('Câu sau có bao nhiêu dấu chấm phẩy ngăn cách các vế có cấu tạo giống nhau?<br><i>' + x[0] + '</i>', n, 'Có ' + n + ' dấu chấm phẩy, ngăn cách ' + (n + 1) + ' vế.'); }
   D.v6t = { 2: [v6_hv, v6_tn, v6_cp, v6_hv], 3: [v6_dn, v6_hv2, v6_tn, v6_cpN] };
+
+  /* ---------- Toán · Bài 25–28. Cộng, trừ, nhân, chia phân số; hai bài toán về phân số; số thập phân (22/12/2026) ---------- */
+  function rf(n, d) { if (d < 0) { n = -n; d = -d; } var g = gcd(n, d) || 1; return [n / g, d / g]; }
+  function fx(f) { return f[1] === 1 ? String(f[0]).replace('-', '−') : fr(f[0], f[1]); }
+  function fq(q, f, e, h) { return { t: 'i', q: q, a: { f: f, r: true }, e: e, h: h || 'Nhập phân số tối giản, ví dụ 2/3' }; }
+  function t25_x() { var a = cop(), b = cop(), neg = Math.random() < 0.4; if (neg) b = [-b[0], b[1]]; var plus = Math.random() < 0.5, r = plus ? rf(b[0] * a[1] - a[0] * b[1], a[1] * b[1]) : rf(b[0] * a[1] + a[0] * b[1], a[1] * b[1]);
+    return fq('Tìm x, biết <b>x ' + (plus ? '+ ' : '− ') + fr(a[0], a[1]) + ' = ' + fr(b[0], b[1]) + '</b>.', r, 'x = ' + fr(b[0], b[1]) + (plus ? ' − ' : ' + ') + fr(a[0], a[1]) + ' = ' + fx(r) + '.'); }
+  function t25_rest() { var d = pick([6, 8, 10, 12]), a = ri(1, 3), b = ri(1, d - a - 1), r = rf(d - a - b, d);
+    return fq('Một bể nước, giờ đầu vòi chảy được <b>' + fr(a, d) + '</b> bể, giờ thứ hai chảy được <b>' + fr(b, d) + '</b> bể. Còn mấy phần bể chưa có nước (bể lúc đầu cạn)?', r, '1 − ' + fr(a, d) + ' − ' + fr(b, d) + ' = ' + fr(d - a - b, d) + (r[1] !== d ? ' = ' + fx(r) : '') + '.'); }
+  function t25_nice() { var x = cop(), y = cop(), r = rf(y[0], y[1]);
+    return fq('Tính hợp lí: <b>' + fr(-x[0], x[1]) + ' + ' + fr(y[0], y[1]) + ' + ' + fr(x[0], x[1]) + '</b>.', r, 'Nhóm hai số đối nhau: (' + fr(-x[0], x[1]) + ' + ' + fr(x[0], x[1]) + ') + ' + fr(y[0], y[1]) + ' = 0 + ' + fr(y[0], y[1]) + ' = ' + fx(r) + '.'); }
+  function t25_nice2() { var x = cop(), k = ri(1, 5), y = cop(); while (y[1] === x[1]) y = cop(); var r = rf(k * y[1] - y[0], y[1]);
+    return fq('Tính hợp lí: <b>' + fr(x[0], x[1]) + ' − ' + fr(y[0], y[1]) + ' + ' + fr(k * x[1] - x[0], x[1]) + '</b>.', r, 'Nhóm hai phân số cùng mẫu: ' + fr(x[0], x[1]) + ' + ' + fr(k * x[1] - x[0], x[1]) + ' = ' + k + '; ' + k + ' − ' + fr(y[0], y[1]) + ' = ' + fx(r) + '.'); }
+  function t25_sum() { var n = ri(4, 12), r = [n - 1, n], L = [2, 3, 4].map(function (i) { return '1/(' + (i - 1) + ' · ' + i + ')'; });
+    return fq('Tính tổng: <b>' + L.join(' + ') + (n > 5 ? ' + … + ' : n === 5 ? ' + ' : '') + (n > 4 ? '1/(' + (n - 1) + ' · ' + n + ')' : '') + '</b>.', r, 'Mỗi số hạng tách thành hiệu: 1/(1 · 2) = 1 − 1/2; 1/(2 · 3) = 1/2 − 1/3; … Cộng lại chỉ còn 1 − 1/' + n + ' = ' + fx(r) + '.'); }
+  function t26_x() { var a = cop(), b = cop(), mul = Math.random() < 0.5, r = mul ? rf(b[0] * a[1], b[1] * a[0]) : rf(b[0] * a[0], b[1] * a[1]);
+    return fq('Tìm x, biết <b>x ' + (mul ? '· ' : ': ') + fr(a[0], a[1]) + ' = ' + fr(b[0], b[1]) + '</b>.', r, 'x = ' + fr(b[0], b[1]) + (mul ? ' : ' : ' · ') + fr(a[0], a[1]) + ' = ' + fx(r) + '.'); }
+  function t26_dist() { var x = cop(), d = ri(5, 11), a = ri(1, d - 1), r = rf(x[0], x[1]);
+    return fq('Tính hợp lí: <b>' + fr(x[0], x[1]) + ' · ' + fr(a, d) + ' + ' + fr(x[0], x[1]) + ' · ' + fr(d - a, d) + '</b>.', r, 'Đặt thừa số chung: ' + fr(x[0], x[1]) + ' · (' + fr(a, d) + ' + ' + fr(d - a, d) + ') = ' + fr(x[0], x[1]) + ' · 1 = ' + fx(r) + '.'); }
+  function t26_area() { var a = cop(), b = cop(), t; while (a[0] * b[1] === b[0] * a[1]) b = cop(); if (a[0] * b[1] < b[0] * a[1]) { t = a; a = b; b = t; } var r = rf(a[0] * b[0], a[1] * b[1]);
+    return fq('Một tấm bìa hình chữ nhật dài <b>' + fr(a[0], a[1]) + '</b> m, rộng <b>' + fr(b[0], b[1]) + '</b> m. Diện tích tấm bìa là bao nhiêu mét vuông?', r, 'Diện tích = dài · rộng = ' + fr(a[0], a[1]) + ' · ' + fr(b[0], b[1]) + ' = ' + fx(r) + ' (m²).'); }
+  function t26_order() { var a = cop(), b = cop(), k = ri(2, 5), r = rf(a[0] * b[1] + b[0] * k * a[1], a[1] * b[1]);
+    return fq('Tính: <b>' + fr(a[0], a[1]) + ' + ' + fr(b[0], b[1]) + ' · ' + k + '</b>.', r, 'Nhân trước: ' + fr(b[0], b[1]) + ' · ' + k + ' = ' + fr(b[0] * k, b[1]) + '. Rồi cộng: ' + fr(a[0], a[1]) + ' + ' + fr(b[0] * k, b[1]) + ' = ' + fx(r) + '.'); }
+  function t27_left() { var x = cop(), k = ri(3, 12), n = x[1] * k;
+    return num('Tấm vải dài ' + n + ' m. Người ta đã cắt đi <b>' + fr(x[0], x[1]) + '</b> tấm vải. Tấm vải còn lại dài bao nhiêu mét?', n - x[0] * k, 'Đã cắt: ' + n + ' · ' + fr(x[0], x[1]) + ' = ' + (x[0] * k) + ' m. Còn lại: ' + n + ' − ' + (x[0] * k) + ' = ' + (n - x[0] * k) + ' m.'); }
+  function t27_whole() { var x = cop(), k = ri(3, 12), n = x[1] * k;
+    return num('Lớp 6A trồng được ' + (x[0] * k) + ' cây, bằng <b>' + fr(x[0], x[1]) + '</b> số cây cả khối trồng. Cả khối trồng được bao nhiêu cây?', n, 'Biết ' + fr(x[0], x[1]) + ' của số đó là ' + (x[0] * k) + ' nên số đó là ' + (x[0] * k) + ' : ' + fr(x[0], x[1]) + ' = ' + n + ' (cây).'); }
+  function t27_rest() { var x = cop(), k = ri(3, 10), n = x[1] * k, l = n - x[0] * k;
+    return num('Bạn Nam đọc được <b>' + fr(x[0], x[1]) + '</b> quyển sách thì còn lại ' + l + ' trang. Quyển sách có bao nhiêu trang?', n, 'Phần còn lại: 1 − ' + fr(x[0], x[1]) + ' = ' + fr(x[1] - x[0], x[1]) + ' quyển, ứng với ' + l + ' trang. Cả quyển: ' + l + ' : ' + fr(x[1] - x[0], x[1]) + ' = ' + n + ' trang.'); }
+  function t27_two() { var b = pick([3, 4, 5]), a = ri(1, b - 1), d = pick([2, 3, 4]), c = ri(1, d - 1), k = ri(2, 6), n = b * d * k, s1 = n * a / b, r1 = n - s1, s2 = r1 * c / d;
+    return num('Một cửa hàng có ' + n + ' kg gạo. Buổi sáng bán <b>' + fr(a, b) + '</b> số gạo, buổi chiều bán <b>' + fr(c, d) + '</b> số gạo <b>còn lại</b>. Cuối ngày cửa hàng còn bao nhiêu ki-lô-gam gạo?', r1 - s2, 'Sáng bán ' + s1 + ' kg, còn ' + r1 + ' kg. Chiều bán ' + r1 + ' · ' + fr(c, d) + ' = ' + s2 + ' kg. Còn ' + r1 + ' − ' + s2 + ' = ' + (r1 - s2) + ' kg.'); }
+  function dn(x) { return String(x).replace('-', '−').replace('.', ','); }
+  function r3(x) { return Math.round(x * 1000) / 1000; }
+  function t28_place() { var n = ri(2, 9), m = ri(1, 99), v = r3(-(n + m / 1000));
+    return { t: 'i', q: 'Viết phân số thập phân <b>−' + (n * 1000 + m) + '/1000</b> dưới dạng số thập phân.', a: v, e: 'Mẫu 1000 có ba chữ số 0 nên phần thập phân có ba chữ số: ' + dn(v) + '.', h: 'Nhập số thập phân, ví dụ −2,5' }; }
+  function t28_toF() { var m; do { m = ri(1, 99); } while (m % 10 === 0); var v = r3(m / 100), r = rf(m, 100);
+    return fq('Viết số thập phân <b>' + dn(v) + '</b> dưới dạng phân số tối giản.', r, dn(v) + ' = ' + fr(m, 100) + (r[1] !== 100 ? ' = ' + fx(r) : '') + '.'); }
+  function t28_max() { var n = ri(1, 9), L = [r3(-(n + 0.5)), r3(-(n + 0.05)), r3(-(n + 0.55)), r3(-(n + 0.505))], up = Math.random() < 0.5, w = up ? r3(-(n + 0.05)) : r3(-(n + 0.55));
+    return ch('Số nào <b>' + (up ? 'lớn' : 'nhỏ') + ' nhất</b> trong các số sau?', dn(w), L.filter(function (x) { return x !== w; }).map(dn), 'Với số âm, số nào có số đối nhỏ hơn thì lớn hơn. Sắp xếp: ' + L.slice().sort(function (a, b) { return a - b; }).map(dn).join(' < ') + '.'); }
+  function t28_between() { var n = ri(1, 20), a = ri(1, 9), neg = Math.random() < 0.5, x = r3(n + a / 10), v = neg ? -n : n + 1;
+    return num(neg ? 'Tìm số nguyên nhỏ nhất lớn hơn <b>−' + dn(x) + '</b>.' : 'Tìm số nguyên nhỏ nhất lớn hơn <b>' + dn(x) + '</b>.', v, neg ? '−' + dn(x) + ' nằm giữa −' + (n + 1) + ' và −' + n + ', nên số cần tìm là −' + n + '.' : dn(x) + ' nằm giữa ' + n + ' và ' + (n + 1) + ', nên số cần tìm là ' + (n + 1) + '.', 'Nhập số nguyên'); }
+  function t28_temp() { var a = ri(11, 49) / 10, b = ri(51, 99) / 10;
+    return ch('Nhiệt độ lúc 5 giờ sáng ở Mẫu Sơn là −' + dn(a) + ' °C, ở một thành phố khác là −' + dn(b) + ' °C. Khẳng định nào đúng?', 'Mẫu Sơn ấm hơn', ['Thành phố kia ấm hơn', 'Hai nơi lạnh như nhau', 'Không so sánh được'], 'Vì ' + dn(a) + ' < ' + dn(b) + ' nên −' + dn(a) + ' > −' + dn(b) + ': Mẫu Sơn có nhiệt độ cao hơn, tức là ấm hơn.'); }
+  D.t25 = { 2: [t25_x, t25_rest, t25_nice, t25_x], 3: [t25_nice2, t25_sum, t25_x, t25_nice2] };
+  D.t26 = { 2: [t26_x, t26_area, t26_order, t26_dist], 3: [t26_dist, t26_order, t26_x, t25_nice2] };
+  D.t27 = { 2: [t27_left, t27_whole, t27_left, t27_whole], 3: [t27_rest, t27_two, t27_rest, t27_two] };
+  D.t28 = { 2: [t28_place, t28_toF, t28_between, t28_temp], 3: [t28_max, t28_between, t28_toF, t28_place] };
 })();

@@ -103,7 +103,7 @@
   function m33_two() { var o = pick(OBJ), a = rnd(25, 50), b = rnd(12, 30), c = rnd(10, a + b - 10), s = a + b, r = s - c, nm = pick(NAME);
     return steps({ prompt: nm + ' có ' + a + ' ' + o[0] + '. Mẹ cho thêm ' + b + ' ' + o[0] + '. ' + nm + ' tặng bạn ' + c + ' ' + o[0] + '. Hỏi ' + nm + ' còn lại bao nhiêu ' + o[0] + '? Con điền vào ô trống:', lines: ['Sau khi mẹ cho, ' + nm + ' có: ' + a + ' + ' + b + ' = {' + s + '} ' + o[1] + '.', nm + ' còn lại: ' + s + ' − ' + c + ' = {' + r + '} ' + o[1] + '.'], explain: a + ' + ' + b + ' = ' + s + '; ' + s + ' − ' + c + ' = ' + r + ' (' + o[1] + ').', key: 'm33t' + a + b + c + o[0] }); }
   function m33_diff() { var a = rnd(20, 50), b = rnd(10, 40), c = rnd(20, 50), d = rnd(10, 40), x = a + b, y = c + d; if (x === y || x > 100 || y > 100) return m33_diff();
-    return Q_number({ prompt: 'Tổng của <b>' + a + ' và ' + b + '</b> và tổng của <b>' + c + ' và ' + d + '</b>: tổng lớn hơn thì lớn hơn tổng kia bao nhiêu?', answer: Math.abs(x - y), explain: a + ' + ' + b + ' = ' + x + '; ' + c + ' + ' + d + ' = ' + y + '. ' + Math.max(x, y) + ' − ' + Math.min(x, y) + ' = ' + Math.abs(x - y) + '.', key: 'm33d' + a + b + c + d }); }
+    return Q_number({ prompt: 'Tổng của <b>' + a + ' và ' + b + '</b> và tổng của <b>' + c + ' và ' + d + '</b>: tổng lớn hơn thì lớn hơn tổng kia bao nhiêu?', answer: Math.abs(a - b), explain: a + ' + ' + b + ' = ' + x + '; ' + c + ' + ' + d + ' = ' + y + '. ' + Math.max(x, y) + ' − ' + Math.min(x, y) + ' = ' + Math.abs(x - y) + '.', key: 'm33d' + a + b + c + d }); }
   function m33_back() { var b = rnd(8, 25), c = rnd(5, 20), x = rnd(20, 60), e = x + b - c;
     return steps({ prompt: 'Nghĩ một số, đem số đó cộng ' + b + ' rồi trừ ' + c + ' thì được <b>' + e + '</b>. Số đã nghĩ là bao nhiêu? Con tính ngược lại:', lines: ['Trước khi trừ ' + c + ': ' + e + ' + ' + c + ' = {' + (e + c) + '}', 'Trước khi cộng ' + b + ': ' + (e + c) + ' − ' + b + ' = {' + x + '}'], explain: 'Tính ngược: ' + e + ' + ' + c + ' = ' + (e + c) + '; ' + (e + c) + ' − ' + b + ' = ' + x + '. Thử lại: ' + x + ' + ' + b + ' − ' + c + ' = ' + e + '.', key: 'm33b' + b + c + x }); }
   function m34_len() { var a = rnd(3, 9), b = rnd(4, 12), c = rnd(5, 15);
@@ -166,4 +166,33 @@
   D.t38 = { 2: [m38_tp, m38_prod, m37_grp], 3: [m38_sum, m37_grpS, m38_tp] };
   D.t39 = { 2: [m39_legs, m39_seq, m38_prod], 3: [m39_more, m38_sum, m40_x] };
   D.t40 = { 2: [m40_hand, m40_seq, m39_legs], 3: [m40_two, m40_cmp, m40_x] };
+
+  /* ---------- Toán · Bài 41–45, 47. Phép chia, bảng chia 2, bảng chia 5 (22/12/2026) ---------- */
+  var CHIA = [['quả cam', 'đĩa'], ['cái kẹo', 'bạn'], ['bông hoa', 'lọ'], ['quyển vở', 'bạn'], ['cái bánh', 'hộp'], ['viên bi', 'túi']];
+  function m41_share(n) { n = n || pick([2, 5]); var k = rnd(2, 9), it = pick(CHIA), cho = it[1] === 'bạn' ? 'cho ' : 'vào ';
+    return Q_number({ prompt: 'Chia đều ' + (n * k) + ' ' + it[0] + ' ' + cho + n + ' ' + it[1] + '. Mỗi ' + it[1] + ' có mấy ' + it[0] + '?', answer: k, unit: it[0], explain: (n * k) + ' : ' + n + ' = ' + k + ' (' + it[0] + ').', key: 'm41s' + n + k + it[0] }); }
+  function m41_group(n) { n = n || pick([2, 5]); var k = rnd(2, 9), it = pick(CHIA), ban = it[1] === 'bạn';
+    return Q_number({ prompt: 'Có ' + (n * k) + ' ' + it[0] + ', ' + (ban ? 'chia cho mỗi bạn ' : 'xếp vào mỗi ' + it[1] + ' ') + n + ' ' + it[0] + '. ' + (ban ? 'Chia được cho mấy bạn?' : 'Xếp được mấy ' + it[1] + '?'), answer: k, unit: it[1], explain: (n * k) + ' : ' + n + ' = ' + k + ' (' + it[1] + ').', key: 'm41g' + n + k + it[0] }); }
+  function m41_fam() { var n = pick([2, 5]), k = pick([3, 4, 6, 7, 8, 9]), p = n * k;
+    return steps({ prompt: 'Từ một phép nhân, con viết hai phép chia:', lines: [n + ' × ' + k + ' = {' + p + '}', p + ' : ' + n + ' = {' + k + '}', p + ' : ' + k + ' = {' + n + '}'], explain: 'Lấy tích chia cho thừa số này thì được thừa số kia.', key: 'm41f' + n + k }); }
+  function m42_find() { var n = pick([2, 5]), k = rnd(2, 10), p = n * k, w = rnd(0, 1);
+    return Q_number({ prompt: w ? 'Phép chia có số chia là ' + n + ' và thương là ' + k + '. Số bị chia là bao nhiêu?' : 'Lấy ' + p + ' chia cho ' + n + '. Thương là bao nhiêu?', answer: w ? p : k, explain: w ? 'Số bị chia = thương × số chia = ' + k + ' × ' + n + ' = ' + p + '.' : p + ' : ' + n + ' = ' + k + '.', key: 'm42' + w + n + k }); }
+  function m42_which() { var n = pick([2, 5]), k = pick([3, 4, 6, 7, 8, 9]), p = n * k;
+    return Q_choice({ prompt: 'Phép chia nào có số bị chia là <b>' + p + '</b>, số chia là <b>' + n + '</b>, thương là <b>' + k + '</b>?', correct: p + ' : ' + n + ' = ' + k, wrong: [p + ' : ' + k + ' = ' + n, n + ' × ' + k + ' = ' + p, (p + n) + ' : ' + n + ' = ' + (k + 1)], explain: 'Viết theo thứ tự: số bị chia : số chia = thương.', key: 'm42w' + n + k }); }
+  function m43_x(n) { var k = rnd(2, 10), p = n * k, w = rnd(0, 1);
+    return Q_number({ prompt: 'Tìm số thích hợp: <b>' + (w ? '? : ' + n + ' = ' + k : p + ' : ? = ' + k) + '</b>', answer: w ? p : n, explain: 'Vì ' + n + ' × ' + k + ' = ' + p + ' nên ' + p + ' : ' + n + ' = ' + k + '.', key: 'm43x' + n + k + w }); }
+  function m43_chain(n) { var k = rnd(2, 9), b = rnd(3, 20), p = n * k, plus = b > k || Math.random() < 0.5;
+    return steps({ prompt: 'Tính theo từng bước: <b>' + p + ' : ' + n + (plus ? ' + ' : ' − ') + b + '</b>', lines: [p + ' : ' + n + ' = {' + k + '}', k + (plus ? ' + ' : ' − ') + b + ' = {' + (plus ? k + b : k - b) + '}'], explain: 'Làm phép chia trước, rồi ' + (plus ? 'cộng' : 'trừ') + ' sau.', key: 'm43c' + n + k + b + plus }); }
+  function m43_left(n) { var k = rnd(2, 9), g = rnd(1, 9), nm = pick(NAME), p = n * k;
+    return steps({ prompt: nm + ' có ' + (p + g) + ' cái nhãn vở, cho em ' + g + ' cái. Số còn lại ' + nm + ' chia đều cho ' + n + ' bạn. Mỗi bạn được mấy cái?', lines: ['Số nhãn vở còn lại: ' + (p + g) + ' − ' + g + ' = {' + p + '} (cái)', 'Mỗi bạn được: {' + p + '} : ' + n + ' = {' + k + '} (cái)'], explain: 'Tìm số còn lại trước, rồi mới chia.', key: 'm43l' + n + k + g }); }
+  function m43_cmp(n, q) { var a = rnd(2, 10), b = rnd(2, 10); while (b === a) b = rnd(2, 10); q = q || (Math.random() < 0.5 ? (n === 2 ? 5 : 2) : n);
+    return Q_number({ prompt: 'Thương của <b>' + (n * a) + ' : ' + n + '</b> và thương của <b>' + (q * b) + ' : ' + q + '</b>: thương lớn hơn thì hơn thương kia bao nhiêu?', answer: Math.abs(a - b), explain: (n * a) + ' : ' + n + ' = ' + a + '; ' + (q * b) + ' : ' + q + ' = ' + b + '. Hiệu là ' + Math.abs(a - b) + '.', key: 'm43p' + n + a + b + q }); }
+  function m45_turn() { var a = pick([2, 5]), b = a === 2 ? 5 : 2, k = pick([2, 4, 6, 8, 10]); if (a === 5) k = pick([2, 4, 6, 8]); else k = pick([5, 10]); var p = a * k;
+    return steps({ prompt: 'Lớp em xếp thành ' + k + ' hàng, mỗi hàng ' + a + ' bạn. Nếu xếp lại mỗi hàng ' + b + ' bạn thì được mấy hàng?', lines: ['Số bạn: ' + a + ' × ' + k + ' = {' + p + '} (bạn)', 'Số hàng mới: {' + p + '} : ' + b + ' = {' + (p / b) + '} (hàng)'], explain: 'Tìm tất cả số bạn trước (phép nhân), rồi chia đều vào các hàng (phép chia).', key: 'm45t' + a + k }); }
+  D.t41 = { 2: [m41_share, m41_group, m41_fam], 3: [m41_fam, function () { return m43_left(pick([2, 5])); }, m42_find] };
+  D.t42 = { 2: [m42_find, m42_which, m41_fam], 3: [m42_find, function () { return m43_x(pick([2, 5])); }, m41_fam] };
+  D.t43 = { 2: [function () { return m43_x(2); }, function () { return m43_chain(2); }, function () { return m41_share(2); }], 3: [function () { return m43_left(2); }, function () { return m43_cmp(2, 2); }, function () { return m43_chain(2); }] };
+  D.t44 = { 2: [function () { return m43_x(5); }, function () { return m43_chain(5); }, function () { return m41_group(5); }], 3: [function () { return m43_left(5); }, function () { return m43_cmp(5); }, function () { return m43_chain(5); }] };
+  D.t45 = { 2: [m41_share, m41_group, function () { return m43_x(pick([2, 5])); }, m40_hand], 3: [m45_turn, function () { return m43_left(pick([2, 5])); }, m40_two, function () { return m43_cmp(pick([2, 5])); }] };
+  D.t47 = { 2: [function () { return m43_chain(pick([2, 5])); }, m41_group, m42_find, m39_legs], 3: [m45_turn, function () { return m43_left(pick([2, 5])); }, function () { return m43_cmp(pick([2, 5])); }] };
 })();

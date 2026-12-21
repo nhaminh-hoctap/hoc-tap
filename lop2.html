@@ -134,7 +134,7 @@ h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
 .dot.cur{background:var(--star)}
 .qcount{font-family:var(--display);font-weight:800;font-size:26px;min-width:64px;text-align:right}
 .qtopic{font-size:15px;color:var(--ink2);margin:0 0 10px;font-weight:600}
-.qwrap{display:grid;gap:18px}
+.qwrap{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 .qwrap.has-passage{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}
 .qcard{background:#fff;border:3.5px solid var(--ink);border-radius:28px;box-shadow:0 7px 0 var(--ink);padding:24px}
 .prompt-row{display:flex;gap:14px;align-items:flex-start}
@@ -276,9 +276,9 @@ svg text{fill:currentColor;font-family:var(--body)}
 .picto .icons{font-size:32px;letter-spacing:5px;min-width:280px}
 .picto caption{font-weight:700;margin-bottom:6px}
 .picto-note{font-size:15px;color:var(--ink2);margin-top:6px}
-.cal{background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;min-width:340px}
+.cal{background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;min-width:min(340px,100%)}
 .cal-title{background:var(--red);color:#fff;text-align:center;font-family:var(--display);font-weight:800;font-size:24px;padding:4px}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}@media(max-width:430px){.cal .cal-grid div{padding:6px 1px;font-size:17px}.cal .cal-h{font-size:12px!important;white-space:nowrap}}
 .cal-grid div{padding:6px 4px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums;border-top:1px solid #E1E6F0}
 .cal-h{font-weight:700;font-size:14px!important;background:var(--blue-s)}
 .sun{color:var(--pen)}
@@ -353,6 +353,7 @@ svg text{fill:currentColor;font-family:var(--body)}
   .kpis{grid-template-columns:1fr}
   .subj .art{width:130px;height:130px}
 }
+@media (max-width:430px){.prompt .cmp{font-size:32px}.mbtn{font-size:19px;padding:10px 8px 10px 40px}.mbtn .tagc{left:6px}.answers.sym{gap:12px}.answers.sym .opt{min-width:84px;height:96px}.picto{font-size:16px}.picto td{padding:6px 8px}.picto .icons{font-size:22px;letter-spacing:2px;min-width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* đồng bộ */
@@ -651,7 +652,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=289"></script>
+<script src="lop-chung.js?v=290"></script>
 <script>
 /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
 window.LOP2_GIANG = window.LOP2_GIANG || {};
@@ -1618,6 +1619,40 @@ const SP={
  'ăn/ăng':[['Trời ___ chói chang.','nắng','nắn'],['Con ___ to quấn quanh cành cây.','trăn','trăng'],['Mặt ___ tròn vành vạnh.','trăng','trăn'],['Em ___ cơm cùng gia đình.','ăn','ăng'],['Em đánh ___ trước khi ngủ.','răng','răn']],
  'ân/âng':[['Mẹ ___ quả dưa hấu.','cân','câng'],['Đôi ___ của bé đi đôi giày đỏ.','chân','châng'],['Em ___ niu cuốn sách mới.','nâng','nân'],['Các bạn chơi đùa trên ___ trường.','sân','sâng'],['Em ___ lời bố mẹ.','vâng','vân']]
 };
+/* 22/12/2026: thêm câu chính tả (rà soát toàn diện), chỉ nối cuối từng cặp */
+const SP_THEM={
+ 's/x':[['Chú ___ chạy rất nhanh trong rừng.','sóc','xóc'],['Bé ngồi trên ___ đạp.','xe','se'],['Mẹ đi chợ mua một túi ___ tươi.','sò','xò'],['Trời ___ hôm nay thật trong lành.','sáng','xáng'],['Quyển ___ này có nhiều tranh đẹp.','sách','xách'],['Mẹ ___ làn đi chợ.','xách','sách'],['Dòng ___ quê em nước trong veo.','sông','xông'],['Em ở trong một ngôi nhà nhỏ ___.','xinh','sinh']],
+ 'ch/tr':[['Con ___ gặm cỏ ngoài đồng.','trâu','châu'],['Đàn ___ bay về tổ.','chim','trim'],['Các bạn ___ cây trong vườn trường.','trồng','chồng'],['Em xếp sách thành một ___ ngay ngắn.','chồng','trồng'],['Em đi học đúng giờ, không đến ___.','trễ','chễ'],['Tiếng ___ trường vang lên rộn rã.','trống','chống']],
+ 'l/n':[['Mùa hè trời ___ chói chang.','nắng','lắng'],['Bé ___ phép chào ông bà.','lễ','nễ'],['Quả ___ chín có nhiều mắt.','na','la'],['Ông em kể chuyện ngày xưa rất ___.','lâu','nâu'],['Con gấu bông của em màu ___.','nâu','lâu'],['Bếp ___ cháy bập bùng.','lửa','nửa'],['Em ăn hết một ___ quả táo.','nửa','lửa'],['Mẹ đội chiếc ___ lá ra đồng.','nón','lón']],
+ 'r/d/gi':[['Trong ___ có nhiều cây to.','rừng','dừng','giừng'],['Xe ___ lại trước đèn đỏ.','dừng','rừng','giừng'],['Mẹ mua một ___ rau cải.','rổ','dổ','giổ'],['Cô ___ viết bài lên bảng.','giáo','dáo','ráo'],['Bé nhảy ___ rất khéo.','dây','rây','giây'],['Một phút có sáu mươi ___.','giây','dây','rây'],['Cây đa có bộ ___ rất to.','rễ','dễ','giễ'],['Bài toán này rất ___.','dễ','rễ','giễ']],
+ 'd/gi':[['Em viết thư lên tờ ___ trắng.','giấy','dấy'],['Bé đi đôi ___ màu hồng.','dép','giép'],['Bà cắt rau bằng con ___ nhỏ.','dao','giao'],['Em luôn ___ gìn sách vở sạch đẹp.','giữ','dữ'],['Con hổ trông rất ___ tợn.','dữ','giữ'],['Cả nhà quây quần đêm ___ thừa.','giao','dao'],['Các bạn xếp hàng ___ trước cửa lớp.','dài','giài']],
+ 'v/d':[['Bé ___ tranh con mèo.','vẽ','dẽ'],['Đàn ___ gặm cỏ trên đồi.','dê','vê'],['Em đi học ___ lúc trời tối.','về','dề'],['Hoa cúc màu ___ tươi.','vàng','dàng'],['Mẹ cho em một túi quả ___ rừng.','dâu','vâu'],['Con ___ đi lạch bạch bên bờ ao.','vịt','dịt'],['Bà cầm ___ che mưa cho cháu.','dù','vù']],
+ 'hoi/nga':[['Mẹ ___ em có đói không.','hỏi','hõi'],['Cô giáo ___ bài kiểm tra cho cả lớp.','trả','trã'],['Bé đội chiếc ___ len.','mũ','mủ'],['Bạn Lan bị ___ khi chạy nhanh.','ngã','ngả'],['Em bé ___ trên võng.','ngủ','ngũ'],['Bố đóng cánh ___ lại.','cửa','cữa'],['Mẹ pha cho em cốc ___ ấm.','sữa','sửa'],['Mỗi bạn góp một quyển ___ tặng bạn nghèo.','vở','vỡ'],['Chiếc cốc rơi xuống sàn và bị ___.','vỡ','vở']],
+ 'iêu/ươu':[['Bà cho em rất ___ kẹo.','nhiều','nhườu'],['Chú chim ___ nhảy trên cành cây.','khướu','khiếu'],['Cánh ___ no gió bay cao.','diều','dươu'],['Ông thổi sáo mỗi buổi ___.','chiều','chươu'],['Bố rót chén ___ mời ông.','rượu','riệu']],
+ 'en/eng':[['Trời lạnh, em mặc áo ___.','len','leng'],['Chiếc ___ kêu leng keng.','kẻng','kẻn'],['Bé được cô giáo ___ ngoan.','khen','kheng'],['Tàu điện chạy ___ keng trên phố.','leng','len']],
+ 'iu/ưu':[['Em bé cười rất dễ ___.','chịu','chựu'],['Bà ngoại ___ dắt em qua cầu.','dìu','dừu'],['Đàn ___ ăn cỏ trên đồi.','cừu','cìu'],['Em chăm học để đạt kết quả ___ tú.','ưu','iu'],['Ông về ___ nên có nhiều thời gian trồng cây.','hưu','hiu'],['Cành cây ___ quả chín.','trĩu','trữu']],
+ 'iên/iêng':[['Ông bà em sống ở ___ quê.','miền','miềng'],['Mẹ khen em nói ___ Anh rất hay.','tiếng','tiến'],['Cô ___ trong truyện có đôi cánh trắng.','tiên','tiêng'],['Đàn kiến chăm chỉ, ___ năng.','siêng','siên'],['Bố ghé cửa hàng trả ___ mua sách.','tiền','tiềng'],['Em ăn một ___ dưa hấu.','miếng','miến']],
+ 'uôn/uông':[['Ông nuôi đàn bò trong ___.','chuồng','chuồn'],['Trời nóng, em ___ nhiều nước.','uống','uốn'],['Em ___ giúp mẹ việc nhà.','luôn','luông'],['Bé ___ tóc trông rất xinh.','uốn','uống'],['Đi học về, em thấy rất ___ ngủ.','buồn','buồng'],['Bố hái một ___ cau to.','buồng','buồn'],['Lá khô rơi ___ đất.','xuống','xuốn']],
+ 'ươn/ương':[['Em rất yêu quê ___.','hương','hươn'],['Các bạn xếp hàng trên sân ___.','trường','trườn'],['Con rắn ___ qua bụi cỏ.','trườn','trường'],['Mẹ mua cho em một chiếc ___ mới.','gương','gươn'],['Con ___ này dẫn đến trường em.','đường','đườn'],['Cả nhà em luôn yêu ___ nhau.','thương','thươn'],['Bà ___ sách ở thư viện.','mượn','mượng']],
+ 'iên/yên/uyên':[['Bà kể ___ cổ tích cho cháu.','chuyện','chiện','chyện'],['Bố lái ___ ra khơi đánh cá.','thuyền','thiền','thyền'],['Sóng ___ vỗ rì rào.','biển','buyển','byển'],['Ông khuyên em sống ___ lành.','hiền','huyền','hyền'],['Đêm khuya, xóm làng ___ tĩnh.','yên','iên','uyên']],
+ 'ai/ay':[['Chiếc máy ___ bay trên trời cao.','bay','bai'],['Bạn Hùng ___ nhanh nhất lớp.','chạy','chại'],['Cô giáo dạy bài học rất ___.','hay','hai'],['Nhà em có ___ con mèo.','hai','hay'],['Bà ___ áo cho em.','may','mai'],['Bố em lái xe ___ chở gạch.','tải','tảy']],
+ 'ao/au':[['Ngôi ___ sáng nhất trên bầu trời.','sao','sau'],['Tan học, em ra về ___ cùng.','sau','sao'],['Cả nhà vui đón năm mới, ___ xuân.','chào','chàu'],['Bà hái một quả ___ chín.','cau','cao'],['Anh trai em rất ___.','cao','cau'],['Em bị ngã nên ___ chân.','đau','đao'],['Vở kịch ___ giờ cũng hay.','bao','bau']],
+ 'ac/at':[['Trời nóng nên em rất ___ nước.','khát','khác'],['Hai bạn có hai chiếc cặp ___ nhau.','khác','khát'],['Gió thổi ___ rượi.','mát','mác'],['Các con số viết ngay ngắn trong ___ ô vuông.','các','cát'],['Người nông dân ___ nước vào ruộng.','tát','tác'],['Bà cho em một ___ cháo nóng.','bát','bác']],
+ 'ăt/ăc':[['Bé rửa ___ mỗi sáng.','mặt','mặc'],['Em ___ áo ấm đi học.','mặc','mặt'],['Bài toán khó làm em thắc ___.','mắc','mắt'],['Em ___ đèn trước khi ra khỏi phòng.','tắt','tắc'],['Giờ tan tầm, đường phố bị ___.','tắc','tắt'],['Mẹ ___ em đi học bằng tay phải.','dắt','dắc']],
+ 'ât/âc':[['Hôm nay là ngày sinh ___ của em.','nhật','nhậc'],['Bà ngủ ngon ___.','giấc','giất'],['Nhà em trồng rau trên mảnh ___ nhỏ.','đất','đấc'],['Bé ___ chiếc hộp nhẹ lên.','nhấc','nhất'],['Bạn Hoa đứng thứ ___ trong cuộc thi.','nhất','nhấc'],['Con ong hút ___ hoa.','mật','mậc']],
+ 'uc/ut':[['Em hít thở không khí trong lành và tập thể ___.','dục','dụt'],['Chúc mừng sinh nhật, ___ bạn luôn vui.','chúc','chút'],['Em nghỉ một ___ rồi học tiếp.','chút','chúc']],
+ 'ưc/ưt':[['Chú công nhân làm việc hết ___.','sức','sứt'],['Mẹ làm ___ dừa ngày Tết.','mứt','mức'],['Chiếc cốc bị ___ miệng.','sứt','sức'],['Hoa phượng nở đỏ ___.','rực','rựt'],['Mặt trời chiếu nắng ___ rỡ.','rực','rựt']],
+ 'iêt/iêc':[['Em yêu nước ___ Nam.','Việt','Việc'],['Em giúp mẹ làm ___ nhà.','việc','việt'],['Bữa ___ có nhiều món ngon.','tiệc','tiệt'],['Em ___ kiệm tiền mua sách.','tiết','tiếc'],['Em rất ___ vì đánh mất chiếc bút.','tiếc','tiết'],['Em đã ___ bơi từ năm ngoái.','biết','biếc'],['Cây lá xanh ___.','biếc','biết']],
+ 'uôt/uôc':[['Bác sĩ dặn em uống ___.','thuốc','thuốt'],['Mẹ ___ rau muống cho bữa trưa.','luộc','luột'],['Con mèo bắt được con ___.','chuột','chuộc'],['Bé ___ ve bộ lông mèo.','vuốt','vuốc'],['Bố dùng ___ xới đất trồng cây.','cuốc','cuốt'],['Hai đội tham gia ___ thi kéo co.','cuộc','cuột'],['Trời rét ___ da thịt.','buốt','buốc']],
+ 'ươc/ươt':[['Em uống một cốc ___ lọc.','nước','nướt'],['Các bạn thi ___ ván trên sóng.','lướt','lước'],['Em dùng ___ kẻ để vẽ đoạn thẳng.','thước','thướt'],['Chiếc ___ chải tóc của mẹ màu hồng.','lược','lượt'],['Đến ___ em lên bảng.','lượt','lược'],['Tàu ___ qua ngọn sóng lớn.','vượt','vược'],['Nhà em ở phía ___ trường học.','trước','trướt']],
+ 'êt/êch':[['Mũ của bạn bị đội ___.','lệch','lệt'],['Con ___ kêu ộp ộp.','ếch','ết'],['Em viết ___ bài rồi mới đi chơi.','hết','hếch'],['Cả nhà gói bánh chưng đón ___.','Tết','Tếch'],['Đi bộ đường xa, em rất ___.','mệt','mệch'],['Em bé có chiếc mũi ___.','hếch','hết']],
+ 'oanh/oach':[['Mùa thu ___ lúa đã đến.','hoạch','hoạnh'],['Bé ___ tròn đáp án đúng.','khoanh','khoach'],['Lớp em lên kế ___ đi tham quan.','hoạch','hoạnh'],['Bạn Lan ngã đánh ___ một cái.','oạch','oạnh']],
+ 'eo/oe':[['Chú ___ con kêu meo meo.','mèo','moè'],['Hoa cúc ___ cánh dưới nắng.','xoè','xèo'],['Bà cho em gói ___ lạc.','kẹo','kọe'],['Ông em năm nay vẫn ___ mạnh.','khoẻ','khẻo'],['Khỉ ___ lên cây rất nhanh.','trèo','troè'],['Bé ___ chiếc váy mới với bà.','khoe','kheo']],
+ 'ên/ênh':[['Bà dặn em giữ gìn sức khoẻ kẻo bị ___.','bệnh','bện'],['Chim bay ___ bầu trời xanh.','trên','trênh'],['Em ghi ___ mình vào vở.','tên','tênh'],['Thuyền trôi bồng ___ trên biển.','bềnh','bền'],['Đôi giày này rất ___.','bền','bềnh'],['Đêm Trung thu, chúng em thắp ___.','nến','nếnh'],['Hai chân bàn bị ___ nhau.','chênh','chên']],
+ 'ip/iêp':[['Đèn trang trí nhấp nháy theo ___.','nhịp','nhiệp'],['Em chạy cho ___ giờ học.','kịp','kiệp'],['Bạn Hà viết tấm bưu ___ tặng cô.','thiếp','thíp'],['Em làm quen với nghề ___ của bố.','nghiệp','nghịp']],
+ 'im/iêm':[['Đêm khuya, mọi vật ___ lìm.','im','iêm'],['Em ___ bút trong cặp sách.','tìm','tiềm'],['Bác sĩ ___ thuốc cho bé.','tiêm','tim'],['Quả ___ đập thình thịch.','tim','tiêm'],['Bài kiểm tra của em được mười ___.','điểm','đỉm'],['Mẹ mua kẹo ở cửa ___ gần nhà.','tiệm','tịm'],['Que ___ rất dễ cháy.','diêm','dim'],['Con mèo nằm sưởi nắng, mắt ___ dim.','lim','liêm']]
+};
+for(const k in SP_THEM)SP[k].push(...SP_THEM[k]);
 SP['tr/ch']=SP['ch/tr'];SP['ươu/iêu']=SP['iêu/ươu'];
 const PAIR_LABEL=p=>p==='hoi/nga'?'dấu hỏi/dấu ngã':p;
 
@@ -1861,8 +1896,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=289"></script>
-<script src="muc-l2.js?v=289"></script>
+<script src="muc.js?v=290"></script>
+<script src="muc-l2.js?v=290"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};

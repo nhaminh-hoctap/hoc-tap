@@ -2287,7 +2287,7 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="muc-l6.js?v=289"></script>
+<script src="muc-l6.js?v=290"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -3275,8 +3275,8 @@ function genCum() {
   return { t: 'm', q: '“<b>' + it[1] + '</b>” là cụm từ loại nào?', o: o, a: a, k: 1, e: 'Từ trung tâm là “' + it[2] + '” (' + ['danh từ', 'động từ', 'tính từ'][a] + ').' };
 }
 function genCumCenter() {
-  var it = pick(CUM); var words = it[1].split(' ');
-  var others = shuffle(words.filter(function (w) { return it[2].split(' ').indexOf(w) < 0; })).slice(0, 3);
+  var it = pick(CUM), p = it[1].split(it[2]), pre = p[0].trim(), post = (p[1] || '').trim();   /* 22/12/2026: lựa chọn là cả phần phụ trước, phụ sau, không cắt vụn từ */
+  var others = [pre, post, pre && post ? (Math.random() < 0.5 ? pre + ' ' + it[2] : it[2] + ' ' + post) : ''].filter(Boolean);
   if (others.length < 2) return genCum();
   return { t: 'm', q: 'Từ trung tâm của cụm từ “<b>' + it[1] + '</b>” là:', o: [it[2]].concat(others), a: 0, e: 'Các từ còn lại bổ sung ý nghĩa cho “' + it[2] + '”.' };
 }
@@ -3640,7 +3640,8 @@ function genTN() {
 }
 function genTN2() {
   var it = pick(TN); var rest = it[0].slice(it[1].length + 2).replace(/\.$/, '').split(' ');
-  var wrong1 = rest.slice(0, 2).join(' '), wrong2 = rest.slice(-3).join(' '), wrong3 = rest.slice(0, Math.max(3, Math.ceil(rest.length / 2))).join(' ');
+  var CN = ['lớp em', 'gia đình em', 'đàn chim', 'các bác nông dân', 'Lan', 'em', 'trận bóng', 'Nam', 'mẹ', 'cô giáo'], all = rest.join(' '), cn = CN.find(function (x) { return (all + ' ').indexOf(x + ' ') === 0; }) || rest.slice(0, 2).join(' ');   /* 22/12/2026: lựa chọn sai là chủ ngữ, vị ngữ, cả cụm chủ vị */
+  var wrong1 = cn, wrong2 = all.slice(cn.length + 1), wrong3 = all;
   var o = [it[1], wrong1, wrong2, wrong3].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
   return { t: 'm', q: 'Trạng ngữ đứng đầu câu sau là:<blockquote>' + it[0] + '</blockquote>', o: o, a: 0, e: 'Trong câu này, trạng ngữ đứng đầu câu, ngăn cách với chủ ngữ và vị ngữ bằng dấu phẩy: “' + it[1] + '”.' };
 }
