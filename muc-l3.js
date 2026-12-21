@@ -116,4 +116,30 @@
   D.t42 = { 2: [m38_mix, m38_par, m38_div, m42_val, m42_left], 3: [m38_st, m38_word, m38_cmp, m42_val] };
   D.t43 = { 2: [m43_mm, m43_g, m43_temp, m43_kg], 3: [m43_ml, m43_bal, m43_kg, m36_side] };
   D.t44 = { 2: [m36_word, m37_rem, m38_par, m43_g, m41_tbl], 3: [m37_two, m38_word, m39_girls, m43_ml, m41_back] };
+
+  /* ---------- Toán · Bài 45, 46. Các số có bốn chữ số, so sánh các số trong phạm vi 10 000 (đầu học kì 2) ---------- */
+  function n4() { return rnd(1000, 9999); }
+  function m45_place() { var a = rnd(1, 9), b = rnd(0, 9), c = rnd(0, 9), d = rnd(0, 9), n = a * 1000 + b * 100 + c * 10 + d;
+    return Q_number({ prompt: 'Số gồm <b>' + a + ' nghìn, ' + b + ' trăm, ' + c + ' chục và ' + d + ' đơn vị</b> viết là:', answer: n, explain: a + ' nghìn, ' + b + ' trăm, ' + c + ' chục, ' + d + ' đơn vị: ' + n + '.', key: 'm45p' + n }); }
+  function m45_digit() { var n = n4(), w = rnd(0, 3), nm = ['nghìn', 'trăm', 'chục', 'đơn vị'][w];
+    return Q_number({ prompt: 'Trong số <b>' + n + '</b>, chữ số hàng ' + nm + ' là chữ số nào?', answer: +String(n)[w], explain: n + ': hàng nghìn ' + String(n)[0] + ', hàng trăm ' + String(n)[1] + ', hàng chục ' + String(n)[2] + ', hàng đơn vị ' + String(n)[3] + '.', key: 'm45d' + n + w }); }
+  function m45_sum() { var n = n4(), d = String(n).split('').map(Number);
+    return steps({ prompt: 'Viết số <b>' + n + '</b> thành tổng các nghìn, trăm, chục, đơn vị:', lines: [n + ' = {' + d[0] * 1000 + '} + {' + d[1] * 100 + '} + {' + d[2] * 10 + '} + {' + d[3] + '}'], explain: n + ' = ' + (d[0] * 1000) + ' + ' + (d[1] * 100) + ' + ' + (d[2] * 10) + ' + ' + d[3] + '.', key: 'm45s' + n }); }
+  function m45_round() { var k = rnd(0, 2), n = k === 0 ? rnd(1, 8) * 1000 + rnd(1, 999) : rnd(1000, 9989), q = ['số tròn nghìn liền sau', 'số liền sau', 'số liền trước'][k], a = k === 0 ? (Math.floor(n / 1000) + 1) * 1000 : k === 1 ? n + 1 : n - 1;
+    return Q_number({ prompt: 'Tìm ' + q + ' của số <b>' + n + '</b>.', answer: a, explain: k === 0 ? 'Các số tròn nghìn: …, ' + Math.floor(n / 1000) * 1000 + ', ' + a + ', … Số tròn nghìn liền sau ' + n + ' là ' + a + '.' : q.charAt(0).toUpperCase() + q.slice(1) + ' của ' + n + ' là ' + a + '.', key: 'm45r' + n + k }); }
+  function m45_make() { var ds; do { ds = sample([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 4); } while (ds.filter(function (x) { return x > 0; }).length < 2); var big = Math.random() < 0.5;
+    var s = ds.slice().sort(function (a, b) { return big ? b - a : a - b; }); if (!big && s[0] === 0) { var j = s.findIndex(function (x) { return x > 0; }); s.splice(0, 0, s.splice(j, 1)[0]); }
+    var n = +s.join('');
+    return Q_number({ prompt: 'Từ bốn chữ số <b>' + ds.join(', ') + '</b>, hãy lập số <b>' + (big ? 'lớn nhất' : 'bé nhất') + '</b> có bốn chữ số khác nhau.', answer: n, explain: big ? 'Xếp các chữ số từ lớn đến bé: ' + n + '.' : 'Xếp các chữ số từ bé đến lớn, chữ số 0 không đứng đầu: ' + n + '.', key: 'm45m' + ds.join('') + big }); }
+  function m46_max() { var L = uniq([n4(), n4(), n4(), n4()]); var base = rnd(1, 9) * 1000 + rnd(0, 9) * 100; L = uniq([base + rnd(0, 99), base + rnd(0, 99), base + rnd(0, 99), n4()]); if (L.length < 4) return m46_max(); var big = Math.random() < 0.5, a = big ? Math.max.apply(null, L) : Math.min.apply(null, L);
+    return Q_number({ prompt: 'Số ' + (big ? 'lớn nhất' : 'bé nhất') + ' trong các số <b>' + L.join('; ') + '</b> là số nào?', answer: a, explain: 'So sánh từ hàng nghìn, rồi hàng trăm, hàng chục, hàng đơn vị: số ' + (big ? 'lớn nhất' : 'bé nhất') + ' là ' + a + '.', key: 'm46m' + L.join() }); }
+  function m46_ord() { var base = rnd(1, 8) * 1000, L; do { L = uniq([base + rnd(0, 999), base + rnd(0, 999), base + rnd(0, 999), base + 1000 + rnd(0, 999)]); } while (L.length < 4);
+    var s = L.slice().sort(function (a, b) { return a - b; }).map(String);
+    return Q_order({ prompt: 'Sắp xếp các số theo thứ tự từ bé đến lớn:', tokens: s, accepts: [s], explain: s.join(' < ') + '.', key: 'm46o' + s.join() }); }
+  function m46_between() { var a = rnd(1, 7) * 1000 + rnd(1, 9) * 100 + rnd(1, 99), b = a + rnd(3, 9) * 100, lo = Math.floor(a / 100) + 1, hi = Math.ceil(b / 100) - 1, n = hi - lo + 1;
+    return Q_number({ prompt: 'Có bao nhiêu số tròn trăm lớn hơn <b>' + a + '</b> và bé hơn <b>' + b + '</b>?', answer: n, explain: 'Các số đó là: ' + Array.from({ length: n }, function (_, i) { return (lo + i) * 100; }).join(', ') + ' (' + n + ' số).', key: 'm46b' + a + b }); }
+  function m46_x() { var t = rnd(2, 9), a = t * 1000 - rnd(1, 999), b = t * 1000 + rnd(1, 999);
+    return Q_number({ prompt: 'Tìm số tròn nghìn x, biết <b>' + a + ' < x < ' + b + '</b>.', answer: t * 1000, explain: 'Số tròn nghìn duy nhất nằm giữa ' + a + ' và ' + b + ' là ' + (t * 1000) + '.', key: 'm46x' + a + b }); }
+  D.t45 = { 2: [m45_place, m45_digit, m45_sum, m45_round], 3: [m45_make, m45_round, m45_sum] };
+  D.t46 = { 2: [m46_max, m46_ord, m45_digit, m45_place], 3: [m46_between, m46_x, m45_make] };
 })();

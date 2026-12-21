@@ -131,4 +131,39 @@
   D.t34 = { 2: [m34_len, m34_eq, m34_vert], 3: [m34_miss, m34_vs, m34_vert] };
   D.t35 = { 2: [m35_kg, m35_l, m29_dur, m30_week], 3: [m35_bal, m35_twice, m35_sum, m29_sleep] };
   D.t36 = { 2: [m33_more, m33_miss, m34_len, m35_kg, m35_l], 3: [m33_two, m33_back, m34_miss, m35_bal, m35_sum] };
+
+  /* ---------- Toán · Bài 37–40. Phép nhân, thừa số – tích, bảng nhân 2, bảng nhân 5 (đầu học kì 2) ---------- */
+  var GRP = [['đĩa', 'quả cam', 'quả'], ['hộp', 'cái bút', 'cái'], ['lọ', 'bông hoa', 'bông'], ['túi', 'viên bi', 'viên'], ['bàn', 'bạn', 'bạn']];
+  function m37_rep() { var a = rnd(2, 5), k = rnd(3, 5);
+    return steps({ prompt: 'Viết tổng thành phép nhân rồi tính: <b>' + Array(k).fill(a).join(' + ') + '</b>', lines: ['Số ' + a + ' được lấy {' + k + '} lần.', a + ' × ' + k + ' = {' + (a * k) + '}'], explain: Array(k).fill(a).join(' + ') + ' = ' + a + ' × ' + k + ' = ' + (a * k) + '.', key: 'm37r' + a + k }); }
+  function m37_grp() { var g = pick(GRP), a = pick([2, 5]), k = rnd(2, 6);
+    return Q_number({ prompt: 'Có ' + k + ' ' + g[0] + ', mỗi ' + g[0] + ' có ' + a + ' ' + g[1] + '. Hỏi có tất cả bao nhiêu ' + g[1] + '?', answer: a * k, unit: g[2], explain: a + ' được lấy ' + k + ' lần: ' + a + ' × ' + k + ' = ' + (a * k) + ' (' + g[2] + ').', key: 'm37g' + a + k + g[0] }); }
+  function m37_grpS() { var g = pick(GRP), a = pick([2, 5]), k = rnd(3, 6);
+    return steps({ prompt: 'Có ' + k + ' ' + g[0] + ', mỗi ' + g[0] + ' có ' + a + ' ' + g[1] + '. Con viết phép nhân rồi tính số ' + g[1] + ':', lines: ['Mỗi ' + g[0] + ' có {' + a + '} ' + g[2] + ', có {' + k + '} ' + g[0] + '.', a + ' × ' + k + ' = {' + (a * k) + '} (' + g[2] + ')'], explain: a + ' được lấy ' + k + ' lần nên viết ' + a + ' × ' + k + ' = ' + (a * k) + '.', key: 'm37s' + a + k + g[0] }); }
+  function m38_tp() { var a = rnd(2, 5), b = rnd(2, 9), w = rnd(0, 2), nm = ['thừa số thứ nhất', 'thừa số thứ hai', 'tích'][w];
+    return Q_number({ prompt: 'Trong phép nhân <b>' + a + ' × ' + b + ' = ' + (a * b) + '</b>, ' + nm + ' là số nào?', answer: [a, b, a * b][w], explain: a + ' và ' + b + ' là thừa số, ' + (a * b) + ' là tích.', key: 'm38t' + a + b + w }); }
+  function m38_prod() { var a = pick([2, 5]), b = rnd(2, 10);
+    return Q_number({ prompt: 'Hai thừa số là <b>' + a + '</b> và <b>' + b + '</b>. Tích là bao nhiêu?', answer: a * b, explain: a + ' × ' + b + ' = ' + (a * b) + '.', key: 'm38p' + a + b }); }
+  function m38_sum() { var a = pick([2, 5]), b = rnd(2, 6), c = rnd(2, 6);
+    return steps({ prompt: 'Tính tổng của hai tích: <b>' + a + ' × ' + b + '</b> và <b>' + a + ' × ' + c + '</b>.', lines: [a + ' × ' + b + ' = {' + (a * b) + '}', a + ' × ' + c + ' = {' + (a * c) + '}', 'Tổng: ' + (a * b) + ' + ' + (a * c) + ' = {' + (a * b + a * c) + '}'], explain: (a * b) + ' + ' + (a * c) + ' = ' + (a * b + a * c) + '.', key: 'm38s' + a + b + c }); }
+  function m39_legs() { var k = rnd(3, 10), it = pick([['con gà', 'chân'], ['bạn', 'chiếc dép'], ['đôi đũa', 'chiếc đũa'], ['con chim', 'cánh']]);
+    return Q_number({ prompt: 'Mỗi ' + it[0] + ' có 2 ' + it[1] + '. Hỏi ' + k + ' ' + it[0] + ' có bao nhiêu ' + it[1] + '?', answer: 2 * k, unit: it[1].split(' ').pop(), explain: '2 × ' + k + ' = ' + (2 * k) + ' (' + it[1] + ').', key: 'm39l' + k + it[0] }); }
+  function m39_seq(n) { n = n || 2; var s = rnd(1, 6), miss = rnd(2, 4);
+    var a = []; for (var i = 0; i < 5; i++) a.push(n * (s + i));
+    return Q_number({ prompt: 'Đếm thêm ' + n + ' rồi điền số còn thiếu: <b>' + a.map(function (x, i) { return i === miss ? '?' : x; }).join(', ') + '</b>', answer: a[miss], explain: 'Mỗi số hơn số đứng trước ' + n + ' đơn vị: ' + a.join(', ') + '.', key: 'm39q' + n + s + miss }); }
+  function m39_more() { var k = rnd(3, 9), j = rnd(1, 2 * k - 1);
+    return steps({ prompt: 'Có ' + k + ' đôi tất, mỗi đôi 2 chiếc. Mẹ đem giặt ' + j + ' chiếc. Còn lại bao nhiêu chiếc tất chưa giặt?', lines: ['Số chiếc tất: 2 × ' + k + ' = {' + (2 * k) + '} chiếc.', 'Còn lại: ' + (2 * k) + ' − ' + j + ' = {' + (2 * k - j) + '} chiếc.'], explain: '2 × ' + k + ' = ' + (2 * k) + '; ' + (2 * k) + ' − ' + j + ' = ' + (2 * k - j) + ' (chiếc).', key: 'm39m' + k + j }); }
+  function m40_hand() { var k = rnd(2, 10), it = pick([['bàn tay', 'ngón tay', 'ngón'], ['tuần học', 'ngày đi học', 'ngày'], ['bông hoa', 'cánh hoa', 'cánh'], ['ngôi sao', 'cánh sao', 'cánh']]);
+    return Q_number({ prompt: 'Mỗi ' + it[0] + ' có 5 ' + it[1] + '. Hỏi ' + k + ' ' + it[0] + ' có bao nhiêu ' + it[1] + '?', answer: 5 * k, unit: it[2], explain: '5 × ' + k + ' = ' + (5 * k) + ' (' + it[2] + ').', key: 'm40h' + k + it[0] }); }
+  function m40_seq() { return m39_seq(5); }
+  function m40_cmp() { var a = rnd(2, 10), b = rnd(2, 10); if (2 * a === 5 * b) return m40_cmp();
+    return Q_number({ prompt: 'Tích <b>2 × ' + a + '</b> và tích <b>5 × ' + b + '</b>: tích lớn hơn thì lớn hơn tích kia bao nhiêu?', answer: Math.abs(2 * a - 5 * b), explain: '2 × ' + a + ' = ' + (2 * a) + '; 5 × ' + b + ' = ' + (5 * b) + '. Hiệu: ' + Math.abs(2 * a - 5 * b) + '.', key: 'm40c' + a + b }); }
+  function m40_two() { var a = rnd(2, 6), b = rnd(2, 8);
+    return steps({ prompt: 'Lan có ' + a + ' túi kẹo, mỗi túi 5 cái. Hà có ' + b + ' túi kẹo, mỗi túi 2 cái. Hai bạn có tất cả bao nhiêu cái kẹo?', lines: ['Lan có: 5 × ' + a + ' = {' + (5 * a) + '} cái.', 'Hà có: 2 × ' + b + ' = {' + (2 * b) + '} cái.', 'Cả hai bạn: {' + (5 * a + 2 * b) + '} cái.'], explain: (5 * a) + ' + ' + (2 * b) + ' = ' + (5 * a + 2 * b) + ' (cái).', key: 'm40t' + a + b }); }
+  function m40_x() { var k = rnd(2, 10), a = pick([2, 5]);
+    return Q_number({ prompt: 'Tìm số thích hợp: <b>' + a + ' × ? = ' + (a * k) + '</b> <small>(nhớ lại bảng nhân ' + a + ')</small>', answer: k, explain: 'Trong bảng nhân ' + a + ': ' + a + ' × ' + k + ' = ' + (a * k) + '.', key: 'm40x' + a + k }); }
+  D.t37 = { 2: [m37_rep, m37_grp, m37_grp], 3: [m37_grpS, m37_rep, m38_sum] };
+  D.t38 = { 2: [m38_tp, m38_prod, m37_grp], 3: [m38_sum, m37_grpS, m38_tp] };
+  D.t39 = { 2: [m39_legs, m39_seq, m38_prod], 3: [m39_more, m38_sum, m40_x] };
+  D.t40 = { 2: [m40_hand, m40_seq, m39_legs], 3: [m40_two, m40_cmp, m40_x] };
 })();
