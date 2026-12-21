@@ -55,13 +55,17 @@
   D.t38 = { 2: [m38_mix, m38_par, m38_div, m38_pick], 3: [m38_st, m38_word, m38_cmp] };
   D.t39 = { 2: [m39_word, m39_cmp, m39_word], 3: [m39_girls, m39_age] };
 
+  /* 3 câu cùng cặp chữ: 1 câu đúng + 2 câu sai (hoặc ngược lại), nhiễu là lỗi chính tả thật */
+  function sent3(list, key, lb) { var its = sample(list, 3), wr = Math.random() < 0.4, f = function (it, w) { return it[0].replace(/…[^\s.,]*/, w); };
+    var ok = function (it) { return f(it, it[1]); }, bad = function (it) { return f(it, it[2]); }, opts = wr ? [bad(its[0]), ok(its[1]), ok(its[2])] : [ok(its[0]), bad(its[1]), bad(its[2])];
+    return Q_choice({ prompt: 'Câu nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + lb + ')</small>', correct: opts[0], wrong: opts.slice(1), layout: 'list', explain: 'Viết đúng:<br>' + its.map(function (it) { return f(it, '<b>' + it[1] + '</b>'); }).join('<br>'), key: key + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') }); }
   /* ---------- Tiếng Việt · Tuần 16: Ngôi nhà trong cỏ – Những ngọn hải đăng (s/x, ao/au, từ chỉ sự vật, hoạt động, hỏi – đáp) ---------- */
   var HD = [[['Chú', 'dế', 'mèn', 'kéo', 'đàn'], [3]], [['Bác', 'cào', 'cào', 'nhảy', 'tanh', 'tách'], [3]], [['Chú', 'bộ', 'đội', 'đứng', 'gác', 'trên', 'đảo'], [3, 4]], [['Đàn', 'chim', 'hót', 'líu', 'lo'], [2]], [['Các', 'chú', 'bộ', 'đội', 'canh', 'giữ', 'biển', 'đảo'], [4, 5]], [['Sóng', 'biển', 'vỗ', 'vào', 'bờ', 'cát'], [2]]];
   function v16_hd() { var x = pick(HD); return tap({ prompt: 'Chạm vào <b>các từ chỉ hoạt động</b> trong câu:', tokens: x[0], correct: x[1], explain: 'Từ chỉ hoạt động: <b>' + x[1].map(function (i) { return x[0][i]; }).join(', ') + '</b>.', key: 'v316h' + x[0].join(' ') }); }
   var SX = [['Ngôi nhà nằm … trong đám cỏ.', 'sâu', 'xâu'], ['Ngọn hải đăng … sáng mặt biển.', 'soi', 'xoi'], ['Cánh đồng cỏ … mướt.', 'xanh', 'sanh'], ['Mọi người … sàng giúp đỡ nhau.', 'sẵn', 'xẵn'], ['Đàn chim bay … quanh tổ.', 'xung', 'sung'], ['Bầy … bọ cùng nhau ca hát.', 'sâu', 'xâu']];
-  function v16_sx() { var x = pick(SX); return Q_choice({ prompt: 'Chọn từ viết đúng chính tả:<br>“' + x[0] + '”', correct: x[1], wrong: [x[2]], explain: 'Viết đúng: “' + x[0].replace('…', x[1]) + '”.', key: 'v316s' + x[0] }); }
+  function v16_sx() { return sent3(SX, 'v316s', 's/x'); }
   var AO = [['Những ngôi … lấp lánh trên trời.', 'sao', 'sau'], ['Em chạy thật … về nhà.', 'mau', 'mao'], ['Người gác đèn … vệ tàu thuyền.', 'bảo', 'bảu'], ['Hàng … xanh trước ngõ.', 'cau', 'cao'], ['Ngọn hải đăng đứng … sừng sững.', 'cao', 'cau']];
-  function v16_ao() { var x = pick(AO); return Q_choice({ prompt: 'Chọn từ viết đúng chính tả:<br>“' + x[0] + '”', correct: x[1], wrong: [x[2]], explain: 'Viết đúng: “' + x[0].replace('…', x[1]) + '”.', key: 'v316a' + x[0] }); }
+  function v16_ao() { return sent3(AO, 'v316a', 'ao/au'); }
   var QA = [['Chú dế đang làm gì?', ['Chú dế là con gì?', 'Chú dế có màu gì?', 'Chú dế ở đâu?']], ['Người gác đèn làm gì mỗi tối?', ['Người gác đèn là ai?', 'Ngọn hải đăng cao bao nhiêu?', 'Ngọn hải đăng ở đâu?']], ['Các bạn nhỏ đang làm gì?', ['Các bạn nhỏ là ai?', 'Các bạn nhỏ có vui không?', 'Các bạn nhỏ ở đâu?']]];
   function v16_qa() { var x = pick(QA); return Q_choice({ prompt: 'Câu hỏi nào <b>hỏi về hoạt động</b>?', correct: x[0], wrong: x[1], layout: 'list', explain: 'Câu hỏi về hoạt động thường có “làm gì”: “' + x[0] + '”', key: 'v316q' + x[0] }); }
   var SAI = [[['Ngọn', 'hải', 'đăng', 'xoi', 'sáng', 'biển', 'đêm'], 3, 'soi'], [['Bầy', 'xâu', 'bọ', 'ca', 'hát'], 1, 'sâu'], [['Ngôi', 'nhà', 'nhỏ', 'nằm', 'xâu', 'trong', 'cỏ'], 4, 'sâu'], [['Những', 'ngôi', 'sau', 'lấp', 'lánh'], 2, 'sao'], [['Em', 'chạy', 'thật', 'mao', 'về', 'nhà'], 3, 'mau'], [['Sóng', 'biển', 'vỗ', 'rì', 'rào', 'xuốt', 'đêm'], 5, 'suốt']];

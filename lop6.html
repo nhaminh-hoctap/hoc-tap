@@ -4641,7 +4641,7 @@ function vLesson() {
   if (L.ex.length) tabs.push(['vidu', 'Ví dụ']);
   if (L.hoi || L.tukt) tabs.push(['hoi', 'Hỏi thầy']);
   if (L.cards.length) tabs.push(['thenho', 'Thẻ nhớ']);
-  if (L.write && L.write.length) tabs.push(['viet', 'Luyện viết']);
+  if (L.write && L.write.length && !mlOn6()) tabs.push(['viet', 'Luyện viết']);   /* 🪜 21/12/2026: bỏ bài viết và bố mẹ chấm (anh muốn tự động hoá) */
   if (!tabs.some(function (t) { return t[0] === view.tab; })) view.tab = tabs[0][0];
   var idx = ORDER[s].indexOf(L), prev = ORDER[s][idx - 1], next = ORDER[s][idx + 1];
   var h = '<div class="crumb"><a href="#' + s + '">' + SUBJ[s].name + '</a> · ' + esc(L.ch.title) + '</div>' +
@@ -4706,7 +4706,7 @@ function lessonTab(L) {
     return '<p>Mỗi lượt có 10 câu, chọn ngẫu nhiên' + (L.gen.length ? ' và luôn có số liệu mới' : '') + '. Câu sai sẽ được lưu vào Sổ lỗi sai và quay lại trong phần Ôn tập.</p>' +
       '<p class="small muted">Ngân hàng của bài: ' + L.qs.length + ' câu' + (L.gen.length ? ' và ' + L.gen.length + ' dạng toán tự sinh' : '') + '. ' + (ls ? 'Đã làm ' + ls.h.length + ' câu gần nhất.' : '') + '</p>' + pr;
   }
-  if (t === 'viet') return writeTab(L);
+  if (t === 'viet' && !mlOn6()) return writeTab(L);
   return '';
 }
 
@@ -4724,10 +4724,10 @@ function writeTab(L) {
   if (w.mau) h += '<details class="mau"><summary>📄 Xem bài mẫu tham khảo</summary><div class="a">' + w.mau + '<p class="small muted" style="margin-top:10px">Bài mẫu để tham khảo cách sắp xếp ý và dùng từ. Em hãy viết bằng trải nghiệm và lời văn của mình, đừng chép lại nhé.</p></div></details>';
   if (w.cham) {
     var gk = S.writings[key] && S.writings[key].g;
-    h += '<h3>👨‍👩‍👦 Bảng chấm cho bố mẹ</h3><p class="small muted">Em đọc bài cho bố mẹ nghe. Bố mẹ tích các tiêu chí đạt rồi nhập mã để cộng ' + (mlOn6() ? 'xu (mỗi điểm 2,5 xu)' : 'sao') + '.</p><div class="rubric">' +
+    h += '<h3>👨‍👩‍👦 Bảng chấm cho bố mẹ</h3><p class="small muted">Em đọc bài cho bố mẹ nghe. Bố mẹ tích các tiêu chí đạt rồi nhập mã để cộng sao.</p><div class="rubric">' +
       w.cham.map(function (c, i) { return '<label class="chk"><input type="checkbox" data-rub="' + i + '" data-pt="' + c[1] + '"' + (gk && gk.r && gk.r.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + c[0] + ' <b class="pt">+' + c[1] + '</b></span></label>'; }).join('') + '</div>';
-    if (gk) h += '<div class="box ink">Bố mẹ đã chấm ngày ' + new Date(gk.at).toLocaleDateString('vi-VN') + ': <b>+' + (mlOn6() ? Math.round(gk.v * 2.5) + ' xu' : gk.v + ' sao') + '</b>. Viết lại tốt hơn thì bố mẹ chấm lại, chỉ cộng thêm phần chênh lệch.</div>';
-    h += '<div class="btnrow" style="align-items:center"><input id="gpin" type="password" inputmode="numeric" placeholder="Mã bố mẹ" style="width:130px" autocomplete="off"><button class="btn" data-act="grade">' + (mlOn6() ? '🪙 Chấm và cộng xu' : '⭐ Chấm và cộng sao') + '</button><span class="small muted" id="gsum"></span></div>';
+    if (gk) h += '<div class="box ink">Bố mẹ đã chấm ngày ' + new Date(gk.at).toLocaleDateString('vi-VN') + ': <b>+' + gk.v + ' sao</b>. Viết lại tốt hơn thì bố mẹ chấm lại, chỉ cộng thêm phần chênh lệch.</div>';
+    h += '<div class="btnrow" style="align-items:center"><input id="gpin" type="password" inputmode="numeric" placeholder="Mã bố mẹ" style="width:130px" autocomplete="off"><button class="btn" data-act="grade">⭐ Chấm và cộng sao</button><span class="small muted" id="gsum"></span></div>';
   }
   h += '<div class="btnrow"><button class="btn ghost" data-act="copyw">📋 Chép bài viết</button><span class="small muted">để gửi cô giáo hoặc lưu lại</span></div>';
   return h;
@@ -4742,10 +4742,7 @@ function gradeWriting() {
   var sw = S.writings[key] = S.writings[key] || { text: '', chk: [] };
   var old = sw.g ? sw.g.v : 0, diff = v - old;
   sw.g = { at: Date.now(), r: r, v: Math.max(v, old) }; save();
-  if (mlOn6()) { var xd = Math.round(v * 2.5) - Math.round(old * 2.5);   /* 🪜 21/12/2026: bài viết chấm ra xu (điểm chấm × 2,5: từ +5 đến +25 xu), mọi bạn lớp 6 */
-    if (diff > 0 && xd > 0) { ml6Add(key + '@' + Date.now(), xd, '📚 Bài viết: ' + strip(w.title) + ' (bố mẹ chấm ' + Math.round(v * 2.5) + ' xu)', 'van'); toast('Đã chấm: +' + xd + ' 🪙. Con viết giỏi lắm!'); }
-    else toast(diff > 0 ? 'Đã chấm.' : 'Đã lưu. Lần chấm này không cao hơn lần trước nên không cộng thêm xu.'); }
-  else if (!FAM6) toast('Đã chấm. Con viết giỏi lắm!');
+  if (!FAM6) toast('Đã chấm. Con viết giỏi lắm!');
   else if (diff > 0 && window.BANK) { BANK.add(KID6, { v: diff, r: '📚 Bài viết: ' + strip(w.title) + ' (bố mẹ chấm ' + v + ' sao)', src: 'van', k: 'write', key: key + '@' + Date.now() }); BANK.celebrate([{ v: diff, r: '📚 Bài viết được bố mẹ chấm' }]); }
   else toast(diff > 0 ? 'Đã chấm.' : 'Đã lưu. Lần chấm này không cao hơn lần trước nên không cộng thêm sao.');
   render();

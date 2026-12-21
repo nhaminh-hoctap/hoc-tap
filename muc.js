@@ -236,9 +236,27 @@
   }
 
   /* ---------- gắn vào trang ---------- */
+
+  /* Chính tả 3 lựa chọn (thay câu "Điền ... hay ...?" chỉ 2 lựa chọn): 3 từ/câu cùng cặp, nhiễu là lỗi chính tả thật */
+  function spell3(pairs, old) {
+    var p = pick(pairs), L = (typeof LETTER_SETS !== 'undefined') && LETTER_SETS[p], wr = Math.random() < 0.4, its, ok, bad, opts;
+    if (L) {
+      var pr = L[1]; if (L[0].length < 3) return old(pairs); its = sample(L[0], 3);
+      ok = function (it) { return it[0].replace('_', it[1]); }; bad = function (it) { return it[0].replace('_', it[1] === pr[0] ? pr[1] : pr[0]); };
+      opts = wr ? [bad(its[0]), ok(its[1]), ok(its[2])] : [ok(its[0]), bad(its[1]), bad(its[2])];
+      return Q_choice({ prompt: 'Từ nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + pr[0] + '/' + pr[1] + ')</small>', correct: opts[0], wrong: opts.slice(1), explain: 'Viết đúng: <b>' + its.map(ok).join(', ') + '</b>. Ghi nhớ: viết ' + L[2] + ' trước i, e, ê; viết ' + L[3] + ' trước các chữ cái khác.', key: 'ck3' + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') });
+    }
+    var S = (typeof SP !== 'undefined') && SP[p]; if (!S || S.length < 3) return old(pairs);
+    its = sample(S, 3); if (its[0].length > 3 && Math.random() < 0.5) { var it = its[0]; return Q_choice({ prompt: 'Chọn từ viết đúng (<b>' + (typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p) + '</b>):<br>' + it[0].replace('___', BLE), options: shuffle(it.slice(1)), answer: -1, correctText: it[1], explain: 'Câu viết đúng: ' + it[0].replace('___', '<b>' + it[1] + '</b>'), key: 'sp' + it[0] }); }
+    ok = function (it) { return it[0].replace('___', it[1]); }; bad = function (it) { return it[0].replace('___', pick(it.slice(2))); };
+    opts = wr ? [bad(its[0]), ok(its[1]), ok(its[2])] : [ok(its[0]), bad(its[1]), bad(its[2])];
+    var lb = typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p;
+    return Q_choice({ prompt: 'Câu nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + lb + ')</small>', correct: opts[0], wrong: opts.slice(1), layout: 'list', explain: 'Viết đúng:<br>' + its.map(function (it) { return it[0].replace('___', '<b>' + it[1] + '</b>'); }).join('<br>'), key: 'sp3' + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') });
+  }
   function init(app) {
     APP = app; if (!window.BANK || !BANK.ML) return; regDe(); document.addEventListener('click', onClick);
     var W = window, o = {};
+    if (typeof W.g_spell === 'function') { var gs0 = W.g_spell; W.g_spell = function (pairs) { return on() ? spell3(pairs, gs0) : gs0(pairs); }; }
     ['renderLearn', 'learnBack', 'startTopic', 'backTarget', 'renderResult', 'todayCards', 'renderChapter', 'renderTV', 'renderToan', 'starBoxHTML', 'answersHTML', 'evaluate', 'correctLabel', 'isAnswered'].forEach(function (f) { o[f] = W[f]; });
     W.renderLearn = function () { if (on() && isLesson(view.t) && !view.g) return renderHub(); return o.renderLearn(); };
     W.learnBack = function () { if (on() && view.g && isLesson(view.t)) return { name: 'learn', t: view.t }; return o.learnBack(); };

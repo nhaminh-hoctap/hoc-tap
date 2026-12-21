@@ -68,6 +68,10 @@
   D.t31 = { 2: [m31_add, m31_early, m31_half, m31_cal], 3: [m31_do, m31_hour, m31_add] };
   D.t32 = { 2: [m29_later, m29_dur, m30_left, m30_week, m31_add, m31_early], 3: [m29_sleep, m29_trip, m30_which, m31_do, m31_hour] };
 
+  /* 3 câu cùng cặp chữ: 1 câu đúng + 2 câu sai (hoặc ngược lại), nhiễu là lỗi chính tả thật */
+  function sent3(list, key, lb) { var its = sample(list, 3), wr = Math.random() < 0.4, f = function (it, w) { return it[0].replace(/…[^\s.,]*/, w); };
+    var ok = function (it) { return f(it, it[1]); }, bad = function (it) { return f(it, it[2]); }, opts = wr ? [bad(its[0]), ok(its[1]), ok(its[2])] : [ok(its[0]), bad(its[1]), bad(its[2])];
+    return Q_choice({ prompt: 'Câu nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + lb + ')</small>', correct: opts[0], wrong: opts.slice(1), layout: 'list', explain: 'Viết đúng:<br>' + its.map(function (it) { return f(it, '<b>' + it[1] + '</b>'); }).join('<br>'), key: key + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') }); }
   /* ---------- Tiếng Việt · Tuần 16: Cánh cửa nhớ bà – Thương ông (ch/tr, ac/at, từ chỉ hoạt động, câu nêu hoạt động) ---------- */
   var HD = [[['Ông', 'tưới', 'cây,', 'bà', 'nhặt', 'rau'], [1, 4]], [['Em', 'lau', 'bàn,', 'chị', 'quét', 'sân'], [1, 4]], [['Bố', 'sửa', 'xe,', 'mẹ', 'nấu', 'cơm'], [1, 4]],
     [['Bạn', 'Nam', 'đá', 'bóng', 'ở', 'sân', 'trường'], [2]], [['Ông', 'đeo', 'kính', 'rồi', 'đọc', 'báo'], [1, 4]], [['Cháu', 'bóp', 'chân,', 'đấm', 'lưng', 'cho', 'ông'], [1, 3]],
@@ -76,9 +80,9 @@
   var CAU = [['Ông em đang tưới cây.', ['Ông em rất hiền.', 'Ông em là bộ đội.', 'Mái tóc ông bạc trắng.']], ['Bà ngồi khâu áo bên cửa sổ.', ['Bà em năm nay bảy mươi tuổi.', 'Bà rất thương cháu.', 'Đôi mắt bà hiền từ.']], ['Cháu đấm lưng cho ông.', ['Cháu là học sinh lớp 2.', 'Ông là người em yêu nhất.', 'Cánh cửa nhà bà đã cũ.']], ['Em mở cửa đón bà vào nhà.', ['Cánh cửa nhà bà màu xanh.', 'Bà em là giáo viên.', 'Ngôi nhà của bà rất ấm áp.']]];
   function v16_cauHd() { var x = pick(CAU); return Q_choice({ prompt: 'Câu nào là <b>câu nêu hoạt động</b>?', correct: x[0], wrong: x[1], layout: 'list', explain: '“' + x[0] + '” kể việc người đó đang làm, nên là câu nêu hoạt động.', key: 'v16c' + x[0] }); }
   var CT = [['Bà …ải tóc cho em.', 'chải', 'trải'], ['Em …ông em bé giúp mẹ.', 'trông', 'chông'], ['Ông …ồng cây trong vườn.', 'trồng', 'chồng'], ['Cháu …ăm sóc ông khi ông ốm.', 'chăm', 'trăm'], ['Ông che …ở cho cháu.', 'chở', 'trở'], ['Hai ông cháu …ò chuyện vui vẻ.', 'trò', 'chò'], ['Mặt …ăng sáng tròn.', 'trăng', 'chăng']];
-  function v16_ct() { var x = pick(CT); return Q_choice({ prompt: 'Chọn từ đúng điền vào chỗ trống:<br>“' + x[0] + '”', correct: x[1], wrong: [x[2]], explain: 'Viết đúng: “' + x[0].replace(/…[^\s.,]*/, x[1]) + '”.', key: 'v16t' + x[0] }); }
+  function v16_ct() { return sent3(CT, 'v16t', 'ch/tr'); }
   var AC = [['Bà ru em bằng những câu …', 'hát', 'hác'], ['Ông thích nghe … cổ truyền.', 'nhạc', 'nhạt'], ['Gió thổi … rượi.', 'mát', 'mác'], ['Cháu rửa … giúp bà.', 'bát', 'bác'], ['Em yêu … nông dân.', 'bác', 'bát'], ['Ông đi chân đất trên bãi …', 'cát', 'các']];
-  function v16_ac() { var x = pick(AC); return Q_choice({ prompt: 'Chọn từ viết đúng chính tả:<br>“' + x[0] + '”', correct: x[1], wrong: [x[2]], explain: 'Viết đúng: “' + x[0].replace('…', x[1]) + '”.', key: 'v16a' + x[0] }); }
+  function v16_ac() { return sent3(AC, 'v16a', 'ac/at'); }
   var SAI = [[['Bà', 'em', 'chăm', 'chỉ', 'chồng', 'rau', 'trong', 'vườn'], 4, 'trồng'], [['Em', 'chông', 'em', 'bé', 'giúp', 'mẹ'], 1, 'trông'], [['Cháu', 'rửa', 'bác', 'cho', 'bà'], 2, 'bát'],
     [['Ông', 'thích', 'nghe', 'nhạt', 'cổ'], 3, 'nhạc'], [['Gió', 'thổi', 'mác', 'rượi'], 2, 'mát'], [['Bà', 'ru', 'em', 'bằng', 'câu', 'hác', 'ru'], 5, 'hát'], [['Mẹ', 'tưới', 'cây', 'chong', 'vườn'], 3, 'trong'], [['Ông', 'trải', 'tóc', 'cho', 'cháu'], 1, 'chải']];
   function v16_sai() { var x = pick(SAI); return tap({ prompt: 'Chạm vào <b>từ viết sai chính tả</b> trong câu:', tokens: x[0], correct: [x[1]], explain: 'Từ viết sai là “' + x[0][x[1]] + '”, viết đúng là “<b>' + x[2] + '</b>”.', key: 'v16s' + x[0].join(' ') }); }
