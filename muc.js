@@ -17,7 +17,75 @@
   function isDe(id) { return /^(t|w)d(c\d+|z.+)$/.test(String(id || '')); }
   function srcOf(t) { return t && t.subj === 'toan' ? 'toan' : 'tv'; }
   function tvName() { return 'Tiếng Việt'; }
-  function data(id) { return (window.MUC_DATA || {})[id] || {}; }
+  var AUTO = {};
+  function data(id) { var d = (window.MUC_DATA || {})[id] || {}; if (!/^w\d+$/.test(id)) return d; var a = AUTO[id] || (AUTO[id] = autoTV(id)); if (!a) return d;
+    return { 2: (d[2] || []).concat(a[2]), 3: (d[3] || []).concat(a[3]) }; }
+  /* ---- Tiếng Việt: Mức 2, Mức 3 tự sinh từ chính tả của tuần (chạm từ sai, xếp nhóm, xếp câu); ít câu chọn ---- */
+  function noTone(w) { return String(w).normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC').toLowerCase(); }
+  function spOf(p) { return (typeof SP !== 'undefined' && SP[p]) || null; }
+  function lsOf(p) { return (typeof LETTER_SETS !== 'undefined' && LETTER_SETS[p]) || null; }
+  function clsOf(p, w) {
+    if (p === 'hoi/nga') { var n = String(w).normalize('NFD'); return n.indexOf('\u0309') >= 0 ? 0 : n.indexOf('\u0303') >= 0 ? 1 : -1; }
+    var parts = p.split('/'), x = noTone(w), best = -1, bl = 0, tie = false;
+    parts.forEach(function (pt, i) { var hit = x.indexOf(pt) === 0 || (/^[aăâeêioôơuưy]/.test(pt) && x.indexOf(pt) > 0); if (!hit) return; if (pt.length > bl) { best = i; bl = pt.length; tie = false; } else if (pt.length === bl) tie = true; });
+    return tie ? -1 : best;
+  }
+  function binName(p, i) { var pt = p.split('/')[i]; if (p === 'hoi/nga') return i ? 'Dấu ngã' : 'Dấu hỏi'; return /^[aăâeêioôơuưy]/.test(pt) ? 'Có vần ' + pt : 'Bắt đầu bằng ' + pt; }
+  function splitS(sn) { var m = sn.match(/^(.*?)([.?!…]*)$/); return { toks: m[1].trim().split(/\s+/), end: m[2] || '.' }; }
+  function fillOk(it) { return it[0].replace('___', it[1]); }
+  function fillBad(it, b) { return it[0].replace('___', b); }
+  function tapWrong(pairs, two) {
+    var sp = pairs.filter(spOf); if (!sp.length) return null; var p = pick(sp), L = spOf(p), n = two ? 2 : 1;
+    var its = sample(L.filter(function (it) { return it[1].indexOf(' ') < 0; }), n); if (its.length < n) return null;
+    var toks = [], cor = [], end = '.', fix = [];
+    for (var k = 0; k < n; k++) { var it = its[k], b = pick(it.slice(2)), z = splitS(fillBad(it, b)), j = z.toks.findIndex(function (t) { return t.replace(/[,;:]$/, '') === b; });
+      if (j < 0) return null; if (k < n - 1) z.toks[z.toks.length - 1] += z.end; cor.push(toks.length + j); toks = toks.concat(z.toks); end = z.end; fix.push(it[0].replace('___', '<b>' + it[1] + '</b>')); }
+    return { type: 'tap', prompt: 'Chạm vào ' + (two ? '<b>2 từ</b>' : '<b>từ</b>') + ' viết sai chính tả <small>(' + (typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p) + ')</small>:', tokens: toks, correct: cor, end: end, explain: 'Viết đúng:<br>' + fix.join('<br>'), key: 'atw' + its.map(function (x) { return x[0]; }).join('|') };
+  }
+  function tapWrongLS(pairs) {
+    var ls = pairs.filter(lsOf); if (!ls.length) return null; var p = pick(ls), L = lsOf(p), its = sample(L[0], 4), pr = L[1];
+    var toks = its.map(function (it, i) { return it[0].replace('_', i ? it[1] : (it[1] === pr[0] ? pr[1] : pr[0])); }), sh = shuffle([0, 1, 2, 3]);
+    return { type: 'tap', prompt: 'Chạm vào <b>từ</b> viết sai chính tả <small>(' + pr[0] + '/' + pr[1] + ')</small>:', tokens: sh.map(function (i) { return toks[i]; }), correct: [sh.indexOf(0)], end: '\u200b', explain: 'Viết đúng: <b>' + its[0][0].replace('_', its[0][1]) + '</b>. Ghi nhớ: viết ' + L[2] + ' trước i, e, ê; viết ' + L[3] + ' trước các chữ cái khác.', key: 'atl' + its.map(function (x) { return x[0]; }).join('|') };
+  }
+  function sortSpell(pairs) {   /* xếp nhóm theo chữ cần điền (chỗ trống), không lộ chữ */
+    var cand = shuffle(pairs);
+    for (var c = 0; c < cand.length; c++) { var p = cand[c], items = null, L = lsOf(p), bins;
+      if (L) { bins = ['Điền ' + L[1][0], 'Điền ' + L[1][1]]; items = L[0].map(function (it) { return [it[0].replace('_', '…'), L[1].indexOf(it[1])]; }); }
+      else if (spOf(p) && p !== 'hoi/nga') { var parts = p.split('/'); if (parts.some(function (pt) { return /^[aăâeêioôơuưy]/.test(pt); })) continue;
+        bins = parts.map(function (pt) { return 'Điền ' + pt; });
+        items = spOf(p).map(function (it) { var k = clsOf(p, it[1]); if (k < 0) return null; var rest = it[1].slice(parts[k].length); return [it[0].replace('___', '…' + rest), k]; }).filter(Boolean);
+        items = items.filter(function (x, i2) { return items.findIndex(function (y) { return y[0] === x[0]; }) === i2; }); }
+      if (!items) continue;
+      var bk = bins.map(function (b, i2) { return shuffle(items.filter(function (x) { return x[1] === i2; })); });
+      if (bk.filter(function (x) { return x.length >= 1; }).length < 2) continue;
+      var per = L ? 3 : 2, pickd = []; bk.forEach(function (x) { pickd = pickd.concat(x.slice(0, per)); }); if (pickd.length < 4) continue;
+      var full = L ? function (x) { return x[0].replace('…', L[1][x[1]]); } : function (x) { return x[0].replace('…', p.split('/')[x[1]]); };
+      return Q_sort({ prompt: 'Chỗ trống cần điền chữ gì? Xếp vào đúng nhóm:', bins: bins, items: pickd, explain: 'Viết đúng:<br>' + pickd.map(full).join('<br>'), key: 'ass' + pickd.map(function (x) { return x[0]; }).join() });
+    }
+    return null;
+  }
+  function sortRW(pairs) {
+    var sp = pairs.filter(spOf); if (!sp.length) return null; var p = pick(sp), its = sample(spOf(p), 4); if (its.length < 4) return null;
+    var items = its.map(function (it, i) { return [i < 2 ? fillOk(it) : fillBad(it, pick(it.slice(2))), i < 2 ? 0 : 1]; });
+    return Q_sort({ prompt: 'Câu nào viết đúng, câu nào viết sai chính tả? Xếp vào đúng nhóm:', bins: ['Viết đúng', 'Viết sai'], items: items, explain: 'Viết đúng:<br>' + its.map(function (it) { return it[0].replace('___', '<b>' + it[1] + '</b>'); }).join('<br>'), key: 'arw' + its.map(function (x) { return x[0]; }).join('|') });
+  }
+  function orderSent(pairs) {
+    var sp = pairs.filter(spOf); if (!sp.length) return null; var pool = []; sp.forEach(function (p) { pool = pool.concat(spOf(p)); });
+    pool = pool.filter(function (it) { var n = splitS(fillOk(it)).toks.length; return n >= 4 && n <= 8; }); if (!pool.length) return null;
+    var it = pick(pool), z = splitS(fillOk(it)), toks = z.toks.map(function (t) { return t.replace(/,$/, ''); });
+    if (uniq(toks).length < toks.length) return null;
+    return Q_order({ prompt: 'Xếp các từ thành câu đúng:', tokens: toks, accepts: [toks], finish: function (a) { return a.join(' ') + z.end; }, explain: 'Câu đúng: <b>' + fillOk(it) + '</b>', key: 'aos' + it[0] });
+  }
+  function autoTV(id) {
+    if (typeof UNITS === 'undefined' || typeof Q_sort !== 'function' || typeof Q_order !== 'function') return null;
+    var w = null; UNITS.forEach(function (u) { (u.weeks || []).forEach(function (x) { if (x.id === id) w = x; }); });
+    if (!w || !w.spell || !w.spell.length) return null; var P = w.spell.filter(function (p) { return spOf(p) || lsOf(p); }); if (!P.length) return null;
+    var nc = []; (w.gens || []).forEach(function (g) { try { var q = g(); if (q && q.type !== 'choice' && q.type !== 'multi') nc.push(g); } catch (e) { } });
+    var safe = function (f) { return function () { for (var k = 0; k < 6; k++) { var q = f(); if (q) return q; } return g_spell(P); }; };
+    var tw = safe(function () { return Math.random() < 0.5 ? tapWrong(P) || tapWrongLS(P) : tapWrongLS(P) || tapWrong(P); });
+    return { 2: [tw, safe(function () { return sortSpell(P) || sortRW(P); }), safe(function () { return orderSent(P); }), tw].concat(nc.slice(0, 3)),
+      3: [safe(function () { return tapWrong(P, true) || tapWrongLS(P); }), safe(function () { return sortRW(P) || sortSpell(P); }), safe(function () { return orderSent(P); })].concat(nc.slice(0, 3)) };
+  }
   function levels(id) { var d = data(id), L = [1]; if (d[2] && d[2].length) L.push(2); if (d[3] && d[3].length) L.push(3); L.push('k'); return L; }
   function gensOf(id, lv) { if (lv === 1) return (REG[id] && REG[id].gens) || []; return data(id)[lv] || []; }
   function key(id, lv) { return 'ml|' + id + '|' + lv; }
@@ -50,7 +118,7 @@
   function build(id, lv) {
     if (lv !== 'k') return withGens(id, gensOf(id, lv), 10);
     var L = levels(id), h2 = L.indexOf(2) >= 0, h3 = L.indexOf(3) >= 0, g1 = gensOf(id, 1);
-    if (h2 && h3) return mix(id, [[g1, 3], [gensOf(id, 2), 4], [gensOf(id, 3), 3]]);
+    if (h2 && h3) return mix(id, id.charAt(0) === 'w' ? [[g1, 2], [gensOf(id, 2), 4], [gensOf(id, 3), 4]] : [[g1, 3], [gensOf(id, 2), 4], [gensOf(id, 3), 3]]);
     if (h2) return mix(id, [[g1, 5], [gensOf(id, 2), 5]]);
     if (h3) return mix(id, [[g1, 6], [gensOf(id, 3), 4]]);
     return withGens(id, g1, 10);

@@ -75,4 +75,45 @@
   var BP = [['Chú dế mèn đang kéo đàn.', 'đang kéo đàn', ['Chú dế mèn', 'dế mèn đang', 'kéo']], ['Người gác đèn lau sạch ngọn đèn.', 'lau sạch ngọn đèn', ['Người gác đèn', 'ngọn đèn', 'gác đèn lau']], ['Đàn chim bay về tổ.', 'bay về tổ', ['Đàn chim', 'về tổ', 'chim bay']]];
   function v16_bp() { var x = pick(BP); return Q_choice({ prompt: 'Trong câu “' + x[0] + '”, bộ phận nào trả lời câu hỏi <b>Làm gì?</b>', correct: x[1], wrong: x[2], explain: 'Hỏi: Làm gì? → “' + x[1] + '”.', key: 'v316b' + x[0] }); }
   D.w16 = { 2: [v16_hd, v16_sx, v16_ao, v16_qa], 3: [v16_ord, v16_sai, v16_bp, v16_sai] };
+
+  /* ---------- Toán · Bài 36 (nhân số có ba chữ số với số có một chữ số), 40–44 (luyện tập chung, ôn tập cuối học kì 1) ---------- */
+  function m36_word() { var t = pick(THING), b = rnd(2, 4), a = rnd(102, Math.floor(999 / b));
+    return Q_number({ prompt: 'Mỗi ' + t[1] + ' có ' + a + ' ' + t[0] + '. Hỏi ' + b + ' ' + t[1] + ' như thế có tất cả bao nhiêu ' + t[0] + '?', answer: a * b, unit: t[2], explain: a + ' × ' + b + ' = ' + (a * b) + ' (' + t[2] + ').', key: 'm36w' + a + b + t[0] }); }
+  function m36_x() { var b = rnd(2, 6), q = rnd(102, Math.floor(999 / b));
+    return Q_number({ prompt: 'Tìm số thích hợp: <b>? : ' + b + ' = ' + q + '</b>', answer: q * b, explain: 'Số bị chia = thương × số chia: ' + q + ' × ' + b + ' = ' + (q * b) + '.', key: 'm36x' + b + q }); }
+  function m36_col() { var b = rnd(2, 4), a = rnd(105, Math.floor(999 / b)), u = (a % 10) * b, t = Math.floor(a / 10) % 10, h = Math.floor(a / 100), c1 = Math.floor(u / 10), tt = t * b + c1, c2 = Math.floor(tt / 10), hh = h * b + c2;
+    return steps({ prompt: 'Đặt tính rồi tính <b>' + a + ' × ' + b + '</b>. Con điền từng bước (nhân từ phải sang trái):', lines: [(a % 10) + ' × ' + b + ' = ' + u + ', viết {' + (u % 10) + '}' + (c1 ? ', nhớ ' + c1 : ''), t + ' × ' + b + (c1 ? ' = ' + (t * b) + ', thêm ' + c1 + ' bằng ' + tt : ' = ' + tt) + ', viết {' + (tt % 10) + '}' + (c2 ? ', nhớ ' + c2 : ''), h + ' × ' + b + (c2 ? ' = ' + (h * b) + ', thêm ' + c2 + ' bằng ' + hh : ' = ' + hh) + ', viết {' + hh + '}', 'Vậy ' + a + ' × ' + b + ' = {' + (a * b) + '}'], explain: a + ' × ' + b + ' = ' + (a * b) + '.', key: 'm36c' + a + b }); }
+  function m36_sell() { var b = rnd(3, 4), a = rnd(110, Math.floor(900 / b)), p = a * b, c = rnd(50, p - 50);
+    return steps({ prompt: 'Cửa hàng có ' + b + ' bao gạo, mỗi bao ' + a + ' kg. Cửa hàng đã bán ' + c + ' kg. Hỏi cửa hàng còn lại bao nhiêu ki-lô-gam gạo?', lines: ['Cửa hàng có: ' + a + ' × ' + b + ' = {' + p + '} kg.', 'Còn lại: ' + p + ' − ' + c + ' = {' + (p - c) + '} kg.'], explain: a + ' × ' + b + ' = ' + p + '; ' + p + ' − ' + c + ' = ' + (p - c) + ' (kg).', key: 'm36s' + a + b + c }); }
+  function m36_side() { var n = pick([3, 4]), a = rnd(105, Math.floor(999 / n));
+    return Q_number({ prompt: 'Một mảnh vườn hình ' + (n === 3 ? 'tam giác có ba cạnh' : 'vuông có bốn cạnh') + ' bằng nhau, mỗi cạnh dài ' + a + ' m. Tổng độ dài các cạnh là bao nhiêu mét?', answer: a * n, unit: 'm', explain: a + ' × ' + n + ' = ' + (a * n) + ' (m).', key: 'm36d' + n + a }); }
+  function m36_more() { var b = rnd(2, 4), a = rnd(105, Math.floor(950 / b)), c = rnd(10, 49), v = a * b + c;
+    return Q_number({ prompt: 'Tính giá trị biểu thức: <b>' + a + ' × ' + b + ' + ' + c + '</b>', answer: v, explain: 'Nhân trước, cộng sau: ' + a + ' × ' + b + ' = ' + (a * b) + '; ' + (a * b) + ' + ' + c + ' = ' + v + '.', key: 'm36m' + a + b + c }); }
+  function m41_tbl() { var a = rnd(2, 9), b = rnd(2, 9), k = rnd(0, 2);
+    if (k === 2) return Q_number({ prompt: 'Tìm số thích hợp: <b>' + (a * b) + ' : ? = ' + a + '</b>', answer: b, explain: 'Số chia = số bị chia : thương: ' + (a * b) + ' : ' + a + ' = ' + b + '.', key: 'm41t' + a + b + k });
+    return Q_number({ prompt: 'Tìm số thích hợp: <b>' + (k ? a + ' × ?' : '? × ' + a) + ' = ' + (a * b) + '</b>', answer: b, explain: 'Thừa số chưa biết = tích : thừa số đã biết: ' + (a * b) + ' : ' + a + ' = ' + b + '.', key: 'm41t' + a + b + k }); }
+  function m41_back() { var m = rnd(3, 9), x = rnd(4, 12), c = rnd(5, 30), e = x * m + c;
+    return steps({ prompt: 'Nghĩ một số, nhân số đó với ' + m + ' rồi cộng ' + c + ' thì được <b>' + e + '</b>. Tìm số đã nghĩ. Con tính ngược lại:', lines: ['Trước khi cộng ' + c + ': ' + e + ' − ' + c + ' = {' + (x * m) + '}', 'Trước khi nhân ' + m + ': ' + (x * m) + ' : ' + m + ' = {' + x + '}'], explain: 'Tính ngược: ' + e + ' − ' + c + ' = ' + (x * m) + '; ' + (x * m) + ' : ' + m + ' = ' + x + '.', key: 'm41b' + m + x + c }); }
+  function m42_val() { var c = rnd(2, 9), q = rnd(12, 60), b = rnd(10, 90), a = q * c + b;
+    return Q_number({ prompt: 'Tính giá trị biểu thức: <b>(' + a + ' − ' + b + ') : ' + c + '</b>', answer: q, explain: 'Trong ngoặc trước: ' + a + ' − ' + b + ' = ' + (a - b) + '; rồi ' + (a - b) + ' : ' + c + ' = ' + q + '.', key: 'm42v' + a + b + c }); }
+  function m42_left() { var a = rnd(2, 9), b = rnd(10, 60), c = rnd(10, 99), v = c + a * b;
+    return Q_number({ prompt: 'Tính giá trị biểu thức: <b>' + c + ' + ' + a + ' × ' + b + '</b>', answer: v, explain: 'Nhân trước, cộng sau: ' + a + ' × ' + b + ' = ' + (a * b) + '; ' + c + ' + ' + (a * b) + ' = ' + v + '.', key: 'm42l' + a + b + c }); }
+  function m43_mm() { var a = rnd(2, 15), b = rnd(1, 9);
+    return Q_number({ prompt: '<b>' + a + ' cm ' + b + ' mm = ? mm</b>', answer: a * 10 + b, unit: 'mm', explain: '1 cm = 10 mm, nên ' + a + ' cm = ' + (a * 10) + ' mm; ' + (a * 10) + ' + ' + b + ' = ' + (a * 10 + b) + ' mm.', key: 'm43m' + a + b }); }
+  function m43_g() { var g = pick([120, 150, 200, 250, 300]), n = rnd(2, 3), it = pick(['gói kẹo', 'hộp bánh', 'gói mì']);
+    return Q_number({ prompt: 'Mỗi ' + it + ' cân nặng ' + g + ' g. Hỏi ' + n + ' ' + it + ' như thế cân nặng bao nhiêu gam?', answer: g * n, unit: 'g', explain: g + ' × ' + n + ' = ' + (g * n) + ' (g).', key: 'm43g' + g + n + it }); }
+  function m43_temp() { var a = rnd(15, 25), k = rnd(3, 9), up = Math.random() < 0.6;
+    return Q_number({ prompt: 'Buổi sáng nhiệt độ là ' + a + ' °C. Đến trưa nhiệt độ ' + (up ? 'tăng thêm' : 'giảm đi') + ' ' + k + ' °C. Buổi trưa nhiệt độ là bao nhiêu độ C?', answer: up ? a + k : a - k, unit: '°C', explain: (up ? a + ' + ' + k : a + ' − ' + k) + ' = ' + (up ? a + k : a - k) + ' (°C).', key: 'm43t' + a + k + up }); }
+  function m43_ml() { var v = pick([500, 750, 1000]), c = pick([100, 150, 200]), n = rnd(2, 3); if (c * n >= v) return m43_ml();
+    return steps({ prompt: 'Chai nước có ' + v + ' ml. Rót ra ' + n + ' cốc, mỗi cốc ' + c + ' ml. Chai còn bao nhiêu mi-li-lít nước?', lines: ['Đã rót ra: ' + c + ' × ' + n + ' = {' + (c * n) + '} ml.', 'Chai còn: ' + v + ' − ' + (c * n) + ' = {' + (v - c * n) + '} ml.'], explain: c + ' × ' + n + ' = ' + (c * n) + '; ' + v + ' − ' + (c * n) + ' = ' + (v - c * n) + ' (ml).', key: 'm43l' + v + c + n }); }
+  function m43_bal() { var w = pick([100, 200, 300]), W = pick([500, 700, 1000]), it = pick(['quả đu đủ', 'túi nho', 'quả bưởi']); if (W <= w) return m43_bal();
+    return Q_number({ prompt: 'Cân thăng bằng: đĩa bên trái có ' + it + ' và quả cân ' + w + ' g; đĩa bên phải có quả cân ' + (W === 1000 ? '1 kg' : W + ' g') + '. ' + it.charAt(0).toUpperCase() + it.slice(1) + ' nặng bao nhiêu gam?', answer: W - w, unit: 'g', explain: (W === 1000 ? '1 kg = 1000 g. ' : '') + W + ' − ' + w + ' = ' + (W - w) + ' (g).', key: 'm43b' + w + W }); }
+  function m43_kg() { var g = pick([150, 250, 350, 450, 600, 750]);
+    return Q_number({ prompt: '<b>1 kg − ' + g + ' g = ? g</b>', answer: 1000 - g, unit: 'g', explain: '1 kg = 1000 g; 1000 − ' + g + ' = ' + (1000 - g) + ' g.', key: 'm43k' + g }); }
+  D.t36 = { 2: [m36_word, m36_x, m36_side, m36_more], 3: [m36_col, m36_sell, m36_more] };
+  D.t40 = { 2: [m37_share, m38_mix, m39_word, m37_rem, m36_word], 3: [m37_two, m38_word, m39_age, m38_st, m36_sell] };
+  D.t41 = { 2: [m36_word, m37_group, m41_tbl, m36_x], 3: [m36_col, m37_box, m41_back, m37_two] };
+  D.t42 = { 2: [m38_mix, m38_par, m38_div, m42_val, m42_left], 3: [m38_st, m38_word, m38_cmp, m42_val] };
+  D.t43 = { 2: [m43_mm, m43_g, m43_temp, m43_kg], 3: [m43_ml, m43_bal, m43_kg, m36_side] };
+  D.t44 = { 2: [m36_word, m37_rem, m38_par, m43_g, m41_tbl], 3: [m37_two, m38_word, m39_girls, m43_ml, m41_back] };
 })();
