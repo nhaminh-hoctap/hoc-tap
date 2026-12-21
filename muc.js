@@ -98,7 +98,11 @@
     var M = ML(); return rounds().some(function (r) { return r[2] === id && r[6] === lv && r[4] >= 10 && r[3] >= M.pass * r[4] - 1e-9; });
   }
   function thuoc(id) { return passed(id, 'k'); }
-  function unlocked(id, lv) { var L = levels(id), i = L.indexOf(lv); return i === 0 || (i > 0 && passed(id, L[i - 1])); }
+  /* 📖 21/12/2026: lần đầu phải xem hết bài giảng và trả lời đúng 2 câu hỏi nhanh mới mở Mức 1 (bài đã qua Mức 1 thì thôi) */
+  function hasLect(id) { try { return typeof lectureFor === 'function' && !!lectureFor(id); } catch (e) { return false; } }
+  function gKey(id) { return 'gx|' + id; }
+  function seenG(id) { return !hasLect(id) || passed(id, 1) || has(gKey(id)); }
+  function unlocked(id, lv) { var L = levels(id), i = L.indexOf(lv); return (i === 0 && seenG(id)) || (i > 0 && passed(id, L[i - 1])); }
   function nextLv(id) { var L = levels(id); for (var i = 0; i < L.length; i++) if (!passed(id, L[i])) return L[i]; return 'k'; }
   function xuOf(lv) { var M = ML(); return lv === 'k' ? M.kt : M.lv[lv - 1]; }
   function lessonMax(id) { var M = ML(); return levels(id).reduce(function (a, lv) { return a + (lv === 'k' ? M.kt : M.lv[lv - 1] + M.full); }, 0); }
@@ -211,7 +215,7 @@
   function css() { if (document.getElementById('muc-css')) return; var s = document.createElement('style'); s.id = 'muc-css'; s.textContent = CSS; document.head.appendChild(s); }
   function xuTxt(id, lv) {
     var M = ML(); if (passed(id, lv)) return lv === 1 && legacy1(id) && !has(key(id, 1)) ? '✓ Đã qua từ trước' : '✓ Đã qua';
-    if (!unlocked(id, lv)) return '🔒 Qua mức trên để mở';
+    if (!unlocked(id, lv)) return lv === 1 ? '🔒 Xem bài giảng trước' : '🔒 Qua mức trên để mở';
     return lv === 'k' ? '+' + M.kt + ' 🪙 · ✓ thuộc' : '+' + M.lv[lv - 1] + ' 🪙 <small style="display:block;font-size:13px;opacity:.75">10/10 thêm +' + M.full + '</small>';
   }
   function renderHub() {
@@ -243,6 +247,64 @@
       host.insertAdjacentHTML('beforeend', c);
     });
   }
+
+
+  /* 📌 Bài hôm nay (anh chốt 21/12/2026): bài tuần này trên lớp chưa thuộc → bài cũ chưa thuộc (gần nhất trước) → đề chặng còn lượt → bài tuần sau → ôn bài thuộc lâu nhất.
+     Tính theo tình trạng lúc đầu ngày (bài thuộc hôm nay vẫn coi là chưa thuộc) nên cả ngày không đổi và mọi máy giống nhau. */
+  function dayStart() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  function thBefore(subj) {
+    var t0 = dayStart(), m = {}, any = {};
+    ext().forEach(function (e) { var x = /^ml\|((t|w)\d+)\|k$/.exec(e.key || ''); if (!x || e.void) return; any[x[1]] = 1; if (e.t < t0) m[x[1]] = 1; });
+    lessonsOf(subj).forEach(function (id) { if (!any[id] && REG[id] && thuoc(id)) m[id] = 1; });
+    return m;
+  }
+  var SUG = {};
+  function sugCalc(s) {
+    var th = thBefore(s), all = PERIODS.flatMap(function (p, i) { return perItems(s, i); }).filter(function (id) { return REG[id] && isLesson(id); }), W = weekIds(s).filter(isLesson);
+    var last = W.length ? Math.max.apply(null, W.map(function (id) { return all.indexOf(id); })) : all.length - 1, up = all.slice(0, last + 1), no = function (id) { return !th[id]; }, r;
+    if ((r = W.find(no))) return [r, 'Bài tuần này trên lớp'];
+    if ((r = up.slice().reverse().find(no))) return [r, 'Bài cũ chưa thuộc'];
+    var nb = Object.keys(th).filter(function (id) { return REG[id] && REG[id].subj === s; }).length, k = Math.floor(nb / 3), src = s === 'toan' ? 'toan' : 'tv', t0 = dayStart(), m = monday(new Date()).getTime(), used = 0;
+    ext().forEach(function (e) { var kk = String(e.key || ''); if (kk.indexOf('ml|de|' + src + '|') === 0 && !/\|p$/.test(kk) && !e.void && e.t >= m && e.t < t0) used++; });
+    var dk = (s === 'toan' ? 't' : 'w') + 'dc' + k; if (k > 0 && used < ML().deWeek && REG[dk]) return [dk, 'Đề chặng 20 câu'];
+    if ((r = all.slice(last + 1).find(no))) return [r, 'Bài tuần sau, học trước'];
+    var T = thuocList(s); if (T.length) return [T[0], 'Ôn bài đã thuộc từ lâu'];
+    return [W[0] || all[0], 'Bài tuần này trên lớp'];
+  }
+  function sugGet(s) { var k = s + '|' + BANK.ymd(); if (!SUG[k]) SUG[k] = sugCalc(s); return SUG[k]; }
+  function sugDone(s) {   /* xong bài hôm nay: lượt từ 10 câu, đúng từ 80%, ở bài chưa thuộc (lúc đầu ngày) hoặc đề */
+    var td = BANK.ymd(), th = thBefore(s), rs = []; try { rs = viewDoc().rounds || []; } catch (e) { }
+    return rs.some(function (r) { var t = REG[r[2]]; return r.length > 6 && t && t.subj === s && BANK.ymd(new Date(r[0])) === td && r[4] >= 10 && r[3] >= r[4] * ML().pass && (r[6] === 'd' || !th[r[2]]); });
+  }
+  var gT = null;
+  function lectGate() {   /* trang bài giảng: chưa xem thì phải kéo xuống hết + đủ thời gian mới làm 2 câu hỏi nhanh */
+    var id = view.t; if (seenG(id)) return; css();
+    var top = $app.querySelector('.g-top [data-act="start"]'); if (top) top.remove();
+    var act = $app.querySelector('.actions [data-act="start"]'), wrap = $app.querySelector('.g-wrap'); if (!act || !wrap) return;
+    var need = view.gfail ? 15 : Math.max(20, Math.min(60, Math.round(wrap.textContent.length / 20))), t0 = Date.now(), bottom = false;
+    if (view.gfail) wrap.insertAdjacentHTML('beforebegin', '<p class="mh-soon" style="margin:0 0 12px">Con trả lời đúng ' + esc(view.gfail) + ' câu. Con đọc lại bài giảng thật kĩ rồi thử lại nhé!</p>');
+    act.parentNode.insertAdjacentHTML('afterend', '<p class="mh-note" style="text-align:center">Con đọc hết bài giảng (kéo xuống tận cuối), rồi trả lời đúng 2 câu hỏi nhanh để mở Mức 1.</p>');
+    act.outerHTML = '<button class="btn primary" data-act="mucgate" data-t="' + id + '" disabled>⬇️ Kéo xuống đọc hết bài giảng</button>';
+    function upd() {
+      var b = $app.querySelector('[data-act="mucgate"]'); if (!b || !document.body.contains(b)) { clearInterval(gT); return; }
+      var r = b.getBoundingClientRect(); if (r.top < (window.innerHeight || 800) && r.bottom > 0) bottom = true;
+      var left = need - Math.floor((Date.now() - t0) / 1000), ok = bottom && left <= 0;
+      if (b.disabled !== !ok) b.disabled = !ok;
+      var tx = ok ? '✅ Con đọc xong, trả lời 2 câu hỏi' : bottom ? '⏳ Con đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài giảng';
+      if (b.textContent !== tx) b.textContent = tx;
+    }
+    clearInterval(gT); gT = setInterval(upd, 500); upd();
+  }
+  function startGate(id) {
+    var qs = withGens(id, gensOf(id, 1), 2); if (!qs.length) return;
+    round = { id: id, topic: Object.assign({}, REG[id], { title: REG[id].title + ' · 2 câu hỏi nhanh' }), qs: qs, i: 0, results: [], state: freshState(qs[0]), gate: true };
+    go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
+  }
+  function gateDone() {
+    var id = round.id, n = round.qs.length, c = round.results.filter(function (r) { return r && r.ok; }).length;
+    if (c >= n) { try { BANK.add(KID2, { v: 0, r: 'Đã xem bài giảng: ' + lbl(REG[id] || {}), src: 'gx', k: 'gx', key: gKey(id) }); } catch (e) { } round = null; go({ name: 'learn', t: id }); return; }
+    round = null; go({ name: 'learn', t: id, g: 1, gfail: c + '/' + n });
+  }
   function startLv(id, lv) {
     var qs = build(id, lv); if (!qs.length) return;
     round = { id: id, topic: Object.assign({}, REG[id], { title: REG[id].title + ' · ' + LV_NAME[lv] }), qs: qs, i: 0, results: [], state: freshState(qs[0]), lv: lv, mpre: passed(id, lv) };
@@ -267,7 +329,8 @@
     var nx = !r.de && isLesson(id) ? nextLv(id) : null, act = '';
     if (r.de) act = '<button class="btn primary" data-act="mucde" data-t="' + id + '">Làm đề mới</button><button class="btn" data-act="' + (t.subj === 'toan' ? 'toan' : 'tv') + '">Về môn học</button>';
     else if (ok && nx && !passed(id, nx) && unlocked(id, nx)) act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + nx + '">Lên ' + LV_NAME[nx] + ' ▶</button><button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>';
-    else act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + r.lv + '">Làm lại mức này</button><button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>';
+    else act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + r.lv + '">Làm lại mức này</button><button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>'
+    if (!r.de && !ok && hasLect(id)) act += '<button class="btn" data-act="mucgiang" data-t="' + id + '">📖 Xem lại bài giảng</button>';
     var sub = r.de ? r.de.title : lbl(REG[id]) + ' · ' + LV_NAME[r.lv];
     $app.innerHTML = '<section class="result"><p class="qtopic">' + subjName(t.subj) + ' · ' + esc(sub) + '</p><h1>' + esc(head) + '</h1>' +
       '<div class="res-top"><div style="width:140px;height:140px">' + mascot(ok ? 'happy' : 'think') + '</div><div class="score" aria-label="Đúng ' + c + ' trên ' + n + ' câu">' + c + '<small>/ ' + n + ' câu</small></div></div>' +
@@ -295,6 +358,7 @@
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
     if (a === 'mucgo') { var lv = b.dataset.l; startLv(b.dataset.t, lv === 'k' ? 'k' : +lv); return; }
     if (a === 'mucde') { startDe(b.dataset.t); return; }
+    if (a === 'mucgate') { startGate(b.dataset.t); return; }
     if (a === 'mucgiang') { go({ name: 'learn', t: b.dataset.t, g: 1 }); return; }
     var st = round && round.state; if (!st || st.answered || view.name !== 'quiz') return; var q = curQ();
     if (a === 'sbox' && q.type === 'steps') { st.sc = +b.dataset.i; render(); return; }
@@ -325,13 +389,17 @@
     APP = app; if (!window.BANK || !BANK.ML) return; regDe(); document.addEventListener('click', onClick);
     var W = window, o = {};
     if (typeof W.g_spell === 'function') { var gs0 = W.g_spell; W.g_spell = function (pairs) { return on() ? spell3(pairs, gs0) : gs0(pairs); }; }
-    ['renderLearn', 'learnBack', 'startTopic', 'backTarget', 'renderResult', 'todayCards', 'renderChapter', 'renderTV', 'renderToan', 'starBoxHTML', 'answersHTML', 'evaluate', 'correctLabel', 'isAnswered'].forEach(function (f) { o[f] = W[f]; });
-    W.renderLearn = function () { if (on() && isLesson(view.t) && !view.g) return renderHub(); return o.renderLearn(); };
+    ['suggestId', 'sugWhy', 'tcDone', 'finishRound', 'renderLearn', 'learnBack', 'startTopic', 'backTarget', 'renderResult', 'todayCards', 'renderChapter', 'renderTV', 'renderToan', 'starBoxHTML', 'answersHTML', 'evaluate', 'correctLabel', 'isAnswered'].forEach(function (f) { o[f] = W[f]; });
+    W.suggestId = function (s) { if (!on()) return o.suggestId(s); try { return sugGet(s)[0]; } catch (e) { console.warn(e); return o.suggestId(s); } };
+    W.sugWhy = function (s, id) { if (!on()) return o.sugWhy(s, id); var g = sugGet(s); return g[0] === id ? g[1] : o.sugWhy(s, id); };
+    W.tcDone = function (s) { if (!on()) return o.tcDone(s); try { return sugDone(s); } catch (e) { return o.tcDone(s); } };
+    W.finishRound = function () { if (round && round.gate) return gateDone(); return o.finishRound.apply(this, arguments); };
+    W.renderLearn = function () { if (on() && isLesson(view.t) && !view.g) return renderHub(); if (on() && isLesson(view.t) && view.g) { var r0 = o.renderLearn(); lectGate(); return r0; } return o.renderLearn(); };
     W.learnBack = function () { if (on() && view.g && isLesson(view.t)) return { name: 'learn', t: view.t }; return o.learnBack(); };
-    W.startTopic = function (id) { if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); return o.startTopic(id); };
+    W.startTopic = function (id) { if (on() && isLesson(id) && !seenG(id)) return go({ name: 'learn', t: id, g: 1 }); if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); return o.startTopic(id); };
     W.backTarget = function () { if (on() && round && !round.test && round.lv) { if (round.de) return { name: round.topic.subj === 'toan' ? 'toan' : 'tv' }; return { name: 'learn', t: round.id }; } return o.backTarget(); };
     W.renderResult = function () { if (round && round.summary && round.summary.xu) return renderMucResult(); return o.renderResult(); };
-    W.todayCards = function (nm) { var h = o.todayCards(nm); if (!on()) return h; return h.replace(/data-act="start" data-t="((t|w)\d+)">[^<]*/g, function (m, id) { return 'data-act="learn" data-t="' + id + '">▶ Vào bài · ' + (thuoc(id) ? '✓ đã thuộc' : esc(LV_NAME[nextLv(id)].split(' · ')[0])); }); };
+    W.todayCards = function (nm) { var h = o.todayCards(nm); if (!on()) return h; return h.replace(/data-act="start" data-t="((t|w)\d+)">[^<]*/g, function (m, id) { if (!seenG(id)) return 'data-act="mucgiang" data-t="' + id + '">📖 Xem bài giảng trước'; return 'data-act="learn" data-t="' + id + '">▶ Vào bài · ' + (thuoc(id) ? '✓ đã thuộc' : esc(LV_NAME[nextLv(id)].split(' · ')[0])); }).replace(/data-act="learn" data-t="((t|w)\d+)">/g, function (m, id) { return seenG(id) ? m : 'data-act="mucgiang" data-t="' + id + '">'; }); };
     W.renderChapter = function () { o.renderChapter(); if (!on()) return; chips(); var c = CHAPTERS.find(function (x) { return x.no === view.c; }); if (!c || c.review) return;
       var ids = c.lessons.map(function (l) { return l.id; }), n = ids.filter(thuoc).length, band = $app.querySelector('.chap-band');
       var h = n === ids.length ? '<section class="de-panel"><h2>🏁 Đề cả chủ đề · 20 câu</h2><p>Con đã thuộc hết ' + n + ' bài. ' + deLeftTxt('toan') + '.</p><div class="de-list"><button class="btn primary" data-act="mucde" data-t="tdz' + c.no + '">🏁 Làm đề cả chủ đề</button></div></section>' : '<section class="de-panel"><h2>🏁 Đề cả chủ đề</h2><p>Thuộc hết ' + ids.length + ' bài để mở đề 20 câu (đã thuộc ' + n + '/' + ids.length + '). Nút “Luyện cả chủ đề” để luyện thêm, không có xu.</p></section>';
@@ -350,5 +418,5 @@
   /* trang gọi sau khi chấm xong một lượt / bài kiểm tra; trả về danh sách xu đã ghi (rỗng nếu luật cũ) */
   function finish(r, c, n) { if (!on()) return null; var xu = r.lv ? award(r, c, n) : []; return xu; }
   function finishTest(T, c, n) { if (!on()) return null; return testAward(T, c, n); }
-  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild };
+  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild, sug: sugCalc };
 })();
