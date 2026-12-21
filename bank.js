@@ -65,6 +65,12 @@
      Vua nhí (Sam, Soo) ván nào cũng chỉ cần 7/10. Mốc một lần theo tổng số ván có xu. Bảng vàng tuần MỘT BẢNG CHUNG cả bé và người lớn (khác đua cúp tuần),
      cần từ minR ván có xu trong tuần; xu hạng như đua tuần mới (rank) và rương như đua tuần (nuoithu.html vtDrops), hạng 1 thêm 3 mảnh rèn.
      Dòng sổ src 'vt', v 0: k 'vtx<xu>' xu, 'vtk<hạng>' rương hạng tuần, 'vts<số>' mảnh rèn; key 'vt|d|<ngày>|<1-3>', 'vt|m|<số ván>', 'vt|w|<thứ Hai>' (+'|r', '|s'). */
+  /* 🪜 Toán, Tiếng Việt / Ngữ văn trên lớp chỉ còn XU (anh chốt 20–21/12/2026; muc.js): mỗi bài Mức 1, 2, 3 + Kiểm tra bài, thưởng lần đầu đạt từ 8/10.
+     lv: xu lần đầu qua Mức 1/2/3; full: thêm khi 10/10 lần đầu ở một mức; kt: Kiểm tra bài lần đầu đạt (tích ✓ thuộc);
+     de: đề chặng / đề cả chủ đề 20 câu [điểm đạt, xu]; de2: [điểm, xu thêm]; deWeek: số đề có thưởng mỗi tuần mỗi môn (mỗi ngày 1);
+     ky: đề kì (Bài kiểm tra 30 câu theo giai đoạn) [điểm đạt trên 30, xu] lần đầu mỗi đề. apps: ứng dụng đang theo luật này; from: ngày bật.
+     Dòng sổ src 'toan' / 'tv' / 'van', v 0, k 'mlx<xu>', key 'ml|…' (mỗi key một lần). Sao Toán/TV của Anh Phong thôi từ ngày bật (giữ sao phá kỉ lục tính nhanh). */
+  var ML = { from: '2026-12-21', apps: ['lop2', 'lop3'], lv: [3, 5, 8], full: 2, kt: 10, de: [16, 15], de2: [19, 5], deWeek: 3, ky: [24, 30], pass: 0.8 };
   var VT = { day: [8, 6, 6], pass: [7, 7, 7], passMN: 7, cap: 20, miles: [[20, 20], [60, 30], [150, 50], [300, 100]], rank: [100, 80, 65, 50, 40, 30, 30, 30, 30, 30], minR: 5, from: '2026-12-14', shard1: 3 };
   var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'su', 'zin', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
@@ -215,7 +221,7 @@
   var PROG6 = KIDS.filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
   var B = {
     PROG: PROG, PROG6: PROG6,
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ML: ML, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
     REST: REST,
     /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
     restInfo: function () { var o = null; try { o = JSON.parse(localStorage.getItem(REST.key) || 'null'); } catch (e) { }
@@ -291,12 +297,12 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px') || !cache[kid]) return null;
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;
       var fid = o.id || (o.key ? kid53(String(o.key)) : '');
       if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
       var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; savePending(); saveCacheNow(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */
@@ -675,6 +681,14 @@
   };
   B.capLeft = function (kid, kind) { var r = RULES[kid] && RULES[kid][kind]; if (!r || r.cap == null) return Infinity; return Math.max(0, r.cap - B.countToday(kid, kind)); };
 
+  /* 🪜 21/12/2026: bé đang theo luật Toán, Tiếng Việt các mức (chỉ xu, muc.js) */
+  B.mlOn = function (kid) { var k = B.kid(kid); return !!(k && ML.apps.indexOf(k.app) >= 0 && ymd() >= ML.from); };
+  B.mlRulesHtml = function () {
+    return '<li><b>Mỗi bài</b>: Mức 1 Hiểu bài → Mức 2 Vận dụng → Mức 3 Thử thách → Kiểm tra bài, mỗi lượt 10 câu, đúng từ 8 câu là qua. Lần đầu qua: Mức 1 +' + ML.lv[0] + ', Mức 2 +' + ML.lv[1] + ', Mức 3 +' + ML.lv[2] + ' 🪙 (10/10 thêm +' + ML.full + ' 🪙); Kiểm tra bài +' + ML.kt + ' 🪙 và bài được tích ✓ thuộc. Làm lại để luyện thêm thì không có xu.</li>' +
+      '<li><b>Đề chặng</b> (thuộc thêm 3 bài thì mở) và <b>đề cả chủ đề</b>, 20 câu: đúng từ ' + ML.de[0] + ' câu +' + ML.de[1] + ' 🪙, từ ' + ML.de2[0] + ' câu thêm +' + ML.de2[1] + ' 🪙 (tối đa ' + ML.deWeek + ' lần/tuần mỗi môn, mỗi ngày 1).</li>' +
+      '<li><b>Bài kiểm tra 30 câu</b> theo giai đoạn: lần đầu đúng từ ' + ML.ky[0] + ' câu +' + ML.ky[1] + ' 🪙.</li>' +
+      '<li><b>Mỗi ngày</b> 1 bài Toán và 1 bài Tiếng Việt chưa thuộc (hoặc 1 đề chặng), đúng từ 80%: mỗi môn +2 🏆 +10 🪙 như cũ.</li>';
+  };
   /* Danh sách quy tắc để hiện cho bé và bố mẹ */
   B.rulesHtml = function (kid) {
     var R = RULES[kid]; if (!R) return '';
@@ -700,6 +714,7 @@
         '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li>' +
         (ITMC.fast && ITMC.fast.kids.indexOf(kid) >= 0 && B.ymd(new Date()) <= ITMC.fast.to ? '<li><b>⚡ Luyện thi cấp tốc 20 câu</b> (' + ITMC.fast.from.slice(8) + '–' + ITMC.fast.to.slice(8) + '/12): đúng ' + ITMC.xf.slice().reverse().map(function (x) { return 'từ ' + x[0] + ' câu +' + x[1]; }).join(', ') + ' 🪙 <span style="opacity:.7">(' + (fr ? 'không giới hạn' : ITMC.xfCap + ' lần/ngày') + ')</span></li>' : '') + '</ul>';
     }
+    if (B.mlOn(kid)) return '<div style="font-weight:700;margin-bottom:4px">' + sub + ' (chỉ xu, không có sao)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + B.mlRulesHtml() + (R.drill ? '<li><b>' + R.drill.label + '</b>: +' + R.drill.v + ' ⭐ <span style="opacity:.7">(tối đa ' + R.drill.cap + ' lần/ngày)</span></li>' : '') + '</ul>' + it;   /* 🪜 21/12/2026: giữ sao phá kỉ lục */
     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };
 

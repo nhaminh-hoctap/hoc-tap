@@ -651,7 +651,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=286"></script>
+<script src="lop-chung.js?v=287"></script>
 <script>
 /* Vở Vui Lớp 2 – Toán (Tập một): bài giảng ngắn, dễ hiểu cho từng bài */
 window.LOP2_GIANG = window.LOP2_GIANG || {};
@@ -1861,6 +1861,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
+<script src="muc.js?v=287"></script>
+<script src="muc-l2.js?v=287"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -2120,8 +2122,10 @@ function evaluate(q=curQ(),st=round.state){
 function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
 function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return q.answer+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
 function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
-  addRound(id,c,n,s);
+  addRound(id,c,n,s,round.lv);
   round.earned=[];round.bankNote='';
+  const xu=window.MUC?MUC.finish(round,c,n):null;   /* 🪜 21/12/2026: Toán, Tiếng Việt chỉ có xu theo các mức (muc.js); luyện thêm không có sao, xu */
+  if(xu){round.summary={c,n,s,xu:round.lv?xu:null};go({name:'result'});if(s>=2)confetti();return;}
   if(window.BANK){const t=round.topic||REG[id]||{},src=t.subj==='toan'?'toan':'tv',lbl=(t.b?'Bài '+t.b+'. ':t.tuan?'Tuần '+t.tuan+'. ':'')+(t.title||(t.titles||[]).join(' · '));
     round.bankNote=bankNote('round');round.earned=BANK.awardRound(KID2,src,c,n,lbl,{kind:'round',title:'Luyện bài',firstKey:/^(t|w)\d+$/.test(id)?'l2:'+id:''});
     if(round.earned.length)round.bankNote='';}
@@ -2157,6 +2161,7 @@ function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearIn
   T.done=true;T.auto=!!auto;round.summary={c,n,score,stars,sec};
   addTest(T.subj,n,c,stars,sec,T.label);
   round.earned=[];round.bankNote='';
+  const mx=window.MUC?MUC.finishTest(T,c,n):null;if(mx){round.mlXu=mx;round.i=0;round.state=T.states[0];go({name:'tresult'});if(stars>=2)confetti();return;}   /* 🪜 21/12/2026: đề kì 30 câu chỉ có xu (muc.js) */
   if(window.BANK){round.bankNote=bankNote('test');round.earned=BANK.awardRound(KID2,T.subj==='toan'?'toan':'tv',c,n,T.label,{kind:'test',title:'Bài kiểm tra'});if(round.earned.length)round.bankNote='';}
   round.i=0;round.state=T.states[0];
   go({name:'tresult'});if(stars>=2)confetti();}
@@ -2497,6 +2502,7 @@ document.addEventListener('keydown',e=>{
 document.getElementById('scenery').innerHTML=SCENERY;document.getElementById('clouds').innerHTML=CLOUDS;
 if(window.PORTAL&&PORTAL.app){document.body.classList.add(PORTAL.parent?'portal-parent':'portal-kid');}
 if(window.PORTAL&&PORTAL.parent){view={name:'parent'};}
+if(window.MUC)MUC.init('lop2');   /* 🪜 21/12/2026: Toán, Tiếng Việt các mức, chỉ xu (muc.js) */
 render();if(typeof lcGiao==="function")lcGiao();   /* 📌 17/12/2026 (mục 22): bài bố mẹ giao ôn */
 
 </script>
