@@ -73,4 +73,82 @@
   var DU = [['Thầy giáo hỏi: Em đã làm bài tập chưa?', 'Thầy giáo hỏi: “Em đã làm bài tập chưa?”'], ['Mẹ dặn em: Con nhớ mang áo mưa nhé!', 'Mẹ dặn em: “Con nhớ mang áo mưa nhé!”'], ['Em rất thích bài thơ Lượm của Tố Hữu.', 'Em rất thích bài thơ “Lượm” của Tố Hữu.']];
   function v5_dat() { var x = pick(DU), w1 = x[1].replace(/“([^”]+)”/, function (m, a) { var p = a.split(' '); return p.length > 2 ? p[0] + ' “' + p.slice(1).join(' ') + '”' : '“' + a + '”…'; }); return ch('Chọn cách đặt dấu ngoặc kép đúng cho câu:<br><i>' + x[0] + '</i>', x[1], [w1, x[0].replace(/^([^:]*)/, '“$1”'), x[0]].filter(function (y) { return y !== x[1]; }).slice(0, 3), 'Viết đúng: ' + x[1]); }
   D.v5t = { 2: [v5_nk, v5_tt, v5_tf, v5_nhGo], 3: [v5_hq, v5_dat, v5_tt, v5_nhGo] };
+
+  /* ---------- Toán · Bài 21, 22. Hình có trục đối xứng, hình có tâm đối xứng ---------- */
+  var AX = [['hình vuông', 4], ['hình chữ nhật (không phải hình vuông)', 2], ['hình thoi (không phải hình vuông)', 2], ['tam giác đều', 3], ['lục giác đều', 6], ['hình thang cân', 1], ['hình bình hành (không phải hình chữ nhật, hình thoi)', 0]];
+  var L_AX = 'AHIMOTUVWXY'.split(''), L_NOAX = 'FGJLNPRSZ'.split(''), L_CT = 'HINOSXZ'.split(''), L_NOCT = 'AFGJLMPRTUVWY'.split('');
+  function letters(yes, no) { var k = ri(2, 5), a = sample2(yes, k), b = sample2(no, 6 - k); return { l: shuffle(a.concat(b)), k: k, yes: a }; }
+  function sample2(a, n) { return shuffle(a).slice(0, n); }
+  function t21_axes() { var x = pick(AX); return num('Hình ' + x[0].replace(/^hình /, '') + ' có bao nhiêu trục đối xứng?', x[1], x[0].charAt(0).toUpperCase() + x[0].slice(1) + ' có ' + x[1] + ' trục đối xứng.'); }
+  function t21_let() { var z = letters(L_AX, L_NOAX);
+    return num('Trong các chữ cái in hoa <b>' + z.l.join(', ') + '</b>, có bao nhiêu chữ cái có trục đối xứng?', z.k, 'Các chữ có trục đối xứng: ' + z.yes.join(', ') + ' (' + z.k + ' chữ).'); }
+  function t21_mirror() { var d = ri(2, 9); return num('Trên giấy kẻ ô vuông, điểm A cách trục đối xứng d một khoảng ' + d + ' ô. Điểm A′ đối xứng với A qua d. Đoạn AA′ dài bao nhiêu ô?', 2 * d, 'A′ cũng cách d ' + d + ' ô, ở phía bên kia, nên AA′ = ' + d + ' + ' + d + ' = ' + (2 * d) + ' ô.'); }
+  function t21_fold() { var a = 2 * ri(5, 15), b = ri(4, a / 2 + 3);
+    return num('Tờ giấy hình chữ nhật dài ' + a + ' cm, rộng ' + b + ' cm. Gấp đôi tờ giấy theo trục đối xứng song song với chiều rộng (hai nửa chồng khít lên nhau). Hình mới nhận được có chu vi bao nhiêu xăng-ti-mét?', a + 2 * b, 'Gấp đôi thì chiều dài còn ' + a + ' : 2 = ' + (a / 2) + ' cm, chiều rộng vẫn ' + b + ' cm. Chu vi: 2 × (' + (a / 2) + ' + ' + b + ') = ' + (a + 2 * b) + ' cm.'); }
+  function t21_sum() { var x = sample2(AX.slice(0, 6), 2); return num('Tổng số trục đối xứng của ' + x[0][0] + ' và ' + x[1][0] + ' là bao nhiêu?', x[0][1] + x[1][1], x[0][0] + ': ' + x[0][1] + ' trục; ' + x[1][0] + ': ' + x[1][1] + ' trục. Tổng: ' + (x[0][1] + x[1][1]) + '.'); }
+  function t21_tf() { var Q = pick([['Hình bình hành nào cũng có trục đối xứng.', false, 'Sai. Hình bình hành thông thường (không phải hình chữ nhật, hình thoi) không có trục đối xứng.'], ['Đường thẳng đi qua trung điểm hai đáy của hình thang cân là trục đối xứng của nó.', true, 'Đúng. Hình thang cân có đúng một trục đối xứng là đường thẳng đó.'], ['Mỗi đường chéo của hình thoi là một trục đối xứng của hình thoi.', true, 'Đúng. Hình thoi có hai trục đối xứng là hai đường chéo.'], ['Mỗi đường chéo của hình chữ nhật là một trục đối xứng của nó.', false, 'Sai. Hình chữ nhật (không vuông) có hai trục đối xứng là hai đường thẳng đi qua trung điểm các cặp cạnh đối, không phải đường chéo.']]);
+    return { t: 't', q: Q[0], a: Q[1], e: Q[2] }; }
+  function t22_let() { var z = letters(L_CT, L_NOCT); return num('Trong các chữ cái in hoa <b>' + z.l.join(', ') + '</b>, có bao nhiêu chữ cái có tâm đối xứng?', z.k, 'Các chữ có tâm đối xứng (quay nửa vòng quanh tâm vẫn trùng khít): ' + z.yes.join(', ') + ' (' + z.k + ' chữ).'); }
+  var CT = [['hình vuông', 1], ['hình chữ nhật', 1], ['hình thoi', 1], ['hình bình hành', 1], ['lục giác đều', 1], ['tam giác đều', 0], ['hình thang cân', 0]];
+  function t22_shapes() { var x = sample2(CT, 5), k = x.filter(function (y) { return y[1]; }).length;
+    return num('Trong các hình: <b>' + x.map(function (y) { return y[0]; }).join(', ') + '</b>, có bao nhiêu hình có tâm đối xứng?', k, 'Có tâm đối xứng: ' + x.filter(function (y) { return y[1]; }).map(function (y) { return y[0]; }).join(', ') + '. Tam giác đều và hình thang cân không có tâm đối xứng.'); }
+  function t22_mid() { var a = ri(3, 15); return num('Điểm O là tâm đối xứng của đoạn thẳng AB và OA = ' + a + ' cm. Đoạn thẳng AB dài bao nhiêu xăng-ti-mét?', 2 * a, 'Tâm đối xứng của đoạn thẳng là trung điểm: AB = 2 × OA = ' + (2 * a) + ' cm.'); }
+  function t22_para() { var c1 = 2 * ri(4, 12), c2 = 2 * ri(3, 10);
+    return num('Hình bình hành ABCD có tâm đối xứng O (giao điểm hai đường chéo). Biết AC = ' + c1 + ' cm, BD = ' + c2 + ' cm. Tính OA + OB (cm).', c1 / 2 + c2 / 2, 'O là trung điểm mỗi đường chéo: OA = ' + (c1 / 2) + ' cm, OB = ' + (c2 / 2) + ' cm. OA + OB = ' + (c1 / 2 + c2 / 2) + ' cm.'); }
+  function t22_both() { var all = 'AHIMNOSTXZ'.split(''), l = sample2(all, 6), both = l.filter(function (c) { return 'HIOX'.indexOf(c) >= 0; });
+    return num('Trong các chữ cái in hoa <b>' + l.join(', ') + '</b>, có bao nhiêu chữ cái <b>vừa có trục đối xứng vừa có tâm đối xứng</b>?', both.length, 'Vừa có trục vừa có tâm đối xứng: ' + (both.join(', ') || 'không có chữ nào') + '. (N, S, Z chỉ có tâm; A, M, T chỉ có trục.)'); }
+  D.t21 = { 2: [t21_axes, t21_let, t21_mirror, t21_tf], 3: [t21_fold, t21_sum, t21_let] };
+  D.t22 = { 2: [t22_let, t22_shapes, t22_mid, t21_axes], 3: [t22_para, t22_both, t22_shapes] };
+
+  /* ---------- Toán · Bài 23, 24. Phân số bằng nhau, so sánh phân số, hỗn số ---------- */
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
+  function fr(n, d) { return n + '/' + d; }
+  function cop() { var d, n; do { d = ri(3, 12); n = ri(1, d - 1); } while (gcd(n, d) !== 1); return [n, d]; }
+  function t23_fill() { var x = cop(), k = ri(2, 9), up = Math.random() < 0.5;
+    return up ? num('Điền số thích hợp: <b>' + fr(x[0], x[1]) + ' = ?/' + (x[1] * k) + '</b>', x[0] * k, 'Mẫu nhân với ' + k + ' thì tử cũng nhân với ' + k + ': ' + x[0] + ' × ' + k + ' = ' + (x[0] * k) + '.')
+      : num('Điền số thích hợp: <b>' + fr(x[0] * k, x[1] * k) + ' = ' + x[0] + '/?</b>', x[1], 'Tử chia cho ' + k + ' thì mẫu cũng chia cho ' + k + ': ' + (x[1] * k) + ' : ' + k + ' = ' + x[1] + '.'); }
+  function t23_red() { var x = cop(), k = ri(2, 9), neg = Math.random() < 0.3;
+    return { t: 'i', q: 'Rút gọn phân số <b>' + fr((neg ? -1 : 1) * x[0] * k, x[1] * k) + '</b> về phân số tối giản.', a: { f: [(neg ? -1 : 1) * x[0], x[1]], r: true }, e: 'Chia cả tử và mẫu cho ƯCLN = ' + k + ': ' + fr((neg ? -1 : 1) * x[0], x[1]) + '.', h: 'Nhập phân số, ví dụ 2/3' }; }
+  function t23_neg() { var x = cop();
+    return { t: 'i', q: 'Viết phân số <b>' + x[0] + '/(−' + x[1] + ')</b> thành phân số bằng nó có mẫu dương.', a: { f: [-x[0], x[1]] }, e: 'Nhân cả tử và mẫu với −1: ' + x[0] + '/(−' + x[1] + ') = −' + x[0] + '/' + x[1] + '.', h: 'Nhập phân số, ví dụ −2/3' }; }
+  function t23_x() { var x = cop(), k = ri(2, 8), y = x[0] * k;
+    return num('Tìm số nguyên x, biết <b>x/' + (x[1] * k) + ' = ' + fr(x[0], x[1]) + '</b>.', y, 'Hai phân số bằng nhau: x × ' + x[1] + ' = ' + x[0] + ' × ' + (x[1] * k) + ', nên x = ' + y + '.'); }
+  function t23_cross() { var a = ri(2, 9), b = ri(2, 9), k = ri(2, 6), c = a * k, d = b * k, neg = Math.random() < 0.4;
+    return num('Tìm số nguyên x, biết <b>' + (neg ? '−' : '') + a + '/' + b + ' = ' + (neg ? '−' : '') + c + '/x</b>.', d, 'Hai phân số bằng nhau khi tích chéo bằng nhau: ' + a + ' × x = ' + b + ' × ' + c + ' = ' + (b * c) + ', nên x = ' + (b * c) + ' : ' + a + ' = ' + d + '.'); }
+  function lcm(a, b) { return a / gcd(a, b) * b; }
+  function t24_lcd() { var b = ri(3, 12), d; do { d = ri(3, 12); } while (d === b); var a = ri(1, b - 1), c = ri(1, d - 1);
+    return num('Quy đồng mẫu hai phân số <b>' + fr(a, b) + '</b> và <b>' + fr(c, d) + '</b>. Mẫu chung nhỏ nhất là bao nhiêu?', lcm(b, d), 'Mẫu chung nhỏ nhất = BCNN(' + b + ', ' + d + ') = ' + lcm(b, d) + '.'); }
+  function t24_cmp() { var x, y; do { x = cop(); y = cop(); } while (x[0] * y[1] === y[0] * x[1] || x[1] === y[1]); var big = x[0] * y[1] > y[0] * x[1] ? x : y, m = lcm(x[1], y[1]);
+    return { t: 'i', q: 'Phân số nào lớn hơn: <b>' + fr(x[0], x[1]) + '</b> hay <b>' + fr(y[0], y[1]) + '</b>? Nhập phân số lớn hơn.', a: { f: big }, e: 'Quy đồng mẫu ' + m + ': ' + fr(x[0], x[1]) + ' = ' + fr(x[0] * m / x[1], m) + '; ' + fr(y[0], y[1]) + ' = ' + fr(y[0] * m / y[1], m) + '. Phân số lớn hơn là ' + fr(big[0], big[1]) + '.', h: 'Nhập phân số, ví dụ 2/3' }; }
+  function t24_toF() { var w = ri(1, 5), x = cop();
+    return { t: 'i', q: 'Viết hỗn số <b>' + w + ' ' + fr(x[0], x[1]) + '</b> dưới dạng phân số.', a: { f: [w * x[1] + x[0], x[1]] }, e: w + ' ' + fr(x[0], x[1]) + ' = (' + w + ' × ' + x[1] + ' + ' + x[0] + ')/' + x[1] + ' = ' + fr(w * x[1] + x[0], x[1]) + '.', h: 'Nhập phân số, ví dụ 7/3' }; }
+  function t24_toM() { var w = ri(1, 6), x = cop(), n = w * x[1] + x[0];
+    return num('Viết phân số <b>' + fr(n, x[1]) + '</b> dưới dạng hỗn số. Phần nguyên là bao nhiêu?', w, n + ' : ' + x[1] + ' = ' + w + ' dư ' + x[0] + ', nên ' + fr(n, x[1]) + ' = ' + w + ' ' + fr(x[0], x[1]) + '. Phần nguyên là ' + w + '.'); }
+  function t24_max() { var L = [], g = 0; while (L.length < 3 && g++ < 50) { var x = cop(); if (!L.some(function (y) { return y[0] * x[1] === x[0] * y[1]; })) L.push(x); }
+    var big = L.slice().sort(function (p, q) { return q[0] / q[1] - p[0] / p[1]; })[0];
+    return { t: 'i', q: 'Trong các phân số <b>' + L.map(function (x) { return fr(x[0], x[1]); }).join(' ; ') + '</b>, phân số nào lớn nhất?', a: { f: big }, e: 'Quy đồng mẫu rồi so sánh tử (hoặc so sánh từng cặp): phân số lớn nhất là ' + fr(big[0], big[1]) + '.', h: 'Nhập phân số, ví dụ 2/3' }; }
+  function t24_between() { var x = ri(1, 6), d1 = ri(3, 9), d2 = ri(3, 9), lo = (x - 1) * d1 + ri(1, d1 - 1), hi = x * d2 + ri(1, d2 - 1);
+    return num('Tìm số tự nhiên x, biết <b>' + fr(lo, d1) + ' < x < ' + fr(hi, d2) + '</b>.', x, (x > 1 ? fr(lo, d1) + ' = ' + (x - 1) + ' ' + fr(lo - (x - 1) * d1, d1) : fr(lo, d1) + ' bé hơn 1') + ' và ' + fr(hi, d2) + ' = ' + x + ' ' + fr(hi - x * d2, d2) + '. Số tự nhiên duy nhất ở giữa là ' + x + '.'); }
+  D.t23 = { 2: [t23_fill, t23_red, t23_neg, t23_fill], 3: [t23_x, t23_cross, t23_red] };
+  D.t24 = { 2: [t24_lcd, t24_cmp, t24_toF, t24_toM], 3: [t24_max, t24_between, t24_cmp] };
+
+  /* ---------- Ngữ văn · Bài 6 phần Tiếng Việt: dấu chấm phẩy, nghĩa của từ (yếu tố Hán Việt), thành ngữ ---------- */
+  var HV = [['sơn', 'núi', 'giang sơn, sơn cước'], ['thủy', 'nước', 'thủy sản, thủy điện'], ['hỏa', 'lửa', 'hỏa hoạn, hỏa lực'], ['thiên', 'trời', 'thiên thạch, thiên đường'], ['địa', 'đất', 'địa cầu, địa lí'], ['nhân', 'người', 'nhân loại, nhân dân'],
+    ['gia', 'nhà', 'gia đình, gia chủ'], ['hải', 'biển', 'hải quân, hải sản'], ['giang', 'sông', 'giang sơn, trường giang'], ['ngư', 'cá', 'ngư dân, ngư trường'], ['bạch', 'trắng', 'bạch mã, bạch tuyết'], ['lâm', 'rừng', 'lâm nghiệp, lâm sản'],
+    ['đại', 'lớn', 'đại dương, đại lộ'], ['nguyệt', 'trăng', 'nguyệt thực, nguyệt quế'], ['mã', 'ngựa', 'bạch mã, mã lực'], ['thư', 'sách', 'thư viện, thư tịch']];
+  var SYN = { 'nước': ['nước'], 'trời': ['trời'], 'đất': ['đất'], 'người': ['người'], 'nhà': ['nhà'], 'núi': ['núi'], 'lửa': ['lửa'], 'biển': ['biển'], 'sông': ['sông'], 'cá': ['cá'], 'trắng': ['trắng', 'màu trắng'], 'rừng': ['rừng'], 'lớn': ['lớn', 'to'], 'trăng': ['trăng', 'mặt trăng'], 'ngựa': ['ngựa', 'con ngựa'], 'sách': ['sách'] };
+  function v6_hv() { var x = pick(HV); return { t: 'i', q: 'Trong các từ <b>' + x[2] + '</b>, yếu tố Hán Việt “<b>' + x[0] + '</b>” có nghĩa là gì? (gõ một từ)', a: SYN[x[1]] || [x[1]], e: '“' + x[0] + '” nghĩa là ' + x[1] + ' (' + x[2] + ').', h: 'Gõ một từ' }; }
+  function v6_hv2() { var x = pick(HV); return { t: 'i', q: 'Yếu tố Hán Việt nào có nghĩa là “<b>' + x[1] + '</b>” và có mặt trong các từ ' + x[2].replace(new RegExp(x[0], 'g'), '…') + '?', a: [x[0], x[0].replace('ủy', 'uỷ').replace('ỏa', 'oả')], e: '“' + x[0] + '” nghĩa là ' + x[1] + ': ' + x[2] + '.', h: 'Gõ một tiếng' }; }
+  var TN = [['Chân cứng đá', 'mềm', 'cứng'], ['Hô mưa gọi', 'gió', 'mưa'], ['Lên thác xuống', 'ghềnh', 'thác'], ['Một nắng hai', 'sương', 'nắng'], ['Mưa thuận gió', 'hòa', 'thuận'], ['Non xanh nước', 'biếc', 'xanh'],
+    ['Dời non lấp', 'biển', 'non'], ['Vào sinh ra', 'tử', 'sinh'], ['Chân lấm tay', 'bùn', 'lấm'], ['Đồng cam cộng', 'khổ', 'cam'], ['Uống nước nhớ', 'nguồn', ''], ['Lá lành đùm lá', 'rách', 'lành'], ['Nước chảy đá', 'mòn', ''], ['Nhanh như', 'cắt', '']];
+  function v6_tn() { var x = pick(TN); return { t: 'i', q: 'Điền tiếng còn thiếu để hoàn chỉnh thành ngữ, tục ngữ: <b>' + x[0] + ' …</b>', a: [x[1], x[1].replace('òa', 'oà')], e: x[0] + ' ' + x[1] + '.', h: 'Gõ một tiếng' }; }
+  function v6_dn() { var L = TN.filter(function (x) { return x[2]; }), x = pick(L); var ws = (x[0] + ' ' + x[1]).split(' ');
+    return { t: 'i', q: 'Thành ngữ “<b>' + x[0] + ' ' + x[1] + '</b>” được tạo theo lối đối. Tiếng nào đối với tiếng “<b>' + x[2] + '</b>”?', a: [x[1], x[1].replace('òa', 'oà')], e: '“' + x[2] + '” đối với “' + x[1] + '” (' + ws.join(' ') + ').', h: 'Gõ một tiếng' }; }
+  var CP = [['Sơn Tinh vẫy tay về phía đông, phía đông nổi cồn bãi; vẫy tay về phía tây, phía tây mọc lên từng dãy núi đồi.', 'Sơn Tinh vẫy tay về phía đông; phía đông nổi cồn bãi, vẫy tay về phía tây; phía tây mọc lên từng dãy núi đồi.', 'Sơn Tinh vẫy tay; về phía đông, phía đông nổi cồn bãi vẫy tay về phía tây, phía tây mọc lên từng dãy núi đồi.'],
+    ['Mùa xuân, cây cối đâm chồi nảy lộc; mùa hạ, hoa phượng đỏ rực sân trường.', 'Mùa xuân; cây cối đâm chồi nảy lộc, mùa hạ; hoa phượng đỏ rực sân trường.', 'Mùa xuân, cây cối đâm chồi; nảy lộc, mùa hạ, hoa phượng đỏ rực; sân trường.'],
+    ['Gióng vươn vai thành tráng sĩ; tráng sĩ mặc áo giáp, cầm roi, nhảy lên mình ngựa.', 'Gióng vươn vai; thành tráng sĩ, tráng sĩ mặc áo giáp; cầm roi; nhảy lên mình ngựa.', 'Gióng; vươn vai thành tráng sĩ tráng sĩ mặc áo giáp, cầm roi, nhảy; lên mình ngựa.'],
+    ['Anh trai em thích bóng đá; chị gái em thích cầu lông; còn em thích bơi lội.', 'Anh trai em; thích bóng đá, chị gái em; thích cầu lông, còn em; thích bơi lội.', 'Anh trai em thích; bóng đá chị gái em thích; cầu lông còn em thích bơi; lội.']];
+  function v6_cp() { var x = pick(CP); return ch('Câu nào dùng <b>dấu chấm phẩy</b> đúng?', x[0], x.slice(1), 'Dấu chấm phẩy dùng để ngăn cách các vế (bộ phận) có cấu tạo giống nhau trong câu: ' + x[0]); }
+  function v6_cpN() { var x = pick(CP); var n = (x[0].match(/;/g) || []).length; return num('Câu sau có bao nhiêu dấu chấm phẩy ngăn cách các vế có cấu tạo giống nhau?<br><i>' + x[0] + '</i>', n, 'Có ' + n + ' dấu chấm phẩy, ngăn cách ' + (n + 1) + ' vế.'); }
+  D.v6t = { 2: [v6_hv, v6_tn, v6_cp, v6_hv], 3: [v6_dn, v6_hv2, v6_tn, v6_cpN] };
 })();
