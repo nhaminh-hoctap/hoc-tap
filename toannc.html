@@ -466,6 +466,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("keydown",e=>{if(V.v!=="quiz"||V.fb){if(V.v==="quiz"&&V.fb&&e.key==="Enter"){e.preventDefault();nextQ()}return}const q=V.qs[V.i];if(!q||q.k==="chon")return;
  const m={"Backspace":"⌫","Enter":"ok","-":"−","/":"/",",":",",".":","};let k=/^\d$/.test(e.key)?e.key:m[e.key];if(!k)return;if(!NGHI&&/[\/−,]/.test(k))return;e.preventDefault();key(k)});
 render();initSync().then(flushPend);if(BK&&BK.onChange)BK.onChange(()=>{flushPend();if(V.v==="home")render()});
+/* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
+if(PT&&PT.giuBai)PT.giuBai(()=>V.v==="quiz"?V:null,(o,ms)=>{V=o;V.t0+=ms;if(V.o.mode==="de"){clearInterval(TM);TM=setInterval(()=>{const e=$("#tmr");if(e)e.textContent=tmTxt()},1000)}render()});
 window.TNC_DBG={S:()=>S,V:()=>V,mkQ,buildSet,checkGo,TOP};
 };
 </script>

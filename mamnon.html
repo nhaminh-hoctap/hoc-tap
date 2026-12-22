@@ -1070,7 +1070,8 @@ function answer(j){
   const Q=V.q;if(!Q||Q.lock)return;const q=Q.qs[Q.i],o=q.o[j],btn=document.querySelectorAll("#app .op")[j];if(!btn||btn.classList.contains("bad"))return;
   if(o.ok){Q.lock=true;btn.classList.add("good");const good=!Q.tried;Q.res[Q.i]=good;
     if(good){if(q.num!=null)S.N[q.num]=(S.N[q.num]||0)+1;if(q.let)S.L[q.let]=(S.L[q.let]||0)+1;
-      if(q.w){const w=S.W[q.w]||(S.W[q.w]={n:0,dd:0,s:today()});w.n++;if(w.ld!==today()){w.ld=today();w.dd=(w.dd||0)+1}}}
+      if(q.w){const w=S.W[q.w]||(S.W[q.w]={n:0,dd:0,s:today()});w.n++;if(w.ld!==today()){w.ld=today();w.dd=(w.dd||0)+1}}
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}   /* số, chữ, từ vừa đúng giữ ngay trên máy; lên kho khi xong bài */
     const ch=pick(CHEER);$("#cheer").textContent="🎉 "+ch;say(q.after?[ch].concat(q.after):[ch]);
     setTimeout(()=>{Q.i++;Q.tried=false;Q.lock=false;if(Q.i>=Q.qs.length){if(V.q===Q)finish()}else{if(V.q!==Q||V.view!=="quiz")return;   /* 14/12/2026: bé bấm ✕ thoát trong lúc chờ câu sau → không vẽ câu sau nữa (trước đây báo lỗi) */
       const A=$("#app");A.innerHTML=quizHtml();setTimeout(sayQ,150)}},q.after?2300:1300)}
@@ -1115,6 +1116,9 @@ async function boot(){
   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
   initSync();payAll()}
 boot();
+/* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
+if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>V.view==="quiz"&&V.q?{q:V.q,st:V.st,les:V.les,bo:V.bo}:null,
+  o=>{V.q=o.q;V.st=o.st;V.les=o.les;V.bo=o.bo;V.said=1;V.view="quiz";if(o.q.lock){o.q.lock=o.q.tried=false;if(++o.q.i>=o.q.qs.length){finish();return}}render()});
 window.MN_APP={S:()=>S,V,payAll,MNX,WL,KP,genSo,genChu,genEn,TC,TCX,tcPay};   // để thử nghiệm
 })();
 </script>
