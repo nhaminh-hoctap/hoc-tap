@@ -468,6 +468,7 @@
         : WIN ? 'Bố mẹ mở trang bằng Microsoft Edge (có sẵn giọng ' + L + '), hoặc cài giọng: Cài đặt Windows → Thời gian và ngôn ngữ → Giọng nói → Thêm giọng nói → ' + Lc + ', rồi mở lại trình duyệt.'
           : MAC ? 'Bố mẹ vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng → ' + Lc + '.'
             : 'Bố mẹ cài thêm giọng ' + L + ' cho máy.';
+    try { if (window.BANK && BANK.nl && window.PORTAL && BANK.nl(PORTAL.kid)) h = h.replace(/^Bố mẹ (.)/, function (m, c) { return c.toUpperCase(); }); } catch (e) { }   /* 🧑 người lớn tự cài */
     var st = AI.status();
     if (st.ok && st.loading) return 'Giọng đọc ' + L + ' đang tải về máy (' + st.pct + '%). Một lát nữa là đọc được nhé!';
     return 'Máy này chưa có giọng đọc ' + L + '. ' + h;
