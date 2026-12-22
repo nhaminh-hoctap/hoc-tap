@@ -1203,7 +1203,8 @@ function renderHome(){setTimeout(amPreKid,1500);
      từ khó nhất được hỏi lại lần 2 cách xa lần 1 (ít từ thì lặp theo vòng, hai lần cùng một từ luôn cách nhau).
    17/12/2026 bố mẹ duyệt (mục 11): mỗi từ chỉ hỏi MỘT lần trong một bài (bé đã học đủ từ thì bài có số từ khác nhau bằng số câu;
    chỉ khi bé học chưa đủ từ mới phải lặp); trẻ cấp 2 (lớp 6: Thanh Nghị, Zin) bớt từ đã thuộc chắc nhiều lần, chưa sai lần nào
-   (fish, boy, ten…): tính theo lịch ôn và thống kê luyện thêm sẵn có, không đổi cách lưu. */
+   (fish, boy, ten…): tính theo lịch ôn và thống kê luyện thêm sẵn có, không đổi cách lưu.
+   22/12/2026 anh duyệt: ngày nhiều từ đến hạn (hơn 60% số câu của bài) thì các con được hỏi từ đến hạn trước (khoảng 5/6 bài), để từ cũ không dồn lại. */
 let PSMART=null; // bài đã chọn sẵn cho lần bấm "Bắt đầu" (khớp với bảng xem trước)
 function smartPick(kd,N){
   const L=knownN(kd),pool=knownF(kd);if(!pool.length)return null;
@@ -1234,10 +1235,11 @@ function smartPick(kd,N){
     if(p&&p.s)sc-=Math.min(p.s,20)*0.05;          // luyện quá nhiều rồi thì nhường chỗ
     return {w,sc,known,weak,due,lev:!known&&canLevel(s,t),near:!!(s&&s.b===2&&!s.rq)}});
   // chia chỗ theo nhóm để bài luôn đủ loại: hay sai ~30% · cần ôn ~30% · chưa thuộc chắc ~25% · đã thuộc ~15%
-  for(const r of rows)r.g=r.known?'keep':r.weak?'weak':r.due?'due':'learn';
+  const den=!kd.nl&&rows.filter(r=>r.due).length>N*.6;
+  for(const r of rows)r.g=den&&r.due?'due':r.known?'keep':r.weak?'weak':r.due?'due':'learn';
   const D=Math.min(pool.length,N),by=(a,b)=>b.sc-a.sc,G={weak:[],due:[],learn:[],keep:[]};   /* mục 11: số từ khác nhau = số câu (trước đây 40) */
   rows.forEach(r=>G[r.g].push(r));Object.values(G).forEach(g=>g.sort(by));
-  const want={weak:Math.round(D*.3),due:Math.round(D*.3),learn:Math.round(D*.25)};want.keep=pool.length>=12?D-want.weak-want.due-want.learn:0;
+  const want=den?{weak:Math.round(D*.1),due:D-Math.round(D*.1)-Math.round(D*.07),learn:Math.round(D*.07)}:{weak:Math.round(D*.3),due:Math.round(D*.3),learn:Math.round(D*.25)};want.keep=!den&&pool.length>=12?D-want.weak-want.due-want.learn:0;
   const pickd=new Set();for(const g of ['weak','due','learn','keep'])G[g].slice(0,want[g]).forEach(r=>pickd.add(r));
   for(const r of rows.filter(r=>!pickd.has(r)).sort((a,b)=>(a.known-b.known)||by(a,b))){if(pickd.size>=D)break;pickd.add(r)} // nhóm nào thiếu thì lấy bù từ cần luyện nhất
   const main=[...pickd].filter(r=>!r.known).sort(by),keep=[...pickd].filter(r=>r.known);
@@ -1254,7 +1256,7 @@ function smartPick(kd,N){
     if(!cand.length)cand=left;
     const mx=Math.max(...cand.map(r=>cnt.get(r)));cand=cand.filter(r=>cnt.get(r)===mx);
     const r=cand[Math.floor(Math.random()*cand.length)];seq.push(r.w);cnt.set(r,cnt.get(r)-1);lastAt.set(r,i)}
-  const info={L,distinct:chosen.length,weak:0,due:0,learn:0,keep:0,up:0,near:0};
+  const info={L,distinct:chosen.length,weak:0,due:0,learn:0,keep:0,up:0,near:0,den};
   for(const r of chosen){info[r.g]++;if(r.lev){info.up++;if(r.near)info.near++}}
   return {kid:kd.id,day:t,L,seq,info};
 }
@@ -1270,7 +1272,7 @@ function syncPracticeRange(kd){
   if(f.due)c.push(`⏰ ${f.due} từ cần ôn`);
   if(f.learn)c.push(`🌱 ${f.learn} từ chưa thuộc chắc`);
   if(f.keep)c.push(`⭐ ${f.keep} từ đã thuộc (giữ nhớ)`);
-  box.innerHTML=`<div class="pt">🧠 Máy chọn giúp con ${f.distinct} từ trong ${L} từ đã học</div><div class="pc">${c.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  box.innerHTML=`<div class="pt">🧠 Máy chọn giúp con ${f.distinct} từ trong ${L} từ đã học${f.den?'. Hôm nay nhiều từ đến hạn ôn nên con gặp các từ đó trước':''}</div><div class="pc">${c.map(x=>`<span>${x}</span>`).join('')}</div>`;
   $('pOut').textContent=f.up?`📈 Bài này: ${f.up} từ có thể lên mức nhớ`+(f.near?` · ${f.near} từ sắp thuộc chắc 🏆`:''):'Hôm nay các từ đã được tính rồi — vẫn luyện được để nhớ lâu hơn 💪';
 }
 
@@ -1633,12 +1635,13 @@ function distractors(w,k=3,noSameEmoji=false){
 const LINE={ls:'🎧 Luyện nghe',place:'🧭 Kiểm tra từ cũ',new:'Bước 2/2 · Kiểm tra từ mới',review:'Ôn tập',extra:'🔁 Ôn thêm cho chắc',retry:'Làm lại câu sai',practice:'Luyện thêm'};
 const PROMPT={wspell:'✍️ Chọn cách viết đúng chính tả',pic:'🖼️ Nhìn hình, chọn từ',cloze:'🧩 Chọn từ điền vào câu',listen:'🎧 Nghe và chọn hình, nghĩa',see:'👀 Từ này nghĩa là gì?',vi2en:'🇻🇳 Chọn từ tiếng Anh',spell:'✍️ Nghe rồi viết lại',vtype:'⌨️ Nhìn nghĩa, gõ từ tiếng Anh',dict:'✍️ Nghe câu',say:'🎤 Bấm micro và đọc to'};
 let autoTimer=null;
-/* 🏆 16/12/2026 (anh dặn): thưởng Luyện thêm hiện ngay trong bài (không ghi ở trang chính nữa) */
+/* 🏆 16/12/2026 (anh dặn): thưởng Luyện thêm hiện ngay trong bài (không ghi ở trang chính nữa)
+   22/12/2026 anh duyệt: các con đang làm Luyện thêm thì không hiện số câu sai, số câu đúng (nhiều hôm sai vài câu là bỏ dở); xong bài mới xem điểm. Người lớn như cũ. */
 function qRw(){const el=$('qRw');if(!el)return;const kd=kid(),on=S&&S.kind==='practice'&&c5(kd)&&S.items&&S.items.length>=Math.min(40,pracN(kd));el.classList.toggle('hide',!on);if(!on)return;
   const n=S.items.length,need=Math.ceil(n*0.9),top=Math.ceil(n*0.96),wrong=(S.i+(S.answered?1:0))-S.score,left=n-need-wrong;
-  el.innerHTML=`🏆 Đúng ${need}/${n}: <b>+2 🏆 +5 🪙</b> · từ ${top}/${n}: <b>+10 🪙</b>`+(left>=0?` <span>· còn được sai ${left} câu</span>`:` <span>· bài sau cố lên nhé!</span>`)}
+  el.innerHTML=`🏆 Đúng ${need}/${n}: <b>+2 🏆 +5 🪙</b> · từ ${top}/${n}: <b>+10 🪙</b>`+(!kd.nl?'':left>=0?` <span>· còn được sai ${left} câu</span>`:` <span>· bài sau cố lên nhé!</span>`)}
 /* 17/12/2026 bố mẹ duyệt (mục 25): người lớn không có sao, thanh tiến độ ghi số câu đúng bằng ✅ thay cho ⭐ */
-const qTagTxt=()=>`${S.i+1}/${S.items.length} · ${kid()&&kid().nl?'✅ ':'⭐'}${S.score}`;
+const qTagTxt=()=>`${S.i+1}/${S.items.length}`+(S.kind==='practice'&&kid()&&!kid().nl?'':` · ${kid()&&kid().nl?'✅ ':'⭐'}${S.score}`);
 function renderQ(){
   stopListening();clearTimeout(autoTimer);qUnpin();
   const it=S.items[S.i],w=it.w;if(it.t==='auto')it.t=reviewType(it.b||0,kid(),w);
