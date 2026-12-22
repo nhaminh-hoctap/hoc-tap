@@ -270,6 +270,7 @@
   var L6_N = { v1w: 4, v2w: 2, v3w: 1, v4w: 1, v5w: 2, v6w: 1, v7w: 2, v8d: 9, v8w: 2, v9d: 9, v9w: 3, v10w: 1 };
   function l6Need(id, x) { return Math.min(10, +x[2] || L6_N[id] || 10); }
   function subCnt(kid, k, n) { var tv = subTV(kid, k, n); return (tv.t ? 1 : 0) + (tv.v ? 1 : 0); }   /* 16/12/2026: trước đây chưa có dữ liệu thì trả false (hiện "false/2") */
+  var DE30_FROM = '2026-12-22';   /* 📝 22/12/2026: đề 30 câu (thẻ Bài hôm nay khi gần thi) đúng từ 80% cũng là xong bài hôm nay của môn đó */
   function subTV(kid, k, n) {
     var tv = {}, cnt = function () { return tv; };
     if (L2F[appOf(kid)]) {
@@ -283,10 +284,12 @@
         if (r[6] != null) { if (d === k && n >= 10 && (+r[3] || 0) >= SUB5.pct * n && (r[6] === 'd' || !(thAt[r[2]] < r[0]))) tv[sj] = 1; best[r[2]] = Math.max(pre, +r[5] || 0); return; }
         if (d === k && n >= (c4 ? 1 : 10) && (c4 ? (+r[3] || 0) >= (k >= CUP5_FROM ? SUB5.pct : 0.7) * n && (pre < 3 || subAllMax(kid, sj === 'v' ? 'tv' : 'toan', best)) : pre < 3 && (+r[5] || 0) >= 1)) tv[sj] = 1;
         best[r[2]] = Math.max(pre, +r[5] || 0); });
+      if (k >= DE30_FROM && mlOn(kid)) (doc.tests || []).forEach(function (r) { if (Array.isArray(r) && dayOf(r[0]) === k && (+r[3] || 0) >= 30 && (+r[4] || 0) >= SUB5.pct * r[3]) tv[r[2] === 'toan' ? 't' : 'v'] = 1; });
       return cnt();
     }
     var S = l6Of(kid, n); if (!S || !S.days || !S.days[k]) return tv;
-    Object.keys(S.days[k]).forEach(function (dv) { var L = (S.days[k][dv] || {}).l || {}; Object.keys(L).forEach(function (id) { var x = L[id] || []; if ((+x[0] || 0) >= (k >= CUP4_FROM ? l6Need(id, x) : 10) && (+x[1] || 0) >= (k >= CUP5_FROM ? SUB5.pct : k >= CUP4_FROM ? 0.7 : 0.6) * x[0]) tv[/^v/.test(id) ? 'v' : 't'] = 1; }); });
+    Object.keys(S.days[k]).forEach(function (dv) { var ok6 = (S.days[k][dv] || {}).ok || {}; if (ok6.t) tv.t = 1; if (ok6.v) tv.v = 1;   /* 22/12/2026: xong theo lượt (lop6.html xongMon) */
+      var L = (S.days[k][dv] || {}).l || {}; Object.keys(L).forEach(function (id) { var x = L[id] || []; if ((+x[0] || 0) >= (k >= CUP4_FROM ? l6Need(id, x) : 10) && (+x[1] || 0) >= (k >= CUP5_FROM ? SUB5.pct : k >= CUP4_FROM ? 0.7 : 0.6) * x[0]) tv[/^v/.test(id) ? 'v' : 't'] = 1; }); });
     return cnt();
   }
   function mlOn(kid) { return !!(window.BANK && BANK.mlOn && BANK.mlOn(kid)); }   /* 🪜 21/12/2026: Toán, TV theo các mức (muc.js) */

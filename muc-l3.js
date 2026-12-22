@@ -5,7 +5,8 @@
   function steps(o) { return { type: 'steps', prompt: o.prompt, visual: o.visual || '', lines: o.lines, explain: o.explain || '', speak: o.speak, key: o.key || o.prompt }; }
   function tap(o) { return { type: 'tap', prompt: o.prompt, tokens: o.tokens, correct: o.correct, end: o.end || '.', explain: o.explain || '', key: o.key || o.prompt + o.tokens.join(' ') }; }
   function sent(ws) { return ws.join(' ').replace(/^./, function (c) { return c.toUpperCase(); }) + '.'; }
-  function ord(w) { return Q_order({ prompt: 'Xếp các từ thành câu đúng:', tokens: w, accepts: [w], finish: sent, big: true, explain: 'Câu đúng: <b>' + sent(w) + '</b>', key: 'mo' + w.join('|') }); }
+  function ord(w) { return Q_order({ prompt: 'Xếp các từ thành câu đúng:', tokens: w, accepts: [w].concat(ORD2[w.join(' ')] || []), finish: sent, big: true, explain: 'Câu đúng: <b>' + sent(w) + '</b>' + (ORD2[w.join(' ')] ? ' (hoặc: ' + sent(ORD2[w.join(' ')][0]) + ')' : ''), key: 'mo' + w.join('|') }); }
+  var ORD2 = { 'chú dế mèn kéo đàn trong đám cỏ': [['trong', 'đám cỏ', 'chú dế mèn', 'kéo đàn'], ['chú dế mèn', 'trong', 'đám cỏ', 'kéo đàn']], 'đàn kiến tha mồi về tổ': [['đàn kiến', 'về tổ', 'tha mồi']] };   /* 22/12/2026: các cách xếp khác cũng đúng */
   var NAME = ['Lan', 'Minh', 'Hà', 'Nam', 'Mai', 'An', 'Bình', 'Hoa'];
   var THING = [['quyển vở', 'lớp', 'quyển'], ['cái bánh', 'hộp', 'cái'], ['bông hoa', 'lẵng', 'bông'], ['cây giống', 'hàng', 'cây'], ['viên bi', 'túi', 'viên'], ['quả cam', 'rổ', 'quả']];
 

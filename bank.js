@@ -73,6 +73,10 @@
      ky: đề kì (Bài kiểm tra 30 câu theo giai đoạn) [điểm đạt trên 30, xu] lần đầu mỗi đề. apps: ứng dụng đang theo luật này; from: ngày bật.
      Dòng sổ src 'toan' / 'tv' / 'van', v 0, k 'mlx<xu>', key 'ml|…' (mỗi key một lần). Sao Toán/TV của Anh Phong thôi từ ngày bật (giữ sao phá kỉ lục tính nhanh). */
   var ML = { from: '2026-12-22', apps: ['lop2', 'lop3', 'lop6'], lv: [3, 5, 8], full: 2, kt: 10, de: [16, 15], de2: [19, 5], deWeek: 3, ky: [24, 30], pass: 0.8 };
+  /* 📅 22/12/2026: tuần học trên lớp ở Hà Nội (QĐ 4286/QĐ-UBND: 35 tuần thực học, kì 1 có 18 tuần và xong trước 18/01, hết năm học trước 31/05). t1: thứ Hai tuần 1.
+     nghi: thứ Hai của các tuần KHÔNG dạy bài mới, số tuần đứng yên: 11–17/01 (dự phòng, thi kì 1), 01–14/02/2027 (Tết, tạm tính vì Hà Nội chưa công bố). Trường báo khác thì chỉ sửa ở đây.
+     thi: [tuần đầu, tuần cuối] có đề 30 câu trong Bài hôm nay ở mỗi giai đoạn (giữa kì 1, kì 1, giữa kì 2, kì 2); toan / tv: thứ trong tuần của đề (0 = Chủ nhật). */
+  var LICH = { t1: '2026-09-07', nghi: ['2027-01-11', '2027-02-01', '2027-02-08'], thi: [[7, 9], [16, 18], [25, 27], [33, 35]], toan: [3, 6], tv: [4, 0] };
   /* 🧠 Toán nâng cao (toannc.html, anh chốt 19/12/2026, chỉ Anh Phong, Thanh Nghị; không trần ngày):
      lv: lượt 10 câu lần đầu đạt ≥8/10 ở mức Cơ bản / Nâng cao / HSG; full: thêm khi 10/10; kt: kiểm tra chuyên đề lần đầu [sao, xu];
      de: đề chặng / đề cả vòng 20 câu [điểm đạt, sao, xu]; de2: [điểm, sao, xu] thêm khi 19–20/20; week: số đề có thưởng mỗi tuần (mỗi ngày 1).
@@ -153,6 +157,10 @@
   function stepStars(steps, pct) { for (var i = 0; i < steps.length; i++) if (pct >= steps[i][0]) return steps[i][1]; return 0; }
   function pad(n) { return String(n).padStart(2, '0'); }
   function ymd(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  /* số tuần trên lớp (trước tuần 1 thì ≤ 0, hết năm học thì > 35); đề thi thử hôm nay của môn: số giai đoạn 0–3, không có thì -1 */
+  function tuan() { var k = ymd(), dn = function (x) { return Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) / 864e5; };
+    return Math.floor((dn(k) - dn(LICH.t1)) / 7) + 1 - LICH.nghi.filter(function (m) { return m <= k; }).length; }
+  function thi(s) { var w = tuan(); return LICH[s === 'toan' ? 'toan' : 'tv'].indexOf(new Date().getDay()) < 0 ? -1 : LICH.thi.findIndex(function (x) { return w >= x[0] && w <= x[1]; }); }
   function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   /* 16/12/2026 (Đợt 2): dòng thưởng có key (lần đầu, mốc, rương...) dùng mã cố định suy từ key, nên hai máy cùng ghi một phần thưởng
      trước khi kịp đồng bộ chỉ thành MỘT dòng (trước đây mỗi máy một mã ngẫu nhiên, có thể nhận đôi) */
@@ -228,7 +236,7 @@
   var PROG6 = KIDS.filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
   var B = {
     PROG: PROG, PROG6: PROG6,
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ML: ML, TNC: TNC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ML: ML, LICH: LICH, tuan: tuan, thi: thi, TNC: TNC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
     REST: REST,
     /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
     restInfo: function () { var o = null; try { o = JSON.parse(localStorage.getItem(REST.key) || 'null'); } catch (e) { }
@@ -692,9 +700,10 @@
   B.mlOn = function (kid) { var k = B.kid(kid); return !!(k && ML.apps.indexOf(k.app) >= 0 && ymd() >= ML.from); };
   B.mlRulesHtml = function (kid) { var k6 = (B.kid(kid) || {}).app === 'lop6';
     return '<li><b>Mỗi bài</b>: Mức 1 Hiểu bài → Mức 2 Vận dụng → Mức 3 Thử thách → Kiểm tra bài, mỗi lượt 10 câu, đúng từ 8 câu là qua. Lần đầu qua: Mức 1 +' + ML.lv[0] + ', Mức 2 +' + ML.lv[1] + ', Mức 3 +' + ML.lv[2] + ' 🪙 (10/10 thêm +' + ML.full + ' 🪙); Kiểm tra bài +' + ML.kt + ' 🪙 và bài được tích ✓ thuộc. Làm lại để luyện thêm thì không có xu.</li>' +
+      '<li><b>Đường tắt</b>: bài cũ đã đúng từ 90% hoặc bài vừa làm Mức 2 đúng cả 10 câu thì được vào thẳng Kiểm tra bài.</li>' +
       '<li><b>Đề chặng</b> (thuộc thêm 3 bài thì mở) và <b>đề cả chủ đề</b>, 20 câu: đúng từ ' + ML.de[0] + ' câu +' + ML.de[1] + ' 🪙, từ ' + ML.de2[0] + ' câu thêm +' + ML.de2[1] + ' 🪙 (tối đa ' + ML.deWeek + ' lần/tuần mỗi môn, mỗi ngày 1).</li>' +
-      '<li><b>Bài kiểm tra 30 câu</b> theo giai đoạn: lần đầu đúng từ ' + ML.ky[0] + ' câu +' + ML.ky[1] + ' 🪙.</li>' +
-      '<li><b>Mỗi ngày</b> 1 bài Toán và 1 bài ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa thuộc (hoặc 1 đề chặng), đúng từ 80%: mỗi môn +2 🏆 +10 🪙 như cũ.</li>';
+      '<li><b>Bài kiểm tra 30 câu</b> theo giai đoạn: lần đầu đúng từ ' + ML.ky[0] + ' câu +' + ML.ky[1] + ' 🪙. Ba tuần cuối mỗi giai đoạn, “Bài hôm nay” cho làm thử đề này: Toán vào thứ Tư, thứ Bảy; ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' vào thứ Năm, Chủ nhật.</li>' +
+      '<li><b>Mỗi ngày</b> 1 bài Toán và 1 bài ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa thuộc (hoặc 1 đề chặng, 1 đề 30 câu), đúng từ 80%: mỗi môn +2 🏆 +10 🪙 như cũ.</li>';
   };
   /* Danh sách quy tắc để hiện cho bé và bố mẹ */
   B.rulesHtml = function (kid) {

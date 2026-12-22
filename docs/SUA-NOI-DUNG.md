@@ -81,6 +81,9 @@ C.push({ title: 'Chương I. …', vol: 1, lessons: [
   - `e`: giải thích bổ sung cho câu `qs` chưa có giải thích `{số thứ tự: 'giải thích'}`
   - `q`: câu hỏi thêm (được nối vào **cuối** `qs`) · `c`: thẻ thêm · `w`: bài mẫu, bảng chấm cho bố mẹ ở bài Viết
 - Người dùng muốn bài giảng **chi tiết nhưng dễ hiểu**; đã bỏ gia sư AI của Thanh Nghị.
+- **Câu Mức 2, 3 và câu có hình của Toán 6**: `muc-l6.js` (bài 20–28), `muc-l6b.js` (bài 1–19, câu có hình bài 20–22): `them('t5', 2, [hàm…])` chỉ nối cuối; `MUC6_GEN` nối câu có hình vào Mức 1.
+- **Lịch tuần học, tuần nghỉ, ngày có đề thi thử** (lớp 2, 3, 6): `LICH` trong `bank.js` (`nghi`: thứ Hai của tuần nghỉ, `thi`: các tuần có đề, `toan`/`tv`: thứ mấy). Đổi ngày nghỉ Tết hay lịch thi thì sửa ở đây.
+- **Câu xếp từ có hơn một cách đúng**: bảng `XEP2` trong `muc.js` (câu gốc | cách khác), `ORD` trong `lop2.html`, `muc-l2.js`.
 
 ## 4. Sao thưởng
 

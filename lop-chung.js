@@ -208,7 +208,7 @@ function speak(text){if(!text)return;
 function stopSpeak(){if(window.GIONG){GIONG.stop();return;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}try{if(claudeTts)claudeTts.stop();}catch(e){}}
 function chime(ok){if(!P.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[659,880,1175]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;const st=t+i*0.1;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(0.22,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.28);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+0.3);});}catch(e){}}
 function starsFor(c,n){const r=n?c/n:0;return r>=1?3:r>=0.8?2:r>=0.6?1:0;}
-function schoolWeek(){const w=Math.floor((Date.now()-SCHOOL_START.getTime())/(7*864e5))+1;return w>=1&&w<=35?w:null;}
+function schoolWeek(){const w=window.BANK&&BANK.tuan?BANK.tuan():Math.floor((Date.now()-SCHOOL_START.getTime())/(7*864e5))+1;return w>=1&&w<=35?w:null;}   /* 22/12/2026: tuần nghỉ (bank.js LICH) thì số tuần đứng yên */
 function allToanLessons(){return CHAPTERS.flatMap(c=>c.lessons);}
 function allWeeks(){return UNITS.filter(u=>!u.review).flatMap(u=>u.weeks);}
 function go(v){view=v;render();window.scrollTo({top:0});}

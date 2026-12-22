@@ -394,13 +394,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=309"></script>
-<script src="giongdoc.js?v=309"></script>
-<script src="bank.js?v=309"></script>
-<script src="thidua.js?v=309"></script>
-<script src="monhoc.js?v=309"></script>
-<script src="chat.js?v=309"></script>
-<script src="ruong.js?v=309"></script>
+<script src="claude-shim.js?v=310"></script>
+<script src="giongdoc.js?v=310"></script>
+<script src="bank.js?v=310"></script>
+<script src="thidua.js?v=310"></script>
+<script src="monhoc.js?v=310"></script>
+<script src="chat.js?v=310"></script>
+<script src="ruong.js?v=310"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1321,7 +1321,7 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
     (doc.tests||[]).forEach(function(r){if(Array.isArray(r)&&ymdL(new Date(r[0]))===k)out.push({s:'mo',t:r[0],h:'📝 Kiểm tra '+(r[2]==='toan'?'Toán':app==='lop7'?'Ngữ văn':'Tiếng Việt')+(r[7]?' · '+esc(r[7]):'')+dMu(['đúng '+r[4]+'/'+r[3],dMin(r[6])])})});
     return out.concat(drItems(doc,k,'mo'))}
   function l6Lines(S,k){var out=[];if(!S)return out;var by={};
-    Object.keys(S.items||{}).forEach(function(sid){var it=S.items[sid];if(!it||!it.u||ymdL(new Date(it.u))!==k)return;var lid=sid.split(':')[0],o=by[lid]||(by[lid]={n:0,t:0,q:0,c:0});o.n++;o.t=Math.max(o.t,it.u)});
+    Object.keys(S.items||{}).forEach(function(sid){var it=S.items[sid];if(!it||!it.u||ymdL(new Date(it.u))!==k)return;var lid=sid.slice(0,3)==='mx|'?sid.split('|')[1]:sid.split(':')[0],o=by[lid]||(by[lid]={n:0,t:0,q:0,c:0});o.n++;/* mx|<bài>|<mức>|<số>: câu Mức 2, 3 */o.t=Math.max(o.t,it.u)});
     var dd=S.days&&S.days[k],q=0,c=0;if(dd)Object.keys(dd).forEach(function(x){q+=dd[x].q||0;c+=dd[x].c||0;var l=dd[x].l||{};Object.keys(l).forEach(function(lid){var o=by[lid]||(by[lid]={n:0,t:0,q:0,c:0});o.q+=+l[lid][0]||0;o.c+=+l[lid][1]||0})});
     Object.keys(by).forEach(function(lid){var o=by[lid];out.push({s:'mo',t:o.t,h:l6Name(lid)+dMu([o.q?'đúng '+o.c+'/'+o.q+' câu':o.n+' câu'])})});
     (S.tests||[]).forEach(function(t){if(t&&t.at&&ymdL(new Date(t.at))===k)out.push({s:'mo',t:t.at,h:'📝 Kiểm tra '+(t.subj==='toan'?'Toán':'Ngữ văn')+(t.label?' · '+esc(t.label):'')+dMu(['đúng '+t.c+'/'+t.n,dMin(t.sec)])})});

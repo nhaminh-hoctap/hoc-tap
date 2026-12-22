@@ -8,7 +8,7 @@
   function steps(o) { return { type: 'steps', prompt: o.prompt, visual: o.visual || '', lines: o.lines, explain: o.explain || '', speak: o.speak, key: o.key || o.prompt }; }
   function tap(o) { return { type: 'tap', prompt: o.prompt, tokens: o.tokens, correct: o.correct, end: o.end || '.', explain: o.explain || '', key: o.key || o.prompt + o.tokens.join(' ') }; }
   function sent(ws) { return ws.join(' ').replace(/^./, function (c) { return c.toUpperCase(); }) + '.'; }
-  function ord(o) { return Q_order({ prompt: o.prompt || 'Xếp các từ thành câu đúng:', tokens: o.w, accepts: [o.w], finish: sent, big: true, explain: 'Câu đúng: <b>' + sent(o.w) + '</b>', key: 'mo' + o.w.join('|') }); }
+  function ord(o) { return Q_order({ prompt: o.prompt || 'Xếp các từ thành câu đúng:', tokens: o.w, accepts: [o.w].concat(o.a || []), finish: sent, big: true, explain: 'Câu đúng: <b>' + sent(o.w) + '</b>' + (o.a ? ' (hoặc: ' + sent(o.a[0]) + ')' : ''), key: 'mo' + o.w.join('|') }); }   /* a: các cách xếp khác cũng đúng */
   var NAME = ['Lan', 'Minh', 'Hà', 'Nam', 'Mai', 'An', 'Bình', 'Hoa'];
 
   /* ---------- Toán · Bài 29. Ngày – giờ, giờ – phút ---------- */
@@ -39,8 +39,8 @@
     return Q_number({ prompt: THU[w] + ' là ngày ' + d + '. ' + THU[w + k] + ' cùng tuần là ngày mấy?', answer: d + k, explain: 'Từ ' + THU[w] + ' đến ' + THU[w + k] + ' thêm ' + k + ' ngày: ' + d + ' + ' + k + ' = ' + (d + k) + '.', key: 'm30s' + d + w + k }); }
   function m30_days() { var m = pick(MT);
     return Q_choice({ prompt: 'Tháng ' + m[0] + ' có bao nhiêu ngày?', correct: m[1] + ' ngày', wrong: [(m[1] === 31 ? 30 : 31) + ' ngày', '28 ngày', '7 ngày'], explain: 'Con nắm tay đếm: tháng ' + m[0] + ' có ' + m[1] + ' ngày.', key: 'm30d' + m[0] }); }
-  function m30_mondays() { var d = rnd(1, 7), w = rnd(1, 6), m = pick(MT);
-    return steps({ prompt: 'Tháng ' + m[0] + ', ngày ' + d + ' là ' + THU[w].toLowerCase() + '. Viết tiếp các ngày ' + THU[w].toLowerCase() + ' trong tháng:', lines: ['Ngày ' + d + ', ngày {' + (d + 7) + '}, ngày {' + (d + 14) + '}, ngày {' + (d + 21) + '}.'], explain: 'Mỗi tuần 7 ngày, nên cứ cộng thêm 7: ' + d + ', ' + (d + 7) + ', ' + (d + 14) + ', ' + (d + 21) + '.', key: 'm30m' + d + w + m[0] }); }
+  function m30_mondays() { var d = rnd(1, 7), w = rnd(1, 6), m = pick(MT), L = []; for (var x = d + 7; x <= m[1]; x += 7) L.push(x);   /* 22/12/2026: ghi đủ mọi ngày của tháng (có tháng 5 ngày cùng thứ) */
+    return steps({ prompt: 'Tháng ' + m[0] + ' có ' + m[1] + ' ngày, ngày ' + d + ' là ' + THU[w].toLowerCase() + '. Viết tiếp các ngày ' + THU[w].toLowerCase() + ' trong tháng:', lines: ['Ngày ' + d + L.map(function (x) { return ', ngày {' + x + '}'; }).join('') + '.'], explain: 'Mỗi tuần 7 ngày, nên cứ cộng thêm 7: ' + [d].concat(L).join(', ') + '. Cộng thêm 7 nữa thì quá ' + m[1] + ', sang tháng sau rồi.', key: 'm30m' + d + w + m[0] }); }
   function m30_which() { var w = rnd(1, 5), d = rnd(5, 15), k = rnd(2, 6), w2 = (w + k) % 7;
     return Q_choice({ prompt: 'Hôm nay là ' + THU[w].toLowerCase() + ' ngày ' + d + '. Ngày ' + (d + k) + ' cùng tháng là thứ mấy?', correct: THU[w2], wrong: THU.filter(function (x, i) { return i !== w2; }), explain: 'Từ ngày ' + d + ' đến ngày ' + (d + k) + ' là ' + k + ' ngày. Đếm tiếp ' + k + ' ngày từ ' + THU[w].toLowerCase() + ': được ' + THU[w2].toLowerCase() + '.', key: 'm30x' + w + d + k }); }
   function m30_bday() { var d = rnd(3, 10), w = rnd(1, 6), k = 7;
@@ -86,8 +86,9 @@
   var SAI = [[['Bà', 'em', 'chăm', 'chỉ', 'chồng', 'rau', 'trong', 'vườn'], 4, 'trồng'], [['Em', 'chông', 'em', 'bé', 'giúp', 'mẹ'], 1, 'trông'], [['Cháu', 'rửa', 'bác', 'cho', 'bà'], 2, 'bát'],
     [['Ông', 'thích', 'nghe', 'nhạt', 'cổ'], 3, 'nhạc'], [['Gió', 'thổi', 'mác', 'rượi'], 2, 'mát'], [['Bà', 'ru', 'em', 'bằng', 'câu', 'hác', 'ru'], 5, 'hát'], [['Mẹ', 'tưới', 'cây', 'chong', 'vườn'], 3, 'trong'], [['Ông', 'trải', 'tóc', 'cho', 'cháu'], 1, 'chải']];
   function v16_sai() { var x = pick(SAI); return tap({ prompt: 'Chạm vào <b>từ viết sai chính tả</b> trong câu:', tokens: x[0], correct: [x[1]], explain: 'Từ viết sai là “' + x[0][x[1]] + '”, viết đúng là “<b>' + x[2] + '</b>”.', key: 'v16s' + x[0].join(' ') }); }
-  var ORD = [['ông', 'dạy', 'em', 'chơi cờ'], ['bà', 'đứng', 'đợi', 'cháu', 'ở cửa'], ['em', 'pha', 'trà', 'mời ông'], ['cháu', 'kể', 'chuyện', 'cho bà nghe'], ['ông', 'dắt', 'em', 'đi dạo']];
-  function v16_ord() { return ord({ w: pick(ORD) }); }
+  var ORD = [{ w: ['ông', 'dạy', 'em', 'chơi cờ'], a: [['em', 'dạy', 'ông', 'chơi cờ']] }, { w: ['bà', 'đứng', 'đợi', 'cháu', 'ở cửa'], a: [['bà', 'đứng', 'ở cửa', 'đợi', 'cháu'], ['cháu', 'đứng', 'đợi', 'bà', 'ở cửa'], ['cháu', 'đứng', 'ở cửa', 'đợi', 'bà']] },
+    { w: ['em', 'pha', 'trà', 'mời ông'], a: [['em', 'mời ông', 'pha', 'trà']] }, { w: ['cháu', 'kể', 'chuyện', 'cho bà nghe'] }, { w: ['ông', 'dắt', 'em', 'đi dạo'], a: [['em', 'dắt', 'ông', 'đi dạo']] }];
+  function v16_ord() { return ord(pick(ORD)); }
   var DONG = [['đọc, viết, kể', ['bàn, ghế, kể', 'ông, bà, đọc', 'hiền, đẹp, viết']], ['quét, lau, tưới', ['nhà, sân, tưới', 'cao, thấp, quét', 'chổi, khăn, lau']], ['chạy, nhảy, hát', ['bóng, chạy, sân', 'vui, buồn, hát', 'bạn, cô, nhảy']]];
   function v16_dong() { var x = pick(DONG); return Q_choice({ prompt: 'Dòng nào gồm <b>toàn từ chỉ hoạt động</b>?', correct: x[0], wrong: x[1], explain: '“' + x[0] + '” đều là việc làm, nên đều là từ chỉ hoạt động.', key: 'v16d' + x[0] }); }
   D.w16 = { 2: [v16_tapHd, v16_cauHd, v16_ct, v16_ac, v16_tapHd], 3: [v16_ord, v16_sai, v16_dong, v16_sai] };

@@ -1,7 +1,7 @@
 /* ===== 🪜 LỚP 6: CÂU MỨC 2 (VẬN DỤNG), MỨC 3 (THỬ THÁCH) CHO TỪNG BÀI (lop6.html, khối "các mức của bài") =====
    MUC6_DATA[<mã bài>] = {2: [hàm], 3: [hàm]}; mỗi hàm trả một câu dạng lớp 6: {t:'i', q, a (số / chữ / mảng chữ), e, h} gõ đáp án,
    {t:'m', q, o:[lựa chọn], a: số thứ tự đúng, e} chọn, {t:'t', q, a: true/false, e} đúng sai, {t:'s', q, o:[các việc đúng thứ tự], a: chữ, e} sắp xếp; one: 1 chỉ hiện cách gõ đầu tiên. Dùng ri, pick, shuffle, fmt của lop6.html.
-   Chỉ nối thêm bài, thêm hàm vào cuối mảng. 21/12/2026: Toán bài 20 (tuần 16), Ngữ văn Bài 5 phần Tiếng Việt. */
+   Chỉ nối thêm bài, thêm hàm vào cuối mảng. 21/12/2026: Toán bài 20 (tuần 16), Ngữ văn Bài 5 phần Tiếng Việt. Toán bài 1–19 và câu có hình của bài 20–22: muc-l6b.js. */
 (function () {
   var D = window.MUC6_DATA = window.MUC6_DATA || {};
   function num(q, a, e, h) { return { t: 'i', q: q, a: a, e: e, h: h || 'Nhập một số' }; }
@@ -11,7 +11,7 @@
   /* ---------- Toán · Bài 20. Chu vi và diện tích của một số tứ giác đã học ---------- */
   function t20_fence() { var a = ri(12, 30), b = ri(6, a - 2), c = ri(2, 4), p = 2 * (a + b) - c;
     return num('Một mảnh vườn hình chữ nhật dài ' + a + ' m, rộng ' + b + ' m. Người ta rào xung quanh vườn, chừa một lối vào rộng ' + c + ' m. Hàng rào dài bao nhiêu mét?', p, 'Chu vi: 2 × (' + a + ' + ' + b + ') = ' + (2 * (a + b)) + ' m. Bỏ lối vào: ' + (2 * (a + b)) + ' − ' + c + ' = ' + p + ' m.'); }
-  function t20_tile() { var a = ri(3, 8), b = ri(3, 6), n = a * b * 4;
+  function t20_tile() { var b = ri(3, 6), a = b + ri(1, 4), n = a * b * 4;
     return num('Nền phòng hình chữ nhật dài ' + a + ' m, rộng ' + b + ' m được lát bằng gạch hình vuông cạnh 50 cm. Cần bao nhiêu viên gạch (coi như không có mạch vữa)?', n, 'Diện tích nền: ' + a + ' × ' + b + ' = ' + (a * b) + ' m². Một viên: 0,5 × 0,5 = 0,25 m². Số viên: ' + (a * b) + ' : 0,25 = ' + n + '.'); }
   function t20_rhombus() { var d1 = 2 * ri(3, 12), d2 = 2 * ri(2, 10);
     return num('Một hình thoi có hai đường chéo dài ' + d1 + ' cm và ' + d2 + ' cm. Tính diện tích hình thoi (cm²).', d1 * d2 / 2, 'S = (d₁ × d₂) : 2 = ' + d1 + ' × ' + d2 + ' : 2 = ' + (d1 * d2 / 2) + ' cm².'); }
@@ -27,7 +27,7 @@
       ['Muốn tính diện tích hình bình hành, ta nhân hai cạnh kề nhau.', false, 'Sai. Diện tích hình bình hành = độ dài đáy × chiều cao tương ứng (không phải cạnh bên).']][k];
     return { t: 't', q: Q[0], a: Q[1], e: Q[2] }; }
   function t20_yield() { var a = 2 * ri(5, 15), b = 2 * ri(2, 4), h = 2 * ri(4, 10), k = ri(2, 5), s = (a + b) * h / 2;
-    return num('Thửa ruộng hình thang có hai đáy ' + a + ' m và ' + b + ' m, chiều cao ' + h + ' m. Cứ 1 m² thu được ' + k + ' kg rau. Cả thửa ruộng thu được bao nhiêu ki-lô-gam rau?', s * k, 'Diện tích: (' + a + ' + ' + b + ') × ' + h + ' : 2 = ' + s + ' m². Số rau: ' + s + ' × ' + k + ' = ' + (s * k) + ' kg.'); }
+    return num('Thửa ruộng hình thang có hai đáy ' + a + ' m và ' + b + ' m, chiều cao ' + h + ' m. Cứ 1 m² thu được ' + k + ' kg rau. Cả thửa ruộng thu được bao nhiêu ki-lô-gam rau?', s * k, 'Diện tích: (' + a + ' + ' + b + ') × ' + h + ' : 2 = ' + s + ' m². Số rau: ' + s + ' × ' + k + ' = ' + fmt(s * k) + ' kg.'); }
   function t20_rectP() { var w = ri(4, 15), d = ri(2, 10), l = w + d, p = 2 * (l + w);
     return num('Một hình chữ nhật có chu vi ' + p + ' cm, chiều dài hơn chiều rộng ' + d + ' cm. Tính diện tích hình chữ nhật (cm²).', l * w, 'Nửa chu vi: ' + (p / 2) + ' cm. Chiều rộng: (' + (p / 2) + ' − ' + d + ') : 2 = ' + w + ' cm; chiều dài: ' + l + ' cm. Diện tích: ' + l + ' × ' + w + ' = ' + (l * w) + ' cm².'); }
   function t20_frame() { var a = ri(30, 60), x = ri(15, a - 10), y = ri(10, a - 10);

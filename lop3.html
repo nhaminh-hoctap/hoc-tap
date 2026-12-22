@@ -129,6 +129,7 @@ h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
 .quizbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .dots{flex:1;display:flex;gap:6px}
 .dot{flex:1;height:16px;border-radius:99px;background:#fff;border:2.5px solid var(--ink)}
+.dots.many{gap:2px;min-width:0}.dots.many .dot{border-width:1px;min-width:0}   /* 22/12/2026: đề 30 câu trên điện thoại */
 .dot.ok{background:var(--ok)}
 .dot.no{background:var(--oops)}
 .dot.cur{background:var(--star)}
@@ -660,11 +661,11 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=309"></script>
-<script src="giang.js?v=309"></script>
-<script src="giang-l3.js?v=309"></script>
-<script src="giang-tv2.js?v=309"></script>
-<script src="giang-tv3.js?v=309"></script>
+<script src="lop-chung.js?v=310"></script>
+<script src="giang.js?v=310"></script>
+<script src="giang-l3.js?v=310"></script>
+<script src="giang-tv2.js?v=310"></script>
+<script src="giang-tv3.js?v=310"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1575,8 +1576,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=309"></script>
-<script src="muc-l3.js?v=309"></script>
+<script src="muc.js?v=310"></script>
+<script src="muc-l3.js?v=310"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1833,7 +1834,7 @@ function renderQuiz(){
     const nDone=round.qs.filter((qq,i)=>isAnswered(qq,T.states[i])).length;
     nav=`<div class="tnav"><button class="btn" data-act="tprev" ${round.i===0?'disabled':''}>◀ Câu trước</button>${T.done?`<button class="btn" data-act="tresult">Về kết quả</button>`:`<button class="btn tsubmit" data-act="tsubmit">Nộp bài</button>`}<button class="btn primary" data-act="tnextq" ${round.i===last?'disabled':''}>Câu sau ▶</button></div>
     <section class="tgrid-wrap"><h3>${T.done?'Kết quả từng câu':`Em đã làm ${nDone}/${round.qs.length} câu`}</h3><div class="tgrid">${cells}</div><p class="hint">${T.done?'Ô xanh là câu đúng, ô cam là câu chưa đúng hoặc chưa làm. Chạm số để xem lại câu đó.':'Ô tô màu là câu em đã làm. Chạm vào số để chuyển đến câu đó.'}</p></section>`;}
-  $app.innerHTML=`<div class="quizbar"><button class="icon-btn" data-act="exit" aria-label="${T?(TM?'Dừng bài kiểm tra':'Về kết quả'):'Thoát bài'}">${UI.close}</button><div class="dots" aria-hidden="true">${dots}</div><div class="qcount">${round.i+1}/${round.qs.length}</div>${clock}</div>
+  $app.innerHTML=`<div class="quizbar"><button class="icon-btn" data-act="exit" aria-label="${T?(TM?'Dừng bài kiểm tra':'Về kết quả'):'Thoát bài'}">${UI.close}</button><div class="dots${round.qs.length>20?' many':''}" aria-hidden="true">${dots}</div><div class="qcount">${round.i+1}/${round.qs.length}</div>${clock}</div>
   <p class="qtopic">${line}</p><div class="qwrap${q.passage?' has-passage':''}">${q.passage?renderPassage(q.passage):''}${card}</div>${nav}`;
   if(st.answered&&!T){const n=document.getElementById('nextBtn');if(n){n.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}}
 }

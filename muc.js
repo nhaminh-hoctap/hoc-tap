@@ -4,6 +4,8 @@
    bài chưa có câu thì bỏ qua mức đó) → Kiểm tra bài (10 câu trộn các mức). Mỗi lượt 10 câu, đúng từ 8 câu là qua; qua mức trước mới mở mức sau.
    Xu chỉ có ở lần đầu qua mỗi mức (10/10 lần đầu thêm xu); Kiểm tra bài đạt → bài "đã thuộc". Bài cũ đã 3 sao coi như đã qua Mức 1 (không có xu Mức 1).
    Cứ thuộc thêm 3 bài một môn thì mở một đề chặng 20 câu; thuộc hết các bài một chủ đề (chủ điểm) thì mở đề cả chủ đề. Đề đạt có xu, tối đa BANK.ML.deWeek lần/tuần/môn, mỗi ngày 1.
+   ⏩ Đường tắt (anh chốt 22/12/2026): bài học từ trước ngày có các mức đã đúng từ 90% thì vào thẳng Kiểm tra bài; Mức 2 đúng 10/10 thì được thử Kiểm tra bài luôn.
+   📝 Gần thi (3 tuần cuối mỗi giai đoạn, bank.js LICH) Bài hôm nay là đề thi thử 30 câu (kyBuild); đúng từ 80% là xong bài hôm nay.
    Bài kiểm tra theo giai đoạn (đề kì) 30 câu: lần đầu đạt có xu. Lượt học ghi thêm phần tử thứ 7 (mức: 1, 2, 3, 'k' kiểm tra bài, 'd' đề).
    Dòng sổ: BANK.add src 'toan'/'tv', v 0, k 'mlx<xu>', key 'ml|<bài>|<mức>' (+'f' 10/10), 'ml|<bài>|k', 'ml|de|<môn>|<ngày>' (+'|p'), 'ml|ky|<môn>|<đề>'. thidua.js cộng xu (mlXu). */
 (function () {
@@ -69,13 +71,116 @@
     var items = its.map(function (it, i) { return [i < 2 ? fillOk(it) : fillBad(it, pick(it.slice(2))), i < 2 ? 0 : 1]; });
     return Q_sort({ prompt: 'Câu nào viết đúng, câu nào viết sai chính tả? Xếp vào đúng nhóm:', bins: ['Viết đúng', 'Viết sai'], items: items, explain: 'Viết đúng:<br>' + its.map(function (it) { return it[0].replace('___', '<b>' + it[1] + '</b>'); }).join('<br>'), key: 'arw' + its.map(function (x) { return x[0]; }).join('|') });
   }
+  /* 22/12/2026: câu đổi chỗ các từ vẫn đúng thì nhận hết các cách (câu gốc | cách khác…; dấu ~ là cách ít gặp, vẫn tính đúng nhưng không nêu trong lời giải). Từ đầu câu viết hoa nên luôn đứng đầu. */
+  var XEP2 = {}; (
+    'Bầu trời đầy sao lấp lánh|Bầu trời lấp lánh đầy sao\n' +
+    'Mẹ xào rau muống cho cả nhà|~Mẹ cho cả nhà xào rau muống\n' +
+    'Em xâu kim giúp bà|Em giúp bà xâu kim\n' +
+    'Em vẽ một bức tranh về trường em|~Em vẽ về trường em một bức tranh\n' +
+    'Các bạn chạy nhảy ngoài sân|~Các bạn ngoài sân chạy nhảy\n' +
+    'Buổi trưa em ăn cơm ở trường|Buổi trưa em ở trường ăn cơm|~Buổi trưa ở trường em ăn cơm\n' +
+    'Cánh đồng lúa chín vàng|~Cánh đồng vàng lúa chín\n' +
+    'Mẹ nấu cơm cho cả nhà|~Mẹ cho cả nhà nấu cơm\n' +
+    'Chiếc lá vàng rơi xuống sân|~Chiếc lá rơi xuống sân vàng\n' +
+    'Cơn gió thổi mát rượi|Cơn gió mát rượi thổi\n' +
+    'Em rửa tay sạch sẽ trước khi ăn|~Em trước khi ăn rửa tay sạch sẽ\n' +
+    'Mẹ mua cho em đôi giày mới|Mẹ mua đôi giày mới cho em|~Mẹ mới mua cho em đôi giày|~Mẹ mới mua đôi giày cho em\n' +
+    'Con dơi bay vào ban đêm|~Con dơi ban đêm bay vào\n' +
+    'Bố dẫn em đi chơi công viên|Bố dẫn em đi công viên chơi\n' +
+    'Bé ngủ say trên giường|~Bé trên giường ngủ say\n' +
+    'Cô giáo dạy em hát|~Cô giáo em dạy hát\n' +
+    'Mẹ dỗ dành em bé đang khóc|Mẹ đang dỗ dành em bé khóc\n' +
+    'Cả lớp vỗ tay hoan hô|Cả lớp hoan hô vỗ tay\n' +
+    'Ông em trồng rau trong vườn|Ông trồng rau trong vườn em|~Ông em trong vườn trồng rau\n' +
+    'Em nghĩ ra một trò chơi mới|Em mới nghĩ ra một trò chơi\n' +
+    'Bố sửa lại chiếc xe đạp|~Bố lại sửa chiếc xe đạp|~Bố sửa chiếc xe đạp lại\n' +
+    'Chiếc áo cũ đã sờn vai|~Chiếc áo đã cũ sờn vai\n' +
+    'Chim khướu hót rất hay|Chim khướu rất hay hót\n' +
+    'Con hươu chạy trên đồng cỏ|~Con hươu trên đồng cỏ chạy\n' +
+    'Hoa sen nở thơm ngát trong đầm|Hoa sen trong đầm nở thơm ngát|~Hoa sen nở trong đầm thơm ngát|~Hoa sen thơm ngát nở trong đầm\n' +
+    'Chú bé thổi kèn rất hay|Chú bé rất hay thổi kèn\n' +
+    'Cây lựu trong vườn đã ra quả|~Cây lựu đã ra quả trong vườn|~Cây trong vườn đã ra quả lựu\n' +
+    'Quả lựu đỏ mọng nhiều hạt|Quả lựu nhiều hạt đỏ mọng|~Quả lựu mọng đỏ nhiều hạt|~Quả lựu nhiều hạt mọng đỏ\n' +
+    'Bác tiều phu cầm cái rìu vào rừng|Bác tiều phu vào rừng cầm cái rìu\n' +
+    'Đàn chim hót ríu rít|Đàn chim ríu rít hót\n' +
+    'Chú bưu tá mang thư đến nhà|~Chú bưu tá đến nhà mang thư\n' +
+    'Tiếng chim hót líu lo|~Tiếng chim líu lo hót\n' +
+    'Cô khen em siêng năng|~Cô siêng năng khen em\n' +
+    'Chiếc chuông reo leng keng|Chiếc chuông leng keng reo\n' +
+    'Em muốn học thật giỏi|~Em thật muốn học giỏi\n' +
+    'Mẹ hái rau muống ngoài ao|~Mẹ ngoài ao hái rau muống\n' +
+    'Giọt sương đọng trên lá cỏ|~Giọt sương trên lá cỏ đọng\n' +
+    'Mặt trời mọc ở phương đông|~Mặt trời ở phương đông mọc\n' +
+    'Ông trồng rau trong vườn|~Ông trong vườn trồng rau\n' +
+    'Chiếc thuyền trôi trên sông|~Chiếc thuyền trên sông trôi\n' +
+    'Chim yến làm tổ trên vách đá|~Chim yến trên vách đá làm tổ\n' +
+    'Em mượn một quyển truyện ở thư viện|Em ở thư viện mượn một quyển truyện\n' +
+    'Quả xoài chín vàng thơm phức|Quả xoài thơm phức chín vàng|~Quả xoài vàng chín thơm phức\n' +
+    'Hai bạn chơi với nhau rất vui|~Hai bạn rất vui chơi với nhau\n' +
+    'Bé xúc cát chơi ở bãi biển|Bé chơi xúc cát ở bãi biển|~Bé ở bãi biển chơi xúc cát|~Bé ở bãi biển xúc cát chơi|~Bé xúc cát ở bãi biển chơi\n' +
+    'Tóc bà đã bạc trắng|~Tóc bà đã trắng bạc\n' +
+    'Em giúp mẹ rửa bát|Em rửa bát giúp mẹ\n' +
+    'Mẹ cắt rau thành từng khúc|~Mẹ cắt thành từng khúc rau\n' +
+    'Em mắc áo lên móc|~Em móc áo lên mắc\n' +
+    'Bạn Lan rất chăm học|Bạn Lan học rất chăm\n' +
+    'Mẹ mua cho em đôi tất mới|Mẹ mua đôi tất mới cho em|~Mẹ mới mua cho em đôi tất|~Mẹ mới mua đôi tất cho em\n' +
+    'Hoa cúc nở vàng rực|Hoa cúc vàng nở rực|~Hoa cúc vàng rực nở\n' +
+    'Chiếc bút chì đã được gọt nhọn|~Chiếc bút chì nhọn đã được gọt\n' +
+    'Mẹ xúc cơm cho em bé|Mẹ cho em bé xúc cơm\n' +
+    'Em thức dậy lúc 6 giờ|~Em lúc 6 giờ thức dậy\n' +
+    'Bé ngã đánh huỵch xuống đệm|Bé ngã xuống đệm đánh huỵch\n' +
+    'Cô giáo họp phụ huynh cuối tuần|~Cô giáo cuối tuần họp phụ huynh\n' +
+    'Quả mít rơi đánh huỵch một cái|Quả mít rơi một cái đánh huỵch\n' +
+    'Chú gà con chạy luýnh quýnh|Chú gà con luýnh quýnh chạy\n' +
+    'Bé được tặng một chiếc xe đạp mới|Bé mới được tặng một chiếc xe đạp\n' +
+    'Thời tiết hôm nay rất đẹp|Thời tiết rất đẹp hôm nay\n' +
+    'Đêm khuya bầu trời đầy sao|Đêm khuya sao đầy bầu trời\n' +
+    'Đã khuya rồi em đi ngủ thôi|~Đã khuya rồi đi ngủ thôi em|~Đã khuya rồi em ngủ đi thôi|~Đã khuya rồi ngủ đi thôi em\n' +
+    'Con đường quanh co khúc khuỷu|Con đường khúc khuỷu quanh co\n' +
+    'Bà uống thuốc đúng giờ|~Bà đúng giờ uống thuốc\n' +
+    'Em ước mơ trở thành bác sĩ|Em mơ ước trở thành bác sĩ\n' +
+    'Áo em bị ướt vì mưa|~Áo em ướt vì bị mưa|~Áo em vì mưa bị ướt\n' +
+    'Mẹ tết tóc cho em gọn gàng|Mẹ tết tóc gọn gàng cho em|~Mẹ cho em tết tóc gọn gàng\n' +
+    'Bức tranh treo bị lệch|Bức tranh bị treo lệch\n' +
+    'Con ếch ngồi trên lá sen|~Con ếch trên lá sen ngồi\n' +
+    'Ngày Tết cả nhà sum họp|~Ngày Tết sum họp cả nhà\n' +
+    'Chạy mãi em thấy mệt quá|Chạy mãi em thấy quá mệt\n' +
+    'Chim oanh hót trong vườn|~Chim oanh trong vườn hót\n' +
+    'Bé khoanh tay ngồi ngay ngắn|Bé ngồi khoanh tay ngay ngắn|~Bé ngồi ngay ngắn khoanh tay|~Bé khoanh tay ngay ngắn ngồi\n' +
+    'Bé treo áo lên móc|~Bé móc áo treo lên\n' +
+    'Con thuyền lênh đênh trên sông|~Con thuyền trên sông lênh đênh\n' +
+    'Em đến lớp đúng giờ|~Em đúng giờ đến lớp\n' +
+    'Mẹ ngồi bên cạnh em|Mẹ em ngồi bên cạnh\n' +
+    'Em gửi thiếp chúc mừng sinh nhật|~Em gửi thiếp sinh nhật chúc mừng\n' +
+    'Cả lớp vỗ tay theo nhịp bài hát|~Cả lớp theo nhịp bài hát vỗ tay|~Cả lớp hát bài vỗ tay theo nhịp\n' +
+    'Chú chim sẻ nhảy trên cành|~Chú chim sẻ trên cành nhảy\n' +
+    'Bà dùng kim khâu áo|~Bà khâu áo dùng kim\n' +
+    'Cả lớp im lặng nghe cô giảng|Cả lớp lặng im nghe cô giảng|~Cả lớp nghe cô giảng im lặng\n' +
+    'Em được điểm 10 môn Toán|Em được 10 điểm môn Toán|~Em được môn Toán điểm 10\n' +
+    'Em thả diều trên đê|~Em trên đê thả diều\n' +
+    'Mẹ dìu bà đi dạo|~Mẹ đi dạo dìu bà\n' +
+    'Chim hót líu lo|Chim líu lo hót\n' +
+    'Anh trai huýt sáo rất hay|Anh trai rất hay huýt sáo\n' +
+    'Quả cam đã chín vàng|~Quả cam vàng đã chín|~Quả cam chín đã vàng\n' +
+    'Cô giáo dạy chúng em viết chính tả|Cô giáo chúng em dạy viết chính tả\n' +
+    'Ánh trăng sáng vằng vặc|~Ánh trăng vằng vặc sáng\n' +
+    'Cây bàng trong sân trường tỏa bóng mát|Cây bàng tỏa bóng mát trong sân trường\n' +
+    'Em ngồi vào bàn học bài|~Em vào bàn ngồi học bài\n' +
+    'Trời nắng chói chang|~Trời chói chang nắng\n' +
+    'Con trăn to quấn quanh cành cây|Con trăn quấn quanh cành cây to\n' +
+    'Mặt trăng tròn vành vạnh|~Mặt trăng vành vạnh tròn\n' +
+    'Em ăn cơm cùng gia đình|Em cùng gia đình ăn cơm\n' +
+    'Em đánh răng trước khi ngủ|~Em trước khi ngủ đánh răng\n' +
+    'Các bạn chơi đùa trên sân trường|~Các bạn trên sân trường chơi đùa'
+  ).split('\n').forEach(function (l) { var a = l.split('|'); XEP2[a[0]] = a.slice(1); });
   function orderSent(pairs) {
     var sp = pairs.filter(spOf); if (!sp.length) return null; var pool = []; sp.forEach(function (p) { pool = pool.concat(spOf(p)); });
     pool = pool.filter(function (it) { var n = splitS(fillOk(it)).toks.length; return n >= 4 && n <= 8; }); if (!pool.length) return null;
     var one = pool.filter(function (it) { return !/ (rất|luôn|trên|trong|dưới|ngoài|khi) /.test(it[0]); }); if (one.length > 2) pool = one;   /* 22/12/2026: bỏ câu đổi chỗ vẫn đúng nghĩa */
     var it = pick(pool), z = splitS(fillOk(it)), toks = z.toks.map(function (t) { return t.replace(/,$/, ''); });
     if (uniq(toks).length < toks.length) return null;
-    return Q_order({ prompt: 'Xếp các từ thành câu đúng:', tokens: toks, accepts: [toks], finish: function (a) { return a.join(' ') + z.end; }, explain: 'Câu đúng: <b>' + fillOk(it) + '</b>', key: 'aos' + it[0] });
+    var k2 = XEP2[toks.join(' ')] || [];
+    return Q_order({ prompt: 'Xếp các từ thành câu đúng:', tokens: toks, accepts: [toks].concat(k2.map(function (x) { return x.replace('~', '').split(' '); })), finish: function (a) { return a.join(' ') + z.end; }, explain: 'Câu đúng: <b>' + fillOk(it) + '</b>' + (k2.length && k2[0][0] !== '~' ? ' (hoặc: ' + k2[0] + z.end + ')' : ''), key: 'aos' + it[0] });
   }
   function autoTV(id) {
     if (typeof UNITS === 'undefined' || typeof Q_sort !== 'function' || typeof Q_order !== 'function') return null;
@@ -100,12 +205,24 @@
     var M = ML(); return rounds().some(function (r) { return r[2] === id && r[6] === lv && r[4] >= 10 && r[3] >= M.pass * r[4] - 1e-9; });
   }
   function thuoc(id) { return passed(id, 'k'); }
+  /* ⏩ Đường tắt: đọc các lượt đã học một lần rồi nhớ 3 giây (danh sách bài hỏi hàng chục lần). cu: bài cũ đúng từ 90% trong một lượt từ 10 câu;
+     m2: Mức 2 đúng hết; kt: đã làm Kiểm tra bài mà chưa đạt (thì gợi ý lại mức còn thiếu, cửa Kiểm tra bài vẫn mở) */
+  var TAT = null, tatT = 0;
+  function tatMap() {
+    if (TAT && Date.now() - tatT < 3000) return TAT;
+    var m = {}, D = {}, M = ML(), of = function (id) { return m[id] || (m[id] = {}); }; try { D = viewDoc(); } catch (e) { }
+    var B = D.base && (+D.base.at || 0) < new Date(M.from + 'T00:00:00').getTime() ? D.base.topics || {} : {};
+    Object.keys(B).forEach(function (id) { var b = B[id] || {}; if ((b.bp == null ? (b.best >= 3 ? 1 : -1) : b.bp) >= 0.9 - 1e-9) of(id).cu = 1; });
+    (D.rounds || []).forEach(function (r) { if (r[4] < 10) return; var p = r[3] / r[4]; if (r[6] == null) { if (p >= 0.9 - 1e-9) of(r[2]).cu = 1; } else if (r[6] === 2 && p === 1) of(r[2]).m2 = 1; else if (r[6] === 'k' && p < M.pass - 1e-9) of(r[2]).kt = 1; });
+    tatT = Date.now(); return (TAT = m);
+  }
+  function tat(id) { var x = tatMap()[id] || {}; return x.cu ? 1 : x.m2 || has(key(id, 2) + 'f') ? 2 : 0; }
   /* 📖 21/12/2026: lần đầu phải xem hết bài giảng và trả lời đúng 2 câu hỏi nhanh mới mở Mức 1 (bài đã qua Mức 1 thì thôi) */
   function hasLect(id) { try { return typeof lectureFor === 'function' && !!lectureFor(id); } catch (e) { return false; } }
   function gKey(id) { return 'gx|' + id; }
-  function seenG(id) { return !hasLect(id) || passed(id, 1) || has(gKey(id)); }
-  function unlocked(id, lv) { var L = levels(id), i = L.indexOf(lv); return (i === 0 && seenG(id)) || (i > 0 && passed(id, L[i - 1])); }
-  function nextLv(id) { var L = levels(id); for (var i = 0; i < L.length; i++) if (!passed(id, L[i])) return L[i]; return 'k'; }
+  function seenG(id) { return !hasLect(id) || passed(id, 1) || has(gKey(id)) || tat(id) === 1; }
+  function unlocked(id, lv) { var L = levels(id), i = L.indexOf(lv); return (i === 0 && seenG(id)) || (i > 0 && passed(id, L[i - 1])) || (lv === 'k' && tat(id) > 0); }
+  function nextLv(id) { var L = levels(id); if (tat(id) && !passed(id, 'k') && !(tatMap()[id] || {}).kt) return 'k'; for (var i = 0; i < L.length; i++) if (!passed(id, L[i])) return L[i]; return 'k'; }
   function xuOf(lv) { var M = ML(); return lv === 'k' ? M.kt : M.lv[lv - 1]; }
   function lessonMax(id) { var M = ML(); return levels(id).reduce(function (a, lv) { return a + (lv === 'k' ? M.kt : M.lv[lv - 1] + M.full); }, 0); }
   function got(id) { var n = 0, seen = {}, pre = 'ml|' + id + '|'; ext().forEach(function (e) { var m = /^mlx(\d+)$/.exec(e.k || ''); if (!m || String(e.key || '').indexOf(pre) !== 0 || seen[e.key] || e.void) return; seen[e.key] = 1; n += +m[1]; }); return n; }
@@ -136,6 +253,39 @@
     return mix(de.id, parts);
   }
 
+  /* ---------- 📝 đề thi thử 30 câu trong Bài hôm nay (anh chốt 22/12/2026) ----------
+     Các bài đã học tới tuần này của học kì (giữa kì 2 chỉ nửa đầu kì 2), mỗi bài một hai câu, đủ ba mức; Tiếng Việt mở đầu bằng đọc hiểu. Làm trong 40 phút như ở trường.
+     Hôm nay làm đúng từ 80% là xong bài hôm nay (thidua.js subTV); chưa đạt thì thẻ trở lại bài học thường. Xu như Bài kiểm tra 30 câu, không thêm khoản mới. */
+  var KY_N = 30, KY_MIN = 40;
+  function isKy(id) { return /^(t|w)ky$/.test(String(id || '')); }
+  function kyP(s) { return BANK.thi && typeof PERIODS !== 'undefined' ? BANK.thi(s === 'toan' ? 'toan' : 'tv') : -1; }
+  function kyLam(s) {   /* hôm nay: 0 chưa làm, 1 làm rồi mà chưa đạt, 2 đạt */
+    var td = BANK.ymd(), x = 0, T = []; try { T = viewDoc().tests || []; } catch (e) { }
+    T.forEach(function (r) { if ((r[2] === 'toan') === (s === 'toan') && r[3] >= KY_N && BANK.ymd(r[0]) === td) x = Math.max(x, r[4] >= ML().pass * r[3] - 1e-9 ? 2 : 1); });
+    return x;
+  }
+  function kyIds(s, p) {
+    var A = PERIODS.flatMap(function (q, i) { return perItems(s, i).filter(isLesson).map(function (id) { return { id: id, p: i }; }); }), n = denTuan(s, A.map(function (x) { return x.id; }));
+    var on = {}; CHAPTERS.forEach(function (c) { if (c.review) c.lessons.forEach(function (l) { on[l.id] = 1; }); });   /* bài Ôn tập học kì trong sách trộn sẵn các bài đã học nên lấy luôn, kể cả khi lớp chưa tới */
+    return A.filter(function (x, i) { return (i < n || on[x.id]) && (p === 1 ? x.p < 2 : p === 3 ? x.p > 1 : x.p === p); }).map(function (x) { return x.id; });
+  }
+  function kyBuild(s, p) {
+    var ids = kyIds(s, p), out = [], keys = {}, used = {}, on1 = function (q, id, o) { if (!q || keys[q.key]) return false; keys[q.key] = 1; q.tid = id; q._o = o; out.push(q); return true; };
+    if (s !== 'toan') shuffle(UNITS.filter(function (u) { return !u.review && u.weeks.some(function (w) { return ids.indexOf(w.id) >= 0; }); }).flatMap(function (u) { return u.read.map(function (r) { return [r, 'r' + u.id]; }); })).forEach(function (r) {
+      var left = 10 - out.length; if (left < 3) return;
+      shuffle(STORIES[r[0]].qs.map(function (_, i) { return i; })).slice(0, Math.min(5, left)).sort(function (a, b) { return a - b; }).forEach(function (i) { on1(finalizeQ(readingQ(r[0], i)), r[1], 0); }); });
+    var m = KY_N - out.length, cap = Math.ceil(m / Math.max(1, ids.length)), need = { 3: Math.round(m * 0.2), 2: Math.round(m * 0.35), 1: m };
+    var otap = {}; if (s === 'toan') CHAPTERS.forEach(function (c) { if (c.review) c.lessons.forEach(function (l) { otap[l.id] = 1; }); });   /* bài ôn tập học kì được thêm một câu */
+    [3, 2, 1].forEach(function (lv) {
+      for (var c = 1; c <= cap + (lv === 1 ? 8 : 1); c++) shuffle(ids).forEach(function (id) {
+        if (out.length >= KY_N || need[lv] <= 0 || (used[id] || 0) >= c || (lv > 1 && c > cap + (otap[id] || 0))) return;
+        var g = gensOf(id, lv); if (!g.length) return;
+        for (var k = 0; k < 5; k++) if (on1(withGens(id, g, 1)[0], id, lv * 1000 + ids.indexOf(id))) { used[id] = (used[id] || 0) + 1; need[lv]--; return; }
+      });
+    });
+    return out.sort(function (a, b) { return a._o - b._o; });
+  }
+
   /* ---------- đề chặng, đề cả chủ đề ---------- */
   function lessonsOf(subj) { return subj === 'toan' ? CHAPTERS.filter(function (c) { return !c.review; }).flatMap(function (c) { return c.lessons.map(function (l) { return l.id; }); }) : allWeeks().map(function (w) { return w.id; }); }
   function thuocList(subj) {   /* bài đã thuộc theo thứ tự thời gian thuộc */
@@ -163,6 +313,7 @@
   function regDe() {   /* đăng ký sẵn mã đề để các bảng tiến độ đọc được tên */
     var mk = function (id, subj, title) { if (!REG[id]) REG[id] = { id: id, subj: subj, title: title, gens: [], de: true }; };
     for (var i = 1; i <= 60; i++) { mk('tdc' + i, 'toan', 'Đề chặng ' + i); mk('wdc' + i, 'tv', 'Đề chặng ' + i); }
+    mk('tky', 'toan', 'Đề thi thử 30 câu'); mk('wky', 'tv', 'Đề thi thử 30 câu');
     CHAPTERS.forEach(function (c) { if (!c.review) mk('tdz' + c.no, 'toan', 'Đề cả chủ đề ' + c.no + ': ' + c.title); });
     UNITS.forEach(function (u) { if (!u.review) mk('wdz' + u.id, 'tv', 'Đề cả chủ điểm: ' + u.title); });
   }
@@ -206,6 +357,9 @@
     '.mh-r.open{border-color:#FFC078;box-shadow:0 4px 0 #FFD8A8}.mh-r.open .ic{background:#FFE8CC}.mh-r.done{border-color:#B2F2BB}.mh-r.done .ic{background:#D3F9D8;color:#2B8A3E}' +
     '.mh-r.lock{cursor:default;background:#F8F9FA;color:#868E96}.mh-r.k.open{border-color:#74C0FC;box-shadow:0 4px 0 #A5D8FF}.mh-r.k.open .ic{background:#D0EBFF}' +
     '.mh-note{font-size:15px;opacity:.75;line-height:1.5;margin:6px 2px 0}.mh-soon{font-size:15px;opacity:.7;margin:-4px 4px 6px}' +
+    '.mh-tat{margin:0 0 12px;padding:10px 14px;border-radius:16px;background:#E7F5FF;border:2px solid #74C0FC;font-size:17px;line-height:1.45}' +
+    '.ky-gt{background:#fff;border-radius:22px;padding:18px;max-width:640px;margin:0 auto;display:grid;gap:12px}.ky-h{display:flex;align-items:center;gap:14px}.ky-h svg{width:84px;height:84px;flex:0 0 84px}.ky-h p{margin:0;font-size:18px;line-height:1.45}.ky-h b{display:block;font-size:21px}' +
+    '.ky-gt ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:18px;line-height:1.45}.ky-gt li{background:#F8F9FA;border-radius:14px;padding:10px 12px}.ky-gt .btn{min-height:54px}.ky-gt .ky-go{font-size:21px;min-height:62px}' +
     '.mchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#FFF3BF;font-size:13px;font-weight:800;vertical-align:middle}.mchip.ok{background:#D3F9D8;color:#2B8A3E}' +
     '.de-panel{background:#fff;border-radius:20px;padding:14px 16px;margin:0 0 18px;border:3px dashed #FFC078}.de-panel h2{font-size:21px;margin:0 0 4px}.de-panel p{margin:2px 0 8px;font-size:15px;opacity:.8;line-height:1.45}' +
     '.de-panel .de-list{display:flex;flex-wrap:wrap;gap:10px}.de-panel .btn{min-height:48px;white-space:normal;text-align:left}' +
@@ -221,7 +375,7 @@
     return lv === 'k' ? '+' + M.kt + ' 🪙 · ✓ thuộc' : '+' + M.lv[lv - 1] + ' 🪙 <small style="display:block;font-size:13px;opacity:.75">10/10 thêm +' + M.full + '</small>';
   }
   function renderHub() {
-    css(); var id = view.t, t = REG[id], L = levels(id), lect = lectureFor(id), M = ML(), th = thuoc(id);
+    TAT = null; css(); var id = view.t, t = REG[id], L = levels(id), lect = lectureFor(id), M = ML(), th = thuoc(id), tt = th ? 0 : tat(id), xem = passed(id, 1) || tt === 1;
     $app.className = 'app s-' + t.subj;
     var title = (t.b ? 'Bài ' + t.b + '. ' : t.tuan ? 'Tuần ' + t.tuan + '. ' : '') + (t.title.replace(/^Tuần \d+ · /, '') || '');
     var rungs = L.map(function (lv) {
@@ -231,7 +385,8 @@
     var soon = L.length < 4 ? '<p class="mh-soon">Mức ' + [2, 3].filter(function (x) { return L.indexOf(x) < 0; }).join(', ') + ' của bài này đang soạn, con làm Mức 1 rồi Kiểm tra bài nhé.</p>' : '';
     $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">' + UI.back + '</button><h1 style="font-size:26px">' + esc(title) + '</h1></div>' +
       '<div class="mh-sum"><span class="pill">🪙 Bài này: ' + got(id) + ' / ' + lessonMax(id) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (th ? '✓ Con đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
-      (lect ? '<div class="actions" style="justify-content:flex-start;margin:0 0 14px"><button class="btn' + (passed(id, 1) ? '' : ' primary') + '" data-act="mucgiang" data-t="' + id + '">📖 ' + (passed(id, 1) ? 'Xem lại bài giảng' : 'Học bài giảng trước') + '</button></div>' : '') +
+      (lect ? '<div class="actions" style="justify-content:flex-start;margin:0 0 14px"><button class="btn' + (xem ? '' : ' primary') + '" data-act="mucgiang" data-t="' + id + '">📖 ' + (xem ? 'Xem lại bài giảng' : 'Học bài giảng trước') + '</button></div>' : '') +
+      (tt ? '<p class="mh-tat">⏩ ' + (tt === 1 ? 'Bài này con đã làm tốt từ trước. Con vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 con đúng hết. Con thử <b>Kiểm tra bài</b> luôn được nhé!') + '</p>' : '') +
       '<div class="mh-lad">' + rungs + '</div>' + soon +
       '<p class="mh-note">Mỗi mức 10 câu, đúng từ ' + Math.round(M.pass * 10) + ' câu là qua và mở mức tiếp theo. Xu chỉ có ở lần đầu qua mỗi mức; làm lại để luyện thêm thì không có xu. Thuộc 3 bài thì mở một đề chặng 20 câu.</p>';
   }
@@ -261,9 +416,13 @@
     return m;
   }
   var SUG = {};
+  function denTuan(s, all) {   /* số bài đã học tới hết tuần này; tuần chỉ ôn tập (18, 27, 35) thì tính tới bài gần nhất trước đó (22/12/2026: trước đây lấy cả năm nên gợi ý bài tuần 34) */
+    var W = weekIds(s).filter(isLesson), wk = schoolWeek(); if (W.length) return Math.max.apply(null, W.map(function (id) { return all.indexOf(id); })) + 1;
+    return wk ? all.filter(function (id) { return (REG[id].tuan || 0) <= wk; }).length : all.length;
+  }
   function sugCalc(s) {
     var th = thBefore(s), all = PERIODS.flatMap(function (p, i) { return perItems(s, i); }).filter(function (id) { return REG[id] && isLesson(id); }), W = weekIds(s).filter(isLesson);
-    var last = W.length ? Math.max.apply(null, W.map(function (id) { return all.indexOf(id); })) : all.length - 1, up = all.slice(0, last + 1), no = function (id) { return !th[id]; }, r;
+    var last = denTuan(s, all) - 1, up = all.slice(0, last + 1), no = function (id) { return !th[id]; }, r;
     if ((r = W.find(no))) return [r, 'Bài tuần này trên lớp'];
     if ((r = up.slice().reverse().find(no))) return [r, 'Bài cũ chưa thuộc'];
     var nb = Object.keys(th).filter(function (id) { return REG[id] && REG[id].subj === s; }).length, k = Math.floor(nb / 3), src = s === 'toan' ? 'toan' : 'tv', t0 = dayStart(), m = monday(new Date()).getTime(), used = 0;
@@ -273,8 +432,11 @@
     var T = thuocList(s); if (T.length) return [T[0], 'Ôn bài đã thuộc từ lâu'];
     return [W[0] || all[0], 'Bài tuần này trên lớp'];
   }
-  function sugGet(s) { var k = s + '|' + BANK.ymd(); if (!SUG[k]) SUG[k] = sugCalc(s); return SUG[k]; }
+  function sugGet(s) {
+    var p = kyP(s), kd = (s === 'toan' ? 't' : 'w') + 'ky'; if (p >= 0 && PERIODS[p] && kyLam(s) !== 1) { REG[kd].title = 'Đề thi thử ' + PERIODS[p].short.toLowerCase() + ' · 30 câu'; return [kd, 'Sắp thi, con làm thử cho quen']; }
+    var k = s + '|' + BANK.ymd(); if (!SUG[k]) SUG[k] = sugCalc(s); return SUG[k]; }
   function sugDone(s) {   /* xong bài hôm nay: lượt từ 10 câu, đúng từ 80%, ở bài chưa thuộc (lúc đầu ngày) hoặc đề */
+    if (kyLam(s) === 2) return true;
     var td = BANK.ymd(), th = thBefore(s), rs = []; try { rs = viewDoc().rounds || []; } catch (e) { }
     return rs.some(function (r) { var t = REG[r[2]]; return r.length > 6 && t && t.subj === s && BANK.ymd(new Date(r[0])) === td && r[4] >= 10 && r[3] >= r[4] * ML().pass && (r[6] === 'd' || !th[r[2]]); });
   }
@@ -318,8 +480,23 @@
     round = { id: id, topic: REG[id], qs: qs, i: 0, results: [], state: freshState(qs[0]), lv: 'd', de: de };
     go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
   }
+  /* trang giới thiệu trước khi tính giờ (nút Bài hôm nay ở trang của con bấm thẳng vào đây) */
+  function renderKy() {
+    css(); var id = view.t, s = id === 'tky' ? 'toan' : 'tv', p = kyP(s); if (p < 0) p = curPerIdx();
+    $app.className = 'app s-' + s;
+    $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">' + UI.back + '</button><h1 style="font-size:26px">📝 Đề thi thử ' + PERIODS[p].short.toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1></div>' +
+      '<section class="ky-gt"><div class="ky-h">' + mascot('happy') + '<p><b>' + subjName(s) + ' · ' + KY_N + ' câu · ' + KY_MIN + ' phút</b>' + (s === 'toan' ? 'Trộn các bài con đã học trong học kì.' : 'Đọc hiểu trước, rồi đến chính tả, từ và câu.') + '</p></div>' +
+      '<ul><li>✏️ Con lấy sẵn bút và giấy nháp.</li><li>👉 Câu nào khó thì bỏ qua, làm câu khác trước, cuối giờ quay lại.</li><li>🔍 Làm xong, con xem lại một lượt rồi mới nộp bài.</li><li>🎯 Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.</li></ul>' +
+      '<button class="btn primary ky-go" data-act="mucky" data-t="' + id + '">▶ Bắt đầu tính giờ</button><button class="btn" data-act="' + (s === 'toan' ? 'toan' : 'tv') + '">Hôm nay con học bài khác</button></section>';
+  }
+  function startKy(id) {
+    var s = id === 'tky' ? 'toan' : 'tv', p = kyP(s); if (p < 0) p = curPerIdx(); var qs = kyBuild(s, p); if (!qs.length) return;
+    var T = { subj: s, label: PERIODS[p].short, states: qs.map(function (q) { return freshState(q); }), limit: KY_MIN * 60, t0: Date.now(), deadline: Date.now() + KY_MIN * 6e4, done: false, ky: 1 };
+    round = { id: 'test', topic: { subj: s, title: 'Bài kiểm tra' }, qs: qs, i: 0, results: [], state: T.states[0], test: T };
+    clearInterval(tTimer); tTimer = setInterval(tickTest, 1000); go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
+  }
   function renderMucResult() {
-    var r = round, S = r.summary, c = S.c, n = S.n, t = r.topic, M = ML(), id = r.id; $app.className = 'app s-' + t.subj;
+    TAT = null; var r = round, S = r.summary, c = S.c, n = S.n, t = r.topic, M = ML(), id = r.id; $app.className = 'app s-' + t.subj;
     var ok = r.de ? c >= M.de[0] : c >= M.pass * n - 1e-9, wrong = r.results.filter(function (x) { return x && !x.ok; });
     var head = r.de ? (ok ? 'Đạt ' + r.de.title + '!' : 'Hoàn thành ' + r.de.title) : ok ? (r.lv === 'k' ? 'Con đã thuộc bài!' : 'Qua ' + LV_NAME[r.lv].split(' · ')[0] + '!') : 'Hoàn thành lượt học!';
     var note = '';
@@ -330,7 +507,7 @@
     }
     var nx = !r.de && isLesson(id) ? nextLv(id) : null, act = '';
     if (r.de) act = '<button class="btn primary" data-act="mucde" data-t="' + id + '">Làm đề mới</button><button class="btn" data-act="' + (t.subj === 'toan' ? 'toan' : 'tv') + '">Về môn học</button>';
-    else if (ok && nx && !passed(id, nx) && unlocked(id, nx)) act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + nx + '">Lên ' + LV_NAME[nx] + ' ▶</button><button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>';
+    else if (ok && nx && !passed(id, nx) && unlocked(id, nx)) act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + nx + '">Lên ' + LV_NAME[nx] + ' ▶</button>' + (r.lv === 2 && nx === 'k' && levels(id).indexOf(3) > 0 && !passed(id, 3) ? '<button class="btn" data-act="mucgo" data-t="' + id + '" data-l="3">Làm Mức 3 trước</button>' : '') + '<button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>';
     else act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + r.lv + '">Làm lại mức này</button><button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>'
     if (!r.de && !ok && hasLect(id)) act += '<button class="btn" data-act="mucgiang" data-t="' + id + '">📖 Xem lại bài giảng</button>';
     var meo = ok && !r.de && !r.mpre && (r.lv === 2 || (r.lv === 'k' && levels(id).indexOf(2) < 0)) && typeof meoCo === 'function' && meoCo(id) ? '<div class="gi-meo" style="max-width:560px;margin:14px auto;text-align:center"><b>⚡ Mở khóa mẹo làm nhanh!</b>Con đã vững cách làm bình thường. Con mở bài giảng, kéo xuống cuối để xem mẹo nhé.<div class="actions" style="justify-content:center;margin-top:10px"><button class="btn" data-act="mucgiang" data-t="' + id + '">⚡ Xem mẹo</button></div></div>' : '';
@@ -345,22 +522,23 @@
   function stParts(q) { return q.lines.map(function (ln) { return String(ln).split(/(\{[^}]*\})/); }); }
   function stAns(q) { var a = []; q.lines.forEach(function (ln) { String(ln).replace(/\{([^}]*)\}/g, function (m, x) { a.push(String(x)); return m; }); }); return a; }
   function stHTML(q, st) {
-    var A = stAns(q), done = st.answered, k = -1; st.sb = st.sb || A.map(function () { return ''; }); if (st.sc == null) st.sc = 0;
+    var A = stAns(q), done = st.answered, k = -1, TM = !!(round && round.test && !round.test.done); st.sb = st.sb || A.map(function () { return ''; }); if (st.sc == null) st.sc = 0;
     var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p) { if (!/^\{/.test(p)) return p; k++; var v = st.sb[k], c = 'sbox' + (done ? (v === A[k] ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
       return '<button class="' + c + '" data-act="sbox" data-i="' + k + '" aria-label="Ô trống ' + (k + 1) + '" ' + (done ? 'disabled' : '') + '>' + (v || '&nbsp;') + '</button>'; }).join('') + '</div>'; }).join('');
     if (done) return '<div class="st-lines">' + lines + '</div>';
     var keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(function (x) { return '<button class="btn" data-act="skey" data-k="' + x + '">' + x + '</button>'; }).join('') + (q.comma ? '<button class="btn" data-act="skey" data-k=",">,</button>' : '') + '<button class="btn" data-act="skey" data-k="del" aria-label="Xóa">⌫</button><button class="btn" data-act="skey" data-k="nx" aria-label="Sang ô sau">▶</button>';
-    return '<div class="st-lines">' + lines + '</div><div class="st-keys" role="group" aria-label="Bàn phím số">' + keys + '</div><p class="hint">Chạm vào ô trống rồi bấm số. Điền đủ các ô rồi bấm Kiểm tra.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + (st.sb.every(function (v) { return v !== ''; }) ? '' : 'disabled') + '>Kiểm tra</button></div>';
+    return '<div class="st-lines">' + lines + '</div><div class="st-keys" role="group" aria-label="Bàn phím số">' + keys + '</div><p class="hint">Chạm vào ô trống rồi bấm số. Điền đủ các ô' + (TM ? ' nhé.</p>' : ' rồi bấm Kiểm tra.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + (st.sb.every(function (v) { return v !== ''; }) ? '' : 'disabled') + '>Kiểm tra</button></div>');
   }
   function tapHTML(q, st) {
-    var on2 = new Set(st.on || []), done = st.answered;
+    var on2 = new Set(st.on || []), done = st.answered, TM = !!(round && round.test && !round.test.done);
     return '<div class="sentence">' + q.tokens.map(function (w, i) { var c = 'tok'; if (on2.has(i)) c += ' on'; if (done) { if (q.correct.indexOf(i) >= 0) c += ' correct'; else if (on2.has(i)) c += ' wrong'; } return '<button class="' + c + '" data-act="tog" data-i="' + i + '" ' + (done ? 'disabled' : '') + '>' + esc(w) + '</button>'; }).join('') + '<span class="word">' + esc(q.end || '.') + '</span></div>' +
-      (done ? '' : '<p class="hint">Chạm vào từ để chọn, chạm lần nữa để bỏ chọn.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + ((st.on || []).length ? '' : 'disabled') + '>Kiểm tra</button></div>');
+      (done ? '' : '<p class="hint">Chạm vào từ để chọn, chạm lần nữa để bỏ chọn.</p>' + (TM ? '' : '<div class="actions-row"><button class="btn primary" data-act="check" ' + ((st.on || []).length ? '' : 'disabled') + '>Kiểm tra</button></div>'));
   }
   function onClick(e) {
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
     if (a === 'mucgo') { var lv = b.dataset.l; startLv(b.dataset.t, lv === 'k' ? 'k' : +lv); return; }
     if (a === 'mucde') { startDe(b.dataset.t); return; }
+    if (a === 'mucky') { startKy(b.dataset.t); return; }
     if (a === 'mucgate') { startGate(b.dataset.t); return; }
     if (a === 'mucgiang') { go({ name: 'learn', t: b.dataset.t, g: 1 }); return; }
     var st = round && round.state; if (!st || st.answered || view.name !== 'quiz') return; var q = curQ();
@@ -397,12 +575,14 @@
     W.sugWhy = function (s, id) { if (!on()) return o.sugWhy(s, id); var g = sugGet(s); return g[0] === id ? g[1] : o.sugWhy(s, id); };
     W.tcDone = function (s) { if (!on()) return o.tcDone(s); try { return sugDone(s); } catch (e) { return o.tcDone(s); } };
     W.finishRound = function () { if (round && round.gate) return gateDone(); return o.finishRound.apply(this, arguments); };
-    W.renderLearn = function () { if (on() && isLesson(view.t) && !view.g) return renderHub(); if (on() && isLesson(view.t) && view.g) { var r0 = o.renderLearn(); lectGate(); return r0; } return o.renderLearn(); };
-    W.learnBack = function () { if (on() && view.g && isLesson(view.t)) return { name: 'learn', t: view.t }; return o.learnBack(); };
-    W.startTopic = function (id) { if (on() && isLesson(id) && !seenG(id)) return go({ name: 'learn', t: id, g: 1 }); if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); return o.startTopic(id); };
-    W.backTarget = function () { if (on() && round && !round.test && round.lv) { if (round.de) return { name: round.topic.subj === 'toan' ? 'toan' : 'tv' }; return { name: 'learn', t: round.id }; } return o.backTarget(); };
+    W.renderLearn = function () { if (on() && isKy(view.t)) return renderKy(); if (on() && isLesson(view.t) && !view.g) return renderHub(); if (on() && isLesson(view.t) && view.g) { var r0 = o.renderLearn(); lectGate(); return r0; } return o.renderLearn(); };
+    W.learnBack = function () { if (isKy(view.t)) return { name: 'home' }; if (on() && view.g && isLesson(view.t)) return { name: 'learn', t: view.t }; return o.learnBack(); };
+    W.startTopic = function (id) { if (on() && isLesson(id) && !seenG(id)) return go({ name: 'learn', t: id, g: 1 }); if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); if (on() && isKy(id)) return go({ name: 'learn', t: id }); return o.startTopic(id); };
+    W.backTarget = function () { if (round && round.test && round.test.ky) return { name: 'home' }; if (on() && round && !round.test && round.lv) { if (round.de) return { name: round.topic.subj === 'toan' ? 'toan' : 'tv' }; return { name: 'learn', t: round.id }; } return o.backTarget(); };
     W.renderResult = function () { if (round && round.summary && round.summary.xu) return renderMucResult(); return o.renderResult(); };
-    W.todayCards = function (nm) { var h = o.todayCards(nm); if (!on()) return h; return h.replace(/data-act="start" data-t="((t|w)\d+)">[^<]*/g, function (m, id) { if (!seenG(id)) return 'data-act="mucgiang" data-t="' + id + '">📖 Xem bài giảng trước'; return 'data-act="learn" data-t="' + id + '">▶ Vào bài · ' + (thuoc(id) ? '✓ đã thuộc' : esc(LV_NAME[nextLv(id)].split(' · ')[0])); }).replace(/data-act="learn" data-t="((t|w)\d+)">/g, function (m, id) { return seenG(id) ? m : 'data-act="mucgiang" data-t="' + id + '">'; }); };
+    W.todayCards = function (nm) { var h = o.todayCards(nm); if (!on()) return h; return h.replace(/data-act="start" data-t="((t|w)\d+)">[^<]*/g, function (m, id) { if (!seenG(id)) return 'data-act="mucgiang" data-t="' + id + '">📖 Xem bài giảng trước'; return 'data-act="learn" data-t="' + id + '">▶ Vào bài · ' + (thuoc(id) ? '✓ đã thuộc' : esc(LV_NAME[nextLv(id)].split(' · ')[0])); }).replace(/data-act="learn" data-t="((t|w)\d+)">/g, function (m, id) { return seenG(id) ? m : 'data-act="mucgiang" data-t="' + id + '">'; })
+      .replace(/data-act="start" data-t="((?:t|w)d[cz][^"]*)">[^<]*/g, 'data-act="start" data-t="$1">🏁 Làm đề 20 câu')
+      .replace(/(<div class="tc-st"[^>]*>)(?:(?!<\/div>)[^])*(<\/div><button class="tc-go" data-act="start" data-t="(t|w)ky">)[^<]*/g, function (m, a, b, x) { return a + '<small style="margin-left:0">Trộn các bài đã học, làm trong ' + KY_MIN + ' phút. Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.</small>' + b + (kyLam(x === 't' ? 'toan' : 'tv') === 2 ? '📝 Làm thêm một đề' : '📝 Làm đề 30 câu'); }); };
     W.renderChapter = function () { o.renderChapter(); if (!on()) return; chips(); var c = CHAPTERS.find(function (x) { return x.no === view.c; }); if (!c || c.review) return;
       var ids = c.lessons.map(function (l) { return l.id; }), n = ids.filter(thuoc).length, band = $app.querySelector('.chap-band');
       var h = n === ids.length ? '<section class="de-panel"><h2>🏁 Đề cả chủ đề · 20 câu</h2><p>Con đã thuộc hết ' + n + ' bài. ' + deLeftTxt('toan') + '.</p><div class="de-list"><button class="btn primary" data-act="mucde" data-t="tdz' + c.no + '">🏁 Làm đề cả chủ đề</button></div></section>' : '<section class="de-panel"><h2>🏁 Đề cả chủ đề</h2><p>Thuộc hết ' + ids.length + ' bài để mở đề 20 câu (đã thuộc ' + n + '/' + ids.length + '). Nút “Luyện cả chủ đề” để luyện thêm, không có xu.</p></section>';
@@ -421,5 +601,5 @@
   /* trang gọi sau khi chấm xong một lượt / bài kiểm tra; trả về danh sách xu đã ghi (rỗng nếu luật cũ) */
   function finish(r, c, n) { if (!on()) return null; var xu = r.lv ? award(r, c, n) : []; return xu; }
   function finishTest(T, c, n) { if (!on()) return null; return testAward(T, c, n); }
-  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild, sug: sugCalc };
+  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild, kyBuild: kyBuild, tat: tat, sug: sugGet };
 })();
