@@ -1691,7 +1691,7 @@
     xuBal: function (k, rec) { if (!D || (window.BANK && BANK.extHas && !BANK.extHas(k))) return null; return balXu(k, rec); }, xuToday: function (k) { return D ? xpToday(k) : null; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, xuGuide: function (k) { return D ? xuGuide(k) : ''; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
     restCalc: restCalc, restSet: restSet, giaoOf: giaoOf, giaoSet: giaoSet, lastStudy: function (k) { return lastStudy(k); },
-    streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
+    streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, wordsOf: function (k) { return WORDS ? (WORDS.filter(function (x) { return x.id === k; })[0] || {}).words || null : null; }, monday: function () { return monday(today()); },
     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, RKA_FROM: RKA_FROM, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }
   };
 })();
