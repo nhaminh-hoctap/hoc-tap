@@ -606,6 +606,10 @@ async function boot(){
   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
   initSync();payAll()}
 boot();
+/* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
+const ddQ=(Z,f)=>Object.assign({},Z,{L:Z.L.map(z=>Object.assign({},z,{q:f(z.q)})),rec:(Z.rec||[]).map(r=>Object.assign({},r,{q:f(r.q)}))});   // câu bài học trỏ ngược về bài (q.b): lưu mã bài
+if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>V.view==="quiz"&&V.quiz?{q:ddQ(V.quiz,q=>q.b?Object.assign({},q,{b:null,bi:q.b.id}):q),pid:V.pid,bid:V.bid,cid:V.cid}:null,
+  o=>{if(!D)return false;o.q=ddQ(o.q,q=>q.bi?Object.assign({},q,{b:LES[q.bi]}):q);V.quiz=o.q;go({view:"quiz",busy:true,pid:o.pid,bid:o.bid,cid:o.cid});if(o.q.kind==="dk"&&o.q.ans!=null)nextQ()});
 window.LS_APP={S:()=>S,V,payAll,LS_RW,lsEarned};   // để thử nghiệm
 })();
 </script>

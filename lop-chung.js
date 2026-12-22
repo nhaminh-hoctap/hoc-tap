@@ -313,6 +313,13 @@ function todayCards(tvName){if(!document.getElementById('tc-css')){const st=docu
 /* 📌 17/12/2026 (mục 22): con chạm "Bố mẹ giao: ôn bài …" ở trang chính → mở thẳng lượt luyện bài đó (trang chính ghi portal_want vào sessionStorage) */
 function lcGiao(){try{const w=JSON.parse(sessionStorage.getItem('portal_want')||'null');const Q=window.PORTAL;if(!w||!Q||w.kid!==Q.kid||w.app!==Q.app||Date.now()-w.t>120000)return;
   sessionStorage.removeItem('portal_want');if(typeof REG!=='undefined'&&REG[w.lid])setTimeout(()=>startTopic(w.lid),60)}catch(e){}}
+/* câu sắp xếp có hàm nối chữ (finish): lưu chữ nối, dựng lại hàm */
+const ddQs=(L,f)=>L.map(q=>q&&q.finish?Object.assign({},q,{finish:f(q.finish)}):q),
+  ddFin=s=>{const m=s.split(/[\u0001\u0002]/);return m[1]===' '&&m[2]==='.'&&typeof toSentence==='function'?toSentence:a=>m[0]+a.join(m[1])+m[2]};
+/* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai). topic có hàm sinh câu nên lưu mã bài, dựng lại từ REG */
+if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>{if(view.name!=='quiz'||!round||round.summary)return null;const r=Object.assign({},round,{topic:null,qs:ddQs(round.qs,f=>f(['\u0001','\u0002']))});if(r.test)r.state=null;return {r,s:round.topic.subj,ti:round.topic.title}},
+  (o,ms)=>{const r=o.r,T=r.test;r.qs=ddQs(r.qs,ddFin);r.topic=Object.assign({},REG[r.id],{subj:o.s,title:o.ti});if(T){r.state=T.states[r.i];T.t0+=ms;if(T.limit){T.deadline+=ms;clearInterval(tTimer);tTimer=setInterval(tickTest,1000)}}
+    round=r;modal=null;go({name:'quiz'})});
 function startTopic(id){const qs=buildRound(id,P.settings.n||10);if(!qs.length)return;
   round={id,topic:REG[id],qs,i:0,results:[],state:freshState(qs[0])};go({name:'quiz'});if(P.settings.autoRead)setTimeout(speakCurrent,300);}
 function freshState(q){return {answered:false,num:'',sel:[],pick:null,links:{},lsel:null,placed:{},isel:null,on:[],gaps:[],tray:[],h:12,m:0};}

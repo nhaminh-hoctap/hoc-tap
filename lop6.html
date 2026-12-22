@@ -1856,10 +1856,10 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="muc-l6.js?v=304"></script>
-<script src="giang.js?v=304"></script>
-<script src="giang-l6.js?v=304"></script>
-<script src="giang-v6.js?v=304"></script>
+<script src="muc-l6.js?v=305"></script>
+<script src="giang.js?v=305"></script>
+<script src="giang-l6.js?v=305"></script>
+<script src="giang-v6.js?v=305"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -5062,6 +5062,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (w && window.PORTAL && w.kid === PORTAL.kid && w.app === PORTAL.app && Date.now() - w.t < 120000 && LESSON[w.lid]) { sessionStorage.removeItem('portal_want'); var L = LESSON[w.lid];
       view = { name: 'lesson', lid: L.id, tab: L.giang ? 'giang' : 'ghinho' }; startSession('practice', buildPractice(L, 10), { lid: L.id, subj: L.subj, label: lname(L) }); } } catch (e) { }
 });
+/* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
+if (window.PORTAL && PORTAL.giuBai) PORTAL.giuBai(function () { return session && session.active && !session.finished ? { v: view, s: session } : null; },
+  function (o, ms) { if (!root) return false; view = o.v; session = o.s; ['t0', 'deadline', 'qAt'].forEach(function (k) { if (session[k]) session[k] += ms; }); renderSession(); });
 window.__APP = { S: function () { return S; }, sess: function () { return session; }, next: function () { doNext(); }, makeQ: makeQ, check: check, LESSON: LESSON, ORDER: ORDER, skillIds: skillIds };
 })();
 

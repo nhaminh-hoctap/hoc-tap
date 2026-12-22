@@ -205,7 +205,9 @@ function sab(){var w=vw();if(SABC.w===w)return SABC.v;var d=document.createEleme
   document.body.appendChild(d);SABC={w:w,v:d.offsetHeight||0};d.remove();return SABC.v}
 function bubSpot(){var v=window.visualViewport,W=vw(),H=vh(),ox=0,oy=0,s=62,m=12;if(v){W=v.width;H=v.height;ox=v.offsetLeft;oy=v.offsetTop}
   var kb=!!(v&&window.innerHeight-v.height>120);   /* bàn phím đang bật: phần màn còn thấy ngắn hẳn lại */
-  return [Math.round(ox+(POS.s==='l'?m:W-s-m)),Math.round(Math.max(0,oy+H-s-(kb?8:m+sab())))]}
+  /* 22/12/2026 (bố mẹ chọn): điện thoại hẹp thì nép một phần vào mép màn cho khỏi che ô số, nút; có tin mới thì ló ra hết */
+  if(W<=640&&!kb)m=KID&&unreadAll()?2:-26;
+  return [Math.round(ox+(POS.s==='l'?m:W-s-m)),Math.round(Math.max(0,oy+H-s-(kb?8:12+sab())))]}
 function bubBind(){var b=$('gcBub');if(!b)return;
   b.addEventListener('pointerdown',function(e){DRAG={x0:e.clientX,y0:e.clientY,bx:NOW.x,by:NOW.y,mv:false,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(er){}});
   b.addEventListener('pointermove',function(e){if(!DRAG)return;var dx=e.clientX-DRAG.x0,dy=e.clientY-DRAG.y0;if(!DRAG.mv&&Math.abs(dx)+Math.abs(dy)<8)return;DRAG.mv=true;b.classList.add('drag');

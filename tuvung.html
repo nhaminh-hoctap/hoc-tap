@@ -1806,6 +1806,22 @@ $('qNext').onclick=next;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('quiz').classList.contains('hide')&&S.answered&&document.activeElement!==$('qNext')){e.preventDefault();next()}});
 document.querySelectorAll('[data-exit]').forEach(b=>b.onclick=()=>{vdUnlock();if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classList.contains('hide'))savePracticeLog(true);statTime();stopListening();clearTimeout(autoTimer);S.practiceFlash=false;renderHome();show('home')});
 
+// ----- 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai). Từ vựng lưu theo số thứ tự, câu đã trả lời thì mở câu sau -----
+const DD_F=['kind','items','i','score','wrong','seen','hintOk','credited','newMast','run','t0','meta','extra','newWords','phU'];
+if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>{
+    if($('nlt')&&!$('nlt').classList.contains('hide')&&NLV){const m=NLV.mode,X=m==='gram'?NG:m==='nghe'?NH:m==='nc'?NCQ:null;if(X&&document.querySelector('#nlt .nl-bar')&&X.i<X.items.length)return {m,X:Object.assign({},X,{lock:!!X.lock}),k:kid().id}}
+    if($('quiz').classList.contains('hide')||!S.items||S.i>=S.items.length)return null;
+    const W=kid().words,w=v=>{if(!v)return v;if(W[v.n-1]!==v)throw new Error('từ lạ');return v.n},o={k:kid().id,a:!!S.answered};
+    DD_F.forEach(f=>o[f]=S[f]);o.items=S.items.map(x=>Object.assign({},x,{w:w(x.w)}));o.wrong=(S.wrong||[]).map(w);o.newWords=(S.newWords||[]).map(w);return o},
+  (o,ms)=>{const kd=kid();if(!kd||!kd.words||!kd.words.length)return false;if(kd.id!==o.k)throw new Error('khác bạn');
+    if(o.m){const X=o.X,go={gram:nlGQ,nghe:nlHQ,nc:ncQ}[o.m],end={gram:nlGEnd,nghe:nlHEnd,nc:ncEnd}[o.m];
+      if(o.m==='nc'){if(!NCD){ncLoad().catch(()=>{});return false}X.u=NCD.units.find(u=>u.id===X.u.id)||X.u}
+      if(X.t0)X.t0+=ms;if(X.lock)X.i++;if(o.m==='gram')NG=X;else if(o.m==='nghe')NH=X;else NCQ=X;NLV={mode:o.m};nlEl();show('nlt');if(X.i>=X.items.length)end();else go();return}
+    const w=n=>n?kd.words[n-1]:n;DD_F.forEach(f=>S[f]=o[f]);S.items=o.items.map(x=>Object.assign({},x,{w:w(x.w)}));S.wrong=o.wrong.map(w);S.newWords=o.newWords.map(w);S.seen=o.seen instanceof Set?o.seen:new Set();
+    S.t0+=ms;S.lockUntil=0;S.resumeOff=false;S.spOpts=null;S.answered=false;
+    const c=$('quizCard').classList;c.toggle('pink',o.kind==='phon');c.toggle('blue',o.kind==='review'||o.kind==='extra');c.toggle('purple',o.kind==='ls');c.toggle('teal',o.kind==='practice');
+    ctReady(S.items.map(x=>x.w));show('quiz');if(o.a)next();else renderQ()});
+
 // ================= RESULT =================
 function finishSession(){
   stopListening();if(S.kind==='place'){statTime();finishPlacement();return}if(S.kind==='phon'){finishPhon();return}
