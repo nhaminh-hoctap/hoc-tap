@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 22/12/2026 | 0309 | 👑 **Vua tiếng Việt hiện sai dấu (Minh ku báo 22/12)**: dạng Xếp chữ thành từ, ô tím trên máy Android đều hiện ô vuông giống nhau; nay dấu huyền, sắc, hỏi, ngã, nặng được vẽ bằng nét (`toneSvg`), không phụ thuộc phông chữ của máy. |
 | 22/12/2026 | 0308 | 📚 **Sách đọc dở và tiến độ đọc (anh yêu cầu 22/12)**: Tủ sách nhớ chỗ đọc dở từng phần (trang, số phút), mở lại thì đọc tiếp từ trang cũ; Theo dõi học tập ghi phần đọc dở trong ngày (đã đọc mấy trang, mấy phút, hay đọc hết mà chưa làm câu hỏi) và có mục Tiến độ đọc sách theo từng quyển. Không đổi sao, xu. |
 | 22/12/2026 | 0307 | 👂 **Bậc bài nghe người lớn (Minh ku thấy bài C1 quá khó, anh duyệt 22/12)**: tự chọn bậc A1–C1 ngay trên ô Nghe hiểu và ở màn mở đầu bài nghe (`nlHPick`, lưu `hl`, `hlt`); bậc nghe đầu tiên thấp hơn bậc từ vựng một mức; xuống bậc khi trung bình 5 bài dưới 65% (trước là từ 50% trở xuống). Lên bậc từ 85%, xu và cúp giữ nguyên. |
 | 22/12/2026 | 0306 | 📋 **Theo dõi học tập ghi cụ thể mọi việc (anh yêu cầu 22/12)**: mỗi bạn có 3 mục Hôm nay / Hôm qua / hôm kia, trong đó xếp theo môn từng việc đã làm, có giờ, tên bài, số câu đúng, thời gian: Từ vựng (tên từ mới, từ sai), môn trên lớp, Toán nâng cao, Đọc sách (tên sách, tên chương, số chữ), Tính nhanh, Lịch sử, Vua tiếng Việt, Vườn ươm, ITMC, Học nâng cao, Học từ sâu. "Việc hôm nay" thêm Toán nâng cao, Đọc sách. |
