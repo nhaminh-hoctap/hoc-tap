@@ -1,0 +1,288 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 89e5232..11d8814 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 23/12/2026 | 0318 | 📜 **Lịch sử (hoàn thiện chương trình học, đợt 3 phần cuối, việc 18)**, cho mọi bé: (1) đọc đủ thời gian mới mở câu hỏi (`rdNeed`: số chữ của bài / tốc độ đọc nhanh nhất của lớp, lớp 2 200 chữ một phút, lớp 6 400; đếm khi trang bài đang mở, giữ trong `sessionStorage`), làm chưa đạt thì đọc lại nửa thời gian, bài đã xong và người lớn không phải chờ; (2) 37 bài có tranh (`img/ls/`, Gemini) và 36 bài có bản đồ "Nơi diễn ra" (`bando.js` hình đất nước, `lichsu-tranh.js` lời tranh + nơi + đường đi); (3) viết lại đáp án của 421 câu để đáp án đúng không còn nổi bật vì dài (đúng dài nhất: 21% số câu). Không đổi xu, rương, huy chương |
+ | 23/12/2026 | 0317 | 🧑 **Chương trình người lớn, đợt 1 lượt 1** (anh chọn làm cả ba đợt 22/12): (1) máy mới, mạng chậm: chờ dữ liệu (`nlWait`, `nlSure`), kết quả kiểm tra cũ không bị kết quả mới đè khi gộp hai máy; (2) Luyện thêm có 10–15 câu nhìn nghĩa gõ từ, gõ từ cùng nghĩa cũng đúng (`vtSame`), từ đến hạn lên trước, quá 40 từ đến hạn thì báo rõ, làm một bài Luyện thêm là học đủ từ mới (`nlCut`, `S.cutOk`); (3) nút Đã biết trên thẻ từ mới, Lọc nhanh ra màn học; (4) bài kiểm tra chỉ ghi cả nhóm đã biết khi hỏi từ 10 câu, đúng từ 90% (`ub` để gỡ dấu); (5) ngữ pháp: chủ điểm sai trong bài kiểm tra học trước; ngữ pháp, nghe dưới 70% chưa xong, 2 ngày sau gặp lại (`NL_PASS`, `NL_BACK`); (6) nghe hiểu: nghe hết bài mới mở câu hỏi, lời bài hiện sau khi trả lời, 1.273 câu hỏi mới cho 210 bài, câu nào cũng có câu làm chứng và giải thích; (7) sửa nghĩa 179 từ hay dùng, ẩn 4 từ hiếm. Cúp, xu không đổi |
+ | 22/12/2026 | 0316 | 📚 **Tủ sách thêm ba quyển (hoàn thiện chương trình học, đợt 3)**: Phong có `nld` Nghìn lẻ một đêm (15 truyện, kể lại theo Gutenberg 128, 503, 5668) và `dd` Đồng dao, ca dao (14 bài); Nghị có `tho` Thơ hay và ca dao (13 bài: ca dao, Nguyễn Đình Chiểu, Nguyễn Du, La Phông-ten bản Nguyễn Văn Vĩnh, Bà Huyện Thanh Quan, Nguyễn Khuyến, Bác Hồ, ba bài thơ giữ nước; chữ theo Wikisource). Bài có `tho` thì đoạn thơ nằm trong ô nền vàng nhạt (`p.vt`). Sao và xu tính như các quyển khác. |
+diff --git a/index.html b/index.html
+index b4784fa..d2d1252 100644
+--- a/index.html
++++ b/index.html
+@@ -395,11 +395,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=317"></script>
+-<script src="giongdoc.js?v=317"></script>
+-<script src="bank.js?v=317"></script>
+-<script src="thidua.js?v=317"></script>
+-<script src="monhoc.js?v=317"></script>
+-<script src="chat.js?v=317"></script>
+-<script src="ruong.js?v=317"></script>
++<script src="claude-shim.js?v=318"></script>
++<script src="giongdoc.js?v=318"></script>
++<script src="bank.js?v=318"></script>
++<script src="thidua.js?v=318"></script>
++<script src="monhoc.js?v=318"></script>
++<script src="chat.js?v=318"></script>
++<script src="ruong.js?v=318"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lichsu.html b/lichsu.html
+index 406b74c..4686d3a 100644
+--- a/lichsu.html
++++ b/lichsu.html
+@@ -119,4 +119,5 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+ .lhead .ic{font-size:46px}
+ .lhead h2{font-size:clamp(24px,4.4vw,32px);flex:1}
++@media(max-width:560px){.lhead h2{flex:1 1 70%}}   /* điện thoại: tên bài một hàng rộng, nút nghe xuống hàng dưới */
+ .para{position:relative;margin:14px 0;padding:14px 16px 14px 18px;border-radius:18px;background:var(--paper);border:2px solid var(--line);font-size:20px;line-height:1.7}
+ .para.l2{border-left:6px solid #e0b860}
+@@ -129,4 +130,22 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+ .nho li{margin:4px 0}
+ .src{font-size:14px;color:var(--ink2);margin-top:10px}
++/* 🖼️ tranh đầu bài, 🗺️ bản đồ nơi diễn ra, 📖 nút chờ đọc đủ (23/12/2026) */
++.ltr{margin:14px auto 4px;max-width:720px}
++.ltr img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;border:2px solid var(--line);background:var(--gold2)}
++.ltr figcaption{margin-top:6px;text-align:center;font-size:16px;line-height:1.4;color:var(--ink2)}
++.bdo{margin:16px 0;padding:14px 16px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line)}
++.bdo h3{font-size:22px;flex:1}
++.bdo .in{display:grid;gap:14px;margin-top:10px}
++.bdo svg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto;border-radius:14px;border:2px solid var(--line);background:#cfe6f3}
++.bdo ol{list-style:none;margin:0;padding:0}
++.bdo li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;line-height:1.45}
++.bdo li+li{border-top:1px solid var(--line)}
++.bdo li .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:800 16px/1 "Baloo 2",Nunito,sans-serif}
++.bdo li .d{flex:none;width:28px;margin-top:13px;border-top:4px dashed var(--red)}
++.bdo li small{font-size:15px;color:var(--ink2)}
++@media (min-width:720px){.bdo .in{grid-template-columns:400px 1fr;gap:20px;align-items:center}}
++.btn.rdg[disabled]{opacity:1;position:relative;overflow:hidden;background:var(--gold2);color:#6a4a0c;box-shadow:inset 0 0 0 2px #d8b45c}
++.btn.rdg i{position:absolute;left:0;top:0;bottom:0;background:#f2d98f;transition:width 1s linear}
++.btn.rdg span{position:relative}
+ .lpart{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px}
+ .lpart button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font:inherit;font-weight:800;font-size:16px;color:var(--ink2);cursor:pointer;touch-action:manipulation}
+@@ -409,5 +428,5 @@ function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();con
+   <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?"✓ Đã học":"Chưa học"}</span></button>`}).join("")}</div>
+   <div class="chal"><h3>⚔️ Thử thách giai đoạn</h3>
+-   <p style="margin:6px 0">${co?`${nQ()} câu hỏi về cả giai đoạn. Đúng từ ${LS_RW.pct[1]}% được huy chương Đồng, ${LS_RW.pct[2]}% Bạc, ${LS_RW.pct[3]}% Vàng.`:`Học xong ${p.bai.length} bài ở trên (mỗi bài trả lời đúng từ 2/3 câu hỏi nhanh) để mở thử thách.`}</p>
++   <p style="margin:6px 0">${co?`${nQ()} câu hỏi về cả giai đoạn. Đúng từ ${LS_RW.pct[1]}% được huy chương Đồng, ${LS_RW.pct[2]}% Bạc, ${LS_RW.pct[3]}% Vàng.`:`Học xong ${p.bai.length} bài ở trên (mỗi bài trả lời đúng từ ${LES_PASS}/${LES_N} câu hỏi nhanh) để mở thử thách.`}</p>
+    <div class="medals3">${[1,2,3].map(k=>`<div class="${t>=k?"got":"no"}"><span class="m">${MED[k]}</span><b>${MEDN[k]}</b><br>🪙 +${LS_RW.tier[k]-LS_RW.tier[k-1]}${k===3?"<br>🔩 +"+LS_RW.goldShard+" mảnh rèn":""}</div>`).join("")}</div>
+    ${t?`<p class="mu" style="margin:4px 0">Kết quả tốt nhất: <b>${bestOf(p)}%</b> ${MED[t]}</p>`:""}
+@@ -418,14 +437,53 @@ function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();con
+    Chỉ chia lúc hiển thị: mã bài, tiến độ, huy chương, xu giữ nguyên (bài vẫn là một bài khi lưu). */
+ const LES_SPLIT=8;
+-function lesView(){const b=LES[V.bid];if(!b)return homeView();const P0=paras(b),nho=(b.nho||[]).filter(x=>typeof x==="string"||(x[1]||1)<=LV).map(x=>typeof x==="string"?x:x[0]);
++const nhoOf=b=>(b.nho||[]).filter(x=>typeof x==="string"||(x[1]||1)<=LV).map(x=>typeof x==="string"?x:x[0]);
++/* 📖 23/12/2026 (bố mẹ duyệt): đọc đủ thời gian mới mở câu hỏi. Số giây = số chữ của bài / tốc độ đọc nhanh nhất của lớp (lớp 2: 200 chữ một phút, lớp 6: 400, như Tủ sách).
++   Tính giờ lúc trang bài đang mở (nghe 🔊 cũng tính), gộp cả hai phần. Bài đã xong và người lớn không phải chờ. Làm câu hỏi chưa đạt thì đọc lại nửa thời gian. */
++const WPM=Math.min(400,100+50*gradeOf(KID)),RDS=(()=>{try{return JSON.parse(sessionStorage.getItem("lichsu-doc-"+KID))||{}}catch(e){return {}}})();   // số giây đã đọc của từng bài: con về trang chính rồi mở lại thì đọc tiếp
++const rdSet=(b,n)=>{RDS[b.id]=n;try{sessionStorage.setItem("lichsu-doc-"+KID,JSON.stringify(RDS))}catch(e){}};
++const rdNeed=b=>lesDone(b)||!KID||(kidInfo(KID)||{}).nl?0:Math.ceil(paras(b).map(x=>x.t).concat(nhoOf(b)).join(" ").split(/\s+/).length/WPM*60);
++const rdLeft=b=>Math.max(0,rdNeed(b)-(RDS[b.id]||0));
++const rdBtn=b=>{const l=rdLeft(b);return `<button class="btn wide${l?" rdg":""}" id="rdg" style="margin-top:8px" data-act="lq" data-b="${b.id}"${l?" disabled":""}>${l?`<i style="width:${Math.round(100-l/rdNeed(b)*100)}%"></i><span>📖 Con đọc kĩ bài nhé, ${l} giây nữa mở câu hỏi</span>`:`✏️ Trả lời ${LES_N} câu hỏi nhanh`}</button>`};
++clearInterval(window.__lsRd);window.__lsRd=setInterval(()=>{const b=V.view==="les"&&!document.hidden&&LES[V.bid];if(!b||!rdLeft(b)||!document.querySelector('.lhead[data-b="'+b.id+'"]'))return;rdSet(b,(RDS[b.id]||0)+1);const e=$("#rdg");if(!e)return;
++  const l=rdLeft(b);if(!l){e.outerHTML=rdBtn(b);return}e.querySelector("i").style.width=Math.round(100-l/rdNeed(b)*100)+"%";e.querySelector("span").textContent=`📖 Con đọc kĩ bài nhé, ${l} giây nữa mở câu hỏi`},1000);
++/* 🖼️🗺️ 23/12/2026: tranh và bản đồ của bài (lichsu-tranh.js, bando.js) tải sau; chưa tải được thì bài vẫn học bình thường */
++function loadTr(){return Promise.all(["lichsu-tranh.js","bando.js"].map(f=>fetch(f,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{(new Function(t))()}).catch(()=>{}))).then(()=>{if(V.view==="les"&&!V.busy)render()})}
++const trHtml=b=>{const T=(window.LS_TR||{})[b.id];return T?`<figure class="ltr"><img src="img/ls/${b.id}.webp" width="800" height="450" alt="${esc(T.t)}"><figcaption>${esc(T.t)}</figcaption></figure>`:""};
++/* Bản đồ: nền bando.js (x=(kinh độ−101,5)×96, y=(24−vĩ độ)×100). Bài ở miền Bắc vẽ gần, kèm hình nhỏ cả nước; bài khác vẽ cả nước. Bản đồ nào cũng có Hoàng Sa, Trường Sa. */
++function bdHtml(b){const T=(window.LS_TR||{})[b.id],B=window.BANDO,N=T&&T.noi?T.noi.filter(n=>n[3]<=LV):[];if(!B||!N.length)return "";
++  const X=lo=>(lo-101.5)*96,Y=la=>(24-la)*100,bac=T.khung==="bac",di=(T.di||[]).filter(d=>d[0]<=LV);
++  let x0=bac?48:15,x1=bac?690:1300,y0=bac?50:45,y1=bac?520:1640;N.forEach(n=>{x0=Math.min(x0,X(n[5])-60);x1=Math.max(x1,X(n[5])+60);y0=Math.min(y0,Y(n[4])-50);y1=Math.max(y1,Y(n[4])+50)});
++  const W=Math.min(400,innerWidth-64),k=W/(x1-x0),H=Math.round((y1-y0)*k),at=(la,lo)=>[(X(lo)-x0)*k,(Y(la)-y0)*k],f=v=>v.toFixed(1);
++  const R=[],hit=r=>r[0]<2||r[1]<2||r[2]>W-2||r[3]>H-2||R.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]),tx=(x,y,t,c,s,a)=>`<text x="${f(x)}" y="${f(y)}" fill="${c}" font-size="${s}" text-anchor="${a||"middle"}" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc(t)}</text>`;
++  const net=(d,c,w,s)=>`<path d="${d}" fill="${c}" stroke="${s}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
++  const nen=(kk,a,b2,nho)=>`<g transform="scale(${kk.toFixed(4)}) translate(${-a} ${-b2})">${nho?"":net(B.ke,"#efe9d8",1,"#cfc3a3")}${net(B.vn,"#ffe9a8",nho?.8:1.4,"#b7862b")}${nho?"":Object.keys(B.song).map(s=>net(B.song[s],"none",1.4,"#6db3de")).join("")}${B.hs.concat(B.ts).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${((nho?1:2)/kk).toFixed(1)}" fill="#ffd54d" stroke="#8a5a00" stroke-width="${(.7/kk).toFixed(1)}"/>`).join("")}</g>`;
++  let o=nen(k,x0,y0,0),I="";
++  if(bac){const w=Math.round(W*.23),h=Math.round(w*1.24),kk=w/1290,a=W-w-5,c=H-h-5;R.push([a-4,c-4,W,H]);
++    I=`<g transform="translate(${a} ${c})"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#e3f1f9"/>${nen(kk,15,45,1)}<rect x="${f((x0-15)*kk)}" y="${f((y0-45)*kk)}" width="${f((x1-x0)*kk)}" height="${f((y1-y0)*kk)}" fill="none" stroke="#a8231c" stroke-width="1.4"/>${tx(w-2,(Y(16.5)-45)*kk-9,"Hoàng Sa","#6a4a0c",8,"end")}${tx(w-2,(Y(10)-45)*kk-17,"Trường Sa","#6a4a0c",8,"end")}</svg><rect width="${w}" height="${h}" fill="none" stroke="#b7862b" stroke-width="1.5"/></g>`}
++  /* số thứ tự đặt cạnh chấm đỏ, tên đặt cạnh số; chỗ nào chật thì chỉ để số (tên có trong danh sách) */
++  const P=N.map(n=>at(n[4],n[5]));P.forEach(p=>R.push([p[0]-4,p[1]-4,p[0]+4,p[1]+4]));
++  const Q=[],ten=P.map((p,i)=>{let q=[p[0],p[1]-17];tim:for(const r of[17,25,34])for(const g of[-90,0,180,-45,-135,90,45,135]){const x=p[0]+r*Math.cos(g*Math.PI/180),y=p[1]+r*Math.sin(g*Math.PI/180);if(!hit([x-11,y-11,x+11,y+11])){q=[x,y];break tim}}
++    Q.push(q);R.push([q[0]-11,q[1]-11,q[0]+11,q[1]+11]);const t=N[i][0].replace(/^Quần đảo /,""),w=t.length*7+4;
++    for(const ch of i?[1]:[1,0])for(const [x,y,a] of[[q[0]+14,q[1]+5,"start"],[q[0]-14,q[1]+5,"end"],[q[0],q[1]-16,"middle"],[q[0],q[1]+24,"middle"],[q[0]-10,q[1]-16,"start"],[q[0]+10,q[1]-16,"end"],[q[0]-10,q[1]+24,"start"],[q[0]+10,q[1]+24,"end"]]){const l=a==="start"?x:a==="end"?x-w:x-w/2,z=[l,y-12,l+w,y+4];if(!hit(z)&&!(ch&&P.slice(i+1).some(v=>l<v[0]+11&&l+w>v[0]-11&&y-12<v[1]-6&&y+4>v[1]-28))){R.push(z);return tx(x,y,t,"#7a1610",13,a)}}return ""});
++  const chu=[["Trung Quốc",22.9,107.9],["Lào",20.1,103.3],["Lào",16.6,105.6],["Cam-pu-chia",12.7,104.9],["Thái Lan",15.6,102.9],["Biển Đông",13.2,111.6],["Vịnh Bắc Bộ",19.9,107.2]].concat(bac?[]:[["Hoàng Sa",17.35,112],["Trường Sa",11.75,113.9]]);
++  const lab=[["Hà Nội",21.035,105.84],["Huế",16.47,107.58],["Đà Nẵng",16.07,108.22],["TP Hồ Chí Minh",10.78,106.69]].filter(c=>{const p=at(c[1],c[2]);return p[0]>8&&p[1]>8&&p[0]<W-8&&p[1]<H-8&&P.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>9)});
++  o+=lab.map(c=>{const p=at(c[1],c[2]),w=c[0].length*5.8+4;let s=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="2.6" fill="#5b4a36"/>`;for(const [x,a] of[[p[0]+6,"start"],[p[0]-6,"end"]]){const l=a==="start"?x:x-w,z=[l,p[1]-7,l+w,p[1]+6];if(!hit(z)){R.push(z);s+=tx(x,p[1]+4,c[0],"#5b4a36",11,a);break}}return s}).join("");
++  o+=chu.map(c=>{const p=at(c[1],c[2]),w=c[0].length*6;const z=[p[0]-w/2,p[1]-10,p[0]+w/2,p[1]+3];if(hit(z))return "";R.push(z);const sea=/Biển|Vịnh/.test(c[0]),vn=/Sa$/.test(c[0]);return tx(p[0],p[1],c[0],sea?"#2f7fae":vn?"#6a4a0c":"#8d8168",vn?12:11)}).join("");
++  o+=di.map((d,i)=>`<polyline points="${d[1].map(q=>at(q[0],q[1]).map(f).join(",")).join(" ")}" fill="none" stroke="#a8231c" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"${d[2]?` marker-end="url(#mt${b.id})"`:""}/>`).join("");
++  o+=P.map((p,i)=>`<path d="M${f(p[0])} ${f(p[1])}L${f(Q[i][0])} ${f(Q[i][1])}" stroke="#a8231c" stroke-width="2"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="3.6" fill="#a8231c" stroke="#fff" stroke-width="1.2"/>`).join("")+Q.map((q,i)=>`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="10.5" fill="#a8231c" stroke="#fff" stroke-width="1.6"/><text x="${f(q[0])}" y="${f(q[1]+4.8)}" text-anchor="middle" font-size="14" fill="#fff">${i+1}</text>`).join("")+ten.join("")+I;
++  return `<section class="bdo"><div class="row"><h3>🗺️ Nơi diễn ra</h3>${spk(N.map((n,i)=>(i+1)+". "+n[0]+(n[1]?", "+n[1]:"")+": "+n[2]+"."),"Nghe")}</div><div class="in"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bản đồ: ${esc(N.map(n=>n[0]).join(", "))}" font-family="Nunito,system-ui,sans-serif" font-weight="800"><defs><marker id="mt${b.id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8231c"/></marker></defs>${o}</svg>
++   <ol>${N.map((n,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(n[0])}</b>${n[1]?` <small>(${esc(n[1])})</small>`:""}: ${esc(n[2])}</span></li>`).join("")}${di.map(d=>`<li><span class="d"></span><span>${esc(d[3])}</span></li>`).join("")}</ol></div></section>`}
++function lesView(){const b=LES[V.bid];if(!b)return homeView();const P0=paras(b),nho=nhoOf(b);
+   const two=P0.length>LES_SPLIT,h=Math.ceil(P0.length/2),pt=two&&V.part===2?2:1,P=two?(pt===1?P0.slice(0,h):P0.slice(h)):P0,last=!two||pt===2;
+   const all=[b.ten+"."+(two?" Phần "+pt+".":"")].concat(P.map(x=>x.t)).concat(last&&nho.length?["Ghi nhớ."].concat(nho):[]);
+   return `${backBtn("per",b.p.ten)}
+-  <div class="lhead"><span class="ic">${b.ic||"📖"}</span><h2>${esc(b.ten)}</h2>${spk(all,two?"Nghe cả phần "+pt:"Nghe cả bài")}</div>
++  <div class="lhead" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><h2>${esc(b.ten)}</h2>${spk(all,two?"Nghe cả phần "+pt:"Nghe cả bài")}</div>
+   ${two?`<div class="lpart" aria-label="Phần ${pt} trên 2"><button class="${pt===1?"on":"ok"}" data-act="lpart" data-b="${b.id}" data-n="1">${pt===1?"📖":"✅"} Phần 1</button><button class="${pt===2?"on":""}" data-act="lpart" data-b="${b.id}" data-n="2">📖 Phần 2</button><small>${P.length} thẻ</small></div>`:""}
++  ${pt===1?trHtml(b):""}
+   ${P.map(x=>`<div class="para l${x.lv||1}">${(x.lv||1)>1&&LV>1?`<span class="lvt">${x.lv==2?"🔎 Tìm hiểu thêm":"📜 Hiểu sâu hơn"}</span>`:""}${x.t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}<div style="text-align:right;margin-top:4px">${spk([x.t],"")}</div></div>`).join("")}
++  ${last?bdHtml(b):""}
+   ${last&&nho.length?`<div class="nho"><h3>⭐ Ghi nhớ</h3><ul>${nho.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+   ${last&&b.nguon?`<div class="src">Nguồn: ${esc(b.nguon)}</div>`:""}
+-  ${last?`${two?`<button class="btn ghost wide" style="margin-top:8px" data-act="lpart" data-b="${b.id}" data-n="1">⬅ Xem lại phần 1</button>`:""}<button class="btn wide" style="margin-top:8px" data-act="lq" data-b="${b.id}">✏️ Trả lời ${LES_N} câu hỏi nhanh</button>`
++  ${last?`${two?`<button class="btn ghost wide" style="margin-top:8px" data-act="lpart" data-b="${b.id}" data-n="1">⬅ Xem lại phần 1</button>`:""}${rdBtn(b)}`
+     :`<button class="btn wide" style="margin-top:8px" data-act="lpart" data-b="${b.id}" data-n="2">Học tiếp phần 2 ➜</button>`}`}
+ 
+@@ -505,5 +563,5 @@ function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();win
+ function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false,rec:Z.rec||[]};
+   let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
+-  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}}
++  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(LES_PASS,n);if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}else if(!x.ok)rdSet(b,Math.floor(rdNeed(b)/2))}
+   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
+   save();r.gain=payAll();if(again&&r.lvl>=2&&!dkOf(r.id).fin&&LS_RW.dk.chang.lai){r.again=1;const c=dkOf(r.id),g=give("ls|dk|"+c.id+"|lai|"+today()+"|"+S.dk[c.id].n,LS_RW.dk.chang.lai,null,"Đại khảo chặng "+c.ten+" · làm lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}
+@@ -530,5 +588,5 @@ function resView(){const r=V.res;if(!r)return homeView();
+      ${xuLine(r,lesDone(b)?"bài này con đã nhận xu rồi, ôn lại giúp con nhớ lâu hơn":"đúng từ "+LES_PASS+"/"+LES_N+" câu để nhận 🪙 +"+LS_RW.lesson)}
+      <div class="gain">${gainRest(r.gain)}</div>
+-     <div class="row" style="justify-content:center">${r.pass?(nx?`<button class="btn" data-act="les" data-b="${nx.id}">Bài tiếp: ${esc(nx.ten)} ➜</button>`:`<button class="btn gold" data-act="per" data-p="${p.id}">⚔️ Đến Thử thách giai đoạn</button>`):`<button class="btn" data-act="les" data-b="${b.id}">📖 Đọc lại bài</button><button class="btn ghost" data-act="lq" data-b="${b.id}">Thử lại</button>`}
++     <div class="row" style="justify-content:center">${r.pass?(nx?`<button class="btn" data-act="les" data-b="${nx.id}">Bài tiếp: ${esc(nx.ten)} ➜</button>`:`<button class="btn gold" data-act="per" data-p="${p.id}">⚔️ Đến Thử thách giai đoạn</button>`):`<button class="btn" data-act="les" data-b="${b.id}">📖 Đọc lại bài</button>${rdLeft(b)?"":`<button class="btn ghost" data-act="lq" data-b="${b.id}">Thử lại</button>`}`}
+      <button class="btn ghost" data-act="per" data-p="${p.id}">Về giai đoạn</button></div>${revHtml(r.rec)}</div>`}
+   const p=PER.find(x=>x.id===r.id),nx=PER[p.i+1],t=r.tier;
+@@ -586,5 +644,5 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");
+   if(a==="les"){const b=LES[el.dataset.b];go({view:"les",bid:b.id,pid:b.p.id});return}
+   if(a==="lpart"){const b=LES[el.dataset.b];go({view:"les",bid:b.id,pid:b.p.id,part:+el.dataset.n===2?2:1});return}
+-  if(a==="lq"){startQuiz("les",el.dataset.b);return}
++  if(a==="lq"){if(!rdLeft(LES[el.dataset.b]))startQuiz("les",el.dataset.b);return}
+   if(a==="chal"){startQuiz("per",el.dataset.p);return}
+   if(a==="dk"){go({view:"dk",cid:el.dataset.c});const c=dkOf(el.dataset.c);if(c&&dkOpen(c))loadDk();return}
+@@ -603,5 +661,5 @@ async function boot(){
+   try{if(!window.LS_DATA){const r=await fetch("lichsu-data.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
+   if(!window.LS_DATA){$("#app").innerHTML='<div class="card">Chưa tải được bài học. Kiểm tra mạng rồi mở lại nhé.</div>';return}
+-  prep();render();
++  prep();render();loadTr();
+   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
+   initSync();payAll()}
+diff --git a/lop1.html b/lop1.html
+index 83a8906..fd3486a 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=317"></script>
++<script src="lop-chung.js?v=318"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index de19010..5682e30 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -658,8 +658,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=317"></script>
+-<script src="giang.js?v=317"></script>
+-<script src="giang-l2.js?v=317"></script>
+-<script src="giang-tv2.js?v=317"></script>
++<script src="lop-chung.js?v=318"></script>
++<script src="giang.js?v=318"></script>
++<script src="giang-l2.js?v=318"></script>
++<script src="giang-tv2.js?v=318"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1492,9 +1492,9 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=317"></script>
+-<script src="muc-l2.js?v=317"></script>
+-<script src="muc-l2b.js?v=317"></script>
+-<script src="muc-tv.js?v=317"></script>
+-<script src="muc-tv2.js?v=317"></script>
++<script src="muc.js?v=318"></script>
++<script src="muc-l2.js?v=318"></script>
++<script src="muc-l2b.js?v=318"></script>
++<script src="muc-tv.js?v=318"></script>
++<script src="muc-tv2.js?v=318"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index 148cdec..958ef0a 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -662,9 +662,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=317"></script>
+-<script src="giang.js?v=317"></script>
+-<script src="giang-l3.js?v=317"></script>
+-<script src="giang-tv2.js?v=317"></script>
+-<script src="giang-tv3.js?v=317"></script>
++<script src="lop-chung.js?v=318"></script>
++<script src="giang.js?v=318"></script>
++<script src="giang-l3.js?v=318"></script>
++<script src="giang-tv2.js?v=318"></script>
++<script src="giang-tv3.js?v=318"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1577,6 +1577,6 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=317"></script>
+-<script src="muc-l3.js?v=317"></script>
++<script src="muc.js?v=318"></script>
++<script src="muc-l3.js?v=318"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index 44ad104..3967022 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=317"></script>
++<script src="lop-chung.js?v=318"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop6.html b/lop6.html
+index e5683d6..2d87066 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1857,11 +1857,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=317"></script>
+-<script src="muc-l6.js?v=317"></script>
+-<script src="muc-l6b.js?v=317"></script>
+-<script src="muc-l6c.js?v=317"></script>
+-<script src="giang.js?v=317"></script>
+-<script src="giang-l6.js?v=317"></script>
+-<script src="giang-v6.js?v=317"></script>
++<script src="hinh.js?v=318"></script>
++<script src="muc-l6.js?v=318"></script>
++<script src="muc-l6b.js?v=318"></script>
++<script src="muc-l6c.js?v=318"></script>
++<script src="giang.js?v=318"></script>
++<script src="giang-l6.js?v=318"></script>
++<script src="giang-v6.js?v=318"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 5b2d91e..f2780f1 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -664,5 +664,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=317"></script>
++<script src="lop-chung.js?v=318"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index a537d37..3aa16f1 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v317';
++const V = 'hoc-tap-v318';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=317', 'giongdoc.js?v=317', 'bank.js?v=317', 'thidua.js?v=317', 'monhoc.js?v=317', 'chat.js?v=317', 'ruong.js?v=317', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=317', 'muc.js?v=317', 'muc-l2.js?v=317', 'muc-l3.js?v=317','muc-l6.js?v=317', 'giang.js?v=317', 'giang-l2.js?v=317', 'giang-tv2.js?v=317', 'giang-l3.js?v=317', 'giang-tv3.js?v=317', 'giang-l6.js?v=317', 'giang-v6.js?v=317', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=318', 'giongdoc.js?v=318', 'bank.js?v=318', 'thidua.js?v=318', 'monhoc.js?v=318', 'chat.js?v=318', 'ruong.js?v=318', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=318', 'muc.js?v=318', 'muc-l2.js?v=318', 'muc-l3.js?v=318','muc-l6.js?v=318', 'giang.js?v=318', 'giang-l2.js?v=318', 'giang-tv2.js?v=318', 'giang-l3.js?v=318', 'giang-tv3.js?v=318', 'giang-l6.js?v=318', 'giang-v6.js?v=318', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
