@@ -657,10 +657,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=313"></script>
-<script src="giang.js?v=313"></script>
-<script src="giang-l2.js?v=313"></script>
-<script src="giang-tv2.js?v=313"></script>
+<script src="lop-chung.js?v=314"></script>
+<script src="giang.js?v=314"></script>
+<script src="giang-l2.js?v=314"></script>
+<script src="giang-tv2.js?v=314"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1491,9 +1491,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=313"></script>
-<script src="muc-l2.js?v=313"></script>
-<script src="muc-l2b.js?v=313"></script>
+<script src="muc.js?v=314"></script>
+<script src="muc-l2.js?v=314"></script>
+<script src="muc-l2b.js?v=314"></script>
+<script src="muc-tv.js?v=314"></script>
+<script src="muc-tv2.js?v=314"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1699,8 +1701,8 @@ function answersHTML(q,st){
       const content=q.optHtml?o:(q.layout==='sym'?`<span class="letter">${esc(o)}</span>`:esc(o));return `<button class="${c}" data-act="choose" data-i="${i}">${content}</button>`;}).join('')+'</div>';}
   if(q.type==='number'){const c=done?(st.ok?' ok':' no'):'';
     return `<div class="numwrap"><div class="numdisp"><span class="numbox${c}" aria-live="polite">${st.num||'&nbsp;'}</span>${q.unit?`<span class="unit">${esc(q.unit)}</span>`:''}</div>${done?'':`<div class="keypad" role="group" aria-label="Bàn phím số">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="btn key" data-act="key" data-k="${k}">${k}</button>`).join('')}<button class="btn key" data-act="key" data-k="del" aria-label="Xóa">⌫</button><button class="btn key" data-act="key" data-k="0">0</button><button class="btn key okkey" data-act="key" data-k="ok" aria-label="Xong">✓</button></div>`}</div>`;}
-  if(q.type==='order'){const used=new Set(st.sel);const cls=q.big?'chip big':'chip';
-    return `<div class="slots" aria-label="Câu trả lời">${st.sel.map((ti,k)=>`<button class="${cls}" data-act="unpick" data-k="${k}" ${done?'disabled':''}>${esc(q.tokens[ti])}</button>`).join('')}</div>${done?'':`<div class="pool">${q.tokens.map((t,ti)=>`<button class="${cls}${used.has(ti)?' used':''}" data-act="pick" data-ti="${ti}" ${used.has(ti)?'tabindex="-1" aria-hidden="true"':''}>${esc(t)}</button>`).join('')}</div><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(st.sel.length<q.tokens.length)}</div>`}`;}
+  if(q.type==='order'){const used=new Set(st.sel);const cls=q.big?'chip big':'chip',dv=q.doan?' doan':'';   /* doan: thẻ là cả câu, xếp dọc · need: số thẻ phải dùng khi có thẻ thừa (muc-tv.js) */
+    return `<div class="slots${dv}" aria-label="Câu trả lời">${st.sel.map((ti,k)=>`<button class="${cls}" data-act="unpick" data-k="${k}" ${done?'disabled':''}>${esc(q.tokens[ti])}</button>`).join('')}</div>${done?'':`<div class="pool${dv}">${q.tokens.map((t,ti)=>`<button class="${cls}${used.has(ti)?' used':''}" data-act="pick" data-ti="${ti}" ${used.has(ti)?'tabindex="-1" aria-hidden="true"':''}>${esc(t)}</button>`).join('')}</div><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(st.sel.length<(q.need||q.tokens.length))}</div>`}`;}
   if(q.type==='match'){const pairOf={};Object.entries(st.links).forEach(([l,r],k)=>{pairOf['l'+l]=k;pairOf['r'+r]=k;});
     const okL=i=>q.perm[st.links[i]]===i;
     const L=q.left.map((t,i)=>{const k=pairOf['l'+i];let c='btn mbtn'+(q.big?' bigl':'');if(st.lsel===i)c+=' sel';if(k!==undefined)c+=' linked';if(done)c+=okL(i)?' correct':' wrong';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="ml" data-i="${i}">${k!==undefined?'<span class="tagc"></span>':''}${esc(t)}</button>`;}).join('');
@@ -1725,8 +1727,8 @@ function renderQuiz(){
   const dots=round.qs.map((qq,i)=>{let c;if(TM){c=(isAnswered(qq,T.states[i])?'ans':'')+(i===round.i?' cur':'');}else{const r=round.results[i];c=r?(r.ok?'ok':'no'):(i===round.i?'cur':'');if(T&&i===round.i)c+=' here';}return `<span class="dot ${c}"></span>`;}).join('');
   let fb='';
   if(st.answered){const r=round.results[round.i];const praise=T?(r.yours==='(chưa làm)'?'Em chưa làm câu này.':r.ok?'Câu này em làm đúng!':'Câu này em làm chưa đúng.'):r.ok?pick(['Đúng rồi!','Giỏi quá!','Chính xác!','Tuyệt vời!','Hay lắm!']):pick(['Chưa đúng rồi.','Mình xem lại nhé.','Không sao, cố lên!']);
-    let cl='';if(!r.ok){if(q.type==='choice')cl=q.optHtml?'Đáp án đúng được tô màu xanh. ':`Đáp án đúng: <b>${esc(q.options[q.answer])}</b>. `;else if(q.type==='number')cl=`Đáp án đúng: <b>${q.answer}${q.unit?' '+esc(q.unit):''}</b>. `;else if(q.type==='order')cl=`Đáp án đúng: <b>${esc(q.finish(q.accepts[0]))}</b>. `;else if(q.type==='clockset')cl=`<div style="float:right;margin-left:10px">${clockSVG(q.h,q.m,120)}</div>Đồng hồ đúng như hình bên. `;else if(q.type==='pay')cl=`Cần lấy đúng ${q.target} đồng. `;}
-    fb=`<div class="fb ${r.ok?'ok':'no'}" id="fb">${mascot(r.ok?'happy':'think')}<div class="fbt"><h3>${praise}</h3><div class="exp">${cl}${q.explain}</div>${T?'':`<div class="row"><button class="btn primary" data-act="next" id="nextBtn">${round.i<round.qs.length-1?'Câu tiếp theo':'Xem kết quả'} →</button></div>`}</div></div>`;}
+    let cl='';if(!r.ok){if(q.type==='choice')cl=q.optHtml?'Đáp án đúng được tô màu xanh. ':`Đáp án đúng: <b>${esc(q.options[q.answer])}</b>. `;else if(q.type==='number')cl=`Đáp án đúng: <b>${q.answer}${q.unit?' '+esc(q.unit):''}</b>. `;else if(q.type==='order'){const f=q.finish(q.accepts[0]);cl=q.doan?`Thứ tự đúng:<ol class="dung">${q.accepts[0].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`Đáp án đúng: <b>${esc(f)}</b>${/[.!?…]$/.test(f)?'':'.'} `;}else if(q.type==='clockset')cl=`<div style="float:right;margin-left:10px">${clockSVG(q.h,q.m,120)}</div>Đồng hồ đúng như hình bên. `;else if(q.type==='pay')cl=`Cần lấy đúng ${q.target} đồng. `;}
+    fb=`<div class="fb ${r.ok?'ok':'no'}${q.doan?' dai':''}" id="fb">${mascot(r.ok?'happy':'think')}<div class="fbt"><h3>${praise}</h3><div class="exp">${cl}${q.explain}</div>${T?'':`<div class="row"><button class="btn primary" data-act="next" id="nextBtn">${round.i<round.qs.length-1?'Câu tiếp theo':'Xem kết quả'} →</button></div>`}</div></div>`;}
   const card=`<article class="qcard"><div class="prompt-row"><div class="prompt">${q.prompt}</div><button class="icon-btn speak" data-act="speak" aria-label="Nghe đọc câu hỏi">${UI.speaker}</button></div>${q.visual?`<div class="visual">${q.visual}</div>`:''}${answersHTML(q,st)}${fb}</article>`;
   const clock=TM&&T.deadline?`<div class="tclock${T.deadline-Date.now()<=60000?' warn':''}" id="tclock" role="timer" aria-label="Thời gian còn lại">${mmss(T.deadline-Date.now())}</div>`:'';
   const line=T?(TM?`Bài kiểm tra ${subjName(t.subj)} · ${esc(T.label)}`:`Xem lại bài kiểm tra · ${esc(topicName(REG[q.tid]))}`):`${subjName(t.subj)} · ${esc(t.title)}`;

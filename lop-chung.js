@@ -48,7 +48,7 @@ function g_spell(pairs){const p=pick(pairs);
   return Q_choice({prompt:`Chọn từ viết đúng (<b>${PAIR_LABEL(p)}</b>):<br>${it[0].replace('___',BLE)}`,options:shuffle(it.slice(1)),answer:-1,correctText:it[1],explain:`Câu viết đúng: ${it[0].replace('___','<b>'+it[1]+'</b>')}`,key:'sp'+it[0]});}
 function g_ckRule(){const r=pick([['k','c'],['gh','g'],['ngh','ng']]);
   return Q_choice({prompt:`Chữ <b>${r[0]}</b> được viết trước những chữ cái nào?`,correct:'i, e, ê',wrong:['a, o, u','ô, ơ, ư','a, ă, â'],explain:`Viết ${r[0]} trước i, e, ê; viết ${r[1]} trước các chữ cái còn lại.`,key:'rl'+r[0]});}
-function readingQ(id,i){const p=STORIES[id],q=p.qs[i];return Q_choice({prompt:q[0],passage:{...p,id},correct:q[1],wrong:q[2],explain:`Em đọc lại bài “${p.title}” để tìm chi tiết này nhé.`,key:'rq'+id+i});}
+function readingQ(id,i){const p=STORIES[id],q=p.qs[i];return Q_choice({prompt:q[0],passage:{...p,id},correct:q[1],wrong:q[2],explain:q[3]||`Em đọc lại bài “${p.title}” để tìm chi tiết này nhé.`,key:'rq'+id+i});}
 function g_readAny(ids){return ()=>{const id=pick(ids);return readingQ(id,rnd(0,STORIES[id].qs.length-1));};}
 function finalizeQ(q){if(q.type==='choice'&&q.answer===-1)q.answer=q.options.indexOf(q.correctText);
   return q;}
