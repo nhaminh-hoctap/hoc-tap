@@ -31,6 +31,7 @@ button:focus-visible{outline:3px solid #ffa94d;outline-offset:2px}
 .top .tt{flex:1;font:800 19px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center}
 .top .aa{min-width:46px;min-height:46px;border:2px solid #ffd43b;background:#fff9db;border-radius:14px;font:800 17px "Baloo 2",Nunito,system-ui,sans-serif}
 .shelf{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;align-items:flex-end}
+.shelf>button{flex:none}.shelf>button:not(.swap){padding:4px 0}.shelf .swap{position:sticky;right:0;z-index:2}
 .bkc{flex:0 0 auto;width:74px;height:100px;border-radius:8px 12px 12px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font:800 11px/1.15 Nunito,system-ui,sans-serif;text-align:center;box-shadow:inset 5px 0 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.12);position:relative}
 .bkc .e{font-size:26px}.bkc.on{outline:4px solid #ffd43b;transform:translateY(-4px)}.bkc.soon{filter:grayscale(.7);opacity:.6}
 .bkc .ck{position:absolute;top:-6px;right:-6px;background:#2b8a3e;border-radius:50%;width:22px;height:22px;font-size:13px;display:grid;place-items:center}
@@ -126,8 +127,8 @@ const BOOKS=NGHI?[
  {id:"lc",ten:"Lá cờ thêu sáu chữ vàng",tg:"Nguyễn Huy Tưởng",e:"🚩",c:"#c92a2a",hd:"Chương"},
  {id:"kh",ten:"Khoa học quanh ta",tg:"Những chuyện có thật về khoa học",e:"🔭",c:"#0b7285",hd:"Bài",q:1},
  {id:"st",ten:"Sống thông minh",tg:"Kĩ năng cho học sinh cấp hai",e:"🧭",c:"#5f3dc4",hd:"Bài",q:1},
- {id:"qt",ten:"Kể chuyện Quang Trung",tg:"Nguyễn Huy Tưởng",e:"🐘",c:"#a61e4d",soon:1},
- {id:"at",ten:"An Tư",tg:"Nguyễn Huy Tưởng",e:"👑",c:"#9c36b5",soon:1},
+ {id:"vqt",ten:"Vua Quang Trung",tg:"Kể theo sử sách",e:"🐘",c:"#a61e4d",hd:"Chương",q:1},
+ {id:"ht",ten:"Hào khí nhà Trần",tg:"Kể theo sử sách",e:"🏹",c:"#9c36b5",hd:"Chương",q:1},
  {id:"gl",ten:"Gió lạnh đầu mùa",tg:"Truyện ngắn Thạch Lam",e:"🧥",c:"#495057",hd:"Phần",q:1},
  {id:"dgv",ten:"Đảo giấu vàng",tg:"R. L. Stevenson (kể lại)",e:"🏴‍☠️",c:"#1864ab",hd:"Chương",q:1},
  {id:"rbs",ten:"Robinson Crusoe",tg:"D. Defoe (kể lại)",e:"🏝️",c:"#2b8a3e",hd:"Phần",q:1},
@@ -422,7 +423,7 @@ function vParent(){const b=bookOf(S.cur),d=DATA[b.id];let h=`<div class="box"><b
 
 function render(){closeSheet();const a=$("#app");let h="";document.body.className=(NGHI?"nghi ":"")+"fs"+(S.fs||0);
  if(V.v==="home")h=vHome();else if(V.v==="shelf")h=vShelf();else if(V.v==="read")h=vRead();else if(V.v==="test")h=vTest();else if(V.v==="res")h=vRes();else if(V.v==="tu")h=vTu();
- a.innerHTML=h}
+ a.innerHTML=h;const on=a.querySelector(".shelf .on");if(on){const s=on.closest(".shelf"),o=on.getBoundingClientRect(),r=s.getBoundingClientRect();s.scrollLeft+=o.left-r.left-(r.width-o.width)/2}}
 function goHome(){if(PT&&PT.home)PT.home();else location.href="index.html"}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const A=el.dataset.act;
  if(A==="exit")return goHome();
