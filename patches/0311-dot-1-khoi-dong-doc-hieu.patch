@@ -1,0 +1,443 @@
+diff --git a/bank.js b/bank.js
+index 98000db..c1be916 100644
+--- a/bank.js
++++ b/bank.js
+@@ -704,4 +704,5 @@
+       '<li><b>Đề chặng</b> (thuộc thêm 3 bài thì mở) và <b>đề cả chủ đề</b>, 20 câu: đúng từ ' + ML.de[0] + ' câu +' + ML.de[1] + ' 🪙, từ ' + ML.de2[0] + ' câu thêm +' + ML.de2[1] + ' 🪙 (tối đa ' + ML.deWeek + ' lần/tuần mỗi môn, mỗi ngày 1).</li>' +
+       '<li><b>Bài kiểm tra 30 câu</b> theo giai đoạn: lần đầu đúng từ ' + ML.ky[0] + ' câu +' + ML.ky[1] + ' 🪙. Ba tuần cuối mỗi giai đoạn, “Bài hôm nay” cho làm thử đề này: Toán vào thứ Tư, thứ Bảy; ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' vào thứ Năm, Chủ nhật.</li>' +
++      (kid === 'anhphong' || kid === 'thanhnghi' ? '<li><b>Khởi động</b> 5 câu cũ trước bài Toán: +3 🪙, mỗi ngày một lần.</li>' : '') +
+       '<li><b>Mỗi ngày</b> 1 bài Toán và 1 bài ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa thuộc (hoặc 1 đề chặng, 1 đề 30 câu), đúng từ 80%: mỗi môn +2 🏆 +10 🪙 như cũ.</li>';
+   };
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 567648c..786a379 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 22/12/2026 | 0311 | 🔥 **Khởi động cho Phong, đọc hiểu kiểu đề thi cho Nghị (hết đợt 1 hoàn thiện chương trình học)**: Phong làm 5 câu của bài cũ trước bài Toán, +3 🪙 mỗi ngày một lần (`kdPick` trong `muc.js`, bài sai hôm trước được hỏi lại hôm sau). Luyện thêm tiếng Anh: ngày nhiều từ đến hạn ôn thì hỏi các từ đó trước, khi đang làm không hiện số câu sai với các bé. Tủ sách của Nghị thêm quyển "Đọc hiểu kiểu đề thi" (`tusach/dh.json`, 4 đề × 16 câu, mỗi lần 8 câu, vừa làm vừa xem lại bài đọc); thưởng theo số chữ như sách khác. Hình thoi, hình thang, hình bình hành vẽ đúng tỉ lệ số đo. |
+ | 22/12/2026 | 0310 | 🎓 **Hoàn thiện chương trình học, đợt 1 (anh duyệt 22/12, trừ phần cân xu và sao)**: Toán 6 bài 18–22 có hình vẽ (`hinh.js`), bài 1–19 có Mức 2, 3 (`muc-l6b.js`), bài giảng 19 thêm phần đường chéo. Lớp 2, 3, 6: đường tắt vào Kiểm tra bài (bài cũ đúng từ 90%, hoặc Mức 2 đúng 10/10); ba tuần cuối mỗi giai đoạn "Bài hôm nay" là đề thi thử 30 câu (Toán thứ Tư, thứ Bảy; Tiếng Việt/Ngữ văn thứ Năm, Chủ nhật), đúng từ 24 câu là xong bài hôm nay; tuần học đứng yên trong tuần nghỉ (`BANK.LICH`). Lớp 6: xong bài hôm nay tính theo từng lượt như lớp 2 (làm lại đạt 80% và đề chặng đều tính). Sửa: câu xếp từ nhận mọi cách đúng (`XEP2`), câu ngày trong tháng ghi đủ 5 ngày, tuần chỉ có bài ôn tập không còn gợi ý nhầm bài cuối năm. Không đổi sao, xu. |
+ | 22/12/2026 | 0309 | 👑 **Vua tiếng Việt hiện sai dấu (Minh ku báo 22/12)**: dạng Xếp chữ thành từ, ô tím trên máy Android đều hiện ô vuông giống nhau; nay dấu huyền, sắc, hỏi, ngã, nặng được vẽ bằng nét (`toneSvg`), không phụ thuộc phông chữ của máy. |
+diff --git a/hinh.js b/hinh.js
+index 6deb789..d521582 100644
+--- a/hinh.js
++++ b/hinh.js
+@@ -143,10 +143,10 @@ function sd(x, u) { return x + ' ' + (u || 'm'); }
+ F.cn = function (a, b, u) { var k = Math.max(.4, Math.min(.85, b / a)), W = 210, H = W * k; return { w: W + 90, h: H + 42, s: poly([[12, 8], [12 + W, 8], [12 + W, 8 + H], [12, 8 + H]]) + ngang(12, 12 + W, 20 + H, sd(a, u)) + doc(24 + W, 8, 8 + H, sd(b, u)), a: 'hình chữ nhật dài ' + sd(a, u) + ', rộng ' + sd(b, u) }; };
+ F.vu = function (a, u) { return { w: 200, h: 172, s: poly([[20, 8], [150, 8], [150, 138], [20, 138]]) + ngang(20, 150, 150, sd(a, u)), a: 'hình vuông cạnh ' + sd(a, u) }; };
+-F.bh = function (a, h, u, b) { var W = 170, H = Math.max(66, Math.min(118, W * h / a)), x = 46, A = [x + 40, 12], B = [x + 40 + W, 12], C = [x + W, 12 + H], D = [x, 12 + H], E = [A[0], 12 + H];
++F.bh = function (a, h, u, b) { var W = +h > +a ? Math.max(84, 118 * a / h) : 170, H = Math.max(66, Math.min(118, W * h / a)), x = 46, A = [x + 40, 12], B = [x + 40 + W, 12], C = [x + W, 12 + H], D = [x, 12 + H], E = [A[0], 12 + H];
+   return { w: W + 132, h: H + 48, x: b ? -14 : 0, s: poly([A, B, C, D]) + ln(A, E, { d: 1, c: RED }) + vg(A, E, C, 12, RED) + tx(A[0] + 10, 12 + H / 2, sd(h, u), { c: RED, a: 'start' }) + ngang(D[0], C[0], 24 + H, sd(a, u)) + (b ? tx(x + 10, 12 + H / 2, sd(b, u), { c: OR, a: 'end' }) : ''), a: 'hình bình hành có đáy ' + sd(a, u) + ', chiều cao ' + sd(h, u) + (b ? ', cạnh bên ' + sd(b, u) : '') }; };
+-F.thang = function (a, b, h, u, c) { a = +a; b = +b; var mx = Math.max(a, b), W = 200, bt = Math.max(60, W * b / mx), dy = Math.max(60, W * a / mx), H = 92, x = c ? 60 : 14, x0 = x + (W - dy) / 2, x1 = x + (W - bt) / 2 + (c ? 0 : 14), A = [x1, 36], B = [x1 + bt, 36], C = [x0 + dy, 36 + H], D = [x0, 36 + H], ex = Math.max(A[0], D[0]) + 24, E = [ex, 36], G = [ex, 36 + H];
++F.thang = function (a, b, h, u, c) { a = +a; b = +b; var mx = Math.max(a, b), W = h > mx * .75 ? Math.max(110, 150 * mx / h) : 200, H = Math.max(66, Math.min(150, W * h / mx)), bt = Math.max(W * .3, W * b / mx), dy = Math.max(W * .3, W * a / mx), x = c ? 60 : 14, x0 = x + (W - dy) / 2, x1 = x + (W - bt) / 2 + (c ? 0 : 14), A = [x1, 36], B = [x1 + bt, 36], C = [x0 + dy, 36 + H], D = [x0, 36 + H], ex = Math.max(A[0], D[0]) + 24, E = [ex, 36], G = [ex, 36 + H];
+   return { w: W + (c ? 124 : 46), h: H + 78, s: poly([A, B, C, D]) + ln(E, G, { d: 1, c: RED }) + vg(E, G, C, 12, RED) + tx(ex + 8, 36 + H / 2, sd(h, u), { c: RED, a: 'start' }) + ngang(D[0], C[0], 48 + H, sd(a, u)) + tx((A[0] + B[0]) / 2, 16, sd(b, u), { c: OR }) + (c ? tx((A[0] + D[0]) / 2 - 8, 36 + H / 2, sd(c, u), { c: OR, a: 'end' }) + tx((B[0] + C[0]) / 2 + 8, 36 + H / 2, sd(c, u), { c: OR, a: 'start' }) : ''), a: 'hình thang có hai đáy ' + sd(a, u) + ' và ' + sd(b, u) + ', chiều cao ' + sd(h, u) }; };
+-F.thoi = function (m, n, u, c) { var W = 200, H = Math.max(84, Math.min(170, W * n / m)), x = 20, y = 22, L = [x, y + H / 2], T = [x + W / 2, y], R = [x + W, y + H / 2], B = [x + W / 2, y + H], O = [x + W / 2, y + H / 2];
+-  return { w: W + 98, h: H + 62, s: poly([L, T, R, B]) + ln(L, R, { c: LINE }) + ln(T, B, { c: LINE }) + vg(T, O, R, 12) + ngang(L[0], R[0], y + H + 12, sd(m, u)) + doc(x + W + 12, y, y + H, sd(n, u)) + (c ? tx((L[0] + T[0]) / 2 - 8, (L[1] + T[1]) / 2 - 12, sd(c, u), { c: OR }) : ''), a: 'hình thoi có hai đường chéo ' + sd(m, u) + ' và ' + sd(n, u) }; };
++F.thoi = function (m, n, u, c) { var W = +n > m * .85 ? Math.max(70, 170 * m / n) : 200, H = Math.max(70, Math.min(170, W * n / m)), x = c && W < 150 ? 48 : 20, y = 22, L = [x, y + H / 2], T = [x + W / 2, y], R = [x + W, y + H / 2], B = [x + W / 2, y + H], O = [x + W / 2, y + H / 2];
++  return { w: W + x + 78, h: H + 62, s: poly([L, T, R, B]) + ln(L, R, { c: LINE }) + ln(T, B, { c: LINE }) + vg(T, O, R, 12) + ngang(L[0], R[0], y + H + 12, sd(m, u)) + doc(x + W + 12, y, y + H, sd(n, u)) + (c ? tx((L[0] + T[0]) / 2 - 8, (L[1] + T[1]) / 2 - 12, sd(c, u), { c: OR }) : ''), a: 'hình thoi có hai đường chéo ' + sd(m, u) + ' và ' + sd(n, u) }; };
+ /* chữ L: L|rộng ngoài|cao ngoài|phần khuyết ngang|phần khuyết dọc|đơn vị */
+ F.L = function (A, B, c, d, u) { A = +A; B = +B; c = +c; d = +d; var W = 190, k = W / A, H = B * k; if (H > 170) { k = 170 / B; H = 170; W = A * k; } if (H < 96) { H = 96; } var ky = H / B, x = 58, y = 30, cx = Math.max(38, Math.min(W - 38, c * k)), dy = Math.max(30, Math.min(H - 30, d * ky));
+diff --git a/index.html b/index.html
+index 0eeb47c..aef66e7 100644
+--- a/index.html
++++ b/index.html
+@@ -395,11 +395,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=310"></script>
+-<script src="giongdoc.js?v=310"></script>
+-<script src="bank.js?v=310"></script>
+-<script src="thidua.js?v=310"></script>
+-<script src="monhoc.js?v=310"></script>
+-<script src="chat.js?v=310"></script>
+-<script src="ruong.js?v=310"></script>
++<script src="claude-shim.js?v=311"></script>
++<script src="giongdoc.js?v=311"></script>
++<script src="bank.js?v=311"></script>
++<script src="thidua.js?v=311"></script>
++<script src="monhoc.js?v=311"></script>
++<script src="chat.js?v=311"></script>
++<script src="ruong.js?v=311"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1285,5 +1285,5 @@ function exItems(id,k){var X=TDX.d[id]||{},L=ledRows(id,k),all=null,out=[];
+   L.forEach(function(e){var y=String(e.key||'');
+     if(e.src==='gx')add(/^gx\|tnc-/.test(y)?'tnc':'mo',e.t,'📖 '+clean(e.r));
+-    else if(/^ml\|kd\|/.test(y))add('mo',e.t,'🔥 Khởi động 5 câu cũ');
++    else if(/^ml\|kd\|/.test(y))add('mo',e.t,clean(e.r));
+     else if(e.src==='sau')add('sau',e.t,clean(e.r).replace(/^🔍 Học từ sâu:\s*/,'').replace(/^l/,'L'));
+     else if(e.src==='mn'&&/^mn\|tc\|/.test(y))add('tr',e.t,clean(e.r).replace(/^📚\s*/,''));
+diff --git a/lop1.html b/lop1.html
+index 4844148..c03d9e8 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=310"></script>
++<script src="lop-chung.js?v=311"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index 7398bdb..85c36e7 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -654,8 +654,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=310"></script>
+-<script src="giang.js?v=310"></script>
+-<script src="giang-l2.js?v=310"></script>
+-<script src="giang-tv2.js?v=310"></script>
++<script src="lop-chung.js?v=311"></script>
++<script src="giang.js?v=311"></script>
++<script src="giang-l2.js?v=311"></script>
++<script src="giang-tv2.js?v=311"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1488,6 +1488,6 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=310"></script>
+-<script src="muc-l2.js?v=310"></script>
++<script src="muc.js?v=311"></script>
++<script src="muc-l2.js?v=311"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index 239db1c..b910e9e 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -662,9 +662,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=310"></script>
+-<script src="giang.js?v=310"></script>
+-<script src="giang-l3.js?v=310"></script>
+-<script src="giang-tv2.js?v=310"></script>
+-<script src="giang-tv3.js?v=310"></script>
++<script src="lop-chung.js?v=311"></script>
++<script src="giang.js?v=311"></script>
++<script src="giang-l3.js?v=311"></script>
++<script src="giang-tv2.js?v=311"></script>
++<script src="giang-tv3.js?v=311"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1577,6 +1577,6 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=310"></script>
+-<script src="muc-l3.js?v=310"></script>
++<script src="muc.js?v=311"></script>
++<script src="muc-l3.js?v=311"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index 2bd45aa..a8c1204 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=310"></script>
++<script src="lop-chung.js?v=311"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop6.html b/lop6.html
+index 31163dd..c7d21e6 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1858,9 +1858,9 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ </script>
+ <script src="hinh.js?v=309"></script>
+-<script src="muc-l6.js?v=310"></script>
+-<script src="muc-l6b.js?v=310"></script>
+-<script src="giang.js?v=310"></script>
+-<script src="giang-l6.js?v=310"></script>
+-<script src="giang-v6.js?v=310"></script>
++<script src="muc-l6.js?v=311"></script>
++<script src="muc-l6b.js?v=311"></script>
++<script src="giang.js?v=311"></script>
++<script src="giang-l6.js?v=311"></script>
++<script src="giang-v6.js?v=311"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 1bececa..2875e6f 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=310"></script>
++<script src="lop-chung.js?v=311"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/muc.js b/muc.js
+index b12fe61..9e5c2d9 100644
+--- a/muc.js
++++ b/muc.js
+@@ -359,4 +359,5 @@
+     '.mh-note{font-size:15px;opacity:.75;line-height:1.5;margin:6px 2px 0}.mh-soon{font-size:15px;opacity:.7;margin:-4px 4px 6px}' +
+     '.mh-tat{margin:0 0 12px;padding:10px 14px;border-radius:16px;background:#E7F5FF;border:2px solid #74C0FC;font-size:17px;line-height:1.45}' +
++    '.tc-kd{font-weight:700;margin:0 0 10px}' +
+     '.ky-gt{background:#fff;border-radius:22px;padding:18px;max-width:640px;margin:0 auto;display:grid;gap:12px}.ky-h{display:flex;align-items:center;gap:14px}.ky-h svg{width:84px;height:84px;flex:0 0 84px}.ky-h p{margin:0;font-size:18px;line-height:1.45}.ky-h b{display:block;font-size:21px}' +
+     '.ky-gt ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:18px;line-height:1.45}.ky-gt li{background:#F8F9FA;border-radius:14px;padding:10px 12px}.ky-gt .btn{min-height:54px}.ky-gt .ky-go{font-size:21px;min-height:62px}' +
+@@ -496,4 +497,56 @@
+     clearInterval(tTimer); tTimer = setInterval(tickTest, 1000); go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
+   }
++  /* 🔥 KHỞI ĐỘNG (anh chốt 22/12/2026, như Thanh Nghị): Anh Phong làm 5 câu của 5 bài cũ (3 Toán, 2 Tiếng Việt) rồi mới vào Toán trong ngày; đủ 5 câu +3 xu, mỗi ngày một lần.
++     Chọn bài đến hạn ôn nhất: bài lần trước làm yếu ôn sau 3 ngày, khá 6 ngày, tốt 12 ngày; mỗi lần khởi động đúng thì giãn gấp đôi (tối đa 48 ngày), sai thì hôm sau gặp lại.
++     Kết quả từng bài nằm ngay trong dòng sổ 'ml|kd|<ngày>' ("Bài 5 ✓, Tuần 3 ✗"), kdHist đọc lại từ đó. */
++  var KD_N = 5, KD_XU = 3, KDP = null;
++  function kdKey() { return 'ml|kd|' + BANK.ymd(); }
++  function kdOn() { return on() && KID2 === 'anhphong' && !(window.PORTAL && PORTAL.parent); }
++  function kdHist() {
++    var m = {}; ext().forEach(function (e) { if (!/^ml\|kd\|/.test(e.key || '')) return; String(e.r).replace(/(Bài|Tuần) (\d+) ([✓✗])/g, function (_, a, n, x) { var id = (a === 'Bài' ? 't' : 'w') + n; (m[id] = m[id] || []).push([e.t, x === '✓']); return _; }); });
++    return m;   /* mới nhất trước */
++  }
++  function kdPick() {   /* tính một lần mỗi ngày cho cả ngày */
++    var td = BANK.ymd(); if (KDP && KDP.d === td) return KDP.L;
++    var H = kdHist(), La = {}, A = { toan: [], tv: [] }, L = [], t0 = new Date(td + 'T00:00:00').getTime(), nay = sugGet('toan')[0], D = {}; try { D = viewDoc(); } catch (e) { }
++    var B = (D.base && D.base.topics) || {}; Object.keys(B).forEach(function (id) { var b = B[id] || {}; La[id] = [+b.last || +D.base.at || 0, b.bp == null ? ((b.best || 0) >= 3 ? 0.9 : 0.7) : b.bp]; });
++    (D.rounds || []).forEach(function (r) { if (r[4] >= 5 && r[0] < t0 && (!La[r[2]] || La[r[2]][0] <= r[0])) La[r[2]] = [r[0], r[3] / r[4]]; });
++    Object.keys(La).forEach(function (id) {
++      if (!isLesson(id) || !REG[id] || id === nay || !seenG(id) || !gensOf(id, 1).length) return;
++      var h = H[id] || [], ok = 0; while (h[ok] && h[ok][1]) ok++;
++      var p = La[id][1], sai = h.length && !h[0][1], day = Math.min(48, (p < 0.8 ? 3 : p < 0.9 ? 6 : 12) * Math.pow(2, ok)), last = Math.max(La[id][0], h.length ? h[0][0] : 0);
++      if (last < t0) A[REG[id].subj === 'toan' ? 'toan' : 'tv'].push([id, (sai ? 1e3 : 0) + (t0 - last) / 864e5 / day]);
++    });
++    var take = function (s, n) { A[s].sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }).slice(0, n).forEach(function (x) { if (L.length < KD_N && L.indexOf(x[0]) < 0) L.push(x[0]); }); };
++    take('toan', 3); take('tv', 2); take('toan', KD_N); take('tv', KD_N);
++    if (L.length >= KD_N) KDP = { d: td, L: L }; return L;   /* chưa đủ (máy mới, tiến độ chưa tải về) thì lần sau tính lại */
++  }
++  function kdNeed() { try { return kdOn() && !has(kdKey()) && kdPick().length >= KD_N; } catch (e) { console.warn(e); return false; } }
++  function kdLed(id) { return isLesson(id) && REG[id] && REG[id].subj === 'toan' || id === 'tky' || (isDe(id) && /^t/.test(id)); }   /* các chỗ phải khởi động trước: bài Toán, đề Toán */
++  function renderKd() {
++    css(); $app.className = 'app s-toan';
++    $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="home" aria-label="Về trang chủ">' + UI.back + '</button><h1 style="font-size:26px">🔥 Khởi động ' + KD_N + ' câu cũ</h1></div>' +
++      '<section class="ky-gt"><div class="ky-h">' + mascot('happy') + '<p><b>' + KD_N + ' câu của các bài đã học</b>Con làm lại cho nhớ lâu rồi mình vào Toán. Chỉ khoảng 2 phút thôi!</p></div>' +
++      '<button class="btn primary ky-go" data-act="muckd" data-t="' + view.t + '">▶ Bắt đầu · +' + KD_XU + ' 🪙</button></section>';
++  }
++  function startKd(to) {
++    var qs = [], ks = {}, L = kdPick();
++    for (var v = 0; v < 6 && qs.length < KD_N; v++) L.forEach(function (id) { if (qs.length >= KD_N || (v < 3 && ks[id])) return; var lv = passed(id, 2) && gensOf(id, 2).length && Math.random() < 0.5 ? 2 : 1, q = withGens(id, gensOf(id, lv), 1)[0]; if (q && !ks[q.key]) { ks[q.key] = ks[id] = 1; q.kdId = id; qs.push(q); } });
++    round = { id: 'kd', topic: { subj: 'toan', title: '🔥 Khởi động ' + KD_N + ' câu cũ' }, qs: qs, i: 0, results: [], state: freshState(qs[0]), kd: 1, kdTo: to };
++    go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
++  }
++  function kdXong() {
++    var r = round, n = r.qs.length, ok = function (i) { return !!(r.results[i] && r.results[i].ok); }, c = r.qs.filter(function (q, i) { return ok(i); }).length, xu = [];
++    if (n >= KD_N && add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + r.qs.map(function (q, i) { return (/^t/.test(q.kdId) ? 'Bài ' : 'Tuần ') + q.kdId.slice(1) + ' ' + (ok(i) ? '✓' : '✗'); }).join(', '), 'toan')) xu.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]);
++    r.summary = { c: c, n: n, s: 0, xu: xu }; go({ name: 'result' }); if (c === n) confetti();
++  }
++  function renderKdXong() {
++    var r = round, c = r.summary.c, n = r.summary.n, wrong = r.results.filter(function (x) { return x && !x.ok; }), to = r.kdTo; $app.className = 'app s-toan';
++    $app.innerHTML = '<section class="result"><h1>' + (c === n ? '🔥 Khởi động tuyệt vời!' : '🔥 Khởi động xong!') + '</h1>' +
++      '<div class="res-top"><div style="width:140px;height:140px">' + mascot('happy') + '</div><div class="score" aria-label="Đúng ' + c + ' trên ' + n + ' câu">' + c + '<small>/ ' + n + ' câu</small></div></div>' +
++      '<div class="bank-box"><div class="bb-big">🪙 +' + r.summary.xu.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div><div class="bb-l">' + (wrong.length ? 'Câu nào sai, hôm sau con gặp lại bài đó nhé.' : 'Con nhớ bài cũ rất tốt!') + '</div></div>' +
++      '<div class="actions"><button class="btn primary" data-act="' + (isKy(to) || isDe(to) ? 'start' : 'learn') + '" data-t="' + to + '">▶ Vào ' + (isKy(to) || isDe(to) ? 'làm đề' : 'bài') + ' Toán</button><button class="btn" data-act="home">Trang chủ</button></div>' +
++      (wrong.length ? '<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>' + wrong.map(function (x) { return '<div class="rv"><div class="rq">' + x.prompt + '</div><div class="ra">Con trả lời: ' + esc(x.yours || '—') + ' · Đáp án: <b>' + esc(x.right) + '</b></div><div class="rx">' + (x.explain || '') + '</div></div>'; }).join('') + '</div>' : '') + '</section>';
++  }
+   function renderMucResult() {
+     TAT = null; var r = round, S = r.summary, c = S.c, n = S.n, t = r.topic, M = ML(), id = r.id; $app.className = 'app s-' + t.subj;
+@@ -540,4 +593,5 @@
+     if (a === 'mucde') { startDe(b.dataset.t); return; }
+     if (a === 'mucky') { startKy(b.dataset.t); return; }
++    if (a === 'muckd') { startKd(b.dataset.t); return; }
+     if (a === 'mucgate') { startGate(b.dataset.t); return; }
+     if (a === 'mucgiang') { go({ name: 'learn', t: b.dataset.t, g: 1 }); return; }
+@@ -575,13 +629,14 @@
+     W.sugWhy = function (s, id) { if (!on()) return o.sugWhy(s, id); var g = sugGet(s); return g[0] === id ? g[1] : o.sugWhy(s, id); };
+     W.tcDone = function (s) { if (!on()) return o.tcDone(s); try { return sugDone(s); } catch (e) { return o.tcDone(s); } };
+-    W.finishRound = function () { if (round && round.gate) return gateDone(); return o.finishRound.apply(this, arguments); };
+-    W.renderLearn = function () { if (on() && isKy(view.t)) return renderKy(); if (on() && isLesson(view.t) && !view.g) return renderHub(); if (on() && isLesson(view.t) && view.g) { var r0 = o.renderLearn(); lectGate(); return r0; } return o.renderLearn(); };
++    W.finishRound = function () { if (round && round.kd) return kdXong(); if (round && round.gate) return gateDone(); return o.finishRound.apply(this, arguments); };
++    W.renderLearn = function () { if (kdLed(view.t) && kdNeed()) return renderKd(); if (on() && isKy(view.t)) return renderKy(); if (on() && isLesson(view.t) && !view.g) return renderHub(); if (on() && isLesson(view.t) && view.g) { var r0 = o.renderLearn(); lectGate(); return r0; } return o.renderLearn(); };
+     W.learnBack = function () { if (isKy(view.t)) return { name: 'home' }; if (on() && view.g && isLesson(view.t)) return { name: 'learn', t: view.t }; return o.learnBack(); };
+-    W.startTopic = function (id) { if (on() && isLesson(id) && !seenG(id)) return go({ name: 'learn', t: id, g: 1 }); if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); if (on() && isKy(id)) return go({ name: 'learn', t: id }); return o.startTopic(id); };
++    W.startTopic = function (id) { if (kdLed(id) && kdNeed()) return go({ name: 'learn', t: id }); if (on() && isLesson(id) && !seenG(id)) return go({ name: 'learn', t: id, g: 1 }); if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); if (on() && isKy(id)) return go({ name: 'learn', t: id }); return o.startTopic(id); };
+     W.backTarget = function () { if (round && round.test && round.test.ky) return { name: 'home' }; if (on() && round && !round.test && round.lv) { if (round.de) return { name: round.topic.subj === 'toan' ? 'toan' : 'tv' }; return { name: 'learn', t: round.id }; } return o.backTarget(); };
+-    W.renderResult = function () { if (round && round.summary && round.summary.xu) return renderMucResult(); return o.renderResult(); };
++    W.renderResult = function () { if (round && round.kd) return renderKdXong(); if (round && round.summary && round.summary.xu) return renderMucResult(); return o.renderResult(); };
+     W.todayCards = function (nm) { var h = o.todayCards(nm); if (!on()) return h; return h.replace(/data-act="start" data-t="((t|w)\d+)">[^<]*/g, function (m, id) { if (!seenG(id)) return 'data-act="mucgiang" data-t="' + id + '">📖 Xem bài giảng trước'; return 'data-act="learn" data-t="' + id + '">▶ Vào bài · ' + (thuoc(id) ? '✓ đã thuộc' : esc(LV_NAME[nextLv(id)].split(' · ')[0])); }).replace(/data-act="learn" data-t="((t|w)\d+)">/g, function (m, id) { return seenG(id) ? m : 'data-act="mucgiang" data-t="' + id + '">'; })
+       .replace(/data-act="start" data-t="((?:t|w)d[cz][^"]*)">[^<]*/g, 'data-act="start" data-t="$1">🏁 Làm đề 20 câu')
+-      .replace(/(<div class="tc-st"[^>]*>)(?:(?!<\/div>)[^])*(<\/div><button class="tc-go" data-act="start" data-t="(t|w)ky">)[^<]*/g, function (m, a, b, x) { return a + '<small style="margin-left:0">Trộn các bài đã học, làm trong ' + KY_MIN + ' phút. Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.</small>' + b + (kyLam(x === 't' ? 'toan' : 'tv') === 2 ? '📝 Làm thêm một đề' : '📝 Làm đề 30 câu'); }); };
++      .replace(/(<div class="tc-st"[^>]*>)(?:(?!<\/div>)[^])*(<\/div><button class="tc-go" data-act="start" data-t="(t|w)ky">)[^<]*/g, function (m, a, b, x) { return a + '<small style="margin-left:0">Trộn các bài đã học, làm trong ' + KY_MIN + ' phút. Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.</small>' + b + (kyLam(x === 't' ? 'toan' : 'tv') === 2 ? '📝 Làm thêm một đề' : '📝 Làm đề 30 câu'); })
++      .replace(/(<section class="tc toan[^>]*>(?:(?!<button)[^])*)(<button class="tc-go")/, function (m, a, b) { return a + (kdNeed() ? '<div class="tc-kd">🔥 Khởi động ' + KD_N + ' câu cũ trước · <b>+' + KD_XU + ' 🪙</b></div>' : '') + b; }); };
+     W.renderChapter = function () { o.renderChapter(); if (!on()) return; chips(); var c = CHAPTERS.find(function (x) { return x.no === view.c; }); if (!c || c.review) return;
+       var ids = c.lessons.map(function (l) { return l.id; }), n = ids.filter(thuoc).length, band = $app.querySelector('.chap-band');
+@@ -602,4 +657,4 @@
+   function finish(r, c, n) { if (!on()) return null; var xu = r.lv ? award(r, c, n) : []; return xu; }
+   function finishTest(T, c, n) { if (!on()) return null; return testAward(T, c, n); }
+-  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild, kyBuild: kyBuild, tat: tat, sug: sugGet };
++  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild, kyBuild: kyBuild, tat: tat, sug: sugGet, kdPick: kdPick };
+ })();
+diff --git a/sw.js b/sw.js
+index 7cb7807..f793b0f 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v310';
++const V = 'hoc-tap-v311';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=310', 'giongdoc.js?v=310', 'bank.js?v=310', 'thidua.js?v=310', 'monhoc.js?v=310', 'chat.js?v=310', 'ruong.js?v=310', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=310', 'muc.js?v=310', 'muc-l2.js?v=310', 'muc-l3.js?v=310','muc-l6.js?v=310', 'giang.js?v=310', 'giang-l2.js?v=310', 'giang-tv2.js?v=310', 'giang-l3.js?v=310', 'giang-tv3.js?v=310', 'giang-l6.js?v=310', 'giang-v6.js?v=310', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=311', 'giongdoc.js?v=311', 'bank.js?v=311', 'thidua.js?v=311', 'monhoc.js?v=311', 'chat.js?v=311', 'ruong.js?v=311', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=311', 'muc.js?v=311', 'muc-l2.js?v=311', 'muc-l3.js?v=311','muc-l6.js?v=311', 'giang.js?v=311', 'giang-l2.js?v=311', 'giang-tv2.js?v=311', 'giang-l3.js?v=311', 'giang-tv3.js?v=311', 'giang-l6.js?v=311', 'giang-v6.js?v=311', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tusach.html b/tusach.html
+index 5e3056a..c385dd5 100644
+--- a/tusach.html
++++ b/tusach.html
+@@ -67,4 +67,7 @@ button:focus-visible{outline:3px solid #ffa94d;outline-offset:2px}
+ .fs0 .page{font-size:20px;line-height:1.75}.fs1 .page{font-size:23px;line-height:1.8}.fs2 .page{font-size:27px;line-height:1.85}
+ .nghi.fs0 .page{font-size:18px}.nghi.fs1 .page{font-size:20.5px}.nghi.fs2 .page{font-size:24px}
++.page.tho p{text-align:left;text-indent:0;white-space:pre-line}
++.dhv>.page{display:none}.modal.bd{padding:84px 10px calc(12px + env(safe-area-inset-bottom))}.modal.bd>div{max-width:640px;width:100%;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:8px;text-align:left}.modal.bd .page{overflow:auto;margin:0;padding:10px 12px}.modal.bd .big{flex:none;margin:12px 0 4px}
++@media(min-width:900px){.dhb{visibility:hidden}.dhv{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start}.dhv>.page{display:block;margin:0;max-height:calc(100dvh - 110px);overflow:auto;position:sticky;top:10px}}
+ .pnav{display:flex;gap:10px;align-items:center}.pnav .pg{font-weight:800;font-size:14px;color:var(--ink2);white-space:nowrap}
+ .pnav button{min-height:58px;border-radius:16px;font:800 19px "Baloo 2",Nunito,system-ui,sans-serif}
+@@ -123,7 +126,8 @@ const KID=PT?PT.kid:(new URLSearchParams(location.search).get("be")||"anhphong")
+ const BK=window.BANK&&window.BANK.add?window.BANK:null;
+ const NGHI=KID==="thanhnghi";
+-/* Sách của từng bé. soon: đang soạn. */
++/* Sách của từng bé. soon: đang soạn. de: mỗi bài là một đề, luôn hỏi đủ ngần ấy câu theo thứ tự như đề thi, được xem lại bài đọc khi làm; thưởng vẫn tính theo số chữ như sách khác. */
+ const BOOKS=NGHI?[
+  {id:"lc",ten:"Lá cờ thêu sáu chữ vàng",tg:"Nguyễn Huy Tưởng",e:"🚩",c:"#c92a2a",hd:"Chương"},
++ {id:"dh",ten:"Đọc hiểu kiểu đề thi",tg:"Luyện cho bài thi Ngữ văn 6",e:"📝",c:"#087f5b",hd:"Đề",q:1,de:8},
+  {id:"kh",ten:"Khoa học quanh ta",tg:"Những chuyện có thật về khoa học",e:"🔭",c:"#0b7285",hd:"Bài",q:1},
+  {id:"st",ten:"Sống thông minh",tg:"Kĩ năng cho học sinh cấp hai",e:"🧭",c:"#5f3dc4",hd:"Bài",q:1},
+@@ -225,4 +229,5 @@ function top(t,back,right){return `<div class="top">${(back||"exit")==="exit"&&P
+ const rwTag=(st,v,xu,ok)=>ok?`<span class="rw got">✓ ${v}⭐ ${xu}🪙</span>`:`<span class="rw">tới ${v}⭐ ${xu}🪙</span>`;
+ const maxRw=u=>({v:u.st*2,xu:u.st*2});
++const nQ=(b,u)=>b.de||u.st;
+ function cover(b,cls){return `<div class="bkc ${cls||""}" style="background:${b.c}"><span class="e">${b.e}</span>${esc(b.ten)}</div>`}
+ function vHome(){const b=bookOf(S.cur),d=DATA[b.id];
+@@ -243,5 +248,5 @@ function vHome(){const b=bookOf(S.cur),d=DATA[b.id];
+  let R=`<div class="sec">Các ${b.hd.toLowerCase()}</div><div class="chs">`;
+  d.units.forEach(u=>{const x=ust(b.id,u.id),ok=!!x.ok,now=cu&&cu.id===u.id,m=maxRw(u),r=rdOf(b.id,u);
+-  R+=`<button class="ch ${ok?"ok":""} ${now?"now":""}" data-act="read" data-u="${u.id}"><span class="n">${ok?"✓":u.i+1}</span><span class="t">${esc(u.ten)}<small>${u.w.toLocaleString("vi")} chữ · ${u.st} câu${ok?" · đúng "+dm(x.ok):x.tr?" · đã thử "+x.tr+" lần":""}${r?` · <b>đang đọc trang ${r.pg+1}/${r.P}</b>`:""}</small></span>${ok?rwTag(0,x.v||0,x.xu||0,true):rwTag(0,m.v,m.xu,false)}</button>`});
++  R+=`<button class="ch ${ok?"ok":""} ${now?"now":""}" data-act="read" data-u="${u.id}"><span class="n">${ok?"✓":u.i+1}</span><span class="t">${esc(u.ten)}<small>${u.w.toLocaleString("vi")} chữ · ${nQ(b,u)} câu${ok?" · đúng "+dm(x.ok):x.tr?" · đã thử "+x.tr+" lần":""}${r?` · <b>đang đọc trang ${r.pg+1}/${r.P}</b>`:""}</small></span>${ok?rwTag(0,x.v||0,x.xu||0,true):rwTag(0,m.v,m.xu,false)}</button>`});
+  R+=`</div>`;
+  return h+`<div class="wide"><div>${L}</div><div>${R}</div></div>`}
+@@ -270,7 +275,7 @@ function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg==
+  const prev=u.i>0?DATA[RD.b].units[u.i-1]:null;
+  let h=`<div class="rdw">`+top(`${esc(b.ten)} · ${esc(u.ten)}`,"home",`<button class="aa" data-act="fs" aria-label="Cỡ chữ">Aa</button>`);
+- const j=jarN();h+=`<div class="jar">🫙 Hũ sao ${j}/${u.st}⭐<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở khi đúng ${Math.ceil(u.st*PASS)} câu</span></div>`;
++ const j=jarN();h+=`<div class="jar">🫙 Hũ sao ${j}/${u.st}⭐<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở khi đúng ${Math.ceil(nQ(b,u)*PASS)}${b.de?"/"+b.de:""} câu</span></div>`;
+  if(RD.pg===0&&prev&&prev.nhac)h+=`<div class="recap">📌 ${b.hd} trước: ${esc(prev.nhac)}</div>`;
+- h+=`<div class="page">${markPage(pg.p,u)}</div>`;
++ h+=`<div class="page${u.tho?" tho":""}">${markPage(pg.p,u)}</div>`;
+  h+=`<div class="pnav"><button class="pv" data-act="pp" ${RD.pg?"":"disabled style='opacity:.4'"}>‹ Trang trước</button><button class="nx" data-act="np">${last?"Làm bài kiểm tra ✓":"Trang tiếp ›"}</button></div>`;
+  h+=`<div class="note" style="margin-top:8px">Trang ${RD.pg+1}/${P.length}<br>${u.tk&&u.tk.length?"Chạm từ <span style='border-bottom:2px dotted #e8590c'>gạch chân</span> để xem nghĩa. ":""}Chạm giữ một từ chưa hiểu để ghi vào sổ từ.</div></div>`;return h}
+@@ -333,5 +338,7 @@ const SAIRX=/\[\[(.+?)=>(.+?)\]\]/g;
+ function pool(u){const P=[];(u.sai||[]).forEach((s,i)=>{const k=(s.match(SAIRX)||[]).length;P.push({t:"sai",id:"s"+i,k,s})});
+  (u.xep||[]).forEach((x,i)=>P.push({t:"xep",id:"x"+i,k:1,x}));(u.ds||[]).forEach((x,i)=>P.push({t:"ds",id:"d"+i,k:1,x}));(u.vs||[]).forEach((x,i)=>P.push({t:"vs",id:"v"+i,k:1,x}));return P}
+-function buildTest(u,used){const n=u.st,all=pool(u),U=new Set(used||[]);
++function buildTest(u,used){const n=u.st,all=pool(u),U=new Set(used||[]),DE=bookOf(RD.b).de;
++ /* đề kiểu thi: câu thứ i luôn hỏi cùng một ý (các câu cách nhau DE dòng trong sách), lần sau lấy câu chưa gặp */
++ if(DE)return Array.from({length:DE},(_,i)=>{const L=shuffle(all.filter(q=>q.t==="vs"&&+q.id.slice(1)%DE===i));return L.find(q=>!U.has(q.id))||L[0]}).filter(Boolean);
+  if(bookOf(RD.b).q){/* quá nửa là chọn câu đúng, còn lại đúng/sai hoặc xếp bước (tối đa 1); câu chưa gặp trước */
+   const L=f=>{const a=shuffle(all.filter(f));return[...a.filter(q=>!U.has(q.id)),...a.filter(q=>U.has(q.id))]};
+@@ -358,8 +365,10 @@ function chunk(t){const out=[];(t.match(/[^,.;:!?…]+[,.;:!?…]*\s*/g)||[t]).f
+ const TYPN={sai:"🔍 Tìm chỗ sai",xep:"🔢 Xếp thứ tự",ds:"🤔 Đúng, Sai hay Truyện không nói?",vs:"💭 Vì sao nhân vật làm vậy?"};
+ /* sách khoa học, đời sống (q:1): câu hỏi nhẹ, không tìm chỗ sai, không có "Truyện không nói" */
+-const TYPQ={xep:"🔢 Xếp các bước",ds:"👍 Đúng hay Sai? 👎",vs:"💡 "+C+" chọn câu đúng nhé"};
+-function vTest(){const q=TS.qs[TS.i],st=TS.st,b=bookOf(RD.b),TY=b.q?TYPQ:TYPN;
++const TYPQ={xep:"🔢 Xếp các bước",ds:"👍 Đúng hay Sai? 👎",vs:"💡 "+C+" chọn câu đúng nhé"},TYPD={vs:"📝 Đọc hiểu"};
++const bai=u=>`<div class="page${u.tho?" tho":""}">${u.p.map(p=>`<p>${esc(p)}</p>`).join("")}</div>`;
++function vTest(){const q=TS.qs[TS.i],st=TS.st,b=bookOf(RD.b),TY=b.de?TYPD:b.q?TYPQ:TYPN;
+  const from=TS.qs.slice(0,TS.i).reduce((s,x)=>s+(x.go?0:x.k),0)+1,to=from+q.k-1;
+- let h=top(q.go?"🔁 Câu gỡ":`Câu hỏi ${from}${q.k>1?"–"+to:""}/${TS.tot}`,"close",`<span class="rw">+1⭐ 2🪙/câu</span>`);
++ let h=top(q.go?"🔁 Câu gỡ":`Câu hỏi ${from}${q.k>1?"–"+to:""}/${TS.tot}`,"close",b.de?`<button class="aa dhb" data-act="xbai" aria-label="Xem lại bài đọc" style="padding:0 12px">📖 Bài đọc</button>`:`<span class="rw">+1⭐ 2🪙/câu</span>`);
++ if(b.de)h+=`<div class="dhv">${bai(RD.u)}<div>`;
+  h+=`<div class="qh">✓ ${TS.ok} đúng<span class="bar"><i style="width:${Math.round(TS.ok/Math.ceil(TS.tot*PASS)*100)}%"></i></span>cần ${Math.ceil(TS.tot*PASS)}</div>`;
+  if(q.t==="sai"){const ne=q.k;
+@@ -381,4 +390,5 @@ function vTest(){const q=TS.qs[TS.i],st=TS.st,b=bookOf(RD.b),TY=b.q?TYPQ:TYPN;
+   h+=`<div class="q"><span class="tag">${TY.vs}</span><br>${esc(qq)}</div><div class="opts">${st.o.map(j=>`<button data-act="vs" data-k="${j}" class="${st.done?(j===k?"right":j===st.pick?"wrong":""):""}">${esc(o[j])}</button>`).join("")}</div>`;
+   if(st.done)h+=`<div class="fb ${st.pick===k?"ok":"no"}">${st.pick===k?"✓ Đúng rồi! ":"✗ Chưa đúng. "}📖 ${esc(why)}</div>${nxBtn()}`}
++ if(b.de)h+=`</div></div>`;
+  return h}
+ function tapSai(i){const st=TS.st,g=st.segs[i];if(st.done||!g||g.f||g.x||g.sp)return;
+@@ -394,5 +404,5 @@ function finishTest(){const u=RD.u,b=RD.b,key=uk(b,u.id),x=Object.assign({ok:"",
+  const pass=TS.ok>=Math.ceil(TS.tot*PASS);x.tr=(x.tr||0)+1;x.best=Math.max(x.best||0,TS.ok);x.n=TS.tot;x.rt=Math.max(x.rt||0,Math.round(RD.rt));
+  x.used=Array.from(new Set([...(x.used||[]),...TS.qs.map(q=>q.id)])).slice(-60);
+- const v=u.st+TS.ok,xu=2*TS.ok,bk=bookOf(b);let res={pass,v,xu,first:false};
++ const bk=bookOf(b),cd=bk.de?Math.round(TS.ok/TS.tot*u.st):TS.ok,v=u.st+cd,xu=2*cd;let res={pass,v,xu,first:false};
+  if(pass&&!x.ok){x.ok=today();x.v=v;x.xu=xu;const g=give("ts|"+b+"|"+u.id,v,xu,`${bk.ten} · ${u.ten} (đúng ${TS.ok}/${TS.tot})`);res.first=g!==false}
+  S.u[key]=x;S.rd[key]={x:1,t:Date.now()};S.log.push({id:Date.now()+"-"+rnd(1e6),t:Date.now(),d:today(),b,u:u.id,ten:u.ten,c:TS.ok,n:TS.tot,ok:pass&&res.first?1:0,v:pass&&res.first?v:0,xu:pass&&res.first?xu:0,rt:Math.round(RD.rt),w:u.w});save();
+@@ -404,5 +414,5 @@ function vRes(){const r=V.res,u=RD.u,b=bookOf(RD.b),d=DATA[RD.b],need=Math.ceil(
+  if(r.pass){const nx=curUnit(RD.b,d);
+   h+=`<div class="res"><div class="e">🫙✨</div><h2>${r.first?"Mở hũ sao!":"Giỏi lắm!"} Đúng ${TS.ok}/${TS.tot} câu</h2>`;
+-  if(r.first)h+=`<table class="tbl"><tr><th>Phần</th><th style="text-align:right">Thưởng</th></tr><tr><td>📖 Đọc ${u.w.toLocaleString("vi")} chữ (${u.st} × ${WPS})</td><td style="text-align:right">+${u.st}⭐</td></tr><tr><td>✅ ${TS.ok} câu đúng × (1⭐ 2🪙)</td><td style="text-align:right">+${TS.ok}⭐ +${2*TS.ok}🪙</td></tr></table><div class="tot"><div>${r.v}⭐<small>Tổng sao</small></div><div>${r.xu}🪙<small>Tổng xu</small></div></div>`;
++  if(r.first)h+=`<table class="tbl"><tr><th>Phần</th><th style="text-align:right">Thưởng</th></tr><tr><td>📖 Đọc ${u.w.toLocaleString("vi")} chữ (${u.st} × ${WPS})</td><td style="text-align:right">+${u.st}⭐</td></tr><tr><td>${b.de?`✅ Làm đề đúng ${TS.ok}/${TS.tot} câu`:`✅ ${TS.ok} câu đúng × (1⭐ 2🪙)`}</td><td style="text-align:right">+${r.v-u.st}⭐ +${r.xu}🪙</td></tr></table><div class="tot"><div>${r.v}⭐<small>Tổng sao</small></div><div>${r.xu}🪙<small>Tổng xu</small></div></div>`;
+   else h+=`<p class="mu">${b.hd} này ${c_} đã nhận thưởng trước rồi, đọc lại để nhớ lâu hơn nhé.</p>`;
+   h+=`</div>`;
+@@ -456,4 +466,5 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
+  if(A==="np")return pageNext();
+  if(A==="pp"){if(RD.pg>0){const P=pages(RD.u),dt=(Date.now()-RD.t0)/1000;if(!RD.ok.has(RD.pg)&&dt>=P[RD.pg].w/WPM()*60){const sec=Math.min(dt,P[RD.pg].w/WPM()*360);RD.ok.add(RD.pg);RD.rt+=sec;saveRd(sec)}RD.pg--;RD.t0=Date.now();render()}return}
++ if(A==="xbai"){modal(`${bai(RD.u)}<button class="big" data-act="mclose">Đóng, làm tiếp</button>`);$(".modal").classList.add("bd");return}
+  if(A==="mclose"){const m=el.closest(".modal");if(m)m.remove();if(RD)RD.t0=Date.now();return}
+  if(A==="tap")return tapSai(+el.dataset.i);
+diff --git a/tusach/dh.json b/tusach/dh.json
+new file mode 100644
+index 0000000..8653e43
+--- /dev/null
++++ b/tusach/dh.json
+@@ -0,0 +1 @@
++{"id":"dh","ten":"Đọc hiểu kiểu đề thi","units":[{"id":"dh01","ten":"Đề 1 · Truyện đồng thoại: Chuyện thỏ Peter","p":["Ngày xưa có bốn thỏ con tên là Flopsy, Mopsy, Cotton-tail và Peter. Chúng sống với mẹ trong một cái hang cát, ngay dưới gốc một cây linh sam rất to.","Một buổi sáng, thỏ mẹ dặn:","– Các con yêu, các con có thể ra đồng hoặc chạy chơi dọc con đường nhỏ, nhưng đừng vào vườn nhà bác McGregor. Cha các con đã gặp nạn ở đó. Thôi, đi chơi đi, đừng nghịch dại nhé!","Rồi thỏ mẹ xách giỏ, cầm ô, đi xuyên qua khu rừng đến hiệu bánh mì.","Flopsy, Mopsy và Cotton-tail ngoan ngoãn rủ nhau đi hái quả mâm xôi. Còn Peter thì bướng bỉnh lắm. Cậu chạy một mạch đến vườn bác McGregor và chui qua gầm cổng.","Cậu ăn rau diếp, ăn đậu cô ve, rồi ăn cả củ cải. No đến phát khó chịu, cậu đi tìm ít rau mùi tây. Nào ngờ, vừa vòng qua góc luống dưa chuột, cậu gặp ngay bác McGregor! Bác đang trồng bắp cải non, liền bật dậy đuổi theo, tay vung chiếc cào, miệng hét: “Đứng lại, đồ ăn trộm!”.","Peter sợ hết hồn, chạy cuống cuồng khắp vườn vì quên mất lối ra cổng. Cậu đánh rơi một chiếc giày giữa đám bắp cải, chiếc kia giữa luống khoai tây. Rồi cậu lao phải tấm lưới che quả và mắc kẹt vì những chiếc cúc to trên áo. Đó là chiếc áo khoác màu xanh, cúc đồng, còn mới tinh.","Peter tưởng mình hết đường thoát, nước mắt cứ thế tuôn ra. Mấy chú chim sẻ tốt bụng nghe tiếng khóc vội bay tới, khẩn khoản giục cậu cố lên. Bác McGregor cầm cái sàng định úp lên người Peter. Đúng lúc ấy cậu vùng ra được, bỏ lại chiếc áo.","Cậu lao vào nhà kho, nhảy vào một chiếc bình tưới. Đó hẳn là chỗ nấp tuyệt vời, nếu trong bình không có nhiều nước đến thế. “Hắt xì!”. Peter bị lộ, phải nhảy qua cửa sổ mà chạy tiếp.","Loay hoay mãi, cậu trèo lên một chiếc xe cút kít để nhìn. Bác McGregor đang quay lưng xới hành, và phía sau bác chính là cánh cổng! Peter nhẹ nhàng tụt xuống, chạy thật nhanh, chui qua gầm cổng rồi về thẳng gốc linh sam, không một lần ngoái lại.","Cậu mệt đến nỗi nằm lăn ra nền cát mềm, nhắm nghiền mắt. Thỏ mẹ đang nấu ăn, băn khoăn không biết cậu đã làm gì với quần áo. Đó là chiếc áo và đôi giày thứ hai cậu làm mất trong hai tuần!","Tối ấy Peter không được khoẻ. Mẹ đặt cậu lên giường và cho uống trà hoa cúc. Còn Flopsy, Mopsy và Cotton-tail thì được ăn bánh mì, uống sữa, ăn quả mâm xôi.","(Kể theo Beatrix Potter, Chuyện thỏ Peter, 1902)"],"w":476,"sai":[],"xep":[],"vs":[["Văn bản trên thuộc thể loại nào?",["Truyện đồng thoại","Truyện truyền thuyết","Truyện cổ tích thần kì","Hồi kí tuổi thơ"],0,"Truyện viết cho trẻ em, nhân vật là loài vật được nhân hoá: thỏ biết nói, mặc áo, đi giày."],["Truyện được kể theo ngôi thứ mấy?",["Ngôi thứ ba, người kể gọi tên các nhân vật","Ngôi thứ nhất, Peter xưng “tôi” kể chuyện mình","Ngôi thứ nhất, thỏ mẹ xưng “tôi” kể về con","Ngôi thứ nhất, bác McGregor xưng “tôi”"],0,"Người kể giấu mình, gọi nhân vật là Peter, thỏ mẹ, bác McGregor."],["Vì sao Peter bị mắc kẹt ở tấm lưới?",["Vì những chiếc cúc to trên áo mắc vào lưới","Vì hai chiếc giày của cậu vướng chặt vào lưới","Vì cậu ăn quá no nên không chạy nổi nữa","Vì bác McGregor đã giăng lưới bẫy sẵn cậu"],0,"“Cậu lao phải tấm lưới che quả và mắc kẹt vì những chiếc cúc to trên áo.”"],["Vì sao Peter hắt hơi khi đang trốn trong nhà kho?",["Vì cậu bị lạnh do trong bình tưới có nước","Vì bụi trong nhà kho bay cả vào mũi cậu","Vì mùi hành bác McGregor trồng hăng quá","Vì cậu muốn báo cho chim sẻ biết chỗ nấp"],0,"Trong bình “có nhiều nước đến thế” nên Peter bị ướt và lạnh, hắt hơi rồi lộ chỗ nấp."],["Dòng nào chỉ gồm các từ láy?",["bướng bỉnh, cuống cuồng, băn khoăn","bướng bỉnh, khu vườn, băn khoăn","áo khoác, cuống cuồng, cánh cổng","ngoan ngoãn, nhà kho, chim sẻ"],0,"Khu vườn, áo khoác, cánh cổng, nhà kho, chim sẻ là từ ghép."],["“Chiếc áo khoác màu xanh” là cụm từ gì?",["Cụm danh từ","Cụm động từ","Cụm tính từ","Một câu trọn vẹn"],0,"Từ trung tâm là danh từ “áo khoác”, phía trước có “chiếc”, phía sau có “màu xanh”."],["Qua những việc đã làm, Peter là chú thỏ thế nào?",["Tò mò, bướng bỉnh, không nghe lời dặn","Cẩn thận, chăm chỉ, luôn lo cho cả nhà","Nhút nhát, không dám đi đâu một mình","Độc ác, thích bắt nạt những bạn yếu hơn"],0,"Mẹ dặn đừng vào vườn, cậu vẫn chạy một mạch đến và chui qua gầm cổng."],["Bài học phù hợp nhất rút ra từ truyện là gì?",["Nghe lời dặn và nghĩ tới hậu quả trước khi làm","Đừng chơi với các loài chim ở trong khu vườn","Muốn ăn ngon phải tự trồng lấy rau củ cho mình","Đi đâu cũng phải mặc áo đẹp và đi giày mới"],0,"Peter bỏ qua lời mẹ dặn nên suýt bị bắt, mất áo, mất giày và bị ốm."],["Dấu hiệu nào cho biết đây là truyện đồng thoại?",["Loài vật nói năng, sinh hoạt như con người","Nhân vật lịch sử lập nên chiến công lớn","Có ông Bụt hiện lên giúp người hiền lành","Tác giả xưng “tôi” kể chuyện của chính mình"],0,"Thỏ mẹ xách giỏ đi mua bánh, thỏ con mặc áo, uống trà: loài vật được nhân hoá."],["Câu nào là lời của nhân vật, không phải lời người kể chuyện?",["“Đừng nghịch dại nhé!”","“Peter sợ hết hồn.”","“Tối ấy Peter không được khoẻ.”","“Còn Peter thì bướng bỉnh lắm.”"],0,"Đó là lời thỏ mẹ dặn các con, đặt sau dấu gạch ngang."],["Ai đã khích lệ Peter khi cậu mắc kẹt và bật khóc?",["Mấy chú chim sẻ tốt bụng","Flopsy, Mopsy và Cotton-tail","Thỏ mẹ trên đường đi mua bánh","Bác McGregor đang trồng bắp cải"],0,"Chim sẻ nghe tiếng khóc vội bay tới, khẩn khoản giục cậu cố lên."],["Câu “Cha các con đã gặp nạn ở đó” cho ta biết điều gì?",["Khu vườn thật sự nguy hiểm, mẹ dặn là có lí do","Thỏ mẹ hay bịa chuyện để doạ các con cho vui","Thỏ cha đang sống ở nhà của bác McGregor","Cả nhà thỏ sắp phải dọn đi một nơi khác"],0,"Mẹ nêu lí do để các con hiểu vì sao không được vào vườn."],["Trong câu “chim sẻ khẩn khoản giục cậu cố lên”, “khẩn khoản” nghĩa là gì?",["Nài xin một cách tha thiết","Ra lệnh một cách nghiêm khắc","Trêu chọc cho người khác cười","Nói thật nhỏ để không ai nghe"],0,"Chim sẻ thương Peter nên tha thiết xin cậu đừng bỏ cuộc."],["Trong câu “Cậu chạy một mạch đến vườn bác McGregor”, phần “chạy một mạch đến vườn bác McGregor” là cụm từ gì?",["Cụm động từ","Cụm danh từ","Cụm tính từ","Chủ ngữ của câu"],0,"Từ trung tâm là động từ “chạy”. Cả cụm làm vị ngữ, trả lời câu hỏi “Cậu làm gì?”."],["Chi tiết nào vừa đúng với loài thỏ, vừa giống một đứa trẻ?",["Peter mê ăn rau củ và trốn mẹ đi chơi","Peter giúp bác McGregor xới đất trồng hành","Peter bay qua hàng rào cùng với chim sẻ","Peter sống một mình, không có ai chăm sóc"],0,"Thỏ thích ăn rau củ. Trốn mẹ đi chơi lại là tính của trẻ con. Đó là cái hay của truyện đồng thoại."],["Cuối truyện, Peter phải nằm uống trà hoa cúc, còn các anh em được ăn quả mâm xôi. Cách kết ấy nhắc ta điều gì?",["Mỗi việc mình làm đều có kết quả của nó","Mẹ chỉ thương yêu những đứa con ngoan","Trà hoa cúc ngon hơn bánh mì và sữa tươi","Trẻ con thì không nên ăn quả mâm xôi"],0,"Peter mệt và ốm vì chuyến đi dại dột. Mẹ vẫn chăm sóc cậu, nên không phải mẹ hết thương."]],"tk":[["linh sam","cây gỗ to mọc ở xứ lạnh, lá nhọn như kim, xanh quanh năm","Trên núi tuyết có cả một rừng linh sam."],["mâm xôi","loại quả dại nhỏ, gồm nhiều hạt mọng chụm lại, chín có màu đỏ hoặc đen","Chúng em hái được một nắm quả mâm xôi bên đường."],["cuống cuồng","vội vàng, rối rít vì quá sợ hoặc quá lo","Trời đổ mưa, mẹ cuống cuồng chạy ra cất quần áo."],["khẩn khoản","nài xin một cách tha thiết","Bạn khẩn khoản mời em ở lại ăn cơm."],["cái sàng","đồ đan hình tròn, có nhiều lỗ thưa, dùng để lọc hạt","Bà dùng cái sàng để nhặt thóc lẫn trong gạo."],["xe cút kít","xe nhỏ có một bánh, đẩy bằng tay, dùng để chở đất, chở rau","Chú thợ đẩy xe cút kít chở cát."],["băn khoăn","nghĩ ngợi mãi vì có điều chưa rõ, chưa yên tâm","Em băn khoăn không biết nên chọn quyển sách nào."]]},{"id":"dh02","ten":"Đề 2 · Thơ: Sơn Tinh, Thuỷ Tinh (trích)","p":["Ngày xưa, khi rừng mây u ám\nSông núi còn vang um tiếng thần,\nCon vua Hùng Vương thứ mười tám,\nMỵ Nương xinh như tiên trên trần...","Tóc xanh viền má hây hây đỏ,\nMiệng nàng bé thắm như san hô,\nTay ngà trắng nõn, hai chân nhỏ:\nMê nàng, bao nhiêu người làm thơ.","Hùng Vương thường nhìn con yêu quá,\nChắp tay ngẩng lên trời tạ ân;\nRồi cười bảo xứng ngôi phò mã,\nTrừ có ai ngang vì thần nhân.","Hay đâu thần tiên đi lấy vợ!\nSơn Tinh, Thuỷ Tinh lòng tơ vương,\nKhông quản rừng cao, sông cách trở,\nCùng đến Phong Châu xin Mỵ Nương.","Sơn Tinh có một mắt ở trán,\nThuỷ Tinh râu ria quăn xanh rì.\nMột thần phi bạch hổ trên cạn,\nMột thần cưỡi lưng rồng uy nghi.","Hai thần bên cửa thành thi lễ,\nHùng Vương âu yếm nhìn con yêu.\nNhưng có một nàng mà hai rể,\nVua cho rằng thế cũng hơi nhiều!","Thuỷ Tinh khoe thần có phép lạ,\nDứt lời, tay hất chòm râu xanh,\nBắt quyết hò mây to nước cả,\nDậm chân rung khắp làng gần quanh.","Ào ào mưa đổ xuống như thác,\nCây xiêu, cầu gẫy, nước hò reo,\nLăn, cuốn, gầm, lay, tung sóng bạc,\nBò, lợn, và cột nhà trôi theo.","Mỵ Nương ôm Hùng Vương kinh hãi.\nSơn Tinh cười, xin nàng đừng lo,\nVung tay niệm chú: Núi từng dải,\nNhà lớn, đồi con lổm ngổm bò","Chạy mưa. Vua tuỳ con kén chọn.\nMỵ Nương khép nép như cành hoa:\n“Con đây phận đào tơ bé mọn,\nNhân duyên cúi để quyền mẹ cha!”","Vua nghĩ lâu hơn bàn việc nước,\nRồi bảo mai lửa hồng nhuốm sương,\nLễ vật thần nào mang đến trước,\nVui lòng vua gả nàng Mỵ Nương. (...)","(Nguyễn Nhược Pháp, tập thơ Ngày xưa, 1935)"],"w":316,"tho":1,"sai":[],"xep":[],"vs":[["Đoạn thơ được viết theo thể thơ nào?",["Bảy chữ, mỗi khổ có bốn dòng thơ","Lục bát, cứ sáu tiếng rồi tám tiếng","Năm chữ, mỗi khổ có bốn dòng thơ","Tự do, số tiếng mỗi dòng khác nhau"],0,"Đếm một dòng bất kì: “Sơn / Tinh / có / một / mắt / ở / trán” có bảy tiếng."],["Vì sao nói đoạn thơ có yếu tố tự sự?",["Vì có nhân vật và sự việc nối tiếp nhau","Vì có số liệu và lời giải thích rõ ràng","Vì chỉ tả cảnh, không có nhân vật nào","Vì dòng thơ nào cũng có đúng bảy tiếng"],0,"Đoạn thơ kể chuyện: hai thần đến cầu hôn, trổ tài, vua ra điều kiện."],["Sơn Tinh được miêu tả như thế nào?",["Có một mắt ở trán, cưỡi bạch hổ","Có râu quăn xanh rì, cưỡi lưng rồng","Có ba đầu sáu tay, cưỡi mây trắng","Có áo giáp sắt, cưỡi một con voi xám"],0,"“Sơn Tinh có một mắt ở trán”, “Một thần phi bạch hổ trên cạn”."],["Câu “Vua cho rằng thế cũng hơi nhiều!” có giọng điệu gì?",["Hóm hỉnh, vui đùa","Buồn rầu, tiếc nuối","Giận dữ, trách móc","Lo lắng, sợ hãi"],0,"Có một nàng mà tới hai chàng rể. Nhà thơ kể chuyện xưa bằng giọng vui đùa."],["Từ “lổm ngổm” trong “Nhà lớn, đồi con lổm ngổm bò” là loại từ gì, gợi tả điều gì?",["Từ láy, gợi dáng bò lộn xộn, ngộ nghĩnh","Từ ghép, gợi dáng núi cao to, sừng sững","Từ láy, gợi tiếng nước chảy ào ào rất mạnh","Từ ghép, gợi màu xanh của những quả đồi"],0,"“Lổm ngổm” láy vần và thanh, tả dáng bò nhấp nhô, không đều. Vì thế cảnh dời núi trông rất buồn cười."],["Dòng thơ “Miệng nàng bé thắm như san hô” dùng biện pháp tu từ nào?",["So sánh","Nhân hoá","Hoán dụ","Điệp ngữ"],0,"Màu môi của Mỵ Nương được đối chiếu với san hô qua từ “như”."],["Hùng Vương chọn rể bằng cách nào?",["Thần nào mang lễ vật đến trước thì được","Thần nào làm mưa to gió lớn hơn thì được","Thần nào được Mỵ Nương chỉ tay thì được","Thần nào có nhiều ngọc trai hơn thì được"],0,"“Lễ vật thần nào mang đến trước, / Vui lòng vua gả nàng Mỵ Nương.”"],["Cuộc đua tài của hai thần gợi nhớ hiện tượng nào trong đời sống?",["Mưa lũ và việc người dân chống lũ","Nắng hạn làm ruộng đồng nứt nẻ","Động đất và núi lửa phun lửa đỏ","Sương muối làm cây cối héo úa"],0,"Thuỷ Tinh hô mưa, dâng nước như lũ lụt. Sơn Tinh dời núi, dựng đồi như con người chống lũ."],["Trong khổ thơ thứ hai, tiếng “đỏ” ở dòng đầu hiệp vần với tiếng nào?",["nhỏ","hô","thơ","nàng"],0,"“đỏ” và “nhỏ” ở cuối dòng 1 và dòng 3: vần chân, gieo cách một dòng."],["Dòng thơ nào miêu tả ngoại hình nhân vật?",["Thuỷ Tinh râu ria quăn xanh rì","Cùng đến Phong Châu xin Mỵ Nương","Vua nghĩ lâu hơn bàn việc nước","Rồi cười bảo xứng ngôi phò mã"],0,"Dòng này tả râu của Thuỷ Tinh. Các dòng còn lại kể việc làm, suy nghĩ của nhân vật."],["Thuỷ Tinh khoe phép lạ bằng cách nào?",["Gọi mây và nước, làm mưa đổ như thác","Dời núi, chuyển đồi đi chỗ khác tránh mưa","Biến sỏi đá ở ven sông thành bạc trắng","Thổi lửa hồng cháy sáng khắp cả kinh thành"],0,"“Bắt quyết hò mây to nước cả”, “Ào ào mưa đổ xuống như thác”."],["Vì sao nhà vua “nghĩ lâu hơn bàn việc nước”?",["Vì hai thần đều tài giỏi nên vua khó chọn","Vì vua giận Mỵ Nương không chịu nghe lời","Vì vua đang bận lo việc đánh giặc ngoài cõi","Vì hai thần không chịu mang lễ vật đến"],0,"Hai thần ngang tài. Vua thương con nên chuyện kén rể còn phải nghĩ kĩ hơn việc nước."],["“Phò mã” nghĩa là gì?",["Chồng của công chúa","Người giữ ngựa cho vua","Quan canh cửa kinh thành","Thầy dạy học trong cung"],0,"Nhà vua cười bảo chỉ thần tiên mới xứng làm phò mã, tức là làm con rể vua."],["“Núi từng dải, / Nhà lớn, đồi con lổm ngổm bò / Chạy mưa.” Câu thơ dùng biện pháp tu từ nào?",["Nhân hoá","So sánh","Hoán dụ","Điệp ngữ"],0,"Núi, nhà, đồi biết bò, biết chạy mưa như người. Cách tả ấy làm phép lạ của Sơn Tinh thật sinh động."],["Nhà thơ kể lại truyền thuyết theo cách riêng nào?",["Thêm nhiều nét tả người, tả cảnh vui, hóm hỉnh","Bỏ hết phép lạ, chỉ kể chuyện có thật ở ngoài đời","Đổi thành chuyện hai thần giúp nhau đi đánh giặc","Để Mỵ Nương tự đi tìm hai thần ở trên núi cao"],0,"Vẫn là chuyện cũ, nhưng râu xanh của Thuỷ Tinh, đồi con bò chạy mưa, vua chê “hơi nhiều” rể là nét riêng của nhà thơ."],["Dòng nào nêu đúng nội dung chính của đoạn thơ?",["Hai thần đến cầu hôn Mỵ Nương và trổ tài","Hùng Vương dẫn quân đi dẹp giặc ngoại xâm","Mỵ Nương rời cung điện, một mình đi vào rừng","Hai thần kết nghĩa anh em, cùng nhau giúp vua"],0,"Đoạn trích kể từ lúc hai thần tới Phong Châu đến lúc vua ra điều kiện về lễ vật."]],"tk":[["tạ ân","cảm ơn người đã cho mình điều tốt","Dân làng làm lễ tạ ân những người có công."],["phò mã","chồng của công chúa, con rể của vua","Thạch Sanh được nhà vua chọn làm phò mã."],["tơ vương","thương nhớ, để lòng mình nghĩ mãi về ai","Chàng trai tơ vương cô gái làng bên."],["Phong Châu","kinh đô của nước Văn Lang thời Hùng Vương, nay thuộc tỉnh Phú Thọ","Các Vua Hùng đóng đô ở Phong Châu."],["bạch hổ","con hổ trắng","Tượng bạch hổ đứng ở hai bên cổng đền."],["uy nghi","trông oai nghiêm, đáng kính trọng","Ngôi đền uy nghi trên đỉnh núi."],["Bắt quyết","chụm ngón tay theo cách riêng để làm phép (theo tưởng tượng của người xưa)","Ông thầy trong truyện bắt quyết rồi đọc thần chú."],["niệm chú","đọc thầm lời thần chú để làm phép","Cậu bé trong truyện niệm chú và cánh cửa mở ra."],["khép nép","thu mình lại, tỏ ra e dè, lễ phép","Em bé khép nép đứng sau lưng mẹ."]]},{"id":"dh03","ten":"Đề 3 · Chùm ca dao về quê hương, gia đình, lao động","p":["Bài 1\n  Rủ nhau xem cảnh Kiếm Hồ,\nXem cầu Thê Húc, xem chùa Ngọc Sơn,\n  Đài Nghiên, Tháp Bút chưa mòn,\nHỏi ai gây dựng nên non nước này?","Bài 2\n  Đồng Đăng có phố Kì Lừa,\nCó nàng Tô Thị, có chùa Tam Thanh.\n  Ai lên xứ Lạng cùng anh,\nBõ công bác mẹ sinh thành ra em.","Bài 3\n  Đường vô xứ Nghệ quanh quanh,\nNon xanh nước biếc như tranh hoạ đồ.","Bài 4\n  Anh đi anh nhớ quê nhà,\nNhớ canh rau muống, nhớ cà dầm tương.\n  Nhớ ai dãi nắng dầm sương,\nNhớ ai tát nước bên đường hôm nao.","Bài 5\n  Công cha như núi ngất trời,\nNghĩa mẹ như nước ở ngoài biển Đông.\n  Núi cao biển rộng mênh mông,\nCù lao chín chữ ghi lòng con ơi!","Bài 6\n  Anh em nào phải người xa,\nCùng chung bác mẹ, một nhà cùng thân.\n  Yêu nhau như thể tay chân,\nAnh em hoà thuận, hai thân vui vầy.","Bài 7\n  Cày đồng đang buổi ban trưa,\nMồ hôi thánh thót như mưa ruộng cày.\n  Ai ơi bưng bát cơm đầy,\nDẻo thơm một hạt, đắng cay muôn phần!","Bài 8\n  Trâu ơi, ta bảo trâu này:\nTrâu ra ngoài ruộng, trâu cày với ta.\n  Cấy cày vốn nghiệp nông gia,\nTa đây trâu đấy, ai mà quản công!","Bài 9\n  Trong đầm gì đẹp bằng sen,\nLá xanh, bông trắng, lại chen nhị vàng.\n  Nhị vàng, bông trắng, lá xanh,\nGần bùn mà chẳng hôi tanh mùi bùn.","(Ca dao Việt Nam)"],"w":260,"tho":1,"sai":[],"xep":[],"vs":[["Các bài ca dao trên đều viết theo thể thơ nào?",["Lục bát: một dòng sáu tiếng, một dòng tám tiếng","Bảy chữ: dòng nào cũng có đúng bảy tiếng","Năm chữ: dòng nào cũng có đúng năm tiếng","Tự do: số tiếng ở mỗi dòng dài ngắn khác nhau"],0,"Đếm bài 3: “Đường vô xứ Nghệ quanh quanh” sáu tiếng, dòng sau tám tiếng."],["Những bài nào nói về tình cảm gia đình?",["Bài 5 và bài 6","Bài 1 và bài 3","Bài 7 và bài 8","Bài 2 và bài 9"],0,"Bài 5 nói công cha nghĩa mẹ, bài 6 nói tình anh em."],["Cảnh đẹp được nhắc tới trong bài 1 ở đâu?",["Quanh Hồ Gươm ở Hà Nội","Bên bờ sông Hương ở Huế","Trên núi Bà Đen ở Tây Ninh","Trong vịnh Hạ Long ở Quảng Ninh"],0,"Kiếm Hồ là Hồ Gươm, còn gọi là hồ Hoàn Kiếm. Cầu Thê Húc, đền Ngọc Sơn, Đài Nghiên, Tháp Bút đều ở đó."],["Câu “Hỏi ai gây dựng nên non nước này?” nhắn nhủ điều gì?",["Hãy nhớ và biết ơn công lao của cha ông","Hãy tìm tên người thợ xây cầu Thê Húc","Hãy sửa lại cảnh hồ vì đã cũ lắm rồi","Hãy rủ nhau đi xây thêm một tháp mới"],0,"Câu hỏi không cần trả lời. Hỏi để người nghe tự nhớ tới công dựng nước của cha ông."],["“Dãi nắng dầm sương” (bài 4) nghĩa là gì?",["Làm lụng vất vả ngoài trời, không ngại nắng sương","Đi chơi thật xa để ngắm cảnh đẹp của quê hương","Phơi quần áo ngoài sân từ sáng sớm tới đêm khuya","Nằm ngủ ngoài đồng để canh cho ruộng lúa"],0,"Thành ngữ này nói về sự vất vả của người lao động."],["Câu “Công cha như núi ngất trời” dùng biện pháp tu từ nào?",["So sánh","Nhân hoá","Hoán dụ","Điệp ngữ"],0,"Công cha được đối chiếu với núi cao, qua từ “như”."],["Hình ảnh bông sen “gần bùn mà chẳng hôi tanh mùi bùn” ca ngợi điều gì?",["Giữ mình trong sạch giữa nơi chưa tốt","Trồng sen đúng cách thì hoa sẽ nở nhiều","Hoa sen thơm hơn tất cả các loài hoa khác","Bùn trong đầm sen thì không bao giờ có mùi"],0,"Mượn bông sen để nói con người: sống ở đâu cũng giữ được phẩm chất tốt."],["Lời ca “Yêu nhau như thể tay chân” khuyên anh em điều gì?",["Gắn bó, giúp đỡ nhau như tay với chân","Cùng nhau tập thể dục để tay chân khoẻ","Người lớn hơn được quyền sai bảo em","Chỉ cần giúp nhau khi có mặt cha mẹ"],0,"Tay chân cùng một cơ thể, đau cùng đau, khoẻ cùng khoẻ. Anh em cũng vậy."],["Trong bài 5, tiếng “trời” ở cuối dòng sáu hiệp vần với tiếng nào ở dòng tám?",["ngoài","Đông","nước","mẹ"],0,"Thơ lục bát: tiếng cuối dòng sáu vần với tiếng thứ sáu của dòng tám. Tiếng thứ sáu ở đây là “ngoài”."],["Bài 7 và bài 8 cùng viết về điều gì?",["Công việc cày cấy của nhà nông","Cảnh đẹp ở kinh thành Thăng Long","Nỗi nhớ của người con đi xa quê","Tình cảm anh em sống trong một nhà"],0,"Bài 7 nói nỗi vất vả khi cày đồng, bài 8 là lời trò chuyện với con trâu đi cày."],["Phố Kì Lừa, nàng Tô Thị, chùa Tam Thanh (bài 2) ở tỉnh nào?",["Lạng Sơn","Nghệ An","Phú Thọ","Cà Mau"],0,"Bài ca dao có câu “Ai lên xứ Lạng cùng anh”. Xứ Lạng là Lạng Sơn."],["Hai dòng cuối bài 7 nhắc người ăn cơm điều gì?",["Quý hạt gạo và công sức người làm ra","Bữa nào cũng phải ăn thật nhiều cơm","Nên ra đồng cày ruộng vào buổi trưa","Cơm dẻo thì ngon hơn cơm khô nhiều"],0,"Một hạt “dẻo thơm” phải đổi bằng “đắng cay muôn phần” của người nông dân."],["Từ “thánh thót” trong bài 7 gợi tả điều gì?",["Mồ hôi rơi từng giọt nối nhau","Tiếng chim hót trong trẻo trên cành","Cơn mưa rào trắng xoá cả cánh đồng","Tiếng trâu bước lội dưới ruộng nước"],0,"“Thánh thót” tả nước nhỏ xuống từng giọt đều đều. Ở đây là những giọt mồ hôi."],["Bài 8 gọi trâu là “trâu ơi”, trò chuyện với trâu như bạn. Đó là biện pháp tu từ nào?",["Nhân hoá","So sánh","Hoán dụ","Điệp ngữ"],0,"Nói chuyện với con vật như với người là một cách nhân hoá."],["Người đi xa trong bài 4 nhớ những gì ở quê nhà?",["Món ăn giản dị và người lao động","Phố xá đông vui và những toà nhà cao","Ngày hội có cờ hoa rực rỡ, trống rộn rã","Những món ăn quý chỉ ngày Tết mới có"],0,"Canh rau muống, cà dầm tương là món ăn thường ngày. “Ai dãi nắng dầm sương”, “ai tát nước” là người ở quê."],["Bài 1, bài 2, bài 3 cùng thể hiện tình cảm gì?",["Yêu mến, tự hào về cảnh đẹp đất nước","Buồn vì phải sống xa cha mẹ, anh em","Thương con trâu vất vả kéo cày sớm trưa","Lo lắng vì mùa màng năm nay thất bát"],0,"Mỗi bài giới thiệu một miền: Hà Nội, xứ Lạng, xứ Nghệ, với giọng khoe vẻ đẹp quê mình."]],"tk":[["hoạ đồ","bức tranh vẽ cảnh","Cảnh núi sông đẹp như tranh hoạ đồ."],["Bõ công","đáng với công sức đã bỏ ra","Vườn rau xanh tốt, thật bõ công chăm sóc."],["bác mẹ","cha mẹ (cách gọi ngày xưa)","Ca dao xưa hay gọi cha mẹ là bác mẹ."],["cà dầm tương","quả cà muối ngâm trong nước tương","Bữa cơm quê có rau luộc và cà dầm tương."],["Cù lao chín chữ","công lao khó nhọc của cha mẹ khi sinh thành, nuôi dạy con","Con luôn nhớ công ơn cù lao chín chữ."],["hai thân","cha và mẹ","Anh em ngoan ngoãn làm hai thân vui lòng."],["thánh thót","tả giọt nước rơi từng giọt đều đều","Sau cơn mưa, nước thánh thót rơi từ mái hiên."],["nông gia","nhà làm nghề nông","Ông bà em mấy đời là nông gia."],["quản công","ngại vất vả","Mẹ chăm cả nhà, chẳng quản công."]]},{"id":"dh04","ten":"Đề 4 · Kí: Một thứ quà của lúa non, Cốm (trích)","p":["Cơn gió mùa hạ lướt qua vừng sen trên hồ, nhuần thấm cái hương thơm của lá, như báo trước mùa về của một thức quà thanh nhã và tinh khiết. Các bạn có ngửi thấy, khi đi qua những cánh đồng xanh, mà hạt thóc nếp đầu tiên làm trĩu thân lúa còn tươi, ngửi thấy cái mùi thơm mát của bông lúa non không? Trong cái vỏ xanh kia, có một giọt sữa trắng thơm, phảng phất hương vị ngàn hoa cỏ. Dưới ánh nắng, giọt sữa dần dần đông lại, bông lúa ngày càng cong xuống, nặng vì cái chất quý trong sạch của Trời.","Đợi đến lúc vừa nhất, mà chỉ riêng những người chuyên môn mới định được, người ta gặt mang về. Rồi đến một loạt cách chế biến, những cách thức làm, truyền tự đời này sang đời khác, một sự bí mật trân trọng và khe khắt giữ gìn, các cô gái Vòng làm ra thứ cốm dẻo và thơm ấy. Tất nhiên là nhiều nơi cũng biết cách thức làm cốm, nhưng không có đâu làm được hạt cốm dẻo, thơm và ngon được bằng ở làng Vòng, gần Hà Nội. Tiếng cốm Vòng đã lan khắp tất cả ba kì, và đến mùa cốm, các người của Hà Nội băm sáu phố phường vẫn thường ngóng trông cô hàng cốm xinh xinh, áo quần gọn ghẽ, với cái dấu hiệu đặc biệt là cái đòn gánh hai đầu cong vút lên như chiếc thuyền rồng...","(...)","Cốm không phải là thức quà của người vội; ăn cốm phải ăn từng chút ít, thong thả và ngẫm nghĩ. Lúc bấy giờ ta mới thấy thu lại cả trong hương vị ấy, cái mùi thơm phức của lúa mới, của hoa cỏ dại ven bờ: trong màu xanh của cốm, cái tươi mát của lá non, và trong chất ngọt của cốm, cái dịu dàng thanh đạm của loài thảo mộc. Thêm vào cái mùi hơi ngát của lá sen già, ướp lấy từng hạt cốm một, còn giữ lại cái ấm áp của những ngày mùa hạ trên hồ. Chúng ta có thể nói rằng trời sinh lá sen để bao bọc cốm, cũng như trời sinh cốm nằm ủ trong lá sen.","(Thạch Lam, Hà Nội băm sáu phố phường, 1943)"],"w":390,"sai":[],"xep":[],"vs":[["Văn bản trên thuộc thể loại nào?",["Kí: ghi lại điều có thật và cảm xúc của người viết","Truyện đồng thoại: loài vật được kể như con người","Truyền thuyết: kể về nhân vật lịch sử thời xa xưa","Truyện cổ tích: người hiền lành được Bụt giúp đỡ"],0,"Tác giả viết về món quà có thật, làng nghề có thật và cảm nhận của mình. Bài này là tuỳ bút, một thể của kí."],["Bài viết tập trung nói về điều gì?",["Cốm, món quà làm từ lúa nếp non","Hồ sen nở hoa giữa mùa hạ Hà Nội","Cách trồng lúa nếp của nhà nông","Nghề chèo thuyền rồng ở trên hồ"],0,"Gió, hồ sen, bông lúa, cô hàng… đều được nhắc tới để nói về cốm."],["Theo tác giả, cốm nơi nào dẻo, thơm và ngon nhất?",["Làng Vòng","Làng Bát Tràng","Phố Hàng Đào","Chợ Đồng Xuân"],0,"“Không có đâu làm được hạt cốm dẻo, thơm và ngon được bằng ở làng Vòng, gần Hà Nội.”"],["Vì sao ăn cốm phải “thong thả và ngẫm nghĩ”?",["Để cảm nhận đủ hương lúa, hoa cỏ, lá sen","Vì hạt cốm rất cứng, ăn vội sẽ bị đau răng","Vì cốm đắt tiền nên phải để dành cho lâu","Vì ăn vội thì hạt cốm sẽ mất đi màu xanh"],0,"Ăn từng chút ít “ta mới thấy thu lại cả trong hương vị ấy” mùi lúa mới, hoa cỏ dại và lá sen."],["Dòng nào chỉ gồm các từ láy có trong bài?",["phảng phất, dần dần, xinh xinh","phảng phất, cánh đồng, xinh xinh","tinh khiết, dần dần, hương thơm","thức quà, đòn gánh, hoa cỏ"],0,"Cánh đồng, tinh khiết, hương thơm, thức quà, đòn gánh, hoa cỏ là từ ghép."],["“Đòn gánh hai đầu cong vút lên như chiếc thuyền rồng” dùng biện pháp tu từ nào?",["So sánh","Nhân hoá","Hoán dụ","Điệp ngữ"],0,"Dáng cong của đòn gánh được đối chiếu với thuyền rồng qua từ “như”."],["Tác giả cảm nhận cốm bằng những giác quan nào?",["Khứu giác, thị giác và vị giác","Chỉ thính giác và xúc giác","Chỉ thị giác, khi đứng nhìn từ xa","Chỉ thính giác, qua tiếng rao cốm"],0,"Mũi ngửi mùi thơm, mắt nhìn màu xanh, lưỡi nếm vị ngọt của cốm."],["Qua bài viết, tác giả muốn gửi gắm điều gì?",["Yêu quý nét đẹp giản dị của quê hương","Khuyên mọi người dọn về ở làng Vòng","Mách cách bán cốm sao cho thật đắt hàng","Chê các món quà khác của Hà Nội đều dở"],0,"Tác giả nâng niu một món quà mộc mạc vì trong đó có hương lúa, hương sen, có công người làm."],["Chi tiết nào cho thấy bài viết nói về điều có thật?",["Làng Vòng gần Hà Nội nổi tiếng nghề làm cốm","Cô hàng cốm biến thành tiên bay về trên trời","Hạt lúa biết trò chuyện với cơn gió mùa hạ","Lá sen có phép lạ, gói vào là thành cốm ngay"],0,"Kí viết về người thật, việc thật, nơi chốn thật."],["Ở đầu bài, điều gì “báo trước” mùa cốm về?",["Cơn gió mùa hạ mang hương lá sen","Tiếng rao của cô hàng cốm ngoài phố","Màu vàng của những bông lúa đã chín","Tiếng giã cốm vọng ra từ làng Vòng"],0,"“Cơn gió mùa hạ lướt qua vừng sen trên hồ… như báo trước mùa về của một thức quà.”"],["Dấu hiệu đặc biệt của cô hàng cốm là gì?",["Đòn gánh hai đầu cong vút lên","Chiếc nón quai thao rộng vành","Tà áo dài màu xanh như lá sen","Tiếng chuông nhỏ treo đầu gánh"],0,"“Cái dấu hiệu đặc biệt là cái đòn gánh hai đầu cong vút lên như chiếc thuyền rồng.”"],["Câu “trời sinh lá sen để bao bọc cốm, cũng như trời sinh cốm nằm ủ trong lá sen” ý nói gì?",["Cốm và lá sen rất hợp, như sinh ra để đi cùng nhau","Lá sen ngoài việc gói cốm thì không dùng làm gì được","Cốm tự mọc ra trong lá sen, không cần người làm","Cốm chỉ được bán ở những nơi nào có trồng hoa sen"],0,"Lá sen giữ cốm sạch và ướp thêm hương thơm, nên tác giả thấy hai thứ như dành cho nhau."],["“Thanh nhã” trong “thức quà thanh nhã và tinh khiết” nghĩa là gì?",["Đẹp một cách nhẹ nhàng, lịch sự","Rẻ tiền, ở chợ nào cũng có bán","Nhiều màu sặc sỡ, trông bắt mắt","Lạ lùng, chưa ai thấy bao giờ"],0,"Cốm có màu xanh dịu, mùi thơm nhẹ, không cầu kì."],["“Những cánh đồng xanh” là cụm từ gì?",["Cụm danh từ","Cụm động từ","Cụm tính từ","Một câu trọn vẹn"],0,"Từ trung tâm là danh từ “cánh đồng”, phía trước có “những”, phía sau có “xanh”."],["Câu “Cốm không phải là thức quà của người vội” cho thấy thái độ gì của tác giả?",["Nâng niu, trân trọng món quà quê hương","Khó chịu với những cô gái đi bán cốm","Tiếc vì cốm làm ra lâu mà bán rẻ quá","Lo rằng cốm để lâu sẽ bị mốc, bị hỏng"],0,"Ăn cốm mà cũng cần thong thả, ngẫm nghĩ: tác giả coi đó là một thức quà quý."],["Khi viết về một món ăn của quê em, em học được gì từ bài này?",["Quan sát kĩ, tả cả màu, mùi, vị và nêu cảm xúc","Kể thật nhiều chuyện tưởng tượng cho hấp dẫn","Chỉ cần ghi công thức nấu và giá tiền là đủ","Viết càng dài càng hay, không cần đúng sự thật"],0,"Tác giả ngửi, nhìn, nếm rồi nói cảm nghĩ của mình, nên món quà nhỏ trở nên đáng quý."]],"tk":[["vừng sen","cả một đám sen trải rộng trên mặt hồ","Gió thổi qua vừng sen thơm ngát."],["nhuần thấm","thấm đều, thấm đẫm","Áo nhuần thấm hương hoa bưởi."],["thanh nhã","đẹp một cách nhẹ nhàng, lịch sự","Chiếc áo dài trắng trông thật thanh nhã."],["tinh khiết","rất trong sạch, không lẫn thứ gì bẩn","Dòng suối tinh khiết chảy trong rừng."],["phảng phất","thoang thoảng, lúc có lúc không","Trong vườn phảng phất mùi hoa nhài."],["khe khắt","rất chặt chẽ, nghiêm ngặt","Ông giữ bí quyết nghề một cách khe khắt."],["ba kì","ba miền Bắc, Trung, Nam (cách gọi thời xưa)","Tiếng thơm của làng nghề lan khắp ba kì."],["băm sáu","ba mươi sáu","Hà Nội băm sáu phố phường."],["thảo mộc","cây cỏ nói chung","Vườn thuốc có nhiều loài thảo mộc."]]}]}
+\ No newline at end of file
+diff --git a/tuvung.html b/tuvung.html
+index 1f367cd..da317bb 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -1204,5 +1204,6 @@ function renderHome(){setTimeout(amPreKid,1500);
+    17/12/2026 bố mẹ duyệt (mục 11): mỗi từ chỉ hỏi MỘT lần trong một bài (bé đã học đủ từ thì bài có số từ khác nhau bằng số câu;
+    chỉ khi bé học chưa đủ từ mới phải lặp); trẻ cấp 2 (lớp 6: Thanh Nghị, Zin) bớt từ đã thuộc chắc nhiều lần, chưa sai lần nào
+-   (fish, boy, ten…): tính theo lịch ôn và thống kê luyện thêm sẵn có, không đổi cách lưu. */
++   (fish, boy, ten…): tính theo lịch ôn và thống kê luyện thêm sẵn có, không đổi cách lưu.
++   22/12/2026 anh duyệt: ngày nhiều từ đến hạn (hơn 60% số câu của bài) thì các con được hỏi từ đến hạn trước (khoảng 5/6 bài), để từ cũ không dồn lại. */
+ let PSMART=null; // bài đã chọn sẵn cho lần bấm "Bắt đầu" (khớp với bảng xem trước)
+ function smartPick(kd,N){
+@@ -1235,8 +1236,9 @@ function smartPick(kd,N){
+     return {w,sc,known,weak,due,lev:!known&&canLevel(s,t),near:!!(s&&s.b===2&&!s.rq)}});
+   // chia chỗ theo nhóm để bài luôn đủ loại: hay sai ~30% · cần ôn ~30% · chưa thuộc chắc ~25% · đã thuộc ~15%
+-  for(const r of rows)r.g=r.known?'keep':r.weak?'weak':r.due?'due':'learn';
++  const den=!kd.nl&&rows.filter(r=>r.due).length>N*.6;
++  for(const r of rows)r.g=den&&r.due?'due':r.known?'keep':r.weak?'weak':r.due?'due':'learn';
+   const D=Math.min(pool.length,N),by=(a,b)=>b.sc-a.sc,G={weak:[],due:[],learn:[],keep:[]};   /* mục 11: số từ khác nhau = số câu (trước đây 40) */
+   rows.forEach(r=>G[r.g].push(r));Object.values(G).forEach(g=>g.sort(by));
+-  const want={weak:Math.round(D*.3),due:Math.round(D*.3),learn:Math.round(D*.25)};want.keep=pool.length>=12?D-want.weak-want.due-want.learn:0;
++  const want=den?{weak:Math.round(D*.1),due:D-Math.round(D*.1)-Math.round(D*.07),learn:Math.round(D*.07)}:{weak:Math.round(D*.3),due:Math.round(D*.3),learn:Math.round(D*.25)};want.keep=!den&&pool.length>=12?D-want.weak-want.due-want.learn:0;
+   const pickd=new Set();for(const g of ['weak','due','learn','keep'])G[g].slice(0,want[g]).forEach(r=>pickd.add(r));
+   for(const r of rows.filter(r=>!pickd.has(r)).sort((a,b)=>(a.known-b.known)||by(a,b))){if(pickd.size>=D)break;pickd.add(r)} // nhóm nào thiếu thì lấy bù từ cần luyện nhất
+@@ -1255,5 +1257,5 @@ function smartPick(kd,N){
+     const mx=Math.max(...cand.map(r=>cnt.get(r)));cand=cand.filter(r=>cnt.get(r)===mx);
+     const r=cand[Math.floor(Math.random()*cand.length)];seq.push(r.w);cnt.set(r,cnt.get(r)-1);lastAt.set(r,i)}
+-  const info={L,distinct:chosen.length,weak:0,due:0,learn:0,keep:0,up:0,near:0};
++  const info={L,distinct:chosen.length,weak:0,due:0,learn:0,keep:0,up:0,near:0,den};
+   for(const r of chosen){info[r.g]++;if(r.lev){info.up++;if(r.near)info.near++}}
+   return {kid:kd.id,day:t,L,seq,info};
+@@ -1271,5 +1273,5 @@ function syncPracticeRange(kd){
+   if(f.learn)c.push(`🌱 ${f.learn} từ chưa thuộc chắc`);
+   if(f.keep)c.push(`⭐ ${f.keep} từ đã thuộc (giữ nhớ)`);
+-  box.innerHTML=`<div class="pt">🧠 Máy chọn giúp con ${f.distinct} từ trong ${L} từ đã học</div><div class="pc">${c.map(x=>`<span>${x}</span>`).join('')}</div>`;
++  box.innerHTML=`<div class="pt">🧠 Máy chọn giúp con ${f.distinct} từ trong ${L} từ đã học${f.den?'. Hôm nay nhiều từ đến hạn ôn nên con gặp các từ đó trước':''}</div><div class="pc">${c.map(x=>`<span>${x}</span>`).join('')}</div>`;
+   $('pOut').textContent=f.up?`📈 Bài này: ${f.up} từ có thể lên mức nhớ`+(f.near?` · ${f.near} từ sắp thuộc chắc 🏆`:''):'Hôm nay các từ đã được tính rồi — vẫn luyện được để nhớ lâu hơn 💪';
+ }
+@@ -1634,10 +1636,11 @@ const LINE={ls:'🎧 Luyện nghe',place:'🧭 Kiểm tra từ cũ',new:'Bước
+ const PROMPT={wspell:'✍️ Chọn cách viết đúng chính tả',pic:'🖼️ Nhìn hình, chọn từ',cloze:'🧩 Chọn từ điền vào câu',listen:'🎧 Nghe và chọn hình, nghĩa',see:'👀 Từ này nghĩa là gì?',vi2en:'🇻🇳 Chọn từ tiếng Anh',spell:'✍️ Nghe rồi viết lại',vtype:'⌨️ Nhìn nghĩa, gõ từ tiếng Anh',dict:'✍️ Nghe câu',say:'🎤 Bấm micro và đọc to'};
+ let autoTimer=null;
+-/* 🏆 16/12/2026 (anh dặn): thưởng Luyện thêm hiện ngay trong bài (không ghi ở trang chính nữa) */
++/* 🏆 16/12/2026 (anh dặn): thưởng Luyện thêm hiện ngay trong bài (không ghi ở trang chính nữa)
++   22/12/2026 anh duyệt: các con đang làm Luyện thêm thì không hiện số câu sai, số câu đúng (nhiều hôm sai vài câu là bỏ dở); xong bài mới xem điểm. Người lớn như cũ. */
+ function qRw(){const el=$('qRw');if(!el)return;const kd=kid(),on=S&&S.kind==='practice'&&c5(kd)&&S.items&&S.items.length>=Math.min(40,pracN(kd));el.classList.toggle('hide',!on);if(!on)return;
+   const n=S.items.length,need=Math.ceil(n*0.9),top=Math.ceil(n*0.96),wrong=(S.i+(S.answered?1:0))-S.score,left=n-need-wrong;
+-  el.innerHTML=`🏆 Đúng ${need}/${n}: <b>+2 🏆 +5 🪙</b> · từ ${top}/${n}: <b>+10 🪙</b>`+(left>=0?` <span>· còn được sai ${left} câu</span>`:` <span>· bài sau cố lên nhé!</span>`)}
++  el.innerHTML=`🏆 Đúng ${need}/${n}: <b>+2 🏆 +5 🪙</b> · từ ${top}/${n}: <b>+10 🪙</b>`+(!kd.nl?'':left>=0?` <span>· còn được sai ${left} câu</span>`:` <span>· bài sau cố lên nhé!</span>`)}
+ /* 17/12/2026 bố mẹ duyệt (mục 25): người lớn không có sao, thanh tiến độ ghi số câu đúng bằng ✅ thay cho ⭐ */
+-const qTagTxt=()=>`${S.i+1}/${S.items.length} · ${kid()&&kid().nl?'✅ ':'⭐'}${S.score}`;
++const qTagTxt=()=>`${S.i+1}/${S.items.length}`+(S.kind==='practice'&&kid()&&!kid().nl?'':` · ${kid()&&kid().nl?'✅ ':'⭐'}${S.score}`);
+ function renderQ(){
+   stopListening();clearTimeout(autoTimer);qUnpin();
