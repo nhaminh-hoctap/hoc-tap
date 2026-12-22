@@ -162,6 +162,20 @@ def check_secrets():
         say(OK, 'Không thấy mã gia đình trong mã nguồn')
 
 
+def check_pbar():
+    # 22/12/2026: trang chính gắn lớp pbar lên thẻ html khi mở ứng dụng con. Ứng dụng con viết ".pbar{…}" hay ".pbar i{…}"
+    # thì quy tắc đó phủ lên cả trang (bản 0294 làm Tủ sách không đọc được). Chỉ cho "html.pbar" và "#pbar".
+    bad = []
+    for p in sorted(ROOT.glob('*.html')):
+        for i, ln in enumerate(p.read_text(encoding='utf-8').split('\n'), 1):
+            if re.search(r'(?:^|[\s,}>])\.pbar(?=[\s{.:,>])', ln):
+                bad.append(f'{p.name}:{i}')
+    if bad:
+        say(ERR, 'Quy tắc ".pbar" trùng tên với trang chính, đổi tên lớp khác: ' + ', '.join(bad[:5]))
+    else:
+        say(OK, 'Không có tên lớp trùng với trang chính')
+
+
 def check_pending():
     pend = sorted((ROOT / 'patches').glob('*.patch')) if (ROOT / 'patches').exists() else []
     if pend and git('ls-files', 'patches', check=False).strip():
@@ -173,6 +187,7 @@ def cmd_kiemtra(_a):
     print(f'Kho: {ROOT}')
     check_json()
     check_js()
+    check_pbar()
     check_version()
     check_secrets()
     check_pending()

@@ -473,12 +473,12 @@
     return 'Máy này chưa có giọng đọc ' + L + '. ' + h;
   }
 
-  // lời nhắc nhỏ ở cuối màn hình (dùng khi máy không đọc được)
+  // lời nhắc nhỏ ở đầu màn hình, dưới thanh trên cùng (22/12/2026: trước ở cuối, che nút Tiếp; chạm xuyên qua được) (dùng khi máy không đọc được)
   function note(t) {
     try {
       var o = document.querySelector('.giong-note'); if (o) o.remove();
       var e = document.createElement('div'); e.className = 'giong-note'; e.setAttribute('role', 'status'); e.textContent = t;
-      e.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,560px);background:#1f2937;color:#fff;padding:12px 18px;border-radius:14px;font:700 17px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+      e.style.cssText = 'position:fixed;left:50%;top:calc(82px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483000;width:max-content;max-width:min(92vw,560px);box-sizing:border-box;pointer-events:none;background:#1f2937;color:#fff;padding:9px 14px;border-radius:14px;font:700 15px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)';
       document.body.appendChild(e); setTimeout(function () { e.remove(); }, 7000);
     } catch (x) { }
   }

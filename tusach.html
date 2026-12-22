@@ -28,15 +28,15 @@ button:focus-visible{outline:3px solid #ffa94d;outline-offset:2px}
 #app{max-width:980px;margin:0 auto;padding:10px max(3vw,12px) calc(40px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;gap:8px;padding:8px 0 10px}
 .top .bk{min-height:46px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 12px;font-weight:800;font-size:15px}
-.top .tt{flex:1;font:800 19px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center}
+.top:not(:has(.bk)) span[style*="min-width:60px"]{display:none}.top .tt{flex:1;font:800 19px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center}
 .top .aa{min-width:46px;min-height:46px;border:2px solid #ffd43b;background:#fff9db;border-radius:14px;font:800 17px "Baloo 2",Nunito,system-ui,sans-serif}
-.shelf{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;align-items:flex-end}
-.shelf>button{flex:none}.shelf>button:not(.swap){padding:4px 0}.shelf .swap{position:sticky;right:0;z-index:2}
-.bkc{flex:0 0 auto;width:74px;height:100px;border-radius:8px 12px 12px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font:800 11px/1.15 Nunito,system-ui,sans-serif;text-align:center;box-shadow:inset 5px 0 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.12);position:relative}
+.shw{display:flex;align-items:center;gap:10px}.shelf{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;padding:8px 6px 10px 6px;align-items:flex-end}
+.shelf>button{flex:none;padding:4px 0}.shw .swap{flex:none}
+.bkc{flex:0 0 auto;width:78px;height:104px;border-radius:8px 12px 12px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px 6px 8px;font:800 12px/1.15 Nunito,system-ui,sans-serif;text-align:center;box-shadow:inset 5px 0 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.12);position:relative}
 .bkc .e{font-size:26px}.bkc.on{outline:4px solid #ffd43b;transform:translateY(-4px)}.bkc.soon{filter:grayscale(.7);opacity:.6}
 .bkc .ck{position:absolute;top:-6px;right:-6px;background:#2b8a3e;border-radius:50%;width:22px;height:22px;font-size:13px;display:grid;place-items:center}
 .swap{white-space:nowrap;margin-left:auto;align-self:center;background:#fff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;min-height:46px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
-@media(max-width:480px){.shelf{gap:6px}.shelf>button{flex:none}.shelf>button:not(.swap){padding:0}.shelf .bkc{width:58px;height:90px;font-size:10px;line-height:1.1;padding:4px 2px 4px 6px}.shelf .bkc .e{font-size:20px}.shelf .swap{padding:6px;font-size:13px;max-width:62px;white-space:normal;line-height:1.2;text-align:center}}
+@media(max-width:480px){.shw{display:block}.shw .swap{display:block;width:100%;margin:0 0 10px}.shelf{gap:8px}.shelf>button{padding:0}.shelf .bkc{width:70px;height:98px;font-size:11.5px;line-height:1.12;padding:4px 3px 4px 7px}.shelf .bkc .e{font-size:22px}}
 .wide{display:block}@media(min-width:760px){.wide{display:grid;grid-template-columns:1fr 1.05fr;gap:16px;align-items:start}}
 .cur{display:flex;gap:14px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 3px 0 rgba(0,0,0,.08);margin-bottom:12px}
 .cur .bkc{width:96px;height:130px;font-size:12px}.cur .bkc .e{font-size:36px}
@@ -225,7 +225,7 @@ const maxRw=u=>({v:u.st*2,xu:u.st*2});
 function cover(b,cls){return `<div class="bkc ${cls||""}" style="background:${b.c}"><span class="e">${b.e}</span>${esc(b.ten)}</div>`}
 function vHome(){const b=bookOf(S.cur),d=DATA[b.id];
  let h=top(`📚 Tủ sách của ${esc(kidName()||(NGHI?"Thanh Nghị":"Anh Phong"))}`,"exit");
- h+=`<div class="shelf">${BOOKS.filter(x=>!x.soon).map(x=>`<button data-act="pick" data-b="${x.id}" aria-label="${esc(x.ten)}">${cover(x,(x.id===b.id?"on ":"")+(x.soon?"soon":""))}</button>`).join("")}<button class="swap" data-act="shelf">📚 Đổi quyển</button></div>`;
+ h+=`<div class="shw"><div class="shelf">${BOOKS.filter(x=>!x.soon).map(x=>`<button data-act="pick" data-b="${x.id}" aria-label="${esc(x.ten)}">${cover(x,(x.id===b.id?"on ":"")+(x.soon?"soon":""))}</button>`).join("")}</div><button class="swap" data-act="shelf">📚 Đổi quyển</button></div>`;
  if(!d)return h+`<div class="box">Đang mở sách…</div>`;
  if(PAR)return h+vParent();
  const tdy=S.log.filter(e=>e.d===today()&&e.ok);
