@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 22/12/2026 | 0303 | 🛠 **Sửa gấp Tủ sách**: trang đọc bị mỗi chữ một dòng trên nền cam (từ bản 0294: lớp `pbar` trong `tusach.html` trùng tên lớp trang chính gắn vào thẻ html). Đổi tên thành `tienbar`. Ứng dụng con không được đặt lớp tên `pbar`, `pmount`. |
 | 22/12/2026 | 0302 | 📚 Tủ sách, "Vua Quang Trung" chương 5: sửa tên hai tướng xin chịu tội ở Tam Điệp là Ngô Văn Sở và Phan Văn Lân (theo Hoàng Lê nhất thống chí). |
 | 22/12/2026 | 0301 | 📚 **Tủ sách của Nghị thêm 2 quyển sử (thay "An Tư" và "Kể chuyện Quang Trung" vì không tìm được nguyên văn; anh cho làm quyển khác 22/12)**: "Vua Quang Trung" (`vqt`: 7 chương) và "Hào khí nhà Trần" (`ht`: 9 chương, có Trần Quốc Toản, Trần Bình Trọng, công chúa An Tư, Bạch Đằng). Kể theo Việt Nam sử lược và Đại Việt sử ký toàn thư; chuyện dân gian ghi rõ "tương truyền", điều sử không chép nói rõ là không chép. Kệ sách nhiều quyển không còn chồng tên lên nhau: vuốt ngang, quyển đang đọc luôn ở giữa. |
 | 22/12/2026 | 0300 | 📚 **Tủ sách thêm 2 quyển cuối của Nghị (anh chọn 22/12)**: "Hai vạn dặm dưới biển" (`hvd`: 8 chương) và "Sherlock Holmes" (`sh`: 9 phần, gồm lần đầu gặp nhau và 4 vụ: Hội Tóc Hung, Viên ngọc xanh, Ngọn Lửa Bạc, Sáu bức tượng Na-pô-lê-ông). Kể lại bằng lời của em, đối chiếu nguyên bản tiếng Anh. Có từ khó, câu hỏi nhẹ (`q:1`). Thưởng theo luật Tủ sách đang có. |
