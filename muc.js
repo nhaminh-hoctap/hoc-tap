@@ -366,9 +366,10 @@
     '.de-panel .de-list{display:flex;flex-wrap:wrap;gap:10px}.de-panel .btn{min-height:48px;white-space:normal;text-align:left}' +
     '.st-lines{display:grid;gap:10px;margin:8px 0 12px;font-size:21px;line-height:1.9}.st-line{background:#F8F9FA;border-radius:14px;padding:6px 12px}' +
     '.sbox{display:inline-block;min-width:64px;min-height:44px;margin:0 4px;padding:0 8px;border:3px solid #ADB5BD;border-radius:12px;background:#fff;font:inherit;font-weight:900;font-size:22px;vertical-align:middle;cursor:pointer;touch-action:manipulation;color:inherit}' +
+    '.sbox.dau{border-radius:50%;min-width:48px;width:48px;height:48px;padding:0}.st-keys .kdau{background:#FFF3BF;font-size:28px}' +
     '.sbox.cur{border-color:#FD7E14;box-shadow:0 0 0 3px #FFE8CC}.sbox.ok{border-color:#40C057;background:#EBFBEE}.sbox.no{border-color:#FA5252;background:#FFF5F5}' +
     '.st-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:0 auto}.st-keys .btn{min-width:0;padding-left:0;padding-right:0;min-height:56px;font-size:24px;font-weight:900}' +
-    '@media (max-width:520px){.mh-r{gap:4px 10px;padding:12px;flex-wrap:wrap}.mh-r .xu{flex-basis:100%;max-width:none;text-align:left;padding-left:54px}.mh-r .xu small{display:inline!important;margin-left:6px}.mh-r .ic{flex-basis:44px;height:44px;font-size:20px}.mh-r .tx b{font-size:18px}.mh-r .xu{font-size:15px}.st-lines{font-size:19px}.sbox{min-width:54px}}';
+    '@media (max-width:520px){.mh-r{gap:4px 10px;padding:12px;flex-wrap:wrap}.mh-r .xu{flex-basis:100%;max-width:none;text-align:left;padding-left:54px}.mh-r .xu small{display:inline!important;margin-left:6px}.mh-r .ic{flex-basis:44px;height:44px;font-size:20px}.mh-r .tx b{font-size:18px}.mh-r .xu{font-size:15px}.st-lines{font-size:19px}.sbox{min-width:54px}.sbox.dau{min-width:44px;width:44px;height:44px}}';
   function css() { if (document.getElementById('muc-css')) return; var s = document.createElement('style'); s.id = 'muc-css'; s.textContent = CSS; document.head.appendChild(s); }
   function xuTxt(id, lv) {
     var M = ML(); if (passed(id, lv)) return lv === 1 && legacy1(id) && !has(key(id, 1)) ? '✓ Đã qua từ trước' : '✓ Đã qua';
@@ -574,13 +575,14 @@
   /* ---------- dạng câu mới: điền lời giải từng bước ('steps'), chạm các từ trong câu ('tap') ---------- */
   function stParts(q) { return q.lines.map(function (ln) { return String(ln).split(/(\{[^}]*\})/); }); }
   function stAns(q) { var a = []; q.lines.forEach(function (ln) { String(ln).replace(/\{([^}]*)\}/g, function (m, x) { a.push(String(x)); return m; }); }); return a; }
+  var DAU = /^[+−×:]$/;   /* 22/12/2026: ô tròn điền dấu phép tính (câu có q.dau = các dấu trên bàn phím), như ô tròn trong SGK */
   function stHTML(q, st) {
     var A = stAns(q), done = st.answered, k = -1, TM = !!(round && round.test && !round.test.done); st.sb = st.sb || A.map(function () { return ''; }); if (st.sc == null) st.sc = 0;
-    var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p) { if (!/^\{/.test(p)) return p; k++; var v = st.sb[k], c = 'sbox' + (done ? (v === A[k] ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
-      return '<button class="' + c + '" data-act="sbox" data-i="' + k + '" aria-label="Ô trống ' + (k + 1) + '" ' + (done ? 'disabled' : '') + '>' + (v || '&nbsp;') + '</button>'; }).join('') + '</div>'; }).join('');
+    var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p) { if (!/^\{/.test(p)) return p; k++; var v = st.sb[k], c = 'sbox' + (DAU.test(A[k]) ? ' dau' : '') + (done ? (v === A[k] ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
+      return '<button class="' + c + '" data-act="sbox" data-i="' + k + '" aria-label="' + (DAU.test(A[k]) ? 'Ô điền dấu ' : 'Ô trống ') + (k + 1) + '" ' + (done ? 'disabled' : '') + '>' + (v || '&nbsp;') + '</button>'; }).join('') + '</div>'; }).join('');
     if (done) return '<div class="st-lines">' + lines + '</div>';
-    var keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(function (x) { return '<button class="btn" data-act="skey" data-k="' + x + '">' + x + '</button>'; }).join('') + (q.comma ? '<button class="btn" data-act="skey" data-k=",">,</button>' : '') + '<button class="btn" data-act="skey" data-k="del" aria-label="Xóa">⌫</button><button class="btn" data-act="skey" data-k="nx" aria-label="Sang ô sau">▶</button>';
-    return '<div class="st-lines">' + lines + '</div><div class="st-keys" role="group" aria-label="Bàn phím số">' + keys + '</div><p class="hint">Chạm vào ô trống rồi bấm số. Điền đủ các ô' + (TM ? ' nhé.</p>' : ' rồi bấm Kiểm tra.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + (st.sb.every(function (v) { return v !== ''; }) ? '' : 'disabled') + '>Kiểm tra</button></div>');
+    var keys = (q.dau || '').split('').map(function (x) { return '<button class="btn kdau" style="grid-column:span ' + 4 / q.dau.length + '" data-act="skey" data-k="' + x + '" aria-label="' + { '+': 'cộng', '−': 'trừ', '×': 'nhân', ':': 'chia' }[x] + '">' + x + '</button>'; }).join('') + [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(function (x) { return '<button class="btn" data-act="skey" data-k="' + x + '">' + x + '</button>'; }).join('') + (q.comma ? '<button class="btn" data-act="skey" data-k=",">,</button>' : '') + '<button class="btn" data-act="skey" data-k="del" aria-label="Xóa">⌫</button><button class="btn" data-act="skey" data-k="nx" aria-label="Sang ô sau">▶</button>';
+    return '<div class="st-lines">' + lines + '</div><div class="st-keys" role="group" aria-label="Bàn phím số">' + keys + '</div><p class="hint">' + (q.dau ? 'Ô tròn điền dấu, ô vuông điền số. ' : '') + 'Chạm vào ô trống rồi bấm số. Điền đủ các ô' + (TM ? ' nhé.</p>' : ' rồi bấm Kiểm tra.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + (st.sb.every(function (v) { return v !== ''; }) ? '' : 'disabled') + '>Kiểm tra</button></div>');
   }
   function tapHTML(q, st) {
     var on2 = new Set(st.on || []), done = st.answered, TM = !!(round && round.test && !round.test.done);
@@ -598,7 +600,7 @@
     var st = round && round.state; if (!st || st.answered || view.name !== 'quiz') return; var q = curQ();
     if (a === 'sbox' && q.type === 'steps') { st.sc = +b.dataset.i; render(); return; }
     if (a === 'skey' && q.type === 'steps') { var k = b.dataset.k, A = stAns(q), v = st.sb[st.sc] || '';
-      if (k === 'del') v = v.slice(0, -1); else if (k === 'nx') { st.sc = (st.sc + 1) % A.length; render(); return; } else if (v.length < 7) v = (v === '0' && k !== ',' ? '' : v) + k;
+      if (k === 'del') v = v.slice(0, -1); else if (DAU.test(k) !== DAU.test(A[st.sc]) && k !== 'nx') return; else if (DAU.test(k)) { st.sb[st.sc] = k; if (st.sc < A.length - 1) st.sc++; render(); return; } else if (k === 'nx') { st.sc = (st.sc + 1) % A.length; render(); return; } else if (v.length < 7) v = (v === '0' && k !== ',' ? '' : v) + k;
       st.sb[st.sc] = v; render(); }
   }
 

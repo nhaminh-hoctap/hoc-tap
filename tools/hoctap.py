@@ -134,7 +134,7 @@ def check_version():
     else:
         say(OK, f'Số phiên bản thống nhất: v{v}')
     for h in sorted(ROOT.glob('lop*.html')):
-        for lv in re.findall(r'(?:lop-chung|giang[\w-]*)\.js\?v=(\d+)', h.read_text(encoding='utf-8')):
+        for lv in re.findall(r'(?:lop-chung|hinh|giang[\w-]*)\.js\?v=(\d+)', h.read_text(encoding='utf-8')):
             if lv != str(v):
                 say(ERR, f'{h.name}: lop-chung.js hoặc giang*.js ?v={lv} chưa khớp phiên bản {v} — chạy: hoctap.py nangban')
     m = re.search(r'const CORE = \[(.*?)\];', sw, re.S)
@@ -211,7 +211,7 @@ def cmd_nangban(_a):
     (ROOT / 'index.html').write_text(idx, encoding='utf-8')
     for h in sorted(ROOT.glob('lop*.html')):   # 16/12/2026: tệp chung lop-chung.js?v=N trong các trang lớp
         t = h.read_text(encoding='utf-8')
-        t2 = re.sub(r'((?:lop-chung|muc[\w-]*|giang[\w-]*)\.js)\?v=' + str(v) + '"', lambda m: f'{m.group(1)}?v={n}"', t)   # 21/12/2026: thêm muc.js, muc-l*.js (Toán, Tiếng Việt các mức); 22/12/2026: giang*.js (bài giảng)
+        t2 = re.sub(r'((?:lop-chung|hinh|muc[\w-]*|giang[\w-]*)\.js)\?v=' + str(v) + '"', lambda m: f'{m.group(1)}?v={n}"', t)   # 21/12/2026: thêm muc.js, muc-l*.js (Toán, Tiếng Việt các mức); 22/12/2026: giang*.js (bài giảng), hinh.js (hình vẽ)
         if t2 != t:
             h.write_text(t2, encoding='utf-8')
     sw = read('sw.js').replace(f"'hoc-tap-v{v}'", f"'hoc-tap-v{n}'")

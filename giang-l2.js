@@ -215,7 +215,7 @@ B(59,{y:P("Ô lẻ cộng ô lẻ, thanh cộng thanh, tấm cộng tấm.")+que
  u:thu("423 + 35 bằng bao nhiêu?",["458","773","428"],"35 không có hàng trăm, đặt 5 dưới 3, đặt 3 dưới 2."),
  l:"viết 35 thẳng với hàng trăm. Phải thẳng từ bên phải.",n:"Thẳng cột từ bên phải, cộng từ phải sang trái."});
 B(60,{y:P("Đủ 10 ô lẻ thì ghép thành 1 thanh. Đủ 10 thanh thì ghép thành 1 tấm. Mỗi lần ghép là một lần <b>nhớ 1</b>.")+que([[0,0,13,"13 ô lẻ"],"→",[0,1,3,"1 thanh và 3 ô"]]),
- v:vd("Đặt tính rồi tính 465 + 278",["Đơn vị: 5 + 8 = 13. Viết 3, nhớ 1.","Chục: 6 + 7 = 13, thêm 1 là 14. Viết 4, nhớ 1.","Trăm: 4 + 2 = 6, thêm 1 là 7. Được <b>743</b>."],hinh(dat("+",["465","278"],"743","11 "))),
+ v:vd("Đặt tính rồi tính 465 + 218",["Đơn vị: 5 + 8 = 13. Viết 3, nhớ 1.","Chục: 6 + 1 = 7, thêm 1 là 8. Viết 8.","Trăm: 4 + 2 = 6. Được <b>683</b>."],hinh(dat("+",["465","218"],"683"," 1 ")))+vd("Đặt tính rồi tính 273 + 164",["Đơn vị: 3 + 4 = 7. Viết 7.","Chục: 7 + 6 = 13. Viết 3, nhớ 1 sang hàng trăm.","Trăm: 2 + 1 = 3, thêm 1 là 4. Được <b>437</b>."],hinh(dat("+",["273","164"],"437","1  "))),
  u:thu("256 + 128 bằng bao nhiêu?",["384","374","3714"],"6 + 8 = 14, viết 4 nhớ 1. 5 + 2 + 1 = 8. 2 + 1 = 3."),
  l:"nhớ 1 ở hàng nào cũng thêm, kể cả hàng không có nhớ. Chỉ nhớ khi được từ 10 trở lên.",n:"Hàng nào đủ 10 thì nhớ 1 sang hàng bên trái."});
 B(61,{y:P("Lấy bớt ô lẻ, rồi thanh, rồi tấm.")+hinh(dat("−",["786","352"],"434")),
@@ -223,7 +223,7 @@ B(61,{y:P("Lấy bớt ô lẻ, rồi thanh, rồi tấm.")+hinh(dat("−",["786
  u:thu("578 − 46 bằng bao nhiêu?",["532","118","574"],"8 − 6 = 2, 7 − 4 = 3, còn 5 trăm."),
  l:"đặt lệch cột khi số dưới chỉ có hai chữ số.",n:"Trừ xong thử lại bằng phép cộng."});
 B(62,{y:P("Thiếu ô lẻ thì <b>tháo 1 thanh</b> thành 10 ô. Thiếu thanh thì <b>tháo 1 tấm</b> thành 10 thanh.")+que([[0,3,2,"3 thanh, 2 ô"],"→",[0,2,12,"2 thanh, 12 ô"]]),
- v:vd("Đặt tính rồi tính 532 − 178",["2 không trừ được 8. Tháo 1 thanh: 12 − 8 = 4, viết 4.","Hàng chục còn 2, không trừ được 7. Tháo 1 tấm: 12 − 7 = 5, viết 5.","Hàng trăm còn 4: 4 − 1 = 3. Được <b>354</b>."],hinh(dat("−",["532","178"],"354"))),
+ v:vd("Đặt tính rồi tính 532 − 118",["2 không trừ được 8. Tháo 1 thanh: 12 − 8 = 4, viết 4.","Hàng chục còn 2: 2 − 1 = 1, viết 1.","Hàng trăm: 5 − 1 = 4. Được <b>414</b>."],hinh(dat("−",["532","118"],"414")))+vd("Đặt tính rồi tính 638 − 253",["Đơn vị: 8 − 3 = 5, viết 5.","3 không trừ được 5. Tháo 1 tấm: 13 − 5 = 8, viết 8.","Hàng trăm còn 5: 5 − 2 = 3. Được <b>385</b>."],hinh(dat("−",["638","253"],"385"))),
  u:thu("341 − 125 bằng bao nhiêu?",["216","226","224"],"11 − 5 = 6. 4 thanh còn 3, 3 − 2 = 1. 3 − 1 = 2."),
  l:"tháo rồi mà quên bớt 1. Gạch chữ số cũ, viết số mới nhỏ ở trên.",n:"Thiếu ở hàng nào thì tháo 1 ở hàng bên trái."});
 B(64,{y:P("Đếm nhiều thứ lẫn lộn rất dễ sót. Con đếm đến đâu <b>gạch một vạch</b> đến đó. Đủ 5 vạch thành một nhóm cho dễ đếm.")+hinh(svg(260,60,[0,1,2,3].map(i=>`<path d="M${20+i*14} 12v36" stroke="#1c2147" stroke-width="4" stroke-linecap="round"/>`).join("")+'<path d="M12 44L74 16" stroke="#e03131" stroke-width="4" stroke-linecap="round"/><path d="M110 12v36M124 12v36" stroke="#1c2147" stroke-width="4" stroke-linecap="round"/>'+txt(195,38,"5 + 2 = 7",{s:20})),"Một nhóm 5 vạch và 2 vạch lẻ là 7"),
@@ -250,7 +250,7 @@ B(69,{y:que([[0,4,7,"47"],"+",[0,3,6,"36"],"=",[0,8,3,"83"]],"Đủ 10 que thì 
  v:vd("91 − 47",["11 − 7 = 4, viết 4.","9 bó còn 8, 8 − 4 = 4, viết 4.","Được <b>44</b>."]),
  u:thu("38 + 57 bằng bao nhiêu?",["95","85","815"],"8 + 7 = 15, viết 5 nhớ 1. 3 + 5 + 1 = 9."),
  l:"quên nhớ 1.",n:"Cộng: đủ 10 thì bó. Trừ: thiếu thì tháo."});
-B(70,{y:P("Ba hàng đứng thẳng cột: trăm, chục, đơn vị. Làm từ phải sang trái.")+hinh(dat("+",["465","278"],"743","11 ")+dat("−",["532","178"],"354")),
+B(70,{y:P("Ba hàng đứng thẳng cột: trăm, chục, đơn vị. Làm từ phải sang trái.")+hinh(dat("+",["465","218"],"683"," 1 ")+dat("−",["532","118"],"414")),
  v:vd("Trường có 325 bạn nam, số bạn nữ nhiều hơn 48 bạn. Có mấy bạn nữ?",["Nữ nhiều hơn thì cộng: 325 + 48.","5 + 8 = 13, viết 3 nhớ 1. 2 + 4 + 1 = 7. Còn 3 trăm.","Có <b>373 bạn nữ</b>."]),
  u:thu("600 − 200 + 50 bằng bao nhiêu?",["450","350","850"],"600 − 200 = 400, thêm 50 là 450."),
  l:"đặt lệch cột.",n:"Thẳng cột, từ phải sang trái, nhớ thì viết số nhỏ lên trên."});

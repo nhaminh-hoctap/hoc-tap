@@ -182,9 +182,9 @@ F.tr = function (k, g, ox, oy) { g = +g; ox = +(ox || 0); oy = +(oy || 0); var t
   return { w: 190, h: 168, s: '<g transform="translate(95 84) scale(1.2)">' + veHinh(k, 2.6) + ln(a, b, { c: RED, w: 2.4, d: '8 5' }) + tx(e[0] + v[0] * 11, e[1] + v[1] * 11 + (Math.abs(u[1]) < .3 ? 0 : 4), 'd', { c: RED, s: 16 }) + '</g>', m: 230, a: tenHinh(k) + ' và đường thẳng d' }; };
 /* hình và một điểm O: to|hình|x|y|tên điểm */
 F.to = function (k, x, y, ten) { x = +(x || 0); y = +(y || 0); return { w: 150, h: 134, s: '<g transform="translate(75 67) scale(1.18)">' + veHinh(k, 2.6) + dot([x, y], RED, 4.2) + tx(x + 12, y - 10, ten || 'O', { c: RED, s: 15 }) + '</g>', m: 210, a: tenHinh(k) + ' và điểm ' + (ten || 'O') }; };
-/* lưới ô vuông: o|hàng/hàng/…|trục hoặc tâm – ký hiệu ô: x tô màu, s ngôi sao, . trống; v4 trục đứng sau cột 4, n3 trục ngang sau hàng 3, t4,3 tâm O sau cột 4 hàng 3 */
+/* lưới ô vuông: o|hàng/hàng/…|trục hoặc tâm – ký hiệu ô: x tô màu, s ngôi sao, c cây, . trống; v4 trục đứng sau cột 4, n3 trục ngang sau hàng 3, t4,3 tâm O sau cột 4 hàng 3 */
 F.o = function (R, tr, nhan) { R = R.split('/'); var n = R.length, m = R[0].length, a = 30, x0 = nhan ? 26 : 8, y0 = nhan ? 26 : (/^v/.test(tr || '') ? 20 : 8), s = '', i, j, c;
-  for (i = 0; i < n; i++) for (j = 0; j < m; j++) { c = R[i].charAt(j); s += '<rect x="' + (x0 + j * a) + '" y="' + (y0 + i * a) + '" width="' + a + '" height="' + a + '" fill="' + (c === 'x' ? '#74c0fc' : c === 'v' ? '#ffe066' : '#fff') + '" stroke="#98a5c7" stroke-width="1.5"/>' + (c === 's' ? tx(x0 + j * a + a / 2, y0 + i * a + a / 2, '★', { c: OR, s: 20, h: 0 }) : ''); }
+  for (i = 0; i < n; i++) for (j = 0; j < m; j++) { c = R[i].charAt(j); s += '<rect x="' + (x0 + j * a) + '" y="' + (y0 + i * a) + '" width="' + a + '" height="' + a + '" fill="' + (c === 'x' ? '#74c0fc' : c === 'v' ? '#ffe066' : '#fff') + '" stroke="#98a5c7" stroke-width="1.5"/>' + (c === 's' ? tx(x0 + j * a + a / 2, y0 + i * a + a / 2, '★', { c: OR, s: 20, h: 0 }) : c === 'c' ? tx(x0 + j * a + a / 2, y0 + i * a + a / 2, '🌳', { s: 19, h: 0 }) : ''); }
   if (nhan) { for (j = 0; j < m; j++) s += tx(x0 + j * a + a / 2, 13, String.fromCharCode(65 + j), { s: 15, c: MU }); for (i = 0; i < n; i++) s += tx(12, y0 + i * a + a / 2, i + 1, { s: 15, c: MU }); }
   var W = m * a, H = n * a, k, x;
   if (/^v/.test(tr || '')) { k = x0 + tr.slice(1) * a; s += ln([k, y0 - (nhan ? 4 : 12)], [k, y0 + H + 14], { c: RED, w: 3, d: '8 5' }) + tx(k + 12, y0 + H + 12, 'd', { c: RED }); }
@@ -209,6 +209,98 @@ F.nhiet = function () { var A = arguments, k = A.length / 2, V = [], i, s = '', 
 /* hai tập hợp vẽ bằng vòng kín: ven|A|B|chỉ thuộc A|thuộc cả hai|chỉ thuộc B */
 F.ven = function (a, b, x, y, z) { var el = function (x, t) { return '<ellipse cx="' + x + '" cy="84" rx="98" ry="64" ' + t + '/>'; }, s = el(112, 'fill="#e7f0ff"') + el(212, 'fill="#ffe8cc" fill-opacity=".6"') + el(112, 'fill="none" stroke="' + LINE + '" stroke-width="3"') + el(212, 'fill="none" stroke="' + OR + '" stroke-width="3"') + tx(30, 18, a, { c: LINE, s: 20 }) + tx(294, 18, b, { c: OR, s: 20 }), dat = function (L, cx) { L = (L || '').split(',').filter(Boolean); L.forEach(function (c, i) { var m = Math.ceil(L.length / 2), h = L.length > 2; s += tx(cx + (h ? (i % 2 ? 17 : -17) : 0), 84 + (h ? (Math.floor(i / 2) - (m - 1) / 2) * 30 : (i - (L.length - 1) / 2) * 30), c, { s: 18, h: 0 }); }); };
   dat(x, 62); dat(y, 162); dat(z, 262); return { w: 324, h: 154, s: s, m: 380, a: 'hai tập hợp ' + a + ' và ' + b + ' vẽ bằng hai vòng kín cắt nhau' }; };
+
+/* ---------- hình học cơ bản và dữ liệu, xác suất (Toán 6 bài 32–43, 22/12/2026) ---------- */
+var BLU = '#2f6fe4', CAM = '#e8710a', PHIA = { t: [0, -17], b: [0, 18], l: [-15, 0], r: [15, 0], tl: [-12, -14], tr: [12, -14], bl: [-12, 15], br: [12, 15] };
+function rad(g) { return g * Math.PI / 180; }
+function huong(O, g, R) { return [O[0] + R * Math.cos(rad(g)), O[1] - R * Math.sin(rad(g))]; }
+/* điểm và đường: mp|rộng|cao|A:x:y:phía đặt tên,…|AB:a,C-D,E>F:x – AB là đường thẳng qua A, B (tên a), C-D đoạn thẳng, E>F:x tia gốc E đi qua F (tên đầu tia x); phía 0: điểm ẩn, chỉ để kẻ đường */
+F.mp = function (w, h, D, L) {
+  var Q = {}, s = '', i, a, b, u, p, q, v, k; w = +w; h = +h;
+  (D || '').split(',').filter(Boolean).forEach(function (d) { d = d.split(':'); Q[d[0]] = [+d[1], +d[2], d[3] || 't']; });
+  (L || '').split(',').filter(Boolean).forEach(function (l) {
+    l = l.split(':'); k = l[0].length > 2 ? l[0].charAt(1) : ''; a = Q[l[0].charAt(0)]; b = Q[l[0].slice(-1)]; u = uni(sub(b, a));
+    p = k ? a : add(a, u, -36); q = k === '-' ? b : add(b, u, 36); s += ln(p, q, { w: 3, c: k ? LINE : INK });
+    if (l[1]) { v = [-u[1], u[0]]; if (v[1] > 0) v = [-v[0], -v[1]]; i = add(q, v, 13); i = add(i, u, -6); s += tx(i[0], i[1], l[1], { c: BLU, s: 18 }); }
+  });
+  Object.keys(Q).forEach(function (n) { var d = Q[n], o = PHIA[d[2]]; if (!o) return; s += dot(d, RED, 4.8) + tx(d[0] + o[0], d[1] + o[1], n, { s: 19 }); });
+  return { w: w, h: h, s: s, m: Math.round(w * 1.15), a: 'các điểm ' + Object.keys(Q).filter(function (n) { return PHIA[Q[n][2]]; }).join(', ') + (L ? ' và các đường kẻ như hình' : '') };
+};
+/* các điểm trên một đường: dt|kiểu|A:0,M:3,B:8|A-M=3 cm;A-B=8 cm|x,y|A-M,M-B – kiểu d đường thẳng, t tia (gốc là điểm đầu), n đoạn thẳng; số đo ghi dưới; x,y tên hai đầu; cuối: các đoạn bằng nhau (cùng một vạch) */
+F.dt = function (k, D, S, xy, V) {
+  var P = {}, T = [], lo = 1e9, hi = -1e9, s = '', y = 40, tang = [], kd = k === 'n' ? 22 : k === 't' ? 22 : 58, W = 300 - kd - (k === 'n' ? 22 : 58), X;
+  D.split(',').forEach(function (d) { d = d.split(':'); P[d[0]] = +d[1]; T.push(d[0]); lo = Math.min(lo, +d[1]); hi = Math.max(hi, +d[1]); });
+  X = function (n) { return kd + (P[n] - lo) / (hi - lo) * W; }; xy = (xy || ',').split(',');
+  s += ln([k === 'd' ? 8 : kd, y], [k === 'n' ? kd + W : 292, y], { w: 3.2, c: k === 'n' ? LINE : INK });
+  if (xy[0]) s += tx(12, y - 15, xy[0], { c: BLU, s: 18 }); if (xy[1]) s += tx(290, y - 15, xy[1], { c: BLU, s: 18 });
+  (V || '').split(',').filter(Boolean).forEach(function (v) { v = v.split('-'); s += vach([X(v[0]), y], [X(v[1]), y], 1); });
+  T.forEach(function (n) { s += dot([X(n), y], RED, 5) + tx(X(n), y - 19, n, { s: 19 }); });
+  (S || '').split(';').filter(Boolean).map(function (m) { var e = m.split('='), c = e[0].split('-'), a = X(c[0]), b = X(c[1]); return { a: Math.min(a, b), b: Math.max(a, b), t: e[1] }; }).sort(function (a, b) { return (a.b - a.a) - (b.b - b.a); }).forEach(function (m) {
+    var i = 0; while (tang[i] && tang[i].some(function (o) { return m.a < o.b - 2 && o.a < m.b - 2; })) i++; (tang[i] = tang[i] || []).push(m); s += ngang(m.a, m.b, y + 18 + i * 34, m.t); });
+  return { w: 300, h: y + 14 + (tang.length ? 6 + tang.length * 34 : 0), s: s, m: 370, a: (k === 'd' ? 'đường thẳng' : k === 't' ? 'tia' : 'đoạn thẳng') + ' có các điểm theo thứ tự ' + T.slice().sort(function (a, b) { return P[a] - P[b]; }).join(', ') + (S ? ', ' + S.replace(/-/g, '').replace(/=/g, ' dài ').replace(/;/g, ', ') : '') };
+};
+/* góc chung đỉnh: goc|O|x:0,y:50,z:120|xy=50°,yz=?|M:30:80,N:70:60 – tia Ox ở hướng 0 độ, quay ngược chiều kim đồng hồ; tên in hoa là điểm nằm trên tia; số đo r: dấu góc vuông, #: tô màu, .: chỉ vẽ cung; cuối: điểm:hướng:khoảng cách */
+F.goc = function (O, T, C, D) {
+  var R = 118, H = {}, s = '', nen = '', x0 = -20, x1 = 20, y0 = -20, y1 = 22, G = [0, 0], bo = function (p, m) { x0 = Math.min(x0, p[0] - m); x1 = Math.max(x1, p[0] + m); y0 = Math.min(y0, p[1] - m); y1 = Math.max(y1, p[1] + m); }, vt, tb = 0, n = 0;
+  T.split(',').forEach(function (t) { t = t.split(':'); H[t[0]] = +t[1]; });
+  (C || '').split(',').filter(Boolean).forEach(function (c, i) {
+    c = c.split('='); var a = H[c[0].charAt(0)], b = H[c[0].charAt(1)], l = Math.min(a, b), m = Math.max(a, b), r = 30 + i % 3 * 13, p, q; if (m - l > 180) { p = l + 360; l = m; m = p; }
+    if (c[1] === 'r') { nen += vg(huong(G, l, 40), G, huong(G, m, 40), 17, RED); return; }
+    p = huong(G, l, c[1] === '#' ? 74 : r); q = huong(G, m, c[1] === '#' ? 74 : r);
+    if (c[1] === '#') { nen = '<path d="M0 0L' + r1(p[0]) + ' ' + r1(p[1]) + 'A74 74 0 0 0 ' + r1(q[0]) + ' ' + r1(q[1]) + 'Z" fill="#ffe066" fill-opacity=".75"/>' + nen; return; }
+    s += '<path d="M' + r1(p[0]) + ' ' + r1(p[1]) + 'A' + r + ' ' + r + ' 0 0 0 ' + r1(q[0]) + ' ' + r1(q[1]) + '" fill="none" stroke="' + OR + '" stroke-width="2.4"/>';
+    if (c[1] !== '.') { vt = huong(G, (l + m) / 2, r + (m - l < 32 ? 34 : 20)); s += tx(vt[0], vt[1], c[1], { c: OR, s: 16 }); bo(vt, 14); }
+  });
+  Object.keys(H).forEach(function (t) { var e = huong(G, H[t], R), hoa = /[A-Z]/.test(t), p = huong(G, H[t], hoa ? 84 : R - 6), u = [-Math.sin(rad(H[t])), -Math.cos(rad(H[t]))], g = (H[t] % 360 + 360) % 360, f = g > 90 && g <= 270 ? -1 : 1; s += ln(G, e, { w: 3 }) + (hoa ? dot(p, RED, 4.5) : ''); vt = add(p, u, 15 * f); s += tx(vt[0], vt[1], t, { s: 19, c: hoa ? INK : BLU }); bo(e, 5); bo(vt, 11); if (H[t] < 200 && H[t] > -20) { tb += H[t]; n++; } });
+  (D || '').split(',').filter(Boolean).forEach(function (d) { d = d.split(':'); var p = huong(G, +d[1], +d[2]); s += dot(p, RED, 4.6) + tx(p[0] + 12, p[1] - 12, d[0], { s: 18 }); bo(p, 20); });
+  vt = huong(G, (n ? tb / n : 90) + 180, 18); s = nen + s + dot(G, RED, 4.8) + tx(vt[0], vt[1], O, { s: 19 }); bo(vt, 11);
+  return { w: x1 - x0, h: y1 - y0, s: '<g transform="translate(' + r1(-x0) + ' ' + r1(-y0) + ')">' + s + '</g>', m: Math.min(360, Math.round((x1 - x0) * 1.15)), a: 'các tia chung gốc ' + O + ': ' + Object.keys(H).map(function (t) { return O + t; }).join(', ') };
+};
+/* thước đo góc: do|vạch tia thứ nhất|vạch tia thứ hai|tên hai tia x,y|tên đỉnh – vạch đọc theo vòng số trong (số 0 ở bên phải) */
+F.do = function (a, b, ten, O) {
+  var C = [184, 186], R = 168, s = '<path d="M' + (C[0] - R) + ' ' + C[1] + 'A' + R + ' ' + R + ' 0 0 1 ' + (C[0] + R) + ' ' + C[1] + 'V' + (C[1] + 9) + 'H' + (C[0] - R) + 'Z" fill="#fff9db" stroke="#98a5c7" stroke-width="2"/>', g, p, t = (ten || 'x,y').split(',');
+  s += '<path d="M' + (C[0] - 64) + ' ' + C[1] + 'A64 64 0 0 1 ' + (C[0] + 64) + ' ' + C[1] + 'Z" fill="#fff" stroke="#d5def2" stroke-width="1.5"/>' + ln([C[0] - R, C[1]], [C[0] + R, C[1]], { w: 1.3, c: '#98a5c7' });
+  [+a, +b].forEach(function (v, i) { var e = huong(C, v, 178), q = v % 180 ? huong(C, v, 188) : [e[0] - (v ? -4 : 4), e[1] + 22]; s += ln(C, e, { c: RED, w: 3 }) + tx(q[0], q[1], t[i], { c: RED, s: 19 }); });
+  for (g = 0; g <= 180; g += 5) { s += ln(huong(C, g, R), huong(C, g, R - (g % 10 ? 7 : 12)), { w: g % 10 ? 1.1 : 1.8, cap: 'butt' }); if (g % 10 === 0) { p = huong(C, g, R - 23); s += tx(p[0], p[1] - (g % 180 ? 0 : 7), 180 - g, { s: 12.5, h: 3.5, c: MU }); p = huong(C, g, R - 45); s += tx(p[0], p[1] - (g % 180 ? 0 : 7), g, { s: 11.5, h: 3.5, c: BLU }); } }
+  return { w: 368, h: 218, x: 0, s: '<g transform="translate(0 6)">' + s + dot(C, RED, 5) + tx(C[0], C[1] + 20, O || 'O', { s: 18, c: RED }) + '</g>', m: 440, a: 'thước đo góc, tâm đặt ở đỉnh ' + (O || 'O') };
+};
+/* đồng hồ kim: dh|giờ|phút */
+F.dh = function (h, m) { h = +h; m = +(m || 0); var C = [80, 80], s = '<circle cx="80" cy="80" r="72" fill="#fff" stroke="' + INK + '" stroke-width="4"/>', i, p; for (i = 0; i < 60; i++) s += ln(huong(C, i * 6, 68), huong(C, i * 6, i % 5 ? 65 : 61), { w: i % 5 ? 1.2 : 2.6 }); for (i = 1; i <= 12; i++) { p = huong(C, 90 - 30 * i, 52); s += tx(p[0], p[1], i, { s: 14, h: 0 }); }
+  return { w: 160, h: 160, s: s + ln(C, huong(C, 90 - 30 * h - m / 2, 26), { w: 6.5 }) + ln(C, huong(C, 90 - 6 * m, 42), { w: 3.6, c: BLU }) + dot(C, RED, 5.5), m: 190, a: 'đồng hồ kim' }; };
+/* thước kẻ và đoạn thẳng: thuoc|A|2|B|7,5|10 – A ở vạch 2, B ở vạch 7,5, thước dài 10 cm */
+F.thuoc = function (a, x, b, y, n) { n = +(n || 10); x = +String(x).replace(',', '.'); y = +String(y).replace(',', '.'); var k = 300 / n, X = function (v) { return 18 + v * k; }, s = '<rect x="8" y="48" width="320" height="54" rx="6" fill="#fff3bf" stroke="#98a5c7" stroke-width="2"/>', i; for (i = 0; i <= n * 10; i++) s += ln([X(i / 10), 48], [X(i / 10), i % 10 ? (i % 5 ? 56 : 61) : 66], { w: i % 10 ? 1 : 2, cap: 'butt' }); for (i = 0; i <= n; i++) s += tx(X(i), 78, i, { s: 15, h: 0 });
+  return { w: 336, h: 106, s: s + ln([X(x), 34], [X(y), 34], { c: LINE, w: 4 }) + [x, y].map(function (v) { return ln([X(v), 34], [X(v), 48], { c: RED, w: 1.4, d: '3 3' }) + dot([X(v), 34], RED, 5); }).join('') + tx(X(x), 14, a, { s: 19 }) + tx(X(y), 14, b, { s: 19 }) + tx(24, 93, 'cm', { s: 11, h: 0, c: MU }), m: 400, a: 'đoạn thẳng ' + a + b + ' đặt cạnh thước, ' + a + ' ở vạch ' + am(x) + ', ' + b + ' ở vạch ' + am(y) }; };
+/* biểu đồ cột: cot|tên biểu đồ|đơn vị|bước giữa hai vạch có số|Nam,Nữ|6A:18:22,6B:20:19|1 – một bộ số liệu thì để trống Nam,Nữ; giá trị ? là cột chưa biết; cuối: 1 ghi số trên cột */
+F.cot = function (ten, dv, st, bo, D, ghi) {
+  var B = (bo || '').split(',').filter(Boolean), R = D.split(',').map(function (r) { return r.split(':'); }), n = R[0].length - 1, mx = 0, s = '', y0, H = 170, i, g, W, bw = n > 1 ? 24 : 34, y, dg = [], cs = '', x0 = 46, dai = 0, hai = 1; st = +st;
+  R.forEach(function (r) { r[0] = r[0].length > 5 && r[0].indexOf(' ') > 0 ? [r[0].slice(0, r[0].lastIndexOf(' ')), r[0].slice(r[0].lastIndexOf(' ') + 1)] : [r[0]]; hai = Math.max(hai, r[0].length); r[0].forEach(function (t) { dai = Math.max(dai, t.length); }); r.slice(1).forEach(function (v) { if (v !== '?') mx = Math.max(mx, +v); }); }); mx = Math.ceil(mx / st) * st; g = Math.max(n * bw + 24, Math.min(84, dai * 8.4 + 10)); W = Math.max(R.length * g + 10, 190);
+  String(ten).split(' ').forEach(function (t) { if ((cs + ' ' + t).length > Math.max(24, (W + x0) / 8.4)) { dg.push(cs); cs = t; } else cs = cs ? cs + ' ' + t : t; }); dg.push(cs);
+  dg.forEach(function (t, i) { s += tx((x0 + W) / 2 + 6, 12 + i * 20, t, { s: 16, h: 0 }); }); y0 = 18 + dg.length * 20;
+  if (B.length > 1) { i = (x0 + W) / 2 + 6 - B.length * 42; B.forEach(function (b, j) { s += '<rect x="' + r1(i + j * 88) + '" y="' + (y0 - 4) + '" width="15" height="15" rx="3" fill="' + (j ? CAM : BLU) + '"/>' + tx(i + j * 88 + 21, y0 + 4, b, { a: 'start', s: 15, h: 0 }); }); y0 += 24; }
+  s += tx(x0 - 4, y0 + 2, '(' + dv + ')', { s: 13, h: 0, c: MU, a: 'middle' }); y0 += 18; y = function (v) { return y0 + H - v / mx * H; };
+  for (i = 0; i <= mx; i += st / 2) { var chan = Math.abs(i / st - Math.round(i / st)) < 1e-6; s += ln([x0, y(i)], [x0 + W, y(i)], { c: chan ? '#c3cde6' : '#e6ebf7', w: chan ? 1.4 : 1, cap: 'butt' }); if (chan) s += tx(x0 - 8, y(i), Math.round(i * 100) / 100, { a: 'end', s: 14, h: 0 }); }
+  R.forEach(function (r, i) { var cx = x0 + (W - R.length * g) / 2 + (i + .5) * g; r.slice(1).forEach(function (v, j) { var x = cx - (n * (bw + 2) - 2) / 2 + j * (bw + 2), h = v === '?' ? H * .55 : +v / mx * H, k = Math.min(4, h);
+      s += '<path d="M' + r1(x) + ' ' + r1(y0 + H) + 'v' + r1(-h + k) + 'q0 ' + -k + ' ' + k + ' ' + -k + 'h' + (bw - 2 * k) + 'q' + k + ' 0 ' + k + ' ' + k + 'v' + r1(h - k) + 'z" fill="' + (v === '?' ? '#fff' : j ? CAM : BLU) + '"' + (v === '?' ? ' stroke="' + MU + '" stroke-width="2" stroke-dasharray="5 4"' : '') + '/>'; if (v === '?') s += tx(x + bw / 2, y0 + H - h / 2, '?', { s: 22, c: RED, h: 0 }); else if (+ghi) s += tx(x + bw / 2, y0 + H - h - 10, am(v), { s: 14, h: 3 }); });
+    r[0].forEach(function (t, j) { s += tx(cx, y0 + H + 15 + j * 17, t, { s: 14, h: 0 }); }); });
+  s += ln([x0, y0 - 6], [x0, y0 + H], { w: 2.4 }) + ln([x0, y0 + H], [x0 + W + 4, y0 + H], { w: 2.4 });
+  return { w: x0 + W + 12, h: y0 + H + 13 + hai * 17, s: s, m: Math.min(460, Math.round((x0 + W + 12) * 1.25)), a: 'biểu đồ cột ' + (n > 1 ? 'kép ' : '') + ten };
+};
+/* biểu đồ tranh: tranh|tên|📚|ghi chú|6A:3,6B:2.5 – nửa biểu tượng: .5 */
+F.tranh = function (ten, bt, chu, D) { var R = D.split(','), s = tx(150, 12, ten, { s: 16, h: 0 }), y = 28; R.forEach(function (r, i) { r = r.split(':'); var k, v = +r[1], hinh = ''; for (k = 0; k < Math.ceil(v); k++) { var nua = v - k < 1; hinh += '<svg x="' + (92 + k * 29) + '" y="' + (y + i * 34 + 3) + '" width="' + (nua ? 14 : 28) + '" height="28" style="overflow:hidden"><text x="14" y="15" dy=".35em" text-anchor="middle" font-size="22">' + bt + '</text></svg>'; } s += '<rect x="6" y="' + (y + i * 34) + '" width="288" height="34" fill="' + (i % 2 ? '#fff' : '#f3f7ff') + '" stroke="#c3cde6" stroke-width="1.2"/>' + tx(14, y + i * 34 + 17, r[0], { a: 'start', s: 15, h: 0 }) + hinh; });
+  y += R.length * 34; return { w: 300, h: y + 30, s: s + ln([86, 28], [86, y], { c: '#c3cde6', w: 1.2 }) + tx(150, y + 17, chu, { s: 15, h: 0, c: OR }), m: 390, a: 'biểu đồ tranh: ' + ten + '. ' + chu }; };
+/* bảng kiểm đếm: kd|Cam:7,Xoài:12 – cứ 5 thành một nhóm gạch chéo */
+F.kd = function (D) { var R = D.split(','), s = ''; R.forEach(function (r, i) { r = r.split(':'); var y = 4 + i * 38, x = 104, k; s += '<rect x="6" y="' + y + '" width="288" height="38" fill="' + (i % 2 ? '#fff' : '#f3f7ff') + '" stroke="#c3cde6" stroke-width="1.2"/>' + tx(14, y + 19, r[0], { a: 'start', s: 15, h: 0 }); for (k = 0; k < +r[1]; k++) { if (k % 5 === 4) { s += ln([x - 38, y + 29], [x - 2, y + 9], { w: 2.6, c: RED }); x += 12; } else { s += ln([x, y + 8], [x, y + 30], { w: 2.6 }); x += 9; } } });
+  return { w: 300, h: 8 + R.length * 38, s: s + ln([90, 4], [90, 4 + R.length * 38], { c: '#c3cde6', w: 1.2 }), m: 380, a: 'bảng kiểm đếm bằng vạch, mỗi nhóm gạch chéo là 5' }; };
+/* vòng quay chia đều: vq|đ,x,v,x,đ,x|1 – màu từng phần, cuối 1: ghi số từ 1 */
+var MAU = { d: ['#ff6b6b', 'đỏ'], x: ['#4c8dff', 'xanh'], v: ['#ffd43b', 'vàng'], l: ['#51cf66', 'xanh lá'], t: ['#ffffff', 'trắng'], p: ['#cc5de8', 'tím'] };
+F.vq = function (L, so) { L = L.split(','); var n = L.length, C = [84, 96], R = 74, s = '', i, a, b, p; for (i = 0; i < n; i++) { a = huong(C, 90 - (i - .5) * 360 / n, R); b = huong(C, 90 - (i + .5) * 360 / n, R); s += '<path d="M' + C.join(' ') + 'L' + r1(a[0]) + ' ' + r1(a[1]) + 'A' + R + ' ' + R + ' 0 0 1 ' + r1(b[0]) + ' ' + r1(b[1]) + 'Z" fill="' + MAU[L[i]][0] + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>'; if (+so) { p = huong(C, 90 - i * 360 / n, 44); s += tx(p[0], p[1], i + 1, { s: 19 }); } }
+  return { w: 168, h: 176, s: s + '<path d="M84 30l-10 -26h20z" fill="' + INK + '"/>' + dot(C, INK, 7), m: 215, a: 'vòng quay chia ' + n + ' phần bằng nhau, các màu: ' + L.map(function (c) { return MAU[c][1]; }).join(', ') }; };
+/* hộp bóng: hop|d:3,x:2 (theo màu) hoặc hop|1,2,3,4 (bóng ghi số) */
+F.hop = function (L) { var B = [], s = '', m = 6, r, c; L.split(',').forEach(function (x) { x = x.split(':'); if (x.length > 1) for (var i = 0; i < +x[1]; i++) B.push([MAU[x[0]][0], '', i * 7 + x[0].charCodeAt(0)]); else B.push(['#fff3bf', x[0], 0]); }); if (B.some(function (b) { return b[2]; })) B.sort(function (a, b) { return a[2] % 5 - b[2] % 5; });
+  r = Math.ceil(B.length / m); c = Math.min(m, B.length); B.forEach(function (b, i) { var x = 34 + (i % m) * 38, y = 30 + Math.floor(i / m) * 38; s += '<circle cx="' + x + '" cy="' + y + '" r="16" fill="' + b[0] + '" stroke="' + INK + '" stroke-width="2.4"/>' + (b[1] ? tx(x, y, b[1], { s: 17, h: 0 }) : ''); });
+  return { w: 30 + c * 38, h: 22 + r * 38, s: '<path d="M10 4V' + (r * 38 + 16) + 'H' + (20 + c * 38) + 'V4" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>' + s, m: Math.round((30 + c * 38) * 1.2), a: 'hộp có ' + B.length + ' quả bóng: ' + L.split(',').map(function (x) { x = x.split(':'); return x.length > 1 ? x[1] + ' ' + MAU[x[0]][1] : 'số ' + x[0]; }).join(', ') }; };
+/* mặt xúc xắc: xx|3,5 */
+F.xx = function (L) { L = L.split(','); var K = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }; return { w: L.length * 76 + 8, h: 80, s: L.map(function (v, i) { return '<rect x="' + (8 + i * 76) + '" y="8" width="64" height="64" rx="13" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' + K[v].map(function (p) { return dot([40 + i * 76 + p[0] * 17, 40 + p[1] * 17], v === '1' ? RED : INK, 6); }).join(''); }).join(''), a: 'xúc xắc ' + L.join(' chấm và ') + ' chấm' }; };
 
 function am(x) { return String(x).replace('-', '−').replace('.', ','); }
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
