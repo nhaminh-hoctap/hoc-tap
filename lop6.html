@@ -433,6 +433,7 @@ details.mau .a p{margin:8px 0;text-indent:1.5em;line-height:1.65}
 .ml6r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #E2E8F0;border-radius:16px;padding:12px 14px;min-height:64px;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .ml6r .ic{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:#F1F5F9}.ml6r .tx{flex:1;min-width:0}.ml6r .tx b{display:block;font-size:18px}.ml6r .tx small{display:block;opacity:.75}
 .ml6r .xu{font-weight:800;text-align:right}.ml6r .xu small{display:block;font-size:12px;opacity:.75}.ml6r.open{border-color:#F59E0B;box-shadow:0 3px 0 #FCD34D}.ml6r.open .ic{background:#FEF3C7}.ml6r.done{border-color:#86EFAC}.ml6r.done .ic{background:#DCFCE7;color:#166534}.ml6r.lock{background:#F8FAFC;color:#94A3B8;cursor:default}
+.kdbox{background:#fff;border:2px solid #F59E0B;border-radius:18px;padding:14px 18px;margin:12px 0}.kdbox .btn{width:100%;min-height:54px;font-size:18px}
 .ml6de{background:#fff;border:2px dashed #F59E0B;border-radius:16px;padding:12px 16px;margin:0 0 16px}.ml6de h2{margin:0 0 4px;font-size:20px}
 @media (max-width:520px){.ml6r{flex-wrap:wrap;gap:4px 10px}.ml6r .xu{flex-basis:100%;text-align:left;padding-left:54px}.ml6r .xu small{display:inline;margin-left:6px}}
 .starbox{margin:16px 0;padding:14px 16px;border-radius:16px;background:#FFFBEB;border:2px solid #FCD34D;text-align:center}
@@ -2287,7 +2288,7 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="muc-l6.js?v=290"></script>
+<script src="muc-l6.js?v=291"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -4320,7 +4321,7 @@ function record(q, ok, opts) {
     ls.h = (ls.h + (ok ? '1' : '0')).slice(-20); ls.t = today(); ls.u = now;
     S.lessons[q.lid] = ls;
     var d = dayRec(); d.q++; if (ok) d.c++;
-    if (c4 ? ok4 : !was) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; var LL = LESSON[q.lid]; if (LL) lx[2] = LL.gen.length ? 10 : Math.min(10, LL.qs.length); d.l[q.lid] = lx; }   /* x[2]: số câu một lượt của bài (bài ít câu làm hết là tính, anh chốt 15/12) */
+    if (!(session && session.meta && session.meta.kd) && (c4 ? ok4 : !was)) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; var LL = LESSON[q.lid]; if (LL) lx[2] = LL.gen.length ? 10 : Math.min(10, LL.qs.length); d.l[q.lid] = lx; }   /* x[2]: số câu một lượt của bài (bài ít câu làm hết là tính, anh chốt 15/12) */
     if (!ok) addMistake(q, opts.given);
     else if (opts.fix) removeMistake(q.sid);
   }
@@ -4492,6 +4493,7 @@ function route() {
 }
 function render() {
   if (session && session.active) { renderSession(); return; }
+  if (view.name === 'lesson' && LESSON[view.lid].subj === 'toan' && kdNeed()) { root.innerHTML = shell('toan', kdHtml(LESSON[view.lid])); bind(); return; }   /* 🔥 khởi động trước Toán */
   var fn = { home: vHome, toan: function () { return vSubject('toan'); }, van: function () { return vSubject('van'); }, lesson: vLesson, kiemtra: vTestSetup, phuhuynh: vParent, soloi: vMistakes, ontap: vReviewStart }[view.name] || vHome;
   var cur = view.name === 'lesson' ? LESSON[view.lid].subj : (view.name === 'soloi' || view.name === 'ontap' ? 'home' : view.name);
   root.innerHTML = shell(cur, fn());
@@ -4571,7 +4573,7 @@ function todayCards6() {
       if (g) { var t6 = g.L ? lname(g.L) : (ml6DeList(s).list.filter(function (x) { return x.id === g.de; })[0] || { title: 'Đề chặng' }).title + ' · 20 câu';
         out[s === 'toan' ? 'toan' : 'tv'] = { t: t6, s: g.why };
         return '<section class="tc6 ' + s + (d6 ? ' done' : '') + '"><span class="ch">' + (d6 ? '✅ ' : ic6 + ' ') + nm6.toUpperCase() + ' · ' + (d6 ? 'XONG HÔM NAY' : 'BÀI HÔM NAY') + '</span><h3>' + esc(t6) + '</h3>' +
-          '<div class="sb">' + g.why + (g.L ? ' · ' + (ml6Seen(g.L.id) ? (ml6Thuoc(g.L.id) ? '✓ đã thuộc' : 'tiếp: ' + ML6_NAME[ml6Next(g.L.id) || 'k']) : 'đọc bài giảng trước') : '') + '</div>' +
+          '<div class="sb">' + g.why + (g.L ? ' · ' + (ml6Seen(g.L.id) ? (ml6Thuoc(g.L.id) ? '✓ đã thuộc' : 'tiếp: ' + ML6_NAME[ml6Next(g.L.id) || 'k']) : 'đọc bài giảng trước') : '') + '</div>' + (s === 'toan' && kdNeed() ? '<div class="sb">🔥 Khởi động 5 câu cũ trước · <b>+' + KD_XU + ' 🪙</b></div>' : '') +
           (g.L ? '<a class="go" href="#bai-' + g.L.id + '">' + (d6 ? '▶ Học thêm bài này' : ml6Seen(g.L.id) ? '▶ Vào bài' : '📖 Đọc bài giảng') + '</a>' : '<button class="go" data-act="mucde" data-de="' + g.de + '">🏁 Làm đề chặng</button>') + '<a class="other" href="#' + s + '">Chọn bài khác ›</a></section>'; } }
     var L = suggestL(s), d = doneToday(s), nm = s === 'toan' ? 'Toán' : 'Ngữ văn', ic = s === 'toan' ? '📐' : '📖';
     if (!L) return '<section class="tc6 ' + s + '"><span class="ch">' + nm.toUpperCase() + '</span><h3>🎉 Em đã thành thạo tất cả các bài!</h3><a class="other" href="#' + s + '">Chọn bài để ôn ›</a></section>';
@@ -4877,7 +4879,7 @@ function renderSession() {
   if (ss.finished) { root.innerHTML = shell(ss.meta.subj || 'home', resultHtml()); bind(); return; }
   var q = ss.qs[ss.i];
   var isTest = ss.kind === 'test';
-  var title = { practice: 'Luyện tập', review: 'Ôn tập đến hạn', mistakes: 'Sửa lỗi sai', test: 'Bài kiểm tra' }[ss.kind];
+  var title = { practice: 'Luyện tập', review: 'Ôn tập đến hạn', mistakes: ss.meta.kd ? '🔥 Khởi động' : 'Sửa lỗi sai', test: 'Bài kiểm tra' }[ss.kind];
   var h = '<div class="crumb">' + title + (ss.meta.label ? ' · ' + esc(ss.meta.label) : '') + '</div>';
   h += '<div class="qhead"><span class="cnt">Câu ' + (ss.i + 1) + '/' + ss.qs.length + '</span><div class="prog"><i style="width:' + ((ss.i + (ss.checked ? 1 : 0)) / ss.qs.length * 100) + '%"></i></div>' + (ss.deadline ? '<span class="timer" id="timer">' + mmss((ss.deadline - Date.now()) / 1000) + '</span>' : '') + '<button class="linkbtn" data-act="quit">Dừng</button></div>';
   var L = LESSON[q.lid];
@@ -4928,6 +4930,8 @@ function renderSession() {
   if (isTest) h += '<div class="qgrid" aria-label="Danh sách câu">' + ss.qs.map(function (_, i) { var a = ss.ans[i]; return '<button data-go="' + i + '" class="' + (a != null && a !== '' ? 'done' : '') + (i === ss.i ? ' cur' : '') + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
   root.innerHTML = shell(ss.meta.subj || 'home', '<div class="sess">' + h + '</div>');
   bind();
+  if (!done && ss.qShown !== ss.i) { ss.qShown = ss.i; ss.qAt = Date.now(); }
+  if (done && ss.hold > Date.now()) holdNext(ss);
   var inp = $('#ans'); if (inp && !done && (!isTouch() || inp.getAttribute('inputmode') === 'none')) { inp.focus(); }
   if (ss.deadline) {
     tick = setInterval(function () {
@@ -4938,12 +4942,18 @@ function renderSession() {
     }, 1000);
   }
 }
+function holdNext(ss) {
+  var b = $('[data-act="next"]'), t0 = b && b.textContent; if (!b) return; b.disabled = true;
+  var f = function () { if (!document.body.contains(b)) { clearInterval(iv); return; } var l = Math.ceil((ss.hold - Date.now()) / 1000); if (l > 0) { b.textContent = '🐢 Đọc lời giải · ' + l + ' giây'; return; } clearInterval(iv); b.disabled = false; b.textContent = t0; };
+  var iv = setInterval(f, 250); f();
+}
 function setAnswer(v) { session.ans[session.i] = v; }
 function doCheck() {
   var ss = session, q = ss.qs[ss.i], g = ss.ans[ss.i];
   if (g == null || g === '') return;
   var ok = check(q, g);
   ss.ok[ss.i] = ok; ss.checked = true;
+  ss.hold = !ok && ss.qAt && Date.now() - ss.qAt < 3000 ? Date.now() + 5000 : 0;   /* 🐢 22/12/2026: sai mà trả lời dưới 3 giây → đọc lời giải 5 giây rồi mới sang câu */
   record(q, ok, { given: g, fix: ss.kind !== 'practice' });
   save(); beep(ok);
   renderSession();
@@ -4952,6 +4962,7 @@ function doCheck() {
 function doNext() {
   var ss = session;
   if (ss.kind === 'test') { if (ss.i < ss.qs.length - 1) { ss.i++; renderSession(); } return; }
+  if (ss.hold > Date.now()) return;
   if (!ss.checked && ss.qs[ss.i].t !== 'c') return;   /* 17/12/2026: chưa trả lời thì chưa sang câu sau */
   if (ss.i < ss.qs.length - 1) { ss.i++; ss.checked = false; ss.flip = false; renderSession(); window.scrollTo(0, 0); }
   else { ss.finished = true; ss.t1 = Date.now(); afterFinish(); renderSession(); window.scrollTo(0, 0); }
@@ -5024,7 +5035,7 @@ function resultHtml() {
   var ss = session, n = ss.qs.filter(function (q) { return q.t !== 'c'; }).length;
   var c = ss.qs.filter(function (q, i) { return q.t !== 'c' && ss.ok[i]; }).length;
   var sc = score10(c, n || 1);
-  var title = { practice: 'Kết quả luyện tập', review: 'Kết quả ôn tập', mistakes: 'Kết quả sửa lỗi', test: 'Kết quả bài kiểm tra' }[ss.kind];
+  var title = { practice: 'Kết quả luyện tập', review: 'Kết quả ôn tập', mistakes: ss.meta.kd ? '🔥 Khởi động xong' : 'Kết quả sửa lỗi', test: 'Kết quả bài kiểm tra' }[ss.kind];
   var h = '<h1>' + title + '</h1>';
   if (n) h += '<div class="stamp"><div class="score">' + stampSvg() + '<span>' + vnNum(sc) + '</span></div><div class="phe">' + phe(sc) + '<small>Đúng ' + c + '/' + n + ' câu · ' + mmss((ss.t1 - ss.t0) / 1000) + ' phút</small></div></div>';
   else h += '<p>Em đã xem xong ' + ss.qs.length + ' thẻ nhớ.</p>';
@@ -5037,7 +5048,8 @@ function resultHtml() {
   }
   h += '<div class="btnrow">';
   var nx6 = mlOn6() && ss.meta.lv && ss.meta.lv !== 'k' && (ss.xu || []).length ? ml6Next(ss.meta.lid) : null;   /* 🪜 qua mức → nút lên mức sau */
-  if (ss.meta.gate) h += ss.gateOk ? '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="1">▶ Vào Mức 1</button><a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>' : '<button class="btn" data-act="regiang" data-lid="' + ss.meta.lid + '" data-f="' + c + '/' + n + '">📖 Đọc lại bài giảng</button>';
+  if (ss.meta.kd) h += ss.meta.kdLid ? '<a class="btn" href="#bai-' + ss.meta.kdLid + '" data-act="home">▶ Vào bài Toán</a>' : '<a class="btn" href="#home" data-act="home">▶ Học tiếp</a>';
+  else if (ss.meta.gate) h += ss.gateOk ? '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="1">▶ Vào Mức 1</button><a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>' : '<button class="btn" data-act="regiang" data-lid="' + ss.meta.lid + '" data-f="' + c + '/' + n + '">📖 Đọc lại bài giảng</button>';
   else if (nx6 && !ml6Pass(ss.meta.lid, nx6)) h += '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="' + nx6 + '">Lên ' + ML6_NAME[nx6] + ' ▶</button><a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>';
   else if (ss.meta.de) h += '<a class="btn" href="#' + ss.meta.subj + '">Về môn học</a>';
   else if (ss.kind === 'practice' && ss.meta.lid) h += '<button class="btn" data-act="again">' + (ss.meta.lv ? 'Làm lại mức này' : 'Luyện thêm 10 câu') + '</button><a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>';
@@ -5313,12 +5325,37 @@ function ml6DeStart(id) {
   qs = qs.concat(P2, P3); var i = 0; while (qs.length < 20 && i++ < 10) qs = qs.concat(buildPractice(LESSON[pick(de.ids)], Math.min(4, 20 - qs.length)));
   startSession('practice', qs.slice(0, 20), { subj: s, label: de.title, de: de });
 }
+/* 🔥 22/12/2026 anh chốt: Thanh Nghị làm 5 câu cũ (Sổ lỗi sai trước, rồi câu ôn quá hạn) mới vào Toán trong ngày; làm đủ 5 câu +3 xu, mỗi ngày một lần.
+   Mỗi bài tối đa 2 câu; 3 câu Toán, 2 câu Ngữ văn (môn nào thiếu thì lấy môn kia). Hết câu cũ thì vào Toán luôn. Dòng sổ 'ml|kd|<ngày>'. */
+var KD_N = 5, KD_XU = 3;
+function kdKey() { return 'ml|kd|' + BANK.ymd(); }
+function kdOn() { return KID6 === 'thanhnghi' && mlOn6() && !(window.PORTAL && PORTAL.parent); }
+function kdDone() { return ml6Has(kdKey()); }
+function kdPick() {
+  var A = { toan: [], van: [] }, seen = {}, out = [], per = {}, add = function (sid, m) { var L = LESSON[sid.split(':')[0]]; if (!L || seen[sid] || /:c\d+$/.test(sid)) return; seen[sid] = 1; A[L.subj].push({ sid: sid, lid: L.id, m: m }); };
+  S.mistakes.slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (m) { add(m.sid, m); });
+  dueList().forEach(function (d) { add(d.sid, null); });
+  var take = function (s, n, cap) { for (var i = 0; i < A[s].length && n > 0 && out.length < KD_N; i++) { var x = A[s][i]; if (x.u || (per[x.lid] || 0) >= cap) continue; x.u = 1; per[x.lid] = (per[x.lid] || 0) + 1; out.push(x); n--; } };
+  take('toan', 3, 2); take('van', 2, 2); take('toan', KD_N, 2); take('van', KD_N, 2); take('toan', KD_N, 9); take('van', KD_N, 9);
+  return out;
+}
+function kdNeed() { return kdOn() && !kdDone() && kdPick().length >= KD_N; }
+function kdHtml(L) {
+  return '<h1>🔥 Khởi động 5 câu cũ</h1><div class="kdbox"><p>Trước khi vào Toán, em làm lại <b>5 câu</b> từng sai hoặc đến hạn ôn, chỉ khoảng 3–5 phút.</p>' +
+    '<p class="small muted">Sổ lỗi sai còn ' + S.mistakes.length + ' câu. Làm đúng câu nào, câu đó ra khỏi sổ.</p>' +
+    '<button class="btn" data-act="kdgo" data-lid="' + (L ? L.id : '') + '">▶ Bắt đầu · +' + KD_XU + ' 🪙</button></div><p style="text-align:center"><a href="#home">Về trang Hôm nay</a></p>';
+}
+function kdStart(lid) {
+  var qs = kdPick().map(function (x) { return x.m && x.sid.indexOf(':g') < 0 ? fromMistake(x.m) : makeQ(x.sid); }).filter(Boolean);
+  startSession('mistakes', qs, { subj: 'toan', kd: 1, kdLid: lid || '' });
+}
 function ml6Award(ss, c, n) {
   var M = BANK.ML, out = [], m = ss.meta, src = m.subj === 'van' ? 'van' : 'toan';
   if (ss.kind === 'test') { if (n >= 30 && c >= M.ky[0] * n / 30 - 1e-9 && ml6Add('ml|ky|' + src + '|' + m.label, M.ky[1], '📝 Bài kiểm tra ' + m.label + ' (' + c + '/' + n + ')', src)) out.push(['Bài kiểm tra ' + m.label + ' đạt lần đầu', M.ky[1]]); return out; }
   if (m.de) { if (n < 20 || c < M.de[0]) return out; var u = ml6DeUsed(src); if (u.today || u.n >= M.deWeek) { ss.deCap = 1; return out; }
     var k = 'ml|de|' + src + '|' + BANK.ymd(); if (ml6Add(k, M.de[1], '🏁 ' + m.de.title + ' (' + c + '/' + n + ')', src)) out.push([m.de.title + ' đạt ' + c + '/' + n, M.de[1]]);
     if (out.length && c >= M.de2[0] && ml6Add(k + '|p', M.de2[1], '🏁 ' + m.de.title + ' rất giỏi', src)) out.push(['Đúng từ ' + M.de2[0] + ' câu', M.de2[1]]); return out; }
+  if (m.kd) { if (n >= KD_N && ml6Add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + ')', 'toan')) out.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]); return out; }
   if (!m.lv || m.mpre || !n || c < M.pass * n - 1e-9) return out;
   var L = LESSON[m.lid], x = ml6Xu(m.lv);
   if (ml6Add(ml6Key(m.lid, m.lv), x, '🪜 ' + lname(L) + ' · ' + ML6_NAME[m.lv] + ' (' + c + '/' + n + ')', src)) {
@@ -5328,7 +5365,7 @@ function ml6Award(ss, c, n) {
   return out;
 }
 function ml6Box(ss) {
-  var R5 = window.THIDUA && THIDUA.subRule ? THIDUA.subRule(KID6) : null, RL = R5 && R5.on ? '<div class="small">🏆 ' + R5.day + '</div>' : '', X = ss.xu || [], M = BANK.ML, m = ss.meta;
+  var R5 = window.THIDUA && THIDUA.subRule ? THIDUA.subRule(KID6) : null, RL = R5 && R5.on && !ss.meta.kd ? '<div class="small">🏆 ' + R5.day + '</div>' : '', X = ss.xu || [], M = BANK.ML, m = ss.meta;
   if (X.length) return '<div class="starbox"><div class="big">🪙 +' + X.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div>' + X.map(function (e) { return '<div class="small">' + esc(e[0]) + ' <b>+' + e[1] + '</b></div>'; }).join('') + RL + '<div class="small muted">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>';
   var note = ss.kind === 'test' ? 'Bài kiểm tra 30 câu: lần đầu đúng từ ' + M.ky[0] + ' câu được +' + M.ky[1] + ' 🪙.' : m.de ? (ss.deCap ? ml6DeTxt(m.subj === 'van' ? 'van' : 'toan') + '.' : 'Cần đúng từ ' + M.de[0] + '/20 câu để nhận +' + M.de[1] + ' 🪙.') :
     m.lv ? (m.mpre ? 'Mức này em đã qua rồi. Làm lại để luyện thêm, không có xu nhé.' : 'Cần đúng từ 80% để qua mức và nhận +' + ml6Xu(m.lv) + ' 🪙. Thử lại nhé!') : 'Phần này để luyện thêm, không có xu. Xu có ở các mức của từng bài.';
@@ -5338,7 +5375,8 @@ var ACTIONS = {
   regiang: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; session = null; view = { name: 'lesson', lid: L.id, tab: L.giang ? 'giang' : 'ghinho', gfail: b.dataset.f }; render(); window.scrollTo(0, 0); },
   gate6: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; startSession('practice', buildPractice(L, 2), { lid: L.id, subj: L.subj, label: lname(L) + ' · 2 câu hỏi nhanh', gate: true }); },   /* 📖 21/12/2026 */
   mucgo: function (b) { var lv = b.dataset.l; ml6Start(b.dataset.lid || view.lid || (session && session.meta.lid), lv === 'k' ? 'k' : +lv); },   /* 🪜 21/12/2026 */
-  mucde: function (b) { ml6DeStart(b.dataset.de); },
+  mucde: function (b) { if (/^toan/.test(b.dataset.de) && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; } ml6DeStart(b.dataset.de); },
+  kdgo: function (b) { kdStart(b.dataset.lid); },
   review: function (b) { startReview(b.dataset.subj); },
   practice: function () { var L = LESSON[view.lid]; startSession('practice', buildPractice(L, 10), { lid: L.id, subj: L.subj, label: lname(L) }); },
   behome: function () { if (window.PORTAL && PORTAL.home) PORTAL.home(); else location.hash = '#home'; },   /* 17/12/2026 (mục 23): nút Trang chủ ở màn kết quả */

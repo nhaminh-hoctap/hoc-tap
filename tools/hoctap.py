@@ -347,8 +347,8 @@ def cmd_trinhduyet(a):
         for kid, app in FLOWS:
             def steps(pg, kid=kid, app=app):
                 vao_be(pg, kid)
-                pg.wait_for_selector(f'[data-app="{app}"]', timeout=10000)
-                pg.click(f'[data-app="{app}"]')
+                pg.wait_for_selector(f'[data-app="{app}"]:visible >> nth=0', timeout=10000)
+                pg.click(f'[data-app="{app}"]:visible >> nth=0')
                 pg.wait_for_selector('#pbar', timeout=15000)
             run(f'{kid}-{app}', 'ipad-ngang', steps)
             run(f'{kid}-{app}', PHONE, steps)

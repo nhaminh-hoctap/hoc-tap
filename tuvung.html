@@ -882,7 +882,7 @@ function dueCount(kd){const t=today(),fo=focOn(kd)?new Set(priN(kd)):null;return
 function newPlan(kd){
   const r=recToday(kd);let per=logOf(kd).per;
   const fc=FOCUS[kd.id],fby=fc&&focOn(kd)&&fc.perBy&&fc.perBy[today()];if(fc&&focOn(kd)&&today()>=fc.newFrom)per=fby||fc.per;   /* 🏅 tuần thi ITMC: 10 từ mới/ngày (18–19/12: 15 từ) */
-  if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT&&!fby)per=Math.min(per,2);
+  if(!r.newDone&&!(r.new&&r.new.length)&&dueCount(kd)>LOAD_LIMIT&&!fby&&!priOff(kd))per=Math.min(per,2);
   if(kd.nl&&r.busy)per=Math.min(per,5);   // 😮‍💨 Hôm nay bận: 5 từ mới
   if(r.newDone) return {done:true,words:[],count:(r.new||[]).length};
   if(r.new&&r.new.length) return {done:false,words:r.new.map(n=>kd.words[n-1])};
@@ -931,8 +931,12 @@ function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.f
 function knownW(kd){if(kd.nl){const srs=srsOf(kd);return kd.words.filter(w=>srs[w.n]&&!srs[w.n].k0)}return kd.words.slice(0,learned(kd)).concat(aheadW(kd)).filter(w=>!w.hide)}   /* 🧑 người lớn (anh chốt 14/12/2026): chỉ từ đã học thật trong app, bỏ từ biết sẵn (k0) đoán qua bài test */
 function knownN(kd){return kd.nl?knownW(kd).length:learned(kd)} /* 🧑 người lớn: số từ đã học thật (mở Luyện thêm, Luyện nghe) */
 function lrnN(kd){if(!kd.nl)return learned(kd);const srs=srsOf(kd);let c=0;for(const k in srs)if(!srs[k].k0)c++;return c} /* 🧑 người lớn: chỉ từ học thật trong app (hành trình, huy hiệu) */
+/* 📘 Anh chốt 22/12/2026: từ hôm nay Phong học từ mới theo thứ tự danh sách thường, 5 từ mỗi ngày (thôi lấy trước từ ITMC, từ SGK),
+   kể cả hôm còn nhiều từ đến hạn ôn. Từ đã học trước vẫn được tính là đã học và vẫn ôn đúng lịch (priN giữ nguyên). */
+const PRI_OFF={anhphong:'2026-12-22'};
+const priOff=kd=>!!PRI_OFF[kd.id]&&today()>=PRI_OFF[kd.id];
 function nextNew(kd,per){if(kd.nl&&NLRAW&&NLRAW.packs)return nlNextNew(kd,per);const L=learned(kd),srs=srsOf(kd),P=PRI_W[kd.id],out=[];
-  if(P&&today()<=P.until&&today()>=(P.from||''))for(const n of priN(kd)){if(out.length>=per)break;if(n>L&&!srs[n])out.push(kd.words[n-1])}
+  if(P&&!priOff(kd)&&today()<=P.until&&today()>=(P.from||''))for(const n of priN(kd)){if(out.length>=per)break;if(n>L&&!srs[n])out.push(kd.words[n-1])}
   const pr=new Set(priN(kd));
   for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if(w.hide||(pr.has(w.n)||kd.nl)&&srs[w.n])continue;if(!out.includes(w))out.push(w)}
   return out}
@@ -1420,7 +1424,10 @@ function clozeSent(w,seen,commit){const re=clozeRe(w),kd=kid();if(!re||!kd)retur
 function vdSeenAt(ws){const out=[],z=new Set();ws.forEach((w,i)=>{out[i]=new Set(z);if(w)vdShow(w).forEach(e=>e&&e.s&&z.add(e.s))});return out}
 /* 17/12/2026 anh chốt: bài Luyện thêm đúng dưới 50% không tính là đã làm (vẫn lưu lịch sử, vẫn tính vào lịch ôn). LOW_FROM: ngày bắt đầu, khớp thidua.js */
 const LOW_FROM='2026-12-17';
-const pracLow=e=>isPrac(e)&&e.total>0&&!!e.t&&ymd(new Date(e.t))>=LOW_FROM&&(+e.score||0)*2<e.total;
+/* 22/12/2026 anh chốt: bấm bừa (trung bình dưới 3 giây một câu mà đúng dưới 70%) cũng không tính; khớp thidua.js */
+const FAST_FROM='2026-12-22';
+const pracFast=e=>ymd(new Date(e.t))>=FAST_FROM&&e.done>=e.total&&(+e.dur||0)>0&&e.dur<3*e.total&&e.score<.7*e.total;
+const pracLow=e=>isPrac(e)&&e.total>0&&!!e.t&&ymd(new Date(e.t))>=LOW_FROM&&((+e.score||0)*2<e.total||pracFast(e));
 const TYPE_LABEL={ng:'📗 Ngữ pháp',nh:'👂 Nghe hiểu',ls:'🎧 Luyện nghe',mix:'🔀 Trộn',listen:'🎧 Nghe → nghĩa',wspell:'✍️ Chọn cách viết đúng',see:'👀 Đọc → nghĩa',vi2en:'🇻🇳 Nghĩa → từ',say:'🎤 Tự đọc',spell:'✍️ Nghe → viết',pic:'🖼️ Nhìn hình',cloze:'🧩 Điền vào câu'};
 // 50 câu: nếu ít từ thì lặp theo vòng, mỗi vòng xáo trộn, tránh 1 từ ra 2 lần liền nhau
 // --- Ưu tiên ngầm: từ chưa luyện lần nào và từ hay sai được chọn trước ---
@@ -1852,8 +1859,8 @@ function finishSession(){
      if(l)S.starNote=(S.starNote?S.starNote+' · ':'')+`Bài tiếp theo vẫn được sao nếu đúng từ 90% số câu 💪`}
     btns+=`<button class="btn ghost" id="rbHist">📜 Lịch sử luyện</button>`;
     /* 17/12/2026 anh chốt: hết bài báo số từ thuộc chắc thêm, tổng đã thuộc chắc, số từ còn cần ôn; bài đúng dưới 50% không tính, nhắc nhẹ; trẻ em đúng cả bài thì bắn pháo hoa */
-    {const len=S.items.length,low=today()>=LOW_FROM&&S.score*2<len,ai=kd.nl?'bạn':'con',sv=Object.values(srsOf(kd)).filter(x=>x&&!x.k0);
-     $('rMsg').innerHTML=(low?`<div class="lowmsg">Bài này ${ai} đúng chưa được một nửa nên chưa tính là đã làm. ${ai[0].toUpperCase()+ai.slice(1)} nghỉ một chút rồi làm lại thật chậm, đọc kỹ câu ví dụ nhé 💪</div>`:'')
+    {const len=S.items.length,lg0=plogOf(kd)[0],fast=!!lg0&&isPrac(lg0)&&lg0.total===len&&S.score*2>=len&&pracFast(lg0),low=fast||today()>=LOW_FROM&&S.score*2<len,ai=kd.nl?'bạn':'con',sv=Object.values(srsOf(kd)).filter(x=>x&&!x.k0);
+     $('rMsg').innerHTML=(low?`<div class="lowmsg">Bài này ${ai} ${fast?'bấm nhanh quá, sai nhiều':'đúng chưa được một nửa'} nên chưa tính là đã làm. ${ai[0].toUpperCase()+ai.slice(1)} nghỉ một chút rồi làm lại thật chậm, đọc kỹ câu ví dụ nhé 💪</div>`:'')
        +`<div class="mastline">🏆 Bài này ${ai} thuộc chắc thêm <b>${S.newMast||0}</b> từ.<br>Đã thuộc chắc <b>${sv.filter(x=>x.m).length}</b> từ · còn <b>${sv.filter(x=>!x.m).length}</b> từ cần ôn tiếp để thuộc chắc.</div>`
        +esc(S.wrong.length?'Các từ cần chú ý:':'Hoàn hảo! 🎉');
      if(!kd.nl&&len&&S.score>=len){try{confetti();setTimeout(confetti,1200)}catch(e){}}}
@@ -2281,7 +2288,7 @@ function renderHistory(){
     const wrongs=Object.entries(e.wrong||{}).sort((a,b)=>b[1]-a[1]);
     return `<div class="hrow" data-i="${i}"><div class="hh">
       <span class="when">${fmtWhen(e.t)}</span>
-      <span class="tp">${TYPE_LABEL[e.type]||e.type} · ${src} · ⏱ ${fmtDur(e.dur)}${e.done<e.total?` · <span style="color:#E5484D">dừng ở câu ${e.done}/${e.total}</span>`:''}${pracLow(e)?` · <span style="color:#E5484D">không tính (đúng dưới 50%)</span>`:''}</span>
+      <span class="tp">${TYPE_LABEL[e.type]||e.type} · ${src} · ⏱ ${fmtDur(e.dur)}${e.done<e.total?` · <span style="color:#E5484D">dừng ở câu ${e.done}/${e.total}</span>`:''}${pracLow(e)?` · <span style="color:#E5484D">không tính (${e.score*2<e.total?'đúng dưới 50%':'bấm quá nhanh'})</span>`:''}</span>
       <span class="badge" style="background:${scoreColor(p)}">${e.score}/${e.done}</span></div>
       <div class="det">${wrongs.length?`<div class="hint">Từ sai (${wrongs.length} từ):</div><div class="chips" style="justify-content:flex-start">${wrongs.map(([n,c])=>{const w=kd.words[n-1];return w?`<button class="wchip" data-m="${esc(w.main)}">🔊 ${esc(w.main)} · ${esc(w.vi)}${c>1?` ×${c}`:''}</button>`:''}).join('')}</div>
         <div class="row" style="margin-top:8px"><button class="btn orange" data-redo="${i}">🔁 Luyện lại các từ sai (50 câu)</button></div>`:'<div class="hint">Không sai câu nào 🎉</div>'}</div></div>`}).join('');
