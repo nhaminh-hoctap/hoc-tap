@@ -128,7 +128,7 @@ const BOOKS=NGHI?[
  {id:"st",ten:"Sống thông minh",tg:"Kĩ năng cho học sinh cấp hai",e:"🧭",c:"#5f3dc4",hd:"Bài",q:1},
  {id:"qt",ten:"Kể chuyện Quang Trung",tg:"Nguyễn Huy Tưởng",e:"🐘",c:"#a61e4d",soon:1},
  {id:"at",ten:"An Tư",tg:"Nguyễn Huy Tưởng",e:"👑",c:"#9c36b5",soon:1},
- {id:"gl",ten:"Gió lạnh đầu mùa",tg:"Thạch Lam",e:"🧥",c:"#495057",soon:1},
+ {id:"gl",ten:"Gió lạnh đầu mùa",tg:"Truyện ngắn Thạch Lam",e:"🧥",c:"#495057",hd:"Phần",q:1},
  {id:"dgv",ten:"Đảo giấu vàng",tg:"R. L. Stevenson (kể lại)",e:"🏴‍☠️",c:"#1864ab",soon:1},
  {id:"rbs",ten:"Robinson Crusoe",tg:"D. Defoe (kể lại)",e:"🏝️",c:"#2b8a3e",soon:1},
  {id:"tom",ten:"Những cuộc phiêu lưu của Tom Sawyer",tg:"Mark Twain (kể lại)",e:"🛶",c:"#d9480f",soon:1},
@@ -137,8 +137,8 @@ const BOOKS=NGHI?[
  {id:"ck",ten:"Truyện cổ tích Việt Nam",tg:"Dân gian Việt Nam",e:"🦊",c:"#2b8a3e",hd:"Truyện"},
  {id:"vi",ten:"Vì sao? Vì sao?",tg:"Khoa học cho bé",e:"🔎",c:"#0b7285",hd:"Bài",q:1},
  {id:"an",ten:"Em tự lo, em an toàn",tg:"Kĩ năng hằng ngày",e:"🦺",c:"#e8590c",hd:"Bài",q:1},
- {id:"tt",ten:"Truyền thuyết Việt Nam",tg:"Dân gian Việt Nam",e:"🐉",c:"#c92a2a",soon:1},
- {id:"ng",ten:"Ngụ ngôn Aesop",tg:"Aesop (kể lại)",e:"🐢",c:"#5c940d",soon:1},
+ {id:"tt",ten:"Truyền thuyết Việt Nam",tg:"Dân gian Việt Nam",e:"🐉",c:"#c92a2a",hd:"Truyện",q:1},
+ {id:"ng",ten:"Ngụ ngôn Aesop",tg:"Aesop (kể lại)",e:"🐢",c:"#5c940d",hd:"Truyện",q:1},
  {id:"ad",ten:"Truyện Andersen",tg:"H. C. Andersen (kể lại)",e:"🦢",c:"#1971c2",soon:1},
  {id:"pino",ten:"Pinocchio",tg:"C. Collodi (kể lại)",e:"🤥",c:"#e8590c",soon:1},
  {id:"nld",ten:"Nghìn lẻ một đêm",tg:"Kể lại: Aladdin, Ali Baba, Sinbad",e:"🧞",c:"#6741d9",soon:1}];
@@ -371,8 +371,8 @@ function vTest(){const q=TS.qs[TS.i],st=TS.st,b=bookOf(RD.b),TY=b.q?TYPQ:TYPN;
 function tapSai(i){const st=TS.st,g=st.segs[i];if(st.done||!g||g.f||g.x||g.sp)return;
  if(g.err){g.f=1;st.found++;TS.ok++}else{g.x=1;st.miss++}
  const ne=TS.qs[TS.i].k;if(st.found>=ne||st.miss>=2){st.done=true;st.segs.forEach(s=>{if(s.err&&!s.f)s.m=1})}render()}
-/* gỡ 1 câu (anh chốt 22/12): bài chỉ có 2–3 câu, lỡ sai 1 câu thì xem giải thích rồi trả lời một câu khác thay vào, mỗi lượt một lần */
-function goCau(){const q=TS.qs[TS.i];if(TS.go||TS.tot>3||q.go||q.k-(TS.ok-TS.ok0)!==1)return null;
+/* gỡ 1 câu (anh chốt 22/12): bài chỉ có 2–4 câu, lỡ sai 1 câu thì xem giải thích rồi trả lời một câu khác thay vào, mỗi lượt một lần */
+function goCau(){const q=TS.qs[TS.i];if(TS.go||TS.tot>4||q.go||q.k-(TS.ok-TS.ok0)!==1)return null;
  const L=pool(RD.u).filter(x=>x.k===1&&!TS.qs.some(z=>z.id===x.id));if(!L.length)return null;
  const U=new Set(ust(RD.b,RD.u.id).used||[]),R=x=>(U.has(x.id)?2:0)+(x.t==="xep"?1:0);return shuffle(L).sort((a,b)=>R(a)-R(b))[0]}
 const nxBtn=()=>goCau()?`<button class="big" data-act="nextq">🔁 Gỡ lại 1 câu ▶</button>`:`<button class="big g" data-act="nextq">Câu tiếp ▶</button>`;
