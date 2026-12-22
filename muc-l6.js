@@ -31,7 +31,7 @@
   function t20_rectP() { var w = ri(4, 15), d = ri(2, 10), l = w + d, p = 2 * (l + w);
     return num('Một hình chữ nhật có chu vi ' + p + ' cm, chiều dài hơn chiều rộng ' + d + ' cm. Tính diện tích hình chữ nhật (cm²).', l * w, 'Nửa chu vi: ' + (p / 2) + ' cm. Chiều rộng: (' + (p / 2) + ' − ' + d + ') : 2 = ' + w + ' cm; chiều dài: ' + l + ' cm. Diện tích: ' + l + ' × ' + w + ' = ' + (l * w) + ' cm².'); }
   function t20_frame() { var a = ri(30, 60), x = ri(15, a - 10), y = ri(10, a - 10);
-    return num('Một khung tranh hình vuông cạnh ' + a + ' cm, ở giữa dán một bức ảnh hình chữ nhật ' + x + ' cm × ' + y + ' cm. Phần khung còn trống có diện tích bao nhiêu cm²?', a * a - x * y, 'Khung: ' + a + ' × ' + a + ' = ' + (a * a) + ' cm². Ảnh: ' + x + ' × ' + y + ' = ' + (x * y) + ' cm². Còn lại: ' + (a * a - x * y) + ' cm².'); }
+    return num('Một khung tranh hình vuông cạnh ' + a + ' cm, ở giữa dán một bức ảnh hình chữ nhật ' + x + ' cm × ' + y + ' cm. Phần khung còn trống có diện tích bao nhiêu cm²?', a * a - x * y, 'Khung: ' + a + ' × ' + a + ' = ' + fmt(a * a) + ' cm². Ảnh: ' + x + ' × ' + y + ' = ' + fmt(x * y) + ' cm². Còn lại: ' + fmt(a * a - x * y) + ' cm².'); }
   function t20_grow() { var w = ri(4, 12), d = ri(2, 6);
     return num('Nếu tăng chiều dài một hình chữ nhật thêm ' + d + ' m (giữ nguyên chiều rộng) thì diện tích tăng thêm ' + (w * d) + ' m². Chiều rộng hình chữ nhật là bao nhiêu mét?', w, 'Phần tăng thêm là hình chữ nhật ' + d + ' m × chiều rộng. Chiều rộng = ' + (w * d) + ' : ' + d + ' = ' + w + ' m.'); }
   function t20_cmp() { var a = ri(5, 12), h = ri(3, a - 1), side = ri(h + 1, 14), sP = a * h, sW = 2 * (a + side);
