@@ -515,6 +515,7 @@ svg text{fill:currentColor;font-family:var(--body)}
 .lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .lvl-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border:3px solid #C9CDE3;border-radius:20px;background:#fff;cursor:pointer;color:var(--ink);min-height:120px;border-left:10px solid var(--c)}
 .lvl-card[aria-pressed="true"]{border-color:var(--ink);border-left-color:var(--c);background:var(--cs);box-shadow:0 5px 0 var(--ink)}
+.lv-nhom{grid-column:1/-1;font-family:var(--display);font-size:22px;font-weight:800;margin:6px 0 0}
 .lv-n{font-family:var(--display);font-size:21px;font-weight:800;line-height:1.15}
 .lv-ex{font-family:var(--display);font-size:26px;font-weight:800;color:var(--c);filter:brightness(.8)}
 .lv-note{font-size:14px;color:var(--ink2)}
@@ -580,6 +581,9 @@ svg text{fill:currentColor;font-family:var(--body)}
 .dbox{display:inline-block;min-width:1.6em;padding:0 .2em;border:4px solid var(--ink);border-radius:20px;background:var(--yellow-s);text-align:center;vertical-align:middle;line-height:1.2}
 .dbox.ok{background:var(--ok-s);border-color:var(--ok);color:var(--ok)}
 .dbox.no{background:var(--oops-s);border-color:var(--oops);text-decoration:line-through}
+.dexpr.dx1{font-size:62px}.dexpr.dx2{font-size:58px}.nmu .dbox{font-size:.62em;border-width:3px;border-radius:12px;min-width:1.4em}
+.nps{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.12;text-align:center}.nps i{font-style:normal;padding:2px 8px}.nps i+i{border-top:4px solid var(--ink)}
+.dkeys .key.kneg{grid-column:1/-1;height:64px;font-size:34px}.kneg small{font-size:18px}
 .dfb{font-size:20px;text-align:center;border-radius:18px;padding:10px 14px}
 .dfb.idle{color:var(--ink2);font-size:17px}
 .dfb.ok{background:var(--ok-s);color:var(--ok);font-family:var(--hand);font-size:34px}
@@ -599,8 +603,8 @@ svg text{fill:currentColor;font-family:var(--body)}
 .rv-h{font-size:26px;font-weight:800}
 .sub-h{font-size:19px;font-weight:800;margin:14px 0 6px}
 @media (max-width:980px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.mt-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.dwrap{grid-template-columns:1fr}.dcard{min-height:0}.mt-wrap{grid-template-columns:1fr}.mt-vis{position:static}}
-@media (orientation:portrait) and (min-width:700px){.dexpr{font-size:88px}.keypad.dkeys{grid-template-columns:repeat(3,110px)}.dkeys .key{height:92px}}
-@media (max-width:720px){.tools{grid-template-columns:1fr}.mt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dsum{grid-template-columns:repeat(2,1fr)}.dexpr{font-size:54px}.keypad.dkeys{grid-template-columns:repeat(3,84px)}.dkeys .key{height:76px}}
+@media (orientation:portrait) and (min-width:700px){.dexpr{font-size:88px}.dexpr.dx1{font-size:74px}.dexpr.dx2{font-size:70px}.keypad.dkeys{grid-template-columns:repeat(3,110px)}.dkeys .key{height:92px}}
+@media (max-width:720px){.tools{grid-template-columns:1fr}.mt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dsum{grid-template-columns:repeat(2,1fr)}.dexpr{font-size:54px}.dexpr.dx1{font-size:36px;padding:10px 0}.dexpr.dx2{font-size:38px;padding:8px 0}.keypad.dkeys{grid-template-columns:repeat(3,84px)}.keypad.dkeys{gap:10px}.dkeys .key{height:64px}.dkeys .key.kneg{height:48px;font-size:28px}.drill-app .qtopic{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}.drill-app .dcard{padding:12px 14px;gap:8px}.dfb.idle{padding:4px 6px}}
 .mt-vis .btn svg{width:26px;height:26px;flex:none}
 .mt-vis .btn{align-self:flex-start}
 .mt-card{min-width:0}
@@ -659,7 +663,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=314"></script>
+<script src="lop-chung.js?v=315"></script>
 <script>
 /* Toán lớp 7 – tóm tắt kiến thức từng bài */
 window.LOP3_GIANG = {};
@@ -1438,7 +1442,7 @@ function renderHome(){
   if(TNM){$app.className='app';const inBar=!!document.getElementById('pbar');
   $app.innerHTML=(inBar?`<header class="top top-lite"><div class="brand"><div style="width:72px;height:72px;flex:none">${mascot('happy')}</div><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div><button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></header>`:`<header class="top"><div class="brand">${window.PORTAL&&PORTAL.homeBtnHtml?PORTAL.homeBtnHtml('width:58px;height:58px;font-size:26px;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)'):''}<div style="width:96px;height:96px">${mascot('happy')}</div><div><h1>Vở ôn luyện Lớp 7</h1><div class="bubble">Chào ${P.name?esc(P.name):KIDNAME}! Hôm nay mình học gì nào?</div></div></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span data-sync-chip>${syncChipHTML()}</span>${window.BANK?`<div class="pill" aria-label="Sao thưởng: ${BANK.total(KID2)}" title="Sao thưởng (chung mọi môn)">${starSVG(true)}<span>${BANK.total(KID2)}</span><small style="font-size:14px;font-weight:700;margin-left:2px">sao thưởng</small></div>`:`<div class="pill" aria-label="Tổng số sao: ${P.totalStars}">${starSVG(true)}<span>${P.totalStars}</span></div>`}<button class="icon-btn" data-act="parent" aria-label="Góc phụ huynh">${icon('gear')}</button></div></header>`)+`
-  <section class="t-intro" style="margin-bottom:18px"><div class="mini-mascot">${mascot('happy')}</div><p><b>Tính nhanh</b>: luyện cộng, trừ, nhân, chia nền tảng mỗi ngày một chút, em sẽ tính nhẩm nhanh và chắc hơn. Mỗi lượt làm tốt đều được xu nuôi thú!</p></section>
+  <section class="t-intro" style="margin-bottom:18px"><div class="mini-mascot">${mascot('happy')}</div><p><b>Tính nhanh</b>: luyện phép tính nền tảng và phép tính Toán 6 mỗi ngày một chút, em sẽ tính nhẩm nhanh và chắc hơn. Mỗi lượt làm tốt đều được xu nuôi thú!</p></section>
   ${toolCards()}
   <footer class="foot"><button class="btn" data-act="parent">Góc phụ huynh</button></footer>`;return;}
   const ls=allToanLessons(),ws=allWeeks();const ts=ls.reduce((a,l)=>a+stat(l.id).best,0),vs=ws.reduce((a,w)=>a+stat(w.id).best,0);
@@ -1618,7 +1622,7 @@ const spCfg={level:'L2',ops:'as',mode:'c60'};
 const mtCfg={tables:[2,3,4,5,6,7,8,9],ops:'m',mode:'free'};
 let drill=null,dTimer=0,dNext=0;
 const opSym=o=>o==='+'?'+':o==='-'?MINUS:o==='x'?TIMES:':';
-function present(f,D){const full=`${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}`;
+function present(f,D){if(f.pre)return {...f,f};const full=`${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}`;
   if(f.fm==='sq')return {...f,f,full:`${f.a}² = ${f.ans}`,html:`${f.a}² = ▢`,ans:f.ans,miss:false};
   if(f.fm==='gap')return {...f,f,full:`Gấp ${f.a} lên ${f.b} lần được ${f.ans}`,html:`Gấp ${f.a} lên ${f.b} lần: ▢`,ans:f.ans,miss:false};
   if(f.fm==='giam')return {...f,f,full:`Giảm ${f.a} đi ${f.b} lần được ${f.ans}`,html:`Giảm ${f.a} đi ${f.b} lần: ▢`,ans:f.ans,miss:false};
@@ -1629,6 +1633,7 @@ function present(f,D){const full=`${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}`;
   if(D.mode==='free'&&f.op==='+'&&D.kind==='as'&&f.ans<=20&&Math.random()<0.12)return {...f,f,full,html:`${f.a} + ▢ = ${f.ans}`,ans:f.b,miss:true};
   return {...f,f,full,html:`${f.a} ${opSym(f.op)} ${f.b} = ▢`,ans:f.ans,miss:false};}
 function hintFor(q){
+  if(q.pre)return q.hint;
   if(q.find==='xa'||q.find==='xb')return `Muốn tìm thừa số chưa biết, lấy tích chia cho thừa số đã biết: ${q.f.ans} : ${q.find==='xa'?q.f.b:q.f.a} = ${q.ans}.`;
   if(q.find==='da')return `Muốn tìm số bị chia, lấy thương nhân với số chia: ${q.f.ans} ${TIMES} ${q.f.b} = ${q.ans}.`;
   if(q.find==='db')return `Muốn tìm số chia, lấy số bị chia chia cho thương: ${q.f.a} : ${q.f.ans} = ${q.ans}.`;
@@ -1661,7 +1666,7 @@ function nextFact(D){
   let r=Math.random()*tot;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return D.facts[i];}return D.facts[D.facts.length-1];}
 const lvCls=k=>{const v=P.facts[k];return v===undefined?'l-new':v>=3?'l-ok':'l-mid';};
 const isTableFact=f=>f.op==='x'?f.a>=2&&f.a<=9&&f.b<=10:f.op===':'&&f.b>=2&&f.b<=9&&f.ans<=10;
-function weakFacts(kind){return Object.entries(P.facts).filter(([k,v])=>v<=2&&(P.fmiss[k]||0)>0&&(kind==='as'?/[+\-]/.test(k):/[x:]/.test(k))).sort((a,b)=>a[1]-b[1]).map(([k])=>parseKey(k)).filter(f=>f&&(kind!=='mt'||isTableFact(f)));}
+function weakFacts(kind){return Object.entries(P.facts).filter(([k,v])=>v<=2&&(P.fmiss[k]||0)>0&&(kind==='as'?/^\d+[+\-]/.test(k):/[x:^\/]|^s/.test(k))).sort((a,b)=>a[1]-b[1]).map(([k])=>parseKey(k)).filter(f=>f&&(kind!=='mt'||isTableFact(f)));}
 const bestKey=(kind,cfg,mode)=>`${kind}|${cfg}|${mode}`;
 const bestFor=(kind,cfg,mode)=>P.dbest[bestKey(kind,cfg,mode)];
 /* --- Tính nhanh lớp 5, 6, 7 (bố mẹ yêu cầu 06/12/2026): luyện NỀN TẢNG cộng, trừ, nhân, chia trong 2–3 chữ số, nhân trong 2 chữ số,
@@ -1678,22 +1683,57 @@ const NC_LV=[
  {id:'T7',name:'Chia cho số có một chữ số',ex:'84 : 4 · 252 : 6',note:'Chia hết, thương có hai chữ số',target:8,col:'red',gen:()=>{for(let g=0;g<60;g++){const b=rnd(2,9),q=rnd(11,99);if(q%10===0||q*b>500)continue;return mkFact(q*b,b,':');}return mkFact(84,4,':');}},
  {id:'T8',name:'Nhân nhẩm với 5, 25, 11',ex:`48 ${TIMES} 5 · 16 ${TIMES} 25 · 23 ${TIMES} 11`,note:'Mẹo tính nhanh',target:10,col:'yellow',gen:()=>{const k=rndPick([5,25,11]);const a=k===5?rnd(6,49)*2:k===25?rnd(2,24)*4:rnd(11,45);if(k===11&&(a%10)+Math.floor(a/10)>9)return {...mkFact(rnd(1,4)*10+rnd(1,5),11,'x'),fm:'m11'};return {...mkFact(a,k,'x'),fm:'m'+k};}},
  {id:'T9',name:'Nhân hai số có hai chữ số',ex:`13 ${TIMES} 14 · 15² = 225`,note:'Từ 11 đến 25, bình phương 11–20',target:6,col:'blue',gen:()=>{if(Math.random()<0.35){const a=rnd(11,20);return {...mkFact(a,a,'x'),fm:'sq'};}const a=rnd(11,25),b=rnd(11,19);return {...mkFact(a,b,'x'),fm:'x2'};}}];
+/* 🧮 22/12/2026 (anh duyệt, đánh giá chương trình việc 19): 5 chặng theo Toán 6 Kết nối tri thức, nối sau 9 chặng nền tảng.
+   Mỗi phép là một "thẻ" có sẵn câu hỏi (html), câu đủ (full), gợi ý (hint); key lưu để ôn phép hay sai: 2^5 · l2^3x4 · s-7+12 · e3/4x3 · o3/4x20…
+   tu = tuần học trên lớp 6 bắt đầu đưa vào "Bài luyện hôm nay". */
+const MU='⁰¹²³⁴⁵⁶⁷⁸⁹',muT=n=>String(n).split('').map(c=>MU[c]).join(''),psH=(a,b)=>`<span class="nps"><i>${a}</i><i>${b}</i></span>`,soN=n=>n<0?`(${MINUS}${-n})`:String(n),soK=n=>n<0?MINUS+(-n):String(n);
+const T6=(key,html,full,ans,hint,o)=>({key,html,full,ans,hint,pre:1,miss:false,...o});
+const uc=(a,b)=>b?uc(b,a%b):a,uoc=n=>[2,3,4,5,6,7,8,9].filter(k=>n%k===0);
+const nc6={
+ mu:(a,n)=>{const v=a**n;return T6(`${a}^${n}`,`${a}${muT(n)} = ▢`,`${a}${muT(n)} = ${v}`,v,n===0?`Quy ước: số khác 0 có số mũ 0 thì bằng 1.`:a===1?`1 nhân với 1 bao nhiêu lần cũng bằng 1.`:a===10?`Số mũ là ${n} thì viết 1 rồi thêm ${n} chữ số 0.`:`${a}${muT(n)} = ${Array(n).fill(a).join(' · ')} = ${v}.`)},
+ lu:(a,m,n,c)=>{const k=c?m-n:m+n;return T6(`l${a}^${m}${c?':':'x'}${n}`,`${a}${muT(m)} ${c?':':'·'} ${a}${muT(n)} = ${a}<sup class="nmu">▢</sup>`,`${a}${muT(m)} ${c?':':'·'} ${a}${muT(n)} = ${a}${muT(k)}`,k,`${c?'Chia':'Nhân'} hai luỹ thừa cùng cơ số: giữ cơ số ${a}, ${c?'trừ':'cộng'} số mũ: ${m} ${c?MINUS:'+'} ${n} = ${k}.`,{to:1})},
+ cong:(a,b)=>{const v=a+b,x=Math.abs(a),y=Math.abs(b);return T6(`s${a}+${b}`,`${soN(a)} + ${soN(b)} = ▢`,`${soN(a)} + ${soN(b)} = ${soK(v)}`,v,a<0&&b<0?`Hai số cùng âm: ${x} + ${y} = ${x+y}, rồi đặt dấu ${MINUS} đằng trước.`:v===0?`Hai số đối nhau cộng lại bằng 0.`:`Khác dấu thì lấy số lớn trừ số bé: ${Math.max(x,y)} ${MINUS} ${Math.min(x,y)} = ${Math.abs(v)}. Dấu theo số ${soK(x>y?a:b)}.`,{neg:1,to:1})},
+ tru:(a,b)=>{const v=a-b;return T6(`s${a}-${b}`,`${soN(a)} ${MINUS} ${soN(b)} = ▢`,`${soN(a)} ${MINUS} ${soN(b)} = ${soK(v)}`,v,`Trừ một số là cộng với số đối: ${soN(a)} + ${soN(-b)} = ${soK(v)}.`,{neg:1,to:1})},
+ nhan:(a,b)=>{const v=a*b;return T6(`s${a}x${b}`,`${soN(a)} · ${soN(b)} = ▢`,`${soN(a)} · ${soN(b)} = ${soK(v)}`,v,`${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(v)}. Hai số ${v>0?'cùng dấu nên kết quả dương':'khác dấu nên kết quả âm'}.`,{neg:1,to:1})},
+ chia:(a,b)=>{const v=a/b;return T6(`s${a}:${b}`,`${soN(a)} : ${soN(b)} = ▢`,`${soN(a)} : ${soN(b)} = ${soK(v)}`,v,`${Math.abs(a)} : ${Math.abs(b)} = ${Math.abs(v)}. Hai số ${v>0?'cùng dấu nên kết quả dương':'khác dấu nên kết quả âm'}.`,{neg:1,to:1})},
+ bang:(a,b,k,t)=>T6(`e${a}/${b}${t?'t':'m'}${k}`,`${psH(a,b)} = ${t?psH('▢',b*k):psH(a*k,'▢')}`,`${a}/${b} = ${a*k}/${b*k}`,t?a*k:b*k,`${t?`Mẫu ${b} nhân ${k} thành ${b*k}`:`Tử ${a} nhân ${k} thành ${a*k}`}, nên ${t?`tử cũng nhân ${k}: ${a} · ${k} = ${a*k}`:`mẫu cũng nhân ${k}: ${b} · ${k} = ${b*k}`}.`,{ps:1}),
+ rut:(a,b,k,t)=>T6(`r${a}/${b}${t?'t':'m'}${k}`,`${psH(a*k,b*k)} = ${t?psH('▢',b):psH(a,'▢')}`,`${a*k}/${b*k} = ${a}/${b}`,t?a:b,`Chia cả tử và mẫu cho ${k}: ${a*k} : ${k} = ${a}, ${b*k} : ${k} = ${b}.`,{ps:1}),
+ cua:(a,b,N)=>T6(`o${a}/${b}x${N}`,`${psH(a,b)} của ${N} = ▢`,`${a}/${b} của ${N} = ${N/b*a}`,N/b*a,`Chia ${N} thành ${b} phần: ${N} : ${b} = ${N/b}.${a>1?` Lấy ${a} phần: ${N/b} · ${a} = ${N/b*a}.`:''}`,{ps:1}),
+ tim:(a,b,N)=>T6(`t${a}/${b}x${N}`,`${psH(a,b)} của ▢ là ${N/b*a}`,`${a}/${b} của ${N} là ${N/b*a}`,N,`${a} phần là ${N/b*a}${a>1?`, một phần là ${N/b*a} : ${a} = ${N/b}`:''}. Cả ${b} phần là ${N/b} · ${b} = ${N}.`,{ps:1}),
+ mau:(a,b,c,d,tr)=>{const M=b*d/uc(b,d),x=a*M/b,y=c*M/d,v=tr?x-y:x+y,dau=tr?MINUS:'+';return T6(`p${a}/${b}${tr?'-':'+'}${c}/${d}`,`${psH(a,b)} ${dau} ${psH(c,d)} = ${psH('▢',M)}`,`${a}/${b} ${dau} ${c}/${d} = ${v}/${M}`,v,b===d?`Cùng mẫu thì ${tr?'trừ':'cộng'} hai tử: ${a} ${dau} ${c} = ${v}.`:`Quy đồng mẫu ${M}: ${x}/${M} ${dau} ${y}/${M}. ${tr?'Trừ':'Cộng'} hai tử: ${x} ${dau} ${y} = ${v}.`,{ps:1})}};
+function nc6Parse(k){let m;if(m=/^(\d+)\^(\d+)$/.exec(k))return nc6.mu(+m[1],+m[2]);if(m=/^l(\d+)\^(\d+)([x:])(\d+)$/.exec(k))return nc6.lu(+m[1],+m[2],+m[4],m[3]===':');
+ if(m=/^s(-?\d+)([+\-x:])(-?\d+)$/.exec(k))return nc6[{'+':'cong','-':'tru',x:'nhan',':':'chia'}[m[2]]](+m[1],+m[3]);
+ if(m=/^([er])(\d+)\/(\d+)([tm])(\d+)$/.exec(k))return nc6[m[1]==='e'?'bang':'rut'](+m[2],+m[3],+m[5],m[4]==='t');
+ if(m=/^([ot])(\d+)\/(\d+)x(\d+)$/.exec(k))return nc6[m[1]==='o'?'cua':'tim'](+m[2],+m[3],+m[4]);
+ if(m=/^p(\d+)\/(\d+)([+\-])(\d+)\/(\d+)$/.exec(k))return nc6.mau(+m[1],+m[2],+m[4],+m[5],m[3]==='-');return null}
+const psTG=()=>{for(;;){const b=rnd(2,9),a=rnd(1,b-1);if(uc(a,b)===1)return [a,b]}};   /* phân số tối giản bé hơn 1 */
+const amK=(a,b)=>Math.random()<.5?[-a,b]:Math.random()<.5?[a,-b]:[-a,-b];
+NC_LV.push(
+ {id:'S1',l6:1,tu:5,name:'Luỹ thừa',ex:'2⁵; 3⁴; 10³',note:'Toán 6, Bài 6',target:12,col:'purple',set:()=>[[2,2,10],[3,2,5],[4,2,3],[5,2,3],[6,2,3],[7,2,2],[8,2,2],[9,2,2],[10,2,3],[11,2,2],[12,2,2],[13,2,2],[15,2,2],[20,2,2]].flatMap(([a,x,y])=>Array.from({length:y-x+1},(_,i)=>nc6.mu(a,x+i))).concat([nc6.mu(1,8),nc6.mu(7,0),nc6.mu(25,0)],[[2,3,4],[3,2,5],[5,4,3],[7,6,2],[10,3,5]].map(x=>nc6.lu(...x,false)),[[2,9,4],[3,7,5],[5,8,2],[7,6,1],[10,9,6]].map(x=>nc6.lu(...x,true)))},
+ {id:'S2',l6:1,tu:12,name:'Cộng, trừ số nguyên',ex:`(${MINUS}7) + 12; 5 ${MINUS} 14`,note:'Toán 6, Bài 14. Số âm thì bấm dấu − trước',target:12,col:'blue',gen:()=>{const a=rnd(2,20),b=rnd(2,20);if(Math.random()<.5)return nc6.cong(...amK(a,b));const t=rnd(0,3);return t===0?nc6.tru(Math.min(a,b),Math.max(a,b)+1):t===1?nc6.tru(-a,b):t===2?nc6.tru(a,-b):nc6.tru(-a,-b)}},
+ {id:'S3',l6:1,tu:14,name:'Nhân, chia số nguyên',ex:`(${MINUS}6) · 8; (${MINUS}54) : 9`,note:'Toán 6, Bài 16, 17. Cùng dấu ra dương, khác dấu ra âm',target:14,col:'teal',gen:()=>{const a=rnd(2,9),b=rnd(2,9);if(Math.random()<.55)return nc6.nhan(...amK(a,b));return nc6.chia(...amK(a*b,b))}},
+ {id:'S4',l6:1,tu:19,name:'Phân số bằng nhau, rút gọn',ex:'3/4 = 9/12',note:'Toán 6, Bài 23',target:12,col:'orange',gen:()=>{const [a,b]=psTG(),k=rnd(2,b>6?6:9),t=Math.random()<.5;return Math.random()<.5?nc6.bang(a,b,k,t):nc6.rut(a,b,k,t)}},
+ {id:'S5',l6:1,tu:21,name:'Tính với phân số',ex:'3/4 của 20; 1/2 + 1/3',note:'Toán 6, Bài 25 đến 27',target:8,col:'red',gen:()=>{const z=Math.random();
+   if(z<.35){const [a,b]=psTG();return nc6.cua(a,b,b*rnd(2,b>5?8:12))}if(z<.5){const [a,b]=psTG();return nc6.tim(a,b,b*rnd(2,9))}
+   if(z<.7){const b=rnd(5,12),a=rnd(2,b-2);return Math.random()<.5?nc6.mau(a,b,rnd(1,b-a),b,false):nc6.mau(a,b,rnd(1,a-1),b,true)}
+   for(;;){const [a,b]=psTG(),[c,d]=psTG();if(b===d)continue;const M=b*d/uc(b,d);if(M>24)continue;if(Math.random()<.5&&a/b+c/d<=1.5)return nc6.mau(a,b,c,d,false);if(a/b>c/d)return nc6.mau(a,b,c,d,true)}}});
+const ncNen=()=>NC_LV.filter(L=>!L.l6),nc6Mo=()=>{const w=!TNM?99:window.BANK&&BANK.tuan?BANK.tuan():35;return NC_LV.filter(L=>L.l6&&L.tu<=w)};
+const nc6Cur=()=>{const A=nc6Mo();return A.find(L=>!ncPassed(L))||A[A.length-1]||null};   /* chặng Toán 6 đang luyện (đã học tới trên lớp) */
 const ncCfg={level:null,mode:'c60'};
 const ncLv=id=>NC_LV.find(L=>L.id===id);
 const ncPassed=L=>(bestFor('nc',L.id,'c60')||0)>=L.target;
-function ncCurrent(){return NC_LV.find(L=>!ncPassed(L))||NC_LV[NC_LV.length-1];}
+function ncCurrent(){return ncNen().find(L=>!ncPassed(L))||nc6Cur()||NC_LV[8];}
 function ncSpeed(cfg){/* tốc độ (giây mỗi câu) các buổi làm từ 10 câu, đúng từ 80% */
   const ok=P.drills.filter(d=>d.kind==='nc'&&d.cfg===cfg&&d.n>=10&&d.c>=d.n*0.8&&d.ms>0);
   if(!ok.length)return null;const sp=ok.map(d=>d.ms/1000/d.n);return {last:sp[0],best:Math.min(...sp)};}
 const secTxt=s=>s.toFixed(1).replace('.',',');
 function ncDoneToday(){const d=new Date();return P.drills.some(x=>x.kind==='nc'&&x.n>=10&&new Date(x.t).toDateString()===d.toDateString());}
-function ncTodayGen(){const cur=ncCurrent(),ci=NC_LV.indexOf(cur),weak=weakFacts('nc'),prev=NC_LV.slice(0,ci);
-  let pool=null;if(cur.set){const F=cur.set();pool=F.filter(f=>(P.facts[f.key]??-1)<3);if(pool.length<6)pool=F;}
-  const fromLv=L=>L.set?pick(L.set()):L.gen();
-  return D=>{for(let g=0;g<6;g++){const r=Math.random();let f;
-    if(weak.length&&r<0.3)f=pick(weak);else if(prev.length&&r<0.45)f=fromLv(pick(prev));else f=pool?pick(pool):cur.gen();
+function ncTodayGen(){const cur=ncCurrent(),l6=nc6Cur(),weak=weakFacts('nc'),prev=NC_LV.filter(L=>L!==cur&&L!==l6&&ncPassed(L));
+  const kho=L=>{if(!L.set)return null;const F=L.set(),x=F.filter(f=>(P.facts[f.key]??-1)<3);return x.length<6?F:x;},pool=new Map([cur,l6].filter(Boolean).map(L=>[L,kho(L)]));
+  const fromLv=L=>{const p=pool.get(L)||(L.set?L.set():null);return p?pick(p):L.gen();},chinh=()=>fromLv(l6&&Math.random()<0.5?l6:cur);
+  return D=>{for(let g=0;g<6;g++){const r=Math.random(),f=weak.length&&r<0.3?pick(weak):prev.length&&r<0.45?fromLv(pick(prev)):chinh();
     if(!D||!D.recent.includes(f.key))return f;}
-    return pool?pick(pool):cur.gen();};}
+    return chinh();};}
 const kindName=k=>k==='as'?'Cộng trừ nhanh':k==='nc'?'Tính nhanh':'Bảng cửu chương',kindPage=k=>k==='as'?'speed':k==='nc'?'fast':'mul';
 function startDrill(kind,mode,cfg){clearInterval(dTimer);clearTimeout(dNext);
   let facts=null,gen=null,label,cfgKey;
@@ -1721,7 +1761,7 @@ function answerDrill(){const D=drill,q=D.q,ok=parseInt(D.input,10)===q.ans;
   const end=D.mode==='q20'&&D.count>=D.total;
   if(ok||D.mode==='c60'||D.mode==='q20'){clearTimeout(dNext);dNext=setTimeout(()=>{if(drill!==D||D.done)return;if(end)finishDrill();else nextDrillQ();},ok?320:(D.mode==='c60'?900:1600));}
   else D.waitTap=true;}
-function factsStr(f){let e=Object.entries(f).filter(([k])=>/^\d+[+\-x:]\d+$/.test(k));if(e.length>60)e=e.sort((a,b)=>b[1][1]-a[1][1]).slice(0,60);return e.map(([k,[r,w,l]])=>`${k}=${r}.${w}${l}`).join(';');}
+function factsStr(f){let e=Object.entries(f).filter(([k])=>/^[a-z]?-?\d+[+\-x:^\/][\d+\-x:\/tm]*\d$/.test(k));if(e.length>60)e=e.sort((a,b)=>b[1][1]-a[1][1]).slice(0,60);return e.map(([k,[r,w,l]])=>`${k}=${r}.${w}${l}`).join(';');}
 function saveDrillSeg(D,mode,stars,ms){if(!D.seg.n)return;addDrill([D.kind,D.cfgKey,mode,D.seg.c,D.seg.n,ms,D.seg.sm,D.facts||D.kind==='nc'?factsStr(D.seg.f):'',stars]);D.seg={c:0,n:0,sm:0,f:{},t0:Date.now()};}
 function finishDrill(){const D=drill;if(!D||D.done)return;D.done=true;clearInterval(dTimer);clearTimeout(dNext);
   const ms=Date.now()-D.t0,full=D.mode==='c60'||(D.mode==='q20'&&D.count>=D.total);
@@ -1754,7 +1794,7 @@ function tnMiles(){if(!window.BANK||!BANK.tnAdd||!BANK.TN)return [];const T=BANK
 if(window.BANK&&BANK.ready&&BANK.tnAdd)BANK.ready.then(()=>setTimeout(()=>{try{tnMiles();}catch(e){}},4000));   // mốc đạt từ trước: trả một lần
 /* --- màn luyện --- */
 function renderDrill(){const D=drill,q=D.q;$app.className='app s-toan drill-app';
-  const box=`<span class="dbox ${D.flash||''}">${D.input?esc(D.input):'&nbsp;'}</span>`;
+  const box=`<span class="dbox ${D.flash||''}">${D.input?esc(D.input.replace('-',MINUS)):'&nbsp;'}</span>`;
   const expr=q.html.replace('▢',box);
   let top;
   if(D.mode==='c60'){const left=Math.max(0,D.deadline-Date.now());top=`<div class="dtime"><div class="dbar"><i id="dbar" style="width:${left/600}%"></i></div><b id="dsec">${Math.ceil(left/1000)} giây</b></div>`;}
@@ -1762,12 +1802,12 @@ function renderDrill(){const D=drill,q=D.q;$app.className='app s-toan drill-app'
   else top=`<div class="dtime"><b>${DMODES[D.mode].name} · đã làm ${D.count} câu</b></div>`;
   const fb=D.flash==='ok'?`<div class="dfb ok">${esc(D.msg)}</div>`
     :D.flash==='no'?`<div class="dfb no"><div>Chưa đúng. Đáp án: <b>${esc(q.full)}</b></div>${D.hint?`<div class="dhint">${esc(D.hint)}</div>`:''}${D.waitTap?`<button class="btn primary" data-act="dnext">Làm tiếp →</button>`:''}</div>`
-    :`<div class="dfb idle">Gõ kết quả bằng bàn phím số. Gõ đủ chữ số là máy tự chấm.</div>`;
-  const keys=[1,2,3,4,5,6,7,8,9].map(k=>`<button class="btn key" data-act="dkey" data-k="${k}">${k}</button>`).join('')+`<button class="btn key" data-act="dkey" data-k="del" aria-label="Xóa">⌫</button><button class="btn key" data-act="dkey" data-k="0">0</button><button class="btn key okkey" data-act="dkey" data-k="ok" aria-label="Chấm">✓</button>`;
+    :`<div class="dfb idle">${q.neg?`Số âm: bấm ${MINUS} trước rồi gõ số.`:'Gõ đủ chữ số là máy tự chấm.'}</div>`;
+  const keys=[1,2,3,4,5,6,7,8,9].map(k=>`<button class="btn key" data-act="dkey" data-k="${k}">${k}</button>`).join('')+`<button class="btn key" data-act="dkey" data-k="del" aria-label="Xóa">⌫</button><button class="btn key" data-act="dkey" data-k="0">0</button><button class="btn key okkey" data-act="dkey" data-k="ok" aria-label="Chấm">✓</button>${q.neg?`<button class="btn key kneg" data-act="dkey" data-k="neg" aria-label="Dấu âm">${MINUS} <small>số âm</small></button>`:''}`;
   $app.innerHTML=`<div class="quizbar"><button class="icon-btn" data-act="dexit" aria-label="Dừng">${UI.close}</button>${top}</div>
   <p class="qtopic">${kindName(D.kind)} · ${esc(D.label)} · ${DMODES[D.mode].name}</p>
   <div class="dwrap"><section class="dcard ${D.flash||''}"><div class="dstats"><span class="pill-s">Đúng <b>${D.correct}</b>/${D.count}</span><span class="pill-s dstreak${D.streak>=3?' hot':''}">Chuỗi đúng <b>${D.streak}</b></span></div>
-    <div class="dexpr" aria-live="polite">${expr}</div>${fb}</section>
+    <div class="dexpr${q.to?' dx1':q.ps?' dx2':''}" aria-live="polite">${expr}</div>${fb}</section>
    <div class="dpad"><div class="keypad dkeys" role="group" aria-label="Bàn phím số">${keys}</div>${D.mode==='free'||D.mode==='ord'?`<button class="btn dstop" data-act="dexit">Dừng và xem kết quả</button>`:''}</div></div>`;}
 function renderDResult(){const D=drill,R=D.result;$app.className='app s-toan';
   const avg=D.count?R.ms/1000/D.count:0;
@@ -1779,33 +1819,33 @@ function renderDResult(){const D=drill,R=D.result;$app.className='app s-toan';
   else if(D.facts&&!D.cfg.weak){mast=`<div class="review"><h2 class="rv-h">Mức thuộc</h2><div class="weak"><div class="wk"><b>${esc(D.label)}</b><span>Đã thuộc ${factSetMastery(D.facts)}/${D.facts.length} phép tính</span></div></div></div>`;}
   const recLine=R.newBest?`<div class="newbest">${icon('star',34)} Kỉ lục mới!${R.prev!==undefined?` (trước: ${bestTxt(D.mode,R.prev)})`:''}</div>`:R.full&&R.prev!==undefined?`<p class="tmeta">Kỉ lục của em: ${bestTxt(D.mode,R.prev)}</p>`:'';
   $app.innerHTML=`<section class="result"><p class="qtopic">${kindName(D.kind)} · ${esc(D.label)} · ${DMODES[D.mode].name}</p><h1>${title}</h1>
-   ${R.passedNow?`<div class="newbest">${icon('star',34)} Em đã vượt qua chặng này! ${NC_LV.indexOf(ncLv(D.cfg.level))<NC_LV.length-1?'Chặng mới đã mở.':'Em đã đi hết 9 chặng!'}</div>`:''}${recLine}${R.psp&&R.sp?`<p class="comment">${R.sp<R.psp-0.05?`Nhanh hơn lần trước ${secTxt(R.psp-R.sp)} giây mỗi câu. Em tiến bộ rồi!`:`Lần trước: ${secTxt(R.psp)} giây mỗi câu. Lần này: ${secTxt(R.sp)} giây.`}</p>`:''}${R.goal?`<p class="tmeta">Mục tiêu lần sau: <b>${R.goal} câu</b> trong 1 phút</p>`:''}${R.streakBest?`<div class="newbest">Chuỗi đúng dài nhất từ trước đến nay: ${D.bestStreak} câu!</div>`:''}
+   ${R.passedNow?`<div class="newbest">${icon('star',34)} Em đã vượt qua chặng này! ${NC_LV.indexOf(ncLv(D.cfg.level))<NC_LV.length-1?'Chặng mới đã mở.':`Em đã đi hết ${NC_LV.length} chặng!`}</div>`:''}${recLine}${R.psp&&R.sp?`<p class="comment">${R.sp<R.psp-0.05?`Nhanh hơn lần trước ${secTxt(R.psp-R.sp)} giây mỗi câu. Em tiến bộ rồi!`:`Lần trước: ${secTxt(R.psp)} giây mỗi câu. Lần này: ${secTxt(R.sp)} giây.`}</p>`:''}${R.goal?`<p class="tmeta">Mục tiêu lần sau: <b>${R.goal} câu</b> trong 1 phút</p>`:''}${R.streakBest?`<div class="newbest">Chuỗi đúng dài nhất từ trước đến nay: ${D.bestStreak} câu!</div>`:''}
    <div class="dsum"><div><b>${D.correct}</b><span>câu đúng / ${D.count} câu</span></div><div><b>${dur(R.ms/1000)}</b><span>thời gian</span></div><div><b>${avg?avg.toFixed(1).replace('.',','):'—'}</b><span>giây mỗi câu</span></div><div><b>${D.bestStreak}</b><span>chuỗi đúng dài nhất</span></div></div>
    ${R.full?`<div class="rstars" aria-label="Được ${R.stars} sao">${starRow(R.stars)}</div><p class="comment">${R.stars?`Em được ${R.stars} sao!`:'Cố thêm chút nữa nhé!'}</p>`:`<p class="comment">${D.count>=10&&D.correct>=D.count*0.9?'Giỏi lắm! Em nhớ rất tốt.':'Luyện đều mỗi ngày là sẽ thuộc nhé!'}</p>`}
    ${FAM?starBoxHTML(D.earned,""):''}${tnBoxHTML(D)}<div class="actions"><button class="btn primary" data-act="dagain">Luyện lại</button><button class="btn" data-act="${kindPage(D.kind)}">Đổi bài</button><button class="btn" data-act="home">Trang chủ</button></div>
    ${wr.length?`<div class="review"><h2 class="rv-h">Phép tính cần nhớ lại</h2><div class="wchips">${wr.map(w=>`<span class="wchip">${esc(w.full)}</span>`).join('')}</div></div>`:''}${mast}</section>`;}
 /* --- trang Cộng trừ nhanh --- */
 /* --- trang Tính nhanh --- */
-function renderNC(){$app.className='app s-toan';const cur=ncCurrent(),c=ncCfg;if(!c.level)c.level=cur.id;
-  const path=NC_LV.map((L,i)=>`<span class="nc-step ${ncPassed(L)?'ok':L===cur?'cur':''}" title="Chặng ${i+1}: ${L.name}">${ncPassed(L)?'✓':i+1}</span>`).join('');
+function renderNC(){$app.className='app s-toan';const cur=ncCurrent(),l6=nc6Cur(),c=ncCfg;if(!c.level)c.level=(l6||cur).id;
+  const path=NC_LV.map((L,i)=>`<span class="nc-step ${ncPassed(L)?'ok':L===cur||L===l6?'cur':''}" title="Chặng ${i+1}: ${L.name}">${ncPassed(L)?'✓':i+1}</span>`).join('');
   const lv=NC_LV.map((L,i)=>{const F=L.set?L.set():null,b=bestFor('nc',L.id,'c60'),sp=ncSpeed(L.id);
-    return `<button class="lvl-card" style="${cv(L.col)}" data-act="nclv" data-l="${L.id}" aria-pressed="${c.level===L.id}"><span class="lv-n">${i+1}. ${L.name}</span><span class="lv-ex">${L.ex}</span><span class="lv-note">${L.note} · mục tiêu ${L.target} câu/phút</span>${ncPassed(L)?'<span class="lv-ok">✓ Đã vượt chặng</span>':L===cur?'<span class="lv-cur">★ Chặng em đang luyện</span>':''}${F?`<span class="lv-m"><span class="mbar"><i style="width:${Math.round(factSetMastery(F)/F.length*100)}%"></i></span>thuộc ${factSetMastery(F)}/${F.length}</span>`:''}<span class="lv-rec">${b!==undefined?`Kỉ lục 1 phút: <b>${b} câu</b>`:'Chưa có kỉ lục'}${sp?` · nhanh nhất <b>${secTxt(sp.best)} giây</b>/câu`:''}</span></button>`;}).join('');
+    return `${i===0?'<h3 class="lv-nhom">Nền tảng</h3>':NC_LV[i-1].l6!==L.l6?`<h3 class="lv-nhom">Toán 6: luỹ thừa, số nguyên, phân số</h3>`:''}<button class="lvl-card" style="${cv(L.col)}" data-act="nclv" data-l="${L.id}" aria-pressed="${c.level===L.id}"><span class="lv-n">${i+1}. ${L.name}</span><span class="lv-ex">${L.ex}</span><span class="lv-note">${L.note} · mục tiêu ${L.target} câu/phút</span>${ncPassed(L)?'<span class="lv-ok">✓ Đã vượt chặng</span>':L===cur||L===l6?'<span class="lv-cur">★ Chặng em đang luyện</span>':''}${F?`<span class="lv-m"><span class="mbar"><i style="width:${Math.round(factSetMastery(F)/F.length*100)}%"></i></span>thuộc ${factSetMastery(F)}/${F.length}</span>`:''}<span class="lv-rec">${b!==undefined?`Kỉ lục 1 phút: <b>${b} câu</b>`:'Chưa có kỉ lục'}${sp?` · nhanh nhất <b>${secTxt(sp.best)} giây</b>/câu`:''}</span></button>`;}).join('');
   const L=ncLv(c.level),md=['c60','q20','free'].map(m=>{const b=bestFor('nc',c.level,m);return `<button class="mode-card" data-act="ncmode" data-m="${m}" aria-pressed="${c.mode===m}">${icon(DMODES[m].ic,44)}<span><b>${DMODES[m].name}</b><small>${DMODES[m].desc}</small>${b!==undefined&&m!=='free'?`<small class="rec">Kỉ lục: ${bestTxt(m,b)}</small>`:''}</span></button>`;}).join('');
   const wk=weakFacts('nc'),done=ncDoneToday();
   $app.innerHTML=`<div class="pagehead"><button class="icon-btn" data-act="home" aria-label="Về trang chủ">${UI.back}</button><h1>Tính nhanh</h1></div>
-  <section class="nc-today"><div class="mini-mascot">${mascot('happy')}</div><div><h2>${done?'✓ Hôm nay em đã luyện rồi!':'Bài luyện hôm nay'}</h2><p>20 câu trộn sẵn: phép em hay sai, chặng ${NC_LV.indexOf(cur)+1} đang luyện và ôn lại chặng cũ. Mỗi ngày một bài, em sẽ tính nhanh dần lên!</p></div><button class="btn primary go-test go-green" data-act="nctoday">${icon('play',40)} ${done?'Luyện thêm':'Bắt đầu'}</button></section>
+  <section class="nc-today"><div class="mini-mascot">${mascot('happy')}</div><div><h2>${done?'✓ Hôm nay em đã luyện rồi!':'Bài luyện hôm nay'}</h2><p>20 câu trộn sẵn: phép em hay sai, chặng ${NC_LV.indexOf(cur)+1}${l6&&l6!==cur?` và chặng ${NC_LV.indexOf(l6)+1}`:''} đang luyện, ôn lại chặng cũ. Mỗi ngày một bài, em sẽ tính nhanh dần lên!</p></div><button class="btn primary go-test go-green" data-act="nctoday">${icon('play',40)} ${done?'Luyện thêm':'Bắt đầu'}</button></section>
   <section class="tsetup">
-   <div class="tfield"><h2>Hành trình 9 chặng</h2><div class="nc-path">${path}</div><p class="hint">Đạt mục tiêu ở <b>Thử thách 1 phút</b> là vượt chặng. Chặng sau khó hơn một chút.</p></div>
+   <div class="tfield"><h2>Hành trình ${NC_LV.length} chặng</h2><div class="nc-path">${path}</div><p class="hint">Đạt mục tiêu ở <b>Thử thách 1 phút</b> là vượt chặng. Chặng sau khó hơn một chút.</p></div>
    <div class="tfield"><h2><span class="stepn">1</span>Chọn chặng</h2><div class="lvls">${lv}</div></div>
    <div class="tfield"><h2><span class="stepn">2</span>Cách luyện</h2><div class="modes">${md}</div></div>
    <div class="actions"><button class="btn primary go-test go-green" data-act="ncstart">${icon('play',40)} Luyện chặng ${NC_LV.indexOf(L)+1}</button></div>
-   ${wk.length>=3?`<div class="tfield"><h2>Phép tính hay sai</h2><div class="wchips">${wk.slice(0,16).map(f=>`<span class="wchip">${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}</span>`).join('')}</div><div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn go" data-act="ncweak">Ôn ${wk.length} phép hay sai</button></div></div>`:''}
+   ${wk.length>=3?`<div class="tfield"><h2>Phép tính hay sai</h2><div class="wchips">${wk.slice(0,16).map(f=>`<span class="wchip">${f.full||`${f.a} ${opSym(f.op)} ${f.b} = ${f.ans}`}</span>`).join('')}</div><div class="actions" style="justify-content:flex-start;margin-top:12px"><button class="btn go" data-act="ncweak">Ôn ${wk.length} phép hay sai</button></div></div>`:''}
   </section>`;}
 function ncParentHTML(){
   const rows=NC_LV.map((L,i)=>{const b=bestFor('nc',L.id,'c60'),t=bestFor('nc',L.id,'q20'),sp=ncSpeed(L.id),F=L.set?L.set():null;
     return `<tr><td>${i+1}. ${L.name}</td><td class="num">${b!==undefined?b:'—'} / ${L.target} câu${ncPassed(L)?' ✓':''}</td><td class="num">${t!==undefined?dur(t/1000):'—'}</td><td class="num">${sp?`${secTxt(sp.last)} giây (nhanh nhất ${secTxt(sp.best)})`:'—'}</td><td class="num">${F?`${factSetMastery(F)}/${F.length}`:'—'}</td></tr>`;}).join('');
   const days=new Set(P.drills.filter(d=>d.kind==='nc'&&d.n>=10&&Date.now()-d.t<7*864e5).map(d=>new Date(d.t).toDateString())).size;
-  return `<h3 class="sub-h">Tính nhanh (9 chặng · đang ở chặng ${NC_LV.indexOf(ncCurrent())+1} · luyện ${days}/7 ngày qua)</h3><div class="tablewrap"><table class="stat-table"><thead><tr><th>Chặng</th><th>Kỉ lục 1 phút / mục tiêu</th><th>Kỉ lục 20 câu</th><th>Tốc độ mỗi câu (gần nhất)</th><th>Đã thuộc</th></tr></thead><tbody>${rows}</tbody></table></div>
+  return `<h3 class="sub-h">Tính nhanh (${NC_LV.length} chặng · đang ở chặng ${NC_LV.indexOf(ncCurrent())+1} · luyện ${days}/7 ngày qua)</h3><div class="tablewrap"><table class="stat-table"><thead><tr><th>Chặng</th><th>Kỉ lục 1 phút / mục tiêu</th><th>Kỉ lục 20 câu</th><th>Tốc độ mỗi câu (gần nhất)</th><th>Đã thuộc</th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="muted" style="margin:8px 0 0">Tốc độ chỉ tính các buổi làm từ 10 câu, đúng từ 80%. Chuỗi đúng dài nhất: ${P.dbest['streak|nc']||0} câu.</p>`;}
 /* --- trang Bảng cửu chương --- */
 function mtCard(n){const t=tableMastery(n);
@@ -1847,7 +1887,7 @@ function toolCards(){const lt=P.tests[0];const bs=Math.max(0,...SPEED_LV.map(L=>
   ${TNM?'':`<section class="tool-card" style="${cv('pink')}"><div class="ic">${icon('test')}</div><h2>Bài kiểm tra</h2><p>Làm cả bài rồi mới chấm điểm, như trên lớp.</p><p class="last">${lt?`Gần nhất: ${subjName(lt.subj)} · <b>${lt.score} điểm</b>`:'Chưa làm bài nào'}</p><button class="btn primary" data-act="tsetup">Làm bài kiểm tra</button></section>`}
   <section class="tool-card" style="${cv('blue')}"><div class="ic">${icon('bolt')}</div><h2>Cộng trừ nhanh</h2><p>Tính nhẩm phép cộng, phép trừ thật nhanh.</p><p class="last">${bs?`Kỉ lục 1 phút: <b>${bs} câu</b>`:'Chưa có kỉ lục'}</p><button class="btn primary" data-act="speed">Luyện tính nhanh</button></section>
   ${SHOW_MUL?`<section class="tool-card" style="${cv('purple')}"><div class="ic">${icon('times')}</div><h2>Bảng cửu chương</h2><p>Học thuộc bảng nhân, bảng chia 2 đến 9.</p><p class="last">Đã thuộc <b>${mm}/160</b> phép</p><button class="btn primary" data-act="mul">Học bảng cửu chương</button></section>`:''}
-  <section class="tool-card" style="${cv('orange')}"><div class="ic">${icon('clock')}</div><h2>Tính nhanh</h2><p>9 chặng cộng, trừ, nhân, chia nền tảng, nhanh dần mỗi ngày.</p><p class="last">${ncDoneToday()?'✓ Hôm nay đã luyện · ':''}Đang ở <b>chặng ${NC_LV.indexOf(ncCurrent())+1}/9</b></p><button class="btn primary" data-act="fast">Luyện tính nhanh</button></section></div>`;}
+  <section class="tool-card" style="${cv('orange')}"><div class="ic">${icon('clock')}</div><h2>Tính nhanh</h2><p>${NC_LV.length} chặng: phép tính nền tảng, luỹ thừa, số nguyên, phân số.</p><p class="last">${ncDoneToday()?'✓ Hôm nay đã luyện · ':''}Đang ở <b>chặng ${NC_LV.indexOf(ncCurrent())+1}/${NC_LV.length}</b></p><button class="btn primary" data-act="fast">Luyện tính nhanh</button></section></div>`;}
 function drillParentHTML(){
   const trows=[2,3,4,5,6,7,8,9].map(n=>{const t=tableMastery(n);return `<tr><td>Bảng ${n}${n===2||n===5?' <span class="muted">(lớp 2)</span>':''}</td><td><span class="mdots">${[1,2,3,4,5,6,7,8,9,10].map(b=>`<i class="${lvCls(`${n}x${b}`)}"></i>`).join('')}</span> ${t.m}/10</td><td><span class="mdots">${[1,2,3,4,5,6,7,8,9,10].map(b=>`<i class="${lvCls(`${n*b}:${n}`)}"></i>`).join('')}</span> ${t.d}/10</td></tr>`;}).join('');
   const recs=SPEED_LV.map(L=>{const v=Math.max(0,...['as','a','s'].map(o=>bestFor('as',`${L.id}|${o}`,'c60')||0));const t=Math.min(...['as','a','s'].map(o=>bestFor('as',`${L.id}|${o}`,'q20')||Infinity));const F=asFactSet(L.id,'as');return `<tr><td>${L.name}</td><td class="num">${v?v+' câu':'—'}</td><td class="num">${isFinite(t)?dur(t/1000):'—'}</td><td class="num">${F?`${factSetMastery(F)}/${F.length}`:'—'}</td></tr>`;}).join('');
@@ -2000,7 +2040,7 @@ document.addEventListener('pointercancel',e=>endDrag(e,true));
 document.addEventListener('submit',e=>{if(e.target.dataset.form==='gate'){e.preventDefault();gateCheck();}});
 document.addEventListener('keydown',e=>{
   if(modal){if(e.key==='Escape'){modal=null;renderModal();}return;}
-  if(view.name==='drill'&&drill&&!drill.done){if(/^[0-9]$/.test(e.key)){dKey(e.key);e.preventDefault();}else if(e.key==='Backspace'){dKey('del');e.preventDefault();}else if(e.key==='Enter'){dKey('ok');e.preventDefault();}return;}
+  if(view.name==='drill'&&drill&&!drill.done){if(/^[0-9]$/.test(e.key)){dKey(e.key);e.preventDefault();}else if(e.key==='-'){dKey('neg');e.preventDefault();}else if(e.key==='Backspace'){dKey('del');e.preventDefault();}else if(e.key==='Enter'){dKey('ok');e.preventDefault();}return;}
   if(view.name!=='quiz'||!round)return;const st=round.state,q=curQ();
   if(st.answered){if(e.key==='Enter'){e.preventDefault();if(round.test){if(round.i<round.qs.length-1)tGo(round.i+1);else go({name:'tresult'});}else nextQ();}return;}
   if(q.type==='number'){if(/^[0-9]$/.test(e.key)){keyIn(e.key);e.preventDefault();}else if((e.key===','||e.key==='.')&&q.dec){keyIn(',');e.preventDefault();}else if(e.key==='Backspace'){keyIn('del');e.preventDefault();}else if(e.key==='Enter'){keyIn('ok');e.preventDefault();}}

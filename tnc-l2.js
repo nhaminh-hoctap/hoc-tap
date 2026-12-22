@@ -43,6 +43,21 @@ def("n2_tang","K","Leo cầu thang, đánh trống, đồng hồ điểm","Stair
   sol:[`${n} tiếng chuông có ${n} − 1 = ${n-1} khoảng nghỉ giữa các tiếng. Mỗi khoảng: ${T} : ${n-1} = ${g} giây.`,`${m} tiếng có ${m-1} khoảng: ${m-1} × ${g} = ${(m-1)*g} giây.`],steps:[["Số khoảng khi điểm "+n+" tiếng: ",n-1," khoảng"],["Mỗi khoảng: ",g," giây"],[`Điểm ${m} tiếng hết: `,(m-1)*g," giây"]]}},
  "Đếm KHOẢNG chứ không đếm điểm: lên tầng 4 từ tầng 1 chỉ có 3 đoạn cầu thang.");
 
+/* ---------- Dạng mới 22/12/2026: đường gấp khúc (có hình) ---------- */
+def("n2_gk","G","Độ dài đường gấp khúc","Broken lines",(r,lv)=>{
+ const X=[24,96,186,262],Y=r.pick([[96,30,92,34],[34,96,40,90],[90,44,98,28]]),N="ABCD";
+ const ve=(L,n)=>{let s=`<path d="M${X.slice(0,n+1).map((x,i)=>x+" "+Y[i]).join("L")}" class="ln" style="fill:none;stroke-width:4"/>`;
+  for(let i=0;i<=n;i++)s+=`<circle cx="${X[i]}" cy="${Y[i]}" r="5" class="pt"/><text x="${X[i]+(i===n?15:0)}" y="${Y[i]+(i===n?0:Y[i]>60?20:-14)}" class="tx" text-anchor="middle" dominant-baseline="middle">${N[i]}</text>`;
+  for(let i=0;i<n;i++){const mx=(X[i]+X[i+1])/2,my=(Y[i]+Y[i+1])/2,len=Math.hypot(X[i+1]-X[i],Y[i+1]-Y[i]),z=(i?-1:1)*(Y[0]>Y[1]?1:-1),dx=z*(Y[i+1]-Y[i])/len,dy=-z*(X[i+1]-X[i])/len;s+=`<text x="${(mx+dx*30).toFixed(1)}" y="${(my+dy*16).toFixed(1)}" class="tx" style="font-size:13.5px" text-anchor="middle" dominant-baseline="middle">${L[i]}</text>`}
+  return `<svg class="qfig" viewBox="-6 0 304 128" style="max-width:340px" role="img" aria-label="Hình đường gấp khúc">${s}</svg>`};
+ if(lv==1){const L=[r.int(2,9),r.int(2,9),r.int(2,9)],S=L[0]+L[1]+L[2];return{u:"cm",figd:{k:"svg",s:ve(L.map(x=>x+" cm"),3)},vi:"Đường gấp khúc ABCD dài bao nhiêu xăng-ti-mét?",ans:S,dis:[L[0]+L[1],S+1,S-1,S+10],sol:["Đường gấp khúc có 3 đoạn: AB, BC, CD.",`${L.join(" + ")} = ${S} cm.`]}}
+ if(lv==2){const L=[r.int(5,25),r.int(5,25),r.int(5,25)],S=L[0]+L[1]+L[2],k=r.int(0,2),D=["AB","BC","CD"],o=[0,1,2].filter(i=>i!==k);
+  return{u:"cm",figd:{k:"svg",s:ve(L.map((x,i)=>i===k?"?":x+" cm"),3)},vi:`Đường gấp khúc ABCD dài ${S} cm. Đoạn ${D[k]} dài bao nhiêu xăng-ti-mét?`,ans:L[k],dis:[S-L[o[0]],S-L[o[1]],L[k]+10,L[k]+1],sol:[`Hai đoạn đã biết: ${L[o[0]]} + ${L[o[1]]} = ${L[o[0]]+L[o[1]]} cm.`,`Đoạn ${D[k]}: ${S} − ${L[o[0]]+L[o[1]]} = ${L[k]} cm.`],steps:[["Hai đoạn đã biết: ",L[o[0]]+L[o[1]]," cm"],[`Đoạn ${D[k]}: `,L[k]," cm"]]}}
+ const a=r.int(8,20),b=a+r.int(2,6),c=b+r.int(2,6),S=a+b+c;/* đoạn sau dài hơn đoạn trước */
+ return{u:"cm",figd:{k:"svg",s:ve([a+" cm","?","?"],3)},vi:`Đường gấp khúc ABCD có đoạn AB dài ${a} cm. Đoạn BC dài hơn đoạn AB ${b-a} cm. Đoạn CD dài hơn đoạn BC ${c-b} cm. Đường gấp khúc dài bao nhiêu xăng-ti-mét?`,ans:S,dis:[a+b,a+(b-a)+(c-b),S-a,S+10],
+  sol:[`Đoạn BC: ${a} + ${b-a} = ${b} cm.`,`Đoạn CD: ${b} + ${c-b} = ${c} cm.`,`Cả đường: ${a} + ${b} + ${c} = ${S} cm.`],steps:[["Đoạn BC: ",b," cm"],["Đoạn CD: ",c," cm"],["Cả đường: ",S," cm"]]}},
+ "Cộng tất cả các đoạn. Thiếu một đoạn thì lấy cả đường trừ đi các đoạn đã biết.");
+
 /* ---------- Dạng mới: Bài toán về tuổi ---------- */
 def("n2_tuoi","T","Hiệu số tuổi không đổi","Age difference",(r,lv)=>{
  const [a,b]=two(r),x=r.int(5,9),h=r.int(2,6);
@@ -127,7 +142,7 @@ const T=[
 {id:"doluong",ic:"📏",ten:"Đo lường và tiền Việt Nam",mo:"m, dm, cm · kg, lít · trả tiền, tiền thừa",gens:["w_units","w_money","w_steps","g_rope","n2_tien","n2_do"]},
 {id:"nhanchia",ic:"✖️",ten:"Phép nhân, phép chia, chia nhóm",mo:"Bảng 2, 5 · chia đều · đếm chân con vật · đổi vỏ chai",gens:["m_groups","m_legs","m_pack","m_exchange","m_share","w_trips"]},
 {id:"khoangcach",ic:"🪚",ten:"Toán khoảng cách",mo:"Trồng cây · cưa gỗ · leo cầu thang · đồng hồ điểm chuông",gens:["n2_cay","n2_cua","n2_tang","m_interval","g_cuts","w_updown"]},
-{id:"hinhhoc",ic:"📐",ten:"Hình học: đếm hình, đường gấp khúc, lưới ô",mo:"Đếm hình tam giác, chữ nhật · chu vi · đường đi trên lưới",gens:["g_rect","g_square","g_fan","g_rects","g_dir","g_area","g_lshape","g_paths","g_sqgrid"]},
+{id:"hinhhoc",ic:"📐",ten:"Hình học: đếm hình, đường gấp khúc, lưới ô",mo:"Đếm hình tam giác, chữ nhật · chu vi · đường đi trên lưới",gens:["g_rect","g_square","g_fan","g_rects","g_dir","g_area","g_lshape","g_paths","g_sqgrid","n2_gk"],gl:{1:["n2_gk","g_fan","g_rects","g_dir","g_paths","g_sqgrid"]}/* 22/12/2026: chu vi, diện tích để từ mức Nâng cao (lớp 3 mới học) */},
 {id:"logic",ic:"🕵️",ten:"Suy luận logic",mo:"Xếp thứ tự · ai ở đâu · chắc chắn, có thể · bốc ít nhất",gens:["l_order","l_row","l_colors","l_fit","l_order2","l_pick","l_seats","l_sure","w_score"]},
 {id:"demdulieu",ic:"📊",ten:"Đếm, tổ hợp và dữ liệu",mo:"Lập số từ thẻ · bắt tay · số cách chọn · biểu đồ tranh",gens:["l_count","l_games","l_count2","l_tiles","l_league","l_race","l_coins","w_picto","w_award"]}
 ];

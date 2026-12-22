@@ -380,7 +380,7 @@ function renderTResult(){const T=round.test,{c,n,score,stars,sec}=round.summary;
    ${starBoxHTML(round.earned,round.bankNote)}<div class="actions"><button class="btn primary" data-act="treview">Xem lại bài làm</button><button class="btn" data-act="tsetup">Làm đề khác</button><button class="btn" data-act="home">Trang chủ</button></div>
    ${weak.length?`<div class="review"><h2 style="font-size:26px;font-weight:800">Bài cần ôn lại</h2>${weak.map(w=>`<div class="weak"><div class="wk"><b>${esc((w.t.subj==='toan'?'Toán · ':'Tiếng Việt · ')+topicName(w.t))}</b><span>Sai ${w.arr.length} câu: câu ${w.arr.join(', ')}</span></div><button class="btn go" data-act="start" data-t="${w.tid}">Luyện bài này</button></div>`).join('')}</div>`:''}</section>`;}
 function mkFact(a,b,op){const ans=op==='+'?a+b:op==='-'?a-b:op==='x'?a*b:a/b;return {a,b,op,ans,key:`${a}${op}${b}`};}
-function parseKey(k){const m=/^(\d+)([+\-x:])(\d+)$/.exec(k);return m?mkFact(+m[1],+m[3],m[2]):null;}
+function parseKey(k){const m=/^(\d+)([+\-x:])(\d+)$/.exec(k);return m?mkFact(+m[1],+m[3],m[2]):typeof nc6Parse==='function'?nc6Parse(k):null;}
 function asFactSet(level,ops){const F=[],A=ops.includes('a'),S=ops.includes('s');
   if(level==='L1'){if(A)for(let a=1;a<=9;a++)for(let b=1;a+b<=10;b++)F.push(mkFact(a,b,'+'));if(S)for(let a=2;a<=10;a++)for(let b=1;b<a;b++)F.push(mkFact(a,b,'-'));}
   if(level==='L2'){if(A)for(let a=2;a<=9;a++)for(let b=2;b<=9;b++)if(a+b>10)F.push(mkFact(a,b,'+'));if(S)for(let a=11;a<=18;a++)for(let b=2;b<=9;b++)if(a-b<=9)F.push(mkFact(a,b,'-'));}
@@ -411,9 +411,10 @@ function tickDrill(){const D=drill;if(!D||D.done||view.name!=='drill'){if(!D||D.
 function dKey(k){const D=drill;if(!D||D.done)return;
   if(D.lock){if(k==='ok'&&D.waitTap)nextDrillQ();return;}
   if(k==='del'){D.input=D.input.slice(0,-1);render();return;}
-  if(k==='ok'){if(D.input!=='')answerDrill();return;}
-  if(D.input.length>=4)return;D.input=(D.input==='0'?'':D.input)+k;
-  if(D.input.length>=String(D.q.ans).length)answerDrill();else render();}
+  if(k==='neg'){if(!D.q.neg)return;D.input=D.input[0]==='-'?D.input.slice(1):'-'+D.input;render();return;}   /* 22/12/2026: số âm (Tính nhanh, Toán 6) */
+  if(k==='ok'){if(/\d/.test(D.input))answerDrill();return;}
+  const am=D.input[0]==='-'?'-':'',so=am?D.input.slice(1):D.input;if(so.length>=4)return;D.input=am+(so==='0'?'':so)+k;
+  if(D.input.length-am.length>=String(Math.abs(D.q.ans)).length)answerDrill();else render();}
 function nextDrillQ(){const D=drill;if(!D||D.done)return;D.q=present(nextFact(D),D);D.input='';D.flash=null;D.lock=false;D.waitTap=false;D.hint='';render();}
 function tnAward(D){if(!window.BANK||!BANK.tnAdd||!BANK.TN)return [];const T=BANK.TN,out=[],push=e=>{if(e)out.push(e);};
   const acc=D.count?D.correct/D.count:0,R=D.result||{},kn=tnKind(D.kind);let tgt=15;
