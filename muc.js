@@ -290,9 +290,9 @@
     function upd() {
       var b = $app.querySelector('[data-act="mucgate"]'); if (!b || !document.body.contains(b)) { clearInterval(gT); return; }
       var r = b.getBoundingClientRect(); if (r.top < (window.innerHeight || 800) && r.bottom > 0) bottom = true;
-      var left = need - Math.floor((Date.now() - t0) / 1000), ok = bottom && left <= 0;
+      var left = need - Math.floor((Date.now() - t0) / 1000), con = window.GI ? GI.conBuoc(wrap) : 0, ok = bottom && left <= 0 && !con;   /* 22/12/2026: bài giảng làm từng bước (giang.js) phải mở hết các bước */
       if (b.disabled !== !ok) b.disabled = !ok;
-      var tx = ok ? '✅ Con đọc xong, trả lời 2 câu hỏi' : bottom ? '⏳ Con đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài giảng';
+      var tx = ok ? '✅ Con đọc xong, trả lời 2 câu hỏi' : bottom && con ? '👆 Con bấm mở hết các bước ở trên nhé' : bottom ? '⏳ Con đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài giảng';
       if (b.textContent !== tx) b.textContent = tx;
     }
     clearInterval(gT); gT = setInterval(upd, 500); upd();
@@ -333,10 +333,11 @@
     else if (ok && nx && !passed(id, nx) && unlocked(id, nx)) act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + nx + '">Lên ' + LV_NAME[nx] + ' ▶</button><button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>';
     else act = '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="' + r.lv + '">Làm lại mức này</button><button class="btn" data-act="learn" data-t="' + id + '">Về bài</button>'
     if (!r.de && !ok && hasLect(id)) act += '<button class="btn" data-act="mucgiang" data-t="' + id + '">📖 Xem lại bài giảng</button>';
+    var meo = ok && !r.de && !r.mpre && (r.lv === 2 || (r.lv === 'k' && levels(id).indexOf(2) < 0)) && typeof meoCo === 'function' && meoCo(id) ? '<div class="gi-meo" style="max-width:560px;margin:14px auto;text-align:center"><b>⚡ Mở khóa mẹo làm nhanh!</b>Con đã vững cách làm bình thường. Con mở bài giảng, kéo xuống cuối để xem mẹo nhé.<div class="actions" style="justify-content:center;margin-top:10px"><button class="btn" data-act="mucgiang" data-t="' + id + '">⚡ Xem mẹo</button></div></div>' : '';
     var sub = r.de ? r.de.title : lbl(REG[id]) + ' · ' + LV_NAME[r.lv];
     $app.innerHTML = '<section class="result"><p class="qtopic">' + subjName(t.subj) + ' · ' + esc(sub) + '</p><h1>' + esc(head) + '</h1>' +
       '<div class="res-top"><div style="width:140px;height:140px">' + mascot(ok ? 'happy' : 'think') + '</div><div class="score" aria-label="Đúng ' + c + ' trên ' + n + ' câu">' + c + '<small>/ ' + n + ' câu</small></div></div>' +
-      xuBox(S.xu, note) + '<div class="actions">' + act + '<button class="btn" data-act="home">Trang chủ</button></div>' +
+      xuBox(S.xu, note) + meo + '<div class="actions">' + act + '<button class="btn" data-act="home">Trang chủ</button></div>' +
       (wrong.length ? '<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>' + wrong.map(function (x) { return '<div class="rv"><div class="rq">' + (x.passage ? '<span class="muted">Bài “' + esc(x.passage) + '”: </span>' : '') + x.prompt + '</div><div class="ra">' + (window.LC_GOI_CON ? 'Con' : 'Em') + ' trả lời: ' + esc(x.yours || '—') + ' · Đáp án: <b>' + esc(x.right) + '</b></div><div class="rx">' + (x.explain || '') + '</div></div>'; }).join('') + '</div>' : '') + '</section>';
   }
 
