@@ -158,7 +158,7 @@ const kidName=()=>{try{const k=BK&&BK.kid(KID);return k?k.name:""}catch(e){retur
 
 /* ---------- Trạng thái, lưu, đồng bộ (như toannc.html: localStorage + Firestore data/users/<id>/tusach-<bé>) ---------- */
 const KEY="tusach-v1-"+(KID||"khach");
-const DEF=()=>({v:1,upd:0,cur:BOOKS[0].id,u:{},log:[],cfg:{wpm:0,t:0},fs:0,pend:[],tu:{}});
+const DEF=()=>({v:1,upd:0,cur:BOOKS[0].id,u:{},log:[],cfg:{wpm:0,t:0},fs:0,pend:[],tu:{},rd:{},dd:{}});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?y:!y?x:(x<y?x:y);n.upd=mx(a.upd,b.upd);
@@ -167,7 +167,9 @@ function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?
  [a,b].forEach(z=>{for(const k in z.u||{}){const x=n.u[k]||(n.u[k]={ok:"",best:0,n:0,tr:0,rt:0,used:[]}),y=z.u[k];
    x.ok=mn(x.ok,y.ok);x.best=mx(x.best,y.best);x.n=mx(x.n,y.n);x.tr=mx(x.tr,y.tr);x.rt=mx(x.rt,y.rt);x.used=Array.from(new Set([...(x.used||[]),...(y.used||[])])).slice(-60)}
   (z.pend||[]).forEach(p=>{if(!n.pend.some(q=>q.key===p.key))n.pend.push(p)});
-  for(const k in z.tu||{})if(!n.tu[k]||(z.tu[k].t||0)>(n.tu[k].t||0))n.tu[k]=z.tu[k]});
+  for(const k in z.tu||{})if(!n.tu[k]||(z.tu[k].t||0)>(n.tu[k].t||0))n.tu[k]=z.tu[k];
+  for(const k in z.rd||{})if(!n.rd[k]||(z.rd[k].t||0)>(n.rd[k].t||0))n.rd[k]=z.rd[k];
+  for(const d in z.dd||{}){const x=n.dd[d]||(n.dd[d]={}),y=z.dd[d];for(const k in y)if(!x[k]||(y[k].t||0)>(x[k].t||0))x[k]=y[k]}});
  const seen={};n.log=[...(a.log||[]),...(b.log||[])].filter(e=>e&&e.id&&!seen[e.id]&&(seen[e.id]=1)).sort((x,y)=>x.t-y.t).slice(-200);
  return n}
 let DREF=null,DB=null,UID=null,wT=null,writing=false,pendW=false,RM=null,SV=null,RCK=0;
@@ -234,13 +236,13 @@ function vHome(){const b=bookOf(S.cur),d=DATA[b.id];
  const gv=d.units.reduce((s,u)=>s+((got(b.id,u)||{}).v||0),0),gx=d.units.reduce((s,u)=>s+((got(b.id,u)||{}).xu||0),0),mv=d.units.reduce((s,u)=>s+u.st*2,0);
  let L=`<div class="cur">${cover(b)}<div style="flex:1"><h2>${esc(b.ten)}</h2><div class="mu">${esc(b.tg)}</div><div class="mu">${d.units.length} ${b.hd.toLowerCase()} · ${W.toLocaleString("vi")} chữ</div>
   <div class="tienbar"><i style="width:${Math.round(nOk/d.units.length*100)}%"></i></div><div class="mu">Đã nhận <b style="color:#e8590c">${gv}⭐ ${gx}🪙</b> / tới ${mv}⭐ ${mv}🪙</div></div></div>`;
- if(cu){const m=maxRw(cu);L+=`<button class="big" data-act="read" data-u="${cu.id}">▶ Đọc ${b.hd.toLowerCase()} ${cu.i+1} · tới ${m.v}⭐ ${m.xu}🪙</button>
+ if(cu){const m=maxRw(cu),r=rdOf(b.id,cu);L+=`<button class="big" data-act="read" data-u="${cu.id}">${r?`▶ Đọc tiếp ${b.hd.toLowerCase()} ${cu.i+1} · trang ${r.pg+1}/${r.P}`:`▶ Đọc ${b.hd.toLowerCase()} ${cu.i+1} · tới ${m.v}⭐ ${m.xu}🪙`}</button>
   <div class="note">${WPS} chữ = 1⭐ · đúng từ 80% câu hỏi mới mở hũ</div>`}
  else L+=`<div class="box" style="text-align:center"><div style="font-size:44px">🏅</div><b>${C} đã đọc hết quyển này!</b><div class="mu">Chọn quyển khác ở kệ sách nhé.</div></div><button class="big" data-act="shelf">📚 Chọn quyển khác</button>`;
  const nTu=tuList().length;L+=`<button class="big w" data-act="tu">📒 Sổ từ của ${c_}${nTu?` · ${nTu} từ`:""}</button>`;
  let R=`<div class="sec">Các ${b.hd.toLowerCase()}</div><div class="chs">`;
- d.units.forEach(u=>{const x=ust(b.id,u.id),ok=!!x.ok,now=cu&&cu.id===u.id,m=maxRw(u);
-  R+=`<button class="ch ${ok?"ok":""} ${now?"now":""}" data-act="read" data-u="${u.id}"><span class="n">${ok?"✓":u.i+1}</span><span class="t">${esc(u.ten)}<small>${u.w.toLocaleString("vi")} chữ · ${u.st} câu${ok?" · đúng "+dm(x.ok):x.tr?" · đã thử "+x.tr+" lần":""}</small></span>${ok?rwTag(0,x.v||0,x.xu||0,true):rwTag(0,m.v,m.xu,false)}</button>`});
+ d.units.forEach(u=>{const x=ust(b.id,u.id),ok=!!x.ok,now=cu&&cu.id===u.id,m=maxRw(u),r=rdOf(b.id,u);
+  R+=`<button class="ch ${ok?"ok":""} ${now?"now":""}" data-act="read" data-u="${u.id}"><span class="n">${ok?"✓":u.i+1}</span><span class="t">${esc(u.ten)}<small>${u.w.toLocaleString("vi")} chữ · ${u.st} câu${ok?" · đúng "+dm(x.ok):x.tr?" · đã thử "+x.tr+" lần":""}${r?` · <b>đang đọc trang ${r.pg+1}/${r.P}</b>`:""}</small></span>${ok?rwTag(0,x.v||0,x.xu||0,true):rwTag(0,m.v,m.xu,false)}</button>`});
  R+=`</div>`;
  return h+`<div class="wide"><div>${L}</div><div>${R}</div></div>`}
 function vShelf(){let h=top(`📚 Kệ sách của ${esc(kidName()||(NGHI?"Thanh Nghị":"Anh Phong"))}`,"home");
@@ -250,10 +252,19 @@ function vShelf(){let h=top(`📚 Kệ sách của ${esc(kidName()||(NGHI?"Thanh
   h+=`<button class="ch" data-act="${b.soon?"soon":"pick"}" data-b="${b.id}" style="align-items:center">${cover(b,b.soon?"soon":"")}<span class="t" style="font-size:18px">${esc(b.ten)}<small>${esc(b.tg)}</small><span style="display:block;margin-top:6px">${st}</span></span></button>`});
  return h+`</div><p class="note">🏅 Mỗi quyển đọc xong có một lời khen riêng.</p>`}
 
+/* ----- Chỗ đọc dở (22/12/2026, anh yêu cầu): S.rd["<sách>|<phần>"] = {pg: trang đang đọc (từ 0), ok: các trang đã đọc kĩ, P: tổng số trang, rt: giây đã đọc, w, ten, t}, làm xong câu hỏi thì thành {x:1,t}.
+   S.dd[ngày][cùng khoá] = {n: số trang đọc kĩ trong ngày, s: giây, a: đã đọc kĩ tất cả mấy trang, P, ten, t}, giữ 30 ngày. Góc bố mẹ → Theo dõi học tập (index.html) đọc hai chỗ này; mở lại phần dở thì đọc tiếp từ trang cũ. ----- */
+function rdOf(b,u){const r=(S.rd||{})[uk(b,u.id)];return r&&!r.x&&r.ok&&r.ok.length&&r.P===pages(u).length&&r.w===u.w?r:null}
+function saveRd(sec){if(PAR||!RD.ok.size)return;const k=uk(RD.b,RD.u.id),P=pages(RD.u).length,t=Date.now();
+ S.rd[k]={pg:RD.pg,ok:[...RD.ok],P,rt:Math.round(RD.rt),w:RD.u.w,ten:RD.u.ten,t};
+ if(sec!=null){const D=S.dd[today()]||(S.dd[today()]={}),x=D[k]||{n:0,s:0};D[k]={n:x.n+1,s:Math.round(x.s+sec),a:RD.ok.size,P,ten:RD.u.ten,t};
+  const L=Object.keys(S.dd).sort();while(L.length>30)delete S.dd[L.shift()]}
+ save()}
+
 /* ----- Đọc ----- */
 let RD=null;   /* {b,u,pg,ok:Set,t0,rt} */
 function startRead(bid,uid){const d=DATA[bid],u=d.units.find(x=>x.id===uid);if(!u)return;
- RD={b:bid,u,pg:0,ok:new Set(),t0:Date.now(),rt:0};V={v:"read"};render()}
+ const r=rdOf(bid,u);RD={b:bid,u,pg:r?Math.min(r.pg,r.P-1):0,ok:new Set(r?r.ok:[]),t0:Date.now(),rt:r?r.rt||0:0};V={v:"read"};render();if(r&&RD.pg)toast("Đọc tiếp từ trang "+(RD.pg+1)+" nhé!")}
 function jarN(){const P=pages(RD.u);let w=0;RD.ok.forEach(i=>w+=P[i].w);return Math.min(RD.u.st,Math.floor(w/RD.u.w*RD.u.st+1e-9))}
 function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg===P.length-1;
  const prev=u.i>0?DATA[RD.b].units[u.i-1]:null;
@@ -265,8 +276,9 @@ function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg==
  h+=`<div class="note" style="margin-top:8px">Trang ${RD.pg+1}/${P.length}<br>${u.tk&&u.tk.length?"Chạm từ <span style='border-bottom:2px dotted #e8590c'>gạch chân</span> để xem nghĩa. ":""}Chạm giữ một từ chưa hiểu để ghi vào sổ từ.</div></div>`;return h}
 function pageNext(){const P=pages(RD.u),i=RD.pg,dt=(Date.now()-RD.t0)/1000,need=P[i].w/WPM()*60;
  if(!RD.ok.has(i)&&dt<need){modal(`<div class="e">🐢</div><h3>${C} đọc nhanh quá!</h3><p style="font-weight:700">Đọc chậm lại để nhớ truyện nhé. Sao của trang này chưa vào hũ, ${c_} đọc lại trang này nha.</p><button class="big" data-act="mclose">${C} đọc lại trang này</button>`);RD.t0=Date.now();return}
- if(!RD.ok.has(i)){RD.ok.add(i);RD.rt+=Math.min(dt,need*6)}
- if(i<P.length-1){RD.pg++;RD.t0=Date.now();render();window.scrollTo(0,0);return}
+ let sec=null;if(!RD.ok.has(i)){RD.ok.add(i);sec=Math.min(dt,need*6);RD.rt+=sec}
+ if(i<P.length-1){RD.pg++;RD.t0=Date.now();saveRd(sec);render();window.scrollTo(0,0);return}
+ saveRd(sec);
  const miss=P.map((_,k)=>k).filter(k=>!RD.ok.has(k));
  if(miss.length){toast(`Còn trang ${miss.map(k=>k+1).join(", ")} chưa đọc kĩ. ${C} đọc lại nhé!`);RD.pg=miss[0];RD.t0=Date.now();render();return}
  startTest()}
@@ -383,7 +395,7 @@ function finishTest(){const u=RD.u,b=RD.b,key=uk(b,u.id),x=Object.assign({ok:"",
  x.used=Array.from(new Set([...(x.used||[]),...TS.qs.map(q=>q.id)])).slice(-60);
  const v=u.st+TS.ok,xu=2*TS.ok,bk=bookOf(b);let res={pass,v,xu,first:false};
  if(pass&&!x.ok){x.ok=today();x.v=v;x.xu=xu;const g=give("ts|"+b+"|"+u.id,v,xu,`${bk.ten} · ${u.ten} (đúng ${TS.ok}/${TS.tot})`);res.first=g!==false}
- S.u[key]=x;S.log.push({id:Date.now()+"-"+rnd(1e6),t:Date.now(),d:today(),b,u:u.id,ten:u.ten,c:TS.ok,n:TS.tot,ok:pass&&res.first?1:0,v:pass&&res.first?v:0,xu:pass&&res.first?xu:0,rt:Math.round(RD.rt),w:u.w});save();
+ S.u[key]=x;S.rd[key]={x:1,t:Date.now()};S.log.push({id:Date.now()+"-"+rnd(1e6),t:Date.now(),d:today(),b,u:u.id,ten:u.ten,c:TS.ok,n:TS.tot,ok:pass&&res.first?1:0,v:pass&&res.first?v:0,xu:pass&&res.first?xu:0,rt:Math.round(RD.rt),w:u.w});save();
  if(BK&&BK.log&&!PAR){try{BK.log(KID,"hoc",`📚 Tủ sách: ${bk.ten} · ${u.ten} ${TS.ok}/${TS.tot}`,{app:"tusach"})}catch(e){}}
  if(pass&&res.first&&BK&&BK.celebrate){try{BK.celebrate()}catch(e){}}
  V={v:"res",res};render();window.scrollTo(0,0)}
@@ -442,7 +454,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  if(A==="read"){startRead(RD&&V.v!=="home"&&V.v!=="shelf"?RD.b:S.cur,el.dataset.u);return}
  if(A==="fs"){S.fs=((S.fs||0)+1)%3;save();render();return}
  if(A==="np")return pageNext();
- if(A==="pp"){if(RD.pg>0){const P=pages(RD.u),dt=(Date.now()-RD.t0)/1000;if(!RD.ok.has(RD.pg)&&dt>=P[RD.pg].w/WPM()*60){RD.ok.add(RD.pg);RD.rt+=dt}RD.pg--;RD.t0=Date.now();render()}return}
+ if(A==="pp"){if(RD.pg>0){const P=pages(RD.u),dt=(Date.now()-RD.t0)/1000;if(!RD.ok.has(RD.pg)&&dt>=P[RD.pg].w/WPM()*60){const sec=Math.min(dt,P[RD.pg].w/WPM()*360);RD.ok.add(RD.pg);RD.rt+=sec;saveRd(sec)}RD.pg--;RD.t0=Date.now();render()}return}
  if(A==="mclose"){const m=el.closest(".modal");if(m)m.remove();if(RD)RD.t0=Date.now();return}
  if(A==="tap")return tapSai(+el.dataset.i);
  if(A==="pl"){TS.st.pl.push(+el.dataset.k);render();return}
