@@ -1,0 +1,384 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index ca460fd..c4f9c2e 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 22/12/2026 | 0306 | 📋 **Theo dõi học tập ghi cụ thể mọi việc (anh yêu cầu 22/12)**: mỗi bạn có 3 mục Hôm nay / Hôm qua / hôm kia, trong đó xếp theo môn từng việc đã làm, có giờ, tên bài, số câu đúng, thời gian: Từ vựng (tên từ mới, từ sai), môn trên lớp, Toán nâng cao, Đọc sách (tên sách, tên chương, số chữ), Tính nhanh, Lịch sử, Vua tiếng Việt, Vườn ươm, ITMC, Học nâng cao, Học từ sâu. "Việc hôm nay" thêm Toán nâng cao, Đọc sách. |
+ | 22/12/2026 | 0305 | ✨ **Bốn việc sau rà soát trải nghiệm (anh chọn làm cả 4, 22/12)**: (1) điện thoại dọc: đầu trang của bé gọn lại, thấy ngay Nhiệm vụ hôm nay trong màn đầu; (2) đám mây chat trên điện thoại nép vào mép màn, có tin mới thì ló ra hết; (3) trang tải lại giữa bài thì mở lại đúng câu đang làm (`PORTAL.giuBai(lấy, đặt)` trong index.html, lưu `portal_dd_v1` trên máy, giữ 30 phút, mở lại 2 lần liền không làm thêm thì thôi; bấm 🏠 hay làm xong thì bỏ); đủ Từ vựng, lớp 1–7, Toán nâng cao, ITMC, Lịch sử, Vua tiếng Việt, Vườn ươm, Truyện, bài của người lớn trừ Học từ sâu; (4) Góc bố mẹ: 4 nút hay dùng đứng trên danh sách các bạn |
+ | 22/12/2026 | 0304 | ✨ **Rà soát trải nghiệm (anh yêu cầu 22/12)**: đang làm dở bài mà chạm 🏠 hay vuốt quay lại thì hỏi trước (`midTask`, `askLeave` trong index.html; Sam nghe đọc to); chữ đầu trang đọc được trên phông nền tối; tên bé không bị cắt trên Android hẹp; lời nhắc tải giọng dời lên trên, không che nút Tiếp; Tủ sách: nút Đổi quyển không che sách; Lịch sử: hình không đè chữ; số và đồng xu không tách dòng (`xu-n`); nút cam đậm hơn cho dễ đọc; Góc bố mẹ gọn trên điện thoại; Học nâng cao người lớn gập theo mảng; hình đã lưu dưới 7 ngày không tải lại (`imgFirst` trong sw.js); đổi lớp `.pbar` trong tuvung.html, `kiemtra` nay báo lỗi nếu ứng dụng con dùng `.pbar`. Không đổi sao, xu, cúp. |
+diff --git a/index.html b/index.html
+index 61a942f..4acc449 100644
+--- a/index.html
++++ b/index.html
+@@ -314,5 +314,5 @@ h2{font-size:19px;margin:24px 2px 10px}
+ .tk-s{border-top:1px solid var(--line)}.tk-s>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 2px;min-height:48px;font-weight:800;font-size:16px;touch-action:manipulation}
+ .tk-s>summary::after{content:'›';font-size:20px;color:#94A3B8;transition:transform .15s}.tk-s[open]>summary::after{transform:rotate(90deg)}.tk-r{margin-left:auto;color:var(--ink2);font-weight:700;font-size:14px}
+-.tk-sb{padding:0 4px 10px;font-size:15px}.tk-sb .ln{margin:2px 0;line-height:1.45}.tk-sb .mu{color:var(--ink2)}.tk-sb .dở{color:#B45309;font-weight:700}
++.tk-sb{padding:0 4px 10px;font-size:15px}.tk-sb .ln{margin:2px 0;line-height:1.45}.tk-day .ln{display:flex;gap:8px;margin:5px 0}.tk-day .ln>span{min-width:0;overflow-wrap:anywhere}.tk-t{flex:none;width:44px;font-style:normal;color:#64748B;font-size:14px;line-height:1.55}.tk-sb .mu{color:var(--ink2)}.tk-sb .dở{color:#B45309;font-weight:700}
+ .tk-day{padding:4px 6px 8px 12px;border-left:3px solid var(--line);margin:0 0 6px 4px}.tk-day>b{display:block;color:var(--ink2);font-size:14px}.tk-no{color:#64748B;font-style:italic}
+ .tk-c{display:flex;flex-wrap:wrap;gap:8px}.tk-c span{border-radius:12px;padding:7px 11px;font-size:15px;font-weight:600;background:#F1F5F9;color:#64748B}.tk-c .ok{background:#DCFCE7;color:#166534}.tk-c .hf{background:#FEF9C3;color:#854D0E}
+@@ -395,11 +395,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=305"></script>
+-<script src="giongdoc.js?v=305"></script>
+-<script src="bank.js?v=305"></script>
+-<script src="thidua.js?v=305"></script>
+-<script src="monhoc.js?v=305"></script>
+-<script src="chat.js?v=305"></script>
+-<script src="ruong.js?v=305"></script>
++<script src="claude-shim.js?v=306"></script>
++<script src="giongdoc.js?v=306"></script>
++<script src="bank.js?v=306"></script>
++<script src="thidua.js?v=306"></script>
++<script src="monhoc.js?v=306"></script>
++<script src="chat.js?v=306"></script>
++<script src="ruong.js?v=306"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1208,22 +1208,70 @@ async function getJSON(db,path){try{var sn=await db.doc(path).get();if(!sn.exist
+   if(x.c){var s='';for(var i=0;i<x.c;i++){var p=await db.doc(path+'~'+i).get();s+=(p.exists?(p.data()||{}).p:'')||''}return JSON.parse(s)}
+   return x}catch(e){return null}}
+-function rangeTxt(a){if(!a||!a.length)return'';a=a.slice().sort(function(x,y){return x-y});return a.length>1?a[0]+'–'+a[a.length-1]:''+a[0]}
+ function pct(c,n){return n?Math.round(c/n*100)+'%':'–'}
+-function l3Name(id){var T=window.LESSON_TITLES||{},m=/^t(\d+)$/.exec(id);if(m)return '🧮 Toán 3 Bài '+m[1]+(T.l3t&&T.l3t[m[1]]?'. '+T.l3t[m[1]]:'');if(/^c\d+$/.test(id))return '🧮 Toán 3: cả chủ đề '+id.slice(1);m=/^w(\d+)$/.exec(id);if(m)return '📖 Tiếng Việt 3 tuần '+m[1];if(/^r?u\d|^on/.test(id))return '📖 Tiếng Việt 3: đọc hiểu, ôn tập';return '🧮 Toán 3: ôn tập'}
++function l3Name(id){var T=window.LESSON_TITLES||{},m=/^t(\d+)$/.exec(id);if(m)return '🧮 Toán 3 Bài '+m[1]+(T.l3t&&T.l3t[m[1]]?'. '+T.l3t[m[1]]:'');if(/^c\d+$/.test(id))return '🧮 Toán 3: cả chủ đề '+id.slice(1);m=/^w(\d+)$/.exec(id);if(m)return '📖 Tiếng Việt 3 tuần '+m[1];if(/^r?u\d/.test(id)&&T.l3u&&T.l3u[id.replace(/^r/,'')])return '📖 Tiếng Việt 3: đọc hiểu · '+T.l3u[id.replace(/^r/,'')];if(/^r?u\d|^on/.test(id))return '📖 Tiếng Việt 3: đọc hiểu, ôn tập';return '🧮 Toán 3: ôn tập'}
+ function l2Name(id){var T=window.LESSON_TITLES||{},m;
+   if(m=/^t(\d+)$/.exec(id))return '🧮 Toán Bài '+m[1]+(T.l2t&&T.l2t[m[1]]?'. '+T.l2t[m[1]]:'');
+   if(m=/^w(\d+)$/.exec(id))return '📖 TV Tuần '+m[1]+(T.l2w&&T.l2w[m[1]]?': '+T.l2w[m[1]]:'');
+   if(m=/^c(\d+)$/.exec(id))return '🧮 Toán: luyện cả chủ đề '+m[1];
+-  if(/^r/.test(id))return '📖 TV: đọc hiểu';if(/^on/.test(id))return '📖 TV: ôn tập';if(/^pt/.test(id))return '🧮 Toán: ôn tập';return id}
++  if(/^r/.test(id))return '📖 TV: đọc hiểu'+(T.l2u&&T.l2u[id.slice(1)]?' · '+T.l2u[id.slice(1)]:'');if(/^on/.test(id))return '📖 TV: ôn tập';if(/^pt/.test(id))return '🧮 Toán: ôn tập';return id}
+ function l6Name(lid){var T=(window.LESSON_TITLES||{}).l6||{},m=/^t(\d+)$/.exec(lid);
+   if(m)return '📐 Toán Bài '+m[1]+(T[lid]?'. '+T[lid]:'');var v=/^v(\d+)/.exec(lid);return '📚 Văn Bài '+(v?v[1]:'')+(T[lid]?': '+T[lid]:'')}
+ /* Tên bài: đọc từ chính các tệp ứng dụng một lần rồi nhớ lại trên máy */
+-async function loadTitles(){if(window.LESSON_TITLES)return;var K='lesson_titles_v2';
+-  try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.l6&&c.l3t){window.LESSON_TITLES=c;return}}catch(e){}
+-  try{var a=await (await fetch('lop2.html')).text(),b=await (await fetch('lop6.html')).text(),a3=await (await fetch('lop3.html')).text(),T={l2t:{},l2w:{},l6:{},l3t:{}},m;
++async function loadTitles(){if(window.LESSON_TITLES)return;var K='lesson_titles_v3';
++  try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.l6&&c.l3u){window.LESSON_TITLES=c;return}}catch(e){}
++  try{var a=await (await fetch('lop2.html')).text(),b=await (await fetch('lop6.html')).text(),a3=await (await fetch('lop3.html')).text(),T={l2t:{},l2w:{},l6:{},l3t:{},l2u:{},l3u:{}},m;
++    var ru=/\{id:'(u\d+)',[^}]*?title:'([^']*)'/g;while(m=ru.exec(a))T.l2u[m[1]]=m[2];ru.lastIndex=0;while(m=ru.exec(a3))T.l3u[m[1]]=m[2];
+     var r1=/L\((\d+),'([^']*)'/g;while(m=r1.exec(a))T.l2t[m[1]]=m[2];r1.lastIndex=0;while(m=r1.exec(a3))T.l3t[m[1]]=m[2];
+     var r2=/W\((\d+),\[[0-9,]+\],\[([^\]]*)\]/g;while(m=r2.exec(a))T.l2w[m[1]]=m[2].replace(/'/g,'').replace(/,/g,' · ');
+     var r3=/\{ id: '([a-z0-9]+)', no: '[^']*', vol: [12], title: '([^']*)'/g;while(m=r3.exec(b))T.l6[m[1]]=m[2];
+     window.LESSON_TITLES=T;try{localStorage.setItem(K,JSON.stringify(T))}catch(e){}}catch(e){}}
++/* 📝 22/12/2026 anh dặn: Theo dõi học tập ghi cụ thể MỌI việc đã làm. Mỗi việc là {s: nhóm, t: lúc làm, h: chữ}; renderRecent lo Từ vựng và môn lớp, exItems lo các môn còn lại
++   (đọc tài liệu riêng của từng môn qua tdxLoad và sổ ghi BANK.extList). Môn mới: thêm một dòng ở WK_S và một đoạn trong exItems. */
++var WK_S={en:'📘 Từ vựng tiếng Anh',nl:'🎓 Tiếng Anh theo mục tiêu',nc:'🚀 Học nâng cao',sau:'🔍 Học từ sâu',mo:'🏫 Môn trên lớp',tn:'⚡ Tính nhanh',tnc:'🧠 Toán nâng cao',ts:'📚 Đọc sách',itmc:'🏅 Toán ITMC',ls:'📜 Lịch sử',vt:'👑 Vua tiếng Việt',mn:'🌷 Vườn ươm',tr:'📚 Truyện cổ tích'};
++var LS_P=['Văn Lang – Âu Lạc','Hơn 1.000 năm Bắc thuộc','Ngô – Đinh – Tiền Lê','Nhà Lý','Nhà Trần','Nhà Hồ','Lam Sơn và nhà Lê sơ','Nhà Mạc','Trịnh – Nguyễn phân tranh','Tây Sơn – Quang Trung','Nhà Nguyễn','Chống Pháp xâm lược','Cách mạng tháng Tám','Kháng chiến chống Pháp','Kháng chiến chống Mỹ','Việt Nam ngày nay'],
++  LS_DK={c1:'Dựng nước và giữ nước',c2:'Đại Việt Lý – Trần – Hồ – Lê sơ',c3:'Chia cắt và thống nhất',c4:'Thế kỉ XX đến nay',f:'Hành trình 4.000 năm'},
++  TS_B={lc:'Lá cờ thêu sáu chữ vàng',kh:'Khoa học quanh ta',st:'Sống thông minh',vqt:'Vua Quang Trung',ht:'Hào khí nhà Trần',gl:'Gió lạnh đầu mùa',dgv:'Đảo giấu vàng',rbs:'Robinson Crusoe',tom:'Những cuộc phiêu lưu của Tom Sawyer',hvd:'Hai vạn dặm dưới biển',sh:'Sherlock Holmes',ck:'Truyện cổ tích Việt Nam',vi:'Vì sao? Vì sao?',an:'Em tự lo, em an toàn',tt:'Truyền thuyết Việt Nam',ng:'Ngụ ngôn Aesop',ad:'Truyện Andersen',pino:'Pinocchio'},
++  SP_L={L1:'trong phạm vi 10',L2:'qua 10, trong phạm vi 20',L3:'phạm vi 100, không nhớ',L4:'phạm vi 100, có nhớ',L5:'tròn chục, tròn trăm đến 1000'};
++function dMin(s){s=+s||0;return s<=0?'':s<60?s+' giây':Math.round(s/60)+' phút'}
++function dMu(a){a=a.filter(Boolean);return a.length?' <span class="mu">('+a.join(' · ')+')</span>':''}
++function ledRows(id,k){return BANK.extList?BANK.extList(id).filter(function(e){return e.t&&ymdL(new Date(e.t))===k}):[]}
++function drItems(doc,k,s){var by={},out=[];((doc||{}).drills||[]).forEach(function(r){if(!Array.isArray(r)||ymdL(new Date(r[0]))!==k)return;
++    var a=String(r[3]).split('|'),n=r[2]==='as'?'Cộng trừ nhanh'+(SP_L[a[0]]?': '+SP_L[a[0]]:''):r[2]==='mt'?(a[0]==='weak'?'Bảng cửu chương: phép hay sai':/^\d+$/.test(a[0])?'Bảng '+(a[1]==='d'?'chia ':a[1]==='m'?'nhân ':'nhân, chia ')+a[0]:'Bảng cửu chương'):'Nhân chia nhanh';
++    var o=by[n]||(by[n]={c:0,n:0,x:0,t:0});o.c+=+r[5]||0;o.n+=+r[6]||0;o.x++;o.t=Math.max(o.t,r[0])});
++  Object.keys(by).forEach(function(n){var o=by[n];out.push({s:s,t:o.t,h:'⚡ '+n+dMu([o.x>1?o.x+' lượt':'','đúng '+o.c+'/'+o.n+' phép'])})});return out}
++/* tên bài tiếng Anh người lớn (ngữ pháp, nghe hiểu): chỉ tải khi có người lớn vừa làm */
++var NLT=null;function nlName(id){if(NLT&&NLT!==1)return NLT[id]||'';if(!NLT){NLT=1;fetch('nl-hoc.json').then(function(r){return r.json()}).then(function(j){var o={};['gram','nghe'].forEach(function(g){(j[g]||[]).forEach(function(u){o[u.id]=u.t})});NLT=o;RECENT.at=0;if(PARENT)renderRecent()}).catch(function(){NLT=null})}return ''}
++function exItems(id,k){var X=TDX.d[id]||{},L=ledRows(id,k),all=null,out=[];
++  function add(s,t,h){out.push({s:s,t:+t||0,h:h})}
++  function led(key){if(!all)all=BANK.extList?BANK.extList(id):[];for(var i=0;i<all.length;i++)if(all[i].key===key)return String(all[i].r||'');return ''}
++  function clean(r){return esc(String(r).replace(/\s*\(\+\d+\s*(xu|🪙)\)\s*$/,''))}
++  var isD=function(t){return t&&ymdL(new Date(t))===k};
++  /* 🧠 Toán nâng cao */
++  var T=X.tnc;if(T){var nT=0;(T.log||[]).forEach(function(e){if(e&&isD(e.t)){nT+=+e.m||0;add('tnc',e.t,esc(e.n)+dMu(['đúng '+e.c+'/'+e.m,dMin(e.d)]))}});
++    var q=(T.days||{})[k];if(q&&q[0]>nT)add('tnc',7e15,'<span class="dở">Làm dở '+(q[0]-nT)+' câu</span>'+dMu(['cả ngày '+q[0]+' câu, đúng '+(q[1]||0)]))}
++  /* 📚 Đọc sách */
++  if(X.ts)(X.ts.log||[]).forEach(function(e){if(!e||!isD(e.t))return;var u=e.ten||led('ts|'+e.b+'|'+e.u).split(' · ').slice(1).join(' · ').replace(/\s*\(đúng.*$/,''),g=+(/(\d+)$/.exec(e.u||'')||[])[1];
++    add('ts',e.t,esc(TS_B[e.b]||'Sách')+': '+(u?'<b>'+esc(u)+'</b>':g?'phần '+g:'một phần')+dMu([e.w?e.w.toLocaleString('vi')+' chữ':'',e.rt?'đọc '+dMin(e.rt):'','trả lời đúng '+e.c+'/'+e.n,e.xu?'+'+e.v+'⭐ +'+e.xu+'🪙':'']))});
++  /* 🏅 ITMC */
++  var I=X.itmc;if(I){var ex=(I.ex||[]).filter(function(e){return e&&e.d===k}),nx=0;ex.forEach(function(e){nx+=+e.n||0;add('itmc',e.at,(e.kind==='f20'?'Luyện cấp tốc 20 câu':e.sid==='gen'?'Thi thử đề tự sinh':/^R\d+/.test(e.sid||'')?'Thi thử đề thật 20'+e.sid.slice(1):'Thi thử')+dMu([e.pts+'/'+e.max+' điểm',e.n?'đúng '+e.right+'/'+e.n+' câu':'']))});
++    var dd=(I.days||{})[k];if(dd&&dd[0]&&(dd[0]>nx||!ex.length))add('itmc',0,(ex.length?'Tính cả ngày: ':'Luyện tập ')+dd[0]+' câu'+dMu(['đúng '+dd[1]]))}
++  /* 📜 Lịch sử */
++  var H=X.ls;if(H){Object.keys(H.b||{}).forEach(function(b){var o=H.b[b];if(!o||!isD(o.at))return;var m=/học xong bài (.*?)\s*\(\+/.exec(led('ls|b|'+b)),g=+(/^p(\d+)/.exec(b)||[])[1];add('ls',o.at,'Học bài: '+(m?esc(m[1]):esc(LS_P[g-1]||'')))});
++    Object.keys(H.p||{}).forEach(function(p){var o=H.p[p],n=o&&o.day?+o.day[k]||0:0;if(n)add('ls',0,'Thử thách: '+esc(LS_P[+p.slice(1)-1]||p)+dMu([n+' lượt']))});
++    Object.keys(H.dk||{}).forEach(function(p){var o=H.dk[p],n=o&&o.day?+o.day[k]||0:0;if(n)add('ls',0,'Đại khảo: '+esc(LS_DK[p]||p)+dMu([n+' lượt','cao nhất '+(+o.best||0)+'%']))})}
++  /* 👑 Vua tiếng Việt */
++  var V=X.vt&&(X.vt.d||{})[k];if(V)Object.keys(V).forEach(function(n){var o=V[n];if(o)add('vt',o.t,'Ván '+n+dMu(['đúng '+o.c+'/10',o.s+' điểm']))});
++  /* ⚡ Tính nhanh lớp 6 */
++  out=out.concat(drItems(X.tn,k,'tn'));
++  /* 🚀 Học nâng cao (người lớn) */
++  var N=X.nl&&X.nl.nc;if(N)Object.keys(N).forEach(function(u){var o=N[u];if(!o||o.d!==k)return;var r=led('nc|'+u+'|5')||led('nc|'+u+'|3');add('nc',0,(clean(r).replace(/^🚀 Học nâng cao:\s*/,'').replace(/ đúng từ 90%$/,'')||'Một bài')+dMu(['cao nhất '+o.b+'%']))});
++  /* sổ ghi: bài giảng đã đọc, khởi động, Vườn ươm, truyện, Học từ sâu */
++  L.forEach(function(e){var y=String(e.key||'');
++    if(e.src==='gx')add(/^gx\|tnc-/.test(y)?'tnc':'mo',e.t,'📖 '+clean(e.r));
++    else if(/^ml\|kd\|/.test(y))add('mo',e.t,'🔥 Khởi động 5 câu cũ');
++    else if(e.src==='sau')add('sau',e.t,clean(e.r).replace(/^🔍 Học từ sâu:\s*/,'').replace(/^l/,'L'));
++    else if(e.src==='mn'&&/^mn\|tc\|/.test(y))add('tr',e.t,clean(e.r).replace(/^📚\s*/,''));
++    else if(e.src==='mn'&&/^mn\|(t|on|L|N)\|/.test(y))add('mn',e.t,clean(e.r))});
++  return out}
+ async function renderRecent(){var box=$('pRecent');if(!box)return;
+   box.innerHTML='';box.style.display='none';   // 11/12/2026: gộp vào 📋 Theo dõi học tập
+@@ -1238,33 +1286,33 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
+   else R=await Promise.all(KS.map(function(k){return Promise.all([getJSON(db,'sync/vocab_daily_v1.'+k.id),getJSON(db,'sync/vocab_practice_log_v1.'+k.id)])}).concat([getJSON(db,'data/users/gia-dinh/sync'),getJSON(db,'tien-do/hoc-sinh')]).concat(LXK.map(function(a){return getJSON(db,'data/users/gia-dinh/'+BANK.PROG[a][0])})).concat(L6K.map(function(a){return getJSON(db,'tien-do/'+a)})));
+   var L2=R[KS.length],L6=R[KS.length+1],LX={},L6X={};LXK.forEach(function(a,i){LX[a]=R[KS.length+2+i]});L6K.forEach(function(a,i){L6X[a]=R[KS.length+2+LXK.length+i]});   /* lop3-su: tiến độ riêng của Su (12/12/2026) */
+-  function vocabLines(daily,log,k){var out=[],r=daily&&daily.days&&daily.days[k];
++  function vocabLines(daily,log,k,id){var out=[],r=daily&&daily.days&&daily.days[k],wl=window.THIDUA&&THIDUA.wordsOf?THIDUA.wordsOf(id):null;
+     var lg=(log||[]).filter(function(e){return e&&e.t&&ymdL(new Date(e.t))===k});
+-    var pr=lg.filter(function(e){return e.type!=='ls'}),ls=lg.filter(function(e){return e.type==='ls'});
+-    if(!lg.length&&!(r&&((r.new&&r.new.length)||r.reviewDone||r.done||r.q)))return out;var parts=[];
+-    if(r&&r.new&&r.new.length)parts.push(r.new.length+' từ mới ('+rangeTxt(r.new)+')'+(r.newDone||r.done?'':' <span class="dở" title="Chưa làm bước kiểm tra từ mới">chưa xong bước kiểm tra</span>'));
+-    if(r&&r.reviewDone)parts.push('ôn tập ✓');
+-    var part=function(e){return e.total>0&&e.done<e.total};
+-    if(pr.length)parts.push('luyện thêm '+pr.length+' bài ('+pr.map(function(e){return part(e)?'<span class="dở" title="Làm dở, chưa tính">dở '+e.done+'/'+e.total+' câu</span>':e.score+'/'+e.total}).join(', ')+')');
+-    if(ls.length){var lf=ls.filter(function(e){return !part(e)}).length,lp=ls.length-lf;parts.push('luyện nghe '+(lf?lf+' bài':'')+(lp?(lf?' + ':'')+'<span class="dở" title="Làm dở, chưa tính">'+lp+' bài làm dở</span>':''))}
+-    var tail=r&&r.q?' · '+r.q+' câu, đúng '+pct(r.ok,r.q)+(r.sec?', '+Math.round(r.sec/60)+' phút':''):'';
+-    out.push('<div class="ln">📘 <b>Từ vựng:</b> '+(parts.join(' · ')||'có học')+'<span class="mu">'+tail+'</span></div>');return out}
++    if(!lg.length&&!(r&&((r.new&&r.new.length)||r.reviewDone||r.done||r.q)))return out;
++    function add(t,h,s){out.push({s:s||'en',t:+t||0,h:h})}
++    function ws(a,m){var L=a.map(function(n){var w=wl&&wl[n-1];return w?esc(w[0]):''}).filter(Boolean);return L.slice(0,m).join(', ')+(L.length>m?'… (+'+(L.length-m)+' từ)':'')}
++    if(r&&r.new&&r.new.length){var w=ws(r.new,12);add(0,'Học '+r.new.length+' từ mới'+(w?': <b>'+w+'</b>':'')+(r.newDone||r.done?'':' <span class="dở" title="Chưa làm bước kiểm tra từ mới">chưa xong bước kiểm tra</span>'))}
++    if(r&&r.reviewDone)add(0,'Ôn tập từ cũ ✓');
++    lg.forEach(function(e){var part=e.total>0&&e.done<e.total,n=e.type==='ls'?'Luyện nghe':e.type==='ng'?'Ngữ pháp':e.type==='nh'?'Nghe hiểu':'Luyện thêm',nl=e.type==='ng'||e.type==='nh',t=nl?nlName(e.src):e.src==='weak'?'từ hay sai':e.src==='redo'?'từ sai lần trước':e.src==='smart'?'chọn thông minh':e.src==='range'&&e.to?'từ '+e.from+'–'+e.to:'';
++      var bad=e.wrong?ws(Object.keys(e.wrong).map(Number),6):'';
++      add(e.t,n+(t?': '+esc(t):'')+(part?' <span class="dở" title="Làm dở, chưa tính">dở '+e.done+'/'+e.total+' câu</span>':dMu(['đúng '+e.score+'/'+e.total,dMin(e.dur)]))+(bad?'<br><span class="mu">Sai: '+bad+'</span>':''),nl?'nl':'en')});
++    if(r&&r.q)add(9e15,'<span class="mu">Cả ngày '+r.q+' câu, đúng '+pct(r.ok,r.q)+(r.sec?', '+dMin(r.sec):'')+'</span>');
++    return out}
+   function lxName(app,id){var g=app.slice(3),T=window.LESSON_TITLES||{},m;if(app==='lop2')return l2Name(id);if(app==='lop3')return l3Name(id);
+     if(m=/^t(\d+)$/.exec(id))return '🧮 Toán '+g+' Bài '+m[1];if(m=/^c(\d+)$/.exec(id))return '🧮 Toán '+g+': cả chủ đề '+m[1];if(m=/^w(\d+)$/.exec(id))return '📖 '+(g==='7'?'Ngữ văn':'Tiếng Việt')+' '+g+' tuần '+m[1];return (/^(r|u|on)/.test(id)?'📖 ':'🧮 ')+id}
+   function l2Lines(doc,k,app){var out=[];if(!doc)return out;var by={};app=app||'lop2';var nm=function(id){return lxName(app,id)};
+-    (doc.rounds||[]).forEach(function(r){if(!Array.isArray(r)||ymdL(new Date(r[0]))!==k)return;var o=by[r[2]]||(by[r[2]]={c:0,n:0,x:0});o.c+=+r[3]||0;o.n+=+r[4]||0;o.x++});
+-    Object.keys(by).forEach(function(id){var o=by[id];out.push('<div class="ln">'+nm(id)+' <span class="mu">('+(o.x>1?o.x+' lượt, ':'')+o.c+'/'+o.n+')</span></div>')});
+-    (doc.tests||[]).forEach(function(r){if(Array.isArray(r)&&ymdL(new Date(r[0]))===k)out.push('<div class="ln">📝 Kiểm tra '+(r[2]==='toan'?'Toán':'Tiếng Việt')+(r[7]?' · '+r[7]:'')+' <span class="mu">('+r[4]+'/'+r[3]+')</span></div>')});
+-    var dr=(doc.drills||[]).filter(function(r){return Array.isArray(r)&&ymdL(new Date(r[0]))===k});
+-    if(dr.length){var c=0,n=0;dr.forEach(function(r){c+=+r[5]||0;n+=+r[6]||0});out.push('<div class="ln">⚡ Tính nhẩm / bảng cửu chương <span class="mu">('+c+'/'+n+' phép)</span></div>')}
+-    return out}
++    (doc.rounds||[]).forEach(function(r){if(!Array.isArray(r)||ymdL(new Date(r[0]))!==k)return;var g=r[2]+'|'+(r[6]==null?'':r[6]),o=by[g]||(by[g]={id:r[2],lv:r[6],a:[],t:0});o.a.push((+r[3]||0)+'/'+(+r[4]||0));o.t=Math.max(o.t,r[0])});
++    Object.keys(by).forEach(function(g){var o=by[g],lv=o.lv;out.push({s:'mo',t:o.t,h:nm(o.id)+(lv==='k'?' · Kiểm tra bài':lv==='d'?' · Đề chặng':lv?' · Mức '+lv:'')+dMu([(o.a.length>1?o.a.length+' lượt: ':'đúng ')+o.a.join(', ')])})});
++    (doc.tests||[]).forEach(function(r){if(Array.isArray(r)&&ymdL(new Date(r[0]))===k)out.push({s:'mo',t:r[0],h:'📝 Kiểm tra '+(r[2]==='toan'?'Toán':app==='lop7'?'Ngữ văn':'Tiếng Việt')+(r[7]?' · '+esc(r[7]):'')+dMu(['đúng '+r[4]+'/'+r[3],dMin(r[6])])})});
++    return out.concat(drItems(doc,k,'mo'))}
+   function l6Lines(S,k){var out=[];if(!S)return out;var by={};
+-    Object.keys(S.items||{}).forEach(function(sid){var it=S.items[sid];if(!it||!it.u||ymdL(new Date(it.u))!==k)return;var lid=sid.split(':')[0];by[lid]=(by[lid]||0)+1});
+-    Object.keys(by).forEach(function(lid){out.push('<div class="ln">'+l6Name(lid)+' <span class="mu">('+by[lid]+' câu)</span></div>')});
+-    (S.tests||[]).forEach(function(t){if(t&&t.at&&ymdL(new Date(t.at))===k)out.push('<div class="ln">📝 Kiểm tra '+(t.subj==='toan'?'Toán':'Ngữ văn')+' <span class="mu">('+t.c+'/'+t.n+')</span></div>')});
+-    var dd=S.days&&S.days[k];if(dd&&out.length){var q=0,c=0;Object.keys(dd).forEach(function(x){q+=dd[x].q||0;c+=dd[x].c||0});if(q)out.push('<div class="ln mu">Tổng '+q+' câu, đúng '+pct(c,q)+'</div>')}
++    Object.keys(S.items||{}).forEach(function(sid){var it=S.items[sid];if(!it||!it.u||ymdL(new Date(it.u))!==k)return;var lid=sid.split(':')[0],o=by[lid]||(by[lid]={n:0,t:0,q:0,c:0});o.n++;o.t=Math.max(o.t,it.u)});
++    var dd=S.days&&S.days[k],q=0,c=0;if(dd)Object.keys(dd).forEach(function(x){q+=dd[x].q||0;c+=dd[x].c||0;var l=dd[x].l||{};Object.keys(l).forEach(function(lid){var o=by[lid]||(by[lid]={n:0,t:0,q:0,c:0});o.q+=+l[lid][0]||0;o.c+=+l[lid][1]||0})});
++    Object.keys(by).forEach(function(lid){var o=by[lid];out.push({s:'mo',t:o.t,h:l6Name(lid)+dMu([o.q?'đúng '+o.c+'/'+o.q+' câu':o.n+' câu'])})});
++    (S.tests||[]).forEach(function(t){if(t&&t.at&&ymdL(new Date(t.at))===k)out.push({s:'mo',t:t.at,h:'📝 Kiểm tra '+(t.subj==='toan'?'Toán':'Ngữ văn')+(t.label?' · '+esc(t.label):'')+dMu(['đúng '+t.c+'/'+t.n,dMin(t.sec)])})});
++    if(q&&out.length)out.push({s:'mo',t:9e15,h:'<span class="mu">Cả ngày '+q+' câu, đúng '+pct(c,q)+'</span>'});
+     return out}
+   /* 11/12/2026 (bố mẹ chọn gộp): dữ liệu 3 ngày của từng bạn đưa vào bảng 📋 Theo dõi học tập (renderToday), tách Từ vựng / môn chính */
+   var D3={};KS.forEach(function(kd,ix){var vd=R[ix][0],vl=R[ix][1],app=kd.app,sto=kd.store||app;
+-    D3[kd.id]=days.map(function(d){var V=vocabLines(vd,vl,d.k),M=app==='lop6'?l6Lines(sto==='lop6'?L6:L6X[sto],d.k):app==='lop2'?l2Lines(L2,d.k,'lop2'):LX[sto]?l2Lines(LX[sto],d.k,app):[];return {d:d,V:V,M:M}})});
++    D3[kd.id]=days.map(function(d){var V=vocabLines(vd,vl,d.k,kd.id),M=app==='lop6'?l6Lines(sto==='lop6'?L6:L6X[sto],d.k):app==='lop2'?l2Lines(L2,d.k,'lop2'):LX[sto]?l2Lines(LX[sto],d.k,app):[];return {d:d,V:V,M:M}})});
+   /* 📉 16/12/2026 (Đợt 3, anh chọn làm): bài hay sai 14 ngày gần đây, tính từ chính số liệu tiến độ ở trên (không đọc thêm tài liệu nào) */
+   var since=Date.now()-14*864e5,WK={};
+@@ -1801,7 +1849,10 @@ function renderToday(){var box=$('pParToday');if(!box)return;renderFlBox();var T
+   function tk(k){var t=has&&TD.tasks?TD.tasks(k.id):[],m=t.filter(function(x){return !x.bonus});return {all:t,main:m,done:m.filter(function(x){return x.n>=x.of}).length}}
+   var D3=RECENT.d||null,open=TRK.open,sub=TRK.sub;
+-  function dayBlock(arr,key){if(!D3)return '<div class="mu">'+(RECENT.err?'Chưa kết nối được dữ liệu.':'Đang tải…')+'</div>';
+-    var any=arr.some(function(x){return x[key].length});if(!any)return '<div class="tk-no">3 ngày qua chưa học phần này.</div>';
+-    return arr.map(function(x){return '<div class="tk-day"><b>'+x.d.lab+'</b>'+(x[key].join('')||'<span class="tk-no">Chưa học</span>')+'</div>'}).join('')}
++  /* 📝 22/12/2026: một mục cho mỗi ngày, trong đó mọi việc xếp theo môn, có giờ làm */
++  var hm=function(t){if(!t||t>6e15)return '';var x=new Date(t);return '<i class="tk-t">'+x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')+'</i>'};
++  var ALL={};KS.forEach(function(k){ALL[k.id]=D3&&D3[k.id]?D3[k.id].map(function(x){return {d:x.d,L:x.V.concat(x.M,exItems(k.id,x.d.k))}}):null});
++  function dayList(L,mo){if(!L.length)return '<div class="tk-no">Chưa học gì trong ngày này.</div>';
++    return Object.keys(WK_S).map(function(s){var a=L.filter(function(x){return x.s===s}).sort(function(p,q){return p.t-q.t});if(!a.length)return '';
++      return '<div class="tk-day"><b>'+(s==='mo'?mo:WK_S[s])+'</b>'+a.map(function(x){return '<div class="ln">'+hm(x.t)+'<span>'+x.h+'</span></div>'}).join('')+'</div>'}).join('')}
+   function sec(id,k,title,right,body,def){var o=sub[k+':'+id];if(o==null)o=!!def;return '<details class="tk-s" data-s="'+k+':'+id+'"'+(o?' open':'')+'><summary><span>'+title+'</span><span class="tk-r">'+(right||'')+'</span></summary><div class="tk-sb">'+body+'</div></details>'}
+   function petBlock(k){var o=TD&&TD.tcOf?TD.tcOf(k.id):null;if(!o||!o.sp)return '<div class="tk-no">Chưa nhận nuôi thú.</div>';
+@@ -1812,9 +1863,4 @@ function renderToday(){var box=$('pParToday');if(!box)return;renderFlBox();var T
+       return '<div class="tk-day"><b>'+x.d.lab+'</b>'+(a.length?'<div class="ln">'+a.join(' · ')+'</div>':'<span class="tk-no">Không chơi</span>')+'</div>'}).join('');
+     return head+rows}
+-  function exBlock(k){var X=TDX.d[k.id]||{},out=[],I=X.itmc,L=X.ls||null;if(!D3)return '';
+-    return D3[k.id].map(function(x){var t=x.d.k,a=[];
+-      if(I){var dd=(I.days||{})[t]||[0,0],ex=(I.ex||[]).filter(function(e){return e&&e.d===t}).length;if(dd[0]||ex)a.push('🏅 ITMC '+(dd[0]?dd[0]+' câu, đúng '+dd[1]:'')+(ex?' · thi thử '+ex+' lần':''))}
+-      if(L){var nb=Object.keys(L.b||{}).filter(function(q){var b=L.b[q];return b&&b.at&&ymdL(new Date(b.at))===t}).length,nc=Object.keys(L.p||{}).reduce(function(s,q){var p=L.p[q];return s+(p&&p.day?+p.day[t]||0:0)},0);if(nb||nc)a.push('📜 Lịch sử '+(nb?nb+' bài':'')+(nc?(nb?' · ':'')+nc+' thử thách':''))}
+-      return '<div class="tk-day"><b>'+x.d.lab+'</b>'+(a.length?'<div class="ln">'+a.join(' · ')+'</div>':'<span class="tk-no">Chưa học</span>')+'</div>'}).join('')}
+   /* 🏆 15/12/2026 anh dặn: Theo dõi học tập ghi điểm cúp hôm nay theo đúng từng mục như trang của bé */
+   function cupRow(id){if(!TD.dayPts||!TD.cupLbl)return '';var p=TD.dayPts(id),L=TD.cupLbl(id);if(!p||!L)return '';
+@@ -1826,12 +1872,10 @@ function renderToday(){var box=$('pParToday');if(!box)return;renderFlBox();var T
+     var chips=has?t.all.filter(function(x){return !x.bonus}).map(function(x){var ok=x.n>=x.of,hf=!ok&&x.n>0;return '<span class="'+(ok?'ok':hf?'hf':'')+'">'+(ok?'✓ ':'')+x.ic+' '+esc(x.t)+(x.of>1&&!ok?' '+x.n+'/'+x.of:'')+'</span>'}).join('')+todayExtra(k.id):'<span>Đang tải việc hôm nay…</span>';
+     var prog=!has?'Đang tải…':!t.main.length?'—':t.done>=t.main.length?'Xong hết '+t.done+'/'+t.main.length+' việc 🎉':t.done||t.main.some(function(x){return x.n>0})?'Hôm nay xong '+t.done+'/'+t.main.length+' việc':'Chưa học hôm nay';
+-    var dots=D3&&D3[k.id]?D3[k.id].map(function(x){var ok=x.V.length||x.M.length;return '<span class="'+(ok?'ok':'')+'">'+(ok?'✓':'·')+' '+x.d.lab+'</span>'}).join(''):'';
++    var dots=D3&&D3[k.id]?ALL[k.id].map(function(x){var ok=x.L.length;return '<span class="'+(ok?'ok':'')+'">'+(ok?'✓':'·')+' '+x.d.lab+'</span>'}).join(''):'';
+     var xb=has&&TD.xuBal?TD.xuBal(k.id):null,xd=has&&TD.xuToday?TD.xuToday(k.id):null;   // 🪙 xu đang có và xu hôm nay: cùng công thức THIDUA.xuBal / xuToday với trang chính, trang bé (mục 9)
+     var st=fam?'⭐ '+showTotal(k.id)+(td?' · hôm nay +'+td:'')+' · 🪙 '+(xb==null?'…':xb):'🪙 '+(xb==null?'…':xb)+' xu đang có'+(xd>0?' · hôm nay +'+xd:'');   // bố mẹ yêu cầu 11/12/2026: các bạn không có sao thì hiện xu
+-    var V=D3&&D3[k.id]||[],vN=V.filter(function(x){return x.V.length}).length,mN=V.filter(function(x){return x.M.length}).length;
+     var body=sec(k.id,'td','✅ Việc hôm nay',has&&t.main.length?t.done+'/'+t.main.length:'','<div class="tk-c">'+chips+'</div>'+(has?cupRow(k.id)+'<div class="tk-m">🏆 Đấu trường tuần: '+(r===1?'đang dẫn đầu':r?'hạng '+r:'chưa có điểm')+(TD.weekPts?' · '+TD.weekPts(k.id)+' điểm':'')+'</div>':''),true)+
+-      sec(k.id,'vo','📘 Từ vựng tiếng Anh · 3 ngày',D3?vN+'/3 ngày':'',dayBlock(V,'V'))+
+-      sec(k.id,'mo',subjOf[k.app]||'🧮 Toán · Tiếng Việt',D3?mN+'/3 ngày':'',dayBlock(V,'M'))+
+-      sec(k.id,'ex',(APPS.itmc.kids.indexOf(k.id)>=0?'🏅 ITMC · ':'')+'📜 Lịch sử · 3 ngày','',exBlock(k)||'<div class="mu">Đang tải…</div>')+
++      (ALL[k.id]?ALL[k.id].map(function(x,i){var n=x.L.filter(function(e){return e.t<8e15}).length;return sec(k.id,'n'+i,'📝 '+(i?x.d.lab:'Hôm nay')+' đã làm',n?n+' việc':'chưa học',dayList(x.L,subjOf[k.app]||'🧮 Toán · Tiếng Việt'),!i)}).join(''):
++        sec(k.id,'n0','📝 Hôm nay đã làm','','<div class="mu">'+(RECENT.err?'Chưa kết nối được dữ liệu.':'Đang tải…')+'</div>',true))+
+       sec(k.id,'pe','🐾 Nuôi thú · 3 ngày','',petBlock(k));
+     var bt=(fam?'<button class="pri" data-k="'+k.id+'" data-a="p-sao">⭐ Chấm sao</button>':'')+'<button data-k="'+k.id+'" data-a="p-report">📊 Báo cáo từ vựng</button>'+(appBtn[k.id]?'<button data-k="'+k.id+'" data-a="'+appBtn[k.id][0]+'">'+appBtn[k.id][1]+'</button>':'')+(BANK.REST.never.indexOf(k.id)<0?'<button data-k="'+k.id+'" data-rs="nghi">😴 Cho nghỉ ngơi</button>':'');
+@@ -1865,14 +1909,25 @@ function tdxRead(db,path,lsKey){var loc=lsGet(lsKey);if(!db)return Promise.resol
+     return r&&loc?((+loc.upd||0)>(+r.upd||0)?loc:r):(r||loc)},function(){return loc})}
+ function tdxLoad(){if(Date.now()-TDX.at<20000)return;TDX.at=Date.now();
+-  Promise.resolve(BANK.ready).then(function(){var db=BANK.db;
+-    var IK=APPS.itmc.kids;return Promise.all(IK.map(function(id){return tdxRead(db,'data/users/gia-dinh/itmc-'+id,'itmc-lop2-v1-'+id)}).concat(BANK.KIDS.map(function(k){return tdxRead(db,'data/users/gia-dinh/lichsu-'+k.id,'lichsu-v1-'+k.id)})))})
+-  .then(function(R){var o={},IK=APPS.itmc.kids,n=IK.length;BANK.KIDS.forEach(function(k,i){o[k.id]={ls:R[i+n]}});IK.forEach(function(id,i){if(o[id])o[id].itmc=R[i]});var ch=JSON.stringify(o)!==JSON.stringify(TDX.d);TDX.d=o;if(ch&&PARENT)renderToday()},function(){})}
++  Promise.resolve(BANK.ready).then(function(){var db=BANK.db,J=[],G='data/users/gia-dinh/';
++    function rd(id,f,path,ls){J.push(tdxRead(db,path,ls).then(function(v){return [id,f,v]}))}
++    /* chỉ đọc của bạn đang học, đúng môn bạn đó có */
++    BANK.activeKids().forEach(function(k){var id=k.id;
++      if(!k.mn)rd(id,'ls',G+'lichsu-'+id,'lichsu-v1-'+id);rd(id,'vt',G+'vuatv-'+id,'vuatv-v1-'+id);
++      if(APPS.itmc.kids.indexOf(id)>=0)rd(id,'itmc',G+'itmc-'+id,'itmc-lop2-v1-'+id);
++      if(APPS.toannc.kids.indexOf(id)>=0)rd(id,'tnc',G+'tnc-'+id,'tnc-v1-'+id);
++      if(APPS.tusach.kids.indexOf(id)>=0)rd(id,'ts',G+'tusach-'+id,'tusach-v1-'+id);
++      if(APPS.tinhnhanh.kids.indexOf(id)>=0)rd(id,'tn',G+(id==='thanhnghi'?'tinhnhanh':'tinhnhanh-'+id),'');
++      if(k.nl&&db)J.push(getJSON(db,'sync/vocab_nl_v1.'+id).then(function(v){return [id,'nl',v&&{nc:v.nc}]}))});
++    return Promise.all(J)})
++  .then(function(R){var o={};R.forEach(function(r){(o[r[0]]||(o[r[0]]={}))[r[1]]=r[2]});var ch=JSON.stringify(o)!==JSON.stringify(TDX.d);TDX.d=o;if(ch&&PARENT)renderToday()},function(){})}
+ function todayExtra(id){tdxLoad();var X=TDX.d[id]||{},t=ymdL(new Date()),out='';
+   function chip(ok,hf,txt){return '<span class="'+(ok?'ok':hf?'hf':'')+'">'+(ok?'✓ ':'')+txt+'</span>'}
+-  if(APPS.itmc.kids.indexOf(id)>=0){   /* 12/12/2026: ITMC mở cho Mun, Thanh Nghị; Anh Phong luyện tiếp sau ngày thi */
++  if(APPS.itmc.kids.indexOf(id)>=0){   /* 12/12/2026: ITMC mở cho Mun; 22/12/2026: Anh Phong, Thanh Nghị thay bằng Toán nâng cao và Tủ sách */
+     var I=X.itmc||{},dd=(I.days||{})[t]||[0,0],ex=(I.ex||[]).filter(function(e){return e&&e.d===t}).length;
+     out+=chip(dd[0]>=10||ex>0,dd[0]>0,'🏅 Toán ITMC'+(dd[0]?' '+dd[0]+' câu, đúng '+dd[1]:'')+(ex?' · thi thử '+ex+' lần':''))}
+-  var L=X.ls||{},nb=Object.keys(L.b||{}).filter(function(k){var b=L.b[k];return b&&b.at&&ymdL(new Date(b.at))===t}).length,
+-    nc=Object.keys(L.p||{}).reduce(function(s,k){var p=L.p[k];return s+(p&&p.day?+p.day[t]||0:0)},0);
++  if(APPS.toannc.kids.indexOf(id)>=0){var T=X.tnc||{},q=(T.days||{})[t]||[0,0],nl=(T.log||[]).filter(function(e){return e&&e.t&&ymdL(new Date(e.t))===t}).length;
++    out+=chip(nl>0,q[0]>0,'🧠 Toán nâng cao'+(q[0]?' '+q[0]+' câu, đúng '+q[1]:''))}
++  if(APPS.tusach.kids.indexOf(id)>=0){var ns=((X.ts||{}).log||[]).filter(function(e){return e&&e.t&&ymdL(new Date(e.t))===t}).length;out+=chip(ns>0,false,'📚 Đọc sách'+(ns?' '+ns+' phần':''))}
++  var L=X.ls||{},nb=Object.keys(L.b||{}).filter(function(k){var b=L.b[k];return b&&b.at&&ymdL(new Date(b.at))===t}).length,cnt=function(o){return Object.keys(o||{}).reduce(function(s,k){var p=o[k];return s+(p&&p.day?+p.day[t]||0:0)},0)},nc=cnt(L.p)+cnt(L.dk);
+   if(!((BANK.kid(id)||{}).mn))out+=chip(nb>0||nc>0,false,'📜 Lịch sử'+(nb?' '+nb+' bài':'')+(nc?' · '+nc+' thử thách':''));
+   return out}
+diff --git a/lop1.html b/lop1.html
+index 43b63ea..0fb233b 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=305"></script>
++<script src="lop-chung.js?v=306"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index a6e385f..23d54e1 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -653,8 +653,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=305"></script>
+-<script src="giang.js?v=305"></script>
+-<script src="giang-l2.js?v=305"></script>
+-<script src="giang-tv2.js?v=305"></script>
++<script src="lop-chung.js?v=306"></script>
++<script src="giang.js?v=306"></script>
++<script src="giang-l2.js?v=306"></script>
++<script src="giang-tv2.js?v=306"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1487,6 +1487,6 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=305"></script>
+-<script src="muc-l2.js?v=305"></script>
++<script src="muc.js?v=306"></script>
++<script src="muc-l2.js?v=306"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index 4d706e8..ff7aba6 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -661,9 +661,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=305"></script>
+-<script src="giang.js?v=305"></script>
+-<script src="giang-l3.js?v=305"></script>
+-<script src="giang-tv2.js?v=305"></script>
+-<script src="giang-tv3.js?v=305"></script>
++<script src="lop-chung.js?v=306"></script>
++<script src="giang.js?v=306"></script>
++<script src="giang-l3.js?v=306"></script>
++<script src="giang-tv2.js?v=306"></script>
++<script src="giang-tv3.js?v=306"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1576,6 +1576,6 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=305"></script>
+-<script src="muc-l3.js?v=305"></script>
++<script src="muc.js?v=306"></script>
++<script src="muc-l3.js?v=306"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index d4573bc..e7a3d5d 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=305"></script>
++<script src="lop-chung.js?v=306"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop6.html b/lop6.html
+index da65193..1a2a1a0 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1857,8 +1857,8 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="muc-l6.js?v=305"></script>
+-<script src="giang.js?v=305"></script>
+-<script src="giang-l6.js?v=305"></script>
+-<script src="giang-v6.js?v=305"></script>
++<script src="muc-l6.js?v=306"></script>
++<script src="giang.js?v=306"></script>
++<script src="giang-l6.js?v=306"></script>
++<script src="giang-v6.js?v=306"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index cbcbb27..c811700 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=305"></script>
++<script src="lop-chung.js?v=306"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/sw.js b/sw.js
+index cab1ffc..75c5ab3 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v305';
++const V = 'hoc-tap-v306';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=305', 'giongdoc.js?v=305', 'bank.js?v=305', 'thidua.js?v=305', 'monhoc.js?v=305', 'chat.js?v=305', 'ruong.js?v=305', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=305', 'muc.js?v=305', 'muc-l2.js?v=305', 'muc-l3.js?v=305','muc-l6.js?v=305', 'giang.js?v=305', 'giang-l2.js?v=305', 'giang-tv2.js?v=305', 'giang-l3.js?v=305', 'giang-tv3.js?v=305', 'giang-l6.js?v=305', 'giang-v6.js?v=305', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=306', 'giongdoc.js?v=306', 'bank.js?v=306', 'thidua.js?v=306', 'monhoc.js?v=306', 'chat.js?v=306', 'ruong.js?v=306', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=306', 'muc.js?v=306', 'muc-l2.js?v=306', 'muc-l3.js?v=306','muc-l6.js?v=306', 'giang.js?v=306', 'giang-l2.js?v=306', 'giang-tv2.js?v=306', 'giang-l3.js?v=306', 'giang-tv3.js?v=306', 'giang-l6.js?v=306', 'giang-v6.js?v=306', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/thidua.js b/thidua.js
+index c6626c6..62ab4ac 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -1692,5 +1692,5 @@
+     weekPts: function (k) { return D ? weekPts(k, monday(today())) : 0; }, chestCheck: chestCheck,
+     restCalc: restCalc, restSet: restSet, giaoOf: giaoOf, giaoSet: giaoSet, lastStudy: function (k) { return lastStudy(k); },
+-    streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, monday: function () { return monday(today()); },
++    streak: streak, shieldGap: shieldGap, leadTxt: leadTxt, howHtml: howHtml, howSpeech: howSpeech, weekReportHtml: weekReportHtml, wordsOf: function (k) { return WORDS ? (WORDS.filter(function (x) { return x.id === k; })[0] || {}).words || null : null; }, monday: function () { return monday(today()); },
+     RULE: { RK_FROM: RK_FROM, RK_NEW: RK_NEW, RKA_FROM: RKA_FROM, START: START, CUP: CUP, WIN_MIN: WIN_MIN, SHIELD_MIN: SHIELD_MIN, SHIELD_MAX: SHIELD_MAX, NEWW: NEWW }
+   };
+diff --git a/tusach.html b/tusach.html
+index 4539af2..6e4b6aa 100644
+--- a/tusach.html
++++ b/tusach.html
+@@ -384,5 +384,5 @@ function finishTest(){const u=RD.u,b=RD.b,key=uk(b,u.id),x=Object.assign({ok:"",
+  const v=u.st+TS.ok,xu=2*TS.ok,bk=bookOf(b);let res={pass,v,xu,first:false};
+  if(pass&&!x.ok){x.ok=today();x.v=v;x.xu=xu;const g=give("ts|"+b+"|"+u.id,v,xu,`${bk.ten} · ${u.ten} (đúng ${TS.ok}/${TS.tot})`);res.first=g!==false}
+- S.u[key]=x;S.log.push({id:Date.now()+"-"+rnd(1e6),t:Date.now(),d:today(),b,u:u.id,c:TS.ok,n:TS.tot,ok:pass&&res.first?1:0,v:pass&&res.first?v:0,xu:pass&&res.first?xu:0,rt:Math.round(RD.rt),w:u.w});save();
++ S.u[key]=x;S.log.push({id:Date.now()+"-"+rnd(1e6),t:Date.now(),d:today(),b,u:u.id,ten:u.ten,c:TS.ok,n:TS.tot,ok:pass&&res.first?1:0,v:pass&&res.first?v:0,xu:pass&&res.first?xu:0,rt:Math.round(RD.rt),w:u.w});save();
+  if(BK&&BK.log&&!PAR){try{BK.log(KID,"hoc",`📚 Tủ sách: ${bk.ten} · ${u.ten} ${TS.ok}/${TS.tot}`,{app:"tusach"})}catch(e){}}
+  if(pass&&res.first&&BK&&BK.celebrate){try{BK.celebrate()}catch(e){}}
