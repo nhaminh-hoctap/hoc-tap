@@ -1,0 +1,719 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index e14fe36..2855910 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 23/12/2026 | 0329 | 🔍 **Xử lý tiếp các chỗ Duet ghi "chưa chắc" khi soát lớp 2, lớp 6** (anh giao 23/12): sửa khoảng 60 chỗ rõ. Lớp 2: bài 39 chỉ dùng bảng nhân 2, bài 41 không hỏi số bị chia, bài 59 và 61 chỉ ra phép tính không nhớ, bài 37 không hiện dấu chia, câu "có thể xảy ra" không lấy chuyện chắc chắn làm nhiễu, từ lạc nhóm không gần nghĩa chủ đề, lời giải tìm số hạng theo cách nhẩm cộng, vần ươu có thêm bướu, vài câu chính tả, đọc hiểu, bài toán viết lại cho rõ và thực tế hơn. Lớp 6: câu thử bài giảng và vài câu cố định bớt lộ đáp án theo độ dài, Dế Choắt thay Cáo (Hoàng tử bé) ở câu truyện đồng thoại, từ mượn "online" thay "mít tinh", cụm từ trung tâm thống nhất, câu đóng vai Cây khế hỏi ngôi kể, câu so sánh không lẫn nhân hoá, phân số đề bài tối giản, chữ giải thích ôn tập đúng 1, 2, 4, 8, 16, 32 ngày. Không đổi thứ tự câu, mã bài, sao, xu. |
+ | 23/12/2026 | 0328 | 🔍 **Soát độc lập câu hỏi, bài giảng Toán 2, Tiếng Việt 2, Toán 6, Ngữ văn 6** (anh giao Duet 23/12, Claude soát lại): 80 lỗi đã sửa tại chỗ (9 nặng: câu hai đáp án đúng như t7_ngoac, v3_cau, v6_tn "Nhanh như…"; hình thang cân không dựng được t19_thang; số trang lẻ t27_bangay; mẫu chung sai t24_lcd; lớp 2 phép tính vượt phạm vi bài đang học m45_turn, g_unitCalc, g_m3_wp, g_m4_expr bài 21, choSai; đáp án đúng dễ đoán vì luôn dài nhất hoặc ở giữa). Lớp 6 chấm câu gõ chữ coi hòa = hoà, thủy = thuỷ; gõ số thập phân bằng dấu chấm (0.048) cũng nhận. Tiếng Việt 2 sửa 2 câu nghe viết (w15, w34) và 3 lời giải (s30, s31, p3). Không đổi thứ tự câu, mã bài, sao, xu. |
+ | 23/12/2026 | 0327 | 🔥 **Khởi động 5 câu cũ cho Mun, Su, Zin, +3 🪙 mỗi ngày** (anh chốt 23/12 14:28: các bạn khác thưởng xu giống Phong và Nghị, chỉ xu, không sao). Mun, Su làm lại 5 câu của 5 bài cũ (3 Toán, 2 Tiếng Việt), Zin làm 5 câu trong Sổ lỗi sai hoặc đến hạn ôn, rồi mới vào bài Toán; mỗi ngày một lần. Chưa học đủ 5 bài cũ thì vào Toán luôn. Lớp nào sau này có các mức thì tự có khởi động (`kdOn` trong `muc.js`, `lop6.html`), không còn liệt kê tên từng bé. |
+diff --git a/giang-l2.js b/giang-l2.js
+index 70eec46..f69e243 100644
+--- a/giang-l2.js
++++ b/giang-l2.js
+@@ -56,5 +56,5 @@ B(12,{y:P("Mỗi ngôi nhà có ba số sống chung: 8, 5 và 13. Biết hai s
+  v:vd("14 − 6",["Hỏi: 6 cộng mấy thì được 14?","6 + 8 = 14.","Vậy 14 − 6 = <b>8</b>."]),
+  u:thu("Biết 9 + 7 = 16. Vậy 16 − 9 bằng bao nhiêu?",["7","9","8"],"Trong nhà có 9, 7, 16. Bỏ 9 thì còn 7."),
+- l:"học thuộc bảng trừ riêng cho mệt. Chỉ cần thuộc bảng cộng.",n:"Quên phép trừ thì hỏi: số bé cộng mấy ra số lớn?"});
++ l:"quên một phép trừ rồi đoán. Con nhớ lại phép cộng trong cùng ngôi nhà là tìm ra ngay.",n:"Quên phép trừ thì hỏi: số bé cộng mấy ra số lớn?"});
+ B(13,{y:P("Vẽ hai đoạn thẳng. Ai có nhiều hơn thì đoạn dài hơn.")+doan([["Hà",[[8,"8 bông"]]],["Mai",[[8,"8"],[3,"3","c"]],""]],"Mai có bằng Hà, lại thêm 3 bông nữa"),
+  v:vd("Hà có 8 bông hoa. Mai nhiều hơn Hà 3 bông. Mai có mấy bông?",["Đoạn của Mai dài hơn.","Lấy bằng Hà rồi thêm 3: 8 + 3 = <b>11 bông</b>."])+vd("Tổ 1 trồng 12 cây. Tổ 2 trồng ít hơn tổ 1 là 4 cây. Tổ 2 trồng mấy cây?",["Đoạn của tổ 2 ngắn hơn.","Lấy bằng tổ 1 rồi bớt 4: 12 − 4 = <b>8 cây</b>."],doan([["Tổ 1",[[12,"12 cây"]]],["Tổ 2",[[8,"?"],[4,"ít hơn 4","-"]]]])),
+@@ -209,5 +209,5 @@ B(56,{y:P("Tiền cũng gom như que tính: nhiều tờ nhỏ đổi được m
+ B(57,{y:P("Trước khi đo, con <b>đoán</b> đã. Rồi đặt thước sao cho vạch 0 trùng một đầu vật.")+thuoc(9,0,8,"Cái tẩy dài 8 cm")+P("Vật dài hơn thước thì đo nhiều lần, đánh dấu chỗ dừng, rồi cộng lại."),
+  v:vd("Bàn dài 1 m và thêm 20 cm nữa. Dài bao nhiêu xăng-ti-mét?",["1 m là 100 cm.","100 + 20 = <b>120 cm</b>."]),
+- u:thu("Chiều cao của bạn lớp 2 khoảng bao nhiêu?",["1 m 25 cm","25 cm","12 m"],"12 m cao bằng nhà ba, bốn tầng."),
++ u:thu("Chiều cao của bạn lớp 2 khoảng bao nhiêu?",["125 cm","25 cm","12 m"],"125 cm là hơn 1 m một chút. 25 cm chỉ dài hơn hai gang tay, còn 12 m cao bằng nhà ba, bốn tầng."),
+  l:"xê dịch thước khi đang đo.",n:"Vạch 0 ở đầu này, đọc số ở đầu kia."});
+ B(59,{y:P("Ô lẻ cộng ô lẻ, thanh cộng thanh, tấm cộng tấm.")+que([[3,5,2,"352"],"+",[2,1,4,"214"]]),
+diff --git a/giang-l6.js b/giang-l6.js
+index 5b5eab8..e9ed355 100644
+--- a/giang-l6.js
++++ b/giang-l6.js
+@@ -53,5 +53,5 @@ B(10,{y:P("Xếp 6 viên gạch thành hình chữ nhật: 1 hàng 6, hoặc 2 h
+  u:thu("Số nào là số nguyên tố?",["23","21","1"],"21 = 3 · 7. Số 1 chỉ có một ước nên không tính."),
+  l:"tưởng số lẻ nào cũng là nguyên tố. 9 = 3 · 3, 15 = 3 · 5, 51 = 3 · 17.",n:"Số nguyên tố có đúng hai ước: 1 và chính nó."});
+-B(11,{y:P("Có 24 quyển vở và 36 cái bút, chia thành các phần quà giống hệt nhau. Được nhiều nhất mấy phần? Số phần phải chia hết cả 24 lẫn 36.")+bang([["Ước của 24","1","2","3","4","6","8","*12"],["Ước của 36","1","2","3","4","6","9","*12"]],{hd:0,cot:1,chu:"Số chung lớn nhất là 12. ƯCLN(24, 36) = 12"})+P("12 phần, mỗi phần 2 quyển vở và 3 cái bút."),
++B(11,{y:P("Có 24 quyển vở và 36 cái bút, chia thành các phần quà giống hệt nhau. Được nhiều nhất mấy phần? Số phần phải chia hết cả 24 lẫn 36.")+bang([["Ước của 24 (đến 12)","1","2","3","4","6","8","*12"],["Ước của 36 (đến 12)","1","2","3","4","6","9","*12"]],{hd:0,cot:1,chu:"Số chung lớn nhất là 12. ƯCLN(24, 36) = 12"})+P("12 phần, mỗi phần 2 quyển vở và 3 cái bút."),
+  v:vd("Tìm ƯCLN(24, 36) bằng cách tách gạch",["24 = 2 · 2 · 2 · 3 và 36 = 2 · 2 · 3 · 3.","Lấy những viên gạch <b>cả hai cùng có</b>: hai số 2 và một số 3.","2 · 2 · 3 = <b>12</b>."],hinh('24 = <span class="gi-the v">2</span><span class="gi-the v">2</span><span class="gi-the">2</span><span class="gi-the v">3</span><br>36 = <span class="gi-the v">2</span><span class="gi-the v">2</span><span class="gi-the v">3</span><span class="gi-the">3</span>'))+vd("Rút gọn phân số 24/36",["Chia cả tử và mẫu cho ƯCLN là 12.","24 : 12 = 2, 36 : 12 = 3. Được <b>2/3</b>."]),
+  u:thu("ƯCLN(8, 12) bằng bao nhiêu?",["4","2","24"],"8 và 12 cùng chia hết cho 4, số lớn hơn 4 thì không."),
+@@ -65,5 +65,5 @@ B(12,{y:P("Xe A cứ 10 phút có một chuyến, xe B cứ 15 phút. Lúc 7 gi
+ 
+ /* ===== Số nguyên ===== */
+-B(13,{y:P("Mùa đông ở Sa Pa có hôm −2 °C, tức là dưới 0 độ hai độ. Dưới mốc 0 thì viết thêm dấu trừ ở trước: đó là <b>số nguyên âm</b>.")+tia(-5,5,1,[],[-3,0,3],"−3 và 3 cách đều số 0: hai số đối nhau")+P("Càng sang trái càng nhỏ, giống nhiệt kế càng xuống thấp càng lạnh."),
++B(13,{y:P("Mùa đông ở Sa Pa có hôm −2 °C, tức là thấp hơn 0 °C hai độ. Dưới mốc 0 thì viết thêm dấu trừ ở trước: đó là <b>số nguyên âm</b>.")+tia(-5,5,1,[],[-3,0,3],"−3 và 3 cách đều số 0: hai số đối nhau")+P("Càng sang trái càng nhỏ, giống nhiệt kế càng xuống thấp càng lạnh."),
+  v:vd("Sắp xếp từ nhỏ đến lớn: 4; −5; 0; −1; 2",["Số âm đứng trước. −5 lạnh hơn −1 nên −5 đứng đầu.","Rồi đến số 0.","Rồi các số dương: 2, 4.","<b>−5 < −1 < 0 < 2 < 4</b>"]),
+  u:thu("Số nào lớn hơn?",["−3","−7"],"−3 độ ấm hơn −7 độ."),
+@@ -134,5 +134,5 @@ B(27,{y:P("Hai câu hỏi hay gặp nhất về phân số:")+thanh([[3,2,"2/3"]
+  l:"không phân biệt số đã cho là cả thanh hay chỉ một phần.",n:"Tìm 1 ô trước, rồi mới tìm cái đề hỏi.",
+  m:["Tính một phép","Đã quen vẽ ô thì làm thẳng: biết cả, tìm phần thì <b>nhân</b> (36 · 2/3 = 24). Biết phần, tìm cả thì <b>chia</b> (40 : 2/5 = 40 · 5/2 = 100)."]});
+-B(28,{y:P("Chia 1 mét thành 10 phần, mỗi phần là 0,1 m. Chia tiếp mỗi phần thành 10 thì được 0,01 m. Số thập phân là phân số có mẫu 10, 100, 1000…")+bang([["đơn vị",",","phần mười","phần trăm"],["3",",","0","8"],["3",",","1","0"]],{chu:"3,08 và 3,1 (viết thêm 0 thành 3,10)"}),
++B(28,{y:P("Chia 1 mét thành 10 phần, mỗi phần là 0,1 m. Chia tiếp mỗi phần thành 10 thì được 0,01 m. Phân số có mẫu 10, 100, 1000… gọi là phân số thập phân, và viết được thành số thập phân: 1/10 = 0,1; 1/100 = 0,01.")+bang([["đơn vị",",","phần mười","phần trăm"],["3",",","0","8"],["3",",","1","0"]],{chu:"3,08 và 3,1 (viết thêm 0 thành 3,10)"}),
+  v:vd("So sánh 3,08 và 3,1",["Viết cho bằng số chữ số: 3,08 và 3,10.","8 phần trăm nhỏ hơn 10 phần trăm.","<b>3,08 < 3,1</b>"])+vd("So sánh −2,7 và −2,65",["Bỏ dấu âm, so như thường: 2,70 > 2,65.","Số âm thì ngược lại, giống nhiệt độ.","<b>−2,7 < −2,65</b>"]),
+  u:thu("7/100 viết thành số thập phân nào?",["0,07","0,7","7,00"],"7 ở hàng phần trăm, hàng phần mười là 0."),
+diff --git a/giang-tv2.js b/giang-tv2.js
+index e600158..6fdf75d 100644
+--- a/giang-tv2.js
++++ b/giang-tv2.js
+@@ -29,5 +29,5 @@ C("ăn/ăng",NG,[["ăn","ăn",["🧣 khăn","🐍 rắn","cái chăn"]],["ăng",
+ C("ân/âng",NG,[["ân","ân",["🦶 chân","⚖️ cân","cái sân"]],["âng","âng",["🏢 tầng","nâng lên","vâng lời"]]],["Nhà em có hai …",["tầng","tần"],"Nhà hai tầng, có ng."]);
+ C("en/eng",NG,[["en","en",["💡 đèn","🎺 kèn","🌸 sen"]],["eng","eng",["🔔 leng keng","cái xẻng","cái kẻng"]]],["Chuông kêu leng …",["keng","ken"],"Leng keng, cả hai tiếng đều có ng."]);
+-C("iêu/ươu","Rất ít từ có vần <b>ươu</b>, con thuộc ba từ này là đủ: hươu, khướu, rượu. Từ khác viết <b>iêu</b>.",[["iêu","iêu",["🪁 diều","🌇 chiều","nhiều"]],["ươu","ươu",["🦌 hươu","🐦 khướu","🍶 rượu"]]],["Con … cao cổ",["hươu","hiêu"],"Hươu là một trong ba từ có vần ươu."]);
++C("iêu/ươu","Rất ít từ có vần <b>ươu</b>, hay gặp nhất: hươu, khướu, bướu, rượu. Gần như các từ khác viết <b>iêu</b>.",[["iêu","iêu",["🪁 diều","🌇 chiều","nhiều"]],["ươu","ươu",["🦌 hươu","🐦 khướu","🍶 rượu"]]],["Con … cao cổ",["hươu","hiêu"],"Hươu là từ hay gặp có vần ươu."]);
+ C("iu/ưu","Con soi gương. <b>iu</b> bắt đầu bằng môi cười như chữ i. <b>ưu</b> bắt đầu như chữ ư.",[["iu","iu",["🪓 rìu","nhỏ xíu","địu em"]],["ưu","ưu",["🐑 cừu","🚒 cứu hoả","quả lựu"]]],["Con … cho ta len",["cừu","cìu"],"Con cừu có vần ưu."]);
+ C("iên/iêng",NG,[["iên","iên",["🌊 biển","🧚 tiên","🐜 kiến"]],["iêng","iêng",["👄 miệng","cái giếng","sầu riêng"]]],["Bé há … ăn cơm",["miệng","miện"],"Đọc miệng, lưỡi không chạm răng: ng."]);
+@@ -56,5 +56,5 @@ C("iu/iêu","Đọc chậm. <b>iu</b> ngắn. <b>iêu</b> nghe có thêm chữ 
+ C("it/uyt","<b>uyt</b> có môi tròn lúc đầu. Rất ít từ có uyt, con thuộc mấy từ trong bảng là đủ.",[["it","it",["🦆 vịt","🥩 thịt","quả mít"]],["uyt","uyt",["🚌 xe buýt","huýt sáo","suýt ngã"]]],["Em đi học bằng xe …",["buýt","bít"],"Xe buýt có vần uyt."]);
+ C("in/inh","Đọc to. <b>in</b> đầu lưỡi chạm răng. <b>inh</b> mặt lưỡi áp lên trên.",[["in","in",["👀 nhìn","🔋 pin","xin lỗi"]],["inh","inh",["👓 kính","➕ tính","bình hoa"]]],["Ông đeo … đọc báo",["kính","kín"],"Đeo kính có vần inh. Kín là đóng kín."]);
+-C("ươu/iêu","Rất ít từ có vần <b>ươu</b>: hươu, khướu, rượu. Từ khác viết <b>iêu</b>.",[["ươu","ươu",["🦌 hươu","🐦 khướu","🍶 rượu"]],["iêu","iêu",["🪁 diều","🌇 chiều","nhiều"]]],["Buổi … mát mẻ",["chiều","chươu"],"Không phải ba từ có ươu nên viết iêu."]);
++C("ươu/iêu","Rất ít từ có vần <b>ươu</b>, hay gặp nhất: hươu, khướu, bướu, rượu. Gần như các từ khác viết <b>iêu</b>.",[["ươu","ươu",["🦌 hươu","🐦 khướu","🍶 rượu"]],["iêu","iêu",["🪁 diều","🌇 chiều","nhiều"]]],["Buổi … mát mẻ",["chiều","chươu"],"Chiều có vần iêu."]);
+ 
+ /* ===== Vốn từ: mỗi chủ điểm 3 nhóm từ + tìm từ lạc nhóm ===== */
+@@ -92,5 +92,5 @@ const skill=[
+  [/Câu giới thiệu/,"🙋 Câu giới thiệu",P("Khi giới thiệu, ta dùng chữ <b>là</b>.")+bang([["Ai? Cái gì?","là","Là gì?"],["Em","*là","học sinh lớp 2A."],["Đây","*là","cô giáo của em."],["Hà Nội","*là","thủ đô nước ta."]])+vd("Giới thiệu bạn Minh ngồi cạnh con",["Bắt đầu bằng tên: Bạn Minh…","Thêm chữ <b>là</b>: Bạn Minh là…","Bạn ấy là gì của con? <b>“Bạn Minh là bạn cùng bàn của em.”</b>"])+thu("Câu nào là câu giới thiệu?",["Bố em là bộ đội.","Bố em rất cao.","Bố em đọc báo."],"Có chữ là, nói bố là ai.")],
+  [/Câu nêu hoạt động/,"🏃 Câu nêu hoạt động",P("Câu cho biết ai đang <b>làm gì</b>.")+bang([["Ai? Con gì?","Làm gì?"],["🧒 Bạn Nam","đá bóng."],["🐦 Đàn chim","bay về tổ."]])+vd("Đặt câu có “mẹ” và “nấu cơm”",["Ai? <b>Mẹ</b>.","Làm gì? <b>nấu cơm</b>.","Ghép lại, viết hoa đầu câu, chấm cuối câu: <b>“Mẹ nấu cơm.”</b>"])+thu("Câu nào nêu hoạt động?",["Em bé tập đi.","Em bé rất xinh.","Em bé là em của Lan."],"Tập đi là việc em bé đang làm.")],
+- [/Câu nêu đặc điểm/,"🎨 Câu nêu đặc điểm",P("Câu cho biết ai, cái gì <b>thế nào</b>.")+bang([["Cái gì? Con gì? Ai?","Thế nào?"],["🌹 Bông hoa","rất đỏ."],["🐱 Chú mèo","tinh nghịch."]])+vd("Đặt câu nêu đặc điểm của con thỏ",["Con gì? <b>Con thỏ</b>.","Con thỏ trông thế nào? Lông trắng, tai dài.","Ghép lại: <b>“Con thỏ có bộ lông trắng muốt.”</b>"])+thu("Câu nào nêu đặc điểm?",["Bầu trời xanh ngắt.","Bé nhìn bầu trời.","Đây là bầu trời."],"Xanh ngắt cho biết bầu trời thế nào.")],
++ [/Câu nêu đặc điểm/,"🎨 Câu nêu đặc điểm",P("Câu cho biết ai, cái gì <b>thế nào</b>.")+bang([["Cái gì? Con gì? Ai?","Thế nào?"],["🌹 Bông hoa","rất đỏ."],["🐱 Chú mèo","tinh nghịch."]])+vd("Đặt câu nêu đặc điểm của con thỏ",["Con gì? <b>Con thỏ</b>.","Con thỏ trông thế nào? Lông trắng, tai dài.","Ghép lại: <b>“Bộ lông của con thỏ trắng muốt.”</b>"])+thu("Câu nào nêu đặc điểm?",["Bầu trời xanh ngắt.","Bé nhìn bầu trời.","Đây là bầu trời."],"Xanh ngắt cho biết bầu trời thế nào.")],
+  [/Viết hoa tên người/,"✍️ Viết hoa tên người",P("Tên người rất quý, nên chữ đầu của <b>mỗi tiếng</b> đều được đội mũ, tức là viết hoa.")+tho("<u>N</u>guyễn <u>V</u>ăn <u>A</u>n","<u>T</u>rần <u>T</u>hị <u>M</u>ai")+vd("Sửa cho đúng: lê minh khang",["Tên này có mấy tiếng? Ba tiếng: lê, minh, khang.","Viết hoa chữ đầu của cả ba tiếng.","<b>Lê Minh Khang</b>"])+thu("Tên nào viết đúng?",["Phạm Thu Hà","Phạm thu Hà","phạm Thu Hà"],"Cả ba tiếng đều viết hoa chữ đầu.")],
+  [/tên riêng địa lí/,"🗺️ Viết hoa tên địa lí",P("Tên riêng của tỉnh, thành phố, sông, núi, làng, xã cũng viết hoa chữ đầu <b>mỗi tiếng</b>.")+tho("<u>H</u>à <u>N</u>ội","sông <u>H</u>ồng","<u>Đ</u>à <u>L</u>ạt")+vd("Vì sao “sông Hồng” chỉ viết hoa chữ H?",["“sông” là từ chung, sông nào cũng gọi là sông.","“Hồng” là <b>tên riêng</b> của con sông này.","Vậy chỉ viết hoa tên riêng: <b>sông Hồng</b>."])+thu("Tên nào viết đúng?",["Hải Phòng","Hải phòng","hải phòng"],"Hai tiếng đều viết hoa chữ đầu.")],
+@@ -107,5 +107,5 @@ const DOC=[
+  ["Gà con lạc mẹ. Vịt con dắt Gà con về nhà. Gà con cảm ơn bạn.","Vịt con là người bạn thế nào?",["Vịt con đã làm gì? Dắt Gà con về nhà.","Làm như vậy là tốt hay chưa tốt? Rất tốt.","Trả lời: <b>Vịt con tốt bụng, biết giúp bạn.</b>"]]];
+ const read=n=>{const d=DOC[(n||0)%DOC.length];return chuoi([["🖼️","Đọc tên bài, đoán bài kể gì"],["🔊","Đọc to cả bài"],["🙋","Hỏi: Ai? Ở đâu? Làm gì?"],["🔎","Quay lại bài tìm câu trả lời"]])+P("Con tập thử với một mẩu ngắn nhé:")+tho(d[0])+vd(d[1],d[2])};
+-const hoa=h=>P(`Tuần này con viết <b>chữ hoa ${h}</b>. Chữ hoa cỡ vừa cao <b>5 li</b>${/[GY]/.test(h)?`, riêng chữ ${/G/.test(h)?"G":"Y"} cao <b>8 li</b>`:""}. Con nhìn chữ mẫu, dùng ngón tay viết trong không khí một lần, rồi mới viết chậm vào vở.`)+P("Dùng chữ hoa ở <b>đầu câu</b> và <b>tên riêng</b>.");
++const hoa=h=>P(`Tuần này con ${/^Ôn /.test(h)?'ôn':'viết'} <b>chữ hoa ${h.replace(/^Ôn /,'')}</b>. Chữ hoa cỡ vừa cao <b>5 li</b>${/[GY]/.test(h)?`, riêng chữ ${/G/.test(h)?"G":"Y"} cao <b>8 li</b>`:""}. Con nhìn chữ mẫu, dùng ngón tay viết trong không khí một lần, rồi mới viết chậm vào vở.`)+P("Dùng chữ hoa ở <b>đầu câu</b> và <b>tên riêng</b>.");
+ window.LOP2_TV={spell:S,skill,read,hoa};
+ })();
+diff --git a/giang-v6.js b/giang-v6.js
+index 99f1cda..57f6329 100644
+--- a/giang-v6.js
++++ b/giang-v6.js
+@@ -14,5 +14,5 @@ V("v1d",[[DAU,P("Phim hoạt hình có chú chuột biết nói, cái ô tô bi
+ ["🦊 Hai văn bản còn lại",P("<b>Nếu cậu muốn có một người bạn…</b> (<i>Hoàng tử bé</i>, nhà văn Pháp Xanh-tơ Ê-xu-pe-ri). Cáo muốn được “cảm hoá” để có một người bạn thật sự. Muốn vậy phải kiên nhẫn, mỗi ngày ngồi gần nhau hơn một chút.")+P("Bí mật của cáo: điều quý nhất phải nhìn bằng <b>trái tim</b>. Và mình có trách nhiệm mãi mãi với bạn mình đã cảm hoá.")+P("<b>Bắt nạt</b> (Nguyễn Thế Hoàng Linh): thơ <b>năm chữ</b>. “Đừng bắt nạt” lặp đi lặp lại để nhấn mạnh lời khuyên và dễ nhớ.")],
+ [BUOC,vd("Dế Mèn là người thế nào? Nhờ đâu em biết?",["Tìm xem Mèn <b>làm</b> gì: trêu chị Cốc rồi trốn.","Tìm xem Mèn <b>nói, nghĩ</b> gì: chê Choắt, tự khen mình đẹp.","Gọi tên tính cách: kiêu căng, xốc nổi.","Viết thành câu: <b>Mèn kiêu căng vì hay chê bạn và trêu người khác cho vui.</b>"])],
+-[THU,thu("Vì sao Bài học đường đời đầu tiên là truyện đồng thoại?",["Dế nói và nghĩ như người","Vì truyện có thật","Vì truyện rất dài"],"Loài vật được nhân hoá, truyện viết cho thiếu nhi.")]],
++[THU,thu("Vì sao Bài học đường đời đầu tiên là truyện đồng thoại?",["Dế nói và nghĩ như người","Vì truyện kể chuyện có thật","Vì truyện có nhiều chương"],"Loài vật được nhân hoá, truyện viết cho thiếu nhi.")]],
+ "Muốn biết nhân vật thế nào, hãy xem nhân vật làm gì, nói gì, nghĩ gì.","tưởng ngôi thứ ba cũng xưng “tôi”. Thấy “tôi” kể chuyện là ngôi thứ nhất.");
+ V("v1t",[[DAU,P("Từ giống như đồ chơi xếp hình, mỗi <b>tiếng</b> là một miếng.")+bang([["Loại từ","Xếp thế nào","Ví dụ"],["từ đơn","1 miếng","nhà, đi, đẹp"],["từ ghép","các miếng hợp nhau về <b>nghĩa</b>","bàn ghế, xe đạp"],["từ láy","các miếng giống nhau về <b>âm</b>","lấp lánh, lêu nghêu"]])+P("Từ ghép và từ láy gọi chung là <b>từ phức</b>.")],
+@@ -33,5 +33,5 @@ V("v2d",[[DAU,P("Có bài hát kể cả một câu chuyện. Thơ cũng thế."
+ ["🎨 Bức tranh của em gái tôi",P("Tạ Duy Anh. Người anh xưng “tôi” để kể.")+chuoi([["🐱","Kiều Phương, biệt danh Mèo, mê vẽ"],["🧑‍🎨","Chú Tiến Lê, bạn của bố, nhận ra tài năng"],["😒","Người anh ghen tị"],["🖼️","Tranh đoạt giải vẽ chính người anh"],["🥲","Anh ngỡ ngàng, hãnh diện, rồi xấu hổ"]])+P("Lòng nhân hậu của em gái giúp người anh nhận ra thói ghen tị của mình.")],
+ [BUOC,vd("Vì sao người anh xấu hổ khi xem tranh?",["Trước đó anh đối xử với em thế nào? Ghen tị, khó chịu.","Trong tranh, em vẽ anh thế nào? Rất đẹp, đầy yêu thương.","So hai điều lại: <b>anh thấy mình chưa xứng với tình cảm của em nên xấu hổ.</b>"])],
+-[THU,thu("Ba văn bản của bài này cùng nói về điều gì?",["tình yêu thương trong gia đình","chuyện đi du lịch","cách vẽ tranh"],"Mẹ con, cha con, anh em đều gắn bó nhờ yêu thương.")]],
++[THU,thu("Ba văn bản của bài này cùng nói về điều gì?",["tình yêu thương trong gia đình","những chuyến đi chơi xa nhà","cách vẽ một bức tranh đẹp"],"Mẹ con, cha con, anh em đều gắn bó nhờ yêu thương.")]],
+ "Đọc thơ hãy hỏi: có chuyện gì, có hình ảnh gì đẹp, tác giả thấy thế nào?","nghĩ rằng không có vần thì không phải là thơ.");
+ V("v2t",[[DAU,P("Bạn nhỏ chạy rất nhanh. Ta nói “Nam <b>như</b> con sóc” là <b>so sánh</b>. Gọi luôn “Con sóc của lớp tới rồi!” là <b>ẩn dụ</b>: giấu tên thật, chỉ nói vật giống nó.")+bang([["","So sánh","Ẩn dụ"],["Có chữ “như” không?","có","không"],["Thấy cả hai vật không?","thấy cả hai","chỉ thấy một"],["Ví dụ","Trăng như cái đĩa bạc","Người cha mái tóc bạc (Bác Hồ)"]],{cot:1})],
+@@ -52,5 +52,5 @@ V("v3d",[[DAU,P("Khi xem phim, máy quay thấy hết mọi người. Người k
+ ["🧥 Gió lạnh đầu mùa",P("Thạch Lam. Chị em Sơn thấy bé Hiên co ro vì rét, liền mang chiếc áo bông cũ của em Duyên cho bạn. Mẹ Sơn biết chuyện không mắng, còn cho mẹ Hiên vay tiền may áo cho con.")+P("<b>Con chào mào</b> (Mai Văn Phấn): lúc đầu “tôi” muốn giữ chim cho riêng mình. Sau “tôi” hiểu: không cần nhốt chim, tiếng hót vẫn ở trong lòng.")],
+ [BUOC,vd("Vì sao lần quẹt diêm đầu tiên em bé thấy lò sưởi?",["Lúc đó em bé đang thế nào? Rất rét.","Người đang rét mong gì nhất? Được sưởi ấm.","Trả lời: <b>vì em đang rét, em ước được sưởi ấm.</b>"])],
+-[THU,thu("Bà hiện ra cho thấy em bé ước điều gì?",["được yêu thương","được ăn no","được đi chơi"],"Bà là người thương em nhất.")]],
++[THU,thu("Bà hiện ra cho thấy em bé ước điều gì?",["được yêu thương","được ăn thật no","được đi chơi xa"],"Bà là người thương em nhất.")]],
+ "Muốn hiểu điều nhân vật mơ, hãy hỏi lúc ấy nhân vật đang thiếu gì.","quên tên tác giả. Cô bé bán diêm: An-đéc-xen. Gió lạnh đầu mùa: Thạch Lam.");
+ V("v3t",[[DAU,P("Thêm phụ kiện cho cây thông thì cây đẹp hơn. Thêm từ quanh một từ chính, ta được <b>cụm từ</b>.")+tho("Chim hót.","<u>Những chú chim nhỏ xíu</u> đang hót <u>líu lo</u>.")+P("Câu dưới rõ hơn, hay hơn.")],
+@@ -107,5 +107,5 @@ V("v6d",[[DAU,P("Ông bà kể chuyện thời xưa: có vua Hùng, có giặc (
+ ["⛰️ Sơn Tinh, Thuỷ Tinh",P("Vua Hùng kén rể cho Mị Nương. Sơn Tinh mang <b>đủ sính lễ đến trước</b> nên cưới được. Thuỷ Tinh giận, năm nào cũng dâng nước đánh. Truyện giải thích <b>lũ lụt hằng năm</b> và ước mơ thắng thiên tai.")+P("<b>Ai ơi mồng 9 tháng 4</b>: văn bản thông tin kể Hội Gióng ở làng Phù Đổng, theo <b>thứ tự thời gian</b>. “Nắng ông Từa, mưa ông Gióng”: vào hội Gióng thường có mưa.")],
+ [BUOC,vd("Chi tiết “ngựa sắt phun lửa” có ý nghĩa gì?",["Có thật ngoài đời không? Không. Vậy là <b>yếu tố kì ảo</b> (phép lạ).","Chi tiết này làm Gióng trông thế nào? Rất mạnh, phi thường.","Trả lời: <b>nhân dân tô đẹp người anh hùng, tỏ lòng yêu mến, tự hào.</b>"])],
+-[THU,thu("Vì sao Sơn Tinh cưới được Mị Nương?",["mang đủ sính lễ đến trước","đánh thắng trước","là con vua"],"Vua hẹn ai mang sính lễ đến trước thì được cưới.")]],
++[THU,thu("Vì sao Sơn Tinh cưới được Mị Nương?",["mang đủ sính lễ đến trước","đánh thắng Thuỷ Tinh trước","là con trai của vua Hùng"],"Vua hẹn ai mang sính lễ đến trước thì được cưới.")]],
+ "Truyền thuyết có lịch sử, có phép lạ, có dấu tích còn lại.","quên trả lời “để làm gì” khi gặp chi tiết phép lạ.");
+ V("v6t",[[DAU,P("Dấu câu giống biển báo trên đường: dấu phẩy là đi chậm, dấu chấm là dừng hẳn. <b>Dấu chấm phẩy (;)</b> ở giữa: nghỉ lâu hơn phẩy, chưa dừng như chấm.")+tho("Sơn Tinh vẫy tay về phía đông, phía đông nổi cồn bãi<u>;</u>","vẫy tay về phía tây, phía tây mọc lên từng dãy núi đồi.")+P("Hai vế giống kiểu nhau, trong mỗi vế đã có dấu phẩy, nên giữa hai vế dùng dấu ; cho rõ.")],
+diff --git a/index.html b/index.html
+index ae09a20..b92de8d 100644
+--- a/index.html
++++ b/index.html
+@@ -396,11 +396,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=328"></script>
+-<script src="giongdoc.js?v=328"></script>
+-<script src="bank.js?v=328"></script>
+-<script src="thidua.js?v=328"></script>
+-<script src="monhoc.js?v=328"></script>
+-<script src="chat.js?v=328"></script>
+-<script src="ruong.js?v=328"></script>
++<script src="claude-shim.js?v=329"></script>
++<script src="giongdoc.js?v=329"></script>
++<script src="bank.js?v=329"></script>
++<script src="thidua.js?v=329"></script>
++<script src="monhoc.js?v=329"></script>
++<script src="chat.js?v=329"></script>
++<script src="ruong.js?v=329"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lop1.html b/lop1.html
+index 7b393b3..214339c 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -654,5 +654,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=328"></script>
++<script src="lop-chung.js?v=329"></script>
+ <script>
+ /* Toán lớp 1 – bài giảng rất ngắn, có hình đếm, để bố mẹ hoặc cô đọc cùng con */
+diff --git a/lop2.html b/lop2.html
+index f8605ec..d3fdd40 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -658,8 +658,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=328"></script>
+-<script src="giang.js?v=328"></script>
+-<script src="giang-l2.js?v=328"></script>
+-<script src="giang-tv2.js?v=328"></script>
++<script src="lop-chung.js?v=329"></script>
++<script src="giang.js?v=329"></script>
++<script src="giang-l2.js?v=329"></script>
++<script src="giang-tv2.js?v=329"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -847,5 +847,5 @@ function solve(lead,expr,u,dap,tt){return (tt?`<b>Tóm tắt</b><br>${tt.join('<
+ const WP=[
+  {op:'+',r:['20','100'],t:(a,b)=>`Trong vườn có ${a} cây cam. Bố trồng thêm ${b} cây cam nữa. Hỏi trong vườn có tất cả bao nhiêu cây cam?`,tt:(a,b)=>[`Có: ${a} cây cam`,`Trồng thêm: ${b} cây cam`,'Có tất cả: … cây cam?'],lead:'Số cây cam có tất cả là:',u:'cây',d:'cây cam'},
+- {op:'+',r:['20','100'],max:40,t:(a,b)=>`Lớp 2A có ${a} bạn nam và ${b} bạn nữ. Hỏi lớp 2A có tất cả bao nhiêu bạn?`,tt:(a,b)=>[`Nam: ${a} bạn`,`Nữ: ${b} bạn`,'Tất cả: … bạn?'],lead:'Lớp 2A có tất cả số bạn là:',u:'bạn',d:'bạn'},
++ {op:'+',r:['20','100'],max:40,t:(a,b)=>`Tổ Một có ${a} bạn nam và ${b} bạn nữ. Hỏi tổ Một có tất cả bao nhiêu bạn?`,tt:(a,b)=>[`Nam: ${a} bạn`,`Nữ: ${b} bạn`,'Tất cả: … bạn?'],lead:'Tổ Một có tất cả số bạn là:',u:'bạn',d:'bạn'},
+  {op:'+',r:['20','100'],t:(a,b,n)=>`${n[0]} gấp được ${a} con hạc giấy, ${n[1]} gấp được ${b} con hạc giấy. Hỏi cả hai bạn gấp được bao nhiêu con hạc giấy?`,tt:(a,b,n)=>[`${n[0]}: ${a} con`,`${n[1]}: ${b} con`,'Cả hai bạn: … con?'],lead:'Cả hai bạn gấp được số con hạc giấy là:',u:'con',d:'con hạc giấy'},
+  {op:'+',r:['1000'],t:(a,b)=>`Trường Tiểu học Hòa Bình có ${a} học sinh nam và ${b} học sinh nữ. Hỏi trường có tất cả bao nhiêu học sinh?`,tt:(a,b)=>[`Nam: ${a} học sinh`,`Nữ: ${b} học sinh`,'Tất cả: … học sinh?'],lead:'Trường có tất cả số học sinh là:',u:'học sinh',d:'học sinh'},
+@@ -927,5 +927,5 @@ function g_m2_add(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b
+ function g_m2_sub(){let c,b;do{c=rnd(11,18);b=rnd(2,9);}while(c-b>=10||c-b<=0);const t=c-10,rest=b-t,r=c-b;
+   return Q_number({prompt:`Tính nhẩm: <b>${c} ${MINUS} ${b} = ?</b>`,answer:r,explain:`Tách ${b} = ${t} + ${rest}; ${c} ${MINUS} ${t} = 10; 10 ${MINUS} ${rest} = ${r}.`,key:'s20'+c+'-'+b,speak:`${c} trừ ${b} bằng mấy?`});}
+-function g_m2_missAdd(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b;return Q_number({prompt:`Số? <b>${a} + <span class="blank">?</span> = ${s}</b>`,answer:b,explain:`Lấy tổng trừ số hạng đã biết: ${s} ${MINUS} ${a} = ${b}.`,key:'m20'+a+s});}
++function g_m2_missAdd(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b;return Q_number({prompt:`Số? <b>${a} + <span class="blank">?</span> = ${s}</b>`,answer:b,explain:`Nhẩm: ${a} + ${b} = ${s}. Vậy số cần điền là ${b}.`,key:'m20'+a+s});}
+ function g_m2_missSub(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b;return Q_number({prompt:`Số? <b>${s} ${MINUS} <span class="blank">?</span> = ${a}</b>`,answer:b,explain:`${s} ${MINUS} ${b} = ${a}, vì ${a} + ${b} = ${s}.`,key:'m20b'+a+s});}
+ function g_m2_which(){let a,b;do{a=rnd(2,9);b=rnd(2,9);}while(a+b<=10);const s=a+b;const wrong=[];let g=0;
+@@ -962,5 +962,5 @@ function g_m4_expr(nb){for(let g=0;g<200;g++){const ops=pick([['+','-'],['-','+'
+   const s1=ops[0]==='+'?a+b:a-b;if(s1<0||s1>100)continue;if(nb&&ops[0]==='-'&&a%10<b%10)continue;const s2=ops[1]==='+'?s1+c:s1-c;if(s2<0||s2>100)continue;if(nb&&ops[1]==='-'&&s1%10<c%10)continue;
+   return Q_number({prompt:`Tính: <b>${a} ${sym(ops[0])} ${b} ${sym(ops[1])} ${c} = ?</b>`,answer:s2,explain:`Tính lần lượt từ trái sang phải:<br>${a} ${sym(ops[0])} ${b} = ${s1}<br>${s1} ${sym(ops[1])} ${c} = ${s2}`,key:'ex'+a+ops.join('')+b+'_'+c});}}
+-function g_m4_missing(){const [a,b]=carryAdd2();const s=a+b;return Q_number({prompt:`Số? <b>${a} + <span class="blank">?</span> = ${s}</b>`,answer:b,explain:`Lấy tổng trừ số hạng đã biết: ${s} ${MINUS} ${a} = ${b}.`,key:'m4'+a+s});}
++function g_m4_missing(){const [a,b]=carryAdd2();const s=a+b;return Q_number({prompt:`Số? <b>${a} + <span class="blank">?</span> = ${s}</b>`,answer:b,explain:`Nhẩm: ${a} + ${b} = ${s}. Vậy số cần điền là ${b}.`,key:'m4'+a+s});}
+ /* Bài 25–28 */
+ const LSETS=[['A','B','C','D','E'],['M','N','P','Q','R'],['E','G','H','I','K']];
+@@ -1157,5 +1157,5 @@ function g_alLetter(maxI){const pool=ALPHA.slice(0,maxI+1).filter(x=>x[0]!==x[1]
+ function g_alMatch(maxI){const pool=sample(ALPHA.slice(0,maxI+1).filter(x=>x[0]!==x[1]),4);
+   return Q_match({prompt:'Nối mỗi chữ cái với tên của nó:',pairs:pool.map(p=>[p[0],p[1]]),explain:pool.map(p=>`${p[0]} – ${p[1]}`).join(' · '),key:'am'+pool.map(p=>p[0]).join('')});}
+-function g_alNext(maxI){const after=Math.random()<0.5;const i=after?rnd(0,Math.min(maxI,AL.length-2)):rnd(1,Math.min(maxI,AL.length-1));const ans=AL[after?i+1:i-1];
++function g_alNext(maxI){const after=Math.random()<0.5;const i=after?rnd(0,Math.min(maxI-1,AL.length-2)):rnd(1,Math.min(maxI,AL.length-1));const ans=AL[after?i+1:i-1];
+   const near=uniq([AL[i+2],AL[i-2],AL[after?i-1:i+1],AL[i+3]].filter(x=>x&&x!==ans&&x!==AL[i]));
+   return Q_choice({prompt:`Trong bảng chữ cái, chữ nào đứng ngay <b>${after?'sau':'trước'}</b> chữ <span class="big">${AL[i]}</span>?`,correct:ans,wrong:near,layout:'sym',explain:`Thứ tự: … ${AL.slice(Math.max(0,i-2),i+3).join(', ')} … Chữ đứng ngay ${after?'sau':'trước'} “${AL[i]}” là “${ans}”.`,key:'nx'+after+i,speak:`Chữ nào đứng ngay ${after?'sau':'trước'} chữ này?`});}
+@@ -1226,13 +1226,13 @@ const SP_THEM={
+  'iêu/ươu':[['Bà cho em rất ___ kẹo.','nhiều','nhườu'],['Chú chim ___ nhảy trên cành cây.','khướu','khiếu'],['Cánh ___ no gió bay cao.','diều','dươu'],['Ông thổi sáo mỗi buổi ___.','chiều','chươu'],['Bố rót chén ___ mời ông.','rượu','riệu']],
+  'en/eng':[['Trời lạnh, em mặc áo ___.','len','leng'],['Chiếc ___ kêu leng keng.','kẻng','kẻn'],['Bé được cô giáo ___ ngoan.','khen','kheng'],['Tàu điện chạy ___ keng trên phố.','leng','len']],
+- 'iu/ưu':[['Em bé cười rất dễ ___.','chịu','chựu'],['Bà ngoại ___ dắt em qua cầu.','dìu','dừu'],['Đàn ___ ăn cỏ trên đồi.','cừu','cìu'],['Em chăm học để đạt kết quả ___ tú.','ưu','iu'],['Ông về ___ nên có nhiều thời gian trồng cây.','hưu','hiu'],['Cành cây ___ quả chín.','trĩu','trữu']],
++ 'iu/ưu':[['Thời tiết mùa thu thật dễ ___.','chịu','chựu'],['Bà ngoại ___ dắt em qua cầu.','dìu','dừu'],['Đàn ___ ăn cỏ trên đồi.','cừu','cìu'],['Em chăm học để đạt kết quả ___ tú.','ưu','iu'],['Ông về ___ nên có nhiều thời gian trồng cây.','hưu','hiu'],['Cành cây ___ quả chín.','trĩu','trữu']],
+  'iên/iêng':[['Ông bà em sống ở ___ quê.','miền','miềng'],['Mẹ khen em nói ___ Anh rất hay.','tiếng','tiến'],['Cô ___ trong truyện có đôi cánh trắng.','tiên','tiêng'],['Đàn kiến chăm chỉ, ___ năng.','siêng','siên'],['Bố ghé cửa hàng trả ___ mua sách.','tiền','tiềng'],['Em ăn một ___ dưa hấu.','miếng','miến']],
+- 'uôn/uông':[['Ông nuôi đàn bò trong ___.','chuồng','chuồn'],['Trời nóng, em ___ nhiều nước.','uống','uốn'],['Em ___ giúp mẹ việc nhà.','luôn','luông'],['Bé ___ tóc trông rất xinh.','uốn','uống'],['Đi học về, em thấy rất ___ ngủ.','buồn','buồng'],['Bố hái một ___ cau to.','buồng','buồn'],['Lá khô rơi ___ đất.','xuống','xuốn']],
++ 'uôn/uông':[['Ông nuôi đàn bò trong ___.','chuồng','chuồn'],['Trời nóng, em ___ nhiều nước.','uống','uốn'],['Em ___ giúp mẹ việc nhà.','luôn','luông'],['Mẹ ___ tóc cho chị.','uốn','uống'],['Đi học về, em thấy rất ___ ngủ.','buồn','buồng'],['Bố hái một ___ cau to.','buồng','buồn'],['Lá khô rơi ___ đất.','xuống','xuốn']],
+  'ươn/ương':[['Em rất yêu quê ___.','hương','hươn'],['Các bạn xếp hàng trên sân ___.','trường','trườn'],['Con rắn ___ qua bụi cỏ.','trườn','trường'],['Mẹ mua cho em một chiếc ___ mới.','gương','gươn'],['Con ___ này dẫn đến trường em.','đường','đườn'],['Cả nhà em luôn yêu ___ nhau.','thương','thươn'],['Bà ___ sách ở thư viện.','mượn','mượng']],
+  'iên/yên/uyên':[['Bà kể ___ cổ tích cho cháu.','chuyện','chiện','chyện'],['Bố lái ___ ra khơi đánh cá.','thuyền','thiền','thyền'],['Sóng ___ vỗ rì rào.','biển','buyển','byển'],['Ông khuyên em sống ___ lành.','hiền','huyền','hyền'],['Đêm khuya, xóm làng ___ tĩnh.','yên','iên','uyên']],
+  'ai/ay':[['Chiếc máy ___ bay trên trời cao.','bay','bai'],['Bạn Hùng ___ nhanh nhất lớp.','chạy','chại'],['Cô giáo dạy bài học rất ___.','hay','hai'],['Nhà em có ___ con mèo.','hai','hay'],['Bà ___ áo cho em.','may','mai'],['Bố em lái xe ___ chở gạch.','tải','tảy']],
+- 'ao/au':[['Ngôi ___ sáng nhất trên bầu trời.','sao','sau'],['Tan học, em ra về ___ cùng.','sau','sao'],['Cả nhà vui đón năm mới, ___ xuân.','chào','chàu'],['Bà hái một quả ___ chín.','cau','cao'],['Anh trai em rất ___.','cao','cau'],['Em bị ngã nên ___ chân.','đau','đao'],['Vở kịch ___ giờ cũng hay.','bao','bau']],
++ 'ao/au':[['Ngôi ___ sáng nhất trên bầu trời.','sao','sau'],['Tan học, em ra về ___ cùng.','sau','sao'],['Cả nhà vui đón năm mới, ___ xuân.','chào','chàu'],['Bà hái một quả ___ chín.','cau','cao'],['Anh trai em rất ___.','cao','cau'],['Em bị ngã nên ___ chân.','đau','đao'],['Em hỏi bố ___ giờ thì đi chơi.','bao','bau']],
+  'ac/at':[['Trời nóng nên em rất ___ nước.','khát','khác'],['Hai bạn có hai chiếc cặp ___ nhau.','khác','khát'],['Gió thổi ___ rượi.','mát','mác'],['Các con số viết ngay ngắn trong ___ ô vuông.','các','cát'],['Người nông dân ___ nước vào ruộng.','tát','tác'],['Bà cho em một ___ cháo nóng.','bát','bác']],
+- 'ăt/ăc':[['Bé rửa ___ mỗi sáng.','mặt','mặc'],['Em ___ áo ấm đi học.','mặc','mặt'],['Bài toán khó làm em thắc ___.','mắc','mắt'],['Em ___ đèn trước khi ra khỏi phòng.','tắt','tắc'],['Giờ tan tầm, đường phố bị ___.','tắc','tắt'],['Mẹ ___ em đi học bằng tay phải.','dắt','dắc']],
++ 'ăt/ăc':[['Bé rửa ___ mỗi sáng.','mặt','mặc'],['Em ___ áo ấm đi học.','mặc','mặt'],['Bài toán khó làm em thắc ___.','mắc','mắt'],['Em ___ đèn trước khi ra khỏi phòng.','tắt','tắc'],['Giờ tan tầm, đường phố bị ___.','tắc','tắt'],['Mẹ ___ tay em qua đường.','dắt','dắc']],
+  'ât/âc':[['Hôm nay là ngày sinh ___ của em.','nhật','nhậc'],['Bà ngủ ngon ___.','giấc','giất'],['Nhà em trồng rau trên mảnh ___ nhỏ.','đất','đấc'],['Bé ___ chiếc hộp nhẹ lên.','nhấc','nhất'],['Bạn Hoa đứng thứ ___ trong cuộc thi.','nhất','nhấc'],['Con ong hút ___ hoa.','mật','mậc']],
+  'uc/ut':[['Em hít thở không khí trong lành và tập thể ___.','dục','dụt'],['Chúc mừng sinh nhật, ___ bạn luôn vui.','chúc','chút'],['Em nghỉ một ___ rồi học tiếp.','chút','chúc']],
+@@ -1302,5 +1302,5 @@ const MR={
+  sanpham:['sản phẩm truyền thống của đất nước','obj',['nón lá','áo dài','tranh Đông Hồ','gốm Bát Tràng','lụa Vạn Phúc','chiếu cói']],
+  tre:['đồ vật làm từ tre','obj',['rổ tre','rá tre','đũa tre','chõng tre','chổi tre','nong tre']]};
+-function farWords(theme,n){const fam=MR[theme][1];const pool=Object.keys(MR).filter(k=>MR[k][1]!==fam&&!(fam==='obj'&&k==='tet')&&!(fam==='tet'&&MR[k][1]==='obj')&&!(theme==='thiennhien'&&(MR[k][1]==='plant'||MR[k][1]==='animal'))).flatMap(k=>MR[k][2]);return sample(uniq(pool.filter(w=>!MR[theme][2].includes(w)&&!((fam==='plant'||theme==='thiennhien')&&(w==='hoa đào'||w==='hoa mai'))&&!(theme==='tet'&&w==='mùa xuân'))),n);}
++function farWords(theme,n){const fam=MR[theme][1];const pool=Object.keys(MR).filter(k=>MR[k][1]!==fam&&!(fam==='obj'&&k==='tet')&&!(fam==='tet'&&MR[k][1]==='obj')&&!(theme==='thiennhien'&&(MR[k][1]==='plant'||MR[k][1]==='animal'))&&!((theme==='thethao'&&k==='dochoi')||(theme==='dochoi'&&k==='thethao')||(theme==='tinhcam'&&k==='giadinh')||(theme==='caycoi'&&(k==='thiennhien'||k==='tre')))).flatMap(k=>MR[k][2]);return sample(uniq(pool.filter(w=>!MR[theme][2].includes(w)&&!((fam==='plant'||theme==='thiennhien')&&(w==='hoa đào'||w==='hoa mai'))&&!(theme==='tet'&&w==='mùa xuân'))),n);}
+ function g_mrMulti(theme){const ws=sample(MR[theme][2],Math.min(3,MR[theme][2].length));const wrong=farWords(theme,3);
+   return Q_multi({prompt:`Chạm vào <b>tất cả</b> các từ ngữ nói về <b>${MR[theme][0]}</b>:`,correct:ws,wrong,explain:`Từ ngữ nói về ${MR[theme][0]}: ${ws.join(', ')}.`,key:'mr'+theme+ws.join()});}
+@@ -1335,5 +1335,5 @@ function g_end(marks){const s=pick(ENDS.filter(e=>marks.includes(e[1])));const o
+ function g_endSort(marks){const items=marks.map((m,i)=>[pick(ENDS.filter(e=>e[1]===m))[0]+' …',i]);
+   return Q_sort({prompt:'Mỗi câu cần dấu gì ở cuối? Xếp vào đúng nhóm:',bins:marks.map(m=>MARKNM[m]),items,explain:items.map(i=>`${i[0].replace(' …','')}${marks[i[1]]}`).join('<br>'),key:'es'+items.map(i=>i[0]).join()});}
+-const COMMA_G=[[['Trong vườn có','hoa hồng','hoa cúc','và','hoa lan'],[1]],[['Bút chì','thước kẻ','cục tẩy','là đồ dùng học tập của em'],[0,1]],[['Mẹ mua','cam','xoài','và','chuối'],[1]],[['Các bạn','nhảy dây','đá cầu','chơi bi'],[1,2]],[['Em thích','màu đỏ','màu vàng','và','màu xanh'],[1]],[['Lớp em có','bạn An','bạn Bình','và','bạn Chi'],[1]],[['Ông','bà','bố','mẹ đều rất yêu em'],[0,1,2]],[['Trên bàn có','sách','vở','bút','và','thước kẻ'],[1,2]],[['Chú mèo nhà em','lông trắng','mắt xanh','đuôi dài'],[1,2]],[['Bé','đánh răng','rửa mặt','rồi ăn sáng'],[1]],[['Mẹ mua','bút chì','cục tẩy','và','thước kẻ cho em'],[1]],[['Vườn nhà em có','cây cam','cây bưởi','cây ổi'],[1,2]],[['Bạn Hoa','bạn Lan','bạn Mai đều thích vẽ'],[0,1]],[['Em quét nhà','rửa bát','tưới cây giúp mẹ'],[0,1]],[['Hoa hồng','hoa cúc','hoa lan đều nở rộ'],[0,1]]];
++const COMMA_G=[[['Trong vườn có','hoa hồng','hoa cúc','và','hoa lan'],[1]],[['Bút chì','thước kẻ','cục tẩy','là đồ dùng học tập của em'],[0,1]],[['Mẹ mua','cam','xoài','và','chuối'],[1]],[['Các bạn','nhảy dây','đá cầu','chơi bi'],[1,2]],[['Em thích','màu đỏ','màu vàng','và','màu xanh'],[1]],[['Lớp em có','bạn An','bạn Bình','và','bạn Chi'],[1]],[['Ông','bà','bố','mẹ đều rất yêu em'],[0,1,2]],[['Trên bàn có','sách','vở','bút','và','thước kẻ'],[1,2]],[['Chú mèo nhà em','lông trắng','mắt xanh','đuôi dài'],[1,2]],[['Bé','đánh răng','rửa mặt','và','ăn sáng'],[1]],[['Mẹ mua','bút chì','cục tẩy','và','thước kẻ cho em'],[1]],[['Vườn nhà em có','cây cam','cây bưởi','cây ổi'],[1,2]],[['Bạn Hoa','bạn Lan','bạn Mai đều thích vẽ'],[0,1]],[['Em quét nhà','rửa bát','tưới cây giúp mẹ'],[0,1]],[['Hoa hồng','hoa cúc','hoa lan đều nở rộ'],[0,1]]];
+ function g_comma(){const c=pick(COMMA_G);const txt=c[0].map((t,i)=>t+(c[1].includes(i)?',':'')).join(' ')+'.';
+   return Q_gaps({prompt:'Chạm vào chỗ cần đặt <b>dấu phẩy</b>:',tokens:c[0],commas:c[1],explain:`Viết đúng: “${txt}” Dấu phẩy ngăn cách các từ cùng chỉ sự vật, hoạt động hoặc đặc điểm.`,key:'cg'+c[0].join()});}
+@@ -1401,5 +1401,5 @@ Object.assign(STORIES,{
+   qs:[['Chú Ba làm nghề gì?','Lao công',['Bác sĩ','Bộ đội']],['Chú Ba bắt đầu làm việc khi nào?','Khi cả phố còn đang ngủ say',['Khi trời đã trưa','Khi mọi người đi làm về']],['Chú mặc quần áo màu gì?','Màu cam',['Màu xanh','Màu trắng']],['Nhờ chú Ba, con phố thế nào?','Sạch bong',['Ồn ào','Đông vui']],['Bé Tí nói gì với chú Ba?','Lời chào và lời cảm ơn',['Lời xin lỗi','Lời mời đi chơi']],['Từ nào chỉ hoạt động của chú Ba?','quét',['sạch bong','màu cam']]]},
+  s22:{theme:'Việt Nam quê hương em',title:'Hồ Gươm',text:'Hồ Gươm nằm giữa lòng Thủ đô Hà Nội. Mặt hồ xanh biếc như một chiếc gương lớn. Giữa hồ có Tháp Rùa cổ kính, xung quanh là những hàng liễu rủ bóng xuống mặt nước.\nCầu Thê Húc sơn màu đỏ, cong cong như con tôm, dẫn vào đền Ngọc Sơn. Sáng sớm, nhiều người ra bờ hồ tập thể dục. Các bạn nhỏ thích nhất là được ngắm hồ vào những ngày cuối tuần.',
+-  qs:[['Hồ Gươm ở đâu?','Thủ đô Hà Nội',['Thành phố Huế','Thành phố Đà Nẵng']],['Mặt hồ được so sánh với gì?','Một chiếc gương lớn',['Một tấm thảm','Một dải lụa']],['Giữa hồ có gì?','Tháp Rùa',['Cầu Thê Húc','Đền Ngọc Sơn']],['Cầu Thê Húc sơn màu gì?','Màu đỏ',['Màu vàng','Màu xanh']],['Sáng sớm, nhiều người ra bờ hồ làm gì?','Tập thể dục',['Bơi thuyền','Câu cá']],['Tên riêng nào viết đúng?','Thê Húc',['thê Húc','Thê húc']]]}});
++  qs:[['Hồ Gươm ở đâu?','Thủ đô Hà Nội',['Thành phố Huế','Thành phố Đà Nẵng']],['Mặt hồ được so sánh với gì?','Một chiếc gương lớn',['Một tấm thảm','Một dải lụa']],['Giữa hồ có gì?','Tháp Rùa',['Cầu Thê Húc','Hàng liễu']],['Cầu Thê Húc sơn màu gì?','Màu đỏ',['Màu vàng','Màu xanh']],['Sáng sớm, nhiều người ra bờ hồ làm gì?','Tập thể dục',['Bơi thuyền','Câu cá']],['Tên riêng nào viết đúng?','Thê Húc',['thê Húc','Thê húc']]]}});
+ /* ================= DANH MỤC THEO SGK ================= */
+ const L=(b,title,gens)=>({id:'t'+b,b,title,gens});
+@@ -1492,9 +1492,9 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=328"></script>
+-<script src="muc-l2.js?v=328"></script>
+-<script src="muc-l2b.js?v=328"></script>
+-<script src="muc-tv.js?v=328"></script>
+-<script src="muc-tv2.js?v=328"></script>
++<script src="muc.js?v=329"></script>
++<script src="muc-l2.js?v=329"></script>
++<script src="muc-l2b.js?v=329"></script>
++<script src="muc-tv.js?v=329"></script>
++<script src="muc-tv2.js?v=329"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index 363f5fa..4cd7ad3 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -662,10 +662,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=328"></script>
+-<script src="giang.js?v=328"></script>
+-<script src="hinh.js?v=328"></script>
+-<script src="giang-l3.js?v=328"></script>
+-<script src="giang-tv2.js?v=328"></script>
+-<script src="giang-tv3.js?v=328"></script>
++<script src="lop-chung.js?v=329"></script>
++<script src="giang.js?v=329"></script>
++<script src="hinh.js?v=329"></script>
++<script src="giang-l3.js?v=329"></script>
++<script src="giang-tv2.js?v=329"></script>
++<script src="giang-tv3.js?v=329"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1578,10 +1578,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=328"></script>
+-<script src="muc-l3.js?v=328"></script>
+-<script src="muc-h.js?v=328"></script>
+-<script src="muc-l3b.js?v=328"></script>
+-<script src="muc-tv.js?v=328"></script>
+-<script src="muc-tv3.js?v=328"></script>
++<script src="muc.js?v=329"></script>
++<script src="muc-l3.js?v=329"></script>
++<script src="muc-h.js?v=329"></script>
++<script src="muc-l3b.js?v=329"></script>
++<script src="muc-tv.js?v=329"></script>
++<script src="muc-tv3.js?v=329"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index 51b91ae..edbc830 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -660,5 +660,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=328"></script>
++<script src="lop-chung.js?v=329"></script>
+ <script>
+ /* Toán lớp 5 – bài giảng ngắn */
+diff --git a/lop6.html b/lop6.html
+index 78d312e..876f241 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -540,5 +540,5 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+   E('v3t', {
+     0: 'Đúng. So sánh “Hoa nở.” với “Những bông hoa hồng nhung trong vườn đã nở rộ.”: dùng cụm từ thì câu rõ và nhiều thông tin hơn.',
+-    1: '“Đang” cho biết hành động đọc diễn ra liên tục, chưa xong: ý nghĩa tiếp diễn.'
++    1: '“Đang” bổ sung ý nghĩa thời gian: hành động đọc đang diễn ra ở hiện tại, chưa xong.'
+   });
+   E('v3w', { 0: 'Nhân vật sinh động khi người đọc “thấy” được dáng vẻ, việc làm, lời nói và cảm xúc của họ, nên cần miêu tả các chi tiết đó.' });
+@@ -1478,5 +1478,5 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+       ['Tìm trạng ngữ: “Vì trời mưa, buổi lao động bị hoãn.”', '“Vì trời mưa” (chỉ nguyên nhân).'],
+       ['Ngoài bổ sung thông tin, trạng ngữ còn có chức năng gì?', 'Liên kết câu trong đoạn.'],
+-      ['Chọn từ: “Cô giáo … giảng bài cho chúng em.” (tận tình / tận tuỵ quá)', 'tận tình.']
++      ['Chọn từ: “Cô giáo … giảng bài cho chúng em.” (tận tình / tận cùng)', 'tận tình.']
+     ]
+   });
+@@ -1825,5 +1825,5 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+     ['m', 'Mở bài của bài đóng vai nhân vật kể lại truyện cổ tích nên:', ['Cho nhân vật “tôi” tự giới thiệu và dẫn vào chuyện', 'Kể ngay việc cuối cùng rồi mới quay lại đầu truyện', 'Nêu bài học của truyện rồi khuyên nhủ người đọc', 'Giới thiệu người viết là học sinh lớp nào, trường nào'], 0, 'Nhân vật tự giới thiệu mình và câu chuyện sẽ kể.'],
+     ['t', 'Khi đóng vai nhân vật, em có thể thêm suy nghĩ, cảm xúc của nhân vật mình đóng vai.', true, 'Đó là điểm làm bài kể đóng vai sinh động.'],
+-    ['m', 'Khi đóng vai người em trong truyện Cây khế, nhân vật “tôi” là:', ['Người em', 'Người anh', 'Con chim thần', 'Người kể giấu mặt'], 0, 'Người đóng vai xưng “tôi” là nhân vật được chọn.'],
++    ['m', 'Khi đóng vai người em trong truyện Cây khế, cách kể phù hợp là:', ['Ngôi thứ nhất, người em xưng “tôi”', 'Ngôi thứ ba, gọi nhân vật là “người em”', 'Ngôi thứ hai, gọi người đọc là “bạn”', 'Ngôi thứ ba, gọi nhân vật là “chàng”'], 0, 'Người đóng vai xưng “tôi” là nhân vật được chọn.'],
+     ['m', 'Phần kết bài của bài đóng vai kể chuyện nên:', ['Kể kết cục và suy nghĩ của nhân vật “tôi”', 'Giới thiệu hoàn cảnh của nhân vật “tôi”', 'Thêm một sự việc mới, khác hẳn truyện gốc', 'Liệt kê lại tất cả nhân vật trong truyện'], 0, 'Kết bài nêu kết cục và suy nghĩ của nhân vật.']
+   ]);
+@@ -1857,11 +1857,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=328"></script>
+-<script src="muc-l6.js?v=328"></script>
+-<script src="muc-l6b.js?v=328"></script>
+-<script src="muc-l6c.js?v=328"></script>
+-<script src="giang.js?v=328"></script>
+-<script src="giang-l6.js?v=328"></script>
+-<script src="giang-v6.js?v=328"></script>
++<script src="hinh.js?v=329"></script>
++<script src="muc-l6.js?v=329"></script>
++<script src="muc-l6b.js?v=329"></script>
++<script src="muc-l6c.js?v=329"></script>
++<script src="giang.js?v=329"></script>
++<script src="giang-l6.js?v=329"></script>
++<script src="giang-v6.js?v=329"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+@@ -2017,5 +2017,5 @@ C.push({ title: 'Chương I. Tập hợp các số tự nhiên', vol: 1, lessons
+   ],
+   gen: [
+-    function () { var a = ri(20, 500), x = ri(10, 500); var k = ri(0, 2); if (k === 0) return inNum('Tìm x, biết: x + ' + a + ' = ' + (x + a), x, 'x = ' + (x + a) + ' − ' + a + ' = ' + x + '.'); if (k === 1) return inNum('Tìm x, biết: x − ' + a + ' = ' + x, x + a, 'x = ' + x + ' + ' + a + ' = ' + (x + a) + '.'); return inNum('Tìm x, biết: ' + (x + a) + ' − x = ' + a, x, 'x = ' + (x + a) + ' − ' + a + ' = ' + x + '.'); },
++    function () { var a = ri(20, 500), x = ri(10, 500); var k = ri(0, 2); if (k === 0) return inNum('Tìm x, biết: x + ' + a + ' = ' + fmt(x + a), x, 'x = ' + fmt(x + a) + ' − ' + a + ' = ' + x + '.'); if (k === 1) return inNum('Tìm x, biết: x − ' + a + ' = ' + x, x + a, 'x = ' + x + ' + ' + a + ' = ' + (x + a) + '.'); return inNum('Tìm x, biết: ' + (x + a) + ' − x = ' + a, x, 'x = ' + (x + a) + ' − ' + a + ' = ' + x + '.'); },
+     function () { var a = ri(11, 89), b = 100 - a, c = ri(11, 89), d = 100 * ri(1, 4) - c; var s = a + b + c + d; return inNum('Tính nhanh: ' + a + ' + ' + c + ' + ' + b + ' + ' + d, s, '(' + a + ' + ' + b + ') + (' + c + ' + ' + d + ') = ' + (a + b) + ' + ' + (c + d) + ' = ' + s + '.'); },
+     function () { var a = ri(1000, 9999), b = ri(100, a - 1); return mNum('Tính: ' + fmt(a) + ' − ' + fmt(b), a - b, [a - b + 10, a - b > 100 ? a - b - 100 : a - b + 100, a + b - 2 * b + 1], 'Đặt tính rồi trừ từ hàng đơn vị.'); }
+@@ -2353,5 +2353,5 @@ C.push({ title: 'Chương IV. Một số hình phẳng trong thực tiễn', vol
+     ['t', 'Hình thang cân có hai cạnh bên bằng nhau.', true, ''],
+     ['t', 'Hình bình hành có bốn cạnh bằng nhau.', false, 'Hình bình hành có các cạnh đối bằng nhau từng đôi một, nhưng bốn cạnh chưa chắc bằng nhau; hình bình hành có bốn cạnh bằng nhau là hình thoi.'],
+-    ['m', 'Hình bình hành có đặc điểm nào sau đây?', ['Hai đường chéo cắt nhau tại trung điểm mỗi đường', 'Bốn góc vuông', 'Bốn cạnh bằng nhau', 'Hai đường chéo vuông góc'], 0, ''],
++    ['m', 'Hình bình hành có đặc điểm nào sau đây?', ['Hai đường chéo cắt nhau tại trung điểm mỗi đường', 'Bốn góc đều là góc vuông', 'Bốn cạnh luôn bằng nhau', 'Hai đường chéo luôn vuông góc với nhau'], 0, ''],
+     ['t', 'Hai đường chéo của hình thang cân bằng nhau.', true, ''],
+     ['m', 'Hình chữ nhật ABCD có AB = 6 cm. Cạnh CD dài:', ['6 cm', '3 cm', '12 cm', 'Chưa biết'], 0, 'Hai cạnh đối của hình chữ nhật bằng nhau.']
+@@ -2377,5 +2377,5 @@ C.push({ title: 'Chương IV. Một số hình phẳng trong thực tiễn', vol
+     function () { var a = ri(5, 30), b = ri(3, a - 1); var askS = Math.random() < .5; return inNum((Math.random() < .5 ? 'Hình chữ nhật có kích thước như hình vẽ. ' + HV.m('cn', a, b, 'm') : 'Hình chữ nhật dài ' + a + ' m, rộng ' + b + ' m. ') + (askS ? 'Diện tích là bao nhiêu m²?' : 'Chu vi là bao nhiêu m?'), askS ? a * b : 2 * (a + b), askS ? 'S = ' + a + X + b + ' = ' + a * b + ' (m²).' : 'C = 2 · (' + a + ' + ' + b + ') = ' + 2 * (a + b) + ' (m).'); },
+     function () { var m = 2 * ri(2, 12), n = ri(3, 20); return inNum(Math.random() < .5 ? 'Tính diện tích hình thoi trong hình vẽ (cm²).' + HV.m('thoi', m, n, 'cm') : 'Hình thoi có hai đường chéo dài ' + m + ' cm và ' + n + ' cm. Diện tích là bao nhiêu cm²?', m * n / 2, 'S = ' + m + X + n + ' : 2 = ' + m * n / 2 + ' (cm²).'); },
+-    function () { var a = ri(4, 20), b = ri(2, 15), h = 2 * ri(2, 8); return inNum(a !== b && Math.random() < .5 ? 'Tính diện tích hình thang trong hình vẽ (cm²).' + HV.m('thang', a, b, h, 'cm') : 'Hình thang có hai đáy ' + a + ' cm và ' + b + ' cm, chiều cao ' + h + ' cm. Diện tích là bao nhiêu cm²?', (a + b) * h / 2, 'S = (' + a + ' + ' + b + ')' + X + h + ' : 2 = ' + (a + b) * h / 2 + ' (cm²).'); },
++    function () { var a = ri(4, 20), b = ri(2, 15), h = 2 * ri(2, 8); if (a === b) b = a - 2; return inNum(a !== b && Math.random() < .5 ? 'Tính diện tích hình thang trong hình vẽ (cm²).' + HV.m('thang', a, b, h, 'cm') : 'Hình thang có hai đáy ' + a + ' cm và ' + b + ' cm, chiều cao ' + h + ' cm. Diện tích là bao nhiêu cm²?', (a + b) * h / 2, 'S = (' + a + ' + ' + b + ')' + X + h + ' : 2 = ' + (a + b) * h / 2 + ' (cm²).'); },
+     function () { var a = ri(4, 25), h = ri(3, 20), c = Math.random() < .5 ? h + ri(1, 4) : 0; return inNum(c ? 'Tính diện tích hình bình hành trong hình vẽ (cm²).' + HV.m('bh', a, h, 'cm', c) : 'Hình bình hành có một cạnh ' + a + ' cm, chiều cao tương ứng ' + h + ' cm. Diện tích là bao nhiêu cm²?', a * h, 'S = ' + a + X + h + ' = ' + a * h + ' (cm²).' + (c ? ' Nhân với chiều cao, không nhân với cạnh bên ' + c + ' cm.' : '')); },
+     function () { var a = ri(3, 15); return inNum(Math.random() < .5 ? 'Tính diện tích hình vuông trong hình vẽ (dm²).' + HV.m('vu', a, 'dm') : 'Một viên gạch hình vuông cạnh ' + a + ' dm. Diện tích viên gạch là bao nhiêu dm²?', a * a, 'S = ' + a + X + a + ' = ' + a * a + ' (dm²).'); }
+@@ -2398,5 +2398,5 @@ C.push({ title: 'Chương V. Tính đối xứng của hình phẳng trong tự
+     ['m', 'Hình vuông có bao nhiêu trục đối xứng?', ['4', '2', '1', '8'], 0, 'Hai đường chéo và hai đường nối trung điểm các cặp cạnh đối.'],
+     ['m', 'Tam giác đều có bao nhiêu trục đối xứng?', ['3', '1', '6', '0'], 0, ''],
+-    ['m', 'Hình nào sau đây <b>không</b> có trục đối xứng?', ['Hình bình hành có các góc không vuông và các cạnh kề không bằng nhau', 'Hình thang cân', 'Hình chữ nhật', 'Hình thoi'], 0, ''],
++    ['m', 'Hình nào sau đây <b>không</b> có trục đối xứng?', ['Hình bình hành có các góc không vuông và các cạnh kề không bằng nhau', 'Hình thang cân có hai đáy khác nhau', 'Hình chữ nhật có hai cạnh kề khác nhau', 'Hình thoi có các góc không vuông'], 0, ''],
+     ['m', 'Chữ cái in hoa nào sau đây có trục đối xứng?', ['A', 'N', 'S', 'Z'], 0, 'Chữ A có trục đối xứng thẳng đứng; N, S, Z không có trục đối xứng.'],
+     ['m', 'Chữ cái in hoa nào sau đây <b>không</b> có trục đối xứng?', ['F', 'H', 'T', 'M'], 0, ''],
+@@ -2470,5 +2470,5 @@ C.push({ title: 'Chương VI. Phân số', vol: 2, lessons: [
+   ],
+   gen: [
+-    function () { var b = ri(2, 9), d; do { d = ri(2, 9); } while (d === b); var a = ri(-9, 9) || 1, c = ri(-9, 9) || -1; if (a * d === b * c) c += 1; var L = lcm(b, d); var l = a * L / b, r = c * L / d; var s = l > r ? ' &gt; ' : ' &lt; '; return mNum('So sánh ' + F(a, b) + ' và ' + F(c, d) + ':', F(a, b) + s + F(c, d), [F(a, b) + (l > r ? ' &lt; ' : ' &gt; ') + F(c, d), F(a, b) + ' = ' + F(c, d)], 'Quy đồng mẫu ' + L + ': ' + F(l, L) + ' và ' + F(r, L) + '.', function (x) { return x; }); },
++    function () { var b = ri(2, 9), d; do { d = ri(2, 9); } while (d === b); var a = ri(-9, 9) || 1, c = ri(-9, 9) || -1; if (a * d === b * c) c += (c === -1 ? 2 : 1); var L = lcm(b, d); var l = a * L / b, r = c * L / d; var s = l > r ? ' &gt; ' : ' &lt; '; return mNum('So sánh ' + F(a, b) + ' và ' + F(c, d) + ':', F(a, b) + s + F(c, d), [F(a, b) + (l > r ? ' &lt; ' : ' &gt; ') + F(c, d), F(a, b) + ' = ' + F(c, d)], 'Quy đồng mẫu ' + L + ': ' + F(l, L) + ' và ' + F(r, L) + '.', function (x) { return x; }); },
+     function () { var d = ri(2, 9), w = ri(1, 9), n = ri(1, d - 1); if (gcd(n, d) !== 1) n = 1; return { t: 'i', q: 'Viết hỗn số ' + w + F(n, d) + ' dưới dạng phân số.', a: { f: [w * d + n, d], r: 1 }, e: w + ' · ' + d + ' + ' + n + ' = ' + (w * d + n) + ', được ' + F(w * d + n, d) + '.', h: 'Nhập dạng a/b' }; },
+     function () { var d = ri(2, 9), w = ri(1, 9), n = ri(1, d - 1); if (gcd(n, d) !== 1) n = 1; return mNum('Viết phân số ' + F(w * d + n, d) + ' dưới dạng hỗn số:', w + F(n, d), [(w + 1) + F(n, d), w + F(d - n, d), (w - 1 > 0 ? w - 1 : w + 2) + F(n, d)], (w * d + n) + ' : ' + d + ' được thương ' + w + ', dư ' + n + '.', function (x) { return x; }); }
+@@ -2523,6 +2523,6 @@ C.push({ title: 'Chương VI. Phân số', vol: 2, lessons: [
+   qs: [['m', F(3, 4) + ' của 20 là:', ['15', F(80, 3), '12', '5'], 0, '20 · ' + F(3, 4) + ' = 15.']],
+   gen: [
+-    function () { var n = ri(2, 9), m = ri(1, n - 1), k = ri(2, 15), a = n * k; var it = pick(['Một lớp có ' + a + ' học sinh, trong đó ' + F(m, n) + ' số học sinh là nữ. Lớp có bao nhiêu học sinh nữ?', 'Một bể chứa ' + a + ' lít nước. Đã dùng ' + F(m, n) + ' lượng nước. Đã dùng bao nhiêu lít?', 'Một quyển sách dày ' + a + ' trang. Bạn Nam đã đọc ' + F(m, n) + ' quyển sách. Nam đã đọc bao nhiêu trang?']); return inNum(it, m * k, a + X + F(m, n) + ' = ' + m * k + '.'); },
+-    function () { var n = ri(2, 9), m = ri(1, n - 1), k = ri(2, 15); var part = m * k; var it = pick([F(m, n) + ' số tiền tiết kiệm của bạn Lan là ' + part + ' nghìn đồng. Lan tiết kiệm được tất cả bao nhiêu nghìn đồng?', 'Một người đã đi được ' + F(m, n) + ' quãng đường, dài ' + part + ' km. Cả quãng đường dài bao nhiêu km?', F(m, n) + ' số học sinh của khối 6 là ' + part + ' bạn. Khối 6 có bao nhiêu học sinh?']); return inNum(it, n * k, part + ' : ' + F(m, n) + ' = ' + part + X + F(n, m) + ' = ' + n * k + '.'); }
++    function () { var n = ri(2, 9), m, k = ri(2, 15), a = n * k; do { m = ri(1, n - 1); } while (gcd(m, n) !== 1); var it = pick(['Một lớp có ' + a + ' học sinh, trong đó ' + F(m, n) + ' số học sinh là nữ. Lớp có bao nhiêu học sinh nữ?', 'Một bể chứa ' + a + ' lít nước. Đã dùng ' + F(m, n) + ' lượng nước. Đã dùng bao nhiêu lít?', 'Một quyển sách dày ' + a + ' trang. Bạn Nam đã đọc ' + F(m, n) + ' quyển sách. Nam đã đọc bao nhiêu trang?']); return inNum(it, m * k, a + X + F(m, n) + ' = ' + m * k + '.'); },
++    function () { var n = ri(2, 9), m, k = ri(2, 15); do { m = ri(1, n - 1); } while (gcd(m, n) !== 1); var part = m * k; var it = pick([F(m, n) + ' số tiền tiết kiệm của bạn Lan là ' + part + ' nghìn đồng. Lan tiết kiệm được tất cả bao nhiêu nghìn đồng?', 'Một người đã đi được ' + F(m, n) + ' quãng đường, dài ' + part + ' km. Cả quãng đường dài bao nhiêu km?', F(m, n) + ' số học sinh của khối 6 là ' + part + ' bạn. Khối 6 có bao nhiêu học sinh?']); return inNum(it, n * k, part + ' : ' + F(m, n) + ' = ' + part + X + F(n, m) + ' = ' + n * k + '.'); }
+   ] }
+ ] });
+@@ -2842,6 +2842,6 @@ function genTuTu(kinds) {
+ }
+ var CUM = [
+-  ['dt', 'những ngôi sao lấp lánh', 'ngôi sao'], ['dt', 'một em bé đáng thương', 'em bé'], ['dt', 'tất cả các ngọn nến', 'ngọn nến'], ['dt', 'ba quyển sách mới', 'quyển sách'], ['dt', 'chiếc áo bông cũ', 'áo bông'], ['dt', 'những cánh đồng lúa chín', 'cánh đồng'],
+-  ['dg', 'đang chạy nhảy ngoài sân', 'chạy nhảy'], ['dg', 'không mặc áo rét', 'mặc'], ['dg', 'sẽ về thăm ông bà', 'về thăm'], ['dg', 'vẫn lang thang trên đường', 'lang thang'], ['dg', 'đã làm xong bài tập', 'làm'], ['dg', 'hăm hở chạy về nhà', 'chạy'],
++  ['dt', 'những ngôi sao lấp lánh', 'ngôi sao'], ['dt', 'một em bé đáng thương', 'em bé'], ['dt', 'tất cả các ngọn nến', 'ngọn nến'], ['dt', 'ba quyển sách mới', 'quyển sách'], ['dt', 'hai chiếc áo bông cũ', 'chiếc áo bông'], ['dt', 'những cánh đồng lúa chín', 'cánh đồng'],
++  ['dg', 'đang chạy nhảy ngoài sân', 'chạy nhảy'], ['dg', 'không mặc áo rét', 'mặc'], ['dg', 'sẽ thăm ông bà ở quê', 'thăm'], ['dg', 'vẫn lang thang trên đường', 'lang thang'], ['dg', 'đã làm xong bài tập', 'làm'], ['dg', 'hăm hở chạy về nhà', 'chạy'],
+   ['tt', 'rất xanh', 'xanh'], ['tt', 'đẹp như tranh vẽ', 'đẹp'], ['tt', 'rét quá', 'rét'], ['tt', 'vô cùng rộng lớn', 'rộng lớn'], ['dg', 'lớn nhanh như thổi', 'lớn'], ['tt', 'vẫn còn rất trẻ', 'trẻ']
+ ];
+@@ -2897,5 +2897,5 @@ C.push({ title: 'Bài 1. Tôi và các bạn', vol: 1, sgk: 'tập một, trang
+     ['m', 'Bài thơ <i>Bắt nạt</i> được viết theo thể thơ nào?', ['Thơ năm chữ', 'Thơ lục bát', 'Thơ bảy chữ', 'Thơ tự do không vần'], 0, 'Mỗi dòng có năm tiếng.'],
+     ['m', 'Việc lặp lại cụm từ “đừng bắt nạt” trong bài thơ <i>Bắt nạt</i> có tác dụng gì?', ['Nhấn mạnh lời khuyên, tạo nhịp điệu dễ nhớ', 'Kể lại lần lượt từng việc làm của kẻ bắt nạt', 'Tạo ra sự đối lập giữa hai nhân vật trong bài', 'Miêu tả nỗi sợ hãi của người bị bắt nạt'], 0, 'Điệp ngữ giúp nhấn mạnh thông điệp.'],
+-    ['m', 'Nhân vật nào sau đây là nhân vật của truyện đồng thoại?', ['Cáo trong <i>Hoàng tử bé</i>', 'Thánh Gióng trong <i>Thánh Gióng</i>', 'Bé Hiên trong <i>Gió lạnh đầu mùa</i>', 'Kiều Phương trong <i>Bức tranh của em gái tôi</i>'], 0, 'Cáo biết nói, suy nghĩ, có tình cảm như người — một con vật được nhân cách hoá.'],
++    ['m', 'Nhân vật nào sau đây là nhân vật của truyện đồng thoại?', ['Dế Choắt trong <i>Bài học đường đời đầu tiên</i>', 'Thánh Gióng trong <i>Thánh Gióng</i>', 'Bé Hiên trong <i>Gió lạnh đầu mùa</i>', 'Kiều Phương trong <i>Bức tranh của em gái tôi</i>'], 0, 'Dế Choắt là con vật được nhân cách hoá, biết nói, biết nghĩ như người.'],
+     ['t', 'Người kể chuyện ngôi thứ ba luôn xưng “tôi”.', false, 'Người kể chuyện ngôi thứ ba “giấu mình”, không xưng “tôi”.']
+   ] },
+@@ -3224,5 +3224,5 @@ var MUON = {
+   han: ['quốc gia', 'giang sơn', 'sứ giả', 'phụ huynh', 'thiên nhiên', 'khán giả', 'độc lập', 'hoà bình', 'phát triển', 'công nghiệp'],
+   phap: ['ga (nhà ga)', 'xà phòng', 'cà phê', 'ô tô', 'sơ mi', 'pa-tê', 'phô mai', 'ban công', 'ghi-đông', 'pê-đan'],
+-  anh: ['in-tơ-nét', 'email', 'mít tinh', 'video', 'wifi', 'laptop']
++  anh: ['in-tơ-nét', 'email', 'online', 'video', 'wifi', 'laptop']
+ };
+ var MUON_NAME = { han: 'tiếng Hán', phap: 'tiếng Pháp', anh: 'tiếng Anh' };
+@@ -3972,6 +3972,5 @@ function parseNum(s) {
+ }
+ /* 23/12/2026: coi hai kiểu đặt dấu là một (hòa = hoà, thủy = thuỷ, khỏe = khoẻ) */
+-var DAU_CU = { 'òa': 'oà', 'óa': 'oá', 'ỏa': 'oả', 'õa': 'oã', 'ọa': 'oạ', 'òe': 'oè', 'óe': 'oé', 'ỏe': 'oẻ', 'õe': 'oẽ', 'ọe': 'oẹ', 'ùy': 'uỳ', 'úy': 'uý', 'ủy': 'uỷ', 'ũy': 'uỹ', 'ụy': 'uỵ' };
+-function normText(s) { return String(s).toLowerCase().normalize('NFC').replace(/[“”"'.!?]/g, '').replace(/\s+/g, ' ').trim().replace(/[òóỏõọ][ae]|[ùúủũụ]y/g, function (x) { return DAU_CU[x] || x; }); }
++function normText(s) { var M = normText.M || (normText.M = { 'òa': 'oà', 'óa': 'oá', 'ỏa': 'oả', 'õa': 'oã', 'ọa': 'oạ', 'òe': 'oè', 'óe': 'oé', 'ỏe': 'oẻ', 'õe': 'oẽ', 'ọe': 'oẹ', 'ùy': 'uỳ', 'úy': 'uý', 'ủy': 'uỷ', 'ũy': 'uỹ', 'ụy': 'uỵ' }); return String(s).toLowerCase().normalize('NFC').replace(/[“”"'.!?]/g, '').replace(/\s+/g, ' ').trim().replace(/[òóỏõọ][ae]|[ùúủũụ]y/g, function (x) { return M[x] || x; }); }
+ function check(q, given) {
+   if (q.t === 'm') return given === q.a;
+@@ -4226,5 +4225,5 @@ function vHome() {
+     '<div class="subjects"><a class="subj toan" href="#toan"><div class="t">Toán 6</div><div class="s">43 bài · 9 chương</div><div class="bar"><i style="width:' + (pt.done / pt.total * 100) + '%"></i></div><div class="pc">Thành thạo ' + pt.done + '/' + pt.total + ' bài</div></a>' +
+     '<a class="subj van" href="#van"><div class="t">Ngữ văn 6</div><div class="s">10 bài học · 2 tập</div><div class="bar"><i style="width:' + (pv.done / pv.total * 100) + '%"></i></div><div class="pc">Thành thạo ' + pv.done + '/' + pv.total + ' phần</div></a></div>' +
+-    '<details class="howto"><summary><b>💡 Cách học để nhớ lâu</b><span class="i">ⓘ Xem</span></summary><ol class="small" style="padding-left:20px;margin-top:8px"><li>Đọc <b>Ghi nhớ</b> và tự làm <b>Ví dụ</b> trước khi mở lời giải.</li><li><b>Luyện tập</b> đến khi bài được 8 điểm trở lên.</li><li>Mỗi ngày làm phần <b>Ôn tập đến hạn</b>: câu sai sẽ quay lại sau 1 ngày, câu đúng giãn dần 2, 4, 8, 16 ngày.</li><li>Cuối tuần làm một đề <b>Kiểm tra</b> trộn nhiều bài để xem mình nhớ bài đến đâu.</li></ol></details></div></div>';
++    '<details class="howto"><summary><b>💡 Cách học để nhớ lâu</b><span class="i">ⓘ Xem</span></summary><ol class="small" style="padding-left:20px;margin-top:8px"><li>Đọc <b>Ghi nhớ</b> và tự làm <b>Ví dụ</b> trước khi mở lời giải.</li><li><b>Luyện tập</b> đến khi bài được 8 điểm trở lên.</li><li>Mỗi ngày làm phần <b>Ôn tập đến hạn</b>: câu sai sẽ quay lại sau 1 ngày, câu đúng giãn dần 1, 2, 4, 8, 16, 32 ngày.</li><li>Cuối tuần làm một đề <b>Kiểm tra</b> trộn nhiều bài để xem mình nhớ bài đến đâu.</li></ol></details></div></div>';
+ }
+ var TOAN_PAGES = { 1: [[1, 5], [2, 9], [3, 13], [4, 15], [5, 17], [6, 22], [7, 25], [8, 29], [9, 34], [10, 38], [11, 44], [12, 49], [13, 57], [14, 62], [15, 67], [16, 70], [17, 73], [18, 77], [19, 83], [20, 90], [21, 98], [22, 103], [0, 111]],
+@@ -4816,5 +4815,5 @@ function vParent() {
+     if (S.cfg.pinH && !(window.PORTAL && PORTAL.parent)) h += '<div class="btnrow"><button class="btn small ghost" data-act="lock">Khoá lại</button></div>';
+   }
+-  h += '<p class="small muted" style="margin-top:20px">Ôn tập dùng phương pháp lặp lại ngắt quãng: câu sai quay lại sau 1 ngày; câu đúng lần lượt giãn ra 2, 4, 8, 16, 32 ngày. Một bài được tính là thành thạo khi 10–20 câu gần nhất đạt từ 8 điểm.</p>';
++  h += '<p class="small muted" style="margin-top:20px">Ôn tập dùng phương pháp lặp lại ngắt quãng: câu sai quay lại sau 1 ngày; câu đúng lần lượt giãn ra 1, 2, 4, 8, 16, 32 ngày. Một bài được tính là thành thạo khi 10–20 câu gần nhất đạt từ 8 điểm.</p>';
+   return h;
+ }
+diff --git a/lop7.html b/lop7.html
+index 9dcf0ec..921acd1 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -664,5 +664,5 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=328"></script>
++<script src="lop-chung.js?v=329"></script>
+ <script>
+ /* Toán lớp 7 – tóm tắt kiến thức từng bài */
+diff --git a/muc-l2.js b/muc-l2.js
+index 0e9629a..8622ef5 100644
+--- a/muc-l2.js
++++ b/muc-l2.js
+@@ -13,5 +13,5 @@
+ 
+   /* ---------- Toán · Bài 29. Ngày – giờ, giờ – phút ---------- */
+-  function m29_later() { var nm = pick(NAME), h = rnd(6, 8), k = rnd(1, 3), act = pick(['ăn sáng', 'đến trường', 'đi tập thể dục']);
++  function m29_later() { var nm = pick(NAME), h = rnd(6, 8), k = rnd(1, 2), act = pick(['ăn sáng', 'đến trường', 'đi tập thể dục']);
+     return Q_number({ prompt: nm + ' thức dậy lúc ' + h + ' giờ sáng. Sau đó ' + k + ' giờ, ' + nm + ' ' + act + '. Hỏi ' + nm + ' ' + act + ' lúc mấy giờ sáng?', answer: h + k, unit: 'giờ', explain: h + ' giờ thêm ' + k + ' giờ là ' + (h + k) + ' giờ.', key: 'm29l' + h + k + act }); }
+   function m29_pm() { var h = rnd(13, 21), ev = pick(['bố đi làm về', 'cả nhà ăn tối', 'em xem phim hoạt hình', 'bà tưới cây']);
+@@ -62,5 +62,5 @@
+   function m31_cal() { var d = rnd(2, 12), w = rnd(1, 6), back = Math.random() < .5, k = rnd(1, 3), d2 = back ? d - k : d + k, w2 = ((w + (back ? -k : k)) % 7 + 7) % 7;
+     if (d2 < 1) { back = false; d2 = d + k; w2 = (w + k) % 7; }
+-    return Q_choice({ prompt: 'Xem lịch: hôm nay là ' + THU[w].toLowerCase() + ' ngày ' + d + '. ' + (back ? k + ' ngày trước' : k + ' ngày nữa') + ' là ngày nào, thứ mấy?', correct: THU[w2] + ', ngày ' + d2, wrong: [THU[w] + ', ngày ' + d2, THU[(w2 + 1) % 7] + ', ngày ' + d2, THU[w2] + ', ngày ' + (back ? d + k : Math.max(1, d - k))], explain: (back ? 'Lùi ' : 'Đếm tiếp ') + k + ' ngày: ngày ' + d2 + ', ' + THU[w2].toLowerCase() + '.', key: 'm31c' + d + w + back + k }); }
++    return Q_choice({ prompt: 'Xem lịch: hôm nay là ' + THU[w].toLowerCase() + ' ngày ' + d + '. ' + (back ? k + ' ngày trước' : k + ' ngày nữa') + ' là ngày nào, thứ mấy?', correct: THU[w2] + ', ngày ' + d2, wrong: [THU[w] + ', ngày ' + d2, THU[back ? (w2 + 6) % 7 : (w2 + 1) % 7] + ', ngày ' + d2, THU[w2] + ', ngày ' + (back ? d + k : Math.max(1, d - k))], explain: (back ? 'Lùi ' : 'Đếm tiếp ') + k + ' ngày: ngày ' + d2 + ', ' + THU[w2].toLowerCase() + '.', key: 'm31c' + d + w + back + k }); }
+ 
+   D.t29 = { 2: [m29_later, m29_pm, m29_dur, m29_half, m29_min], 3: [m29_sleep, m29_trip, m29_cmp] };
+@@ -78,5 +78,5 @@
+     [['Bà', 'kể', 'chuyện', 'cổ', 'tích', 'cho', 'em', 'nghe'], [1, 7]], [['Em', 'khép', 'cánh', 'cửa', 'thật', 'nhẹ'], [1]]];
+   function v16_tapHd() { var x = pick(HD); return tap({ prompt: 'Chạm vào <b>các từ chỉ hoạt động</b> trong câu:', tokens: x[0], correct: x[1], explain: 'Từ chỉ hoạt động: <b>' + x[1].map(function (i) { return x[0][i].replace(',', ''); }).join(', ') + '</b>.', key: 'v16h' + x[0].join(' ') }); }
+-  var CAU = [['Ông em đang tưới cây.', ['Ông em rất hiền.', 'Ông em là bộ đội.', 'Mái tóc ông bạc trắng.']], ['Bà ngồi khâu áo bên cửa sổ.', ['Bà em năm nay bảy mươi tuổi.', 'Bà rất thương cháu.', 'Đôi mắt bà hiền từ.']], ['Cháu đấm lưng cho ông.', ['Cháu là học sinh lớp 2.', 'Ông là người em yêu nhất.', 'Cánh cửa nhà bà đã cũ.']], ['Em mở cửa đón bà vào nhà.', ['Cánh cửa nhà bà màu xanh.', 'Bà em là giáo viên.', 'Ngôi nhà của bà rất ấm áp.']]];
++  var CAU = [['Ông em đang tưới cây.', ['Ông em rất hiền.', 'Ông em là bộ đội.', 'Mái tóc ông bạc trắng.']], ['Bà ngồi khâu áo bên cửa sổ.', ['Bà em năm nay bảy mươi tuổi.', 'Bà em rất hiền.', 'Đôi mắt bà hiền từ.']], ['Cháu đấm lưng cho ông.', ['Cháu là học sinh lớp 2.', 'Ông là người em yêu nhất.', 'Cánh cửa nhà bà đã cũ.']], ['Em mở cửa đón bà vào nhà.', ['Cánh cửa nhà bà màu xanh.', 'Bà em là giáo viên.', 'Ngôi nhà của bà rất ấm áp.']]];
+   function v16_cauHd() { var x = pick(CAU); return Q_choice({ prompt: 'Câu nào là <b>câu nêu hoạt động</b>?', correct: x[0], wrong: x[1], layout: 'list', explain: '“' + x[0] + '” kể việc người đó đang làm, nên là câu nêu hoạt động.', key: 'v16c' + x[0] }); }
+   var CT = [['Bà …ải tóc cho em.', 'chải', 'trải'], ['Em …ông em bé giúp mẹ.', 'trông', 'chông'], ['Ông …ồng cây trong vườn.', 'trồng', 'chồng'], ['Cháu …ăm sóc ông khi ông ốm.', 'chăm', 'trăm'], ['Ông che …ở cho cháu.', 'chở', 'trở'], ['Hai ông cháu …ò chuyện vui vẻ.', 'trò', 'chò'], ['Mặt …ăng sáng tròn.', 'trăng', 'chăng']];
+@@ -144,7 +144,7 @@
+   function m38_tp() { var a = rnd(2, 5), b = rnd(2, 9), w = rnd(0, 2), nm = ['thừa số thứ nhất', 'thừa số thứ hai', 'tích'][w];
+     return Q_number({ prompt: 'Trong phép nhân <b>' + a + ' × ' + b + ' = ' + (a * b) + '</b>, ' + nm + ' là số nào?', answer: [a, b, a * b][w], explain: a + ' và ' + b + ' là thừa số, ' + (a * b) + ' là tích.', key: 'm38t' + a + b + w }); }
+-  function m38_prod() { var a = pick([2, 5]), b = rnd(2, 10);
++  function m38_prod(a0) { var a = a0 === 2 ? 2 : pick([2, 5]), b = rnd(2, 10);
+     return Q_number({ prompt: 'Hai thừa số là <b>' + a + '</b> và <b>' + b + '</b>. Tích là bao nhiêu?', answer: a * b, explain: a + ' × ' + b + ' = ' + (a * b) + '.', key: 'm38p' + a + b }); }
+-  function m38_sum() { var a = pick([2, 5]), b = rnd(2, 6), c = rnd(2, 6);
++  function m38_sum(a0) { var a = a0 === 2 ? 2 : pick([2, 5]), b = rnd(2, 6), c = rnd(2, 6);
+     return steps({ prompt: 'Tính tổng của hai tích: <b>' + a + ' × ' + b + '</b> và <b>' + a + ' × ' + c + '</b>.', lines: [a + ' × ' + b + ' = {' + (a * b) + '}', a + ' × ' + c + ' = {' + (a * c) + '}', 'Tổng: ' + (a * b) + ' + ' + (a * c) + ' = {' + (a * b + a * c) + '}'], explain: (a * b) + ' + ' + (a * c) + ' = ' + (a * b + a * c) + '.', key: 'm38s' + a + b + c }); }
+   function m39_legs() { var k = rnd(3, 10), it = pick([['con gà', 'chân'], ['bạn', 'chiếc dép'], ['đôi đũa', 'chiếc đũa'], ['con chim', 'cánh']]);
+@@ -162,9 +162,9 @@
+   function m40_two() { var a = rnd(2, 6), b = rnd(2, 8);
+     return steps({ prompt: 'Lan có ' + a + ' túi kẹo, mỗi túi 5 cái. Hà có ' + b + ' túi kẹo, mỗi túi 2 cái. Hai bạn có tất cả bao nhiêu cái kẹo?', lines: ['Lan có: 5 × ' + a + ' = {' + (5 * a) + '} cái.', 'Hà có: 2 × ' + b + ' = {' + (2 * b) + '} cái.', 'Cả hai bạn: {' + (5 * a + 2 * b) + '} cái.'], explain: (5 * a) + ' + ' + (2 * b) + ' = ' + (5 * a + 2 * b) + ' (cái).', key: 'm40t' + a + b }); }
+-  function m40_x() { var k = rnd(2, 10), a = pick([2, 5]);
++  function m40_x(a0) { var k = rnd(2, 10), a = a0 === 2 ? 2 : pick([2, 5]);
+     return Q_number({ prompt: 'Tìm số thích hợp: <b>' + a + ' × ? = ' + (a * k) + '</b> <small>(nhớ lại bảng nhân ' + a + ')</small>', answer: k, explain: 'Trong bảng nhân ' + a + ': ' + a + ' × ' + k + ' = ' + (a * k) + '.', key: 'm40x' + a + k }); }
+   D.t37 = { 2: [m37_rep, m37_grp, m37_grp], 3: [m37_grpS, m37_rep, m38_sum] };
+   D.t38 = { 2: [m38_tp, m38_prod, m37_grp], 3: [m38_sum, m37_grpS, m38_tp] };
+-  D.t39 = { 2: [m39_legs, m39_seq, m38_prod], 3: [m39_more, m38_sum, m40_x] };
++  D.t39 = { 2: [m39_legs, m39_seq, function () { return m38_prod(2); }], 3: [m39_more, function () { return m38_sum(2); }, function () { return m40_x(2); }] };   /* 23/12/2026: bài 39 chỉ dùng bảng nhân 2 */
+   D.t40 = { 2: [m40_hand, m40_seq, m39_legs], 3: [m40_two, m40_cmp, m40_x] };
+ 
+@@ -191,5 +191,5 @@
+   function m45_turn() { var a = pick([2, 5]), b = a === 2 ? 5 : 2, k = pick([2, 4, 6, 8, 10]); if (a === 5) k = pick([2, 4]); else k = pick([5, 10]); var p = a * k;
+     return steps({ prompt: 'Lớp em xếp thành ' + k + ' hàng, mỗi hàng ' + a + ' bạn. Nếu xếp lại mỗi hàng ' + b + ' bạn thì được mấy hàng?', lines: ['Số bạn: ' + a + ' × ' + k + ' = {' + p + '} (bạn)', 'Số hàng mới: {' + p + '} : ' + b + ' = {' + (p / b) + '} (hàng)'], explain: 'Tìm tất cả số bạn trước (phép nhân), rồi chia đều vào các hàng (phép chia).', key: 'm45t' + a + k }); }
+-  D.t41 = { 2: [m41_share, m41_group, m41_fam], 3: [m41_fam, function () { return m43_left(pick([2, 5])); }, m42_find] };
++  D.t41 = { 2: [m41_share, m41_group, m41_fam], 3: [m41_fam, function () { return m43_left(pick([2, 5])); }, function () { return m41_group(); }] };   /* 23/12/2026: số bị chia, thương học ở bài 42 */
+   D.t42 = { 2: [m42_find, m42_which, m41_fam], 3: [m42_find, function () { return m43_x(pick([2, 5])); }, m41_fam] };
+   D.t43 = { 2: [function () { return m43_x(2); }, function () { return m43_chain(2); }, function () { return m41_share(2); }], 3: [function () { return m43_left(2); }, function () { return m43_cmp(2, 2); }, function () { return m43_chain(2); }] };
+diff --git a/muc-l2b.js b/muc-l2b.js
+index cda3ae4..0daa155 100644
+--- a/muc-l2b.js
++++ b/muc-l2b.js
+@@ -91,5 +91,5 @@
+   function loiGiai(p, rg, kho) { return function () { var x = de(p, rg, kho); return chon(x.t + ' ' + x.hoi + '<br><b>Câu lời giải nào đúng?</b>', x.gi, x.gs, 'Bài toán hỏi gì thì câu lời giải trả lời đúng điều đó: “' + x.gi + '” Phép tính là ' + dung(x) + '.', { l: 'list' }); }; }
+   function cauHoi(p, rg) { return function () { var x = de(p, rg, 0); return chon('“' + x.t + '”<br>Bài toán này giải bằng phép tính <b>' + x.a + ' ' + x.p + ' ' + x.b + '</b>. Câu hỏi nào hợp với bài toán?', x.hoi, x.hs, x.v + ' Câu hỏi đúng: “' + x.hoi + '”', { l: 'list' }); }; }
+-  function chonPhep(p) { return function () { var x = de(p), S = x.p === '×' ? [x.a + ' + ' + x.b, x.b + ' − ' + x.a, x.a * x.b + ' : ' + x.a] : [x.a + ' − ' + x.b, x.a + ' + ' + x.b, x.b + ' × ' + x.a]; return chon(x.t + ' ' + x.hoi + '<br><b>Con chọn phép tính đúng.</b>', x.a + ' ' + x.p + ' ' + x.b, S.filter(function (y) { return y.indexOf('−') < 0 || parseInt(y, 10) > +y.split('− ')[1]; }), x.v + ' ' + dung(x) + '.'); }; }
++  function chonPhep(p) { return function () { var x = de(p), S = x.p === '×' ? [x.a + ' + ' + x.b, x.b + ' − ' + x.a, p.indexOf(':') < 0 ? x.a + ' × ' + (x.b + 1) : x.a * x.b + ' : ' + x.a] : [x.a + ' − ' + x.b, x.a + ' + ' + x.b, x.b + ' × ' + x.a]; return chon(x.t + ' ' + x.hoi + '<br><b>Con chọn phép tính đúng.</b>', x.a + ' ' + x.p + ' ' + x.b, S.filter(function (y) { return y.indexOf('−') < 0 || parseInt(y, 10) > +y.split('− ')[1]; }), x.v + ' ' + dung(x) + '.'); }; }
+   /* ba bài toán, một bài giải bằng phép tính cho trước */
+   function baiNao(p, rg) { return function () {
+@@ -166,5 +166,5 @@
+   function m48_dong() { var t = rnd(11, 29), h = Math.floor(t / 10), r = t % 10; if (!r) return m48_dong(); var x = pick(DUNG);
+     return buoc('Có ' + t + ' ' + x[2] + ', mỗi ' + x[2] + ' có 10 ' + x[0] + '. Cứ 10 ' + x[2] + ' xếp đầy 1 ' + x[1] + '. Con điền vào ô trống:', ['Xếp đầy được {' + h + '} ' + x[1] + ', còn thừa {' + r + '} ' + x[2] + '.', 'Tất cả có {' + t * 10 + '} ' + x[0] + '.'], '10 ' + x[2] + ' là 1 trăm. ' + t + ' chục gồm ' + h + ' trăm và ' + r + ' chục, tức là ' + t * 10 + '.'); }
+-  function m48_them() { var k = rnd(3, 9), t = pick([['Có ' + k + ' chục que tính. Cần thêm mấy chục que nữa thì đủ 1 trăm que?', 'chục', '1 trăm = 10 chục. 10 − ' + k + ' = ' + (10 - k) + ' (chục).'], ['Cô giáo cần 1000 tờ giấy. Cô đã có ' + k + ' tập, mỗi tập 100 tờ. Cô cần thêm mấy tập nữa?', 'tập', '1000 = 10 trăm, tức là 10 tập. 10 − ' + k + ' = ' + (10 - k) + ' (tập).']]);
++  function m48_them() { var k = rnd(3, 9), t = pick([['Có ' + k + ' chục que tính. Cần thêm mấy chục que nữa thì đủ 1 trăm que?', 'chục', '1 trăm = 10 chục. 10 − ' + k + ' = ' + (10 - k) + ' (chục).'], ['Cô giáo cần 1000 tờ giấy. Cô đã có ' + k + ' gói, mỗi gói 100 tờ. Cô cần thêm mấy gói nữa?', 'gói', '1000 = 10 trăm, tức là 10 gói. 10 − ' + k + ' = ' + (10 - k) + ' (gói).']]);
+     return so(t[0], 10 - k, t[1], t[2]); }
+   function m48_bo() { var h = rnd(1, 5), t = rnd(1, 9), x = pick(DUNG);
+@@ -207,5 +207,5 @@
+     return so('Dùng cả ba thẻ số ' + shuffle([a, b, 0]).join(', ') + ' để lập số tròn chục có ba chữ số. Số <b>' + (lon ? 'lớn' : 'bé') + ' nhất</b> lập được là số nào?', (lon ? b * 100 + a * 10 : a * 100 + b * 10), '', 'Số tròn chục có thẻ 0 ở cuối. Lập được ' + a + b + '0 và ' + b + a + '0. Số ' + (lon ? 'lớn' : 'bé') + ' nhất là ' + (lon ? '' + b + a + '0' : '' + a + b + '0') + '.'); }
+   function m50_suy() { var L = sample([25, 52, 32, 23, 35, 53, 20, 50], 3).map(function (x) { return x * 10; }).sort(function (x, y) { return x - y; }), n = sample(NAMES, 3);
+-    return so('Ba bạn ' + n[0] + ', ' + n[1] + ', ' + n[2] + ' nhặt được ' + shuffle(L).join(', ') + ' vỏ ốc. ' + n[0] + ' nhặt nhiều hơn ' + n[1] + ' nhưng ít hơn ' + n[2] + '. Hỏi ' + n[0] + ' nhặt được bao nhiêu vỏ ốc?', L[1], 'vỏ ốc', n[0] + ' ở giữa hai bạn kia. Xếp từ bé đến lớn: ' + L.join(', ') + '. Số ở giữa là ' + L[1] + '.'); }
++    return so('Ba bạn ' + n[0] + ', ' + n[1] + ', ' + n[2] + ' nhặt được ' + shuffle(L).join(', ') + ' vỏ ốc (chưa biết số nào của bạn nào). ' + n[0] + ' nhặt nhiều hơn ' + n[1] + ' nhưng ít hơn ' + n[2] + '. Hỏi ' + n[0] + ' nhặt được bao nhiêu vỏ ốc?', L[1], 'vỏ ốc', n[0] + ' ở giữa hai bạn kia. Xếp từ bé đến lớn: ' + L.join(', ') + '. Số ở giữa là ' + L[1] + '.'); }
+   D.t50 = { 2: [m50_dau, m50_truong, m50_giua, m50_xep, m48_so], 3: [m50_chu, m50_the, m50_suy, m49_dem, m49_dac] };
+ 
+@@ -268,5 +268,5 @@
+   function m53_suy() { var L = baSo().slice(0, 3).sort(function (a, b) { return a - b; }), n = sample(NAMES, 3); if (uniq(L).length < 3) return m53_suy();
+     var k = rnd(0, 2), de1 = [n[0] + ' không ít nhất, cũng không nhiều nhất', n[1] + ' ít hơn ' + n[0] + ', ' + n[0] + ' ít hơn ' + n[2], n[2] + ' nhiều hơn ' + n[0] + ', ' + n[0] + ' nhiều hơn ' + n[1]][k];
+-    return so('Ba bạn ' + n[0] + ', ' + n[1] + ', ' + n[2] + ' gom được ' + shuffle(L).join(', ') + ' vỏ lon. Biết ' + de1 + '. Hỏi ' + n[0] + ' gom được bao nhiêu vỏ lon?', L[1], 'vỏ lon', n[0] + ' ở giữa. Xếp từ bé đến lớn: ' + L.join(', ') + '. Số ở giữa là ' + L[1] + '.'); }
++    return so('Ba bạn ' + n[0] + ', ' + n[1] + ', ' + n[2] + ' gom được ' + shuffle(L).join(', ') + ' vỏ lon (chưa biết số nào của bạn nào). Biết ' + de1 + '. Hỏi ' + n[0] + ' gom được bao nhiêu vỏ lon?', L[1], 'vỏ lon', n[0] + ' ở giữa. Xếp từ bé đến lớn: ' + L.join(', ') + '. Số ở giữa là ' + L[1] + '.'); }
+   function m53_dem() { var x = pick([rnd(2, 9) * 100, rnd(12, 97) * 10]), a = x - rnd(1, 3), n = rnd(3, 6), b = a + n + 1, k = rnd(0, 2);
+     if (k === 1) return so('Có bao nhiêu số có ba chữ số lớn hơn <b>' + (999 - n) + '</b>?', n, 'số', 'Số lớn nhất có ba chữ số là 999. Các số đó là: ' + Array.from({ length: n }, function (_, i) { return 1000 - n + i; }).join(', ') + '. Có ' + n + ' số.');
+@@ -322,5 +322,5 @@
+   /* ---------- Toán · Bài 57. Thực hành và trải nghiệm đo độ dài ---------- */
+   function m57_gay() { var s = rnd(1, 4), n = rnd(3, 12 - s - 1), v = pick(['Bút sáp', 'Cục tẩy', 'Que kem', 'Chiếc lá']);
+-    return so('Thước của em bị mờ vạch 0 nên em đo từ vạch ' + s + '. ' + v + ' là đoạn AB trong hình. Hỏi ' + v.toLowerCase() + ' dài bao nhiêu xăng-ti-mét?', n, 'cm', 'Một đầu ở vạch ' + s + ', đầu kia ở vạch ' + (s + n) + '. Độ dài: ' + (s + n) + ' − ' + s + ' = ' + n + ' (cm).', rulerSVG(s, n)); }
++    return so('Em đặt một đầu ' + v.toLowerCase() + ' ở vạch ' + s + ' của thước. ' + v + ' là đoạn AB trong hình. Hỏi ' + v.toLowerCase() + ' dài bao nhiêu xăng-ti-mét?', n, 'cm', 'Một đầu ở vạch ' + s + ', đầu kia ở vạch ' + (s + n) + '. Độ dài: ' + (s + n) + ' − ' + s + ' = ' + n + ' (cm).', rulerSVG(s, n)); }
+   function m57_dung() { var t = pick([['chiều dài sân trường', 'Thước dây dài 20 m', ['Thước kẻ dài 20 cm', 'Gang tay'], 'Sân trường dài nên dùng thước dây.'], ['chiều dài quyển vở', 'Thước kẻ có vạch xăng-ti-mét', ['Bước chân', 'Thước dây dài 20 m'], 'Quyển vở ngắn nên dùng thước kẻ.'], ['quãng đường từ nhà em về quê', 'Ki-lô-mét', ['Xăng-ti-mét', 'Đề-xi-mét'], 'Quãng đường rất dài nên dùng ki-lô-mét.', 1], ['chiều cao của bạn', 'Thước mét có vạch xăng-ti-mét', ['Cái cân', 'Thước kẻ dài 10 cm'], 'Chiều cao của bạn hơn 1 m nên dùng thước mét. Cái cân dùng để cân nặng nhẹ.'], ['chiều dài ngón tay', 'Xăng-ti-mét', ['Mét', 'Ki-lô-mét'], 'Ngón tay ngắn nên dùng xăng-ti-mét.', 1]]);
+     return chon('Muốn đo <b>' + t[0] + '</b>, em nên dùng ' + (t[4] ? 'đơn vị nào' : 'gì') + '?', t[1], t[2], t[3]); }
+@@ -333,5 +333,5 @@
+   function m57_doan() { var nm = pick(NAMES), a = rnd(2, 8) * 10, d = rnd(2, 9), it = Math.random() < 0.5, r = it ? a + d : a - d, v = pick(['cái bàn học', 'quyển sách to', 'cành cây', 'cái khay']);
+     return so(nm + ' đoán ' + v + ' dài ' + a + ' cm. Đo lại thì được ' + r + ' cm. ' + nm + ' đoán lệch bao nhiêu xăng-ti-mét?', d, 'cm', 'Lấy số lớn trừ số bé: ' + Math.max(a, r) + ' − ' + Math.min(a, r) + ' = ' + d + ' (cm).'); }
+-  function m57_buoc() { var v = pick([5, 2]), k = rnd(4, 9), t = v === 5 ? ['Mỗi bước chân của em dài 5 dm. Em đi dọc lớp học hết ' + k + ' bước.', 'Lớp học', 'đề-xi-mét', 'dm'] : ['Mỗi đoạn hàng rào dài 2 m. Vườn hoa có ' + k + ' đoạn hàng rào nối liền nhau.', 'Hàng rào', 'mét', 'm'];
++  function m57_buoc() { var v = pick([5, 2]), k = rnd(4, 9), t = v === 5 ? ['Mỗi bước chân của em dài 5 dm. Em đi từ cửa lớp đến bàn cô giáo hết ' + k + ' bước.', 'Quãng đường', 'đề-xi-mét', 'dm'] : ['Mỗi đoạn hàng rào dài 2 m. Vườn hoa có ' + k + ' đoạn hàng rào nối liền nhau.', 'Hàng rào', 'mét', 'm'];
+     return buoc(t[0] + ' Hỏi ' + t[1].toLowerCase() + ' dài bao nhiêu ' + t[2] + '?', ['<b>' + t[1] + ' dài số ' + t[2] + ' là:</b>', v + ' {×} {' + k + '} = {' + v * k + '} (' + t[3] + ')'], v + ' ' + t[3] + ' được lấy ' + k + ' lần: ' + v + ' × ' + k + ' = ' + v * k + ' (' + t[3] + ').', { dau: '+−×:' }); }
+   D.t57 = { 2: [m57_gay, m57_dung, m57_dai, m55_uoc, m57_doan], 3: [m57_lan, m57_gang, m57_buoc, m55_cao, m57_gay] };
+@@ -357,5 +357,5 @@
+   function soSanh(p, k) { return function () { var x = p === '+' ? cong(k) : tru(k), r = tinh(x[0], x[1], p), b = pick([r, r - 10, r + 10, r - 1, r + 1, r + 100]); if (b < 1 || b > 999) b = r; var c = r > b ? '>' : r < b ? '<' : '=';
+     return dauSo(x[0] + ' ' + p + ' ' + x[1], b, c, x[0] + ' ' + p + ' ' + x[1] + ' = ' + r + '. ' + r + ' ' + c + ' ' + b + '.'); }; }
+-  function nham() { var a = rnd(2, 6), b = rnd(1, 3), c = rnd(1, 9), k = rnd(0, 3), t = [[a * 100 + ' + ' + b * 100 + ' + ' + c * 10, (a + b) * 100 + c * 10, a + ' trăm thêm ' + b + ' trăm là ' + (a + b) + ' trăm, thêm ' + c + ' chục'], [(a + b) * 100 + ' − ' + b * 100 + ' + ' + c * 10, a * 100 + c * 10, (a + b) + ' trăm bớt ' + b + ' trăm còn ' + a + ' trăm, thêm ' + c + ' chục'], ['1000 − ' + a * 100, 1000 - a * 100, '10 trăm bớt ' + a + ' trăm còn ' + (10 - a) + ' trăm'], ['1000 − ' + a * 100 + ' − ' + b * 100, 1000 - a * 100 - b * 100, '10 trăm bớt ' + a + ' trăm, bớt ' + b + ' trăm còn ' + (10 - a - b) + ' trăm']][k];
++  function nham(chiCong) { var a = rnd(2, 6), b = rnd(1, 3), c = rnd(1, 9), k = chiCong === true ? 0 : rnd(0, 3), t = [[a * 100 + ' + ' + b * 100 + ' + ' + c * 10, (a + b) * 100 + c * 10, a + ' trăm thêm ' + b + ' trăm là ' + (a + b) + ' trăm, thêm ' + c + ' chục'], [(a + b) * 100 + ' − ' + b * 100 + ' + ' + c * 10, a * 100 + c * 10, (a + b) + ' trăm bớt ' + b + ' trăm còn ' + a + ' trăm, thêm ' + c + ' chục'], ['1000 − ' + a * 100, 1000 - a * 100, '10 trăm bớt ' + a + ' trăm còn ' + (10 - a) + ' trăm'], ['1000 − ' + a * 100 + ' − ' + b * 100, 1000 - a * 100 - b * 100, '10 trăm bớt ' + a + ' trăm, bớt ' + b + ' trăm còn ' + (10 - a - b) + ' trăm']][k];
+     return so('Tính nhẩm: <b>' + t[0] + ' = ?</b>', t[1], '', t[2] + ': ' + t[1] + '.'); }
+   /* chọn hai số có tổng (hiệu) cho trước */
+@@ -366,5 +366,5 @@
+   function khoiPhuc(p, k) { return function () { for (;;) { var x = p === '+' ? cong(k) : tru(k); if (x[1] < 100) continue; var a = digitsR(x[0]), b = digitsR(x[1]), r = tinh(x[0], x[1], p), R = digitsR(r); if (r < 100) continue;
+       return buoc('Con tìm hai chữ số còn thiếu trong phép tính:<br><b>' + a[2] + '⭐' + a[0] + ' ' + p + ' ' + b[2] + b[1] + '🍎 = ' + r + '</b>', ['🍎 = {' + b[0] + '}', '⭐ = {' + a[1] + '}'], 'Tìm 🍎 ở hàng đơn vị trước, rồi tìm ⭐ ở hàng chục (xem có nhớ 1 không). Phép tính đúng là ' + x[0] + ' ' + p + ' ' + x[1] + ' = ' + r + '.'); } }; }
+-  function tuSo(p) { return function () { var d = pick([['số bé nhất có ba chữ số', 100], ['số bé nhất có ba chữ số khác nhau', 102], ['số tròn trăm liền sau số 100', 200], ['số bé nhất có ba chữ số giống nhau', 111], ['số lớn nhất có một chữ số', 9]]), b, g = 0; do { b = rnd(215, 780); } while (g++ < 500 && nho(p === '+' ? d[1] : b, p === '+' ? b : d[1], p) > 1);
++  function tuSo(p, m) { return function () { var d = pick([['số bé nhất có ba chữ số', 100], ['số bé nhất có ba chữ số khác nhau', 102], ['số tròn trăm liền sau số 100', 200], ['số bé nhất có ba chữ số giống nhau', 111], ['số lớn nhất có một chữ số', 9]]), b, g = 0; do { b = rnd(215, 780); } while (g++ < 500 && nho(p === '+' ? d[1] : b, p === '+' ? b : d[1], p) > (m == null ? 1 : m));
+     return so((p === '+' ? 'Tìm tổng của <b>' + b + '</b> và ' : 'Tìm hiệu của <b>' + b + '</b> và ') + d[0] + '.', tinh(b, d[1], p), '', cl(d[0]) + ' là ' + d[1] + '. ' + b + ' ' + p + ' ' + d[1] + ' = ' + tinh(b, d[1], p) + '.'); }; }
+   function hieu(k) { return function () { var x = tru(k), n = Math.random() < 0.5;
+@@ -372,7 +372,7 @@
+   function nguoc(k) { return function () { var x = cong(k), a = x[0], b = x[1], s = a + b, c = Math.random() < 0.5, nm = pick(NAMES);
+     return c ? so(nm + ' nghĩ một số. Lấy số đó cộng với ' + b + ' thì được ' + s + '. Hỏi ' + nm + ' nghĩ số nào?', a, '', 'Làm ngược lại: ' + s + ' − ' + b + ' = ' + a + '. Thử lại: ' + a + ' + ' + b + ' = ' + s + '.') : so(nm + ' nghĩ một số. Lấy số đó trừ đi ' + b + ' thì được ' + a + '. Hỏi ' + nm + ' nghĩ số nào?', s, '', 'Làm ngược lại: ' + a + ' + ' + b + ' = ' + s + '. Thử lại: ' + s + ' − ' + b + ' = ' + a + '.'); }; }
+-  D.t59 = { 2: [datTinh('+'), che('+', [0]), soSanh('+', [0]), nham, giaiSo('+', 0)], 3: [capSo('+'), khoiPhuc('+', [0]), tuSo('+'), nguoc([0]), loiGiai('+', 2)] };
++  D.t59 = { 2: [datTinh('+'), che('+', [0]), soSanh('+', [0]), function () { return nham(true); }, giaiSo('+', 0)], 3: [capSo('+'), khoiPhuc('+', [0]), tuSo('+', 0), nguoc([0]), loiGiai('+', 2)] };
+   D.t60 = { 2: [ketQua('+', [1, 2]), che('+', [1, 2]), soSanh('+', [1, 2]), giai('+', 2, 0), loiGiai('+', 2, 0)], 3: [khoiPhuc('+', [1]), giai('+', 2, 1), tuSo('+'), deThua(2), tim('+', [1, 2])] };
+-  D.t61 = { 2: [datTinh('−'), che('−', [0]), hieu([0]), nham, giaiSo('−', 0)], 3: [capSo('−'), khoiPhuc('−', [0]), tuSo('−'), nguoc([0]), loiGiai('−', 2)] };
++  D.t61 = { 2: [datTinh('−'), che('−', [0]), hieu([0]), nham, giaiSo('−', 0)], 3: [capSo('−'), khoiPhuc('−', [0]), tuSo('−', 0), nguoc([0]), loiGiai('−', 2)] };
+   D.t62 = { 2: [ketQua('−', [1, 2]), che('−', [1, 2]), hieu([1, 2]), giai('−', 2, 0), loiGiai('−', 2, 0)], 3: [khoiPhuc('−', [1]), giai('−', 2, 1), tim('−', [1, 2]), deThua(2), nguoc([1, 2])] };
+   D.t63 = { 2: [giai('+−', 2), loiGiai('+−', 2), cauHoi('+−', 2), ketQua('+', [1, 2]), ketQua('−', [1, 2]), hieu([0, 1, 2])], 3: [haiBuoc(2), choSai('+−', 2), baiNao('+−', 2), deThua(2), giai('+−', 2, 1), nguoc([1, 2])] };
+@@ -419,5 +419,5 @@
+     return thu((x.ngay ? 'Ngày nào' : /^(Tổ|Lớp)/.test(x.T[3][0]) ? (/^Tổ/.test(x.T[3][0]) ? 'Tổ nào' : 'Lớp nào') : 'Ai') + ' ' + x.T[4] + ' đúng <b>' + x.k * x.c[i] + '</b> ' + x.T[2] + '?', x.T[3], i, x.k * x.c[i] + ' ' + x.T[2] + ' thì có ' + x.c[i] + ' hình (' + gt(x, i) + '). Đó là hàng “' + x.T[3][i] + '”.', { v: x.v, k: x.c.join() }); }
+   function m65_ve() { var x = pick(BDT), k = pick([2, 5]), n = rnd(3, 9), i = rnd(0, 3);
+-    return so('Trong biểu đồ tranh, mỗi ' + x[1] + ' là <b>' + k + '</b> ' + x[2] + '. Muốn vẽ <b>' + k * n + '</b> ' + x[2] + ' thì cần vẽ mấy hình ' + x[1] + '?', n, 'hình', k * n + ' : ' + k + ' = ' + n + ' (hình).'); }
++    return so('Trong biểu đồ tranh, mỗi ' + x[1] + ' là <b>' + k + '</b> ' + x[2] + '. Muốn biểu thị <b>' + k * n + '</b> ' + x[2] + ' thì cần vẽ mấy hình ' + x[1] + '?', n, 'hình', k * n + ' : ' + k + ' = ' + n + ' (hình).'); }
+   function m65_tong() { var x = bd(pick([5, 10])), i = rnd(0, 3), j = (i + rnd(1, 3)) % 4, a = x.k * x.c[i], b = x.k * x.c[j];
+     return buoc('Con đọc biểu đồ rồi điền vào ô trống:', [cl(x.n(i)) + ' ' + x.T[4] + ' {' + a + '} ' + x.T[2] + '.', cl(x.n(j)) + ' ' + x.T[4] + ' {' + b + '} ' + x.T[2] + '.', 'Cả hai ' + (x.ngay ? 'ngày ' : '') + 'được: ' + a + ' {+} {' + b + '} = {' + (a + b) + '} (' + x.T[5] + ')'], 'Mỗi hình là ' + x.k + ' ' + x.T[2] + '. ' + a + ' + ' + b + ' = ' + (a + b) + ' (' + x.T[5] + ').', { v: x.v, dau: '+−' }); }
+@@ -438,5 +438,5 @@
+   function m66_hopnao() { var k = rnd(0, 2), G = [hop(4, 0), hop(2, 3), hop(0, 5)], o = shuffle([0, 1, 2]), m = pick(['đỏ', 'xanh']), dung1 = m === 'đỏ' ? k : 2 - k;
+     return thu('Hộp nào khi nhắm mắt lấy một quả thì <b>' + CKT[k].toLowerCase() + '</b> lấy được bóng màu <b>' + m + '</b>?', o.map(function (i) { return G[i]; }), o.indexOf(dung1), ['Hộp chỉ có bóng ' + m + ' thì chắc chắn lấy được bóng ' + m + '.', 'Hộp có cả bóng đỏ và bóng xanh thì có thể lấy được bóng ' + m + '.', 'Hộp không có bóng ' + m + ' thì không thể lấy được bóng ' + m + '.'][k], { h: 1, l: 'pics', k: o.join('') + m }); }
+-  function m66_chuyen() { var A = [['Ngày mai mặt trời mọc ở phía đông.', 0], ['Tháng Hai có 31 ngày.', 2], ['Tuần sau trời có mưa.', 1], ['Em tung đồng xu và được mặt sấp.', 1], ['Hôm nay là thứ Sáu thì ngày mai là thứ Bảy.', 0], ['Một ngày có 30 giờ.', 2], ['Em gặp bạn cũ ở công viên.', 1], ['Con cá sống được trên cây như con chim.', 2], ['Năm nay em 8 tuổi thì năm sau em 9 tuổi.', 0], ['Đội em thắng trận kéo co.', 1]], k = rnd(0, 2), d = pick(A.filter(function (x) { return x[1] === k; })), s = sample(A.filter(function (x) { return x[1] !== k; }), 2);
++  function m66_chuyen() { var A = [['Ngày mai mặt trời mọc ở phía đông.', 0], ['Tháng Hai có 31 ngày.', 2], ['Tuần sau trời có mưa.', 1], ['Em tung đồng xu và được mặt sấp.', 1], ['Hôm nay là thứ Sáu thì ngày mai là thứ Bảy.', 0], ['Một ngày có 30 giờ.', 2], ['Em gặp bạn cũ ở công viên.', 1], ['Con cá sống được trên cây như con chim.', 2], ['Năm nay em 8 tuổi thì năm sau em 9 tuổi.', 0], ['Đội em thắng trận kéo co.', 1]], k = rnd(0, 2), d = pick(A.filter(function (x) { return x[1] === k; })), s = sample(A.filter(function (x) { return x[1] !== k && !(k === 1 && x[1] === 0); }), 2);
+     return chon('Chuyện nào <b>' + CKT[k].toLowerCase() + '</b> xảy ra?', d[0], s.map(function (x) { return x[0]; }), ['Chuyện này lúc nào cũng đúng nên chắc chắn xảy ra.', 'Chuyện này lúc xảy ra, lúc không, nên là có thể.', 'Chuyện này không bao giờ xảy ra được.'][k], { l: 'list' }); }
+   function m66_bo() { var a = rnd(2, 5), b = rnd(2, 5);
+diff --git a/muc-l6.js b/muc-l6.js
+index f4feb3c..623b607 100644
+--- a/muc-l6.js
++++ b/muc-l6.js
+@@ -55,5 +55,5 @@
+     ['Cả lớp cười ồ lên khi nghe câu chuyện.', 'Hoán dụ', '“Cả lớp” chỉ các bạn học sinh trong lớp (lấy nơi chốn chỉ người).'],
+     ['Học, học nữa, học mãi.', 'Điệp ngữ', 'Từ “học” được nhắc lại để nhấn mạnh.'],
+-    ['Những ngôi sao thức ngoài kia, chẳng bằng mẹ đã thức vì chúng con.', 'So sánh', 'So sánh không ngang bằng (“chẳng bằng”) giữa sao thức và mẹ thức.'],
++    ['Trẻ em như búp trên cành.', 'So sánh', 'Trẻ em được so sánh với “búp trên cành” qua từ “như”.'],
+     ['Cây dừa sải tay bơi giữa trời xanh.', 'Nhân hoá', 'Cây dừa được tả bằng hành động của người: “sải tay bơi”.'],
+     ['Áo chàm đưa buổi phân li.', 'Hoán dụ', '“Áo chàm” chỉ người dân Việt Bắc (lấy trang phục chỉ người).']];
+diff --git a/muc-l6b.js b/muc-l6b.js
+index 46fe095..08299e5 100644
+--- a/muc-l6b.js
++++ b/muc-l6b.js
+@@ -123,5 +123,5 @@ function t5_gao() { var a = ri(5, 15), p = ri(16, 25), b = ri(2, 4), q = ri(95,
+ function t5_99() { var a = ri(12, 89), k = pick([99, 101, 98, 102]), d = Math.abs(k - 100), l = k < 100; return num('Tính nhanh: ' + a + X + k + '.', a * k, a + X + '(100 ' + (l ? '− ' : '+ ') + d + ') = ' + a * 100 + (l ? ' − ' : ' + ') + a * d + ' = ' + fmt(a * k) + '.'); }
+ function t5_sobi() { var b = ri(6, 25), q = ri(8, 40), r = ri(1, b - 1); return num('Một số tự nhiên chia cho ' + b + ' được thương là ' + q + ' và số dư là ' + r + '. Tìm số đó.', b * q + r, 'Số bị chia = số chia' + X + 'thương + số dư = ' + b + X + q + ' + ' + r + ' = ' + (b * q + r) + '.'); }
+-function t5_tuan() { var q = ri(12, 45), r = ri(1, 6), n = 7 * q + r; return ch(n + ' ngày gồm bao nhiêu tuần lễ và còn dư mấy ngày?', q + ' tuần và ' + r + ' ngày', [(q + 1) + ' tuần và ' + r + ' ngày', q + ' tuần và ' + (7 - r === r ? r + 1 : 7 - r) + ' ngày', (q - 1) + ' tuần và ' + (r + 7) + ' ngày'], 'Mỗi tuần 7 ngày: ' + n + ' = 7' + X + q + ' + ' + r + '. Số dư phải nhỏ hơn 7.'); }
++function t5_tuan() { var q = ri(12, 45), r = ri(1, 6), n = 7 * q + r; return ch(n + ' ngày gồm bao nhiêu tuần lễ và còn dư mấy ngày?', q + ' tuần và ' + r + ' ngày', [(q + 1) + ' tuần và ' + r + ' ngày', q + ' tuần và ' + (7 - r === r ? r + 1 : 7 - r) + ' ngày', (q - 1) + ' tuần và ' + r + ' ngày'], 'Mỗi tuần 7 ngày: ' + n + ' = 7' + X + q + ' + ' + r + '. Số dư phải nhỏ hơn 7.'); }
+ function t5_thung() { var c = pick([12, 18, 24, 30]), q = ri(9, 30), r = ri(2, c - 1), n = c * q + r; return num('Xưởng làm được ' + n + ' hộp bánh, đóng vào các thùng, mỗi thùng ' + c + ' hộp. Đóng được <b>nhiều nhất</b> bao nhiêu thùng đầy?', q, n + ' = ' + c + X + q + ' + ' + r + '. Được ' + q + ' thùng đầy, còn thừa ' + r + ' hộp chưa đủ một thùng.'); }
+ function t5_vuon() { var a = ri(8, 18), b = ri(6, 15), c = ri(12, 30); return num('Một vườn cam có ' + a + ' hàng, mỗi hàng ' + b + ' cây, trung bình mỗi cây thu được ' + c + ' kg cam. Cả vườn thu được bao nhiêu ki-lô-gam cam?', a * b * c, 'Số cây: ' + a + X + b + ' = ' + a * b + '. Số cam: ' + a * b + X + c + ' = ' + fmt(a * b * c) + ' kg.'); }
+@@ -521,5 +521,5 @@ function t31_lai() { var g = 10 * ri(1, 12), m = pick([5, 6, 7, 8]), l = r4(g *
+ function t31_goc() { var g = 20 * ri(5, 40), m = pick([10, 15, 20, 25, 30, 40]), r = r4(g * (100 - m) / 100); return num('Sau khi giảm giá ' + m + '%, một chiếc áo được bán với giá ' + dec(r) + ' nghìn đồng. Giá ban đầu của chiếc áo là bao nhiêu nghìn đồng?', g, 'Giá mới bằng ' + (100 - m) + '% giá ban đầu. Giá ban đầu: ' + dec(r) + ' : ' + F(100 - m, 100) + ' = ' + g + ' nghìn đồng.'); }
+ function t31_hailan() { var a = pick([10, 20, 30, 50]), b = pick([10, 20, 40]), k = Math.random() < .5, r = k ? r4((100 + a) * (100 - b) / 100) : r4((100 - a) * (100 - b) / 100); return num('Một món hàng được ' + (k ? 'tăng giá ' + a + '%, sau đó giảm giá ' + b + '% so với giá đã tăng' : 'giảm giá ' + a + '%, sau đó giảm tiếp ' + b + '% so với giá đã giảm') + '. Giá cuối cùng bằng bao nhiêu phần trăm giá ban đầu?', r, 'Coi giá ban đầu là 100. Sau lần một: ' + (k ? 100 + a : 100 - a) + '. Lần hai bớt ' + b + '% của ' + (k ? 100 + a : 100 - a) + ': còn ' + dec(r) + '. Vậy bằng ' + dec(r) + '% giá ban đầu.', PT); }
+-function t31_dt() { var a = pick([10, 20, 25, 50]), b = pick([10, 20, 40]), r = r4((100 + a) * (100 - b) / 100); return num('Tăng chiều dài một hình chữ nhật thêm ' + a + '% và giảm chiều rộng đi ' + b + '%. Diện tích mới bằng bao nhiêu phần trăm diện tích cũ?', r, 'Chiều dài mới bằng ' + (100 + a) + '%, chiều rộng mới bằng ' + (100 - b) + '% số đo cũ. ' + F(100 + a, 100) + X + F(100 - b, 100) + ' = ' + F(dec(r), 100) + ' = ' + dec(r) + '%.', PT); }
++function t31_dt() { var a = pick([10, 20, 25, 50]), b = pick([10, 20, 40]), r = r4((100 + a) * (100 - b) / 100); return num('Tăng chiều dài một hình chữ nhật thêm ' + a + '% và giảm chiều rộng đi ' + b + '%. Diện tích mới bằng bao nhiêu phần trăm diện tích cũ?', r, 'Chiều dài mới bằng ' + (100 + a) + '%, chiều rộng mới bằng ' + (100 - b) + '% số đo cũ. ' + F(100 + a, 100) + X + F(100 - b, 100) + ' = ' + dec(r) + '%.', PT); }
+ function t31_nuoc() { var x = pick([[200, 10, 8], [300, 10, 6], [400, 15, 12], [200, 12, 8], [500, 6, 5], [300, 20, 15], [400, 10, 8], [100, 15, 10], [250, 8, 5], [600, 5, 4]]), m = x[0] * x[1] / 100, t = m * 100 / x[2]; return num('Có ' + x[0] + ' g nước muối chứa ' + x[1] + '% muối. Cần đổ thêm bao nhiêu gam nước lọc để được nước muối chứa ' + x[2] + '% muối?', t - x[0], 'Lượng muối không đổi: ' + x[0] + X + F(x[1], 100) + ' = ' + m + ' g. Khối lượng nước muối mới: ' + m + ' : ' + F(x[2], 100) + ' = ' + t + ' g. Đổ thêm: ' + t + ' − ' + x[0] + ' = ' + (t - x[0]) + ' g.'); }
+ function t31_tong() { var p = pick([[60, 3, 5], [25, 1, 4], [40, 2, 5], [75, 3, 4], [80, 4, 5], [50, 1, 2], [20, 1, 5]]), k = ri(5, 30), be = p[1] * k, lon = p[2] * k, x = pick([['Một thư viện nhận về tổng cộng ', ' cuốn truyện và sách khoa học. Số truyện bằng ', '% số sách khoa học. Có bao nhiêu cuốn truyện?'], ['Hai lớp 6A và 6B trồng được tất cả ', ' cây. Số cây lớp 6A trồng bằng ', '% số cây lớp 6B trồng. Lớp 6A trồng được bao nhiêu cây?']]); return num(x[0] + (be + lon) + x[1] + p[0] + x[2], be, p[0] + '% = ' + F(p[1], p[2]) + '. Tổng số phần bằng nhau: ' + p[1] + ' + ' + p[2] + ' = ' + (p[1] + p[2]) + '. ' + (be + lon) + ' : ' + (p[1] + p[2]) + X + p[1] + ' = ' + be + '.'); }
+@@ -695,7 +695,7 @@ function t38_kd() { var N = pick([['Cam', 'Xoài', 'Chuối', 'Ổi'], ['Toán',
+   j = (i + 1 + ri(0, 2)) % 4; if (V[i] < V[j]) { k = i; i = j; j = k; } return num(q + 'Số bạn thích ' + N[i] + ' nhiều hơn số bạn thích ' + N[j] + ' là bao nhiêu?' + h, V[i] - V[j], N[i] + ': ' + V[i] + ', ' + N[j] + ': ' + V[j] + '. ' + V[i] + ' − ' + V[j] + ' = ' + (V[i] - V[j]) + ' bạn.'); }
+ function t38_tf() { return thu([['Màu sắc yêu thích của các bạn trong lớp cũng là dữ liệu.', true, 'Đúng. Dữ liệu có thể là số, cũng có thể là tên, màu sắc, hình ảnh.'], ['Dữ liệu nào cũng phải là số.', false, 'Sai. Tên món ăn, màu áo, nơi sinh cũng là dữ liệu.'], ['Khi thấy một số liệu vô lí, ta nên kiểm tra lại trước khi dùng.', true, 'Đúng. Có thể người ghi đã viết nhầm.'], ['Muốn biết các bạn lớp 6A thích môn nào thì hỏi các bạn lớp 6A.', true, 'Đúng. Phải hỏi đúng người cần tìm hiểu.'], ['Số anh chị em ruột của một bạn có thể là 1,5.', false, 'Sai. Số người phải là số tự nhiên.'], ['Đo chiều cao của từng bạn bằng thước là một cách thu thập dữ liệu.', true, 'Đúng. Đo rồi ghi lại cũng là thu thập dữ liệu.'], ['Chỉ cần hỏi một bạn là biết cả lớp thích món gì.', false, 'Sai. Ý thích của một bạn không thay được cho cả lớp.'], ['Số điện thoại viết bằng chữ số nên có thể đem cộng, tính trung bình.', false, 'Sai. Số điện thoại chỉ để gọi, không phải kết quả đo hay đếm.']]); }
+-function t38_ai() { var x = pick([['Muốn biết học sinh toàn trường thích loại sách nào, cách làm nào hợp lí nhất?', 'Phát phiếu cho một số bạn ở mọi lớp', ['Chỉ hỏi các bạn ngồi trong tổ mình', 'Chỉ hỏi cô thủ thư thích sách gì', 'Chỉ hỏi các bạn ở câu lạc bộ thơ'], 'Muốn biết chuyện của cả trường thì phải hỏi các bạn ở mọi lớp.'],
++function t38_ai() { var x = pick([['Muốn biết học sinh toàn trường thích loại sách nào, cách làm nào hợp lí nhất?', 'Phát phiếu cho một số bạn ở mọi lớp', ['Hỏi các bạn ngồi trong tổ mình', 'Chỉ hỏi cô thủ thư thích sách gì', 'Hỏi các bạn ở câu lạc bộ thơ'], 'Muốn biết chuyện của cả trường thì phải hỏi các bạn ở mọi lớp.'],
+     ['Muốn biết học sinh khối 6 thường đi ngủ lúc mấy giờ, cách làm nào hợp lí nhất?', 'Phát phiếu cho các bạn ở mọi lớp 6', ['Phát phiếu cho các bạn ở lớp 9', 'Hỏi ba bạn thân nhất của mình', 'Hỏi các thầy cô dạy khối 6'], 'Phải hỏi đúng học sinh khối 6, và hỏi ở mọi lớp.'],
+-    ['Muốn biết người dân trong phường có hay đi xe buýt không, cách làm nào hợp lí nhất?', 'Hỏi nhiều người ở các khu phố khác nhau', ['Chỉ hỏi người đang chờ ở bến xe buýt', 'Chỉ hỏi các bác lái xe buýt trong phường', 'Chỉ hỏi vài người sống cạnh nhà mình'], 'Người ở bến xe buýt thì chắc chắn hay đi xe buýt, hỏi họ sẽ không đúng cho cả phường.'],
++    ['Muốn biết người dân trong phường có hay đi xe buýt không, cách làm nào hợp lí nhất?', 'Hỏi nhiều người ở các khu phố khác nhau', ['Hỏi người đang chờ ở bến xe buýt', 'Chỉ hỏi các bác lái xe buýt trong phường', 'Hỏi vài người sống cạnh nhà mình'], 'Người ở bến xe buýt thì chắc chắn hay đi xe buýt, hỏi họ sẽ không đúng cho cả phường.'],
+     ['Muốn biết học sinh trong trường có thích bóng đá không, cách làm nào hợp lí nhất?', 'Hỏi các bạn ở mọi khối, cả nam và nữ', ['Chỉ hỏi các bạn trong đội bóng đá', 'Chỉ hỏi các bạn nữ của khối 6', 'Chỉ hỏi bố mẹ của các bạn'], 'Bạn nào ở đội bóng đá thì chắc chắn thích bóng đá, hỏi riêng họ sẽ không đúng cho cả trường.'],
+     ['Muốn biết món nào ở căng tin được yêu thích nhất, cách làm nào hợp lí nhất?', 'Hỏi nhiều bạn hay ăn ở căng tin', ['Hỏi cô bán hàng thích ăn món nào', 'Hỏi các bạn chưa ăn ở căng tin', 'Chọn món mà mình thích ăn nhất'], 'Phải hỏi nhiều bạn đã ăn các món ở căng tin.']]); return ch(x[0], x[1], x[2], x[3]); }
+@@ -704,5 +704,5 @@ function t38_sai() { return pick([
+   function () { var n = ri(36, 44), A = boso(4, 5, 12, 1), t = cong(A), i; A[3] = n - (t - A[3]); if (A[3] < 3) { n += 6; A[3] += 6; } i = ri(2, 5); return num('Lớp 6A có ' + n + ' bạn, mỗi bạn chọn đúng một câu lạc bộ. Bạn ghi sổ viết: vẽ ' + A[0] + ', hát ' + A[1] + ', cờ vua ' + A[2] + ', bóng rổ ' + (A[3] + i) + '. Cộng lại thấy thừa. Biết chỉ ghi sai số bạn chọn <b>bóng rổ</b>. Số đúng là bao nhiêu?', A[3], 'Số đúng: ' + n + ' − ' + A[0] + ' − ' + A[1] + ' − ' + A[2] + ' = ' + A[3] + ' bạn.'); },
+   function () { var g = ri(11, 13), L = [g - ri(3, 5), g, g + ri(2, 5), g + ri(6, 9)], k = ri(0, 1); return ch('Nhiệt độ một ngày mùa đông ở Sa Pa (°C): 6 giờ là ' + L[0] + ', 10 giờ là ' + L[1] + ', 13 giờ là ' + (k ? L[2] + 100 : L[2] * 10) + ', 16 giờ là ' + (L[1] + 1) + '. Số nào chắc chắn ghi sai?', '' + (k ? L[2] + 100 : L[2] * 10), [L[0], L[1], L[1] + 1].map(String), 'Không khí ở Sa Pa không thể nóng hơn 100 °C. Số đúng có lẽ là ' + L[2] + '.'); }])(); }
+-function t38_thieu() { var A = boso(3, 6, 15, 1), d = ri(4, 12), ko = Math.random() < .5 ? ri(2, 4) : 0, n = cong(A) + d + ko; return num('Lớp có ' + n + ' bạn. Hỏi mỗi bạn đến trường bằng cách nào thì được: đi bộ ' + A[0] + ' bạn, xe đạp ' + A[1] + ' bạn, xe máy ' + A[2] + ' bạn, còn số bạn đi xe buýt bị nhoè.' + (ko ? ' Có ' + ko + ' bạn chưa trả lời.' : '') + ' Số bạn đi xe buýt là bao nhiêu?', d, (ko ? 'Số bạn đã trả lời: ' + n + ' − ' + ko + ' = ' + (n - ko) + '. ' : '') + 'Số bạn đi xe buýt: ' + (n - ko) + ' − (' + noi(A) + ') = ' + d + '.'); }
++function t38_thieu() { var A = boso(3, 6, 12, 1), d = ri(4, 12), ko = Math.random() < .5 ? ri(2, 4) : 0, n = cong(A) + d + ko; return num('Lớp có ' + n + ' bạn. Hỏi mỗi bạn đến trường bằng cách nào thì được: đi bộ ' + A[0] + ' bạn, xe đạp ' + A[1] + ' bạn, xe máy ' + A[2] + ' bạn, còn số bạn đi xe buýt bị nhoè.' + (ko ? ' Có ' + ko + ' bạn chưa trả lời.' : '') + ' Số bạn đi xe buýt là bao nhiêu?', d, (ko ? 'Số bạn đã trả lời: ' + n + ' − ' + ko + ' = ' + (n - ko) + '. ' : '') + 'Số bạn đi xe buýt: ' + (n - ko) + ' − (' + noi(A) + ') = ' + d + '.'); }
+ function t38_tu() { var n = ri(12, 16), L = tu(1, n).map(function () { return ri(4, 10); }), m = ri(6, 9), k = Math.random() < .5, c = L.filter(function (v) { return k ? v >= m : v < m; });
+   return num('Điểm kiểm tra của ' + n + ' bạn: ' + ds(L) + '. Có bao nhiêu bạn được ' + (k ? '<b>từ ' + m + ' điểm trở lên</b>' : '<b>dưới ' + m + ' điểm</b>') + '?', c.length, (k ? 'Từ ' + m + ' điểm trở lên gồm điểm ' + m + ' và các điểm lớn hơn' : 'Dưới ' + m + ' thì không tính điểm ' + m) + '. Đếm được ' + c.length + ' bạn' + (c.length ? ': ' + ds(tang(c)) : '') + '.'); }
+@@ -859,5 +859,5 @@ them('t25', 3, [t25_voi, t25_hieu, t25_day2]);
+ function t26_tich() { var k = Math.random() < .5, n = k ? ri(4, 9) : 2 * ri(2, 4), L = tu(2, n); return k ? fps('Tính: ' + L.map(function (i) { return '(1 − ' + F(1, i) + ')'; }).join(X) + '.', 1, n, 'Tính từng ngoặc: ' + L.map(function (i) { return F(i - 1, i); }).join(X) + '. Tử của phân số sau rút gọn với mẫu của phân số trước, còn ' + F(1, n) + '.') : fps('Tính: ' + L.map(function (i) { return '(1 + ' + F(1, i) + ')'; }).join(X) + '.', n + 1, 2, 'Tính từng ngoặc: ' + L.map(function (i) { return F(i + 1, i); }).join(X) + '. Rút gọn chéo thì còn ' + F(n + 1, 2) + '.'); }
+ function t26_haivoi() { var x = pick([[3, 6, 2], [4, 12, 3], [6, 12, 4], [5, 20, 4], [10, 15, 6], [6, 30, 5], [8, 24, 6], [12, 24, 8], [9, 18, 6], [12, 6, 4]]), p = pick([['Vòi thứ nhất chảy một mình đầy bể sau {a} giờ, vòi thứ hai chảy một mình đầy bể sau {b} giờ. Mở cả hai vòi thì sau bao nhiêu giờ bể đầy?', 'bể'], ['Bác An làm một mình xong công việc trong {a} giờ, bác Bình làm một mình xong trong {b} giờ. Hai bác cùng làm thì sau bao nhiêu giờ xong việc?', 'công việc']]); return num(p[0].replace('{a}', x[0]).replace('{b}', x[1]), x[2], 'Trong 1 giờ cả hai làm được ' + F(1, x[0]) + ' + ' + F(1, x[1]) + ' = ' + F(1, x[2]) + ' ' + p[1] + '. Cần 1 : ' + F(1, x[2]) + ' = ' + x[2] + ' giờ.'); }
+-function t26_vantoc() { var c = pick([[3, 4], [2, 3], [5, 6], [2, 5], [4, 5], [3, 5]]), v = c[1] * ri(2, 12) * 1, s = v * c[0] / c[1], k = ri(0, 1); return k ? num('Trong ' + F(c[0], c[1]) + ' giờ, một người đi được ' + s + ' km. Với tốc độ đó, trong <b>1 giờ</b> người đó đi được bao nhiêu ki-lô-mét?', v, s + ' : ' + F(c[0], c[1]) + ' = ' + s + X + F(c[1], c[0]) + ' = ' + v + ' km.') : num('Mỗi giờ một người đi được ' + v + ' km. Sau bao nhiêu <b>phút</b> người đó đi được ' + s + ' km?', c[0] * 60 / c[1], s + ' : ' + v + ' = ' + Fr(s, v) + ' giờ. ' + Fr(s, v) + X + '60 = ' + c[0] * 60 / c[1] + ' phút.'); }
++function t26_vantoc() { var c = pick([[3, 4], [2, 3], [5, 6], [2, 5], [4, 5], [3, 5]]), v = c[1] * ri(2, 12) * 1, s = v * c[0] / c[1], k = ri(0, 1); return k ? num('Trong ' + F(c[0], c[1]) + ' giờ, một ô tô đi được ' + s + ' km. Với tốc độ đó, trong <b>1 giờ</b> ô tô đó đi được bao nhiêu ki-lô-mét?', v, s + ' : ' + F(c[0], c[1]) + ' = ' + s + X + F(c[1], c[0]) + ' = ' + v + ' km.') : num('Mỗi giờ một ô tô đi được ' + v + ' km. Sau bao nhiêu <b>phút</b> ô tô đó đi được ' + s + ' km?', c[0] * 60 / c[1], s + ' : ' + v + ' = ' + Fr(s, v) + ' giờ. ' + Fr(s, v) + X + '60 = ' + c[0] * 60 / c[1] + ' phút.'); }
+ them('t26', 3, [t26_tich, t26_haivoi, t26_vantoc]);
+ function t27_ti() { var c = cap(2, 7), a = Math.min(c[0], c[1]), b = Math.max(c[0], c[1]), k = ri(3, 8); while ((a + b) * k > 60) k--; var s = (a + b) * k, h = Math.random() < .5; return h ? num('Lớp có ' + s + ' bạn, số bạn nữ bằng ' + F(a, b) + ' số bạn nam. Lớp có bao nhiêu bạn <b>nam</b>?', b * k, 'Số bạn nam là ' + b + ' phần thì số bạn nữ là ' + a + ' phần. Mỗi phần: ' + s + ' : ' + (a + b) + ' = ' + k + ' bạn. Bạn nam: ' + b + X + k + ' = ' + b * k + '.') : num('Bao gạo to nặng hơn bao gạo nhỏ ' + (b - a) * k + ' kg, bao nhỏ bằng ' + F(a, b) + ' bao to. Bao <b>to</b> nặng bao nhiêu ki-lô-gam?', b * k, 'Bao to hơn bao nhỏ ' + F(b - a, b) + ' bao to, tức là ' + (b - a) * k + ' kg. Bao to: ' + (b - a) * k + ' : ' + F(b - a, b) + ' = ' + b * k + ' kg.'); }
+diff --git a/muc-l6c.js b/muc-l6c.js
+index 99bd176..239f286 100644
+--- a/muc-l6c.js
++++ b/muc-l6c.js
+@@ -79,5 +79,5 @@
+   var v3_khac = tui([[['những cánh diều nhiều màu', 'một buổi chiều mùa hạ', 'cây đa đầu làng'], 'đang bay trên bầu trời', 0, 1], [['đang tưới rau ngoài vườn', 'đã viết xong lá thư', 'không ngủ trưa'], 'rất trong và mát', 1, 2], [['rất hiền lành', 'đỏ như son', 'vẫn còn trẻ lắm'], 'những bông hồng đỏ', 2, 0], [['mấy chú gà con', 'ngôi trường mới xây', 'tất cả bạn bè của em'], 'đẹp như tranh vẽ', 0, 2], [['sẽ đến thăm ông', 'vẫn đứng ở cổng', 'chưa gặp cô giáo'], 'vị khách lạ ở cổng', 1, 0], [['cao hơn hẳn em trai', 'hơi chua một chút', 'xanh mướt một màu'], 'đang leo lên cây cau', 2, 1]],
+     function (x) { return ch('Cụm từ nào <b>khác loại</b> với ba cụm từ còn lại?', x[1], x[0], '“' + x[1] + '” là ' + LC[x[3]].toLowerCase() + ', ba cụm kia là ' + LC[x[2]].toLowerCase() + '.'); });
+-  var v3_xep = tui([['cụm danh từ', ['tất cả', 'những', 'bạn học sinh', 'lớp 6A'], 'các bạn học sinh'], ['cụm danh từ', ['một', 'chiếc áo', 'len', 'màu xanh'], 'chiếc áo'], ['cụm danh từ', ['toàn bộ', 'số', 'sách', 'trong thư viện'], 'số sách'], ['cụm danh từ', ['hai', 'người', 'anh', 'của Lan'], 'anh của Lan'], ['cụm động từ', ['vẫn', 'chưa', 'làm xong', 'bài tập'], 'việc làm bài tập'], ['cụm động từ', ['sẽ', 'không', 'đi', 'chơi xa'], 'việc đi chơi'], ['cụm động từ', ['đã', 'từng', 'đến', 'Huế'], 'chuyến đi Huế'], ['cụm động từ', ['không', 'hề', 'sợ', 'bóng tối'], 'một bạn nhỏ gan dạ'], ['cụm tính từ', ['vẫn', 'còn', 'rất', 'trẻ'], 'một người trẻ lâu'], ['cụm tính từ', ['cao', 'hơn', 'cả', 'mái nhà'], 'chiều cao của cái cây']],
++  var v3_xep = tui([['cụm danh từ', ['tất cả', 'những', 'bạn học sinh', 'lớp 6A'], 'các bạn học sinh'], ['cụm danh từ', ['một', 'chiếc áo', 'len', 'màu xanh'], 'chiếc áo'], ['cụm danh từ', ['toàn bộ', 'số', 'sách', 'trong thư viện'], 'số sách'], ['cụm danh từ', ['hai', 'người', 'anh', 'của Lan'], 'anh của Lan'], ['cụm động từ', ['vẫn', 'chưa', 'làm xong', 'bài tập'], 'việc làm bài tập'], ['cụm động từ', ['sẽ', 'không', 'đi', 'chơi xa'], 'việc đi chơi'], ['cụm động từ', ['đã', 'từng', 'đến', 'Huế'], 'chuyến đi Huế'], ['cụm động từ', ['không', 'hề', 'sợ', 'bóng tối'], 'một bạn nhỏ gan dạ'], ['cụm tính từ', ['vẫn', 'còn', 'rất', 'trẻ'], 'tuổi của một người'], ['cụm tính từ', ['cao', 'hơn', 'cả', 'mái nhà'], 'chiều cao của cái cây']],
+     function (x) { return xep('Sắp xếp các từ ngữ sau thành một <b>' + x[0] + '</b> nói về ' + x[2] + '.', x[1], 'Cụm đúng: “' + x[1].join(' ') + '”.'); });
+   var v3_them = tui([['Thêm một từ vào chỗ trống để cho biết việc đang diễn ra <b>ngay lúc này</b>:', '… đọc sách', ['đang'], 0], ['Thêm một từ vào chỗ trống để cho biết việc <b>sắp tới mới làm</b>:', '… đi thăm bà', ['sẽ', 'sắp', 'sắp sửa'], 0], ['Thêm một từ vào chỗ trống để cho biết việc <b>đã qua</b>:', '… ăn sáng xong', ['đã', 'vừa', 'mới', 'vừa mới'], 0], ['Thêm một từ vào chỗ trống để có ý <b>phủ định</b>:', '… biết bơi', ['không', 'chưa', 'chẳng', 'chả'], 0], ['Thêm một từ vào chỗ trống để cho biết việc <b>tiếp tục, chưa dừng</b>:', 'Đến tối, trời … mưa to.', ['vẫn', 'còn', 'vẫn còn', 'cứ', 'vẫn cứ'], 0], ['Thêm một từ vào chỗ trống để <b>khuyên người khác không làm</b>:', '… vứt rác bừa bãi!', ['đừng', 'chớ', 'không', 'không nên', 'không được', 'đừng có'], 0], ['Thêm một từ vào chỗ trống để chỉ <b>mức độ cao</b>:', '… chăm chỉ', ['rất', 'cực kì', 'cực kỳ', 'vô cùng', 'hết sức', 'quá', 'thật'], 0], ['Thêm từ vào chỗ trống để chỉ <b>toàn bộ, không thiếu ai</b>:', '… học sinh trong trường', ['tất cả', 'toàn thể', 'toàn bộ', 'mọi', 'cả', 'tất cả các', 'hết thảy', 'tất cả mọi', 'toàn'], 0]],
+@@ -108,5 +108,5 @@
+   var v4_ah = tui([['Mặt trời của mẹ, em nằm trên lưng.', 0, 'em bé giống mặt trời ở chỗ đem lại ánh sáng, sự sống cho mẹ'], ['Người Cha mái tóc bạc / Đốt lửa cho anh nằm.', 0, 'Bác Hồ giống người cha ở tình yêu thương, chăm sóc'], ['Những búp măng non tung tăng tới trường.', 0, 'các em nhỏ giống búp măng ở chỗ non trẻ, đang lớn'], ['Thuyền về có nhớ bến chăng?', 0, 'người đi giống thuyền, người ở lại giống bến'], ['Trẻ em như búp trên cành.', 2, 'có đủ hai vế và từ “như”'], ['Trăng tròn như cái đĩa bạc.', 2, 'có đủ hai vế và từ “như”']].concat(HD.slice(0, 7).map(function (x) { return [x[0], 1, '“' + x[1] + '” gọi thay cho ' + x[3].charAt(0).toLowerCase() + x[3].slice(1)]; })),
+     function (x) { return lc('Câu sau dùng biện pháp tu từ nào, dựa trên quan hệ gì?' + cau(x[0]), QH, QH[x[1]], QH[x[1]].split(':')[0] + ': ' + x[2] + '.'); });
+-  var NG = [['mũi', 'Bé bị cảm nên mũi đỏ ửng.', ['Mũi thuyền rẽ sóng lao đi.', 'Cà Mau là mũi đất cực nam.', 'Bác thợ khâu từng mũi chỉ.'], ['Bạn Lan có cái mũi rất cao.', 'Chú chó khịt mũi tìm đường.']], ['chân', 'Bé rửa chân trước khi đi ngủ.', ['Sương phủ trắng chân núi.', 'Chân bàn bị gãy từ hôm qua.', 'Một vệt sáng ở phía chân trời.'], ['Chân bạn Nam bị đau sau trận bóng.', 'Con gà đứng co một chân.']], ['đầu', 'Em đội mũ lên đầu.', ['Nhà em ở đầu làng.', 'Đầu năm, cả nhà đi lễ.', 'Bạn Hà đứng ở đầu hàng.'], ['Bà xoa đầu đứa cháu nhỏ.', 'Con trâu cúi đầu gặm cỏ.']], ['miệng', 'Bé há miệng cho bác sĩ khám.', ['Miệng giếng phủ rêu xanh.', 'Em lau sạch miệng chai.', 'Miệng hang bị cây che kín.'], ['Mẹ che miệng cười rất tươi.', 'Con mèo ngậm cá trong miệng.']], ['cổ', 'Mẹ quàng khăn vào cổ em.', ['Cổ chai này rất nhỏ.', 'Cổ áo của em bị sờn.', 'Anh ấy bị đau cổ tay.'], ['Con cò rụt cổ lại vì lạnh.', 'Bé ôm cổ mẹ không rời.']], ['lưng', 'Bà bị đau lưng khi trời lạnh.', ['Bản nhỏ nằm ở lưng đồi.', 'Lưng ghế tựa rất êm.', 'Diều bay ở lưng chừng trời.'], ['Em bé ngủ trên lưng mẹ.', 'Cậu bé ngồi trên lưng trâu.']], ['mắt', 'Bé dụi mắt vì buồn ngủ.', ['Mắt na nở to, sắp chín.', 'Cơn bão có mắt bão ở giữa.', 'Đan lưới phải đều từng mắt.'], ['Đôi mắt bà vẫn rất tinh.', 'Con mèo có đôi mắt xanh.']], ['lá', 'Lá bàng rụng đầy sân.', ['Lá thư của bố đến sáng nay.', 'Lá cờ bay trước cổng.', 'Lá phổi của bác đã khoẻ lại.'], ['Con sâu ăn hết mấy chiếc lá.', 'Gió làm lá tre xào xạc.']], ['ngọt', 'Cam này ngọt như mật.', ['Giọng ru của mẹ thật ngọt.', 'Lời nói ngọt lọt đến xương.', 'Tiếng đàn nghe rất ngọt.'], ['Bé thích uống nước mía ngọt.', 'Chè này ngọt quá, em khó ăn.']]];
++  var NG = [['mũi', 'Bé bị cảm nên mũi đỏ ửng.', ['Mũi thuyền rẽ sóng lao đi.', 'Cà Mau là mũi đất cực nam.', 'Bác thợ khâu từng mũi chỉ.'], ['Bạn Lan có cái mũi rất cao.', 'Chú chó khịt mũi tìm đường.']], ['chân', 'Bé rửa chân trước khi đi ngủ.', ['Sương phủ trắng chân núi.', 'Chân bàn bị gãy từ hôm qua.', 'Một vệt sáng ở phía chân trời.'], ['Chân bạn Nam bị đau sau trận bóng.', 'Con gà đứng co một chân.']], ['đầu', 'Em đội mũ lên đầu.', ['Nhà em ở đầu làng.', 'Đầu năm, cả nhà đi lễ.', 'Bạn Hà đứng ở đầu hàng.'], ['Bà xoa đầu đứa cháu nhỏ.', 'Con trâu cúi đầu gặm cỏ.']], ['miệng', 'Bé há miệng cho bác sĩ khám.', ['Miệng giếng phủ rêu xanh.', 'Em lau sạch miệng chai.', 'Miệng hang bị cây che kín.'], ['Mẹ che miệng cười rất tươi.', 'Con mèo ngậm cá trong miệng.']], ['cổ', 'Mẹ quàng khăn vào cổ em.', ['Cổ chai này rất nhỏ.', 'Cổ áo của em bị sờn.', 'Anh ấy bị đau cổ tay.'], ['Con cò rụt cổ lại vì lạnh.', 'Bé ôm cổ mẹ không rời.']], ['lưng', 'Bà bị đau lưng khi trời lạnh.', ['Bản nhỏ nằm ở lưng đồi.', 'Lưng ghế tựa rất êm.', 'Lưng áo bố ướt đẫm mồ hôi.'], ['Em bé ngủ trên lưng mẹ.', 'Cậu bé ngồi trên lưng trâu.']], ['mắt', 'Bé dụi mắt vì buồn ngủ.', ['Mắt na nở to, sắp chín.', 'Cơn bão có mắt bão ở giữa.', 'Đan lưới phải đều từng mắt.'], ['Đôi mắt bà vẫn rất tinh.', 'Con mèo có đôi mắt xanh.']], ['lá', 'Lá bàng rụng đầy sân.', ['Lá thư của bố đến sáng nay.', 'Lá cờ bay trước cổng.', 'Lá phổi của bác đã khoẻ lại.'], ['Con sâu ăn hết mấy chiếc lá.', 'Gió làm lá tre xào xạc.']], ['ngọt', 'Cam này ngọt như mật.', ['Giọng ru của mẹ thật ngọt.', 'Lời nói ngọt lọt đến xương.', 'Tiếng đàn nghe rất ngọt.'], ['Bé thích uống nước mía ngọt.', 'Chè này ngọt quá, em khó ăn.']]];
+   var v4_nghia = tui(NG.concat(NG).map(function (x, i) { return [x, i < NG.length]; }), function (y) { var x = y[0]; return y[1] ? ch('Câu nào dùng từ “<b>' + x[0] + '</b>” theo <b>nghĩa gốc</b>?', x[1], x[2], '“' + x[1] + '” dùng nghĩa đầu tiên của từ “' + x[0] + '”. Ba câu kia là nghĩa chuyển: có nét giống hoặc gần với nghĩa gốc.') : ch('Câu nào dùng từ “<b>' + x[0] + '</b>” theo <b>nghĩa chuyển</b>?', pick(x[2]), [x[1]].concat(x[3]), 'Câu này mượn từ “' + x[0] + '” để chỉ một sự vật, tính chất khác có nét giống hoặc gần. Ba câu kia đều là nghĩa gốc.'); });
+   var v4_nh = tui([['Mùa xuân là Tết trồng cây / Làm cho đất nước càng ngày càng <b>xuân</b>.', 'Tươi đẹp, đầy sức sống', ['Mùa đầu tiên của năm', 'Tuổi của một con người', 'Thời tiết ấm và mưa bụi']], ['Ông em năm nay đã bảy mươi <b>xuân</b>.', 'Tuổi', ['Mùa mở đầu của một năm', 'Tươi trẻ, tràn đầy sức sống', 'Ngày Tết ở quê']], ['Chiếc đồng hồ này <b>chạy</b> chậm năm phút.', 'Hoạt động (nói về máy móc)', ['Di chuyển nhanh bằng chân', 'Lo kiếm cho có đủ', 'Tránh xa điều nguy hiểm']], ['Bão sắp vào, dân làng phải <b>chạy</b> bão.', 'Tránh xa điều không may', ['Di chuyển nhanh bằng chân', 'Máy móc đang hoạt động', 'Lo tìm kiếm cho có đủ']], ['Nhà nghèo, mẹ phải <b>chạy</b> ăn từng bữa.', 'Lo tìm kiếm cho có đủ', ['Di chuyển nhanh bằng chân', 'Máy móc đang hoạt động', 'Tránh xa điều không may']], ['Lội ruộng nhiều nên bác Hai bị nước <b>ăn</b> chân.', 'Làm hỏng dần, gây lở loét', ['Nhai và nuốt thức ăn', 'Vui chung nhân dịp lễ, Tết', 'Nhận hàng để chở đi']], ['Tàu vào cảng <b>ăn</b> than.', 'Nhận hàng để chở đi', ['Nhai và nuốt thức ăn', 'Làm hỏng dần từng chút', 'Vui chung nhân dịp lễ, Tết']], ['Mẹ có giọng nói rất <b>ngọt</b>.', 'Êm ái, dễ nghe', ['Có vị như đường', 'To và rõ ràng', 'Nhỏ và hơi khàn']]],
+@@ -133,5 +133,5 @@
+   var v6_dau = tui([['Bạn Lan mua bút, thước, tẩy □ bạn Nam mua sách, vở □ bạn Hà mua một chiếc cặp mới.', 1, 'mỗi bộ phận đã có dấu phẩy bên trong nên dùng dấu chấm phẩy để ngăn cách các bộ phận lớn'], ['Em thích táo □ cam và lê.', 0, 'chỉ là liệt kê đơn giản, dùng dấu phẩy là đủ'], ['Trời đã tạnh mưa □ Cả lớp ùa ra sân chơi.', 2, 'câu trước đã trọn ý, chữ “Cả” viết hoa mở đầu câu mới'], ['Buổi sáng, em học Toán, Văn □ buổi chiều, em tập bơi, tập vẽ.', 1, 'hai bộ phận có cấu tạo giống nhau, bên trong đã có dấu phẩy'], ['Sáng sớm □ mẹ đã ra đồng.', 0, 'ngăn cách trạng ngữ đứng đầu với phần chính của câu'], ['Gióng vươn vai □ Bỗng chốc chàng thành tráng sĩ.', 2, 'câu trước đã trọn ý, chữ “Bỗng” viết hoa mở đầu câu mới'], ['Tổ một quét lớp, lau bảng □ tổ hai tưới cây, nhổ cỏ □ tổ ba lau cửa kính.', 1, 'mỗi bộ phận kể việc của một tổ và đã có dấu phẩy bên trong'], ['Gậy sắt □ áo giáp và ngựa sắt đều đã làm xong.', 0, 'liệt kê đơn giản ba sự vật'], ['Người thì chuẩn bị gạo nếp, đậu xanh □ người thì rửa lá, chẻ lạt.', 1, 'hai bộ phận “người thì… người thì…” đã có dấu phẩy bên trong']],
+     function (x) { return lc('Điền dấu câu nào vào chỗ □ là hợp nhất?' + cau(x[0]), DAU, DAU[x[1]], DAU[x[1]] + ': ' + x[2] + '.'); });
+-  var v6_cau = tui([['một nắng hai sương', 'Bố mẹ một nắng hai sương nuôi em ăn học.', ['Hôm nay trời một nắng hai sương nên rất mát.', 'Em một nắng hai sương xem phim cả buổi.', 'Cái áo này phơi một nắng hai sương là khô.']], ['chân cứng đá mềm', 'Bà chúc chú bộ đội chân cứng đá mềm.', ['Bạn Nam đá bóng rất chân cứng đá mềm.', 'Đường này chân cứng đá mềm nên dễ ngã.', 'Đôi giày mới đi rất chân cứng đá mềm.']], ['góp gió thành bão', 'Mỗi người góp một ít, góp gió thành bão.', ['Đêm qua, trời góp gió thành bão rất to.', 'Hai bạn góp gió thành bão nên cãi nhau.', 'Quạt chạy góp gió thành bão rất mát.']], ['lên thác xuống ghềnh', 'Bác lái đò đã lên thác xuống ghềnh nhiều năm.', ['Em lên thác xuống ghềnh cầu thang rất nhanh.', 'Giá rau lên thác xuống ghềnh mỗi ngày.', 'Quyển vở lên thác xuống ghềnh trên mặt bàn.']], ['nước đổ đầu vịt', 'Mẹ dặn mãi mà cậu bé như nước đổ đầu vịt.', ['Trời mưa to như nước đổ đầu vịt suốt đêm.', 'Bạn Lan bơi giỏi như nước đổ đầu vịt.', 'Cốc nước đầy tràn như nước đổ đầu vịt.']], ['mẹ tròn con vuông', 'Cô em vừa sinh bé, mẹ tròn con vuông.', ['Hai mẹ con đi chợ mẹ tròn con vuông.', 'Chiếc bánh này mẹ tròn con vuông rất đẹp.', 'Mẹ và em cãi nhau mẹ tròn con vuông.']]],
++  var v6_cau = tui([['một nắng hai sương', 'Bố mẹ một nắng hai sương nuôi em ăn học.', ['Hôm nay trời một nắng hai sương nên rất mát.', 'Em một nắng hai sương xem phim cả buổi.', 'Cái áo này phơi một nắng hai sương là khô.']], ['chân cứng đá mềm', 'Bà chúc chú bộ đội chân cứng đá mềm.', ['Bạn Nam đá bóng rất chân cứng đá mềm.', 'Đường này chân cứng đá mềm nên dễ ngã.', 'Đôi giày mới đi rất chân cứng đá mềm.']], ['góp gió thành bão', 'Mỗi người góp một ít, góp gió thành bão.', ['Đêm qua, trời góp gió thành bão rất to.', 'Hai bạn góp gió thành bão nên cãi nhau.', 'Quạt chạy góp gió thành bão rất mát.']], ['lên thác xuống ghềnh', 'Ông bà đã cùng nhau lên thác xuống ghềnh suốt mấy chục năm.', ['Em lên thác xuống ghềnh cầu thang rất nhanh.', 'Giá rau lên thác xuống ghềnh mỗi ngày.', 'Quyển vở lên thác xuống ghềnh trên mặt bàn.']], ['nước đổ đầu vịt', 'Mẹ dặn mãi mà cậu bé như nước đổ đầu vịt.', ['Trời mưa to như nước đổ đầu vịt suốt đêm.', 'Bạn Lan bơi giỏi như nước đổ đầu vịt.', 'Cốc nước đầy tràn như nước đổ đầu vịt.']], ['mẹ tròn con vuông', 'Cô em vừa sinh bé, mẹ tròn con vuông.', ['Hai mẹ con đi chợ mẹ tròn con vuông.', 'Chiếc bánh này mẹ tròn con vuông rất đẹp.', 'Mẹ và em cãi nhau mẹ tròn con vuông.']]],
+     function (x) { return ch('Câu nào dùng thành ngữ “<b>' + x[0] + '</b>” đúng chỗ?', x[1], x[2], 'Câu “' + x[1] + '” dùng đúng nghĩa của thành ngữ. Ba câu kia hiểu thành ngữ theo từng chữ nên dùng sai.'); });
+   them('v6t', [v6_ng, v6_dau], [v6_cau, v6_ng, v6_dau]);
+@@ -170,5 +170,5 @@
+   var v8_noi = tui([['Trời mưa rất to. …, cả lớp vẫn đến trường đúng giờ.', 'Tuy vậy', ['Vì vậy', 'Ví dụ', 'Trước hết'], 'hai ý trái ngược nhau'], ['Bạn Hà ôn bài rất kĩ. …, bạn đạt điểm cao.', 'Vì vậy', ['Tuy nhiên', 'Ngược lại', 'Trước đó'], 'ý sau là kết quả của ý trước'], ['Em đánh răng, rửa mặt. …, em thay quần áo đi học.', 'Sau đó', ['Tuy nhiên', 'Ngược lại', 'Ví dụ'], 'hai việc nối tiếp nhau'], ['Đọc sách giúp ta mở rộng hiểu biết. …, đọc sách còn giúp ta viết tốt hơn.', 'Bên cạnh đó', ['Ngược lại', 'Tuy vậy', 'Trước đó'], 'thêm một ý cùng loại'], ['Nhiều con vật biết giả làm lá cây để trốn kẻ thù. …, bọ lá trông giống hệt một chiếc lá xanh.', 'Chẳng hạn', ['Tuy nhiên', 'Vì vậy', 'Ngược lại'], 'nêu ví dụ cho ý trước'], ['Anh trai em mê bóng đá. …, em chỉ thích ngồi đọc truyện.', 'Ngược lại', ['Vì thế', 'Chẳng hạn', 'Nhờ vậy'], 'hai ý trái ngược nhau'], ['Đường phía trước bị ngập sâu. …, xe buýt phải đi lối khác.', 'Do đó', ['Tuy vậy', 'Ví dụ', 'Ngược lại'], 'ý sau là kết quả của ý trước'], ['Phải tưới nước, bón phân, bắt sâu, nhổ cỏ. …, trồng cây cần rất nhiều công sức.', 'Tóm lại', ['Ngược lại', 'Trước đó', 'Tuy nhiên'], 'gộp các ý trước lại']],
+     function (x) { return ch('Chọn từ ngữ nối hợp nhất để hai câu liền mạch:' + cau(x[0]), x[1], x[2], '“' + x[1] + '” hợp nhất vì ' + x[3] + '.'); });
+-  var v8_tu = tui([['Em hay nói nhỏ, đó là … của em.', 'điểm yếu', ['yếu điểm', 'điểm danh', 'cao điểm'], '“Điểm yếu” là chỗ còn kém; “yếu điểm” là điểm quan trọng nhất'], ['Thấy bạn bị bắt nạt, ta không nên …', 'bàng quan', ['bàng quang', 'bàng hoàng', 'quan sát'], '“Bàng quan” là đứng ngoài, coi như không liên quan; “bàng quang” là bọng đái'], ['Thứ Bảy, lớp em đi … bảo tàng.', 'tham quan', ['thăm quan', 'tham gia', 'thăm nom'], 'Viết đúng là “tham quan”: đến xem tận nơi để hiểu biết thêm'], ['Chị em còn trẻ nhưng suy nghĩ rất …', 'chín chắn', ['chính chắn', 'chín muồi', 'chắn chắn'], 'Viết đúng là “chín chắn”: suy nghĩ kĩ, thận trọng'], ['Chăm học thì tương lai của em sẽ …', 'xán lạn', ['sáng lạng', 'xán lạng', 'sáng lạn'], 'Viết đúng là “xán lạn”: rực rỡ, tốt đẹp'], ['Ngôi nhà mới được xây bằng bê tông rất …', 'kiên cố', ['kiên cường', 'kiên trì', 'kiên nhẫn'], '“Kiên cố” nói về vật xây dựng vững chắc; ba từ kia nói về ý chí con người'], ['Quân dân ta chiến đấu rất …', 'kiên cường', ['kiên cố', 'cứng cỏi quá', 'chắc nịch'], '“Kiên cường” là có ý chí vững vàng trước kẻ thù; “kiên cố” chỉ nói về công trình'], ['Sách đem lại cho ta nhiều …', 'tri thức', ['trí thức', 'ý thức', 'tri ân'], '“Tri thức” là những điều hiểu biết; “trí thức” là người làm việc bằng trí óc'], ['Nhờ chăn nuôi thêm, đời sống gia đình bác đã được …', 'cải thiện', ['cải tiến', 'cải tạo', 'cải trang'], '“Cải thiện” là làm cho tốt hơn; “cải tiến” dùng cho máy móc, cách làm'], ['Vì …, em quên ghi tên vào bài kiểm tra.', 'sơ suất', ['sơ xuất', 'sơ sài', 'xuất sắc'], 'Viết đúng là “sơ suất”: thiếu sót do không cẩn thận'], ['Em … vốn từ bằng cách đọc nhiều sách.', 'trau dồi', ['trau chuốt', 'trao đổi', 'chau dồi'], '“Trau dồi” là làm cho giỏi hơn; “trau chuốt” là sửa sang cho đẹp']],
++  var v8_tu = tui([['Em hay nói nhỏ, đó là … của em.', 'điểm yếu', ['yếu điểm', 'điểm danh', 'cao điểm'], '“Điểm yếu” là chỗ còn kém; “yếu điểm” là điểm quan trọng nhất'], ['Thấy bạn bị bắt nạt, ta không nên …', 'bàng quan', ['bàng quang', 'bàng hoàng', 'quan tâm'], '“Bàng quan” là đứng ngoài, coi như không liên quan; “bàng quang” là bọng đái'], ['Thứ Bảy, lớp em đi … bảo tàng.', 'tham quan', ['tham khảo', 'tham gia', 'thăm nom'], 'Viết đúng là “tham quan”: đến xem tận nơi để hiểu biết thêm'], ['Chị em còn trẻ nhưng suy nghĩ rất …', 'chín chắn', ['chính chắn', 'chín muồi', 'chắn chắn'], 'Viết đúng là “chín chắn”: suy nghĩ kĩ, thận trọng'], ['Chăm học thì tương lai của em sẽ …', 'xán lạn', ['sáng lạng', 'xán lạng', 'sáng lạn'], 'Viết đúng là “xán lạn”: rực rỡ, tốt đẹp'], ['Ngôi nhà mới được xây bằng bê tông rất …', 'kiên cố', ['kiên cường', 'kiên trì', 'kiên nhẫn'], '“Kiên cố” nói về vật xây dựng vững chắc; ba từ kia nói về ý chí con người'], ['Quân dân ta chiến đấu rất …', 'kiên cường', ['kiên cố', 'cứng cỏi quá', 'chắc nịch'], '“Kiên cường” là có ý chí vững vàng trước kẻ thù; “kiên cố” chỉ nói về công trình'], ['Sách đem lại cho ta nhiều …', 'tri thức', ['trí thức', 'ý thức', 'tri ân'], '“Tri thức” là những điều hiểu biết; “trí thức” là người làm việc bằng trí óc'], ['Nhờ chăn nuôi thêm, đời sống gia đình bác đã được …', 'cải thiện', ['cải tiến', 'cải tạo', 'cải trang'], '“Cải thiện” là làm cho tốt hơn; “cải tiến” dùng cho máy móc, cách làm'], ['Vì …, em quên ghi tên vào bài kiểm tra.', 'sơ suất', ['sơ xuất', 'sơ sài', 'xuất sắc'], 'Viết đúng là “sơ suất”: thiếu sót do không cẩn thận'], ['Em … vốn từ bằng cách đọc nhiều sách.', 'trau dồi', ['trau chuốt', 'trao đổi', 'chau dồi'], '“Trau dồi” là làm cho giỏi hơn; “trau chuốt” là sửa sang cho đẹp']],
+     function (x) { return ch('Chọn từ đúng để điền vào chỗ trống:' + cau(x[0]), x[1], x[2], x[3] + '.'); });
+   var v8_lc = tui([['Bà cụ hàng xóm vừa … hôm qua.', 'qua đời', ['chết ngóm', 'toi mạng', 'biến mất']], ['Cháu mời ông … cơm ạ!', 'xơi', ['chén', 'đớp', 'tọng']], ['Nhiều chiến sĩ đã … vì Tổ quốc.', 'hi sinh', ['bỏ mạng', 'toi đời', 'chết sạch']], ['Đoàn đại biểu … Văn Miếu sáng nay.', 'đến thăm', ['kéo đến', 'mò đến', 'xông vào']], ['Thưa cô, em … cô giảng lại bài này ạ.', 'mong', ['đòi', 'bắt', 'ép']], ['Cô giáo … chúng em rất tận tình.', 'chỉ bảo', ['sai khiến', 'xúi giục', 'bắt bẻ']]],
+@@ -179,5 +179,5 @@
+ 
+   /* ---------- Bài 9: từ mượn, văn bản và đoạn văn ---------- */
+-  var MU = [['từ mượn tiếng Hán', ['quốc gia', 'giang sơn', 'sứ giả', 'phụ huynh', 'khán giả', 'độc lập', 'hoà bình', 'phụ nữ', 'thiên nhiên', 'công nghiệp']], ['từ mượn tiếng Pháp', ['ga', 'xà phòng', 'cà phê', 'ô tô', 'sơ mi', 'pa-tê', 'phô mai', 'ban công', 'ghi-đông', 'xi măng']], ['từ mượn tiếng Anh', ['in-tơ-nét', 'email', 'wifi', 'laptop', 'blog', 'website', 'mít tinh', 'video']], ['từ thuần Việt, không phải từ mượn', ['sông núi', 'mẹ con', 'ăn uống', 'nhà cửa', 'cây cối', 'bếp lửa', 'hạt thóc', 'con trâu', 'nắng mưa', 'cày cấy']]];
++  var MU = [['từ mượn tiếng Hán', ['quốc gia', 'giang sơn', 'sứ giả', 'phụ huynh', 'khán giả', 'độc lập', 'hoà bình', 'phụ nữ', 'thiên nhiên', 'công nghiệp']], ['từ mượn tiếng Pháp', ['ga', 'xà phòng', 'cà phê', 'ô tô', 'sơ mi', 'pa-tê', 'phô mai', 'ban công', 'ghi-đông', 'xi măng']], ['từ mượn tiếng Anh', ['in-tơ-nét', 'email', 'wifi', 'laptop', 'blog', 'website', 'online', 'video']], ['từ thuần Việt, không phải từ mượn', ['sông núi', 'mẹ con', 'ăn uống', 'nhà cửa', 'cây cối', 'bếp lửa', 'hạt thóc', 'con trâu', 'nắng mưa', 'cày cấy']]];
+   var v9_nhom = tui([0, 1, 2, 3], function (k) { var g = MU.map(function (x) { return lay(x[1], 3).join(', '); }); return ch('Nhóm nào gồm toàn <b>' + MU[k][0] + '</b>?', g[k], g.filter(function (_, i) { return i !== k; }), 'Nhóm đúng: ' + g[k] + '. ' + ['Từ Hán Việt thường nghe trang trọng, mỗi tiếng đều có nghĩa.', 'Nhiều từ chỉ đồ dùng, món ăn đến từ tiếng Pháp.', 'Nhiều từ về máy tính, mạng đến từ tiếng Anh.', 'Đây là những từ gần gũi có sẵn trong tiếng Việt từ lâu đời.'][k]); });
+   var v9_tv = tui([['giang sơn', ['sông núi', 'núi sông', 'non sông', 'non nước', 'đất nước']], ['huynh đệ', ['anh em']], ['phụ mẫu', ['cha mẹ', 'bố mẹ', 'ba mẹ', 'ba má', 'cha má', 'thầy u', 'mẹ cha']], ['phi cơ', ['máy bay', 'tàu bay']], ['thi nhân', ['nhà thơ', 'người làm thơ']], ['nhi đồng', ['trẻ em', 'trẻ con', 'trẻ nhỏ', 'con trẻ', 'trẻ thơ', 'em nhỏ', 'con nít']], ['bằng hữu', ['bạn bè', 'bè bạn', 'bạn']], ['thiên địa', ['trời đất', 'đất trời']], ['hoả xa', ['xe lửa', 'tàu lửa', 'tàu hoả', 'tàu hỏa']], ['phụ tử', ['cha con', 'bố con', 'ba con']], ['mẫu tử', ['mẹ con', 'má con']], ['cường quốc', ['nước mạnh', 'nước lớn mạnh', 'nước lớn']]],
+@@ -273,5 +273,5 @@
+     thu([['Sắp xếp các sự việc của truyện <b>Cây khế</b>.', ['Người em chỉ được chia một cây khế', 'Chim lạ ăn khế và hứa trả ơn', 'Người em lấy vừa đủ vàng rồi trở về', 'Người anh đổi gia tài lấy cây khế', 'Người anh lấy quá nhiều vàng, rơi xuống biển'], 'Đóng vai ai cũng phải giữ đúng thứ tự các sự việc chính.'], ['Sắp xếp các sự việc của truyện <b>Thạch Sanh</b>.', ['Thạch Sanh kết nghĩa anh em với Lí Thông', 'Thạch Sanh diệt chằn tinh ở miếu', 'Thạch Sanh xuống hang cứu công chúa', 'Lí Thông lấp cửa hang hại Thạch Sanh', 'Tiếng đàn minh oan cho Thạch Sanh'], 'Đóng vai ai cũng phải giữ đúng thứ tự các sự việc chính.'], ['Sắp xếp dàn ý bài văn <b>đóng vai nhân vật</b> kể lại truyện.', ['Nhân vật “tôi” tự giới thiệu', 'Kể các sự việc theo thứ tự', 'Kể kết cục của câu chuyện', 'Nêu suy nghĩ của nhân vật “tôi”'], 'Mở bài tự giới thiệu, thân bài kể chuyện, kết bài nêu kết cục và suy nghĩ.']]),
+     chon([['Đóng vai <b>người em</b> lúc chỉ được chia cây khế, thêm suy nghĩ nào cho hợp?', 'Tôi buồn, nhưng còn đôi tay thì tôi còn sống được.', ['Tôi chỉ muốn chặt cây khế đi cho anh tôi tức.', 'Tôi nghĩ ngay cách lấy lại hết của cải của anh.', 'Tôi thấy mình giờ là người giàu nhất làng này.'], 'Người em hiền lành, chăm chỉ nên suy nghĩ phải hợp với tính cách ấy.'], ['Đóng vai <b>Thạch Sanh</b> lúc tha tội cho mẹ con Lí Thông, thêm suy nghĩ nào cho hợp?', 'Tôi chỉ mong từ nay họ biết sống lương thiện.', ['Tôi sẽ đợi dịp khác để trả thù cho hả giận.', 'Tôi tha vì sợ Lí Thông mạnh hơn mình nhiều.', 'Tôi chẳng nhớ Lí Thông là ai, đã làm gì tôi.'], 'Thạch Sanh nhân hậu, độ lượng nên suy nghĩ phải hợp với tính cách ấy.'], ['Đóng vai <b>công chúa</b> lúc nghe tiếng đàn từ nhà ngục, thêm suy nghĩ nào cho hợp?', 'Tiếng đàn ấy chính là của người đã cứu tôi!', ['Tiếng đàn này ồn quá, ai bảo họ đàn thế?', 'Tôi không biết ai đàn và cũng chẳng muốn biết.', 'Chắc là Lí Thông đang đàn cho nhà vua nghe.'], 'Nhờ tiếng đàn, công chúa nhận ra ân nhân.'], ['Đóng vai <b>chim thần</b> lúc thấy người anh nhét vàng khắp người, thêm suy nghĩ nào cho hợp?', 'Tham quá, làm sao tôi chở nổi qua biển đây!', ['Người này thật thà, giống hệt người em.', 'Lấy thêm nữa đi, tôi còn khoẻ lắm mà.', 'Vàng ở đảo này chẳng đáng giá gì cả.'], 'Suy nghĩ này đúng với sự việc: vàng quá nặng, chim đuối sức.']]),
+-    phan('Bạn đóng vai <b>người em</b> trong truyện Cây khế. Đoạn văn sau mắc lỗi gì?', ['Quên ngôi kể “tôi”', 'Tự ý đổi cốt truyện', 'Không mắc lỗi nào'], [['Tôi may túi ba gang theo lời chim dặn. Hôm sau, người em trèo lên lưng chim bay ra đảo.', 0, 'Câu sau phải là “tôi trèo lên lưng chim”.'], ['Tôi may túi mười hai gang, lấy thật nhiều vàng, trở thành người giàu nhất nước.', 1, 'Trong truyện, người em chỉ may túi ba gang và lấy vừa đủ.'], ['Tôi lấy vàng đầy chiếc túi ba gang rồi lên lưng chim trở về. Lòng tôi vui mà vẫn như mơ.', 2, 'Giữ đúng ngôi “tôi”, đúng cốt truyện, lại thêm được cảm xúc.'], ['Chim ăn khế làm tôi lo quá. Tôi liền bắt chim nhốt vào lồng để bán lấy tiền.', 1, 'Trong truyện, người em không bắt chim mà được chim trả ơn.'], ['Vợ chồng tôi chăm bón cây khế hằng ngày. Anh ta rất vui khi thấy khế sai quả.', 0, 'Câu sau phải là “tôi rất vui”, không gọi mình là “anh ta”.'], ['Anh trai chia cho tôi túp lều và cây khế. Tôi buồn nhưng không oán trách anh.', 2, 'Giữ đúng ngôi “tôi”, đúng cốt truyện, lại thêm được suy nghĩ.']]),
++    phan('Bạn đóng vai <b>người em</b> trong truyện Cây khế. Đoạn văn sau mắc lỗi gì?', ['Quên ngôi kể “tôi”', 'Tự ý đổi cốt truyện', 'Không mắc lỗi nào'], [['Tôi may túi ba gang theo lời chim dặn. Hôm sau, người em trèo lên lưng chim bay ra đảo.', 0, 'Câu sau phải là “tôi trèo lên lưng chim”.'], ['Tôi may túi mười hai gang, lấy thật nhiều vàng, trở thành người giàu nhất nước.', 1, 'Trong truyện, người em chỉ may túi ba gang và lấy vừa đủ.'], ['Tôi lấy vàng đầy chiếc túi ba gang rồi lên lưng chim trở về. Lòng tôi vui mà vẫn như mơ.', 2, 'Giữ đúng ngôi “tôi”, đúng cốt truyện, lại thêm được cảm xúc.'], ['Chim ăn khế làm tôi lo quá. Tôi liền bắt chim nhốt vào lồng để bán lấy tiền.', 1, 'Trong truyện, người em không bắt chim mà được chim trả ơn.'], ['Vợ chồng tôi chăm bón cây khế hằng ngày. Người em rất vui khi thấy khế sai quả.', 0, 'Câu sau phải là “tôi rất vui”, không gọi mình là “người em”.'], ['Anh trai chia cho tôi túp lều và cây khế. Tôi buồn nhưng không oán trách anh.', 2, 'Giữ đúng ngôi “tôi”, đúng cốt truyện, lại thêm được suy nghĩ.']]),
+     phan(QP, P3, [['Tôi là Thạch Sanh, chàng trai mồ côi sống dưới gốc đa. Hôm nay, tôi xin kể các bạn nghe chuyện đời mình.', 0, 'Nhân vật tự giới thiệu và giới thiệu câu chuyện: mở bài.'], ['Tôi vung búa chém con quái vật làm đôi. Nó hiện nguyên hình là một con trăn lớn.', 1, 'Đoạn này kể một sự việc chính: thân bài.'], ['Đến giờ, nghĩ lại chuyện cũ, tôi vẫn tin rằng ở hiền thì sẽ gặp lành.', 2, 'Đoạn này nêu suy nghĩ của nhân vật: kết bài.'], ['Các bạn có biết vì sao tôi, một người em nghèo, lại có cuộc sống ấm no không? Chuyện là thế này.', 0, 'Nhân vật tự giới thiệu và dẫn vào câu chuyện: mở bài.']])
+   ], []);
+@@ -284,5 +284,5 @@
+     thu([['Sắp xếp dàn ý bài văn nêu ý kiến về <b>việc dùng túi vải thay túi ni lông</b>.', ['Giới thiệu việc dùng nhiều túi ni lông', 'Nêu ý kiến: nên thay bằng túi vải', 'Lí lẽ: túi ni lông rất lâu phân huỷ', 'Bằng chứng: nhà em đã dùng túi vải cả năm', 'Kêu gọi mọi người cùng làm'], 'Hiện tượng, ý kiến, lí lẽ, bằng chứng, rồi kết luận.'], ['Sắp xếp các câu thành đoạn văn nêu <b>một lí lẽ kèm bằng chứng</b>.', ['Thức khuya làm ta học kém đi.', 'Bởi khi thiếu ngủ, đầu óc khó nhớ được bài mới.', 'Chẳng hạn, hôm thức đến mười hai giờ, em không thuộc nổi bài thơ ngắn.', 'Vì thế, em luôn đi ngủ trước mười giờ.'], 'Nêu ý, giải thích lí do, đưa ví dụ, rồi chốt lại.'], ['Sắp xếp các việc cần làm khi <b>chuẩn bị bài nói</b> nêu ý kiến.', ['Chọn hiện tượng em quan tâm', 'Tìm lí lẽ và bằng chứng', 'Ghi ý chính ra giấy nhỏ', 'Tập nói trước gương hoặc với bạn'], 'Có vấn đề, có ý, ghi lại, rồi tập nói.']]),
+     chon([['Chọn từ ngữ nối hợp nhất:' + cau('Trước hết, đi bộ giúp ta khoẻ hơn. …, đi bộ còn giúp đường phố bớt khói xe.'), 'Bên cạnh đó', ['Ngược lại', 'Tóm lại', 'Tuy nhiên'], 'Câu sau nêu thêm một lí lẽ nên dùng “Bên cạnh đó”.'], ['Chọn từ ngữ nối hợp nhất:' + cau('Đi bộ vừa khoẻ người vừa sạch đường phố. …, mỗi chúng ta hãy đi bộ nhiều hơn.'), 'Vì vậy', ['Ví dụ', 'Ngược lại', 'Mặt khác'], 'Câu sau là điều rút ra từ câu trước nên dùng “Vì vậy”.'], ['Chọn từ ngữ nối hợp nhất:' + cau('Nhiều loài vật biết giúp đỡ nhau. …, voi lớn thường đứng quanh che chở cho voi con.'), 'Chẳng hạn', ['Tóm lại', 'Vì vậy', 'Ngược lại'], 'Câu sau là một ví dụ nên dùng “Chẳng hạn”.'], ['Câu nào nêu <b>ý kiến rõ ràng</b> về việc dùng điện thoại trong giờ học?', 'Theo em, không nên dùng điện thoại trong giờ học.', ['Điện thoại có nhiều loại, nhiều màu và nhiều kích cỡ.', 'Dùng điện thoại thì có lúc được, có lúc lại không.', 'Hôm qua bố em mới mua một chiếc điện thoại mới.'], 'Ý kiến rõ ràng phải cho biết nên hay không nên.'], ['Câu nào nêu <b>ý kiến rõ ràng</b> về việc mặc đồng phục?', 'Em ủng hộ việc mặc đồng phục vào thứ Hai.', ['Đồng phục trường em có áo trắng, quần xanh.', 'Có bạn thích đồng phục, có bạn thì không.', 'Hôm nay là thứ Hai, cả lớp mặc đồng phục.'], 'Ý kiến rõ ràng phải cho biết ủng hộ hay không.']]),
+-    chon([['Tóm tắt nào đúng nhất <b>ý kiến của bạn Lan</b>?' + cau('Lan nói: “Mình nghĩ lớp nên trồng cây ở cửa sổ. Cây làm lớp mát hơn. Mỗi tổ tưới một ngày thì cũng không mệt.”'), 'Lan đề nghị lớp trồng cây ở cửa sổ cho mát.', ['Lan nói rằng lớp mình đang rất nóng nực.', 'Lan muốn mỗi tổ phải tưới cây cả tuần liền.', 'Lan kể rằng nhà bạn ấy trồng rất nhiều cây.'], 'Tóm tắt phải giữ đúng ý chính: đề nghị gì và vì sao.'], ['Tóm tắt nào đúng nhất <b>ý kiến của bạn Huy</b>?' + cau('Huy nói: “Theo mình, giờ ra chơi không nên ở lì trong lớp. Ra sân vận động thì mắt được nghỉ, vào học cũng tỉnh táo hơn.”'), 'Huy khuyên nên ra sân vận động trong giờ ra chơi.', ['Huy chê các bạn trong lớp mình lười vận động.', 'Huy muốn giờ ra chơi được kéo dài thêm nữa.', 'Huy kể rằng mắt của bạn ấy hay bị mỏi và đau.'], 'Tóm tắt phải giữ đúng ý chính: khuyên gì và vì sao.'], ['Bạn trình bày xong, em muốn <b>hỏi lại cho rõ</b>. Câu nào lịch sự nhất?', 'Bạn có thể cho thêm một ví dụ được không?', ['Bạn nói gì mà mình chẳng hiểu gì cả vậy?', 'Sao bạn không nói luôn từ đầu cho xong đi?', 'Ý bạn thì ai mà chẳng biết, nói làm gì nữa?'], 'Hỏi nhẹ nhàng, nêu rõ điều mình cần biết thêm.']])
++    chon([['Tóm tắt nào đúng nhất <b>ý kiến của bạn Lan</b>?' + cau('Lan nói: “Mình nghĩ lớp nên trồng cây ở cửa sổ. Cây làm lớp mát hơn. Mỗi tổ tưới một ngày thì cũng không mệt.”'), 'Lan đề nghị lớp trồng cây ở cửa sổ cho mát.', ['Lan nói rằng lớp mình đang rất nóng nực.', 'Lan muốn mỗi tổ phải tưới cây cả tuần liền.', 'Lan kể rằng nhà bạn ấy trồng rất nhiều cây.'], 'Tóm tắt phải giữ đúng ý chính: đề nghị gì và vì sao.'], ['Tóm tắt nào đúng nhất <b>ý kiến của bạn Huy</b>?' + cau('Huy nói: “Theo mình, giờ ra chơi không nên ở lì trong lớp. Ra sân vận động thì mắt được nghỉ, vào học cũng tỉnh táo hơn.”'), 'Huy khuyên ra sân vận động giờ ra chơi để mắt được nghỉ.', ['Huy chê các bạn trong lớp mình lười vận động.', 'Huy muốn giờ ra chơi được kéo dài thêm nữa.', 'Huy kể rằng mắt của bạn ấy hay bị mỏi và đau.'], 'Tóm tắt phải giữ đúng ý chính: khuyên gì và vì sao.'], ['Bạn trình bày xong, em muốn <b>hỏi lại cho rõ</b>. Câu nào lịch sự nhất?', 'Bạn có thể cho thêm một ví dụ được không?', ['Bạn nói gì mà mình chẳng hiểu gì cả vậy?', 'Sao bạn không nói luôn từ đầu cho xong đi?', 'Ý bạn thì ai mà chẳng biết, nói làm gì nữa?'], 'Hỏi nhẹ nhàng, nêu rõ điều mình cần biết thêm.']])
+   ], []);
+ 
+diff --git a/muc-tv2.js b/muc-tv2.js
+index 369a942..44996de 100644
+--- a/muc-tv2.js
++++ b/muc-tv2.js
+@@ -93,5 +93,5 @@
+       ['đời của một con bướm', 'Bướm mẹ đẻ những quả trứng nhỏ trên lá cây.', 'Trứng nở thành sâu, sâu ăn lá và lớn rất nhanh.', 'Sâu lớn hết cỡ thì nằm yên, hoá thành nhộng.', 'Cuối cùng, một con bướm chui ra khỏi nhộng và bay đi.'],
+       ['chú chim non bị rơi', 'Chiều qua, một chú chim non rơi khỏi tổ.', 'Lan nhẹ nhàng đặt chú vào chiếc mũ.', 'Bố bắc thang lên cây, đưa chú chim trở về tổ.', 'Chim mẹ bay về, hai mẹ con kêu chiêm chiếp mừng rỡ.'],
+-      ['đường đi của hạt mưa', 'Trời nắng, nước ở sông, biển bốc hơi bay lên cao.', 'Hơi nước gặp lạnh, tụ lại thành những đám mây.', 'Mây nặng dần rồi rơi xuống thành mưa.', 'Nước mưa lại chảy về sông, về biển.'],
++      ['đường đi của hạt mưa', 'Đầu tiên, trời nắng làm nước ở sông, biển bốc hơi bay lên cao.', 'Hơi nước gặp lạnh, tụ lại thành những đám mây.', 'Mây nặng dần rồi rơi xuống thành mưa.', 'Cuối cùng, nước mưa lại chảy về sông, về biển.'],
+       ['cây non trước sân trường', 'Tháng trước, lớp em trồng một cây bàng non.', 'Mấy hôm sau, trời nắng gắt, lá cây héo rũ.', 'Thấy vậy, chúng em thay nhau tưới nước sáng, chiều.', 'Giờ đây, cây đã tươi lại và có thêm lá mới.'],
+       ['hành trình của chú rùa con', 'Đêm khuya, chú rùa con đục vỏ trứng chui ra.', 'Chú ngoi lên khỏi lớp cát dày.', 'Lên mặt cát, thấy biển sáng lấp lánh, chú bò về phía ấy.', 'Sóng nhỏ ùa lên, đưa chú vào lòng biển.', 'Từ đây, chú bắt đầu tự bơi, tự kiếm ăn.'],
+@@ -288,5 +288,5 @@
+       ['Vì sao bạn nhỏ mong lớn lên làm bác sĩ như cô Hòa?', 'Vì bạn quý cô, muốn chữa bệnh cho mọi người', ['Vì trạm y tế ở rất gần nhà của bạn nhỏ', 'Vì bạn nghĩ bác sĩ thì không bao giờ bị ốm'], 'Cô Hòa giỏi và nhẹ nhàng, giúp bạn khỏi bệnh nên bạn muốn được như cô.']],
+     s17: [['Vì sao chợ được gọi là “chợ nổi”?', 'Vì chợ họp trên ghe, xuồng giữa sông', ['Vì chợ nổi tiếng bán hàng rất rẻ', 'Vì chợ nằm trên một ngọn núi cao'], 'Chợ họp ngay trên sông, hàng hoá chở trên ghe, xuồng nổi trên mặt nước.'],
+-      ['Câu nào cho thấy chợ nổi rất đông vui?', 'Tiếng mời chào, cười nói vang cả khúc sông.', ['Người bán treo hàng lên một cây sào cao.', 'Chợ nổi Cái Răng ở thành phố Cần Thơ.'], 'Tiếng mời chào, tiếng cười nói vang cả một khúc sông là rất đông, rất vui.']],
++      ['Câu nào cho thấy chợ nổi rất đông vui?', 'Tiếng mời chào, tiếng cười nói vang cả một khúc sông.', ['Người bán treo hàng lên một cây sào cao.', 'Chợ nổi Cái Răng ở Cần Thơ họp ngay trên sông.'], 'Tiếng mời chào, tiếng cười nói vang cả một khúc sông là rất đông, rất vui.']],
+     s18: [['Vì sao Mai thấy vui và tự hào?', 'Vì Mai tự làm được việc của mình', ['Vì Mai được mẹ mua cho giày mới', 'Vì Mai học giỏi nhất lớp Hai'], 'Mai tự soạn sách vở, gấp chăn, buộc dây giày mà không cần ai làm hộ.'],
+       ['Đức tính nào của Mai đáng để em học tập?', 'Tự giác và kiên nhẫn', ['Nhanh nhảu và hay nói', 'Khoẻ mạnh và hay cười'], 'Mai tự làm việc của mình; dây giày tuột mãi vẫn kiên nhẫn buộc lại.']],
+diff --git a/sw.js b/sw.js
+index 9e964c1..f2b8f13 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v328';
++const V = 'hoc-tap-v329';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=328', 'giongdoc.js?v=328', 'bank.js?v=328', 'thidua.js?v=328', 'monhoc.js?v=328', 'chat.js?v=328', 'ruong.js?v=328', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=328', 'muc.js?v=328', 'muc-l2.js?v=328', 'muc-l3.js?v=328','muc-l6.js?v=328', 'giang.js?v=328', 'giang-l2.js?v=328', 'giang-tv2.js?v=328', 'giang-l3.js?v=328', 'giang-tv3.js?v=328', 'giang-l6.js?v=328', 'giang-v6.js?v=328', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=329', 'giongdoc.js?v=329', 'bank.js?v=329', 'thidua.js?v=329', 'monhoc.js?v=329', 'chat.js?v=329', 'ruong.js?v=329', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=329', 'muc.js?v=329', 'muc-l2.js?v=329', 'muc-l3.js?v=329','muc-l6.js?v=329', 'giang.js?v=329', 'giang-l2.js?v=329', 'giang-tv2.js?v=329', 'giang-l3.js?v=329', 'giang-tv3.js?v=329', 'giang-l6.js?v=329', 'giang-v6.js?v=329', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
