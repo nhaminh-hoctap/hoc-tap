@@ -1,15 +1,15 @@
 /* ===== 🎧 TIẾNG VIỆT: NGHE RỒI XẾP CHỮ, XẾP CÂU THÀNH ĐOẠN, KỂ LẠI, HỎI "VÌ SAO" (22/12/2026, việc 13 trong báo cáo đánh giá) =====
    Phần dùng chung của các trang lớp có mức bài (nạp sau muc.js, muc-l2.js). Nội dung từng lớp ở muc-tv2.js…, gọi MUC_TV({…}):
    NGHE[tuần]: câu nghe viết; {đúng/sai} thêm một thẻ viết sai để đánh lừa, dấu _ gộp hai tiếng vào một thẻ. NGAN[tuần]: câu ngắn cho tuần chưa có cặp chính tả
-   (tuần có cặp chính tả thì câu ngắn lấy từ SP). DOAN[chủ điểm]: [nói về gì, câu 1, câu 2, …], đoạn 4 câu cho Mức 2, đoạn 5 câu cho Mức 3.
-   BAI: bài đọc mới (u: chủ điểm, tho: 1 thơ, 2 lục bát, tu: từ khó). HOI[bài đọc]: câu hỏi nối vào cuối qs. KE[bài đọc]: 4 việc theo thứ tự trong bài.
+   (tuần có cặp chính tả thì câu ngắn lấy từ SP). DOAN[chủ điểm]: [nói về gì, câu 1, câu 2, …], đoạn 4 câu cho Mức 2, đoạn 5 câu cho Mức 3; DOAN[chủ điểm].tranh = {đoạn: [các đoạn có ý quá gần, không lấy làm câu lạc]}.
+   BAI: bài đọc mới (u: chủ điểm, tho: 1 thơ, 2 lục bát, tu: từ khó, tt: 1 văn bản thông tin, chữ trước dấu hai chấm in đậm, tt: 2 thư; dòng bắt đầu bằng ^ nằm giữa, bằng > nằm bên phải). HOI[bài đọc]: câu hỏi nối vào cuối qs. KE[bài đọc]: 4 việc theo thứ tự trong bài.
    Câu đọc có lời giải thích (phần tử thứ 4) là câu phải suy nghĩ, được hỏi lại ở Mức 3 các tuần cùng chủ điểm. Mọi danh sách chỉ nối vào cuối. Không đổi số xu. */
 (function () {
   'use strict';
   var CSS = '.ng{width:100%}.ng-nut{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-bottom:4px}.ng-nut .btn.nho{font-size:17px;box-shadow:none;border-style:dashed}.ng-cau{margin:12px auto 0;text-align:center;font-size:22px;line-height:1.5;font-weight:700;padding:10px 14px;border-radius:14px;background:var(--yellow-s)}' +
     '.slots.doan,.pool.doan{flex-direction:column;align-items:stretch;gap:9px;flex-wrap:nowrap}.slots.doan .chip,.pool.doan .chip{font-size:20px;line-height:1.4;min-height:52px;padding:9px 14px;justify-content:flex-start;text-align:left;font-weight:600}' +
     '.pool.doan .chip.used{display:none}.slots.doan{counter-reset:cau}.slots.doan .chip::before{counter-increment:cau;content:counter(cau) ".";font-weight:800;flex:none}.fb ol.dung{margin:4px 0 8px;padding-left:1.4em;font-weight:600}' +
-    '.passage .tho{font-size:21px;line-height:1.75;margin:0 0 10px}.passage .tho span{display:block;padding-left:1.4em;text-indent:-1.4em}.passage .tho .thut{padding-left:3em}.passage p.tu{font-size:17px;line-height:1.55;border-top:2px dashed var(--ink2);padding-top:8px;margin-top:4px}' +
+    '.passage .tho{font-size:21px;line-height:1.75;margin:0 0 10px}.passage .tho span{display:block;padding-left:1.4em;text-indent:-1.4em}.passage .tho .thut{padding-left:3em}.passage p.tu{font-size:17px;line-height:1.55;border-top:2px dashed var(--ink2);padding-top:8px;margin-top:4px}.passage .tin{margin:0 0 10px}.passage .tin p{margin:0 0 7px;line-height:1.5}.passage .tin .giua{text-align:center;font-weight:700}.passage .tin .phai{text-align:right}' +
     '@media (max-width:600px){.slots.doan .chip,.pool.doan .chip{font-size:19px}.passage .tho{font-size:19px}.passage .tho .thut{padding-left:2.2em}.ng-nut{gap:12px 8px}.ng-nut .btn{font-size:17px;padding:10px 11px}.ng-cau{font-size:20px}.fb.dai{display:block}.fb.dai .mascot{float:left;width:54px;height:54px;margin:0 10px 4px 0}.fb.dai .exp{clear:both}}';
   function css() { if (document.getElementById('muc-tv-css')) return; var s = document.createElement('style'); s.id = 'muc-tv-css'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -50,15 +50,15 @@
   /* ---------- xếp câu thành đoạn, tìm câu lạc, kể lại ---------- */
   function xep(de, cau, khoa, giai) { var q = Q_order({ prompt: de, tokens: cau, accepts: [cau], finish: function (a) { return a.join(' '); }, explain: giai, key: khoa }); q.doan = 1; return q; }
   function gDoan(L) { var r = tui(L); return function () { var x = r(); return xep('Xếp các câu thành một đoạn văn kể về <b>' + x[0] + '</b>:', x.slice(1), 'doan' + x[1], 'Con để ý: câu nào mở đầu, việc nào xảy ra trước, câu nào kết thúc.'); }; }
-  function gLac(L) { var r = tui(L); return function () { var x = r(), y = pick(L.filter(function (z) { return z !== x; }));
+  function gLac(L) { var r = tui(L); return function () { var x = r(), i = L.indexOf(x), xa = (L.tranh || {})[i] || [], y = pick(L.filter(function (z, j) { return j !== i && xa.indexOf(j) < 0; }));
     return Q_choice({ prompt: 'Ba câu kể về <b>' + x[0] + '</b>, một câu bị lạc vào. Câu nào bị lạc?', correct: y[1], wrong: sample(x.slice(1), 3), max: 4, layout: 'list', explain: 'Câu ấy kể về ' + y[0] + ', không phải ' + x[0] + '.', key: 'lac' + x[1] + y[1] }); }; }
   function gKe(ids, KE) { var r = tui(ids); return function () { if (ids.length < 3 && Math.random() < .5) return null; var id = r(), p = STORIES[id], q = xep('Con đọc bài rồi xếp các việc theo <b>đúng thứ tự</b> trong bài:', KE[id], 'ke' + id, 'Con đọc lại bài “' + p.title + '” từ đầu: việc nào kể trước thì xếp trước.'); q.passage = Object.assign({}, p, { id: id }); return q; }; }
   function gViSao(ids) { var L = []; ids.forEach(function (id) { STORIES[id].qs.forEach(function (q, i) { if (q[3]) L.push([id, i]); }); }); var r = tui(L); return function () { var x = r(); return readingQ(x[0], x[1]); }; }
 
   function themBai(id, b) {
-    var u = unit(b.u), dong = b.text.split('\n');
-    var html = b.tho ? '<div class="tho">' + dong.map(function (x, i) { return x ? '<span' + (b.tho === 2 && x.split(' ').length === 6 ? ' class="thut"' : '') + '>' + x + '</span>' : '<br>'; }).join('') + '</div>' : dong.map(function (x) { return '<p>' + x + '</p>'; }).join('');
-    STORIES[id] = { theme: u.title, title: b.title, text: b.text, html: html + (b.tu ? '<p class="tu">📖 ' + b.tu + '</p>' : ''), speak: b.title + '. ' + dong.filter(Boolean).map(function (x) { return /[.,:!?”]$/.test(x) ? x : x + ','; }).join(' '), qs: b.qs };
+    var u = unit(b.u), dong = b.text.split('\n'), chu = b.text.replace(/^[\^>]/gm, '');
+    var html = b.tho ? '<div class="tho">' + dong.map(function (x, i) { return x ? '<span' + (b.tho === 2 && x.split(' ').length === 6 ? ' class="thut"' : '') + '>' + x + '</span>' : '<br>'; }).join('') + '</div>' : b.tt ? '<div class="tin">' + dong.map(function (x) { return x[0] === '^' ? '<p class="giua">' + x.slice(1) + '</p>' : x[0] === '>' ? '<p class="phai">' + x.slice(1) + '</p>' : '<p>' + (b.tt === 1 ? x.replace(/^([^:]{1,80}:)(?= )/, '<b>$1</b>') : x) + '</p>'; }).join('') + '</div>' : dong.map(function (x) { return '<p>' + x + '</p>'; }).join('');
+    STORIES[id] = { theme: u.title, title: b.title, text: chu, html: html + (b.tu ? '<p class="tu">📖 ' + b.tu + '</p>' : ''), speak: b.title + '. ' + chu.split('\n').filter(Boolean).map(function (x) { return /[.,:!?”]$/.test(x) ? x : x + ','; }).join(' '), qs: b.qs };
     u.read.push(id); UNITS.forEach(function (r) { if (r.review && r.from.indexOf(u.weeks[0].id) >= 0) r.read.push(id); });   /* bài ôn tập gồm chủ điểm này cũng được đọc bài mới */
   }
   window.MUC_TV = function (o) {

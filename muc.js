@@ -171,7 +171,23 @@
     'Mặt trăng tròn vành vạnh|~Mặt trăng vành vạnh tròn\n' +
     'Em ăn cơm cùng gia đình|Em cùng gia đình ăn cơm\n' +
     'Em đánh răng trước khi ngủ|~Em trước khi ngủ đánh răng\n' +
-    'Các bạn chơi đùa trên sân trường|~Các bạn trên sân trường chơi đùa'
+    'Các bạn chơi đùa trên sân trường|~Các bạn trên sân trường chơi đùa\n' +
+    'Em xếp sách vở vào cặp|~Em xếp vào cặp sách vở\n' +
+    'Em mở cửa sổ cho thoáng|~Em mở cho thoáng cửa sổ\n' +
+    'Em mang cặp đến trường|~Em đến trường mang cặp\n' +
+    'Con đường làng em rợp bóng tre|~Con đường rợp bóng tre làng em\n' +
+    'Mái tóc mẹ đen mượt|~Mái tóc mẹ mượt đen\n' +
+    'Em gật đầu chào cô giáo|~Em chào cô giáo gật đầu\n' +
+    'Em bật đèn học bài|~Em học bài bật đèn\n' +
+    'Em xin lỗi bạn vì làm rơi bút|~Em xin lỗi vì làm rơi bút bạn\n' +
+    'Các bạn đang chơi đá cầu|~Các bạn đang đá cầu chơi\n' +
+    'Bà trồng một luống rau cải|~Bà trồng rau cải một luống\n' +
+    'Bạn Hoa giơ tay phát biểu|~Bạn Hoa phát biểu giơ tay\n' +
+    'Bé uống một cốc nước cam|~Bé uống nước cam một cốc\n' +
+    'Bé uống một cốc sữa|~Bé uống sữa một cốc\n' +
+    'Bé ăn một miếng bánh|~Bé ăn bánh một miếng\n' +
+    'Ông mặt trời mọc đằng đông|~Ông mặt trời đằng đông mọc\n' +
+    'Lũy tre xanh rì rào|~Lũy tre rì rào xanh'
   ).split('\n').forEach(function (l) { var a = l.split('|'); XEP2[a[0]] = a.slice(1); });
   function orderSent(pairs) {
     var sp = pairs.filter(spOf); if (!sp.length) return null; var pool = []; sp.forEach(function (p) { pool = pool.concat(spOf(p)); });
