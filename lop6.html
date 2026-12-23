@@ -1870,13 +1870,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=337"></script>
-<script src="muc-l6.js?v=337"></script>
-<script src="muc-l6b.js?v=337"></script>
-<script src="muc-l6c.js?v=337"></script>
-<script src="giang.js?v=337"></script>
-<script src="giang-l6.js?v=337"></script>
-<script src="giang-v6.js?v=337"></script>
+<script src="hinh.js?v=338"></script>
+<script src="muc-l6.js?v=338"></script>
+<script src="muc-l6b.js?v=338"></script>
+<script src="muc-l6c.js?v=338"></script>
+<script src="giang.js?v=338"></script>
+<script src="giang-l6.js?v=338"></script>
+<script src="giang-v6.js?v=338"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -3594,6 +3594,8 @@ var LESSON = {}, ORDER = { toan: [], van: [] };
     if (X.c) L.cards = L.cards.concat(X.c);
     if (X.w && L.write) X.w.forEach(function (w, i) { if (L.write[i] && w) Object.keys(w).forEach(function (k) { L.write[i][k] = w[k]; }); });
   });
+  var QS = window.MUC6_QS || {};   /* 24/12/2026: câu viết sẵn soạn thêm cho Mức 1 (cuối muc-l6c.js), nối vào cuối */
+  Object.keys(QS).forEach(function (id) { if (LESSON[id]) LESSON[id].qs = LESSON[id].qs.concat(QS[id]); });
 })();
 
 /* chuẩn hoá câu hỏi */
@@ -3603,6 +3605,9 @@ function normStatic(raw) {
   if (t === 'm') return { t: 'm', q: raw[1], o: raw[2], a: raw[3], e: raw[4] || '', k: raw[5] };
   if (t === 't') return { t: 't', q: raw[1], a: raw[2], e: raw[3] || '' };
   if (t === 'i') return { t: 'i', q: raw[1], a: raw[2], e: raw[3] || '', h: raw[4] };
+  if (t === 's') return { t: 's', q: raw[1], o: raw[2].slice(), a: raw[2].join(' → '), e: raw[3] || '' };   /* 24/12/2026: câu của MUC6_QS: sắp xếp, chọn hết ý đúng, chạm từ */
+  if (t === 'n') return M6H.nhieu(raw[1], raw[2], raw[3], raw[4]);
+  if (t === 'c') return M6H.cham(raw[1], raw[2], 0, raw[3]);
   return null;
 }
 function makeQ(sid) {
@@ -3620,6 +3625,7 @@ function makeQ(sid) {
     if (!q.k) order = shuffle(order);
     q.view = order; // vị trí hiển thị -> chỉ số gốc
   }
+  if (q.t === 's') q.view = seqView(q.o.length);
   if (q.t === 'n' || q.t === 'g') q.view = ngView(q);
   return q;
 }
@@ -4378,7 +4384,7 @@ function lessonTab(L) {
   if (t === 'luyen') {
     var n = skillIds(L).length, ls = S.lessons[L.id];
     return '<p>Mỗi lượt có 10 câu, chọn ngẫu nhiên' + (L.gen.length ? ' và luôn có số liệu mới' : '') + '. Câu sai sẽ được lưu vào Sổ lỗi sai và quay lại trong phần Ôn tập.</p>' +
-      '<p class="small muted">Ngân hàng của bài: ' + L.qs.length + ' câu' + (L.gen.length ? ' và ' + L.gen.length + ' dạng toán tự sinh' : '') + '. ' + (ls ? 'Đã làm ' + ls.h.length + ' câu gần nhất.' : '') + '</p>' + pr;
+      '<p class="small muted">Ngân hàng của bài: ' + L.qs.length + ' câu' + (L.gen.length ? ' và ' + L.gen.length + ' dạng câu tự sinh' : '') + '. ' + (ls ? 'Đã làm ' + ls.h.length + ' câu gần nhất.' : '') + '</p>' + pr;
   }
   if (t === 'viet' && !mlOn6()) return writeTab(L);
   return '';
@@ -4479,7 +4485,8 @@ function buildPractice(L, n) {
   var ids = skillIds(L), t = today();
   var due = ids.filter(function (id) { return S.items[id] && S.items[id].d <= t; });
   var unseen = shuffle(ids.filter(function (id) { return !S.items[id]; }));
-  var rest = shuffle(ids.filter(function (id) { return due.indexOf(id) < 0 && unseen.indexOf(id) < 0; }));
+  var cu = function (id) { return id.indexOf(':g') > 0 ? 0 : S.items[id].u || 1; };   /* 24/12/2026: làm lại ngay thì lấy câu tự sinh trước, rồi câu viết sẵn làm lâu nhất */
+  var rest = shuffle(ids.filter(function (id) { return due.indexOf(id) < 0 && unseen.indexOf(id) < 0; })).sort(function (x, y) { return cu(x) - cu(y); });
   var gens = ids.filter(function (id) { return id.indexOf(':g') > 0; });
   var pickList = shuffle(due).concat(unseen, rest);
   var out = [], sg = [], later = [];
@@ -4970,11 +4977,12 @@ function ml6Next(lid) { var L = ml6Lv(lid); if (!ml6Thuoc(lid) && ml6Tat(lid) &&
 function ml6Xu(lv) { var M = BANK.ML; return lv === 'k' ? M.kt : M.lv[lv - 1]; }
 function ml6Max(lid) { var M = BANK.ML; return ml6Lv(lid).reduce(function (a, lv) { return a + (lv === 'k' ? M.kt : M.lv[lv - 1] + M.full); }, 0); }
 function ml6Got(lid) { var n = 0, seen = {}, pre = 'ml|' + lid + '|'; try { BANK.extList(KID6).forEach(function (e) { var m = /^mlx(\d+)$/.exec(e.k || ''); if (!m || e.void || String(e.key || '').indexOf(pre) !== 0 || seen[e.key]) return; seen[e.key] = 1; n += +m[1]; }); } catch (e) { } return n; }
+var ml6Bag = {};   /* 24/12/2026: những dạng lượt trước chưa ra, lượt sau lấy tiếp để con làm lại ít gặp câu cũ */
 function ml6Pool(lid, lv, n) {   /* câu Mức 2/3 của bài: mỗi hàm sinh cho một câu, bỏ câu trùng lời */
-  var G = ml6D(lid)[lv] || [], out = [], seen = {}, guard = 0, bag = [];
+  var G = ml6D(lid)[lv] || [], out = [], seen = {}, guard = 0, bk = lid + '|' + lv, bag = ml6Bag[bk] || [], dung = {};
   while (out.length < n && G.length && guard++ < 200) {
-    if (!bag.length) bag = shuffle(G.map(function (_, i) { return i; }));
-    var gi = bag.pop(), q = null; try { q = G[gi](); } catch (e) { console.warn('Lỗi sinh câu mức', lid, lv, gi, e); }
+    if (!bag.length) bag = shuffle(G.map(function (_, i) { return i; })).sort(function (a, b) { return (dung[b] || 0) - (dung[a] || 0); });   /* dạng đã ra trong lượt này xếp cuối */
+    var gi = bag.pop(), q = null; dung[gi] = 1; try { q = G[gi](); } catch (e) { console.warn('Lỗi sinh câu mức', lid, lv, gi, e); }
     var kq = q && q.q + (q.t === 'n' || q.t === 'g' ? '|' + q.o.join('|') : ''); if (!q || (seen[kq] && guard < 150)) continue; seen[kq] = 1;
     q.sid = 'mx|' + lid + '|' + lv + '|' + gi; q.lid = lid;
     if (q.t === 'm') { var ord = q.o.map(function (_, i) { return i; }); q.view = q.k ? ord : shuffle(ord); }
@@ -4982,7 +4990,7 @@ function ml6Pool(lid, lv, n) {   /* câu Mức 2/3 của bài: mỗi hàm sinh c
     if (q.t === 'n' || q.t === 'g') q.view = ngView(q);
     out.push(q);
   }
-  return out;
+  ml6Bag[bk] = bag; return out;
 }
 function ml6Build(lid, lv) {
   var L = LESSON[lid];
@@ -5073,7 +5081,8 @@ function ml6Box(ss) {
 }
 var ACTIONS = {
   regiang: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; session = null; view = { name: 'lesson', lid: L.id, tab: L.giang ? 'giang' : 'ghinho', gfail: b.dataset.f }; render(); window.scrollTo(0, 0); },
-  gate6: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; startSession('practice', buildPractice(L, 2), { lid: L.id, subj: L.subj, label: lname(L) + ' · 2 câu hỏi nhanh', gate: true }); },   /* 📖 21/12/2026 */
+  gate6: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; var qs = buildPractice(L, 10), nh = qs.filter(function (q) { return /^[mti]$/.test(q.t); });   /* 24/12/2026: hai câu nhanh chỉ lấy câu chọn, đúng sai, điền ngắn */
+    startSession('practice', (nh.length > 1 ? nh : qs).slice(0, 2), { lid: L.id, subj: L.subj, label: lname(L) + ' · 2 câu hỏi nhanh', gate: true }); },   /* 📖 21/12/2026 */
   mucgo: function (b) { var lv = b.dataset.l; ml6Start(b.dataset.lid || view.lid || (session && session.meta.lid), lv === 'k' ? 'k' : +lv); },   /* 🪜 21/12/2026 */
   mucde: function (b) { if (/^toan/.test(b.dataset.de) && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; } ml6DeStart(b.dataset.de); },
   mucky: function (b) { ml6KyVao(b.dataset.s); },   /* 📝 22/12/2026 */
