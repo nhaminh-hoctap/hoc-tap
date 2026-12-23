@@ -703,7 +703,7 @@
       '<li><b>Đường tắt</b>: bài cũ đã đúng từ 90% hoặc bài vừa làm Mức 2 đúng cả 10 câu thì được vào thẳng Kiểm tra bài.</li>' +
       '<li><b>Đề chặng</b> (thuộc thêm 3 bài thì mở) và <b>đề cả chủ đề</b>, 20 câu: đúng từ ' + ML.de[0] + ' câu +' + ML.de[1] + ' 🪙, từ ' + ML.de2[0] + ' câu thêm +' + ML.de2[1] + ' 🪙 (tối đa ' + ML.deWeek + ' lần/tuần mỗi môn, mỗi ngày 1).</li>' +
       '<li><b>Bài kiểm tra 30 câu</b> theo giai đoạn: lần đầu đúng từ ' + ML.ky[0] + ' câu +' + ML.ky[1] + ' 🪙. Ba tuần cuối mỗi giai đoạn, “Bài hôm nay” cho làm thử đề này: Toán vào thứ Tư, thứ Bảy; ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' vào thứ Năm, Chủ nhật.</li>' +
-      (kid === 'anhphong' || kid === 'thanhnghi' ? '<li><b>Khởi động</b> 5 câu cũ trước bài Toán: +3 🪙, mỗi ngày một lần.</li>' : '') +
+      '<li><b>Khởi động</b> 5 câu cũ trước bài Toán: +3 🪙, mỗi ngày một lần.</li>' +
       '<li><b>Mỗi ngày</b> 1 bài Toán và 1 bài ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa thuộc (hoặc 1 đề chặng, 1 đề 30 câu), đúng từ 80%: mỗi môn +2 🏆 +10 🪙 như cũ.</li>';
   };
   /* Danh sách quy tắc để hiện cho bé và bố mẹ */

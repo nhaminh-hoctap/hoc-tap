@@ -513,12 +513,12 @@
     round = { id: 'test', topic: { subj: s, title: 'Bài kiểm tra' }, qs: qs, i: 0, results: [], state: T.states[0], test: T };
     clearInterval(tTimer); tTimer = setInterval(tickTest, 1000); go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
   }
-  /* 🔥 KHỞI ĐỘNG (anh chốt 22/12/2026, như Thanh Nghị): Anh Phong làm 5 câu của 5 bài cũ (3 Toán, 2 Tiếng Việt) rồi mới vào Toán trong ngày; đủ 5 câu +3 xu, mỗi ngày một lần.
+  /* 🔥 KHỞI ĐỘNG (anh chốt 22/12/2026 cho Phong, 23/12/2026 cho mọi bạn đã có các mức): làm 5 câu của 5 bài cũ (3 Toán, 2 Tiếng Việt) rồi mới vào Toán trong ngày; đủ 5 câu +3 xu, mỗi ngày một lần.
      Chọn bài đến hạn ôn nhất: bài lần trước làm yếu ôn sau 3 ngày, khá 6 ngày, tốt 12 ngày; mỗi lần khởi động đúng thì giãn gấp đôi (tối đa 48 ngày), sai thì hôm sau gặp lại.
      Kết quả từng bài nằm ngay trong dòng sổ 'ml|kd|<ngày>' ("Bài 5 ✓, Tuần 3 ✗"), kdHist đọc lại từ đó. */
   var KD_N = 5, KD_XU = 3, KDP = null;
   function kdKey() { return 'ml|kd|' + BANK.ymd(); }
-  function kdOn() { return on() && KID2 === 'anhphong' && !(window.PORTAL && PORTAL.parent); }
+  function kdOn() { return on() && !(window.PORTAL && PORTAL.parent); }
   function kdHist() {
     var m = {}; ext().forEach(function (e) { if (!/^ml\|kd\|/.test(e.key || '')) return; String(e.r).replace(/(Bài|Tuần) (\d+) ([✓✗])/g, function (_, a, n, x) { var id = (a === 'Bài' ? 't' : 'w') + n; (m[id] = m[id] || []).push([e.t, x === '✓']); return _; }); });
     return m;   /* mới nhất trước */
