@@ -1,0 +1,671 @@
+diff --git a/giang-l5.js b/giang-l5.js
+new file mode 100644
+index 0000000..6176d76
+--- /dev/null
++++ b/giang-l5.js
+@@ -0,0 +1,548 @@
++/* 📖 Bài giảng lớp 5: Toán (75 bài) và Tiếng Việt (31 tuần), 24/12/2026, anh giao làm cho Pi như Phong và Nghị. Cần giang.js, hinh.js nạp trước; mỗi bài chỉ dựng khi mở ra.
++   Cách viết: y = bắt đầu từ chuyện quen thuộc + hình (một ý chính), v = làm từng bước, u = thử một câu, l = dễ sai, n = nhớ một câu,
++   m = [tên, mẹo làm nhanh] chỉ hiện khi đã qua Mức 2. Xưng "con". Luyện tập chung, ôn tập ghép câu nhớ và câu thử của các bài cũ bằng OT. */
++window.LOP5_GIANG={};
++(function(G){
++const {tia,doan,gio,thanh,dat,bang,luoi,chuoi,tho,svg,txt,hinh,ps,vd,thu,nho,loi}=window.GI,P=s=>`<p>${s}</p>`,K="#1c2147",XANH="#2f6fe4",CAM="#e8590c";
++/* chữ số cách lớp nghìn, dấu phép tính với số đứng sau, số với đơn vị: không để rời nhau khi xuống dòng (không đụng bên trong thẻ) */
++const dinh=h=>h.replace(/(\S)<br>/g,"$1 <br>").replace(/(<[^>]*>)|([^<]+)/g,(m,t,c)=>t||c.replace(/(\d) (?=\d{3}(?!\d))/g,"$1\u00a0").replace(/(^|[^\p{L}])([×:+−=≈]|&lt;|&gt;) (?=[\d(?])/gu,"$1$2\u00a0").replace(/(\d) (?=(?:mm|cm|dm|m|km|ha|g|kg|yến|tạ|tấn|lít|ml|giờ|phút|giây|đồng|km\/giờ|m\/phút|m\/giây)(?![\p{L}\d]))/gu,"$1\u00a0"));
++/* nút có chữ liền dài (100 km/giờ; 12,56 dm²): trên điện thoại xếp dọc cho khỏi tràn, xem .gi-lc.vua trong lop5.html */
++const nutDoc=h=>/>[^<]{9,}<\/button>/.test(h)?h.replace('class="gi-lc"','class="gi-lc vua"'):h;
++function B(id,f){let a=null;Object.defineProperty(G,"t"+id,{enumerable:true,configurable:true,get(){if(a)return a;const o=f();for(const k of "yvunl")if(o[k])o[k]=dinh(o[k]);if(o.u)o.u=nutDoc(o.u);if(o.m)o.m[1]=dinh(o.m[1]);
++ a=[["🎒 Bắt đầu từ chuyện quen thuộc",o.y],["✍️ Làm từng bước",o.v],["🙋 Thử một câu",o.u],["💡 Nhớ một câu",nho(o.n)+(o.l?loi("<b>Dễ sai:</b> "+o.l):"")]];a.on=nho(o.n)+(o.u||"");if(o.m)a.meo=o.m;return a}})}
++/* ôn tập: OT(số bài, lời dặn, [[số bài cũ, tên ngắn], …]) */
++function OT(n,loiDan,L){Object.defineProperty(G,"t"+n,{enumerable:true,configurable:true,get(){const a=[["🔁 Bài này ôn lại",P(loiDan)]].concat(L.map(x=>["💡 "+x[1],G["t"+x[0]].on]));a.on=nho("Đọc kĩ đề, làm câu dễ trước, câu khó sau, xong thì thử lại.");return a}})}
++const V=(ma,chu)=>hinh(window.HV.svg(ma),chu);
++const hs=(a,b,c)=>`<span style="white-space:nowrap">${a}${ps(b,c)}</span>`;   /* hỗn số */
++/* 100 ô vuông, tô n ô đầu */
++const o100=(n,chu)=>luoi([...Array(10)].map((_,i)=>[...Array(10)].map((_,j)=>i*10+j<n?"x":".").join("")),{o:17,chu});
++
++/* ===== Chủ đề 1. Ôn tập và bổ sung ===== */
++B(1,()=>({y:P("Một đoạn phim có 3 456 789 lượt xem. Số dài thế này đọc sao cho khỏi nhầm? Con tách từ phải sang trái, <b>ba chữ số một nhóm</b>.")+bang([["Lớp triệu","Lớp nghìn","Lớp đơn vị"],["3","456","789"]])+P("Đọc từng nhóm rồi thêm tên lớp: ba <b>triệu</b>, bốn trăm năm mươi sáu <b>nghìn</b>, bảy trăm tám mươi chín."),
++ v:vd("So sánh 5 432 100 và 987 654",["Đếm chữ số: số thứ nhất có 7 chữ số, số thứ hai có 6 chữ số.","Nhiều chữ số hơn thì lớn hơn.","Vậy <b>5 432 100 &gt; 987 654</b>."])+vd("Làm tròn 3 456 789 đến hàng trăm nghìn",["Chữ số hàng trăm nghìn là 4.","Nhìn chữ số ngay bên phải nó: là 5.","Từ 5 trở lên thì thêm 1, vậy 4 thành 5.","Các chữ số phía sau thay bằng 0: <b>3 500 000</b>."]),
++ u:thu("Trong số 3 456 789, chữ số 6 có giá trị là bao nhiêu?",["6 000","60 000","600"],"Chữ số 6 đứng ở hàng nghìn."),
++ l:"quên chữ số 0 ở hàng trống. Ba triệu không trăm linh năm nghìn viết là 3 005 000.",n:"Tách ba chữ số một nhóm, từ phải sang trái.",
++ m:["Che phần giống nhau","So sánh 45 678 912 và 45 681 003. Hai số cùng có 8 chữ số, đoạn đầu 45 6 giống nhau nên che đi. Chỉ còn so 7 với 8: số thứ hai <b>lớn hơn</b>."]}));
++B(2,()=>({y:P("Mẹ mua 3 hộp bút và 1 quyển vở. Muốn biết hết bao nhiêu tiền, phải tính tiền 3 hộp bút trước rồi mới cộng tiền vở.")+bang([["Món","Phép tính","Tiền (đồng)"],["3 hộp bút","24 000 × 3","72 000"],["1 quyển vở","","8 000"],["Tất cả","72 000 + 8 000","*80 000"]],{chu:"Viết gọn: 24 000 × 3 + 8 000 = 80 000"})+P("Vì thế trong một biểu thức, <b>nhân chia làm trước, cộng trừ làm sau</b>. Có ngoặc thì làm trong ngoặc trước nhất."),
++ v:vd("Tính 120 − 48 : 6 × 2",["Không có ngoặc. Nhân và chia làm trước, từ trái sang phải.","48 : 6 = 8, rồi 8 × 2 = 16.","Cuối cùng mới trừ: 120 − 16 = <b>104</b>."])+vd("Tính 7 245 : 23",["72 chia 23 được 3. Viết 3, còn dư 3.","Hạ 4 thành 34. 34 chia 23 được 1, còn dư 11.","Hạ 5 thành 115. 115 chia 23 được 5, vừa hết.","Kết quả là <b>315</b>. Thử lại: 315 × 23 = 7 245."]),
++ u:thu("Tính 45 + 15 × 2.",["75","120","62"],"15 × 2 = 30 trước, rồi 45 + 30 = 75."),
++ l:"cứ làm lần lượt từ trái sang. 45 + 15 × 2 không phải là 60 × 2.",n:"Trong ngoặc trước, rồi nhân chia, cuối cùng là cộng trừ.",
++ m:["Ghép thành số tròn","25 × 37 × 4 thì đổi chỗ: 25 × 4 = 100, rồi 100 × 37 = <b>3 700</b>. Con nhớ các cặp 2 × 5, 4 × 25, 8 × 125."]}));
++B(3,()=>({y:P("Hai cái bánh to bằng nhau. An cắt bánh thành 4 phần, ăn 2 phần. Bình cắt thành 2 phần, ăn 1 phần. Ai ăn nhiều hơn?")+thanh([[4,2,"An"],[2,1,"Bình","c"]],"Hai bạn ăn bằng nhau: 2/4 = 1/2")+P("<b>Nhân hoặc chia cả tử và mẫu cho cùng một số</b> khác 0 thì phân số không đổi. Rút gọn và quy đồng đều dựa vào điều này."),
++ v:vd("Rút gọn "+ps(18,24),["18 và 24 cùng chia hết cho 6.","18 : 6 = 3 và 24 : 6 = 4, được "+ps(3,4)+".","3 và 4 không cùng chia hết cho số nào nữa: phân số đã <b>tối giản</b>."])+vd("So sánh "+ps(2,3)+" và "+ps(5,9),["Hai mẫu khác nhau nên phải quy đồng. 9 chia hết cho 3, chọn mẫu số chung là 9.","Nhân cả tử và mẫu của "+ps(2,3)+" với 3, được "+ps(6,9)+".",ps(6,9)+" lớn hơn "+ps(5,9)+", vậy <b style=\"white-space:nowrap\">"+ps(2,3)+" &gt; "+ps(5,9)+"</b>."]),
++ u:thu("Phân số nào bằng "+ps(3,5)+"?",[ps(9,15),ps(6,15),ps(5,3)],"Nhân cả tử và mẫu với 3."),
++ l:"chỉ nhân mẫu mà quên nhân tử.",n:"Làm gì với mẫu thì làm đúng như thế với tử.",
++ m:["So với 1 trước","So sánh "+ps(7,8)+" và "+ps(9,7)+": phân số thứ nhất bé hơn 1, phân số thứ hai lớn hơn 1. Vậy "+ps(9,7)+" lớn hơn, không cần quy đồng."]}));
++B(4,()=>({y:P("Chia cây thước 1 mét thành 10 phần bằng nhau, mỗi phần là 1 đề-xi-mét. 7 phần là "+ps(7,10)+" mét.")+thanh([[10,7,"1 m"]],"Tô 7 trong 10 phần")+P("Phân số có mẫu là <b>10; 100; 1 000…</b> gọi là <b>phân số thập phân</b>. Nhìn mẫu số là nhận ra ngay."),
++ v:vd("Viết "+ps(3,4)+" thành phân số thập phân",["Hỏi: 4 nhân với mấy thì ra 10, 100 hoặc 1 000? 4 × 25 = 100.","Nhân mẫu với 25 thì tử cũng nhân với 25: 3 × 25 = 75.","Được <b>"+ps(75,100)+"</b>."])+vd("Viết "+ps(48,80)+" thành phân số thập phân",["80 chia cho 8 thì được 10.","Tử cũng chia cho 8: 48 : 8 = 6.","Được <b>"+ps(6,10)+"</b>."]),
++ u:thu("Viết "+ps(2,5)+" thành phân số thập phân.",[ps(4,10),ps(2,10),ps(5,10)],"5 × 2 = 10 nên tử cũng nhân 2."),
++ l:"đổi mẫu thành 10 mà giữ nguyên tử.",n:"Phân số thập phân có mẫu số là 10; 100; 1 000…",
++ m:["Thuộc bốn cặp số","2 × 5 = 10; 4 × 25 = 100; 5 × 20 = 100; 8 × 125 = 1 000. Thấy mẫu 8 là nghĩ ngay đến 125, thấy mẫu 25 là nghĩ đến 4."]}));
++B(5,()=>({y:P("Còn nửa cái bánh, hai anh em chia đôi. Mỗi người được một nửa của một nửa.")+thanh([[2,1,"Còn"],[4,1,"Mỗi người","c"]],"1/2 × 1/2 = 1/4")+P("Nhân hai phân số: <b>tử nhân tử, mẫu nhân mẫu</b>. Chia cho 2 cũng là nhân với "+ps(1,2)+", tức là nhân với số bị lật ngược."),
++ v:vd("Tính "+ps(2,3)+" × "+ps(6,7),["Tử nhân tử: 2 × 6 = 12. Mẫu nhân mẫu: 3 × 7 = 21.","Được "+ps(12,21)+". Cả hai số chia hết cho 3.","Rút gọn: <b>"+ps(4,7)+"</b>."])+vd("Tính "+ps(2,3)+" : "+ps(4,5),["Giữ nguyên phân số thứ nhất.","Lật ngược phân số thứ hai: "+ps(4,5)+" thành "+ps(5,4)+".","Nhân: "+ps(2,3)+" × "+ps(5,4)+" = "+ps(10,12)+".","Rút gọn: <b>"+ps(5,6)+"</b>."]),
++ u:thu("Tính "+ps(3,5)+" : 2.",[ps(3,10),ps(6,5),ps(3,7)],"Chia cho 2 là nhân với 1/2: 3/5 × 1/2 = 3/10."),
++ l:"lật nhầm phân số đứng trước. Chỉ lật phân số đứng <b>sau</b> dấu chia.",n:"Nhân thì nhân thẳng. Chia thì lật phân số sau rồi nhân.",
++ m:["Rút gọn trước khi nhân",ps(5,6)+" × "+ps(12,25)+": 5 và 25 cùng chia cho 5, 12 và 6 cùng chia cho 6. Còn "+ps(1,1)+" × "+ps(2,5)+" = <b>"+ps(2,5)+"</b>, đỡ phải nhân số to."]}));
++B(6,()=>({y:P("Có "+ps(1,2)+" cái bánh và "+ps(1,3)+" cái bánh. Miếng to miếng nhỏ, chưa đếm chung được. Cắt lại thành các miếng <b>bằng nhau</b> rồi mới đếm.")+thanh([[6,3,"1/2"],[6,2,"1/3","c"],[6,5,"Tất cả","l"]],"3/6 + 2/6 = 5/6")+P("Cắt lại thành miếng bằng nhau chính là <b>quy đồng mẫu số</b>."),
++ v:vd("Tính "+ps(3,4)+" + "+ps(2,5),["Mẫu số chung: 4 × 5 = 20.",ps(3,4)+" = "+ps(15,20)+" và "+ps(2,5)+" = "+ps(8,20)+".","Cộng hai tử số, giữ nguyên mẫu số: <b>"+ps(23,20)+"</b>."])+vd("Tính "+ps(5,6)+" − "+ps(3,5),["Mẫu số chung: 6 × 5 = 30.",ps(5,6)+" = "+ps(25,30)+" và "+ps(3,5)+" = "+ps(18,30)+".","Trừ hai tử số, giữ nguyên mẫu số: <b>"+ps(7,30)+"</b>."]),
++ u:thu("Tính "+ps(1,2)+" + "+ps(1,5)+".",[ps(7,10),ps(2,7),ps(2,10)],"5/10 + 2/10 = 7/10."),
++ l:"cộng cả tử lẫn mẫu. "+ps(1,2)+" + "+ps(1,5)+" không phải là "+ps(2,7)+", vì "+ps(2,7)+" còn bé hơn "+ps(1,2)+".",n:"Khác mẫu thì quy đồng, rồi cộng hoặc trừ tử số, giữ nguyên mẫu số.",
++ m:["Tìm mẫu chung nhỏ hơn",ps(5,6)+" − "+ps(3,4)+": 12 chia hết cho cả 6 và 4 nên lấy mẫu 12, không cần tới 24. "+ps(10,12)+" − "+ps(9,12)+" = <b>"+ps(1,12)+"</b>."]}));
++B(7,()=>({y:P("Trên bàn có 2 cái bánh còn nguyên và "+ps(3,4)+" cái bánh nữa.")+thanh([[4,4,""],[4,4,""],[4,3,"","c"]],"Hai cái nguyên và ba phần tư cái")+P("Viết gọn là "+hs(2,3,4)+", đọc là <b>hai và ba phần tư</b>. Đó là <b>hỗn số</b>: phần nguyên là 2, phần phân số là "+ps(3,4)+" và luôn bé hơn 1."),
++ v:vd("Đổi "+hs(2,3,4)+" thành phân số",["Mỗi cái bánh nguyên cắt được 4 miếng. 2 cái được 2 × 4 = 8 miếng.","Thêm 3 miếng nữa: 8 + 3 = 11 miếng.","Mỗi miếng là một phần tư: <b>"+ps(11,4)+"</b>."])+vd("Đổi "+ps(17,5)+" thành hỗn số",["17 : 5 được 3, còn dư 2.","3 là phần nguyên, 2 là tử số, mẫu số vẫn là 5.","Được <b>"+hs(3,2,5)+"</b>."]),
++ u:thu(hs(3,1,2)+" viết thành phân số là gì?",[ps(7,2),ps(31,2),ps(4,2)],"3 × 2 + 1 = 7."),
++ l:"để phần phân số lớn hơn 1. "+hs(1,5,4)+" chưa đúng, phải là "+hs(2,1,4)+".",n:"Phần nguyên nhân mẫu, cộng tử, giữ nguyên mẫu.",
++ m:["So sánh hỗn số","Nhìn phần nguyên trước: "+hs(3,1,9)+" lớn hơn "+hs(2,8,9)+" vì 3 &gt; 2. Phần nguyên bằng nhau mới phải so phần phân số."]}));
++B(8,()=>({y:P("Chạy một vòng quanh sân: quãng đường đó là <b>chu vi</b>. Trải cỏ kín mặt sân: phần cỏ đó là <b>diện tích</b>.")+V("cn|12|8|m","Sân dài 12 m, rộng 8 m")+P("Chu vi đo bằng mét, diện tích đo bằng mét <b>vuông</b>."),
++ v:vd("Tính chu vi và diện tích sân dài 12 m, rộng 8 m",["Một chiều dài và một chiều rộng: 12 + 8 = 20 (m).","Đi hết một vòng là hai lần như thế: 20 × 2 = <b>40 (m)</b>.","Diện tích: 12 × 8 = <b>96 (m²)</b>."])+vd("Đổi 2 tấn 50 kg ra ki-lô-gam",["1 tấn = 1 000 kg nên 2 tấn = 2 000 kg.","Thêm 50 kg: <b>2 050 kg</b>."]),
++ u:thu("Hình vuông cạnh 5 cm có diện tích bao nhiêu?",["25 cm²","20 cm²","10 cm²"],"5 × 5 = 25. Còn 20 cm là chu vi."),
++ l:"lẫn chu vi với diện tích. Trước khi tính, con hỏi: đi vòng quanh hay phủ kín?",n:"Chu vi là đi một vòng. Diện tích là phủ kín bên trong.",
++ m:["Từ chu vi tìm hai cạnh","Chu vi 36 cm, dài hơn rộng 4 cm. Nửa chu vi là 18 cm, đó là tổng của dài và rộng. Dài: (18 + 4) : 2 = <b>11 cm</b>. Rộng: 18 − 11 = <b>7 cm</b>."]}));
++OT(9,"Con ôn bốn việc: phân số bằng nhau, nhân chia, cộng trừ phân số và hỗn số. Đọc lại câu nhớ, làm thử câu nhỏ rồi vào bài.",[[3,"Phân số bằng nhau"],[5,"Nhân, chia phân số"],[6,"Cộng, trừ phân số"],[7,"Hỗn số"]]);
++
++/* ===== Chủ đề 2. Số thập phân ===== */
++B(10,()=>({y:P("Chiếc bút dài 13 cm, tức là 1 dm và 3 cm. 3 cm là "+ps(3,10)+" dm. Viết gọn: <b>1,3 dm</b>. Dấu phẩy ngăn phần nguyên với phần lẻ.")+tia(1,2,.1,[],[1.3],"Từ 1 đến 2 chia 10 phần, 1,3 ở vạch thứ ba")+P("Sau dấu phẩy, mỗi chữ số có một hàng:")+bang([["Phần nguyên","Phần mười","Phần trăm","Phần nghìn"],["12","3","4","5"]],{chu:"Số 12,345"}),
++ v:vd("Chữ số 4 trong 12,345 có giá trị bao nhiêu?",["Bên trái dấu phẩy là phần nguyên: 12.","Bên phải dấu phẩy lần lượt là phần mười, phần trăm, phần nghìn.","4 đứng thứ hai nên là 4 phần trăm: "+ps(4,100)+" = <b>0,04</b>."])+vd("Viết "+ps(7,100)+" thành số thập phân",["Mẫu 100 có hai chữ số 0 nên sau dấu phẩy có hai chữ số.","7 mới có một chữ số, thêm 0 vào trước: <b>0,07</b>."]),
++ u:thu("Số gồm 5 đơn vị và 6 phần trăm viết là gì?",["5,06","5,6","5,006"],"Hàng phần mười không có gì nên viết 0."),
++ l:"quên chữ số 0 ở hàng phần mười. "+ps(7,100)+" là 0,07, không phải 0,7.",n:"Sau dấu phẩy lần lượt là phần mười, phần trăm, phần nghìn.",
++ m:["Đếm số 0 ở mẫu","Mẫu có mấy chữ số 0 thì sau dấu phẩy có bấy nhiêu chữ số: "+ps(45,"1 000")+" có ba chữ số 0, viết <b>0,045</b>."]}));
++B(11,()=>({y:P("Thi nhảy xa: An nhảy 1,8 m, Bình nhảy 1,75 m. Số của Bình dài hơn, vậy Bình thắng chăng?")+bang([["Bạn","Nhảy xa","Đổi ra cm"],["An","1,8 m","*180 cm"],["Bình","1,75 m","175 cm"]])+P("An thắng! Với số thập phân, <b>nhiều chữ số hơn chưa chắc đã lớn hơn</b>."),
++ v:vd("So sánh 3,47 và 3,5",["Phần nguyên đều là 3, chưa phân thắng bại.","So hàng phần mười: 4 &lt; 5.","Vậy <b>3,47 &lt; 3,5</b>. Không cần xem chữ số tiếp theo."])+vd("Xếp 2,5; 2,05; 2,15 từ bé đến lớn",["Viết thêm 0 vào cuối cho cùng số chữ số: 2,50; 2,05; 2,15. Giá trị không đổi.","Phần nguyên đều là 2. So 50, 05 và 15.","Thứ tự là <b>2,05; 2,15; 2,5</b>."]),
++ u:thu("Số nào lớn nhất?",["0,7","0,65","0,099"],"Hàng phần mười: 7 lớn hơn 6 và 0."),
++ l:"đếm chữ số như số tự nhiên rồi bảo 3,47 lớn hơn 3,5.",n:"So phần nguyên trước, rồi lần lượt phần mười, phần trăm.",
++ m:["Tìm số nằm giữa","Giữa 1,2 và 1,3 có số nào? Viết thành 1,20 và 1,30 là thấy ngay 1,21; 1,22; … ; 1,29."]}));
++B(12,()=>({y:P("Con cao 1 m 42 cm. Trên phiếu khám sức khoẻ ghi <b>1,42 m</b>. Cùng một chiều cao, chỉ khác cách viết.")+bang([["Đơn vị nhỏ","Viết theo đơn vị lớn"],["1 dm","0,1 m"],["1 cm","0,01 m"],["1 g","0,001 kg"],["1 kg","0,001 tấn"],["1 ml","0,001 l"]])+P("Phần lẻ là mấy phần mười, phần trăm, phần nghìn của đơn vị lớn thì viết vào đúng hàng đó."),
++ v:vd("5 m 7 cm = ? m",["1 m = 100 cm nên 7 cm là "+ps(7,100)+" m.","Viết thành số thập phân: 0,07 m.","Gộp với 5 m: <b>5,07 m</b>."])+vd("2 345 g = ? kg",["1 kg = 1 000 g.","2 345 g là 2 kg và 345 g.","345 g = 0,345 kg. Vậy được <b>2,345 kg</b>."]),
++ u:thu("3 kg 50 g bằng bao nhiêu ki-lô-gam?",["3,05 kg","3,5 kg","3,005 kg"],"50 g = 50/1 000 kg = 0,05 kg."),
++ l:"viết 5 m 7 cm thành 5,7 m. Thật ra 5,7 m là 5 m 70 cm.",n:"Đổi phần lẻ ra phần mười, phần trăm, phần nghìn của đơn vị lớn.",
++ m:["Kẻ khung mỗi đơn vị một ô","Với độ dài, mỗi đơn vị là một chữ số. 5 m 7 cm viết vào khung m, dm, cm là 5, 0, 7. Đặt dấu phẩy sau ô mét: <b>5,07 m</b>."]}));
++B(13,()=>({y:P("Con nặng 31,8 kg. Bạn hỏi, con đáp: “Khoảng 32 cân.” Vì sao không nói 31?")+tia(31,32,.1,[],[31.8],"31,8 ở gần 32 hơn")+P("Làm tròn là chọn số tròn <b>gần nhất</b>."),
++ v:vd("Làm tròn 7,268 đến hàng phần mười",["Hàng phần mười là chữ số 2.","Nhìn một chữ số ngay bên phải: 6.","6 lớn hơn 5 nên thêm 1 vào 2, thành 3.","Bỏ các chữ số phía sau: <b>7,3</b>."])+vd("Làm tròn 45,38 đến số tự nhiên gần nhất",["Nhìn chữ số hàng phần mười: 3.","3 bé hơn 5 nên giữ nguyên phần nguyên: <b>45</b>."]),
++ u:thu("Làm tròn 3,142 đến hàng phần trăm.",["3,14","3,15","3,1"],"Chữ số ngay sau là 2, bé hơn 5 nên giữ nguyên."),
++ l:"nhìn nhầm chữ số. Làm tròn đến hàng nào thì chỉ xem <b>một</b> chữ số ngay sau hàng đó.",n:"Bé hơn 5 thì giữ nguyên, từ 5 trở lên thì thêm 1.",
++ m:["Khi gặp số 9","Làm tròn 2,96 đến hàng phần mười: 9 thêm 1 thành 10, viết 0 nhớ 1 sang phần nguyên, được <b>3,0</b>."]}));
++OT(14,"Con ôn bốn việc với số thập phân: đọc viết, so sánh, đổi đơn vị và làm tròn.",[[10,"Các hàng của số thập phân"],[11,"So sánh"],[12,"Đổi đơn vị"],[13,"Làm tròn"]]);
++
++/* ===== Chủ đề 3. Một số đơn vị đo diện tích ===== */
++B(15,()=>({y:P("Đất ruộng, đất rừng rộng quá, đo bằng mét vuông thì số dài lắm. Người ta dùng đơn vị to hơn:")+bang([["Đơn vị","Là hình vuông cạnh","Bằng"],["1 ha (héc-ta)","100 m","10 000 m²"],["1 km²","1 000 m","100 ha"]])+o100(1,"Cả hình là 1 km², mỗi ô nhỏ là 1 ha. Có 100 ô.")+P("Một sân bóng đá lớn rộng khoảng 0,7 ha."),
++ v:vd("3 km² = ? ha",["1 km² = 100 ha.","3 km² gấp lên 3 lần: 3 × 100 = <b>300 ha</b>."])+vd("25 000 m² = ? ha",["Cứ 10 000 m² là 1 ha.","25 000 : 10 000 = <b>2,5 ha</b>."]),
++ u:thu("5 ha bằng bao nhiêu mét vuông?",["50 000 m²","5 000 m²","500 m²"],"5 × 10 000 = 50 000."),
++ l:"tưởng 1 km² = 1 000 m². Cạnh dài 1 000 m nên 1 km² = 1 000 × 1 000 = 1 000 000 m².",n:"1 ha = 10 000 m². 1 km² = 100 ha.",
++ m:["Đếm số chữ số 0","Từ ha ra m² thêm bốn chữ số 0. Từ km² ra ha thêm hai chữ số 0. Từ km² ra m² thêm sáu chữ số 0."]}));
++B(16,()=>({y:P("Lấy tờ giấy vuông cạnh 1 dm, kẻ ô vuông cạnh 1 cm. Mỗi hàng 10 ô, có 10 hàng, tất cả 100 ô.")+o100(10,"1 dm² = 100 cm²")+bang([["1 km²","100 ha"],["1 ha","10 000 m²"],["1 m²","100 dm²"],["1 dm²","100 cm²"],["1 cm²","100 mm²"]],{hd:0,cot:1}),
++ v:vd("6 m² 5 dm² = ? m²",["1 m² = 100 dm² nên 5 dm² là "+ps(5,100)+" m² = 0,05 m².","Gộp với 6 m²: <b>6,05 m²</b>."])+vd("350 cm² = ? dm²",["100 cm² là 1 dm².","350 : 100 = <b>3,5 dm²</b>."]),
++ u:thu("2 dm² 8 cm² bằng bao nhiêu xăng-ti-mét vuông?",["208 cm²","28 cm²","280 cm²"],"2 dm² = 200 cm², thêm 8 cm²."),
++ l:"đổi giống độ dài. Độ dài hơn nhau 10 lần, còn diện tích hơn nhau <b>100 lần</b>.",n:"m², dm², cm², mm²: đơn vị trước gấp 100 lần đơn vị sau.",
++ m:["Mỗi đơn vị hai chữ số","6 m² 5 dm² 8 cm² viết vào ba ô: 6, 05, 08. Ghép lại được <b>60 508 cm²</b>."]}));
++B(17,()=>({y:P("Không có thước, con vẫn đoán được nếu nhớ vài vật quen:")+bang([["Vật quen thuộc","Rộng khoảng"],["Móng tay ngón cái","1 cm²"],["Lòng bàn tay người lớn","1 dm²"],["Cánh cửa phòng","2 m²"],["Sân bóng đá lớn","0,7 ha"]])+P("Đoán trước rồi mới tính. Tính xong, con so với số đã đoán xem có <b>hợp lí</b> không."),
++ v:vd("Nền nhà dài 9 m, rộng 6 m, lát gạch vuông cạnh 50 cm. Cần bao nhiêu viên?",["Diện tích nền: 9 × 6 = 54 (m²).","Đổi cùng đơn vị: 54 m² = 540 000 cm².","Một viên gạch: 50 × 50 = 2 500 (cm²).","540 000 : 2 500 = <b>216 viên</b>."]),
++ u:thu("Một phòng ngủ rộng khoảng bao nhiêu?",["15 m²","15 dm²","15 ha"],"15 dm² chỉ bằng mặt một chiếc ghế, 15 ha bằng hai chục sân bóng."),
++ l:"nhân chia khi các số đo chưa cùng đơn vị.",n:"Đổi cùng đơn vị rồi mới tính. Tính xong, hỏi lại: có hợp lí không?"}));
++OT(18,"Con ôn các đơn vị đo diện tích và cách viết số đo thành số thập phân.",[[15,"Héc-ta, ki-lô-mét vuông"],[16,"Bảng đơn vị đo diện tích"],[12,"Viết số đo thành số thập phân"]]);
++
++/* ===== Chủ đề 4. Các phép tính với số thập phân ===== */
++B(19,()=>({y:P("Mẹ mua 1,5 kg cam và 2,25 kg táo. Muốn biết nặng tất cả bao nhiêu thì cộng ki-lô-gam với ki-lô-gam, phần lẻ với phần lẻ.")+hinh(dat("+",["1,50","2,25"],"3,75"),"Dấu phẩy thẳng dấu phẩy"),
++ v:vd("Tính 12,5 + 3,47",["Viết hai số sao cho dấu phẩy thẳng cột với nhau.","12,5 thiếu một chữ số ở phần thập phân, viết thành 12,50.","Cộng từ phải sang trái như số tự nhiên: 1 250 + 347 = 1 597.","Hạ dấu phẩy thẳng cột: <b>15,97</b>."]),
++ u:thu("Tính 4,8 + 0,35.",["5,15","8,3","4,83"],"4,80 + 0,35 = 5,15."),
++ l:"viết hai số thẳng hàng bên phải rồi cộng. Phải thẳng theo <b>dấu phẩy</b>.",n:"Dấu phẩy thẳng dấu phẩy rồi cộng như số tự nhiên.",
++ m:["Ghép cặp cho tròn","3,7 + 5,28 + 6,3: cộng 3,7 với 6,3 được 10 trước, rồi thêm 5,28 là <b>15,28</b>."]}));
++B(20,()=>({y:P("Cuộn dây dài 8,3 m, cắt đi 2,75 m để buộc diều. Còn lại bao nhiêu mét?")+doan([["Dây",[[2.75,"2,75 m","c"],[5.55,"?"]],"8,3 m"]])+P("Hai số không cùng số chữ số sau dấu phẩy. Con viết thêm chữ số 0 cho bằng nhau rồi trừ."),
++ v:vd("Tính 8,3 − 2,75",["Viết 8,3 thành 8,30.","Đặt dấu phẩy thẳng cột, trừ như số tự nhiên: 830 − 275 = 555.","Hạ dấu phẩy: <b>5,55</b>."])+vd("Tính 10 − 3,6",["Số tự nhiên cũng viết được dấu phẩy: 10 = 10,0.","100 − 36 = 64.","Hạ dấu phẩy: <b>6,4</b>."]),
++ u:thu("Tính 5 − 1,28.",["3,72","4,28","3,82"],"5,00 − 1,28 = 3,72."),
++ l:"5 − 1,28 mà chỉ trừ phần nguyên, quên trừ phần sau dấu phẩy.",n:"Thêm 0 cho đủ chữ số, dấu phẩy thẳng cột rồi trừ.",
++ m:["Đếm thêm từ số bé","5 − 1,28: từ 1,28 thêm 0,72 là tròn 2, thêm 3 nữa là 5. Vậy kết quả là <b>3,72</b>."]}));
++B(21,()=>({y:P("Mảnh vườn nhỏ dài 2,5 m, rộng 1,2 m. Diện tích bao nhiêu?")+V("cn|2.5|1.2|m")+P("Đổi ra đề-xi-mét cho dễ: 25 × 12 = 300 (dm²), tức là 3 m². Vậy 2,5 × 1,2 = 3. Con cứ nhân như số tự nhiên rồi <b>đặt dấu phẩy vào đúng chỗ</b>."),
++ v:vd("Tính 3,4 × 1,5",["Bỏ dấu phẩy, nhân như số tự nhiên: 34 × 15 = 510.","Đếm chữ số sau dấu phẩy ở cả hai thừa số: 1 + 1 = 2.","Tích cũng có 2 chữ số sau dấu phẩy: 5,10.","Bỏ số 0 ở cuối: <b>5,1</b>."])+vd("Tính 0,12 × 4",["12 × 4 = 48.","Hai thừa số có tất cả 2 chữ số sau dấu phẩy: <b>0,48</b>."]),
++ u:thu("Tính 0,6 × 0,7.",["0,42","4,2","0,042"],"6 × 7 = 42, có 2 chữ số sau dấu phẩy."),
++ l:"đặt dấu phẩy thẳng cột như phép cộng. Phép nhân thì phải <b>đếm</b> chữ số.",n:"Nhân như số tự nhiên, rồi đếm chữ số sau dấu phẩy của cả hai số.",
++ m:["Ước lượng để giữ dấu phẩy","3,4 × 1,5 nằm khoảng giữa 3 × 1 = 3 và 4 × 2 = 8. Vậy 5,1 hợp lí, còn 51 hay 0,51 chắc chắn sai."]}));
++B(22,()=>({y:P("8,4 m vải may được 4 chiếc áo như nhau. Mỗi áo hết bao nhiêu mét? Coi 8,4 m là 84 dm rồi chia: 84 : 4 = 21 (dm), tức là 2,1 m.")+doan([["Vải",[[1,"?"],[1,"?","c"],[1,"?"],[1,"?","c"]],"8,4 m"]])+P("Chia số thập phân cũng như chia số tự nhiên, chỉ thêm việc <b>viết dấu phẩy vào thương</b> đúng lúc."),
++ v:vd("Tính 9,36 : 4",["9 chia 4 được 2, còn dư 1.","Trước khi hạ chữ số 3 ở sau dấu phẩy, viết dấu phẩy vào thương: 2,","Hạ 3 thành 13. 13 chia 4 được 3, còn dư 1.","Hạ 6 thành 16. 16 chia 4 được 4. Kết quả là <b>2,34</b>."])+vd("Tính 6,9 : 1,5",["Số chia có 1 chữ số sau dấu phẩy. Nhân cả hai số với 10: 69 : 15.","69 chia 15 được 4, còn dư 9.","Viết dấu phẩy vào thương, thêm 0 vào số dư thành 90. 90 chia 15 được 6.","Kết quả là <b>4,6</b>."]),
++ u:thu("Tính 3,6 : 0,9.",["4","0,4","40"],"Nhân cả hai số với 10: 36 : 9 = 4."),
++ l:"chỉ chuyển dấu phẩy ở số chia mà quên số bị chia.",n:"Làm cho số chia hết dấu phẩy: cả hai số cùng nhân với 10 hoặc 100.",
++ m:["Chia cho 0,5 và 0,25","Chia cho 0,5 là gấp đôi: 3,7 : 0,5 = <b>7,4</b>. Chia cho 0,25 là gấp bốn: 3 : 0,25 = <b>12</b>."]}));
++B(23,()=>({y:P("Một hạt cườm nặng 3,46 g. 10 hạt, 100 hạt, 1 000 hạt nặng bao nhiêu? Con nhìn dấu phẩy chạy:")+bang([["× 10","34,6"],["× 100","346"],["× 1 000","3 460"],[": 10","0,346"],[": 100","0,0346"]],{hd:0,cot:1,chu:"Bắt đầu từ 3,46"})+P("Nhân thì số lớn lên, dấu phẩy chạy sang <b>phải</b>. Chia thì số nhỏ đi, dấu phẩy chạy sang <b>trái</b>."),
++ v:vd("Tính 52,7 : 1 000",["1 000 có ba chữ số 0 nên dấu phẩy chạy sang trái 3 chữ số.","Trước số 52 không đủ chữ số thì viết thêm 0.","Kết quả là <b>0,0527</b>."])+vd("Tính 3,46 × 0,1",["0,1 là một phần mười.","Nhân với 0,1 chính là chia cho 10.","Dấu phẩy chạy sang trái 1 chữ số: <b>0,346</b>."]),
++ u:thu("Tính 7,5 × 0,01.",["0,075","750","0,75"],"Nhân với 0,01 là chia cho 100."),
++ l:"chuyển nhầm phía. Trước khi viết, con hỏi: kết quả phải lớn lên hay nhỏ đi?",n:"Nhân 10, 100, 1 000: dấu phẩy sang phải. Chia: dấu phẩy sang trái.",
++ m:["Chia cho 0,1 và 0,01","Chia cho 0,1 là nhân với 10, chia cho 0,01 là nhân với 100: 4,2 : 0,01 = <b>420</b>."]}));
++OT(24,"Con ôn cả bốn phép tính. Trước khi đặt tính, con nhẩm xem kết quả khoảng bao nhiêu.",[[19,"Phép cộng"],[20,"Phép trừ"],[21,"Phép nhân"],[22,"Phép chia"]]);
++
++/* ===== Chủ đề 5. Một số hình phẳng ===== */
++/* tam giác nằm trong hình chữ nhật cùng đáy, cùng chiều cao */
++const tgTrong=()=>hinh(svg(230,140,`<rect x="15" y="12" width="200" height="110" fill="#fff3bf" stroke="${CAM}" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M85 12L215 122H15Z" fill="#a5d8ff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M85 12V122" stroke="#e03131" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M85 109h13v13" fill="none" stroke="#e03131" stroke-width="2"/>`+txt(108,80,"cao",{s:16,c:"#e03131"})+txt(150,116,"đáy",{s:16}),270),"Hai góc vàng ghép lại vừa bằng tam giác xanh");
++B(25,()=>({y:P("Vẽ một tam giác nằm khít trong hình chữ nhật. Cắt hai góc thừa ra, ghép lại thì vừa khít tam giác.")+tgTrong()+P("Vậy tam giác bằng <b>một nửa</b> hình chữ nhật có cùng đáy và chiều cao. <b>Chiều cao</b> là đoạn thẳng kẻ từ đỉnh, vuông góc với đáy."),
++ v:vd("Tính diện tích tam giác có đáy 8 cm, chiều cao 5 cm",["Hình chữ nhật bao quanh: 8 × 5 = 40 (cm²).","Tam giác bằng một nửa: 40 : 2 = <b>20 (cm²)</b>."],V("tgd|8|5|cm"))+vd("Đáy 1,2 m, chiều cao 5 dm",["Hai đơn vị khác nhau. Đổi 1,2 m = 12 dm.","12 × 5 = 60.","60 : 2 = <b>30 (dm²)</b>."]),
++ u:thu("Tam giác vuông có hai cạnh góc vuông dài 6 cm và 4 cm. Diện tích là bao nhiêu?",["12 cm²","24 cm²","10 cm²"],"Hai cạnh góc vuông chính là đáy và chiều cao: 6 × 4 : 2 = 12."),
++ l:"quên chia cho 2, hoặc lấy cạnh xiên làm chiều cao.",n:"Đáy nhân chiều cao rồi chia cho 2.",
++ m:["Chia đôi trước khi nhân","Đáy 14 cm, cao 9 cm: lấy 14 : 2 = 7 trước, rồi 7 × 9 = <b>63 cm²</b>. Số nhỏ, nhẩm được ngay."]}));
++/* cắt một góc của hình thang, xoay xuống thành tam giác */
++const thangGhep=()=>hinh(svg(286,132,`<g transform="translate(0,12)"><path d="M52 12H132L157 52L182 92H12Z" fill="#a5d8ff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M52 12H132L157 52Z" fill="#ffd8a8" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M157 52L182 92H262Z" fill="#ffd8a8" stroke="${CAM}" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"/><path d="M168 30q34 6 34 32" fill="none" stroke="${CAM}" stroke-width="3"/><path d="M196 56l6 8 7-7" fill="none" stroke="${CAM}" stroke-width="3" stroke-linejoin="round"/>`+txt(92,8,"đáy bé",{s:14,c:CAM})+txt(92,111,"đáy lớn",{s:14})+txt(222,111,"đáy bé",{s:14,c:CAM})+"</g>",330),"Cắt góc màu cam, xoay xuống dưới: thành một tam giác");
++B(26,()=>({y:P("Mặt cái thang, mái ngói, chiếc bàn xếp hay có hình thang: có <b>hai đáy song song</b>. Cắt một góc rồi xoay xuống, hình thang biến thành tam giác.")+thangGhep()+P("Tam giác mới có đáy bằng <b>đáy lớn cộng đáy bé</b>, chiều cao vẫn như cũ."),
++ v:vd("Đáy lớn 9 m, đáy bé 5 m, chiều cao 4 m. Tính diện tích",["Cộng hai đáy: 9 + 5 = 14.","Nhân với chiều cao: 14 × 4 = 56.","Chia cho 2 như tam giác: 56 : 2 = <b>28 (m²)</b>."],V("thang|9|5|4|m")),
++ u:thu("Hình thang có hai đáy 10 cm và 6 cm, chiều cao 5 cm. Diện tích là bao nhiêu?",["40 cm²","80 cm²","150 cm²"],"(10 + 6) × 5 : 2 = 40."),
++ l:"nhân hai đáy với nhau, hoặc quên chia cho 2.",n:"Cộng hai đáy, nhân chiều cao, chia cho 2.",
++ m:["Lấy số đứng giữa hai đáy","Đáy 9 và 5 thì số chính giữa là 7. Lấy 7 × 4 = <b>28</b>. Nhanh khi hai đáy cùng chẵn hoặc cùng lẻ."]}));
++/* bánh xe lăn một vòng */
++const banhLan=()=>hinh(svg(292,112,`<circle cx="42" cy="50" r="34" fill="#a5d8ff" stroke="${K}" stroke-width="3"/><path d="M8 50H76" stroke="#e03131" stroke-width="3"/><circle cx="42" cy="50" r="4" fill="${K}"/><circle cx="249" cy="50" r="34" fill="none" stroke="${K}" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M6 87H286" stroke="#adb5bd" stroke-width="3"/><path d="M42 87H249" stroke="${CAM}" stroke-width="5"/>`+txt(42,42,"d",{s:18,c:"#e03131"})+txt(146,76,"lăn đúng một vòng",{s:15,c:CAM})+txt(146,107,"dài bằng d × 3,14",{s:16,c:CAM}),340));
++B(27,()=>({y:P("Bánh xe lăn đúng một vòng thì đi được đoạn đường dài bằng <b>chu vi</b> bánh xe.")+banhLan()+P("Đo bánh xe to hay nhỏ, đoạn đó luôn dài gấp khoảng <b>3,14 lần đường kính</b>. Đường kính d đi qua tâm, dài gấp đôi bán kính r."),
++ v:vd("Hình tròn bán kính 5 cm. Tính chu vi và diện tích",["Đường kính: 5 × 2 = 10 (cm).","Chu vi: 10 × 3,14 = <b>31,4 (cm)</b>.","Diện tích là r × r × 3,14: 5 × 5 = 25.","25 × 3,14 = <b>78,5 (cm²)</b>."],V("tron|r|5||cm"))+vd("Bánh xe đường kính 0,6 m lăn 100 vòng đi được bao xa?",["Một vòng: 0,6 × 3,14 = 1,884 (m).","100 vòng: 1,884 × 100 = <b>188,4 (m)</b>."]),
++ u:thu("Hình tròn có đường kính 2 dm. Diện tích là bao nhiêu?",["3,14 dm²","6,28 dm²","12,56 dm²"],"Bán kính là 1 dm: 1 × 1 × 3,14 = 3,14."),
++ l:"đề cho đường kính mà lấy luôn để tính diện tích. Phải chia cho 2 ra <b>bán kính</b> trước.",n:"Chu vi: d × 3,14. Diện tích: r × r × 3,14.",
++ m:["Bán kính gấp đôi thì sao?","Chu vi gấp 2 lần, còn diện tích gấp 2 × 2 = <b>4 lần</b>. Bán kính gấp 3 thì diện tích gấp 9 lần."]}));
++B(28,()=>({y:P("Mặt trước ngôi nhà nhìn lạ, chưa có công thức nào. Con <b>kẻ một đường</b> là thấy hai hình quen: hình chữ nhật và tam giác.")+hinh(svg(200,150,`<path d="M100 8L188 58H12Z" fill="#ffd8a8" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="58" width="176" height="84" fill="#a5d8ff" stroke="${K}" stroke-width="3"/><path d="M100 8V58" stroke="#e03131" stroke-width="2.5" stroke-dasharray="5 4"/>`+txt(116,46,"2 m",{s:15,c:"#e03131"})+txt(100,134,"6 m",{s:16})+txt(168,104,"4 m",{s:16}),230)),
++ v:vd("Tính diện tích mặt nhà: tường 6 m × 4 m, mái cao 2 m",["Tường là hình chữ nhật: 6 × 4 = 24 (m²).","Mái là tam giác đáy 6 m, cao 2 m: 6 × 2 : 2 = 6 (m²).","Cộng lại: 24 + 6 = <b>30 (m²)</b>."])+vd("Vẽ chiều cao của tam giác bằng ê ke",["Đặt một cạnh góc vuông của ê ke sát vào cạnh đáy.","Trượt ê ke dọc cạnh đáy, đến khi cạnh góc vuông kia chạm đỉnh.","Kẻ từ đỉnh xuống đáy theo cạnh ê ke."]),
++ u:thu("Vẽ hình tròn đường kính 8 cm thì mở com pa bao nhiêu?",["4 cm","8 cm","16 cm"],"Mở com pa đúng bằng bán kính."),
++ l:"cộng hai lần phần chung, hoặc bỏ sót một phần.",n:"Gặp hình lạ thì chia thành hình quen, tính từng phần rồi cộng lại.",
++ m:["Bù cho đủ rồi trừ","Hình chữ L khuyết một góc: tính hình chữ nhật to trước, rồi trừ góc khuyết. Có khi nhanh hơn cách chia nhỏ."]}));
++OT(29,"Con ôn ba hình: tam giác, hình thang, hình tròn. Trước khi tính, con xem các số đo đã cùng đơn vị chưa.",[[25,"Tam giác"],[26,"Hình thang"],[27,"Hình tròn"]]);
++
++/* ===== Chủ đề 6. Ôn tập học kì 1 ===== */
++OT(30,"Bài này ôn số thập phân: các hàng, so sánh, đổi đơn vị và làm tròn.",[[10,"Các hàng của số thập phân"],[11,"So sánh"],[12,"Đổi đơn vị"],[13,"Làm tròn"]]);
++OT(31,"Bài này ôn bốn phép tính với số thập phân và cách nhân chia nhẩm.",[[20,"Cộng, trừ"],[21,"Nhân"],[22,"Chia"],[23,"Nhân, chia với 10; 100; 0,1; 0,01"]]);
++OT(32,"Bài này ôn cách nhận ra tam giác, hình thang, hình tròn và các đoạn thẳng trong hình.",[[25,"Tam giác và chiều cao"],[26,"Hình thang và hai đáy"],[27,"Đường tròn, bán kính, đường kính"]]);
++OT(33,"Bài này ôn chu vi, diện tích. Con hỏi trước: đi vòng quanh hay phủ kín?",[[8,"Hình chữ nhật, hình vuông"],[25,"Tam giác"],[26,"Hình thang"],[27,"Hình tròn"]]);
++OT(34,"Bài này ôn đổi đơn vị độ dài, khối lượng và diện tích.",[[12,"Độ dài, khối lượng"],[15,"Héc-ta, ki-lô-mét vuông"],[16,"Diện tích"]]);
++OT(35,"Bài này ôn cả học kì 1. Con làm câu dễ trước, câu khó để lại sau.",[[11,"So sánh số thập phân"],[21,"Phép nhân"],[22,"Phép chia"],[27,"Hình tròn"]]);
++
++/* ===== Chủ đề 7. Tỉ số và các bài toán liên quan ===== */
++B(36,()=>({y:P("Trong 100 quả bóng có 25 quả đỏ. Ta nói bóng đỏ chiếm <b>25%</b>, đọc là hai mươi lăm phần trăm.")+o100(25,"Tô 25 ô trong 100 ô: 25/100 = 25%")+P("So hai số bằng phép chia gọi là <b>tỉ số</b>: 4 bạn nữ và 5 bạn nam thì tỉ số nữ và nam là 4 : 5, hay "+ps(4,5)+"."),
++ v:vd("Tổ có 4 bạn nữ và 5 bạn nam. Tỉ số của số bạn nữ và số cả tổ?",["Cả tổ có 4 + 5 = 9 bạn.","Nữ nói trước thì viết trước, cả tổ nói sau thì viết sau.","Tỉ số là 4 : 9, hay <b>"+ps(4,9)+"</b>."])+vd("Viết "+ps(3,20)+" thành tỉ số phần trăm",["Đưa mẫu về 100: 20 × 5 = 100.","Tử cũng nhân với 5: 3 × 5 = 15.",ps(15,100)+" = <b>15%</b>."]),
++ u:thu("Vườn có 100 cây, trong đó 37 cây cam. Cây cam chiếm bao nhiêu phần trăm?",["37%","63%","3,7%"],"37 cây trong 100 cây là 37%."),
++ l:"viết ngược thứ tự. Số nói trước đứng trước, số nói sau đứng sau.",n:"Phần trăm là có bao nhiêu phần trong 100 phần.",
++ m:["Thuộc mấy cặp hay gặp",ps(1,2)+" = 50%; "+ps(1,4)+" = 25%; "+ps(3,4)+" = 75%; "+ps(1,5)+" = 20%; "+ps(1,10)+" = 10%. Gặp là đọc ngay."]}));
++B(37,()=>({y:P("Bản đồ là hình vẽ thu nhỏ. Góc bản đồ ghi <b>tỉ lệ 1 : 1 000</b> nghĩa là 1 cm trên giấy bằng 1 000 cm ngoài thật.")+bang([["Trên bản đồ","Ngoài thật"],["1 cm","1 000 cm = 10 m"],["3 cm","3 000 cm = 30 m"],["5 cm","5 000 cm = 50 m"]],{chu:"Tỉ lệ 1 : 1 000"}),
++ v:vd("Bản đồ tỉ lệ 1 : 100 000, hai xã cách nhau 4 cm. Ngoài thật cách bao nhiêu ki-lô-mét?",["Ngoài thật dài gấp 100 000 lần: 4 × 100 000 = 400 000 (cm).","Đổi ra mét: 4 000 m.","Đổi ra ki-lô-mét: <b>4 km</b>."])+vd("Sân dài 50 m, vẽ theo tỉ lệ 1 : 500 thì dài bao nhiêu xăng-ti-mét?",["Đổi về xăng-ti-mét: 50 m = 5 000 cm.","Trên giấy nhỏ đi 500 lần: 5 000 : 500 = <b>10 (cm)</b>."]),
++ u:thu("Bản vẽ tỉ lệ 1 : 200, căn phòng dài 3 cm. Phòng thật dài bao nhiêu?",["6 m","600 m","60 m"],"3 × 200 = 600 (cm) = 6 m."),
++ l:"quên đổi xăng-ti-mét ra mét, ki-lô-mét.",n:"Từ bản đồ ra ngoài thật thì nhân, từ ngoài thật về bản đồ thì chia.",
++ m:["Đổi 1 cm trước","Tỉ lệ 1 : 100 000 thì 1 cm là đúng 1 km. Vậy 7,5 cm là <b>7,5 km</b>, đọc ngay không cần viết nhiều số 0."]}));
++B(38,()=>({y:P("Hai anh em có tất cả 35 viên bi. Số bi của em bằng "+ps(2,3)+" số bi của anh. Mỗi người có bao nhiêu viên?")+doan([["Em",[[1,""],[1,""]]],["Anh",[[1,"","c"],[1,"","c"],[1,"","c"]]]],{tong:"35"})+P("Nhìn sơ đồ: cả hai có <b>5 phần bằng nhau</b>. Biết 5 phần là 35 viên thì tìm được một phần."),
++ v:vd("Tìm số bi của mỗi người",["Tổng số phần bằng nhau: 2 + 3 = 5 (phần).","Giá trị một phần: 35 : 5 = 7 (viên).","Em có 7 × 2 = <b>14 viên</b>.","Anh có 7 × 3 = <b>21 viên</b>.","Thử lại: 14 + 21 = 35, đúng."]),
++ u:thu("Tổng hai số là 24, số bé bằng "+ps(1,3)+" số lớn. Số bé là bao nhiêu?",["6","8","18"],"Có 1 + 3 = 4 phần: 24 : 4 = 6."),
++ l:"lấy tổng chia luôn cho 3 mà quên cộng số phần.",n:"Biết tổng thì <b>cộng</b> số phần.",
++ m:["Đỡ một phép nhân","Tìm được số bé là 14 rồi thì lấy tổng trừ đi: 35 − 14 = <b>21</b>, ra luôn số lớn."]}));
++B(39,()=>({y:P("Mẹ hơn con 24 tuổi, tuổi mẹ gấp 3 lần tuổi con. Mỗi người bao nhiêu tuổi?")+doan([["Con",[[1,""],[2,"24 tuổi","-"]]],["Mẹ",[[1,"","c"],[1,"","c"],[1,"","c"]]]])+P("Phần hơn dài đúng bằng <b>2 phần</b>. 2 phần đó là 24 tuổi."),
++ v:vd("Tìm tuổi mẹ và tuổi con",["Hiệu số phần bằng nhau: 3 − 1 = 2 (phần).","Giá trị một phần: 24 : 2 = 12 (tuổi). Đó là tuổi con: <b>12 tuổi</b>.","Tuổi mẹ: 12 × 3 = <b>36 tuổi</b>.","Thử lại: 36 − 12 = 24, đúng."])+vd("Hiệu hai số là 15, số bé bằng "+ps(2,5)+" số lớn",["Hiệu số phần: 5 − 2 = 3 (phần).","Một phần: 15 : 3 = 5.","Số bé: 5 × 2 = <b>10</b>. Số lớn: 5 × 5 = <b>25</b>."]),
++ u:thu("Hiệu hai số là 20, số lớn gấp 5 lần số bé. Số bé là bao nhiêu?",["5","4","25"],"Hiệu số phần là 5 − 1 = 4: 20 : 4 = 5."),
++ l:"lấy hiệu chia cho tổng số phần như bài tổng tỉ.",n:"Biết hiệu thì <b>trừ</b> số phần.",
++ m:["Tuổi hơn nhau không bao giờ đổi","Mỗi năm mẹ thêm 1 tuổi, con cũng thêm 1 tuổi. Đề hỏi mấy năm nữa hay mấy năm trước thì phần hơn vẫn là 24 tuổi."]}));
++B(40,()=>({y:P("Bài kiểm tra có 20 câu, con làm đúng 18 câu. Đúng được bao nhiêu phần trăm?")+thanh([[20,18,"Đúng","l"]])+P("Lấy số câu đúng <b>chia</b> cho tổng số câu: 18 : 20 = 0,9. Đổi ra phần trăm: 0,9 = "+ps(90,100)+" = 90%."),
++ v:vd("Tìm tỉ số phần trăm của 15 và 60",["Lấy số đứng trước chia cho số đứng sau: 15 : 60 = 0,25.","Nhân nhẩm với 100: 0,25 × 100 = 25.","Viết thêm kí hiệu: <b>25%</b>."])+vd("Áo giá 80 000 đồng, được giảm 12 000 đồng. Giảm bao nhiêu phần trăm?",["So số tiền giảm với giá áo ban đầu.","12 000 : 80 000 = 0,15.","0,15 = <b>15%</b>."]),
++ u:thu("Lớp có 40 bạn, 10 bạn đeo kính. Số bạn đeo kính chiếm bao nhiêu phần trăm cả lớp?",["25%","10%","40%"],"10 : 40 = 0,25 = 25%."),
++ l:"cứ lấy số lớn chia số bé. Con hỏi: so với cái gì? Số đó là số chia.",n:"Chia hai số, nhân với 100 rồi viết thêm %.",
++ m:["Đưa mẫu về 100",ps(18,20)+" = "+ps(90,100)+" = <b>90%</b>. Khi mẫu là 5, 10, 20, 25, 50 thì cách này nhanh hơn chia."]}));
++B(41,()=>({y:P("Chiếc áo giá 350 000 đồng đang giảm 20%. Con chia giá áo thành 10 phần, mỗi phần là 10%. Giảm 20% là bớt đi 2 phần.")+thanh([[10,2,"Giảm","c"]],"Mỗi ô là 10%, tức là 35 000 đồng")+P("Tìm số phần trăm của một số thì tìm <b>1%</b> trước."),
++ v:vd("Tìm 20% của 350",["1% của 350: 350 : 100 = 3,5.","20% là 20 lần như thế: 3,5 × 20 = <b>70</b>."])+vd("Áo 350 000 đồng giảm 20% thì còn phải trả bao nhiêu?",["Số tiền được giảm: 350 000 : 100 × 20 = 70 000 (đồng).","Còn phải trả: 350 000 − 70 000 = <b>280 000 (đồng)</b>."]),
++ u:thu("5% của 200 kg là bao nhiêu?",["10 kg","40 kg","100 kg"],"200 : 100 × 5 = 10."),
++ l:"tính ra số tiền giảm rồi dừng lại, trong khi đề hỏi số tiền còn phải trả.",n:"Chia cho 100 để có 1%, rồi nhân với số phần trăm.",
++ m:["Bắt đầu từ 10%","10% là chuyển dấu phẩy sang trái một chữ số: 10% của 350 là 35. Vậy 20% là 70, 5% là <b>17,5</b>, 30% là <b>105</b>."]}));
++B(42,()=>({y:P("Máy tính cầm tay tính rất nhanh, nhưng nó chỉ làm đúng khi con <b>bấm đúng</b>.")+bang([["Phím","Dùng để"],["ON hoặc AC","bật máy, xoá hết"],[".","dấu phẩy của số thập phân"],["%","tính phần trăm"],["=","hiện kết quả"]])+P("Trên máy, dấu phẩy viết bằng <b>dấu chấm</b>: 0,375 hiện là 0.375."),
++ v:vd("Dùng máy tính 12,5 × 3,2",["Ước lượng trước: 12 × 3 = 36, vậy kết quả khoảng 40.","Bấm 1 2 . 5 rồi bấm ×.","Bấm 3 . 2 rồi bấm =.","Máy hiện <b>40</b>, gần với số đã ước lượng."])+vd("Dùng máy tính 15% của 240",["Bấm 2 4 0 rồi bấm ×.","Bấm 1 5 rồi bấm %. Có loại máy cần bấm thêm =.","Máy hiện <b>36</b>."]),
++ u:thu("Muốn nhập số 4,75 vào máy, con bấm thế nào?",["4 . 7 5","4 7 5","4 7 . 5"],"Dấu phẩy bấm bằng phím dấu chấm, đặt ngay sau số 4."),
++ l:"tin máy hoàn toàn. Bấm nhầm một phím là kết quả sai ngay.",n:"Ước lượng trước, bấm máy sau, rồi so hai số."}));
++B(43,()=>({y:P("Đi chợ về, mẹ nhờ con kiểm lại tiền. Con viết từng phép tính ra giấy rồi mới bấm máy.")+bang([["Món","Thành tiền (đồng)"],["2,5 kg gà, mỗi kg 120 000 đồng","300 000"],["3 bó rau, mỗi bó 8 000 đồng","24 000"],["Tất cả","*324 000"]]),
++ v:vd("Dùng máy tìm tỉ số phần trăm của 45 và 120",["Bấm 4 5, phím chia, 1 2 0, rồi =.","Máy hiện 0.375, tức là 0,375.","Nhân nhẩm với 100: <b>37,5%</b>."])+vd("Quyển sách 64 000 đồng, giảm 15%. Còn phải trả bao nhiêu?",["Tính tiền giảm: 64 000 × 15% = 9 600 (đồng).","Lấy giá cũ trừ đi: 64 000 − 9 600 = <b>54 400 (đồng)</b>."]),
++ u:thu("Không bấm máy, con đoán 19,8 × 5,1 gần số nào nhất?",["100","1 000","10"],"19,8 gần 20; 5,1 gần 5; 20 × 5 = 100."),
++ l:"bấm luôn khi các số đo chưa cùng đơn vị.",n:"Viết phép tính ra giấy, đổi cùng đơn vị rồi mới bấm máy."}));
++OT(44,"Con ôn bốn dạng toán. Trước khi tính, con đọc xem đề cho biết tổng, hiệu hay phần trăm.",[[38,"Biết tổng và tỉ số"],[39,"Biết hiệu và tỉ số"],[40,"Tìm tỉ số phần trăm"],[41,"Tìm giá trị phần trăm"]]);
++
++/* ===== Chủ đề 8. Thể tích. Đơn vị đo thể tích ===== */
++B(45,()=>({y:P("Xếp khối gỗ thành toà nhà nhỏ. Nhà nào dùng nhiều khối hơn thì chiếm nhiều chỗ hơn, tức là có <b>thể tích</b> lớn hơn.")+V("kh|322/211","Các khối đều bằng nhau")+P("Khối ở dưới, ở phía sau bị che nhưng vẫn phải đếm. Khối trên cao luôn có khối đỡ bên dưới."),
++ v:vd("Khối hộp này có bao nhiêu khối nhỏ?",["Nhìn lớp dưới cùng: 2 hàng, mỗi hàng 3 khối, có 6 khối.","Đếm số lớp: có 2 lớp như nhau.","6 × 2 = <b>12 khối</b>."],V("kh|222/222")),
++ u:thu("Hình này gồm bao nhiêu khối nhỏ?",["5","4","6"],"Cột cao 2 khối, còn ba cột thấp mỗi cột 1 khối: 2 + 1 + 1 + 1 = 5.",V("kh|21/11")),
++ l:"chỉ đếm những khối nhìn thấy, quên khối bị che.",n:"Đếm một lớp rồi nhân với số lớp.",
++ m:["Đếm theo cột","Hình lồi lõm thì đếm từng cột cao mấy khối rồi cộng lại: 3 + 2 + 2 + 2 + 1 + 1 = <b>11 khối</b>. Không sót khối nào."]}));
++/* khối lập phương kẻ 10 × 10 × 10 */
++const khoi10=(chu)=>{let s=`<path d="M10 40H120V150H10Z" fill="#d0ebff" stroke="${K}" stroke-width="2.5"/><path d="M10 40L48 10H158L120 40Z" fill="#e7f5ff" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="M120 40L158 10V120L120 150Z" fill="#a5d8ff" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`,L="";for(let i=1;i<10;i++){const a=i*11,p=i*3.8,q=i*3;L+=`M${10+a} 40V150M10 ${40+a}H120M${10+a} 40l38-30M${10+p} ${40-q}H${120+p}M${120+p} ${40-q}V${150-q}M120 ${40+a}l38-30`}s+=`<path d="${L}" fill="none" stroke="${XANH}" stroke-width=".8"/><path d="M10 139H21V150H10Z" fill="#ff922b" stroke="${K}" stroke-width="1.5"/>`+txt(65,168,"1 dm",{s:15});return hinh(svg(168,174,s,210),chu)};
++B(46,()=>({y:P("Khối lập phương cạnh 1 cm, to bằng viên xúc xắc nhỏ, có thể tích <b>1 cm³</b>. Khối cạnh 1 dm có thể tích <b>1 dm³</b>, chứa vừa đúng 1 lít nước.")+khoi10("Ô cam là 1 cm³. Mỗi lớp có 100 khối, có 10 lớp")+P("Vậy <b>1 dm³ = 1 000 cm³</b>."),
++ v:vd("3,2 dm³ = ? cm³",["1 dm³ = 1 000 cm³.","3,2 × 1 000 = <b>3 200 cm³</b>."])+vd("2 500 cm³ = ? dm³",["Cứ 1 000 cm³ là 1 dm³.","2 500 : 1 000 = <b>2,5 dm³</b>."]),
++ u:thu("Chai nước 1,5 lít chứa bao nhiêu xăng-ti-mét khối nước?",["1 500 cm³","150 cm³","15 cm³"],"1 lít = 1 dm³ = 1 000 cm³."),
++ l:"đổi như diện tích, gấp có 100 lần. Thể tích hơn nhau <b>1 000 lần</b>.",n:"1 dm³ = 1 000 cm³ = 1 lít.",
++ m:["Mỗi đơn vị ba chữ số","4 dm³ 25 cm³ viết vào hai ô: 4 và 025. Ghép lại được <b>4 025 cm³</b>."]}));
++B(47,()=>({y:P("Hoá đơn tiền nước nhà con tính bằng <b>mét khối</b>. 1 m³ là khối lập phương cạnh 1 m, chứa 1 000 lít nước, bằng 50 bình nước loại 20 lít.")+bang([["1 m³","1 000 dm³ = 1 000 lít"],["1 dm³","1 000 cm³"],["1 m³","1 000 000 cm³"]],{hd:0,cot:1}),
++ v:vd("2,5 m³ = ? dm³",["1 m³ = 1 000 dm³.","2,5 × 1 000 = <b>2 500 dm³</b>."])+vd("750 dm³ = ? m³",["Cứ 1 000 dm³ là 1 m³.","750 : 1 000 = <b>0,75 m³</b>."]),
++ u:thu("Bể có 0,8 m³ nước, tức là bao nhiêu lít?",["800 lít","80 lít","8 lít"],"0,8 × 1 000 = 800."),
++ l:"nhầm 1 m³ = 100 dm³.",n:"1 m³ = 1 000 dm³ = 1 000 lít.",
++ m:["Nhớ một, hai, ba","Độ dài hơn nhau 10 lần, có <b>một</b> số 0. Diện tích 100 lần, <b>hai</b> số 0. Thể tích 1 000 lần, <b>ba</b> số 0."]}));
++OT(48,"Con ôn cách đếm khối và đổi đơn vị thể tích.",[[45,"Đếm khối"],[46,"cm³ và dm³"],[47,"Mét khối"]]);
++
++/* ===== Chủ đề 9. Diện tích và thể tích của một số hình khối ===== */
++/* hình trụ trải phẳng */
++const truPhang=()=>hinh(svg(300,150,`<ellipse cx="60" cy="24" rx="38" ry="12" fill="#ffe8cc" stroke="${K}" stroke-width="2.5"/><path d="M22 24V118A38 12 0 0 0 98 118V24A38 12 0 0 1 22 24Z" fill="#a5d8ff" stroke="${K}" stroke-width="2.5"/>`+txt(122,80,"→",{s:26,c:CAM})+`<rect x="146" y="44" width="140" height="62" fill="#a5d8ff" stroke="${K}" stroke-width="2.5"/><circle cx="216" cy="22" r="21" fill="#ffe8cc" stroke="${K}" stroke-width="2.5"/><circle cx="216" cy="128" r="21" fill="#ffe8cc" stroke="${K}" stroke-width="2.5"/>`,330),"Lon nước trải ra: hai hình tròn và một hình chữ nhật");
++B(49,()=>({y:P("Mở hộp bánh, cắt theo cạnh rồi trải phẳng ra bàn. Hình con thấy là <b>hình khai triển</b>.")+V("kt|.A../BCDE/.F..","Hộp lập phương: 6 hình vuông bằng nhau")+truPhang()+P("Hộp chữ nhật thì trải ra 6 hình chữ nhật, hai mặt đối diện bằng nhau."),
++ v:vd("Gấp hình trên lại, mặt nào đối diện mặt B?",["Nhìn hàng ngang B, C, D, E. Mặt B dính với mặt C nên không thể đối diện nhau.","Trong một hàng thẳng, hai mặt cách nhau <b>đúng một ô</b> thì đối diện nhau.","B cách D một ô: mặt đối diện là <b>D</b>.","Tương tự, C đối diện E. Còn lại A đối diện F."]),
++ u:thu("Hình khai triển của hình trụ gồm những gì?",["2 hình tròn và 1 hình chữ nhật","6 hình vuông","2 hình tròn và 2 hình chữ nhật"],"Hai đáy là hai hình tròn, mặt bên trải ra thành hình chữ nhật."),
++ l:"thấy đủ 6 ô vuông là cho rằng gấp được. Có hình gấp lại bị hai mặt chồng lên nhau.",n:"Trong một hàng thẳng, hai mặt cách nhau một ô thì đối diện nhau.",
++ m:["Thấy bốn ô thành hình vuông to là loại","Hình nào có 4 ô vuông dính nhau thành một hình vuông to thì <b>không</b> gấp được hộp lập phương."]}));
++/* bốn mặt bên trải ra */
++const matBen=(a,b,c,dv)=>{const k=112/(a+b)*1.15,W=[a,b,a,b],h=Math.max(52,c*k);let x=8,s="";W.forEach((w,i)=>{s+=`<rect x="${x}" y="24" width="${w*k}" height="${h}" fill="${i%2?"#ffd8a8":"#a5d8ff"}" stroke="${K}" stroke-width="2.5"/>`+txt(x+w*k/2,17,w,{s:15,c:XANH});x+=w*k});s+=txt(x+6,24+h/2+5,c+" "+dv,{a:"start",s:15,c:"#e03131"});return hinh(svg(x+48,h+30,s,330),`Trải bốn mặt bên: dài ${2*(a+b)} ${dv}, rộng ${c} ${dv}`)};
++B(50,()=>({y:P("Dán giấy màu quanh <b>bốn mặt bên</b> của hộp quà: đó là <b>diện tích xung quanh</b>. Dán thêm nắp và đáy nữa thì được <b>diện tích toàn phần</b>.")+V("hhcn|6|4|3|cm")+matBen(6,4,3,"cm")+P("Bốn mặt bên trải ra thành một hình chữ nhật: chiều dài là <b>chu vi đáy</b>, chiều rộng là <b>chiều cao</b> của hộp."),
++ v:vd("Hộp dài 6 cm, rộng 4 cm, cao 3 cm",["Chu vi đáy: (6 + 4) × 2 = 20 (cm).","Diện tích xung quanh: 20 × 3 = <b>60 (cm²)</b>.","Một đáy: 6 × 4 = 24 (cm²). Hai đáy: 48 (cm²).","Diện tích toàn phần: 60 + 48 = <b>108 (cm²)</b>."]),
++ u:thu("Hộp có chu vi đáy 30 cm, chiều cao 5 cm. Diện tích xung quanh là bao nhiêu?",["150 cm²","35 cm²","300 cm²"],"30 × 5 = 150."),
++ l:"hộp không nắp mà vẫn cộng cả hai đáy. Đọc kĩ xem cần tính mấy mặt.",n:"Xung quanh: chu vi đáy nhân chiều cao. Toàn phần: thêm hai đáy.",
++ m:["Tính ba mặt rồi gấp đôi","Ba mặt khác nhau: 6 × 4 = 24; 6 × 3 = 18; 4 × 3 = 12. Cộng lại là 54, gấp đôi được <b>108</b>."]}));
++B(51,()=>({y:P("Khối ru-bích có 6 mặt là 6 hình vuông <b>bằng nhau</b>. Tính một mặt là biết hết các mặt.")+V("hhcn|3|3|3|cm")+P("Xung quanh có <b>4</b> mặt, tất cả có <b>6</b> mặt."),
++ v:vd("Hình lập phương cạnh 3 cm",["Diện tích một mặt: 3 × 3 = 9 (cm²).","Diện tích xung quanh: 9 × 4 = <b>36 (cm²)</b>.","Diện tích toàn phần: 9 × 6 = <b>54 (cm²)</b>."])+vd("Diện tích toàn phần là 150 cm². Cạnh dài bao nhiêu?",["Có 6 mặt bằng nhau, một mặt: 150 : 6 = 25 (cm²).","Số nào nhân với chính nó được 25? 5 × 5 = 25.","Cạnh dài <b>5 cm</b>."]),
++ u:thu("Hình lập phương cạnh 10 cm có diện tích toàn phần bao nhiêu?",["600 cm²","400 cm²","1 000 cm²"],"Một mặt 100 cm², có 6 mặt."),
++ l:"lấy cạnh nhân 4 hoặc nhân 6 mà quên tính diện tích một mặt.",n:"Tính một mặt, rồi nhân 4 hoặc nhân 6.",
++ m:["Cạnh gấp đôi thì sao?","Mỗi mặt to gấp 2 × 2 = 4 lần, nên diện tích xung quanh và toàn phần cũng gấp <b>4 lần</b>."]}));
++B(52,()=>({y:P("Xếp các khối 1 cm³ cho đầy chiếc hộp dài 5 cm, rộng 3 cm, cao 4 cm.")+V("kh|44444/44444/44444","Lớp dưới cùng có 5 × 3 = 15 khối, có 4 lớp")+P("15 × 4 = 60 khối, vậy thể tích là 60 cm³. Đó là <b>dài × rộng × cao</b>."),
++ v:vd("Bể cá dài 8 dm, rộng 4 dm, nước cao 3 dm. Có bao nhiêu lít nước?",["Phần nước cũng là một hình hộp: 8 × 4 × 3 = 96 (dm³).","1 dm³ = 1 lít.","Có <b>96 lít</b> nước."])+vd("Hộp có thể tích 120 cm³, đáy dài 6 cm, rộng 5 cm. Hộp cao bao nhiêu?",["Diện tích đáy: 6 × 5 = 30 (cm²).","Lấy thể tích chia cho diện tích đáy: 120 : 30 = <b>4 (cm)</b>."]),
++ u:thu("Thùng dài 2 m, rộng 1 m, cao 50 cm. Thể tích là bao nhiêu?",["1 m³","100 m³","10 m³"],"Đổi 50 cm = 0,5 m: 2 × 1 × 0,5 = 1."),
++ l:"nhân luôn khi các cạnh chưa cùng đơn vị đo.",n:"Dài nhân rộng nhân cao, cùng một đơn vị đo.",
++ m:["Nhân hai số cho tròn trước","25 × 7 × 4: lấy 25 × 4 = 100 trước, rồi 100 × 7 = <b>700</b>."]}));
++B(53,()=>({y:P("Khối ru-bích 3 tầng: mỗi tầng có 3 × 3 = 9 khối nhỏ, có 3 tầng là 27 khối.")+V("kh|333/333/333","3 × 3 × 3 = 27")+P("Hình lập phương có dài, rộng, cao bằng nhau nên thể tích là <b>cạnh × cạnh × cạnh</b>."),
++ v:vd("Hình lập phương cạnh 4 cm",["4 × 4 = 16, đó là một lớp.","Có 4 lớp: 16 × 4 = <b>64 (cm³)</b>."])+vd("Hình lập phương cạnh 0,5 m",["0,5 × 0,5 = 0,25.","0,25 × 0,5 = <b>0,125 (m³)</b>."]),
++ u:thu("Hình lập phương cạnh 2 dm có thể tích bao nhiêu?",["8 dm³","6 dm³","24 dm³"],"2 × 2 × 2 = 8."),
++ l:"lấy cạnh nhân với 3. Phải nhân ba thừa số đều là cạnh.",n:"Cạnh nhân cạnh nhân cạnh.",
++ m:["Cạnh gấp đôi thì sao?","Dài, rộng, cao đều gấp đôi nên thể tích gấp 2 × 2 × 2 = <b>8 lần</b>."]}));
++/* hai bình nước trước và sau khi thả đá */
++const binhNuoc=()=>{const b=(x,h,da)=>`<path d="M${x} ${118-h}h76V118h-76Z" fill="#a5d8ff"/>${da?`<path d="M${x+22} 117q-6-22 12-26q22-4 26 12q3 12-6 14Z" fill="#adb5bd" stroke="${K}" stroke-width="2"/>`:""}<path d="M${x} 14V118h76V14" fill="none" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>`;return hinh(svg(270,146,b(16,46)+txt(54,138,"500 ml",{s:16})+txt(131,72,"→",{s:28,c:CAM})+b(166,72,1)+txt(204,138,"650 ml",{s:16,c:"#e03131"}),310),"Nước dâng thêm 150 ml, hòn đá chiếm 150 cm³")};
++B(54,()=>({y:P("Hòn đá méo mó, không có dài, rộng, cao để tính. Con thả nó vào bình nước, nước dâng lên bao nhiêu thì hòn đá chiếm <b>bấy nhiêu chỗ</b>.")+binhNuoc(),
++ v:vd("Bể có đáy 40 cm × 25 cm. Thả hòn đá chìm hẳn, nước dâng thêm 2 cm. Tính thể tích hòn đá",["Phần nước dâng lên cũng là một hình hộp có đáy 40 cm × 25 cm, cao 2 cm.","40 × 25 × 2 = 2 000 (cm³).","Hòn đá có thể tích <b>2 000 cm³</b>, tức là 2 dm³."])+vd("Ước lượng một hộp sữa nhỏ dài 5 cm, rộng 4 cm, cao 9 cm",["5 × 4 × 9 = 180 (cm³).","1 cm³ = 1 ml. Hộp chứa được khoảng <b>180 ml</b>, đúng như chữ in trên vỏ."]),
++ u:thu("Một phòng học có thể tích khoảng bao nhiêu?",["200 m³","200 dm³","200 cm³"],"Phòng dài 9 m, rộng 6 m, cao gần 4 m."),
++ l:"quên rằng vật phải chìm hẳn trong nước.",n:"Nước dâng lên bao nhiêu thì vật chiếm bấy nhiêu chỗ."}));
++OT(55,"Con ôn hai hình: hộp chữ nhật và lập phương. Con hỏi trước: dán giấy bên ngoài hay đổ đầy bên trong?",[[50,"Dán giấy hộp chữ nhật"],[51,"Dán giấy hộp lập phương"],[52,"Đổ đầy hộp chữ nhật"],[53,"Đổ đầy hộp lập phương"]]);
++
++/* ===== Chủ đề 10. Số đo thời gian. Vận tốc ===== */
++B(56,()=>({y:P("Mét, ki-lô-gam cứ đủ 10, 100, 1 000 là đổi. Thời gian thì khác: kim phút quay đúng một vòng là <b>60 phút</b>, bằng 1 giờ.")+gio([[8,0,"8 giờ"],[9,0,"9 giờ"]],"Kim phút đi hết một vòng: 60 phút")+bang([["1 thế kỉ","100 năm"],["1 năm","12 tháng"],["1 ngày","24 giờ"],["1 giờ","60 phút"],["1 phút","60 giây"]],{hd:0,cot:1}),
++ v:vd("1,5 giờ = ? phút",["1 giờ có 60 phút.","1,5 × 60 = <b>90 phút</b>.","Thử lại: 1 giờ là 60 phút, nửa giờ là 30 phút, cộng lại đúng 90 phút."])+vd("150 phút = ? giờ ? phút",["150 : 60 được 2, còn dư 30.","Vậy được <b>2 giờ 30 phút</b>, tức là 2,5 giờ."]),
++ u:thu("0,25 giờ bằng bao nhiêu phút?",["15 phút","25 phút","40 phút"],"0,25 × 60 = 15."),
++ l:"đọc 1,3 giờ thành 1 giờ 30 phút. Thật ra 0,3 × 60 = 18, vậy 1,3 giờ là 1 giờ 18 phút.",n:"Giờ ra phút thì nhân 60, phút ra giờ thì chia 60.",
++ m:["Nhớ sẵn vài số","0,5 giờ là 30 phút; 0,25 giờ là 15 phút; 0,75 giờ là 45 phút; 0,1 giờ là <b>6 phút</b>. Từ 0,1 giờ tính ra các số khác rất nhanh."]}));
++B(57,()=>({y:P("Xe khởi hành lúc 7 giờ 45 phút, chạy hết 1 giờ 30 phút. Đến nơi lúc mấy giờ?")+gio([[7,45,"đi"],[9,15,"đến"]])+P("Giờ cộng với giờ, phút cộng với phút. Đủ <b>60 phút</b> thì đổi thành 1 giờ."),
++ v:vd("Tính 7 giờ 45 phút + 1 giờ 30 phút",["Giờ cộng giờ: 7 + 1 = 8 giờ. Phút cộng phút: 45 + 30 = 75 phút.","75 phút là 1 giờ 15 phút.","Thêm 1 giờ vào 8 giờ: <b>9 giờ 15 phút</b>."])+vd("Tính 5 giờ 10 phút − 2 giờ 40 phút",["10 phút không trừ được 40 phút.","Lấy 1 giờ đổi ra 60 phút: 5 giờ 10 phút = 4 giờ 70 phút.","70 − 40 = 30 phút, 4 − 2 = 2 giờ.","Kết quả: <b>2 giờ 30 phút</b>."]),
++ u:thu("Tính 3 giờ 20 phút − 1 giờ 50 phút.",["1 giờ 30 phút","2 giờ 30 phút","1 giờ 70 phút"],"Đổi thành 2 giờ 80 phút rồi trừ 1 giờ 50 phút."),
++ l:"mượn 1 giờ mà đổi thành 100 phút. 1 giờ chỉ có 60 phút.",n:"Đủ 60 thì đổi lên, thiếu thì mượn 60.",
++ m:["Đếm qua giờ tròn","Từ 8 giờ 40 phút đến 11 giờ 15 phút: đến 9 giờ là 20 phút, đến 11 giờ thêm 2 giờ, rồi thêm 15 phút. Tất cả <b>2 giờ 35 phút</b>."]}));
++B(58,()=>({y:P("Làm một chiếc đèn ông sao hết 1 giờ 25 phút. Làm 3 chiếc thì hết bao lâu?")+doan([["3 chiếc",[[1,"1g25"],[1,"1g25","c"],[1,"1g25"]]]],"Ba lần 1 giờ 25 phút")+P("Nhân giờ riêng, nhân phút riêng, rồi đổi nếu quá 60 phút."),
++ v:vd("Tính 1 giờ 25 phút × 3",["1 giờ × 3 = 3 giờ. 25 phút × 3 = 75 phút.","75 phút = 1 giờ 15 phút.","Kết quả: <b>4 giờ 15 phút</b>."])+vd("Tính 7 giờ 30 phút : 3",["7 giờ chia 3 được 2 giờ, còn dư 1 giờ.","1 giờ dư là 60 phút, thêm 30 phút thành 90 phút.","90 : 3 = 30 phút.","Kết quả: <b>2 giờ 30 phút</b>."]),
++ u:thu("Tính 2 phút 20 giây × 4.",["9 phút 20 giây","8 phút 20 giây","12 phút"],"8 phút 80 giây = 9 phút 20 giây."),
++ l:"chia còn dư 1 giờ mà bỏ quên, không đổi ra phút.",n:"Nhân thì quá 60 đổi lên. Chia thì còn dư đổi xuống.",
++ m:["Đổi hết ra phút","7 giờ 30 phút là 450 phút. 450 : 3 = 150 phút, đổi lại là <b>2 giờ 30 phút</b>."]}));
++B(59,()=>({y:P("Ô tô đi 150 km trong 3 giờ, giờ nào cũng đi như nhau. Mỗi giờ đi được bao nhiêu ki-lô-mét?")+doan([["Đường",[[1,"1 giờ"],[1,"1 giờ","c"],[1,"1 giờ"]],"150 km"]])+P("150 : 3 = 50. Mỗi giờ đi 50 km, ta nói <b>vận tốc</b> là 50 km/giờ. Vận tốc cho biết đi nhanh hay chậm."),
++ v:vd("Đi 120 km hết 2 giờ 30 phút. Tính vận tốc",["Đổi thời gian ra giờ: 2 giờ 30 phút = 2,5 giờ.","Lấy quãng đường chia cho thời gian: 120 : 2,5 = 48.","Vận tốc là <b>48 km/giờ</b>."])+vd("Chạy 60 m hết 12 giây. Tính vận tốc",["60 : 12 = 5.","Quãng đường tính bằng mét, thời gian tính bằng giây: <b>5 m/giây</b>."]),
++ u:thu("Đi bộ 2 000 m hết 25 phút. Vận tốc là bao nhiêu?",["80 m/phút","80 m/giờ","50 m/phút"],"2 000 : 25 = 80, đơn vị là m/phút."),
++ l:"viết 2 giờ 30 phút thành 2,3 giờ. Đúng phải là 2,5 giờ.",n:"Vận tốc bằng quãng đường chia thời gian.",
++ m:["Đổi phút ra giờ cho nhanh","30 phút = 0,5 giờ; 15 phút = 0,25 giờ; 12 phút = 0,2 giờ; 6 phút = 0,1 giờ; 45 phút = <b>0,75 giờ</b>."]}));
++/* tam giác quãng đường, vận tốc, thời gian */
++const tgVST=()=>svg(150,112,`<path d="M75 6L144 104H6Z" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M42 56H108M75 56V104" stroke="${K}" stroke-width="2.5"/>`+txt(75,46,"s",{s:24,c:"#e03131"})+txt(50,90,"v",{s:24,c:XANH})+txt(100,90,"t",{s:24,c:CAM}),150);
++B(60,()=>({y:P("Xe đạp mỗi giờ đi 12 km. Đi 3 giờ thì được 3 lần 12 km.")+doan([["Đường",[[1,"12 km"],[1,"12 km","c"],[1,"12 km"]],"?"]])+bang([["Muốn tìm","Làm thế nào"],["quãng đường","vận tốc × thời gian"],["thời gian","quãng đường : vận tốc"],["vận tốc","quãng đường : thời gian"]]),
++ v:vd("Xe máy đi 40 km/giờ trong 2 giờ 30 phút. Đi được bao xa?",["Vận tốc tính theo giờ nên đổi thời gian ra giờ: 2,5 giờ.","40 × 2,5 = <b>100 (km)</b>."])+vd("Quãng đường 90 km, đi với vận tốc 45 km/giờ. Hết bao lâu?",["Hỏi: 90 km gồm mấy lần 45 km?","90 : 45 = <b>2 (giờ)</b>."]),
++ u:thu("Đi 30 km với vận tốc 12 km/giờ thì hết bao lâu?",["2,5 giờ","18 giờ","360 giờ"],"30 : 12 = 2,5."),
++ l:"vận tốc tính theo giờ mà thời gian để nguyên phút.",n:"Tìm quãng đường thì nhân, tìm thời gian thì chia cho vận tốc.",
++ m:["Tam giác che chữ",hinh(tgVST())+"s là quãng đường, v là vận tốc, t là thời gian. Che chữ cần tìm: che s thì còn v và t đứng cạnh nhau, đem nhân. Che t thì s ở trên v, đem chia."]}));
++B(61,()=>({y:P("Nhớ vài vận tốc quen thuộc, con đoán được thời gian đi đường:")+bang([["Đi bằng","Vận tốc khoảng"],["đi bộ","5 km/giờ"],["xe đạp","12 km/giờ"],["xe máy trong phố","30 km/giờ"],["ô tô trên cao tốc","100 km/giờ"]]),
++ v:vd("Nhà cách trường 2,5 km. Đi bộ hết khoảng bao lâu?",["Đi bộ khoảng 5 km/giờ.","2,5 : 5 = 0,5 (giờ).","0,5 giờ là <b>30 phút</b>."])+vd("Xe đi lúc 7 giờ, đến nơi lúc 9 giờ 45 phút, dọc đường nghỉ 15 phút. Vận tốc 50 km/giờ. Quãng đường dài bao nhiêu?",["Từ lúc đi đến lúc tới nơi: 2 giờ 45 phút.","Bớt thời gian nghỉ: xe chạy 2 giờ 30 phút = 2,5 giờ.","Quãng đường: 50 × 2,5 = <b>125 (km)</b>."]),
++ u:thu("Vận tốc nào hợp lí với bạn nhỏ đi xe đạp?",["10 km/giờ","100 km/giờ","1 km/giờ"],"1 km/giờ còn chậm hơn đi bộ, 100 km/giờ là ô tô trên cao tốc."),
++ l:"quên bớt thời gian nghỉ dọc đường.",n:"Giờ đến trừ giờ đi, bớt giờ nghỉ, còn lại là thời gian chạy xe."}));
++OT(62,"Con ôn tính thời gian và ba câu hỏi về chuyển động: nhanh bao nhiêu, bao xa, bao lâu.",[[57,"Cộng, trừ thời gian"],[58,"Nhân, chia thời gian"],[59,"Vận tốc"],[60,"Quãng đường, thời gian"]]);
++
++/* ===== Chủ đề 11. Một số yếu tố thống kê và xác suất ===== */
++const vach=n=>window.tallySVG?tallySVG(n):n;
++B(63,()=>({y:P("Lớp con bàn xem đi tham quan ở đâu. Hỏi từng bạn, mỗi bạn chọn thì ghi <b>một vạch</b>. Đủ 5 vạch thì gộp thành một nhóm cho dễ đếm.")+bang([["Nơi chọn","Ghi vạch","Số bạn"],["Vườn thú",vach(12),"12"],["Bảo tàng",vach(8),"8"],["Trang trại",vach(15),"15"]]),
++ v:vd("Từ bảng trên, con biết được điều gì?",["Nơi nhiều bạn chọn nhất: Trang trại, 15 bạn.","Số bạn đã hỏi: 12 + 8 + 15 = <b>35 bạn</b>.","Lớp có 35 bạn thì không sót ai. Ít hơn hoặc nhiều hơn là đã đếm nhầm."])+vd("Sắp xếp số tuổi: 11, 9, 10, 11, 9, 11",["Viết từ bé đến lớn: 9, 9, 10, 11, 11, 11.","Đếm từng số: 9 có 2 lần, 10 có 1 lần, <b>11 có 3 lần</b>."]),
++ u:thu("3 nhóm năm vạch và 2 vạch lẻ là bao nhiêu?",["17","15","32"],"3 × 5 = 15, thêm 2 là 17."),
++ l:"ghi trùng hoặc bỏ sót một bạn.",n:"Hỏi, ghi vạch, đếm, rồi cộng lại để kiểm tra."}));
++B(64,()=>({y:P("Chiếc bánh tròn là cả lớp. Miếng nào to hơn thì có nhiều bạn chọn hơn. Cả chiếc bánh là <b>100%</b>.")+V("quat|Cầu lông:40,Bơi:35,Cờ vua:25","Môn thể thao các bạn thích"),
++ v:vd("Có 80 bạn được hỏi. Bao nhiêu bạn thích cờ vua?",["Trên biểu đồ, cờ vua chiếm 25%.","1% của 80 là 80 : 100 = 0,8.","0,8 × 25 = <b>20 (bạn)</b>."])+vd("Một phần bị nhoè, hai phần kia là 45% và 30%",["Cộng hai phần đã biết: 45% + 30% = 75%.","Cả hình tròn là 100%: 100% − 75% = <b>25%</b>."]),
++ u:thu("Biểu đồ có ba phần: 50%, 30% và phần còn lại. Phần còn lại là bao nhiêu?",["20%","80%","30%"],"100 − 50 − 30 = 20."),
++ l:"đọc 25% thành 25 bạn. Phải biết có tất cả bao nhiêu bạn mới tính được.",n:"Cả hình tròn là 100%.",
++ m:["Nhìn miếng bánh mà đoán","Nửa hình tròn là 50%, một phần tư là 25%. Miếng nhỏ hơn một phần tư chắc chắn <b>dưới 25%</b>."]}));
++B(65,()=>({y:P("Con tung một đồng xu 20 lần. Mỗi lần ra mặt sấp thì ghi một vạch.")+bang([["Kết quả","Ghi vạch","Số lần"],["Sấp",vach(8),"8"],["Ngửa",vach(12),"12"]])+P("Mặt sấp ra 8 lần trong <b>tất cả</b> 20 lần tung. Tỉ số là "+ps(8,20)+"."),
++ v:vd("Quay vòng quay 50 lần, 15 lần trúng ô đỏ",["Số lần trúng ô đỏ viết ở trên: 15.","Tổng số lần quay viết ở dưới: 50.","Tỉ số là "+ps(15,50)+" = <b>"+ps(3,10)+"</b>, tức là 30%."]),
++ u:thu("Gieo xúc xắc 30 lần, mặt 6 chấm ra 4 lần. Tỉ số của số lần ra mặt 6 chấm và tổng số lần gieo?",[ps(4,30),ps(6,30),ps(4,26)],"Ra 4 lần trong 30 lần gieo. Số 6 chỉ là tên của mặt."),
++ l:"so với số lần <b>không</b> xảy ra. Phải so với tổng số lần.",n:"Số lần xảy ra ở trên, tổng số lần ở dưới."}));
++B(66,()=>({y:P("Muốn biết các bạn trong lớp thích làm gì lúc rảnh, con làm như một nhà điều tra nhỏ:")+chuoi([["❓","Đặt câu hỏi"],["📝","Hỏi từng bạn, ghi vạch"],["📋","Lập bảng số liệu"],["📊","Vẽ biểu đồ, nhận xét"]]),
++ v:vd("20 bạn trả lời: 10 bạn thích đọc truyện, 6 bạn thích vẽ, 4 bạn thích hát",["Đọc truyện: 10 : 20 = 0,5 = 50%.","Vẽ: 6 : 20 = 0,3 = 30%.","Hát: 4 : 20 = 0,2 = 20%.","Cộng lại: 50% + 30% + 20% = <b>100%</b>, vậy là tính đúng."]),
++ u:thu("Muốn biết cả lớp thích môn thể thao nào nhất, con nên làm gì?",["hỏi từng bạn trong lớp","hỏi một bạn thân nhất","tự đoán theo ý mình"],"Hỏi đủ mọi người thì kết quả mới đúng."),
++ l:"chỉ hỏi vài bạn thân rồi kết luận cho cả lớp.",n:"Hỏi đủ người, ghi ngay, tính phần trăm rồi cộng lại phải được 100%."}));
++OT(67,"Con ôn cách đọc bảng số liệu, biểu đồ hình quạt tròn và tỉ số số lần xảy ra.",[[63,"Ghi vạch, lập bảng"],[64,"Biểu đồ hình quạt tròn"],[65,"Tỉ số số lần xảy ra"]]);
++
++/* ===== Chủ đề 12. Ôn tập cuối năm ===== */
++OT(68,"Bài này ôn ba loại số: số tự nhiên, phân số, số thập phân.",[[1,"Số tự nhiên"],[3,"Phân số"],[7,"Hỗn số"],[11,"So sánh số thập phân"]]);
++OT(69,"Bài này ôn bốn phép tính. Con viết thứ tự làm ra nháp rồi mới tính.",[[2,"Thứ tự phép tính"],[5,"Nhân, chia phân số"],[6,"Cộng, trừ phân số"],[22,"Chia số thập phân"]]);
++OT(70,"Bài này ôn tỉ số và phần trăm. Con vẽ sơ đồ với bài có số phần bằng nhau.",[[36,"Tỉ số phần trăm"],[38,"Biết tổng và tỉ số"],[39,"Biết hiệu và tỉ số"],[41,"Tìm giá trị phần trăm"]]);
++OT(71,"Bài này ôn hình phẳng và hình khối. Con ghi công thức ra nháp trước.",[[26,"Hình thang"],[27,"Hình tròn"],[50,"Dán giấy hình hộp"],[52,"Thể tích hình hộp"]]);
++OT(72,"Bài này ôn đổi đơn vị. Con nhớ số lần gấp của từng loại.",[[12,"Độ dài, khối lượng"],[16,"Diện tích"],[47,"Thể tích"],[56,"Thời gian"]]);
++OT(73,"Bài này ôn toán chuyển động đều. Con xem đơn vị của vận tốc và thời gian đã khớp chưa.",[[59,"Tìm vận tốc"],[60,"Tìm quãng đường, thời gian"],[57,"Cộng, trừ thời gian"]]);
++OT(74,"Bài này ôn bảng số liệu, biểu đồ và số lần xảy ra.",[[63,"Ghi vạch, lập bảng"],[64,"Biểu đồ hình quạt tròn"],[65,"Tỉ số số lần xảy ra"]]);
++OT(75,"Bài ôn cuối cùng của năm học. Con làm câu dễ trước, câu khó để lại sau.",[[13,"Làm tròn số"],[22,"Chia số thập phân"],[40,"Tỉ số phần trăm"],[60,"Chuyển động đều"]]);
++
++/* ================= TIẾNG VIỆT 5: 31 tuần =================
++   Mỗi tuần: đọc hiểu (một cách đọc) · luyện từ và câu của tuần · ba, bốn câu thành ngữ của chủ điểm (kho TN trong muc-l5.js) · tập viết · nhớ một câu. */
++const the=(s,m)=>`<span class="gi-the${m?" "+m:""}">${s}</span>`;
++/* LT[tuần] = [tên phần, bài giảng, câu nhớ, dễ sai] */
++const LT={
++1:["Danh từ, động từ, tính từ",()=>P("Chơi xếp từ vào ba chiếc giỏ. Mỗi giỏ có một cách thử riêng:")+bang([["Chiếc giỏ","Từ chỉ gì?","Ghép thử với"],["danh từ","người, vật, cây cối, hiện tượng","những, một, này"],["động từ","hoạt động, trạng thái","đang, đã, hãy"],["tính từ","đặc điểm, tính chất","rất, hơi, lắm"]])
++ +vd("Xếp từ trong câu: “Cánh diều bay cao trên bầu trời xanh thẳm.”",["Cái gì? cánh diều, bầu trời: <b>danh từ</b>.","Làm gì? bay: <b>động từ</b>.","Như thế nào? cao, xanh thẳm: <b>tính từ</b>."])
++ +vd("“Niềm vui” là loại từ gì?",["Ghép thử: “những niềm vui” nghe xuôi tai.","“Rất niềm vui” thì không ai nói.","Vậy “niềm vui” là <b>danh từ</b>. Còn “vui” trong “rất vui” là tính từ."])
++ +thu("Từ nào là động từ?",["lắng nghe","tiếng chim","dịu dàng"],"“Đang lắng nghe” nghe xuôi, từ này chỉ một hoạt động."),
++ "Ghép thử: “những” với danh từ, “đang” với động từ, “rất” với tính từ.","thấy đi với “rất” là bảo tính từ ngay. “Rất yêu”, “rất thích” vẫn là động từ, vì chỉ tình cảm."],
++2:["Đại từ",()=>P("“Con mèo nhà em lười lắm. <b>Con mèo</b> chỉ thích ngủ.” Nhắc hai lần nghe thừa. Con thay bằng một từ ngắn: “<b>Nó</b> chỉ thích ngủ.” Từ “nó” là <b>đại từ</b>.")+bang([["Đại từ dùng để","Hay gặp"],["xưng hô","tôi, tớ, mình, chúng ta, nó, họ"],["hỏi","ai, gì, nào, đâu, mấy, bao nhiêu"],["thay thế","thế, vậy, này, đó"]])
++ +vd("Tìm đại từ: “Nam thích bơi. Tớ cũng vậy.”",["“Tớ” là người nói tự gọi mình: đại từ <b>xưng hô</b>.","“Vậy” thay cho “thích bơi”: đại từ <b>thay thế</b>.","Câu này không hỏi ai nên không có đại từ để hỏi."])
++ +thu("Câu nào có đại từ dùng để hỏi?",["Ai trực nhật hôm nay?","Tôi trực nhật hôm nay.","Hôm nay chúng mình trực nhật."],"Từ “ai” hỏi về người."),
++ "Đại từ có ba việc: xưng hô, hỏi và thay thế.","quên rằng “thế” và “vậy” cũng là đại từ khi chúng thay cho lời đã nói trước."],
++3:["Đại từ xưng hô: chọn từ hợp vai",()=>P("Vẫn là con, nhưng nói với mỗi người lại xưng một khác:")+bang([["Nói với","Gọi mình là","Gọi người nghe là"],["bố mẹ","con","bố, mẹ"],["thầy cô","em","thầy, cô"],["bạn bè","tớ, mình","cậu, bạn"]])
++ +vd("“Cô ơi, … làm xong bài rồi ạ!” Chọn: tớ, em hay tao?",["Người nghe là cô giáo nên phải lễ phép.","“Tớ” chỉ dùng với bạn. “Tao” nghe thô, không nên dùng.","Chọn <b>em</b>: “Cô ơi, em làm xong bài rồi ạ!”"])
++ +vd("“Chúng ta” khác “chúng tôi” ở chỗ nào?",["“<b>Chúng ta</b> cùng dọn lớp nhé!”: người nghe cũng làm.","“<b>Chúng tôi</b> dọn lớp xong rồi, mời các bạn vào.”: người nghe không làm."])
++ +thu("Lan rủ cả nhóm: “… cùng đến thư viện nhé!” Điền từ nào?",["Chúng mình","Chúng nó","Họ"],"Người rủ và người nghe cùng đi nên gọi chung là “chúng mình”."),
++ "Chọn đại từ xưng hô phải xem mình đang nói với ai.","dùng “chúng nó” để nói về người lớn. Nói về nhiều người mình tôn trọng thì dùng “họ”, “các bác”, “các cô”."],
++4:["Đại từ thay thế: đỡ phải nhắc lại",()=>P("Đọc hai cách viết, cách nào nghe gọn hơn?")+tho("Chị <u>thích vẽ</u>. Em cũng <u>thích vẽ</u>.","Chị <u>thích vẽ</u>. Em cũng <u>vậy</u>.")+P("Các từ <b>thế, vậy, đó, này</b> thay cho lời đã nói ở ngay phía trước.")
++ +vd("“Bà cho em một cuốn sổ. Đó là món quà em quý nhất.” Từ “đó” thay cho gì?",["Đọc lại câu đứng ngay trước: bà cho em một cuốn sổ.","Thay thử vào: “Cuốn sổ là món quà em quý nhất.” Nghe hợp nghĩa.","“Đó” thay cho <b>một cuốn sổ</b>."])
++ +vd("Sửa cho khỏi lặp: “Bố dậy sớm, mẹ cũng dậy sớm.”",["Cụm từ bị nhắc lại: dậy sớm.","Thay bằng <b>thế</b> hoặc <b>vậy</b>.","“Bố dậy sớm, mẹ cũng <b>thế</b>.”"])
++ +thu("“Minh rất mê bóng đá. Em trai Minh cũng thế.” Từ “thế” thay cho gì?",["rất mê bóng đá","Minh","em trai"],"Em trai Minh cũng rất mê bóng đá."),
++ "Muốn biết đại từ thay cho gì, con đọc lại câu ngay trước.","thay mà người đọc không biết là ai. “Lan gặp Hoa, bạn ấy cười.” Ai cười? Trường hợp này nên nhắc lại tên."],
++5:["Từ đồng nghĩa",()=>P("Hai bạn cùng tả một cánh đồng. An viết “rộng <b>mênh mông</b>”, Bình viết “rộng <b>bát ngát</b>”. Khác chữ mà cùng một ý: đó là hai <b>từ đồng nghĩa</b>.")+bang([["Cùng ý","Các từ đồng nghĩa"],["rất rộng","mênh mông, bát ngát, bao la"],["không lười","chăm chỉ, siêng năng, cần cù"],["nước mình","đất nước, Tổ quốc, non sông"]])
++ +vd("Từ nào đồng nghĩa với “hiền lành”: hiền hậu hay nhanh nhẹn?",["Đặt câu: “Bà em rất hiền lành.”","Thay thử: “Bà em rất <b>hiền hậu</b>.” Ý gần như cũ, đúng là đồng nghĩa.","“Bà em rất nhanh nhẹn.” Ý khác hẳn, không phải."])
++ +thu("Từ nào đồng nghĩa với “dũng cảm”?",["gan dạ","hiền hoà","nhút nhát"],"“Chú lính cứu hoả rất gan dạ”: ý vẫn như cũ."),
++ "Thay vào câu mà ý gần như không đổi là từ đồng nghĩa.","nhầm từ hay đi cùng nhau với từ đồng nghĩa. “Bác sĩ” và “bệnh viện” cùng chuyện khám bệnh nhưng không cùng nghĩa."],
++6:["Chọn từ đồng nghĩa cho hợp",()=>P("Các từ “ăn, xơi, dùng bữa, chén” đều cùng một nghĩa. Nhưng mời bà mà nói “Bà chén cơm đi ạ!” thì hỏng.")+bang([["Khi nào","Nên dùng"],["mời ông bà, khách","xơi, dùng bữa"],["nói về mình","ăn"],["đùa vui với bạn thân","chén"]])
++ +vd("“Đôi mắt em bé …” Chọn: long lanh, lấp loáng hay chói chang?",["Cả ba đều nói về ánh sáng.","Chói chang: sáng gắt, dùng cho nắng.","Lấp loáng: lúc sáng lúc tối, dùng cho mặt nước, ánh đèn.","Long lanh: trong và sáng đẹp. “Đôi mắt em bé <b>long lanh</b>.”"])
++ +thu("“Nhân dân ta đời đời nhớ ơn các chiến sĩ đã … vì Tổ quốc.” Từ nào trang trọng nhất?",["hi sinh","chết","mất"],"“Hi sinh” nói về cái chết vì việc cao cả."),
++ "Thay từ xong, đọc lại cả câu xem có hợp người, hợp cảnh không.","thấy cùng nghĩa là thay ngay. Cùng nghĩa nhưng mỗi từ hợp với một nơi."],
++7:["Từ đa nghĩa: nghĩa gốc và nghĩa chuyển",()=>P("Con có <b>chân</b>. Cái bàn cũng có chân, ngọn núi cũng có chân. Sao gọi giống nhau? Vì đều là phần <b>dưới cùng</b>, đỡ cho phần bên trên.")+bang([["Từ “chân”","Nghĩa"],["chân em bé","*nghĩa gốc: bộ phận để đứng, để đi"],["chân bàn","nghĩa chuyển: phần dưới, đỡ mặt bàn"],["chân núi","nghĩa chuyển: phần dưới cùng, sát đất"]])
++ +vd("“Mũi” trong “mũi thuyền” là nghĩa gốc hay nghĩa chuyển?",["Nghĩa gốc của “mũi”: bộ phận trên mặt, dùng để thở và ngửi.","Con thuyền không thở, không ngửi được.","Mũi thuyền là phần nhọn nhô ra phía trước, giống cái mũi nhô ra trên mặt.","Đó là <b>nghĩa chuyển</b>."])
++ +thu("Câu nào có từ “mắt” mang nghĩa gốc?",["Bé dụi mắt vì buồn ngủ.","Quả na đã mở mắt.","Tấm lưới có mắt rất nhỏ."],"Mắt của bé là mắt thật, dùng để nhìn."),
++ "Nghĩa gốc có trước. Nghĩa chuyển sinh ra từ đó và vẫn có điểm giống.","đoán theo cảm giác. Con hỏi: đây có phải bộ phận thật, việc làm thật của người, vật không?"],
++8:["Từ đa nghĩa trong câu",()=>P("Một từ có thể mang nhiều nghĩa. Phải đọc <b>cả câu</b> mới biết đang dùng nghĩa nào.")+bang([["Câu","“Ngọt” nghĩa là"],["Viên kẹo rất ngọt.","*có vị như đường (nghĩa gốc)"],["Giọng hát thật ngọt.","êm tai, dễ nghe"],["Con dao cắt rất ngọt.","sắc, cắt đứt dễ dàng"]])
++ +vd("Đặt hai câu có từ “cao”, một câu nghĩa gốc, một câu nghĩa chuyển",["Nghĩa gốc nói về chiều cao: “Cây cau trước nhà rất <b>cao</b>.”","Nghĩa chuyển nói về mức độ: “Nam đạt điểm <b>cao</b>.”","Điểm giống nhau: đều <b>hơn</b> mức bình thường."])
++ +thu("“Đồng hồ chạy đúng giờ.” Từ “chạy” ở đây nghĩa là gì?",["máy đang hoạt động","di chuyển nhanh bằng chân","đi thật vội"],"Đồng hồ không có chân, “chạy” là máy đang làm việc."),
++ "Đọc cả câu rồi mới chọn nghĩa.","chỉ nhìn một từ đã trả lời. Cùng là “ăn” nhưng ăn cơm khác với xe ăn xăng."],
++10:["Tra từ điển",()=>P("Từ trong từ điển xếp hàng theo bảng chữ cái, giống danh sách lớp. Biết thứ tự thì lật vài trang là thấy.")+tho("a ă â b c d đ e ê g h i k l m","n o ô ơ p q r s t u ư v x y")+chuoi([["📚","Chọn đúng quyển"],["🔤","Tìm chữ cái đầu"],["🔎","Dò đến từ cần tra"],["📖","Đọc các nghĩa và ví dụ"]])
++ +vd("Từ nào đứng trước: “bông hoa” hay “biển cả”?",["Chữ cái đầu đều là b, chưa phân được trước sau.","So chữ cái thứ hai: ô và i.","Trong bảng chữ cái, i đứng trước ô.","Vậy <b>“biển cả”</b> đứng trước."])
++ +thu("Trong từ điển, từ nào đứng đầu tiên?",["dòng sông","đồng lúa","em bé"],"Thứ tự là d, đ, e."),
++ "So chữ cái đầu. Giống nhau thì so chữ cái tiếp theo.","coi a, ă, â là một chữ. Đó là ba chữ khác nhau, xếp lần lượt a, ă, â."],
++11:["Đọc một mục từ trong từ điển",()=>P("Tìm được từ rồi, con đọc hết các nghĩa. Mỗi nghĩa có số thứ tự và ví dụ kèm theo.")+`<div class="gi-tho"><b>chạy</b> <i>đg.</i><br><b>1.</b> Di chuyển nhanh bằng chân. <i>Bé chạy ra đón mẹ.</i><br><b>2.</b> (Máy móc) đang hoạt động. <i>Cái quạt chạy êm ru.</i><br><b>3.</b> Đi tìm cho được thứ đang cần. <i>Chạy tiền mua thuốc.</i></div>`+P("Chữ viết tắt cho biết từ loại: <b>d.</b> danh từ, <b>đg.</b> động từ, <b>t.</b> tính từ, <b>đ.</b> đại từ, <b>k.</b> kết từ.")
++ +vd("“Chiếc máy bơm vẫn chạy đều.” Từ “chạy” mang nghĩa số mấy?",["Thử nghĩa 1: máy bơm di chuyển nhanh bằng chân? Không được.","Thử nghĩa 2: máy bơm đang hoạt động. Hợp nghĩa.","Vậy là <b>nghĩa 2</b>."])
++ +thu("Trong từ điển, kí hiệu “t.” cho biết điều gì?",["Đó là một tính từ","Đó là một từ dễ","Đó là một tên riêng"],"t. là viết tắt của tính từ."),
++ "Đọc hết các nghĩa rồi chọn nghĩa hợp với câu.","đọc xong nghĩa thứ nhất là dừng lại."],
++12:["Dấu gạch ngang có bốn việc",()=>P("Dấu gạch ngang như một người giúp việc giỏi, đứng ở đâu làm việc ở đó:")+bang([["Báo hiệu điều gì","Ví dụ"],["lời nói của nhân vật","– Con chào bà ạ!"],["từng ý liệt kê","– 5 quyển vở;<br>– 2 chiếc bút."],["phần giải thích thêm","Lan – lớp trưởng lớp em – hát rất hay."],["các tên đi cùng nhau","chuyến tàu Hà Nội – Lào Cai"]])
++ +vd("“Hoa sen – loài hoa em yêu nhất – nở vào mùa hè.” Dấu gạch ngang dùng làm gì?",["Che phần giữa hai dấu: “Hoa sen nở vào mùa hè.” Câu vẫn đủ ý.","Phần bị che nói rõ thêm về hoa sen.","Dấu gạch ngang đánh dấu <b>phần giải thích thêm</b>."])
++ +thu("“Chuyến bay Hà Nội – Đà Nẵng cất cánh lúc 8 giờ.” Dấu gạch ngang dùng để làm gì?",["nối các tên đi cùng nhau","đánh dấu lời nói","đánh dấu phần giải thích"],"Hai tên đất ghép lại thành tên một chuyến bay."),
++ "Đầu dòng là lời nói hoặc liệt kê. Giữa câu là giải thích. Giữa hai tên là nối tên.","lẫn với dấu gạch nối trong Pa-ri, Ma-ri. Dấu gạch nối ngắn hơn và viết liền, không có khoảng trống."],
++13:["Đặt dấu gạch ngang đúng chỗ",()=>P("Thiếu dấu, câu văn đọc rối cả lên. Thêm dấu là rõ ngay:")+tho("Bác Ba người thợ rèn giỏi nhất làng đã nghỉ hưu.","Bác Ba <u>–</u> người thợ rèn giỏi nhất làng <u>–</u> đã nghỉ hưu.")
++ +vd("Đặt dấu gạch ngang: “Cu Tít em trai của Nam rất thích vẽ.”",["Tìm câu chính: “Cu Tít rất thích vẽ.”","Phần nói thêm về cu Tít: “em trai của Nam”.","Đặt hai dấu ở hai đầu phần đó: “Cu Tít <b>–</b> em trai của Nam <b>–</b> rất thích vẽ.”"])
++ +vd("Viết lời trò chuyện của hai mẹ con",["Mỗi lời nói viết xuống một dòng riêng.","Đầu dòng đặt dấu gạch ngang.","Rồi viết hoa chữ đầu: <b>– Mẹ ơi, con về rồi!</b>"])
++ +thu("Câu nào đặt dấu gạch ngang đúng?",["Bà nội – người trồng vườn cam này – rất vui tính.","Bà nội người – trồng vườn – cam này rất vui tính.","Bà nội – người trồng vườn cam này rất – vui tính."],"Che phần giữa hai dấu, câu còn lại phải đủ ý: “Bà nội rất vui tính.”"),
++ "Che phần giữa hai dấu mà câu vẫn đủ ý là đặt đúng.","phần giải thích nằm giữa câu mà chỉ đặt một dấu. Phải có đủ hai dấu, đầu và cuối."],
++14:["Điệp từ, điệp ngữ",()=>P("Nghe bác nông dân kể nỗi lo của mình trong bài ca dao:")+tho("Người ta đi cấy lấy công,","Tôi nay đi cấy còn <u>trông</u> nhiều bề.","<u>Trông</u> trời, <u>trông</u> đất, <u>trông</u> mây,","<u>Trông</u> mưa, <u>trông</u> nắng, <u>trông</u> ngày, <u>trông</u> đêm.")+P("Từ “trông” lặp đi lặp lại. Đó là <b>điệp từ</b>: lặp <b>có chủ ý</b> để người đọc thấy bác lo đủ mọi điều.")
++ +vd("“Em yêu làng em, yêu con sông nhỏ, yêu tiếng sáo diều.” Tìm điệp từ và nêu tác dụng",["Từ nào lặp lại nhiều lần? <b>yêu</b>, có 3 lần.","Lặp để làm gì? Để nhấn mạnh tình yêu của bạn nhỏ với quê hương.","Đọc to lên còn nghe nhịp đều như câu hát."])
++ +thu("“Nhớ sao tiếng mẹ ru, nhớ sao mùi rơm mới.” Điệp ngữ là gì?",["nhớ sao","tiếng mẹ","mùi rơm"],"“Nhớ sao” lặp lại ở đầu mỗi ý."),
++ "Lặp có chủ ý để nhấn mạnh, gợi cảm xúc và tạo nhịp điệu.","cứ thấy từ lặp là gọi điệp từ. Lặp vì chưa tìm được từ khác thì chỉ làm câu dài dòng."],
++15:["Dùng điệp từ khi viết",()=>P("Cùng là lặp mà một câu nghe chán, một câu nghe hay:")+bang([["Lặp vụng","Lặp hay"],["Cái cặp của em là cái cặp bà cho, cái cặp rất đẹp.","Này là cặp bà cho, này là vở mẹ bọc, này là bút bố mua."]])+P("Ở câu bên phải, mỗi lần “này là” lại thêm <b>một điều mới</b>.")
++ +vd("Viết câu có điệp từ tả mùa xuân",["Chọn từ muốn nhấn mạnh: <b>mùa xuân</b>.","Tìm ba hình ảnh: chồi biếc, cánh én, nụ cười của bà.","Đặt từ ấy vào đầu mỗi hình ảnh.","“<b>Mùa xuân</b> đậu trên chồi biếc, <b>mùa xuân</b> theo cánh én về, <b>mùa xuân</b> nở trong nụ cười của bà.”"])
++ +thu("Câu nào dùng điệp từ hay?",["Gió qua vườn, gió qua sông, gió mang hương lúa về làng.","Gió thổi mạnh, gió rất mạnh, gió mạnh lắm.","Gió thổi qua vườn rồi gió thổi, gió thổi mãi."],"Mỗi lần “gió” lặp lại là thêm một hình ảnh mới."),
++ "Mỗi lần lặp phải thêm một hình ảnh hoặc một ý mới.","lặp quá nhiều từ khác nhau trong một câu. Chỉ chọn một từ để nhấn mạnh."],
++16:["Kết từ",()=>P("Toa tàu muốn chạy cùng nhau phải có móc nối. Từ ngữ trong câu cũng vậy, móc nối ấy là <b>kết từ</b>.")+hinh([the("Lan"),the("và","v"),the("Mai cùng múa."),"<br>",the("Trời mưa"),the("nhưng","v"),the("em vẫn đi học.")].join(" "))+bang([["Kết từ","Cho biết"],["và, với","cùng nhau, thêm vào"],["nhưng, mà","trái ngược"],["hay, hoặc","chọn một trong hai"],["của","thuộc về ai"],["ở, tại","nơi chốn"],["để","mục đích"],["như","so sánh"]])
++ +vd("“Trời rét đậm … các bác vẫn ra đồng.” Điền kết từ nào?",["Ý trước: trời rét đậm. Ý sau: các bác vẫn ra đồng.","Rét thì ai cũng muốn ở nhà, vậy mà vẫn đi làm: hai ý <b>trái ngược</b>.","Điền <b>nhưng</b>."])
++ +thu("“Quyển sách này là … bạn Hoa.” Kết từ nào hợp?",["của","và","nhưng"],"“Của” cho biết quyển sách thuộc về ai."),
++ "Đọc hai phần, hỏi chúng có quan hệ gì, rồi chọn từ nối.","chọn từ nghe quen tai mà không để ý hai ý cùng chiều hay trái ngược."],
++17:["Cặp kết từ",()=>P("Đôi đũa phải đủ hai chiếc mới gắp được. Cặp kết từ cũng thế, có từ này thì phải có từ kia.")+bang([["Cặp kết từ","Dùng khi"],["vì … nên …","ý trước là lí do của ý sau"],["nếu … thì …","có điều này mới có điều kia"],["tuy … nhưng …","hai ý trái ngược"],["không những … mà còn …","ý sau thêm vào, mạnh hơn"]])
++ +vd("“… Nam chăm tập … cậu bơi rất giỏi.” Điền cặp kết từ nào?",["Ý 1: chăm tập. Ý 2: bơi giỏi.","Ý 1 là lí do của ý 2.","Chọn vì … nên …: “<b>Vì</b> Nam chăm tập <b>nên</b> cậu bơi rất giỏi.”"])
++ +thu("“Tuy nhà xa … Hoa không bao giờ đi muộn.” Điền từ nào?",["nhưng","nên","thì"],"“Tuy” luôn đi với “nhưng”."),
++ "Nhớ từng cặp: vì … nên, nếu … thì, tuy … nhưng, không những … mà còn.","ghép lẫn hai cặp, như “Vì trời mưa nhưng …” hay “Nếu em chăm học nên …”."]
++};
++Object.assign(LT,{
++19:["Câu đơn và câu ghép",()=>P("Câu đơn như ngôi nhà một gian. Câu ghép như ngôi nhà nhiều gian. Mỗi gian phải có đủ <b>chủ ngữ</b> và <b>vị ngữ</b>. Trong câu ghép, mỗi gian gọi là một <b>vế câu</b>.")+bang([["Câu","Cụm chủ ngữ / vị ngữ"],["Đàn cò bay trên đồng.","1 cụm: đàn cò / bay trên đồng"],["Mặt trời mọc, sương tan.","*2 cụm: mặt trời / mọc; sương / tan"]])
++ +vd("“Bố cuốc đất, mẹ trồng rau, em tưới nước.” có mấy vế câu?",["Ai làm gì? Bố / cuốc đất: vế thứ nhất.","Mẹ / trồng rau: vế thứ hai.","Em / tưới nước: vế thứ ba.","Có <b>3 vế</b>, đây là <b>câu ghép</b>."])
++ +vd("“Sáng nay, lớp em đi tham quan bảo tàng.” là câu đơn hay câu ghép?",["“Sáng nay” chỉ cho biết thời gian, không có chủ ngữ, vị ngữ.","Chỉ có một cụm: lớp em / đi tham quan bảo tàng.","Đây là <b>câu đơn</b>."])
++ +thu("Câu nào là câu ghép?",["Gió thổi mạnh, lá rơi đầy sân.","Trên cành cao, đôi chim sẻ hót líu lo.","Nam và Hải cùng nhau đá bóng."],"Có hai vế: gió / thổi mạnh; lá / rơi đầy sân."),
++ "Đếm cụm chủ ngữ, vị ngữ: một cụm là câu đơn, từ hai cụm là câu ghép.","thấy dấu phẩy hoặc chữ “và” là bảo câu ghép. “Nam và Hải đá bóng” chỉ có một cụm chủ ngữ, vị ngữ."],
++20:["Nối các vế câu ghép",()=>P("Hai vế câu đứng cạnh nhau phải có thứ nối lại. Có <b>hai cách</b> hay dùng nhất:")+bang([["Cách nối","Ví dụ"],["dùng một kết từ: và, rồi, còn, nhưng, hoặc","Bà nấu cơm <b>còn</b> ông hái rau."],["nối thẳng bằng dấu câu, thường là dấu phẩy","Nắng lên<b>,</b> sương tan."]])
++ +vd("Nối “Đường xa.” và “Ai cũng háo hức.” thành một câu ghép",["Hai ý có quan hệ gì? Đường xa thì mệt, vậy mà vẫn vui: trái ngược.","Chọn kết từ <b>nhưng</b>.","“Đường xa <b>nhưng</b> ai cũng háo hức.”"])
++ +thu("“Chuông reo, học sinh ùa ra sân.” Hai vế nối với nhau bằng gì?",["dấu phẩy","kết từ “và”","kết từ “nhưng”"],"Giữa hai vế chỉ có dấu phẩy, không có từ nối."),
++ "Nối hai vế bằng một kết từ, hoặc nối thẳng bằng dấu câu.","viết hai vế liền nhau mà không có từ nối cũng không có dấu: “Chuông reo học sinh ùa ra sân.”"],
++21:["Nối vế câu bằng cặp từ",()=>P("Có những từ gọi nhau như hai bạn chơi chuyền bóng: bạn này tung, bạn kia bắt.")+bang([["Cặp từ hô ứng","Ví dụ"],["càng … càng …","Mưa càng to, nước càng dâng."],["vừa … đã …","Mẹ vừa về, bé đã chạy ra."],["nào … ấy …","Việc nào khó, việc ấy cần kiên nhẫn."],["bao nhiêu … bấy nhiêu …","Cô dặn bao nhiêu, em nhớ bấy nhiêu."],["đâu … đấy …","Gió thổi đến đâu, lá rụng đến đấy."]])+P("Ngoài ra còn có các cặp kết từ con đã biết: vì … nên, nếu … thì, tuy … nhưng.")
++ +vd("“Gió … to, diều … bay cao.” Điền cặp từ nào?",["Gió mạnh lên thì diều cũng cao lên: hai việc <b>cùng tăng</b>.","Cặp từ nói hai việc cùng tăng là <b>càng … càng …</b>","“Gió <b>càng</b> to, diều <b>càng</b> bay cao.”"])
++ +thu("“Trời … sáng, bà … dậy nấu xôi.” Cặp từ nào hợp nghĩa?",["chưa … đã …","càng … càng …","bao nhiêu … bấy nhiêu …"],"Trời còn tối mà bà đã dậy rồi."),
++ "Cặp từ hô ứng luôn đi đôi, mỗi vế một từ.","viết một từ mà quên từ đi cùng, hoặc ghép nhầm hai cặp."],
++22:["Luyện tập về câu ghép",()=>P("Con đã có <b>bốn cách</b> nối các vế câu:")+bang([["Cách nối","Nhìn vào đâu để biết"],["dấu câu","giữa hai vế chỉ có dấu phẩy"],["một kết từ","có và, rồi, còn, nhưng, hoặc"],["cặp kết từ","có vì … nên, nếu … thì, tuy … nhưng"],["cặp từ hô ứng","có càng … càng, vừa … đã, đâu … đấy"]])
++ +vd("Viết thêm vế câu: “Nếu em chăm đọc sách …”",["Có “nếu” thì vế sau bắt đầu bằng <b>thì</b>.","Vế sau phải đủ chủ ngữ và vị ngữ: em / sẽ biết thêm nhiều từ hay.","“Nếu em chăm đọc sách <b>thì em sẽ biết thêm nhiều từ hay</b>.”"])
++ +thu("Vế nào hợp để viết tiếp: “Tuy trời rét …”?",["nhưng các bác vẫn ra đồng.","nên các bác vẫn ra đồng.","thì các bác ra đồng."],"“Tuy” đi với “nhưng”, hai ý trái ngược nhau."),
++ "Vế viết thêm phải đủ chủ ngữ, vị ngữ và hợp với cặp từ đã có.","viết thêm một cụm từ chưa đủ chủ ngữ, vị ngữ rồi tưởng đã thành vế câu."],
++23:["Liên kết câu bằng cách lặp từ ngữ",()=>P("Các câu trong đoạn văn nắm tay nhau như chơi rồng rắn. Cách nắm tay dễ nhất: câu sau <b>nhắc lại</b> một từ ngữ của câu trước.")+tho("Bà em trồng một <u>cây ổi</u>.","<u>Cây ổi</u> năm nào cũng sai trĩu quả.")
++ +vd("Từ nào nối hai câu: “Trường em có một thư viện nhỏ. Thư viện mở cửa cả buổi chiều.”",["Tìm từ ngữ có ở cả hai câu: <b>thư viện</b>.","Nhờ từ ấy, người đọc biết hai câu cùng nói về một nơi."])
++ +thu("“Bố tặng em chiếc đồng hồ. … chạy rất đúng giờ.” Điền gì để nối hai câu bằng cách lặp từ ngữ?",["Chiếc đồng hồ","Quyển sách","Tuy vậy"],"Câu sau nhắc lại “chiếc đồng hồ” của câu trước."),
++ "Câu sau nhắc lại từ ngữ của câu trước để hai câu nắm tay nhau.","câu nào cũng lặp thành nhàm. Lặp vừa đủ để nối thôi."],
++24:["Liên kết câu bằng từ ngữ nối",()=>P("Có những từ đứng đầu câu như tấm biển chỉ đường, báo cho người đọc biết câu này nối với câu trước <b>thế nào</b>.")+bang([["Muốn báo điều gì","Từ ngữ nối"],["việc xảy ra tiếp","sau đó, tiếp theo, cuối cùng"],["thêm một ý nữa","ngoài ra, hơn nữa, bên cạnh đó"],["ý trái ngược","tuy vậy, tuy nhiên, thế nhưng"],["kết quả","vì vậy, do đó, nhờ vậy"]])
++ +vd("“Hà ôn bài rất kĩ. …, bạn làm bài kiểm tra rất tốt.” Điền từ ngữ nối nào?",["Câu 1: ôn bài kĩ. Câu 2: làm bài tốt.","Câu 2 là <b>kết quả</b> của câu 1.","Điền <b>Nhờ vậy</b> hoặc <b>Vì vậy</b>."])
++ +thu("“Đêm đã khuya. …, mẹ vẫn ngồi khâu áo.” Từ ngữ nối nào hợp?",["Tuy vậy","Vì vậy","Tiếp theo"],"Đêm khuya thì nên đi ngủ, vậy mà mẹ vẫn làm: hai ý trái ngược."),
++ "Hỏi câu sau là việc tiếp theo, ý thêm, ý ngược hay kết quả, rồi chọn từ nối.","chỗ nào cũng dùng “sau đó”. Đổi từ nối cho đúng quan hệ của hai câu."],
++25:["Liên kết câu bằng từ ngữ thay thế",()=>P("Nhắc mãi một tên thì nhàm. Con gọi bằng <b>một cách khác</b>, người đọc vẫn hiểu là ai.")+tho("<u>Rùa</u> bước từng bước nhỏ.","<u>Chú bé chậm chạp ấy</u> đã về đích trước Thỏ.")+P("Có thể thay bằng đại từ (nó, họ, chúng, nơi ấy) hoặc bằng một cách gọi cùng chỉ người, vật đó.")
++ +vd("“Đàn kiến tha mồi về tổ. Chúng đi thành một hàng dài.” Từ nào thay thế, thay cho gì?",["Câu sau có từ “chúng”.","Hỏi: “chúng” là ai? Đọc lại câu trước: đàn kiến.","<b>“Chúng”</b> thay cho <b>“đàn kiến”</b>."])
++ +thu("“Sư tử nằm dưới bóng cây. … vừa ăn no xong.” Điền gì để thay cho “sư tử”?",["Vị chúa tể ấy","Bóng cây ấy","Ngoài ra"],"“Vị chúa tể ấy” cũng là sư tử."),
++ "Từ thay thế phải chỉ đúng người, vật ở câu trước.","thay bằng từ làm người đọc hiểu sang người khác, vật khác."],
++26:["Ba cách liên kết câu",()=>P("Nhìn vào chỗ hai câu nắm tay nhau, con biết ngay là cách nào:")+bang([["Câu sau có","Là cách"],["từ ngữ giống hệt câu trước","*lặp từ ngữ"],["tuy vậy, sau đó, ngoài ra … ở đầu câu","*dùng từ ngữ nối"],["nó, chúng, nơi ấy, một cách gọi khác","*thay thế từ ngữ"]])
++ +vd("“Hội An là phố cổ bên sông. Nơi ấy lung linh ánh đèn lồng.” Hai câu liên kết bằng cách nào?",["Đầu câu sau có từ nối không? Không.","Có từ ngữ nào giống hệt câu trước không? Không.","“Nơi ấy” chỉ nơi nào? Chỉ Hội An.","Vậy là cách <b>thay thế từ ngữ</b>."])
++ +thu("“Mưa mấy ngày liền. Vì vậy, đường làng ngập nước.” Liên kết bằng cách nào?",["dùng từ ngữ nối","lặp từ ngữ","thay thế từ ngữ"],"“Vì vậy” đứng đầu câu, báo kết quả."),
++ "Giống hệt là lặp. Đứng đầu câu dẫn ý là từ nối. Gọi khác đi là thay thế.","thấy “vậy” là bảo thay thế. “Tuy vậy”, “vì vậy” đứng đầu câu là từ ngữ nối."],
++28:["Ôn đại từ và kết từ",()=>P("Hai loại từ nhỏ xíu mà câu nào cũng cần. Đại từ <b>thay</b> cho lời đã nói, kết từ <b>nối</b> các phần với nhau.")+bang([["Loại từ","Làm việc gì","Hay gặp"],["đại từ","xưng hô, hỏi, thay thế","tôi, nó, ai, gì, thế, vậy"],["kết từ","nối từ ngữ, nối vế câu","và, nhưng, của, để, vì … nên …"]])
++ +vd("“Bão tan. Nó làm đổ nhiều cây, nhưng mọi người đã ra dọn dẹp.” Tìm đại từ và kết từ",["“Nó” thay cho “bão”: <b>đại từ</b>.","“Nhưng” nối hai vế có ý trái ngược: <b>kết từ</b>."])
++ +thu("“Lan thích múa, còn tớ thì thích hát.” Từ nào là đại từ?",["tớ","còn","thích"],"“Tớ” là người nói tự gọi mình. “Còn” là kết từ."),
++ "Đại từ để thay, kết từ để nối.","xếp “vậy” vào kết từ. Trong “em cũng vậy”, từ “vậy” thay cho lời đã nói nên là đại từ."],
++29:["Ôn từ đồng nghĩa và từ đa nghĩa",()=>P("Hai tên gọi nghe giống nhau nhưng ngược nhau:")+bang([["Từ đồng nghĩa","Từ đa nghĩa"],["<b>nhiều từ</b>, cùng một nghĩa","<b>một từ</b>, có nhiều nghĩa"],["siêng năng, chăm chỉ, cần cù","lá cây, lá thư, lá phổi"]])
++ +vd("“Lá cây, lá thư, lá phổi”: là từ đồng nghĩa hay đa nghĩa?",["Có mấy từ được nhắc lại? Một từ: “lá”.","Lá cây là nghĩa gốc. Lá thư, lá phổi là nghĩa chuyển.","Điểm giống nhau: đều <b>mỏng, dẹt</b>.","Đó là <b>từ đa nghĩa</b>."])
++ +thu("Nhóm nào gồm các từ đồng nghĩa?",["bao la, mênh mông, bát ngát","răng người, răng lược, răng cưa","cao, thấp, rộng"],"Ba từ khác nhau cùng nghĩa là rất rộng."),
++ "Đồng nghĩa: nhiều từ, một nghĩa. Đa nghĩa: một từ, nhiều nghĩa.","đọc lướt tên gọi rồi nhầm loại này với loại kia. Con đếm xem có một từ hay nhiều từ."],
++30:["Luyện tập về câu ghép",()=>P("Đọc đoạn văn, con làm thám tử: gạch chủ ngữ, vị ngữ của từng câu. Câu nào có từ hai cặp trở lên là câu ghép.")+tho("(1) Trời vừa sáng.","(2) Bà nhóm bếp, khói lam bay lên mái nhà.","(3) Đàn gà ùa ra sân.")
++ +vd("Tìm câu ghép trong đoạn trên",["Câu (1): trời / vừa sáng. Có một cụm.","Câu (2): bà / nhóm bếp; khói lam / bay lên mái nhà. Có <b>hai cụm</b>.","Câu (3): đàn gà / ùa ra sân. Có một cụm.","Câu ghép là <b>câu (2)</b>, hai vế nối bằng dấu phẩy."])
++ +thu("Tách “Vì đường trơn nên xe đi chậm.” thành hai câu đơn, cách nào đúng?",["Đường trơn. Xe đi chậm.","Vì đường trơn. Nên xe đi chậm.","Đường trơn xe. Đi chậm."],"Bỏ cặp kết từ, mỗi câu còn đủ chủ ngữ và vị ngữ."),
++ "Gạch từng cặp chủ ngữ, vị ngữ rồi đếm.","tách câu mà giữ lại “vì”, “nên”. Mỗi câu đơn phải đứng riêng được."],
++31:["Viết hoa để tỏ lòng tôn trọng",()=>P("Chữ “người” và chữ “bác” hằng ngày viết thường. Nhưng khi nói về Bác Hồ, ta viết hoa để tỏ lòng <b>kính trọng đặc biệt</b>.")+bang([["Viết thường","Viết hoa"],["Ông cụ là <b>người</b> trồng cây đa.","Cả dân tộc nhớ ơn <b>Người</b>."],["Cháu chào <b>bác</b> bảo vệ ạ!","Thiếu nhi yêu <b>Bác</b>."]])+P("Chữ <b>Tổ quốc</b> cũng được viết hoa như thế.")
++ +vd("Vì sao các chữ được viết hoa: “Ở Hà Nội, Người sống trong một ngôi nhà sàn.”",["“Ở” viết hoa vì đứng đầu câu.","“Hà Nội” viết hoa vì là tên riêng.","“Người” chỉ Bác Hồ, viết hoa để <b>tỏ lòng kính trọng</b>."])
++ +thu("Chỗ nào phải viết hoa “Bác”?",["Em thuộc năm điều … Hồ dạy.","Nhà … Tư ở cuối ngõ.","Cháu hỏi thăm … lái đò."],"Đây là nói về Bác Hồ."),
++ "Viết hoa vì ba lí do: đầu câu, tên riêng, tỏ lòng kính trọng.","viết hoa tràn lan. Danh từ chung chỉ viết hoa khi có lí do."],
++32:["Viết tên nước ngoài",()=>P("Tên nước ngoài có hai cách viết. Con nhìn xem tên ấy đọc theo kiểu nào.")+bang([["Đọc phỏng theo tiếng nước ngoài","Đọc như tên Việt Nam"],["Mát-xcơ-va,<br>Lu-i Pa-xtơ","Bắc Kinh,<br>Nhật Bản"],["viết hoa chữ đầu mỗi bộ phận, giữa các tiếng có <b>gạch nối</b>","viết hoa chữ đầu <b>mỗi tiếng</b>, không có gạch nối"]])
++ +vd("Viết đúng tên: “tô mát ê đi xơn”",["Tên này có hai bộ phận: tô mát và ê đi xơn.","Trong mỗi bộ phận, nối các tiếng bằng gạch nối: tô-mát, ê-đi-xơn.","Viết hoa chữ đầu mỗi bộ phận: <b>Tô-mát Ê-đi-xơn</b>."])
++ +thu("Cách viết nào đúng?",["thủ đô Mát-xcơ-va","thủ đô Mát-Xcơ-Va","thủ đô Mát xcơ va"],"Chỉ viết hoa chữ đầu bộ phận, có gạch nối giữa các tiếng."),
++ "Có gạch nối thì chỉ viết hoa chữ đầu mỗi bộ phận.","viết hoa mọi tiếng trong tên có gạch nối, hoặc quên gạch nối."],
++33:["Luyện tập về dấu gạch ngang",()=>P("Con chỉ cần nhìn xem dấu gạch ngang <b>đứng ở đâu</b>:")+bang([["Đứng ở","Việc của nó"],["đầu dòng, sau đó là lời nói","báo lời nhân vật"],["đầu nhiều dòng liền nhau","liệt kê các ý"],["giữa câu, có hai dấu","giải thích thêm"],["giữa hai tên","nối các tên"]])
++ +vd("“Sáng chủ nhật, em cùng chị Mai – chị họ của em – đi thăm bà.” Dấu gạch ngang dùng làm gì?",["Dấu đứng ở giữa câu, có hai dấu.","Che phần giữa: “Sáng chủ nhật, em cùng chị Mai đi thăm bà.” Câu vẫn đủ ý.","Phần giữa cho biết chị Mai là ai: <b>giải thích thêm</b>."])
++ +thu("Dấu gạch ngang nào dùng để liệt kê?",["– Mang theo mũ. – Mang theo nước.","– Mẹ ơi, con đói!","Đường bay Huế – Đà Lạt"],"Hai dấu mở đầu hai việc cần chuẩn bị."),
++ "Nhìn chỗ đứng của dấu là biết việc của dấu.","thấy đầu dòng là bảo lời nói. Con đọc xem có ai đang nói không."],
++34:["Luyện tập về liên kết câu",()=>P("Đọc đoạn văn hay, con sẽ thấy đủ cả ba cách liên kết câu:")+tho("Làng em có một <u>giếng cổ</u>.","<u>Giếng cổ</u> nằm dưới gốc đa. (lặp từ ngữ)","<u>Nơi ấy</u> chiều nào cũng rộn tiếng cười. (thay thế)","<u>Vì vậy</u>, ai đi xa cũng nhớ. (từ ngữ nối)")
++ +vd("Sửa cho hay: “Lan vẽ rất đẹp. Lan được chọn đi thi. Lan rất vui.”",["Ba câu đều lặp “Lan”, nghe nhàm.","Câu 2 là kết quả của câu 1: thêm <b>Vì thế</b>.","Câu 3 thay “Lan” bằng <b>bạn ấy</b>.","“Lan vẽ rất đẹp. <b>Vì thế</b>, Lan được chọn đi thi. <b>Bạn ấy</b> rất vui.”"])
++ +thu("“Chú mèo cuộn tròn trên ghế. … ngủ ngon lành.” Từ nào thay cho “chú mèo”?",["Nó","Ghế","Sau đó"],"“Nó” là chú mèo ở câu trước."),
++ "Lặp, nối, thay thế: đổi cách cho đoạn văn khỏi nhàm.","câu nào cũng thêm từ nối. Đoạn văn hay dùng xen kẽ cả ba cách."]
++});
++
++/* ===== Cách đọc hiểu: [tên, đoạn văn tự viết, câu hỏi, các bước]; DOC[lượt][cách đọc], tám cách đọc quay bốn lượt, mỗi tuần một đoạn văn riêng ===== */
++const DOC=[
++[["Tìm chi tiết trong bài","Bà Tư bán nước chè dưới gốc đa đầu làng. Chiều nào bà cũng để dành một chiếc bánh rán cho cậu bé đánh giày.","Bà Tư bán nước chè ở đâu?",["Tìm từ quan trọng trong câu hỏi: bán nước chè, ở đâu.","Dò trong bài đến đúng chỗ có những từ ấy.","Đọc cả câu: <b>dưới gốc đa đầu làng</b>."]],
++ ["Tìm ý chính","Sáng sớm, bác bảo vệ mở cổng, quét sân. Trưa, bác sửa lại chiếc ghế gãy. Chiều, bác tưới từng gốc cây.","Đoạn văn cho thấy điều gì về bác bảo vệ?",["Mỗi câu kể một việc nhỏ: quét sân, sửa ghế, tưới cây.","Hỏi: tất cả việc ấy cho thấy điều gì?","Bác <b>chăm chỉ, hết lòng với ngôi trường</b>. Đó là ý chính."]],
++ ["Hiểu lòng nhân vật","Nghe gọi đến tên, Minh siết chặt tờ giấy, tay ướt mồ hôi. Cậu hít một hơi dài rồi bước lên sân khấu.","Minh đang cảm thấy thế nào?",["Bài không viết thẳng ra, con tìm dấu hiệu.","Siết chặt tờ giấy, tay ướt mồ hôi, hít một hơi dài.","Con có bao giờ như thế không? Đó là lúc <b>hồi hộp</b>."]],
++ ["Tìm nguyên nhân","Đàn kiến vội vã tha trứng lên cao. Gió nổi, mây đen kéo kín trời. Lát sau, mưa ào ào trút xuống.","Vì sao đàn kiến tha trứng lên cao?",["Tìm những việc xảy ra quanh đó: gió nổi, mây đen kéo đến.","Ghép lại bằng vì … nên …","<b>Vì trời sắp mưa to</b> nên kiến tha trứng lên cao cho khỏi ngập."]],
++ ["Đoán nghĩa của từ","Bác lái đò có nước da sạm đen, hai bàn tay chai sần vì mấy chục năm cầm mái chèo.","“Chai sần” nghĩa là gì?",["Xem từ ấy đi với từ nào: hai bàn tay, vì cầm mái chèo.","Cầm mái chèo mấy chục năm thì da tay dày và cứng lên.","“Chai sần” là <b>da dày, cứng và ráp</b>."]],
++ ["Tìm hình ảnh đẹp","Trăng khuya rón rén qua hè,<br>Ghé vào cửa sổ, lắng nghe bé cười.","Tác giả tả trăng bằng cách nào?",["Trăng làm gì? Rón rén, ghé vào, lắng nghe.","Đó là việc của người. Trăng được <b>nhân hoá</b>.","Đọc lên thấy trăng gần gũi như một người bạn."]],
++ ["Rút ra bài học","Cu Tí chê cây bàng non còi cọc, định nhổ bỏ. Ông bảo: “Cứ chăm nó thử xem.” Mấy năm sau, cả xóm ngồi hóng mát dưới tán bàng.","Câu chuyện khuyên ta điều gì?",["Lúc đầu: Tí chê cây bàng non.","Lúc cuối: cây bàng che mát cho cả xóm.","Điều gì làm nên thay đổi? Được chăm sóc và chờ đợi.","Bài học: <b>đừng vội chê điều còn nhỏ bé, hãy kiên nhẫn vun trồng</b>."]],
++ ["Xét câu đúng hay sai","Hải âu bay rất xa ngoài khơi. Đến mùa đẻ trứng, chúng trở về đảo làm tổ.","“Hải âu sống cả đời ngoài khơi, không bao giờ về đảo.” Đúng hay sai?",["Tìm câu nói về cùng chuyện đó: chúng trở về đảo làm tổ.","So từng chữ: đề viết “không bao giờ”, bài viết “trở về”.","Hai ý trái nhau, vậy là <b>sai</b>.","Con cẩn thận với các chữ: luôn, không bao giờ, tất cả, chỉ."]]],
++[["Tìm chi tiết trong bài","Thư viện của bản nằm trong một ngôi nhà sàn. Mỗi sáng thứ bảy, cô Mỵ lại gùi sách xuống tận bờ suối cho các em nhỏ mượn.","Cô Mỵ mang sách cho các em mượn vào lúc nào?",["Từ quan trọng trong câu hỏi: lúc nào. Vậy phải tìm từ chỉ thời gian.","Dò trong bài đến câu có “gùi sách”.","Trả lời đủ ý: <b>vào mỗi sáng thứ bảy</b>."]],
++ ["Tìm ý chính","Hùng viết sai thì gạch đi, viết lại. Tối nào cậu cũng luyện đủ một trang. Sau một tháng, chữ của Hùng thẳng hàng, nét nào ra nét ấy.","Ý chính của đoạn văn là gì?",["Hai câu đầu kể việc Hùng làm: viết lại, tối nào cũng luyện.","Câu cuối kể kết quả: chữ đẹp lên.","Gộp lại: <b>nhờ chăm luyện, chữ Hùng đã đẹp hơn</b>."]],
++ ["Hiểu lòng nhân vật","Mẹ mở cuốn vở ra xem điểm. Vân cúi gằm mặt, hai tay vò vạt áo, không dám nhìn mẹ.","Vân đang cảm thấy thế nào?",["Tìm dấu hiệu: cúi gằm mặt, vò vạt áo, không dám nhìn.","Việc gì vừa xảy ra? Mẹ xem điểm của Vân.","Người đang vui có như thế không? Không. Vân đang <b>lo lắng, xấu hổ</b>."]],
++ ["Tìm nguyên nhân","Đêm qua trăng sáng vằng vặc. Cả xóm trải chiếu ra sân hát quan họ đến khuya. Sáng nay, ai cũng dậy muộn.","Vì sao sáng nay ai cũng dậy muộn?",["Tìm việc xảy ra trước đó: đêm qua cả xóm hát đến khuya.","Ghép bằng vì … nên …, đọc lên xem có hợp lí không.","<b>Vì đêm qua thức hát đến khuya</b> nên sáng nay ai cũng dậy muộn."]],
++ ["Đoán nghĩa của từ","Tiếng sáo lúc bổng lúc trầm, khi vút lên tận ngọn tre, khi lắng xuống như lời thì thầm.","“Bổng” nghĩa là gì?",["Từ “bổng” đứng cạnh từ “trầm”, hai từ trái ngược nhau.","Đọc tiếp: khi vút lên, khi lắng xuống.","“Bổng” ứng với vút lên: <b>âm thanh cao và vang</b>. “Trầm” là thấp và ấm."]],
++ ["Tìm hình ảnh đẹp","Nét cọ của ông chạm nhẹ xuống giấy, cánh cò như vừa vỗ, tà áo như vừa bay.","Câu văn tả bức tranh hay ở chỗ nào?",["Tìm từ “như”: cánh cò như vừa vỗ, tà áo như vừa bay.","Cò trong tranh đâu có vỗ cánh thật. Viết thế để làm gì?","Để người đọc thấy <b>bức tranh sống động như thật</b>."]],
++ ["Rút ra bài học","Linh giấu các bạn việc mình học đàn vì sợ bị cười. Hôm liên hoan, em đàn còn vấp hai chỗ, vậy mà cả lớp vỗ tay rất lâu.","Câu chuyện khuyên ta điều gì?",["Lúc đầu: Linh sợ bị cười nên giấu.","Lúc cuối: đàn còn vấp mà cả lớp vẫn vỗ tay.","Các bạn quý điều gì ở Linh? Sự cố gắng.","Bài học: <b>cứ mạnh dạn thể hiện, đừng sợ mình chưa giỏi</b>."]],
++ ["Xét câu đúng hay sai","Đàn bầu chỉ có một dây. Người chơi dùng que gảy và uốn cần đàn để tạo ra nhiều âm khác nhau.","“Đàn bầu có một dây nên chỉ phát ra một âm.” Đúng hay sai?",["Câu này có hai ý: đàn có một dây, đàn chỉ phát ra một âm.","Ý thứ nhất đúng với bài.","Ý thứ hai trái với bài: “nhiều âm khác nhau”.","Có một ý sai thì <b>cả câu là sai</b>."]]],
++[["Tìm chi tiết trong bài","Chợ nổi họp từ lúc trời còn mờ sương. Người bán treo dưa, bí lên cây sào cao trước mũi thuyền để khách ở xa cũng thấy.","Người bán treo hàng lên sào để làm gì?",["Từ quan trọng trong câu hỏi: treo lên sào, để làm gì.","Tìm đúng câu có “cây sào”.","Phần sau chữ “để” trả lời câu hỏi: <b>để khách ở xa cũng thấy</b>."]],
++ ["Tìm ý chính","Ông làm lồng đèn từ nan tre. Bà dán giấy bóng kính. Cháu vẽ thêm ông sao. Tối rằm, cả nhà cùng thắp nến.","Đoạn văn muốn nói điều gì?",["Mỗi người làm một việc: vót nan, dán giấy, vẽ sao.","Việc của mọi người góp lại thành gì? Một chiếc đèn và một buổi tối vui.","Ý chính: <b>cả nhà cùng nhau chuẩn bị đón Trung thu</b>."]],
++ ["Hiểu lòng nhân vật","Xe chuyển bánh. Hà vẫn áp mặt vào cửa kính, nhìn mãi bóng ngoại nhỏ dần nơi đầu ngõ.","Hà đang cảm thấy thế nào?",["Tìm dấu hiệu: áp mặt vào cửa kính, nhìn mãi.","Nhìn ai? Nhìn ngoại, lúc xe đã đi.","Khi phải xa người mình thương, ta thấy <b>lưu luyến, buồn</b>."]],
++ ["Tìm nguyên nhân","Ngày trước, dòng kênh đen ngòm, chẳng ai muốn đến gần. Rồi cả phường cùng vớt rác, trồng cây. Nay chiều nào bờ kênh cũng đông người đi dạo.","Vì sao bờ kênh nay đông người đi dạo?",["So lúc trước với bây giờ: đen ngòm thành sạch đẹp.","Việc gì xảy ra ở giữa? Cả phường vớt rác, trồng cây.","<b>Vì mọi người đã cùng nhau làm sạch dòng kênh</b>."]],
++ ["Đoán nghĩa của từ","Mưa dai dẳng suốt ba ngày, áo quần phơi mãi không khô.","“Dai dẳng” nghĩa là gì?",["Xem từ ấy đi với từ nào: mưa, suốt ba ngày.","Mưa ba ngày liền là mưa rất lâu, không chịu dứt.","“Dai dẳng” là <b>kéo dài mãi không thôi</b>."]],
++ ["Tìm hình ảnh đẹp","Mặt trời chìm xuống biển như một lòng đỏ trứng khổng lồ, nhuộm hồng cả đoàn thuyền về bến.","Tác giả so sánh mặt trời với gì? Hay ở chỗ nào?",["Tìm từ “như”: mặt trời <b>như một lòng đỏ trứng khổng lồ</b>.","Hai thứ giống nhau ở đâu? Tròn, to, màu đỏ cam.","Nhờ thế người đọc hình dung được ngay cảnh hoàng hôn."]],
++ ["Rút ra bài học","Hai anh em giành nhau quả cam cuối cùng. Giằng qua giằng lại, quả cam rơi xuống ao. Cả hai nhìn nhau, chẳng ai còn gì.","Câu chuyện khuyên ta điều gì?",["Lúc đầu: cả hai đều muốn quả cam.","Kết thúc: quả cam rơi mất, không ai được gì.","Nếu làm khác đi thì sao? Bổ đôi, mỗi người một nửa.","Bài học: <b>biết nhường nhịn, chia sẻ thì ai cũng có phần</b>."]],
++ ["Xét câu đúng hay sai","Hầu hết các loài chim đều biết bay. Đà điểu có cánh nhưng không bay được, bù lại nó chạy rất nhanh.","“Tất cả các loài chim đều biết bay.” Đúng hay sai?",["Tìm câu nói về cùng chuyện: hầu hết các loài chim biết bay.","“Hầu hết” chưa phải là “tất cả”.","Bài còn nêu ví dụ: đà điểu không bay được.","Vậy câu ấy <b>sai</b>."]]],
++[["Tìm chi tiết trong bài","Cụ Tám cất chiếc ba lô cũ trong hòm gỗ. Trong ba lô có một bi đông nhôm móp một bên và cuốn sổ nhỏ ghi tên đồng đội.","Cuốn sổ của cụ Tám ghi điều gì?",["Từ quan trọng trong câu hỏi: cuốn sổ, ghi điều gì.","Bài nhắc nhiều đồ vật: ba lô, bi đông, cuốn sổ. Chỉ đọc kĩ chỗ nói về cuốn sổ.","Trả lời: <b>ghi tên đồng đội</b> của cụ."]],
++ ["Tìm ý chính","Ngày giỗ Tổ, làng em gói bánh chưng, bánh giầy. Các cụ kể chuyện vua Hùng dựng nước. Đám trẻ ngồi quanh, nghe say sưa.","Đoạn văn muốn nói điều gì?",["Mỗi câu một việc: gói bánh, kể chuyện, ngồi nghe.","Các việc ấy cùng diễn ra trong ngày nào? Ngày giỗ Tổ.","Ý chính: <b>ngày giỗ Tổ, cả làng cùng nhớ về cội nguồn</b>."]],
++ ["Hiểu lòng nhân vật","Bố lên tàu ra đảo. An đứng thẳng, giơ tay chào như chú bộ đội. Tàu đi xa rồi, em vẫn chưa bỏ tay xuống.","An có tình cảm gì với bố?",["Tìm việc làm của An: đứng thẳng, giơ tay chào, mãi chưa bỏ tay xuống.","Chào như chú bộ đội là vì tự hào về bố.","Chưa bỏ tay xuống là vì còn lưu luyến.","An <b>vừa tự hào vừa thương nhớ bố</b>."]],
++ ["Tìm nguyên nhân","Rừng ngập mặn giữ đất, chắn sóng. Từ ngày xã trồng lại rừng, con đê trước làng không còn bị sóng đánh lở nữa.","Vì sao con đê không còn bị lở?",["Câu hỏi “vì sao”: con tìm việc xảy ra trước.","“Từ ngày xã trồng lại rừng” là lúc mọi thứ thay đổi.","Câu đầu giải thích thêm: rừng giữ đất, chắn sóng.","<b>Vì đã có rừng ngập mặn chắn sóng</b>."]],
++ ["Đoán nghĩa của từ","Sa mạc cằn cỗi, nhìn mãi chẳng thấy một ngọn cỏ. Vậy mà sau một trận mưa hiếm hoi, hoa nở rực cả một vùng.","“Cằn cỗi” nghĩa là gì?",["Xem lời nói ngay sau: chẳng thấy một ngọn cỏ.","Chữ “vậy mà” báo điều ngược lại: hoa nở rực.","“Cằn cỗi” là <b>đất khô, xấu, cây khó mọc</b>."]],
++ ["Tìm hình ảnh đẹp","Nhìn từ tàu vũ trụ, Trái Đất là một viên bi xanh, lặng lẽ trôi giữa biển đêm.","Tác giả gọi bầu trời tối là gì? Hay ở chỗ nào?",["Trái Đất được gọi là “viên bi xanh”, bầu trời tối là <b>“biển đêm”</b>.","Viên bi thì nhỏ xíu, biển thì mênh mông.","Nhờ thế ta thấy <b>Trái Đất bé nhỏ, cần được giữ gìn</b>."]],
++ ["Rút ra bài học","Hai bạn nhỏ ở hai nước chung một dòng sông. Bạn ở đầu nguồn thôi thả rác, vì biết bạn mình ở cuối nguồn dùng nước sông ấy.","Câu chuyện nhắc ta điều gì?",["Bạn ở đầu nguồn đã thay đổi việc gì? Thôi thả rác.","Vì sao? Vì nghĩ đến bạn ở cuối nguồn.","Việc mình làm hôm nay có thể ảnh hưởng đến người ở rất xa.","Bài học: <b>giữ sạch môi trường là nghĩ cho cả người khác</b>."]]]];
++
++/* ===== Tập viết: VIET[chủ điểm][tuần thứ mấy] = [tên, lời dẫn, đề của phần làm mẫu, các bước], mỗi tuần một bài ===== */
++const VIET={
++u1:[["Kể chuyện sáng tạo: đóng vai","Vẫn chuyện cũ mà nghe thật mới, nếu người kể là một nhân vật trong chuyện.","Kể “Rùa và Thỏ” bằng lời của Rùa",["Chọn vai rồi xưng “tôi”: Tôi là Rùa.","Chỉ kể điều Rùa nhìn thấy, nghe thấy.","Thêm ý nghĩ của Rùa: “Chân tôi ngắn thật, nhưng tôi sẽ không bỏ cuộc.”"]],
++ ["Kể chuyện sáng tạo: thêm và đổi","Giữ cốt truyện, con thêm một cảnh nhỏ hoặc đổi cách kết thúc.","Làm mới chuyện “Rùa và Thỏ”",["Thêm chi tiết: dọc đường, Rùa phải trèo qua con dốc đá.","Đổi kết thúc: Thỏ xin lỗi, hai bạn cùng nắm tay về đích.","Đọc lại xem chỗ mới có hợp với tính nết nhân vật không."]],
++ ["Kể chuyện sáng tạo: lập dàn ý","Dàn ý như tấm bản đồ, có nó thì kể không bị lạc.","Dàn ý kể “Rùa và Thỏ” theo cách của con",["Mở bài: giới thiệu cuộc thi chạy.","Thân bài: ghi lần lượt từng việc, đánh dấu sao vào chỗ con sẽ kể khác đi.","Kết bài: ai về đích, các con vật nói gì, con nghĩ gì."]],
++ ["Kể chuyện sáng tạo: thêm lời trò chuyện","Có lời nói, nhân vật như đang đứng ngay trước mặt người đọc.","Thêm lời cho Rùa và Thỏ lúc thách đấu",["Thỏ nói giọng coi thường, Rùa nói giọng từ tốn mà quyết tâm.","Mỗi lời nói một dòng, đầu dòng có dấu gạch ngang.","– Chậm như cậu mà cũng đòi thi ư?<br>– Cứ chạy rồi sẽ biết."]]],
++u2:[["Lập dàn ý tả cảnh","Tả cảnh như dẫn bạn đi chơi: phải đi theo một thứ tự.","Dàn ý tả dòng sông quê",["Mở bài: giới thiệu dòng sông.","Thân bài: tả lần lượt sáng, trưa, chiều. Cũng có thể tả từ xa đến gần.","Kết bài: tình cảm của con với dòng sông."]],
++ ["Mở bài và kết bài","Có hai cách vào bài: nói thẳng luôn, hoặc nói chuyện khác rồi mới dẫn vào.","Mở bài tả cánh đồng quê",["Trực tiếp: “Trước nhà ngoại em là một cánh đồng lúa mênh mông.”","Gián tiếp: “Đi qua nhiều phố xá đông vui, em càng nhớ cánh đồng nhà ngoại.”","Kết bài mở rộng thì nói thêm mong ước, lời hứa của mình."]],
++ ["Tả cảnh bằng nhiều giác quan","Mắt nhìn chưa đủ, con dùng thêm tai, mũi và làn da.","Tả khu vườn buổi sớm",["Mắt thấy: giọt sương đọng trên lá.","Tai nghe: tiếng chim gọi nhau.","Mũi ngửi: hương bưởi thoang thoảng.","Da cảm thấy: gió mát rượi."]],
++ ["Viết câu có hình ảnh","Câu tả hay làm người đọc như nhìn thấy cảnh trước mắt.","Làm đẹp câu “Mặt trăng tròn.”",["Tìm vật cũng tròn và sáng: chiếc đĩa bạc.","So sánh: “Mặt trăng tròn như chiếc đĩa bạc.”","Cho trăng một việc của người: “Trăng tròn như chiếc đĩa bạc, mỉm cười với cả xóm nhỏ.”"]]],
++u3:[["Viết báo cáo công việc","Báo cáo giúp cô giáo biết tổ đã làm được gì, chỉ cần đủ và rõ.","Báo cáo công việc tháng của tổ",["Đầu trang: nơi viết, ngày viết, tên báo cáo, người nhận.","Nội dung: việc đã làm, kết quả, đề nghị nếu có.","Chỉ ghi việc thật, có con số. Cuối trang kí và ghi họ tên."]],
++ ["Giới thiệu nhân vật trong sách","Con kể cho bạn nghe về một nhân vật làm con nhớ mãi.","Giới thiệu Dế Mèn",["Mở đoạn: tên nhân vật, tên sách.","Triển khai: nhân vật thế nào lúc đầu, sau đó thay đổi ra sao. Nêu một việc cụ thể.","Kết đoạn: điều con học được từ nhân vật."]],
++ ["Nói về nhân vật bằng việc làm","Viết “cô ấy chăm chỉ” thì ai cũng viết được. Kể một việc cụ thể mới làm người đọc tin.","Chứng tỏ cô Tấm chăm chỉ",["Nêu tính nết: chăm chỉ.","Tìm việc làm trong truyện: đi xúc tép, bắt được đầy giỏ.","Viết thành câu: “Trong lúc Cám mải chơi, Tấm cặm cụi xúc đầy một giỏ tép.”"]],
++ ["Đọc lại và sửa bài","Viết xong chưa phải là hết. Người viết giỏi là người biết sửa.","Soát một đoạn văn vừa viết",["Đọc to cả đoạn, chỗ nào vấp là chỗ cần sửa.","Tìm từ bị lặp, thay bằng từ khác.","Nhìn lại chính tả, chữ hoa, dấu câu.","Hỏi: đoạn đã có câu mở đầu và câu kết chưa?"]]],
++u4:[["Nêu cảm xúc về một bài thơ","Chỉ cần một hình ảnh làm con rung động là đủ để viết.","Cảm xúc về hai câu ca dao “Công cha như núi Thái Sơn, Nghĩa mẹ như nước trong nguồn chảy ra”",["Chọn hình ảnh con thích: núi Thái Sơn, nước trong nguồn.","Con thấy gì? Công cha cao lớn, nghĩa mẹ không bao giờ cạn.","Con cảm thấy gì? Biết ơn, muốn ôm bố mẹ thật chặt."]],
++ ["Nêu cảm xúc về một câu chuyện","Kể lại nội dung thì ai cũng làm được. Cảm xúc của <b>riêng con</b> mới làm đoạn văn hay.","Nêu cảm xúc về truyện “Cây khế”",["Mở đoạn: tên truyện và cảm xúc chung.","Nói cảm xúc ở từng chỗ: thương người em, giận người anh.","Dùng từ chỉ tình cảm: xúc động, khâm phục, thương mến.","Kết đoạn: điều con tự nhắc mình."]],
++ ["Giới thiệu nhân vật trong phim hoạt hình","Xem phim, con chọn nhân vật làm con thích nhất và nói rõ vì sao.","Giới thiệu chú cá bố trong phim “Đi tìm Nê-mô”",["Mở đoạn: tên phim, tên nhân vật.","Kể một việc cho thấy tính nết: vốn nhút nhát mà vượt đại dương tìm con.","Kết đoạn: cảm xúc của con với nhân vật."]],
++ ["Câu mở đoạn và câu kết đoạn","Câu mở đoạn như cánh cửa mời khách vào, câu kết đoạn như lời chào khi khách ra về.","Đoạn văn về nhân vật phim hoạt hình con thích",["Mở đoạn có đủ tên phim, tên nhân vật.","Các câu giữa nói rõ vì sao con thích.","Kết đoạn là cảm xúc hoặc mong ước, không chép lại câu mở đoạn."]]],
++u5:[["Lập dàn ý tả người","Đừng tả hết mọi thứ. Chọn vài nét <b>chỉ người đó mới có</b>.","Dàn ý tả bà nội",["Mở bài: giới thiệu bà.","Thân bài: ngoại hình (mái tóc bạc búi gọn), rồi hoạt động, tính nết (tối nào cũng kể chuyện).","Kết bài: tình cảm của con với bà."]],
++ ["Tả ngoại hình: chọn nét riêng","“Tóc đen, mắt đen” thì giống bao người. Con tìm nét làm người ấy khác mọi người.","Tả ngoại hình bác lái xe",["Nét nào con nhớ nhất? Hai bàn tay to và ram ráp.","Vì sao tay bác như thế? Bác cầm lái đã mấy chục năm.","“Bàn tay bác to, ram ráp, vậy mà xoa đầu em rất nhẹ.”"]],
++ ["Tả hoạt động","Muốn người đọc như nhìn thấy, con tả <b>từng việc tay làm, chân bước</b>.","Tả chú thợ mộc bào gỗ",["Quan sát theo thứ tự: chọn gỗ, đo, bào, lắp.","Chọn động từ thật đúng: đẩy, miết, gõ.","“Chú đẩy bào đi, từng lớp vỏ gỗ cuộn tròn như những bông hoa.”"]],
++ ["Mở bài, kết bài tả người","Một câu mở bài khéo làm người đọc muốn gặp ngay người con tả.","Mở bài tả cô giáo",["Trực tiếp: “Người em nhớ nhất là cô giáo Thu.”","Gián tiếp: “Cứ nghe tiếng guốc nhẹ ngoài hành lang là cả lớp em im lặng chờ cô.”","Kết bài mở rộng: nói điều con mong hoặc điều con hứa."]]],
++u6:[["Nêu cảm xúc về một sự việc","Một việc nhỏ cũng đủ để viết, nếu con nhớ rõ lòng mình lúc đó.","Lần đầu em lên sân khấu",["Nêu sự việc và cảm xúc chung.","Kể theo thứ tự: trước khi diễn thì lo, lúc hát thì hết run, xong thì vui.","Nói rõ cảm xúc ở từng lúc, đừng gộp hết vào một câu.","Kết đoạn: điều con nhớ mãi."]],
++ ["Tả cảm xúc bằng dấu hiệu","Thay vì viết “em rất vui”, con tả điều người khác nhìn thấy được.","Viết lại câu “Em rất hồi hộp.”",["Lúc hồi hộp, người con thế nào? Tim đập nhanh, tay lạnh.","Chọn một, hai dấu hiệu thôi.","“Tim em đập thình thịch, hai bàn tay lạnh ngắt.” Không có chữ “hồi hộp” mà ai cũng hiểu."]],
++ ["Nối các câu cho liền mạch","Các câu đứng rời nhau như chuỗi hạt đứt dây. Con xâu lại bằng từ ngữ nối.","Nối ba câu: “Em tập hát. Em run lắm. Em hát rất hay.”",["Xếp theo thời gian: lúc tập, lúc bước ra, lúc hát.","Thêm từ ngữ nối: đến hôm diễn, thế nhưng.","“Em tập hát suốt một tuần. Đến hôm diễn, em run lắm. Thế nhưng nghe tiếng vỗ tay, em bình tĩnh lại và hát rất hay.”"]],
++ ["Viết chương trình hoạt động","Muốn buổi sinh hoạt không lộn xộn, cả lớp cần một tờ chương trình.","Chương trình buổi đổi sách cũ",["Ghi tên hoạt động và mục đích.","Ghi thời gian, địa điểm.","Phân công: ai chuẩn bị việc gì.","Xếp các việc sẽ làm theo từng giờ."]]],
++u7:[["Nêu ý kiến tán thành","Muốn người khác nghe theo, chỉ nói “em đồng ý” là chưa đủ, phải có <b>lí do</b>.","Tán thành việc trồng thêm cây ở sân trường",["Nêu ý kiến ngay câu đầu: em tán thành.","Lí do thứ nhất: cây cho bóng mát.","Lí do thứ hai: chăm cây giúp ta yêu lao động.","Kết đoạn: rủ mọi người cùng làm."]],
++ ["Câu mở đoạn nêu ý kiến","Người đọc phải biết ngay con đồng ý hay không, đừng vòng vo.","Mở đoạn về ngày hội đọc sách",["Nói rõ việc gì: mỗi tháng trường mở một ngày hội đọc sách.","Nói rõ ý kiến: em tán thành.","“Em rất tán thành việc mỗi tháng trường mở một ngày hội đọc sách.”"]],
++ ["Lí lẽ và dẫn chứng","Lí lẽ trả lời câu hỏi vì sao. Dẫn chứng là ví dụ có thật.","Vì sao nên đọc sách?",["Lí lẽ: đọc sách giúp mình biết thêm nhiều từ.","Dẫn chứng: chị em đọc nhiều nên viết văn rất hay.","Mỗi lí lẽ đi kèm một dẫn chứng thì ai cũng tin."]],
++ ["Sắp xếp các lí do","Lí do mạnh nhất để cuối cùng, người đọc sẽ nhớ lâu.","Vì sao nên đi học đúng giờ?",["Viết ra mọi lí do nghĩ được.","Giữ hai, ba lí do chắc nhất, bỏ những lí do trùng nhau.","Dẫn từng lí do bằng từ ngữ nối: trước hết, hơn nữa, quan trọng nhất là."]]],
++u8:[["Nêu ý kiến phản đối","Phản đối một việc chưa đúng cũng cần lời lẽ <b>lịch sự</b> và lí do rõ ràng.","Phản đối việc vứt rác xuống sông",["Nêu ý kiến: em không đồng tình với việc vứt rác xuống sông.","Lí do thứ nhất: nước bẩn, cá tôm chết.","Lí do thứ hai: rác làm tắc dòng chảy, gây ngập.","Kết đoạn: nhắc mọi người bỏ rác vào thùng."]],
++ ["Nói cho người khác nghe theo","Chê trách làm người ta khó chịu. Chỉ ra điều hay hơn thì dễ nghe hơn.","Khuyên bạn đừng chơi điện tử quá lâu",["Đừng viết: “Bạn chơi như thế là hư.”","Nên viết: “Chơi lâu mắt sẽ mỏi, dễ bị cận thị.”","Gợi ý việc thay thế: “Chiều nay mình cùng đá cầu nhé!”"]],
++ ["Đọc kĩ đề trước khi viết","Viết hay mà lạc đề thì vẫn mất điểm. Con dành hai phút để đọc đề.","Đề: “Tả một người bạn đã giúp đỡ em.”",["Gạch từ quan trọng: tả, người bạn, đã giúp đỡ em.","“Tả” thì phải có hình dáng, việc làm, tính nết.","“Đã giúp đỡ em” thì phải kể được việc bạn ấy giúp.","Ghi nhanh dàn ý ra nháp rồi mới viết."]]]
++};
++
++/* ===== Ghép vào từng tuần ===== */
++const TUAN={u1:[1,2,3,4],u2:[5,6,7,8],u3:[10,11,12,13],u4:[14,15,16,17],u5:[19,20,21,22],u6:[23,24,25,26],u7:[28,29,30,31],u8:[32,33,34]},VTU=Object.keys(TUAN).flatMap(u=>TUAN[u]);
++/* thành ngữ, tục ngữ: chia đều kho của chủ điểm cho các tuần, mỗi tuần ba hoặc bốn câu; câu thử dùng một tình huống, hai câu kia không cùng nhóm nghĩa */
++function tucNgu(u,i,n){const D=window.L5DL&&L5DL.TN&&L5DL.TN[u];if(!D)return "";const c=x=>x[0].replace(/\*/g,""),chung=(a,b)=>[...(a[4]||"")].some(k=>(b[4]||"").includes(k)),L=D.filter((_,j)=>j%n===i),d=L[0],S=L.slice(1).concat(D.filter(x=>!L.includes(x))).filter(x=>!chung(d,x)).slice(0,2);
++ return P("Đọc to từng câu, rồi thử kể một chuyện hợp với câu ấy.")+bang([["Câu","Ý muốn nói"]].concat(L.map(x=>[`<b>${c(x)}</b>`,x[2]])))+thu(d[3]+" Câu nào hợp nhất?",[c(d),c(S[0]),c(S[1])],`“${c(d)}”: ${d[2]}.`)}
++Object.keys(TUAN).forEach(u=>TUAN[u].forEach((k,i)=>{let a=null;Object.defineProperty(G,"w"+k,{enumerable:true,configurable:true,get(){if(a)return a;const t=LT[k],V5=VIET[u][i],j=VTU.indexOf(k),D=DOC[Math.floor(j/8)][j%8];
++ const tn=tucNgu(u,i,TUAN[u].length);
++ a=[["📖 Đọc hiểu: "+D[0].toLowerCase(),P("Đọc bài trong SGK tuần này, con tập thêm một cách:")+vd(tho(D[1])+D[2],D[3])],["🔤 "+t[0],t[1]()]].concat(tn?[["🗣️ Thành ngữ, tục ngữ",tn]]:[],[["✍️ Tập viết: "+V5[0],P(V5[1])+vd(V5[2],V5[3])],["💡 Nhớ một câu",nho(t[2])+loi("<b>Dễ sai:</b> "+t[3])]]).map(x=>[x[0],dinh(x[1])]);
++ a.on=nho(t[2]);return a}})}));
++})(window.LOP5_GIANG);
+diff --git a/hinh.js b/hinh.js
+index 9b53629..b802948 100644
+--- a/hinh.js
++++ b/hinh.js
+@@ -356,4 +356,46 @@ F.lt = function (k, n1, n2, n3, n4, v) {
+   return { w: x + W + 66, h: y + H + 38, s: s, a: 'hình lăng trụ đứng tứ giác, đáy hình thang, các số đo: ' + [n1, n2, n3, n4].filter(Boolean).join(', ') };
+ };
++/* ---------- hình học lớp 5 (23/12/2026) ---------- */
++function so1(x, m) { x = parseFloat(x); return x > 0 ? x : m; }   /* số đo ghi "?" thì lấy cỡ hình mặc định */
++/* tam giác có đáy và chiều cao: tgd|đáy|cao|đơn vị|kiểu (0 đường cao ở trong, 1 tam giác vuông, 2 đường cao ở ngoài) */
++F.tgd = function (a, h, u, kieu) { kieu = +kieu || 0; var r = Math.max(.4, Math.min(.85, so1(h, 6) / so1(a, 10))), W = 200, H = W * r, x = 16, y = 12, B = [x, y + H], C = [x + W, y + H], fx = kieu === 1 ? 0 : kieu === 2 ? -.18 : .36, A, E;
++  if (kieu === 2) { x = 60; B[0] += 44; C[0] += 44; } A = [x + W * fx, y]; E = [A[0], y + H];
++  return { w: W + (kieu === 2 ? 124 : kieu === 1 ? 80 : 32), h: H + 50, x: kieu ? -48 : 0, s: poly([A, B, C]) + (kieu === 2 ? ln(E, B, { d: 1, w: 2, c: MU }) : '') + (kieu === 1 ? '' : ln(A, E, { d: 1, c: RED })) + vg(A, E, C, 12, RED) + tx(kieu ? E[0] - 9 : E[0] + 8, y + H * .56, sd(h, u), { c: RED, a: kieu ? 'end' : 'start' }) + ngang(B[0], C[0], y + H + 13, sd(a, u)), a: (kieu === 1 ? 'tam giác vuông, hai cạnh góc vuông ' : 'tam giác có đáy ') + sd(a, u) + (kieu === 1 ? ' và ' : ', chiều cao ') + sd(h, u) }; };
++/* hình thang vuông: thangv|đáy lớn|đáy bé|chiều cao|đơn vị */
++F.thangv = function (a, b, h, u) { var W = 190, k = W / so1(a, 10), H = Math.max(70, Math.min(140, so1(h, 6) * k)), t = Math.max(60, Math.min(W - 30, so1(b, 6) * k)), x = 62, y = 30;
++  return { w: x + W + 16, h: H + 72, s: poly([[x, y], [x + t, y], [x + W, y + H], [x, y + H]]) + vg([x, y], [x, y + H], [x + W, y + H], 12, RED) + vg([x + t, y], [x, y], [x, y + H], 12, RED) + tx(x + t / 2, 13, sd(b, u), { c: OR }) + tx(x - 8, y + H / 2, sd(h, u), { c: RED, a: 'end' }) + ngang(x, x + W, y + H + 12, sd(a, u)), a: 'hình thang vuông có hai đáy ' + sd(a, u) + ' và ' + sd(b, u) + ', chiều cao ' + sd(h, u) }; };
++/* hình tròn: tron|kiểu|số thứ nhất|số thứ hai|đơn vị · kiểu: r bán kính, d đường kính, nua nửa hình tròn (đường kính), vk vành khuyên (bán kính lớn, bán kính nhỏ), vu hình tròn nằm vừa trong hình vuông (cạnh), san hình chữ nhật có hai nửa hình tròn ở hai đầu (dài, rộng của hình chữ nhật) */
++F.tron = function (k, a, b, u) {
++  var C = [90, 88], R = 78, vong = function (c, r, f) { return '<circle cx="' + r1(c[0]) + '" cy="' + r1(c[1]) + '" r="' + r1(r) + '" fill="' + f + '" stroke="' + INK + '" stroke-width="3"/>'; }, tam = dot(C, RED, 4) + tx(C[0] - 10, C[1] - 12, 'O', { c: INK, s: 16 });
++  if (k === 'r') return { w: 180, h: 176, s: vong(C, R, FILL) + ln(C, [C[0] + R, C[1]], { c: RED, w: 3 }) + tam + tx(C[0] + R / 2 + 3, C[1] + 16, sd(a, u), { c: RED, s: 16 }), a: 'hình tròn tâm O, bán kính ' + sd(a, u) };
++  if (k === 'd') return { w: 180, h: 176, s: vong(C, R, FILL) + ln([C[0] - R, C[1]], [C[0] + R, C[1]], { c: RED, w: 3 }) + tam + tx(C[0] + 6, C[1] + 17, sd(a, u), { c: RED, s: 16 }), a: 'hình tròn tâm O, đường kính ' + sd(a, u) };
++  if (k === 'nua') return { w: 206, h: 132, s: '<path d="M13 98A90 90 0 0 1 193 98Z" fill="' + FILL + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' + ngang(13, 193, 110, sd(a, u)), a: 'nửa hình tròn đường kính ' + sd(a, u) };
++  if (k === 'vk') { var r = R * Math.max(.38, Math.min(.72, so1(b, 1) / so1(a, 2))), g = [C[0] + R * Math.cos(-.9), C[1] + R * Math.sin(-.9)]; return { w: 262, h: 176, s: vong(C, R, '#ffe8cc') + vong(C, r, '#fff') + ln(C, [C[0] + r, C[1]], { c: RED, w: 3 }) + ln(C, g, { c: LINE, w: 3 }) + dot(C, RED, 4) + tx(C[0] + r / 2, C[1] + 15, sd(b, u), { c: RED, s: 15 }) + tx(g[0] + 9, g[1] - 4, sd(a, u), { c: LINE, s: 16, a: 'start' }), a: 'hai hình tròn cùng tâm, bán kính ' + sd(a, u) + ' và ' + sd(b, u) }; }
++  if (k === 'vu') return { w: 200, h: 206, s: poly([[12, 8], [172, 8], [172, 168], [12, 168]], { f: '#ffe8cc' }) + vong([92, 88], 80, '#fff') + ngang(12, 172, 180, sd(a, u)), a: 'hình tròn nằm vừa trong hình vuông cạnh ' + sd(a, u) };
++  var W = 150, H = Math.max(74, Math.min(120, W * so1(b, 1) / so1(a, 2))), x = 14 + H / 2, y = 10, q = r1(H / 2);
++  return { w: W + H + 100, h: H + 56, s: '<path d="M' + r1(x) + ' ' + y + 'H' + r1(x + W) + 'A' + q + ' ' + q + ' 0 0 1 ' + r1(x + W) + ' ' + r1(y + H) + 'H' + r1(x) + 'A' + q + ' ' + q + ' 0 0 1 ' + r1(x) + ' ' + y + 'Z" fill="' + FILL + '" stroke="' + INK + '" stroke-width="3"/>' + ln([x, y], [x, y + H], { d: 1, w: 2, c: MU }) + ln([x + W, y], [x + W, y + H], { d: 1, w: 2, c: MU }) + ngang(x, x + W, y + H + 12, sd(a, u)) + doc(x + W + H / 2 + 14, y, y + H, sd(b, u)), a: 'hình gồm hình chữ nhật dài ' + sd(a, u) + ', rộng ' + sd(b, u) + ' và hai nửa hình tròn ở hai đầu' };
++};
++/* hình trụ: tru|bán kính đáy|chiều cao|đơn vị (trống số đo thì không ghi) */
++F.tru = function (r, h, u) { var x = 20, W = 120, H = 112, y = 26, m = x + W / 2, e = 20;
++  return { w: 230, h: H + 58, s: '<path d="M' + x + ' ' + y + 'V' + (y + H) + 'A' + W / 2 + ' ' + e + ' 0 0 0 ' + (x + W) + ' ' + (y + H) + 'V' + y + '" fill="' + FILL + '" stroke="' + INK + '" stroke-width="3"/><path d="M' + x + ' ' + (y + H) + 'A' + W / 2 + ' ' + e + ' 0 0 1 ' + (x + W) + ' ' + (y + H) + '" fill="none" stroke="' + MU + '" stroke-width="2" stroke-dasharray="7 6"/><ellipse cx="' + m + '" cy="' + y + '" rx="' + W / 2 + '" ry="' + e + '" fill="#f5f9ff" stroke="' + INK + '" stroke-width="3"/>' + (r ? ln([m, y], [x + W, y], { c: RED, w: 3 }) + dot([m, y], RED, 3.5) + tx(m - 30, y, sd(r, u), { c: RED, s: 15, h: 0 }) : '') + (h ? doc(x + W + 14, y, y + H, sd(h, u)) : ''), a: 'hình trụ' + (r ? ', bán kính đáy ' + sd(r, u) : '') + (h ? ', chiều cao ' + sd(h, u) : '') }; };
++/* mảnh giấy khai triển ghép bằng các ô vuông: kt|hàng/hàng (. trống, x ô vuông, a–d ô trắng viền đỏ để chọn, ký tự khác thì ghi vào ô) */
++F.kt = function (L) { L = L.split('/'); var a = 40, n = Math.max.apply(null, L.map(function (r) { return r.length; })), s = '';
++  L.forEach(function (r, i) { r.split('').forEach(function (c, j) { if (c === '.') return; s += poly([[4 + j * a, 4 + i * a], [4 + j * a + a, 4 + i * a], [4 + j * a + a, 4 + i * a + a], [4 + j * a, 4 + i * a + a]], /[a-d]/.test(c) ? { f: '#fff', w: 2, c: RED } : { f: '#fff3bf', w: 2.5 }) + (c === 'x' ? '' : tx(4 + j * a + a / 2, 4 + i * a + a / 2, c.toUpperCase(), { h: 0, c: /[a-d]/.test(c) ? RED : INK })); }); });
++  return { w: n * a + 8, h: L.length * a + 8, s: s, m: Math.min(230, n * a + 8), a: 'mảnh giấy ghép bằng các ô vuông bằng nhau, ' + L.length + ' hàng' }; };
++/* khối xếp bằng các hình lập phương nhỏ: kh|hàng sau cùng/…/hàng trước (mỗi chữ số là số khối chồng ở ô đó) */
++F.kh = function (L) { L = L.split('/').map(function (r) { return r.split('').map(Number); }); var a = 34, dx = 16, dy = 12, n = L.length, m = Math.max.apply(null, L.map(function (r) { return r.length; })), z = Math.max.apply(null, L.map(function (r) { return Math.max.apply(null, r); })), s = '', T = 0, w = { w: 1.8 };
++  L.forEach(function (r, i) { var ox = 4 + (n - 1 - i) * dx, oy = 4 + z * a + dy + i * dy; for (var k = 0; k < z; k++) r.forEach(function (h, j) { if (h <= k) return; T++; var x = ox + j * a, y = oy - k * a, P = [x, y], Q = [x + a, y], M = [x + a, y - a], N = [x, y - a], t = [dx, -dy]; s += poly([P, Q, M, N], { f: '#a5d8ff', w: w.w }) + poly([N, M, add(M, t), add(N, t)], { f: '#e7f5ff', w: w.w }) + poly([Q, add(Q, t), add(M, t), M], { f: '#74c0fc', w: w.w }); }); });
++  return { w: m * a + n * dx + 8, h: z * a + n * dy + 10, s: s, m: Math.min(300, Math.round((m * a + n * dx + 8) * 1.3)), a: 'khối xếp bằng các hình lập phương nhỏ, ' + n + ' hàng, cao nhất ' + z + ' tầng' }; };
++/* biểu đồ hình quạt tròn: quat|Tên:số phần trăm,… (thêm :? thì ghi dấu hỏi thay số) */
++F.quat = function (D) { var C = [92, 92], R = 84, M = ['#74c0fc', '#ffc078', '#8ce99a', '#faa2c1', '#ffe066', '#d0bfff'], g = 90, s = '', cu = '', P = D.split(',').map(function (d) { return d.split(':'); }), dai = 0;
++  P.forEach(function (p, i) { var v = +p[1], g1 = g - v * 3.6, a = huong(C, g, R), b = huong(C, g1, R), t = huong(C, (g + g1) / 2, R * (v < 12 ? .74 : .6)), nh = p[2] ? '?' : String(p[1]).replace('.', ',') + '%'; s += v >= 100 ? '<circle cx="92" cy="92" r="84" fill="' + M[i] + '" stroke="#fff" stroke-width="2"/>' : '<path d="M92 92L' + r1(a[0]) + ' ' + r1(a[1]) + 'A84 84 0 ' + (v > 50 ? 1 : 0) + ' 1 ' + r1(b[0]) + ' ' + r1(b[1]) + 'Z" fill="' + M[i] + '" stroke="#fff" stroke-width="2.5"/>'; cu += tx(t[0], t[1], nh, { s: v < 8 ? 12 : 15, h: 0 }); g = g1;
++    cu += '<rect x="194" y="' + (92 - P.length * 13 + i * 26) + '" width="17" height="17" rx="4" fill="' + M[i] + '"/>' + tx(218, 92 - P.length * 13 + i * 26 + 9, p[0], { a: 'start', s: 15, h: 0 }); dai = Math.max(dai, p[0].length); });
++  return { w: 226 + dai * 8.6, h: 184, s: s + cu, m: Math.min(400, Math.round((226 + dai * 8.6) * 1.1)), a: 'biểu đồ hình quạt tròn: ' + P.map(function (p) { return p[0] + (p[2] ? ' chưa biết' : ' ' + String(p[1]).replace('.', ',') + ' phần trăm'); }).join(', ') }; };
++/* sơ đồ đoạn thẳng: sd|Tên:số phần:chữ ghi trên đoạn,…|chữ ghi tổng|chữ ghi hiệu (giữa hàng 1 và hàng 2) */
++F.sd = function (D, tong, hieu) { var R = D.split(',').map(function (d) { return d.split(':'); }), mx = Math.max.apply(null, R.map(function (r) { return +r[1]; })), u = Math.max(17, Math.min(44, 216 / mx)), x0 = 10 + Math.max.apply(null, R.map(function (r) { return r[0].length; })) * 8.8, s = '', H = 50, X = x0 + mx * u;
++  R.forEach(function (r, i) { var y = 30 + i * H, k = +r[1], j; s += tx(4, y, r[0], { a: 'start', s: 16 }) + ln([x0, y], [x0 + k * u, y], { w: 4, c: LINE }); for (j = 0; j <= k; j++) s += ln([x0 + j * u, y - 8], [x0 + j * u, y + 8], { w: 2.5, c: LINE }); if (r[2]) s += tx(x0 + k * u / 2, y - 18, r[2], { c: OR, s: 15 }); });
++  if (hieu) { var a = Math.min(+R[0][1], +R[1][1]), b = Math.max(+R[0][1], +R[1][1]), i = +R[0][1] < +R[1][1] ? 0 : 1, y = 30 + i * H; s += ln([x0 + a * u + 3, y], [x0 + b * u, y], { d: 1, w: 2, c: RED }) + ln([x0 + b * u, y - 8], [x0 + b * u, y + 8], { w: 2, c: RED }) + tx(x0 + (a + b) / 2 * u, y - 17, hieu, { c: RED, s: 15 }); }
++  if (tong) { var y1 = 22, y2 = 38 + (R.length - 1) * H, m = (y1 + y2) / 2, q = X + 12; s += '<path d="M' + r1(q) + ' ' + y1 + 'q9 0 9 9V' + (m - 8) + 'q0 8 8 8q-8 0 -8 8V' + (y2 - 9) + 'q0 9 -9 9" fill="none" stroke="' + OR + '" stroke-width="2.4"/>' + tx(q + 22, m, tong, { a: 'start', c: OR }); }
++  return { w: X + (tong ? 42 + tong.length * 9.6 : 22), h: 24 + R.length * H, s: s, a: 'sơ đồ đoạn thẳng: ' + R.map(function (r) { return r[0] + ' ' + r[1] + ' phần'; }).join(', ') + (tong ? '; tổng ' + tong : '') + (hieu ? '; hiệu ' + hieu : '') }; };
+ function am(x) { return String(x).replace('-', '−').replace('.', ','); }
+ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+diff --git a/muc-h.js b/muc-h.js
+index 25ce9f3..46cce7e 100644
+--- a/muc-h.js
++++ b/muc-h.js
+@@ -8,12 +8,14 @@
+   function f(s, v) { return String(s).replace(/\{(\w)\}/g, function (m, k) { return v[k] == null ? m : typeof v[k] === 'number' ? S(v[k]) : v[k]; }); }   /* thay {a}, {A}… trong lời văn */
+   function so(q, a, u, e, v, o) { return Q_number(Object.assign({ prompt: q, answer: a, unit: u || '', explain: e, visual: v || '', key: q + (v ? '#' + v.replace(/\d+\.\d|[^0-9?a-z]/g, '').slice(-60) + a : '') }, o || {})); }
+-  function chon(q, dung, sai, e, o) { o = o || {}; return Q_choice({ prompt: q, correct: dung, wrong: uniq(sai).filter(function (x) { return x !== dung; }), explain: e, visual: o.v || '', layout: o.l || 'grid', optHtml: !!o.h, max: o.max, key: q + '#' + dung + (o.k || '') }); }
+-  function thu(q, L, i, e, o) { o = o || {}; return Q_choice({ prompt: q, options: L, answer: i, explain: e, visual: o.v || '', layout: o.l || 'grid', optHtml: !!o.h, key: q + '#' + i + (o.k || '') }); }   /* giữ nguyên thứ tự các ý */
+-  function nhieu(q, dung, sai, e, o) { o = o || {}; return Q_multi({ prompt: q + ' <small>(chạm hết các ô đúng)</small>', correct: dung, wrong: sai, explain: e, visual: o.v || '', optHtml: !!o.h, key: q + '#' + dung.join() + (o.k || '') }); }
+-  function buoc(q, L, e, o) { o = o || {}; return { type: 'steps', prompt: q, visual: o.v || '', lines: L, dau: o.dau || '', comma: o.comma || 0, nam: o.nam || 0, am: o.am || 0, explain: e, key: q + '#' + L.join('|') + (o.k || '') }; }   /* dau: các dấu phép tính có trên bàn phím, ví dụ '+−'; nam: có ô ghi năm, không tách nghìn; am: có phím ± để ghi số âm (lớp 7) */
++  /* nút bấm xếp các phần con thành cột: chữ có thẻ <b>, phân số… phải gói trong một thẻ để đọc liền một câu; hình vẽ, bảng thì để nguyên */
++  function gom(x) { return /<(svg|img|table|div)/.test(x) || !/</.test(x) ? x : '<span>' + x + '</span>'; }
++  function chon(q, dung, sai, e, o) { o = o || {}; var g = o.h ? gom : String; return Q_choice({ prompt: q, correct: g(dung), wrong: uniq(sai).filter(function (x) { return x !== dung; }).map(g), explain: e, visual: o.v || '', layout: o.l || 'grid', optHtml: !!o.h, max: o.max, key: q + '#' + dung + (o.k || '') }); }
++  function thu(q, L, i, e, o) { o = o || {}; return Q_choice({ prompt: q, options: o.h ? L.map(gom) : L, answer: i, explain: e, visual: o.v || '', layout: o.l || 'grid', optHtml: !!o.h, key: q + '#' + i + (o.k || '') }); }   /* giữ nguyên thứ tự các ý */
++  function nhieu(q, dung, sai, e, o) { o = o || {}; return Q_multi({ prompt: q + ' <small>(chạm hết các ô đúng)</small>', correct: o.h ? dung.map(gom) : dung, wrong: o.h ? sai.map(gom) : sai, explain: e, visual: o.v || '', optHtml: !!o.h, key: q + '#' + dung.join() + (o.k || '') }); }
++  function buoc(q, L, e, o) { o = o || {}; return { type: 'steps', prompt: q, visual: o.v || '', lines: L, dau: o.dau || '', comma: o.comma || 0, nam: o.nam || 0, am: o.am || 0, gon: o.gon || 0, explain: e, key: q + '#' + L.join('|') + (o.k || '') }; }   /* dau: các dấu phép tính có trên bàn phím, ví dụ '+−'; nam: có ô ghi năm, không tách nghìn; am: có phím ± để ghi số âm (lớp 7) */
+   function dauSo(t, p, c, e) { t = typeof t === 'number' ? S(t) : t; p = typeof p === 'number' ? S(p) : p; return Q_choice({ prompt: 'Chọn dấu thích hợp:<br><span class="cmp">' + t + ' <span class="blank">?</span> ' + p + '</span>', options: ['>', '<', '='], answer: ['>', '<', '='].indexOf(c), layout: 'sym', explain: e, key: t + '_' + p }); }
+   function dau3(a, b) { return a > b ? '>' : a < b ? '<' : '='; }
+   function xep(q, L, e, o) { L = L.map(String); return Q_order(Object.assign({ prompt: q, tokens: L, accepts: [L], explain: e, key: q + '#' + L.join('|') }, o || {})); }
+-  function noi(q, P, e, o) { return Q_match(Object.assign({ prompt: q, pairs: P, explain: e, key: q + '#' + P.map(function (x) { return x[0]; }).join('|') }, o || {})); }
++  function noi(q, P, e, o) { return Q_match(Object.assign({ prompt: q, pairs: o && o.html ? P.map(function (x) { return x.map(gom); }) : P, explain: e, key: q + '#' + P.map(function (x) { return x[0]; }).join('|') }, o || {})); }
+   function nhom(q, bins, items, e, o) { return Q_sort(Object.assign({ prompt: q, bins: bins, items: items, explain: e, key: q + '#' + items.map(function (x) { return x[0]; }).join('|') }, o || {})); }
+   function hai(t) { return sample(NAMES.filter(function (n) { return n !== 'Trang' || !/trang/.test(t || ''); }), 2); }   /* bài nói về số trang thì không dùng tên Trang */
+diff --git a/muc.js b/muc.js
+index fc8bb86..b7ce290 100644
+--- a/muc.js
++++ b/muc.js
+@@ -1,4 +1,4 @@
+ /* ===== 🪜 TOÁN, TIẾNG VIỆT TRÊN LỚP: CÁC MỨC CỦA MỘT BÀI, KIỂM TRA BÀI, ĐỀ CHẶNG — CHỈ CÓ XU (anh chốt 20–21/12/2026) =====
+-   Dùng cho lop1.html, lop2.html, lop3.html, lop7.html (nạp sau lop-chung.js, trang gọi MUC.init('<app>') ngay trước lần render đầu). Số xu ở BANK.ML (bank.js).
++   Dùng cho lop1.html, lop2.html, lop3.html, lop5.html, lop7.html (nạp sau lop-chung.js, trang gọi MUC.init('<app>') ngay trước lần render đầu). Số xu ở BANK.ML (bank.js).
+    Mỗi bài (Toán t<số>, Tiếng Việt w<tuần>): Mức 1 Hiểu bài (câu sẵn có của bài) → Mức 2 Vận dụng → Mức 3 Thử thách (câu ở MUC_DATA, tệp muc-l2.js / muc-l3.js;
+    bài chưa có câu thì bỏ qua mức đó) → Kiểm tra bài (10 câu trộn các mức). Mỗi lượt 10 câu, đúng từ 8 câu là qua; qua mức trước mới mở mức sau.
+@@ -596,4 +596,6 @@
+   function stParts(q) { return q.lines.map(function (ln) { return String(ln).split(/(\{[^}]*\})/); }); }
+   function stAns(q) { var a = []; q.lines.forEach(function (ln) { String(ln).replace(/\{([^}]*)\}/g, function (m, x) { a.push(String(x)); return m; }); }); return a; }
++  /* 23/12/2026: 2,50 cũng là 2,5 (trừ câu tập viết gọn số thập phân: q.gon) */
++  function stGon(v, q) { v = String(v); return q.gon || v.indexOf(',') < 1 ? v : v.replace(/0+$/, '').replace(/,$/, ''); }
+   var DAU = /^[+−×·:<>=]$/, DTEN = { '+': 'cộng', '−': 'trừ', '×': 'nhân', '·': 'nhân', ':': 'chia', '<': 'bé hơn', '>': 'lớn hơn', '=': 'bằng' };   /* 22/12/2026: ô tròn điền dấu phép tính, dấu so sánh (câu có q.dau = các dấu trên bàn phím), như ô tròn trong SGK */
+   /* q.am (lớp 7): có phím ± để ghi số âm; ô mới có dấu trừ mà chưa có chữ số thì coi như chưa điền */
+@@ -604,5 +606,5 @@
+   function stHTML(q, st) {
+     var A = stAns(q), done = st.answered, k = -1, TM = !!(round && round.test && !round.test.done); st.sb = st.sb || A.map(function () { return ''; }); if (st.sc == null) st.sc = 0;
+-    var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p, j) { var tr = function (z) { return z ? (ps[z] || '').replace(SAU, '') : ps[0]; }; if (!/^\{/.test(p)) return ps[j + 1] ? tr(j).replace(TRC, '') : tr(j); k++; var v = st.sb[k], c = 'sbox' + (DAU.test(A[k]) ? ' dau' : '') + (done ? (v === A[k] ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
++    var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p, j) { var tr = function (z) { return z ? (ps[z] || '').replace(SAU, '') : ps[0]; }; if (!/^\{/.test(p)) return ps[j + 1] ? tr(j).replace(TRC, '') : tr(j); k++; var v = st.sb[k], c = 'sbox' + (DAU.test(A[k]) ? ' dau' : '') + (done ? (stGon(v, q) === stGon(A[k], q) ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
+       return '<span style="white-space:nowrap">' + (tr(j - 1).match(TRC) || [''])[0] + '<button class="' + c + '" data-act="sbox" data-i="' + k + '" aria-label="' + (DAU.test(A[k]) ? 'Ô điền dấu ' : 'Ô trống ') + (k + 1) + '" ' + (done ? 'disabled' : '') + '>' + (stSo(v, q) || '&nbsp;') + '</button>' + ((ps[j + 1] || '').match(SAU) || [''])[0] + '</span>'; }).join('') + '</div>'; }).join('');
+     if (done) return '<div class="st-lines">' + lines + '</div>';
+@@ -610,4 +612,5 @@
+     return '<div class="st-lines">' + lines + '</div><div class="st-keys" role="group" aria-label="Bàn phím số">' + keys + '</div><p class="hint">' + (q.dau ? 'Ô tròn điền dấu, ô vuông điền số. ' : '') + (q.am ? 'Số âm thì bấm thêm phím ±. ' : '') + 'Chạm vào ô trống rồi bấm số. Điền đủ các ô' + (TM ? ' nhé.</p>' : ' rồi bấm Kiểm tra.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + (stDu(q, st) ? '' : 'disabled') + '>Kiểm tra</button></div>');
+   }
++  function tapChu(q, L) { var d = q.tokens.some(function (w) { return w.length > 24; }); return L.map(function (i) { return d ? q.tokens[i] : q.tokens[i].replace(/[.,;:!?…]+$/, ''); }).join(d ? ' · ' : ', '); }   /* các từ (câu) đã chạm; từ thì bỏ dấu câu dính ở cuối */
+   function tapHTML(q, st) {
+     var on2 = new Set(st.on || []), done = st.answered, TM = !!(round && round.test && !round.test.done);
+@@ -675,8 +678,8 @@
+     W.answersHTML = function (q, st) { if (q.type === 'steps') return stHTML(q, st); if (q.type === 'tap') return tapHTML(q, st); return o.answersHTML(q, st); };
+     W.evaluate = function (q, st) { q = q || curQ(); st = st || round.state;
+-      if (q.type === 'steps') { var A = stAns(q), sb = st.sb || []; return [A.every(function (x, i) { return String(sb[i]) === x; }), sb.join(' · ')]; }
+-      if (q.type === 'tap') { var a = (st.on || []).slice().sort(function (x, y) { return x - y; }).join(), b2 = q.correct.slice().sort(function (x, y) { return x - y; }).join(); return [a === b2, (st.on || []).slice().sort(function (x, y) { return x - y; }).map(function (i) { return q.tokens[i]; }).join(', ') || '(chưa chọn)']; }
++      if (q.type === 'steps') { var A = stAns(q), sb = st.sb || []; return [A.every(function (x, i) { return stGon(sb[i], q) === stGon(x, q); }), sb.join(' · ')]; }
++      if (q.type === 'tap') { var a = (st.on || []).slice().sort(function (x, y) { return x - y; }).join(), b2 = q.correct.slice().sort(function (x, y) { return x - y; }).join(); return [a === b2, tapChu(q, (st.on || []).slice().sort(function (x, y) { return x - y; })) || '(chưa chọn)']; }
+       return o.evaluate(q, st); };
+-    W.correctLabel = function (q) { if (q.type === 'steps') return stAns(q).join(' · '); if (q.type === 'tap') return q.correct.map(function (i) { return q.tokens[i]; }).join(', '); return o.correctLabel(q); };
++    W.correctLabel = function (q) { if (q.type === 'steps') return stAns(q).join(' · '); if (q.type === 'tap') return tapChu(q, q.correct); return o.correctLabel(q); };
+     if (o.isAnswered) W.isAnswered = function (q, st) { if (q.type === 'steps') return stDu(q, st); if (q.type === 'tap') return !!(st && st.on && st.on.length); return o.isAnswered(q, st); };
+   }
