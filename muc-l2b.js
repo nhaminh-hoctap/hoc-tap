@@ -98,7 +98,7 @@
     return chon('Bài toán nào giải bằng <b>' + ten[g] + '</b>?', Q[0].t + ' ' + Q[0].hoi, [Q[1].t + ' ' + Q[1].hoi, Q[2].t + ' ' + Q[2].hoi], Q[0].v + ' ' + dung(Q[0]) + '.', { l: 'list' }); }; }
   /* tìm chỗ sai trong bài giải của bạn */
   function choSai(p, rg) { return function () {
-    var x = de(p, rg, 0), k = rnd(0, 3), nm = pick(NAMES), g = x.gi, ph = x.p, r = x.r; if (k === 0) g = x.gs[0]; if (k === 1) { ph = x.p === '+' ? '−' : '+'; if (ph === '−' && x.a <= x.b) return choSai(p, rg)(); r = tinh(x.a, x.b, ph); } if (k === 2) r = x.r + (x.r > 20 && Math.random() < 0.6 ? -10 : 10);
+    var x = de(p, rg, 0), k = rnd(0, 3), nm = pick(NAMES), g = x.gi, ph = x.p, r = x.r; if (k === 0) g = x.gs[0]; if (k === 1) { ph = x.p === '+' ? '−' : '+'; if (ph === '−' && x.a <= x.b || ph === '+' && x.a + x.b > (rg === 2 ? 1000 : 100)) return choSai(p, rg)(); r = tinh(x.a, x.b, ph); } if (k === 2) r = x.r + (x.r > 20 && (Math.random() < 0.6 || x.r + 10 > (rg === 2 ? 1000 : 100)) ? -10 : 10);
     var L = ['Câu lời giải', 'Dấu của phép tính', 'Kết quả tính', 'Không sai chỗ nào'], E = ['Câu lời giải phải là: “' + x.gi + '”', x.v, 'Tính lại: ' + x.a + ' ' + x.p + ' ' + x.b + ' = ' + x.r + '.', 'Câu lời giải, phép tính và kết quả đều đúng.'];
     return thu(x.t + ' ' + x.hoi + '<br>Bài giải của ' + nm + ' <b>sai ở đâu</b>?', L, k, E[k] + (k < 3 ? ' Bài giải đúng: ' + dung(x) + '.' : ''), { v: '<div class="st-line" style="display:inline-block;font-size:21px;line-height:1.7;border:2px dashed currentColor;padding:10px 18px">' + g + '<br>' + x.a + ' ' + ph + ' ' + x.b + ' = ' + r + ' (' + x.u + ')<br>Đáp số: ' + r + ' ' + x.u + '</div>', k: x.a + '_' + x.b }); }; }
   /* đề thừa một số */
@@ -132,7 +132,7 @@
 
   /* ---------- 👀 ước lượng theo nhóm chục ---------- */
   var DV = [['⭐', 'ngôi sao'], ['🍓', 'quả dâu'], ['🐞', 'con bọ rùa'], ['🍬', 'cái kẹo'], ['🌼', 'bông hoa'], ['🐟', 'con cá']];
-  function uocChuc(lo, hi) { return function () { var k = rnd(lo || 2, hi || 6), n = k * 10 + rnd(-2, 2), x = pick(DV), S = [k - 2, k + 2, k + 4, k - 3, k + 3].filter(function (y) { return y > 0; }).slice(0, 2);
+  function uocChuc(lo, hi) { return function () { var k = rnd(lo || 2, hi || 6), n = k * 10 + rnd(-2, 2), x = pick(DV), S = shuffle([k - 2, k - 3, k - 4, k + 2, k + 3, k + 4].filter(function (y) { return y > 0; })).slice(0, 2);
     return chon('Trong khung đỏ có 1 chục ' + x[1] + '. Không cần đếm từng cái, con ước lượng xem cả hình có khoảng mấy chục ' + x[1] + '?', 'Khoảng ' + k + ' chục', S.map(function (y) { return 'Khoảng ' + y + ' chục'; }), 'Nhìn khung đỏ là 1 chục, cả hình có khoảng ' + k + ' phần như thế, nên có khoảng ' + k + ' chục ' + x[1] + '. Đếm kĩ thì được ' + n + '.', { v: chucSVG(n, x[0]), k: n + x[0] }); }; }
 
   /* ---------- Toán · Bài 46. Khối trụ, khối cầu ---------- */
@@ -256,7 +256,7 @@
   function m53_ai() { var L = baSo().slice(0, 3), n = sample(NAMES, 3), mx = Math.random() < 0.5, k = L.indexOf(Math[mx ? 'max' : 'min'].apply(null, L)), t = pick([['nhảy dây được', 'cái', 'nhảy được'], ['gom được', 'vỏ lon', 'gom được'], ['sưu tầm được', 'con tem', 'có']]);
     return chon(n.map(function (x, i) { return x + ' ' + t[0] + ' ' + L[i] + ' ' + t[1]; }).join(', ') + '. Bạn nào ' + t[2] + ' <b>' + (mx ? 'nhiều' : 'ít') + ' nhất</b>?', n[k], n.filter(function (_, i) { return i !== k; }), 'So từ hàng trăm rồi đến hàng chục, hàng đơn vị. Số ' + (mx ? 'lớn' : 'bé') + ' nhất là ' + L[k] + ', của ' + n[k] + '.'); }
   function m53_giua() { var h = rnd(1, 9), a = rnd(1, 7), b = a + 1 + rnd(0, 1), x = h * 100 + a * 10 + b, y = h * 100 + b * 10 + a; if (y - x < 4) return m53_giua(); var d = rnd(x + 1, y - 1);
-    return chon('Số nào lớn hơn <b>' + x + '</b> và bé hơn <b>' + y + '</b>?', String(d), shuffle([String(x - rnd(1, 5)), String(y + rnd(1, 5)), String(y), String(x)]).slice(0, 3), x + ' < ' + d + ' < ' + y + '. Các số khác không nằm giữa hai số này.'); }
+    return chon('Số nào lớn hơn <b>' + x + '</b> và bé hơn <b>' + y + '</b>?', String(d), shuffle([String(x - rnd(1, 5)), String(Math.min(y + rnd(1, 5), 999)), String(y), String(x)]).slice(0, 3), x + ' < ' + d + ' < ' + y + '. Các số khác không nằm giữa hai số này.'); }
   function m53_dau() { var h = rnd(1, 9), t = rnd(1, 9), u = rnd(1, 9), a = h * 100 + (Math.random() < 0.5 ? t * 10 : u), b = pick([a, h * 100 + u, h * 100 + t * 10, h * 100 + t * 10 + u, h * 100 + 5]), c = a > b ? '>' : a < b ? '<' : '=';
     return dauSo(h * 100 + ' + ' + (a - h * 100), b, c, h * 100 + ' + ' + (a - h * 100) + ' = ' + a + '. ' + a + ' ' + c + ' ' + b + '.'); }
   function m53_xep() { return sortQ(uniq(baSo()).slice(0, 4), Math.random() < 0.5, 'm53'); }
@@ -284,7 +284,7 @@
     return dauSo(t[0], t[1], c, t[3] + '. Vậy ' + t[0] + ' ' + c + ' ' + t[1] + '.'); }
   function m55_xa() { var a = rnd(2, 9), b = rnd(2, 9), c = rnd(11, 19), n = sample(NAMES, 3), xa = Math.random() < 0.5, L = shuffle([[a + ' km', n[0]], [b * 100 + ' m', n[1]], [c + ' km', n[2]]]);
     return chon(cl(L.map(function (x) { return 'nhà ' + x[1] + ' cách trường ' + x[0]; }).join(', ')) + '. Nhà bạn nào <b>' + (xa ? 'xa' : 'gần') + ' trường nhất</b>?', 'Nhà ' + (xa ? n[2] : n[1]), ['Nhà ' + n[0], 'Nhà ' + (xa ? n[1] : n[2])], b * 100 + ' m chưa đến 1 km (1 km = 1000 m). ' + a + ' km và ' + c + ' km đều dài hơn 1 km. ' + (xa ? 'Xa nhất là nhà ' + n[2] : 'Gần nhất là nhà ' + n[1]) + '.'); }
-  function m55_cat() { var k = rnd(2, 8), t = pick([['Tấm vải dài 1 m. Mẹ cắt đi ' + k + ' dm để may túi.', 'Tấm vải còn lại dài', 10, k, 'dm', '1 m'], ['Sợi dây dài 1 m. Bố cắt đi ' + k * 10 + ' cm.', 'Sợi dây còn lại dài', 100, k * 10, 'cm', '1 m'], ['Thanh gỗ dài ' + (k + 1) + ' dm. Bác thợ cưa đi ' + (k * 10 - 5) + ' cm.', 'Thanh gỗ còn lại dài', (k + 1) * 10, k * 10 - 5, 'cm', (k + 1) + ' dm']]), r = t[2] - t[3];
+  function m55_cat() { var k = rnd(2, 8), t = pick([['Tấm vải dài 1 m. Mẹ cắt đi ' + k + ' dm để may túi.', 'Tấm vải còn lại dài', 10, k, 'dm', '1 m'], ['Sợi dây dài 1 m. Bố cắt đi ' + k * 10 + ' cm.', 'Sợi dây còn lại dài', 100, k * 10, 'cm', '1 m'], ['Thanh gỗ dài ' + (k + 1) + ' dm. Bác thợ cưa đi ' + k * 9 + ' cm.', 'Thanh gỗ còn lại dài', (k + 1) * 10, k * 9, 'cm', (k + 1) + ' dm']]), r = t[2] - t[3];
     return buoc(t[0] + ' Hỏi ' + t[1].toLowerCase() + ' bao nhiêu ' + (t[4] === 'dm' ? 'đề-xi-mét' : 'xăng-ti-mét') + '?', ['Đổi: ' + t[5] + ' = {' + t[2] + '} ' + t[4] + '.', t[1] + ': ' + t[2] + ' {−} {' + t[3] + '} = {' + r + '} (' + t[4] + ')'], 'Khác đơn vị thì đổi trước. ' + t[5] + ' = ' + t[2] + ' ' + t[4] + '. ' + t[2] + ' − ' + t[3] + ' = ' + r + ' (' + t[4] + ').', { dau: '+−' }); }
   function m55_cot() { var k = rnd(3, 5), d = pick([5, 10]), t = pick([['cột đèn', 'Bên đường có'], ['cây bàng', 'Trước cổng trường có'], ['lá cờ', 'Dọc sân vận động có']]);
     return so(t[1] + ' ' + (k + 1) + ' ' + t[0] + ' thẳng hàng, hai ' + t[0] + ' cạnh nhau cách nhau ' + d + ' m. Hỏi từ ' + t[0] + ' đầu tiên đến ' + t[0] + ' cuối cùng dài bao nhiêu mét?', k * d, 'm', (k + 1) + ' ' + t[0] + ' chỉ có ' + k + ' khoảng cách ở giữa. ' + Array(k).fill(d).join(' + ') + ' = ' + k * d + ' (m). Con vẽ ra giấy sẽ thấy ngay.'); }
@@ -409,7 +409,7 @@
     ['Số cốc nước cam bán được', '🧃', 'cốc', ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm'], 'bán được', 'cốc']];
   function bd(k) { var T = pick(BDT), c = sample(k === 10 ? [1, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 7], 4), nx = /^Thứ/.test(T[3][0]) ? function (i) { return T[3][i].replace('Thứ', 'thứ'); } : function (i) { return /^(Tổ|Lớp|Bác)/.test(T[3][i]) ? T[3][i].charAt(0).toLowerCase() + T[3][i].slice(1) : T[3][i]; };
     return { T: T, c: c, k: k, v: tranh(T[0], T[3].map(function (x, i) { return [x, c[i]]; }), T[1], k, T[2]), n: nx, ngay: /^Thứ/.test(T[3][0]) }; }
-  function gt(x, i) { return x.k === 10 ? Array(x.c[i]).fill(10).join(' + ') + ' = ' + 10 * x.c[i] : x.k + ' × ' + x.c[i] + ' = ' + x.k * x.c[i]; }
+  function gt(x, i) { return x.k === 10 ? (x.c[i] > 1 ? Array(x.c[i]).fill(10).join(' + ') + ' = ' : '') + 10 * x.c[i] : x.k + ' × ' + x.c[i] + ' = ' + x.k * x.c[i]; }
   function hoiSL(x, i) { return x.ngay ? cl(x.n(i)) + ' bán được bao nhiêu ' + x.T[2] + '?' : cl(x.n(i)) + ' ' + x.T[4] + ' bao nhiêu ' + x.T[2] + '?'; }
   function m65_doc(ks) { return function () { var x = bd(pick(ks || [2, 5])), i = rnd(0, 3);
     return so(hoiSL(x, i), x.k * x.c[i], x.T[5], 'Hàng “' + x.T[3][i] + '” có ' + x.c[i] + ' hình, mỗi hình là ' + x.k + ' ' + x.T[2] + ': ' + gt(x, i) + '.', x.v); }; }
