@@ -147,8 +147,8 @@
      nl-hoc.json "doc": danh sách bài {id, lv, t, vi, k: loại bài, n: số từ}; nl-doc/<bậc>.json: nội dung {p: đoạn, v: bản dịch, w: [từ khó, nghĩa], q: câu hỏi}
      Câu hỏi: ["m", câu, [4 lựa chọn], đáp án, câu làm chứng, giải thích] · ["t", câu, đúng/sai, câu làm chứng, giải thích]. Câu làm chứng chép nguyên văn trong bài.
      Lưu ở vocab_nl_v1[người]: dd = {mã bài: {b, n, d}}, dl = bậc đọc, ds = điểm 5 bài gần nhất, dlt = lúc tự chọn bậc. */
-  const RD = {};
-  const rdLoad = lv => RD[lv] ? Promise.resolve(RD[lv]) : fetch(`nl-doc/${lv}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => (RD[lv] = j.d));
+  const RD = {}, RX = {};   /* RX: nghĩa của từ có trong bài đọc mà kho từ chưa có (mục x của nl-doc/<bậc>.json) */
+  const rdLoad = lv => RD[lv] ? Promise.resolve(RD[lv]) : fetch(`nl-doc/${lv}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { Object.assign(RX, j.x); return RD[lv] = j.d });
   const rdOn = () => !!(NLH && NLH.doc && NLH.doc.length);
   /* bậc đọc đầu tiên theo số từ đã biết: bài A1 dùng khoảng 700 từ, A2 1.300, B1 2.500, B2 4.000 */
   function rdLv(kd) { const o = nlOf(kd), r = o.res || {}, n = +r.est; return o.dl || (n ? n < 1000 ? 1 : n < 1800 ? 2 : n < 3000 ? 3 : n < 4300 ? 4 : 5 : Math.max(1, Math.min(5, Math.ceil((r.top || 2) / 2)))) }
@@ -162,7 +162,8 @@
 
   /* ---- chạm vào từ để xem nghĩa: từ khó của bài trước, rồi tới kho từ (đưa từ về dạng gốc) ---- */
   const IR = {}; ('be:am is are was were been being|have:has had having|do:does did done|go:goes went gone|say:said|get:got gotten|make:made|know:knew known|think:thought|take:took taken|see:saw seen|come:came|find:found|give:gave given|tell:told|feel:felt|become:became|leave:left|put:put|mean:meant|keep:kept|begin:began begun|show:shown|hear:heard|run:ran|hold:held|bring:brought|write:wrote written|sit:sat|stand:stood|lose:lost|pay:paid|meet:met|set:set|lead:led|understand:understood|speak:spoke spoken|spend:spent|grow:grew grown|win:won|buy:bought|send:sent|build:built|fall:fell fallen|sell:sold|break:broke broken|drive:drove driven|eat:ate eaten|catch:caught|teach:taught|choose:chose chosen|sleep:slept|wear:wore worn|draw:drew drawn|fly:flew flown|forget:forgot forgotten|rise:rose risen|sing:sang sung|swim:swam swum|drink:drank drunk|ride:rode ridden|throw:threw thrown|wake:woke woken|shake:shook shaken|hide:hid hidden|fight:fought|seek:sought|lend:lent|deal:dealt|bend:bent|steal:stole stolen|freeze:froze frozen|tear:tore torn|blow:blew blown|light:lit|feed:fed|shoot:shot|strike:struck|stick:stuck|hang:hung|dig:dug|bite:bit bitten|lie:lying lay lain|lay:laid|wind:wound|swear:swore sworn|bear:bore borne|sweep:swept|weep:wept|creep:crept|burn:burnt|learn:learnt|dream:dreamt|spring:sprang sprung|shrink:shrank shrunk|sink:sank sunk|ring:rang rung|overcome:overcame|withdraw:withdrew withdrawn|undertake:undertook undertaken|arise:arose arisen|good:better best|bad:worse worst|far:further farther furthest|little:less least|many:more most|child:children|man:men|woman:women|foot:feet|tooth:teeth|mouse:mice|life:lives|wife:wives|knife:knives|leaf:leaves|half:halves|shelf:shelves|thief:thieves|person:people|criterion:criteria|die:dying|tie:tying|a:an|I:me my mine myself|he:him his himself|she:her hers herself|they:them their theirs themselves|we:us our ours ourselves|you:your yours yourself|it:its itself|this:these|that:those').split('|').forEach(x => { const [b, f] = x.split(':'); f.split(' ').forEach(w => { if (!IR[w]) IR[w] = b }) });
-  const FW = { the: 'mạo từ, đứng trước vật hay người đã xác định', a: 'một (mạo từ)', an: 'một (mạo từ, trước nguyên âm)', dong: 'đồng (tiền Việt Nam)' };
+  const FW = { the: 'mạo từ, đứng trước vật hay người đã xác định', a: 'một (mạo từ)', an: 'một (mạo từ, trước nguyên âm)', dong: 'đồng (tiền Việt Nam)', mr: 'ông, anh (đứng trước họ)', mrs: 'bà (đứng trước họ)', ms: 'bà, cô (đứng trước họ)', "o'clock": 'giờ đúng', hundreds: 'hàng trăm', thousands: 'hàng nghìn', millions: 'hàng triệu' };
+  'two:hai|three:ba|four:bốn|five:năm|six:sáu|seven:bảy|eight:tám|nine:chín|ten:mười|eleven:mười một|twelve:mười hai|fifteen:mười lăm|twenty:hai mươi|thirty:ba mươi|forty:bốn mươi|fifty:năm mươi|sixty:sáu mươi|seventy:bảy mươi|eighty:tám mươi|ninety:chín mươi|hundred:trăm|thousand:nghìn|million:triệu|third:thứ ba|fourth:thứ tư|fifth:thứ năm'.split('|').forEach(x => { const [a, b] = x.split(':'); FW[a] = b });
   let DIC = null, DICk = '';
   function dic(kd) { if (!DIC || DICk !== kd.words.length + kd.id) { DIC = new Map(); kd.words.forEach(w => { const k = String(w.main).toLowerCase(); if (!DIC.has(k)) DIC.set(k, w) }); DICk = kd.words.length + kd.id } return DIC }
   function find(kd, raw) {
@@ -181,14 +182,16 @@
     for (const [e, v] of L.w || []) { const i = s.toLowerCase().indexOf(e.toLowerCase()); if (i >= 0 && at >= i && at < i + e.length) return { t: e, vi: v } }
     const r = raw.replace(/’/g, "'"), m = /(n't|'m|'re|'ll|'ve)$/i.exec(r);
     if (m) { const b = /^can't$/i.test(r) ? 'can' : /^won't$/i.test(r) ? 'will' : r.slice(0, -m[1].length), k = NT[m[1].toLowerCase()], w = find(kd, m[1].toLowerCase() === "n't" ? b : k); return { t: r, vi: `viết gọn của "${b === 'can' && k === 'not' ? 'cannot' : b + ' ' + k}"` + (m[1].toLowerCase() === "n't" ? ': không' + (w && !/^(do|be|have)$/i.test(w.main) ? ' ' + nlVi(w) : '') : '') } }
+    const ap = /^[ap]$/i.test(raw) && /^.\.\s?m\b/i.test(s.slice(at)) ? raw : /^m$/i.test(raw) && /\b[ap]\.$/i.test(s.slice(0, at)) ? s[at - 2] : ''; if (ap) return { t: ap.toLowerCase() + '.m.', vi: /a/i.test(ap) ? 'buổi sáng (trước 12 giờ trưa)' : 'buổi chiều, tối (sau 12 giờ trưa)' };
     if (FW[r.toLowerCase()]) return { t: r.toLowerCase(), vi: FW[r.toLowerCase()] };
     const w = find(kd, r); if (w) { const t = nlThe(w); return { t: w.main, vi: nlVi(w), ipa: t ? t.ipa : '', w } }
-    if (/^[A-Z]/.test(raw) && at > 0 && !/[.!?:]\s*["'“‘]?$/.test(s.slice(0, at))) return { t: raw, vi: 'tên riêng' };
+    const x = RX[r.toLowerCase()] || RX[r.toLowerCase().replace(/['’]s$/, '')]; if (x) return { t: raw, vi: x };
+    if (/^[A-ZÀ-Ỹ]/.test(raw)) return { t: raw, vi: 'tên riêng' };
     return { t: raw, vi: 'từ này chưa có trong kho, bạn đoán theo câu nhé' };
   }
   /* nội dung bài: mỗi từ một <span> để chạm; ev: câu làm chứng cần tô; vi: hiện bản dịch dưới từng đoạn */
   function rdBody(L, ev, vi) {
-    const tok = (s, pi, off) => { let h = '', i = 0; s.replace(/[A-Za-z](?:[A-Za-z'’-]*[A-Za-z])?/g, (w, at) => { h += esc(s.slice(i, at)) + `<span data-p="${pi}" data-a="${off + at}">${esc(w)}</span>`; i = at + w.length }); return h + esc(s.slice(i)) };
+    const tok = (s, pi, off) => { let h = '', i = 0; s.replace(/[A-Za-zÀ-ỹ](?:[A-Za-zÀ-ỹ'’-]*[A-Za-zÀ-ỹ])?/g, (w, at) => { h += esc(s.slice(i, at)) + `<span data-p="${pi}" data-a="${off + at}">${esc(w)}</span>`; i = at + w.length }); return h + esc(s.slice(i)) };
     let used = 0; return L.p.map((s, pi) => { const i = ev && !used ? s.indexOf(ev) : -1; let h; if (i >= 0) { used = 1; h = tok(s.slice(0, i), pi, 0) + '<mark>' + tok(ev, pi, i) + '</mark>' + tok(s.slice(i + ev.length), pi, i + ev.length) } else h = tok(s, pi, 0); return `<p>${h}</p>` + (vi && L.v[pi] ? `<p class="rd-vi">${esc(L.v[pi])}</p>` : '') }).join('');
   }
   function popOff() { const p = $('rdPop'); if (p) p.remove(); document.querySelectorAll('.rd-tx .on').forEach(x => x.classList.remove('on')) }
@@ -541,5 +544,5 @@
     .mt-h{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding:6px 0 10px}.mt-h button{font:inherit;flex:1 0 48px;max-width:84px;min-height:44px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;color:#475569;cursor:pointer;touch-action:manipulation;font-size:14px;padding:2px 0}.mt-h i{display:block;width:26px;border-radius:7px 7px 3px 3px;background:#99F6E4}.mt-h .on{color:#0F172A}.mt-h .on i{background:#0F766E}.mt-h small{font-size:14px}
   </style>`);
 
-  window.NLX = { mtTask, mtStart, mtShow, mtMonth, mtBuild, done, trung, hq, card, bind, task, start, openBook, due, ready, build, qk, book, lesson, rdOn, rdLv, rdNext, rdPick, rdPickHtml, rdStart, rdQ, rdEnd, rdFind: find, wOn, wLoad, wStart, wTask, wBuild, wShow, so, loi };
+  window.NLX = { mtTask, mtStart, mtShow, mtMonth, mtBuild, done, trung, hq, card, bind, task, start, openBook, due, ready, build, qk, book, lesson, rdOn, rdLv, rdNext, rdPick, rdPickHtml, rdStart, rdQ, rdEnd, look, rdLoad, wOn, wLoad, wStart, wTask, wBuild, wShow, so, loi };
 })();
