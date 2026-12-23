@@ -149,9 +149,9 @@ F.thang = function (a, b, h, u, c) { a = +a; b = +b; var mx = Math.max(a, b), W 
 F.thoi = function (m, n, u, c) { var W = +n > m * .85 ? Math.max(70, 170 * m / n) : 200, H = Math.max(70, Math.min(170, W * n / m)), x = c && W < 150 ? 48 : 20, y = 22, L = [x, y + H / 2], T = [x + W / 2, y], R = [x + W, y + H / 2], B = [x + W / 2, y + H], O = [x + W / 2, y + H / 2];
   return { w: W + x + 78, h: H + 62, s: poly([L, T, R, B]) + ln(L, R, { c: LINE }) + ln(T, B, { c: LINE }) + vg(T, O, R, 12) + ngang(L[0], R[0], y + H + 12, sd(m, u)) + doc(x + W + 12, y, y + H, sd(n, u)) + (c ? tx((L[0] + T[0]) / 2 - 8, (L[1] + T[1]) / 2 - 12, sd(c, u), { c: OR }) : ''), a: 'hình thoi có hai đường chéo ' + sd(m, u) + ' và ' + sd(n, u) }; };
 /* chữ L: L|rộng ngoài|cao ngoài|phần khuyết ngang|phần khuyết dọc|đơn vị */
-F.L = function (A, B, c, d, u) { A = +A; B = +B; c = +c; d = +d; var W = 190, k = W / A, H = B * k; if (H > 170) { k = 170 / B; H = 170; W = A * k; } if (H < 96) { H = 96; } var ky = H / B, x = 58, y = 30, cx = Math.max(38, Math.min(W - 38, c * k)), dy = Math.max(30, Math.min(H - 30, d * ky));
+F.L = function (A, B, c, d, u) { A = +A; B = +B; c = +c; d = +d; var W = 190, k = W / A, H = B * k; if (H > 170) { k = 170 / B; H = 170; W = A * k; } if (H < 96) { H = 96; } var ky = H / B, x = 58 + Math.max(0, String(sd(B, u)).length - 3) * 10, y = 30, cx = Math.max(38, Math.min(W - 38, c * k)), dy = Math.max(30, Math.min(H - 30, d * ky));
   var P = [[x, y], [x + W - cx, y], [x + W - cx, y + dy], [x + W, y + dy], [x + W, y + H], [x, y + H]];
-  return { w: W + 118, h: H + 68, s: poly(P) + ngang(x, x + W, y + H + 12, sd(A, u)) + doc(x - 12, y, y + H, sd(B, u), 1) + tx(x + W - cx / 2, y + dy - 12, sd(c, u), { c: OR }) + tx(x + W - cx + 8, y + dy / 2 - 6, sd(d, u), { c: OR, a: 'start' }), a: 'hình chữ L: cạnh dưới ' + sd(A, u) + ', cạnh trái ' + sd(B, u) + ', phần khuyết ở góc ' + sd(c, u) + ' và ' + sd(d, u) }; };
+  return { w: W + 60 + x, h: H + 68, s: poly(P) + ngang(x, x + W, y + H + 12, sd(A, u)) + doc(x - 12, y, y + H, sd(B, u), 1) + tx(x + W - cx / 2, y + dy - 12, sd(c, u), { c: OR }) + (dy < 56 && W - cx > 62 ? tx(x + W - cx - 8, y + dy / 2, sd(d, u), { c: OR, a: 'end' }) : tx(x + W - cx + 8, y + dy / 2 - 6, sd(d, u), { c: OR, a: 'start' })), a: 'hình chữ L: cạnh dưới ' + sd(A, u) + ', cạnh trái ' + sd(B, u) + ', phần khuyết ở góc ' + sd(c, u) + ' và ' + sd(d, u) }; };
 /* vườn có lối đi: loi|dài|rộng|rộng lối đi|kiểu (1: một lối dọc, 2: hai lối cắt nhau)|đơn vị */
 F.loi = function (A, B, w, kieu, u) { var W = 220, H = Math.max(110, Math.min(160, W * B / A)), x = 12, y = 26, p = 24, cx = x + W * .56, cy = y + H * .46, s = '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + r1(H) + '" fill="#d3f9d8" stroke="' + INK + '" stroke-width="3"/>';
   s += '<rect x="' + r1(cx) + '" y="' + (y + 1.5) + '" width="' + p + '" height="' + r1(H - 3) + '" fill="#ffe8cc"/>' + ln([cx, y], [cx, y + H], { w: 2 }) + ln([cx + p, y], [cx + p, y + H], { w: 2 });
@@ -307,7 +307,7 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;'
 function svg(ma) {
   var a = String(ma).split('|'), f = F[a[0]], r; if (!f) return '';
   try { r = f.apply(null, a.slice(1)); } catch (e) { console.warn('Không vẽ được hình', ma, e); return ''; }
-  if (r.t) return '<span role="img" aria-label="' + esc('Hình vẽ: ' + r.a) + '">' + r.t + '</span>';
+  if (r.t) { css(); return '<span role="img" aria-label="' + esc('Hình vẽ: ' + r.a) + '">' + r.t + '</span>'; }
   return '<svg viewBox="' + r1(r.x || 0) + ' 0 ' + r1(r.w) + ' ' + r1(r.h) + '" width="' + (r.m || Math.min(380, Math.round(r.w * 1.15))) + '" role="img" aria-label="' + esc('Hình vẽ: ' + r.a) + '">' + r.s + '</svg>';
 }
 function css() { if (document.getElementById('hvCss')) return; var s = document.createElement('style'); s.id = 'hvCss'; s.textContent = CSS; document.head.appendChild(s); }

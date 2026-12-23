@@ -33,13 +33,13 @@
   function m38_div() { var c = rnd(2, 9), q = rnd(10, 40), a = rnd(50, 200), v = a + q;
     return Q_number({ prompt: 'Tính giá trị của biểu thức: ' + a + ' + ' + (q * c) + ' : ' + c, answer: v, explain: 'Chia trước: ' + (q * c) + ' : ' + c + ' = ' + q + '; ' + a + ' + ' + q + ' = ' + v + '.', key: 'm38d' + a + q + c }); }
   function m38_pick() { var a = rnd(20, 60), b = rnd(2, 5), c = rnd(10, 30), r = a + b * c, w = (a + b) * c;
-    return Q_choice({ prompt: 'Biểu thức ' + a + ' + ' + b + ' × ' + c + ' có giá trị là:', correct: String(r), wrong: [String(w), String(a + b + c), String(r + 10)], explain: 'Nhân trước: ' + b + ' × ' + c + ' = ' + (b * c) + ', rồi ' + a + ' + ' + (b * c) + ' = ' + r + '. (' + w + ' là kết quả sai khi cộng trước.)', key: 'm38k' + a + b + c }); }
+    return Q_choice({ prompt: 'Biểu thức ' + a + ' + ' + b + ' × ' + c + ' có giá trị là:', correct: N5(r), wrong: [N5(w), N5(a + b + c), N5(r + 10)], explain: 'Nhân trước: ' + b + ' × ' + c + ' = ' + (b * c) + ', rồi ' + a + ' + ' + (b * c) + ' = ' + r + '. (' + N5(w) + ' là kết quả sai khi cộng trước.)', key: 'm38k' + a + b + c }); }
   function m38_st() { var a = rnd(12, 50), b = rnd(10, 40), c = rnd(2, 6);
     return steps({ prompt: 'Tính giá trị biểu thức từng bước: (' + a + ' + ' + b + ') × ' + c, lines: ['(' + a + ' + ' + b + ') × ' + c + ' = {' + (a + b) + '} × ' + c, '= {' + ((a + b) * c) + '}'], explain: 'Làm trong ngoặc trước, rồi nhân.', key: 'm38s' + a + b + c }); }
   function m38_word() { var nm = pick(NAME), n = rnd(3, 6), k = rnd(10, 15), g = rnd(5, 9), t = n * k;
     return steps({ prompt: 'Mẹ mua ' + n + ' túi kẹo, mỗi túi ' + k + ' cái. Mẹ cho ' + nm + ' ' + g + ' cái. Mẹ còn lại bao nhiêu cái kẹo?', lines: ['Mẹ mua tất cả: ' + n + ' × ' + k + ' = {' + t + '} cái.', 'Mẹ còn lại: ' + t + ' − ' + g + ' = {' + (t - g) + '} cái.'], explain: 'Viết gộp: ' + n + ' × ' + k + ' − ' + g + ' = ' + t + ' − ' + g + ' = ' + (t - g) + '.', key: 'm38w' + n + k + g }); }
   function m38_cmp() { var a = rnd(20, 60), b = rnd(2, 5), c = rnd(10, 20), x = a + b * c, y = (a + b) * c;
-    return Q_choice({ prompt: 'So sánh: ' + a + ' + ' + b + ' × ' + c + ' ? (' + a + ' + ' + b + ') × ' + c, correct: x < y ? '<' : x > y ? '>' : '=', wrong: ['<', '>', '='], layout: 'sym', explain: a + ' + ' + b + ' × ' + c + ' = ' + x + '; (' + a + ' + ' + b + ') × ' + c + ' = ' + y + '.', key: 'm38c' + a + b + c }); }
+    return Q_choice({ prompt: 'So sánh: ' + a + ' + ' + b + ' × ' + c + ' ? (' + a + ' + ' + b + ') × ' + c, correct: x < y ? '<' : x > y ? '>' : '=', wrong: ['<', '>', '='], layout: 'sym', explain: a + ' + ' + b + ' × ' + c + ' = ' + x + '; (' + a + ' + ' + b + ') × ' + c + ' = ' + N5(y) + '.', key: 'm38c' + a + b + c }); }
 
   /* ---------- Toán · Bài 39. So sánh số lớn gấp mấy lần số bé ---------- */
   var PAIR = [['con gà', 'con ngỗng', 'kg', 'nặng'], ['thùng nhỏ', 'thùng to', 'l', 'đựng được'], ['cây cau', 'cây dừa', 'm', 'cao'], ['đoạn dây đỏ', 'đoạn dây xanh', 'cm', 'dài']];

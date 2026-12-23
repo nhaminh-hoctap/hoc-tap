@@ -457,3 +457,7 @@ function placeItem(i,bin){const st=round.state;if(st.answered)return;st.placed[i
 function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;
   if(d.moved){d.ghost.remove();d.el.classList.remove('dragging');if(d.over)d.over.classList.remove('over');if(!cancel){const t=document.elementFromPoint(e.clientX,e.clientY);const bin=t&&t.closest('[data-bin]');if(bin){placeItem(d.id,+bin.dataset.bin);return;}}render();}
   else if(!cancel){const st=round.state;if(st.placed[d.id]!==undefined){delete st.placed[d.id];st.isel=d.id;}else st.isel=st.isel===d.id?null:d.id;render();}}
+/* 23/12/2026: phép so sánh dài (chữ .cmp không xuống dòng) tự thu nhỏ cho vừa khung câu hỏi, màn điện thoại hẹp không tràn ngang; .cmp là câu chữ thì cho xuống dòng */
+(function(){const A=document.getElementById('app');if(!A||!window.MutationObserver)return;
+new MutationObserver(()=>A.querySelectorAll('.prompt .cmp').forEach(e=>{const p=e.closest('.prompt'),c=p.closest('.qcard');if(c)c.style.minWidth='0';const r=p.clientWidth/e.getBoundingClientRect().width;if(r>=1)return;
+  if(/\d/.test(e.textContent))e.style.fontSize=Math.max(15,parseFloat(getComputedStyle(e).fontSize)*r*.97)+'px';else{e.style.whiteSpace='normal';e.style.fontSize='30px';}})).observe(A,{childList:true});})();
