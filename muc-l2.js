@@ -14,7 +14,7 @@
   /* ---------- Toán · Bài 29. Ngày – giờ, giờ – phút ---------- */
   function m29_later() { var nm = pick(NAME), h = rnd(6, 8), k = rnd(1, 2), act = pick(['ăn sáng', 'đến trường', 'đi tập thể dục']);
     return Q_number({ prompt: nm + ' thức dậy lúc ' + h + ' giờ sáng. Sau đó ' + k + ' giờ, ' + nm + ' ' + act + '. Hỏi ' + nm + ' ' + act + ' lúc mấy giờ sáng?', answer: h + k, unit: 'giờ', explain: h + ' giờ thêm ' + k + ' giờ là ' + (h + k) + ' giờ.', key: 'm29l' + h + k + act }); }
-  function m29_pm() { var h = rnd(13, 21), ev = pick(['bố đi làm về', 'cả nhà ăn tối', 'em xem phim hoạt hình', 'bà tưới cây']);
+  function m29_pm() { var x = pick([['em ngủ trưa dậy', 13, 14], ['bà tưới cây', 16, 17], ['bố đi làm về', 17, 18], ['cả nhà ăn tối', 18, 19], ['em xem phim hoạt hình', 19, 20], ['em đi ngủ', 21, 21]]), h = rnd(x[1], x[2]), ev = x[0];
     return Q_number({ prompt: 'Lúc ' + (h - 12) + ' giờ ' + (h <= 18 ? 'chiều' : 'tối') + ', ' + ev + '. ' + (h - 12) + ' giờ ' + (h <= 18 ? 'chiều' : 'tối') + ' còn gọi là mấy giờ?', answer: h, unit: 'giờ', explain: 'Buổi chiều, tối: thêm 12. ' + (h - 12) + ' + 12 = ' + h + ', vậy là ' + h + ' giờ.', key: 'm29p' + h + ev }); }
   function m29_dur() { var nm = pick(NAME), a = rnd(7, 8), b = rnd(10, 11);
     return Q_number({ prompt: nm + ' học ở trường từ ' + a + ' giờ đến ' + b + ' giờ sáng. ' + nm + ' học trong mấy giờ?', answer: b - a, unit: 'giờ', explain: 'Từ ' + a + ' giờ đến ' + b + ' giờ: ' + b + ' − ' + a + ' = ' + (b - a) + ' giờ.', key: 'm29d' + a + b }); }
@@ -53,11 +53,11 @@
     return Q_choice({ prompt: 'Đồng hồ đang chỉ ' + hm(h, m) + '. Sau ' + k + ' phút nữa, đồng hồ chỉ mấy giờ?', visual: clockSVG(h, m, 170), correct: hm(h2, m2), wrong: wrong, explain: hm(h, m) + ' thêm ' + k + ' phút là ' + hm(h2, m2) + (t >= 60 ? ' (đủ 60 phút thành 1 giờ).' : '.'), key: 'm31a' + h + m + k }); }
   function m31_early() { var nm = pick(NAME), h = 7, k = pick([15, 30]);
     return Q_number({ prompt: 'Lớp học bắt đầu lúc ' + hm(h, k) + '. ' + nm + ' đến lớp lúc ' + h + ' giờ. ' + nm + ' đến sớm bao nhiêu phút?', answer: k, unit: 'phút', explain: 'Từ ' + h + ' giờ đến ' + hm(h, k) + ' là ' + k + ' phút.', key: 'm31e' + k + nm }); }
-  function m31_half() { var h = rnd(7, 10);
+  function m31_half() { var h = rnd(1, 11);
     return Q_choice({ prompt: '“' + h + ' giờ rưỡi” là mấy giờ?', correct: h + ' giờ 30 phút', wrong: [h + ' giờ 15 phút', (h + 1) + ' giờ 30 phút', h + ' giờ 50 phút'], explain: '“Rưỡi” là nửa giờ = 30 phút. ' + h + ' giờ rưỡi = ' + h + ' giờ 30 phút.', key: 'm31h' + h }); }
-  function m31_do() { var nm = pick(NAME), h = rnd(7, 9);
+  function m31_do() { var nm = pick(NAME), h = rnd(1, 10);
     return steps({ prompt: nm + ' bắt đầu làm bài lúc ' + h + ' giờ 15 phút và làm trong 30 phút. Con điền vào ô trống:', visual: clockSVG(h, 15, 150), lines: [h + ' giờ 15 phút thêm 15 phút là ' + h + ' giờ {30} phút.', 'Thêm 15 phút nữa là ' + h + ' giờ {45} phút.', 'Vậy ' + nm + ' làm xong lúc ' + h + ' giờ {45} phút.'], explain: '30 phút = 15 phút + 15 phút. ' + h + ' giờ 15 phút → ' + h + ' giờ 30 phút → ' + h + ' giờ 45 phút.', key: 'm31d' + h + nm }); }
-  function m31_hour() { var h = rnd(6, 9);
+  function m31_hour() { var h = rnd(1, 11);
     return steps({ prompt: 'Từ ' + h + ' giờ đến ' + (h + 1) + ' giờ là bao nhiêu phút? Con điền vào ô trống:', lines: ['Từ ' + h + ' giờ đến ' + h + ' giờ 30 phút: {30} phút.', 'Từ ' + h + ' giờ 30 phút đến ' + (h + 1) + ' giờ: {30} phút.', 'Tất cả: 30 + 30 = {60} phút = {1} giờ.'], explain: 'Nửa giờ là 30 phút, hai nửa giờ là 60 phút = 1 giờ.', key: 'm31o' + h }); }
   function m31_cal() { var d = rnd(2, 12), w = rnd(1, 6), back = Math.random() < .5, k = rnd(1, 3), d2 = back ? d - k : d + k, w2 = ((w + (back ? -k : k)) % 7 + 7) % 7;
     if (d2 < 1) { back = false; d2 = d + k; w2 = (w + k) % 7; }
@@ -105,7 +105,7 @@
     return steps({ prompt: nm + ' có ' + a + ' ' + o[0] + '. Mẹ cho thêm ' + b + ' ' + o[0] + '. ' + nm + ' tặng bạn ' + c + ' ' + o[0] + '. Hỏi ' + nm + ' còn lại bao nhiêu ' + o[0] + '? Con điền vào ô trống:', lines: ['Sau khi mẹ cho, ' + nm + ' có: ' + a + ' + ' + b + ' = {' + s + '} ' + o[1] + '.', nm + ' còn lại: ' + s + ' − ' + c + ' = {' + r + '} ' + o[1] + '.'], explain: a + ' + ' + b + ' = ' + s + '; ' + s + ' − ' + c + ' = ' + r + ' (' + o[1] + ').', key: 'm33t' + a + b + c + o[0] }); }
   function m33_diff() { var a = rnd(20, 50), b = rnd(10, 40), c = rnd(20, 50), d = rnd(10, 40), x = a + b, y = c + d; if (x === y || x > 100 || y > 100) return m33_diff();
     return Q_number({ prompt: 'Tổng của <b>' + a + ' và ' + b + '</b> và tổng của <b>' + c + ' và ' + d + '</b>: tổng lớn hơn thì lớn hơn tổng kia bao nhiêu?', answer: Math.abs(x - y), explain: a + ' + ' + b + ' = ' + x + '; ' + c + ' + ' + d + ' = ' + y + '. ' + Math.max(x, y) + ' − ' + Math.min(x, y) + ' = ' + Math.abs(x - y) + '.', key: 'm33d' + a + b + c + d }); }
-  function m33_back() { var b = rnd(8, 25), c = rnd(5, 20), x = rnd(20, 60), e = x + b - c;
+  function m33_back() { var b = rnd(8, 25), c = rnd(5, 20), x = rnd(20, 60), e = x + b - c; if (b === c) return m33_back();
     return steps({ prompt: 'Nghĩ một số, đem số đó cộng ' + b + ' rồi trừ ' + c + ' thì được <b>' + e + '</b>. Số đã nghĩ là bao nhiêu? Con tính ngược lại:', lines: ['Trước khi trừ ' + c + ': ' + e + ' + ' + c + ' = {' + (e + c) + '}', 'Trước khi cộng ' + b + ': ' + (e + c) + ' − ' + b + ' = {' + x + '}'], explain: 'Tính ngược: ' + e + ' + ' + c + ' = ' + (e + c) + '; ' + (e + c) + ' − ' + b + ' = ' + x + '. Thử lại: ' + x + ' + ' + b + ' − ' + c + ' = ' + e + '.', key: 'm33b' + b + c + x }); }
   function m34_len() { var a = rnd(3, 9), b = rnd(4, 12), c = rnd(5, 15);
     return Q_number({ prompt: 'Đường gấp khúc ABCD gồm ba đoạn: AB = ' + a + ' cm, BC = ' + b + ' cm, CD = ' + c + ' cm. Độ dài đường gấp khúc ABCD là bao nhiêu xăng-ti-mét?', answer: a + b + c, unit: 'cm', explain: 'Độ dài đường gấp khúc = tổng độ dài các đoạn: ' + a + ' + ' + b + ' + ' + c + ' = ' + (a + b + c) + ' (cm).', key: 'm34l' + a + b + c }); }

@@ -1,4 +1,4 @@
-/* ===== 🧰 muc-h.js – HÀM VIẾT CÂU DÙNG CHUNG CHO MỨC 2, MỨC 3 (lớp 1, 3, 5, 7; 23/12/2026) =====
+/* ===== 🧰 muc-h.js – HÀM VIẾT CÂU DÙNG CHUNG CHO MỨC 2, MỨC 3 (lớp 1, 2, 3, 5, 7; 23/12/2026) =====
    Rút ra từ muc-l2b.js. Tệp câu hỏi của từng lớp nạp sau tệp này rồi lấy hàm từ window.MUC_H.
    Đáp án đúng ghi trước, máy tự xáo. Số từ 1 000 trở lên viết cách lớp nghìn (S). */
 (function () {

@@ -459,8 +459,12 @@
     [3, '<path d="M14 26H206V126H14Z"/><path d="M78 26V126M142 26V126"/>', 'hình tứ giác', 6, 'Có 3 hình nhỏ, 2 hình ghép đôi và 1 hình to: 3 + 2 + 1 = 6.'],
     [3, '<path d="M110 12L205 136H15Z"/><path d="M110 12L80 136M110 12L140 136"/>', 'hình tam giác', 6, 'Có 3 hình nhỏ, 2 hình ghép đôi và 1 hình to: 3 + 2 + 1 = 6.'],
     [3, '<path d="M50 12H170V132H50Z"/><path d="M50 12L170 132M170 12L50 132"/>', 'hình tam giác', 8, 'Có 4 hình nhỏ và 4 hình ghép từ hai hình nhỏ: 4 + 4 = 8.'],
-    [3, '<path d="M110 12L205 136H15Z"/><path d="M110 12V136M62 74H158"/>', 'hình tam giác', 6, 'Có 3 hình ở nửa trên (hai hình nhỏ, một hình ghép) và 3 hình to (hai nửa, cả hình): 3 + 3 = 6.']];
+    [3, '<path d="M110 12L205 136H15Z"/><path d="M110 12V136M62 74H158"/>', 'hình tam giác', 6, 'Có 3 hình ở nửa trên (hai hình nhỏ, một hình ghép) và 3 hình to (hai nửa, cả hình): 3 + 3 = 6.'],
+    [3, '<path d="M30 16H190V134H30Z"/><path d="M110 16V134M30 75H190"/>', 'hình tứ giác', 9, 'Có 4 hình nhỏ, 4 hình ghép đôi và 1 hình to: 4 + 4 + 1 = 9.'],
+    [3, '<path d="M110 12L205 136H15Z"/><path d="M78 54H142M46 95H174"/>', 'hình tam giác', 3, 'Có 1 hình nhỏ, 1 hình vừa và 1 hình to lồng vào nhau: 1 + 1 + 1 = 3.'],
+    [2, '<path d="M40 70H180V138H40Z"/><path d="M40 70L110 12L180 70Z"/><path d="M40 70L180 138"/>', 'hình tam giác', 3, 'Mái nhà là 1 hình, đoạn thẳng chia thân nhà thành 2 hình nữa: 1 + 2 = 3.']];
   function demHinh(lv) { return function () { var x = pick(DEM.filter(function (y) { return y[0] === lv; })); return so('Hình vẽ dưới đây có bao nhiêu <b>' + x[2] + '</b>?', x[3], 'hình', x[4] + ' Con đếm hình nhỏ trước, rồi đến hình ghép.', hv(x[1])); }; }
+  window.L2_DEMHINH = demHinh;   /* muc-l2c.js dùng cho bài 26 */
   function m72_ve() { var a = rnd(12, 30), b = rnd(11, 30), c = rnd(10, 30), n = a + b + c;
     return buoc('Chú kiến bò theo đường gấp khúc ABCD, biết AB = ' + a + ' cm, BC = ' + b + ' cm, CD = ' + c + ' cm. Đến C chú nghỉ một lúc rồi mới bò tiếp đến D. Con điền vào ô trống:', ['Từ A đến C, chú kiến bò: ' + a + ' {+} {' + b + '} = {' + (a + b) + '} (cm)', 'Cả đường gấp khúc dài: ' + (a + b) + ' {+} {' + c + '} = {' + n + '} (cm)'], 'Cộng lần lượt các đoạn: ' + a + ' + ' + b + ' + ' + c + ' = ' + n + ' (cm).', { dau: '+−' }); }
   function goi(id, lv) { return ((D[id] || {})[lv] || []).slice(); }
