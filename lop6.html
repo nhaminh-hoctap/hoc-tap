@@ -1870,13 +1870,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=338"></script>
-<script src="muc-l6.js?v=338"></script>
-<script src="muc-l6b.js?v=338"></script>
-<script src="muc-l6c.js?v=338"></script>
-<script src="giang.js?v=338"></script>
-<script src="giang-l6.js?v=338"></script>
-<script src="giang-v6.js?v=338"></script>
+<script src="hinh.js?v=339"></script>
+<script src="muc-l6.js?v=339"></script>
+<script src="muc-l6b.js?v=339"></script>
+<script src="muc-l6c.js?v=339"></script>
+<script src="giang.js?v=339"></script>
+<script src="giang-l6.js?v=339"></script>
+<script src="giang-v6.js?v=339"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -5081,7 +5081,7 @@ function ml6Box(ss) {
 }
 var ACTIONS = {
   regiang: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; session = null; view = { name: 'lesson', lid: L.id, tab: L.giang ? 'giang' : 'ghinho', gfail: b.dataset.f }; render(); window.scrollTo(0, 0); },
-  gate6: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; var qs = buildPractice(L, 10), nh = qs.filter(function (q) { return /^[mti]$/.test(q.t); });   /* 24/12/2026: hai câu nhanh chỉ lấy câu chọn, đúng sai, điền ngắn */
+  gate6: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; var qs = buildPractice(L, 10), nh = qs.filter(function (q) { return /^[mti]$/.test(q.t) && !(q.a && q.a.s); });   /* 24/12/2026: hai câu nhanh chỉ lấy câu chọn, đúng sai, điền một số */
     startSession('practice', (nh.length > 1 ? nh : qs).slice(0, 2), { lid: L.id, subj: L.subj, label: lname(L) + ' · 2 câu hỏi nhanh', gate: true }); },   /* 📖 21/12/2026 */
   mucgo: function (b) { var lv = b.dataset.l; ml6Start(b.dataset.lid || view.lid || (session && session.meta.lid), lv === 'k' ? 'k' : +lv); },   /* 🪜 21/12/2026 */
   mucde: function (b) { if (/^toan/.test(b.dataset.de) && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; } ml6DeStart(b.dataset.de); },
