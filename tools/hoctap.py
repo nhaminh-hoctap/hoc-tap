@@ -351,7 +351,7 @@ def cmd_trinhduyet(a):
         def vao_be(pg, kid):
             # bản 0086: bé nhập mật khẩu 4 số (máy thử chưa có gì: 1111 rồi tự chọn 2580, nhập lại 2580)
             # bấm bằng mã: nút bạn học cùng chưa có dữ liệu hay được dựng lại (rồi chuyển vào "đang nghỉ ngơi") đúng lúc máy thử đang bấm
-            pg.evaluate('k => document.querySelector(".whoBtn." + k).click()', kid)
+            pg.evaluate('k => (document.querySelector(".whoBtn." + k) || document.querySelector(".restGo[data-k=" + k + "]")).click()', kid)
             pg.wait_for_selector('#pKp:not(.hide)', timeout=10000)
             for grp in ('1111', '2580', '2580'):
                 for d in grp:
