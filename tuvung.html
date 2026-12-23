@@ -2433,7 +2433,7 @@ $('btnHome').onclick=()=>{if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').cl
 // Mỗi khóa dữ liệu học được lưu thành tài liệu "sync/<khóa>" (hoặc "sync/<khóa>.<bé>" với dữ liệu tách theo bé).
 // Mở trên máy nào (đăng nhập Claude) cũng tải về cùng một dữ liệu; thay đổi tự đẩy lên và các máy khác nhận ngay.
 const SYNC_KEYS=['vocab_progress_v1','vocab_srs_v1','vocab_daily_v1','vocab_practice_log_v1','vocab_pstat_v1','vocab_speak_v1',
-  'vocab_prange_v1','vocab_stars_v1','vocab_stars_init_v1','vocab_pin','vocab_pin_v2','vocab_ls_lv','vocab_reset_20261118','vocab_phonics_v1','vocab_fix_v1','vocab_cfg_20261118','vocab_cfg_20261119','vocab_cfg_20261123','vocab_badges_v1','vocab_bstat_v1','vocab_title_v1','vocab_shield_v1','vocab_adj_tn240','vocab_enrich_v1','vocab_nl_v1'];
+  'vocab_prange_v1','vocab_stars_v1','vocab_stars_init_v1','vocab_pin','vocab_pin_v2','vocab_ls_lv','vocab_reset_20261118','vocab_phonics_v1','vocab_fix_v1','vocab_cfg_20261118','vocab_cfg_20261119','vocab_cfg_nl7','vocab_cfg_20261123','vocab_badges_v1','vocab_bstat_v1','vocab_title_v1','vocab_shield_v1','vocab_adj_tn240','vocab_enrich_v1','vocab_nl_v1'];
 const KID_IDS=(window.BANK&&BANK.KIDS?BANK.KIDS.map(k=>k.id):['anhphong','thanhnghi']);
 // Dấu của bản đã đồng bộ gần nhất cho từng tài liệu: bản trên máy khác dấu này = có thay đổi chưa kịp gửi
 // (tắt ứng dụng, mất mạng…) -> giữ bản trên máy và gửi lên, không để bản cũ trên kho đè mất sao / tiến độ.
@@ -4606,6 +4606,8 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
     KIDS.forEach(k=>{const l=logOf(k);l.per=k.nw||5;logSave(k,l)});store.set('vocab_cfg_20261123',true)}
   if(SAFE1&&!store.get('vocab_cfg_20261121',false)&&!SYNC.hold){ // bố mẹ chốt: Hưng (lớp 1) học 3 từ mới/ngày
     KIDS.forEach(k=>{if(k.nw){const l=logOf(k);l.per=k.nw;logSave(k,l)}});store.set('vocab_cfg_20261121',true)}
+  if(SAFE1&&!store.get('vocab_cfg_nl7',false)&&!SYNC.hold){ // bố mẹ đã sao lưu và đồng ý: Nhung có 272 từ khó (nhóm 7, từ 2201–2500) bị bài kiểm tra 13/12 ghi nhầm là đã biết → gỡ dấu, sau này máy vẫn dạy
+    const k=KIDS.find(k=>k.id==='nhung');if(k&&nlOf(k).res){nlSet(k,o=>{o.ub=Object.assign({},o.ub,{7:Date.parse('2026-12-23')})});store.set('vocab_cfg_nl7',true)}}
   if(SAFE1&&!store.get('vocab_adj_tn240',false)&&!SYNC.hold){ // bố mẹ chỉnh: số sao hiện có của Thanh Nghị = −240 (điều chỉnh vào dòng số sao chuyển ban đầu)
     const a=store.get('vocab_stars_v1',{}),s=a.thanhnghi;
     if(s&&s.led){const e=s.led.find(x=>String(x.r).startsWith('📌 Số sao chuyển'));
