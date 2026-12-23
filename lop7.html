@@ -665,6 +665,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
 .pool.doan .chip.used{display:none}.slots.doan{counter-reset:cau}.slots.doan .chip::before{counter-increment:cau;content:counter(cau) ".";font-weight:800;flex:none}.fb ol.dung{margin:4px 0 8px;padding-left:1.4em;font-weight:600}
 .tho7{display:block;margin:8px 0;font-style:italic;line-height:1.65}.tho7 span{display:block;padding-left:1.4em;text-indent:-1.4em}.passage .tho7.bai{font-size:19px;font-style:normal;margin:0 0 10px}.passage .nguon7{font-size:15px;color:var(--ink2);border-top:2px dashed var(--line);padding-top:8px;margin:8px 0 0}
 .sentence.dai{gap:10px}.sentence.dai .tok{font-size:19px;line-height:1.45;font-weight:600;min-height:48px;padding:8px 12px;text-align:left;box-shadow:0 3px 0 var(--ink)}
+.match.dai .mbtn{font-size:21px;line-height:1.4;min-height:58px;font-weight:600}   /* nối: thẻ là cả câu */
+@media (max-width:600px){.match.dai{grid-template-columns:var(--cot)}.match.dai .mbtn{font-size:17px;line-height:1.38;min-height:52px;padding:8px 9px}}
 @media (max-width:600px){.slots.doan .chip,.pool.doan .chip,.sentence.dai .tok{font-size:18px}.fb.dai{display:block}.fb.dai .mascot{float:left;width:54px;height:54px;margin:0 10px 4px 0}.fb.dai .exp{clear:both}}
 </style>
 </head>
@@ -672,11 +674,11 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=332"></script>
-<script src="giang.js?v=332"></script>
-<script src="hinh.js?v=332"></script>
-<script src="giang-l7.js?v=332"></script>
-<script src="giang-v7.js?v=332"></script>
+<script src="lop-chung.js?v=333"></script>
+<script src="giang.js?v=333"></script>
+<script src="hinh.js?v=333"></script>
+<script src="giang-l7.js?v=333"></script>
+<script src="giang-v7.js?v=333"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1267,10 +1269,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=332"></script>
-<script src="muc-h.js?v=332"></script>
-<script src="muc-l7.js?v=332"></script>
-<script src="muc-v7.js?v=332"></script>
+<script src="muc.js?v=333"></script>
+<script src="muc-h.js?v=333"></script>
+<script src="muc-l7.js?v=333"></script>
+<script src="muc-v7.js?v=333"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1507,7 +1509,8 @@ function answersHTML(q,st){
     const okL=i=>q.perm[st.links[i]]===i;
     const L=q.left.map((t,i)=>{const k=pairOf['l'+i];let c='btn mbtn'+(q.big?' bigl':'');if(st.lsel===i)c+=' sel';if(k!==undefined)c+=' linked';if(done)c+=okL(i)?' correct':' wrong';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="ml" data-i="${i}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:chu(t)}</button>`;}).join('');
     const R=q.right.map((t,j)=>{const k=pairOf['r'+j];let c='btn mbtn'+(q.big?' bigl':'');if(k!==undefined)c+=' linked';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="mr" data-j="${j}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:chu(t)}</button>`;}).join('');
-    return `<div class="match${done?' done':''}"><div class="mcol">${L}</div><div class="mcol">${R}</div></div>${done?'':`<p class="hint">Chạm một ô bên trái, rồi chạm ô hợp với nó bên phải. Hai ô nối với nhau sẽ cùng màu.</p><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(Object.keys(st.links).length<q.left.length)}</div>`}`;}
+    const cd=L=>Math.max(...L.map(x=>String(x).replace(/<svg[^]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').length)),cl=cd(q.left),cr=cd(q.right),c2=cl>2*cr?'1.7fr 1fr':cr>2*cl?'1fr 1.7fr':'1fr 1fr';
+    return `<div class="match${Math.max(cl,cr)>24?' dai':''}${done?' done':''}" style="--cot:${c2}"><div class="mcol">${L}</div><div class="mcol">${R}</div></div>${done?'':`<p class="hint">Chạm một ô bên trái, rồi chạm ô hợp với nó bên phải. Hai ô nối với nhau sẽ cùng màu.</p><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(Object.keys(st.links).length<q.left.length)}</div>`}`;}
   if(q.type==='sort'){const chip=(it,i,inBin)=>{let c='chip';if(st.isel===i)c+=' sel';if(done)c+=it.b===st.placed[i]?' correct':' wrong';const label=q.itemHtml?`<span>${it.t}</span>`:chu(it.t);return `<button class="${c}" ${done?'':`data-drag="${i}"`} aria-label="${q.itemHtml?'':esc(it.t)}">${label}</button>`;};
     const pool=q.items.map((it,i)=>st.placed[i]===undefined?chip(it,i):'').join('');
     const bins=q.bins.map((b,bi)=>`<div class="bin${st.isel!==null&&!done?' armed':''}" style="--bc:${LINKS[bi%5]}" data-bin="${bi}" role="button" tabindex="0" aria-label="Nhóm ${esc(b)}"><h3>${esc(b)}</h3><div class="inner">${q.items.map((it,i)=>st.placed[i]===bi?chip(it,i,true):'').join('')}</div></div>`).join('');

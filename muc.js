@@ -1,5 +1,5 @@
 /* ===== 🪜 TOÁN, TIẾNG VIỆT TRÊN LỚP: CÁC MỨC CỦA MỘT BÀI, KIỂM TRA BÀI, ĐỀ CHẶNG — CHỈ CÓ XU (anh chốt 20–21/12/2026) =====
-   Dùng cho lop1.html, lop2.html, lop3.html, lop7.html (nạp sau lop-chung.js, trang gọi MUC.init('<app>') ngay trước lần render đầu). Số xu ở BANK.ML (bank.js).
+   Dùng cho lop1.html, lop2.html, lop3.html, lop5.html, lop7.html (nạp sau lop-chung.js, trang gọi MUC.init('<app>') ngay trước lần render đầu). Số xu ở BANK.ML (bank.js).
    Mỗi bài (Toán t<số>, Tiếng Việt w<tuần>): Mức 1 Hiểu bài (câu sẵn có của bài) → Mức 2 Vận dụng → Mức 3 Thử thách (câu ở MUC_DATA, tệp muc-l2.js / muc-l3.js;
    bài chưa có câu thì bỏ qua mức đó) → Kiểm tra bài (10 câu trộn các mức). Mỗi lượt 10 câu, đúng từ 8 câu là qua; qua mức trước mới mở mức sau.
    Xu chỉ có ở lần đầu qua mỗi mức (10/10 lần đầu thêm xu); Kiểm tra bài đạt → bài "đã thuộc". Bài cũ đã 3 sao coi như đã qua Mức 1 (không có xu Mức 1).
@@ -595,6 +595,8 @@
   /* ---------- dạng câu mới: điền lời giải từng bước ('steps'), chạm các từ trong câu ('tap') ---------- */
   function stParts(q) { return q.lines.map(function (ln) { return String(ln).split(/(\{[^}]*\})/); }); }
   function stAns(q) { var a = []; q.lines.forEach(function (ln) { String(ln).replace(/\{([^}]*)\}/g, function (m, x) { a.push(String(x)); return m; }); }); return a; }
+  /* 23/12/2026: 2,50 cũng là 2,5 (trừ câu tập viết gọn số thập phân: q.gon) */
+  function stGon(v, q) { v = String(v); return q.gon || v.indexOf(',') < 1 ? v : v.replace(/0+$/, '').replace(/,$/, ''); }
   var DAU = /^[+−×·:<>=]$/, DTEN = { '+': 'cộng', '−': 'trừ', '×': 'nhân', '·': 'nhân', ':': 'chia', '<': 'bé hơn', '>': 'lớn hơn', '=': 'bằng' };   /* 22/12/2026: ô tròn điền dấu phép tính, dấu so sánh (câu có q.dau = các dấu trên bàn phím), như ô tròn trong SGK */
   /* q.am (lớp 7): có phím ± để ghi số âm; ô mới có dấu trừ mà chưa có chữ số thì coi như chưa điền */
   function stDu(q, st) { var A = stAns(q); return !!(st && st.sb && st.sb.every(function (v, i) { return v !== '' && (v !== '−' || DAU.test(A[i])); })); }
@@ -603,12 +605,13 @@
   var TRC = /[(√|]+$/;   /* ngoặc mở ngay trước ô trống cũng vậy */
   function stHTML(q, st) {
     var A = stAns(q), done = st.answered, k = -1, TM = !!(round && round.test && !round.test.done); st.sb = st.sb || A.map(function () { return ''; }); if (st.sc == null) st.sc = 0;
-    var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p, j) { var tr = function (z) { return z ? (ps[z] || '').replace(SAU, '') : ps[0]; }; if (!/^\{/.test(p)) return ps[j + 1] ? tr(j).replace(TRC, '') : tr(j); k++; var v = st.sb[k], c = 'sbox' + (DAU.test(A[k]) ? ' dau' : '') + (done ? (v === A[k] ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
+    var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p, j) { var tr = function (z) { return z ? (ps[z] || '').replace(SAU, '') : ps[0]; }; if (!/^\{/.test(p)) return ps[j + 1] ? tr(j).replace(TRC, '') : tr(j); k++; var v = st.sb[k], c = 'sbox' + (DAU.test(A[k]) ? ' dau' : '') + (done ? (stGon(v, q) === stGon(A[k], q) ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
       return '<span style="white-space:nowrap">' + (tr(j - 1).match(TRC) || [''])[0] + '<button class="' + c + '" data-act="sbox" data-i="' + k + '" aria-label="' + (DAU.test(A[k]) ? 'Ô điền dấu ' : 'Ô trống ') + (k + 1) + '" ' + (done ? 'disabled' : '') + '>' + (stSo(v, q) || '&nbsp;') + '</button>' + ((ps[j + 1] || '').match(SAU) || [''])[0] + '</span>'; }).join('') + '</div>'; }).join('');
     if (done) return '<div class="st-lines">' + lines + '</div>';
     var keys = (q.dau || '').split('').map(function (x, i) { return '<button class="btn kdau" style="grid-column:span ' + (q.dau.length === 3 ? (i ? 1 : 2) : 4 / q.dau.length) + '" data-act="skey" data-k="' + x + '" aria-label="' + DTEN[x] + '">' + esc(x) + '</button>'; }).join('') + [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(function (x) { return '<button class="btn" data-act="skey" data-k="' + x + '">' + x + '</button>'; }).join('') + (q.am ? '<button class="btn" data-act="skey" data-k="±" aria-label="Đổi dấu của số">±</button>' : '') + (q.comma ? '<button class="btn" data-act="skey" data-k=",">,</button>' : '') + '<button class="btn" data-act="skey" data-k="del" aria-label="Xóa">⌫</button><button class="btn" style="grid-column:span ' + [1, 4, 3, 2][(12 + (q.am ? 1 : 0) + (q.comma ? 1 : 0)) % 4] + '" data-act="skey" data-k="nx" aria-label="Sang ô sau">▶</button>';
     return '<div class="st-lines">' + lines + '</div><div class="st-keys" role="group" aria-label="Bàn phím số">' + keys + '</div><p class="hint">' + (q.dau ? 'Ô tròn điền dấu, ô vuông điền số. ' : '') + (q.am ? 'Số âm thì bấm thêm phím ±. ' : '') + 'Chạm vào ô trống rồi bấm số. Điền đủ các ô' + (TM ? ' nhé.</p>' : ' rồi bấm Kiểm tra.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + (stDu(q, st) ? '' : 'disabled') + '>Kiểm tra</button></div>');
   }
+  function tapChu(q, L) { var d = q.tokens.some(function (w) { return w.length > 24; }); return L.map(function (i) { return d ? q.tokens[i] : q.tokens[i].replace(/[.,;:!?…]+$/, ''); }).join(d ? ' · ' : ', '); }   /* các từ (câu) đã chạm; từ thì bỏ dấu câu dính ở cuối */
   function tapHTML(q, st) {
     var on2 = new Set(st.on || []), done = st.answered, TM = !!(round && round.test && !round.test.done);
     return '<div class="sentence' + (q.tokens.some(function (w) { return w.length > 24; }) ? ' dai' : '') + '">' + q.tokens.map(function (w, i) { var c = 'tok'; if (on2.has(i)) c += ' on'; if (done) { if (q.correct.indexOf(i) >= 0) c += ' correct'; else if (on2.has(i)) c += ' wrong'; } return '<button class="' + c + '" data-act="tog" data-i="' + i + '" ' + (done ? 'disabled' : '') + '>' + esc(w) + '</button>'; }).join('') + '<span class="word">' + esc(q.end || '.') + '</span></div>' +
@@ -674,10 +677,10 @@
     W.starBoxHTML = function (list, note) { if (on() && round && (view.name === 'result' || view.name === 'tresult')) { if (round.test) return xuBox(round.mlXu || [], round.mlXu && round.mlXu.length ? '' : 'Bài kiểm tra 30 câu theo giai đoạn: lần đầu đúng từ ' + ML().ky[0] + ' câu được +' + ML().ky[1] + ' 🪙.'); return xuBox([], 'Phần này để luyện thêm, không có xu. Xu có ở các mức của từng bài.'); } return o.starBoxHTML(list, note); };
     W.answersHTML = function (q, st) { if (q.type === 'steps') return stHTML(q, st); if (q.type === 'tap') return tapHTML(q, st); return o.answersHTML(q, st); };
     W.evaluate = function (q, st) { q = q || curQ(); st = st || round.state;
-      if (q.type === 'steps') { var A = stAns(q), sb = st.sb || []; return [A.every(function (x, i) { return String(sb[i]) === x; }), sb.join(' · ')]; }
-      if (q.type === 'tap') { var a = (st.on || []).slice().sort(function (x, y) { return x - y; }).join(), b2 = q.correct.slice().sort(function (x, y) { return x - y; }).join(); return [a === b2, (st.on || []).slice().sort(function (x, y) { return x - y; }).map(function (i) { return q.tokens[i]; }).join(', ') || '(chưa chọn)']; }
+      if (q.type === 'steps') { var A = stAns(q), sb = st.sb || []; return [A.every(function (x, i) { return stGon(sb[i], q) === stGon(x, q); }), sb.join(' · ')]; }
+      if (q.type === 'tap') { var a = (st.on || []).slice().sort(function (x, y) { return x - y; }).join(), b2 = q.correct.slice().sort(function (x, y) { return x - y; }).join(); return [a === b2, tapChu(q, (st.on || []).slice().sort(function (x, y) { return x - y; })) || '(chưa chọn)']; }
       return o.evaluate(q, st); };
-    W.correctLabel = function (q) { if (q.type === 'steps') return stAns(q).join(' · '); if (q.type === 'tap') return q.correct.map(function (i) { return q.tokens[i]; }).join(', '); return o.correctLabel(q); };
+    W.correctLabel = function (q) { if (q.type === 'steps') return stAns(q).join(' · '); if (q.type === 'tap') return tapChu(q, q.correct); return o.correctLabel(q); };
     if (o.isAnswered) W.isAnswered = function (q, st) { if (q.type === 'steps') return stDu(q, st); if (q.type === 'tap') return !!(st && st.on && st.on.length); return o.isAnswered(q, st); };
   }
   /* trang gọi sau khi chấm xong một lượt / bài kiểm tra; trả về danh sách xu đã ghi (rỗng nếu luật cũ) */
