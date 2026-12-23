@@ -77,7 +77,7 @@
      nghi: thứ Hai của các tuần KHÔNG dạy bài mới, số tuần đứng yên: 11–17/01 (dự phòng, thi kì 1), 01–14/02/2027 (Tết, tạm tính vì Hà Nội chưa công bố). Trường báo khác thì chỉ sửa ở đây.
      thi: [tuần đầu, tuần cuối] có đề 30 câu trong Bài hôm nay ở mỗi giai đoạn (giữa kì 1, kì 1, giữa kì 2, kì 2); toan / tv: thứ trong tuần của đề (0 = Chủ nhật). */
   var LICH = { t1: '2026-09-07', nghi: ['2027-01-11', '2027-02-01', '2027-02-08'], thi: [[7, 9], [16, 18], [25, 27], [33, 35]], toan: [3, 6], tv: [4, 0] };
-  /* 🧠 Toán nâng cao (toannc.html, anh chốt 19/12/2026, chỉ Anh Phong, Thanh Nghị; không trần ngày):
+  /* 🧠 Toán nâng cao (toannc.html, anh chốt 19/12/2026; không trần ngày; 23/12/2026 mở thêm cho bạn học cùng, chỉ nhận phần xu, không sao):
      lv: lượt 10 câu lần đầu đạt ≥8/10 ở mức Cơ bản / Nâng cao / HSG; full: thêm khi 10/10; kt: kiểm tra chuyên đề lần đầu [sao, xu];
      de: đề chặng / đề cả vòng 20 câu [điểm đạt, sao, xu]; de2: [điểm, sao, xu] thêm khi 19–20/20; week: số đề có thưởng mỗi tuần (mỗi ngày 1).
      Dòng sổ src 'tnc', k 'tncx<xu>'. 📚 Tủ sách (tusach.html): src 'tusach', k 'tsx<xu>', luật ghi trong tệp. */
@@ -115,7 +115,7 @@
   var REST = { days: 10, base: '2026-12-12', never: ['anhphong', 'thanhnghi'], init: { hung: '2026-12-12', bi: '2026-12-12', khoi: '2026-12-12' }, key: 'portal_rest_v1', doc: 'thu-cung/_nghi' };
   var ITMC = {
     end: '2026-12-20',
-    kids: ['moon', 'su', 'zin'], stars: [], ends: {}, starEnds: {},   /* 20/12/2026 anh chốt: Anh Phong, Thanh Nghị thôi ITMC, sang Toán nâng cao + Tủ sách (dòng sổ ITMC cũ giữ nguyên) */
+    kids: ['moon', 'su'], stars: [], ends: {}, starEnds: {},   /* 23/12/2026 anh chọn: Zin sang Toán nâng cao. 20/12/2026 anh chốt: Anh Phong, Thanh Nghị thôi ITMC, sang Toán nâng cao + Tủ sách (dòng sổ ITMC cũ giữ nguyên) */
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
     exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
     plan: { v: 2 },
@@ -312,12 +312,12 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
       var fid = o.id || (o.key ? kid53(String(o.key)) : '');
       if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
       var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; savePending(); saveCacheNow(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : (e.src === 'tnc' || e.src === 'tusach') && !e.v ? '🪙 ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */
