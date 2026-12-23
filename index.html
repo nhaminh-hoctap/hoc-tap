@@ -395,13 +395,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=324"></script>
-<script src="giongdoc.js?v=324"></script>
-<script src="bank.js?v=324"></script>
-<script src="thidua.js?v=324"></script>
-<script src="monhoc.js?v=324"></script>
-<script src="chat.js?v=324"></script>
-<script src="ruong.js?v=324"></script>
+<script src="claude-shim.js?v=325"></script>
+<script src="giongdoc.js?v=325"></script>
+<script src="bank.js?v=325"></script>
+<script src="thidua.js?v=325"></script>
+<script src="monhoc.js?v=325"></script>
+<script src="chat.js?v=325"></script>
+<script src="ruong.js?v=325"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -562,9 +562,9 @@ var APPS={
   lichsu:{bt:'Lịch sử',file:'lichsu.html',ic:'📜',t:'Lịch sử Việt Nam',s:'Đi qua các thời kỳ, nghe kể chuyện, nhận huy chương, xu và rương đồ'},   /* 06/12/2026 bản thử: học Lịch sử, thưởng thêm ngoài bài hằng ngày */
   mamnon:{bt:'Vườn ươm',file:'mamnon.html',ic:'🌷',t:'Vườn ươm của bé',s:'Số, chữ cái, tiếng Anh, khám phá — mọi câu đều đọc to'},
   truyen:{bt:'Truyện cổ tích',file:'mamnon.html',ic:'📚',t:'Truyện cổ tích của bé',s:'Nghe kể truyện có tranh, trả lời câu hỏi để có xu'},   /* 13/12/2026 bố mẹ: Truyện cổ tích của Sam thành ô riêng (mamnon.html chế độ TCM) */   /* 12/12/2026: bé Sam (mầm non 5 tuổi) */
-  toannc:{bt:'Toán nâng cao',file:'toannc.html',ic:'🧠',t:'Toán nâng cao',s:'Chuyên đề bồi dưỡng theo vòng: bài giảng, luyện 3 mức, kiểm tra, đề chặng',kids:['anhphong','thanhnghi','zin']},   /* 20/12/2026 anh chốt: thay ITMC của Anh Phong, Thanh Nghị (dữ liệu ITMC cũ vẫn giữ) */
+  toannc:{bt:'Toán nâng cao',file:'toannc.html',ic:'🧠',t:'Toán nâng cao',s:'Chuyên đề bồi dưỡng theo vòng: bài giảng, luyện 3 mức, kiểm tra, đề chặng',kids:['anhphong','thanhnghi','zin','moon','su']},   /* 20/12/2026 anh chốt: thay ITMC của Anh Phong, Thanh Nghị (dữ liệu ITMC cũ vẫn giữ); 23/12/2026 anh chọn: cả Zin, Mun, Su, chỉ xu */
   tusach:{bt:'Tủ sách',file:'tusach.html',ic:'📚',t:'Tủ sách',s:'Đọc từng chương truyện, kiểm tra đọc hiểu',kids:['anhphong','thanhnghi','moon','su','bi','zin','khoi']},   /* 23/12/2026 anh chọn: các bạn từ lớp 3, chỉ xu */
-  itmc:{bt:'Toán ITMC',file:'itmc.html',ic:'🏅',t:'Luyện Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình từng buổi',kids:['moon','su'],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026); 12/12/2026 mở cho Mun (lớp 3) và Thanh Nghị (lớp 6), không đếm ngày thi; Su (lớp 3) như Mun */
+  itmc:{bt:'Toán ITMC',file:'itmc.html',ic:'🏅',t:'Luyện Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình từng buổi',kids:[],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026); 23/12/2026 anh chọn: mọi bạn đã chuyển sang Toán nâng cao, không còn bạn nào học ở đây (dữ liệu cũ vẫn giữ) */
 };
 var NAV_KEY='portal_nav_v1';
 var SHELL={style:document.querySelector('style[data-shell]').cloneNode(true),body:document.body.innerHTML};
@@ -1849,8 +1849,6 @@ function renderParent0(){if(!PARENT)return;
     R('p-lop6z','📐','Lớp 6 · Zin','14 ngày gần đây, bài cần củng cố')+
     RN('🧠','Toán nâng cao','Tiến độ chuyên đề, đề chặng, câu sai của từng bạn','p-tnc-',APPS.toannc.kids)+
     RN('📚','Tủ sách','Chương đã đọc, kết quả đọc hiểu, tốc độ đọc, chỉnh nhắc đọc nhanh','p-ts-',APPS.tusach.kids)+
-    R('p-itmc3','🏅','Toán ITMC · Mun','Lớp 3: kết quả thi thử, tiến độ 7 chủ đề')+
-    R('p-itmc3s','🏅','Toán ITMC · Su','Lớp 3: kết quả thi thử, tiến độ 7 chủ đề')+
     R('p-lichsu','📜','Lịch sử Việt Nam','Tiến độ, huy chương, xu và rương của tất cả các bạn')+
     R('p-vuatv','👑','Vua tiếng Việt','Bảng vàng tuần, ván chơi, đổi mức chơi cho từng người');
   document.querySelectorAll('#pParMg .setList button').forEach(function(b){b.onclick=function(){goParent(b.dataset.app)}});
@@ -1954,8 +1952,8 @@ function openMg(fromPop){if(!PARENT)return;if(!fromPop)pushNav({p:'parmg'});mgFl
 function renderLeagueFold(){var TD=window.THIDUA,box=$('pParLeague');if(!TD||!TD.data()||!box)return;var was=box.querySelector('details.lg-fold'),op=was?was.open:false;
   var sc=BANK.activeKids().filter(function(k){return !k.nl}).map(function(k){return {k:k,p:TD.weekPts?TD.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p}),top=sc[0];
   box.innerHTML='<details class="lg-fold"'+(op?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(top&&top.p?'dẫn đầu: '+esc(top.k.name)+' '+top.p+' điểm':'tuần mới chưa có điểm')+' · bấm để xem bảng</small></summary>'+TD.leagueHtml(null,true)+(BANK.activeKids().some(function(k){return k.nl})?TD.leagueHtml('#nl',true):'')+'</details>'}   /* 🧑 Đấu trường bố mẹ riêng */
-function goParent(app){if(app==='p-arena'){openArAdm();return}if(app==='p-nk'){openNk();return}pushNav({p:'app',app:app});if(!P.pin){try{P.pin=sessionStorage.getItem('portal_pin')}catch(e){}}P.pin=P.pin||'5789';var m={'p-chat':['chat','parent'],'p-sao':['tuvung','parent-sao'],'p-report':['tuvung','parent-report'],'p-tuvung':['tuvung','parent-set'],'p-lop2':['lop2','parent'],'p-lop6':['lop6','parent'],'p-lop6z':['lop6','parent'],'p-itmc':['itmc','parent'],'p-itmc3':['itmc','parent'],'p-itmc3s':['itmc','parent'],'p-itmc6':['itmc','parent'],'p-lichsu':['lichsu','parent'],'p-vuatv':['vuatv','parent']}[app],tt=/^p-(tnc|ts)-(\w+)$/.exec(app);if(tt)m=[tt[1]==='tnc'?'toannc':'tusach','parent'];if(!m)return;
-  var kid=tt?tt[2]:app==='p-lop2'||app==='p-itmc'?'anhphong':app==='p-lop6'||app==='p-itmc6'?'thanhnghi':app==='p-itmc3'?'moon':app==='p-itmc3s'?'su':app==='p-lop6z'?'zin':(lsGet('portal_last_kid')||'anhphong');
+function goParent(app){if(app==='p-arena'){openArAdm();return}if(app==='p-nk'){openNk();return}pushNav({p:'app',app:app});if(!P.pin){try{P.pin=sessionStorage.getItem('portal_pin')}catch(e){}}P.pin=P.pin||'5789';var m={'p-chat':['chat','parent'],'p-sao':['tuvung','parent-sao'],'p-report':['tuvung','parent-report'],'p-tuvung':['tuvung','parent-set'],'p-lop2':['lop2','parent'],'p-lop6':['lop6','parent'],'p-lop6z':['lop6','parent'],'p-itmc':['itmc','parent'],'p-itmc6':['itmc','parent'],'p-lichsu':['lichsu','parent'],'p-vuatv':['vuatv','parent']}[app],tt=/^p-(tnc|ts)-(\w+)$/.exec(app);if(tt)m=[tt[1]==='tnc'?'toannc':'tusach','parent'];if(!m)return;
+  var kid=tt?tt[2]:app==='p-lop2'||app==='p-itmc'?'anhphong':app==='p-lop6'||app==='p-itmc6'?'thanhnghi':app==='p-lop6z'?'zin':(lsGet('portal_last_kid')||'anhphong');
   mount(m[0],kid,m[1])}
 function restorePortal(){
   document.querySelectorAll('head style,head link[rel="stylesheet"]').forEach(function(e){e.remove()});

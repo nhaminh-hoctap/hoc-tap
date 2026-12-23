@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi">
 <!-- 🧠 Toán nâng cao (Anh Phong lớp 2, Thanh Nghị lớp 6) · anh chốt 19/12/2026, thay ITMC của hai bạn.
-     Chuyên đề bồi dưỡng theo vòng: bài giảng theo từng dạng (giang.js + giang-tnc2.js / giang-tnc6.js), luyện 3 mức (Cơ bản, Nâng cao, Học sinh giỏi), kiểm tra chuyên đề, đề chặng 20 câu.
-     Bộ sinh câu: tnc-goc.js (chung) + tnc-l2.js / tnc-l6.js (chuyên đề, bài giảng, dạng mới). -->
+     Chuyên đề bồi dưỡng theo vòng: bài giảng theo từng dạng (giang.js + giang-tnc2.js / giang-tnc3.js / giang-tnc6.js), luyện 3 mức (Cơ bản, Nâng cao, Học sinh giỏi), kiểm tra chuyên đề, đề chặng 20 câu.
+     Bộ sinh câu: tnc-goc.js (chung) + tnc-l2.js / tnc-l3.js / tnc-l6.js (chuyên đề, bài giảng, dạng mới). -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -127,7 +127,7 @@ svg .fb{fill:var(--fB)}
 <script>
 /* Nạp bộ sinh câu và chuyên đề theo lớp của bé rồi khởi động */
 (function(){const P=window.PORTAL,kid=P&&P.app==="toannc"?P.kid:(new URLSearchParams(location.search).get("be")||"anhphong");
- const g={thanhnghi:6,zin:6}[kid]||2,F=["giang.js","tnc-goc.js","tnc-l"+g+".js","giang-tnc"+g+".js"];window.TNC_KID=kid;
+ const g={thanhnghi:6,zin:6,moon:3,su:3}[kid]||2,F=["giang.js","tnc-goc.js","tnc-l"+g+".js","giang-tnc"+g+".js"];window.TNC_KID=kid;
  const fail=()=>{const a=document.getElementById("app");if(a)a.innerHTML='<p style="padding:24px;font-size:20px">Chưa tải được bài. Con kiểm tra mạng rồi mở lại nhé!</p>'};
  const next=i=>{if(i>=F.length){try{window.TNC_BOOT()}catch(e){console.error(e);fail()}return}const s=document.createElement("script");s.src=F[i];s.onload=()=>next(i+1);s.onerror=fail;document.head.appendChild(s)};next(0)})();
 window.TNC_BOOT=function(){
@@ -278,7 +278,7 @@ function parseR(s){s=String(s).replace(/−/g,"-").replace(/,/g,".").trim();if(!
  if(/^-?\d+(\.\d+)?$/.test(s)){const k=(s.split(".")[1]||"").length,q=Math.pow(10,k);return {p:Math.round(+s*q),q,f:false}}return null}
 function checkGo(inp,ans){const a=parseR(typeof ans==="number"?String(ans):ans),b=parseR(inp);if(!a||!b)return {ok:false};
  const eq=a.p*b.q===b.p*a.q;if(!eq)return {ok:false};if(b.f&&gcd(b.p,b.q)!==1)return {ok:false,why:"Đúng giá trị nhưng chưa rút gọn. Phân số phải viết tối giản."};return {ok:true}}
-const shown=v=>fixT(typeof v==="number"?String(v):v);
+const shown=v=>fixT(typeof v==="number"?(GR===3?String(v).replace(/\B(?=(\d{3})+(?!\d))/g," "):String(v)):v);   /* lớp 3 viết 1 250 như trong sách */
 
 /* ---------- Màn hình ---------- */
 let V={v:"home"},TM=null;
@@ -308,7 +308,7 @@ function vHome(){const nT=thuocList().length,sai=Object.values(S.sai).filter(x=>
  if(vongXong())h+=`<div class="box" style="margin-top:14px;text-align:center"><b style="font:800 20px 'Baloo 2',Nunito,system-ui,sans-serif">🎉 ${C} đã thuộc cả ${TOP.length} chuyên đề vòng ${S.vong}!</b><p class="mu">Sang vòng ${S.vong+1}: câu khó hơn một mức, thưởng lại từ đầu.</p><button class="big vio" data-act="vong">Bắt đầu vòng ${S.vong+1}</button></div>`;
  return h}
 function vTopic(id){const t=TOPI[id],kt=ktSt(id);let h=top(`${t.ic} Chuyên đề ${t.i+1}`);
- h+=`<div class="card gold"><span class="ic">${t.ic}</span><h3>${esc(t.ten)}</h3><div class="s">${esc(t.mo||"")}</div>${ladder(t)}</div>`;
+ h+=`<div class="card gold"><span class="ic">${t.ic}</span><h3>${esc(t.ten)}</h3><div class="s" style="padding-right:56px">${esc(t.mo||"")}</div>${ladder(t)}</div>`;
  h+=`<div class="lst"><button data-act="bai" data-v="${id}"><span style="font-size:28px">📖</span><div>Bài giảng<small>${BG[id].d.length} dạng bài, có hình và làm từng bước${meoOf(id).length?(meoMo(id)?" · ⚡ có mẹo làm nhanh":" · 🔒 mẹo làm nhanh mở khi đạt mức Nâng cao"):""}${S.seen[id]?" · đã học":""}</small></div><span class="rw ${S.seen[id]?"got":""}">${S.seen[id]?"✓":needGate(id)&&dgTiep(id)>0?"Đã học "+BG[id].d.filter((d,i)=>dgOk(id,i)).length+"/"+BG[id].d.length:"Học trước"}</span></button>`;
  for(let l=1;l<=3;l++){const st=lvSt(id,l),op=lvOpen(id,l),key="tnc|l|"+S.vong+"|"+id+"|"+l,got=!!st.ok||has(key);
   h+=`<button class="${op?"":"lk"}" data-act="${op?"luot":"lock"}" data-v="${id}" data-l="${l}"><span style="font-size:28px">${op?LVE[l]:"🔒"}</span><div>${LVN[l]} · 10 câu<small>${op?(st.n?`Đã làm ${st.n} lượt · cao nhất ${st.b}/10`:"Chưa làm")+(st.ok?" · ✓ đạt":""):l===1?"Học hết các dạng trong bài giảng để mở":"Đạt 8/10 mức "+LVN[l-1]+" để mở"}</small></div><span class="rw ${got?"got":""}">${got?(SAO?"✓ đã nhận":"✓ đạt"):thg(RWD.lv[l-1],0)||(op?"▶ Làm":"🔒")}</span></button>`}

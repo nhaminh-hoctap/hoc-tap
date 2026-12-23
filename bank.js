@@ -115,7 +115,7 @@
   var REST = { days: 10, base: '2026-12-12', never: ['anhphong', 'thanhnghi'], init: { hung: '2026-12-12', bi: '2026-12-12', khoi: '2026-12-12' }, key: 'portal_rest_v1', doc: 'thu-cung/_nghi' };
   var ITMC = {
     end: '2026-12-20',
-    kids: ['moon', 'su'], stars: [], ends: {}, starEnds: {},   /* 23/12/2026 anh chọn: Zin sang Toán nâng cao. 20/12/2026 anh chốt: Anh Phong, Thanh Nghị thôi ITMC, sang Toán nâng cao + Tủ sách (dòng sổ ITMC cũ giữ nguyên) */
+    kids: [], stars: [], ends: {}, starEnds: {},   /* 23/12/2026 anh chọn: Zin, Mun, Su cũng sang Toán nâng cao, không còn bạn nào học ITMC. 20/12/2026 anh chốt: Anh Phong, Thanh Nghị thôi ITMC, sang Toán nâng cao + Tủ sách (dòng sổ ITMC cũ giữ nguyên) */
     round: { steps: [[100, 2], [90, 1]], cap: 4 },
     exam: { steps: [[70, 5], [60, 3], [50, 1]], cap: 1 },
     plan: { v: 2 },
