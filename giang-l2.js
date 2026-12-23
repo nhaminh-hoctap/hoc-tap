@@ -55,7 +55,7 @@ B(11,{y:P("Có 13 quả trứng: một khay đầy 10 quả và 3 quả ở ngo�
 B(12,{y:P("Mỗi ngôi nhà có ba số sống chung: 8, 5 và 13. Biết hai số là tìm được số thứ ba.")+hinh(svg(220,130,'<path d="M20 60L110 10L200 60z" fill="#ffc9c9" stroke="#1c2147" stroke-width="3"/><rect x="34" y="60" width="152" height="60" fill="#fff" stroke="#1c2147" stroke-width="3"/><path d="M110 60v60" stroke="#1c2147" stroke-width="2"/>'+txt(110,48,"13",{s:24})+txt(72,100,"8",{s:26,c:"#2f6fe4"})+txt(148,100,"5",{s:26,c:"#e8590c"})),"8 + 5 = 13, vậy 13 − 5 = 8 và 13 − 8 = 5"),
  v:vd("14 − 6",["Hỏi: 6 cộng mấy thì được 14?","6 + 8 = 14.","Vậy 14 − 6 = <b>8</b>."]),
  u:thu("Biết 9 + 7 = 16. Vậy 16 − 9 bằng bao nhiêu?",["7","9","8"],"Trong nhà có 9, 7, 16. Bỏ 9 thì còn 7."),
- l:"học thuộc bảng trừ riêng cho mệt. Chỉ cần thuộc bảng cộng.",n:"Quên phép trừ thì hỏi: số bé cộng mấy ra số lớn?"});
+ l:"quên một phép trừ rồi đoán. Con nhớ lại phép cộng trong cùng ngôi nhà là tìm ra ngay.",n:"Quên phép trừ thì hỏi: số bé cộng mấy ra số lớn?"});
 B(13,{y:P("Vẽ hai đoạn thẳng. Ai có nhiều hơn thì đoạn dài hơn.")+doan([["Hà",[[8,"8 bông"]]],["Mai",[[8,"8"],[3,"3","c"]],""]],"Mai có bằng Hà, lại thêm 3 bông nữa"),
  v:vd("Hà có 8 bông hoa. Mai nhiều hơn Hà 3 bông. Mai có mấy bông?",["Đoạn của Mai dài hơn.","Lấy bằng Hà rồi thêm 3: 8 + 3 = <b>11 bông</b>."])+vd("Tổ 1 trồng 12 cây. Tổ 2 trồng ít hơn tổ 1 là 4 cây. Tổ 2 trồng mấy cây?",["Đoạn của tổ 2 ngắn hơn.","Lấy bằng tổ 1 rồi bớt 4: 12 − 4 = <b>8 cây</b>."],doan([["Tổ 1",[[12,"12 cây"]]],["Tổ 2",[[8,"?"],[4,"ít hơn 4","-"]]]])),
  u:thu("An có 7 viên bi. Bình ít hơn An 2 viên. Bình có mấy viên?",["5","9","2"],"Bình ít hơn: 7 − 2 = 5."),
@@ -208,7 +208,7 @@ B(56,{y:P("Tiền cũng gom như que tính: nhiều tờ nhỏ đổi được m
  l:"đếm số tờ thay vì cộng số tiền. 3 tờ 200 đồng là 600 đồng.",n:"Cộng số ghi trên tờ tiền, không đếm số tờ."});
 B(57,{y:P("Trước khi đo, con <b>đoán</b> đã. Rồi đặt thước sao cho vạch 0 trùng một đầu vật.")+thuoc(9,0,8,"Cái tẩy dài 8 cm")+P("Vật dài hơn thước thì đo nhiều lần, đánh dấu chỗ dừng, rồi cộng lại."),
  v:vd("Bàn dài 1 m và thêm 20 cm nữa. Dài bao nhiêu xăng-ti-mét?",["1 m là 100 cm.","100 + 20 = <b>120 cm</b>."]),
- u:thu("Chiều cao của bạn lớp 2 khoảng bao nhiêu?",["1 m 25 cm","25 cm","12 m"],"12 m cao bằng nhà ba, bốn tầng."),
+ u:thu("Chiều cao của bạn lớp 2 khoảng bao nhiêu?",["125 cm","25 cm","12 m"],"125 cm là hơn 1 m một chút. 25 cm chỉ dài hơn hai gang tay, còn 12 m cao bằng nhà ba, bốn tầng."),
  l:"xê dịch thước khi đang đo.",n:"Vạch 0 ở đầu này, đọc số ở đầu kia."});
 B(59,{y:P("Ô lẻ cộng ô lẻ, thanh cộng thanh, tấm cộng tấm.")+que([[3,5,2,"352"],"+",[2,1,4,"214"]]),
  v:vd("Đặt tính rồi tính 352 + 214",["Đơn vị: 2 + 4 = 6.","Chục: 5 + 1 = 6.","Trăm: 3 + 2 = 5. Được <b>566</b>."],hinh(dat("+",["352","214"],"566")))+vd("Tính nhẩm 300 + 400",["3 trăm thêm 4 trăm là 7 trăm.","<b>700</b>"]),

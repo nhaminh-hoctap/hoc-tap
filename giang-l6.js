@@ -52,7 +52,7 @@ B(10,{y:P("Xếp 6 viên gạch thành hình chữ nhật: 1 hàng 6, hoặc 2 h
  v:vd("Phân tích 84 ra thừa số nguyên tố",["Chia cho số nguyên tố nhỏ nhất được: 84 : 2 = 42, 42 : 2 = 21.","21 không chia hết cho 2, thử 3: 21 : 3 = 7.","7 là số nguyên tố rồi, dừng.","84 = 2 · 2 · 3 · 7 = <b>2² · 3 · 7</b>."],bang([["84","2"],["42","2"],["21","3"],["7","7"],["1",""]],{hd:0})),
  u:thu("Số nào là số nguyên tố?",["23","21","1"],"21 = 3 · 7. Số 1 chỉ có một ước nên không tính."),
  l:"tưởng số lẻ nào cũng là nguyên tố. 9 = 3 · 3, 15 = 3 · 5, 51 = 3 · 17.",n:"Số nguyên tố có đúng hai ước: 1 và chính nó."});
-B(11,{y:P("Có 24 quyển vở và 36 cái bút, chia thành các phần quà giống hệt nhau. Được nhiều nhất mấy phần? Số phần phải chia hết cả 24 lẫn 36.")+bang([["Ước của 24","1","2","3","4","6","8","*12"],["Ước của 36","1","2","3","4","6","9","*12"]],{hd:0,cot:1,chu:"Số chung lớn nhất là 12. ƯCLN(24, 36) = 12"})+P("12 phần, mỗi phần 2 quyển vở và 3 cái bút."),
+B(11,{y:P("Có 24 quyển vở và 36 cái bút, chia thành các phần quà giống hệt nhau. Được nhiều nhất mấy phần? Số phần phải chia hết cả 24 lẫn 36.")+bang([["Ước của 24 (đến 12)","1","2","3","4","6","8","*12"],["Ước của 36 (đến 12)","1","2","3","4","6","9","*12"]],{hd:0,cot:1,chu:"Số chung lớn nhất là 12. ƯCLN(24, 36) = 12"})+P("12 phần, mỗi phần 2 quyển vở và 3 cái bút."),
  v:vd("Tìm ƯCLN(24, 36) bằng cách tách gạch",["24 = 2 · 2 · 2 · 3 và 36 = 2 · 2 · 3 · 3.","Lấy những viên gạch <b>cả hai cùng có</b>: hai số 2 và một số 3.","2 · 2 · 3 = <b>12</b>."],hinh('24 = <span class="gi-the v">2</span><span class="gi-the v">2</span><span class="gi-the">2</span><span class="gi-the v">3</span><br>36 = <span class="gi-the v">2</span><span class="gi-the v">2</span><span class="gi-the v">3</span><span class="gi-the">3</span>'))+vd("Rút gọn phân số 24/36",["Chia cả tử và mẫu cho ƯCLN là 12.","24 : 12 = 2, 36 : 12 = 3. Được <b>2/3</b>."]),
  u:thu("ƯCLN(8, 12) bằng bao nhiêu?",["4","2","24"],"8 và 12 cùng chia hết cho 4, số lớn hơn 4 thì không."),
  l:"lấy cả những viên gạch chỉ một bên có.",n:"Ước chung lớn nhất: chỉ lấy phần cả hai cùng có.",
@@ -64,7 +64,7 @@ B(12,{y:P("Xe A cứ 10 phút có một chuyến, xe B cứ 15 phút. Lúc 7 gi�
  m:["Thử bội của số lớn","Lấy số lớn nhân 1, 2, 3… tới khi chia hết cho số bé. BCNN(8, 12): 12 không được, 24 được. Xong: <b>24</b>."]});
 
 /* ===== Số nguyên ===== */
-B(13,{y:P("Mùa đông ở Sa Pa có hôm −2 °C, tức là dưới 0 độ hai độ. Dưới mốc 0 thì viết thêm dấu trừ ở trước: đó là <b>số nguyên âm</b>.")+tia(-5,5,1,[],[-3,0,3],"−3 và 3 cách đều số 0: hai số đối nhau")+P("Càng sang trái càng nhỏ, giống nhiệt kế càng xuống thấp càng lạnh."),
+B(13,{y:P("Mùa đông ở Sa Pa có hôm −2 °C, tức là thấp hơn 0 °C hai độ. Dưới mốc 0 thì viết thêm dấu trừ ở trước: đó là <b>số nguyên âm</b>.")+tia(-5,5,1,[],[-3,0,3],"−3 và 3 cách đều số 0: hai số đối nhau")+P("Càng sang trái càng nhỏ, giống nhiệt kế càng xuống thấp càng lạnh."),
  v:vd("Sắp xếp từ nhỏ đến lớn: 4; −5; 0; −1; 2",["Số âm đứng trước. −5 lạnh hơn −1 nên −5 đứng đầu.","Rồi đến số 0.","Rồi các số dương: 2, 4.","<b>−5 < −1 < 0 < 2 < 4</b>"]),
  u:thu("Số nào lớn hơn?",["−3","−7"],"−3 độ ấm hơn −7 độ."),
  l:"nghĩ −7 > −3 vì 7 > 3.",n:"So hai số âm thì nghĩ đến nhiệt độ: lạnh hơn là nhỏ hơn."});
@@ -133,7 +133,7 @@ B(27,{y:P("Hai câu hỏi hay gặp nhất về phân số:")+thanh([[3,2,"2/3"]
  u:thu("3/4 số kẹo là 12 viên. Có tất cả mấy viên?",["16","9","48"],"3 ô là 12, 1 ô là 4, 4 ô là 16."),
  l:"không phân biệt số đã cho là cả thanh hay chỉ một phần.",n:"Tìm 1 ô trước, rồi mới tìm cái đề hỏi.",
  m:["Tính một phép","Đã quen vẽ ô thì làm thẳng: biết cả, tìm phần thì <b>nhân</b> (36 · 2/3 = 24). Biết phần, tìm cả thì <b>chia</b> (40 : 2/5 = 40 · 5/2 = 100)."]});
-B(28,{y:P("Chia 1 mét thành 10 phần, mỗi phần là 0,1 m. Chia tiếp mỗi phần thành 10 thì được 0,01 m. Số thập phân là phân số có mẫu 10, 100, 1000…")+bang([["đơn vị",",","phần mười","phần trăm"],["3",",","0","8"],["3",",","1","0"]],{chu:"3,08 và 3,1 (viết thêm 0 thành 3,10)"}),
+B(28,{y:P("Chia 1 mét thành 10 phần, mỗi phần là 0,1 m. Chia tiếp mỗi phần thành 10 thì được 0,01 m. Phân số có mẫu 10, 100, 1000… gọi là phân số thập phân, và viết được thành số thập phân: 1/10 = 0,1; 1/100 = 0,01.")+bang([["đơn vị",",","phần mười","phần trăm"],["3",",","0","8"],["3",",","1","0"]],{chu:"3,08 và 3,1 (viết thêm 0 thành 3,10)"}),
  v:vd("So sánh 3,08 và 3,1",["Viết cho bằng số chữ số: 3,08 và 3,10.","8 phần trăm nhỏ hơn 10 phần trăm.","<b>3,08 < 3,1</b>"])+vd("So sánh −2,7 và −2,65",["Bỏ dấu âm, so như thường: 2,70 > 2,65.","Số âm thì ngược lại, giống nhiệt độ.","<b>−2,7 < −2,65</b>"]),
  u:thu("7/100 viết thành số thập phân nào?",["0,07","0,7","7,00"],"7 ở hàng phần trăm, hàng phần mười là 0."),
  l:"nghĩ 3,08 > 3,1 vì 8 > 1.",n:"Thêm số 0 vào cuối cho hai số dài bằng nhau rồi so."});

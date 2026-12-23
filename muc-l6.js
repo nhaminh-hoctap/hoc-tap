@@ -54,7 +54,7 @@
     ['Về thăm nhà Bác làng Sen, có hàng râm bụt thắp lên lửa hồng.', 'Ẩn dụ', '“Thắp lên lửa hồng” chỉ hoa râm bụt đỏ rực (dựa trên nét giống nhau).'],
     ['Cả lớp cười ồ lên khi nghe câu chuyện.', 'Hoán dụ', '“Cả lớp” chỉ các bạn học sinh trong lớp (lấy nơi chốn chỉ người).'],
     ['Học, học nữa, học mãi.', 'Điệp ngữ', 'Từ “học” được nhắc lại để nhấn mạnh.'],
-    ['Những ngôi sao thức ngoài kia, chẳng bằng mẹ đã thức vì chúng con.', 'So sánh', 'So sánh không ngang bằng (“chẳng bằng”) giữa sao thức và mẹ thức.'],
+    ['Trẻ em như búp trên cành.', 'So sánh', 'Trẻ em được so sánh với “búp trên cành” qua từ “như”.'],
     ['Cây dừa sải tay bơi giữa trời xanh.', 'Nhân hoá', 'Cây dừa được tả bằng hành động của người: “sải tay bơi”.'],
     ['Áo chàm đưa buổi phân li.', 'Hoán dụ', '“Áo chàm” chỉ người dân Việt Bắc (lấy trang phục chỉ người).']];
   var TT_ALL = ['So sánh', 'Nhân hoá', 'Ẩn dụ', 'Hoán dụ', 'Điệp ngữ'];

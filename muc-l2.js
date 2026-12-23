@@ -12,7 +12,7 @@
   var NAME = ['Lan', 'Minh', 'Hà', 'Nam', 'Mai', 'An', 'Bình', 'Hoa'];
 
   /* ---------- Toán · Bài 29. Ngày – giờ, giờ – phút ---------- */
-  function m29_later() { var nm = pick(NAME), h = rnd(6, 8), k = rnd(1, 3), act = pick(['ăn sáng', 'đến trường', 'đi tập thể dục']);
+  function m29_later() { var nm = pick(NAME), h = rnd(6, 8), k = rnd(1, 2), act = pick(['ăn sáng', 'đến trường', 'đi tập thể dục']);
     return Q_number({ prompt: nm + ' thức dậy lúc ' + h + ' giờ sáng. Sau đó ' + k + ' giờ, ' + nm + ' ' + act + '. Hỏi ' + nm + ' ' + act + ' lúc mấy giờ sáng?', answer: h + k, unit: 'giờ', explain: h + ' giờ thêm ' + k + ' giờ là ' + (h + k) + ' giờ.', key: 'm29l' + h + k + act }); }
   function m29_pm() { var h = rnd(13, 21), ev = pick(['bố đi làm về', 'cả nhà ăn tối', 'em xem phim hoạt hình', 'bà tưới cây']);
     return Q_number({ prompt: 'Lúc ' + (h - 12) + ' giờ ' + (h <= 18 ? 'chiều' : 'tối') + ', ' + ev + '. ' + (h - 12) + ' giờ ' + (h <= 18 ? 'chiều' : 'tối') + ' còn gọi là mấy giờ?', answer: h, unit: 'giờ', explain: 'Buổi chiều, tối: thêm 12. ' + (h - 12) + ' + 12 = ' + h + ', vậy là ' + h + ' giờ.', key: 'm29p' + h + ev }); }
@@ -61,7 +61,7 @@
     return steps({ prompt: 'Từ ' + h + ' giờ đến ' + (h + 1) + ' giờ là bao nhiêu phút? Con điền vào ô trống:', lines: ['Từ ' + h + ' giờ đến ' + h + ' giờ 30 phút: {30} phút.', 'Từ ' + h + ' giờ 30 phút đến ' + (h + 1) + ' giờ: {30} phút.', 'Tất cả: 30 + 30 = {60} phút = {1} giờ.'], explain: 'Nửa giờ là 30 phút, hai nửa giờ là 60 phút = 1 giờ.', key: 'm31o' + h }); }
   function m31_cal() { var d = rnd(2, 12), w = rnd(1, 6), back = Math.random() < .5, k = rnd(1, 3), d2 = back ? d - k : d + k, w2 = ((w + (back ? -k : k)) % 7 + 7) % 7;
     if (d2 < 1) { back = false; d2 = d + k; w2 = (w + k) % 7; }
-    return Q_choice({ prompt: 'Xem lịch: hôm nay là ' + THU[w].toLowerCase() + ' ngày ' + d + '. ' + (back ? k + ' ngày trước' : k + ' ngày nữa') + ' là ngày nào, thứ mấy?', correct: THU[w2] + ', ngày ' + d2, wrong: [THU[w] + ', ngày ' + d2, THU[(w2 + 1) % 7] + ', ngày ' + d2, THU[w2] + ', ngày ' + (back ? d + k : Math.max(1, d - k))], explain: (back ? 'Lùi ' : 'Đếm tiếp ') + k + ' ngày: ngày ' + d2 + ', ' + THU[w2].toLowerCase() + '.', key: 'm31c' + d + w + back + k }); }
+    return Q_choice({ prompt: 'Xem lịch: hôm nay là ' + THU[w].toLowerCase() + ' ngày ' + d + '. ' + (back ? k + ' ngày trước' : k + ' ngày nữa') + ' là ngày nào, thứ mấy?', correct: THU[w2] + ', ngày ' + d2, wrong: [THU[w] + ', ngày ' + d2, THU[back ? (w2 + 6) % 7 : (w2 + 1) % 7] + ', ngày ' + d2, THU[w2] + ', ngày ' + (back ? d + k : Math.max(1, d - k))], explain: (back ? 'Lùi ' : 'Đếm tiếp ') + k + ' ngày: ngày ' + d2 + ', ' + THU[w2].toLowerCase() + '.', key: 'm31c' + d + w + back + k }); }
 
   D.t29 = { 2: [m29_later, m29_pm, m29_dur, m29_half, m29_min], 3: [m29_sleep, m29_trip, m29_cmp] };
   D.t30 = { 2: [m30_left, m30_week, m30_same, m30_days], 3: [m30_mondays, m30_which, m30_bday] };
@@ -77,7 +77,7 @@
     [['Bạn', 'Nam', 'đá', 'bóng', 'ở', 'sân', 'trường'], [2]], [['Ông', 'đeo', 'kính', 'rồi', 'đọc', 'báo'], [1, 4]], [['Cháu', 'bóp', 'chân,', 'đấm', 'lưng', 'cho', 'ông'], [1, 3]],
     [['Bà', 'kể', 'chuyện', 'cổ', 'tích', 'cho', 'em', 'nghe'], [1, 7]], [['Em', 'khép', 'cánh', 'cửa', 'thật', 'nhẹ'], [1]]];
   function v16_tapHd() { var x = pick(HD); return tap({ prompt: 'Chạm vào <b>các từ chỉ hoạt động</b> trong câu:', tokens: x[0], correct: x[1], explain: 'Từ chỉ hoạt động: <b>' + x[1].map(function (i) { return x[0][i].replace(',', ''); }).join(', ') + '</b>.', key: 'v16h' + x[0].join(' ') }); }
-  var CAU = [['Ông em đang tưới cây.', ['Ông em rất hiền.', 'Ông em là bộ đội.', 'Mái tóc ông bạc trắng.']], ['Bà ngồi khâu áo bên cửa sổ.', ['Bà em năm nay bảy mươi tuổi.', 'Bà rất thương cháu.', 'Đôi mắt bà hiền từ.']], ['Cháu đấm lưng cho ông.', ['Cháu là học sinh lớp 2.', 'Ông là người em yêu nhất.', 'Cánh cửa nhà bà đã cũ.']], ['Em mở cửa đón bà vào nhà.', ['Cánh cửa nhà bà màu xanh.', 'Bà em là giáo viên.', 'Ngôi nhà của bà rất ấm áp.']]];
+  var CAU = [['Ông em đang tưới cây.', ['Ông em rất hiền.', 'Ông em là bộ đội.', 'Mái tóc ông bạc trắng.']], ['Bà ngồi khâu áo bên cửa sổ.', ['Bà em năm nay bảy mươi tuổi.', 'Bà em rất hiền.', 'Đôi mắt bà hiền từ.']], ['Cháu đấm lưng cho ông.', ['Cháu là học sinh lớp 2.', 'Ông là người em yêu nhất.', 'Cánh cửa nhà bà đã cũ.']], ['Em mở cửa đón bà vào nhà.', ['Cánh cửa nhà bà màu xanh.', 'Bà em là giáo viên.', 'Ngôi nhà của bà rất ấm áp.']]];
   function v16_cauHd() { var x = pick(CAU); return Q_choice({ prompt: 'Câu nào là <b>câu nêu hoạt động</b>?', correct: x[0], wrong: x[1], layout: 'list', explain: '“' + x[0] + '” kể việc người đó đang làm, nên là câu nêu hoạt động.', key: 'v16c' + x[0] }); }
   var CT = [['Bà …ải tóc cho em.', 'chải', 'trải'], ['Em …ông em bé giúp mẹ.', 'trông', 'chông'], ['Ông …ồng cây trong vườn.', 'trồng', 'chồng'], ['Cháu …ăm sóc ông khi ông ốm.', 'chăm', 'trăm'], ['Ông che …ở cho cháu.', 'chở', 'trở'], ['Hai ông cháu …ò chuyện vui vẻ.', 'trò', 'chò'], ['Mặt …ăng sáng tròn.', 'trăng', 'chăng']];
   function v16_ct() { return sent3(CT, 'v16t', 'ch/tr'); }
@@ -143,9 +143,9 @@
     return steps({ prompt: 'Có ' + k + ' ' + g[0] + ', mỗi ' + g[0] + ' có ' + a + ' ' + g[1] + '. Con viết phép nhân rồi tính số ' + g[1] + ':', lines: ['Mỗi ' + g[0] + ' có {' + a + '} ' + g[2] + ', có {' + k + '} ' + g[0] + '.', a + ' × ' + k + ' = {' + (a * k) + '} (' + g[2] + ')'], explain: a + ' được lấy ' + k + ' lần nên viết ' + a + ' × ' + k + ' = ' + (a * k) + '.', key: 'm37s' + a + k + g[0] }); }
   function m38_tp() { var a = rnd(2, 5), b = rnd(2, 9), w = rnd(0, 2), nm = ['thừa số thứ nhất', 'thừa số thứ hai', 'tích'][w];
     return Q_number({ prompt: 'Trong phép nhân <b>' + a + ' × ' + b + ' = ' + (a * b) + '</b>, ' + nm + ' là số nào?', answer: [a, b, a * b][w], explain: a + ' và ' + b + ' là thừa số, ' + (a * b) + ' là tích.', key: 'm38t' + a + b + w }); }
-  function m38_prod() { var a = pick([2, 5]), b = rnd(2, 10);
+  function m38_prod(a0) { var a = a0 === 2 ? 2 : pick([2, 5]), b = rnd(2, 10);
     return Q_number({ prompt: 'Hai thừa số là <b>' + a + '</b> và <b>' + b + '</b>. Tích là bao nhiêu?', answer: a * b, explain: a + ' × ' + b + ' = ' + (a * b) + '.', key: 'm38p' + a + b }); }
-  function m38_sum() { var a = pick([2, 5]), b = rnd(2, 6), c = rnd(2, 6);
+  function m38_sum(a0) { var a = a0 === 2 ? 2 : pick([2, 5]), b = rnd(2, 6), c = rnd(2, 6);
     return steps({ prompt: 'Tính tổng của hai tích: <b>' + a + ' × ' + b + '</b> và <b>' + a + ' × ' + c + '</b>.', lines: [a + ' × ' + b + ' = {' + (a * b) + '}', a + ' × ' + c + ' = {' + (a * c) + '}', 'Tổng: ' + (a * b) + ' + ' + (a * c) + ' = {' + (a * b + a * c) + '}'], explain: (a * b) + ' + ' + (a * c) + ' = ' + (a * b + a * c) + '.', key: 'm38s' + a + b + c }); }
   function m39_legs() { var k = rnd(3, 10), it = pick([['con gà', 'chân'], ['bạn', 'chiếc dép'], ['đôi đũa', 'chiếc đũa'], ['con chim', 'cánh']]);
     return Q_number({ prompt: 'Mỗi ' + it[0] + ' có 2 ' + it[1] + '. Hỏi ' + k + ' ' + it[0] + ' có bao nhiêu ' + it[1] + '?', answer: 2 * k, unit: it[1].split(' ')[0], explain: '2 × ' + k + ' = ' + (2 * k) + ' (' + it[1] + ').', key: 'm39l' + k + it[0] }); }
@@ -161,11 +161,11 @@
     return Q_number({ prompt: 'Tích <b>2 × ' + a + '</b> và tích <b>5 × ' + b + '</b>: tích lớn hơn thì lớn hơn tích kia bao nhiêu?', answer: Math.abs(2 * a - 5 * b), explain: '2 × ' + a + ' = ' + (2 * a) + '; 5 × ' + b + ' = ' + (5 * b) + '. Hiệu: ' + Math.abs(2 * a - 5 * b) + '.', key: 'm40c' + a + b }); }
   function m40_two() { var a = rnd(2, 6), b = rnd(2, 8);
     return steps({ prompt: 'Lan có ' + a + ' túi kẹo, mỗi túi 5 cái. Hà có ' + b + ' túi kẹo, mỗi túi 2 cái. Hai bạn có tất cả bao nhiêu cái kẹo?', lines: ['Lan có: 5 × ' + a + ' = {' + (5 * a) + '} cái.', 'Hà có: 2 × ' + b + ' = {' + (2 * b) + '} cái.', 'Cả hai bạn: {' + (5 * a + 2 * b) + '} cái.'], explain: (5 * a) + ' + ' + (2 * b) + ' = ' + (5 * a + 2 * b) + ' (cái).', key: 'm40t' + a + b }); }
-  function m40_x() { var k = rnd(2, 10), a = pick([2, 5]);
+  function m40_x(a0) { var k = rnd(2, 10), a = a0 === 2 ? 2 : pick([2, 5]);
     return Q_number({ prompt: 'Tìm số thích hợp: <b>' + a + ' × ? = ' + (a * k) + '</b> <small>(nhớ lại bảng nhân ' + a + ')</small>', answer: k, explain: 'Trong bảng nhân ' + a + ': ' + a + ' × ' + k + ' = ' + (a * k) + '.', key: 'm40x' + a + k }); }
   D.t37 = { 2: [m37_rep, m37_grp, m37_grp], 3: [m37_grpS, m37_rep, m38_sum] };
   D.t38 = { 2: [m38_tp, m38_prod, m37_grp], 3: [m38_sum, m37_grpS, m38_tp] };
-  D.t39 = { 2: [m39_legs, m39_seq, m38_prod], 3: [m39_more, m38_sum, m40_x] };
+  D.t39 = { 2: [m39_legs, m39_seq, function () { return m38_prod(2); }], 3: [m39_more, function () { return m38_sum(2); }, function () { return m40_x(2); }] };   /* 23/12/2026: bài 39 chỉ dùng bảng nhân 2 */
   D.t40 = { 2: [m40_hand, m40_seq, m39_legs], 3: [m40_two, m40_cmp, m40_x] };
 
   /* ---------- Toán · Bài 41–45, 47. Phép chia, bảng chia 2, bảng chia 5 (22/12/2026) ---------- */
@@ -190,7 +190,7 @@
     return Q_number({ prompt: 'Thương của <b>' + (n * a) + ' : ' + n + '</b> và thương của <b>' + (q * b) + ' : ' + q + '</b>: thương lớn hơn thì hơn thương kia bao nhiêu?', answer: Math.abs(a - b), explain: (n * a) + ' : ' + n + ' = ' + a + '; ' + (q * b) + ' : ' + q + ' = ' + b + '. Hiệu là ' + Math.abs(a - b) + '.', key: 'm43p' + n + a + b + q }); }
   function m45_turn() { var a = pick([2, 5]), b = a === 2 ? 5 : 2, k = pick([2, 4, 6, 8, 10]); if (a === 5) k = pick([2, 4]); else k = pick([5, 10]); var p = a * k;
     return steps({ prompt: 'Lớp em xếp thành ' + k + ' hàng, mỗi hàng ' + a + ' bạn. Nếu xếp lại mỗi hàng ' + b + ' bạn thì được mấy hàng?', lines: ['Số bạn: ' + a + ' × ' + k + ' = {' + p + '} (bạn)', 'Số hàng mới: {' + p + '} : ' + b + ' = {' + (p / b) + '} (hàng)'], explain: 'Tìm tất cả số bạn trước (phép nhân), rồi chia đều vào các hàng (phép chia).', key: 'm45t' + a + k }); }
-  D.t41 = { 2: [m41_share, m41_group, m41_fam], 3: [m41_fam, function () { return m43_left(pick([2, 5])); }, m42_find] };
+  D.t41 = { 2: [m41_share, m41_group, m41_fam], 3: [m41_fam, function () { return m43_left(pick([2, 5])); }, function () { return m41_group(); }] };   /* 23/12/2026: số bị chia, thương học ở bài 42 */
   D.t42 = { 2: [m42_find, m42_which, m41_fam], 3: [m42_find, function () { return m43_x(pick([2, 5])); }, m41_fam] };
   D.t43 = { 2: [function () { return m43_x(2); }, function () { return m43_chain(2); }, function () { return m41_share(2); }], 3: [function () { return m43_left(2); }, function () { return m43_cmp(2, 2); }, function () { return m43_chain(2); }] };
   D.t44 = { 2: [function () { return m43_x(5); }, function () { return m43_chain(5); }, function () { return m41_group(5); }], 3: [function () { return m43_left(5); }, function () { return m43_cmp(5); }, function () { return m43_chain(5); }] };
