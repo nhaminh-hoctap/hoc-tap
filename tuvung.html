@@ -1687,8 +1687,8 @@ let autoTimer=null;
 /* 🏆 16/12/2026 (anh dặn): thưởng Luyện thêm hiện ngay trong bài (không ghi ở trang chính nữa)
    22/12/2026 anh duyệt: các con đang làm Luyện thêm thì không hiện số câu sai, số câu đúng (nhiều hôm sai vài câu là bỏ dở); xong bài mới xem điểm. Người lớn như cũ. */
 function qRw(){const el=$('qRw');if(!el)return;const kd=kid(),on=S&&S.kind==='practice'&&c5(kd)&&S.items&&S.items.length>=Math.min(40,pracN(kd));el.classList.toggle('hide',!on);if(!on)return;
-  const n=S.items.length,need=Math.ceil(n*0.9),top=Math.ceil(n*0.96),wrong=(S.i+(S.answered?1:0))-S.score,left=n-need-wrong;
-  el.innerHTML=`🏆 Đúng ${need}/${n}: <b>+2 🏆 +5 🪙</b> · từ ${top}/${n}: <b>+10 🪙</b>`+(!kd.nl?'':left>=0?` <span>· còn được sai ${left} câu</span>`:` <span>· bài sau cố lên nhé!</span>`)}
+  const n=S.items.length,need=Math.ceil(n*0.9),top=Math.ceil(n*0.96),wrong=(S.i+(S.answered?1:0))-S.score+(S.hintOk||0),left=n-need-wrong;   // câu đúng nhờ gợi ý không tính vào mốc cúp, xu
+  el.innerHTML=`🏆 Đúng ${need}/${n}: <b>+2 🏆 +5 🪙</b> · từ ${top}/${n}: <b>+10 🪙</b> <span>· câu bấm 💡 không tính</span>`+(!kd.nl?'':left>=0?` <span>· còn được sai ${left} câu</span>`:` <span>· bài sau cố lên nhé!</span>`)}
 /* 17/12/2026 bố mẹ duyệt (mục 25): người lớn không có sao, thanh tiến độ ghi số câu đúng bằng ✅ thay cho ⭐ */
 const qTagTxt=()=>`${S.i+1}/${S.items.length}`+(S.kind==='practice'&&kid()&&!kid().nl?'':` · ${kid()&&kid().nl?'✅ ':'⭐'}${S.score}`);
 function renderQ(){
@@ -1939,6 +1939,7 @@ function finishSession(){
     /* 17/12/2026 anh chốt: hết bài báo số từ thuộc chắc thêm, tổng đã thuộc chắc, số từ còn cần ôn; bài đúng dưới 50% không tính, nhắc nhẹ; trẻ em đúng cả bài thì bắn pháo hoa */
     {const len=S.items.length,lg0=plogOf(kd)[0],fast=!!lg0&&isPrac(lg0)&&lg0.total===len&&S.score*2>=len&&pracFast(lg0),low=fast||today()>=LOW_FROM&&S.score*2<len,ai=kd.nl?'bạn':'con',sv=Object.values(srsOf(kd)).filter(x=>x&&!x.k0);
      $('rMsg').innerHTML=(low?`<div class="lowmsg">Bài này ${ai} ${fast?'bấm nhanh quá, sai nhiều':'đúng chưa được một nửa'} nên chưa tính là đã làm. ${ai[0].toUpperCase()+ai.slice(1)} nghỉ một chút rồi làm lại thật chậm, đọc kỹ câu ví dụ nhé 💪</div>`:'')
+       +(S.hintOk?`<div class="mastline">💡 Đúng ${S.score} câu, trong đó ${S.hintOk} câu có gợi ý. Tính thưởng: <b>${S.score-S.hintOk}/${len}</b>.</div>`:'')
        +`<div class="mastline">🏆 Bài này ${ai} thuộc chắc thêm <b>${S.newMast||0}</b> từ.<br>Đã thuộc chắc <b>${sv.filter(x=>x.m).length}</b> từ · còn <b>${sv.filter(x=>!x.m).length}</b> từ cần ôn tiếp để thuộc chắc.</div>`
        +esc(S.wrong.length?'Các từ cần chú ý:':'Hoàn hảo! 🎉');
      if(!kd.nl&&len&&S.score>=len){try{confetti();setTimeout(confetti,1200)}catch(e){}}}
@@ -2366,7 +2367,7 @@ function renderHistory(){
     const wrongs=Object.entries(e.wrong||{}).sort((a,b)=>b[1]-a[1]);
     return `<div class="hrow" data-i="${i}"><div class="hh">
       <span class="when">${fmtWhen(e.t)}</span>
-      <span class="tp">${TYPE_LABEL[e.type]||e.type} · ${src} · ⏱ ${fmtDur(e.dur)}${e.done<e.total?` · <span style="color:#E5484D">dừng ở câu ${e.done}/${e.total}</span>`:''}${pracLow(e)?` · <span style="color:#E5484D">không tính (${e.score*2<e.total?'đúng dưới 50%':'bấm quá nhanh'})</span>`:''}</span>
+      <span class="tp">${TYPE_LABEL[e.type]||e.type} · ${src} · ⏱ ${fmtDur(e.dur)}${e.clean<e.score?` · 💡 ${e.score-e.clean} câu có gợi ý, tính thưởng ${e.clean}/${e.total}`:''}${e.done<e.total?` · <span style="color:#E5484D">dừng ở câu ${e.done}/${e.total}</span>`:''}${pracLow(e)?` · <span style="color:#E5484D">không tính (${e.score*2<e.total?'đúng dưới 50%':'bấm quá nhanh'})</span>`:''}</span>
       <span class="badge" style="background:${scoreColor(p)}">${e.score}/${e.done}</span></div>
       <div class="det">${wrongs.length?`<div class="hint">Từ sai (${wrongs.length} từ):</div><div class="chips" style="justify-content:flex-start">${wrongs.map(([n,c])=>{const w=kd.words[n-1];return w?`<button class="wchip" data-m="${esc(w.main)}">🔊 ${esc(w.main)} · ${esc(w.vi)}${c>1?` ×${c}`:''}</button>`:''}).join('')}</div>
         <div class="row" style="margin-top:8px"><button class="btn orange" data-redo="${i}">🔁 Luyện lại các từ sai (50 câu)</button></div>`:'<div class="hint">Không sai câu nào 🎉</div>'}</div></div>`}).join('');
