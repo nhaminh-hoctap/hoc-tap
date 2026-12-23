@@ -72,7 +72,7 @@
      de: đề chặng / đề cả chủ đề 20 câu [điểm đạt, xu]; de2: [điểm, xu thêm]; deWeek: số đề có thưởng mỗi tuần mỗi môn (mỗi ngày 1);
      ky: đề kì (Bài kiểm tra 30 câu theo giai đoạn) [điểm đạt trên 30, xu] lần đầu mỗi đề. apps: ứng dụng đang theo luật này; from: ngày bật.
      Dòng sổ src 'toan' / 'tv' / 'van', v 0, k 'mlx<xu>', key 'ml|…' (mỗi key một lần). Sao Toán/TV của Anh Phong thôi từ ngày bật (giữ sao phá kỉ lục tính nhanh). */
-  var ML = { from: '2026-12-22', apps: ['lop2', 'lop3', 'lop6', 'lop7'], lv: [3, 5, 8], full: 2, kt: 10, de: [16, 15], de2: [19, 5], deWeek: 3, ky: [24, 30], pass: 0.8 };
+  var ML = { from: '2026-12-22', apps: ['lop1', 'lop2', 'lop3', 'lop6', 'lop7'], lv: [3, 5, 8], full: 2, kt: 10, de: [16, 15], de2: [19, 5], deWeek: 3, ky: [24, 30], pass: 0.8 };
   /* 📅 22/12/2026: tuần học trên lớp ở Hà Nội (QĐ 4286/QĐ-UBND: 35 tuần thực học, kì 1 có 18 tuần và xong trước 18/01, hết năm học trước 31/05). t1: thứ Hai tuần 1.
      nghi: thứ Hai của các tuần KHÔNG dạy bài mới, số tuần đứng yên: 11–17/01 (dự phòng, thi kì 1), 01–14/02/2027 (Tết, tạm tính vì Hà Nội chưa công bố). Trường báo khác thì chỉ sửa ở đây.
      thi: [tuần đầu, tuần cuối] có đề 30 câu trong Bài hôm nay ở mỗi giai đoạn (giữa kì 1, kì 1, giữa kì 2, kì 2); toan / tv: thứ trong tuần của đề (0 = Chủ nhật). */

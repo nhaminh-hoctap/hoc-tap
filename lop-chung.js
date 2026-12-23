@@ -197,7 +197,7 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
   return `<p class="muted" style="margin:0 0 10px">${status}</p>${devs.length?`<div class="devs">${devs.map(([id,d])=>`<div class="dev${id===S.dev?' me':''}">${icon(/iPad|bảng/.test(d.label)?'tablet':/iPhone|thoại/.test(d.label)?'phone':'laptop')}<div><b>${esc(d.label||'Máy khác')}${id===S.dev?' · máy này':''}</b><span>Dùng gần nhất: ${ago(d.seen)}</span></div></div>`).join('')}</div>`:''}`;}
 function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
 function toSpeech(html){const d=document.createElement('div');d.innerHTML=String(html).replace(/<br\s*\/?>/g,'. ');let s=d.textContent||'';
-  s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+  s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\s−\s/g,' trừ ').replace(/\s\+\s/g,' cộng ').replace(/\s×\s/g,' nhân ').replace(/(mấy|\))\s:\s(?=\d|mấy|\()/g,'$1 chia ').replace(/(\d)\s:\s(?=mấy|\()/g,'$1 chia ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
   return s.replace(/\s+/g,' ').trim();}
 function speak(text){if(!text)return;
   // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
@@ -218,7 +218,7 @@ function renderLearn(){const id=view.t,t=REG[id];if(!t){go({name:'home'});return
   const title=(t.b?`Bài ${t.b}. `:'')+t.title;
   $app.innerHTML=`<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">${UI.back}</button><h1 style="font-size:28px">${esc(title)}</h1></div>
    <div class="g-top"><button class="btn" data-act="read-learn">🔊 Đọc cho con nghe</button><button class="btn primary" data-act="start" data-t="${id}">▶ Bắt đầu luyện tập</button></div>
-   <div class="g-wrap">${L.map(x=>`<section class="g-sec"><h2>${x[0]}</h2><div class="g-body">${x[1]}</div></section>`).join('')}</div>
+   <div class="g-wrap">${L.map(x=>`<section class="g-sec">${window.LC_DOC_PHAN?`<div class="g-h"><h2>${x[0]}</h2><button class="g-doc" data-act="read-sec" aria-label="Nghe phần này">${UI.speaker}</button></div>`:`<h2>${x[0]}</h2>`}<div class="g-body">${x[1]}</div></section>`).join('')}</div>
    <div class="actions" style="margin-top:18px"><button class="btn primary" data-act="start" data-t="${id}">▶ Con hiểu rồi, bắt đầu luyện tập</button></div>`;}
 function learnBack(){const t=REG[view.t];if(t&&t.subj==='toan'&&t.chapter)return {name:'chapter',c:t.chapter};if(t&&t.subj==='tv')return {name:'tv'};return {name:'home'};}
 function bankNote(kind){if(!window.BANK)return '';const R=BANK.RULES[KID2]&&BANK.RULES[KID2][kind];if(!R)return '';

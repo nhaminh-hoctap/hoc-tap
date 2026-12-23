@@ -1,5 +1,5 @@
 /* ===== 🪜 TOÁN, TIẾNG VIỆT TRÊN LỚP: CÁC MỨC CỦA MỘT BÀI, KIỂM TRA BÀI, ĐỀ CHẶNG — CHỈ CÓ XU (anh chốt 20–21/12/2026) =====
-   Dùng cho lop2.html, lop3.html, lop7.html (nạp sau lop-chung.js, trang gọi MUC.init('<app>') ngay trước lần render đầu). Số xu ở BANK.ML (bank.js).
+   Dùng cho lop1.html, lop2.html, lop3.html, lop7.html (nạp sau lop-chung.js, trang gọi MUC.init('<app>') ngay trước lần render đầu). Số xu ở BANK.ML (bank.js).
    Mỗi bài (Toán t<số>, Tiếng Việt w<tuần>): Mức 1 Hiểu bài (câu sẵn có của bài) → Mức 2 Vận dụng → Mức 3 Thử thách (câu ở MUC_DATA, tệp muc-l2.js / muc-l3.js;
    bài chưa có câu thì bỏ qua mức đó) → Kiểm tra bài (10 câu trộn các mức). Mỗi lượt 10 câu, đúng từ 8 câu là qua; qua mức trước mới mở mức sau.
    Xu chỉ có ở lần đầu qua mỗi mức (10/10 lần đầu thêm xu); Kiểm tra bài đạt → bài "đã thuộc". Bài cũ đã 3 sao coi như đã qua Mức 1 (không có xu Mức 1).

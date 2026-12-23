@@ -129,7 +129,14 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 window.GI={css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,vd,thu,nho,loi,khi,meo,MAU,
  /* còn bước nào chưa mở trong khung không */
  conBuoc:r=>(r||document).querySelectorAll(".gi-vd .gi-b.an").length,
- /* chữ để đọc to: bỏ hình, nút, các câu báo đúng sai */
- chu:h=>{const d=document.createElement("div");d.innerHTML=h;d.querySelectorAll("svg,button,.gi-kq,.gi-dat,.gi-khoa,.gi-chuoi i,.gi-chuoi span").forEach(e=>e.remove());return d.textContent}};
+ /* chữ để đọc to: bỏ hình, nút, các câu báo đúng sai; o = 1: đọc cả các lựa chọn của câu thử (lớp 1) */
+ chu:(h,o)=>{const d=document.createElement("div");d.innerHTML=h;d.querySelectorAll("svg").forEach(e=>e.remove());
+  if(o)d.querySelectorAll(".gi-lc").forEach(e=>{const p=document.createElement("p");p.textContent=[...e.children].map(b=>b.textContent.trim()).filter(Boolean).map(t=>/[.!?…]$/.test(t)?t:t+" .").join(" ");e.replaceWith(p)});
+  d.querySelectorAll(".gi-ps").forEach(e=>{const t=e.previousSibling;e.replaceWith((t&&/\d$/.test(t.textContent)?" và ":"")+[...e.children].map(x=>x.textContent.trim()).join(" phần "))});   /* phân số, hỗn số */
+  d.querySelectorAll("[data-doc]").forEach(e=>{const p=document.createElement("p");p.textContent=e.dataset.doc;e.replaceWith(p)});   /* ô chạm để nghe (lớp 1) */
+  d.querySelectorAll("button,.gi-kq,.gi-dat,.gi-khoa,.gi-chuoi i,.gi-chuoi span,.gi-b>i,.gi-vd>.t,.gi-thu>.t,.l1-gh,.l1-k").forEach(e=>e.remove());
+  /* 23/12/2026: ngắt giữa các đoạn, bỏ số thứ tự bước (trước đây đọc dính "nhớ 1.2Chục") và đọc dấu phép tính thành chữ */
+  d.querySelectorAll("p,small,li,td,th,.g-sp>b:first-child,.gi-tho,.gi-de,.gi-b,.h,.gi-nho,.gi-loi,.gi-khi,.gi-meo>b:first-child,.gi-chuoi>div,.l1-o>b,.l1-thu>span,.l1-ngh>div").forEach(e=>{if(e.textContent.trim())e.append(/[.!?:;,…]\s*$/.test(e.textContent)?" ":". ")});
+  return d.textContent.replace(/(dấu|phép)\s([+=:×])/gi,(m,a,k)=>a+{"+":" cộng","=":" bằng",":":" chia","×":" nhân"}[k]).replace(/([\p{N})?°])\s:\s(?=[\d(?−])/gu,"$1 chia ").replace(/([\p{N})?])\s·\s(?=[\d(?−])/gu,"$1 nhân ").replace(/(^|[\s(,:;=])−(?=\d)/g,"$1âm ").replace(/−/g," trừ ").replace(/\s\+\s/g," cộng ").replace(/×/g," nhân ").replace(/([^m])([⁰¹²³⁴-⁹]+)/g,(m,a,k)=>a+" mũ "+[...k].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")).replace(/(ngày\s)?(\d{1,3})\/(\d{1,3})(?![\d/])/g,(m,a,b,c)=>a?m:b+" phần "+c).replace(/\s=\s/g," bằng ").replace(/≤/g," bé hơn hoặc bằng ").replace(/≥/g," lớn hơn hoặc bằng ").replace(/</g," bé hơn ").replace(/>/g," lớn hơn ").replace(/[ \u00a0]+/g," ")}};
 css();
 })();
