@@ -53,8 +53,8 @@
     return Q_choice({ prompt: 'Đồng hồ đang chỉ ' + hm(h, m) + '. Sau ' + k + ' phút nữa, đồng hồ chỉ mấy giờ?', visual: clockSVG(h, m, 170), correct: hm(h2, m2), wrong: wrong, explain: hm(h, m) + ' thêm ' + k + ' phút là ' + hm(h2, m2) + (t >= 60 ? ' (đủ 60 phút thành 1 giờ).' : '.'), key: 'm31a' + h + m + k }); }
   function m31_early() { var nm = pick(NAME), h = 7, k = pick([15, 30]);
     return Q_number({ prompt: 'Lớp học bắt đầu lúc ' + hm(h, k) + '. ' + nm + ' đến lớp lúc ' + h + ' giờ. ' + nm + ' đến sớm bao nhiêu phút?', answer: k, unit: 'phút', explain: 'Từ ' + h + ' giờ đến ' + hm(h, k) + ' là ' + k + ' phút.', key: 'm31e' + k + nm }); }
-  function m31_half() { var h = rnd(1, 11);
-    return Q_choice({ prompt: '“' + h + ' giờ rưỡi” là mấy giờ?', correct: h + ' giờ 30 phút', wrong: [h + ' giờ 15 phút', (h + 1) + ' giờ 30 phút', h + ' giờ 50 phút'], explain: '“Rưỡi” là nửa giờ = 30 phút. ' + h + ' giờ rưỡi = ' + h + ' giờ 30 phút.', key: 'm31h' + h }); }
+  function m31_half() { var h = rnd(1, 11), p = Math.random() < .5;
+    return { type: 'steps', prompt: 'Rưỡi là nửa giờ. Con điền số:', visual: '', dau: '', lines: [h + ' giờ rưỡi là ' + h + ' giờ {30} phút', p ? 'Sau đó nửa giờ nữa là {' + (h + 1) + '} giờ đúng' : 'Trước đó nửa giờ là {' + h + '} giờ đúng'], explain: 'Nửa giờ là 30 phút nên ' + h + ' giờ rưỡi là ' + h + ' giờ 30 phút. ' + (p ? 'Thêm 30 phút nữa là đủ một giờ, đồng hồ chỉ ' + (h + 1) + ' giờ.' : 'Bớt 30 phút thì đồng hồ chỉ ' + h + ' giờ.'), key: 'm31h' + h + p }; }
   function m31_do() { var nm = pick(NAME), h = rnd(1, 10);
     return steps({ prompt: nm + ' bắt đầu làm bài lúc ' + h + ' giờ 15 phút và làm trong 30 phút. Con điền vào ô trống:', visual: clockSVG(h, 15, 150), lines: [h + ' giờ 15 phút thêm 15 phút là ' + h + ' giờ {30} phút.', 'Thêm 15 phút nữa là ' + h + ' giờ {45} phút.', 'Vậy ' + nm + ' làm xong lúc ' + h + ' giờ {45} phút.'], explain: '30 phút = 15 phút + 15 phút. ' + h + ' giờ 15 phút → ' + h + ' giờ 30 phút → ' + h + ' giờ 45 phút.', key: 'm31d' + h + nm }); }
   function m31_hour() { var h = rnd(1, 11);
@@ -163,8 +163,8 @@
     return steps({ prompt: 'Lan có ' + a + ' túi kẹo, mỗi túi 5 cái. Hà có ' + b + ' túi kẹo, mỗi túi 2 cái. Hai bạn có tất cả bao nhiêu cái kẹo?', lines: ['Lan có: 5 × ' + a + ' = {' + (5 * a) + '} cái.', 'Hà có: 2 × ' + b + ' = {' + (2 * b) + '} cái.', 'Cả hai bạn: {' + (5 * a + 2 * b) + '} cái.'], explain: (5 * a) + ' + ' + (2 * b) + ' = ' + (5 * a + 2 * b) + ' (cái).', key: 'm40t' + a + b }); }
   function m40_x(a0) { var k = rnd(2, 10), a = a0 === 2 ? 2 : pick([2, 5]);
     return Q_number({ prompt: 'Tìm số thích hợp: <b>' + a + ' × ? = ' + (a * k) + '</b> <small>(nhớ lại bảng nhân ' + a + ')</small>', answer: k, explain: 'Trong bảng nhân ' + a + ': ' + a + ' × ' + k + ' = ' + (a * k) + '.', key: 'm40x' + a + k }); }
-  D.t37 = { 2: [m37_rep, m37_grp, m37_grp], 3: [m37_grpS, m37_rep, m38_sum] };
-  D.t38 = { 2: [m38_tp, m38_prod, m37_grp], 3: [m38_sum, m37_grpS, m38_tp] };
+  D.t37 = { 2: [m37_rep, m37_grp], 3: [m37_grpS, m38_sum] };
+  D.t38 = { 2: [m38_tp, m38_prod, m37_grp], 3: [m38_sum, m37_grpS] };
   D.t39 = { 2: [m39_legs, m39_seq, function () { return m38_prod(2); }], 3: [m39_more, function () { return m38_sum(2); }, function () { return m40_x(2); }] };   /* 23/12/2026: bài 39 chỉ dùng bảng nhân 2 */
   D.t40 = { 2: [m40_hand, m40_seq, m39_legs], 3: [m40_two, m40_cmp, m40_x] };
 
@@ -189,7 +189,8 @@
   function m43_cmp(n, q) { var a = rnd(2, 10), b = rnd(2, 10); while (b === a) b = rnd(2, 10); q = q || (Math.random() < 0.5 ? (n === 2 ? 5 : 2) : n);
     return Q_number({ prompt: 'Thương của <b>' + (n * a) + ' : ' + n + '</b> và thương của <b>' + (q * b) + ' : ' + q + '</b>: thương lớn hơn thì hơn thương kia bao nhiêu?', answer: Math.abs(a - b), explain: (n * a) + ' : ' + n + ' = ' + a + '; ' + (q * b) + ' : ' + q + ' = ' + b + '. Hiệu là ' + Math.abs(a - b) + '.', key: 'm43p' + n + a + b + q }); }
   function m45_turn() { var a = pick([2, 5]), b = a === 2 ? 5 : 2, k = pick([2, 4, 6, 8, 10]); if (a === 5) k = pick([2, 4]); else k = pick([5, 10]); var p = a * k;
-    return steps({ prompt: 'Lớp em xếp thành ' + k + ' hàng, mỗi hàng ' + a + ' bạn. Nếu xếp lại mỗi hàng ' + b + ' bạn thì được mấy hàng?', lines: ['Số bạn: ' + a + ' × ' + k + ' = {' + p + '} (bạn)', 'Số hàng mới: {' + p + '} : ' + b + ' = {' + (p / b) + '} (hàng)'], explain: 'Tìm tất cả số bạn trước (phép nhân), rồi chia đều vào các hàng (phép chia).', key: 'm45t' + a + k }); }
+    var t = pick([['Lớp em xếp thành', 'hàng', 'bạn', 'xếp lại', 'Số bạn'], ['Cô có', 'gói kẹo', 'cái', 'chia lại', 'Số cái kẹo'], ['Mẹ cắm được', 'lọ hoa', 'bông', 'cắm lại', 'Số bông hoa'], ['Bác Ba xếp được', 'rổ trứng', 'quả', 'xếp lại', 'Số quả trứng'], ['Bạn Mai có', 'tập nhãn vở', 'cái', 'xếp lại', 'Số nhãn vở']]), g = t[1].split(' ')[0];
+    return steps({ prompt: t[0] + ' ' + k + ' ' + t[1] + ', mỗi ' + g + ' ' + a + ' ' + t[2] + '. Nếu ' + t[3] + ' mỗi ' + g + ' ' + b + ' ' + t[2] + ' thì được mấy ' + g + '?', lines: [t[4] + ': ' + a + ' × ' + k + ' = {' + p + '} (' + t[2] + ')', 'Số ' + g + ' mới: {' + p + '} : ' + b + ' = {' + (p / b) + '} (' + g + ')'], explain: 'Tìm tất cả trước (phép nhân), rồi chia đều lại (phép chia): ' + a + ' × ' + k + ' = ' + p + '; ' + p + ' : ' + b + ' = ' + (p / b) + '.', key: 'm45t' + a + k + g }); }
   D.t41 = { 2: [m41_share, m41_group, m41_fam], 3: [m41_fam, function () { return m43_left(pick([2, 5])); }, function () { return m41_group(); }] };   /* 23/12/2026: số bị chia, thương học ở bài 42 */
   D.t42 = { 2: [m42_find, m42_which, m41_fam], 3: [m42_find, function () { return m43_x(pick([2, 5])); }, m41_fam] };
   D.t43 = { 2: [function () { return m43_x(2); }, function () { return m43_chain(2); }, function () { return m41_share(2); }], 3: [function () { return m43_left(2); }, function () { return m43_cmp(2, 2); }, function () { return m43_chain(2); }] };

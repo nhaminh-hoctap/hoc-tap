@@ -1655,7 +1655,33 @@
     var a = rnd(10, 24), c = rnd(4, a - 3), h = rnd(4, 12); if (a * h % 2 || c * h % 2) return b29_tamGiacThang();
     return buoc('Đường chéo BD chia hình thang ABCD (đáy bé AB = ' + c + ' cm, đáy lớn DC = ' + a + ' cm, chiều cao ' + h + ' cm) thành hai hình tam giác.', ['Diện tích tam giác ABD: ' + b(c * h / 2) + ' cm²', 'Diện tích tam giác BDC: ' + b(a * h / 2) + ' cm²', 'Diện tích hình thang: ' + b((a + c) * h / 2) + ' cm²'], 'Hai tam giác cùng có chiều cao ' + h + ' cm: ' + c + ' × ' + h + ' : 2 = ' + c * h / 2 + '; ' + a + ' × ' + h + ' : 2 = ' + a * h / 2 + '. Tổng: ' + (a + c) * h / 2 + ' (cm²).', { v: hh('A:50:0:t,B:140:0:t,C:220:110:d,D:0:110:d', 'ABD*;AB;BC;CD;DA;BD'), k: [a, c, h].join() });
   }
-  onBai(29, [25, 26, 27, 28], [b29_tamGiacThang], [b29_soSanh, b29_tamGiacThang]);
+  function b29_noi() {
+    var a = rnd(4, 9) * 2, h = rnd(3, 8), c = rnd(3, 9), d = rnd(c + 1, 14), k = rnd(3, 8), r = rnd(2, 5), x = rnd(5, 12), y = rnd(3, x - 1), T;
+    T = [['Tam giác có đáy ' + a + ' cm, chiều cao ' + h + ' cm', a * h / 2, a + ' × ' + h + ' : 2'], ['Hình thang có hai đáy ' + d + ' cm và ' + c + ' cm, chiều cao ' + k + ' cm', (c + d) * k / 2, '(' + d + ' + ' + c + ') × ' + k + ' : 2'], ['Hình tròn có bán kính ' + r + ' cm', r2(r * r * PI5), r + ' × ' + r + ' × 3,14'], ['Hình chữ nhật dài ' + x + ' cm, rộng ' + y + ' cm', x * y, x + ' × ' + y]];
+    if (new Set(T.map(function (t) { return t[1]; })).size < 4) return b29_noi();
+    return noi('Nối mỗi hình với diện tích của hình đó:', T.map(function (t) { return [t[0], n(t[1]) + ' cm²']; }), T.map(function (t) { return t[2] + ' = ' + n(t[1]); }).join('; ') + ' (cm²).', { key: [a, h, c, d, k, r, x, y].join() });
+  }
+  function b29_ao() {
+    var K = pick([['Một mảnh vườn', 'Ở giữa vườn có một cái ao hình tròn', 'Diện tích mảnh vườn', 'Diện tích mặt ao', 'Diện tích phần đất còn lại'], ['Một bãi cỏ', 'Ở giữa bãi cỏ có một bồn hoa hình tròn', 'Diện tích bãi cỏ và bồn hoa', 'Diện tích bồn hoa', 'Diện tích phần trồng cỏ']]), a = rnd(20, 40), c = rnd(12, a - 4), h = rnd(12, 24), r = rnd(2, 5), s = (a + c) * h / 2, t = r2(r * r * PI5); if (s % 1) return b29_ao();
+    return buoc(K[0] + ' hình thang có hai đáy ' + a + ' m và ' + c + ' m, chiều cao ' + h + ' m. ' + K[1] + ' bán kính ' + r + ' m.', [K[2] + ': ' + b(s) + ' m²', K[3] + ': ' + b(t) + ' m²', K[4] + ': ' + b(s - t) + ' m²'], '(' + a + ' + ' + c + ') × ' + h + ' : 2 = ' + s + '; ' + r + ' × ' + r + ' × 3,14 = ' + n(t) + '; ' + s + ' − ' + n(t) + ' = ' + n(r2(s - t)) + ' (m²).', { k: [a, c, h, r].join(), comma: 1 });
+  }
+  function b29_dung() {
+    var a = rnd(3, 9) * 2, h = rnd(3, 9), c = rnd(3, 8), d = rnd(c + 2, 15), k = rnd(2, 6) * 2, r = rnd(3, 9), D, W;
+    D = [['Tam giác có đáy ' + a + ' cm, chiều cao ' + h + ' cm thì diện tích là ' + a * h / 2 + ' cm²', 0], ['Hình thang có hai đáy ' + d + ' cm; ' + c + ' cm và chiều cao ' + k + ' cm thì diện tích là ' + (c + d) * k / 2 + ' cm²', 1], ['Hình tròn có đường kính ' + 2 * r + ' cm thì chu vi là ' + n(r2(2 * r * PI5)) + ' cm', 2], ['Hình tròn có bán kính ' + r + ' cm thì diện tích là ' + n(r2(r * r * PI5)) + ' cm²', 3]];
+    W = ['Tam giác có đáy ' + a + ' cm, chiều cao ' + h + ' cm thì diện tích là ' + a * h + ' cm²', 'Hình thang có hai đáy ' + d + ' cm; ' + c + ' cm và chiều cao ' + k + ' cm thì diện tích là ' + (c + d) * k + ' cm²', 'Hình tròn có đường kính ' + 2 * r + ' cm thì chu vi là ' + n(r2(4 * r * PI5)) + ' cm', 'Hình tròn có bán kính ' + r + ' cm thì diện tích là ' + n(r2(2 * r * PI5)) + ' cm²'];
+    var I = shuffle([0, 1, 2, 3]), GT = [a + ' × ' + h + ' : 2 = ' + a * h / 2 + ' (cm²)', '(' + d + ' + ' + c + ') × ' + k + ' : 2 = ' + (c + d) * k / 2 + ' (cm²)', 2 * r + ' × 3,14 = ' + n(r2(2 * r * PI5)) + ' (cm)', r + ' × ' + r + ' × 3,14 = ' + n(r2(r * r * PI5)) + ' (cm²)'], m = rnd(2, 3); if (r * r === 2 * r) return b29_dung();
+    return nhieu('Chọn tất cả các câu đúng:', I.slice(0, m).map(function (i) { return D[i][0]; }), I.slice(m).map(function (i) { return W[i]; }), 'Tính lại từng câu: ' + GT.join('; ') + '.', { k: [a, h, c, d, k, r, I.join('')].join() });
+  }
+  function b29_cua() {
+    var d = pick([6, 8, 10, 12, 14, 16, 20]), h = rnd(d < 12 ? 12 : 15, 25), s = d * h, t = r2(d * d / 8 * PI5), W = 90, H = Math.round(Math.max(70, Math.min(130, W * h / d)));
+    return buoc('Khung cửa gồm một hình chữ nhật cao ' + n(h) + ' dm, rộng ' + n(d) + ' dm và một nửa hình tròn ở phía trên. Tính diện tích khung cửa.', ['Phần hình chữ nhật: ' + b(s) + ' dm²', 'Bán kính nửa hình tròn: ' + b(d / 2) + ' dm', 'Phần nửa hình tròn: ' + b(t) + ' dm²', 'Cả khung cửa: ' + b(s + t) + ' dm²'], n(d) + ' × ' + n(h) + ' = ' + n(s) + ' (dm²). Bán kính: ' + n(d) + ' : 2 = ' + n(r2(d / 2)) + ' (dm). ' + n(r2(d / 2)) + ' × ' + n(r2(d / 2)) + ' × 3,14 : 2 = ' + n(t) + ' (dm²). ' + n(s) + ' + ' + n(t) + ' = ' + n(r2(s + t)) + ' (dm²).', { v: '<svg viewBox="0 0 220 ' + (H + 78) + '" style="max-width:220px;width:60%;height:auto" role="img" aria-label="Khung cửa có nửa hình tròn ở trên"><path d="M45 ' + (H + 50) + 'V50A45 45 0 0 1 135 50V' + (H + 50) + 'Z" fill="#DCEBFF" stroke="#2F5DA8" stroke-width="2.5"/><path d="M45 50H135" stroke="#2F5DA8" stroke-width="1.6" stroke-dasharray="5 4"/><text x="90" y="' + (H + 70) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#1E2A44">' + n(d) + ' dm</text><text x="143" y="' + (H / 2 + 55) + '" font-size="15" font-weight="700" fill="#1E2A44">' + n(h) + ' dm</text></svg>', k: d + '|' + h, comma: 1 });
+  }
+  function b29_bang() {
+    var x = rnd(3, 9) * 2, k = rnd(0, 1), s = x * x, a = rnd(4, 40), h = 2 * s / a, c = rnd(3, 12), d = 2 * x - c; if (!Number.isInteger(h) || h > 4 * a || a > 4 * h || d <= c) return b29_bang();
+    return k ? buoc('Hình thang có chiều cao ' + x + ' cm, đáy bé ' + c + ' cm và có diện tích bằng diện tích hình vuông cạnh ' + x + ' cm. Tính đáy lớn.', ['Diện tích hình vuông: ' + b(s) + ' cm²', 'Tổng hai đáy: ' + b(c + d) + ' cm', 'Đáy lớn: ' + b(d) + ' cm'], x + ' × ' + x + ' = ' + s + ' (cm²). ' + s + ' × 2 : ' + x + ' = ' + (c + d) + ' (cm). ' + (c + d) + ' − ' + c + ' = ' + d + ' (cm).', { k: 'h' + x + '|' + c })
+      : buoc('Hình tam giác có đáy ' + a + ' cm và có diện tích bằng diện tích hình vuông cạnh ' + x + ' cm. Tính chiều cao của tam giác.', ['Diện tích hình vuông: ' + b(s) + ' cm²', 'Chiều cao của tam giác: ' + b(h) + ' cm'], x + ' × ' + x + ' = ' + s + ' (cm²). ' + s + ' × 2 : ' + a + ' = ' + h + ' (cm).', { k: 't' + x + '|' + a });
+  }
+  onBai(29, [25, 26, 27, 28], [b29_tamGiacThang, b29_noi, b29_ao, b29_dung], [b29_soSanh, b29_tamGiacThang, b29_cua, b29_bang]);
 
   /* ---------- Bài 30 đến 35. Ôn tập học kì 1 ---------- */
   function b30_dien() {
