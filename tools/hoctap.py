@@ -287,9 +287,9 @@ def cmd_taopatch(a):
 
 # ------------------------------------------------------------------ thử trên trình duyệt
 FLOWS = [('anhphong', 'tuvung'), ('anhphong', 'lop2'), ('anhphong', 'sao'), ('anhphong', 'huyhieu'),
-         ('thanhnghi', 'tuvung'), ('thanhnghi', 'lop6'), ('anhphong', 'thu'), ('thanhnghi', 'thu'), ('anhphong', 'toannc'), ('thanhnghi', 'toannc'), ('anhphong', 'tusach'), ('thanhnghi', 'tusach'), ('moon', 'itmc'), ('anhphong', 'lichsu'), ('thanhnghi', 'lichsu'),
+         ('thanhnghi', 'tuvung'), ('thanhnghi', 'lop6'), ('anhphong', 'thu'), ('thanhnghi', 'thu'), ('anhphong', 'toannc'), ('thanhnghi', 'toannc'), ('anhphong', 'tusach'), ('thanhnghi', 'tusach'), ('zin', 'toannc'), ('moon', 'tusach'), ('zin', 'tusach'), ('moon', 'itmc'), ('anhphong', 'lichsu'), ('thanhnghi', 'lichsu'),
          ('moon', 'lop3'), ('su', 'lop3'), ('su', 'tuvung'), ('su', 'thu'), ('su', 'itmc'), ('su', 'lichsu'), ('sam', 'mamnon'), ('sam', 'huyhieu'), ('sam', 'thu')]
-PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-tnc', 'p-tnc6', 'p-ts', 'p-ts6', 'p-itmc3', 'p-itmc3s', 'p-lichsu']
+PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-tnc-anhphong', 'p-tnc-zin', 'p-ts-thanhnghi', 'p-ts-moon', 'p-itmc3', 'p-itmc3s', 'p-lichsu']
 VIEWS = {'ipad-ngang': (1180, 820), 'ipad-doc': (820, 1180), 'iphone': (390, 844), 'android': (360, 780), 'may-tinh': (1440, 900)}
 # các con học trên iPad, iPhone, máy Android và máy tính Windows: mọi màn học mở thêm ở cỡ điện thoại nhỏ nhất;
 # máy tính dùng chuột (không cảm ứng)
