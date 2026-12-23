@@ -1,7 +1,7 @@
 /* ===== 🧑 NGƯỜI LỚN HỌC TIẾNG ANH: PHẦN THÊM (đánh giá chương trình 22/12/2026, bố mẹ chọn làm cả ba đợt) =====
    Tệp này chỉ tải khi người lớn mở phần Tiếng Anh (tuvung.html: nlxLoad), chạy chung biến với tuvung.html.
    1. 🔁 Ôn trộn: mỗi ngày 8–10 câu ngữ pháp và nghe của các bài đã học. Bài đã xong (từ 70%) gặp lại sau 2, 7, 21 ngày;
-      câu làm sai vào 📒 Sổ câu sai, gặp lại cho tới khi đúng 2 lần ở 2 ngày khác nhau. Chưa có cúp, xu (chờ bố mẹ chốt số).
+      câu làm sai vào 📒 Sổ câu sai, gặp lại cho tới khi đúng 2 lần ở 2 ngày khác nhau. Không cúp, không xu (bố mẹ chốt 23/12/2026: chia cúp giữ như cũ).
    2. 📖 Đọc hiểu, 3. ✍️ Viết, 4. 📅 Kiểm tra cuối tháng: xem mục riêng ở dưới.
    Lưu ở vocab_nl_v1[người]:
       rv = {mã bài: [chặng 0–3, ngày gặp lại, lúc ghi]}   (chặng 3 = xong, không hỏi nữa)
@@ -287,7 +287,7 @@
 
   /* ===== ✍️ VIẾT (23/12/2026, việc 20): mỗi ngày 3 câu dịch, cứ hai buổi dịch thì một buổi hoàn thành email; tự chấm bằng cách so với câu mẫu =====
      nl-viet.json: {d: [{id, lv, vi, en: [các câu đúng], k: [từ gợi ý], n: lưu ý}], m: [{id, lv, s: tình huống, a, b: phần trước, sau chỗ trống, y: [ý cần có], m, m2: bài mẫu, u: [cụm hay dùng], n}]}
-     Không cúp, không xu (chờ bố mẹ chốt số). Lưu ở vocab_nl_v1[người]:
+     Không cúp, không xu (bố mẹ chốt 23/12/2026: chia cúp giữ như cũ). Lưu ở vocab_nl_v1[người]:
        wr = {mã đề: [số lần, điểm tốt nhất 0–100, ngày gặp lại ('' = xong), lúc ghi]}, wt = {d, n, ok, sk}, wn = số buổi viết, wl = bậc tự chọn, wlt = lúc chọn. */
   let WD = null, WDP = null, NW = null;
   const wLoad = () => WD ? Promise.resolve(WD) : (WDP = WDP || fetch('nl-viet.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => (WD = j)).catch(e => { WDP = null; throw e }));
@@ -447,7 +447,7 @@
 
   /* ===== 📅 KIỂM TRA CUỐI THÁNG (23/12/2026, việc 22): 30 câu, làm từ ngày 26 tới hết mùng 5 tháng sau, so với tháng trước =====
      10 từ học trong tháng (nửa chọn nghĩa, nửa gõ từ vào câu), 8 câu ngữ pháp của bài đã học, 6 câu nghe đoạn ngắn và 6 câu đọc của bài chưa học, đúng bậc đang học.
-     Chưa có cúp, xu (chờ bố mẹ chốt số). Từ sai được hẹn ôn sớm như Luyện thêm, câu ngữ pháp và câu nghe sai vào Sổ câu sai.
+     Không cúp, không xu (bố mẹ chốt 23/12/2026: chia cúp giữ như cũ). Từ sai được hẹn ôn sớm như Luyện thêm, câu ngữ pháp và câu nghe sai vào Sổ câu sai.
      Lưu ở vocab_nl_v1[người]: mt = [{m: 'năm-tháng', d: ngày làm, r: [[đúng, số câu] của từ, ngữ pháp, nghe, đọc], lv: [bậc nghe, bậc đọc], s: số giây, at, p: [mã bài nghe, bài đọc đã dùng]}]
      Bài đang làm dở chỉ nằm trên máy này (nl_mt_tam), lần sau mở ra làm tiếp. */
   const MT_FROM = '2026-12-26', MT_T = [['📘', 'Từ vựng'], ['📗', 'Ngữ pháp'], ['👂', 'Nghe'], ['📖', 'Đọc']], MT_K = 'nl_mt_tam';
