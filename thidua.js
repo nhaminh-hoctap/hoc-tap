@@ -283,7 +283,7 @@
       var rs = (doc.rounds || []).filter(Array.isArray).slice().sort(function (a, b) { return a[0] - b[0]; }), ok = false;
       var c4 = k >= CUP4_FROM;
       var thAt = {};   /* 🪜 21/12/2026 (muc.js): lượt theo mức tính cúp khi bài CHƯA THUỘC (chưa đạt Kiểm tra bài) hoặc là đề chặng; giờ thuộc lấy ở dòng sổ 'ml|<bài>|k' */
-      try { BANK.extList(kid).forEach(function (e) { var m = e && /^ml\|((t|w)\d+)\|k$/.exec(e.key || ''); if (m && !e.void && !(thAt[m[1]] <= e.t)) thAt[m[1]] = e.t; }); } catch (e) { }
+      try { BANK.extList(kid).forEach(function (e) { var m = e && /^ml\|((tÔ?|w)\d+)\|k$/.exec(e.key || ''); if (m && !e.void && !(thAt[m[1]] <= e.t)) thAt[m[1]] = e.t; }); } catch (e) { }
       rs.forEach(function (r) { var d = dayOf(r[0]); if (d > k) return; var pre = best[r[2]] || 0, sj = /^(w|r|on)/.test(String(r[2])) ? 'v' : 't', n = +r[4] || 0;
         if (r[6] != null) { if (d === k && n >= 10 && (+r[3] || 0) >= SUB5.pct * n && (r[6] === 'd' || !(thAt[r[2]] < r[0]))) tv[sj] = 1; best[r[2]] = Math.max(pre, +r[5] || 0); return; }
         if (d === k && n >= (c4 ? 1 : 10) && (c4 ? (+r[3] || 0) >= (k >= CUP5_FROM ? SUB5.pct : 0.7) * n && (pre < 3 || subAllMax(kid, sj === 'v' ? 'tv' : 'toan', best)) : pre < 3 && (+r[5] || 0) >= 1)) tv[sj] = 1;

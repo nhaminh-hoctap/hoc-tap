@@ -657,10 +657,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=329"></script>
-<script src="giang.js?v=329"></script>
-<script src="giang-l2.js?v=329"></script>
-<script src="giang-tv2.js?v=329"></script>
+<script src="lop-chung.js?v=330"></script>
+<script src="giang.js?v=330"></script>
+<script src="giang-l2.js?v=330"></script>
+<script src="giang-tv2.js?v=330"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1491,11 +1491,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=329"></script>
-<script src="muc-l2.js?v=329"></script>
-<script src="muc-l2b.js?v=329"></script>
-<script src="muc-tv.js?v=329"></script>
-<script src="muc-tv2.js?v=329"></script>
+<script src="muc.js?v=330"></script>
+<script src="muc-l2.js?v=330"></script>
+<script src="muc-l2b.js?v=330"></script>
+<script src="muc-tv.js?v=330"></script>
+<script src="muc-tv2.js?v=330"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1726,7 +1726,7 @@ function renderQuiz(){
   const q=curQ(),t=round.topic,st=round.state,T=round.test,TM=!!(T&&!T.done);$app.className='app s-'+t.subj;
   const dots=round.qs.map((qq,i)=>{let c;if(TM){c=(isAnswered(qq,T.states[i])?'ans':'')+(i===round.i?' cur':'');}else{const r=round.results[i];c=r?(r.ok?'ok':'no'):(i===round.i?'cur':'');if(T&&i===round.i)c+=' here';}return `<span class="dot ${c}"></span>`;}).join('');
   let fb='';
-  if(st.answered){const r=round.results[round.i];const praise=T?(r.yours==='(chưa làm)'?'Em chưa làm câu này.':r.ok?'Câu này em làm đúng!':'Câu này em làm chưa đúng.'):r.ok?pick(['Đúng rồi!','Giỏi quá!','Chính xác!','Tuyệt vời!','Hay lắm!']):pick(['Chưa đúng rồi.','Mình xem lại nhé.','Không sao, cố lên!']);
+  if(st.answered){const r=round.results[round.i];const praise=T?(r.yours==='(chưa làm)'?'Con chưa làm câu này.':r.ok?'Câu này con làm đúng!':'Câu này con làm chưa đúng.'):r.ok?pick(['Đúng rồi!','Giỏi quá!','Chính xác!','Tuyệt vời!','Hay lắm!']):pick(['Chưa đúng rồi.','Mình xem lại nhé.','Không sao, cố lên!']);
     let cl='';if(!r.ok){if(q.type==='choice')cl=q.optHtml?'Đáp án đúng được tô màu xanh. ':`Đáp án đúng: <b>${esc(q.options[q.answer])}</b>. `;else if(q.type==='number')cl=`Đáp án đúng: <b>${q.answer}${q.unit?' '+esc(q.unit):''}</b>. `;else if(q.type==='order'){const f=q.finish(q.accepts[0]);cl=q.doan?`Thứ tự đúng:<ol class="dung">${q.accepts[0].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`Đáp án đúng: <b>${esc(f)}</b>${/[.!?…]$/.test(f)?'':'.'} `;}else if(q.type==='clockset')cl=`<div style="float:right;margin-left:10px">${clockSVG(q.h,q.m,120)}</div>Đồng hồ đúng như hình bên. `;else if(q.type==='pay')cl=`Cần lấy đúng ${q.target} đồng. `;}
     fb=`<div class="fb ${r.ok?'ok':'no'}${q.doan?' dai':''}" id="fb">${mascot(r.ok?'happy':'think')}<div class="fbt"><h3>${praise}</h3><div class="exp">${cl}${q.explain}</div>${T?'':`<div class="row"><button class="btn primary" data-act="next" id="nextBtn">${round.i<round.qs.length-1?'Câu tiếp theo':'Xem kết quả'} →</button></div>`}</div></div>`;}
   const card=`<article class="qcard"><div class="prompt-row"><div class="prompt">${q.prompt}</div><button class="icon-btn speak" data-act="speak" aria-label="Nghe đọc câu hỏi">${UI.speaker}</button></div>${q.visual?`<div class="visual">${q.visual}</div>`:''}${answersHTML(q,st)}${fb}</article>`;
@@ -1737,7 +1737,7 @@ function renderQuiz(){
     const cells=round.qs.map((qq,i)=>{let c=T.done?(round.results[i].ok?'ok':'no'):(isAnswered(qq,T.states[i])?'ans':'');if(i===round.i)c+=' cur';return `<button class="${c}" data-act="tgo" data-i="${i}" aria-label="Câu ${i+1}${T.done?(round.results[i].ok?', đúng':', chưa đúng'):(isAnswered(qq,T.states[i])?', đã làm':', chưa làm')}">${i+1}</button>`;}).join('');
     const nDone=round.qs.filter((qq,i)=>isAnswered(qq,T.states[i])).length;
     nav=`<div class="tnav"><button class="btn" data-act="tprev" ${round.i===0?'disabled':''}>◀ Câu trước</button>${T.done?`<button class="btn" data-act="tresult">Về kết quả</button>`:`<button class="btn tsubmit" data-act="tsubmit">Nộp bài</button>`}<button class="btn primary" data-act="tnextq" ${round.i===last?'disabled':''}>Câu sau ▶</button></div>
-    <section class="tgrid-wrap"><h3>${T.done?'Kết quả từng câu':`Em đã làm ${nDone}/${round.qs.length} câu`}</h3><div class="tgrid">${cells}</div><p class="hint">${T.done?'Ô xanh là câu đúng, ô cam là câu chưa đúng hoặc chưa làm. Chạm số để xem lại câu đó.':'Ô tô màu là câu em đã làm. Chạm vào số để chuyển đến câu đó.'}</p></section>`;}
+    <section class="tgrid-wrap"><h3>${T.done?'Kết quả từng câu':`Con đã làm ${nDone}/${round.qs.length} câu`}</h3><div class="tgrid">${cells}</div><p class="hint">${T.done?'Ô xanh là câu đúng, ô cam là câu chưa đúng hoặc chưa làm. Chạm số để xem lại câu đó.':'Ô tô màu là câu con đã làm. Chạm vào số để chuyển đến câu đó.'}</p></section>`;}
   $app.innerHTML=`<div class="quizbar"><button class="icon-btn" data-act="exit" aria-label="${T?(TM?'Dừng bài kiểm tra':'Về kết quả'):'Thoát bài'}">${UI.close}</button><div class="dots${round.qs.length>20?' many':''}" aria-hidden="true">${dots}</div><div class="qcount">${round.i+1}/${round.qs.length}</div>${clock}</div>
   <p class="qtopic">${line}</p><div class="qwrap${q.passage?' has-passage':''}">${q.passage?renderPassage(q.passage):''}${card}</div>${nav}`;
   if(st.answered&&!T){const n=document.getElementById('nextBtn');if(n){n.focus({preventScroll:true});document.getElementById('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}}
@@ -1784,7 +1784,7 @@ function scopeLabel(s,sel){const it=scopeItems(s);const same=k=>{const q=quickSe
   if(sel.size===it.length)return 'Cả năm';for(const p of PERIODS)if(same(p.key))return p.short;
   if(sel.size===1){const x=it.find(y=>sel.has(y.id));return s==='toan'?`Chủ đề ${x.id}. ${x.title}`:x.title;}
   return `${sel.size} ${s==='toan'?'chủ đề':'chủ điểm'}`;}
-function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s).filter(x=>sel.has(x.id));if(!it.length)return 'Em hãy chọn ít nhất một phần.';
+function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s).filter(x=>sel.has(x.id));if(!it.length)return 'Con hãy chọn ít nhất một phần.';
   const what=s==='toan'?`Chủ đề ${it.map(x=>x.id).join(', ')}`:`${it.length} chủ điểm (${it.map(x=>x.kicker.replace('Tuần ','tuần ')).join('; ')})`;
   const extra={'Giữa kì 1':'nội dung nửa đầu học kì 1','Học kì 1':'nội dung cả học kì 1','Giữa kì 2':'nội dung nửa đầu học kì 2','Học kì 2':'nội dung cả học kì 2','Cả năm':'nội dung cả năm học'}[lab];
   return `<b>${esc(lab)}</b>${extra?` – ${extra}`:''}: ${esc(what)}.`;}
@@ -1809,7 +1809,7 @@ function renderTSetup(){const s=testCfg.subj;ensureSel(s);const items=scopeItems
   const mins=testCfg.n*2,past=P.tests.slice(0,6);
   $app.innerHTML=`<div class="pagehead"><button class="icon-btn" data-act="home" aria-label="Về trang chủ">${UI.back}</button><h1>Bài kiểm tra</h1></div>
   <section class="tsetup">
-   <div class="t-intro"><div class="mini-mascot">${mascot('happy')}</div><p>Em làm hết các câu rồi mới nộp bài. Bài được chấm theo thang điểm 10, giống bài kiểm tra trên lớp.</p></div>
+   <div class="t-intro"><div class="mini-mascot">${mascot('happy')}</div><p>Con làm hết các câu rồi mới nộp bài. Bài được chấm theo thang điểm 10, giống bài kiểm tra trên lớp.</p></div>
    <div class="tfield"><h2><span class="stepn">1</span>Chọn môn</h2><div class="subjpick">
      <button class="sp" style="--c:#D0EBFF" data-act="tsubj" data-s="toan" aria-pressed="${s==='toan'}">${icon('plus')}<span>Toán</span></button>
      <button class="sp" style="--c:#FFDEEB" data-act="tsubj" data-s="tv" aria-pressed="${s==='tv'}">${icon('abc')}<span>Tiếng Việt</span></button></div></div>
