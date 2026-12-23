@@ -82,7 +82,9 @@ C.push({ title: 'Chương I. …', vol: 1, lessons: [
   - `q`: câu hỏi thêm (được nối vào **cuối** `qs`) · `c`: thẻ thêm · `w`: bài mẫu, bảng chấm cho bố mẹ ở bài Viết
 - Người dùng muốn bài giảng **chi tiết nhưng dễ hiểu**; đã bỏ gia sư AI của Thanh Nghị.
 - **Câu Mức 2, 3 của lớp 1, 2 (Toán bài 1–75), 5, 7**: `muc-l1.js`, `muc-l2c.js`, `muc-l5.js`, `muc-l7.js`, `muc-v7.js`, bài giảng `giang-l1/l5/l7/v7.js` đều ghép từ nguồn trong thư mục dự án `cong-cu/soat-muc/lop1, lop2, lop5, lop7` (sửa `p*.js`, `g*.js` rồi `bash dung.sh <kho>`; sửa thẳng tệp trong kho thì nhớ chép lại vào nguồn). Bảng cuối mỗi tệp ghi bài nào có dạng nào; thêm dạng thì nối cuối mảng.
-- **Câu Mức 2, 3 và câu có hình của Toán 6**: `muc-l6.js` (bài 20–28), `muc-l6b.js` (bài 1–19, câu có hình bài 20–22, thêm dạng Mức 2 bài 23–28): `them('t5', 2, [hàm…])` chỉ nối cuối; `MUC6_GEN` nối câu có hình vào Mức 1.
+- **Câu Mức 2, 3 của lớp 6** (`MUC6_DATA[<bài>] = {2: [hàm…], 3: [hàm…]}`): `muc-l6.js` (Toán bài 20–28, Tiếng Việt Bài 5, 6, phần Đọc), `muc-l6b.js` (Toán bài 1–19, 29–43, câu có hình bài 20–22, thêm dạng bài 23–28), `muc-l6c.js` (Tiếng Việt, Viết). `them('t5', 2, [hàm…])` chỉ nối cuối; `MUC6_GEN` nối câu có hình vào Mức 1.
+  - Kiểu câu: `i` gõ, `m` chọn một, `t` đúng sai, `s` xếp thứ tự, và hai kiểu thêm 24/12/2026: `n` chọn hết ô đúng (`o` các ô, `a: '0,2'` thứ tự ô đúng, `w: 1` ô ngắn xếp thành hàng để chạm từ trong câu, `x: '5'` xuống dòng sau ô số 5); `g` xếp từng ý vào nhóm (`G` tên nhóm, `o` các ý, `a: '0,1,0'` nhóm của từng ý, `g1: 1` mỗi nhãn chỉ dùng một lần).
+  - Hàm viết nhanh ở đầu `muc-l6.js` (`window.M6H`): `nhieu`, `cham`, `nhom`, `loai`, `ghep`, `nhieuT`; Toán dùng `chonN`, `chiaN` (tự tách nghìn). Quy tắc anh chốt 21/12: câu chọn một đáp án không quá 25% ở mỗi mức, máy chạy thử mọi dạng.
 - **Lịch tuần học, tuần nghỉ, ngày có đề thi thử** (lớp 2, 3, 6): `LICH` trong `bank.js` (`nghi`: thứ Hai của tuần nghỉ, `thi`: các tuần có đề, `toan`/`tv`: thứ mấy). Đổi ngày nghỉ Tết hay lịch thi thì sửa ở đây.
 - **Câu xếp từ có hơn một cách đúng**: bảng `XEP2` trong `muc.js` (câu gốc | cách khác), `ORD` trong `lop2.html`, `muc-l2.js`.
 
