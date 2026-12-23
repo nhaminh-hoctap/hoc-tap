@@ -250,20 +250,37 @@
 
   /* ---------- dựng câu hỏi ---------- */
   function withGens(id, gens, n) { var t = REG[id], g0 = t.gens; if (!gens || !gens.length) return []; t.gens = gens; try { return buildRound(id, n); } catch (e) { console.error(e); return []; } finally { t.gens = g0; } }
-  function mix(id, parts) {   /* parts: [[gens, số câu], …]; bỏ câu trùng, thiếu thì bù bằng phần đầu */
-    var out = [], keys = {};
-    parts.forEach(function (p) { withGens(id, p[0], p[1]).forEach(function (q) { if (!keys[q.key] && out.length < 40) { keys[q.key] = 1; out.push(q); } }); });
+  function mix(id, parts, tran) {   /* parts: [[gens, số câu], …]; bỏ câu trùng, thiếu thì bù bằng phần đầu; tran: giữ mức trần câu chọn */
+    var out = [], keys = {}, tu = [];
+    parts.forEach(function (p) { withGens(id, p[0], p[1]).forEach(function (q) { if (!keys[q.key] && out.length < 40) { keys[q.key] = 1; out.push(q); tu.push(p[0]); } }); });
     var need = parts.reduce(function (a, p) { return a + p[1]; }, 0), g = 0;
-    while (out.length < need && g++ < 5) withGens(id, parts[0][0], need).forEach(function (q) { if (out.length < need && !keys[q.key]) { keys[q.key] = 1; out.push(q); } });
-    return out.slice(0, need);
+    while (out.length < need && g++ < 5) withGens(id, parts[0][0], need).forEach(function (q) { if (out.length < need && !keys[q.key]) { keys[q.key] = 1; out.push(q); tu.push(parts[0][0]); } });
+    out = out.slice(0, need); return tran ? tranChon(id, out, function (i) { return [tu[i]].concat(parts.map(function (p) { return p[0]; }).reverse()); }) : out;
+  }
+  /* 24/12/2026, theo quy tắc bố mẹ chốt 21/12: mỗi lượt Mức 2, Mức 3, Kiểm tra bài có nhiều nhất 30% câu chọn một đáp án.
+     Câu chọn thừa được thay tại chỗ bằng dạng khác của chính bài: cùng mức trước rồi mới sang mức khác, mẫu câu chưa có trong lượt thì lấy trước. nguon(i): các nhóm dạng câu để thay câu thứ i. */
+  function tranChon(id, qs, nguon) {
+    var thua = shuffle(qs.map(function (_, i) { return i; }).filter(function (i) { return qs[i].type === 'choice'; })).slice(Math.floor(qs.length * 0.3)); if (!thua.length) return qs;
+    var keys = {}, dem = {}, nho = new Map(), mau = function (q) { return typeof qTpl === 'function' ? qTpl(q) : q.prompt; };
+    qs.forEach(function (q, i) { keys[q.key] = 1; if (thua.indexOf(i) < 0) dem[mau(q)] = (dem[mau(q)] || 0) + 1; });
+    function khac(gens) { if (!nho.has(gens)) nho.set(gens, gens.filter(function (g) { for (var k = 0; k < 4; k++) { try { var q = g(); if (q) return q.type !== 'choice'; } catch (e) { } } return false; })); return nho.get(gens); }
+    thua.forEach(function (i) {
+      nguon(i).some(function (gens) {
+        var gia = function (q) { var m = mau(q); return (dem[m] || 0) * 2 + ([qs[i - 1], qs[i + 1]].some(function (x) { return x && mau(x) === m; }) ? 1 : 0); };
+        var q = withGens(id, khac(gens), 10).filter(function (x) { return x.type !== 'choice' && !keys[x.key]; }).sort(function (x, y) { return gia(x) - gia(y); })[0]; if (!q) return false;
+        keys[q.key] = 1; dem[mau(q)] = (dem[mau(q)] || 0) + 1; qs[i] = q; return true;
+      });
+    });
+    return qs;
   }
   function build(id, lv) {
-    if (lv !== 'k') return withGens(id, gensOf(id, lv), 10);
-    var L = levels(id), h2 = L.indexOf(2) >= 0, h3 = L.indexOf(3) >= 0, g1 = gensOf(id, 1);
-    if (h2 && h3) return mix(id, id.charAt(0) === 'w' ? [[g1, 2], [gensOf(id, 2), 4], [gensOf(id, 3), 4]] : [[g1, 3], [gensOf(id, 2), 4], [gensOf(id, 3), 3]]);
-    if (h2) return mix(id, [[g1, 5], [gensOf(id, 2), 5]]);
-    if (h3) return mix(id, [[g1, 6], [gensOf(id, 3), 4]]);
-    return withGens(id, g1, 10);
+    var G = gensOf(id, lv === 'k' ? 1 : lv); if (lv === 1) return withGens(id, G, 10);
+    if (lv !== 'k') return tranChon(id, withGens(id, G, 10), function () { return [G]; });
+    var L = levels(id), h2 = L.indexOf(2) >= 0, h3 = L.indexOf(3) >= 0;
+    if (h2 && h3) return mix(id, id.charAt(0) === 'w' ? [[G, 2], [gensOf(id, 2), 4], [gensOf(id, 3), 4]] : [[G, 3], [gensOf(id, 2), 4], [gensOf(id, 3), 3]], 1);
+    if (h2) return mix(id, [[G, 5], [gensOf(id, 2), 5]], 1);
+    if (h3) return mix(id, [[G, 6], [gensOf(id, 3), 4]], 1);
+    return withGens(id, G, 10);
   }
   function deBuild(de) {
     var G = [[], [], []]; de.ids.forEach(function (id) { [1, 2, 3].forEach(function (lv) { G[lv - 1] = G[lv - 1].concat(gensOf(id, lv)); }); });
@@ -389,7 +406,7 @@
     '.sbox.dau{border-radius:50%;min-width:48px;width:48px;height:48px;padding:0}.st-keys .kdau{background:#FFF3BF;font-size:28px}' +
     '.sbox.cur{border-color:#FD7E14;box-shadow:0 0 0 3px #FFE8CC}.sbox.ok{border-color:#40C057;background:#EBFBEE}.sbox.no{border-color:#FA5252;background:#FFF5F5}' +
     '.st-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:0 auto}.st-keys .btn{min-width:0;padding-left:0;padding-right:0;min-height:56px;font-size:24px;font-weight:900}' +
-    '@media (max-width:520px){.mh-r{gap:4px 10px;padding:12px;flex-wrap:wrap}.mh-r .xu{flex-basis:100%;max-width:none;text-align:left;padding-left:54px}.mh-r .xu small{display:inline!important;margin-left:6px}.mh-r .ic{flex-basis:44px;height:44px;font-size:20px}.mh-r .tx b{font-size:18px}.mh-r .xu{font-size:15px}.st-lines{font-size:19px}.sbox{min-width:54px}.sbox.dau{min-width:44px;width:44px;height:44px}}';
+    '@media (max-width:520px){.mh-r{gap:4px 10px;padding:12px;flex-wrap:wrap}.mh-r .xu{flex-basis:100%;max-width:none;text-align:left;padding-left:54px}.mh-r .xu small{display:inline!important;margin-left:6px}.mh-r .ic{flex-basis:44px;height:44px;font-size:20px}.mh-r .tx b{font-size:18px}.mh-r .xu{font-size:15px}.st-lines{font-size:19px}.sbox{min-width:54px}.sbox.dau{min-width:44px;width:44px;height:44px}.fb{display:block}.fb .mascot{float:left;width:54px;height:54px;margin:0 10px 4px 0}.fb .exp{clear:both}}';
   function css() { if (document.getElementById('muc-css')) return; var s = document.createElement('style'); s.id = 'muc-css'; s.textContent = CSS; document.head.appendChild(s); }
   function xuTxt(id, lv) {
     var M = ML(); if (passed(id, lv)) return lv === 1 && legacy1(id) && !has(key(id, 1)) ? '✓ Đã qua từ trước' : '✓ Đã qua';
@@ -611,11 +628,12 @@
     var keys = (q.dau || '').split('').map(function (x, i) { return '<button class="btn kdau" style="grid-column:span ' + (q.dau.length === 3 ? (i ? 1 : 2) : 4 / q.dau.length) + '" data-act="skey" data-k="' + x + '" aria-label="' + DTEN[x] + '">' + esc(x) + '</button>'; }).join('') + [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(function (x) { return '<button class="btn" data-act="skey" data-k="' + x + '">' + x + '</button>'; }).join('') + (q.am ? '<button class="btn" data-act="skey" data-k="±" aria-label="Đổi dấu của số">±</button>' : '') + (q.comma ? '<button class="btn" data-act="skey" data-k=",">,</button>' : '') + '<button class="btn" data-act="skey" data-k="del" aria-label="Xóa">⌫</button><button class="btn" style="grid-column:span ' + [1, 4, 3, 2][(12 + (q.am ? 1 : 0) + (q.comma ? 1 : 0)) % 4] + '" data-act="skey" data-k="nx" aria-label="Sang ô sau">▶</button>';
     return '<div class="st-lines">' + lines + '</div><div class="st-keys" role="group" aria-label="Bàn phím số">' + keys + '</div><p class="hint">' + (q.dau ? 'Ô tròn điền dấu, ô vuông điền số. ' : '') + (q.am ? 'Số âm thì bấm thêm phím ±. ' : '') + 'Chạm vào ô trống rồi bấm số. Điền đủ các ô' + (TM ? ' nhé.</p>' : ' rồi bấm Kiểm tra.</p><div class="actions-row"><button class="btn primary" data-act="check" ' + (stDu(q, st) ? '' : 'disabled') + '>Kiểm tra</button></div>');
   }
-  function tapChu(q, L) { var d = q.tokens.some(function (w) { return w.length > 24; }); return L.map(function (i) { return d ? q.tokens[i] : q.tokens[i].replace(/[.,;:!?…]+$/, ''); }).join(d ? ' · ' : ', '); }   /* các từ (câu) đã chạm; từ thì bỏ dấu câu dính ở cuối */
+  function tapChu(q, L) { if (q.van) return L.map(function (i) { return '…' + q.tokens.slice(Math.max(0, i - 1), i + 1).join(' ') + '.'; }).join(' · '); var d = q.tokens.some(function (w) { return w.length > 24; }); return L.map(function (i) { return d ? q.tokens[i] : q.tokens[i].replace(/[.,;:!?…]+$/, ''); }).join(d ? ' · ' : ', '); }   /* các từ (câu) đã chạm; từ thì bỏ dấu câu dính ở cuối */
   function tapHTML(q, st) {
     var on2 = new Set(st.on || []), done = st.answered, TM = !!(round && round.test && !round.test.done);
-    return '<div class="sentence' + (q.tokens.some(function (w) { return w.length > 24; }) ? ' dai' : '') + '">' + q.tokens.map(function (w, i) { var c = 'tok'; if (on2.has(i)) c += ' on'; if (done) { if (q.correct.indexOf(i) >= 0) c += ' correct'; else if (on2.has(i)) c += ' wrong'; } return '<button class="' + c + '" data-act="tog" data-i="' + i + '" ' + (done ? 'disabled' : '') + '>' + esc(w) + '</button>'; }).join('') + '<span class="word">' + esc(q.end || '.') + '</span></div>' +
-      (done ? '' : '<p class="hint">Chạm vào ' + (q.tokens.some(function (w) { return w.length > 24; }) ? 'câu' : 'từ') + ' để chọn, chạm lần nữa để bỏ chọn.</p>' + (TM ? '' : '<div class="actions-row"><button class="btn primary" data-act="check" ' + ((st.on || []).length ? '' : 'disabled') + '>Kiểm tra</button></div>'));
+    var hoa = function (i) { return q.van && i && (on2.has(i - 1) || (done && q.correct.indexOf(i - 1) >= 0)); };   /* đoạn văn: chữ đứng sau dấu chấm vừa đặt thì viết hoa */
+    return '<div class="sentence' + (q.van ? ' van' : q.tokens.some(function (w) { return w.length > 24; }) ? ' dai' : '') + '">' + q.tokens.map(function (w, i) { var c = 'tok'; if (on2.has(i)) c += ' on'; if (done) { if (q.correct.indexOf(i) >= 0) c += ' correct'; else if (on2.has(i)) c += ' wrong'; } return '<button class="' + c + '" data-act="tog" data-i="' + i + '" ' + (done ? 'disabled' : '') + '>' + esc(hoa(i) ? w.charAt(0).toUpperCase() + w.slice(1) : w) + '</button>'; }).join('') + '<span class="word">' + esc(q.end || '.') + '</span></div>' +
+      (done ? '' : '<p class="hint">' + (q.van ? 'Chạm vào một từ để đặt dấu chấm ngay sau từ đó, chạm lần nữa để bỏ.' : 'Chạm vào ' + (q.tokens.some(function (w) { return w.length > 24; }) ? 'câu' : 'từ') + ' để chọn, chạm lần nữa để bỏ chọn.') + '</p>' + (TM ? '' : '<div class="actions-row"><button class="btn primary" data-act="check" ' + ((st.on || []).length ? '' : 'disabled') + '>Kiểm tra</button></div>'));
   }
   function onClick(e) {
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;

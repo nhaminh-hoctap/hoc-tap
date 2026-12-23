@@ -86,6 +86,8 @@ C.push({ title: 'Chương I. …', vol: 1, lessons: [
   - Kiểu câu: `i` gõ, `m` chọn một, `t` đúng sai, `s` xếp thứ tự, và hai kiểu thêm 24/12/2026: `n` chọn hết ô đúng (`o` các ô, `a: '0,2'` thứ tự ô đúng, `w: 1` ô ngắn xếp thành hàng để chạm từ trong câu, `x: '5'` xuống dòng sau ô số 5); `g` xếp từng ý vào nhóm (`G` tên nhóm, `o` các ý, `a: '0,1,0'` nhóm của từng ý, `g1: 1` mỗi nhãn chỉ dùng một lần).
   - Hàm viết nhanh ở đầu `muc-l6.js` (`window.M6H`): `nhieu`, `cham`, `nhom`, `loai`, `ghep`, `nhieuT`; Toán dùng `chonN`, `chiaN` (tự tách nghìn). Quy tắc anh chốt 21/12: câu chọn một đáp án không quá 25% ở mỗi mức, máy chạy thử mọi dạng.
 - **Lịch tuần học, tuần nghỉ, ngày có đề thi thử** (lớp 2, 3, 6): `LICH` trong `bank.js` (`nghi`: thứ Hai của tuần nghỉ, `thi`: các tuần có đề, `toan`/`tv`: thứ mấy). Đổi ngày nghỉ Tết hay lịch thi thì sửa ở đây.
+- **Trần câu chọn một đáp án (lớp 1, 2, 3, 5, 7)**: `tranChon` trong `muc.js` giữ mỗi lượt Mức 2, Mức 3, Kiểm tra bài nhiều nhất 30% câu `choice`; câu dư được thay bằng dạng khác của cùng bài, nên mỗi mức nên có ít nhất 4 dạng không phải câu chọn cho đỡ lặp. Đo lại bằng `cong-cu/soat-muc/ra/vongthat.js`.
+- **Tiếng Việt 2, 3** (`muc-tv.js`, dữ liệu ở `muc-tv2.js`, `muc-tv3.js`): bảng `Y` mỗi bài đọc 3 ý đúng, 3 ý sai kèm lời sửa (ý sai dài gần bằng ý đúng); `NGAT` là số câu trong đoạn cần đặt dấu chấm ở Mức 2, Mức 3; `DINH` là chữ đầu câu dễ bị hiểu là nối tiếp câu trước, máy không ngắt ở đó. Thêm bài đọc vào `lop2.html`, `lop3.html` thì thêm một dòng `Y` cùng mã.
 - **Câu xếp từ có hơn một cách đúng**: bảng `XEP2` trong `muc.js` (câu gốc | cách khác), `ORD` trong `lop2.html`, `muc-l2.js`.
 
 ## 4. Sao thưởng
