@@ -23,7 +23,7 @@
     w12: ['Con {nghé/ngé} con {chạy/trạy} lon ton trên triền đê.', 'Bé gấp {chuồn_chuồn/chuồng_chuồng} bằng lá {tre/che} xanh.', 'Chiếc {chuông/chuôn} gió kêu leng keng {ngoài/nghoài} cửa sổ.'],
     w13: ['{Diều/Giều} của Nam bay cao, {sáo/xáo} kêu vi vu.', 'Bé {giữ/dữ} chú gấu bông bên {giường/giườn} suốt đêm.', 'Trong {vườn/vường}, chú sâu xanh nằm {giấu/dấu} mình dưới lá.'],
     w14: ['Bà kể {chuyện/chiện} ngày xưa, {giọng/dọng} bà ấm áp.', 'Đôi {tay/tai} mẹ thoăn thoắt đan chiếc khăn {dài/giài}.', 'Cả nhà ngồi {yên_lặng/iên_lặng} nghe ông {dạy/dại} đánh cờ.'],
-    w15: ['Mẹ {nấu/náo} cơm, em {lau/nau} bàn giúp mẹ.', 'Cháu {nắm/lắm} tay bà đi dạo quanh bờ {ao/au}.', 'Bà {cháu/cháo} em ngồi {nặn/lặn} bánh trôi, cười vui vẻ.'],
+    w15: ['Mẹ {nấu/lấu} cơm, em {lau/nau} bàn giúp mẹ.', 'Cháu {nắm/lắm} tay bà đi dạo quanh bờ {ao/au}.', 'Bà {cháu/cháo} em ngồi {nặn/lặn} bánh trôi, cười vui vẻ.'],
     w16: ['Ông {trồng/chồng} cây {chanh/tranh} bên bờ giếng.', 'Mẹ {hát/hác} ru em ngủ {trưa/chưa} bên cánh võng.', 'Bố {gác/gát} việc lại, {chơi/trơi} cờ cùng em mỗi tối.'],
     w17: ['Ông {dắt/dắc} cháu ra vườn, {bắt/bắc} sâu cho rau.', 'Bà để dành quả {lựu/lịu} to {nhất/nhấc} cho cháu.', 'Chị {dịu_dàng/dựu_dàng} buộc tóc, {nhắc/nhắt} em mặc áo ấm.'],
     w19: ['Mùa xuân, {chồi/trồi} non {kéo/céo} nhau nhú lên xanh biếc.', 'Bãi {cát/các} trải dài, sóng {trắng/chắng} vỗ rì rào.', 'Cả cánh đồng {bát_ngát/bác_ngác} một màu xanh của {cỏ/kỏ}.'],
@@ -40,7 +40,7 @@
     w31: ['Chú lính {cứu_hoả/cíu_hoả} đi {tìm/tiềm} người bị lạc.', 'Mẹ {chịu_khó/chựu_khó} may từng đường {kim/kiêm}.', 'Cô y tá {tiêm/tim} rất nhẹ, {dịu_dàng/dựu_dàng} dỗ em bé nín khóc.'],
     w32: ['Buổi {chiều/chìu}, {triền/chiền} đê vang tiếng sáo diều.', '{Trâu/Châu} về làng, khói bếp bay {liêu_xiêu/liu_xiu} trên mái nhà.', 'Quê em có {nhiều/nhìu} hàng {tre/che} xanh mát.'],
     w33: ['Tàu {huýt/hít} còi vang, chạy qua {nhiều/nhươu} làng quê đẹp.', 'Đàn {hươu/hiêu} ở Hương Sơn được chăm sóc rất {kĩ/cĩ}.', 'Em {nhìn/nhình} lên bản đồ để tìm tên {tỉnh/tỉn} mình.'],
-    w34: ['{Dải/Rải} đất miền Trung có biển xanh, cát trắng, nắng {vàng/dàng}.', '{Rừng/Dừng} đước Cà Mau {giữ/giử} đất, che chở làng xóm.', 'Thành phố Huế {cổ_kính/cỗ_kính} có tiếng chuông chùa ngân {dài/giài}.']
+    w34: ['{Dải/Rải} đất miền Trung có biển xanh, cát trắng, nắng {rực_rỡ/rực_rở}.', '{Rừng/Dừng} đước Cà Mau {giữ/giử} đất, che chở làng xóm.', 'Thành phố Huế {cổ_kính/cỗ_kính} có tiếng chuông chùa ngân {dài/giài}.']
   };
   /* đoạn văn để xếp câu: [nói về gì, câu 1, câu 2, …]. Đoạn 4 câu cho Mức 2, đoạn 5 câu cho Mức 3; mỗi câu có dấu hiệu trước sau nên chỉ một cách xếp đúng */
   var DOAN = {
@@ -165,7 +165,7 @@
       qs: [['Trong bài, con vật nào được “đi học”?', 'Dê', ['Cóc', 'Gà'], ''],
         ['Đọc đến câu cuối, các bạn cùng làm gì?', 'Ngồi thụp xuống', ['Chạy về nhà', 'Nhảy lên cao'], ''],
         ['Các bạn nhỏ đọc bài này khi nào?', 'Khi nắm tay nhau chơi', ['Khi ru em bé ngủ', 'Khi viết bài trên lớp'], 'Đây là đồng dao: vừa đọc vừa nắm tay nhau đi chơi, hết bài thì cùng ngồi thụp xuống.'],
-        ['Vì sao bài đọc lên nghe rất vui tai?', 'Vì câu ngắn và các tiếng vần với nhau', ['Vì bài kể một câu chuyện dài và buồn', 'Vì bài có nhiều từ khó, ít người hiểu'], 'Mỗi câu chỉ bốn tiếng, tiếng cuối câu trên vần với câu dưới: quê – dê, học – cóc, nhà – gà.']] },
+        ['Vì sao bài đọc lên nghe rất vui tai?', 'Vì câu ngắn và các tiếng vần với nhau', ['Vì bài kể một câu chuyện dài và buồn', 'Vì bài có nhiều từ khó, ít người hiểu'], 'Mỗi câu chỉ bốn tiếng, tiếng cuối câu trên vần với một tiếng ở câu dưới: quê – dê, học – cóc, nhà – gà.']] },
     s26: { u: 'u4', title: 'Chiếc khăn len của bà', text: 'Mùa đông năm ấy rất rét. Tối nào bà cũng ngồi bên cửa sổ, đeo kính, tay đan thoăn thoắt. Cuộn len màu đỏ cứ nhỏ dần, nhỏ dần.\nLinh tò mò: “Bà đan gì thế ạ?” Bà cười: “Bí mật!” Có hôm, Linh thấy bà dừng tay, xoa xoa những ngón tay đã đỏ lên vì lạnh. Linh chạy đi lấy túi sưởi, đặt vào lòng bà: “Bà sưởi cho ấm rồi hẵng đan ạ.”\nSáng hôm trời rét nhất, bà quàng vào cổ Linh một chiếc khăn đỏ ấm sực. Linh ôm bà thật chặt. Bỗng cô bé nhìn cổ bà: bà vẫn quàng chiếc khăn cũ đã sờn.\nTối đó, Linh xin mẹ hai cuộn len: “Mẹ dạy con đan nhé! Con muốn bà cũng có một chiếc khăn mới.”',
       qs: [['Tối nào bà cũng ngồi bên cửa sổ làm gì?', 'Đan khăn', ['Đọc báo', 'Khâu áo'], ''],
         ['Vì sao bà trả lời Linh là “Bí mật!”?', 'Vì bà muốn dành cho Linh một món quà bất ngờ', ['Vì bà không thích Linh hỏi trong lúc bà đan', 'Vì bà cũng chưa biết mình sẽ đan thành cái gì'], 'Chiếc khăn ấy là quà cho Linh, nên bà giữ bí mật đến hôm trời rét nhất mới tặng.'],
@@ -227,7 +227,7 @@
         ['Vì sao Minh đỏ mặt?', 'Vì đất cứ méo rồi đổ ụp xuống', ['Vì em lỡ làm vỡ bình của bác', 'Vì trời mùa hè nắng nóng quá'], 'Minh làm thử mãi chưa được nên ngượng.'],
         ['Bác Hòa kể chuyện làm hỏng cả trăm chiếc bình để làm gì?', 'Để động viên Minh kiên nhẫn làm tiếp', ['Để khuyên Minh đừng học nghề làm gốm', 'Để Minh biết bình gốm rất dễ bị vỡ'], 'Bác giỏi như thế mà ngày đầu cũng làm hỏng nhiều. Minh cứ kiên nhẫn là được.'],
         ['Vì sao chiếc bát hơi méo lại đẹp nhất với Minh?', 'Vì chính tay Minh làm ra nó', ['Vì nó là chiếc bát đắt nhất', 'Vì bác Hòa làm riêng tặng Minh'], 'Minh đã cố gắng nhiều mới nặn được chiếc bát ấy.'],
-        ['Qua bài đọc, em thấy người thợ gốm thế nào?', 'Khéo léo và kiên nhẫn', ['Vội vàng và nóng nảy', 'Lười biếng và ít nói'], 'Bác vuốt đất rất khéo, và đã kiên nhẫn làm hỏng cả trăm chiếc bình mới giỏi nghề.']] },
+        ['Qua bài đọc, em thấy người thợ gốm thế nào?', 'Khéo léo và kiên nhẫn', ['Vội vàng và nóng nảy', 'Lười biếng và ít nói'], 'Bác vuốt đất rất khéo. Ngày mới học nghề, bác làm hỏng cả trăm chiếc bình mà vẫn kiên nhẫn học tiếp.']] },
     p9: { u: 'u8', tho: 2, title: 'Cày đồng đang buổi ban trưa (ca dao)', tu: 'Thánh thót: (giọt nước) rơi thong thả từng giọt một.', text: 'Cày đồng đang buổi ban trưa\nMồ hôi thánh thót như mưa ruộng cày\nAi ơi bưng bát cơm đầy\nDẻo thơm một hạt, đắng cay muôn phần.',
       qs: [['Người nông dân cày ruộng vào lúc nào?', 'Giữa trưa', ['Sáng sớm', 'Chiều tối'], ''],
         ['Mồ hôi rơi được so sánh với gì?', 'Mưa', ['Sương', 'Suối'], ''],
@@ -237,7 +237,7 @@
     s31: { u: 'u9', title: 'Một ngày ở Hội An', text: 'Sáng sớm, cả nhà Thảo đến phố cổ Hội An. Những ngôi nhà tường vàng, mái ngói phủ rêu nằm nép bên nhau. Phố không có tiếng xe máy, chỉ có tiếng bước chân và tiếng rao.\nBố dẫn Thảo đi qua Chùa Cầu, chiếc cầu có mái che đã mấy trăm tuổi. Thảo chạm tay vào cột gỗ, thì thầm: “Cầu ơi, cầu già hơn cả ông cố của cháu!” Ai đi bên cạnh cũng bật cười.\nChiều xuống, hàng trăm chiếc đèn lồng xanh, đỏ, tím, vàng được thắp lên. Thảo mua một chiếc đèn hoa nhỏ, nhẹ tay thả xuống sông Hoài. Ngọn nến lung linh trôi theo dòng nước.\nTrước khi về, Thảo thấy một vỏ kẹo trên phố. Em cúi xuống nhặt, bỏ vào thùng rác. Mẹ hỏi: “Rác đâu phải của con?” Thảo đáp: “Nhưng phố cổ là của chung, mẹ ạ.”',
       qs: [['Những ngôi nhà ở phố cổ Hội An trông thế nào?', 'Tường vàng, mái ngói phủ rêu', ['Tường trắng, cao nhiều tầng', 'Mái tranh, đứng cách xa nhau'], ''],
         ['Vì sao phố cổ yên tĩnh?', 'Vì phố không có tiếng xe máy', ['Vì phố chẳng có ai qua lại', 'Vì mọi người còn đang ngủ'], 'Bài viết: “Phố không có tiếng xe máy, chỉ có tiếng bước chân và tiếng rao.”'],
-        ['Vì sao Thảo nói cầu “già hơn cả ông cố”?', 'Vì cầu đã mấy trăm tuổi', ['Vì cầu có mái che ở trên', 'Vì ông cố xây chiếc cầu'], 'Chùa Cầu đã mấy trăm tuổi, còn ông cố thì chưa đến một trăm.'],
+        ['Vì sao Thảo nói cầu “già hơn cả ông cố”?', 'Vì cầu đã mấy trăm tuổi', ['Vì cầu có mái che ở trên', 'Vì ông cố xây chiếc cầu'], 'Chùa Cầu đã mấy trăm tuổi, nhiều hơn tuổi của bất kì ai, kể cả ông cố của Thảo.'],
         ['Khi chiều xuống, phố cổ có gì đẹp?', 'Hàng trăm đèn lồng được thắp lên', ['Pháo hoa bay rực rỡ trên mái nhà', 'Đoàn thuyền lớn nối nhau về bến'], ''],
         ['Vì sao Thảo nhặt vỏ kẹo dù không phải của mình?', 'Vì em muốn giữ sạch phố cổ của chung', ['Vì em tưởng trong vỏ vẫn còn viên kẹo', 'Vì mẹ bảo em phải nhặt ngay lập tức'], 'Thảo đáp: “Nhưng phố cổ là của chung, mẹ ạ.”'],
         ['Em học được điều gì ở Thảo?', 'Yêu và giữ gìn cảnh đẹp của quê hương', ['Đi chơi xa thì phải mua thật nhiều quà', 'Chỉ dọn những thứ do chính mình bỏ ra'], 'Thảo thích thú ngắm phố cổ và tự nhặt rác để phố luôn sạch đẹp.']] },

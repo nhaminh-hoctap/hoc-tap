@@ -113,7 +113,7 @@ B(30,{y:P("Trên tờ lịch, mỗi cột là một thứ. Các ngày trong cùn
  u:thu("Hôm nay thứ Hai ngày 5. Thứ Hai tuần sau là ngày mấy?",["12","6","15"],"5 + 7 = 12."),
  l:"tưởng tháng nào cũng có 30 ngày.",n:"Cùng thứ, tuần sau thì cộng 7."});
 B(31,{y:P("Đồng hồ điện tử viết giờ trước, phút sau. 7:30 là 7 giờ 30 phút, giống đồng hồ kim này:")+gio([[7,30,"7:30"]])+P("Để ý: lúc 7 giờ 30, kim ngắn ở <b>giữa số 7 và số 8</b>, vì đã đi được nửa đường tới số 8."),
- v:vd("Đồng hồ này chỉ mấy giờ?",["Nhìn kim ngắn trước: đã qua số 9, chưa tới số 10. Là 9 giờ.","Kim dài chỉ số 3 là 15 phút.","<b>9 giờ 15 phút</b>."],gio([[9,15]]))+vd("Con vào học lúc 7 giờ, tan học lúc 11 giờ. Con ở trường mấy giờ?",["Đếm từ 7: 8, 9, 10, 11. Được 4 giờ.","11 − 7 = <b>4 giờ</b>."]),
+ v:vd("Đồng hồ này chỉ mấy giờ?",["Nhìn kim ngắn trước: đã qua số 9, chưa tới số 10. Là 9 giờ.","Kim dài chỉ số 3 là 15 phút.","<b>9 giờ 15 phút</b>."],gio([[9,15]]))+vd("Con vào học lúc 7 giờ, tan học lúc 11 giờ. Con ở trường bao nhiêu giờ?",["Đếm từ 7: 8, 9, 10, 11. Được 4 giờ.","11 − 7 = <b>4 giờ</b>."]),
  u:thu("Kim ngắn ở giữa số 4 và số 5, kim dài chỉ số 6. Mấy giờ?",["4 giờ 30","5 giờ 30","6 giờ 20"],"Kim ngắn chưa tới số 5 nên vẫn là 4 giờ."),
  l:"thấy kim ngắn gần số 8 rồi đọc 8 giờ 30. Chưa tới số 8 thì vẫn là 7 giờ.",n:"Kim ngắn vừa đi qua số nào thì là giờ đó."});
 B(33,{y:P("Các bài con đã học đều dựa vào hai việc: <b>lấp cho đầy 10</b> và <b>bó, tháo bó que tính</b>.")+bang([["Gặp phép tính","Con làm"],["9 + 5","lấp đầy 10"],["13 − 5","trừ về 10 trước"],["47 + 36","đủ 10 que thì bó lại, nhớ 1"],["63 − 28","thiếu que thì tháo 1 bó"]]),
@@ -181,7 +181,7 @@ B(48,{y:P("Cứ gom đủ 10 thì đổi thành một hàng lớn hơn.")+que([[
 B(49,{y:P("Số chỉ gồm các tấm một trăm gọi là <b>tròn trăm</b>: 100, 200, 300… Số không có que lẻ nào gọi là <b>tròn chục</b>: 110, 250, 370…")+que([[3,0,0,"300: tròn trăm"],[2,5,0,"250: tròn chục"]]),
  v:vd("Số tròn chục liền sau 270 là số nào?",["Tròn chục thì mỗi bước nhảy là 10.","270 + 10 = <b>280</b>."],tia(250,300,10,[[270,280,"+10"]],[270,280])),
  u:thu("Số tròn trăm liền sau 500 là số nào?",["600","510","501"],"Tròn trăm thì nhảy mỗi bước 100."),
- l:"tròn chục mà chỉ thêm 1.",n:"Tròn chục có một số 0 ở cuối, tròn trăm có hai số 0 ở cuối."});
+ l:"tròn chục mà chỉ thêm 1.",n:"Tròn chục có chữ số 0 ở hàng đơn vị. Tròn trăm có chữ số 0 ở cả hàng chục và hàng đơn vị."});
 B(50,{y:P("Nhà nào có nhiều <b>tấm một trăm</b> hơn thì nhiều hơn.")+que([[3,4,0,"340"],[3,7,0,"370"]],"Số tấm bằng nhau thì so số thanh"),
  v:vd("So sánh 340 và 370",["Hàng trăm: 3 bằng 3.","Hàng chục: 4 nhỏ hơn 7.","<b>340 &lt; 370</b>"]),
  u:thu("Số nào lớn nhất?",["510","490","500"],"510 và 500 cùng 5 trăm, 510 có thêm 1 chục."),
@@ -237,7 +237,7 @@ B(65,{y:P("Biểu đồ tranh dùng hình vẽ thay cho số. Đếm hình ở m
 B(66,{y:P("Nhắm mắt lấy một viên bi trong hộp:")+bang([["Trong hộp","Lấy được bi đỏ"],["🔴🔴🔴","chắc chắn"],["🔴🔵🔵","có thể"],["🔵🔵🔵","không thể"]]),
  v:vd("Hộp có 2 bi đỏ và 1 bi vàng. Lấy một viên, được bi xanh không?",["Trong hộp có bi xanh không? Không có viên nào.","<b>Không thể</b> lấy được bi xanh."]),
  u:thu("“Con mèo biết bay” là chuyện thế nào?",["không thể","có thể","chắc chắn"],"Mèo không có cánh, không bao giờ bay được."),
- l:"thấy bi đỏ nhiều hơn thì nói “chắc chắn”. Còn lẫn dù chỉ một viên khác màu thì mới là “có thể”.",n:"Luôn luôn đúng là chắc chắn. Lúc có lúc không là có thể. Không bao giờ là không thể."});
+ l:"thấy bi đỏ nhiều hơn thì nói “chắc chắn”. Còn lẫn dù chỉ một viên khác màu thì vẫn chỉ là “có thể”.",n:"Luôn luôn đúng là chắc chắn. Lúc có lúc không là có thể. Không bao giờ là không thể."});
 B(67,{y:P("Con làm phóng viên nhỏ: hỏi cả nhà thích món gì nhất.")+bang([["Việc 1","Hỏi từng người"],["Việc 2","Mỗi người gạch một vạch"],["Việc 3","Đếm vạch, ghi số"],["Việc 4","Xem món nào nhiều nhất, ít nhất"]],{hd:0,cot:1}),
  v:vd("Nhà có 6 người. 3 người thích phở, 2 người thích bún, còn lại thích cơm. Mấy người thích cơm?",["Đã có 3 + 2 = 5 người.","6 − 5 = <b>1 người</b>."]),
  u:thu("Phở 3 người, bún 2 người, cơm 1 người. Món nào nhiều người thích nhất?",["phở","bún","cơm"],"3 là số lớn nhất."),
