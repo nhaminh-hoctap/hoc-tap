@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi">
-<!-- 🧠 Toán nâng cao (Anh Phong lớp 2, Thanh Nghị lớp 6) · anh chốt 19/12/2026, thay ITMC của hai bạn.
-     Chuyên đề bồi dưỡng theo vòng: bài giảng theo từng dạng (giang.js + giang-tnc2.js / giang-tnc3.js / giang-tnc6.js), luyện 3 mức (Cơ bản, Nâng cao, Học sinh giỏi), kiểm tra chuyên đề, đề chặng 20 câu.
-     Bộ sinh câu: tnc-goc.js (chung) + tnc-l2.js / tnc-l3.js / tnc-l6.js (chuyên đề, bài giảng, dạng mới). -->
+<!-- 🧠 Toán nâng cao (Anh Phong lớp 2, Thanh Nghị và Zin lớp 6, Mun và Su lớp 3, Pi lớp 5, Khôi lớp 7) · anh chốt 19/12/2026, thay ITMC.
+     Chuyên đề bồi dưỡng theo vòng: bài giảng theo từng dạng (giang.js + giang-tnc<lớp>.js), luyện 3 mức (Cơ bản, Nâng cao, Học sinh giỏi), kiểm tra chuyên đề, đề chặng 20 câu.
+     Bộ sinh câu: tnc-goc.js (chung) + tnc-l<lớp>.js (chuyên đề, dạng riêng của lớp). -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -115,6 +115,7 @@ svg .fb{fill:var(--fB)}
 .seq>span.qm{background:transparent;border:2px dashed var(--red);color:var(--red)}
 .eqs{display:grid;gap:6px;justify-content:center;font:800 23px "Baloo 2",Nunito,sans-serif}
 .tb{border-collapse:collapse;margin:0 auto;font:800 21px "Baloo 2",Nunito,sans-serif}.tb td{border:2px solid var(--line);padding:6px 16px;text-align:center;min-width:52px}
+.can{border-top:2px solid currentColor;padding:0 3px;display:inline-block;line-height:1.15}.q sup,.sol sup,.stp sup,.chs sup,.tip sup,.fb sup,.cmp sup,.lesson sup{font-size:.68em;line-height:0}
 .tb td.y{color:var(--red)}.tb td.hd{background:var(--pri2)}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl td,.tbl th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}.tbl th{font-size:13px;color:var(--ink2)}
 .wide2{display:block}
@@ -127,7 +128,7 @@ svg .fb{fill:var(--fB)}
 <script>
 /* Nạp bộ sinh câu và chuyên đề theo lớp của bé rồi khởi động */
 (function(){const P=window.PORTAL,kid=P&&P.app==="toannc"?P.kid:(new URLSearchParams(location.search).get("be")||"anhphong");
- const g={thanhnghi:6,zin:6,moon:3,su:3}[kid]||2,F=["giang.js","tnc-goc.js","tnc-l"+g+".js","giang-tnc"+g+".js"];window.TNC_KID=kid;
+ const g={thanhnghi:6,zin:6,moon:3,su:3,bi:5,khoi:7}[kid]||2,F=["giang.js","tnc-goc.js","tnc-l"+g+".js","giang-tnc"+g+".js"];window.TNC_KID=kid;
  const fail=()=>{const a=document.getElementById("app");if(a)a.innerHTML='<p style="padding:24px;font-size:20px">Chưa tải được bài. Con kiểm tra mạng rồi mở lại nhé!</p>'};
  const next=i=>{if(i>=F.length){try{window.TNC_BOOT()}catch(e){console.error(e);fail()}return}const s=document.createElement("script");s.src=F[i];s.onload=()=>next(i+1);s.onerror=fail;document.head.appendChild(s)};next(0)})();
 window.TNC_BOOT=function(){
@@ -135,9 +136,15 @@ window.TNC_BOOT=function(){
 const PT=window.PORTAL&&window.PORTAL.app==="toannc"?window.PORTAL:null;
 const KID=window.TNC_KID,PAR=!!(PT&&PT.parent);
 const BK=window.BANK&&window.BANK.add?window.BANK:null;
-const LV=window.TNC_LV,GR=LV.grade,NGHI=GR>=6,TOP=LV.TOPICS,TOPI={};TOP.forEach((t,i)=>{t.i=i;TOPI[t.id]=t});
+const LV=window.TNC_LV,GR=LV.grade,NGHI=GR>=6,TP=GR>=5,TOP=LV.TOPICS,TOPI={};TOP.forEach((t,i)=>{t.i=i;TOPI[t.id]=t});
 const GI=window.GI,BG=window.GIANG_TNC.L,TIP=window.GIANG_TNC.TIP;GI.css();
-const {G,make}=window.TNC_GEN,{FIG,symH}=window.TNC_FIG;
+const {G,make}=window.TNC_GEN,{FIG,symH:symH0}=window.TNC_FIG;
+/* 24/12/2026: lớp 5, 7 hiện phân số a/b và {tử|mẫu} viết chồng, số mũ ^{…}, căn √{…}, số và đơn vị không bị ngắt dòng; sx = chữ thường (gợi ý, đáp án) cũng hiện như vậy; phang = viết gọn trên một dòng */
+const PSC=GR===5||GR===7,psH=(a,b)=>`<span class="gi-ps"><span>${a.trim()}</span><span>${b.trim()}</span></span>`;
+/* không xuống dòng giữa phân số và dấu câu, giữa phân số và hai dấu ngoặc của nó */
+const FR='<span class="gi-ps"><span>(?:[^<>]|</?sup>)*</span><span>(?:[^<>]|</?sup>)*</span></span>',LIEN=[new RegExp("\\([^()<>]{0,9}"+FR+"[^()<>]{0,9}\\)","g"),new RegExp(FR+"[.,;:?!)]","g"),new RegExp("\\("+FR+"(?! *[^<>()]{0,9}\\))","g")],lien=s=>LIEN.reduce((x,r)=>x.replace(r,m=>'<span style="white-space:nowrap">'+m+"</span>"),s);
+const symH=!PSC?symH0:s=>{s=symH0(s).replace(/(\d) (?=\d{3}(?!\d)|(?:km\/h|m\/s|mm|cm|dm|km|kg|ha|[mgl%])(?![A-Za-zÀ-ỹ]))/g,"$1\u00a0").replace(/(^|[^\d.,\/])(\d+)\/(\d+)(?![\d\/])/g,(m,p,a,b)=>p+psH(a,b));let t;do{t=s;s=s.replace(/\^\{([^{}|]*)\}/g,"<sup>$1</sup>").replace(/√\{([^{}|]*)\}/g,'√<span class="can">$1</span>').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>psH(a,b))}while(s!==t);return lien(s)};
+const sx=s=>PSC?symH(esc(s)):esc(s),phang=s=>!PSC?s:s.replace(/\^\{([^{}]*)\}/g,(m,a)=>/^[-−]?\d+$/.test(a)?a.replace(/[-−]/,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]):"^("+a+")").replace(/√\{([^{}]*)\}/g,"√($1)").replace(/\{([^{}|]*)\|([^{}|]*)\}/g,"($1)/($2)");
 const RW0=(BK&&BK.TNC)||{lv:[4,6,8],full:2,kt:[10,20],de:[16,15,30],de2:[19,5,10],week:5};
 /* 23/12/2026 (anh chọn): bạn học cùng cũng học Toán nâng cao nhưng chỉ nhận xu: phần sao là 0, các ô thưởng chỉ hiện xu */
 const SAO=!BK||!BK.fam||!!BK.fam(KID),RWD=SAO?RW0:Object.assign({},RW0,{lv:[0,0,0],full:0,kt:[0,RW0.kt[1]],de:[RW0.de[0],0,RW0.de[2]],de2:[RW0.de2[0],0,RW0.de2[2]]});
@@ -153,7 +160,7 @@ const dm=s=>{const p=s.split("-");return +p[2]+"/"+(+p[1])};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const kidName=()=>{try{const k=BK&&BK.kid(KID);return k?k.name:""}catch(e){return ""}};
-const C=NGHI?"Em":"Con",c_=NGHI?"em":"con";
+const C=GR===6?"Em":"Con",c_=GR===6?"em":"con";
 const LVN=["","Cơ bản","Nâng cao","Học sinh giỏi"],LVE=["","🌱","🚀","🏆"];
 
 /* ---------- Trạng thái, lưu, đồng bộ (giống vuatv.html: localStorage + Firestore data/users/<id>/tnc-<bé>, hai máy thì gộp) ---------- */
@@ -256,14 +263,14 @@ function fixT(s){s=String(s==null?"":s);
  s=s.replace(/\s*\([^()]*[“"][A-Za-z][^()]*\)/g,"");
  s=s.replace(/[A-Za-z]+(?:[ ,]+[A-Za-z]+)*/g,run=>{const ws=run.split(/[ ,]+/);if(!ws.every(w=>WMAP[w.toLowerCase()]))return run;
   return run.replace(/[A-Za-z]+/g,(w,i)=>{const v=WMAP[w.toLowerCase()];return i===0&&/^[A-Z]/.test(w)&&w.length>1&&!/^(thứ|xanh)/.test(v)?v[0].toUpperCase()+v.slice(1):v})});
- if(NGHI)s=s.replace(/(\d)\.(\d)/g,"$1,$2");return s}
+ if(TP)s=s.replace(/(\d)\.(\d)/g,"$1,$2");return s}
 const isNumStr=s=>/^−?-?\d+(\.\d+)?$/.test(String(s))||/^-?\d+\/\d+$/.test(String(s));
 const UVN={minutes:"phút",dollars:"nghìn đồng",seconds:"giây"};/* 22/12/2026: đơn vị còn tiếng Anh cạnh ô đáp án */
 function mkQ(gid,lv,seed,opt){opt=opt||{};let q;try{q=make(gid,lv,seed,"mc")}catch(e){return null}if(!q||q.ans==null)return null;
  const o={g:gid,lv,seed,tp:opt.tp,vi:fixT(q.vi),sol:(q.sol||[]).filter((x,i,A)=>A.length<2||!/[“"](?=[^”"]*[a-z]{3})[^”"À-ỹđĐ]+[”"]/i.test(x)).map(fixT),u:UVN[q.u]||q.u||"",ans:q.ans,tip:TIP[gid]||(G[gid]&&G[gid].tip?fixT(G[gid].tip):""),raw:q};
  ["seq","eqs","fig","figd","img"].forEach(k=>{if(q[k])o[k]=q[k]});
  if(opt.buoc&&q.steps&&q.steps.length){o.k="buoc";o.steps=q.steps.map(s=>({t:fixT(s[0]),a:s[1],s:fixT(s[2]||"")}));return o}
- if(!q.nonum&&(typeof q.ans==="number"||(NGHI&&isNumStr(q.ans)))){o.k="go";return o}
+ if(!q.nonum&&(typeof q.ans==="number"||(TP&&isNumStr(q.ans)))){o.k="go";return o}
  o.k="chon";o.o=(q.o||[]).map(fixT);o.a=q.a;return o}
 function pickGens(t,lv){const g=(t.gl&&t.gl[lv])||t.gens;return g.filter(x=>G[x])}
 function buildSet(list,n,mode){/* list: [{t,lv}] đủ n phần tử; mode: lượt cho phép điền từng bước ở NC/HSG (tối đa 2 câu) */
@@ -278,7 +285,7 @@ function parseR(s){s=String(s).replace(/−/g,"-").replace(/,/g,".").trim();if(!
  if(/^-?\d+(\.\d+)?$/.test(s)){const k=(s.split(".")[1]||"").length,q=Math.pow(10,k);return {p:Math.round(+s*q),q,f:false}}return null}
 function checkGo(inp,ans){const a=parseR(typeof ans==="number"?String(ans):ans),b=parseR(inp);if(!a||!b)return {ok:false};
  const eq=a.p*b.q===b.p*a.q;if(!eq)return {ok:false};if(b.f&&gcd(b.p,b.q)!==1)return {ok:false,why:"Đúng giá trị nhưng chưa rút gọn. Phân số phải viết tối giản."};return {ok:true}}
-const shown=v=>fixT(typeof v==="number"?(GR===3?String(v).replace(/\B(?=(\d{3})+(?!\d))/g," "):String(v)):v);   /* lớp 3 viết 1 250 như trong sách */
+const shown=v=>fixT(typeof v==="number"?(GR===3||PSC?String(v).replace(/^\d+/,m=>m.replace(/\B(?=(\d{3})+(?!\d))/g," ")):String(v)):v).replace(/^-(?=\d)/,PSC?"−":"-");   /* lớp 3, 5, 7 viết 1 250 như trong sách */
 
 /* ---------- Màn hình ---------- */
 let V={v:"home"},TM=null;
@@ -334,9 +341,9 @@ function vBai(id){const t=TOPI[id],b=BG[id],n=b.d.length,m=meoOf(id),gate=needGa
 function xemXong(){if(V.v!=="bai"||V.k==="meo"||GI.conBuoc($("#bai")))return false;(XEM[V.t]=XEM[V.t]||{})[V.k]=1;return true}
 document.addEventListener("gi-mo",()=>{if(xemXong()){const e=document.querySelector(".dgs>button.on");if(e)e.dataset.x=1}});
 /* Nút "làm thử" của dạng đang học: cứ 0,5 giây xem nút đã lọt vào màn hình (đã kéo tới cuối), đã mở hết các bước và đủ thời gian đọc chưa.
-   Thời gian đọc: bốn phần mười thời gian đọc hết chữ của dạng đó (lớp 2 khoảng 200 chữ một phút, lớp 6 khoảng 400), từ 8 đến 40 giây; làm chưa đúng phải xem lại thì 8 giây */
+   Thời gian đọc: bốn phần mười thời gian đọc hết chữ của dạng đó (lớp 2 khoảng 200 chữ một phút, lớp 5 khoảng 300, lớp 6 khoảng 400), từ 8 đến 40 giây; làm chưa đúng phải xem lại thì 8 giây */
 let GT=null;
-function gateNeed(id,k){const d=BG[id].d[k],n=((d.k+d.y+d.v+d.u+d.l).replace(/<svg[\s\S]*?<\/svg>/g," ").replace(/<[^>]+>/g," ").match(/[^\s]+/g)||[]).length;return S.gf[id+"|"+k]?8:Math.max(8,Math.min(40,Math.round(n/(NGHI?400:200)*24)))}
+function gateNeed(id,k){const d=BG[id].d[k],n=((d.k+d.y+d.v+d.u+d.l).replace(/<svg[\s\S]*?<\/svg>/g," ").replace(/<[^>]+>/g," ").match(/[^\s]+/g)||[]).length;return S.gf[id+"|"+k]?8:Math.max(8,Math.min(40,Math.round(n/(NGHI?400:TP?300:200)*24)))}
 function gateTick(){clearInterval(GT);GT=null;if(V.v!=="bai"||!$("#gateBtn"))return;const id=V.t,k=V.k,need=gateNeed(id,k);V.g0=V.g0||Date.now();
  const tick=()=>{const b=$("#gateBtn");if(!b||V.v!=="bai"||V.k!==k){clearInterval(GT);return}const r=b.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)V.bot=true;
   const left=Math.max(0,Math.ceil(need-(Date.now()-V.g0)/1000)),xem=xemXong();
@@ -373,11 +380,12 @@ const tmTxt=()=>{const s=Math.floor((Date.now()-V.t0)/1000);return pad(Math.floo
 const gateDem=()=>{const ok=V.res.filter(r=>r&&r.ok).length;return {ok,no:V.res.length-ok}},gateHet=()=>{const g=gateDem();return g.ok>=2||g.no>=3};
 const instant=()=>V.o.mode==="luot"||V.o.mode==="sai"||V.o.mode==="gate";
 function quizTitle(){const o=V.o;return o.mode==="gate"?"Làm thử dạng "+(o.k+1)+" · đúng "+gateDem().ok+"/2":o.mode==="luot"?LVN[o.lv]+" · Câu "+(V.i+1)+"/"+V.qs.length:o.mode==="kt"?"Kiểm tra · Câu "+(V.i+1)+"/"+V.qs.length:o.mode==="de"?(o.ch?"Chặng "+o.ch:"Đề tổng hợp")+" · "+(V.i+1)+"/"+V.qs.length:"Ôn câu sai · "+(V.i+1)+"/"+V.qs.length}
-function qText(q){let b="";if(q.seq)b+=`<div class="seq">${q.seq.map(x=>x=="?"?'<span class="qm">?</span>':`<span>${esc(x)}</span>`).join("")}</div>`;
+function qText(q){let b="";if(q.seq)b+=`<div class="seq">${q.seq.map(x=>x=="?"?'<span class="qm">?</span>':`<span>${sx(x)}</span>`).join("")}</div>`;
  if(q.eqs)b+=`<div class="eqs">${q.eqs.map(e=>`<div>${symH(esc(e))}</div>`).join("")}</div>`;let f="";try{f=FIG(q)}catch(e){}if(f)b+=f;if(q.img)b+=`<img class="qfig" src="${esc(q.img)}" alt="Hình của câu hỏi">`;
  const tg=q.k==="go"?"🔢 Gõ đáp án":q.k==="buoc"?"🪜 Điền từng bước":"✅ Chọn đáp án";
  return `<div class="q"><span class="tag">${tg} · ${LVN[q.lv]}</span><br>${symH(esc(q.vi))}${b?`<div class="qbody">${b}</div>`:""}</div>`}
 function keypad(){if(NGHI)return `<div class="kp k4">${["7","8","9","⌫","4","5","6","/","1","2","3","−",",","0"].map(k=>`<button data-act="key" data-v="${k}" class="${k==="⌫"?"del":/[\/−,]/.test(k)?"op":""}">${k}</button>`).join("")}<button class="okk" style="grid-column:span 2" data-act="key" data-v="ok">✓ Xong</button></div>`;
+ if(TP)return `<div class="kp k4">${["7","8","9","⌫","4","5","6","/","1","2","3",",","0"].map(k=>`<button data-act="key" data-v="${k}" class="${k==="⌫"?"del":/[\/,]/.test(k)?"op":""}"${k==="0"?' style="grid-column:span 2"':""}>${k}</button>`).join("")}<button class="okk" style="grid-column:span 2" data-act="key" data-v="ok">✓ Xong</button></div>`;
  return `<div class="kp">${["1","2","3","4","5","6","7","8","9","⌫","0"].map(k=>`<button data-act="key" data-v="${k}" class="${k==="⌫"?"del":""}">${k}</button>`).join("")}<button class="okk" data-act="key" data-v="ok">✓</button></div>`}
 function vQuiz(){const q=V.qs[V.i],ok=V.res.filter(r=>r.ok).length,o=V.o;let rwt="";
  if(o.mode==="luot"){const key="tnc|l|"+S.vong+"|"+o.t+"|"+o.lv;rwt=lvSt(o.t,o.lv).ok||has(key)||!SAO?"":"🎁 +"+RWD.lv[o.lv-1]+"⭐"}else if(o.mode==="kt")rwt=thuoc(o.t)?"":"🎁 "+thg(RWD.kt[0],RWD.kt[1]);else if(o.mode==="de")rwt=`⏱ <span id="tmr">${tmTxt()}</span>`;
@@ -387,17 +395,17 @@ function vQuiz(){const q=V.qs[V.i],ok=V.res.filter(r=>r.ok).length,o=V.o;let rwt
  h+=qText(q);
  if(V.fb){h+=vFeedback(q);return h}
  if(q.k==="go"){h+=`<div class="ans${V.inp?"":" ph"}">${V.inp?esc(V.inp):"Gõ đáp án"}<span class="cur"></span>${q.u?`<span class="u">${esc(q.u)}</span>`:""}</div>`+keypad()}
- else if(q.k==="buoc"){h+=`<div class="stp">${q.steps.map((s,i)=>`<div class="r"><span>${symH(esc(s.t))}</span><button class="sb${V.box===i?" on":""}" data-act="box" data-v="${i}">${esc(V.sv&&V.sv[i]||"")}</button><span>${esc(s.s)}</span></div>`).join("")}<div class="mu" style="font-size:14px;font-weight:700;margin-top:6px">Chạm vào ô để chọn, đúng hết các ô mới tính 1 câu.</div></div>`+keypad()}
+ else if(q.k==="buoc"){h+=`<div class="stp">${q.steps.map((s,i)=>`<div class="r"><span>${symH(esc(s.t))}</span><button class="sb${V.box===i?" on":""}" data-act="box" data-v="${i}">${esc(V.sv&&V.sv[i]||"")}</button><span>${sx(s.s)}</span></div>`).join("")}<div class="mu" style="font-size:14px;font-weight:700;margin-top:6px">Chạm vào ô để chọn, đúng hết các ô mới tính 1 câu.</div></div>`+keypad()}
  else{h+=`<div class="chs">${q.o.map((x,i)=>`<button class="${V.sel===i?"on":""}" data-act="pick" data-v="${i}"><span class="L">${"ABCDE"[i]}</span><span>${symH(esc(x))}</span></button>`).join("")}</div><button class="big" data-act="chk" ${V.sel==null?"disabled":""}>Chốt đáp án</button><div class="tip">⚠️ Chốt rồi là không chọn lại được. ${C} nghĩ kỹ nhé!</div>`}
- if(q.tip&&instant())h+=`<div class="row2" style="margin-top:10px"><button class="big w" style="font-size:16px;min-height:48px" data-act="hint">💡 Gợi ý</button></div>${V.hint?`<div class="tip">💡 ${esc(q.tip)}</div>`:""}`;
+ if(q.tip&&instant())h+=`<div class="row2" style="margin-top:10px"><button class="big w" style="font-size:16px;min-height:48px" data-act="hint">💡 Gợi ý</button></div>${V.hint?`<div class="tip">💡 ${sx(q.tip)}</div>`:""}`;
  return h}
 function userAns(q,r){return q.k==="go"?(r.inp||"(bỏ trống)")+(q.u?" "+q.u:""):q.k==="chon"?(r.sel!=null?q.o[r.sel]:"(bỏ trống)"):(r.sv||[]).map((v,i)=>v||"?").join(" · ")}
 function rightAns(q){return q.k==="chon"?q.o[q.a]:q.k==="buoc"?q.steps.map(s=>shown(s.a)).join(" · "):shown(q.ans)+(q.u?" "+q.u:"")}
-function solBlock(q,r){let h=`<div class="sol"><h3>Cách giải</h3>${q.k==="buoc"?q.steps.map((s,i)=>`<div class="ln"><b>${i+1}</b><span>${symH(esc(s.t))} <u>${esc(shown(s.a))}</u> ${esc(s.s)}</span></div>`).join(""):""}${q.sol.map((s,i)=>`<div class="ln"><b>${q.k==="buoc"?"✓":i+1}</b><span>${symH(esc(s))}</span></div>`).join("")}`;
- if(q.tip)h+=`<div class="tip">💡 Nhớ: ${esc(q.tip)}</div>`;if(r&&r.why)h+=`<div class="tip">⚠️ ${esc(r.why)}</div>`;return h+"</div>"}
+function solBlock(q,r){let h=`<div class="sol"><h3>Cách giải</h3>${q.k==="buoc"?q.steps.map((s,i)=>`<div class="ln"><b>${i+1}</b><span>${symH(esc(s.t))} <u>${sx(shown(s.a))}</u> ${sx(s.s)}</span></div>`).join(""):""}${q.sol.map((s,i)=>`<div class="ln"><b>${q.k==="buoc"?"✓":i+1}</b><span>${symH(esc(s))}</span></div>`).join("")}`;
+ if(q.tip)h+=`<div class="tip">💡 Nhớ: ${sx(q.tip)}</div>`;if(r&&r.why)h+=`<div class="tip">⚠️ ${esc(r.why)}</div>`;return h+"</div>"}
 function vFeedback(q){const r=V.res[V.i];let h="";
- if(r.ok)h+=`<div class="fb ok">🎉 ${["Đúng rồi!","Chính xác!","Giỏi quá!","Tuyệt vời!"][rnd(4)]} ${esc(rightAns(q))}</div>`;
- else h+=`<div class="cmp"><div style="border-color:var(--red);color:var(--red)">${esc(userAns(q,r))}<small>${c_} trả lời</small></div><div style="border-color:var(--ok);color:var(--ok)">${esc(rightAns(q))}<small>đáp án</small></div></div>`+solBlock(q,r);
+ if(r.ok)h+=`<div class="fb ok">🎉 ${["Đúng rồi!","Chính xác!","Giỏi quá!","Tuyệt vời!"][rnd(4)]} ${sx(rightAns(q))}</div>`;
+ else h+=`<div class="cmp"><div style="border-color:var(--red);color:var(--red)">${sx(userAns(q,r))}<small>${c_} trả lời</small></div><div style="border-color:var(--ok);color:var(--ok)">${sx(rightAns(q))}<small>đáp án</small></div></div>`+solBlock(q,r);
  if(r.ok&&q.lv>=2)h+=`<details class="box" style="margin-top:8px"><summary style="font-weight:800;cursor:pointer">Xem cách giải</summary>${solBlock(q)}</details>`;
  h+=`<div class="row2">${!r.ok?`<button class="big w" style="font-size:16px" data-act="bai" data-v="${q.tp}" data-g="${q.g}">📖 Xem cách làm</button>`:""}<button class="big" data-act="nextq">${(V.o.mode==="gate"?!gateHet():V.i+1<V.qs.length)?"Câu tiếp ▶":"Xem kết quả ▶"}</button></div>`;return h}
 function submit(){const q=V.qs[V.i];let r={};
@@ -446,12 +454,12 @@ function vRes(){const o=V.o,pct=V.c/V.n;let h=top(o.mode==="de"?"Kết quả đ�
  if(V.kind==="first"&&o.mode==="luot"&&o.lv===2&&S.vong===1&&meoOf(o.t).length)h+=`<div class="gi-meo" style="text-align:center"><b>⚡ Mở khóa mẹo làm nhanh!</b>${C} đã vững cách làm bình thường. Có ${meoOf(o.t).length} mẹo mới của chuyên đề này.<button class="big vio" data-act="bai" data-v="${o.t}" data-k="meo">⚡ Xem mẹo</button></div>`;
  if(V.c<Math.ceil(V.n*.8)&&(o.mode==="luot"||o.mode==="kt")){const by={};V.qs.forEach((q,i)=>{if(!(V.res[i]||{}).ok){const k=dangOf(q.tp,q.g);by[k]=(by[k]||0)+1}});const k=Object.keys(by).sort((a,b)=>by[b]-by[a])[0]||0;
   h+=`<button class="big w" data-act="bai" data-v="${o.t}" data-k="${k}">📖 Xem lại dạng hay sai: ${BG[o.t].d[k].t}</button>`}
- if(!instant()){h+=`<div class="sec">Từng câu</div><div class="lst">${V.qs.map((q,i)=>{const r=V.res[i]||{};return `<button data-act="rev" data-v="${i}"><span style="font-size:22px">${r.ok?"✅":"❌"}</span><div>Câu ${i+1} · ${LVN[q.lv]}<small>${esc(q.vi.slice(0,70))}${q.vi.length>70?"…":""}</small></div><span class="rw">Xem</span></button>`}).join("")}</div>`}
+ if(!instant()){h+=`<div class="sec">Từng câu</div><div class="lst">${V.qs.map((q,i)=>{const r=V.res[i]||{};return `<button data-act="rev" data-v="${i}"><span style="font-size:22px">${r.ok?"✅":"❌"}</span><div>Câu ${i+1} · ${LVN[q.lv]}<small>${esc(phang(q.vi).slice(0,70))}${q.vi.length>70?"…":""}</small></div><span class="rw">Xem</span></button>`}).join("")}</div>`}
  const t=o.t&&TOPI[o.t];let nx="";
  if(o.mode==="luot"&&V.kind==="fail")nx=`<button class="big" data-act="luot" data-v="${o.t}" data-l="${o.lv}">🔄 Làm lượt mới</button>`;
  else if(t){const ns=nextStep(t);nx=`<button class="big" data-act="next" data-v="${t.id}">${stepLabel(t,ns)}</button>`}
  h+=nx+`<button class="big w" data-act="home">🏠 Về màn chính</button>`;return h}
-function vRev(i){const q=V.qs[i],r=V.res[i]||{};return top("Câu "+(i+1),"res")+qText(q)+(r.ok?`<div class="fb ok">✅ ${c_} đúng: ${esc(rightAns(q))}</div>`:`<div class="cmp"><div style="border-color:var(--red);color:var(--red)">${esc(userAns(q,r))}<small>${c_} trả lời</small></div><div style="border-color:var(--ok);color:var(--ok)">${esc(rightAns(q))}<small>đáp án</small></div></div>`)+solBlock(q,r)+`<div class="row2">${r.ok?"":`<button class="big w" style="font-size:16px" data-act="bai" data-v="${q.tp}" data-g="${q.g}">📖 Xem cách làm</button>`}<button class="big" data-act="res">← Về kết quả</button></div>`}
+function vRev(i){const q=V.qs[i],r=V.res[i]||{};return top("Câu "+(i+1),"res")+qText(q)+(r.ok?`<div class="fb ok">✅ ${c_} đúng: ${sx(rightAns(q))}</div>`:`<div class="cmp"><div style="border-color:var(--red);color:var(--red)">${sx(userAns(q,r))}<small>${c_} trả lời</small></div><div style="border-color:var(--ok);color:var(--ok)">${sx(rightAns(q))}<small>đáp án</small></div></div>`)+solBlock(q,r)+`<div class="row2">${r.ok?"":`<button class="big w" style="font-size:16px" data-act="bai" data-v="${q.tp}" data-g="${q.g}">📖 Xem cách làm</button>`}<button class="big" data-act="res">← Về kết quả</button></div>`}
 
 function render(){const a=$("#app");let h="";
  if(V.v==="home")h=vHome();else if(V.v==="topic")h=vTopic(V.t);else if(V.v==="bai")h=vBai(V.t);else if(V.v==="all")h=vAll();else if(V.v==="delist")h=vDeList();else if(V.v==="sai")h=vSai();else if(V.v==="prog")h=vProg();else if(V.v==="quiz")h=vQuiz();else if(V.v==="res")h=vRes();else if(V.v==="rev")h=vRev(V.ri);
@@ -491,7 +499,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  if(a==="res"){V.v="res";render();return}
  if(a==="vong"){if(!vongXong())return;S.vong++;save();go("home");return}});
 document.addEventListener("keydown",e=>{if(V.v!=="quiz"||V.fb){if(V.v==="quiz"&&V.fb&&e.key==="Enter"){e.preventDefault();nextQ()}return}const q=V.qs[V.i];if(!q||q.k==="chon")return;
- const m={"Backspace":"⌫","Enter":"ok","-":"−","/":"/",",":",",".":","};let k=/^\d$/.test(e.key)?e.key:m[e.key];if(!k)return;if(!NGHI&&/[\/−,]/.test(k))return;e.preventDefault();key(k)});
+ const m={"Backspace":"⌫","Enter":"ok","-":"−","/":"/",",":",",".":","};let k=/^\d$/.test(e.key)?e.key:m[e.key];if(!k)return;if(!TP&&/[\/,]/.test(k)||!NGHI&&k==="−")return;e.preventDefault();key(k)});
 render();initSync().then(()=>{flushPend();return docYeu()}).then(()=>{HNCHO=false;if(V.v==="home")render()});if(BK&&BK.onChange)BK.onChange(()=>{flushPend();if(V.v==="home")render()});
 /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
 if(PT&&PT.giuBai)PT.giuBai(()=>V.v==="quiz"?V:null,(o,ms)=>{V=o;V.t0+=ms;if(V.o.mode==="de"){clearInterval(TM);TM=setInterval(()=>{const e=$("#tmr");if(e)e.textContent=tmTxt()},1000)}render()});
