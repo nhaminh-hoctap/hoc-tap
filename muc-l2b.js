@@ -297,8 +297,8 @@
     return buoc('Mỗi phút chú rùa bò được ' + v + ' m. Hỏi trong ' + k + ' phút chú rùa bò được bao nhiêu mét?', ['<b>Trong ' + k + ' phút, chú rùa bò được số mét là:</b>', v + ' {×} {' + k + '} = {' + v * k + '} (m)'], v + ' m được lấy ' + k + ' lần: ' + v + ' × ' + k + ' = ' + v * k + ' (m).', { dau: '+−×:' }); }
   function m55_xep() { var a = rnd(2, 8), b = rnd(1, 9), L = shuffle([[a + ' dm', a * 10], [(a * 10 - b) + ' cm', a * 10 - b], ['1 m', 100], [(a * 10 + b) + ' cm', a * 10 + b]]).slice(0, 4).sort(function (x, y) { return x[1] - y[1]; }).map(function (x) { return x[0]; });
     return xep('Xếp các độ dài từ ngắn nhất đến dài nhất:', L, 'Đổi hết ra xăng-ti-mét: 1 m = 100 cm, ' + a + ' dm = ' + a * 10 + ' cm. Thứ tự đúng: ' + L.join(', ') + '.'); }
-  function m55_cao() { var n = hai(), a = rnd(118, 128), k = rnd(1, 2), cao = Math.random() < 0.5, r = cao ? a + k * 10 : a - k * 10;
-    return buoc(n[0] + ' cao ' + a + ' cm. ' + n[1] + ' ' + (cao ? 'cao' : 'thấp') + ' hơn ' + n[0] + ' ' + k + ' dm. Hỏi ' + n[1] + ' cao bao nhiêu xăng-ti-mét?', ['Đổi: ' + k + ' dm = {' + k * 10 + '} cm.', n[1] + ' cao: ' + a + ' {' + (cao ? '+' : '−') + '} {' + k * 10 + '} = {' + r + '} (cm)'], k + ' dm = ' + k * 10 + ' cm. ' + a + (cao ? ' + ' : ' − ') + k * 10 + ' = ' + r + ' (cm).', { dau: '+−' }); }
+  function m55_cao() { var n = hai(), a = rnd(118, 128), k = rnd(1, 2), cao = k > 1 || Math.random() < 0.4, t = k > 1 ? 'chị của ' + n[0] : n[1], T = cl(t), r = cao ? a + k * 10 : a - k * 10;
+    return buoc(n[0] + ' cao ' + a + ' cm. ' + T + ' ' + (cao ? 'cao' : 'thấp') + ' hơn ' + n[0] + ' ' + k + ' dm. Hỏi ' + t + ' cao bao nhiêu xăng-ti-mét?', ['Đổi: ' + k + ' dm = {' + k * 10 + '} cm.', T + ' cao: ' + a + ' {' + (cao ? '+' : '−') + '} {' + k * 10 + '} = {' + r + '} (cm)'], k + ' dm = ' + k * 10 + ' cm. ' + a + (cao ? ' + ' : ' − ') + k * 10 + ' = ' + r + ' (cm).', { dau: '+−' }); }
   D.t55 = { 2: [m55_uoc, m55_gop, m55_so, m55_xa], 3: [m55_cat, m55_cot, m55_rua, m55_xep, m55_cao] };
 
   /* ---------- Toán · Bài 56. Tiền Việt Nam ---------- */

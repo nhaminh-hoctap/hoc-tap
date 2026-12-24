@@ -136,7 +136,7 @@
     return buoc(K[0] + ' ' + S(L[0]) + '; ' + S(L[1]) + ' và ' + S(L[2]) + ' ' + K[1] + '.', ['Tổng: ' + L.map(S).join(' + ') + ' = ' + b(3 * m), K[2] + ': ' + S(3 * m) + ' : ' + b(3) + ' = ' + b(m) + ' (' + K[1] + ')'], 'Muốn tìm trung bình cộng, lấy tổng các số chia cho số các số hạng: ' + S(3 * m) + ' : 3 = ' + S(m) + '.');
   }
   function b2_tongHieu() {
-    var B = rnd(140, 860), h = rnd(12, 90) * 2, A = B + h, K = pick([['Hai thửa ruộng thu hoạch được {t} kg thóc. Thửa thứ nhất thu nhiều hơn thửa thứ hai {h} kg.', 'Thửa thứ nhất thu được', 'Thửa thứ hai thu được', 'kg'], ['Một trường có {t} học sinh, số học sinh nam nhiều hơn số học sinh nữ {h} bạn.', 'Số học sinh nam', 'Số học sinh nữ', 'học sinh'], ['Hai thùng chứa {t} l dầu, thùng to nhiều hơn thùng nhỏ {h} l.', 'Thùng to có', 'Thùng nhỏ có', 'l']]);
+    var B = rnd(140, 860), h = rnd(12, 90) * 2, A = B + h, K = pick([['Hai thửa ruộng thu hoạch được {t} kg thóc. Thửa thứ nhất thu nhiều hơn thửa thứ hai {h} kg.', 'Thửa thứ nhất thu được', 'Thửa thứ hai thu được', 'kg'], ['Một trường có {t} học sinh, số học sinh nam nhiều hơn số học sinh nữ {h} bạn.', 'Số học sinh nam', 'Số học sinh nữ', 'học sinh'], ['Hai bể chứa {t} l nước, bể to nhiều hơn bể nhỏ {h} l.', 'Bể to có', 'Bể nhỏ có', 'l']]);
     return buoc(H.f(K[0], { t: A + B, h: h }), [K[1] + ': (' + S(A + B) + ' + ' + h + ') : 2 = ' + b(A) + ' (' + K[3] + ')', K[2] + ': ' + S(A + B) + ' − ' + b(A) + ' = ' + b(B) + ' (' + K[3] + ')'], 'Số lớn = (tổng + hiệu) : 2 = (' + S(A + B) + ' + ' + h + ') : 2 = ' + S(A) + '. Số bé: ' + S(A + B) + ' − ' + S(A) + ' = ' + S(B) + '.');
   }
   function b2_mua() {
@@ -336,7 +336,7 @@
     return buoc('Tính rồi rút gọn: ' + ps(x[0], x[1]) + (chia ? ' : ' : ' × ') + ps(y[0], y[1]), [ps(x[0], x[1]) + (chia ? ' : ' + ps(y[0], y[1]) + ' = ' + ps(x[0], x[1]) + ' × ' + op(y[1], y[0]) : ' × ' + ps(y[0], y[1]) + ' = ' + op(a, d)), '= ' + (chia ? op(a, d) + ' = ' : '') + kq(a, d)], (chia ? 'Chia cho một phân số là nhân với phân số đó đảo ngược. ' : 'Nhân tử số với tử số, mẫu số với mẫu số. ') + 'Kết quả ' + ps(a, d) + ' rút gọn được ' + kt(a, d) + '.');
   }
   function b5_cua() {
-    var x = ptg([3, 4, 5, 6, 8]), k = rnd(6, 24), t = x[1] * k, K = pick([['Một lớp học bơi có {t} bạn, trong đó {p} số bạn là nữ. Hỏi có bao nhiêu bạn nữ?', 'bạn'], ['Bác An thu được {t} kg cà chua và đã bán {p} số đó. Hỏi bác đã bán bao nhiêu ki-lô-gam cà chua?', 'kg'], ['Quãng đường từ nhà bà ngoại lên thị trấn dài {t} km, đã trải nhựa {p} quãng đường. Hỏi đã trải nhựa bao nhiêu ki-lô-mét?', 'km'], ['Một cuộn dây dài {t} m, chú thợ đã dùng {p} cuộn dây. Hỏi chú đã dùng bao nhiêu mét dây?', 'm']]);
+    var x = ptg([3, 4, 5, 6, 8]), k = rnd(6, 24), t = x[1] * k, K = pick([['Một lớp học bơi có {t} bạn, trong đó {p} số bạn là nữ. Hỏi có bao nhiêu bạn nữ?', 'bạn'], ['Bác An thu được {t} kg cà chua và đã bán {p} số đó. Hỏi bác đã bán bao nhiêu ki-lô-gam cà chua?', 'kg'], ['Con đường từ thành phố về quê ngoại dài {t} km, đã trải nhựa {p} con đường. Hỏi đã trải nhựa bao nhiêu ki-lô-mét?', 'km'], ['Một cuộn dây dài {t} m, chú thợ đã dùng {p} cuộn dây. Hỏi chú đã dùng bao nhiêu mét dây?', 'm']]);
     return so(K[0].replace('{t}', t).replace('{p}', ps(x[0], x[1])), x[0] * k, K[1], 'Tìm phân số của một số thì lấy số đó nhân với phân số: ' + t + ' × ' + ps(x[0], x[1]) + ' = ' + x[0] * k + ' (' + K[1] + ').');
   }
   function b5_tim() {
@@ -620,7 +620,7 @@
     return buoc('Một thửa ruộng hình chữ nhật dài ' + a + ' m, rộng ' + c + ' m. Trung bình cứ 100 m² thu được ' + k + ' kg thóc. Cả thửa ruộng thu được bao nhiêu ki-lô-gam thóc?', ['Diện tích: ' + b(s) + ' m²', 'Số thóc thu được: ' + b(t) + ' kg'], a + ' × ' + c + ' = ' + S(s) + ' (m²). ' + S(s) + ' : 100 × ' + k + ' = ' + S(t) + ' (kg).');
   }
   function b9_tuoi() {
-    var c = rnd(8, 12), k = rnd(3, 4), m = c * k, t = m + c, n1 = rnd(2, 5);
+    var x = pick([[7, 5], [8, 4], [8, 5], [9, 4], [9, 5], [10, 4], [11, 3], [11, 4], [12, 3], [12, 4], [13, 3]]), c = x[0], k = x[1], m = c * k, t = m + c, n1 = rnd(2, 5);
     return buoc('Hiện nay tổng số tuổi của hai bố con là ' + t + ', tuổi con bằng ' + ps(1, k) + ' tuổi bố.', ['Tuổi con hiện nay: ' + b(c), 'Tuổi bố hiện nay: ' + b(m), n1 + ' năm nữa bố hơn con ' + b(m - c) + ' tuổi'], 'Coi tuổi con là 1 phần, tuổi bố là ' + k + ' phần như thế: ' + t + ' : ' + (k + 1) + ' = ' + c + '. Tuổi bố: ' + c + ' × ' + k + ' = ' + m + '. Số tuổi bố hơn con không bao giờ thay đổi: ' + m + ' − ' + c + ' = ' + (m - c) + '.');
   }
   function b9_soSanh() {
@@ -1308,7 +1308,7 @@
     return sd(k + ' ' + K[0] + ' ' + n(r2(q * k)) + ' ' + K[1] + ' (chia đều). ' + K[3] + ' bao nhiêu ' + K[1] + '?', q, K[2], n(r2(q * k)) + ' : ' + k + ' = ' + n(q) + ' (' + K[2] + ').');
   }
   function b22_trungBinh() {
-    var q = tpk(20, 40, 1), d = tpk(1, 4, 1), e = tpk(1, 4, 1), L = shuffle([r2(q + d), r2(q - e), r2(q + e - d)]);
+    var q = tpk(30, 42, 1), d = tpk(1, 4, 1), e = tpk(1, 4, 1), L = shuffle([r2(q + d), r2(q - e), r2(q + e - d)]);
     return buoc('Ba bạn cân nặng ' + L.map(n).join(' kg; ') + ' kg.', ['Tổng cân nặng: ' + b(3 * q) + ' kg', 'Trung bình mỗi bạn: ' + b(q) + ' kg'], L.map(n).join(' + ') + ' = ' + n(r2(3 * q)) + ' (kg). ' + n(r2(3 * q)) + ' : 3 = ' + n(q) + ' (kg).', { comma: 1 });
   }
   function b22_rutVe() {
@@ -1815,7 +1815,7 @@
   }
   function b37_km() {
     var t = pick([100000, 200000, 500000, 1000000]), x = tpk(2, 9, 1);
-    return sd('Trên bản đồ tỉ lệ 1 : ' + S(t) + ', khoảng cách giữa hai thị trấn là ' + n(x) + ' cm. Khoảng cách thật là bao nhiêu ki-lô-mét?', x * t / 100000, 'km', '1 cm trên bản đồ ứng với ' + S(t) + ' cm = ' + t / 100000 + ' km. ' + n(x) + ' × ' + t / 100000 + ' = ' + n(r2(x * t / 100000)) + ' (km).');
+    return sd('Trên bản đồ tỉ lệ 1 : ' + S(t) + ', khoảng cách giữa hai địa điểm là ' + n(x) + ' cm. Khoảng cách thật là bao nhiêu ki-lô-mét?', x * t / 100000, 'km', '1 cm trên bản đồ ứng với ' + S(t) + ' cm = ' + t / 100000 + ' km. ' + n(x) + ' × ' + t / 100000 + ' = ' + n(r2(x * t / 100000)) + ' (km).');
   }
   function b37_noi() {
     var L = lay([['1 : 100', '1 m'], ['1 : 500', '5 m'], ['1 : 1 000', '10 m'], ['1 : 2 000', '20 m'], ['1 : 10 000', '100 m'], ['1 : 100 000', '1 km'], ['1 : 500 000', '5 km'], ['1 : 1 000 000', '10 km']], 4);
@@ -1996,7 +1996,7 @@
   }
   function b40_sai() {
     var t = cpt([20, 25, 40, 50], [20, 30, 40, 60, 70, 80]), y = t.a - t.x, w = r2(t.x / y * 100), nm = pick(NM); if (!Number.isInteger(r2(w * 10))) return b40_sai();
-    return chon('Tổ em có ' + t.x + ' bạn nữ và ' + y + ' bạn nam. ' + nm + ' tính: số bạn nữ chiếm ' + t.x + ' : ' + y + ' = ' + pt(w) + ' số bạn cả tổ. Kết quả đúng là:', pt(t.p), uniq([pt(100 - t.p), pt(t.p / 10), pt(t.p + 5), pt(t.p + 10)]).filter(function (x) { return x !== pt(t.p) && x !== pt(w); }).slice(0, 3), 'Cả tổ có ' + t.x + ' + ' + y + ' = ' + t.a + ' bạn. ' + t.x + ' : ' + t.a + ' = ' + n(t.p / 100) + ' = ' + pt(t.p) + '. Bạn đã so với số bạn nam, không phải cả tổ.', { l: 'sym' });
+    return chon('Lớp em có ' + t.x + ' bạn nữ và ' + y + ' bạn nam. ' + nm + ' tính: số bạn nữ chiếm ' + t.x + ' : ' + y + ' = ' + pt(w) + ' số bạn cả lớp. Kết quả đúng là:', pt(t.p), uniq([pt(100 - t.p), pt(t.p / 10), pt(t.p + 5), pt(t.p + 10)]).filter(function (x) { return x !== pt(t.p) && x !== pt(w); }).slice(0, 3), 'Cả lớp có ' + t.x + ' + ' + y + ' = ' + t.a + ' bạn. ' + t.x + ' : ' + t.a + ' = ' + n(t.p / 100) + ' = ' + pt(t.p) + '. Bạn đã so với số bạn nam, không phải với cả lớp.', { l: 'sym' });
   }
   them(40, [b40_buoc, b40_bt, b40_tp, b40_haiPhan, b40_tong, b40_noi, b36_ps2pt], [b40_vuot, b40_tang, b40_muoi, b40_soSanh, b40_dtTang, b40_sai, b40_tong]);
 
@@ -2628,7 +2628,7 @@
   function trong(s) { return s.replace(/___/g, BLE); }
 
   /* ---------- 1. Danh từ, động từ, tính từ ---------- */
-  var TL_TEN = { d: 'danh từ', 'đ': 'động từ', t: 'tính từ' }, TL_NHO = { d: 'chỉ người, vật, hiện tượng, thời gian…', 'đ': 'chỉ hoạt động, trạng thái', t: 'chỉ đặc điểm, tính chất' };
+  var TL_TEN = { d: 'danh từ', 'đ': 'động từ', t: 'tính từ' }, TL_NHO = { d: 'chỉ người, vật, hiện tượng hoặc thời gian', 'đ': 'chỉ hoạt động, trạng thái', t: 'chỉ đặc điểm, tính chất' };
   var TL_CAU = [
     'Lũ_trẻ/d reo_hò/đ trên triền_đê/d xanh_mướt/t.', 'Cánh_diều/d chao_lượn/đ giữa bầu_trời/d trong_xanh/t.', 'Bà/d kể/đ những câu_chuyện/d thú_vị/t.', 'Chú_dế/d cất/đ tiếng_gáy/d trên bờ_ruộng/d ẩm_ướt/t.',
     'Minh/d thả/đ chiếc_thuyền_giấy/d theo dòng_suối/d trong_veo/t.', 'Dòng_suối/d mát_lạnh/t chảy/đ qua khu_rừng/d yên_tĩnh/t.', 'Đàn_voi/d to_lớn/t tìm/đ hồ_nước/d giữa rừng_già/d.', 'Sương/d trắng/t bao_phủ/đ cả thung_lũng/d.',
@@ -3718,7 +3718,7 @@ Kính già yêu *trẻ*|bạn, nhà|kính trọng người già, yêu quý trẻ
     u6: dongs(`
 Quê cha đất *tổ*|mẹ, nước|nơi tổ tiên mình sinh sống từ lâu đời|Dù lập nghiệp ở xa, giỗ nào bác cũng về ngôi làng các cụ từng sống.|a
 Nhập gia tuỳ *tục*|khách, chủ|đến đâu thì theo phong tục ở đó|Đến chơi nhà bạn ở vùng cao, Huy cũng ngồi ghế mây, nắm xôi bằng tay như cả nhà.|
-Đất lành *chim* đậu|bướm, cây|nơi tốt đẹp thì nhiều người tìm đến ở|Thị trấn yên bình, dễ làm ăn nên mỗi năm lại thêm nhiều gia đình chuyển đến.|
+Đất lành *chim* đậu|bướm, cây|nơi tốt đẹp thì nhiều người tìm đến ở|Vùng quê yên bình, dễ làm ăn nên mỗi năm lại thêm nhiều gia đình chuyển đến.|
 Bán anh em xa, mua *láng giềng* gần|bạn bè, họ hàng|hàng xóm giúp nhau kịp thời nên rất đáng quý|Nửa đêm bà ốm, các cô chú ở xa chưa về kịp, may có bác hàng xóm đưa bà đi viện.|
 Đất khách quê *người*|nhà, ta|nơi xa lạ, không phải quê mình|Sang nước ngoài học, mấy tháng đầu chị Ngân nhớ nhà vì chẳng quen ai.|a
 Đông như trẩy *hội*|quả, thi|rất đông người|Ngày khai trương công viên, người đi chật kín các lối.|
@@ -3753,7 +3753,7 @@ Nhà sạch thì mát, *bát* sạch ngon cơm|nồi, tay|giữ sạch sẽ thì
 Trời yên biển *lặng*|xanh, sâu|yên ổn, không có sóng gió|Bão tan, ngư dân lại chuẩn bị lưới cho chuyến ra khơi.|
 Trăm nghe không bằng một *thấy*|nói, hỏi|tự mắt nhìn đáng tin hơn nghe kể nhiều lần|Nghe kể mãi về hang động ấy, đến khi vào tận nơi, Khánh mới thực sự sững sờ.|
 Tiếng *lành* đồn xa|trống, cười|việc tốt thì được nhiều người ở xa biết đến|Quán cô Tư nấu ngon lại thật thà, chẳng cần quảng cáo mà khách khắp nơi tìm đến.|
-Trồng cây gây *rừng*|vườn, gió|trồng nhiều cây để tạo nên rừng|Mỗi mùa xuân, cả huyện ra quân phủ xanh những quả đồi trọc.|b`)
+Trồng cây gây *rừng*|vườn, gió|trồng nhiều cây để tạo nên rừng|Mỗi mùa xuân, cả xã ra quân phủ xanh những quả đồi trọc.|b`)
   };
   function tnCau(x) { return x[0].replace(/\*/g, ''); }
   function tnGan(a, b) { return (a[4] || '').split('').some(function (c) { return (b[4] || '').indexOf(c) >= 0; }); }
@@ -5105,7 +5105,7 @@ Mỗi ngày, họ tập thể dục khoảng bao lâu?|Hai tiếng|Mười phút
     function () { var a = tpk(10, 30, 1), c = tpk(2, 9, 1); return ['Một thùng có ' + n(a) + ' lít dầu. Người ta lấy ra ' + n(c) + ' lít. Trong thùng còn bao nhiêu lít dầu?', n(a) + ' − ' + n(c), a - c, 'lít']; },
     function () { var x = hai1(2, 6), N = hai(); return ['Đàn gà nhà ' + N[0] + ' có con gà trống nặng ' + n(x[0]) + ' kg, con gà mái nặng ' + n(x[1]) + ' kg. Con gà trống nặng hơn con gà mái bao nhiêu ki-lô-gam?', n(x[0]) + ' − ' + n(x[1]), x[0] - x[1], 'kg']; },
     function () { var a = rnd(10, 20), c = tpk(2, 8, 1); return ['Tấm vải dài ' + a + ' m. Cô thợ may cắt ra ' + n(c) + ' m để may áo. Tấm vải còn lại bao nhiêu mét?', a + ' − ' + n(c), a - c, 'm']; },
-    function () { var a = tpk(12, 30, 1), c = tpk(3, 9, 1); return ['Quãng đường từ nhà bác Hai đến chợ huyện dài ' + n(a) + ' km. Bác đã đi được ' + n(c) + ' km. Bác còn phải đi bao nhiêu ki-lô-mét?', n(a) + ' − ' + n(c), a - c, 'km']; },
+    function () { var a = tpk(12, 30, 1), c = tpk(3, 9, 1); return ['Quãng đường từ nhà bác Hai đến bến xe dài ' + n(a) + ' km. Bác đã đi được ' + n(c) + ' km. Bác còn phải đi bao nhiêu ki-lô-mét?', n(a) + ' − ' + n(c), a - c, 'km']; },
     function () { var x = hai1(1.2, 1.58, 2), N = hai(); return [N[0] + ' cao ' + n(x[0]) + ' m, ' + N[1] + ' cao ' + n(x[1]) + ' m. ' + N[0] + ' cao hơn ' + N[1] + ' bao nhiêu mét?', n(x[0]) + ' − ' + n(x[1]), x[0] - x[1], 'm']; }], 1);
   T2[20] = [a20_khong, a20_nham, a20_tim, a20_tt, a20_ds, a20_noi, a20_bai];
 
@@ -5170,7 +5170,7 @@ Mỗi ngày, họ tập thể dục khoảng bao lâu?|Hai tiếng|Mười phút
   var a25_bai = baiMot([
     function () { var a = rnd(3, 9) * 2, h = rnd(5, 15); return ['Một mảnh đất trồng hoa hình tam giác có đáy ' + a + ' m, chiều cao ' + h + ' m. Tính diện tích mảnh đất.', a + ' × ' + h + ' : 2', a * h / 2, 'm²']; },
     function () { var a = rnd(3, 8), h = rnd(4, 12); return ['Cánh buồm hình tam giác có đáy ' + a + ' m, chiều cao ' + h + ' m. May cánh buồm đó hết bao nhiêu mét vuông vải?', a + ' × ' + h + ' : 2', a * h / 2, 'm²']; },
-    function () { var a = rnd(5, 12) * 10, h = rnd(4, 9) * 10; return ['Biển báo giao thông hình tam giác có đáy ' + a + ' cm, chiều cao ' + h + ' cm. Tính diện tích biển báo.', a + ' × ' + h + ' : 2', a * h / 2, 'cm²']; },
+    function () { var a = rnd(5, 12) * 10, h = Math.round(a * 0.87) + rnd(-3, 3); return ['Biển báo giao thông hình tam giác có đáy ' + a + ' cm, chiều cao ' + h + ' cm. Tính diện tích biển báo.', a + ' × ' + h + ' : 2', a * h / 2, 'cm²']; },
     function () { var a = rnd(10, 30), h = rnd(8, 20); return ['Bạn ' + pick(NM) + ' gấp một lá cờ giấy hình tam giác có đáy ' + a + ' cm, chiều cao ' + h + ' cm. Tính diện tích lá cờ.', a + ' × ' + h + ' : 2', a * h / 2, 'cm²']; }], 1);
   T2[25] = [a25_buoc, a25_vuong, a25_dv, a25_goc, a25_nua, a25_ds, a25_bai];
 

@@ -42,14 +42,15 @@
     return Q_choice({ prompt: 'So sánh: ' + a + ' + ' + b + ' × ' + c + ' ? (' + a + ' + ' + b + ') × ' + c, correct: x < y ? '<' : x > y ? '>' : '=', wrong: ['<', '>', '='], layout: 'sym', explain: a + ' + ' + b + ' × ' + c + ' = ' + x + '; (' + a + ' + ' + b + ') × ' + c + ' = ' + N5(y) + '.', key: 'm38c' + a + b + c }); }
 
   /* ---------- Toán · Bài 39. So sánh số lớn gấp mấy lần số bé ---------- */
-  var PAIR = [['con gà', 'con ngỗng', 'kg', 'nặng'], ['thùng nhỏ', 'thùng to', 'l', 'đựng được'], ['cây cau', 'cây dừa', 'm', 'cao'], ['đoạn dây đỏ', 'đoạn dây xanh', 'cm', 'dài']];
-  function m39_word() { var p = pick(PAIR), s = rnd(2, 9), k = rnd(2, 6), b = s * k;
+  /* [vật bé, vật lớn, đơn vị, động từ, số bé từ, đến, số lớn từ, đến] cho hợp đời thường */
+  var PAIR = [['con mèo', 'con dê', 'kg', 'nặng', 3, 6, 12, 36], ['can nhỏ', 'can to', 'l', 'đựng được', 2, 9, 6, 30], ['cây cau', 'cây dừa', 'm', 'cao', 2, 9, 4, 20], ['đoạn dây đỏ', 'đoạn dây xanh', 'cm', 'dài', 2, 9, 4, 54]];
+  function m39_word() { var p = pick(PAIR), s, k, b; do { s = rnd(p[4], p[5]); k = rnd(2, 6); b = s * k; } while (b < p[6] || b > p[7]);
     return Q_number({ prompt: p[0].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + p[3] + ' ' + s + ' ' + p[2] + ', ' + p[1] + ' ' + p[3] + ' ' + b + ' ' + p[2] + '. ' + p[1].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + p[3] + ' gấp mấy lần ' + p[0] + '?', answer: k, unit: 'lần', explain: 'Lấy số lớn chia số bé: ' + b + ' : ' + s + ' = ' + k + ' (lần).', key: 'm39w' + p[0] + s + k }); }
   function m39_cmp() { var s = rnd(3, 9), k = rnd(2, 8), b = s * k;
     return Q_choice({ prompt: b + ' gấp mấy lần ' + s + '?', correct: k + ' lần', wrong: [(b - s) + ' lần', (k + 1) + ' lần', (k - 1 || k + 2) + ' lần'], explain: b + ' : ' + s + ' = ' + k + '. Chú ý: ' + (b - s) + ' là ' + b + ' hơn ' + s + ' bao nhiêu, không phải gấp mấy lần.', key: 'm39c' + s + k }); }
   function m39_girls() { var m = rnd(4, 9), k = rnd(2, 4), more = m * (k - 1), f = m * k;
     return steps({ prompt: 'Nhóm múa có ' + m + ' bạn nam. Số bạn nữ nhiều hơn số bạn nam ' + more + ' bạn. Hỏi số bạn nữ gấp mấy lần số bạn nam?', lines: ['Số bạn nữ: ' + m + ' + ' + more + ' = {' + f + '} bạn.', 'Số bạn nữ gấp số bạn nam: ' + f + ' : ' + m + ' = {' + k + '} lần.'], explain: 'Tìm số bạn nữ trước (' + f + '), rồi lấy ' + f + ' : ' + m + ' = ' + k + '.', key: 'm39g' + m + k }); }
-  function m39_age() { var c = rnd(5, 9), k = rnd(3, 5), d = c * k;
+  function m39_age() { var x = pick([[5, 6], [6, 5], [6, 6], [7, 5], [7, 6], [8, 4], [8, 5], [8, 6], [9, 4], [9, 5]]), c = x[0], k = x[1], d = c * k;
     return steps({ prompt: 'Con ' + c + ' tuổi, bố ' + d + ' tuổi. Con điền vào ô trống:', lines: ['Tuổi bố gấp tuổi con: ' + d + ' : ' + c + ' = {' + k + '} lần.', 'Bố hơn con: ' + d + ' − ' + c + ' = {' + (d - c) + '} tuổi.'], explain: '“Gấp mấy lần” thì chia, “hơn bao nhiêu” thì trừ.', key: 'm39a' + c + k }); }
 
   D.t37 = { 2: [m37_share, m37_group, m37_rem], 3: [m37_box, m37_x, m37_two] };
@@ -105,7 +106,7 @@
   function m43_g() { var g = pick([120, 150, 200, 250, 300]), n = rnd(2, 3), it = pick(['gói kẹo', 'hộp bánh', 'gói mì']);
     return Q_number({ prompt: 'Mỗi ' + it + ' cân nặng ' + g + ' g. Hỏi ' + n + ' ' + it + ' như thế cân nặng bao nhiêu gam?', answer: g * n, unit: 'g', explain: g + ' × ' + n + ' = ' + cs(g * n) + ' (g).', key: 'm43g' + g + n + it }); }
   function m43_temp() { var a = rnd(15, 25), k = rnd(3, 9), up = Math.random() < 0.6;
-    return Q_number({ prompt: 'Buổi sáng nhiệt độ là ' + a + ' °C. Đến trưa nhiệt độ ' + (up ? 'tăng thêm' : 'giảm đi') + ' ' + k + ' °C. Buổi trưa nhiệt độ là bao nhiêu độ C?', answer: up ? a + k : a - k, unit: '°C', explain: (up ? a + ' + ' + k : a + ' − ' + k) + ' = ' + (up ? a + k : a - k) + ' (°C).', key: 'm43t' + a + k + up }); }
+    return Q_number({ prompt: 'Buổi ' + (up ? 'sáng' : 'trưa') + ' nhiệt độ là ' + a + ' °C. Đến ' + (up ? 'trưa nhiệt độ tăng thêm' : 'tối nhiệt độ giảm đi') + ' ' + k + ' °C. Buổi ' + (up ? 'trưa' : 'tối') + ' nhiệt độ là bao nhiêu độ C?', answer: up ? a + k : a - k, unit: '°C', explain: (up ? a + ' + ' + k : a + ' − ' + k) + ' = ' + (up ? a + k : a - k) + ' (°C).', key: 'm43t' + a + k + up }); }
   function m43_ml() { var v = pick([500, 750, 1000]), c = pick([100, 150, 200]), n = rnd(2, 3); if (c * n >= v) return m43_ml();
     return steps({ prompt: 'Chai nước có ' + cs(v) + ' ml. Rót ra ' + n + ' cốc, mỗi cốc ' + c + ' ml. Chai còn bao nhiêu mi-li-lít nước?', lines: ['Đã rót ra: ' + c + ' × ' + n + ' = {' + (c * n) + '} ml.', 'Chai còn: ' + cs(v) + ' − ' + (c * n) + ' = {' + (v - c * n) + '} ml.'], explain: c + ' × ' + n + ' = ' + (c * n) + '; ' + cs(v) + ' − ' + (c * n) + ' = ' + (v - c * n) + ' (ml).', key: 'm43l' + v + c + n }); }
   function m43_bal() { var w = pick([100, 200, 300]), W = pick([500, 700, 1000]), it = pick(['quả đu đủ', 'túi nho', 'quả bưởi']); if (W <= w) return m43_bal();

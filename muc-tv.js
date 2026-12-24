@@ -100,11 +100,13 @@
     (cau || []).forEach(function (s) { s.replace(/\{([^/}]+)\/([^}]+)\}/g, function (_, d, x) { nap(d, x); }); });
     return M;
   }
+  var DAU_NOI = /^(Nhưng|Rồi|Cuối cùng|Sau cùng|Sau đó|Tiếp theo|Tiếp đó|Thế là|Thế rồi|Vì thế|Vì vậy|Từ đó|Từ đây|Từ hôm (đó|ấy)|Nhờ vậy|Nhờ thế|Lúc ấy|Lúc đó|Khi ấy|Khi đó|Đến nay|Nó|Chúng(?! em| mình| ta| tôi)|Họ|Ở đó|Dưới kia|Xong|Ăn xong|Nghe xong|Hôm sau|Một lúc|Bạn ấy|Chú liền|Vài ngày)(?=[ ,])/;   /* câu nối tiếp câu trước: không đứng đầu khúc trích */
   function gSoat(L, M, n, k) {   /* n câu liền nhau của một đoạn (n = 0: cả đoạn), viết sai k chữ; M = [lỗi của tuần này, lỗi các tuần trước] */
     var r = tui(L);
     return function () {
       for (var lan = 0; lan < 8; lan++) {
-        var x = r(), i = n ? rnd(1, x.length - n) : 1, tok = x.slice(i, n ? i + n : x.length).join(' ').split(' '), cho = [[], []], dau = true;
+        var x = r(), D = [1]; for (var m = 2; n && m + n <= x.length; m++) if (!DAU_NOI.test(x[m])) D.push(m);
+        var i = pick(D), tok = x.slice(i, n ? i + n : x.length).join(' ').split(' '), cho = [[], []], dau = true;
         tok.forEach(function (w, j) {
           var t = w.replace(/[.,:;!?…]+$/, ''), h = t.toLowerCase(), b = M[0][h] ? 0 : M[1][h] ? 1 : -1;
           if (b >= 0 && (dau || t === h) && !cho[b].some(function (y) { return y.h === h; })) cho[b].push({ i: j, h: h, s: M[b][h], t: t, w: w });
@@ -121,8 +123,9 @@
   }
   var TEN = ' Nam Hà Bi Tí Tú Vy Vi Mai Hùng Nâu Mây Tâm Lan Huy Tùng Tuấn Lâm Nga Mướp Thắm Nội Đà Lạt Nẵng Cần Thơ Huế Hải Vân Lang Liêu Hồ Gươm ';   /* tên riêng trong các đoạn văn: chữ hoa không phải tên này thì không lấy câu đó */
   function gHoa(L, ns, ten) {   /* đoạn viết toàn chữ thường: chạm 3 đến 8 chữ cần viết hoa; ten = 1: chỉ lấy khúc có tên riêng giữa câu */
-    var C = []; L.forEach(function (x) { ns.forEach(function (n) { for (var i = 1; i + n <= x.length; i++) {
-      var c = x.slice(i, i + n), co = 0; if (c.every(function (s) { return !/[“”:"]/.test(s) && s.split(' ').every(function (w, j) { var t = w.replace(/[.,;!?…]+$/, ''), h = t !== t.toLowerCase(); if (!h || !j) return true; co++; return TEN.indexOf(' ' + t + ' ') >= 0; }); }) && (co || !ten) && n + co > 2 && n + co < 9) C.push([x[0], c]); } }); });
+    var C = [], C2 = []; L.forEach(function (x) { ns.forEach(function (n) { for (var i = 1; i + n <= x.length; i++) {
+      var c = x.slice(i, i + n), co = 0; if (c.every(function (s) { return !/[“”:"]/.test(s) && s.split(' ').every(function (w, j) { var t = w.replace(/[.,;!?…]+$/, ''), h = t !== t.toLowerCase(); if (!h || !j) return true; co++; return TEN.indexOf(' ' + t + ' ') >= 0; }); }) && (co || !ten) && n + co > 2 && n + co < 9) (i > 1 && DAU_NOI.test(x[i]) ? C2 : C).push([x[0], c]); } }); });
+    if (C.length < 12) C = C.concat(C2);   /* ít khúc quá thì lấy cả khúc mở đầu bằng từ nối */
     if (C.length < 4) return null; var r = tui(C);
     return function () {
       var x = r(), tok = x[1].join(' ').split(' '), dung = [], dau = [], rieng = [], d = true, lien = false;   /* lien: chữ trước cũng là tên riêng, đứng liền (Đà Lạt) */
