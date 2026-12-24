@@ -12,11 +12,13 @@
     '.pool.doan .chip.used{display:none}.slots.doan{counter-reset:cau}.slots.doan .chip::before{counter-increment:cau;content:counter(cau) ".";font-weight:800;flex:none}.fb ol.dung{margin:4px 0 8px;padding-left:1.4em;font-weight:600}' +
     '.passage .tho{font-size:21px;line-height:1.75;margin:0 0 10px}.passage .tho span{display:block;padding-left:1.4em;text-indent:-1.4em}.passage .tho .thut{padding-left:3em}.passage p.tu{font-size:17px;line-height:1.55;border-top:2px dashed var(--ink2);padding-top:8px;margin-top:4px}.passage .tin{margin:0 0 10px}.passage .tin p{margin:0 0 7px;line-height:1.5}.passage .tin .giua{text-align:center;font-weight:700}.passage .tin .phai{text-align:right}' +
     '.sentence.van{display:block;text-align:left;margin-top:14px}.sentence.van .tok{font-size:24px;line-height:1.4;min-height:48px;padding:6px;border:0;border-radius:10px;background:none;box-shadow:none}.sentence.van .tok.on{background:var(--yellow)}.sentence.van .tok.correct,.sentence.van .tok.wrong{box-shadow:none!important}.sentence.van .tok.on::after,.sentence.van .tok.correct::after{content:".";color:#D62839;font-weight:900}.sentence.van .word{display:none}.sentence.van .tok:last-of-type::after{content:"."}' +
-    '@media (max-width:600px){.slots.doan .chip,.pool.doan .chip{font-size:19px}.sentence.van .tok{font-size:21px;padding:6px 5px}.passage .tho{font-size:19px}.passage .tho .thut{padding-left:2.2em}.ng-nut{gap:12px 8px}.ng-nut .btn{font-size:17px;padding:10px 11px}.ng-cau{font-size:20px}.fb.dai{display:block}.fb.dai .mascot{float:left;width:54px;height:54px;margin:0 10px 4px 0}.fb.dai .exp{clear:both}}';
+    '.sentence.van.soat .tok::after{content:none!important}.thieu{font-size:21px;line-height:1.65;background:#FFFBEA;border:2px dashed var(--ink2);border-radius:16px;padding:12px 16px;margin:12px 0 4px;text-align:left}.thieu b{white-space:nowrap}.has-passage .match{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 18px}.has-passage .mbtn{font-size:19px;line-height:1.35;min-height:60px;padding:8px 12px 8px 46px;justify-content:flex-start;text-align:left}' +
+    '@media (max-width:600px){.thieu{font-size:19px;padding:10px 12px}.has-passage .match{gap:14px 12px}.has-passage .mbtn{font-size:17px;min-height:56px;padding:9px 8px 9px 12px}.has-passage .mbtn .tagc{left:-7px;top:-7px;transform:none;width:24px;height:24px}.slots.doan .chip,.pool.doan .chip{font-size:19px}.sentence.van .tok{font-size:21px;padding:6px 5px}.passage .tho{font-size:19px}.passage .tho .thut{padding-left:2.2em}.ng-nut{gap:12px 8px}.ng-nut .btn{font-size:17px;padding:10px 11px}.ng-cau{font-size:20px}.fb.dai{display:block}.fb.dai .mascot{float:left;width:54px;height:54px;margin:0 10px 4px 0}.fb.dai .exp{clear:both}}';
   function css() { if (document.getElementById('muc-tv-css')) return; var s = document.createElement('style'); s.id = 'muc-tv-css'; s.textContent = CSS; document.head.appendChild(s); }
 
   /* rút lần lượt, hết túi mới lặp lại: con gặp đủ mọi câu trước khi gặp lại câu cũ */
   function tui(L) { var b = []; return function () { if (!b.length) b = shuffle(L.map(function (_, i) { return i; })); return L[b.pop()]; }; }
+  function tron(L, P) { var a = tui(L), b = P && P.length ? tui(P) : null; return function () { return b && Math.random() < .3 ? b() : a(); }; }   /* 24/12/2026: ba phần bảy phần, xen câu ôn P của tuần (chủ điểm) trước để làm lại ít gặp câu cũ */
   function unit(u) { return UNITS.filter(function (x) { return x.id === u; })[0]; }
 
   /* ---------- nghe rồi xếp chữ ---------- */
@@ -36,7 +38,7 @@
       explain: 'Nhớ viết: ' + z.cap.map(function (c) { return '<b>' + c[0] + '</b> (không viết <s>' + c[1] + '</s>)'; }).join(', ') + '.', speak: cau, key: khoa });
     q.need = z.tok.length; q.nghe = cau; return q;
   }
-  function gNghe(L, k) { var r = tui(L); return function () { var s = r(); return nghe(tach(s), 'ngd' + s, k); }; }
+  function gNghe(L, k, P) { var r = tron(L, P); return function () { var s = r(); return nghe(tach(s), 'ngd' + s, k); }; }
   function gNgheSP(spell, k) {   /* câu ngắn từ kho chính tả của tuần; thẻ thừa là lỗi viết hay gặp */
     var L = []; spell.forEach(function (p) { (typeof SP !== 'undefined' && SP[p] || []).forEach(function (it) { var n = it[0].split(/\s+/).length; if (n >= 4 && n <= 9 && it.slice(1).every(function (x) { return x.indexOf(' ') < 0; })) L.push(it); }); });
     return L.length ? gNghe(L.map(function (it) { return it[0].replace('___', '{' + it[1] + '/' + it[2] + '}'); }), k) : null;
@@ -51,7 +53,7 @@
 
   /* ---------- xếp câu thành đoạn, tìm câu lạc, kể lại ---------- */
   function xep(de, cau, khoa, giai) { var q = Q_order({ prompt: de, tokens: cau, accepts: [cau], finish: function (a) { return a.join(' '); }, explain: giai, key: khoa }); q.doan = 1; return q; }
-  function gDoan(L) { var r = tui(L); return function () { var x = r(); return xep('Xếp các câu thành một đoạn văn kể về <b>' + x[0] + '</b>:', x.slice(1), 'doan' + x[1], 'Con để ý: câu nào mở đầu, việc nào xảy ra trước, câu nào kết thúc.'); }; }
+  function gDoan(L, P) { var r = tron(L, P); return function () { var x = r(); return xep('Xếp các câu thành một đoạn văn kể về <b>' + x[0] + '</b>:', x.slice(1), 'doan' + x[1], 'Con để ý: câu nào mở đầu, việc nào xảy ra trước, câu nào kết thúc.'); }; }
   function gLac(L) { var r = tui(L); return function () { var x = r(), i = L.indexOf(x), xa = (L.tranh || {})[i] || [], y = pick(L.filter(function (z, j) { return j !== i && xa.indexOf(j) < 0; }));
     return Q_choice({ prompt: 'Ba câu kể về <b>' + x[0] + '</b>, một câu bị lạc vào. Câu nào bị lạc?', correct: y[1], wrong: sample(x.slice(1), 3), max: 4, layout: 'list', explain: 'Câu ấy kể về ' + y[0] + ', không phải ' + x[0] + '.', key: 'lac' + x[1] + y[1] }); }; }
   function gKe(ids, KE) { var r = tui(ids); return function () { if (ids.length < 3 && Math.random() < .5) return null; var id = r(), p = STORIES[id], q = xep('Con đọc bài rồi xếp các việc theo <b>đúng thứ tự</b> trong bài:', KE[id], 'ke' + id, 'Con đọc lại bài “' + p.title + '” từ đầu: việc nào kể trước thì xếp trước.'); q.passage = Object.assign({}, p, { id: id }); return q; }; }
@@ -59,9 +61,9 @@
 
   /* ---------- 24/12/2026: ngắt đoạn thành câu, đọc bài rồi chọn hết ý đúng (Mức 2, Mức 3) ---------- */
   var RIENG = /^(Nam|Hà|Lan|Bi|Tú|Mai|Hai Bà|Rùa Vàng) /, DINH = /^(Sáng nay|Bây giờ|Nay) /;   /* RIENG: tên riêng đầu câu, vẫn viết hoa. DINH: chữ chỉ thời gian không có dấu phẩy, viết liền thì đọc dính vào câu trước được, nên không dùng */
-  function gNgat(L, n) {   /* n câu liền nhau của một đoạn viết liền, thiếu n − 1 dấu chấm: con chạm từ đứng ngay trước chỗ thiếu */
-    var C = []; L.forEach(function (x) { for (var i = 1; i + n <= x.length; i++) { var c = x.slice(i, i + n); if (c.every(function (s, k) { return /[^”!?]\.$/.test(s) && !(k && DINH.test(s)); })) C.push([x[0], c]); } });
-    var r = tui(C);
+  function gNgat(L, n, P) {   /* n câu liền nhau của một đoạn viết liền, thiếu n − 1 dấu chấm: con chạm từ đứng ngay trước chỗ thiếu */
+    var khuc = function (L) { var C = []; (L || []).forEach(function (x) { for (var i = 1; i + n <= x.length; i++) { var c = x.slice(i, i + n); if (c.every(function (s, k) { return /[^”!?]\.$/.test(s) && !(k && DINH.test(s)); })) C.push([x[0], c]); } }); return C; };
+    var r = tron(khuc(L), khuc(P));
     return function () {
       var x = r(), tok = [], dung = [];
       x[1].forEach(function (s, k) { s = s.slice(0, -1); if (k && !RIENG.test(s)) s = s.charAt(0).toLowerCase() + s.slice(1); tok = tok.concat(s.split(' ')); if (k < n - 1) dung.push(tok.length - 1); });
@@ -74,6 +76,85 @@
       var id = r(), k = n === 4 ? 2 : rnd(2, 3), sai = sample(Y[id][1], n - k);
       var q = Q_multi({ prompt: 'Con đọc bài rồi chọn ' + (n === 4 ? '<b>2 ý đúng</b>:' : '<b>tất cả các ý đúng</b>:'), correct: sample(Y[id][0], k), wrong: sai.map(function (x) { return x[0]; }), explain: sai.map(function (x) { return 'Ý “' + x[0].replace(/\.$/, '') + '” chưa đúng: ' + x[1] + '.'; }).join('<br>'), key: 'yd' + id });
       q.passage = Object.assign({}, STORIES[id], { id: id }); return q;
+    };
+  }
+
+  /* ---------- 24/12/2026: tự soát bài (Mức 2, Mức 3): chạm chữ viết sai trong đoạn văn, chạm chữ cần viết hoa, điền hai câu bị mất, nối câu hỏi với câu trả lời của bài đọc ---------- */
+  /* BO: viết theo cách kia đọc lên vẫn xuôi (rửa tay, rửa tai) hoặc là tên người, không đem làm lỗi */
+  var BO = ' tay>tai tai>tay hai>hay mai>may bắc>bắt dòng>vòng mào>màu nặng>lặng vở>dở lấp>nấp nghỉ>nghĩ nghĩ>nghỉ kính>kín lên>nên trưa>chưa trả>chả dậy>vậy chuyền>truyền rời>dời lan>lang lang>lan minh>min ';
+  /* chữ hay gặp trong đoạn văn, thêm vào bảng chính tả CT (đúng/sai) */
+  var HAY = {
+    'c/k': 'cây/kây cửa/kửa cắm/kắm cùng/kùng cũ/kũ cốc/kốc cơm/kơm kịp/cịp kêu/cêu kĩ/cĩ kẹt/cẹt kẽ/cẽ',
+    'g/gh': 'gọi/ghọi gặp/ghặp góc/ghóc gà/ghà gửi/ghửi gốc/ghốc gật/ghật gỗ/ghỗ gọn/ghọn gối/ghối ghé/gé',
+    'ng/ngh': 'người/nghười ngày/nghày ngoài/nghoài ngon/nghon ngắm/nghắm ngắn/nghắn ngõ/nghõ ngoan/nghoan ngẩng/nghẩng nghiêng/ngiêng',
+    'ch/tr': 'trường/chường trên/chên trước/chước chạy/trạy chơi/trơi chỉ/trỉ trời/chời trẻ/chẻ chú/trú chim/trim chọn/trọn chậu/trậu chiếc/triếc chưa/trưa trò/chò chồi/trồi chăn/trăn',
+    's/x': 'sáng/xáng sách/xách sau/xau xuống/suống xong/song xếp/sếp xem/sem sợ/xợ sửa/xửa suốt/xuốt sâu/xâu xuân/suân sớm/xớm',
+    'l/n': 'lớp/nớp lại/nại nước/lước này/lày lúc/núc nào/lào nói/lói nằm/lằm lấy/nấy làm/nàm nở/lở lưng/nưng',
+    'r/d/gi': 'rồi/dồi ra/da rửa/dửa rất/dất giờ/dờ giữa/dữa rơi/dơi rủ/dủ reo/deo rộng/dộng dậy/rậy dưới/rưới dài/rài dây/giây dọn/rọn rộn/dộn',
+    'hoi/nga': 'cũng/củng của/cũa những/nhửng đã/đả cả/cã hỏi/hõi ở/ỡ để/đễ đỏ/đõ mỗi/mổi vẫn/vẩn bỏ/bõ mở/mỡ sửa/sữa chỉ/chĩ rủ/rũ gỗ/gổ dễ/dể thẳng/thẵng thở/thỡ'
+  };
+  HAY['tr/ch'] = HAY['ch/tr'];
+  function bangLoi(cap, cau) {   /* chữ viết đúng → chữ viết sai, gom từ các cặp chính tả đã học và các câu nghe viết đã luyện */
+    var M = {}, nap = function (d, s) { d = d.toLowerCase(); s = s.toLowerCase(); if (!/[ _]/.test(d + s) && BO.indexOf(' ' + d + '>' + s + ' ') < 0 && !M[d]) M[d] = s; };
+    cap.forEach(function (p) { if (CT[p]) CT[p].c.concat(CT[p].t).forEach(function (s) { var z = tachCT(s); nap(z.d, z.s); }); (HAY[p] || '').split(' ').forEach(function (x) { x = x.split('/'); if (x[1]) nap(x[0], x[1]); }); });
+    (cau || []).forEach(function (s) { s.replace(/\{([^/}]+)\/([^}]+)\}/g, function (_, d, x) { nap(d, x); }); });
+    return M;
+  }
+  function gSoat(L, M, n, k) {   /* n câu liền nhau của một đoạn (n = 0: cả đoạn), viết sai k chữ; M = [lỗi của tuần này, lỗi các tuần trước] */
+    var r = tui(L);
+    return function () {
+      for (var lan = 0; lan < 8; lan++) {
+        var x = r(), i = n ? rnd(1, x.length - n) : 1, tok = x.slice(i, n ? i + n : x.length).join(' ').split(' '), cho = [[], []], dau = true;
+        tok.forEach(function (w, j) {
+          var t = w.replace(/[.,:;!?…]+$/, ''), h = t.toLowerCase(), b = M[0][h] ? 0 : M[1][h] ? 1 : -1;
+          if (b >= 0 && (dau || t === h) && !cho[b].some(function (y) { return y.h === h; })) cho[b].push({ i: j, h: h, s: M[b][h], t: t, w: w });
+          dau = /[.!?…]$/.test(w);
+        });
+        var A = shuffle(cho[0]), ch = A.slice(0, 1).concat(shuffle(A.slice(1).concat(cho[1]))).slice(0, k); if (ch.length < k) continue;
+        ch.sort(function (a, b) { return a.i - b.i; });
+        var sua = {}; ch.forEach(function (y) { var s = y.t === y.h ? y.s : y.s.charAt(0).toUpperCase() + y.s.slice(1); sua[y.i] = y.w; tok[y.i] = s + y.w.slice(y.t.length); });
+        return { type: 'tap', van: 3, prompt: 'Đoạn văn về <b>' + x[0] + '</b> có <b>' + k + ' chữ viết sai</b> chính tả. Con tìm và chạm vào các chữ đó nhé!', tokens: tok, sua: sua, correct: ch.map(function (y) { return y.i; }), end: '\u200b',
+          explain: 'Viết đúng: ' + ch.map(function (y) { return '<b>' + y.h + '</b> (không viết <s>' + y.s + '</s>)'; }).join(', ') + '.', key: 'soat' + x[1] + ch.map(function (y) { return y.i + i * 100; }).join() };
+      }
+      return null;
+    };
+  }
+  var TEN = ' Nam Hà Bi Tí Tú Vy Vi Mai Hùng Nâu Mây Tâm Lan Huy Tùng Tuấn Lâm Nga Mướp Thắm Nội Đà Lạt Nẵng Cần Thơ Huế Hải Vân Lang Liêu Hồ Gươm ';   /* tên riêng trong các đoạn văn: chữ hoa không phải tên này thì không lấy câu đó */
+  function gHoa(L, ns, ten) {   /* đoạn viết toàn chữ thường: chạm 3 đến 8 chữ cần viết hoa; ten = 1: chỉ lấy khúc có tên riêng giữa câu */
+    var C = []; L.forEach(function (x) { ns.forEach(function (n) { for (var i = 1; i + n <= x.length; i++) {
+      var c = x.slice(i, i + n), co = 0; if (c.every(function (s) { return !/[“”:"]/.test(s) && s.split(' ').every(function (w, j) { var t = w.replace(/[.,;!?…]+$/, ''), h = t !== t.toLowerCase(); if (!h || !j) return true; co++; return TEN.indexOf(' ' + t + ' ') >= 0; }); }) && (co || !ten) && n + co > 2 && n + co < 9) C.push([x[0], c]); } }); });
+    if (C.length < 4) return null; var r = tui(C);
+    return function () {
+      var x = r(), tok = x[1].join(' ').split(' '), dung = [], dau = [], rieng = [], d = true, lien = false;   /* lien: chữ trước cũng là tên riêng, đứng liền (Đà Lạt) */
+      tok = tok.map(function (w, i) { var t = w.replace(/[.,;!?…]+$/, ''), o = w, h = t !== t.toLowerCase(); if (h) { dung.push(i); if (d) dau.push(t); else if (lien) rieng.push(rieng.pop() + ' ' + t); else rieng.push(t); w = w.toLowerCase(); } lien = h && !d && t === o; d = /[.!?…]$/.test(o); return w; });
+      rieng = rieng.filter(function (s, i) { return rieng.indexOf(s) === i; });
+      return { type: 'tap', van: 2, prompt: 'Bạn nhỏ viết đoạn văn về <b>' + x[0] + '</b> mà quên viết hoa <b>' + dung.length + ' chữ</b>. Con chạm vào các chữ cần viết hoa nhé!', tokens: tok, correct: dung, end: '\u200b',
+        explain: 'Viết hoa chữ đầu câu: <b>' + dau.join(', ') + '</b>.' + (rieng.length ? ' Viết hoa tên riêng: <b>' + rieng.join(', ') + '</b>.' : ''), key: 'hoa' + x[1].join('|') };
+    };
+  }
+  function gThieu(L, dai, n) {   /* điền hai câu bị mất vào đoạn văn; thêm n câu lấy ở đoạn khác để đánh lừa; dai: đoạn 4 câu (4) hay 5 câu trở lên (5) */
+    var r = tui(L.filter(function (x) { return dai === 4 ? x.length === 5 : x.length > 5; }));
+    return function () {
+      var x = r(), i = L.indexOf(x), xa = (L.tranh || {})[i] || [], vt = sample(x.map(function (_, j) { return j; }).slice(2), 2).sort(function (a, b) { return a - b; });
+      var thua = sample(L.filter(function (z, j) { return j !== i && xa.indexOf(j) < 0; }), n).map(function (z) { return pick(z.slice(2)); }), dung = [x[vt[0]], x[vt[1]]];
+      var q = Q_order({ prompt: 'Đoạn văn về <b>' + x[0] + '</b> bị mất hai câu. Con chọn câu cho chỗ <b>(1)</b> trước, rồi đến chỗ <b>(2)</b>:', visual: '<div class="thieu">' + x.slice(1).map(function (s, j) { var k = vt.indexOf(j + 1); return k < 0 ? s : '<b>(' + (k + 1) + ')</b> ……………………'; }).join(' ') + '</div>',
+        tokens: dung.concat(thua), accepts: [dung], finish: function (a) { return a.map(function (s, k) { return '(' + (k + 1) + ') ' + s; }).join(' '); }, explain: 'Cả đoạn là:<br>' + x.slice(1).map(function (s, j) { return vt.indexOf(j + 1) < 0 ? s : '<b>' + s + '</b>'; }).join(' '), key: 'thieu' + x[1] });
+      q.need = 2; q.doan = 1; return q;
+    };
+  }
+  var HOIBO = /từ nào|từ ngữ nào|câu nào|tiếng nào|cặp tiếng|tên riêng|tên nước|kiểu câu|là câu|là từ chỉ|câu nêu|nghĩa là gì|dấu gì|hình ảnh gì|trả lời câu hỏi/i;   /* câu hỏi về từ ngữ, không hỏi nội dung bài */
+  /* hai câu hỏi của một bài mà câu trả lời đổi chỗ nhau vẫn nghe được: không cho vào cùng một câu nối */
+  var GAN = { s5: '4-5', s14: '6-7', s17: '0-1', s19: '6-7', s20: '2-7 4-7', s26: '2-5', k1: '2-5', k6: '3-5', k15: '0-5', k18: '1-4', k37: '0-2', k49: '0-4' };
+  function gNoiHoi(ids, kho) {   /* nối 3 câu hỏi với câu trả lời; kho = 1: có ít nhất 1 câu phải suy nghĩ (câu có lời giải thích riêng) */
+    var D = {}, L = ids.filter(function (id) { D[id] = STORIES[id].qs.map(function (q, i) { return !HOIBO.test(q[0]) && q[0].length <= 72 && q[1].length <= 62 ? i : -1; }).filter(function (i) { return i >= 0; }); return D[id].length > 3; });
+    if (!L.length) return null; var r = tui(L);
+    return function () {
+      var id = r(), p = STORIES[id], g = ' ' + (GAN[id] || '') + ' ', I = shuffle(D[id]), C = [];
+      if (kho) I.sort(function (a, b) { return (p.qs[a][3] ? 0 : 1) - (p.qs[b][3] ? 0 : 1); }), I = I.slice(0, 1).concat(shuffle(I.slice(1)));
+      I.forEach(function (i) { if (C.length < 3 && C.every(function (j) { return p.qs[j][1].toLowerCase() !== p.qs[i][1].toLowerCase() && g.indexOf(' ' + Math.min(i, j) + '-' + Math.max(i, j) + ' ') < 0; })) C.push(i); });
+      if (C.length < 3) return null; C.sort(function (a, b) { return a - b; });
+      var q = Q_match({ prompt: 'Con đọc bài rồi nối mỗi câu hỏi với câu trả lời đúng:', pairs: C.map(function (i) { return [p.qs[i][0], p.qs[i][1]]; }), explain: 'Con tìm lại từng ý trong bài “' + p.title + '” nhé.', key: 'nh' + id + C.join() });
+      q.passage = Object.assign({}, p, { id: id }); return q;
     };
   }
 
@@ -195,19 +276,26 @@
     css(); var D = window.MUC_DATA = window.MUC_DATA || {}, ngat = o.NGAT || [3, 4];
     Object.keys(o.BAI || {}).forEach(function (id) { themBai(id, o.BAI[id]); });
     Object.keys(o.HOI || {}).forEach(function (id) { if (STORIES[id]) Array.prototype.push.apply(STORIES[id].qs, o.HOI[id]); });
+    var ngan = [5], dai = [6, 7, 8], theo = function (L, S) { return (L || []).filter(function (x) { return S.indexOf(x.length) >= 0; }); }, truoc = null, cap = [], cau = [], nghe2 = [];   /* truoc: chủ điểm trước; cap, cau, nghe2: cặp chính tả, câu có chữ dễ sai, câu nghe viết của các tuần đã qua */
     UNITS.forEach(function (u) {
       if (u.review || !o.DOAN[u.id]) return;
-      var d4 = o.DOAN[u.id].filter(function (x) { return x.length === 5; }), d5 = o.DOAN[u.id].filter(function (x) { return x.length > 5; }), ke = u.read.filter(function (id) { return o.KE[id]; });
+      var DU = o.DOAN[u.id], DT = truoc ? o.DOAN[truoc.id] : [], d4 = theo(DU, ngan), d5 = theo(DU, dai), t4 = theo(DT, ngan), t5 = theo(DT, dai), ke = u.read.filter(function (id) { return o.KE[id]; }), keT = truoc ? truoc.read.filter(function (id) { return o.KE[id]; }) : [];
+      if (ke.length < 3) ke = ke.concat(keT);
       u.weeks.forEach(function (w) {
-        var ng = (o.NGAN || {})[w.id], sp = function (k) { return ng ? gNghe(ng, k) : gNgheSP(w.spell || [], k); }, khac = [];
+        var ng = (o.NGAN || {})[w.id], sp = function (k) { return ng ? gNghe(ng, k) : gNgheSP(w.spell || [], k); }, khac = [], nt = nghe2.slice(-6);
+        var moi = (w.spell || []).slice(), cm = (ng || []).concat(o.NGHE[w.id] || []), M = [bangLoi(moi, moi.length ? [] : cm), bangLoi(cap.concat(o.CU || ['c/k', 'g/gh', 'ng/ngh', 'ch/tr', 's/x']), cau.concat(cm))];
+        cap = moi.concat(cap); cau = cau.concat(cm); nghe2 = nghe2.concat(o.NGHE[w.id] || []);
         if (!(w.spell || []).length) {   /* tuần chưa có cặp chính tả: thêm các câu không phải chọn đáp án của chính tuần đó */
           (w.gens || []).forEach(function (g) { try { var q = g(); if (q && q.type !== 'choice' && q.type !== 'multi' && !/chữ hoa tương ứng/.test(q.prompt)) khac.push(g); } catch (e) { } });
           if (typeof g_order === 'function' && khac.indexOf(g_order) < 0) khac.unshift(g_order);
         }
         var m = D[w.id] || {}; D[w.id] = {
-          2: (m[2] || []).concat([sp(0), sp(1), gDoan(d4), gLac(o.DOAN[u.id])].filter(Boolean), khac.slice(0, 4), [gNgat(d4, ngat[0]), gY(u.read, o.Y, 4)]),
-          3: (m[3] || []).concat([gNghe(o.NGHE[w.id], 0), gNghe(o.NGHE[w.id], 1), gDoan(d5), gViSao(u.read), gViSao(u.read), gKe(ke, o.KE)], khac.slice(0, 2), [gNgat(d5, ngat[1]), gY(u.read, o.Y, 5)]) };
+          2: (m[2] || []).concat([sp(0), sp(1), gDoan(d4, t4), gLac(DU)].filter(Boolean), khac.slice(0, 4), [gNgat(d4, ngat[0], t4), gY(u.read, o.Y, 4)],
+            [gSoat(d4.concat(d5), M, 3, 2), gHoa(DU, [2, 3]), gThieu(DU, 4, 1), gNoiHoi(u.read)].filter(Boolean)),
+          3: (m[3] || []).concat([gNghe(o.NGHE[w.id], 0, nt), gNghe(o.NGHE[w.id], 1, nt), gDoan(d5, t5), gViSao(u.read), gViSao(u.read), gKe(ke, o.KE)], khac.slice(0, 2), [gNgat(d5, ngat[1], t5), gY(u.read, o.Y, 5)],
+            [gSoat(d5.concat(t5), M, 0, 3), gHoa(DU.concat(DT), [3, 4], 1), gThieu(DU, 5, 2), gNoiHoi(u.read, 1)].filter(Boolean)) };
       });
+      truoc = u;
     });
     /* Mức 1: câu chính tả mới của tuần và câu mới riêng của lớp (o.M1 = { w1: [hàm…] }); bài ôn tập chép danh sách lúc nạp nên nối riêng */
     UNITS.forEach(function (u) { (u.weeks || []).forEach(function (w) { var g = ctM1(w.spell).concat((o.M1 || {})[w.id] || []); if (!g.length || !REG[w.id]) return; REG[w.id].gens = REG[w.id].gens.concat(g);

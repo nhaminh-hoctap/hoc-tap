@@ -45,6 +45,8 @@
     w33: ['Ông Trái_Đất {gửi/gữi} thư cho các bạn {nhỏ/nhõ} khắp nơi.', 'Đừng vứt {rác/dác} xuống sông, cá tôm {sẽ/sẻ} bỏ đi hết.', 'Em tắt_điện khi {ra/da} khỏi phòng, một việc {nhỏ/nhõ} mà có_ích.', 'Chúng_em trồng cây để {giữ/dữ} cho bầu không_khí {trong_lành/chong_lành}.'],
     w34: ['Bác sĩ Y-éc-xanh {rời/dời} nước Pháp, sang Việt_Nam {nghiên_cứu/ngiên_cứu}.', 'Ông trồng thử cây {cao_su/cao_xu} và cây thuốc trên đất Khánh_Hòa.', 'Dù màu_da khác_nhau, chúng_ta cùng {sống/xống} dưới một mái_nhà {chung/trung}.', 'Mỗi loài vật có một mái nhà {riêng/diêng}, đều đáng được {giữ_gìn/dữ_gìn}.']
   };
+  /* cặp chính tả đã học ở lớp 2: dùng làm lỗi viết sai ôn lại trong dạng soát đoạn văn */
+  var CU = 'c/k g/gh ng/ngh ch/tr s/x l/n v/d d/gi r/d/gi hoi/nga an/ang ăn/ăng ân/âng en/eng ên/ênh in/inh iên/iêng uôn/uông ươn/ương ac/at ăt/ăc ât/âc ươc/ươt iêt/iêc uôt/uôc êt/êch ai/ay ao/au eo/oe iu/ưu iêu/ươu im/iêm ip/iêp'.split(' ');
   /* đoạn văn để xếp câu: [nói về gì, câu 1, câu 2, …]. Đoạn 4 câu cho Mức 2, đoạn 5 câu trở lên cho Mức 3; mỗi câu có dấu hiệu trước sau nên chỉ một cách xếp đúng */
   var DOAN = {
     u1: [
@@ -602,5 +604,5 @@
     w33: [kcXep(['ke', 'hoi', 'cam', 'khien']), dcXep([0, 1, 2]), nhom('Dấu hai chấm báo hiệu điều gì? Xếp vào đúng nhóm:', ['Phần liệt kê', 'Lời nói'], [HC_LK, HC_LN], 4), khoi('Phần nào cần đặt trong <b>dấu ngoặc kép</b>? Chạm vào phần ấy:', NK), noi('Nối việc làm với ích lợi của nó:', NGHIA.traidat, 4)],
     w34: [chonHet('Chạm vào <b>tất cả</b> các tên nước ngoài viết đúng:', NN_DUNG), noi('Nối tên riêng nước ngoài với lời giới thiệu:', NN_NOI, 4), noi('Nối việc làm với ích lợi của nó:', NGHIA.traidat, 4), kcXep(['ke', 'hoi', 'cam', 'khien']), noi('Nối tình huống với câu nói phù hợp:', KC_NOI, 4)]
   };
-  MUC_TV({ NGAN: NGAN, NGHE: NGHE, DOAN: DOAN, BAI: BAI, HOI: HOI, KE: KE, Y: Y, NGAT: [4, 5], M1: M1T });
+  MUC_TV({ NGAN: NGAN, NGHE: NGHE, DOAN: DOAN, BAI: BAI, HOI: HOI, KE: KE, Y: Y, NGAT: [4, 5], M1: M1T, CU: CU });
 })();
