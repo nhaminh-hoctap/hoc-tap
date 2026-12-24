@@ -1,0 +1,905 @@
+diff --git a/docs/KIEN-TRUC.md b/docs/KIEN-TRUC.md
+index 9b19792..1582d9f 100644
+--- a/docs/KIEN-TRUC.md
++++ b/docs/KIEN-TRUC.md
+@@ -28,9 +28,9 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
+ | `lop-chung.js` | **Phần chung của các môn lớp 1, 2, 3, 5, 7 (bản 0244):** 111 hàm trước đây chép y hệt trong cả năm trang lớp (lưu và đồng bộ tiến độ `lsGet`, `flush`, `syncNow`…, đọc to, làm bài, kiểm tra, tính nhanh, cửa sổ). Nạp bằng `<script src="lop-chung.js?v=N">` trước các khối mã của trang lớp. Hàm ở đây dùng biến riêng của từng lớp (`LS`, `KID2`, `st`, `REG`, `PERIODS`…) nên chỉ gọi được sau khi trang lớp chạy. Sửa hàm ở đây là sửa cho cả năm lớp; hàm cần khác nhau giữa các lớp thì chép về tệp lớp và xoá khỏi đây (tên hàm không được trùng ở hai nơi). |
+ | `itmc.html` | **Từ 0325 không còn bé nào học (đã thay bằng Toán nâng cao, `toannc.html`); giữ tệp để xem lại tiến độ cũ.** "🏅 Luyện thi Toán ITMC" (app `itmc`, từ 0080 Anh Phong; từ 0134 cả Mun lớp 3, Thanh Nghị lớp 6: trình tải đầu tệp đọc `PORTAL.kid` hoặc `#lop=3|6`, nạp `itmc-l3.js` / `itmc-l6.js` (đặt `window.ITMC_LV`: đề, chủ đề, bộ sinh câu `t3_`/`t6_` qua `window.ITMC_GEN`) rồi gọi `ITMC_BOOT`; bé không có ngày thi và Anh Phong sau 20/12 dùng lộ trình vòng `ROLL` (buổi tự sinh, `S.rc`, `S.rdd`)): luyện đề thi Toán quốc tế ITMC lớp 2 vòng Quốc gia (20/12/2026): 6 đề / phiếu bố mẹ tìm (190 câu), 7 chủ đề × đề sinh tự động, thi thử 90 phút chấm điểm như ITMC, lộ trình 14 ngày, sổ câu sai, từ vựng tiếng Anh của đề. Một tệp duy nhất (mã đề, bộ sinh câu, nội dung gộp sẵn); hình đề trong `img/itmc/`. Thưởng ⭐ và 🪙 riêng (`src: 'itmc'`, xem `SUA-NOI-DUNG.md`). Giọng đọc (từ 0081): khối "Giọng đọc" (`speak`, `spk()` dựng nút 🔊, `qParts`/`solParts`/`fbParts`, `SAYNEXT` đọc tự động sau khi vẽ màn), cài đặt `S.say`, `S.sayEn`; khối "ÂM THANH TRÊN iPAD" ở đầu tệp chép từ `lop2.html`. |
+-| `toannc.html` | "🧠 Toán nâng cao" (app `toannc`, thay ITMC): theo bé nạp `tnc-l2.js` (Anh Phong), `tnc-l3.js` (Mun, Su), `tnc-l5.js` (Pi), `tnc-l6.js` (Thanh Nghị, Zin) rồi `tnc-goc.js` (dạng câu dùng chung) và bài giảng `giang-tnc2/3/5/6.js`. Số thưởng ở `BANK.TNC`; bạn chỉ có xu thì chỉ nhận xu ở Kiểm tra chuyên đề và đề. Tiến độ: `data/users/gia-dinh/tnc-<bé>`. |
++| `toannc.html` | "🧠 Toán nâng cao" (app `toannc`, thay ITMC): theo bé nạp `tnc-l2.js` (Anh Phong), `tnc-l3.js` (Mun, Su), `tnc-l5.js` (Pi), `tnc-l6.js` (Thanh Nghị, Zin), `tnc-l7.js` (Khôi) rồi `tnc-goc.js` (dạng câu dùng chung) và bài giảng `giang-tnc2/3/5/6/7.js`. Số thưởng ở `BANK.TNC`; bạn chỉ có xu thì chỉ nhận xu ở Kiểm tra chuyên đề và đề. Tiến độ: `data/users/gia-dinh/tnc-<bé>`. |
+ | `lop6.html` | "Vở ôn luyện lớp 6": Toán 6 và Ngữ văn 6 (SGK Kết nối tri thức), bài giảng, Hỏi thầy, luyện tập, sổ lỗi sai, ôn đến hạn, luyện viết, kiểm tra. |
+ | `muc.js`, `muc-h.js`, `muc-l1.js`, `muc-l2.js`, `muc-l2b.js`, `muc-l2c.js`, `muc-l3.js`, `muc-l3b.js`, `muc-l5.js`, `muc-l6.js`, `muc-l6b.js`, `muc-l6c.js`, `muc-l7.js`, `muc-v7.js`, `muc-tv.js`, `muc-tv2.js`, `muc-tv3.js` | Các mức của bài trên lớp (Mức 1, 2, 3, Kiểm tra bài, đề chặng, đề 30 câu). `muc.js`: phần chạy của lớp 1, 2, 3, 5, 7 (lớp 6 nằm trong `lop6.html`, khối `ml6…`); `muc-h.js`: hàm viết câu dùng chung; các tệp còn lại là câu Mức 2, 3 (`l<lớp>`: Toán, riêng `l1`, `l5` có cả Tiếng Việt; `v7`: Ngữ văn 7; `tv…`: Tiếng Việt 2, 3). |
+ | `hinh.js` | Vẽ hình cho câu hỏi và bài giảng Toán bằng nét: trong câu ghi `HV.m('cn', 12, 8, 'm')` (hoặc `<i class="hv" data-f="cn\|12\|8\|m"></i>`), `HV.ve()` vẽ khi hiện câu. Danh sách loại hình ở đầu tệp. |
+-| `giang.js`, `giang-l1.js`, `giang-l2.js`, `giang-l3.js`, `giang-l5.js`, `giang-tv2.js`, `giang-tv3.js`, `giang-l6.js`, `giang-v6.js`, `giang-l7.js`, `giang-v7.js`, `giang-tnc2/3/5/6.js` | Bài giảng từng bài (cách viết: Tư liệu 14). |
++| `giang.js`, `giang-l1.js`, `giang-l2.js`, `giang-l3.js`, `giang-l5.js`, `giang-tv2.js`, `giang-tv3.js`, `giang-l6.js`, `giang-v6.js`, `giang-l7.js`, `giang-v7.js`, `giang-tnc2/3/5/6/7.js` | Bài giảng từng bài (cách viết: Tư liệu 14). |
+ | `nuoithu.html` | "🐾 Nuôi thú" (app `thu`): chọn trứng, mua thức ăn bằng xu hoặc sao, cho ăn thì thú lớn, đặt tên, lễ nở trứng / lên cấp, 5 trò chơi (chưa xong tiếng Anh hôm nay thì cả Nuôi thú khoá; học xong tiếng Anh mới chơi, 3 lượt/ngày, chỉ tính khi chơi hết ván), 🏰 Thủ thành 20 cửa (ảnh `img/td/`) và ✈️ Phi đội thú (ảnh `img/pd/`), mỗi trò 2 lượt/ngày, phông nền, thăm thú của anh/em, âm thanh. Không cộng sao hay điểm. Mua bằng sao = `BANK.add` dòng sao âm (`k: petfood`). |
+ | `vuatv.html`, `vuatv-data.js` | "👑 Vua tiếng Việt" (app `vuatv`, từ 0209; bé mầm non thấy tên **Vua nhí**): đố chữ 10 câu mỗi ván (từ 0230: 7 câu chọn chữ đúng chính tả + 2 câu điền thành ngữ / ca dao / thơ, từ 0235 câu 9 là câu thành ngữ ít gặp của mức đó (⭐ Câu khó, danh sách `VT_HARD` trong vuatv.html); câu 10 là câu Vương miện điểm gấp đôi, luôn là câu sắp xếp: lớp 1–2 câu ngắn, lớp 3–4 xếp từ thành câu, lớp 5–7 câu thành ngữ, người lớn xếp chữ cái), 4 mức theo lớp (lớp 1–2, 3–5, 6–7, người lớn; bố mẹ đổi mức ở Góc bố mẹ → 👑), Vua nhí do máy tạo câu (chữ cái, số, đếm, lớn bé, phép cộng trong 10) và đọc to mọi câu. Mở sau khi xong tiếng Anh hôm nay. Xu: dòng `bankx` src `vt` (`BANK.VT`: ván nào cũng cần đúng từ 7/10, ván đạt 1/2/3 trong ngày +8/+6/+6, tối đa 20; mốc 20/60/150/300 ván; Bảng vàng tuần **một bảng chung cả nhà**, hạng 1–10 xu như đua tuần và rương `vtk<hạng>` mở ở Nuôi thú, hạng 1 thêm mảnh rèn `vts<số>`; máy đầu tiên mở từ thứ Hai ghi thưởng cho cả bảng, mỗi key một lần). `thidua.js` `vtXu` cộng vào xu, dòng 👑 trong Quà hôm nay và Cách kiếm xu. Kho câu `vuatv-data.js` (3.000 câu, mã câu `<mức>:<thứ tự>`, **chỉ nối thêm vào cuối mảng**); kiểm bằng `python3 -I tools/vuatv-kiem.py`. |
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index d26d093..c8c0609 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 24/12/2026 | 0355 | 🧠 **Toán nâng cao lớp 7 cho Khôi, chỉ thưởng xu** (anh đồng ý 24/12 14:16). Tệp mới `tnc-l7.js` (16 chuyên đề, 80 dạng câu, mỗi dạng ba mức Cơ bản, Nâng cao, HSG) và `giang-tnc7.js` (80 bài giảng theo cách viết ở Tư liệu 14, không xưng hô). Mười chuyên đề học kì 1: số hữu tỉ, luỹ thừa, tổng và tích có quy luật, giá trị tuyệt đối, căn bậc hai và số thực, chia hết, góc và đường thẳng song song, góc trong tam giác, tam giác bằng nhau, biểu đồ và suy luận; sáu chuyên đề học kì 2: tỉ lệ thức, tỉ lệ thuận và nghịch, đa thức, giá trị lớn nhất bé nhất, các đường đồng quy, hình khối và xác suất. `giang.js` thêm `GI.toan` (viết phân số, số mũ, căn, giá trị tuyệt đối thành chữ viết chồng, giữ cụm ngắn trên một dòng), dùng chung cho câu hỏi lớp 5, 7 và bài giảng lớp 7. Mức thưởng xu giữ như Mun, Su, Zin, Pi (`BANK.TNC`), không có sao |
+ | 24/12/2026 | 0354 | 📖 **Sửa ô "từ đã học" ít hơn "từ thuộc chắc"** (anh báo: Phong 595 / 602): "từ đã học" trước chỉ tính mốc theo thứ tự danh sách, bỏ sót các từ học trước ngoài thứ tự (từ Toán, từ SGK). Nay cộng đủ, ở cả trang của bé và màn Học tiếng Anh (`learnedAll`). Chỉ đổi số hiện, không đổi sao, xu, huy hiệu, thứ tự học |
+ | 24/12/2026 | 0353 | 🧠 **Toán nâng cao lớp 5 cho Pi, chỉ thưởng xu** (anh đồng ý 24/12 14:16). Tệp mới `tnc-l5.js` (16 chuyên đề, 83 dạng câu, mỗi dạng ba mức Cơ bản, Nâng cao, HSG) và `giang-tnc5.js` (83 bài giảng theo cách viết ở Tư liệu 14). Mười hai chuyên đề học kì 1: cấu tạo số, chia hết, tính nhanh số thập phân, phân số, tìm số, dãy số, tổng hiệu và trung bình cộng, tỉ lệ và làm chung việc, giả thiết tạm, tam giác và hình thang, hình tròn, suy luận; bốn chuyên đề học kì 2: tổng hiệu và tỉ số, tỉ số phần trăm, hình khối, chuyển động. `toannc.html`: lớp 5 hiện phân số viết chồng, bàn phím có dấu phẩy và dấu gạch phân số, dấu phẩy thập phân. Mức thưởng xu giữ như Mun, Su, Zin (`BANK.TNC`), không có sao |
+diff --git a/giang-tnc7.js b/giang-tnc7.js
+new file mode 100644
+index 0000000..3ce01ff
+--- /dev/null
++++ b/giang-tnc7.js
+@@ -0,0 +1,566 @@
++/* 📖 Bài giảng Toán nâng cao lớp 7 (24/12/2026): cùng khuôn với giang-tnc2.js (xem đầu tệp đó).
++   Cách giảng: một chuyện quen thuộc và một hình để thấy vì sao, làm từng bước, thử một câu, nhớ một câu. Lớp 7 không xưng hô.
++   Viết phân số a/b hoặc {tử|mẫu}, luỹ thừa 2^{10}, căn √{49}; cuối tệp tự đổi thành chữ viết chồng.
++   Hình học, biểu đồ, hình khối dùng lại các hàm vẽ của tnc-l7.js (window.TNC_LV.H). */
++(function(){
++const GI=window.GI,{tia,doan,thanh,bang,svg,txt,hinh,vd,thu,MAU}=GI,P=s=>`<p>${s}</p>`,H=window.TNC_LV.H;
++const L={},hv=(f,chu)=>hinh(f.s,chu);                 /* hình của tnc-l7.js đặt vào bài giảng */
++/* một hàng ô có chữ: o1(["2",["2","c"],["·","-"]]): [chữ, màu]; màu "-" là chữ đứng một mình */
++const o1=(D,chu)=>{let x=4,s="";D.forEach(t=>{const [c,m]=Array.isArray(t)?t:[t,"x"],w=Math.max(m==="-"?22:36,String(c).length*10+14);s+=(m==="-"?"":`<rect x="${x}" y="6" width="${w}" height="36" rx="9" fill="${MAU[m]}" fill-opacity=".45" stroke="#1c2147" stroke-width="2"/>`)+txt(x+w/2,31,c,{s:18});x+=w+4});return hinh(svg(x,48,s,Math.round(x*1.1)),chu)};
++/* cân thăng bằng: hai đĩa, mỗi đĩa là các ô [chữ, màu] */
++const can=(A,B,chu)=>{const dia=(D,cx)=>{const w=D.map(t=>Math.max(40,t[0].length*10+16)),S=w.reduce((a,b)=>a+b+4,-4);let x=cx-S/2;return D.map((t,i)=>{const r=`<rect x="${x}" y="18" width="${w[i]}" height="36" rx="9" fill="${MAU[t[1]]}" fill-opacity=".45" stroke="#1c2147" stroke-width="2"/>`+txt(x+w[i]/2,43,t[0],{s:18});x+=w[i]+4;return r}).join("")+`<path d="M${cx-66} 58H${cx+66}" stroke="#1c2147" stroke-width="4" stroke-linecap="round"/><path d="M${cx} 58V80" stroke="#1c2147" stroke-width="2.5"/>`};
++ return hinh(svg(330,122,dia(A,82)+dia(B,248)+`<path d="M82 80H248M165 80V108" stroke="#1c2147" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M130 112H200" stroke="#1c2147" stroke-width="7" stroke-linecap="round"/><path d="M165 70l-9 14h18z" fill="#e8590c"/>`),chu)};
++
++L.huuti7={mo:"Số hữu tỉ là số viết được thành phân số, kể cả số âm. Tính với số hữu tỉ hay sai nhất ở dấu, và nhanh nhất là khi biết nhóm khéo.",d:[
++{t:"Thứ tự tính và dấu của số",g:["n7_tinh"],k:"phép tính có số âm, phân số lẫn số thập phân, có ngoặc và luỹ thừa.",
++ y:P("Đang nợ 3 nghìn đồng, được xoá 2 nghìn đồng tiền nợ thì chỉ còn nợ 1 nghìn đồng. Bớt nợ cũng như được thêm tiền: −3 − (−2) = −3 + 2 = −1.")+tia(-4,1,1,[[-3,-1,"+2"]],[-3,-1])+P("Phân số cũng vậy: <b>trừ một số âm là cộng số đối của nó</b>. Gặp số thập phân thì đổi hết ra phân số rồi mới tính: 0,75 = 3/4; 0,4 = 2/5; 0,125 = 1/8."),
++ v:vd("Tính: (5/3 − (−7/6)) : (−5/4).",["Trong ngoặc: 5/3 + 7/6 = 10/6 + 7/6 = 17/6.","Chia cho −5/4 là nhân với −4/5: 17/6 · (−4/5).","Kết quả: <b>−34/15</b>."])+vd("Tính: 8 · (−1/2)^{2} − 1,25 · 8 + 1/5.",["Luỹ thừa trước: (−1/2)^{2} = 1/4.","Rồi đến nhân: 8 · 1/4 = 2 và 1,25 · 8 = 10.","Cuối cùng cộng trừ: 2 − 10 + 1/5 = −8 + 1/5 = <b>−39/5</b>."]),
++ u:thu("−1/2 − (−3/2) bằng số nào?",["1","−2","2"],"Trừ −3/2 là cộng 3/2: −1/2 + 3/2 = 1."),
++ l:"Bình phương của số âm là số dương: (−1/2)^{2} = 1/4, không phải −1/4.",
++ m:"Nhân với 0,25 là chia cho 4, nhân với 0,125 là chia cho 8. Nhân với 1,25 là nhân 10 rồi chia cho 8."},
++{t:"Nhóm lại để tính nhanh",g:["n7_nhom"],k:"đề ghi tính hợp lí, có thừa số lặp lại hoặc các phân số cùng mẫu.",
++ y:P("Hai mảnh vườn có cùng chiều rộng, một mảnh dài 13 m, một mảnh dài 87 m. Ghép lại thành một mảnh dài 100 m rồi mới tính diện tích thì nhẹ hơn hẳn.")+hinh(svg(330,92,`<rect x="34" y="8" width="62" height="52" fill="#4c8dff" fill-opacity=".45" stroke="#1c2147" stroke-width="2.2"/><rect x="96" y="8" width="226" height="52" fill="#ff922b" fill-opacity=".45" stroke="#1c2147" stroke-width="2.2"/>`+txt(18,40,"a",{s:19})+txt(65,82,"13")+txt(209,82,"87")),"a · 13 + a · 87 = a · 100")+P("Thấy <b>thừa số giống nhau</b> thì đưa ra ngoài, ghép phần còn lại. Thấy các phân số cùng mẫu thì cộng chúng trước."),
++ v:vd("Tính hợp lí: 9/11 − 3/8 + 7/4 + 2/11 − 5/8.",["Ghép các phân số cùng mẫu: 9/11 + 2/11 = 1 và −3/8 − 5/8 = −1.","1 − 1 + 7/4 = <b>7/4</b>."])+vd("Tính hợp lí: (2/5 − 5/7) : 5/6 + (18/5 − 2/7) : 5/6.",["Cả hai cùng chia cho 5/6 nên gộp số bị chia: (2/5 − 5/7 + 18/5 − 2/7) : 5/6.","2/5 + 18/5 = 4 và −5/7 − 2/7 = −1, trong ngoặc còn 3.","3 : 5/6 = 3 · 6/5 = <b>18/5</b>."])+vd("Tính hợp lí: 4/3 · 15/17 + 19/3 · 4/17.",["Trong một tích, đổi chỗ hai tử số thì kết quả không đổi: 19/3 · 4/17 = 4/3 · 19/17.","4/3 · (15/17 + 19/17) = 4/3 · 2.","Kết quả: <b>8/3</b>."]),
++ u:thu("5/9 · 7/13 + 5/9 · 6/13 bằng bao nhiêu?",["5/9","10/9","5/13"],"7/13 + 6/13 = 1, nên còn lại 5/9."),
++ l:"Bỏ ngoặc có dấu trừ đứng trước mà quên đổi dấu: −(3 + 4/9 − 1/4) phải thành −3 − 4/9 + 1/4."},
++{t:"So sánh, đếm số nằm giữa",g:["n7_ss"],k:"hỏi có bao nhiêu số nguyên, bao nhiêu phân số nằm giữa hai số; hoặc tìm số lớn nhất, bé nhất.",
++ y:P("Có bao nhiêu số nguyên nằm giữa −17/3 và 12/7? Đặt lên trục số: −17/3 nằm giữa −6 và −5, còn 12/7 nằm giữa 1 và 2.")+tia(-6,2,1,[],[-5,-4,-3,-2,-1,0,1],"Các chấm đỏ là số nguyên nằm giữa hai số")+P("Từ −5 đến 1 có 1 − (−5) + 1 = 7 số. Với các phân số thì <b>đưa về cùng mẫu</b> hoặc cùng tử rồi mới so."),
++ v:vd("Có bao nhiêu số nguyên x thoả mãn −4/5 < {x|20} < 3/4?",["Quy đồng về mẫu 20: −16/20 < {x|20} < 15/20.","Vậy −16 < x < 15, x chạy từ −15 đến 14.","Số giá trị: 14 − (−15) + 1 = <b>30</b>."])+vd("Trong các số −10/11; −37/38; −13/14; −6/7, số nào bé nhất?",["Bỏ dấu trừ đi thì mỗi phân số kém 1 lần lượt là 1/11; 1/38; 1/14; 1/7.","37/38 kém 1 ít nhất nên lớn nhất trong bốn phân số dương.","Thêm dấu trừ vào thì thứ tự đảo lại: số bé nhất là <b>−37/38</b>."])+vd("Có bao nhiêu phân số có mẫu số bằng 18, lớn hơn 3/7 và nhỏ hơn 4/7?",["Gọi tử số là n: 3/7 < {n|18} < 4/7.","n > 18 · 3/7 = 54/7, tức là hơn 7 một chút.","n < 18 · 4/7 = 72/7, tức là hơn 10 một chút.","n bằng 8, 9, 10: có <b>3</b> phân số."]),
++ u:thu("Có bao nhiêu số nguyên nằm giữa −5/2 và 3/2?",["4","3","5"],"Đó là −2; −1; 0; 1."),
++ l:"Với hai số âm, số nào xa số 0 hơn thì bé hơn: −3/4 < −1/2, dù 3/4 > 1/2. Đếm số nguyên thì đừng quên số 0."},
++{t:"Tìm x",g:["n7_x"],k:"có x trong một phép tính, trong tích bằng 0, hoặc nằm ở tử của nhiều phân số.",
++ y:P("Cân đang thăng bằng. Bớt ở đĩa bên trái bao nhiêu thì đĩa bên phải cũng phải bớt đi bấy nhiêu.")+can([["x","v"],["3/8","x"]],[["23/8","c"]])+P("Bớt 3/8 ở cả hai đĩa: x = 23/8 − 3/8. Nhìn thì giống như số 3/8 <b>sang bên kia và đổi dấu</b>. Phép tính nào nằm ngoài cùng thì gỡ trước."),
++ v:vd("Tìm x, biết: 4/5 − (−1/4) : x = 19/30.",["Coi cả phần (−1/4) : x là một số chưa biết.","(−1/4) : x = 4/5 − 19/30 = 24/30 − 19/30 = 1/6.","x = −1/4 : 1/6 = −1/4 · 6 = <b>−3/2</b>."])+vd("Tìm x, biết: {x + 1|2024} + {x + 2|2023} = {x + 3|2022} + {x + 4|2021}.",["Để ý: 1 + 2024, 2 + 2023, 3 + 2022, 4 + 2021 đều bằng 2025.","Cộng thêm 1 vào mỗi phân số, cả bốn tử số cùng thành x + 2025.","(x + 2025) · (1/2024 + 1/2023 − 1/2022 − 1/2021) = 0, mà ngoặc thứ hai khác 0.","Vậy x + 2025 = 0, x = <b>−2025</b>."])+vd("Tìm x, biết: {x|1 · 2} + {x|2 · 3} + {x|3 · 4} + … + {x|9 · 10} = 9.",["Đặt x ra ngoài: x · ({1|1 · 2} + {1|2 · 3} + … + {1|9 · 10}) = 9.","{1|1 · 2} = 1 − 1/2, {1|2 · 3} = 1/2 − 1/3, … Các số ở giữa triệt tiêu, ngoặc còn 1 − 1/10 = 9/10.","x = 9 : 9/10 = <b>10</b>."]),
++ u:thu("(x − 2) · (x + 5) = 0 thì x bằng bao nhiêu?",["2 hoặc −5","−2 hoặc 5","chỉ có 2"],"Tích bằng 0 khi có một thừa số bằng 0: x − 2 = 0 hoặc x + 5 = 0."),
++ l:"Chuyển một số sang vế kia mà quên đổi dấu. Thử lại bằng cách thay x vào đề là biết ngay."},
++{t:"Phân số nhiều tầng",g:["n7_tang"],k:"tử hoặc mẫu lại là một phép tính, một phân số khác.",
++ y:P("Phân số nhiều tầng giống một toà nhà. Muốn lên tới nóc thì phải đi qua từng tầng, bắt đầu từ <b>tầng dưới cùng</b>. Với 1 + {1|3 + {1|1 + 1/4}} thì đi như sau:")+bang([["Tầng","Phép tính"],["Dưới cùng","1 + 1/4 = 5/4"],["Tiếp theo","3 + 4/5 = 19/5"],["Trên cùng","1 + 5/19 = 24/19"]])+P("Mỗi lần lên một tầng, phân số bị <b>lật ngược</b>, vì 1 : 5/4 = 4/5."),
++ v:vd("Tính nhanh: {3/5 − 3/7 + 3/13|12/5 − 12/7 + 12/13}.",["Tử bằng 3 · (1/5 − 1/7 + 1/13).","Mẫu bằng 12 · (1/5 − 1/7 + 1/13).","Hai ngoặc giống nhau nên rút gọn được: 3/12 = <b>1/4</b>."])+vd("Tính nhanh: {0,75 − 0,6 + 3/13 + 3/17|2,75 − 2,2 + 11/13 + 11/17}.",["Đổi ra phân số: 0,75 = 3/4; 0,6 = 3/5; 2,75 = 11/4; 2,2 = 11/5.","Tử bằng 3 · (1/4 − 1/5 + 1/13 + 1/17), mẫu bằng 11 · (1/4 − 1/5 + 1/13 + 1/17).","Kết quả: <b>3/11</b>."]),
++ u:thu("{2/7 + 2/9|5/7 + 5/9} bằng bao nhiêu?",["2/5","5/2","7/9"],"Tử gồm 2 phần, mẫu gồm 5 phần của cùng một tổng 1/7 + 1/9."),
++ l:"Gạch bỏ từng số hạng ở tử với từng số hạng ở mẫu. Chỉ rút gọn được khi cả tử và cả mẫu cùng có một thừa số chung."}],
++ nho:"Đổi hết ra phân số, nhìn xem có gì giống nhau để ghép, rồi mới tính. Chuyển vế thì đổi dấu."};
++
++L.luythua7={mo:"Gấp đôi một tờ giấy 10 lần thì được hơn một nghìn lớp. Luỹ thừa lớn nhanh như vậy, nên đừng tính ra số, hãy làm việc với số mũ.",d:[
++{t:"Nhân, chia luỹ thừa",g:["n7_lt"],k:"nhân, chia các luỹ thừa cùng cơ số, hoặc cơ số là hai số nghịch đảo như 2/3 và 3/2.",
++ y:P("2^{3} là ba thừa số 2, 2^{4} là bốn thừa số 2. Nhân với nhau thì được bảy thừa số 2 đứng thành một hàng.")+o1(["2","2","2",["·","-"],["2","c"],["2","c"],["2","c"],["2","c"]],"2³ · 2⁴ = 2⁷")+P("Vậy nhân thì <b>cộng số mũ</b>, chia thì bớt thừa số nên <b>trừ số mũ</b>. Cơ số là phân số hay số âm cũng làm y như thế."),
++ v:vd("Tính: (1/2)^{17} · 2^{19}.",["Ghép từng cặp 1/2 · 2, mỗi cặp bằng 1. Có 17 cặp.","Còn thừa 19 − 17 = 2 thừa số 2.","Kết quả: 2^{2} = <b>4</b>."])+vd("Tính: (3^{22} + 3^{21} − 3^{20}) : 3^{20}.",["Chia từng số hạng cho 3^{20}: được 3^{2} + 3 − 1.","9 + 3 − 1 = <b>11</b>."]),
++ u:thu("(2/3)^{5} : (2/3)^{3} bằng bao nhiêu?",["4/9","2/3","8/27"],"Còn lại 5 − 3 = 2 thừa số: (2/3)^{2} = 4/9."),
++ l:"Cộng số mũ cả khi đang làm phép cộng: 3^{2} + 3^{3} = 9 + 27 = 36, không phải 3^{5}. Chỉ phép nhân mới cộng số mũ."},
++{t:"Rút gọn phân số có luỹ thừa",g:["n7_rg"],k:"tử và mẫu là tích hoặc tổng của nhiều luỹ thừa như 6^{8}, 9^{5}, 16^{2}.",
++ y:P("Số nào cũng xếp được từ những viên gạch là số nguyên tố. Tháo 18 ra thì được một viên 2 và hai viên 3.")+o1([["18","v"],["=","-"],"2",["3","c"],["3","c"]])+P("18^{2} là hai lần như thế: 2^{2} · 3^{4}. Vậy <b>tháo mọi cơ số ra số nguyên tố</b>, nhân số mũ vào từng viên, rồi mới gạch bỏ."),
++ v:vd("Rút gọn: {27^{4} · 16^{2}|8^{3} · 6^{2} · 9^{5}}.",["Tử: 27^{4} = 3^{12}, 16^{2} = 2^{8}.","Mẫu: 8^{3} = 2^{9}, 6^{2} = 2^{2} · 3^{2}, 9^{5} = 3^{10}. Gộp lại: 2^{11} · 3^{12}.","Gạch bỏ 3^{12} và 2^{8}, dưới mẫu còn 2^{3}.","Kết quả: <b>1/8</b>."])+vd("Rút gọn: {20 · 6^{8} + 4 · 6^{9}|2^{10} · 3^{8} + 28 · 6^{8}}.",["Đưa mọi số hạng về 6^{8}: 4 · 6^{9} = 24 · 6^{8}, còn 2^{10} · 3^{8} = 4 · 6^{8}.","Tử: (20 + 24) · 6^{8} = 44 · 6^{8}.","Mẫu: (4 + 28) · 6^{8} = 32 · 6^{8}.","Kết quả: 44/32 = <b>11/8</b>."]),
++ u:thu("12^{5} tháo ra số nguyên tố thì được gì?",["2^{10} · 3^{5}","2^{5} · 3^{5}","2^{7} · 3^{5}"],"12 = 2^{2} · 3, nhân số mũ với 5."),
++ l:"Tử và mẫu là một tổng mà gạch bỏ luôn từng số hạng. Phải đặt thừa số chung trước, rồi mới rút gọn."},
++{t:"Tìm số mũ, tìm cơ số",g:["n7_mu"],k:"x nằm ở số mũ, hoặc cả một luỹ thừa chứa x bằng một số đã biết.",
++ y:P("Gấp đôi một tờ giấy x lần thì được 32 lớp. Đã gấp mấy lần?")+bang([["Số lần gấp","1","2","3","4","5"],["Số lớp","2","4","8","16","*32"]],{cot:1})+P("Viết 32 = 2^{5} thì thấy ngay x = 5. Cách làm chung: <b>đưa hai vế về cùng cơ số</b>, khi đó hai số mũ bằng nhau."),
++ v:vd("Tìm số tự nhiên x, biết 6^{x + 1} − 6^{x} = 180.",["6^{x + 1} là 6 lần 6^{x}.","6 lần bớt đi 1 lần còn 5 lần: 5 · 6^{x} = 180.","6^{x} = 36 = 6^{2}, vậy x = <b>2</b>."])+vd("Tìm x, biết (5x + 6)^{2} = 64.",["64 = 8^{2} và cũng bằng (−8)^{2}.","5x + 6 = 8 thì x = 2/5.","5x + 6 = −8 thì x = −14/5.","Có hai giá trị: <b>2/5 và −14/5</b>."])+vd("Tính tổng các số nguyên x thoả mãn (x − 9)^{18} = (x − 9)^{22}.",["Số mũ khác nhau mà hai luỹ thừa vẫn bằng nhau thì cơ số chỉ có thể là 0, 1 hoặc −1.","x − 9 = 0 thì x = 9. x − 9 = 1 thì x = 10. x − 9 = −1 thì x = 8.","Hai số mũ đều chẵn nên cả ba đều đúng. Tổng: 9 + 10 + 8 = <b>27</b>."]),
++ u:thu("3^{x + 1} · 7^{x} viết gọn thành gì?",["3 · 21^{x}","21^{x + 1}","21^{2x + 1}"],"3^{x + 1} = 3 · 3^{x}, rồi ghép 3^{x} · 7^{x} = 21^{x}."),
++ l:"Số mũ chẵn thì cơ số có hai giá trị đối nhau, số mũ lẻ thì chỉ có một: x^{2} = 49 có hai giá trị, x^{3} = −8 chỉ có một."},
++{t:"So sánh hai luỹ thừa",g:["n7_sslt"],k:"so hai luỹ thừa rất lớn, hoặc tìm số n lớn nhất, bé nhất để một luỹ thừa vượt luỹ thừa kia.",
++ y:P("So hai toà nhà: mỗi tầng cao bằng nhau thì đếm số tầng, số tầng bằng nhau thì so chiều cao mỗi tầng. Với luỹ thừa, <b>cùng cơ số</b> thì so số mũ, <b>cùng số mũ</b> thì so cơ số.")+bang([["Hai số","Đổi cho giống nhau","So"],["8^{10} và 2^{31}","2^{30} và 2^{31}","30 < 31"],["2^{300} và 3^{200}","8^{100} và 9^{100}","8 < 9"]]),
++ v:vd("Tìm số tự nhiên n lớn nhất sao cho n^{150} < 4^{200}.",["150 = 3 · 50 và 200 = 4 · 50, nên đưa về số mũ 50.","n^{150} = (n^{3})^{50}, còn 4^{200} = (4^{4})^{50} = 256^{50}.","Cần n^{3} < 256: 6^{3} = 216, còn 7^{3} = 343.","n lớn nhất là <b>6</b>."])+vd("25^{29} lớn gấp mấy lần 125^{19}?",["Đưa về cơ số 5: 25^{29} = 5^{58}, 125^{19} = 5^{57}.","5^{58} : 5^{57} = 5, tức là gấp <b>5</b> lần."])+vd("Có bao nhiêu số tự nhiên n thoả mãn 2^{100} < n^{150} < 8^{100}?",["Đưa cả ba về số mũ 50: 4^{50} < (n^{3})^{50} < 64^{50}.","Vậy 4 < n^{3} < 64.","n = 2 cho 8, n = 3 cho 27, còn n = 4 cho đúng 64 nên không được.","Có <b>2</b> số."]),
++ u:thu("Số nào lớn hơn, 3^{20} hay 2^{30}?",["3^{20}","2^{30}","bằng nhau"],"3^{20} = 9^{10}, 2^{30} = 8^{10}, mà 9 > 8."),
++ l:"Thấy số mũ lớn hơn liền kết luận ngay. 2^{4} và 4^{2} bằng nhau dù số mũ khác nhau. Phải đổi cho cùng cơ số hoặc cùng số mũ đã."},
++{t:"Chữ số tận cùng",g:["n7_tc"],k:"hỏi chữ số tận cùng của một luỹ thừa lớn, hoặc số dư khi chia cho 100.",
++ y:P("Ngày trong tuần cứ sau 7 ngày lại quay về từ đầu. Chữ số tận cùng của luỹ thừa cũng quay vòng, dài nhất là 4 số.")+bang([["Luỹ thừa","7^{1}","7^{2}","7^{3}","7^{4}","7^{5}","7^{6}"],["Tận cùng","7","9","3","1","*7","*9"]],{cot:1})+P("Cứ 4 số lại lặp lại, nên lấy <b>số mũ chia cho 4 rồi xem số dư</b>."),
++ v:vd("Tìm chữ số tận cùng của 53^{148} + 8^{200}.",["Luỹ thừa của 53 có tận cùng lặp lại 3, 9, 7, 1. Số mũ 148 chia hết cho 4 nên lấy số cuối: 1.","Luỹ thừa của 8 có tận cùng lặp lại 8, 4, 2, 6. Số mũ 200 chia hết cho 4 nên lấy số cuối: 6.","1 + 6 = 7. Chữ số tận cùng là <b>7</b>."])+vd("Tìm số dư khi chia 24^{256} cho 100.",["Tìm hai chữ số tận cùng: 24^{1} là 24, 24^{2} = 576 là 76, rồi 76 · 24 = 1 824 lại là 24.","Số mũ lẻ thì 24, số mũ chẵn thì 76.","256 là số chẵn nên số dư là <b>76</b>."])+vd("Tìm chữ số tận cùng của tổng 2^{1} + 3^{5} + 4^{9} + … + 51^{197}, các số mũ đều chia cho 4 dư 1.",["Số mũ chia cho 4 dư 1 thì luỹ thừa có chữ số tận cùng giống hệt cơ số.","Vậy chỉ cần tính 2 + 3 + 4 + … + 51 = (2 + 51) · 50 : 2 = 1 325.","Chữ số tận cùng là <b>5</b>."]),
++ u:thu("Chữ số tận cùng của 3^{10} là số nào?",["9","3","1"],"Tận cùng lặp lại 3, 9, 7, 1. 10 chia cho 4 dư 2 nên lấy số thứ hai."),
++ l:"Số mũ chia hết cho 4 thì lấy số cuối của vòng, không phải số đầu.",
++ m:"Số có tận cùng là 0, 1, 5 hoặc 6 thì nâng lên luỹ thừa nào, tận cùng cũng vẫn như cũ."}],
++ nho:"Cùng cơ số thì nhìn số mũ, cùng số mũ thì nhìn cơ số. Chưa giống nhau thì đổi cho giống nhau đã."};
++
++/* hàng quân đô-mi-nô: mỗi quân [tử, mẫu], hai số giống nhau tô cùng màu */
++const dm=(D,chu)=>{const M=["v","x","c","l","t"],so=[...new Set(D.flat())].sort((a,b)=>a-b);return hinh(svg(D.length*66+4,96,D.map((p,i)=>p.map((n,j)=>`<rect x="${6+i*66}" y="${6+j*42}" width="54" height="42" rx="8" fill="${MAU[M[so.indexOf(n)%5]]}" fill-opacity=".5" stroke="#1c2147" stroke-width="2.2"/>`+txt(33+i*66,34+j*42,n,{s:20})).join("")).join("")),chu)};
++
++L.tong7={mo:"Cộng mấy chục phân số mà không cần quy đồng. Bí quyết là viết lại từng số hạng để các số ở giữa tự triệt tiêu.",d:[
++{t:"Tổng các phân số có quy luật",g:["n7_sp"],k:"mẫu của mỗi phân số là tích của hai số cách đều nhau, như {1|4 · 5}, {1|5 · 6}, {1|6 · 7}.",
++ y:P("Trên trục số, {1|4 · 5} = 1/4 − 1/5 chính là khoảng cách giữa hai mốc 1/4 và 1/5. Cộng các khoảng liền nhau thì được cả đoạn dài.")+hinh(svg(326,96,[[20,80,"l","1/42"],[80,164,"c","1/30"],[164,290,"x","1/20"]].map(([a,b,m,t])=>`<path d="M${a} 48H${b}" stroke="${MAU[m]}" stroke-width="9"/>`+txt((a+b)/2,32,t,{s:15})).join("")+[[20,"1/7"],[80,"1/6"],[164,"1/5"],[290,"1/4"]].map(([x,t])=>`<path d="M${x} 38V58" stroke="#1c2147" stroke-width="2.5"/>`+txt(x,80,t,{s:16})).join("")),"1/20 + 1/30 + 1/42 = 1/4 − 1/7")+P("Mốc 1/5 và mốc 1/6 ở giữa được cộng vào rồi lại trừ đi, nên <b>triệt tiêu hết</b>. Chỉ còn mốc đầu trừ mốc cuối."),
++ v:vd("Tính tổng: {3|1 · 6} + {3|6 · 11} + {3|11 · 16} + … + {3|76 · 81}.",["Hai thừa số ở mẫu hơn kém nhau 5: {5|1 · 6} = 1 − 1/6, {5|6 · 11} = 1/6 − 1/11, …","Tử số là 3 chứ không phải 5, nên cả tổng bằng 3/5 · (1 − 1/81).","3/5 · 80/81 = <b>16/27</b>."])+vd("Tính tổng: 1/3 + 1/15 + 1/35 + 1/63 + … + {1|5 775}.",["Tách mẫu số: 3 = 1 · 3, 15 = 3 · 5, 35 = 5 · 7, 63 = 7 · 9, …, 5 775 = 75 · 77.","Hai thừa số hơn kém nhau 2 nên tổng bằng 1/2 · (1 − 1/77).","1/2 · 76/77 = <b>38/77</b>."])+vd("Tính tổng: {1|1 · 2 · 3} + {1|2 · 3 · 4} + … + {1|20 · 21 · 22}.",["Mẫu là ba số liên tiếp: {2|1 · 2 · 3} = {1|1 · 2} − {1|2 · 3}, {2|2 · 3 · 4} = {1|2 · 3} − {1|3 · 4}, …","Tổng bằng 1/2 · ({1|1 · 2} − {1|21 · 22}).","1/2 · (1/2 − 1/462) = 1/2 · 230/462 = <b>115/462</b>."]),
++ u:thu("{1|1 · 2} + {1|2 · 3} + {1|3 · 4} bằng bao nhiêu?",["3/4","1/4","4/5"],"Còn lại mốc đầu trừ mốc cuối: 1 − 1/4 = 3/4."),
++ l:"Tử số là 1 mà hai thừa số ở mẫu hơn kém nhau 2 hay 5 thì phải chia kết quả cho 2 hay cho 5. Bước này hay bị quên."},
++{t:"Tổng các luỹ thừa",g:["n7_cap"],k:"mỗi số hạng gấp số hạng trước cùng một số lần, như 1 + 4 + 4^{2} + 4^{3} + …",
++ y:P("Viết tổng S và tổng gấp 4 của nó thành hai hàng. Hai hàng giống nhau gần hết, chỉ lệch đi một ô.")+bang([["S","*1","4","16","64",""],["4S","","4","16","64","*256"]],{hd:0,cot:1})+P("Lấy hàng dưới trừ hàng trên thì các số giống nhau mất hết: 3S = 256 − 1. Cách làm chung là <b>nhân với cơ số rồi trừ</b>."),
++ v:vd("Cho S = 8 + 8^{2} + 8^{3} + … + 8^{59}. Tìm số tự nhiên x, biết 7S + 8 = 8^{x}.",["Nhân với 8: 8S = 8^{2} + 8^{3} + … + 8^{60}.","Trừ đi S: 7S = 8^{60} − 8.","7S + 8 = 8^{60}, vậy x = <b>60</b>."])+vd("Cho S = 1 − 2 + 2^{2} − 2^{3} + … − 2^{25} + 2^{26}. Tìm số tự nhiên x, biết 3S − 1 = 2^{x}.",["Dấu xen kẽ thì nhân rồi cộng: 2S = 2 − 2^{2} + 2^{3} − … − 2^{26} + 2^{27}.","Cộng với S: 3S = 1 + 2^{27}.","3S − 1 = 2^{27}, vậy x = <b>27</b>."])+vd("Tính tổng S = 1/2 + {2|2^{2}} + {3|2^{3}} + … + {7|2^{7}}.",["Nhân với 2: 2S = 1 + 2/2 + {3|2^{2}} + … + {7|2^{6}}.","Trừ từng cặp cùng mẫu: S = 1 + 1/2 + {1|2^{2}} + … + {1|2^{6}} − {7|2^{7}}.","1 + 1/2 + 1/4 + … + 1/64 = 127/64 = 254/128.","S = 254/128 − 7/128 = <b>247/128</b>."]),
++ u:thu("Cho S = 1 + 4^{3} + 4^{6} + … + 4^{60}. Nên nhân S với số nào rồi trừ?",["4^{3}","4","4^{60}"],"Mỗi số hạng gấp số hạng trước 4^{3} = 64 lần."),
++ l:"Trừ xong mà quên số còn lại ở hai đầu: số cuối của hàng dưới và số đầu của hàng trên.",
++ m:"Ăn nửa cái bánh, rồi nửa phần còn lại, cứ thế mãi thì phần chưa ăn luôn bằng miếng vừa ăn. Vậy 1/2 + 1/4 + 1/8 + … + 1/64 = 1 − 1/64."},
++{t:"Tích nhiều thừa số",g:["n7_tich"],k:"nhân rất nhiều ngoặc như (1 + 1/2) · (1 + 1/3) · (1 + 1/4) · …",
++ y:P("Tính gọn từng ngoặc: 1 + 1/2 = 3/2, 1 + 1/3 = 4/3, 1 + 1/4 = 5/4. Xếp cạnh nhau như những quân đô-mi-nô thì tử của quân trước giống hệt mẫu của quân sau.")+dm([[3,2],[4,3],[5,4]],"Số trên là tử, số dưới là mẫu")+P("Gạch từng cặp giống nhau, chỉ còn <b>mẫu đầu tiên và tử cuối cùng</b>: tích bằng 5/2."),
++ v:vd("Tính tích: (1 − {1|2^{2}}) · (1 − {1|3^{2}}) · … · (1 − {1|26^{2}}).",["1 − 1/4 = 3/4 = {1 · 3|2 · 2}, 1 − 1/9 = 8/9 = {2 · 4|3 · 3}, …, thừa số cuối là {25 · 27|26 · 26}.","Tách thành hai tích: {1 · 2 · … · 25|2 · 3 · … · 26} và {3 · 4 · … · 27|2 · 3 · … · 26}.","Tích thứ nhất còn 1/26, tích thứ hai còn 27/2.","1/26 · 27/2 = <b>27/52</b>."])+vd("Tính tích: (1 − {1|1 + 2}) · (1 − {1|1 + 2 + 3}) · … · (1 − {1|1 + 2 + … + 59}).",["Hai thừa số đầu: 2/3 = {1 · 4|2 · 3}, 5/6 = {2 · 5|3 · 4}. Thừa số cuối: {58 · 61|59 · 60}.","Tách thành hai tích: {1 · 2 · … · 58|2 · 3 · … · 59} = 1/59 và {4 · 5 · … · 61|3 · 4 · … · 60} = 61/3.","1/59 · 61/3 = <b>61/177</b>."]),
++ u:thu("1 + {1|2 · 4} viết thành phân số nào?",["{3 · 3|2 · 4}","{2 · 4|3 · 3}","{1 · 5|2 · 4}"],"1 + 1/8 = 9/8, mà 9 = 3 · 3. Viết như vậy thì gạch được với ngoặc bên cạnh."),
++ l:"Gạch vội nên mất cả thừa số đầu hoặc thừa số cuối. Viết ra ít nhất hai ngoặc đầu và ngoặc cuối rồi mới gạch."},
++{t:"Tổng các tích liên tiếp",g:["n7_lienti"],k:"cộng các tích như 1 · 2 + 2 · 3 + 3 · 4 + …, hoặc cộng các bình phương.",
++ y:P("Muốn biết cầu thang cao bao nhiêu, không cần cộng từng bậc, chỉ cần lấy mốc trên cùng trừ mốc dưới cùng. Vậy hãy biến mỗi số hạng thành <b>một bậc thang</b>, tức là hiệu của hai mốc.")+bang([["Nhân 3 lên","Viết thành hiệu"],["3 · (1 · 2)","1 · 2 · 3 − 0"],["3 · (2 · 3)","2 · 3 · 4 − 1 · 2 · 3"],["3 · (3 · 4)","3 · 4 · 5 − 2 · 3 · 4"]])+P("Cộng cả ba bậc: 3 · (1 · 2 + 2 · 3 + 3 · 4) = 3 · 4 · 5 = 60, nên tổng bằng 60 : 3 = 20."),
++ v:vd("Tính tổng A = 4 · 5 + 5 · 6 + 6 · 7 + … + 46 · 47.",["Mốc trên cùng là 46 · 47 · 48, mốc dưới cùng là 3 · 4 · 5.","3A = 103 776 − 60 = 103 716.","A = 103 716 : 3 = <b>34 572</b>."])+vd("Tính tổng B = 1^{2} + 2^{2} + 3^{2} + … + 41^{2}.",["Đổi về dạng quen: 5^{2} = 5 · 6 − 5, số nào cũng vậy.","B = (1 · 2 + 2 · 3 + … + 41 · 42) − (1 + 2 + … + 41).","Phần đầu: 41 · 42 · 43 : 3 = 24 682. Phần sau: 41 · 42 : 2 = 861.","B = 24 682 − 861 = <b>23 821</b>."])+vd("Tính tổng C = 1 · 2 · 3 + 2 · 3 · 4 + … + 11 · 12 · 13.",["Tích của ba số thì nhân với 4: 4 · (2 · 3 · 4) = 2 · 3 · 4 · 5 − 1 · 2 · 3 · 4.","Cộng lại: 4C = 11 · 12 · 13 · 14 = 24 024.","C = 24 024 : 4 = <b>6 006</b>."]),
++ u:thu("2^{2} + 4^{2} + 6^{2} + … + 68^{2} gấp mấy lần 1^{2} + 2^{2} + 3^{2} + … + 34^{2}?",["4 lần","2 lần","34 lần"],"2^{2} gấp 4 lần 1^{2}, 4^{2} gấp 4 lần 2^{2}, số hạng nào cũng gấp 4 lần."),
++ l:"Dãy bắt đầu từ 4 · 5 mà quên trừ mốc dưới cùng 3 · 4 · 5. Chỉ dãy bắt đầu từ 1 · 2 mới có mốc dưới bằng 0.",
++ m:"1^{2} + 2^{2} + … + n^{2} = n · (n + 1) · (2n + 1) : 6. Thử với n = 3: 1 + 4 + 9 = 14 và 3 · 4 · 7 : 6 = 14."},
++{t:"Cộng trừ xen kẽ",g:["n7_dan"],k:"tổng dài có dấu cộng và dấu trừ thay nhau theo quy luật.",
++ y:P("Tiến 3 bước rồi lùi 6 bước, tiến 9 bước rồi lùi 12 bước. Cứ xong mỗi cặp thì lùi thêm 3 bước, nên chỉ cần đếm số cặp.")+bang([["3 − 6","9 − 12","15 − 18","21 − 24"],["*−3","*−3","*−3","*−3"]])+P("<b>Nhóm các số đứng cạnh nhau</b> sao cho nhóm nào cũng có giá trị như nhau, rồi nhân với số nhóm."),
++ v:vd("Tính tổng: 3 − 6 + 9 − 12 + … − 294.",["Số số hạng: (294 − 3) : 3 + 1 = 98, tức là 49 cặp.","Mỗi cặp bằng −3.","−3 · 49 = <b>−147</b>."])+vd("Tính tổng: 4 + 5 − 6 − 7 + 8 + 9 − 10 − 11 + … + 92 + 93 − 94 − 95.",["Nhóm bốn số: 4 + 5 − 6 − 7 = −4. Nhóm nào cũng bằng −4.","Từ 4 đến 95 có 92 số, tức là 92 : 4 = 23 nhóm.","−4 · 23 = <b>−92</b>."])+vd("Tính tổng: 42^{2} − 41^{2} + 40^{2} − 39^{2} + … + 2^{2} − 1^{2}.",["42^{2} − 41^{2} = 1 764 − 1 681 = 83, đúng bằng 42 + 41.","Hai số liền nhau thì hiệu hai bình phương luôn bằng tổng của chúng.","Vậy cần tính 42 + 41 + 40 + … + 2 + 1 = 42 · 43 : 2 = <b>903</b>."]),
++ u:thu("Nhóm ba số một: 4 + 5 − 6, 7 + 8 − 9, 10 + 11 − 12. Các nhóm bằng bao nhiêu?",["3; 6; 9","3; 3; 3","4; 7; 10"],"Nhóm sau hơn nhóm trước 3, nên cộng các nhóm như một dãy số cách đều."),
++ l:"Số số hạng lẻ thì còn thừa một số không có cặp. Phải cộng riêng số đó."}],
++ nho:"Viết mỗi số hạng thành hiệu của hai số, các số ở giữa triệt tiêu, chỉ còn lại đầu và cuối."};
++
++L.tuyetdoi7={mo:"Nhà ở bên trái hay bên phải ngã tư thì quãng đường tới ngã tư vẫn là một số dương. Giá trị tuyệt đối chính là quãng đường như thế.",d:[
++{t:"Tính và bỏ dấu giá trị tuyệt đối",g:["n7_td"],k:"tính một biểu thức có dấu | |, hoặc rút gọn khi biết x lớn hơn hay bé hơn một số.",
++ y:P("Từ số 0 đi sang trái 3 bước hay sang phải 3 bước thì vẫn cách số 0 ba bước. Vậy |−3| = |3| = 3.")+tia(-4,4,1,[[0,-3,"3 bước"],[0,3,"3 bước","x"]],[-3,0,3])+P("Số bên trong <b>âm thì bỏ dấu trừ</b>, không âm thì giữ nguyên. Bên trong có phép tính thì tính xong đã."),
++ v:vd("Tính giá trị của A = 2|x − 6| − |2x − 6| tại x = 2/5.",["x − 6 = 2/5 − 6 = −28/5, nên |x − 6| = 28/5.","2x − 6 = 4/5 − 6 = −26/5, nên |2x − 6| = 26/5.","A = 56/5 − 26/5 = <b>6</b>."])+vd("Cho 4 < x < 16. Tính A = |x − 4| + |x − 16|.",["x lớn hơn 4 nên x − 4 dương: |x − 4| = x − 4.","x bé hơn 16 nên x − 16 âm: |x − 16| = 16 − x.","A = x − 4 + 16 − x = <b>12</b>."])+vd("Cho x < 3. Tính A = 3|x − 3| + 3x + 5.",["x bé hơn 3 nên |x − 3| = 3 − x.","A = 9 − 3x + 3x + 5 = <b>14</b>."]),
++ u:thu("|2 − 7| − |−1| bằng bao nhiêu?",["4","−6","6"],"|−5| − |−1| = 5 − 1 = 4."),
++ l:"|x − 6| không phải lúc nào cũng là x − 6. Khi x bé hơn 6 thì phải viết 6 − x."},
++{t:"Tìm x trong dấu giá trị tuyệt đối",g:["n7_tdx"],k:"dấu | | chứa x và bằng một số đã biết.",
++ y:P("Một người đứng cách cột mốc số 3 đúng 5 bước. Người đó có thể đứng bên trái, cũng có thể đứng bên phải.")+tia(-3,9,1,[[3,-2,"5"],[3,8,"5","x"]],[-2,3,8])+P("Vậy |x − 3| = 5 có <b>hai giá trị</b> của x. Viết thành hai trường hợp: x − 3 = 5 hoặc x − 3 = −5."),
++ v:vd("Tìm x, biết 2|5x − 5| − 4 = 0.",["Đưa về dạng dấu | | bằng một số: 2|5x − 5| = 4, |5x − 5| = 2.","5x − 5 = 2 thì x = 7/5.","5x − 5 = −2 thì x = 3/5.","Hai giá trị là <b>7/5 và 3/5</b>."])+vd("Tìm x, biết ||x − 7| − 7| = 8.",["Bỏ dấu ngoài cùng trước: |x − 7| − 7 = 8 hoặc |x − 7| − 7 = −8.","|x − 7| = 15 thì x = 22 hoặc x = −8.","|x − 7| = −1 thì không có x nào, vì khoảng cách không thể âm.","Hai giá trị là <b>22 và −8</b>."]),
++ u:thu("|x + 4| = 6 thì x bằng bao nhiêu?",["2 hoặc −10","chỉ có 2","−2 hoặc 10"],"x + 4 = 6 hoặc x + 4 = −6."),
++ l:"Chỉ làm một trường hợp. Và khi dấu | | bằng một số âm thì không có x nào cả.",
++ m:"Hai giá trị của x trong |x − a| = b đứng cách đều a, nên tổng của chúng luôn bằng 2a."},
++{t:"x có ở cả hai vế",g:["n7_tdb"],k:"một bên là dấu | |, bên kia cũng có x.",
++ y:P("Không có cái thước nào đo ra độ dài âm. Trong |2x − 1| = 5x − 3, vế trái là một độ dài, nên <b>vế phải không được âm</b>.")+bang([["Trường hợp","x","5x − 3",""],["2x − 1 = 5x − 3","2/3","1/3","*nhận"],["2x − 1 = −(5x − 3)","4/7","−1/7","loại"]])+P("Cứ làm hai trường hợp như thường. Tìm được x rồi thì <b>thử lại vào vế phải</b>, âm là loại."),
++ v:vd("Tìm x, biết |x − 3| = 4x + 2.",["x − 3 = 4x + 2 thì x = −5/3. Khi đó 4x + 2 = −14/3, số âm nên loại.","x − 3 = −(4x + 2) thì 5x = 1, x = 1/5. Khi đó 4x + 2 = 14/5, nhận.","Vậy x = <b>1/5</b>."])+vd("Tìm x, biết |4x − 2| = |3x − 12|.",["Hai số cách số 0 như nhau thì bằng nhau hoặc đối nhau.","4x − 2 = 3x − 12 thì x = −10.","4x − 2 = −(3x − 12) thì 7x = 14, x = 2.","Hai giá trị là <b>−10 và 2</b>."])+vd("Tìm x, biết |x + 1| + |x + 2| + … + |x + 21| = 24x.",["Vế trái không âm nên 24x không âm, tức là x ≥ 0.","Khi đó mọi số trong dấu | | đều dương, bỏ dấu được hết.","21x + (1 + 2 + … + 21) = 24x, tức là 21x + 231 = 24x.","3x = 231, x = <b>77</b>."]),
++ u:thu("|x| = x − 5 có mấy giá trị của x?",["0","1","2"],"x không âm thì x = x − 5, vô lí. x âm thì vế phải âm, cũng không được."),
++ l:"Tìm được hai giá trị rồi giữ cả hai mà không thử lại."},
++{t:"Tổng các số không âm bằng 0",g:["n7_tdt"],k:"tổng của nhiều dấu | | và luỹ thừa bậc chẵn bằng 0 hoặc bé hơn bằng 0.",
++ y:P("Có hai cái ví, không ví nào được ghi nợ. Cộng tiền hai ví lại được đúng 0 đồng thì chắc chắn cả hai ví đều rỗng.")+o1([["|x − 8|","v"],["+","-"],["|y − 12|","v"],["=","-"],["0","g"]])+P("Giá trị tuyệt đối và luỹ thừa bậc chẵn cũng không bao giờ âm. Tổng của chúng bằng 0 thì <b>từng số phải bằng 0</b>: x = 8 và y = 12."),
++ v:vd("Biết |3x + 8| + (4y + 5)^{1482} ≤ 0. Tính x + y.",["Số mũ 1482 là số chẵn nên (4y + 5)^{1482} không âm. Tổng hai số không âm không thể bé hơn 0.","Vậy tổng đúng bằng 0: 3x + 8 = 0 và 4y + 5 = 0.","x = −8/3 và y = −5/4.","x + y = −32/12 − 15/12 = <b>−47/12</b>."])+vd("Biết |x − 9| + |y − 2x| + (z − x − y + 2)^{2} = 0. Tính x + y + z.",["x − 9 = 0 nên x = 9.","y = 2x = 18.","z = x + y − 2 = 25.","x + y + z = 9 + 18 + 25 = <b>52</b>."]),
++ u:thu("|x − 1| + (y + 2)^{2} = 0 thì x + y bằng bao nhiêu?",["−1","3","1"],"x = 1 và y = −2."),
++ l:"Gặp số mũ lẻ mà vẫn kết luận từng số bằng 0. Luỹ thừa bậc lẻ có thể âm nên không dùng cách này được."},
++{t:"Khoảng cách trên trục số",g:["n7_tdm"],k:"hỏi giá trị nhỏ nhất của tổng nhiều dấu | |, hoặc đếm số nguyên x.",
++ y:P("Nhà An ở mốc 12, nhà Bình ở mốc 20 trên cùng một con phố. Hẹn nhau ở đâu để tổng quãng đường hai bạn đi là ngắn nhất?")+tia(8,24,2,[[14,12,"2"],[14,20,"6","x"]],[12,14,20])+P("|x − 12| + |x − 20| là tổng hai quãng đường từ x đến hai nhà. Hẹn ở <b>bất cứ đâu giữa hai nhà</b>, tổng cũng bằng 8. Hẹn ra ngoài thì dài hơn."),
++ v:vd("Có bao nhiêu số nguyên x để A = |x − 7| + |x − 19| đạt giá trị nhỏ nhất?",["A nhỏ nhất khi x nằm giữa 7 và 19, kể cả hai đầu.","Từ 7 đến 19 có 19 − 7 + 1 = <b>13</b> số nguyên."])+vd("Tìm giá trị nhỏ nhất của A = |x + 12| + |x + 5| + |x − 4|.",["Ba mốc là −12; −5 và 4.","Hai mốc ngoài cùng: tổng khoảng cách ít nhất là 4 − (−12) = 16, khi x ở giữa.","Mốc −5 cũng ở giữa, đứng luôn tại đó thì |x + 5| = 0.","Giá trị nhỏ nhất: 16 + 0 = <b>16</b>."])+vd("Tìm x, biết |x − 2| + |x − 6| = 14.",["Hai mốc 2 và 6 cách nhau 4. Tổng 14 lớn hơn 4 nên x nằm ngoài hai mốc.","Phần dài thêm: 14 − 4 = 10, là hai lần khoảng cách từ x đến mốc gần hơn: 10 : 2 = 5.","x = 6 + 5 = 11 hoặc x = 2 − 5 = −3.","Hai giá trị là <b>11 và −3</b>."]),
++ u:thu("Có bao nhiêu số nguyên x thoả mãn |x − 5| ≤ 2?",["5","4","2"],"x cách 5 không quá 2 đơn vị: 3; 4; 5; 6; 7."),
++ l:"|x + 12| là khoảng cách từ x đến −12, không phải đến 12.",
++ m:"Có nhiều mốc thì đứng ở mốc chính giữa là tổng khoảng cách ngắn nhất. Số mốc chẵn thì đứng đâu giữa hai mốc ở giữa cũng được."}],
++ nho:"Giá trị tuyệt đối là khoảng cách: không bao giờ âm, và thường có hai chỗ đứng cùng khoảng cách."};
++
++/* hình vuông n × n ô, ghi chữ ở cạnh dưới và bên phải */
++const ovg=(n,duoi,phai,chu)=>{const c=22,W=n*c;let s="";for(let i=0;i<n*n;i++)s+=`<rect x="${10+i%n*c}" y="${6+Math.floor(i/n)*c}" width="${c}" height="${c}" fill="${MAU.x}" fill-opacity=".28" stroke="#1c2147" stroke-width="1.4"/>`;
++ return hinh(svg(W+110,W+36,s+txt(10+W/2,W+27,duoi,{s:17,c:"#e8590c"})+txt(W+20,W/2+12,phai,{a:"start",s:17})),chu)};
++/* bốn mảnh ghép thành hình chữ nhật (x + a)(y + b); mảnh cuối vẽ nét đứt */
++const manh=(a,b,chu)=>hinh(svg(262,166,[[44,26,140,76,"x","xy"],[184,26,44,76,"l",a+"y"],[44,102,140,44,"c",b+"x"],[184,102,44,44,"v",String(a*b)]].map(([x,y,w,h,m,t],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${MAU[m]}" fill-opacity=".45" stroke="#1c2147" stroke-width="2"${i===3?' stroke-dasharray="6 5"':""}/>`+txt(x+w/2,y+h/2+6,t.replace(/^1(?=[xy])/,""),{s:18})).join("")+txt(114,18,"x",{s:18,c:"#1864ab"})+txt(206,18,a,{s:18,c:"#1864ab"})+txt(30,70,"y",{s:18,c:"#1864ab"})+txt(30,130,b,{s:18,c:"#1864ab"})),chu);
++
++L.can7={mo:"Biết cạnh thì tính được diện tích hình vuông. Đi ngược lại, biết diện tích mà muốn tìm cạnh thì cần đến căn bậc hai.",d:[
++{t:"Căn bậc hai số học",g:["n7_can"],k:"có dấu √, dưới dấu căn là một số hoặc cả một phép tính.",
++ y:P("Tấm thảm hình vuông rộng 25 ô gạch thì cạnh dài mấy ô? Phải tìm số nhân với chính nó được 25, đó là 5.")+ovg(5,"cạnh √25 = 5","25 ô")+P("√{a} là <b>cạnh của hình vuông có diện tích a</b>. Vì là độ dài nên √{a} không bao giờ âm."),
++ v:vd("Tính: 3√{16} − 3√{{25|9}} + 5√{1,44}.",["√{16} = 4; √{{25|9}} = 5/3; √{1,44} = 1,2 vì 1,2 · 1,2 = 1,44.","3 · 4 − 3 · 5/3 + 5 · 1,2 = 12 − 5 + 6 = <b>13</b>."])+vd("Tính: √{17^{2} − 8^{2}}.",["Dưới dấu căn là một phép tính, phải tính xong đã: 289 − 64 = 225.","√{225} = <b>15</b>, vì 15 · 15 = 225."])+vd("Tính: √{1 + 3 + 5 + … + 137}.",["Số số hạng: (137 − 1) : 2 + 1 = 69.","Tổng: (1 + 137) · 69 : 2 = 69 · 69.","Vậy căn bằng <b>69</b>."]),
++ u:thu("√{64 + 36} bằng bao nhiêu?",["10","14","100"],"64 + 36 = 100, √{100} = 10. Lấy 8 + 6 là sai."),
++ l:"√{17^{2} − 8^{2}} không bằng 17 − 8. Không được lấy căn từng số rồi cộng trừ.",
++ m:"Tìm √{529}: 20^{2} = 400, 30^{2} = 900 nên căn nằm giữa 20 và 30. Tận cùng là 9 thì căn tận cùng là 3 hoặc 7. Thử 23^{2} = 529."},
++{t:"Tìm x có căn bậc hai",g:["n7_canx"],k:"x nằm dưới dấu căn, hoặc bình phương của x bằng một số.",
++ y:P("√{x} = 13 nghĩa là hình vuông có diện tích x thì cạnh dài 13. Vậy x = 13 · 13 = 169.")+bang([["Biết","Suy ra"],["√{x} = 13","x = 13^{2} = 169"],["x^{2} = 169","x = 13 hoặc x = −13"]])+P("Muốn bỏ dấu căn thì <b>bình phương hai vế</b>. Còn x^{2} = 169 thì có hai số, vì hai số đối nhau có bình phương bằng nhau."),
++ v:vd("Tìm x, biết 2√{3x − 8} − 16 = −2.",["Để riêng dấu căn: 2√{3x − 8} = 14, √{3x − 8} = 7.","Bình phương hai vế: 3x − 8 = 49.","3x = 57, x = <b>19</b>."])+vd("Tìm x > 0, biết 2x − 18√{x} = 0.",["x chính là √{x} · √{x}, nên đặt được thừa số chung: 2√{x} · (√{x} − 9) = 0.","x > 0 nên √{x} khác 0, vậy √{x} = 9.","x = 9^{2} = <b>81</b>."])+vd("Có bao nhiêu số chính phương x để {√{x} + 16|√{x} + 4} là số nguyên?",["Tách tử số: √{x} + 16 = (√{x} + 4) + 12, nên chỉ cần 12 chia hết cho √{x} + 4.","√{x} là số tự nhiên nên √{x} + 4 là ước của 12 và không bé hơn 4: 4; 6; 12.","√{x} = 0; 2; 8 nên x = 0; 4; 64. Có <b>3</b> số."]),
++ u:thu("(x + 5)^{2} = 16 thì x bằng bao nhiêu?",["−1 hoặc −9","chỉ có −1","1 hoặc 9"],"x + 5 = 4 hoặc x + 5 = −4."),
++ l:"√{x} = −3 thì không có x nào, vì căn bậc hai không âm. Đừng vội bình phương để ra x = 9."},
++{t:"Số thập phân vô hạn tuần hoàn",g:["n7_tuanhoan"],k:"có số như 0,(36) hoặc chia mãi không hết, các chữ số cứ lặp lại.",
++ y:P("Chia 7 cho 9: được 0,777… Số dư lần nào cũng là 7 nên chữ số 7 lặp mãi. Viết gọn là 0,(7).")+bang([["10A =","7,","7","7","7","…"],["A =","0,","7","7","7","…"]],{hd:0,cot:1})+P("Nhân A = 0,(7) với 10 rồi trừ đi A thì <b>phần lặp mất hết</b>: 9A = 7, vậy 0,(7) = 7/9. Lặp hai chữ số thì nhân với 100: 0,(36) = 36/99."),
++ v:vd("Viết 1,4(6) thành phân số tối giản.",["Dời dấu phẩy để phần lặp đứng ngay sau dấu phẩy: 1,4(6) = 14,(6) : 10.","14,(6) = 14 + 6/9 = 14 + 2/3 = 44/3.","44/3 : 10 = 44/30 = <b>22/15</b>."])+vd("Tìm x, biết 0,(2) · x + 8 = 26/9.",["0,(2) = 2/9.","2/9 · x = 26/9 − 8 = −46/9.","x = −46/9 : 2/9 = <b>−23</b>."])+vd("Viết 5/7 dưới dạng số thập phân. Tìm chữ số thứ 795 sau dấu phẩy.",["5 : 7 = 0,(714285), cứ 6 chữ số lại lặp lại.","795 : 6 = 132 dư 3, tức là lặp 132 lần rồi viết thêm 3 chữ số.","Chữ số thứ ba trong 714285 là <b>4</b>."]),
++ u:thu("0,(45) viết thành phân số tối giản nào?",["5/11","9/20","1/2"],"0,(45) = 45/99 = 5/11. Còn 9/20 là 0,45."),
++ l:"0,(36) khác 0,36. Số 0,36 bằng 36/100, còn 0,(36) bằng 36/99.",
++ m:"0,1(6) có một chữ số không lặp là 1 và một chữ số lặp là 6. Tử: 16 − 1 = 15. Mẫu: một chữ số 9 rồi một chữ số 0. Vậy 0,1(6) = 15/90 = 1/6."},
++{t:"So sánh và kẹp căn bậc hai",g:["n7_sscan"],k:"hỏi số nguyên gần một căn, hoặc đếm số nguyên nằm giữa hai căn.",
++ y:P("Hình vuông rộng hơn thì cạnh dài hơn. Hình vuông 55 ô rộng hơn hình 49 ô và nhỏ hơn hình 64 ô, nên cạnh của nó dài hơn 7 và ngắn hơn 8.")+hv(H.TRUC([[7,"√49 = 7"],[7.42,"√55"],[8,"√64 = 8"]],[7,8]))+P("Căn không tính ra được số đẹp thì <b>kẹp nó giữa hai số chính phương</b> đứng gần nhất."),
++ v:vd("Có bao nhiêu số nguyên x thoả mãn √{55} < x < √{459}?",["49 < 55 < 64 nên √{55} nằm giữa 7 và 8. Vậy x bé nhất là 8.","441 < 459 < 484 nên √{459} nằm giữa 21 và 22. Vậy x lớn nhất là 21.","Từ 8 đến 21 có 21 − 8 + 1 = <b>14</b> số."])+vd("Có bao nhiêu số tự nhiên n thoả mãn √{n} > 4 và 5√{n} < 25?",["√{n} > 4 thì n > 16.","5√{n} < 25 thì √{n} < 5, n < 25.","n từ 17 đến 24, có <b>8</b> số."])+vd("Tìm số nguyên lớn nhất nhỏ hơn √{5} + √{17}.",["√{5} > 2 và √{17} > 4 nên tổng lớn hơn 6.","2,3^{2} = 5,29 nên √{5} < 2,3. 4,2^{2} = 17,64 nên √{17} < 4,2.","Tổng bé hơn 2,3 + 4,2 = 6,5. Vậy số cần tìm là <b>6</b>."]),
++ u:thu("√{37} nằm giữa hai số nguyên nào?",["6 và 7","5 và 6","18 và 19"],"36 < 37 < 49 nên 6 < √{37} < 7."),
++ l:"√{5} + √{17} không bằng √{22}. Phải ước lượng từng căn rồi mới cộng."},
++{t:"Làm tròn và ước lượng",g:["n7_tron"],k:"có chữ độ chính xác, làm tròn đến hàng nào đó, hoặc hỏi số ban đầu.",
++ y:P("Làm tròn đến hàng chục thì số nào cũng về chục gần nhất. Từ 565 đến 574 đều về 570.")+tia(560,580,2,[[565,570,""],[574,570,"","x"]],[570])+P("Chỗ xa nhất là 565, lệch đúng 5, tức là nửa chục. Vậy <b>độ chính xác bằng nửa đơn vị của hàng làm tròn</b>: 5 là hàng chục, 50 là hàng trăm, 0,05 là hàng phần mười."),
++ v:vd("Làm tròn số 18,8862 với độ chính xác 0,005.",["0,005 là nửa của 0,01, nên làm tròn đến hàng phần trăm.","Chữ số hàng phần nghìn là 6, từ 5 trở lên nên tăng thêm: <b>18,89</b>."])+vd("Hai số tự nhiên khi làm tròn đến hàng chục thì được 100 và 80. Hiệu số lớn trừ số bé lớn nhất là bao nhiêu?",["Số được làm tròn thành 100: từ 95 đến 104.","Số được làm tròn thành 80: từ 75 đến 84.","Hiệu lớn nhất: 104 − 75 = <b>29</b>."])+vd("Một sân chơi hình vuông có diện tích 680 m². Độ dài cạnh làm tròn đến hàng đơn vị là bao nhiêu mét?",["26^{2} = 676, 27^{2} = 729 nên cạnh nằm giữa 26 m và 27 m.","Thử điểm chính giữa: 26,5^{2} = 702,25, lớn hơn 680.","Cạnh ngắn hơn 26,5 m nên làm tròn thành <b>26 m</b>."]),
++ u:thu("Số tự nhiên bé nhất làm tròn đến hàng chục được 570 là số nào?",["565","560","566"],"565 có hàng đơn vị là 5 nên làm tròn lên 570."),
++ l:"Làm tròn hai lần liền là sai: 3,446 làm tròn đến hàng phần mười là 3,4, không phải 3,45 rồi thành 3,5."}],
++ nho:"√{a} là cạnh của hình vuông có diện tích a. Muốn bỏ căn thì bình phương, muốn ước lượng thì kẹp giữa hai số chính phương."};
++
++L.chia7={mo:"Không cần tính ra con số khổng lồ, vẫn biết được nó có chia hết hay không và còn dư bao nhiêu.",d:[
++{t:"Chia hết của luỹ thừa",g:["n7_chl"],k:"tổng hoặc hiệu của các luỹ thừa cùng cơ số, hỏi chia hết hay số dư.",
++ y:P("Tính 7^{8} − 7^{7} + 7^{6}. Coi 7^{6} là một hộp, thì 7^{7} là 7 hộp và 7^{8} là 49 hộp.")+o1([["49 hộp","x"],["−","-"],["7 hộp","x"],["+","-"],["1 hộp","x"],["=","-"],["43 hộp","v"]])+P("Vậy kết quả là 7^{6} · 43. <b>Lấy luỹ thừa bé nhất làm hộp</b> rồi đếm số hộp, đó chính là đặt thừa số chung."),
++ v:vd("Tìm số dư khi chia A = 1 + 6 + 6^{2} + … + 6^{36} cho 7.",["Ghép hai số liền nhau: 6 + 6^{2} = 6 · 7, chia hết cho 7. Cặp nào cũng vậy.","Số mũ từ 0 đến 36 nên có 37 số hạng, thừa ra một số.","Để riêng số 1 ở đầu, 36 số còn lại ghép đủ cặp. Vậy A chia 7 dư <b>1</b>."])+vd("Tìm số dư khi chia A = 3 + 3^{2} + 3^{3} + … + 3^{71} cho 8.",["Ghép hai số chưa được: 3 + 9 = 12. Ghép bốn số: 3 + 9 + 27 + 81 = 120, chia hết cho 8.","71 = 4 · 17 + 3 nên thừa ba số. Để riêng ba số đầu: 3 + 9 + 27 = 39.","39 chia 8 dư 7. Vậy A chia 8 dư <b>7</b>."])+vd("Viết B = 3^{n + 2} − 2^{n + 2} + 3^{n} − 2^{n} dưới dạng 3^{n} · u − 2^{n} · v. Tính u · v.",["3^{n + 2} = 9 · 3^{n}, thêm 3^{n} nữa là 10 · 3^{n}. Vậy u = 10.","2^{n + 2} = 4 · 2^{n}, bớt cả 2^{n} nữa là bớt 5 · 2^{n}. Vậy v = 5.","u · v = <b>50</b>."]),
++ u:thu("5^{10} + 5^{9} gấp mấy lần 5^{9}?",["6 lần","5 lần","10 lần"],"5^{10} gấp 5 lần 5^{9}, thêm một lần nữa là 6 lần."),
++ l:"Đếm thiếu số hạng: từ 6^{0} đến 6^{36} có 37 số hạng, không phải 36."},
++{t:"Phân số có giá trị nguyên",g:["n7_psnguyen"],k:"tìm số nguyên n để một phân số có chứa n là số nguyên.",
++ y:P("Xếp 2n − 1 viên bi vào các hộp, mỗi hộp n − 5 viên. Đầy 2 hộp và thừa 9 viên.")+o1([["n − 5","x"],["n − 5","x"],["9","v"]],"2n − 1 = 2 · (n − 5) + 9")+P("Vậy {2n − 1|n − 5} = 2 + {9|n − 5}. Hai hộp đầy là số nguyên rồi, nên chỉ cần <b>mẫu số là ước của phần thừa</b>, kể cả ước âm."),
++ v:vd("Tính tổng tất cả các số nguyên n để {2n − 1|n − 5} là số nguyên.",["n − 5 là ước của 9: 1; −1; 3; −3; 9; −9.","n = 6; 4; 8; 2; 14; −4.","Tổng: 6 + 4 + 8 + 2 + 14 − 4 = <b>30</b>."])+vd("Có bao nhiêu số nguyên n để {n + 6|2n − 3} là số nguyên?",["Tử chỉ có n mà mẫu có 2n, nên nhân tử với 2: 2n + 12 = (2n − 3) + 15.","2n − 3 là ước của 15: 1; −1; 3; −3; 5; −5; 15; −15.","n = 2; 1; 3; 0; 4; −1; 9; −6. Thử lại vào phân số ban đầu đều được.","Có <b>8</b> số."])+vd("Với n là số nguyên và n − 7 ≠ 0, tìm giá trị lớn nhất của {2n − 18|n − 7}.",["Tách ra: 2n − 18 = 2 · (n − 7) − 4, nên phân số bằng 2 − {4|n − 7}.","Muốn lớn nhất thì phần bị trừ đi phải bé nhất, tức là âm nhiều nhất: n − 7 = −1.","2 − (−4) = <b>6</b>, khi n = 6."]),
++ u:thu("{5|n − 2} là số nguyên thì n − 2 có thể bằng những số nào?",["±1 và ±5","1 và 5","chỉ có 5"],"5 chia hết cho 1; −1; 5; −5."),
++ l:"Quên ước âm. Và khi đã nhân tử với 2 thì phải thử lại vào phân số ban đầu."},
++{t:"Tìm x, y nguyên",g:["n7_xy"],k:"một đẳng thức có hai số nguyên chưa biết, thường có tích x · y.",
++ y:P("Tích của hai số nguyên bằng 7 thì chỉ có vài cách. Vậy hãy ghép mọi thứ thành một tích. Có ba mảnh xy, 5x và y, thêm mảnh 5 là đủ hình chữ nhật.")+manh(1,5)+P("xy + 5x + y + 5 = (x + 1) · (y + 5). <b>Thêm mảnh còn thiếu để thành tích</b>, rồi xét các ước, kể cả ước âm."),
++ v:vd("Các số nguyên x, y thoả mãn (x − 8) · (y + 7) = 5. Giá trị lớn nhất của x + y là bao nhiêu?",["5 = 1 · 5 = (−1) · (−5).","Cộng hai thừa số: (x − 8) + (y + 7) = x + y − 1. Lớn nhất là 1 + 5 = 6.","x + y = 6 + 1 = <b>7</b>."])+vd("Có bao nhiêu cặp số nguyên (x; y) thoả mãn xy − 3x + 2y = 17?",["Nhóm hai số có x: x · (y − 3) + 2y = 17.","Trừ 6 ở hai vế để có thêm một nhóm y − 3: x · (y − 3) + 2 · (y − 3) = 11.","(x + 2) · (y − 3) = 11 = 1 · 11 = 11 · 1 = (−1) · (−11) = (−11) · (−1).","Có <b>4</b> cặp."])+vd("Có bao nhiêu cặp số nguyên dương (x; y) thoả mãn {1|x} + {1|y} = 1/5?",["Nhân hai vế với 5xy: 5y + 5x = xy.","Chuyển vế rồi thêm 25: xy − 5x − 5y + 25 = 25, tức là (x − 5) · (y − 5) = 25.","{1|x} bé hơn 1/5 nên x > 5, y cũng vậy. Chỉ xét ước dương: 1 · 25; 5 · 5; 25 · 1.","Có <b>3</b> cặp."]),
++ u:thu("x · y = 7 với x, y là số nguyên. Có mấy cặp (x; y)?",["4","2","1"],"1 · 7; 7 · 1; (−1) · (−7); (−7) · (−1)."),
++ l:"Quên các cặp số âm, hoặc quên rằng (1; 7) và (7; 1) là hai cặp khác nhau."},
++{t:"Số dư",g:["n7_du"],k:"tìm số dư của một luỹ thừa lớn, hoặc tìm số khi biết các số dư.",
++ y:P("Hôm nay thứ Năm, 100 ngày nữa là thứ mấy? Cứ 7 ngày lại quay về thứ Năm, mà 100 chia 7 dư 2, nên là thứ Bảy. Chỉ số dư mới quan trọng.")+bang([["Luỹ thừa","4^{1}","4^{2}","4^{3}","4^{4}","4^{5}","4^{6}"],["Chia 7 dư","4","2","*1","4","2","*1"]],{cot:1})+P("Số dư của tích bằng tích các số dư. Vì thế số dư của luỹ thừa cứ xoay vòng, và <b>gặp số dư 1 thì mọi thứ gọn lại</b>."),
++ v:vd("Tìm số dư khi chia 4^{1548} cho 7.",["4^{3} = 64 = 7 · 9 + 1, chia 7 dư 1.","1548 = 3 · 516 nên 4^{1548} là tích của 516 số 4^{3}.","Tích của 516 số dư 1 vẫn là 1. Số dư là <b>1</b>."])+vd("Tìm số tự nhiên bé nhất chia cho 5 dư 1, chia cho 7 dư 3.",["Thêm 4 vào số đó: 1 + 4 = 5 và 3 + 4 = 7, nên chia hết cho cả 5 và 7.","Số bé nhất chia hết cho 5 và 7 là 35.","Số cần tìm: 35 − 4 = <b>31</b>."])+vd("Một số tự nhiên chia cho 4 dư 3, chia cho 9 dư 2. Hỏi số đó chia cho 36 dư bao nhiêu?",["Các số bé hơn 36 chia cho 9 dư 2: 2; 11; 20; 29.","Trong đó chỉ có 11 chia cho 4 dư 3.","Mọi số cần tìm đều là 11 cộng thêm bội của 36, nên dư <b>11</b>."]),
++ u:thu("a chia 5 dư 3, b chia 5 dư 4. Tích a · b chia 5 dư mấy?",["2","12","3"],"3 · 4 = 12, mà 12 chia 5 dư 2."),
++ l:"Số dư phải bé hơn số chia. Nhân các số dư được 12 thì chia tiếp cho 5 mới ra số dư."},
++{t:"Số nguyên tố và số chính phương",g:["n7_nto"],k:"đề có số nguyên tố p, hoặc hỏi khi nào là số chính phương.",
++ y:P("Bỏ các số tự nhiên vào ba ngăn theo số dư khi chia cho 3. Số nguyên tố được tô vàng.")+bang([["Dư 0","*3","6","9","12","15","18"],["Dư 1","1","4","*7","10","*13","16"],["Dư 2","*2","*5","8","*11","14","*17"]],{hd:0,cot:1})+P("Ngăn dư 0 chỉ có đúng một số nguyên tố là 3. Vậy số nguyên tố lớn hơn 3 chỉ có thể dư 1 hoặc dư 2. Cứ <b>xét từng ngăn số dư</b> là ra."),
++ v:vd("Tìm số nguyên tố p để p + 8 và p + 10 cũng là số nguyên tố.",["p = 2 thì p + 8 = 10, loại. p = 3 thì được 11 và 13, đúng.","p > 3 mà dư 1 thì p + 8 chia hết cho 3, loại.","p > 3 mà dư 2 thì p + 10 chia hết cho 3, loại.","Vậy p = <b>3</b>."])+vd("p là số nguyên tố lớn hơn 3. Tìm số dư khi chia 5p^{2} + 17 cho 24.",["p không chia hết cho 3 nên p^{2} chia 3 dư 1.","p lẻ nên p − 1 và p + 1 là hai số chẵn liền nhau, tích của chúng là p^{2} − 1 chia hết cho 8.","p^{2} − 1 chia hết cho cả 3 và 8, tức là cho 24. Vậy p^{2} chia 24 dư 1.","5 · 1 + 17 = <b>22</b>."])+vd("Tìm số nguyên dương n để n^{2} + 31 là số chính phương.",["Gọi số chính phương đó là m^{2}: m^{2} − n^{2} = 31.","Viết thành tích: (m − n) · (m + n) = 31.","31 là số nguyên tố nên m − n = 1 và m + n = 31.","n = (31 − 1) : 2 = <b>15</b>."]),
++ u:thu("Hai số nguyên tố có tổng bằng 45. Số lớn hơn là số nào?",["43","41","23"],"Tổng lẻ nên có một số chẵn, mà số nguyên tố chẵn chỉ có 2. Số kia là 43."),
++ l:"Quên số 2. Đó là số nguyên tố chẵn duy nhất, lúc nào cũng phải thử riêng."}],
++ nho:"Đưa về tích: đặt thừa số chung để biết chia hết, viết thành tích để xét ước, và chỉ giữ lại số dư."};
++
++/* ---------- hình học ---------- */
++const {HCAT,HKB,HSS,HGAY,HTG,GC,LN,T,xoay,giao,CHAN,PGT,VUONG,VE,NH,LAM,CAM,NET,PG,sv,TAM,TGB}=H,RAD=Math.PI/180,LX="stroke:"+LAM,BA=["A","B","C"];
++/* tô màu một góc: đỉnh o, từ hướng a đến hướng b (độ, ngược chiều kim đồng hồ) */
++const TO=(o,r,a,b,m)=>{const s=v=>v.map(t=>t.toFixed(1)).join(" ");return `<path d="M${s(o)}L${s(xoay(o,r,a))}A${r} ${r} 0 0 0 ${s(xoay(o,r,b))}Z" style="fill:${MAU[m]};fill-opacity:.55;stroke:none"/>`};
++const hpg=(()=>{const o=[150,124];return sv(300,146,TO(o,46,0,55,"x")+TO(o,46,55,110,"x")+TO(o,46,110,145,"c")+TO(o,46,145,180,"c")+[[0,"x"],[55,"m"],[110,"y"],[145,"n"],[180,"z"]].map(([g,t],i)=>LN(o,xoay(o,g%180?106:128,g),i%2?LX:"")+T(...xoay(o,g%180?118:140,g),t)).join("")+T(150,139,"O"))})();
++/* đường gấp khúc Ax // By, C ở giữa; cac: các điểm gãy [độ dài theo chiều dọc, góc với phương ngang, hướng 1 phải −1 trái] */
++const kGay=(D,tia,o)=>{const Q=[[0,0]];D.forEach(([d,g,h])=>Q.push(xoay(Q[Q.length-1],d/Math.sin(g*RAD),h>0?-g:180+g)));const B=Q[Q.length-1];return HGAY(Q,o.ten,Object.assign({tia:[[tia,0],[tia,B[1]]]},o))};
++const hgay=kGay([[56,56,1],[52,47,-1]],150,{ten:["A","C","B"],lech:[0,1,0],net:p=>LN([p[1][0]-62,p[1][1]],p[1],NET)+T(p[1][0]-71,p[1][1],"z",{c:CAM}),g:(p,x,y)=>GC(p[0],x,p[1],"56°",LAM)+GC(p[2],y,p[1],"47°",LAM)});
++const hgay2=(()=>{const Q=[[0,0]],a=62,b=36;Q.push(xoay(Q[0],56/Math.sin(a*RAD),-a));Q.push(xoay(Q[1],50/Math.sin(b*RAD),180+b));return HGAY(Q,["A","C","B"],{trai:1,tia:[[-90,0],[Q[2][0]-60,Q[2][1]]],lech:[0,1,0],net:p=>LN([p[1][0]-84,p[1][1]],p[1],NET)+T(p[1][0]-93,p[1][1],"z",{c:CAM}),g:(p,x,y)=>GC(p[0],x,p[1],"118°",LAM)+GC(p[2],y,p[1],"?",CAM)})})();
++const hgay3=kGay([[52,63,1],[44,43,-1],[50,45,1]],110,{ten:["A","C","D","B"],lech:[0,1,-1,0],net:p=>LN([p[1][0]-70,p[1][1]],p[1],NET)+LN(p[2],[p[2][0]+78,p[2][1]],NET)});
++const hpgss=(()=>{const A=[0,0],p=113,B=xoay(A,100/Math.sin(p*RAD),-p),C=giao(A,xoay(A,10,-p/2),B,xoay(B,10,(180-p)/2)),x0=Math.max(C[0]+26,B[0]+110),{q,w,h}=VE([A,B,C,[x0,0],[x0,B[1]]],230,140,24),[a,b,c,x,y]=q;return sv(w,h,LN(a,b)+LN(a,x)+LN(b,y)+LN(a,c,LX)+LN(b,c,LX)+T(x[0]+10,x[1],"x")+T(y[0]+10,y[1],"y")+T(a[0]-12,a[1]-6,"A")+T(b[0]-12,b[1]+6,"B")+T(c[0]+13,c[1],"C"))})();
++const hvg=(()=>{const c=70;return sv(250,140,LN([20,40],[215,40])+LN([20,104],[215,104])+LN([c,10],[c,134])+VUONG([c,40],[c,60],[c+20,40])+VUONG([c,104],[c,124],[c+20,104])+T(226,40,"a")+T(226,104,"b")+T(c-12,16,"c"))})();
++const hsst=(()=>{const O=[0,0],a=128,A=xoay(O,100,a),C=giao(A,xoay(A,10,-26),O,[10,0]),{q,w,h}=VE([O,xoay(O,135,a),[C[0]+40,0],A,[C[0]+20,A[1]],C],240,130,22),[o,x,y,a1,t,c]=q;return sv(w,h+8,LN(o,x)+LN(o,y)+LN(a1,t)+LN(a1,c,LX)+GC(o,x,y,"128°",LAM)+GC(c,a1,o,"?",CAM)+NH(x,o,"x",12)+T(y[0]+10,y[1],"y")+T(t[0]+10,t[1],"t")+T(o[0]-4,o[1]+15,"O")+T(a1[0]-13,a1[1]-4,"A")+T(c[0],c[1]+16,"C"))})();
++
++L.goc7={mo:"Chỉ cần biết một góc là suy ra được rất nhiều góc khác. Hay dùng nhất là hai góc kề bù và các góc tạo bởi hai đường thẳng song song.",d:[
++{t:"Góc kề bù, góc đối đỉnh",g:["n7_ke"],k:"hai hoặc ba đường thẳng cắt nhau, hoặc một tia chia góc bẹt làm hai.",
++ y:P("Mở một cái kéo: hai lưỡi mở rộng bao nhiêu thì hai tay cầm cũng mở rộng bấy nhiêu. Hai góc đối đỉnh luôn bằng nhau.")+hv(HCAT(50,["50°","130°","50°","130°"],0))+P("Hai góc nằm cạnh nhau ghép lại thành một nửa vòng, tức là 180°. Vậy chỉ có hai số đo: <b>đối đỉnh thì bằng nhau, kề bù thì cộng lại bằng 180°</b>."),
++ v:vd("Hai đường thẳng xx' và yy' cắt nhau tại O. Góc xOy bằng 1/4 góc x'Oy. Tính góc xOy.",["Hai góc này kề bù nên có tổng 180°.","Góc xOy là 1 phần, góc x'Oy là 4 phần, tất cả 5 phần.","Góc xOy = 180° : 5 = <b>36°</b>."])+vd("Hai góc kề bù có số đo là (4x + 1)° và (3x − 3)°. Tính góc lớn hơn.",["Tổng bằng 180°: 4x + 1 + 3x − 3 = 180.","7x = 182 nên x = 26.","Hai góc là 4 · 26 + 1 = 105 và 3 · 26 − 3 = 75. Góc lớn hơn là <b>105°</b>."])+vd("Hai đường thẳng cắt nhau tạo thành bốn góc. Tổng của ba góc trong bốn góc đó bằng 247°. Tính góc lớn nhất.",["Bốn góc ghép thành cả vòng tròn: 360°.","Góc còn lại: 360° − 247° = 113°.","Góc kề bù với nó: 180° − 113° = 67°. Góc lớn nhất là <b>113°</b>."]),
++ u:thu("Hai đường thẳng cắt nhau, có một góc bằng 126°. Góc đối đỉnh với nó bằng bao nhiêu?",["126°","54°","63°"],"Đối đỉnh thì bằng nhau. Còn 54° là góc kề bù."),
++ l:"Đối đỉnh mà lại lấy 180° trừ đi. Phải nhìn xem hai góc nằm cạnh nhau hay nằm đối nhau."},
++{t:"Tia phân giác của một góc",g:["n7_pg"],k:"có tia phân giác, biết nửa góc tìm cả góc hoặc ngược lại.",
++ y:P("Gấp tờ giấy sao cho hai cạnh của góc trùng khít lên nhau, nếp gấp chính là tia phân giác. Nó chia góc thành hai phần bằng nhau.")+hv(hpg,"Om, On là tia phân giác của hai góc kề bù")+P("Góc mOn gồm một nửa phần xanh và một nửa phần cam. Cả hai phần là 180° nên góc mOn bằng 90°. <b>Cộng các nửa thì được nửa của tổng</b>."),
++ v:vd("Góc xOy và góc yOz là hai góc kề bù, góc xOy = 122°. Tia Om là tia phân giác của góc yOz. Tính góc xOm.",["Góc yOz = 180° − 122° = 58°.","Góc yOm = 58° : 2 = 29°.","Góc xOm = 122° + 29° = <b>151°</b>."],hv(HKB(122,["122°",""],[[151,"m"]])))+vd("Tia Oz nằm giữa hai tia Ox và Oy. Om và On lần lượt là tia phân giác của góc xOz và góc zOy. Góc mOn = 75°, góc xOz = 72°. Tính góc zOy.",["Góc mOn là nửa của cả góc xOy, nên góc xOy = 75° · 2 = 150°.","Góc zOy = 150° − 72° = <b>78°</b>."])+vd("Tia Oz là tia phân giác của góc xOy. Góc xOz = (2x − 10)°, góc zOy = (3x − 46)°. Tính góc xOy.",["Hai nửa bằng nhau: 3x − 46 = 2x − 10, nên x = 36.","Góc xOz = 2 · 36 − 10 = 62, tức là 62°.","Góc xOy = 62° · 2 = <b>124°</b>."]),
++ u:thu("Góc xOy = 80°, tia Oz nằm trong góc đó. Om và On là tia phân giác của góc xOz và góc zOy. Góc mOn bằng bao nhiêu?",["40°","80°","20°"],"Hai nửa ghép lại bằng nửa của 80°, dù tia Oz nằm ở đâu."),
++ l:"Tính được một nửa rồi dừng lại, trong khi đề hỏi cả góc."},
++{t:"Góc tạo bởi hai đường thẳng song song",g:["n7_sole"],k:"a song song với b, đường thẳng c cắt cả hai.",
++ y:P("Trượt đường thẳng a dọc theo c xuống trùng với b. Bốn góc ở A chồng khít lên bốn góc ở B, nên góc cùng số thì bằng nhau.")+hv(HSS(68))+P("Nhờ vậy cả tám góc <b>chỉ có hai số đo</b>. Hai góc bất kì thì hoặc bằng nhau (đồng vị, so le trong), hoặc cộng lại bằng 180° (trong cùng phía)."),
++ v:vd("Góc A₃ gấp 3 lần góc B₂. Tính góc A₃.",["A₃ và B₂ là hai góc trong cùng phía, tổng bằng 180°.","B₂ là 1 phần, A₃ là 3 phần: B₂ = 180° : 4 = 45°.","A₃ = 45° · 3 = <b>135°</b>."],hv(HSS(135)))+vd("Tổng của góc A₃ và góc B₁ bằng 120°. Tính góc B₂.",["A₃ và B₁ là hai góc so le trong nên bằng nhau: mỗi góc 120° : 2 = 60°.","B₂ kề bù với B₁: 180° − 60° = <b>120°</b>."])+vd("Góc A₄ = (3x − 22)°, góc B₁ = (3x + 34)°. Tính góc B₁.",["A₄ và B₁ là hai góc trong cùng phía: 3x − 22 + 3x + 34 = 180.","6x = 168 nên x = 28.","B₁ = 3 · 28 + 34 = 118, tức là <b>118°</b>."],hv(HSS(118))),
++ u:thu("Góc A₄ = 75°. Góc B₂ bằng bao nhiêu?",["75°","105°","15°"],"A₄ và B₂ là hai góc so le trong nên bằng nhau."),
++ l:"Hai góc trong cùng phía không bằng nhau, chúng cộng lại bằng 180°."},
++{t:"Đường gấp khúc giữa hai đường song song",g:["n7_gay"],k:"Ax song song với By, đường nối A với B bị gãy ở C.",
++ y:P("Góc ở C chưa dính gì đến hai đường song song. Vậy vẽ thêm qua C một đường nữa, cũng song song với Ax và By.")+hv(hgay)+P("Đường mới chia góc ở C thành hai phần. Phần trên bằng 56°, phần dưới bằng 47° vì là các góc so le trong. Góc ACB = 56° + 47° = 103°. <b>Cứ chỗ nào gãy thì vẽ thêm một đường song song</b>."),
++ v:vd("Cho Ax song song với By. Góc xAC = 118°, góc ACB = 98°. Tính góc yBC.",["Vẽ Cz song song với Ax. Góc ACz và góc xAC trong cùng phía: 180° − 118° = 62°.","Góc zCB = 98° − 62° = 36°.","Góc yBC cũng trong cùng phía với góc zCB: 180° − 36° = <b>144°</b>."],hv(hgay2))+vd("Cho Ax song song với By. Góc xAC = 63°, góc ACD = 106°, góc CDB = 88°. Tính góc DBy.",["Gãy hai chỗ thì vẽ thêm hai đường song song.","Ở C: phần trên bằng 63° (so le trong), phần dưới còn 106° − 63° = 43°.","Ở D: phần trên bằng 43° (so le trong), phần dưới còn 88° − 43° = 45°.","Góc DBy trong cùng phía với phần 45° đó: 180° − 45° = <b>135°</b>."],hv(hgay3))+vd("Cho Ax song song với By, góc xAB = 113°. Tia phân giác của góc xAB và tia phân giác của góc yBA cắt nhau tại C. Tính góc ABC.",["Góc yBA = 180° − 113° = 67° (trong cùng phía).","Góc ABC = 67° : 2 = <b>33,5°</b>."],hv(hpgss)),
++ u:thu("Ax song song với By, C nằm giữa như hình đầu tiên. Góc xAC = 40°, góc yBC = 35°. Góc ACB bằng bao nhiêu?",["75°","105°","5°"],"Hai phần ở C là 40° và 35°, cộng lại được 75°."),
++ l:"Lúc nào cũng cộng hai góc đã cho. Khi hai góc ngoài là góc tù thì chúng trong cùng phía với hai phần ở C, phải lấy 180° trừ đi trước.",
++ m:"Hai góc trong cùng phía có tổng 180°, nên hai nửa của chúng cộng lại bằng 90°. Vì vậy hai tia phân giác của chúng luôn vuông góc với nhau."},
++{t:"Nhận biết hai đường thẳng song song",g:["n7_dh"],k:"hỏi góc phải bằng bao nhiêu để a song song với b, hoặc có hai đường cùng vuông góc với một đường.",
++ y:P("Thợ mộc áp ê ke vào mép tấm gỗ, kẻ một đường, trượt ê ke xuống rồi kẻ đường nữa. Hai đường kẻ song song vì góc của ê ke không đổi.")+hv(hvg,"a và b cùng vuông góc với c nên a song song với b")+P("Muốn biết có song song hay không thì <b>nhìn vào góc</b>: hai góc đồng vị hoặc so le trong bằng nhau, hay hai góc trong cùng phía có tổng 180° là đủ."),
++ v:vd("Đường thẳng c cắt a tại A và cắt b tại B như hình vẽ. Góc A₃ = 79°, góc B₂ = (2x + 39)°. Tìm x để a song song với b.",["A₃ và B₂ là hai góc trong cùng phía, phải có tổng 180°.","2x + 39 = 180 − 79 = 101.","2x = 62, x = <b>31</b>."],hv(HSS(79)))+vd("Góc xOy = 128°. Điểm A nằm trên tia Ox. Tia At nằm trong góc xOy và song song với Oy. Tia phân giác của góc OAt cắt Oy tại C. Tính góc ACO.",["At song song với Oy nên góc OAt = 180° − 128° = 52° (trong cùng phía).","Góc CAt = 52° : 2 = 26°.","Góc ACO = góc CAt = <b>26°</b> (so le trong)."],hv(hsst)),
++ u:thu("Đường thẳng a và b cùng vuông góc với c. Đường thẳng d cắt a tạo thành góc 65°. Góc đồng vị ở b bằng bao nhiêu?",["65°","115°","25°"],"a song song với b nên hai góc đồng vị bằng nhau."),
++ l:"Chưa biết hai đường thẳng song song mà đã dùng góc đồng vị bằng nhau. Phải có song song trước đã."}],
++ nho:"Kề bù cộng lại 180°, đối đỉnh thì bằng nhau, song song thì góc lặp lại y hệt."};
++
++const btg=(b,c,x0,y0,day)=>{const B=[x0,y0],C=[x0+day,y0];return[giao(B,xoay(B,50,b),C,xoay(C,50,180-c)),B,C]};
++const h180=(()=>{const [A,B,C]=btg(55,50,60,142,180);return sv(300,166,TO(B,32,0,55,"x")+TO(C,32,130,180,"c")+TO(A,32,235,310,"l")+TO(A,32,180,235,"x")+TO(A,32,310,360,"c")+PG([A,B,C],"none")+LN([A[0]-104,A[1]],[A[0]+110,A[1]],NET)+T(A[0],A[1]-13,"A")+T(B[0]-10,B[1]+12,"B")+T(C[0]+10,C[1]+12,"C"))})();
++const hngoai=(()=>{const [A,B,C]=btg(55,50,34,126,140),X=[C[0]+105,C[1]];return sv(300,150,TO(B,30,0,55,"c")+TO(A,30,235,310,"x")+TO(C,32,0,55,"c")+TO(C,32,55,130,"x")+PG([A,B,C],"none")+LN(C,X)+LN(C,xoay(C,96,55),NET)+T(A[0],A[1]-13,"A")+T(B[0]-10,B[1]+12,"B")+T(C[0],C[1]+15,"C")+T(X[0]+10,X[1],"x"))})();
++const hng2=HTG(48,47,BA,["85°","",""],(A,B,C)=>{const D=giao(B,xoay(B,10,19),A,C);return[D,giao(B,D,C,xoay(C,10,160))]},(A,B,C,D,E)=>LN(B,D)+LN(C,E)+GC(E,B,C,"?",CAM)+T(D[0]+12,D[1]-7,"D")+T(E[0]-2,E[1]-13,"E"),250,190);
++const hI=HTG(62,54,BA,["64°","",""],(A,B,C)=>[giao(B,xoay(B,10,31),C,xoay(C,10,153))],(A,B,C,I)=>LN(B,I,LX)+LN(C,I,LX)+GC(I,B,C,"?",CAM)+T(I[0],I[1]-13,"I"),240,190);
++const hE=HTG(74,62,BA,["44°","",""],(A,B,C)=>[giao(B,xoay(B,10,37),C,xoay(C,10,59)),[C[0]+60,C[1]]],(A,B,C,E,X)=>LN(C,X)+LN(B,E,LX)+LN(C,E,LX)+GC(E,B,C,"?",CAM)+T(X[0]+10,X[1],"x")+T(E[0]+12,E[1]-6,"E"),250,180,1);
++const hcao=HTG(58,32,BA,null,(A,B,C)=>[CHAN(A,B,C)],(A,B,C,K)=>TO(B,30,0,58,"x")+TO(A,34,270,328,"x")+TO(A,34,238,270,"c")+TO(C,38,148,180,"c")+PG([A,B,C],"none")+LN(A,K,LX)+VUONG(K,A,C)+T(K[0],K[1]+15,"H"),256,150);
++const hbh=HTG(58,47,BA,["75°","",""],(A,B,C)=>{const D=CHAN(B,A,C),E=CHAN(C,A,B);return[D,E,giao(B,D,C,E)]},(A,B,C,D,E,K)=>LN(B,D,LX)+LN(C,E,LX)+VUONG(D,B,C)+VUONG(E,C,B)+GC(K,B,C,"?",CAM)+T(D[0]+12,D[1]-6,"D")+T(E[0]-12,E[1]-6,"E")+T(K[0],K[1]-14,"H"),250,185);
++const hhad=HTG(77,41,BA,["","77°","41°"],(A,B,C)=>[CHAN(A,B,C),PGT(A,B,C)],(A,B,C,K,D)=>LN(A,K)+LN(A,D,LX)+VUONG(K,A,C)+T(K[0]-3,K[1]+15,"H")+T(D[0]+3,D[1]+15,"D"),250,190);
++const hno=(()=>{const O=[0,0],th=55,S=x=>100*Math.sin(x*RAD)/Math.sin(th*RAD),{q,w,h}=VE([O,xoay(O,S(67),180-th/2),xoay(O,S(58),180+th/2),xoay(O,.85*S(31),-th/2),xoay(O,.85*S(94),th/2)],250,150,24),[o,A,B,C,D]=q;return sv(w,h,LN(A,C)+LN(B,D)+LN(A,B)+LN(C,D)+GC(A,B,o,"58°",LAM)+GC(B,A,o,"67°",LAM)+GC(C,D,o,"94°",LAM)+GC(D,C,o,"?",CAM)+T(A[0]-10,A[1]-9,"A")+T(B[0]-10,B[1]+10,"B")+T(C[0]+10,C[1]+10,"C")+T(D[0]+10,D[1]-9,"D")+T(o[0],o[1]-14,"O",{s:14}))})();
++const hlom=(()=>{const Q=TGB(67,68),D0=giao(Q[1],xoay(Q[1],10,50),Q[2],xoay(Q[2],10,128)),{q,w,h}=VE(Q.concat([D0,giao(Q[1],D0,Q[0],Q[2])]),220,170,24),[A,B,C,D,E]=q;return sv(w,h,PG([A,B,D,C])+LN(D,E,NET)+NH(A,D,"A")+T(B[0]-12,B[1]+5,"B")+T(C[0]+12,C[1]+5,"C")+T(D[0]-13,D[1]-6,"D")+T(E[0]+12,E[1]-4,"E")+GC(A,B,C,"45°",LAM)+GC(D,B,C,"?",CAM))})();
++const hsao=(()=>{const v=[35,32,34,46,33];let g=90;const Q=v.map((x,i)=>{const p=xoay([0,0],100,g);g-=2*v[(i+3)%5];return p}),{q,w,h}=VE(Q,200,180,24),K=TAM(...q);return sv(w,h,LN(q[2],q[3],NET)+q.map((p,k)=>LN(p,q[(k+2)%5])).join("")+q.map((p,k)=>NH(p,K,"ABCDE"[k])).join(""))})();
++
++L.tggoc7={mo:"Tam giác to hay nhỏ, nhọn hay dẹt thì ba góc cộng lại vẫn đúng 180°. Từ một điều này tính được vô số góc khác.",d:[
++{t:"Tổng ba góc của tam giác",g:["n7_gtg"],k:"biết một, hai góc hoặc biết các góc hơn kém nhau, gấp nhau bao nhiêu.",
++ y:P("Cắt một tam giác giấy, xé góc B và góc C đem ghép vào hai bên góc A thì được một góc bẹt vừa khít.")+hv(h180,"Đường nét đứt song song với BC")+P("Hai góc cùng màu bằng nhau vì là hai góc so le trong. Ba góc ở A ghép thành góc bẹt, nên <b>tổng ba góc của tam giác bằng 180°</b>."),
++ v:vd("Tam giác DEF vuông tại D, góc E gấp 4 lần góc F. Tính góc E.",["Góc D = 90° nên góc E + góc F = 90°.","Góc F là 1 phần, góc E là 4 phần: góc F = 90° : 5 = 18°.","Góc E = 18° · 4 = <b>72°</b>."])+vd("Tam giác DEF có góc D lớn hơn góc E là 12°, góc E lớn hơn góc F là 27°. Tính góc D.",["Gọi góc bé nhất là x: góc F = x, góc E = x + 27, góc D = x + 39.","Cộng ba góc: 3x + 66 = 180 nên x = 38.","Góc D = 38 + 39 = 77, tức là <b>77°</b>."])+vd("Tam giác MNP có góc N gấp 2 lần góc M, góc P bé hơn 3 lần góc M là 6°. Tính góc P.",["Gọi góc M là x: góc N = 2x, góc P = 3x − 6.","6x − 6 = 180 nên x = 31.","Góc P = 3 · 31 − 6 = 87, tức là <b>87°</b>."]),
++ u:thu("Tam giác vuông có một góc nhọn bằng 57°. Góc nhọn kia bằng bao nhiêu?",["33°","43°","123°"],"Hai góc nhọn có tổng 90°: 90° − 57° = 33°."),
++ l:"Tìm được x rồi dừng lại. Phải thay x vào để tính đúng góc mà đề hỏi."},
++{t:"Góc ngoài của tam giác",g:["n7_gngoai"],k:"một cạnh của tam giác được kéo dài, hoặc có điểm nằm trên cạnh.",
++ y:P("Kéo dài cạnh BC về phía C. Vẽ thêm qua C đường thẳng song song với AB thì góc ngoài tách thành hai phần.")+hv(hngoai)+P("Phần xanh bằng góc A (so le trong), phần cam bằng góc B (đồng vị). Vậy <b>góc ngoài bằng tổng hai góc trong không nằm cạnh nó</b>."),
++ v:vd("Tam giác MNP có góc ngoài tại đỉnh P bằng 124°. Góc M lớn hơn góc N là 50°. Tính góc M.",["Góc M + góc N = 124°.","Góc M = (124° + 50°) : 2 = <b>87°</b>."])+vd("Tam giác ABC có góc A = 45°. Góc ngoài tại đỉnh B lớn hơn góc ngoài tại đỉnh C là 47°. Tính góc ngoài tại đỉnh B.",["Góc ngoài tại B = 45° + góc C. Góc ngoài tại C = 45° + góc B.","Vậy góc C lớn hơn góc B là 47°, mà tổng của chúng là 135°.","Góc C = (135° + 47°) : 2 = 91°.","Góc ngoài tại B = 45° + 91° = <b>136°</b>."])+vd("Tam giác ABC có góc A = 85°. Điểm D nằm trên cạnh AC, điểm E nằm trên đoạn BD. Góc ABD = 29°, góc ACE = 27°. Tính góc BEC.",["Góc BDC là góc ngoài của tam giác ABD: 85° + 29° = 114°.","Góc BEC là góc ngoài của tam giác DEC: 114° + 27° = <b>141°</b>."],hv(hng2)),
++ u:thu("Tam giác ABC có góc A = 34°, góc B = 54°. Góc ngoài tại đỉnh C bằng bao nhiêu?",["88°","92°","20°"],"34° + 54° = 88°. Còn 92° là góc C ở bên trong."),
++ l:"Cộng nhầm cả góc nằm cạnh góc ngoài. Hai góc đó kề bù, tổng luôn là 180°."},
++{t:"Tia phân giác trong tam giác",g:["n7_gpg"],k:"có một hoặc hai tia phân giác của các góc cắt nhau.",
++ y:P("Tam giác BIC có hai góc đáy là một nửa góc B và một nửa góc C. Không biết riêng góc B, góc C cũng không sao.")+hv(hI)+P("Góc B + góc C = 180° − 64° = 116°. <b>Chia đôi hai góc thì tổng cũng chia đôi</b>, còn 58°. Vậy góc BIC = 180° − 58° = 122°."),
++ v:vd("Tam giác ABC có góc A = 42°. Tia phân giác của góc A cắt BC tại D. Góc ADB lớn hơn góc ADC là 26°. Tính góc C.",["Góc ADB và góc ADC kề bù, tổng 180°: góc ADC = (180° − 26°) : 2 = 77°.","Góc DAC = 42° : 2 = 21°.","Tam giác ADC: góc C = 180° − 77° − 21° = <b>82°</b>."])+vd("Tam giác ABC có góc A = 44°. Tia phân giác của góc B và tia phân giác của góc ngoài tại C cắt nhau tại E. Tính góc BEC.",["Góc ngoài ACx = góc A + góc B, nên góc ECx bằng nửa góc A cộng nửa góc B.","Góc ECx cũng là góc ngoài của tam giác EBC, nên bằng góc BEC cộng nửa góc B.","So sánh hai dòng trên: góc BEC bằng nửa góc A, tức là <b>22°</b>."],hv(hE)),
++ u:thu("Hai tia phân giác của góc B và góc C cắt nhau tại I, góc BIC = 130°. Góc B + góc C bằng bao nhiêu?",["100°","50°","130°"],"Hai nửa góc có tổng 180° − 130° = 50°, cả hai góc là 100°."),
++ l:"Tính được tổng hai nửa góc rồi quên nhân đôi.",
++ m:"Góc BIC luôn bằng 90° cộng nửa góc A. Thử với góc A = 64°: 90° + 32° = 122°."},
++{t:"Đường cao trong tam giác",g:["n7_gcao"],k:"có đoạn vuông góc với một cạnh, có góc 90°.",
++ y:P("Tam giác ABC vuông tại A, kẻ AH vuông góc với BC. Hình có ba tam giác vuông, mà tam giác vuông nào cũng có hai góc nhọn cộng lại bằng 90°.")+hv(hcao,"Hai góc cùng màu bằng nhau")+P("Góc xanh ở B và góc xanh ở A đều cộng với góc cam thì được 90°, nên chúng bằng nhau. <b>Thấy đường cao thì tìm ngay tam giác vuông</b>."),
++ v:vd("Tam giác ABC có ba góc nhọn, góc A = 75°. Hai đường cao BD và CE cắt nhau tại H. Tính góc BHC.",["Tam giác ABD vuông tại D: góc ABD = 90° − 75° = 15°.","Góc BHC là góc ngoài của tam giác BEH vuông tại E: 90° + 15° = <b>105°</b>."],hv(hbh))+vd("Tam giác ABC có góc B = 77°, góc C = 41°. AH vuông góc với BC tại H, AD là tia phân giác của góc A (D thuộc BC). Tính góc HAD.",["Góc A = 180° − 77° − 41° = 62°, nên góc DAC = 31°.","Tam giác AHC vuông tại H: góc HAC = 90° − 41° = 49°.","Góc HAD = 49° − 31° = <b>18°</b>."],hv(hhad))+vd("Tam giác ABC có góc C = 58°. Đường cao BH và tia phân giác CD của góc C cắt nhau tại K. Tính góc BKC.",["Góc HCK = 58° : 2 = 29°.","Góc BKC là góc ngoài của tam giác KHC vuông tại H: 90° + 29° = <b>119°</b>."]),
++ u:thu("Tam giác ABC có ba góc nhọn, hai đường cao BD và CE cắt nhau tại H. Góc BHC = 110°. Góc A bằng bao nhiêu?",["70°","110°","20°"],"Góc ABD = 110° − 90° = 20°, góc A = 90° − 20° = 70°."),
++ l:"Nhầm đường cao với tia phân giác. Đường cao cho góc 90°, tia phân giác cho hai góc bằng nhau.",
++ m:"Góc HAD giữa đường cao và tia phân giác bằng nửa hiệu của góc B và góc C: (77° − 41°) : 2 = 18°."},
++{t:"Tứ giác, hình cái nơ, ngôi sao",g:["n7_ngoisao"],k:"hình không phải tam giác, hoặc các đoạn thẳng cắt chéo nhau.",
++ y:P("Hai đoạn AC và BD cắt nhau tạo thành hình cái nơ gồm hai tam giác. Hai góc ở O đối đỉnh nên bằng nhau.")+hv(hno)+P("Bớt đi góc O bằng nhau thì phần còn lại cũng bằng nhau: góc A + góc B = góc C + góc D. Vậy góc D = 58° + 67° − 94° = 31°. Gặp hình lạ, hãy <b>tìm các tam giác nằm trong đó</b>."),
++ v:vd("Hình vẽ có góc A = 45°, góc B = 17°, góc C = 16°. Tính góc BDC.",["Kéo dài BD cắt AC tại E để có hai tam giác.","Góc BEC là góc ngoài của tam giác ABE: 45° + 17° = 62°.","Góc BDC là góc ngoài của tam giác DEC: 62° + 16° = <b>78°</b>."],hv(hlom))+vd("Ngôi sao trong hình có góc A = 35°, góc C = 34°, góc D = 46°, góc E = 33°. Tính góc B.",["Nối C với D. Hình cái nơ có hai đoạn BD và CE cho biết: góc B + góc E = góc ECD + góc BDC.","Vậy năm góc của ngôi sao dồn vừa đủ thành ba góc của tam giác ACD, tổng 180°.","Góc B = 180° − 35° − 34° − 46° − 33° = <b>32°</b>."],hv(hsao))+vd("Tứ giác ABCD có góc A = 64°, góc B = 76°. Tia phân giác của góc C và tia phân giác của góc D cắt nhau tại I. Tính góc CID.",["Tứ giác chia được thành hai tam giác nên bốn góc có tổng 360°.","Góc C + góc D = 360° − 64° − 76° = 220°, hai nửa có tổng 110°.","Góc CID = 180° − 110° = <b>70°</b>."]),
++ u:thu("Tứ giác có ba góc bằng 91°, 97° và 109°. Góc thứ tư bằng bao nhiêu?",["63°","73°","83°"],"360° − 91° − 97° − 109° = 63°."),
++ l:"Tổng bốn góc của tứ giác là 360°, không phải 180°."}],
++ nho:"Ba góc của tam giác cộng lại bằng 180°. Góc ngoài bằng tổng hai góc trong không nằm cạnh nó."};
++
++/* ---------- tam giác bằng nhau ---------- */
++const {GACH,H2TG,CH,QUAT,DTG,VEN2,VEN3}=H,kc=(A,B)=>Math.hypot(A[0]-B[0],A[1]-B[1]);
++const hbn=H2TG(62,48,BA,["M","N","P"],["70°","62°","48°"],["70°","62°","48°"],1,(A,B)=>[A,B].map(X=>GACH(X[0],X[1],1)+GACH(X[1],X[2],2)+GACH(X[0],X[2],3)).join(""));
++const hagc=HTG(44,86,BA,["","44°","86°"],(A,B,C)=>{const k=kc(A,C)/kc(A,B);return[PGT(A,B,C),[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k]]},(A,B,C,D,E)=>LN(A,D,LX)+LN(E,D,LX)+GACH(A,E,1)+GACH(A,C,1)+T(D[0],D[1]+15,"D")+T(E[0]-11,E[1]-9,"E"),240,175);
++const htt=HTG(68,57,BA,null,(A,B,C)=>[[(B[0]+C[0])/2,B[1]],[B[0]+C[0]-A[0],2*B[1]-A[1]]],(A,B,C,M,D)=>LN(A,D,LX)+LN(B,D)+LN(C,D)+GACH(A,M,1)+GACH(M,D,1)+GACH(B,M,2)+GACH(M,C,2)+T(M[0]+13,M[1]-11,"M",{s:14})+T(D[0],D[1]+15,"D"),200,210,2);
++const hvc=(()=>{const A=[0,0],a=58,Q=[A,xoay(A,80,270-a/2),xoay(A,95,270+a/2),xoay(A,80,180-a/2),xoay(A,95,a/2)],{q,w,h}=VE(Q,250,180,24),[a1,b,c,d,e]=q;return sv(w,h,PG([a1,b,c])+LN(a1,d)+LN(d,b)+LN(a1,e)+LN(e,c)+LN(d,c,LX)+LN(b,e,LX)+VUONG(a1,d,b)+VUONG(a1,c,e)+GACH(a1,b,1)+GACH(a1,d,1)+GACH(a1,c,2)+GACH(a1,e,2)+T(a1[0],a1[1]-15,"A")+T(b[0]-6,b[1]+15,"B")+T(c[0]+6,c[1]+15,"C")+T(d[0]-12,d[1]-5,"D")+T(e[0]+12,e[1]-5,"E"))})();
++const hcan=(b,g,them,ve,W,Ho)=>HTG(b,b,BA,g,them,(A,B,C,...M)=>GACH(A,B,1)+GACH(A,C,1)+(ve?ve(A,B,C,...M):""),W||220,Ho||160);
++const hdeu=HTG(60,60,BA,null,(A,B,C)=>[[(B[0]+C[0])/2,B[1]]],(A,B,C,M)=>TO(B,30,0,60,"x")+TO(C,30,120,180,"x")+PG([A,B,C],"none")+LN(A,M,LX)+VUONG(M,A,C)+GC(A,B,M,"30°",CAM)+GACH(B,M,1)+GACH(M,C,1)+T(M[0],M[1]+15,"H"),200,170);
++const hvuong=(()=>{const {q,w,h}=VE([[0,0],[100,0],[100,100],[0,100],xoay([0,0],100,-60)],180,165,24),[A,B,C,D,E]=q;return sv(w,h,PG([A,B,C,D])+PG([A,B,E])+LN(D,E,LX)+T(A[0]-12,A[1]-7,"A")+T(B[0]+12,B[1]-7,"B")+T(C[0]+12,C[1]+8,"C")+T(D[0]-12,D[1]+8,"D")+T(E[0]+13,E[1]+4,"E"))})();
++const hbh30=HTG(60,60,BA,null,(A,B,C)=>[[50,0],CHAN([50,0],A,B)],(A,B,C,M,K)=>LN(M,K,LX)+VUONG(K,M,A)+T(M[0],M[1]+15,"M")+T(K[0]-13,K[1]-5,"H"),200,170);
++const htrd=(()=>{const {q,w,h}=VE([[0,0],[100,0],[50,-66],[50,30]],210,150,24),[A,B,M,X]=q,I=giao(A,B,M,X);return sv(w,h,LN(A,B)+LN([M[0],M[1]-12],X,LX)+LN(M,A)+LN(M,B)+VUONG(I,M,B)+GACH(A,I,1)+GACH(I,B,1)+GACH(M,A,2)+GACH(M,B,2)+CH(M)+T(A[0]-12,A[1]+4,"A")+T(B[0]+12,B[1]+4,"B")+T(M[0]+14,M[1]-6,"M")+T(X[0]+11,X[1]+2,"d"))})();
++const htrbc=(b,c,g)=>HTG(b,c,BA,g,(A,B,C)=>{const M=[(B[0]+C[0])/2,B[1]];return[M,giao(M,[M[0],M[1]-10],A,C)]},(A,B,C,M,D)=>LN(M,D,LX)+LN(B,D,LX)+VUONG(M,D,C)+GACH(B,M,1)+GACH(M,C,1)+T(M[0],M[1]+15,"M")+T(D[0]+12,D[1]-7,"D"),240,170);
++const htr2=HTG(30,26,BA,null,(A,B,C)=>{const v=X=>{const M=[(A[0]+X[0])/2,(A[1]+X[1])/2];return[M,giao(M,[M[0]+X[1]-A[1],M[1]-X[0]+A[0]],B,C)]},[M,D]=v(B),[N,E]=v(C);return[M,N,D,E]},(A,B,C,M,N,D,E)=>LN(M,D,LX)+LN(N,E,LX)+LN(A,D)+LN(A,E)+VUONG(M,D,B,9)+VUONG(N,E,C,9)+GACH(A,M,1)+GACH(M,B,1)+GACH(A,N,2)+GACH(N,C,2)+T(D[0],D[1]+15,"D")+T(E[0],E[1]+15,"E"),268,150);
++
++L.bang7={mo:"Hai tam giác chồng khít lên nhau thì mọi cạnh, mọi góc tương ứng đều bằng nhau. Nhờ vậy, biết ở hình này là biết luôn ở hình kia.",d:[
++{t:"Hai tam giác bằng nhau",g:["n7_tb"],k:"đề cho hai tam giác bằng nhau, ví dụ ΔABC = ΔMNP.",
++ y:P("Đóng dấu hai lần bằng cùng một chiếc dấu tam giác thì được hai hình bằng nhau, dù hình thứ hai có bị lật lại.")+hv(hbn,"ΔABC = ΔMNP")+P("Thứ tự các chữ cho biết đỉnh nào ứng với đỉnh nào: A với M, B với N, C với P. Vậy cứ <b>nhìn vị trí của chữ</b>, không cần nhìn hình: BC = NP, góc B = góc N."),
++ v:vd("Biết ΔMNP = ΔHIK. Chu vi tam giác MNP bằng 40 cm, MN = 10 cm, IK = 17 cm. Tính độ dài MP.",["IK là chữ thứ hai và thứ ba, ứng với NP. Vậy NP = 17 cm.","MP = 40 − 10 − 17 = 13, tức là <b>13 cm</b>."])+vd("Biết ΔMNP = ΔDEF. Góc M + góc E = 90°, góc D − góc N = 26°. Tính góc M.",["Góc E = góc N và góc D = góc M.","Đưa về cùng một tam giác: góc M + góc N = 90°, góc M − góc N = 26°.","Góc M = (90° + 26°) : 2 = <b>58°</b>."])+vd("Biết ΔABC = ΔMNP. AB = (2x − 4) cm, MN = 6 cm, BC = 15 cm, NP = (3y − 3) cm. Tính x + y.",["AB = MN: 2x − 4 = 6 nên x = 5.","BC = NP: 3y − 3 = 15 nên y = 6.","x + y = <b>11</b>."]),
++ u:thu("Biết ΔABC = ΔHIK. Cạnh nào bằng cạnh AC?",["HK","HI","IK"],"A là chữ thứ nhất, C là chữ thứ ba, ứng với H và K."),
++ l:"Viết ΔABC = ΔNMP là khác với ΔABC = ΔMNP. Đổi chỗ chữ là đổi luôn cặp cạnh, cặp góc bằng nhau."},
++{t:"Tìm hai tam giác bằng nhau",g:["n7_truonghop"],k:"đề chưa cho hai tam giác bằng nhau, phải tự tìm ra rồi mới tính được.",
++ y:P("Ghép ba thanh gỗ thành một tam giác thì không bóp méo được nữa. Vậy không cần so đủ ba cạnh và ba góc, chỉ cần đúng ba điều.")+bang([["Trường hợp","Cần có"],["cạnh, cạnh, cạnh","ba cặp cạnh"],["cạnh, góc, cạnh","hai cặp cạnh, góc nằm giữa"],["góc, cạnh, góc","một cặp cạnh, hai góc ở hai đầu"]])+P("Khi cần tính một cạnh hay một góc, hãy <b>tìm hai tam giác bằng nhau có chứa nó</b>. Cạnh chung và góc đối đỉnh là điều đề cho sẵn mà ít người để ý."),
++ v:vd("Tam giác ABC có góc B = 44°, góc C = 86°. Tia phân giác của góc A cắt BC tại D. Trên cạnh AB lấy điểm E sao cho AE = AC. Tính góc BED.",["ΔAED = ΔACD vì AE = AC, hai góc ở A bằng nhau, AD chung (cạnh, góc, cạnh).","Vậy góc AED = góc C = 86°.","Góc BED kề bù với nó: 180° − 86° = <b>94°</b>."],hv(hagc))+vd("Tam giác ABC có góc A = 55°. M là trung điểm của BC. Trên tia đối của tia MA lấy điểm D sao cho MD = MA. Tính góc ABD.",["ΔAMC = ΔDMB (cạnh, góc, cạnh): hai cặp cạnh bằng nhau, hai góc ở M đối đỉnh.","Vậy góc MDB = góc MAC. Hai góc này so le trong nên BD song song với AC.","Góc ABD và góc BAC trong cùng phía: 180° − 55° = <b>125°</b>."],hv(htt))+vd("Tam giác ABC vuông tại A, BC = 16 cm, M là trung điểm của BC. Tính AM.",["Vẽ thêm điểm D như bài trên. Góc A = 90° nên góc ABD = 90°, và BD = AC.","ΔABC = ΔBAD (cạnh, góc, cạnh) nên AD = BC = 16 cm.","AM là một nửa của AD: 16 : 2 = 8, tức là <b>8 cm</b>."])+vd("Bên ngoài tam giác ABC vẽ hai tam giác vuông cân tại A là ABD và ACE. Biết BE = 8 cm. Tính CD.",["Góc DAC và góc BAE đều bằng 90° cộng thêm góc BAC, nên bằng nhau.","AD = AB, AC = AE nên ΔADC = ΔABE (cạnh, góc, cạnh).","CD = BE = <b>8 cm</b>."],hv(hvc)),
++ u:thu("Tam giác ABC và MNP có AB = MN, góc A = góc M. Thêm điều gì thì bằng nhau theo trường hợp cạnh, góc, cạnh?",["AC = MP","BC = NP","góc C = góc P"],"Góc A phải nằm giữa hai cạnh AB và AC."),
++ l:"Có hai cặp cạnh và một cặp góc bằng nhau nhưng góc không nằm giữa hai cạnh thì chưa kết luận được."},
++{t:"Tam giác cân",g:["n7_can2"],k:"có hai cạnh bằng nhau, hoặc có đoạn thẳng bằng nhau tạo ra tam giác cân.",
++ y:P("Gấp đôi tam giác giấy theo đường kẻ từ đỉnh A. Hai cạnh bên bằng nhau nên hai nửa chồng khít, hai góc ở đáy cũng bằng nhau.")+hv(HTG(66,66,BA,null,(A,B,C)=>[[(B[0]+C[0])/2,B[1]]],(A,B,C,M)=>TO(B,28,0,66,"x")+TO(C,28,114,180,"x")+PG([A,B,C],"none")+LN(A,M,NET)+GACH(A,B,1)+GACH(A,C,1),200,150))+P("Biết một góc là tính được cả ba góc. Hễ <b>thấy hai đoạn bằng nhau thì tìm ngay tam giác cân</b>."),
++ v:vd("Tam giác ABC cân tại A, góc A = 26°. Điểm D nằm trên cạnh AC sao cho DA = DB. Tính góc DBC.",["Góc ABC = (180° − 26°) : 2 = 77°.","DA = DB nên tam giác DAB cân tại D: góc ABD = góc A = 26°.","Góc DBC = 77° − 26° = <b>51°</b>."],hv(hcan(77,["26°","",""],(A,B,C)=>[giao(B,xoay(B,10,51),A,C)],(A,B,C,D)=>LN(B,D,LX)+GC(B,D,C,"?",CAM)+T(D[0]+12,D[1]-6,"D"),200,200)))+vd("Tam giác ABC cân tại A. Tia phân giác của góc B cắt AC tại D. Biết góc BDC = 108°. Tính góc A.",["Gọi góc DBC là x thì góc ABC = 2x, góc C cũng bằng 2x.","Tam giác BDC: x + 2x + 108 = 180 nên 3x = 72, x = 24.","Góc C = 48°, góc A = 180° − 48° − 48° = <b>84°</b>."])+vd("Tam giác ABC có góc A = 78°. Trên cạnh BC lấy điểm D sao cho BD = BA và điểm E sao cho CE = CA. Tính góc DAE.",["Tam giác BAD cân tại B: góc BAD = (180° − góc B) : 2. Tương tự góc CAE = (180° − góc C) : 2.","Góc B + góc C = 102° nên góc BAD + góc CAE = (360° − 102°) : 2 = 129°.","Hai góc này ghép kín góc A mà còn chồng lên nhau đúng góc DAE: 129° − 78° = <b>51°</b>."],hv(HTG(52,50,BA,null,(A,B,C)=>[[B[0]+kc(A,B),B[1]],[C[0]-kc(A,C),C[1]]],(A,B,C,D,E)=>LN(A,D,LX)+LN(A,E,LX)+GACH(A,B,1)+GACH(A,C,2)+T(D[0],D[1]+15,"D")+T(E[0],E[1]+15,"E"),250,170))),
++ u:thu("Một tam giác cân có một góc bằng 100°. Mỗi góc ở đáy bằng bao nhiêu?",["40°","80°","100°"],"Hai góc ở đáy bằng nhau nên không thể là góc tù. Vậy 100° là góc ở đỉnh: (180° − 100°) : 2 = 40°."),
++ l:"Chưa biết góc đã cho ở đỉnh hay ở đáy mà đã tính. Phải xem cân tại đỉnh nào, hoặc xét cả hai trường hợp."},
++{t:"Tam giác đều và góc 30°",g:["n7_deu"],k:"có tam giác đều, hình vuông kèm tam giác đều, hoặc tam giác vuông có góc 30°.",
++ y:P("Gấp đôi một tam giác đều theo đường cao AH thì được hai tam giác vuông giống nhau, mỗi tam giác có một góc 30°.")+hv(hdeu)+P("BH là một nửa của BC, mà BC = AB. Vậy trong tam giác vuông, <b>cạnh đối diện góc 30° bằng nửa cạnh huyền</b>."),
++ v:vd("Hình vuông ABCD. Bên trong hình vuông vẽ tam giác đều ABE. Tính góc AED.",["Góc DAE = 90° − 60° = 30°.","AD = AB = AE nên tam giác ADE cân tại A.","Góc AED = (180° − 30°) : 2 = <b>75°</b>."],hv(hvuong))+vd("Tam giác ABC đều, cạnh 6 cm. Từ trung điểm M của BC kẻ MH vuông góc với AB tại H. Tính độ dài BH.",["BM = 6 : 2 = 3 (cm).","Tam giác BHM vuông tại H, góc B = 60° nên góc BMH = 30°.","BH đối diện góc 30°: 3 : 2 = 1,5, tức là <b>1,5 cm</b>."],hv(hbh30))+vd("Tam giác ABC vuông cân tại A. Vẽ tam giác đều BCD sao cho D và A nằm cùng phía đối với BC. Tính góc ADB.",["ΔABD = ΔACD vì AB = AC, DB = DC, AD chung (cạnh, cạnh, cạnh).","Vậy góc ADB = góc ADC, hai góc này ghép thành góc BDC = 60°.","Góc ADB = 60° : 2 = <b>30°</b>."]),
++ u:thu("Tam giác ABC vuông tại A, góc C = 30°, BC = 16 cm. AB dài bao nhiêu?",["8 cm","16 cm","32 cm"],"AB đối diện góc C = 30° nên bằng nửa cạnh huyền BC."),
++ l:"Nhầm cạnh. Cạnh bằng nửa cạnh huyền là cạnh đối diện góc 30°, không phải cạnh nằm sát góc đó."},
++{t:"Đường trung trực",g:["n7_tt"],k:"có đường thẳng vuông góc với một đoạn tại trung điểm của đoạn đó.",
++ y:P("Đào giếng ở đâu để cách đều nhà A và nhà B? Ở chỗ nào trên đường trung trực của AB cũng được.")+hv(htrd)+P("<b>Điểm nằm trên đường trung trực thì cách đều hai đầu</b>: MA = MB. Nhờ vậy lúc nào cũng có một tam giác cân để dùng."),
++ v:vd("Tam giác ABC có AB = 11 cm, AC = 13 cm. Đường trung trực của BC cắt AC tại D. Tính chu vi tam giác ABD.",["D nằm trên đường trung trực của BC nên DB = DC.","Chu vi: AB + AD + DB = AB + AD + DC = AB + AC.","11 + 13 = 24, tức là <b>24 cm</b>."],hv(htrbc(66,54)))+vd("Tam giác ABC có đường trung trực của BC cắt AC tại D. Biết BD là tia phân giác của góc B và góc A = 60°. Tính góc C.",["DB = DC nên góc DBC = góc C.","BD là tia phân giác nên góc B gấp 2 lần góc DBC, tức là gấp 2 lần góc C.","Góc B + góc C = 120° gồm 3 phần như nhau: góc C = 120° : 3 = <b>40°</b>."])+vd("Tam giác ABC có góc A = 124°. Đường trung trực của AB cắt BC tại D, đường trung trực của AC cắt BC tại E. Tính góc DAE.",["DA = DB nên góc BAD = góc B. EA = EC nên góc CAE = góc C.","Góc B + góc C = 180° − 124° = 56°, nên hai góc BAD và CAE cộng lại cũng bằng 56°.","Góc DAE = 124° − 56° = <b>68°</b>."],hv(htr2)),
++ u:thu("Đường thẳng d là đường trung trực của AB, điểm M nằm trên d, MA = 9 cm. MB dài bao nhiêu?",["9 cm","4,5 cm","18 cm"],"M cách đều A và B nên MB = MA."),
++ l:"Đường trung trực của một cạnh không nhất thiết đi qua đỉnh đối diện. Điều đó chỉ đúng với tam giác cân."}],
++ nho:"Muốn tính một cạnh hay một góc, tìm hai tam giác bằng nhau hoặc một tam giác cân có chứa nó."};
++
++/* ---------- dữ liệu và suy luận ---------- */
++const hbt=(()=>{const Q=[0,1,2,3,4].map(i=>xoay([100,92],72,90+i*72));return sv(200,168,Q.map((p,i)=>Q.slice(i+1).map(q=>LN(p,q,i===0?"stroke:"+CAM+";stroke-width:3":"stroke:#adb5bd")).join("")).join("")+Q.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="9" style="fill:#1864ab"/>`).join(""))})();
++L.dulieu7={mo:"Đọc đúng biểu đồ, nghĩ đến trường hợp xui nhất, không đếm trùng. Ba việc này không cần tính nhiều nhưng rất cần nghĩ kĩ.",d:[
++{t:"Biểu đồ hình quạt tròn",g:["n7_quat"],k:"hình tròn chia thành các phần, có phần trăm hoặc góc ở tâm.",
++ y:P("Coi hình tròn là chiếc bánh chia cho cả khối, nhóm nào đông hơn thì được miếng to hơn. Cả chiếc bánh là 100%, cũng là một vòng 360°.")+hv(QUAT([[45,"Khoa học","45%"],[25,"Truyện","25%"],[20,"Lịch sử","20%"],[10,"Loại khác","10%"]]))+P("Vậy 1% ứng với 3,6°. Dù hỏi kiểu gì cũng làm giống nhau: <b>tìm xem 1% ứng với bao nhiêu</b> rồi nhân lên."),
++ v:vd("Khảo sát 180 bạn, phần Khoa học chiếm 45%. Có bao nhiêu bạn ở phần Khoa học?",["1% ứng với 180 : 100 = 1,8 bạn.","45% ứng với 1,8 · 45 = <b>81</b> bạn."])+vd("Phần Khoa học chiếm 30% và có 66 bạn. Có tất cả bao nhiêu bạn được khảo sát?",["1% ứng với 66 : 30 = 2,2 bạn.","100% ứng với 2,2 · 100 = <b>220</b> bạn."])+vd("Hình quạt của phần Cờ vua có góc ở tâm là 54°. Phần này chiếm bao nhiêu phần trăm?",["1% ứng với 360° : 100 = 3,6°.","54 : 3,6 = 15, tức là <b>15%</b>."]),
++ u:thu("Một phần chiếm 25% hình tròn. Góc ở tâm của phần đó bằng bao nhiêu?",["90°","25°","45°"],"25% là một phần tư, 360° : 4 = 90°."),
++ l:"Coi 25% là 25°. Cả vòng tròn là 360°, không phải 100°."},
++{t:"Biểu đồ đoạn thẳng",g:["n7_doan"],k:"các điểm nối với nhau, cho biết một số thay đổi theo thời gian.",
++ y:P("Nhìn đường gấp khúc như con đường lên núi: đi lên là tăng, đi xuống là giảm, dốc càng đứng thì thay đổi càng nhiều.")+hv(DTG(["6","9","12","15","18"],[20,22,27,29,25],5,"Giờ","°C"))+P("Dốc đứng nhất là từ 9 giờ đến 12 giờ: tăng 27 − 22 = 5 (°C). <b>Ghi số ở từng điểm ra nháp</b> rồi mới tính."),
++ v:vd("Lượng mưa tháng 7 là 250 mm, tháng 8 là 350 mm. Lượng mưa tháng 8 tăng bao nhiêu phần trăm so với tháng 7?",["Phần tăng thêm: 350 − 250 = 100 (mm).","So với tháng 7 nên chia cho 250: 100 : 250 = 0,4.","Tăng <b>40%</b>."])+vd("Lượng mưa tháng 8 là 200 mm, tháng 9 là 160 mm. Lượng mưa tháng 9 giảm bao nhiêu phần trăm so với tháng 8?",["Phần giảm đi: 200 − 160 = 40 (mm).","So với tháng 8 nên chia cho 200: 40 : 200 = 0,2.","Giảm <b>20%</b>."]),
++ u:thu("Lượng mưa từ 200 mm giảm còn 150 mm. Giảm bao nhiêu phần trăm?",["25%","50%","75%"],"Giảm 50 mm, 50 : 200 = 0,25."),
++ l:"Chia nhầm cho số lúc sau. So với lúc nào thì chia cho số của lúc đó."},
++{t:"Chắc chắn có trùng nhau",g:["n7_dirich"],k:"đề hỏi ít nhất bao nhiêu để chắc chắn có hai, ba… cái giống nhau.",
++ y:P("Ngăn kéo có tất của 4 màu, trời tối không nhìn thấy gì. Lấy mấy chiếc thì chắc chắn có hai chiếc cùng màu?")+o1([["đỏ","d"],["xanh","x"],["vàng","v"],["tím","t"],["+","-"],["?","g"]],"Xui nhất: 4 chiếc đầu là 4 màu khác nhau")+P("Chiếc thứ năm màu gì cũng trùng với một chiếc đã có. Cách nghĩ: <b>trường hợp xui nhất, rồi thêm 1</b>. Đây là nguyên lí Dirichlet."),
++ v:vd("Cần có ít nhất bao nhiêu bạn để chắc chắn có 6 bạn sinh cùng một tháng?",["Xui nhất là tháng nào cũng chỉ có 5 bạn: 12 · 5 = 60 bạn mà chưa được.","Thêm 1 bạn nữa: <b>61</b> bạn."])+vd("Cần chọn ít nhất bao nhiêu số trong các số 1; 2; 3; …; 32 để chắc chắn có hai số có tổng bằng 33?",["Ghép các cặp có tổng 33: 1 và 32, 2 và 31, …, 16 và 17. Có 16 cặp.","Xui nhất là lấy mỗi cặp một số: 16 số mà chưa được.","Thêm 1 số nữa: <b>17</b> số."])+vd("Hộp có 5 viên bi đỏ, 10 viên bi xanh và 16 viên bi vàng. Phải lấy ra ít nhất bao nhiêu viên để chắc chắn có 9 viên cùng màu?",["Màu đỏ chỉ có 5 viên nên xui nhất là lấy phải hết cả 5.","Thêm 8 viên xanh, 8 viên vàng: 5 + 8 + 8 = 21 viên mà chưa được.","Thêm 1 viên nữa: <b>22</b> viên."]),
++ u:thu("39 quyển sách xếp vào 10 ngăn. Chắc chắn có một ngăn có ít nhất bao nhiêu quyển?",["4","3","9"],"Nếu ngăn nào cũng chỉ có 3 quyển thì mới được 30 quyển, còn thừa."),
++ l:"Trả lời theo lúc may mắn. Chắc chắn nghĩa là dù xui đến mấy cũng phải được."},
++{t:"Đếm trận đấu, cái bắt tay",g:["n7_suyluan"],k:"đếm số trận, số cái bắt tay, số lần cân.",
++ y:P("Năm bạn gặp nhau, ai cũng bắt tay nhau một lần. Mỗi bạn bắt tay 4 bạn khác, như bốn đường màu cam.")+hv(hbt)+P("5 bạn, mỗi bạn 4 cái, là 5 · 4 = 20. Nhưng mỗi cái bắt tay là của hai bạn nên đã đếm hai lần: 20 : 2 = 10. <b>Đếm theo từng người rồi chia cho 2</b>."),
++ v:vd("Một nhóm bạn, hai bạn bất kì bắt tay nhau đúng một lần. Có tất cả 66 cái bắt tay. Nhóm có bao nhiêu bạn?",["Trước khi chia cho 2 thì có 66 · 2 = 132.","Đó là tích của hai số liền nhau: 132 = 12 · 11.","Nhóm có <b>12</b> bạn."])+vd("7 đội bóng đấu vòng tròn một lượt. Đội thắng được 3 điểm, đội thua 0 điểm, trận hoà mỗi đội 1 điểm. Tổng số điểm của tất cả các đội là 46. Có bao nhiêu trận hoà?",["Số trận: 7 · 6 : 2 = 21.","Giả sử trận nào cũng có đội thắng: tổng số điểm là 21 · 3 = 63.","Mỗi trận hoà chỉ có 2 điểm, hụt đi 1 điểm. Số trận hoà: 63 − 46 = <b>17</b>."])+vd("Có 9 đồng xu giống hệt nhau, trong đó có một đồng giả nhẹ hơn. Với cân hai đĩa không có quả cân, cần ít nhất mấy lần cân để chắc chắn tìm ra?",["Chia 9 đồng thành ba nhóm, mỗi nhóm 3 đồng.","Lần 1: cân hai nhóm. Bên nào nhẹ thì đồng giả ở đó, nếu thăng bằng thì ở nhóm chưa cân.","Lần 2: lấy hai đồng trong nhóm đó ra cân, làm y như vậy.","Cần <b>2</b> lần cân."]),
++ u:thu("8 đội đấu loại trực tiếp, mỗi trận loại một đội. Phải đấu bao nhiêu trận để tìm ra đội vô địch?",["7","8","4"],"Phải loại 7 đội, mà mỗi trận loại đúng một đội."),
++ l:"Lúc nào cũng chia cho 2. Nếu 5 bạn nam đấu với 6 bạn nữ thì không ván nào bị đếm hai lần, có đủ 5 · 6 = 30 ván."},
++{t:"Biểu đồ Ven",g:["n7_tapven"],k:"các bạn thích môn này, môn kia, có bạn thích cả hai hoặc cả ba môn.",
++ y:P("Phát kẹo cho 17 bạn thích Toán, rồi phát kẹo cho 13 bạn thích Tin học. Có 5 bạn thích cả hai môn nên được phát hai lần.")+hv(VEN2("Toán","Tin học",["12","5","8"]))+P("Số kẹo là 17 + 13 = 30, còn số bạn là 30 − 5 = 25. <b>Phần chung bị đếm hai lần nên phải bớt đi một lần</b>."),
++ v:vd("Lớp có 28 bạn. Có 18 bạn thích Tin học, 10 bạn thích Khoa học, 4 bạn không thích môn nào trong hai môn này. Có bao nhiêu bạn thích cả hai môn?",["Số bạn thích ít nhất một môn: 28 − 4 = 24.","Cộng hai nhóm: 18 + 10 = 28, thừa ra 28 − 24 = 4.","Có <b>4</b> bạn thích cả hai môn."])+vd("Lớp học có 16 bạn thích Toán, 20 bạn thích Tin học, 18 bạn thích Âm nhạc; 9 bạn thích Toán và Tin học, 8 bạn thích Tin học và Âm nhạc, 8 bạn thích Toán và Âm nhạc; 4 bạn thích cả ba môn. Bạn nào cũng thích ít nhất một môn. Lớp có bao nhiêu bạn?",["Cộng ba nhóm: 16 + 20 + 18 = 54.","Bớt các phần chung từng đôi: 54 − 9 − 8 − 8 = 29.","4 bạn thích cả ba môn được cộng ba lần rồi lại bị bớt ba lần, nên phải cộng lại: 29 + 4 = <b>33</b> bạn."],hv(VEN3("Toán","Tin học","Âm nhạc")))+vd("Cũng lớp đó, có bao nhiêu bạn chỉ thích đúng một môn?",["Chỉ thích Toán và Tin học: 9 − 4 = 5. Hai phần kia: 8 − 4 = 4 và 8 − 4 = 4.","Thích đúng hai môn: 5 + 4 + 4 = 13 bạn.","Thích đúng một môn: 33 − 13 − 4 = <b>16</b> bạn."]),
++ u:thu("Lớp có 30 bạn: 19 bạn thích Tiếng Anh, 13 bạn thích Toán, 5 bạn thích cả hai. Có mấy bạn không thích môn nào?",["3","27","8"],"Thích ít nhất một môn: 19 + 13 − 5 = 27. Còn lại 30 − 27 = 3."),
++ l:"Có 18 bạn thích Tin học không có nghĩa là 18 bạn chỉ thích Tin học. Trong đó có cả bạn thích hai môn."}],
++ nho:"Cả vòng là 100% và 360°. Muốn chắc chắn thì lấy trường hợp xui nhất thêm 1. Cái gì đếm hai lần thì bớt đi một lần."};
++
++/* ---------- tỉ lệ ---------- */
++const {BR}=H;
++/* các hàng ô vuông bằng nhau: hphan([["x",3,"x"],["y",4,"c"]]) */
++const hphan=(D,chu)=>{const c=19,M=Math.max(...D.map(d=>d[1])),L0=Math.max(...D.map(d=>d[0].length))*10+14;return hinh(svg(L0+M*c+8,D.length*32+4,D.map(([t,n,m],i)=>txt(L0-8,i*32+22,t,{a:"end",s:16})+Array.from({length:n},(_,j)=>`<rect x="${L0+j*c}" y="${i*32+6}" width="${c-2}" height="22" rx="3" fill="${MAU[m]}" fill-opacity=".6" stroke="#1c2147" stroke-width="1.3"/>`).join("")).join("")),chu)};
++/* nhân chéo hai tỉ số a/b = c/d */
++const hcheo=(a,b,c,d,chu)=>{const o=(x,y,t)=>`<rect x="${x-24}" y="${y-19}" width="48" height="38" rx="9" fill="#fff" stroke="#1c2147" stroke-width="2"/>`+txt(x,y+6,t,{s:18});return hinh(svg(220,134,`<path d="M50 34L170 100" stroke="#e8590c" stroke-width="3.5"/><path d="M50 100L170 34" stroke="#1c7ed6" stroke-width="3.5"/>`+o(50,30,a)+o(50,104,b)+o(170,30,c)+o(170,104,d)),chu)};
++/* hình chữ nhật m × n ô, mỗi ô cạnh k */
++const hok=(m,n)=>{const c=38;let s="";for(let i=0;i<m*n;i++)s+=`<rect x="${46+i%m*c}" y="${6+Math.floor(i/m)*c}" width="${c}" height="${c}" fill="${MAU.x}" fill-opacity=".3" stroke="#1c2147" stroke-width="1.6"/>`+txt(46+i%m*c+c/2,6+Math.floor(i/m)*c+c/2+5,"k²",{s:14});return hinh(svg(46+m*c+20,n*c+34,s+txt(46+m*c/2,n*c+27,"x = "+m+"k",{s:16,c:"#e8590c"})+txt(40,n*c/2+11,n+"k",{a:"end",s:16,c:"#e8590c"})))};
++/* người × ngày: mỗi ô là một công */
++const hcong=(D,chu)=>{const c=17;let x=8,s="";D.forEach(([n,d])=>{for(let i=0;i<n*d;i++)s+=`<rect x="${x+i%d*c}" y="${6+Math.floor(i/d)*c}" width="${c}" height="${c}" fill="${MAU.l}" fill-opacity=".4" stroke="#1c2147" stroke-width="1.3"/>`;s+=txt(x+d*c/2,n*c+26,n+" người, "+d+" ngày",{s:14});x+=Math.max(d*c,120)+22});return hinh(svg(x,Math.max(...D.map(d=>d[0]))*c+34,s),chu)};
++
++L.tile7={mo:"Pha nước chanh 2 thìa đường với 3 cốc nước. Pha nhiều hơn thì 4 thìa với 6 cốc, vị vẫn vậy vì hai tỉ số bằng nhau.",d:[
++{t:"Tìm x trong tỉ lệ thức",g:["n7_tlt"],k:"hai phân số bằng nhau, có x ở tử số hoặc mẫu số.",
++ y:P("2 thìa đường với 3 cốc nước cũng ngọt như 4 thìa với 6 cốc. Lấy hai số chéo nhau đem nhân: 2 · 6 = 12 và 3 · 4 = 12.")+hcheo("2","3","4","6","Hai tích chéo bằng nhau")+P("Hai phân số bằng nhau thì <b>nhân chéo ra kết quả bằng nhau</b>. Nhờ vậy, từ hai phân số có x ta được một phép tìm x bình thường."),
++ v:vd("Tìm x, biết {x − 2|24} = 7/4.",["Nhân chéo: 4 · (x − 2) = 7 · 24 = 168.","x − 2 = 168 : 4 = 42.","x = <b>44</b>."])+vd("Tìm số âm x, biết {x|2} = {32|x}.",["Nhân chéo: x · x = 2 · 32, tức là x^{2} = 64.","x = 8 hoặc x = −8. Đề cần số âm nên x = <b>−8</b>."])+vd("Tìm x, biết {x + 11|x + 9} = 3/5.",["Nhân chéo: 5 · (x + 11) = 3 · (x + 9).","5x + 55 = 3x + 27.","2x = −28, x = <b>−14</b>."]),
++ u:thu("{x|12} = 5/4 thì x bằng bao nhiêu?",["15","60","48"],"4x = 60 nên x = 15."),
++ l:"Nhân chéo mà quên dấu ngoặc: 5 · (x + 11) = 5x + 55, không phải 5x + 11."},
++{t:"Dãy tỉ số bằng nhau",g:["n7_day"],k:"có {x|3} = {y|4} và biết tổng, hiệu của x và y.",
++ y:P("{x|3} = {y|4} nghĩa là x gồm 3 phần, y gồm 4 phần, mà phần nào cũng to như nhau.")+hphan([["x",3,"x"],["y",4,"c"]])+P("Vậy x + y gồm 7 phần: {x|3} = {y|4} = {x + y|3 + 4}. Biết tổng là tìm được một phần. <b>Tử cộng trừ thế nào thì mẫu cộng trừ y như thế</b>."),
++ v:vd("Tìm y, biết {x|7} = {y|9} và 2x + 3y = 205.",["Làm cho tử có 2x và 3y: {2x|14} = {3y|27}.","Mỗi phần: {2x + 3y|14 + 27} = {205|41} = 5.","y = 9 · 5 = <b>45</b>."])+vd("Tìm y, biết 2x = 3y = 6z và x + y + z = 30.",["Chia cả ba cho 6 là bội chung nhỏ nhất của 2; 3; 6: {x|3} = {y|2} = {z|1}.","Tất cả 6 phần là 30, mỗi phần 30 : 6 = 5.","y = 2 · 5 = <b>10</b>."])+vd("Tìm z, biết {x|2} = {y|3}, {y|5} = {z|3} và x + y + z = 204.",["y đang có 3 phần ở chỗ này, 5 phần ở chỗ kia. Đưa về cùng 15 phần: {x|10} = {y|15} và {y|15} = {z|9}.","Tất cả 10 + 15 + 9 = 34 phần, mỗi phần 204 : 34 = 6.","z = 9 · 6 = <b>54</b>."]),
++ u:thu("{x|8} = {y|5} và x − y = 36. Mỗi phần bằng bao nhiêu?",["12","36","3"],"x hơn y 8 − 5 = 3 phần, 36 : 3 = 12."),
++ l:"Tử số cộng mà mẫu số lại trừ, hoặc ngược lại."},
++{t:"Biết tích hoặc tổng bình phương",g:["n7_tich2"],k:"có {x|3} = {y|2} và biết x · y, x^{2} + y^{2} hay x · y · z.",
++ y:P("Hình chữ nhật có hai cạnh tỉ lệ với 3 và 2, diện tích 294 cm². Chia nó thành các ô vuông cạnh k.")+hok(3,2)+P("Có 6 ô, mỗi ô 294 : 6 = 49 (cm²) nên k = 7. Hai cạnh là 21 cm và 14 cm. Vậy hãy <b>đặt x = 3k, y = 2k</b> rồi thay vào."),
++ v:vd("Biết {x|4} = {y|5}, x^{2} + y^{2} = 369 và x > 0. Tìm x.",["Đặt x = 4k, y = 5k: 16k^{2} + 25k^{2} = 41k^{2} = 369.","k^{2} = 9, mà x > 0 nên k = 3.","x = 4 · 3 = <b>12</b>."])+vd("Biết {x|5} = {y|6}, x · y = 120 và x < 0. Tìm x.",["Đặt x = 5k, y = 6k: 30k^{2} = 120 nên k^{2} = 4.","x < 0 nên k = −2.","x = 5 · (−2) = <b>−10</b>."])+vd("Biết {x|7} = {y|8} = {z|5} và x · y · z = −7 560. Tìm z.",["Đặt x = 7k, y = 8k, z = 5k: 280k^{3} = −7 560.","k^{3} = −27 nên k = −3.","z = 5 · (−3) = <b>−15</b>."]),
++ u:thu("x = 3k và y = 2k thì x · y bằng bao nhiêu?",["6k^{2}","6k","5k^{2}"],"3k · 2k = 6 · k · k."),
++ l:"Viết {x|3} = {y|2} = {x · y|6} là sai. Chỉ cộng hoặc trừ các tử thì tỉ số mới giữ nguyên, nhân thì không."},
++{t:"Bài toán chia phần",g:["n7_chiaphan"],k:"các số tỉ lệ với 8; 11; 7, biết tổng hoặc hiệu.",
++ y:P("Số học sinh ba lớp tỉ lệ với 8; 11; 7. Lớp 7B nhiều hơn lớp 7A là 12 bạn.")+hphan([["7A",8,"x"],["7B",11,"c"],["7C",7,"l"]])+P("Nhìn hình thấy ngay: 12 bạn ứng với 3 phần, mỗi phần 4 bạn, lớp 7A có 8 · 4 = 32 bạn. <b>Tìm một phần trước</b>, rồi muốn tính lớp nào cũng được."),
++ v:vd("Ba cạnh của một tam giác tỉ lệ với 5; 12; 13. Chu vi tam giác bằng 60 cm. Tính cạnh dài nhất.",["Chu vi gồm 5 + 12 + 13 = 30 phần, mỗi phần 60 : 30 = 2 (cm).","Cạnh dài nhất: 13 · 2 = 26, tức là <b>26 cm</b>."])+vd("Hai kho có tất cả 301 tấn gạo. Chuyển đi 2/5 số gạo ở kho thứ nhất và 1/6 số gạo ở kho thứ hai thì hai kho còn lại bằng nhau. Lúc đầu kho thứ nhất có bao nhiêu tấn gạo?",["Còn lại: 3/5 kho thứ nhất bằng 5/6 kho thứ hai.","Viết cho hai tử số giống nhau: 3/5 = 15/25 và 5/6 = 15/18. Vậy kho thứ nhất 25 phần, kho thứ hai 18 phần.","Mỗi phần: 301 : 43 = 7 (tấn).","Kho thứ nhất: 25 · 7 = <b>175</b> tấn."]),
++ u:thu("Hai số tỉ lệ với 7 và 2, tổng bằng 45. Số bé bằng bao nhiêu?",["10","35","5"],"Tất cả 9 phần, mỗi phần 5, số bé 2 phần."),
++ l:"Đề cho hiệu mà lại chia cho tổng số phần. Cho tổng thì chia cho tổng số phần, cho hiệu thì chia cho hiệu số phần."},
++{t:"Tính giá trị khi biết tỉ số",g:["n7_gtbt"],k:"chỉ biết {x|y} bằng bao nhiêu mà hỏi giá trị của một phân số có x và y.",
++ y:P("{x|y} = 7/6 thì x, y có thể là 7 và 6, cũng có thể là 14 và 12. Thử tính {x + y|y} xem sao.")+bang([["x","7","14","21"],["y","6","12","18"],["(x + y) : y","*13/6","*13/6","*13/6"]],{hd:0,cot:1})+P("Kết quả không đổi, vì số lần gấp lên ở tử và mẫu rút gọn hết. Vậy cứ <b>đặt x = 7k, y = 6k rồi rút gọn k</b>."),
++ v:vd("Biết {x|y} = 7/6. Tính {3x − 4y|2x − 4y}.",["Đặt x = 7k, y = 6k.","Tử: 21k − 24k = −3k. Mẫu: 14k − 24k = −10k.","Kết quả: <b>3/10</b>."])+vd("Biết {a|b} = {b|c} = {c|a} và a + b + c khác 0. Tính {9a + 9b|5c}.",["Cộng các tử, cộng các mẫu: tỉ số chung là {a + b + c|b + c + a} = 1.","Vậy a = b = c.","{9c + 9c|5c} = <b>18/5</b>."])+vd("Các số dương a, b, c thoả mãn {a|b + c} = {b|c + a} = {c|a + b}. Tính {9 · (b + c)|a} + {6 · (c + a)|b}.",["Cộng các tử được a + b + c, cộng các mẫu được 2 · (a + b + c). Tỉ số chung là 1/2.","Vậy b + c = 2a và c + a = 2b.","9 · 2 + 6 · 2 = <b>30</b>."]),
++ u:thu("{x|y} = 3/8 thì {x + y|y} bằng bao nhiêu?",["11/8","3/8","8/11"],"Đặt x = 3k, y = 8k: {11k|8k} = 11/8."),
++ l:"Rút gọn từng chữ riêng lẻ trong một tổng. Phải viết cả tử, cả mẫu theo k rồi mới rút gọn.",
++ m:"Thay luôn x = 7, y = 6 vào là ra kết quả, vì k thế nào cũng rút gọn hết."}],
++ nho:"Tỉ số bằng nhau nghĩa là cùng chia thành các phần to như nhau. Tìm được một phần là tìm được tất cả."};
++
++L.thuan7={mo:"Mua càng nhiều vở thì tiền càng nhiều. Đi càng nhanh thì thời gian càng ít. Phân biệt được hai kiểu này là đã làm đúng một nửa.",d:[
++{t:"Tỉ lệ thuận",g:["n7_tlthuan"],k:"bên này gấp lên bao nhiêu lần thì bên kia cũng gấp lên bấy nhiêu lần.",
++ y:P("Mua vở, số tiền chia cho số quyển lúc nào cũng ra giá một quyển.")+bang([["Số quyển","1","2","5","10"],["Nghìn đồng","8","16","40","80"],["Thương","*8","*8","*8","*8"]],{hd:0,cot:1})+P("Hai đại lượng tỉ lệ thuận thì <b>thương y : x không đổi</b>. Thương đó gọi là hệ số tỉ lệ k, và y = kx."),
++ v:vd("y tỉ lệ thuận với x theo hệ số tỉ lệ 3/4, z tỉ lệ thuận với y theo hệ số tỉ lệ 8/5. Tính z khi x = 30.",["y = 3/4 · 30 = 45/2.","z = 8/5 · 45/2 = <b>36</b>."])+vd("Để làm bánh cho 5 người cần 750 g bột mì. Muốn làm bánh cho 12 người thì cần thêm bao nhiêu gam bột mì?",["Mỗi người cần 750 : 5 = 150 (g).","Thêm 12 − 5 = 7 người: 150 · 7 = <b>1 050 g</b>."])+vd("Cho x và y tỉ lệ thuận; x₁, x₂ là hai giá trị của x; y₁, y₂ là hai giá trị tương ứng của y. Biết x₁ = 2, x₂ = 6 và 3y₁ + 4y₂ = −210. Tính y₁.",["y₁ = 2k và y₂ = 6k.","3 · 2k + 4 · 6k = 30k = −210 nên k = −7.","y₁ = 2 · (−7) = <b>−14</b>."]),
++ u:thu("Xay 100 kg thóc được 68 kg gạo. Xay 700 kg thóc thì được bao nhiêu gạo?",["476 kg","632 kg","668 kg"],"Số thóc gấp 7 lần nên số gạo cũng gấp 7 lần: 68 · 7 = 476."),
++ l:"Cứ thấy cùng tăng thì bảo là tỉ lệ thuận. Tuổi tăng thì chiều cao cũng tăng, nhưng 10 tuổi không cao gấp đôi lúc 5 tuổi."},
++{t:"Tỉ lệ nghịch",g:["n7_tlnghich"],k:"bên này gấp lên bao nhiêu lần thì bên kia giảm đi bấy nhiêu lần.",
++ y:P("Có 36 viên gạch vuông, xếp thành hình chữ nhật. Xếp càng dài thì càng hẹp, nhưng tích lúc nào cũng là 36.")+bang([["Chiều dài x","9","12","18","36"],["Chiều rộng y","4","3","2","1"],["Tích","*36","*36","*36","*36"]],{hd:0,cot:1})+P("Hai đại lượng tỉ lệ nghịch thì <b>tích x · y không đổi</b>. Tích đó là hệ số tỉ lệ a, và y = {a|x}."),
++ v:vd("y tỉ lệ nghịch với x theo hệ số tỉ lệ 36, z tỉ lệ nghịch với y theo hệ số tỉ lệ 24. Tính z khi x = 9.",["y = 36 : 9 = 4.","z = 24 : 4 = <b>6</b>."])+vd("Cho x và y tỉ lệ nghịch; x₁, x₂ là hai giá trị của x; y₁, y₂ là hai giá trị tương ứng của y. Biết x₁ = 7, x₂ = 8 và y₁ − y₂ = 7. Tính y₁.",["Tích không đổi: 7y₁ = 8y₂, nên {y₁|8} = {y₂|7}.","y₁ có 8 phần, y₂ có 7 phần, hơn nhau 1 phần là 7.","y₁ = 8 · 7 = <b>56</b>."])+vd("Cũng như trên, biết x₁ = 8, x₂ = 7 và 4y₁ − 5y₂ = 96. Tính y₂.",["8y₁ = 7y₂ nên y₁ = 7k, y₂ = 8k.","4 · 7k − 5 · 8k = −12k = 96 nên k = −8.","y₂ = 8 · (−8) = <b>−64</b>."]),
++ u:thu("y tỉ lệ nghịch với x. Khi x = 6 thì y = 5. Khi x = 10 thì y bằng bao nhiêu?",["3","9","25/3"],"Tích 6 · 5 = 30 không đổi: 30 : 10 = 3."),
++ l:"Từ 7y₁ = 8y₂ mà viết {y₁|7} = {y₂|8} là sai. Phải đổi chỗ: {y₁|8} = {y₂|7}."},
++{t:"Số người và số ngày",g:["n7_nguoi"],k:"cùng một việc mà đổi số người, hoặc cùng số gạo mà đổi số người ăn.",
++ y:P("Một người làm trong một ngày gọi là một công. Cả việc cần bao nhiêu công thì không đổi, dù ít người hay nhiều người làm.")+hcong([[4,6],[8,3]],"Đều là 24 công")+P("Gấp đôi số người thì số ngày còn một nửa. Vậy bước đầu tiên luôn là <b>tính xem cả việc cần bao nhiêu công</b>."),
++ v:vd("Một đội có 40 công nhân dự định làm xong một đoạn đường trong 24 ngày. Nhưng 8 người được chuyển đi trước khi bắt đầu. Đội làm xong muộn hơn dự định bao nhiêu ngày?",["Cả việc: 40 · 24 = 960 (công).","Còn 32 người: 960 : 32 = 30 (ngày).","Muộn hơn 30 − 24 = <b>6</b> ngày."])+vd("Một bếp ăn chuẩn bị gạo đủ cho 80 người ăn trong 22 ngày. Sau 10 ngày, có thêm 40 người đến. Số gạo còn lại đủ ăn trong bao nhiêu ngày nữa?",["Sau 10 ngày, gạo còn đủ cho 80 người ăn trong 12 ngày: 80 · 12 = 960 (suất).","Bây giờ có 120 người: 960 : 120 = <b>8</b> ngày."])+vd("Một đội có 20 công nhân dự định xây xong một bức tường rào trong 25 ngày. Làm được 5 ngày thì có thêm 20 người đến cùng làm. Đội làm xong cả việc trong tất cả bao nhiêu ngày?",["Còn lại: 20 · 20 = 400 (công).","40 người làm: 400 : 40 = 10 (ngày).","Tất cả: 5 + 10 = <b>15</b> ngày."]),
++ u:thu("18 thợ sơn xong một toà nhà trong 22 ngày. 22 thợ thì làm xong trong bao nhiêu ngày?",["18","26","20"],"Cả việc 18 · 22 công, chia cho 22 người còn 18 ngày."),
++ l:"Có người đến giữa chừng mà quên phần việc đã làm xong, hoặc quên cộng những ngày đã làm."},
++{t:"Tốc độ và thời gian",g:["n7_xe"],k:"đi trên cùng một quãng đường với hai tốc độ khác nhau.",
++ y:P("Cùng quãng đường 240 km, đi nhanh hơn thì tốn ít giờ hơn.")+bang([["Tốc độ (km/h)","40","48","60","80"],["Thời gian (giờ)","6","5","4","3"],["Tích","*240","*240","*240","*240"]],{hd:0,cot:1})+P("Quãng đường không đổi nên <b>tốc độ và thời gian tỉ lệ nghịch</b>: tốc độ tỉ lệ với 3 và 4 thì thời gian tỉ lệ với 4 và 3."),
++ v:vd("Hai ô tô cùng xuất phát từ A để đến B với tốc độ 80 km/h và 72 km/h. Ô tô thứ nhất đến sớm hơn 15 phút. Tính quãng đường AB.",["Tốc độ là 10 phần và 9 phần, nên thời gian là 9 phần và 10 phần.","Hơn nhau 1 phần là 15 phút. Ô tô thứ hai đi 10 · 15 = 150 (phút) = 2,5 (giờ).","Quãng đường: 72 · 2,5 = <b>180 km</b>."])+vd("Một người đi từ A đến B với tốc độ 36 km/h rồi quay về với tốc độ 30 km/h. Cả đi và về hết 2,75 giờ. Tính quãng đường AB.",["Tốc độ là 6 phần và 5 phần, nên thời gian đi là 5 phần, thời gian về là 6 phần.","Mỗi phần: 2,75 : 11 = 0,25 (giờ). Thời gian đi: 5 · 0,25 = 1,25 (giờ).","Quãng đường: 36 · 1,25 = <b>45 km</b>."])+vd("Một người đi nửa quãng đường đầu với tốc độ 10 km/h, nửa quãng đường sau với tốc độ 15 km/h. Tính tốc độ trung bình trên cả quãng đường.",["Chọn nửa quãng đường là 30 km cho dễ tính: 30 : 10 = 3 (giờ) và 30 : 15 = 2 (giờ).","Cả 60 km đi hết 5 giờ: 60 : 5 = <b>12 km/h</b>."]),
++ u:thu("Tăng tốc độ thêm 1/6 thì thời gian bằng mấy phần lúc trước?",["6/7","5/6","7/6"],"Tốc độ mới bằng 7/6 lúc trước nên thời gian bằng 6/7 lúc trước."),
++ l:"Lấy (10 + 15) : 2 = 12,5 làm tốc độ trung bình. Phải lấy cả quãng đường chia cho cả thời gian."},
++{t:"Bánh răng và chia tỉ lệ nghịch",g:["n7_banh"],k:"bánh răng, giá tiền và số lượng, hoặc chia một số theo tỉ lệ nghịch.",
++ y:P("Hai bánh răng khớp vào nhau, răng này đẩy răng kia nên số răng đi qua hai bên bằng nhau. Bánh ít răng phải quay nhiều vòng hơn.")+hv(BR(24,12),"Bánh 24 răng quay 1 vòng, bánh 12 răng quay 2 vòng")+P("<b>Số răng nhân với số vòng thì bằng nhau</b> ở cả hai bánh. Giá một quyển vở và số quyển mua được cũng như thế."),
++ v:vd("Chia số 90 thành ba phần tỉ lệ nghịch với 8; 6; 12. Tính phần thứ ba.",["Tích bằng nhau: 8x = 6y = 12z. Chia cho 24: {x|3} = {y|4} = {z|2}.","Tất cả 9 phần, mỗi phần 90 : 9 = 10.","z = 2 · 10 = <b>20</b>."])+vd("Ba đội máy cày cày ba cánh đồng có diện tích như nhau, xong trong 4 ngày, 10 ngày và 6 ngày. Đội thứ nhất có nhiều hơn đội thứ ba 10 máy. Đội thứ hai có bao nhiêu máy?",["Số máy và số ngày tỉ lệ nghịch: 4a = 10b = 6c. Chia cho 60: {a|15} = {b|6} = {c|10}.","Hơn nhau 15 − 10 = 5 phần là 10 máy, mỗi phần 2 máy.","Đội thứ hai: 6 · 2 = <b>12</b> máy."])+vd("Bánh trước của một máy kéo có chu vi 3 m, bánh sau có chu vi 4 m. Đi một đoạn đường, bánh trước quay nhiều hơn bánh sau 60 vòng. Đoạn đường dài bao nhiêu mét?",["Chu vi là 3 và 4 nên số vòng là 4 phần và 3 phần.","Hơn nhau 1 phần là 60 vòng. Bánh trước quay 4 · 60 = 240 (vòng).","Đoạn đường: 240 · 3 = <b>720 m</b>."]),
++ u:thu("Tăng chiều dài hình chữ nhật thêm 25%. Muốn diện tích không đổi thì giảm chiều rộng bao nhiêu phần trăm?",["20%","25%","75%"],"Chiều dài gấp 5/4 lần thì chiều rộng còn 4/5, tức là giảm 1/5."),
++ l:"Tỉ lệ nghịch với 8; 6; 12 mà lại chia theo 8; 6; 12. Số càng lớn thì phần của nó càng bé."}],
++ nho:"Tỉ lệ thuận giữ nguyên thương, tỉ lệ nghịch giữ nguyên tích. Tìm cái không đổi trước rồi mới tính."};
++
++/* bốn mảnh ghép thành hình vuông cạnh x + n; mảnh cuối vẽ nét đứt */
++const vgh=(n,chu)=>hinh(svg(206,190,[[40,26,96,96,"x","x²"],[136,26,50,96,"c",n+"x"],[40,122,96,50,"c",n+"x"],[136,122,50,50,"v",String(n*n)]].map(([x,y,w,h,m,t],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${MAU[m]}" fill-opacity=".45" stroke="#1c2147" stroke-width="2"${i===3?' stroke-dasharray="6 5"':""}/>`+txt(x+w/2,y+h/2+6,t,{s:18})).join("")+txt(88,18,"x",{s:18,c:"#1864ab"})+txt(161,18,n,{s:18,c:"#1864ab"})+txt(26,80,"x",{s:18,c:"#1864ab"})+txt(26,153,n,{s:18,c:"#1864ab"})),chu);
++
++L.dathuc7={mo:"Đa thức là một công thức có chữ. Biết thay số, thu gọn và tìm nghiệm là giải được gần hết các bài đại số của lớp 7.",d:[
++{t:"Giá trị của biểu thức",g:["n7_gtb"],k:"cho giá trị của x, hoặc chỉ cho giá trị của một cụm như x^{2} + x.",
++ y:P("Mua một bút và một vở hết 7 nghìn đồng thì mua hai bút và hai vở hết 14 nghìn đồng, dù chẳng biết giá từng thứ.")+o1([["bút","x"],["vở","c"],["bút","x"],["vở","c"],["=","-"],["2 · 7","v"]])+P("Đại số cũng thế: x^{2} + x = 7 thì 2x^{2} + 2x − 1 = 2 · 7 − 1 = 13. Chưa biết x thì <b>tìm cụm đã biết giá trị</b>."),
++ v:vd("Cho x − y = 7. Tính giá trị của x^{2} − xy − 7y − 3.",["Tìm cụm x − y: x^{2} − xy = x · (x − y) = 7x.","Còn lại 7x − 7y − 3 = 7 · (x − y) − 3.","7 · 7 − 3 = <b>46</b>."])+vd("Cho a + b + c = 0 và abc = 12. Tính giá trị của (a + b)(b + c)(c + a).",["Từ a + b + c = 0 suy ra a + b = −c, b + c = −a, c + a = −b.","Tích bằng (−c) · (−a) · (−b) = −abc.","Kết quả: <b>−12</b>."])+vd("Tính giá trị của x^{5} − 50x^{4} + 50x^{3} − 50x^{2} + 50x − 12 tại x = 49.",["x = 49 nên 50 = x + 1.","50x^{4} = x^{5} + x^{4}, 50x^{3} = x^{4} + x^{3}, cứ thế mà thay vào.","Các số hạng triệt tiêu dần, chỉ còn x − 12 = 49 − 12 = <b>37</b>."]),
++ u:thu("Cho 2x − y = 6. Giá trị của 10x − 5y + 5 bằng bao nhiêu?",["35","30","11"],"10x − 5y gấp 5 lần 2x − y, là 30, cộng thêm 5."),
++ l:"Thay số âm mà quên dấu ngoặc. Với x = −2 thì x^{2} = (−2)^{2} = 4, còn −x^{2} = −4."},
++{t:"Cộng, trừ, nhân đa thức",g:["n7_thugon"],k:"hỏi hệ số của x, của x^{2} sau khi thu gọn.",
++ y:P("Nhân (2x + 4) với (3x^{2} − 3x − 1): kẻ bảng, mỗi ô là một tích nhỏ.")+bang([["·","3x^{2}","−3x","−1"],["2x","6x^{3}","*−6x^{2}","−2x"],["4","*12x^{2}","−12x","−4"]],{cot:1})+P("Các ô cùng bậc nằm chéo nhau. Muốn tìm hệ số của x^{2} thì <b>chỉ cần gom các ô có x^{2}</b>: −6 + 12 = 6."),
++ v:vd("Cho P(x) = −2x^{2} − 3x + 8 và Q(x) = 3x^{2} − 4x − 6. Tìm hệ số của x^{2} trong đa thức 3 · P(x) − 2 · Q(x).",["Chỉ nhìn vào các số đứng trước x^{2}: −2 và 3.","3 · (−2) − 2 · 3 = −6 − 6 = <b>−12</b>."])+vd("Tìm m để khi nhân và thu gọn, đa thức (x^{2} + mx − 2)(2x + 1) không có hạng tử x^{2}.",["Các tích có x^{2}: x^{2} · 1 và mx · 2x. Hệ số là 1 + 2m.","Không có x^{2} nghĩa là 1 + 2m = 0.","m = <b>−1/2</b>."])+vd("Biết (x + 5)(x^{2} + ax + b) = x^{3} + 11x^{2} + 27x − 15 với mọi x. Tính a và b.",["So hai số không có x: 5b = −15 nên b = −3.","So hệ số của x^{2}: a + 5 = 11 nên a = 6.","Vậy <b>a = 6 và b = −3</b>."]),
++ u:thu("P(x) = 7x^{2} + 4x − 4, Q(x) = x^{2} + 9x − 7. Hệ số của x trong P(x) − Q(x) là số nào?",["−5","13","5"],"4 − 9 = −5."),
++ l:"Trừ một đa thức mà chỉ đổi dấu hạng tử đầu tiên. Phải đổi dấu mọi hạng tử trong ngoặc."},
++{t:"Nghiệm của đa thức",g:["n7_nghiem"],k:"tìm số làm cho đa thức bằng 0, hoặc đếm số nghiệm.",
++ y:P("Nghiệm là số thay vào x thì đa thức bằng đúng 0. Thử với đa thức x(x − 4).")+bang([["x","−1","0","1","2","4"],["x(x − 4)","5","*0","−3","−4","*0"]],{cot:1})+P("Hai nghiệm là 0 và 4, đúng lúc một thừa số bằng 0. Vậy muốn tìm nghiệm, hãy <b>viết đa thức thành tích</b> rồi cho từng thừa số bằng 0."),
++ v:vd("Tìm nghiệm khác 0 của đa thức 5x^{2} + 10x.",["Viết thành tích: 5x · (x + 2).","x + 2 = 0 nên x = <b>−2</b>."])+vd("Tìm a để x = −1 là một nghiệm của đa thức ax^{2} − 2x + 2.",["Thay x = −1: a · 1 + 2 + 2 = 0.","a = <b>−4</b>."])+vd("Đa thức x^{2} + 3x − 40 có hai nghiệm. Tìm nghiệm bé hơn.",["Tìm hai số có tổng 3 và tích −40: đó là 8 và −5.","x^{2} + 8x − 5x − 40 = x · (x + 8) − 5 · (x + 8) = (x + 8)(x − 5).","Hai nghiệm là −8 và 5. Nghiệm bé hơn: <b>−8</b>."]),
++ u:thu("Đa thức (x + 3)(x^{2} + 1) có mấy nghiệm?",["1","2","3"],"Chỉ có x = −3, vì x^{2} + 1 lúc nào cũng lớn hơn 0."),
++ l:"x^{2} = 64 mà chỉ lấy x = 8, quên mất x = −8."},
++{t:"Tổng các hệ số",g:["n7_tonghs"],k:"hỏi tổng các hệ số của một đa thức dài, chưa thu gọn.",
++ y:P("Cho x = 1 thì mọi luỹ thừa của x đều bằng 1, chỉ còn các hệ số cộng với nhau. Cho x = −1 thì luỹ thừa bậc lẻ đổi dấu.")+bang([["x","x^{2}","x^{3}","x^{4}","x^{5}"],["1","1","1","1","1"],["−1","1","*−1","1","*−1"]],{cot:1})+P("Vậy <b>P(1) là tổng các hệ số</b>. Nhờ thế không cần nhân ra: (5x − 2)^{4} có tổng các hệ số là 3^{4} = 81."),
++ v:vd("Đa thức −4x^{4} + ax^{3} − 6x^{2} + 7x − 6 có tổng các hệ số bằng −14. Tìm a.",["Cộng các hệ số: −4 + a − 6 + 7 − 6 = a − 9.","a − 9 = −14 nên a = <b>−5</b>."])+vd("Nếu nhân và thu gọn đa thức P(x) = (3x^{2} − 3x − 4)^{3} thì tổng các hệ số bằng bao nhiêu?",["Thay x = 1: 3 − 3 − 4 = −4.","P(1) = (−4)^{3} = <b>−64</b>."])+vd("Nhân và thu gọn đa thức P(x) = (3x + 1)^{6}. Tính tổng các hệ số của những hạng tử có số mũ lẻ.",["Tổng tất cả: P(1) = 4^{6} = 4 096.","Tổng bậc chẵn trừ tổng bậc lẻ: P(−1) = (−2)^{6} = 64.","Biết tổng và hiệu: (4 096 − 64) : 2 = <b>2 016</b>."]),
++ u:thu("Tổng các hệ số của đa thức (2x + 1)^{5} bằng bao nhiêu?",["243","32","15"],"Thay x = 1: 3^{5} = 243."),
++ l:"Thay x = 0. Lúc đó mọi hạng tử có x đều mất, P(0) chỉ là hệ số tự do."},
++{t:"Chia đa thức và số dư",g:["n7_chiadt"],k:"chia đa thức cho x − a, tìm số dư hoặc tìm m để chia hết.",
++ y:P("43 chia 5 được 8 dư 3 vì 43 = 5 · 8 + 3. Đa thức chia cho x − 2 cũng viết được như vậy.")+o1([["P(x)","x"],["=","-"],["(x − 2) · Q(x)","c"],["+","-"],["dư","v"]])+P("Thay x = 2 thì phần màu cam bằng 0, chỉ còn số dư. Vậy <b>số dư khi chia P(x) cho x − a chính là P(a)</b>, không cần đặt phép chia."),
++ v:vd("Tìm số dư khi chia đa thức P(x) = −3x^{3} + 3x^{2} + 2x − 8 cho x − 2.",["Thay x = 2: −3 · 8 + 3 · 4 + 2 · 2 − 8.","−24 + 12 + 4 − 8 = <b>−16</b>."])+vd("Đa thức x^{3} + ax + b chia hết cho cả x − 1 và x − 3. Tìm b.",["Chia hết thì số dư bằng 0: P(1) = 1 + a + b = 0 và P(3) = 27 + 3a + b = 0.","Lấy dòng sau trừ dòng trước: 26 + 2a = 0 nên a = −13.","b = −1 − (−13) = <b>12</b>."])+vd("Tìm số nguyên n lớn nhất để n^{2} + 5n − 10 chia hết cho n + 1.",["Số dư: thay n = −1 được 1 − 5 − 10 = −14.","Vậy n + 1 phải là ước của 14. Ước lớn nhất là 14.","n = 14 − 1 = <b>13</b>."]),
++ u:thu("Chia một đa thức P(x) cho x + 1 thì số dư bằng gì?",["P(−1)","P(1)","P(0)"],"x + 1 = 0 khi x = −1."),
++ l:"Chia cho x + 1 mà lại thay x = 1. Phải thay số làm cho số chia bằng 0."}],
++ nho:"Thay số thì giữ ngoặc, nhân thì gom cùng bậc. Nghiệm là số làm đa thức bằng 0, số dư khi chia cho x − a là P(a)."};
++
++L.cuctri7={mo:"Bình phương và giá trị tuyệt đối không bao giờ xuống dưới 0. Từ điều đơn giản này tìm được giá trị lớn nhất, nhỏ nhất của cả biểu thức.",d:[
++{t:"Giá trị lớn nhất",g:["n7_max"],k:"một số trừ đi bình phương hoặc giá trị tuyệt đối.",
++ y:P("A = 14 − 2(x + 9)^{2}. Lấy 14 trừ đi một số không bao giờ âm. Muốn còn lại nhiều nhất thì phần trừ đi phải ít nhất.")+bang([["x","−11","−10","−9","−8","−7"],["A","6","12","*14","12","6"]],{cot:1})+P("Khi x = −9 thì phần trừ đi bằng 0, A lớn nhất là 14. <b>Trừ đi ít nhất thì còn lại nhiều nhất</b>."),
++ v:vd("Tìm giá trị lớn nhất của A = 42 − (x^{2} + 2)^{2}.",["x^{2} ≥ 0 nên x^{2} + 2 ≥ 2.","Phần trừ đi ít nhất là 2^{2} = 4, không phải 0.","A lớn nhất: 42 − 4 = <b>38</b>."])+vd("Tìm giá trị lớn nhất của A = 33 − |x + 4| − |x − 5|.",["|x + 4| + |x − 5| là tổng khoảng cách từ x đến −4 và đến 5.","Tổng này ít nhất là 5 − (−4) = 9.","A lớn nhất: 33 − 9 = <b>24</b>."])+vd("Tìm giá trị lớn nhất của A = −x^{2} + 10x + 3.",["Đưa dấu trừ ra ngoài: A = −(x^{2} − 10x) + 3.","x^{2} − 10x = (x − 5)^{2} − 25 nên A = −(x − 5)^{2} + 25 + 3.","A lớn nhất là <b>28</b>, khi x = 5."]),
++ u:thu("A = 38 − 3 · |x − 4| lớn nhất khi x bằng bao nhiêu?",["4","−4","0"],"Khi x = 4 thì |x − 4| = 0."),
++ l:"Thấy số 42 đứng đầu là trả lời 42. Phải xem phần trừ đi có xuống tới 0 được không."},
++{t:"Giá trị nhỏ nhất",g:["n7_min2"],k:"một tổng có x^{2} và x, hoặc có bình phương cộng thêm một số.",
++ y:P("B = x^{2} + 14x + 67. Ghép mảnh x^{2} với hai mảnh 7x thì gần thành hình vuông, chỉ thiếu mảnh 49.")+vgh(7)+P("Lấy 49 trong số 67 để lấp vào: B = (x + 7)^{2} + 18. Bình phương ít nhất là 0 nên B nhỏ nhất là 18. <b>Ghép thành một bình phương cộng một số</b>."),
++ v:vd("Tìm giá trị nhỏ nhất của B = 2x^{2} + 4x + 17.",["Đặt 2 ra ngoài: B = 2(x^{2} + 2x) + 17.","x^{2} + 2x = (x + 1)^{2} − 1 nên B = 2(x + 1)^{2} − 2 + 17.","B nhỏ nhất là <b>15</b>."])+vd("Tìm giá trị nhỏ nhất của B = x^{2} + y^{2} − 12x − 8y + 68.",["x^{2} − 12x = (x − 6)^{2} − 36 và y^{2} − 8y = (y − 4)^{2} − 16.","B = (x − 6)^{2} + (y − 4)^{2} + 68 − 36 − 16.","B nhỏ nhất là <b>16</b>."])+vd("B = (x + y + 12)^{2} + |x − 4| + 19 đạt giá trị nhỏ nhất tại một cặp số x, y. Tìm y.",["Hai phần đầu ít nhất bằng 0, và phải cùng bằng 0.","x − 4 = 0 nên x = 4.","4 + y + 12 = 0 nên y = <b>−16</b>."]),
++ u:thu("Giá trị nhỏ nhất của B = (|x − 4| + 4)^{2} + 24 bằng bao nhiêu?",["40","24","28"],"|x − 4| + 4 ít nhất là 4, mà 4^{2} + 24 = 40."),
++ l:"x^{2} + 14x cần thêm bình phương của một nửa 14, tức là 49. Thêm 49 thì phải bớt đi 49."},
++{t:"Giá trị lớn nhất, nhỏ nhất của phân số",g:["n7_psmax"],k:"có phân số mà mẫu số chứa bình phương hoặc giá trị tuyệt đối.",
++ y:P("Cùng 10 chiếc bánh, càng ít người chia thì mỗi người được càng nhiều. Xem A = {10|(x + 2)^{2} + 5}.")+bang([["x","−4","−3","−2","−1","0"],["Mẫu số","9","6","*5","6","9"],["A","10/9","5/3","*2","5/3","10/9"]],{cot:1,hd:0})+P("Tử số là số dương không đổi thì <b>mẫu số dương càng bé, phân số càng lớn</b>. Mẫu bé nhất là 5 nên A lớn nhất là 2."),
++ v:vd("Tìm giá trị nhỏ nhất của A = 8 − {20|(x − 6)^{2} + 4}.",["Có dấu trừ đứng trước nên phân số phải lớn nhất: {20|4} = 5.","A nhỏ nhất: 8 − 5 = <b>3</b>."])+vd("Tìm giá trị lớn nhất của A = {2x^{2} + 20|x^{2} + 5}.",["Tách phần nguyên: 2x^{2} + 20 = 2 · (x^{2} + 5) + 10.","A = 2 + {10|x^{2} + 5}.","Mẫu bé nhất là 5: A lớn nhất là 2 + 2 = <b>4</b>."])+vd("Tìm giá trị nhỏ nhất của A = {2x^{2} + 3|x^{2} + 3}.",["2x^{2} + 3 = 2 · (x^{2} + 3) − 3 nên A = 2 − {3|x^{2} + 3}.","Phân số lớn nhất là {3|3} = 1.","A nhỏ nhất là 2 − 1 = <b>1</b>."]),
++ u:thu("Giá trị lớn nhất của {16|∣x + 1∣ + 2} bằng bao nhiêu?",["8","16","16/3"],"Mẫu bé nhất là 2, 16 : 2 = 8."),
++ l:"Có dấu trừ đứng trước phân số thì mọi thứ đảo ngược: phân số lớn nhất thì hiệu lại nhỏ nhất."},
++{t:"Tổng các khoảng cách",g:["n7_tongtd"],k:"tổng của hai, ba hay nhiều giá trị tuyệt đối.",
++ y:P("Ba nhà ở mốc 2, mốc 3 và mốc 6 trên một con phố. Đặt bến xe ở đâu để tổng quãng đường ba nhà đi là ngắn nhất?")+tia(0,8,1,[[3,2,"1"],[3,6,"3","x"]],[2,3,6])+P("Đặt ngay ở mốc 3: tổng là 1 + 0 + 3 = 4. Nhích sang bên nào cũng gần thêm một nhà nhưng xa thêm hai nhà. Vậy <b>chọn mốc đứng giữa</b>."),
++ v:vd("Tìm giá trị nhỏ nhất của A = |x − 5| + |x − 1| + |x + 5| + |x + 3|.",["Xếp các mốc: −5; −3; 1; 5.","Ghép hai mốc ngoài cùng: tổng ít nhất 5 − (−5) = 10. Ghép hai mốc trong: ít nhất 1 − (−3) = 4.","Đứng giữa −3 và 1 thì được cả hai: 10 + 4 = <b>14</b>."])+vd("Tìm số bé nhất trong các số x thoả mãn |x − 1| + |x − 8| = 17.",["Hai mốc 1 và 8 cách nhau 7, mà tổng là 17 nên x nằm ngoài.","Thừa ra 17 − 7 = 10, là hai lần khoảng cách đến mốc gần hơn: 5.","Số bé nhất: 1 − 5 = <b>−4</b>."]),
++ u:thu("Giá trị nhỏ nhất của |x + 8| + |x + 6| bằng bao nhiêu?",["2","14","0"],"Hai mốc −8 và −6 cách nhau 2."),
++ l:"Với các mốc 2; 3; 6 mà đứng ở 4 là chính giữa hai đầu. Phải đứng ở mốc nằm giữa, tức là 3."},
++{t:"Khi x là số nguyên",g:["n7_nguyenmax"],k:"phân số có x ở mẫu số và đề cho x là số nguyên.",
++ y:P("A = {21|x − 10} với x nguyên. Mẫu số càng gần 0 thì A càng xa số 0, về phía dương hoặc phía âm.")+bang([["x − 10","−7","−3","−1","1","3","7"],["A","−3","−7","*−21","*21","7","3"]],{cot:1,hd:0})+P("Mẫu là số nguyên khác 0. <b>Mẫu bằng 1 thì A lớn nhất, mẫu bằng −1 thì A nhỏ nhất</b>. Vậy x = 11 và x = 9."),
++ v:vd("x là số nguyên. Tìm giá trị lớn nhất của A = {16|4x − 10}.",["4x − 10 luôn là số chẵn, không bao giờ bằng 1.","Số dương bé nhất nó nhận được là 2, khi x = 3.","A lớn nhất: 16 : 2 = <b>8</b>."])+vd("x là số nguyên. Tìm giá trị lớn nhất của A = {x + 7|x − 6}.",["Tách ra: x + 7 = (x − 6) + 13 nên A = 1 + {13|x − 6}.","Mẫu bằng 1: A lớn nhất là 1 + 13 = <b>14</b>."])+vd("x là số nguyên. Tìm giá trị nhỏ nhất của A = {3x − 37|x − 7}.",["3x − 37 = 3 · (x − 7) − 16 nên A = 3 − {16|x − 7}.","Muốn A nhỏ nhất thì phân số phải lớn nhất: mẫu bằng 1, phân số bằng 16.","A nhỏ nhất: 3 − 16 = <b>−13</b>."]),
++ u:thu("x là số nguyên. {17|x − 6} nhỏ nhất khi x bằng bao nhiêu?",["5","7","0"],"Mẫu bằng −1 thì phân số bằng −17."),
++ l:"Cứ cho mẫu bằng 1 mà không xem x có là số nguyên không. 4x − 10 = 1 thì x không phải số nguyên."}],
++ nho:"Tìm phần không bao giờ âm và lúc nó bé nhất. Có dấu trừ đứng trước, hoặc nằm ở mẫu số, thì lớn nhất và nhỏ nhất đổi chỗ."};
++
++/* ---------- các đường trong tam giác, hình khối, xác suất ---------- */
++const {DI,TNT,TNO,TTAM,HOP,LTV,LTT,LPN}=H,DAM=m=>"stroke:"+m+";stroke-width:4",NHAT={x:"#d0ebff",c:"#ffe3bf",l:"#d3f9d8"};
++/* chữ ghi bên ngoài cạnh XY, đi theo chiều A, B, C */
++const NHAN=(X,Y,t,k)=>{const d=kc(X,Y),M=DI(X,Y,k||.5);return[M[0]-(Y[1]-X[1])/d*13,M[1]+(Y[0]-X[0])/d*13,t]};
++const qcg=HTG(60,40,BA,null,()=>[],(A,B,C)=>TO(A,30,240,320,"c")+TO(B,30,0,60,"x")+TO(C,38,140,180,"l")+LN(B,C,DAM("#e8590c"))+LN(C,A,DAM("#1864ab"))+LN(A,B,DAM("#2b8a3e"))+GC(A,B,C,"80°",CAM)+GC(B,C,A,"60°",LAM)+GC(C,A,B,"40°","#2b8a3e"),250,165);
++/* que BC = 3 cm quay quanh B: đầu C cách A từ 7 cm đến 13 cm */
++const qbdt=(()=>{const k=16,A=[20,66],B=[A[0]+10*k,66],C=xoay(B,3*k,118);return sv(260,124,`<circle cx="${B[0]}" cy="${B[1]}" r="${3*k}" fill="none" stroke="#adb5bd" stroke-width="2" stroke-dasharray="5 5"/>`+LN(A,[B[0]+3*k,66],"stroke:#adb5bd;stroke-width:1.6;stroke-dasharray:5 5")+LN(A,B)+LN(B,C)+LN(A,C,LX)+[A,B,C].map(CH).join("")+CH([B[0]-3*k,66])+CH([B[0]+3*k,66])+T(12,82,"A")+T(B[0]+3,82,"B")+T(C[0]-6,C[1]-13,"C")+T(B[0]-3*k-9,82,"7",{c:CAM})+T(B[0]+3*k+9,82,"13",{c:CAM})+T(88,56+26,"10")+T(B[0]+2,40,"3"))})();
++const qtt=HTG(62,50,BA,null,(A,B,C)=>[DI(B,C,.5),DI(C,A,.5),DI(A,B,.5),TAM(A,B,C)],(A,B,C,M,N,K,G)=>[[B,M,"c"],[M,C,"c"],[C,N,"l"],[N,A,"l"],[A,K,"x"],[K,B,"x"]].map(([X,Y,m])=>PG([G,X,Y],NHAT[m],"stroke-width:1.4")).join("")+PG([A,B,C],"none")+LN(A,M,DAM("#1864ab"))+CH(G)+T(M[0],M[1]+16,"M")+T(N[0]+12,N[1]-6,"N")+T(K[0]-12,K[1]-6,"K")+T(G[0]+15,G[1]-13,"G"),250,180);
++const qvt=HTG(56,34,BA,null,(A,B,C)=>[DI(B,C,.5),TAM(A,B,C)],(A,B,C,M,G)=>LN(A,M,LX)+VUONG(A,B,C)+CH(G)+GACH(B,M)+GACH(M,C)+T(M[0],M[1]+16,"M")+T(G[0]+15,G[1]+2,"G"),250,130);
++const qpg=(()=>{const Q=[0,0],g=56,M0=xoay(Q,100,g/2),d=M0[0],{q,w,h}=VE([Q,[d*1.35,0],xoay(Q,d*1.35,g),M0,[d,0],xoay(Q,d,g),xoay(Q,132,g/2)],220,140,24),[O,X,Y,M,A,B,Z]=q;return sv(w,h,TO(O,34,0,28,"x")+TO(O,34,28,56,"c")+LN(O,X)+LN(O,Y)+LN(O,Z,NET)+LN(M,A,LX)+LN(M,B,LX)+VUONG(A,M,X)+VUONG(B,M,Y)+CH(M)+T(O[0]-11,O[1]+5,"O")+T(X[0]+10,X[1]+2,"x")+T(Y[0]+9,Y[1]-6,"y")+T(M[0]+15,M[1]+3,"M")+T(A[0],A[1]+15,"H")+T(B[0]-10,B[1]-9,"K"))})();
++const qI=HTG(64,50,BA,null,(A,B,C)=>{const I=TNO(A,B,C);return[I,CHAN(I,B,C),CHAN(I,C,A),CHAN(I,A,B)]},(A,B,C,I,D,E,F)=>PG([I,B,C],NHAT.c,"stroke:none")+PG([I,C,A],NHAT.l,"stroke:none")+PG([I,A,B],NHAT.x,"stroke:none")+PG([A,B,C],"none")+[A,B,C].map(X=>LN(X,I,NET)).join("")+[D,E,F].map(X=>LN(I,X,LX)).join("")+VUONG(D,I,C,8)+VUONG(E,I,A,8)+VUONG(F,I,B,8)+CH(I)+T(I[0]+17,I[1]-2,"I"),250,175);
++const qAD=HTG(38,67.4,BA,null,(A,B,C)=>{const D=PGT(A,B,C);return[D,CHAN(D,A,B),CHAN(D,A,C)]},(A,B,C,D,E,F)=>LN(A,D)+LN(D,E,LX)+LN(D,F,LX)+VUONG(E,D,A,9)+VUONG(F,D,A,9)+T(D[0],D[1]+16,"D")+T(...NHAN(A,B,"15",.7))+T(...NHAN(C,A,"10",.6)),250,165);
++const qO=HTG(62,50,BA,null,(A,B,C)=>[TNT(A,B,C)],(A,B,C,O)=>TO(A,30,242,282,"x")+TO(A,30,282,310,"c")+TO(B,30,22,62,"x")+TO(B,30,0,22,"l")+TO(C,34,130,158,"c")+TO(C,34,158,180,"l")+PG([A,B,C],"none")+LN(O,A,LX)+LN(O,B,LX)+LN(O,C,LX)+CH(O)+T(O[0]+7,O[1]-14,"O"),250,185);
++const qH=HTG(60,52,BA,null,(A,B,C)=>[TTAM(A,B,C),CHAN(B,C,A),CHAN(C,A,B),CHAN(A,B,C)],(A,B,C,K,E,F,D)=>LN(A,D,LX)+LN(B,E,LX)+LN(C,F,LX)+VUONG(E,B,C,9)+VUONG(F,C,B,9)+VUONG(D,A,C,9)+CH(K)+T(K[0]+18,K[1]+1,"H"),240,175);
++const qHO=HTG(78,47,BA,null,(A,B,C)=>[TNT(A,B,C),CHAN(A,B,C),TTAM(A,B,C)],(A,B,C,O,D,K)=>LN(A,D,LX)+LN(A,O,LX)+LN(O,C,NET)+VUONG(D,A,C)+CH(O)+CH(K)+GC(A,K,O,"?",CAM)+T(O[0]+15,O[1]+2,"O")+T(K[0]-14,K[1],"H"),250,205);
++
++L.dongquy7={mo:"Trong tam giác, cạnh và góc luôn đi đôi với nhau. Bốn loại đường đặc biệt, loại nào cũng có ba đường gặp nhau tại một điểm.",d:[
++{t:"Cạnh và góc đối diện",g:["n7_canhgoc"],k:"so sánh cạnh, so sánh góc, hoặc hỏi góc lớn nhất, nhỏ nhất.",
++ y:P("Mở cái thang chữ A: góc ở đỉnh càng rộng thì hai chân thang càng cách xa nhau.")+hv(qcg,"Mỗi góc cùng màu với cạnh đối diện")+P("Góc A lớn nhất nên BC dài nhất, góc C bé nhất nên AB ngắn nhất. <b>Góc lớn hơn thì cạnh đối diện dài hơn</b>, và ngược lại."),
++ v:vd("Tam giác ABC có góc A = 84° và AB < AC. Số đo góc C là số nguyên độ. Góc C lớn nhất bằng bao nhiêu độ?",["Góc B + góc C = 180° − 84° = 96°.","AB < AC nên góc C < góc B. Vậy góc C bé hơn một nửa của 96°, tức là bé hơn 48°.","Góc C lớn nhất là <b>47°</b>."])+vd("Tam giác ABC có góc A = 64° và AB < AC < BC. Số đo góc B là số nguyên độ. Góc B có thể nhận bao nhiêu giá trị?",["Đổi ra góc: góc C < góc B < góc A = 64°.","Góc B + góc C = 116°, góc B lớn hơn nên góc B > 58°.","Góc B nhận các giá trị từ 59° đến 63°: <b>5 giá trị</b>."])+vd("Tam giác ABC có AB = 4 cm, AC = 9 cm, M là trung điểm của BC. So sánh góc BAM và góc CAM.",["Kéo dài AM một đoạn MD = MA. ΔMAB = ΔMDC (cạnh, góc, cạnh).","Vậy CD = AB = 4 cm và góc MDC = góc BAM.","Tam giác ACD có AC > CD nên góc ADC > góc CAD. Vậy <b>góc BAM lớn hơn góc CAM</b>."],hv(htt)),
++ u:thu("Tam giác ABC có góc A = 50°, góc B = 60°. Cạnh nào dài nhất?",["AB","AC","BC"],"Góc C = 70° lớn nhất, đối diện với cạnh AB."),
++ l:"Góc A lớn nhất mà trả lời cạnh AB. Cạnh đối diện với góc A là cạnh không có chữ A."},
++{t:"Ba cạnh của một tam giác",g:["n7_bdt"],k:"biết hai cạnh, hỏi cạnh thứ ba, hoặc đếm xem có bao nhiêu tam giác.",
++ y:P("Que AB dài 10 cm nằm yên, que BC dài 3 cm quay quanh B. Đầu C lúc gần A, lúc xa A.")+hv(qbdt,"C gần A nhất là 7 cm, xa A nhất là 13 cm")+P("Khi C nằm trên đường thẳng AB thì không còn là tam giác nữa. Vậy AC phải lớn hơn 7 và bé hơn 13: <b>lớn hơn hiệu, bé hơn tổng của hai cạnh kia</b>."),
++ v:vd("Một tam giác cân có hai cạnh dài 13 cm và 5 cm. Tính chu vi của tam giác đó.",["Thử ba cạnh 5; 5; 13: tổng 5 + 5 = 10 bé hơn 13, không ghép được.","Vậy ba cạnh là 13; 13; 5.","Chu vi: 13 + 13 + 5 = <b>31 cm</b>."])+vd("Một tam giác có chu vi 30 cm, độ dài cạnh lớn nhất là số nguyên (cm). Cạnh lớn nhất có thể nhận bao nhiêu giá trị?",["Cạnh lớn nhất bé hơn tổng hai cạnh kia, nên bé hơn một nửa chu vi: bé hơn 15.","Nó là cạnh lớn nhất nên không bé hơn 30 : 3 = 10.","Các giá trị từ 10 đến 14: <b>5 giá trị</b>."])+vd("Tam giác ABC có AB = 11 cm, AC = 20 cm, M là trung điểm của BC. Độ dài AM là số nguyên (cm). AM có thể nhận bao nhiêu giá trị?",["Kéo dài AM một đoạn MD = MA thì CD = AB = 11 cm.","Trong tam giác ACD: 20 − 11 < AD < 20 + 11, tức là 9 < AD < 31.","AM bằng nửa AD nên 4,5 < AM < 15,5. AM từ 5 đến 15: <b>11 giá trị</b>."],hv(htt)),
++ u:thu("Ba độ dài nào ghép được thành một tam giác?",["5; 6; 10","4; 5; 9","3; 4; 8"],"5 + 6 = 11 lớn hơn 10. Hai bộ kia có tổng hai số bé không lớn hơn số lớn nhất."),
++ l:"Tính chu vi tam giác cân mà không thử xem ba cạnh có ghép được không."},
++{t:"Trọng tâm của tam giác",g:["n7_trongtam"],k:"có đường trung tuyến, có điểm G là trọng tâm.",
++ y:P("Cắt một tam giác bằng bìa cứng rồi đặt lên đầu bút chì. Chỉ có một điểm đặt vào thì tấm bìa nằm cân. Đó là trọng tâm G, nơi ba đường trung tuyến gặp nhau.")+hv(qtt,"Ba đường trung tuyến chia tam giác thành 6 mảnh có diện tích bằng nhau")+P("Tam giác ABG gồm 2 mảnh, tam giác GBM chỉ có 1 mảnh, mà hai hình chung chiều cao từ B. Vậy AG dài gấp đôi GM: <b>từ đỉnh đến G là 2 phần, từ G đến trung điểm là 1 phần</b>."),
++ v:vd("Tam giác ABC có hai đường trung tuyến BM = 12 cm, CN = 18 cm cắt nhau tại G, BC = 14 cm. Tính chu vi tam giác GBC.",["BG = 2/3 · 12 = 8 (cm).","CG = 2/3 · 18 = 12 (cm).","Chu vi: 8 + 12 + 14 = <b>34 cm</b>."])+vd("Tam giác ABC có diện tích 78 cm², trung tuyến AM và trọng tâm G. Tính diện tích tam giác GBM.",["Tam giác GBM là một trong 6 mảnh bằng nhau.","78 : 6 = <b>13 cm²</b>."])+vd("Tam giác ABC vuông tại A, M là trung điểm của BC, G là trọng tâm. BC = 30 cm. Tính AG.",["Trong tam giác vuông, trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền: AM = 15 cm.","AG = 2/3 · 15 = <b>10 cm</b>."],hv(qvt)),
++ u:thu("AM là đường trung tuyến, G là trọng tâm, GM = 5 cm. AM dài bao nhiêu?",["15 cm","10 cm","7,5 cm"],"AG = 10 cm, cộng thêm GM = 5 cm."),
++ l:"Nghĩ G là trung điểm của AM. G chia AM thành 2 phần và 1 phần nên AG = 2/3 AM."},
++{t:"Tia phân giác và khoảng cách",g:["n7_pgcao"],k:"có tia phân giác, có khoảng cách đến cạnh, hoặc điểm I cách đều ba cạnh.",
++ y:P("Gấp tờ giấy theo tia phân giác thì hai cạnh của góc trùng nhau, hai đoạn MH và MK cũng trùng nhau.")+hv(qpg,"MH = MK")+P("Vậy <b>điểm nằm trên tia phân giác thì cách đều hai cạnh của góc</b>. Ba đường phân giác của tam giác gặp nhau tại I, nên I cách đều cả ba cạnh."),
++ v:vd("Ba đường phân giác của tam giác ABC cắt nhau tại I. Tam giác có chu vi 74 cm, diện tích 259 cm². Tính khoảng cách từ I đến BC.",["Nối I với ba đỉnh được ba tam giác. Chúng có chiều cao bằng nhau, đáy là ba cạnh.","Diện tích = chu vi · khoảng cách : 2.","Khoảng cách: 259 · 2 : 74 = <b>7 cm</b>."],hv(qI))+vd("Tam giác ABC có AB = 15 cm, AC = 10 cm, diện tích 40 cm². Tia phân giác của góc A cắt BC tại D. Tính diện tích tam giác ACD.",["D cách đều AB và AC nên hai tam giác ABD và ACD có chiều cao bằng nhau.","Diện tích tỉ lệ với đáy: 15 : 10, tức là 3 phần và 2 phần.","Tam giác ACD: 40 : 5 · 2 = <b>16 cm²</b>."],hv(qAD))+vd("Tam giác ABC có AB = 25 cm, AC = 20 cm, BC = 36 cm. Tia phân giác của góc A cắt BC tại D. Tính BD.",["Như bài trên, diện tích hai tam giác ABD và ACD là 5 phần và 4 phần.","Hai tam giác này chung chiều cao từ A nên BD và CD cũng là 5 phần và 4 phần.","BD = 36 : 9 · 5 = <b>20 cm</b>."]),
++ u:thu("Tam giác có chu vi 40 cm, điểm I cách mỗi cạnh 3 cm. Diện tích tam giác bằng bao nhiêu?",["60 cm²","120 cm²","43 cm²"],"40 · 3 : 2 = 60."),
++ l:"Lấy chu vi nhân khoảng cách mà quên chia 2."},
++{t:"Điểm cách đều ba đỉnh và trực tâm",g:["n7_truccao"],k:"có ba đường trung trực gặp nhau tại O, hoặc ba đường cao gặp nhau tại H.",
++ y:P("Ba nhà A, B, C muốn đào một cái giếng cách đều cả ba nhà. Giếng phải nằm trên đường trung trực của AB, của BC và của CA, tức là ở điểm O.")+hv(qO,"OA = OB = OC, góc cùng màu thì bằng nhau")+P("Tam giác trên có ba góc nhọn. Ba góc đó gồm 2 góc xanh dương, 2 góc cam, 2 góc xanh lá, tất cả là 180°. Trong tam giác OBC, góc BOC cùng với 2 góc xanh lá cũng là 180°. Vậy góc BOC bằng 2 góc xanh dương và 2 góc cam: <b>góc BOC gấp đôi góc BAC</b>."),
++ v:vd("Tam giác nhọn ABC có trực tâm H. Góc BHC = 112°. Tính góc A.",["Đường cao BH vuông góc với AC nên góc HBC = 90° − góc C. Tương tự, góc HCB = 90° − góc B.","Góc BHC = 180° − góc HBC − góc HCB = góc B + góc C.","Góc A = 180° − 112° = <b>68°</b>."],hv(qH))+vd("Đường trung trực của AB và của AC cắt cạnh BC tại D và E như hình vẽ. Góc BAC = 118°. Tính góc DAE.",["DA = DB nên góc DAB = góc B. EA = EC nên góc EAC = góc C.","Góc B + góc C = 180° − 118° = 62°.","Góc DAE = 118° − 62° = <b>56°</b>."],hv(htr2))+vd("Tam giác nhọn ABC có góc B = 78°, góc C = 47°, trực tâm H. Ba đường trung trực cắt nhau tại O. Tính góc HAO.",["AH vuông góc với BC nên góc HAC = 90° − 47° = 43°.","Góc AOC gấp đôi góc B, bằng 156°. Tam giác OAC cân nên góc OAC = (180° − 156°) : 2 = 12°.","Góc HAO = 43° − 12° = <b>31°</b>."],hv(qHO)),
++ u:thu("Tam giác nhọn ABC có góc A = 70°, ba đường trung trực cắt nhau tại O. Góc BOC bằng bao nhiêu?",["140°","110°","70°"],"Góc BOC gấp đôi góc BAC. Còn 110° là góc BHC với trực tâm H."),
++ l:"Nhầm O với H. Ba đường trung trực gặp nhau ở O, ba đường cao gặp nhau ở H."}],
++ nho:"Góc lớn thì cạnh đối diện dài. Trung tuyến gặp nhau ở G, phân giác ở I, trung trực ở O, đường cao ở H."};
++
++/* bốn mặt bên của hộp 5 × 3 × 4 trải ra thành một hình chữ nhật */
++const qtrai=svg(236,86,[[0,5,"x"],[5,3,"c"],[8,5,"x"],[13,3,"c"]].map(([a,b,m])=>`<rect x="${22+a*12.5}" y="6" width="${b*12.5}" height="50" fill="${MAU[m]}" fill-opacity=".45" stroke="#1c2147" stroke-width="2"/>`+txt(22+(a+b/2)*12.5,76,b,{s:16})).join("")+txt(11,36,4,{s:16}));
++const qbi=(D,chu)=>{const B=D.flatMap(([n,m])=>Array(n).fill(m)),k=Math.ceil(B.length/2);return hinh(svg(k*28+8,62,B.map((m,i)=>`<circle cx="${18+i%k*28}" cy="${17+Math.floor(i/k)*28}" r="11" fill="${MAU[m]}" stroke="#1c2147" stroke-width="1.6"/>`).join("")),chu)};
++/* bảng 36 kết quả khi gieo xúc xắc hai lần: f(lần 1, lần 2) đúng thì tô vàng, so(…) là chữ trong ô */
++const q36=(f,so,chu)=>{const o=30,S=[1,2,3,4,5,6];return hinh(svg(o*7+6,o*7+6,S.map(i=>txt(3+o*(i+.5),24,i,{s:16,c:"#e8590c"})+txt(3+o/2,24+o*i,i,{s:16,c:"#1864ab"})).join("")+S.flatMap(i=>S.map(j=>`<rect x="${3+o*j}" y="${3+o*i}" width="${o}" height="${o}" fill="${f(i,j)?"#ffe066":"#fff"}" stroke="#868e96" stroke-width="1.2"/>`+(so?txt(3+o*(j+.5),24+o*i,so(i,j),{s:15}):""))).join("")),chu)};
++
++L.khoixs7={mo:"Khối nào cũng là một đáy được xếp chồng lên cao. Còn xác suất chỉ là phép đếm: đếm tất cả, rồi đếm phần cần tìm.",d:[
++{t:"Hình hộp chữ nhật, hình lập phương",g:["n7_hhcn"],k:"tính diện tích xung quanh, thể tích, hoặc sơn khối lập phương rồi tách ra.",
++ y:P("Bóc tờ giấy dán quanh bốn mặt bên của một hộp quà rồi trải phẳng ra.")+hv(HOP(5,3,4,["5","3","4"]))+hinh(qtrai,"Bốn mặt bên trải ra: dài 5 + 3 + 5 + 3, rộng 4")+P("Được một hình chữ nhật có chiều dài đúng bằng chu vi đáy. Vậy <b>diện tích xung quanh bằng chu vi đáy nhân chiều cao</b>. Còn thể tích bằng dài nhân rộng nhân cao."),
++ v:vd("Ba mặt chung một đỉnh của một hình hộp chữ nhật có diện tích 56 cm², 63 cm² và 72 cm². Tính thể tích của hình hộp.",["Gọi ba kích thước là a, b, c. Ba diện tích là ab, bc, ca.","Nhân cả ba: (abc)^{2} = 56 · 63 · 72 = 254 016.","254 016 = 504^{2} nên thể tích là <b>504 cm³</b>."])+vd("Một khối lập phương cạnh 5 cm được ghép từ các khối nhỏ cạnh 1 cm. Người ta sơn cả 6 mặt của khối lớn rồi tách ra. Có bao nhiêu khối nhỏ được sơn đúng 2 mặt?",["Sơn 3 mặt là khối ở đỉnh. Sơn 2 mặt là khối nằm dọc cạnh, không kể hai đầu.","Mỗi cạnh có 5 − 2 = 3 khối như vậy.","Có 12 cạnh: 12 · 3 = <b>36 khối</b>."],hv(LPN(5)))+vd("Tăng mỗi cạnh của một hình lập phương thêm 30%. Diện tích toàn phần tăng bao nhiêu phần trăm?",["Cạnh mới gấp 1,3 lần cạnh cũ.","Mỗi mặt gấp 1,3 · 1,3 = 1,69 lần, nên cả 6 mặt cũng gấp 1,69 lần.","Tăng thêm <b>69%</b>."]),
++ u:thu("Hình lập phương có diện tích toàn phần 54 cm². Cạnh dài bao nhiêu?",["3 cm","9 cm","27 cm"],"Mỗi mặt 54 : 6 = 9, mà 9 = 3 · 3."),
++ l:"Cạnh tăng 30% mà nói thể tích tăng 90%. Phải nhân 1,3 ba lần: 1,3 · 1,3 · 1,3 = 2,197."},
++{t:"Hình lăng trụ đứng",g:["n7_langtru"],k:"khối có hai đáy giống hệt nhau, đáy là tam giác hoặc hình thang.",
++ y:P("Cắt một thanh phô mai hình tam giác thành nhiều lát mỏng. Lát nào cũng giống hệt mặt trước.")+hv(LTV(3,4,10,["3","4","10"]))+P("Xếp các lát lại thì thành khối: <b>thể tích bằng diện tích đáy nhân chiều cao</b>, ở đây là (3 · 4 : 2) · 10 = 60. Đáy là mặt hình tam giác, còn chiều cao là khoảng cách giữa hai đáy."),
++ v:vd("Hình lăng trụ đứng có đáy là tam giác vuông với ba cạnh 9 cm, 12 cm, 15 cm, chiều cao 5 cm. Tính diện tích toàn phần.",["Xung quanh: (9 + 12 + 15) · 5 = 180 (cm²).","Mỗi đáy: 9 · 12 : 2 = 54 (cm²).","Toàn phần: 180 + 2 · 54 = <b>288 cm²</b>."])+vd("Hình lăng trụ đứng có đáy là hình thang với hai cạnh đáy 11 cm và 9 cm, chiều cao hình thang 8 cm. Chiều cao lăng trụ là 10 cm. Tính thể tích.",["Diện tích đáy: (11 + 9) · 8 : 2 = 80 (cm²).","Thể tích: 80 · 10 = <b>800 cm³</b>."],hv(LTT(11,9,8,10,["11 cm","9 cm","8 cm","10 cm"])))+vd("Hình lăng trụ đứng có đáy là tam giác vuông với ba cạnh 12 cm, 16 cm, 20 cm. Diện tích xung quanh gấp 5 lần tổng diện tích hai đáy. Tính chiều cao của lăng trụ.",["Hai đáy: 2 · (12 · 16 : 2) = 192 (cm²).","Xung quanh: 192 · 5 = 960 (cm²).","Chu vi đáy: 12 + 16 + 20 = 48 (cm). Chiều cao: 960 : 48 = <b>20 cm</b>."]),
++ u:thu("Lăng trụ đứng có diện tích đáy 15 cm², chiều cao 6 cm. Thể tích bằng bao nhiêu?",["90 cm³","45 cm³","21 cm³"],"15 · 6 = 90."),
++ l:"Nhầm chiều cao của tam giác đáy với chiều cao của lăng trụ."},
++{t:"Bể nước",g:["n7_benuoc"],k:"đổ nước vào, lấy nước ra, hoặc thả một vật chìm trong bể.",
++ y:P("Nước trong bể cũng là một hình hộp chữ nhật: cùng đáy với bể, còn chiều cao là mực nước.")+hv(HOP(3,1.2,1.6,["3 m","1,2 m","1,6 m"],.5))+P("Vậy <b>lượng nước bằng diện tích đáy nhân mực nước</b>. Nước thêm vào hay lấy ra cũng tính như thế, chỉ thay mực nước bằng phần dâng lên hay hạ xuống. Nhớ 1 dm³ = 1 lít, 1 m³ = 1 000 lít."),
++ v:vd("Một bể nước dạng hình hộp chữ nhật có đáy dài 2 m, rộng 1,2 m. Mực nước đang cao 0,5 m. Đổ thêm vào 240 lít thì mực nước cao bao nhiêu mét?",["Đổi 240 lít = 0,24 m³. Diện tích đáy: 2 · 1,2 = 2,4 (m²).","Nước dâng thêm: 0,24 : 2,4 = 0,1 (m).","Mực nước mới: 0,5 + 0,1 = <b>0,6 m</b>."])+vd("Một bể cá có đáy dài 42 cm, rộng 16 cm. Mực nước đang cao 24 cm. Thả một hòn đá chìm hẳn trong nước thì mực nước cao 25 cm, nước không tràn. Tính thể tích của hòn đá.",["Nước dâng lên vì hòn đá chiếm chỗ. Phần dâng lên đúng bằng thể tích hòn đá.","Mực nước dâng 25 − 24 = 1 (cm).","Thể tích: 42 · 16 · 1 = <b>672 cm³</b>."])+vd("Hai bể đặt trên sàn phẳng có diện tích đáy 1 200 cm² và 1 600 cm². Bể thứ nhất có nước cao 21 cm, bể thứ hai không có nước. Nối hai bể bằng một ống nhỏ ở sát đáy cho đến khi hai mực nước cao bằng nhau. Mực nước lúc đó cao bao nhiêu?",["Lượng nước không đổi: 1 200 · 21 = 25 200 (cm³).","Lúc cao bằng nhau, hai bể như một bể có đáy 1 200 + 1 600 = 2 800 (cm²).","Mực nước: 25 200 : 2 800 = <b>9 cm</b>."]),
++ u:thu("Bể có diện tích đáy 2 m², mực nước dâng thêm 0,1 m. Đã đổ thêm bao nhiêu lít nước?",["200 lít","20 lít","2 000 lít"],"2 · 0,1 = 0,2 (m³), tức là 200 lít."),
++ l:"Lấy số lít chia cho mét vuông mà chưa đổi đơn vị. Đổi lít ra mét khối trước rồi mới chia."},
++{t:"Xác suất với bi, xúc xắc, vòng quay",g:["n7_xs"],k:"lấy ngẫu nhiên một viên bi, chọn một bạn, gieo xúc xắc một lần.",
++ y:P("Trong túi có 4 viên bi đỏ, 7 viên xanh, 4 viên vàng. Nhắm mắt lấy một viên thì viên nào cũng có khả năng được lấy như nhau.")+qbi([[4,"d"],[7,"x"],[4,"v"]])+P("Có 15 viên, trong đó 4 viên đỏ. Xác suất lấy được bi đỏ là 4/15. <b>Xác suất bằng số viên cần tìm chia cho tổng số viên</b>."),
++ v:vd("Một túi có 18 viên bi gồm ba màu đỏ, xanh, vàng, trong đó có 7 viên xanh. Lấy ngẫu nhiên một viên, xác suất được bi đỏ là 1/6. Có bao nhiêu viên bi vàng?",["Số bi đỏ: 18 · 1/6 = 3 (viên).","Số bi vàng: 18 − 3 − 7 = <b>8 viên</b>."])+vd("Một túi có ba loại bi đỏ, xanh, vàng. Lấy ngẫu nhiên một viên, xác suất được bi đỏ là 1/4, được bi xanh là 1/3. Biết có 10 viên bi vàng. Túi có tất cả bao nhiêu viên?",["Xác suất được bi vàng: 1 − 1/4 − 1/3 = 5/12.","10 viên vàng chiếm 5/12 số bi.","Tất cả: 10 : 5/12 = <b>24 viên</b>."])+vd("Một túi có 4 viên bi đỏ và 9 viên bi xanh. Phải thêm vào bao nhiêu viên bi đỏ để xác suất lấy được bi đỏ là 2/5?",["Số bi xanh không đổi. Lúc sau bi xanh chiếm 1 − 2/5 = 3/5 số bi.","Tổng số bi lúc sau: 9 : 3/5 = 15 (viên).","Lúc đầu có 13 viên. Phải thêm 15 − 13 = <b>2 viên</b>."]),
++ u:thu("Gieo một con xúc xắc cân đối. Xác suất ra số chấm lớn hơn 4 bằng bao nhiêu?",["1/3","1/2","2/3"],"Có 2 mặt lớn hơn 4 là 5 và 6. 2/6 = 1/3."),
++ l:"Lấy số bi đỏ chia cho số bi xanh. Phải chia cho tổng số viên trong túi."},
++{t:"Xác suất phải đếm cẩn thận",g:["n7_xsd"],k:"chọn một số có hai chữ số, gieo xúc xắc hai lần, rút hai thẻ.",
++ y:P("Gieo một con xúc xắc hai lần. Muốn không đếm sót thì kẻ bảng: mỗi hàng là lần thứ nhất, mỗi cột là lần thứ hai.")+q36((i,j)=>i+j===9,(i,j)=>i+j,"Mỗi ô ghi tổng số chấm của hai lần gieo")+P("Có 36 ô, ô nào cũng có khả năng ra như nhau. Tổng bằng 9 có 4 ô, xác suất là 4/36 = 1/9. <b>Đếm tất cả trước, đếm phần cần tìm sau</b>."),
++ v:vd("Chọn ngẫu nhiên một số tự nhiên có hai chữ số. Tính xác suất để số đó có tổng hai chữ số bằng 14.",["Từ 10 đến 99 có 99 − 10 + 1 = 90 số.","Tổng hai chữ số bằng 14: 59, 68, 77, 86, 95. Có 5 số.","Xác suất: 5/90 = <b>1/18</b>."])+vd("Gieo một con xúc xắc cân đối hai lần. Tính xác suất của biến cố có ít nhất một lần ra mặt 6 chấm.",["Đếm phần còn lại dễ hơn: cả hai lần đều không ra 6 chấm có 5 · 5 = 25 ô.","Có ít nhất một lần 6 chấm: 36 − 25 = 11 ô.","Xác suất: <b>11/36</b>."],q36((i,j)=>i===6||j===6))+vd("Có 5 tấm thẻ ghi các số 1; 3; 4; 5; 6. Rút ngẫu nhiên hai thẻ, thẻ rút trước làm hàng chục, thẻ rút sau làm hàng đơn vị. Tính xác suất để được số chia hết cho 3.",["Thẻ trước có 5 cách, thẻ sau còn 4 cách: 5 · 4 = 20 số.","Tổng hai chữ số chia hết cho 3: 1 và 5, 3 và 6, 4 và 5. Mỗi cặp viết được 2 số, có 6 số.","Xác suất: 6/20 = <b>3/10</b>."]),
++ u:thu("Có bao nhiêu số tự nhiên có hai chữ số?",["90","99","89"],"Từ 10 đến 99: 99 − 10 + 1 = 90."),
++ l:"Coi lần đầu 3 chấm, lần sau 6 chấm cũng là lần đầu 6 chấm, lần sau 3 chấm. Đó là hai ô khác nhau trong bảng."}],
++ nho:"Thể tích bằng diện tích đáy nhân chiều cao. Xác suất bằng số kết quả cần tìm chia cho số kết quả có thể."};
++
++/* Đổi a/b, {tử|mẫu}, ^{…}, √{…} thành chữ viết chồng (GI.toan), không đụng vào hình vẽ */
++const F=s=>s.split(/(<svg[\s\S]*?<\/svg>)/).map((x,i)=>i%2?x:GI.toan(x)).join("").replace(/<button type="button" data-gi="(dung|sai)">([\s\S]*?)<\/button>/g,m=>m.replace(/ ([·:−+=]) /g,"\u00a0$1\u00a0"));
++Object.values(L).forEach(b=>{["mo","nho"].forEach(k=>b[k]=F(b[k]));b.d.forEach(d=>["t","k","y","v","u","l","m"].forEach(k=>{if(d[k])d[k]=F(d[k])}))});
++window.GIANG_TNC={L,TIP:{}};
++})();
+diff --git a/giang.js b/giang.js
+index 546fd7a..9787c57 100644
+--- a/giang.js
++++ b/giang.js
+@@ -55,6 +55,7 @@ const CSS=`
+ .gi-tho{background:#fffaf0;border-left:5px solid #ffc078;border-radius:0 14px 14px 0;padding:9px 14px;margin:12px 0;font-weight:700;line-height:1.8}
+ .gi-tho u{text-decoration:none;background:#ffe066;border-radius:6px;padding:0 4px}
+-.gi-ps{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 3px;font-weight:800}
+-.gi-ps>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}.gi-ps>span:last-child{padding:0 4px}
++.gi-ps{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.1;margin:0 3px;font-weight:800;white-space:normal}
++.gi-ps>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}.gi-ps>span:last-child{padding:1px 4px 0}
++.gi-ps sup{font-size:.68em;line-height:0}
+ .gi-the{display:inline-block;background:#e7f0ff;border:2px solid #a5c8ff;border-radius:10px;padding:1px 10px;margin:3px;font-weight:800}
+ .gi-the.v{background:#fff3bf;border-color:#ffd43b}.gi-the.x{background:#ebfbee;border-color:#8ce99a}.gi-the.d{background:#ffe3e3;border-color:#ffa8a8}
+@@ -116,4 +117,18 @@ const chuoi=(L,o)=>`<div class="gi-chuoi${L.length===4?" bon":""}">${L.map((x,i)
+ const tho=(...L)=>`<div class="gi-tho">${L.join("<br>")}</div>`;
+ const ps=(a,b)=>`<span class="gi-ps"><span>${a}</span><span>${b}</span></span>`;
++/* Toán lớp 5, 7: toan("2^{10} · {x + 1|3} − √{49} + 3/4 m") đổi số mũ, phân số, căn thành chữ viết chồng; ∣ là dấu giá trị tuyệt đối viết trong {tử|mẫu} */
++const toan=s=>{s=s.replace(/([Gg]óc) (?=[A-Zxyz]{1,3}['₁-₄]*(?![A-Za-zÀ-ỹ]))/g,"$1\u00a0").replace(/(\d)((?:<\/b>)?) (?=\d{3}(?!\d)|(?:km\/h|m\/s|mm|cm|dm|km|kg|ha|giờ|phút|giây|[mgl%])(?![A-Za-zÀ-ỹ]))/g,"$1$2\u00a0").replace(/(^|[^\d.,\/])(\d+)\/(\d+)(?![\d\/])/g,(m,p,a,b)=>p+ps(a,b));
++ for(let t;t!==s;){t=s;s=s.replace(/\^\{([^{}|]*)\}/g,"<sup>$1</sup>").replace(/√\{([^{}|]*)\}/g,'√<span class="can">$1</span>').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>ps(a.trim(),b.trim()))}
++ return lien(s).replace(/(?:[^\s<>()|]{0,6}\((?:[^()<>]|<sup>[^<]*<\/sup>){1,14}\)°?|\|[^ |<>=≤≥,;](?:[^|<>=≤≥]{0,12}[^ |<>=≤≥])?\|)(?![^<>]*>)/g,'<span style="white-space:nowrap">$&</span>').replace(/∣/g,"|")};
++/* phân số, căn không bị tách sang dòng khác với dấu ngoặc, dấu trừ, số mũ, dấu câu, đơn vị đứng liền bên cạnh; cụm ngắn trong ngoặc như 2(x + 1), |x − 4| cũng nằm trọn một dòng */
++const PSM='<span class="gi-ps">',CANM='√<span class="can">';
++const lien=s=>{const het=i=>{let n=0;const r=/<\/?span/g;r.lastIndex=i;for(let m;m=r.exec(s);){n+=m[0]==="<span"?1:-1;if(!n)return s.indexOf(">",m.index)+1}return s.length};
++ for(let o="",i=0;;){const a=s.indexOf(PSM,i),c=s.indexOf(CANM,i);let l=a<0?c:c<0?a:Math.min(a,c),r=l,m;if(l<0)return o+s.slice(i);
++  const trai=()=>{for(;;)if(l>i&&!/[ \t\n<>]/.test(s[l-1]))l--;else if(s.slice(i,l).endsWith("</sup>"))l=s.lastIndexOf("<sup>",l);else return},
++   phai=()=>{for(;;)if(s.startsWith(PSM,r)||s.startsWith(CANM,r))r=het(r);else if(s.startsWith("<sup>",r))r=s.indexOf("</sup>",r)+6;else if(r<s.length&&!/[ \t\n<>]/.test(s[r]))r++;else return};
++  trai();phai();if(s.slice(i,l).endsWith("<b>")&&s.startsWith("</b>",r)){l-=3;r+=4;trai();phai()}
++  const t=s.slice(l,r).replace(/<[^>]*>/g,""),n=t.split("(").length-t.split(")").length;
++  if(n>0&&(m=/^[^()<>]{0,10}\)/.exec(s.slice(r)))){r+=m[0].length;phai()}else if(n<0&&(m=/\([^()<>]{0,10}$/.exec(s.slice(i,l)))){l-=m[0].length;trai()}
++  o+=s.slice(i,l)+'<span style="white-space:nowrap">'+s.slice(l,r)+"</span>";i=r}};
+ 
+ /* ---------- Khối bài giảng ---------- */
+@@ -127,5 +142,5 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
+  if(a==="dung"||a==="sai"){const t=b.closest(".gi-thu"),K=t.querySelectorAll(".gi-kq");if(t.dataset.x)return;b.classList.add(a==="dung"?"d":"s");K[0].classList.toggle("gi-an",a!=="dung");K[1].classList.toggle("gi-an",a==="dung");if(a==="dung"){t.dataset.x=1}else b.disabled=true}});
+ 
+-window.GI={css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,vd,thu,nho,loi,khi,meo,MAU,
++window.GI={css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,toan,vd,thu,nho,loi,khi,meo,MAU,
+  /* còn bước nào chưa mở trong khung không */
+  conBuoc:r=>(r||document).querySelectorAll(".gi-vd .gi-b.an").length,
+diff --git a/index.html b/index.html
+index 0ad80bb..3ecdd0b 100644
+--- a/index.html
++++ b/index.html
+@@ -401,11 +401,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=354"></script>
+-<script src="giongdoc.js?v=354"></script>
+-<script src="bank.js?v=354"></script>
+-<script src="thidua.js?v=354"></script>
+-<script src="monhoc.js?v=354"></script>
+-<script src="chat.js?v=354"></script>
+-<script src="ruong.js?v=354"></script>
++<script src="claude-shim.js?v=355"></script>
++<script src="giongdoc.js?v=355"></script>
++<script src="bank.js?v=355"></script>
++<script src="thidua.js?v=355"></script>
++<script src="monhoc.js?v=355"></script>
++<script src="chat.js?v=355"></script>
++<script src="ruong.js?v=355"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -569,5 +569,5 @@ var APPS={
+   mamnon:{bt:'Vườn ươm',file:'mamnon.html',ic:'🌷',t:'Vườn ươm của bé',s:'Số, chữ cái, tiếng Anh, khám phá — mọi câu đều đọc to'},
+   truyen:{bt:'Truyện cổ tích',file:'mamnon.html',ic:'📚',t:'Truyện cổ tích của bé',s:'Nghe kể truyện có tranh, trả lời câu hỏi để có xu'},   /* 13/12/2026 bố mẹ: Truyện cổ tích của Sam thành ô riêng (mamnon.html chế độ TCM) */   /* 12/12/2026: bé Sam (mầm non 5 tuổi) */
+-  toannc:{bt:'Toán nâng cao',file:'toannc.html',ic:'🧠',t:'Toán nâng cao',s:'Chuyên đề bồi dưỡng theo vòng: bài giảng, luyện 3 mức, kiểm tra, đề chặng',kids:['anhphong','thanhnghi','zin','moon','su','bi']},   /* 20/12/2026 anh chốt: thay ITMC của Anh Phong, Thanh Nghị (dữ liệu ITMC cũ vẫn giữ); 23/12/2026 anh chọn: cả Zin, Mun, Su, chỉ xu; 24/12: cả Pi, chỉ xu */
++  toannc:{bt:'Toán nâng cao',file:'toannc.html',ic:'🧠',t:'Toán nâng cao',s:'Chuyên đề bồi dưỡng theo vòng: bài giảng, luyện 3 mức, kiểm tra, đề chặng',kids:['anhphong','thanhnghi','zin','moon','su','bi','khoi']},   /* 20/12/2026 anh chốt: thay ITMC của Anh Phong, Thanh Nghị (dữ liệu ITMC cũ vẫn giữ); 23/12/2026 anh chọn: cả Zin, Mun, Su, chỉ xu; 24/12: cả Pi, Khôi, chỉ xu */
+   tusach:{bt:'Tủ sách',file:'tusach.html',ic:'📚',t:'Tủ sách',s:'Đọc từng chương truyện, kiểm tra đọc hiểu',kids:['anhphong','thanhnghi','moon','su','bi','zin','khoi']},   /* 23/12/2026 anh chọn: các bạn từ lớp 3, chỉ xu */
+   itmc:{bt:'Toán ITMC',file:'itmc.html',ic:'🏅',t:'Luyện Toán ITMC',s:'Thi thử đề ITMC, luyện 7 chủ đề, lộ trình từng buổi',kids:[],exam:'2026-12-20'}   /* 06/12/2026: Anh Phong luyện đến vòng Quốc gia ITMC (CN 20/12/2026); 23/12/2026 anh chọn: mọi bạn đã chuyển sang Toán nâng cao, không còn bạn nào học ở đây (dữ liệu cũ vẫn giữ) */
+diff --git a/lop1.html b/lop1.html
+index 7de6abe..8ec93f5 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -677,8 +677,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=354"></script>
+-<script src="giang.js?v=354"></script>
+-<script src="hinh.js?v=354"></script>
+-<script src="giang-l1.js?v=354"></script>
++<script src="lop-chung.js?v=355"></script>
++<script src="giang.js?v=355"></script>
++<script src="hinh.js?v=355"></script>
++<script src="giang-l1.js?v=355"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1287,7 +1287,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=354"></script>
+-<script src="muc-h.js?v=354"></script>
+-<script src="muc-l1.js?v=354"></script>
++<script src="muc.js?v=355"></script>
++<script src="muc-h.js?v=355"></script>
++<script src="muc-l1.js?v=355"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop2.html b/lop2.html
+index 0d3e770..f425297 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -661,8 +661,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=354"></script>
+-<script src="giang.js?v=354"></script>
+-<script src="giang-l2.js?v=354"></script>
+-<script src="giang-tv2.js?v=354"></script>
++<script src="lop-chung.js?v=355"></script>
++<script src="giang.js?v=355"></script>
++<script src="giang-l2.js?v=355"></script>
++<script src="giang-tv2.js?v=355"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1495,11 +1495,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=354"></script>
+-<script src="muc-l2.js?v=354"></script>
+-<script src="muc-l2b.js?v=354"></script>
+-<script src="muc-h.js?v=354"></script>
+-<script src="muc-l2c.js?v=354"></script>
+-<script src="muc-tv.js?v=354"></script>
+-<script src="muc-tv2.js?v=354"></script>
++<script src="muc.js?v=355"></script>
++<script src="muc-l2.js?v=355"></script>
++<script src="muc-l2b.js?v=355"></script>
++<script src="muc-h.js?v=355"></script>
++<script src="muc-l2c.js?v=355"></script>
++<script src="muc-tv.js?v=355"></script>
++<script src="muc-tv2.js?v=355"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index ad78ba0..5acf6ac 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -668,10 +668,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=354"></script>
+-<script src="giang.js?v=354"></script>
+-<script src="hinh.js?v=354"></script>
+-<script src="giang-l3.js?v=354"></script>
+-<script src="giang-tv2.js?v=354"></script>
+-<script src="giang-tv3.js?v=354"></script>
++<script src="lop-chung.js?v=355"></script>
++<script src="giang.js?v=355"></script>
++<script src="hinh.js?v=355"></script>
++<script src="giang-l3.js?v=355"></script>
++<script src="giang-tv2.js?v=355"></script>
++<script src="giang-tv3.js?v=355"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1585,10 +1585,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=354"></script>
+-<script src="muc-l3.js?v=354"></script>
+-<script src="muc-h.js?v=354"></script>
+-<script src="muc-l3b.js?v=354"></script>
+-<script src="muc-tv.js?v=354"></script>
+-<script src="muc-tv3.js?v=354"></script>
++<script src="muc.js?v=355"></script>
++<script src="muc-l3.js?v=355"></script>
++<script src="muc-h.js?v=355"></script>
++<script src="muc-l3b.js?v=355"></script>
++<script src="muc-tv.js?v=355"></script>
++<script src="muc-tv3.js?v=355"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index 225092b..9f8e219 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -675,8 +675,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=354"></script>
+-<script src="giang.js?v=354"></script>
+-<script src="hinh.js?v=354"></script>
+-<script src="giang-l5.js?v=354"></script>
++<script src="lop-chung.js?v=355"></script>
++<script src="giang.js?v=355"></script>
++<script src="hinh.js?v=355"></script>
++<script src="giang-l5.js?v=355"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1178,7 +1178,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=354"></script>
+-<script src="muc-h.js?v=354"></script>
+-<script src="muc-l5.js?v=354"></script>
++<script src="muc.js?v=355"></script>
++<script src="muc-h.js?v=355"></script>
++<script src="muc-l5.js?v=355"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop6.html b/lop6.html
+index 7597b1d..8198f94 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1871,11 +1871,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=354"></script>
+-<script src="muc-l6.js?v=354"></script>
+-<script src="muc-l6b.js?v=354"></script>
+-<script src="muc-l6c.js?v=354"></script>
+-<script src="giang.js?v=354"></script>
+-<script src="giang-l6.js?v=354"></script>
+-<script src="giang-v6.js?v=354"></script>
++<script src="hinh.js?v=355"></script>
++<script src="muc-l6.js?v=355"></script>
++<script src="muc-l6b.js?v=355"></script>
++<script src="muc-l6c.js?v=355"></script>
++<script src="giang.js?v=355"></script>
++<script src="giang-l6.js?v=355"></script>
++<script src="giang-v6.js?v=355"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 057df37..19486ff 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -678,9 +678,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=354"></script>
+-<script src="giang.js?v=354"></script>
+-<script src="hinh.js?v=354"></script>
+-<script src="giang-l7.js?v=354"></script>
+-<script src="giang-v7.js?v=354"></script>
++<script src="lop-chung.js?v=355"></script>
++<script src="giang.js?v=355"></script>
++<script src="hinh.js?v=355"></script>
++<script src="giang-l7.js?v=355"></script>
++<script src="giang-v7.js?v=355"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1276,8 +1276,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=354"></script>
+-<script src="muc-h.js?v=354"></script>
+-<script src="muc-l7.js?v=354"></script>
+-<script src="muc-v7.js?v=354"></script>
++<script src="muc.js?v=355"></script>
++<script src="muc-h.js?v=355"></script>
++<script src="muc-l7.js?v=355"></script>
++<script src="muc-v7.js?v=355"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/sw.js b/sw.js
+index 4aced4b..ff842c3 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v354';
++const V = 'hoc-tap-v355';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=354', 'giongdoc.js?v=354', 'bank.js?v=354', 'thidua.js?v=354', 'monhoc.js?v=354', 'chat.js?v=354', 'ruong.js?v=354', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=354', 'muc.js?v=354', 'muc-l2.js?v=354', 'muc-l3.js?v=354','muc-l6.js?v=354', 'giang.js?v=354', 'giang-l2.js?v=354', 'giang-tv2.js?v=354', 'giang-l3.js?v=354', 'giang-tv3.js?v=354', 'giang-l6.js?v=354', 'giang-v6.js?v=354', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=355', 'giongdoc.js?v=355', 'bank.js?v=355', 'thidua.js?v=355', 'monhoc.js?v=355', 'chat.js?v=355', 'ruong.js?v=355', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=355', 'muc.js?v=355', 'muc-l2.js?v=355', 'muc-l3.js?v=355','muc-l6.js?v=355', 'giang.js?v=355', 'giang-l2.js?v=355', 'giang-tv2.js?v=355', 'giang-l3.js?v=355', 'giang-tv3.js?v=355', 'giang-l6.js?v=355', 'giang-v6.js?v=355', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/toannc.html b/toannc.html
+index 3ca5de7..b569d96 100644
+--- a/toannc.html
++++ b/toannc.html
+@@ -140,10 +140,7 @@ const LV=window.TNC_LV,GR=LV.grade,NGHI=GR>=6,TP=GR>=5,TOP=LV.TOPICS,TOPI={};TOP
+ const GI=window.GI,BG=window.GIANG_TNC.L,TIP=window.GIANG_TNC.TIP;GI.css();
+ const {G,make}=window.TNC_GEN,{FIG,symH:symH0}=window.TNC_FIG;
+-/* 24/12/2026: lớp 5, 7 hiện phân số a/b và {tử|mẫu} viết chồng, số mũ ^{…}, căn √{…}, số và đơn vị không bị ngắt dòng; sx = chữ thường (gợi ý, đáp án) cũng hiện như vậy; phang = viết gọn trên một dòng */
+-const PSC=GR===5||GR===7,psH=(a,b)=>`<span class="gi-ps"><span>${a.trim()}</span><span>${b.trim()}</span></span>`;
+-/* không xuống dòng giữa phân số và dấu câu, giữa phân số và hai dấu ngoặc của nó */
+-const FR='<span class="gi-ps"><span>(?:[^<>]|</?sup>)*</span><span>(?:[^<>]|</?sup>)*</span></span>',LIEN=[new RegExp("\\([^()<>]{0,9}"+FR+"[^()<>]{0,9}\\)","g"),new RegExp(FR+"[.,;:?!)]","g"),new RegExp("\\("+FR+"(?! *[^<>()]{0,9}\\))","g")],lien=s=>LIEN.reduce((x,r)=>x.replace(r,m=>'<span style="white-space:nowrap">'+m+"</span>"),s);
+-const symH=!PSC?symH0:s=>{s=symH0(s).replace(/(\d) (?=\d{3}(?!\d)|(?:km\/h|m\/s|mm|cm|dm|km|kg|ha|[mgl%])(?![A-Za-zÀ-ỹ]))/g,"$1\u00a0").replace(/(^|[^\d.,\/])(\d+)\/(\d+)(?![\d\/])/g,(m,p,a,b)=>p+psH(a,b));let t;do{t=s;s=s.replace(/\^\{([^{}|]*)\}/g,"<sup>$1</sup>").replace(/√\{([^{}|]*)\}/g,'√<span class="can">$1</span>').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>psH(a,b))}while(s!==t);return lien(s)};
+-const sx=s=>PSC?symH(esc(s)):esc(s),phang=s=>!PSC?s:s.replace(/\^\{([^{}]*)\}/g,(m,a)=>/^[-−]?\d+$/.test(a)?a.replace(/[-−]/,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]):"^("+a+")").replace(/√\{([^{}]*)\}/g,"√($1)").replace(/\{([^{}|]*)\|([^{}|]*)\}/g,"($1)/($2)");
++/* 24/12/2026: lớp 5, 7 hiện phân số a/b và {tử|mẫu} viết chồng, số mũ ^{…}, căn √{…} (GI.toan); sx = chữ thường (gợi ý, đáp án) cũng hiện như vậy; phang = viết gọn trên một dòng */
++const PSC=GR===5||GR===7,symH=PSC?s=>GI.toan(symH0(s)):symH0;
++const sx=s=>PSC?symH(esc(s)):esc(s),phang=s=>!PSC?s:s.replace(/\^\{([^{}]*)\}/g,(m,a)=>/^[-−]?\d+$/.test(a)?a.replace(/[-−]/,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]):"^("+a+")").replace(/√\{([^{}]*)\}/g,"√($1)").replace(/\{([^{}|]*)\|([^{}|]*)\}/g,"($1)/($2)").replace(/∣/g,"|");
+ const RW0=(BK&&BK.TNC)||{lv:[4,6,8],full:2,kt:[10,20],de:[16,15,30],de2:[19,5,10],week:5};
+ /* 23/12/2026 (anh chọn): bạn học cùng cũng học Toán nâng cao nhưng chỉ nhận xu: phần sao là 0, các ô thưởng chỉ hiện xu */
+@@ -264,5 +261,5 @@ function fixT(s){s=String(s==null?"":s);
+  s=s.replace(/[A-Za-z]+(?:[ ,]+[A-Za-z]+)*/g,run=>{const ws=run.split(/[ ,]+/);if(!ws.every(w=>WMAP[w.toLowerCase()]))return run;
+   return run.replace(/[A-Za-z]+/g,(w,i)=>{const v=WMAP[w.toLowerCase()];return i===0&&/^[A-Z]/.test(w)&&w.length>1&&!/^(thứ|xanh)/.test(v)?v[0].toUpperCase()+v.slice(1):v})});
+- if(TP)s=s.replace(/(\d)\.(\d)/g,"$1,$2");return s}
++ if(TP)s=s.replace(/(\d)\.(?=\d|\(\d)/g,"$1,");return s}
+ const isNumStr=s=>/^−?-?\d+(\.\d+)?$/.test(String(s))||/^-?\d+\/\d+$/.test(String(s));
+ const UVN={minutes:"phút",dollars:"nghìn đồng",seconds:"giây"};/* 22/12/2026: đơn vị còn tiếng Anh cạnh ô đáp án */
+diff --git a/tools/hoctap.py b/tools/hoctap.py
+index acf2fc1..7ee7659 100644
+--- a/tools/hoctap.py
++++ b/tools/hoctap.py
+@@ -289,6 +289,6 @@ def cmd_taopatch(a):
+ FLOWS = [('anhphong', 'tuvung'), ('anhphong', 'lop2'), ('anhphong', 'sao'), ('anhphong', 'huyhieu'),
+          ('thanhnghi', 'tuvung'), ('thanhnghi', 'lop6'), ('anhphong', 'thu'), ('thanhnghi', 'thu'), ('anhphong', 'toannc'), ('thanhnghi', 'toannc'), ('anhphong', 'tusach'), ('thanhnghi', 'tusach'), ('zin', 'toannc'), ('moon', 'tusach'), ('zin', 'tusach'), ('moon', 'toannc'), ('anhphong', 'lichsu'), ('thanhnghi', 'lichsu'),
+-         ('moon', 'lop3'), ('su', 'lop3'), ('su', 'tuvung'), ('su', 'thu'), ('su', 'toannc'), ('su', 'lichsu'), ('bi', 'toannc'), ('sam', 'mamnon'), ('sam', 'huyhieu'), ('sam', 'thu')]
+-PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-tnc-anhphong', 'p-tnc-zin', 'p-tnc-moon', 'p-tnc-bi', 'p-ts-thanhnghi', 'p-ts-moon', 'p-lichsu']
++         ('moon', 'lop3'), ('su', 'lop3'), ('su', 'tuvung'), ('su', 'thu'), ('su', 'toannc'), ('su', 'lichsu'), ('bi', 'toannc'), ('khoi', 'toannc'), ('sam', 'mamnon'), ('sam', 'huyhieu'), ('sam', 'thu')]
++PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-tnc-anhphong', 'p-tnc-zin', 'p-tnc-moon', 'p-tnc-bi', 'p-tnc-khoi', 'p-ts-thanhnghi', 'p-ts-moon', 'p-lichsu']
+ VIEWS = {'ipad-ngang': (1180, 820), 'ipad-doc': (820, 1180), 'iphone': (390, 844), 'android': (360, 780), 'may-tinh': (1440, 900)}
+ # các con học trên iPad, iPhone, máy Android và máy tính Windows: mọi màn học mở thêm ở cỡ điện thoại nhỏ nhất;
