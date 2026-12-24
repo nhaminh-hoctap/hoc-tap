@@ -101,16 +101,17 @@
     return Q_number({ prompt: 'Tính giá trị biểu thức: <b>' + c + ' + ' + a + ' × ' + b + '</b>', answer: v, explain: 'Nhân trước, cộng sau: ' + a + ' × ' + b + ' = ' + (a * b) + '; ' + c + ' + ' + (a * b) + ' = ' + v + '.', key: 'm42l' + a + b + c }); }
   function m43_mm() { var a = rnd(2, 15), b = rnd(1, 9);
     return Q_number({ prompt: '<b>' + a + ' cm ' + b + ' mm = ? mm</b>', answer: a * 10 + b, unit: 'mm', explain: '1 cm = 10 mm, nên ' + a + ' cm = ' + (a * 10) + ' mm; ' + (a * 10) + ' + ' + b + ' = ' + (a * 10 + b) + ' mm.', key: 'm43m' + a + b }); }
+  function cs(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }   /* 1000 → 1 000 như SGK */
   function m43_g() { var g = pick([120, 150, 200, 250, 300]), n = rnd(2, 3), it = pick(['gói kẹo', 'hộp bánh', 'gói mì']);
-    return Q_number({ prompt: 'Mỗi ' + it + ' cân nặng ' + g + ' g. Hỏi ' + n + ' ' + it + ' như thế cân nặng bao nhiêu gam?', answer: g * n, unit: 'g', explain: g + ' × ' + n + ' = ' + (g * n) + ' (g).', key: 'm43g' + g + n + it }); }
+    return Q_number({ prompt: 'Mỗi ' + it + ' cân nặng ' + g + ' g. Hỏi ' + n + ' ' + it + ' như thế cân nặng bao nhiêu gam?', answer: g * n, unit: 'g', explain: g + ' × ' + n + ' = ' + cs(g * n) + ' (g).', key: 'm43g' + g + n + it }); }
   function m43_temp() { var a = rnd(15, 25), k = rnd(3, 9), up = Math.random() < 0.6;
     return Q_number({ prompt: 'Buổi sáng nhiệt độ là ' + a + ' °C. Đến trưa nhiệt độ ' + (up ? 'tăng thêm' : 'giảm đi') + ' ' + k + ' °C. Buổi trưa nhiệt độ là bao nhiêu độ C?', answer: up ? a + k : a - k, unit: '°C', explain: (up ? a + ' + ' + k : a + ' − ' + k) + ' = ' + (up ? a + k : a - k) + ' (°C).', key: 'm43t' + a + k + up }); }
   function m43_ml() { var v = pick([500, 750, 1000]), c = pick([100, 150, 200]), n = rnd(2, 3); if (c * n >= v) return m43_ml();
-    return steps({ prompt: 'Chai nước có ' + v + ' ml. Rót ra ' + n + ' cốc, mỗi cốc ' + c + ' ml. Chai còn bao nhiêu mi-li-lít nước?', lines: ['Đã rót ra: ' + c + ' × ' + n + ' = {' + (c * n) + '} ml.', 'Chai còn: ' + v + ' − ' + (c * n) + ' = {' + (v - c * n) + '} ml.'], explain: c + ' × ' + n + ' = ' + (c * n) + '; ' + v + ' − ' + (c * n) + ' = ' + (v - c * n) + ' (ml).', key: 'm43l' + v + c + n }); }
+    return steps({ prompt: 'Chai nước có ' + cs(v) + ' ml. Rót ra ' + n + ' cốc, mỗi cốc ' + c + ' ml. Chai còn bao nhiêu mi-li-lít nước?', lines: ['Đã rót ra: ' + c + ' × ' + n + ' = {' + (c * n) + '} ml.', 'Chai còn: ' + cs(v) + ' − ' + (c * n) + ' = {' + (v - c * n) + '} ml.'], explain: c + ' × ' + n + ' = ' + (c * n) + '; ' + cs(v) + ' − ' + (c * n) + ' = ' + (v - c * n) + ' (ml).', key: 'm43l' + v + c + n }); }
   function m43_bal() { var w = pick([100, 200, 300]), W = pick([500, 700, 1000]), it = pick(['quả đu đủ', 'túi nho', 'quả bưởi']); if (W <= w) return m43_bal();
-    return Q_number({ prompt: 'Cân thăng bằng: đĩa bên trái có ' + it + ' và quả cân ' + w + ' g; đĩa bên phải có quả cân ' + (W === 1000 ? '1 kg' : W + ' g') + '. ' + it.charAt(0).toUpperCase() + it.slice(1) + ' nặng bao nhiêu gam?', answer: W - w, unit: 'g', explain: (W === 1000 ? '1 kg = 1000 g. ' : '') + W + ' − ' + w + ' = ' + (W - w) + ' (g).', key: 'm43b' + w + W }); }
+    return Q_number({ prompt: 'Cân thăng bằng: đĩa bên trái có ' + it + ' và quả cân ' + w + ' g; đĩa bên phải có quả cân ' + (W === 1000 ? '1 kg' : W + ' g') + '. ' + it.charAt(0).toUpperCase() + it.slice(1) + ' nặng bao nhiêu gam?', answer: W - w, unit: 'g', explain: (W === 1000 ? '1 kg = 1 000 g. ' : '') + cs(W) + ' − ' + w + ' = ' + (W - w) + ' (g).', key: 'm43b' + w + W }); }
   function m43_kg() { var g = pick([150, 250, 350, 450, 600, 750]);
-    return Q_number({ prompt: '<b>1 kg − ' + g + ' g = ? g</b>', answer: 1000 - g, unit: 'g', explain: '1 kg = 1000 g; 1000 − ' + g + ' = ' + (1000 - g) + ' g.', key: 'm43k' + g }); }
+    return Q_number({ prompt: '<b>1 kg − ' + g + ' g = ? g</b>', answer: 1000 - g, unit: 'g', explain: '1 kg = 1 000 g; 1 000 − ' + g + ' = ' + (1000 - g) + ' g.', key: 'm43k' + g }); }
   D.t36 = { 2: [m36_word, m36_x, m36_side, m36_more], 3: [m36_col, m36_sell, m36_more] };
   D.t40 = { 2: [m37_share, m38_mix, m39_word, m37_rem, m36_word], 3: [m37_two, m38_word, m39_age, m38_st, m36_sell] };
   D.t41 = { 2: [m36_word, m37_group, m41_tbl, m36_x], 3: [m36_col, m37_box, m41_back, m37_two] };
@@ -121,26 +122,26 @@
   /* ---------- Toán · Bài 45, 46. Các số có bốn chữ số, so sánh các số trong phạm vi 10 000 (đầu học kì 2) ---------- */
   function n4() { return rnd(1000, 9999); }
   function m45_place() { var a = rnd(1, 9), b = rnd(0, 9), c = rnd(0, 9), d = rnd(0, 9), n = a * 1000 + b * 100 + c * 10 + d;
-    return Q_number({ prompt: 'Số gồm <b>' + a + ' nghìn, ' + b + ' trăm, ' + c + ' chục và ' + d + ' đơn vị</b> viết là:', answer: n, explain: a + ' nghìn, ' + b + ' trăm, ' + c + ' chục, ' + d + ' đơn vị: ' + n + '.', key: 'm45p' + n }); }
+    return Q_number({ prompt: 'Số gồm <b>' + a + ' nghìn, ' + b + ' trăm, ' + c + ' chục và ' + d + ' đơn vị</b> viết là:', answer: n, explain: a + ' nghìn, ' + b + ' trăm, ' + c + ' chục, ' + d + ' đơn vị: ' + cs(n) + '.', key: 'm45p' + n }); }
   function m45_digit() { var n = n4(), w = rnd(0, 3), nm = ['nghìn', 'trăm', 'chục', 'đơn vị'][w];
-    return Q_number({ prompt: 'Trong số <b>' + n + '</b>, chữ số hàng ' + nm + ' là chữ số nào?', answer: +String(n)[w], explain: n + ': hàng nghìn ' + String(n)[0] + ', hàng trăm ' + String(n)[1] + ', hàng chục ' + String(n)[2] + ', hàng đơn vị ' + String(n)[3] + '.', key: 'm45d' + n + w }); }
+    return Q_number({ prompt: 'Trong số <b>' + cs(n) + '</b>, chữ số hàng ' + nm + ' là chữ số nào?', answer: +String(n)[w], explain: cs(n) + ': hàng nghìn ' + String(n)[0] + ', hàng trăm ' + String(n)[1] + ', hàng chục ' + String(n)[2] + ', hàng đơn vị ' + String(n)[3] + '.', key: 'm45d' + n + w }); }
   function m45_sum() { var n = n4(), d = String(n).split('').map(Number);
-    return steps({ prompt: 'Viết số <b>' + n + '</b> thành tổng các nghìn, trăm, chục, đơn vị:', lines: [n + ' = {' + d[0] * 1000 + '} + {' + d[1] * 100 + '} + {' + d[2] * 10 + '} + {' + d[3] + '}'], explain: n + ' = ' + (d[0] * 1000) + ' + ' + (d[1] * 100) + ' + ' + (d[2] * 10) + ' + ' + d[3] + '.', key: 'm45s' + n }); }
+    return steps({ prompt: 'Viết số <b>' + cs(n) + '</b> thành tổng các nghìn, trăm, chục, đơn vị:', lines: [cs(n) + ' = {' + d[0] * 1000 + '} + {' + d[1] * 100 + '} + {' + d[2] * 10 + '} + {' + d[3] + '}'], explain: cs(n) + ' = ' + cs(d[0] * 1000) + ' + ' + (d[1] * 100) + ' + ' + (d[2] * 10) + ' + ' + d[3] + '.', key: 'm45s' + n }); }
   function m45_round() { var k = rnd(0, 2), n = k === 0 ? rnd(1, 8) * 1000 + rnd(1, 999) : rnd(1000, 9989), q = ['số tròn nghìn liền sau', 'số liền sau', 'số liền trước'][k], a = k === 0 ? (Math.floor(n / 1000) + 1) * 1000 : k === 1 ? n + 1 : n - 1;
-    return Q_number({ prompt: 'Tìm ' + q + ' của số <b>' + n + '</b>.', answer: a, explain: k === 0 ? 'Các số tròn nghìn: …, ' + Math.floor(n / 1000) * 1000 + ', ' + a + ', … Số tròn nghìn liền sau ' + n + ' là ' + a + '.' : q.charAt(0).toUpperCase() + q.slice(1) + ' của ' + n + ' là ' + a + '.', key: 'm45r' + n + k }); }
+    return Q_number({ prompt: 'Tìm ' + q + ' của số <b>' + cs(n) + '</b>.', answer: a, explain: k === 0 ? 'Các số tròn nghìn: …; ' + cs(Math.floor(n / 1000) * 1000) + '; ' + cs(a) + '; … Số tròn nghìn liền sau ' + cs(n) + ' là ' + cs(a) + '.' : q.charAt(0).toUpperCase() + q.slice(1) + ' của ' + cs(n) + ' là ' + cs(a) + '.', key: 'm45r' + n + k }); }
   function m45_make() { var ds; do { ds = sample([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 4); } while (ds.filter(function (x) { return x > 0; }).length < 2); var big = Math.random() < 0.5;
     var s = ds.slice().sort(function (a, b) { return big ? b - a : a - b; }); if (!big && s[0] === 0) { var j = s.findIndex(function (x) { return x > 0; }); s.splice(0, 0, s.splice(j, 1)[0]); }
     var n = +s.join('');
-    return Q_number({ prompt: 'Từ bốn chữ số <b>' + ds.join(', ') + '</b>, hãy lập số <b>' + (big ? 'lớn nhất' : 'bé nhất') + '</b> có bốn chữ số khác nhau.', answer: n, explain: big ? 'Xếp các chữ số từ lớn đến bé: ' + n + '.' : 'Xếp các chữ số từ bé đến lớn, chữ số 0 không đứng đầu: ' + n + '.', key: 'm45m' + ds.join('') + big }); }
+    return Q_number({ prompt: 'Từ bốn chữ số <b>' + ds.join(', ') + '</b>, hãy lập số <b>' + (big ? 'lớn nhất' : 'bé nhất') + '</b> có bốn chữ số khác nhau.', answer: n, explain: big ? 'Xếp các chữ số từ lớn đến bé: ' + cs(n) + '.' : 'Xếp các chữ số từ bé đến lớn, chữ số 0 không đứng đầu: ' + cs(n) + '.', key: 'm45m' + ds.join('') + big }); }
   function m46_max() { var L = uniq([n4(), n4(), n4(), n4()]); var base = rnd(1, 9) * 1000 + rnd(0, 9) * 100; L = uniq([base + rnd(0, 99), base + rnd(0, 99), base + rnd(0, 99), n4()]); if (L.length < 4) return m46_max(); var big = Math.random() < 0.5, a = big ? Math.max.apply(null, L) : Math.min.apply(null, L);
-    return Q_number({ prompt: 'Số ' + (big ? 'lớn nhất' : 'bé nhất') + ' trong các số <b>' + L.join('; ') + '</b> là số nào?', answer: a, explain: 'So sánh từ hàng nghìn, rồi hàng trăm, hàng chục, hàng đơn vị: số ' + (big ? 'lớn nhất' : 'bé nhất') + ' là ' + a + '.', key: 'm46m' + L.join() }); }
+    return Q_number({ prompt: 'Số ' + (big ? 'lớn nhất' : 'bé nhất') + ' trong các số <b>' + L.map(cs).join('; ') + '</b> là số nào?', answer: a, explain: 'So sánh từ hàng nghìn, rồi hàng trăm, hàng chục, hàng đơn vị: số ' + (big ? 'lớn nhất' : 'bé nhất') + ' là ' + cs(a) + '.', key: 'm46m' + L.join() }); }
   function m46_ord() { var base = rnd(1, 8) * 1000, L; do { L = uniq([base + rnd(0, 999), base + rnd(0, 999), base + rnd(0, 999), base + 1000 + rnd(0, 999)]); } while (L.length < 4);
-    var s = L.slice().sort(function (a, b) { return a - b; }).map(String);
+    var s = L.slice().sort(function (a, b) { return a - b; }).map(cs);
     return Q_order({ prompt: 'Sắp xếp các số theo thứ tự từ bé đến lớn:', tokens: s, accepts: [s], explain: s.join(' < ') + '.', key: 'm46o' + s.join() }); }
   function m46_between() { var a = rnd(1, 7) * 1000 + rnd(1, 9) * 100 + rnd(1, 99), b = a + rnd(3, 9) * 100, lo = Math.floor(a / 100) + 1, hi = Math.ceil(b / 100) - 1, n = hi - lo + 1;
-    return Q_number({ prompt: 'Có bao nhiêu số tròn trăm lớn hơn <b>' + a + '</b> và bé hơn <b>' + b + '</b>?', answer: n, explain: 'Các số đó là: ' + Array.from({ length: n }, function (_, i) { return (lo + i) * 100; }).join(', ') + ' (' + n + ' số).', key: 'm46b' + a + b }); }
+    return Q_number({ prompt: 'Có bao nhiêu số tròn trăm lớn hơn <b>' + cs(a) + '</b> và bé hơn <b>' + cs(b) + '</b>?', answer: n, explain: 'Các số đó là: ' + Array.from({ length: n }, function (_, i) { return cs((lo + i) * 100); }).join('; ') + ' (' + n + ' số).', key: 'm46b' + a + b }); }
   function m46_x() { var t = rnd(2, 9), a = t * 1000 - rnd(1, 999), b = t * 1000 + rnd(1, 999);
-    return Q_number({ prompt: 'Tìm số tròn nghìn x, biết <b>' + a + ' < x < ' + b + '</b>.', answer: t * 1000, explain: 'Số tròn nghìn duy nhất nằm giữa ' + a + ' và ' + b + ' là ' + (t * 1000) + '.', key: 'm46x' + a + b }); }
+    return Q_number({ prompt: 'Tìm số tròn nghìn x, biết <b>' + cs(a) + ' < x < ' + cs(b) + '</b>.', answer: t * 1000, explain: 'Số tròn nghìn duy nhất nằm giữa ' + cs(a) + ' và ' + cs(b) + ' là ' + cs(t * 1000) + '.', key: 'm46x' + a + b }); }
   D.t45 = { 2: [m45_place, m45_digit, m45_sum, m45_round], 3: [m45_make, m45_round, m45_sum] };
   D.t46 = { 2: [m46_max, m46_ord, m45_digit, m45_place], 3: [m46_between, m46_x, m45_make] };
 })();

@@ -667,12 +667,12 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=344"></script>
-<script src="giang.js?v=344"></script>
-<script src="hinh.js?v=344"></script>
-<script src="giang-l3.js?v=344"></script>
-<script src="giang-tv2.js?v=344"></script>
-<script src="giang-tv3.js?v=344"></script>
+<script src="lop-chung.js?v=345"></script>
+<script src="giang.js?v=345"></script>
+<script src="hinh.js?v=345"></script>
+<script src="giang-l3.js?v=345"></script>
+<script src="giang-tv2.js?v=345"></script>
+<script src="giang-tv3.js?v=345"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -756,7 +756,7 @@ function stepsSub(a,b){const A=digitsR(a),B=digitsR(b);let br=0;const st=[];
     else{st.push(pre+`${x} không trừ được ${yy}, lấy ${x+10} trừ ${yy} bằng ${x+10-yy}, viết ${x+10-yy}, nhớ 1`);br=1;}}
   return st;}
 const PLACE=['Hàng đơn vị','Hàng chục','Hàng trăm','Hàng nghìn'];
-function explainCol(a,b,op,r){const st=op==='+'?stepsAdd(a,b):stepsSub(a,b);return `Đặt tính rồi tính từ phải sang trái:<br>`+st.map((t,i)=>`• ${PLACE[i]||''}: ${t}.`).join('<br>')+`<br>Vậy ${a} ${sym(op)} ${b} = <b>${r}</b>.`;}
+function explainCol(a,b,op,r){const st=op==='+'?stepsAdd(a,b):stepsSub(a,b);return `Đặt tính rồi tính từ phải sang trái:<br>`+st.map((t,i)=>`• ${PLACE[i]||''}: ${t}.`).join('<br>')+`<br>Vậy ${N5(a)} ${sym(op)} ${N5(b)} = <b>${N5(r)}</b>.`;}
 function calcQ(a,b,op,key,vert){const r=op==='+'?a+b:a-b;
   return Q_number({prompt:vert?'Đặt tính rồi tính:':`Tính: <b>${N5(a)} ${sym(op)} ${N5(b)} = ?</b>`,visual:vert?vcalc(a,b,op):'',answer:r,explain:explainCol(a,b,op,r),key:key+a+op+b,speak:`${a} ${op==='+'?'cộng':'trừ'} ${b} bằng mấy?`});}
 function add21(){for(;;){const a=rnd(11,95),ua=a%10;if(ua===0)continue;const b=rnd(Math.max(10-ua,2),9);if(a+b<=100)return[a,b];}}
@@ -787,13 +787,13 @@ function g_tableMatch(kind){
     else if(kind[0]==='x'){const n=+kind.slice(1),k=rnd(1,10);e=`${n} ${TIMES} ${k}`;r=n*k;}
     else if(kind[0]===':'){const n=+kind.slice(1),k=rnd(1,10);e=`${n*k} : ${n}`;r=k;}
     else if(kind==='m100'){const x=rnd(1,9)*100,y=rnd(1,9)*100;if(Math.random()<0.5){if(x+y>1000)continue;e=`${x} + ${y}`;r=x+y;}else{if(x<=y)continue;e=`${x} ${MINUS} ${y}`;r=x-y;}}
-    if(used.has(r))continue;used.add(r);pairs.push([e,String(r)]);}
+    if(used.has(r))continue;used.add(r);pairs.push([e,N5(r)]);}
   return Q_match({prompt:'Nối mỗi phép tính với kết quả đúng:',pairs,explain:pairs.map(p=>`${p[0]} = ${p[1]}`).join(' &nbsp;·&nbsp; '),key:'tm'+kind+pairs.map(p=>p[0]).join()});
 }
 
 /* Bài 1 */
 function sortQ(nums,asc,kp){const s=nums.slice().sort((a,b)=>asc?a-b:b-a);
-  return Q_order({prompt:`Sắp xếp các số theo thứ tự từ <b>${asc?'bé đến lớn':'lớn đến bé'}</b>:`,tokens:nums.map(String),accepts:[s.map(String)],finish:a=>a.join(asc?' < ':' > '),explain:`Thứ tự đúng: ${s.join(asc?' < ':' > ')}.`,key:kp+asc+nums.join(),big:true});}
+  return Q_order({prompt:`Sắp xếp các số theo thứ tự từ <b>${asc?'bé đến lớn':'lớn đến bé'}</b>:`,tokens:nums.map(x=>N5(x)),accepts:[s.map(x=>N5(x))],finish:a=>a.join(asc?' < ':' > '),explain:`Thứ tự đúng: ${s.map(x=>N5(x)).join(asc?' < ':' > ')}.`,key:kp+asc+nums.join(),big:true});}
 /* Bài 2 */
 /* Bài 3 */
 /* Bài 4 */
@@ -840,7 +840,7 @@ function fourNums(){let s;do{s=uniq(Array.from({length:4},()=>rnd(100,999)));}wh
 function permNums(){let d;do{d=[rnd(1,9),rnd(0,9),rnd(1,9)];}while(new Set(d).size<3);const p=uniq([[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(o=>o.map(i=>d[i]).join(''))).filter(x=>x[0]!=='0').map(Number);return sample(p,4);}
 function g_m9_sort(){const nums=Math.random()<0.5?permNums():fourNums();return sortQ(nums,Math.random()<0.6,'so');}
 /* Bài 55–58 */
-function g_m10_conv(){const T=pick([()=>['1 dm = <span class="blank">?</span> cm',10,'cm','1 đề-xi-mét bằng 10 xăng-ti-mét.'],()=>['1 m = <span class="blank">?</span> dm',10,'dm','1 mét bằng 10 đề-xi-mét.'],()=>['1 m = <span class="blank">?</span> cm',100,'cm','1 mét bằng 100 xăng-ti-mét.'],()=>['1 km = <span class="blank">?</span> m',1000,'m','1 ki-lô-mét bằng 1000 mét.'],
+function g_m10_conv(){const T=pick([()=>['1 dm = <span class="blank">?</span> cm',10,'cm','1 đề-xi-mét bằng 10 xăng-ti-mét.'],()=>['1 m = <span class="blank">?</span> dm',10,'dm','1 mét bằng 10 đề-xi-mét.'],()=>['1 m = <span class="blank">?</span> cm',100,'cm','1 mét bằng 100 xăng-ti-mét.'],()=>['1 km = <span class="blank">?</span> m',1000,'m','1 ki-lô-mét bằng 1 000 mét.'],
   ()=>{const k=rnd(2,9);return[`${k} dm = <span class="blank">?</span> cm`,k*10,'cm',`1 dm = 10 cm nên ${k} dm = ${k*10} cm.`];},()=>{const k=rnd(2,9);return[`${k*10} cm = <span class="blank">?</span> dm`,k,'dm',`10 cm = 1 dm nên ${k*10} cm = ${k} dm.`];},()=>{const k=rnd(2,9);return[`${k} m = <span class="blank">?</span> dm`,k*10,'dm',`1 m = 10 dm nên ${k} m = ${k*10} dm.`];},()=>{const k=rnd(2,9);return[`${k} m = <span class="blank">?</span> cm`,k*100,'cm',`1 m = 100 cm nên ${k} m = ${k*100} cm.`];},()=>{const k=rnd(2,9);return[`${k*10} dm = <span class="blank">?</span> m`,k,'m',`10 dm = 1 m nên ${k*10} dm = ${k} m.`];}])();
   return Q_number({prompt:`Số? <b>${T[0]}</b>`,answer:T[1],unit:T[2],explain:T[3],key:'cv'+T[0]});}
 /* Bài 59–63 */
@@ -1150,18 +1150,18 @@ function g3_wp2(){const t=rnd(0,3),nm=pick(NAMES);
 function g3_mm(){const t=rnd(0,3);
   if(t===0){const c=rnd(1,9);return Q_number({prompt:`${c} cm = <span class="blank">?</span> mm`,answer:c*10,unit:'mm',explain:`1 cm = 10 mm, nên ${c} cm = ${c} ${TIMES} 10 = <b>${c*10} mm</b>.`,key:'mm0'+c});}
   if(t===1){const c=rnd(2,9);return Q_number({prompt:`${c*10} mm = <span class="blank">?</span> cm`,answer:c,unit:'cm',explain:`10 mm = 1 cm, nên ${c*10} mm = <b>${c} cm</b>.`,key:'mm1'+c});}
-  if(t===2)return Q_number({prompt:'1 m = <span class="blank">?</span> mm',answer:1000,unit:'mm',explain:'1 m = 100 cm, mà 1 cm = 10 mm, nên 1 m = <b>1000 mm</b>.',key:'mm2'});
+  if(t===2)return Q_number({prompt:'1 m = <span class="blank">?</span> mm',answer:1000,unit:'mm',explain:'1 m = 100 cm, mà 1 cm = 10 mm, nên 1 m = <b>1 000 mm</b>.',key:'mm2'});
   const O=[['Độ dày của chiếc thước kẻ',2,'mm'],['Chiều dài cái bàn học',120,'cm'],['Chiều dài sân trường',50,'m'],['Độ dày cuốn vở mỏng',4,'mm'],['Quãng đường từ Hà Nội đến Hải Phòng',100,'km']];const o=pick(O);
   return Q_choice({prompt:`Chọn đơn vị đo thích hợp: <b>${o[0]}</b> khoảng ${o[1]} …`,options:['mm','cm','m','km'],answer:['mm','cm','m','km'].indexOf(o[2]),explain:`${o[0]} khoảng <b>${o[1]} ${o[2]}</b>. Ta thường đo ${o[0][0].toLowerCase()+o[0].slice(1)} bằng <b>${o[2]}</b>.`,key:'mm3'+o[0]});}
 function g3_gam(){const t=rnd(0,3);
-  if(t===0)return Q_number({prompt:'1 kg = <span class="blank">?</span> g',answer:1000,unit:'g',explain:'1 ki-lô-gam bằng <b>1000 gam</b>.',key:'g0'});
+  if(t===0)return Q_number({prompt:'1 kg = <span class="blank">?</span> g',answer:1000,unit:'g',explain:'1 ki-lô-gam bằng <b>1 000 gam</b>.',key:'g0'});
   if(t===1){const a=rnd(100,600),b=rnd(50,350);return Q_number({prompt:`Tính: <b>${a} g + ${b} g = ?</b>`,answer:a+b,unit:'g',explain:`Cộng hai số như bình thường rồi ghi đơn vị g: ${a} + ${b} = <b>${a+b} g</b>.`,key:'g1'+a+b});}
   if(t===2){const a=rnd(2,9)*100,b=rnd(1,9)*100;const c=a>b?'>':a<b?'<':'=';return Q_choice({prompt:`Chọn dấu thích hợp: <span class="cmp">${a} g <span class="blank">?</span> ${b} g</span>`,options:['>','<','='],answer:['>','<','='].indexOf(c),layout:'sym',explain:`So sánh ${a} và ${b}: ${a} g ${c} ${b} g.`,key:'g2'+a+b});}
-  const n=rnd(2,4),a=rnd(2,Math.floor(10/n))*100;return Q_number({prompt:`Mỗi gói bánh nặng ${a} g. Hỏi ${n} gói bánh như thế nặng bao nhiêu gam?`,answer:a*n,unit:'g',explain:solve(`${n} gói bánh nặng là:`,`${a} ${TIMES} ${n} = ${a*n}`,'g',`${a*n} g`),key:'g3'+a+n});}
+  const n=rnd(2,4),a=rnd(2,Math.floor(10/n))*100;return Q_number({prompt:`Mỗi gói bánh nặng ${a} g. Hỏi ${n} gói bánh như thế nặng bao nhiêu gam?`,answer:a*n,unit:'g',explain:solve(`${n} gói bánh nặng là:`,`${a} ${TIMES} ${n} = ${N5(a*n)}`,'g',`${N5(a*n)} g`),key:'g3'+a+n});}
 function g3_ml(){const t=rnd(0,3);
-  if(t===0)return Q_number({prompt:'1 l = <span class="blank">?</span> ml',answer:1000,unit:'ml',explain:'1 lít bằng <b>1000 mi-li-lít</b>.',key:'ml0'});
+  if(t===0)return Q_number({prompt:'1 l = <span class="blank">?</span> ml',answer:1000,unit:'ml',explain:'1 lít bằng <b>1 000 mi-li-lít</b>.',key:'ml0'});
   if(t===1){const a=rnd(3,9)*100,b=rnd(1,2*a/100-1)*50;return Q_number({prompt:`Tính: <b>${a} ml ${MINUS} ${b} ml = ?</b>`,answer:a-b,unit:'ml',explain:`${a} ${MINUS} ${b} = <b>${a-b} ml</b>.`,key:'ml1'+a+b});}
-  if(t===2){const v=pick([200,250,500]),c=rnd(2,Math.min(5,1000/v));return Q_number({prompt:`Rót đầy ${c} cốc, mỗi cốc ${v} ml. Hỏi đã rót bao nhiêu mi-li-lít nước?`,answer:c*v,unit:'ml',explain:solve('Số mi-li-lít nước đã rót là:',`${v} ${TIMES} ${c} = ${c*v}`,'ml',`${c*v} ml`),key:'ml2'+c+v});}
+  if(t===2){const v=pick([200,250,500]),c=rnd(2,Math.min(5,1000/v));return Q_number({prompt:`Rót đầy ${c} cốc, mỗi cốc ${v} ml. Hỏi đã rót bao nhiêu mi-li-lít nước?`,answer:c*v,unit:'ml',explain:solve('Số mi-li-lít nước đã rót là:',`${v} ${TIMES} ${c} = ${N5(c*v)}`,'ml',`${N5(c*v)} ml`),key:'ml2'+c+v});}
   const O=[['Một lọ thuốc nhỏ mắt','ml'],['Một chai nước suối nhỏ','ml'],['Nước trong một cái xô','l'],['Nước trong bể bơi','l']];const o=pick(O);
   return Q_choice({prompt:`Chọn đơn vị đo thích hợp: <b>${o[0]}</b>`,options:['ml','l','kg'],answer:o[1]==='ml'?0:1,explain:(o[1]==='ml'?'Lượng nước ít nên đo bằng <b>mi-li-lít (ml)</b>.':'Lượng nước nhiều nên đo bằng <b>lít (l)</b>.')+' Ki-lô-gam (kg) dùng để đo cân nặng, không đo lượng nước.',key:'ml3'+o[0]});}
 function thermoSVG(t){const h=Math.max(0,Math.min(100,t));const y=200-h*1.6;return `<svg viewBox="0 0 120 240" class="svg-small" role="img" aria-label="Nhiệt kế"><rect x="45" y="20" width="30" height="190" rx="15" fill="#fff" stroke="#495057" stroke-width="3"/><rect x="52" y="${y.toFixed(0)}" width="16" height="${(205-y).toFixed(0)}" fill="#E63946"/><circle cx="60" cy="212" r="20" fill="#E63946"/>`+
@@ -1179,8 +1179,8 @@ function g3_expr(){const t=rnd(0,4);let e,r,ex;
   else{const a=rnd(10,40),b=rnd(5,40),c=rnd(2,5);e=`(${a} + ${b}) ${TIMES} ${c}`;r=(a+b)*c;ex=`Có dấu ngoặc: <b>tính trong ngoặc trước</b>.<br>${a} + ${b} = ${a+b}; ${a+b} ${TIMES} ${c} = <b>${r}</b>.`;}
   return Q_number({prompt:`Tính giá trị của biểu thức: <b>${e}</b>`,answer:r,explain:ex,key:'ex'+e});}
 /* --- ôn số và cộng trừ trong phạm vi 1000 (bổ sung) --- */
-function g3_round(){const n=rnd(101,989),t=rnd(0,1);if(t===0){const r=Math.round(n/10)*10;return Q_number({prompt:`Làm tròn số <b>${n}</b> đến hàng chục:`,answer:r,explain:`Chữ số hàng đơn vị là ${n%10}: ${n%10<5?'bé hơn 5 thì làm tròn xuống':'từ 5 trở lên thì làm tròn lên'}. Vậy ${n} làm tròn thành <b>${r}</b>.`,key:'rd0'+n});}
-  const r=Math.round(n/100)*100;return Q_number({prompt:`Làm tròn số <b>${n}</b> đến hàng trăm:`,answer:r,explain:`Chữ số hàng chục là ${Math.floor(n/10)%10}: ${Math.floor(n/10)%10<5?'bé hơn 5 thì làm tròn xuống':'từ 5 trở lên thì làm tròn lên'}. Vậy ${n} làm tròn thành <b>${r}</b>.`,key:'rd1'+n});}
+function g3_round(){const n=rnd(101,989),t=rnd(0,1);if(t===0){const r=Math.round(n/10)*10;return Q_number({prompt:`Làm tròn số <b>${n}</b> đến hàng chục:`,answer:r,explain:`Chữ số hàng đơn vị là ${n%10}: ${n%10<5?'bé hơn 5 thì làm tròn xuống':'từ 5 trở lên thì làm tròn lên'}. Vậy ${n} làm tròn thành <b>${N5(r)}</b>.`,key:'rd0'+n});}
+  const r=Math.round(n/100)*100;return Q_number({prompt:`Làm tròn số <b>${n}</b> đến hàng trăm:`,answer:r,explain:`Chữ số hàng chục là ${Math.floor(n/10)%10}: ${Math.floor(n/10)%10<5?'bé hơn 5 thì làm tròn xuống':'từ 5 trở lên thì làm tròn lên'}. Vậy ${n} làm tròn thành <b>${N5(r)}</b>.`,key:'rd1'+n});}
 
 /* ================= TOÁN 3 – HỌC KÌ 2 (Bài 45–81) ================= */
 PLACE.push('Hàng chục nghìn');
@@ -1583,12 +1583,12 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=344"></script>
-<script src="muc-l3.js?v=344"></script>
-<script src="muc-h.js?v=344"></script>
-<script src="muc-l3b.js?v=344"></script>
-<script src="muc-tv.js?v=344"></script>
-<script src="muc-tv3.js?v=344"></script>
+<script src="muc.js?v=345"></script>
+<script src="muc-l3.js?v=345"></script>
+<script src="muc-h.js?v=345"></script>
+<script src="muc-l3b.js?v=345"></script>
+<script src="muc-tv.js?v=345"></script>
+<script src="muc-tv3.js?v=345"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};

@@ -614,6 +614,20 @@
   function stAns(q) { var a = []; q.lines.forEach(function (ln) { String(ln).replace(/\{([^}]*)\}/g, function (m, x) { a.push(String(x)); return m; }); }); return a; }
   /* 23/12/2026: 2,50 cũng là 2,5 (trừ câu tập viết gọn số thập phân: q.gon) */
   function stGon(v, q) { v = String(v); return q.gon || v.indexOf(',') < 1 ? v : v.replace(/0+$/, '').replace(/,$/, ''); }
+  /* 24/12/2026: các ô nối nhau bằng dấu + (và không vướng dấu ×, :, − ở hai đầu) thì viết theo thứ tự nào cũng đúng, vì đổi chỗ các số hạng thì tổng không đổi */
+  function stKhop(q, sb) {
+    var A = stAns(q), k = 0; sb = sb || [];
+    stParts(q).forEach(function (ps) {
+      var g = [], dau = 0, xong = function (sau) {
+        var gon = function (L) { return L.map(function (v) { return stGon(v || '', q); }).sort().join('|'); };
+        if (g.length > 1 && !/([×·−]| :)\s*$/.test(dau || '') && !/^\s*[×·:]/.test(sau || '') && gon(g.map(function (i) { return A[i]; })) === gon(g.map(function (i) { return sb[i]; }))) g.forEach(function (i) { A[i] = sb[i]; });
+        g = [];
+      };
+      ps.forEach(function (p, j) { if (!/^\{/.test(p)) return; if (g.length && !/^\s*\+\s*$/.test(ps[j - 1])) xong(ps[j - 1]); if (!g.length) dau = ps[j - 1]; g.push(k++); });
+      xong(ps[ps.length - 1]);
+    });
+    return A;
+  }
   var DAU = /^[+−×·:<>=]$/, DTEN = { '+': 'cộng', '−': 'trừ', '×': 'nhân', '·': 'nhân', ':': 'chia', '<': 'bé hơn', '>': 'lớn hơn', '=': 'bằng' };   /* 22/12/2026: ô tròn điền dấu phép tính, dấu so sánh (câu có q.dau = các dấu trên bàn phím), như ô tròn trong SGK */
   /* q.am (lớp 7): có phím ± để ghi số âm; ô mới có dấu trừ mà chưa có chữ số thì coi như chưa điền */
   function stDu(q, st) { var A = stAns(q); return !!(st && st.sb && st.sb.every(function (v, i) { return v !== '' && (v !== '−' || DAU.test(A[i])); })); }
@@ -621,7 +635,7 @@
   var SAU = /^ ?[^\s<]{1,4}(?=[\s<]|$)/;   /* đơn vị hoặc dấu ngay sau ô trống: giữ cùng dòng với ô */
   var TRC = /[(√|]+$/;   /* ngoặc mở ngay trước ô trống cũng vậy */
   function stHTML(q, st) {
-    var A = stAns(q), done = st.answered, k = -1, TM = !!(round && round.test && !round.test.done); st.sb = st.sb || A.map(function () { return ''; }); if (st.sc == null) st.sc = 0;
+    var A = st.answered ? stKhop(q, st.sb) : stAns(q), done = st.answered, k = -1, TM = !!(round && round.test && !round.test.done); st.sb = st.sb || A.map(function () { return ''; }); if (st.sc == null) st.sc = 0;
     var lines = stParts(q).map(function (ps) { return '<div class="st-line">' + ps.map(function (p, j) { var tr = function (z) { return z ? (ps[z] || '').replace(SAU, '') : ps[0]; }; if (!/^\{/.test(p)) return ps[j + 1] ? tr(j).replace(TRC, '') : tr(j); k++; var v = st.sb[k], c = 'sbox' + (DAU.test(A[k]) ? ' dau' : '') + (done ? (stGon(v, q) === stGon(A[k], q) ? ' ok' : ' no') : st.sc === k ? ' cur' : '');
       return '<span style="white-space:nowrap">' + (tr(j - 1).match(TRC) || [''])[0] + '<button class="' + c + '" data-act="sbox" data-i="' + k + '" aria-label="' + (DAU.test(A[k]) ? 'Ô điền dấu ' : 'Ô trống ') + (k + 1) + '" ' + (done ? 'disabled' : '') + '>' + (stSo(v, q) || '&nbsp;') + '</button>' + ((ps[j + 1] || '').match(SAU) || [''])[0] + '</span>'; }).join('') + '</div>'; }).join('');
     if (done) return '<div class="st-lines">' + lines + '</div>';
@@ -695,7 +709,7 @@
     W.starBoxHTML = function (list, note) { if (on() && round && (view.name === 'result' || view.name === 'tresult')) { if (round.test) return xuBox(round.mlXu || [], round.mlXu && round.mlXu.length ? '' : 'Bài kiểm tra 30 câu theo giai đoạn: lần đầu đúng từ ' + ML().ky[0] + ' câu được +' + ML().ky[1] + ' 🪙.'); return xuBox([], 'Phần này để luyện thêm, không có xu. Xu có ở các mức của từng bài.'); } return o.starBoxHTML(list, note); };
     W.answersHTML = function (q, st) { if (q.type === 'steps') return stHTML(q, st); if (q.type === 'tap') return tapHTML(q, st); return o.answersHTML(q, st); };
     W.evaluate = function (q, st) { q = q || curQ(); st = st || round.state;
-      if (q.type === 'steps') { var A = stAns(q), sb = st.sb || []; return [A.every(function (x, i) { return stGon(sb[i], q) === stGon(x, q); }), sb.join(' · ')]; }
+      if (q.type === 'steps') { var A = stKhop(q, st.sb), sb = st.sb || []; return [A.every(function (x, i) { return stGon(sb[i], q) === stGon(x, q); }), sb.join(' · ')]; }
       if (q.type === 'tap') { var a = (st.on || []).slice().sort(function (x, y) { return x - y; }).join(), b2 = q.correct.slice().sort(function (x, y) { return x - y; }).join(); return [a === b2, tapChu(q, (st.on || []).slice().sort(function (x, y) { return x - y; })) || '(chưa chọn)']; }
       return o.evaluate(q, st); };
     W.correctLabel = function (q) { if (q.type === 'steps') return stAns(q).join(' · '); if (q.type === 'tap') return tapChu(q, q.correct); return o.correctLabel(q); };
