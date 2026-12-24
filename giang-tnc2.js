@@ -143,8 +143,8 @@ L.quyluat={mo:"Dãy số giống như một điệu nhảy: bước nào cũng t
 
 L.honkem={mo:"Hai bạn chơi bi. Khi một bạn cho bạn kia 1 viên, có hai điều xảy ra cùng lúc: một bạn bớt 1, một bạn thêm 1.",d:[
 {t:"Ai nhiều hơn, ai ít hơn",g:["w_chain","n2_hon"],k:"đề có “nhiều hơn”, “ít hơn”, “nặng hơn”, “nhẹ hơn”.",
- y:P("Đọc xong thì vẽ hai thanh. Bạn nào nhiều hơn thì thanh dài hơn. Nhìn hình là biết cộng hay trừ.")+doan([["Ngỗng",[[16,""],[7,"7 kg","c"]],"23 kg"],["Vịt",[[16,"?"]]]]),
- v:vd("Ngỗng nặng 23 kg, nặng hơn vịt 7 kg. Vịt nặng bao nhiêu?",["Ngỗng nặng hơn nên thanh của vịt ngắn hơn.","Vịt: 23 − 7 = <b>16 kg</b>."])+vd("Minh có 56 quả táo. Minh cho bạn 10 quả thì vẫn còn hơn Thảo 11 quả. Thảo có mấy quả?",["Sau khi cho, Minh còn 56 − 10 = 46 quả.","46 quả này nhiều hơn của Thảo 11 quả.","Thảo: 46 − 11 = <b>35</b> quả."]),
+ y:P("Đọc xong thì vẽ hai thanh. Bạn nào nhiều hơn thì thanh dài hơn. Nhìn hình là biết cộng hay trừ.")+doan([["Cừu",[[16,""],[7,"7 kg","c"]],"23 kg"],["Dê",[[16,"?"]]]]),
+ v:vd("Con cừu nặng 23 kg, nặng hơn con dê 7 kg. Con dê nặng bao nhiêu?",["Cừu nặng hơn nên thanh của dê ngắn hơn.","Dê: 23 − 7 = <b>16 kg</b>."])+vd("Minh có 56 quả táo. Minh cho bạn 10 quả thì vẫn còn hơn Thảo 11 quả. Thảo có mấy quả?",["Sau khi cho, Minh còn 56 − 10 = 46 quả.","46 quả này nhiều hơn của Thảo 11 quả.","Thảo: 46 − 11 = <b>35</b> quả."]),
  u:thu("An có 12 cái kẹo, nhiều hơn Bi 4 cái. Bi có mấy cái?",["8","16","12"],"An nhiều hơn, vậy Bi ít hơn: 12 − 4 = 8."),
  l:"Cứ thấy chữ “nhiều hơn” là cộng. Phải hỏi: <b>ai</b> nhiều hơn?"},
 {t:"Cho bạn để hai bên bằng nhau",g:["w_give","n2_cho"],k:"đề hỏi phải cho, phải chuyển bao nhiêu để bằng nhau.",

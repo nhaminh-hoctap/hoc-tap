@@ -64,7 +64,7 @@
     { p: '−', r: 3, t: 'Trang trại có {a} con gà mái. Số gà trống ít hơn số gà mái {b} con.', h: ['trang trại có', 'con gà trống'], s: [['trang trại có', 'con gà mái'], ['trang trại có tất cả', 'con gà']], u: 'con', v: 'Gà trống ít hơn, nên lấy số gà mái trừ đi {b}.' },
     { p: '−', r: 1, t: '{A} gấp được {a} ngôi sao giấy, {B} gấp được {b} ngôi sao giấy.', h: ['{A} gấp được nhiều hơn {B}', 'ngôi sao giấy'], s: [['{A} gấp được', 'ngôi sao giấy'], ['cả hai bạn gấp được', 'ngôi sao giấy']], u: 'ngôi sao', v: 'Muốn biết nhiều hơn bao nhiêu thì lấy số lớn trừ số bé.' },
     { p: '−', r: 1, n: function () { var b = rnd(13, 21); return [b + rnd(12, 21), b]; }, t: 'Lớp 2A có {a} bạn, trong đó có {b} bạn nữ.', h: ['lớp 2A có', 'bạn nam'], s: [['lớp 2A có', 'bạn nữ'], ['lớp 2A có tất cả', 'bạn']], u: 'bạn', v: 'Cả lớp gồm bạn nam và bạn nữ. Bớt số bạn nữ đi thì còn số bạn nam, nên làm phép trừ.' },
-    { p: '−', r: 3, t: 'Cuốn truyện có {a} trang. {A} đã đọc được {b} trang.', h: ['{A} còn phải đọc', 'trang'], s: [['{A} đã đọc được', 'trang'], ['cuốn truyện có tất cả', 'trang']], u: 'trang', v: 'Lấy số trang của cả cuốn bớt đi số trang đã đọc, nên làm phép trừ.' },
+    { p: '−', r: 3, mx: 320, t: 'Cuốn truyện có {a} trang. {A} đã đọc được {b} trang.', h: ['{A} còn phải đọc', 'trang'], s: [['{A} đã đọc được', 'trang'], ['cuốn truyện có tất cả', 'trang']], u: 'trang', v: 'Lấy số trang của cả cuốn bớt đi số trang đã đọc, nên làm phép trừ.' },
     { p: '−', r: 3, t: 'Cuộn dây dài {a} m. Bố cắt đi {b} m.', h: ['cuộn dây còn lại dài', 'mét'], s: [['bố cắt đi', 'mét dây'], ['lúc đầu cuộn dây dài', 'mét']], u: 'm', v: 'Cắt đi thì dây ngắn lại, nên làm phép trừ.' },
     { p: '−', r: 1, kho: 1, t: '{A} có {a} nhãn vở. {A} có nhiều hơn {B} {b} nhãn vở.', h: ['{B} có', 'nhãn vở'], s: [['{A} có', 'nhãn vở'], ['cả hai bạn có', 'nhãn vở']], u: 'nhãn vở', v: '{A} có nhiều hơn, tức là {B} có ít hơn {b} nhãn vở, nên làm phép trừ.' },
     { p: '−', r: 3, kho: 1, t: 'Lúc đầu trong bãi có {b} xe máy. Có thêm một số xe vào bãi thì trong bãi có {a} xe máy.', h: ['đã có thêm', 'xe máy vào bãi'], s: [['trong bãi có tất cả', 'xe máy'], ['lúc đầu trong bãi có', 'xe máy']], u: 'xe', v: 'Lấy số xe lúc sau bớt đi số xe lúc đầu thì được số xe vào thêm, nên làm phép trừ.' },
@@ -82,7 +82,7 @@
     if (T.p === '×') return [pick([2, 5]), rnd(3, 10)];
     if (T.p === ':') { var n = pick([2, 5]); return [n * rnd(3, 10), n]; }
     if (!rg) return wpNums('20', T.p === '+', 0, true);
-    for (;;) { var x = rg === 2 ? (T.p === '+' ? add3(rnd(0, 2)) : sub3(rnd(0, 2))) : (T.p === '+' ? carryAdd2() : borrowSub2()); if (x[1] >= 11 && (T.p === '+' || x[0] - x[1] >= 5) && (!T.gan || Math.min(x[0], x[1]) * 3 > Math.max(x[0], x[1]) * 2)) return x; }
+    for (;;) { var x = rg === 2 ? (T.p === '+' ? add3(rnd(0, 2)) : sub3(rnd(0, 2))) : (T.p === '+' ? carryAdd2() : borrowSub2()); if (x[1] >= 11 && (T.p === '+' || x[0] - x[1] >= 5) && (!T.gan || Math.min(x[0], x[1]) * 3 > Math.max(x[0], x[1]) * 2) && (!T.mx || x[0] <= T.mx)) return x; }
   }
   /* p: các phép tính cho phép, ví dụ '+−'; kho: 0 đề thường, 1 đề dễ lừa, bỏ trống: cả hai */
   function de(p, rg, kho) {
@@ -109,10 +109,10 @@
   /* đề thừa một số */
   var THUA = [
     { p: '−', t: 'Thư viện có {a} quyển truyện và {c} tờ báo. Các bạn đã mượn {b} quyển truyện.', h: 'Hỏi thư viện còn lại bao nhiêu quyển truyện?', g: 'Thư viện còn lại số quyển truyện là:', u: 'quyển', k: 'Số tờ báo không dùng tới.' },
-    { p: '−', t: 'Cuốn truyện có {a} trang và {c} bức tranh. {A} đã đọc được {b} trang.', h: 'Hỏi {A} còn phải đọc bao nhiêu trang?', g: '{A} còn phải đọc số trang là:', u: 'trang', k: 'Số bức tranh không dùng tới.' },
-    { p: '+', t: '{A} có {a} viên bi và {c} nhãn vở. Bố cho {A} thêm {b} viên bi.', h: 'Hỏi {A} có tất cả bao nhiêu viên bi?', g: '{A} có tất cả số viên bi là:', u: 'viên', k: 'Số nhãn vở không dùng tới.' },
+    { p: '−', mx: 320, t: 'Cuốn truyện có {a} trang và {c} bức tranh. {A} đã đọc được {b} trang.', h: 'Hỏi {A} còn phải đọc bao nhiêu trang?', g: '{A} còn phải đọc số trang là:', u: 'trang', k: 'Số bức tranh không dùng tới.' },
+    { p: '+', t: 'Cửa hàng có {a} quyển vở và {c} cái bút. Cửa hàng nhập thêm {b} quyển vở.', h: 'Hỏi cửa hàng có tất cả bao nhiêu quyển vở?', g: 'Cửa hàng có tất cả số quyển vở là:', u: 'quyển', k: 'Số cái bút không dùng tới.' },
     { p: '+', t: 'Trang trại có {a} con gà, {b} con vịt và {c} cây cam.', h: 'Hỏi trang trại có tất cả bao nhiêu con gà và vịt?', g: 'Trang trại có tất cả số con gà và vịt là:', u: 'con', k: 'Số cây cam không dùng tới.' }];
-  function deThua(rg) { return function () { var T = pick(THUA), x = soBt({ p: T.p }, rg), c, v = { a: x[0], b: x[1], A: hai(T.t)[0] }; do { c = rg === 2 ? rnd(12, 99) : rnd(11, 40); } while (c === x[0] || c === x[1]); v.c = c; var r = tinh(x[0], x[1], T.p);
+  function deThua(rg) { return function () { var T = pick(THUA), x = soBt({ p: T.p, mx: T.mx }, rg), c, v = { a: x[0], b: x[1], A: hai(T.t)[0] }; do { c = rg === 2 ? rnd(12, 99) : rnd(11, 40); } while (c === x[0] || c === x[1]); v.c = c; var r = tinh(x[0], x[1], T.p);
     return buoc(f(T.t, v) + ' ' + f(T.h, v), ['<b>' + f(T.g, v) + '</b>', '{' + x[0] + '} {' + T.p + '} {' + x[1] + '} = {' + r + '} (' + T.u + ')'].map(function (s) { return T.p === '+' ? s.replace(/^\{(\d+)\}/, '$1') : s; }), T.k + ' ' + x[0] + ' ' + T.p + ' ' + x[1] + ' = ' + r + ' (' + T.u + ').', { dau: '+−' }); }; }
   /* đề thiếu một số */
   function deThieu() { var n = hai(), a = rnd(15, 60), k = pick([2, 5]), T = pick([
@@ -132,7 +132,7 @@
       ['Buổi sáng cửa hàng bán được ' + a + ' kg gạo. Buổi chiều bán được nhiều hơn buổi sáng ' + b + ' kg gạo. Hỏi cả ngày cửa hàng bán được bao nhiêu ki-lô-gam gạo?', 'Buổi chiều bán được: ', 'Cả ngày bán được: ', 'kg', 'Tìm số gạo buổi chiều trước, rồi cộng với buổi sáng.'],
       ['Khối Hai trồng được ' + a + ' cây hoa. Khối Một trồng được ít hơn khối Hai ' + b + ' cây hoa. Hỏi cả hai khối trồng được bao nhiêu cây hoa?', 'Khối Một trồng được: ', 'Cả hai khối trồng được: ', 'cây', 'Tìm số cây của khối Một trước, rồi cộng với khối Hai.'],
       ['Thư viện có ' + a + ' quyển truyện. Buổi sáng cho mượn ' + b + ' quyển, buổi chiều cho mượn ' + c + ' quyển. Hỏi thư viện còn lại bao nhiêu quyển truyện?', 'Sau buổi sáng còn: ', 'Sau buổi chiều còn: ', 'quyển', 'Bớt đi hai lần thì trừ hai lần.'],
-      [n[0] + ' có ' + a + ' con tem. Bố cho thêm ' + b + ' con tem. ' + n[0] + ' tặng ' + n[1] + ' ' + c + ' con tem. Hỏi ' + n[0] + ' còn lại bao nhiêu con tem?', 'Sau khi bố cho, ' + n[0] + ' có: ', 'Sau khi tặng bạn, còn: ', 'con', 'Được cho thêm thì cộng, tặng bạn thì trừ.']][k];
+      rg === 2 ? ['Cửa hàng có ' + a + ' quyển vở. Cô nhập thêm ' + b + ' quyển vở, rồi bán đi ' + c + ' quyển vở. Hỏi cửa hàng còn lại bao nhiêu quyển vở?', 'Sau khi nhập thêm, cửa hàng có: ', 'Sau khi bán, còn: ', 'quyển', 'Nhập thêm thì cộng, bán đi thì trừ.'] : [n[0] + ' có ' + a + ' con tem. Bố cho thêm ' + b + ' con tem. ' + n[0] + ' tặng ' + n[1] + ' ' + c + ' con tem. Hỏi ' + n[0] + ' còn lại bao nhiêu con tem?', 'Sau khi bố cho, ' + n[0] + ' có: ', 'Sau khi tặng bạn, còn: ', 'con', 'Được cho thêm thì cộng, tặng bạn thì trừ.']][k];
     return buoc(T[0], [T[1] + a + ' {' + S[0] + '} {' + b + '} = {' + m + '} (' + T[3] + ')', T[2] + (S[2] || m) + ' {' + S[1] + '} {' + (S[2] ? m : c) + '} = {' + r + '} (' + T[3] + ')'], T[4] + ' ' + a + ' ' + S[0] + ' ' + b + ' = ' + m + '; ' + (S[2] || m) + ' ' + S[1] + ' ' + (S[2] ? m : c) + ' = ' + r + ' (' + T[3] + ').', { dau: '+−' }); }; }
 
   /* ---------- 👀 ước lượng theo nhóm chục ---------- */
@@ -335,7 +335,7 @@
     return xep('Kết quả đo: ' + t.map(function (x) { return x[0].toLowerCase() + ' dài ' + x[1]; }).join(', ') + '. Xếp ba vật từ <b>' + (mx ? 'dài nhất đến ngắn nhất' : 'ngắn nhất đến dài nhất') + '</b>:', s.map(function (x) { return x[0]; }), 'Đổi ra xăng-ti-mét: ' + t.map(function (x) { return x[0].toLowerCase() + ' ' + x[2] + ' cm'; }).join(', ') + '.'); }
   function m57_gang() { var n = hai(), a = rnd(6, 9), b = a + rnd(1, 3);
     return chon('Cùng đo một cái bàn, ' + n[0] + ' đo được ' + a + ' gang tay, ' + n[1] + ' đo được ' + b + ' gang tay. Gang tay của ai dài hơn?', 'Gang tay của ' + n[0], ['Gang tay của ' + n[1], 'Hai gang tay dài bằng nhau'], 'Cùng một cái bàn, ai đo được ít gang tay hơn thì gang tay người đó dài hơn. Vì vậy người ta dùng chung thước để đo.'); }
-  function m57_doan() { var nm = pick(NAMES), a = rnd(2, 8) * 10, d = rnd(2, 9), it = Math.random() < 0.5, r = it ? a + d : a - d, v = pick(['cái bàn học', 'quyển sách to', 'cành cây', 'cái khay']);
+  function m57_doan() { var nm = pick(NAMES), z = pick([['cái bàn học', 7, 12], ['quyển sách to', 2, 4], ['cành cây', 2, 9], ['cái khay', 3, 6]]), v = z[0], a = rnd(z[1], z[2]) * 10, d = rnd(2, 9), it = Math.random() < 0.5, r = it ? a + d : a - d;
     return so(nm + ' đoán ' + v + ' dài ' + a + ' cm. Đo lại thì được ' + r + ' cm. ' + nm + ' đoán lệch bao nhiêu xăng-ti-mét?', d, 'cm', 'Lấy số lớn trừ số bé: ' + Math.max(a, r) + ' − ' + Math.min(a, r) + ' = ' + d + ' (cm).'); }
   function m57_buoc() { var v = pick([5, 2]), k = rnd(4, 9), t = v === 5 ? ['Mỗi bước chân của em dài 5 dm. Em đi từ cửa lớp đến bàn cô giáo hết ' + k + ' bước.', 'Quãng đường', 'đề-xi-mét', 'dm'] : ['Mỗi đoạn hàng rào dài 2 m. Vườn hoa có ' + k + ' đoạn hàng rào nối liền nhau.', 'Hàng rào', 'mét', 'm'];
     return buoc(t[0] + ' Hỏi ' + t[1].toLowerCase() + ' dài bao nhiêu ' + t[2] + '?', ['<b>' + t[1] + ' dài số ' + t[2] + ' là:</b>', v + ' {×} {' + k + '} = {' + v * k + '} (' + t[3] + ')'], v + ' ' + t[3] + ' được lấy ' + k + ' lần: ' + v + ' × ' + k + ' = ' + v * k + ' (' + t[3] + ').', { dau: '+−×:' }); }

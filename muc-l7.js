@@ -1474,7 +1474,7 @@
     return buoc('Từ bốn số ' + L.slice().sort(function (x, y) { return x - y; }).join('; ') + ' hãy lập các tỉ lệ thức. Điền số còn thiếu:', [a + ' · ' + e + ' = ' + c + ' · ' + b(d) + ' = ' + b(a * e), FR(a, c) + ' = ' + FR(b(d), e), FR(a, b(d)) + ' = ' + FR(c, e)], 'Tìm hai cặp số có tích bằng nhau: ' + a + ' · ' + e + ' = ' + c + ' · ' + d + ' = ' + a * e + '. Từ đó lập được ' + ps(a, c) + ' = ' + ps(d, e) + ' và ' + ps(a, d) + ' = ' + ps(c, e) + '.', { am: 0 });
   }
   function b20_congThuc() {
-    var T = pick([['Pha nước cam theo tỉ lệ nước cốt : nước lọc = ', 'nước lọc', 'nước cốt', 'ml', 20], ['Trộn vữa theo tỉ lệ xi măng : cát = ', 'cát', 'xi măng', 'kg', 5], ['Nấu xôi theo tỉ lệ đỗ : gạo nếp = ', 'gạo nếp', 'đỗ', 'g', 50], ['Pha màu theo tỉ lệ màu đỏ : màu vàng = ', 'màu vàng', 'màu đỏ', 'ml', 10]]), r = nguyenTo(7), k = rnd(3, 12) * T[4];
+    var IT = [[1, 3], [1, 4], [2, 5], [2, 7], [3, 7], [3, 8]], T = pick([['Pha nước cam theo tỉ lệ nước cốt : nước lọc = ', 'nước lọc', 'nước cốt', 'ml', 20, IT], ['Trộn vữa theo tỉ lệ xi măng : cát = ', 'cát', 'xi măng', 'kg', 5, IT], ['Nấu xôi theo tỉ lệ đỗ : gạo nếp = ', 'gạo nếp', 'đỗ', 'g', 50, IT], ['Pha màu theo tỉ lệ màu đỏ : màu vàng = ', 'màu vàng', 'màu đỏ', 'ml', 10]]), r = T[5] ? pick(T[5]) : nguyenTo(7), k = rnd(3, 12) * T[4];
     return sod(T[0] + r[0] + ' : ' + r[1] + '. Có ' + vn(r[1] * k) + ' ' + T[3] + ' ' + T[1] + ' thì cần bao nhiêu ' + T[3] + ' ' + T[2] + '?', r[0] * k, T[3], 'Gọi x là lượng ' + T[2] + ' cần dùng: x : ' + vn(r[1] * k) + ' = ' + r[0] + ' : ' + r[1] + '. Suy ra x = ' + vn(r[1] * k) + ' · ' + r[0] + ' : ' + r[1] + ' = ' + vn(r[0] * k) + ' (' + T[3] + ').', '', { key: 'b20c' + T[1] + r.join() + k });
   }
   function b20_haiVe() {
