@@ -400,13 +400,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=353"></script>
-<script src="giongdoc.js?v=353"></script>
-<script src="bank.js?v=353"></script>
-<script src="thidua.js?v=353"></script>
-<script src="monhoc.js?v=353"></script>
-<script src="chat.js?v=353"></script>
-<script src="ruong.js?v=353"></script>
+<script src="claude-shim.js?v=354"></script>
+<script src="giongdoc.js?v=354"></script>
+<script src="bank.js?v=354"></script>
+<script src="thidua.js?v=354"></script>
+<script src="monhoc.js?v=354"></script>
+<script src="chat.js?v=354"></script>
+<script src="ruong.js?v=354"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1055,19 +1055,19 @@ function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(
   var a=f.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
   return '🌱 bài đua tuần xu ×'+(m>=2?'2':'1,5')+' · còn '+left+' ngày'}
 /* ---------- 📖 Số từ đã học, thuộc chắc (24/12/2026) ----------
-   Đếm y như màn Học tiếng Anh (tuvung.html: learned, sMaster): đã học = vocab_progress_v1, thuộc chắc = từ có mức nhớ b>=3.
+   Đếm y như màn Học tiếng Anh (tuvung.html: learnedAll, sMaster): đã học = mốc vocab_progress_v1 cộng từ học trước nằm sau mốc (từ Toán, từ SGK; 0354), thuộc chắc = từ có mức nhớ b>=3.
    Sam, Soo: như mamnon.html (từ đã gặp; đúng ở 3 ngày khác nhau). Lấy bản trên máy gộp với bản trên kho; mỗi bé đọc kho 5 phút một lần (~5 lượt đọc),
-   giữa hai lần dùng số đã tính, lưu ở máy (portal_words_v1: h đã học, c thuộc chắc, q tổng lượt trả lời, t lúc đọc kho). */
+   giữa hai lần dùng số đã tính, lưu ở máy (portal_words_v2: h đã học, c thuộc chắc, q tổng lượt trả lời, t lúc đọc kho). */
 var WDC={},WDL={},WDB={};
 function wdMerge(o,n,mn){var r=Object.assign({},o);Object.keys(n||{}).forEach(function(w){var a=r[w],b=n[w];if(!b||typeof b!=='object')return;if(!a||typeof a!=='object'){r[w]=b;return}
   if(mn){r[w]={n:Math.max(+a.n||0,+b.n||0),dd:Math.max(+a.dd||0,+b.dd||0)};return}
   var xa=+a.x||0,xb=+b.x||0;r[w]=xb>xa?b:xa>xb?a:(String(b.r||'')+String(b.d||''))>=(String(a.r||'')+String(a.d||''))?b:a});return r}
-function wdNum(p,s,mn){var K=Object.keys(s||{}),o={h:mn?K.length:+p||0,c:0,q:0};K.forEach(function(w){var x=s[w]||{};o.q+=+(mn?x.n:x.x)||0;if(mn?(+x.dd||0)>=3:x.b>=3&&!x.k0)o.c++});return o}
+function wdNum(p,s,mn){var K=Object.keys(s||{}),o={h:mn?K.length:+p||0,c:0,q:0};K.forEach(function(w){var x=s[w]||{};o.q+=+(mn?x.n:x.x)||0;if(!mn&&+w>(+p||0)&&!x.k0)o.h++;if(mn?(+x.dd||0)>=3:x.b>=3&&!x.k0)o.c++});return o}
 function wdLocal(k){   /* chỉ tính lại khi dữ liệu trên máy đổi */
   var key=k.mn?'mamnon-v1-'+k.id:'vocab_srs_v1',raw=null;try{raw=sessionStorage.getItem('ls~'+key)||localStorage.getItem(key)}catch(e){}
   var L=WDL[k.id];if(!L||L.raw!==raw){var v=null;try{v=JSON.parse(raw||'null')}catch(e){}L=WDL[k.id]={raw:raw,s:(v&&(k.mn?v.W:v[k.id]))||{}}}
   return {p:k.mn?0:+(lsGet('vocab_progress_v1')||{})[k.id]||0,s:L.s}}
-function wdOf(id){var k=kidById(id),L=wdLocal(k),C=WDC[id],S=(lsGet('portal_words_v1')||{})[id];
+function wdOf(id){var k=kidById(id),L=wdLocal(k),C=WDC[id],S=(lsGet('portal_words_v2')||{})[id];
   if(C)return wdNum(Math.max(L.p,C.p),wdMerge(C.s,L.s,k.mn),k.mn);
   var n=wdNum(L.p,L.s,k.mn);return S&&(S.q>n.q||S.h>n.h)?{h:Math.max(S.h,n.h),c:S.c,q:S.q}:n.q||n.h||S?n:null}
 function wdPaint(){var el=$('pWords'),k=CUR&&kidById(CUR);if(!el||!k)return;el.classList.toggle('hide',!!k.nl);if(k.nl)return;
@@ -1076,11 +1076,11 @@ function wdPaint(){var el=$('pWords'),k=CUR&&kidById(CUR);if(!el||!k)return;el.c
   if(k.mn&&n){el.children[0].onclick=function(){mnSay('Con đã học '+h+' từ tiếng Anh.',true)};el.children[1].onclick=function(){mnSay(c?'Con đã thuộc chắc '+c+' từ tiếng Anh. Giỏi quá!':'Con học thêm vài ngày nữa là có từ thuộc chắc nhé!',true)}}}
 async function wdDoc(path){var sn=await BANK.db.doc(path).get();if(!sn.exists)return null;var x=sn.data()||{},s=x.json||x.v;   /* lỗi mạng thì báo lỗi, không trả về rỗng (getJSON) để khỏi hiện nhầm số 0 */
   if(x.c){s='';for(var i=0;i<x.c;i++){var p=await BANK.db.doc(path+'~'+i).get();s+=(p.data()||{}).p||''}}return s==null?null:JSON.parse(s)}
-async function wdLoad(id){var k=kidById(id);if(!k||k.nl||WDB[id])return;var S=(lsGet('portal_words_v1')||{})[id];if(S&&Date.now()-S.t<300000)return;WDB[id]=1;
+async function wdLoad(id){var k=kidById(id);if(!k||k.nl||WDB[id])return;var S=(lsGet('portal_words_v2')||{})[id];if(S&&Date.now()-S.t<300000)return;WDB[id]=1;
   try{await BANK.ready;if(!BANK.db)return;
     if(k.mn){var m=await wdDoc('data/users/gia-dinh/'+k.store);WDC[id]={p:0,s:(m&&m.W)||{}}}
     else{var R=await Promise.all([wdDoc('sync/vocab_progress_v1.'+id),wdDoc('sync/vocab_srs_v1.'+id)]);WDC[id]={p:+R[0]||0,s:R[1]||{}}}
-    var n=wdOf(id),A=lsGet('portal_words_v1')||{};n.t=Date.now();A[id]=n;lsSet('portal_words_v1',A);if(CUR===id&&!P.app)wdPaint();
+    var n=wdOf(id),A=lsGet('portal_words_v2')||{};n.t=Date.now();A[id]=n;lsSet('portal_words_v2',A);if(CUR===id&&!P.app)wdPaint();
   }catch(e){}finally{WDB[id]=0}}
 function renderKid0(){
   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
