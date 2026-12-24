@@ -352,6 +352,9 @@ svg text{fill:currentColor;font-family:var(--body)}
   .answers.grid{grid-template-columns:1fr}
   .multi{grid-template-columns:repeat(2,minmax(0,1fr))}
   .multi.dai{grid-template-columns:1fr}
+  .multi.gon{display:flex;flex-wrap:wrap;gap:12px}
+  .multi.gon .opt{flex:1 1 calc(50% - 6px);white-space:nowrap;font-size:21px;padding:10px 8px;gap:8px}
+  .multi.gon .tick{width:26px;height:26px}
   .keypad{grid-template-columns:repeat(3,70px)}
   .bins{grid-template-columns:1fr}
   .match{gap:12px 14px}
@@ -657,10 +660,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=343"></script>
-<script src="giang.js?v=343"></script>
-<script src="giang-l2.js?v=343"></script>
-<script src="giang-tv2.js?v=343"></script>
+<script src="lop-chung.js?v=344"></script>
+<script src="giang.js?v=344"></script>
+<script src="giang-l2.js?v=344"></script>
+<script src="giang-tv2.js?v=344"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1491,13 +1494,13 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=343"></script>
-<script src="muc-l2.js?v=343"></script>
-<script src="muc-l2b.js?v=343"></script>
-<script src="muc-h.js?v=343"></script>
-<script src="muc-l2c.js?v=343"></script>
-<script src="muc-tv.js?v=343"></script>
-<script src="muc-tv2.js?v=343"></script>
+<script src="muc.js?v=344"></script>
+<script src="muc-l2.js?v=344"></script>
+<script src="muc-l2b.js?v=344"></script>
+<script src="muc-h.js?v=344"></script>
+<script src="muc-l2c.js?v=344"></script>
+<script src="muc-tv.js?v=344"></script>
+<script src="muc-tv2.js?v=344"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1716,7 +1719,7 @@ function answersHTML(q,st){
     return `${done?'':`<div class="sortpool">${pool}</div>`}<div class="bins" style="--nb:${q.bins.length}">${bins}</div>${done?'':`<p class="hint">Kéo thẻ vào nhóm, hoặc chạm thẻ rồi chạm vào nhóm.</p><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(Object.keys(st.placed).length<q.items.length)}</div>`}`;}
   if(q.type==='multi'){const on=new Set(st.on);
     if(q.inline){return `<div class="sentence">${q.options.map((t,i)=>{let c='tok';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}const shown=(on.has(i)||(done&&q.correct.includes(i)))?cap(t):t;return `<button class="${c}" data-act="tog" data-i="${i}">${esc(shown)}</button>`;}).join('')}<span class="word">.</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
-    return `<div class="multi${q.options.some(o=>!q.optHtml&&o.length>16)?' dai':''}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
+    return `<div class="multi${q.options.some(o=>!q.optHtml&&o.length>16)?' dai':q.optHtml?'':' gon'}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
   if(q.type==='gaps'){const g=new Set(st.gaps);let h='<div class="sentence">';q.tokens.forEach((t,i)=>{h+=`<span class="word">${esc(i===0?cap(t):t)}</span>`;if(i<q.tokens.length-1){let c='gap';if(g.has(i))c+=' on';if(done){if(q.commas.includes(i))c+=' correct';else if(g.has(i))c+=' wrong';}h+=`<button class="${c}" data-act="gap" data-i="${i}" aria-label="Chỗ trống ${i+1}">${g.has(i)||(done&&q.commas.includes(i))?',':''}</button>`;}});
     return h+`<span class="word">${q.end}</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
   if(q.type==='pay'){const sum=st.tray.reduce((a,b)=>a+b,0);
