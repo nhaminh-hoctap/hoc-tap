@@ -54,8 +54,9 @@ const CSS=`
 .gi-chuoi>div>span{display:block;font-size:30px;line-height:1.25}
 .gi-tho{background:#fffaf0;border-left:5px solid #ffc078;border-radius:0 14px 14px 0;padding:9px 14px;margin:12px 0;font-weight:700;line-height:1.8}
 .gi-tho u{text-decoration:none;background:#ffe066;border-radius:6px;padding:0 4px}
-.gi-ps{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 3px;font-weight:800}
-.gi-ps>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}.gi-ps>span:last-child{padding:0 4px}
+.gi-ps{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.1;margin:0 3px;font-weight:800;white-space:normal}
+.gi-ps>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}.gi-ps>span:last-child{padding:1px 4px 0}
+.gi-ps sup{font-size:.68em;line-height:0}
 .gi-the{display:inline-block;background:#e7f0ff;border:2px solid #a5c8ff;border-radius:10px;padding:1px 10px;margin:3px;font-weight:800}
 .gi-the.v{background:#fff3bf;border-color:#ffd43b}.gi-the.x{background:#ebfbee;border-color:#8ce99a}.gi-the.d{background:#ffe3e3;border-color:#ffa8a8}
 .g-sec .gi-vd>.t,.g-sec .gi-thu>.t,.gsec .gi-vd>.t,.gsec .gi-thu>.t{display:none}
@@ -115,6 +116,20 @@ const chuoi=(L,o)=>`<div class="gi-chuoi${L.length===4?" bon":""}">${L.map((x,i)
 /* Câu thơ, câu văn mẫu: tho("dòng 1","dòng 2") – chữ trong <u> được tô vàng */
 const tho=(...L)=>`<div class="gi-tho">${L.join("<br>")}</div>`;
 const ps=(a,b)=>`<span class="gi-ps"><span>${a}</span><span>${b}</span></span>`;
+/* Toán lớp 5, 7: toan("2^{10} · {x + 1|3} − √{49} + 3/4 m") đổi số mũ, phân số, căn thành chữ viết chồng; ∣ là dấu giá trị tuyệt đối viết trong {tử|mẫu} */
+const toan=s=>{s=s.replace(/([Gg]óc) (?=[A-Zxyz]{1,3}['₁-₄]*(?![A-Za-zÀ-ỹ]))/g,"$1\u00a0").replace(/(\d)((?:<\/b>)?) (?=\d{3}(?!\d)|(?:km\/h|m\/s|mm|cm|dm|km|kg|ha|giờ|phút|giây|[mgl%])(?![A-Za-zÀ-ỹ]))/g,"$1$2\u00a0").replace(/(^|[^\d.,\/])(\d+)\/(\d+)(?![\d\/])/g,(m,p,a,b)=>p+ps(a,b));
+ for(let t;t!==s;){t=s;s=s.replace(/\^\{([^{}|]*)\}/g,"<sup>$1</sup>").replace(/√\{([^{}|]*)\}/g,'√<span class="can">$1</span>').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>ps(a.trim(),b.trim()))}
+ return lien(s).replace(/(?:[^\s<>()|]{0,6}\((?:[^()<>]|<sup>[^<]*<\/sup>){1,14}\)°?|\|[^ |<>=≤≥,;](?:[^|<>=≤≥]{0,12}[^ |<>=≤≥])?\|)(?![^<>]*>)/g,'<span style="white-space:nowrap">$&</span>').replace(/∣/g,"|")};
+/* phân số, căn không bị tách sang dòng khác với dấu ngoặc, dấu trừ, số mũ, dấu câu, đơn vị đứng liền bên cạnh; cụm ngắn trong ngoặc như 2(x + 1), |x − 4| cũng nằm trọn một dòng */
+const PSM='<span class="gi-ps">',CANM='√<span class="can">';
+const lien=s=>{const het=i=>{let n=0;const r=/<\/?span/g;r.lastIndex=i;for(let m;m=r.exec(s);){n+=m[0]==="<span"?1:-1;if(!n)return s.indexOf(">",m.index)+1}return s.length};
+ for(let o="",i=0;;){const a=s.indexOf(PSM,i),c=s.indexOf(CANM,i);let l=a<0?c:c<0?a:Math.min(a,c),r=l,m;if(l<0)return o+s.slice(i);
+  const trai=()=>{for(;;)if(l>i&&!/[ \t\n<>]/.test(s[l-1]))l--;else if(s.slice(i,l).endsWith("</sup>"))l=s.lastIndexOf("<sup>",l);else return},
+   phai=()=>{for(;;)if(s.startsWith(PSM,r)||s.startsWith(CANM,r))r=het(r);else if(s.startsWith("<sup>",r))r=s.indexOf("</sup>",r)+6;else if(r<s.length&&!/[ \t\n<>]/.test(s[r]))r++;else return};
+  trai();phai();if(s.slice(i,l).endsWith("<b>")&&s.startsWith("</b>",r)){l-=3;r+=4;trai();phai()}
+  const t=s.slice(l,r).replace(/<[^>]*>/g,""),n=t.split("(").length-t.split(")").length;
+  if(n>0&&(m=/^[^()<>]{0,10}\)/.exec(s.slice(r)))){r+=m[0].length;phai()}else if(n<0&&(m=/\([^()<>]{0,10}$/.exec(s.slice(i,l)))){l-=m[0].length;trai()}
+  o+=s.slice(i,l)+'<span style="white-space:nowrap">'+s.slice(l,r)+"</span>";i=r}};
 
 /* ---------- Khối bài giảng ---------- */
 const vd=(de,buoc,h)=>`<div class="gi-vd"><div class="t">✍️ Cùng làm từng bước</div><div class="gi-de">${de}</div>${h||""}${buoc.map((b,i)=>`<div class="gi-b an"><i>${i+1}</i><span>${b}</span></div>`).join("")}<button type="button" class="gi-nut" data-gi="buoc">Nghĩ thử rồi xem bước 1 ▶</button></div>`;
@@ -126,7 +141,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(a==="buoc"){const v=b.closest(".gi-vd"),L=[...v.querySelectorAll(".gi-b.an")];if(!L.length)return;L[0].classList.remove("an");const con=L.length-1;if(con)b.textContent="Bước tiếp ▶";else b.remove();v.dispatchEvent(new CustomEvent("gi-mo",{bubbles:true}));return}
  if(a==="dung"||a==="sai"){const t=b.closest(".gi-thu"),K=t.querySelectorAll(".gi-kq");if(t.dataset.x)return;b.classList.add(a==="dung"?"d":"s");K[0].classList.toggle("gi-an",a!=="dung");K[1].classList.toggle("gi-an",a==="dung");if(a==="dung"){t.dataset.x=1}else b.disabled=true}});
 
-window.GI={css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,vd,thu,nho,loi,khi,meo,MAU,
+window.GI={css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,toan,vd,thu,nho,loi,khi,meo,MAU,
  /* còn bước nào chưa mở trong khung không */
  conBuoc:r=>(r||document).querySelectorAll(".gi-vd .gi-b.an").length,
  /* chữ để đọc to: bỏ hình, nút, các câu báo đúng sai; o = 1: đọc cả các lựa chọn của câu thử (lớp 1) */

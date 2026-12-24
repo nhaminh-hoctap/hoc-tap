@@ -139,12 +139,9 @@ const BK=window.BANK&&window.BANK.add?window.BANK:null;
 const LV=window.TNC_LV,GR=LV.grade,NGHI=GR>=6,TP=GR>=5,TOP=LV.TOPICS,TOPI={};TOP.forEach((t,i)=>{t.i=i;TOPI[t.id]=t});
 const GI=window.GI,BG=window.GIANG_TNC.L,TIP=window.GIANG_TNC.TIP;GI.css();
 const {G,make}=window.TNC_GEN,{FIG,symH:symH0}=window.TNC_FIG;
-/* 24/12/2026: lớp 5, 7 hiện phân số a/b và {tử|mẫu} viết chồng, số mũ ^{…}, căn √{…}, số và đơn vị không bị ngắt dòng; sx = chữ thường (gợi ý, đáp án) cũng hiện như vậy; phang = viết gọn trên một dòng */
-const PSC=GR===5||GR===7,psH=(a,b)=>`<span class="gi-ps"><span>${a.trim()}</span><span>${b.trim()}</span></span>`;
-/* không xuống dòng giữa phân số và dấu câu, giữa phân số và hai dấu ngoặc của nó */
-const FR='<span class="gi-ps"><span>(?:[^<>]|</?sup>)*</span><span>(?:[^<>]|</?sup>)*</span></span>',LIEN=[new RegExp("\\([^()<>]{0,9}"+FR+"[^()<>]{0,9}\\)","g"),new RegExp(FR+"[.,;:?!)]","g"),new RegExp("\\("+FR+"(?! *[^<>()]{0,9}\\))","g")],lien=s=>LIEN.reduce((x,r)=>x.replace(r,m=>'<span style="white-space:nowrap">'+m+"</span>"),s);
-const symH=!PSC?symH0:s=>{s=symH0(s).replace(/(\d) (?=\d{3}(?!\d)|(?:km\/h|m\/s|mm|cm|dm|km|kg|ha|[mgl%])(?![A-Za-zÀ-ỹ]))/g,"$1\u00a0").replace(/(^|[^\d.,\/])(\d+)\/(\d+)(?![\d\/])/g,(m,p,a,b)=>p+psH(a,b));let t;do{t=s;s=s.replace(/\^\{([^{}|]*)\}/g,"<sup>$1</sup>").replace(/√\{([^{}|]*)\}/g,'√<span class="can">$1</span>').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,a,b)=>psH(a,b))}while(s!==t);return lien(s)};
-const sx=s=>PSC?symH(esc(s)):esc(s),phang=s=>!PSC?s:s.replace(/\^\{([^{}]*)\}/g,(m,a)=>/^[-−]?\d+$/.test(a)?a.replace(/[-−]/,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]):"^("+a+")").replace(/√\{([^{}]*)\}/g,"√($1)").replace(/\{([^{}|]*)\|([^{}|]*)\}/g,"($1)/($2)");
+/* 24/12/2026: lớp 5, 7 hiện phân số a/b và {tử|mẫu} viết chồng, số mũ ^{…}, căn √{…} (GI.toan); sx = chữ thường (gợi ý, đáp án) cũng hiện như vậy; phang = viết gọn trên một dòng */
+const PSC=GR===5||GR===7,symH=PSC?s=>GI.toan(symH0(s)):symH0;
+const sx=s=>PSC?symH(esc(s)):esc(s),phang=s=>!PSC?s:s.replace(/\^\{([^{}]*)\}/g,(m,a)=>/^[-−]?\d+$/.test(a)?a.replace(/[-−]/,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]):"^("+a+")").replace(/√\{([^{}]*)\}/g,"√($1)").replace(/\{([^{}|]*)\|([^{}|]*)\}/g,"($1)/($2)").replace(/∣/g,"|");
 const RW0=(BK&&BK.TNC)||{lv:[4,6,8],full:2,kt:[10,20],de:[16,15,30],de2:[19,5,10],week:5};
 /* 23/12/2026 (anh chọn): bạn học cùng cũng học Toán nâng cao nhưng chỉ nhận xu: phần sao là 0, các ô thưởng chỉ hiện xu */
 const SAO=!BK||!BK.fam||!!BK.fam(KID),RWD=SAO?RW0:Object.assign({},RW0,{lv:[0,0,0],full:0,kt:[0,RW0.kt[1]],de:[RW0.de[0],0,RW0.de[2]],de2:[RW0.de2[0],0,RW0.de2[2]]});
@@ -263,7 +260,7 @@ function fixT(s){s=String(s==null?"":s);
  s=s.replace(/\s*\([^()]*[“"][A-Za-z][^()]*\)/g,"");
  s=s.replace(/[A-Za-z]+(?:[ ,]+[A-Za-z]+)*/g,run=>{const ws=run.split(/[ ,]+/);if(!ws.every(w=>WMAP[w.toLowerCase()]))return run;
   return run.replace(/[A-Za-z]+/g,(w,i)=>{const v=WMAP[w.toLowerCase()];return i===0&&/^[A-Z]/.test(w)&&w.length>1&&!/^(thứ|xanh)/.test(v)?v[0].toUpperCase()+v.slice(1):v})});
- if(TP)s=s.replace(/(\d)\.(\d)/g,"$1,$2");return s}
+ if(TP)s=s.replace(/(\d)\.(?=\d|\(\d)/g,"$1,");return s}
 const isNumStr=s=>/^−?-?\d+(\.\d+)?$/.test(String(s))||/^-?\d+\/\d+$/.test(String(s));
 const UVN={minutes:"phút",dollars:"nghìn đồng",seconds:"giây"};/* 22/12/2026: đơn vị còn tiếng Anh cạnh ô đáp án */
 function mkQ(gid,lv,seed,opt){opt=opt||{};let q;try{q=make(gid,lv,seed,"mc")}catch(e){return null}if(!q||q.ans==null)return null;
