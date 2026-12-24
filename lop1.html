@@ -192,7 +192,7 @@ svg text{fill:currentColor;font-family:var(--body)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin-top:20px}
 .mcol{display:flex;flex-direction:column;gap:12px}
 .mbtn{position:relative;width:100%;justify-content:center;text-align:center;font-size:23px;min-height:70px;border-radius:18px;padding:10px 46px}
-.mbtn.bigl{font-family:var(--display);font-weight:800;font-size:40px}
+.mbtn.bigl{font-family:var(--display);font-weight:800;font-size:40px}.mbtn.vua{font-size:clamp(20px,5.6vw,32px)}
 .mbtn .tagc{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--lc,#fff)}
 .mbtn.sel{background:var(--yellow);transform:translateY(-2px)}
 .mbtn.linked{background:var(--lcs,#fff)}
@@ -676,10 +676,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=346"></script>
-<script src="giang.js?v=346"></script>
-<script src="hinh.js?v=346"></script>
-<script src="giang-l1.js?v=346"></script>
+<script src="lop-chung.js?v=347"></script>
+<script src="giang.js?v=347"></script>
+<script src="hinh.js?v=347"></script>
+<script src="giang-l1.js?v=347"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -698,7 +698,7 @@ function Q_number(o){return {type:'number',dec:o.dec||(typeof o.answer==='number
 function Q_order(o){let t=shuffle(o.tokens),g=0;while(o.accepts.some(a=>a.join('|')===t.join('|'))&&g++<20)t=shuffle(o.tokens);
   return {type:'order',prompt:o.prompt,visual:o.visual||'',tokens:t,accepts:o.accepts,finish:o.finish||(a=>a.join(', ')),explain:o.explain||'',speak:o.speak,key:o.key||o.prompt,big:!!o.big};}
 function Q_match(o){const n=o.pairs.length;let perm=shuffle([...Array(n).keys()]),g=0;while(perm.every((p,i)=>p===i)&&g++<20)perm=shuffle([...Array(n).keys()]);
-  return {type:'match',prompt:o.prompt,visual:o.visual||'',left:o.pairs.map(p=>p[0]),right:perm.map(i=>o.pairs[i][1]),perm,html:!!o.html,big:!!o.big,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
+  return {type:'match',prompt:o.prompt,visual:o.visual||'',left:o.pairs.map(p=>p[0]),right:perm.map(i=>o.pairs[i][1]),perm,html:!!o.html,big:!!o.big,vua:!!o.vua,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 
 function Q_sort(o){return {type:'sort',prompt:o.prompt,visual:o.visual||'',bins:o.bins,items:shuffle(o.items).map(([t,b])=>({t,b})),itemHtml:!!o.itemHtml,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 function Q_multi(o){const all=shuffle([...o.correct.map(x=>[x,1]),...o.wrong.map(x=>[x,0])]);
@@ -1286,9 +1286,9 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=346"></script>
-<script src="muc-h.js?v=346"></script>
-<script src="muc-l1.js?v=346"></script>
+<script src="muc.js?v=347"></script>
+<script src="muc-h.js?v=347"></script>
+<script src="muc-l1.js?v=347"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1513,8 +1513,8 @@ function answersHTML(q,st){
     return `<div class="slots${dv}" aria-label="Câu trả lời">${st.sel.map((ti,k)=>`<button class="${cls}" data-act="unpick" data-k="${k}" ${done?'disabled':''}>${esc(q.tokens[ti])}</button>`).join('')}</div>${done?'':`<div class="pool${dv}">${q.tokens.map((t,ti)=>`<button class="${cls}${used.has(ti)?' used':''}" data-act="pick" data-ti="${ti}" ${used.has(ti)?'tabindex="-1" aria-hidden="true"':''}>${esc(t)}</button>`).join('')}</div><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(st.sel.length<(q.need||q.tokens.length))}</div>`}`;}
   if(q.type==='match'){const pairOf={};Object.entries(st.links).forEach(([l,r],k)=>{pairOf['l'+l]=k;pairOf['r'+r]=k;});
     const okL=i=>q.perm[st.links[i]]===i;
-    const L=q.left.map((t,i)=>{const k=pairOf['l'+i];let c='btn mbtn'+(q.big?' bigl':'');if(st.lsel===i)c+=' sel';if(k!==undefined)c+=' linked';if(done)c+=okL(i)?' correct':' wrong';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="ml" data-i="${i}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:esc(t)}</button>`;}).join('');
-    const R=q.right.map((t,j)=>{const k=pairOf['r'+j];let c='btn mbtn'+(q.big?' bigl':'');if(k!==undefined)c+=' linked';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="mr" data-j="${j}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:esc(t)}</button>`;}).join('');
+    const L=q.left.map((t,i)=>{const k=pairOf['l'+i];let c='btn mbtn'+(q.big?q.vua?' bigl vua':' bigl':'');if(st.lsel===i)c+=' sel';if(k!==undefined)c+=' linked';if(done)c+=okL(i)?' correct':' wrong';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="ml" data-i="${i}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:esc(t)}</button>`;}).join('');
+    const R=q.right.map((t,j)=>{const k=pairOf['r'+j];let c='btn mbtn'+(q.big?q.vua?' bigl vua':' bigl':'');if(k!==undefined)c+=' linked';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="mr" data-j="${j}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:esc(t)}</button>`;}).join('');
     return `<div class="match${done?' done':''}"><div class="mcol">${L}</div><div class="mcol">${R}</div></div>${done?'':`<p class="hint">Chạm một ô bên trái, rồi chạm ô hợp với nó bên phải. Hai ô nối với nhau sẽ cùng màu.</p><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(Object.keys(st.links).length<q.left.length)}</div>`}`;}
   if(q.type==='sort'){const chip=(it,i,inBin)=>{let c='chip';if(st.isel===i)c+=' sel';if(done)c+=it.b===st.placed[i]?' correct':' wrong';const label=q.itemHtml?it.t:esc(it.t);return `<button class="${c}" ${done?'':`data-drag="${i}"`} aria-label="${q.itemHtml?'':esc(it.t)}">${label}</button>`;};
     const pool=q.items.map((it,i)=>st.placed[i]===undefined?chip(it,i):'').join('');

@@ -16,8 +16,12 @@
   function dauSo(t, p, c, e) { t = typeof t === 'number' ? S(t) : t; p = typeof p === 'number' ? S(p) : p; return Q_choice({ prompt: 'Chọn dấu thích hợp:<br><span class="cmp">' + t + ' <span class="blank">?</span> ' + p + '</span>', options: ['>', '<', '='], answer: ['>', '<', '='].indexOf(c), layout: 'sym', explain: e, key: t + '_' + p }); }
   function dau3(a, b) { return a > b ? '>' : a < b ? '<' : '='; }
   function xep(q, L, e, o) { L = L.map(String); return Q_order(Object.assign({ prompt: q, tokens: L, accepts: [L], explain: e, key: q + '#' + L.join('|') }, o || {})); }
-  function noi(q, P, e, o) { return Q_match(Object.assign({ prompt: q, pairs: o && o.html ? P.map(function (x) { return x.map(gom); }) : P, explain: e, key: q + '#' + P.map(function (x) { return x[0]; }).join('|') }, o || {})); }
-  function nhom(q, bins, items, e, o) { return Q_sort(Object.assign({ prompt: q, bins: bins, items: items, explain: e, key: q + '#' + items.map(function (x) { return x[0]; }).join('|') }, o || {})); }
+  /* số và đơn vị đo đứng liền nhau, không để đơn vị rơi xuống dòng dưới (số từ 100 000 thì để ngắt được) */
+  function lien(t) { return typeof t === 'string' ? t.replace(/(\d+(?:[ \u00a0]\d{3})*(?:,\d+)?) (?=(?:km|m|dm|cm|mm|kg|g|tấn|tạ|yến|lít|l|ml|ha|giờ|phút|giây|ngày|tuần|tháng|năm)(?![a-zà-ỹđ]))/g, function (m, a) { return a.length > 6 ? m : a + '\u00a0'; }) : t; }
+  /* thẻ chữ to: chữ dài quá 5 kí tự thì cỡ vừa (vua) cho khỏi ngắt dòng trên điện thoại, quá 12 thì cỡ thường */
+  function coChu(P) { return P.reduce(function (d, x) { return Math.max.apply(null, [d].concat(x.map(function (t) { return String(t).replace(/<svg[\s\S]*?<\/svg>/g, '@').replace(/<[^>]+>/g, '').replace(/(\d[\d ]*)\/(\d[\d ]*)/g, function (m, a, b) { return a.length > b.length ? a : b; }).trim().length; }))); }, 0); }
+  function noi(q, P, e, o) { P = P.map(function (x) { return x.map(lien); }); if (o && o.big) { var d = coChu(P); if (d > 5) o = Object.assign({}, o, d > 12 ? { big: false } : { vua: 1 }); } return Q_match(Object.assign({ prompt: q, pairs: o && o.html ? P.map(function (x) { return x.map(gom); }) : P, explain: e, key: q + '#' + P.map(function (x) { return x[0]; }).join('|') }, o || {})); }
+  function nhom(q, bins, items, e, o) { return Q_sort(Object.assign({ prompt: q, bins: bins, items: items.map(function (x) { return [lien(x[0]), x[1]]; }), explain: e, key: q + '#' + items.map(function (x) { return x[0]; }).join('|') }, o || {})); }
   function hai(t) { return sample(NAMES.filter(function (n) { return n !== 'Trang' || !/trang/.test(t || ''); }), 2); }   /* bài nói về số trang thì không dùng tên Trang */
   function tinh(a, b, p) { return p === '+' ? a + b : p === '−' ? a - b : p === '×' ? a * b : a / b; }
   function lay(L, n) { return shuffle(L).slice(0, n); }

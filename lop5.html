@@ -192,7 +192,7 @@ svg text{fill:currentColor;font-family:var(--body)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin-top:20px}
 .mcol{display:flex;flex-direction:column;gap:12px}
 .mbtn{position:relative;width:100%;justify-content:center;text-align:center;font-size:23px;min-height:70px;border-radius:18px;padding:10px 46px}
-.mbtn.bigl{font-family:var(--display);font-weight:800;font-size:40px}
+.mbtn.bigl{font-family:var(--display);font-weight:800;font-size:40px}.mbtn.vua{font-size:clamp(20px,5.6vw,32px)}
 .mbtn .tagc{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--lc,#fff)}
 .mbtn.sel{background:var(--yellow);transform:translateY(-2px)}
 .mbtn.linked{background:var(--lcs,#fff)}
@@ -285,7 +285,7 @@ svg text{fill:currentColor;font-family:var(--body)}
 .vcalc{display:inline-grid;font-family:var(--display);font-weight:700;font-size:52px;line-height:1.05;text-align:center;font-variant-numeric:tabular-nums;padding:8px 18px;background:var(--yellow-s);border-radius:16px;border:3px solid var(--ink)}
 .vcalc .op{color:var(--pen)}
 .svg-mid{width:min(300px,80vw);height:auto;display:block;margin:0 auto}.svg-small{width:120px;height:auto;display:block;margin:0 auto}
-.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-weight:800}.frac .fd{border-top:3px solid currentColor;padding:0 .15em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-weight:800}.frac .fd{align-self:stretch;text-align:center;border-top:3px solid currentColor;padding:0 .15em}
 .vcalc .bar{grid-column:1/-1;width:auto;border:0;border-top:4px solid var(--ink);border-radius:0;background:none;height:8px;margin-top:4px}
 /* kết quả */
 .result{text-align:center}
@@ -658,7 +658,7 @@ details.pers-all[open]>summary{margin-bottom:14px}
 @media (max-width:520px){.td-ring{width:76px;height:76px}.td-ring b{width:58px;height:58px;font-size:20px}.td-h{font-size:20px}.td-go .t{font-size:17px}}
 /* 23/12/2026: câu Mức 2, Mức 3 (muc-l5.js): thẻ là cả câu xếp dọc, chạm vào câu; phân số, hình trong câu */
 .answers.list{display:grid;gap:14px}
-@media (max-width:480px){.gi-lc.vua{grid-template-columns:1fr}}   /* bài giảng: 100 km/giờ, 12,56 dm² dài hơn nút nhỏ thì xếp dọc */
+@media (max-width:480px){.gi-lc.vua{grid-template-columns:1fr}}   /* bài giảng: 100 km/h, 12,56 dm² dài hơn nút nhỏ thì xếp dọc */
 .answers.sym.chu5 .opt{height:auto;min-height:72px;min-width:0;padding:12px 22px;font-size:27px}.answers.sym.chu5 .letter{font-size:27px;line-height:1.25}   /* ô chọn là từ ngữ, không phải một chữ, một số */
 .multi.dai{grid-template-columns:repeat(2,minmax(0,1fr))}.multi.dai .opt{justify-content:flex-start;text-align:left}
 .sentence.dai{gap:10px}.sentence.dai .tok{font-size:19px;line-height:1.45;font-weight:600;min-height:48px;padding:8px 12px;text-align:left;box-shadow:0 3px 0 var(--ink)}
@@ -674,10 +674,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=346"></script>
-<script src="giang.js?v=346"></script>
-<script src="hinh.js?v=346"></script>
-<script src="giang-l5.js?v=346"></script>
+<script src="lop-chung.js?v=347"></script>
+<script src="giang.js?v=347"></script>
+<script src="hinh.js?v=347"></script>
+<script src="giang-l5.js?v=347"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -696,7 +696,7 @@ function Q_order(o){let t=shuffle(o.tokens),g=0;while(o.accepts.some(a=>a.join('
   return {type:'order',prompt:o.prompt,visual:o.visual||'',tokens:t,accepts:o.accepts,finish:o.finish||(a=>a.join(', ')),explain:o.explain||'',speak:o.speak,key:o.key||o.prompt,big:!!o.big};}
 function Q_sort(o){return {type:'sort',prompt:o.prompt,visual:o.visual||'',bins:o.bins,items:shuffle(o.items).map(([t,b])=>({t,b})),itemHtml:!!o.itemHtml,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 function Q_match(o){const n=o.pairs.length;let perm=shuffle([...Array(n).keys()]),g=0;while(perm.every((p,i)=>p===i)&&g++<20)perm=shuffle([...Array(n).keys()]);
-  return {type:'match',prompt:o.prompt,visual:o.visual||'',left:o.pairs.map(p=>p[0]),right:perm.map(i=>o.pairs[i][1]),perm,html:!!o.html,big:!!o.big,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
+  return {type:'match',prompt:o.prompt,visual:o.visual||'',left:o.pairs.map(p=>p[0]),right:perm.map(i=>o.pairs[i][1]),perm,html:!!o.html,big:!!o.big,vua:!!o.vua,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 function Q_multi(o){const all=shuffle([...o.correct.map(x=>[x,1]),...o.wrong.map(x=>[x,0])]);
   return {type:'multi',prompt:o.prompt,visual:o.visual||'',options:all.map(x=>x[0]),correct:all.map((x,i)=>x[1]?i:-1).filter(i=>i>=0),optHtml:!!o.optHtml,explain:o.explain||'',speak:o.speak,key:o.key||o.prompt};}
 
@@ -872,14 +872,14 @@ function g5_frSimplify(){const [p,q]=frS(rnd(1,9),rnd(2,12));if(p>=q||q===1)retu
 function g5_frCmp(){let a=rnd(1,9),b=rnd(2,10),c=rnd(1,9),d=rnd(2,10);if(a*d===b*c)c++;const x=a*d,y=c*b,s=x>y?'>':x<y?'<':'=';
   return Q_choice({prompt:`Chọn dấu thích hợp:<br><span class="cmp">${FR(a,b)} <span class="blank">?</span> ${FR(c,d)}</span>`,options:['>','<','='],answer:['>','<','='].indexOf(s),layout:'sym',optHtml:false,explain:`Quy đồng mẫu số: ${FR(a,b)} = ${FR(x,b*d)}; ${FR(c,d)} = ${FR(y,b*d)}. Vì ${x} ${s} ${y} nên ${FR(a,b)} ${s} ${FR(c,d)}.`,key:'fc'+a+b+c+d});}
 function frQ(prompt,n,d,ex,key){const [p,q]=frS(n,d);return Q_choice({prompt,correct:q===1?String(p):`${p}/${q}`,wrong:uniq([`${p+1}/${q}`,`${p}/${q+1}`,`${Math.max(1,p-1)}/${q}`,`${q}/${p}`,`${n}/${d+1}`]).filter(x=>x!==`${p}/${q}`&&x!==String(p)),layout:'sym',explain:ex+` Kết quả (rút gọn nếu được): <b>${q===1?p:p+'/'+q}</b>.`,key});}
-function g5_frAdd(){const b=rnd(2,9),d=rnd(2,9),a=rnd(1,b),c=rnd(1,d),minus=Math.random()<0.5&&a*d>c*b;const n=minus?a*d-c*b:a*d+c*b,m=b*d;
+function g5_frAdd(){const b=rnd(2,9),d=rnd(2,9),a=rnd(1,b),c=rnd(1,d),minus=Math.random()<0.5&&a*d>c*b;if(b===d||gcd(a,b)>1||gcd(c,d)>1)return g5_frAdd();const n=minus?a*d-c*b:a*d+c*b,m=b*d;
   return frQ(`Tính: ${FR(a,b)} ${minus?MINUS:'+'} ${FR(c,d)} = ?`,n,m,`Quy đồng mẫu số ${m}: ${FR(a*d,m)} ${minus?MINUS:'+'} ${FR(c*b,m)} = ${FR(n,m)}.`,'fa'+a+b+c+d+minus);}
-function g5_frMul(){const a=rnd(1,9),b=rnd(2,9),c=rnd(1,9),d=rnd(2,9),div=Math.random()<0.5;
+function g5_frMul(){const a=rnd(1,9),b=rnd(2,9),c=rnd(1,9),d=rnd(2,9),div=Math.random()<0.5;if(gcd(a,b)>1||gcd(c,d)>1)return g5_frMul();
   if(div)return frQ(`Tính: ${FR(a,b)} : ${FR(c,d)} = ?`,a*d,b*c,`Chia hai phân số: nhân phân số thứ nhất với phân số thứ hai đảo ngược: ${FR(a,b)} ${TIMES} ${FR(d,c)} = ${FR(a*d,b*c)}.`,'fd'+a+b+c+d);
   return frQ(`Tính: ${FR(a,b)} ${TIMES} ${FR(c,d)} = ?`,a*c,b*d,`Nhân tử với tử, mẫu với mẫu: ${FR(a*c,b*d)}.`,'fm'+a+b+c+d);}
 function g5_decFrac(t){t=t==null?rnd(0,1):t;if(t===0){const d=pick([10,100,1000]),n=rnd(1,d-1);return Qn({prompt:`Viết phân số thập phân ${FR(n,vn(d))} dưới dạng số thập phân:`,answer:n/d,explain:(()=>{const z=String(d).length-1,f='0,'+String(n).padStart(z,'0');return f!==vn(n/d)?`${FR(n,vn(d))} = ${f} (mẫu số ${vn(d)} có ${z} chữ số 0 nên phần thập phân có ${z} chữ số) = <b>${vn(n/d)}</b> (bỏ chữ số 0 ở cuối).`:`${FR(n,vn(d))} = <b>${vn(n/d)}</b> (mẫu số ${vn(d)} có ${z} chữ số 0 nên phần thập phân có ${z} chữ số).`;})(),key:'dfr'+n+d});}
   const q=pick([2,4,5,20,25,50]);let p=rnd(1,q-1);while(gcd(p,q)>1)p=rnd(1,q-1);const d=10%q===0?10:100;return Q_number({prompt:`${FR(p,q)} = ${FR('?',d)}`,answer:p*d/q,explain:`Nhân cả tử và mẫu với ${d/q}: ${FR(p,q)} = ${FR(p*d/q,d)}.`,key:'dfq'+p+q});}
-function g5_mixed(){const w=rnd(1,5),d=rnd(2,9),n=rnd(1,d-1),t=rnd(0,1);
+function g5_mixed(){const w=rnd(1,5),d=rnd(2,9),n=rnd(1,d-1),t=rnd(0,1);if(gcd(n,d)>1)return g5_mixed();
   if(t===0)return Q_number({prompt:`Chuyển hỗn số <b>${w}</b>${FR(n,d)} thành phân số ${FR('?',d)}:`,answer:w*d+n,explain:`Tử số = phần nguyên ${TIMES} mẫu số + tử số: ${w} ${TIMES} ${d} + ${n} = <b>${w*d+n}</b>.`,key:'mx0'+w+n+d});
   return Q_number({prompt:`Phân số ${FR(w*d+n,d)} viết thành hỗn số có phần nguyên là mấy?`,answer:w,explain:`${w*d+n} : ${d} = ${w} (dư ${n}) nên ${FR(w*d+n,d)} = ${w}${FR(n,d)}.`,key:'mx1'+w+n+d});}
 function g5_geo1(){const t=rnd(0,1);if(t===0){const a=rnd(5,20),b=rnd(3,a);return Q_number({prompt:`Hình chữ nhật dài ${a} m, rộng ${b} m. Tính diện tích.`,answer:a*b,unit:'m²',explain:`${a} ${TIMES} ${b} = <b>${a*b} m²</b>.`,key:'g1'+a+b});}
@@ -929,7 +929,7 @@ function g5_ratio(){const a=rnd(1,9),b=rnd(1,9),k=rnd(2,6),t=rnd(0,1);
 function g5_map(){const sc=pick([1000,10000,100000,500000,1000000]),d=rnd(2,9);const real=d*sc;
   if(sc>=100000)return Q_number({prompt:`Bản đồ tỉ lệ <b>1 : ${vn(sc)}</b>. Quãng đường trên bản đồ dài <b>${d} cm</b>. Quãng đường thật dài bao nhiêu ki-lô-mét?`,answer:real/100000,unit:'km',explain:`Độ dài thật = ${d} ${TIMES} ${vn(sc)} = ${vn(real)} cm = <b>${vn(real/100000)} km</b>.`,key:'mp'+sc+d});
   return Q_number({prompt:`Bản đồ tỉ lệ <b>1 : ${vn(sc)}</b>. Đoạn thẳng trên bản đồ dài <b>${d} cm</b>. Độ dài thật là bao nhiêu mét?`,answer:real/100,unit:'m',explain:`${d} ${TIMES} ${vn(sc)} = ${vn(real)} cm = <b>${vn(real/100)} m</b>.`,key:'mp'+sc+d});}
-function g5_sumRatio(h){const a=rnd(1,7),b=rnd(2,9),k=rnd(3,20),diff=h==null?Math.random()<0.5:h;if(a===b)return g5_sumRatio(h);const [m,n]=a<b?[a,b]:[b,a];const S=diff?(n-m)*k:(m+n)*k;
+function g5_sumRatio(h){const a=rnd(1,7),b=rnd(2,9),k=rnd(3,20),diff=h==null?Math.random()<0.5:h;if(gcd(a,b)>1||a===b)return g5_sumRatio(h);const [m,n]=a<b?[a,b]:[b,a];const S=diff?(n-m)*k:(m+n)*k;
   return Q_number({prompt:`${diff?'Hiệu':'Tổng'} của hai số là <b>${S}</b>. Tỉ số của số bé và số lớn là ${FR(m,n)}. Tìm số lớn.`,answer:n*k,explain:`Vẽ sơ đồ: số bé ${m} phần, số lớn ${n} phần. ${diff?`Hiệu số phần: ${n} − ${m} = ${n-m}`:`Tổng số phần: ${m} + ${n} = ${m+n}`}.<br>Giá trị một phần: ${S} : ${diff?n-m:m+n} = ${k}.<br>Số lớn: ${k} ${TIMES} ${n} = <b>${n*k}</b>.`,key:'sr'+S+m+n+diff});}
 function g5_percent(t){t=t==null?rnd(0,1):t;if(t===0){const b=pick([20,25,40,50,80,200,400]),p=pick([5,10,15,20,25,30,40,50,60,75]);const a=r2(b*p/100);
   return Q_number({prompt:`Tìm tỉ số phần trăm của <b>${vn(a)}</b> và <b>${b}</b>.`,answer:p,unit:'%',explain:`${vn(a)} : ${b} = ${vn(p/100)} = <b>${p}%</b>.`,key:'pc0'+a+b,dec:true});}
@@ -942,16 +942,16 @@ function g5_vol(nho){const [big,small,k]=pick(nho?VOL.filter(x=>x[0]!=='m³'):VO
   if(t===0)return Q_number({prompt:`${v} ${big} = <span class="blank">?</span> ${small}`,answer:v*k,unit:small,explain:`1 ${big} = ${vn(k)} ${small}, nên ${v} ${big} = <b>${vn(v*k)} ${small}</b>.`,key:'vo0'+v+big+small});
   return Q_number({prompt:`${vn(v)} ${big} = <span class="blank">?</span> ${small}`,answer:Math.round(v*k*10)/10,unit:small,explain:`${vn(v)} ${TIMES} ${vn(k)} = <b>${vn(Math.round(v*k*10)/10)} ${small}</b>.`,key:'vo1'+v+big+small});}
 function g5_volCube(t){t=t==null?rnd(0,1):t;if(t===0){const n=rnd(2,5),m=rnd(2,5),h=rnd(2,4);return Q_number({prompt:`Một hình hộp chữ nhật xếp bởi các hình lập phương cạnh 1 cm: ${n} hình mỗi hàng, ${m} hàng, ${h} lớp. Thể tích hình hộp là bao nhiêu?`,visual:HV.svg('kh|'+Array.from({length:m},()=>String(h).repeat(n)).join('/')),answer:n*m*h,unit:'cm³',explain:`${n} ${TIMES} ${m} ${TIMES} ${h} = <b>${n*m*h}</b> hình lập phương 1 cm³.`,key:'vc0'+n+m+h});}
-  const F=[['Xăng-ti-mét khối viết tắt là:','cm³',['cm²','cm','m³']],['Thể tích hình lập phương cạnh 1 dm là:','1 dm³',['1 dm²','10 cm³','1 m³']],['1 dm³ bằng bao nhiêu lít?','1 l',['10 l','100 l','1000 l']]];const f=pick(F);
+  const F=[['Xăng-ti-mét khối viết tắt là:','cm³',['cm²','cm','m³']],['Thể tích hình lập phương cạnh 1 dm là:','1 dm³',['1 dm²','10 cm³','1 m³']],['1 dm³ bằng bao nhiêu lít?','1 l',['10 l','100 l','1 000 l']]];const f=pick(F);
   return Q_choice({prompt:f[0],correct:f[1],wrong:f[2],layout:'sym',explain:'1 dm³ = 1 000 cm³ = 1 lít; 1 m³ = 1 000 dm³.',key:'vc1'+f[0]});}
 function g5_box(t){const a=rnd(3,12),b=rnd(2,a),c=rnd(2,10);t=t==null?rnd(0,2):t;
-  if(t===0)return Q_number({prompt:`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Tính <b>diện tích xung quanh</b>.`,visual:HV.svg(`hhcn|${a}|${b}|${c}|cm`),answer:(a+b)*2*c,unit:'cm²',explain:`Sxq = chu vi đáy ${TIMES} chiều cao = (${a} + ${b}) ${TIMES} 2 ${TIMES} ${c} = <b>${(a+b)*2*c} cm²</b>.`,key:'bx0'+a+b+c});
-  if(t===1)return Q_number({prompt:`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Tính <b>diện tích toàn phần</b>.`,visual:HV.svg(`hhcn|${a}|${b}|${c}|cm`),answer:(a+b)*2*c+2*a*b,unit:'cm²',explain:`Stp = Sxq + 2 ${TIMES} S đáy = ${(a+b)*2*c} + 2 ${TIMES} ${a*b} = <b>${(a+b)*2*c+2*a*b} cm²</b>.`,key:'bx1'+a+b+c});
-  return Q_number({prompt:`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Tính <b>thể tích</b>.`,visual:HV.svg(`hhcn|${a}|${b}|${c}|cm`),answer:a*b*c,unit:'cm³',explain:`V = dài ${TIMES} rộng ${TIMES} cao = ${a} ${TIMES} ${b} ${TIMES} ${c} = <b>${a*b*c} cm³</b>.`,key:'bx2'+a+b+c});}
+  if(t===0)return Q_number({prompt:`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Tính <b>diện tích xung quanh</b>.`,visual:HV.svg(`hhcn|${a}|${b}|${c}|cm`),answer:(a+b)*2*c,unit:'cm²',explain:`Diện tích xung quanh = chu vi đáy ${TIMES} chiều cao = (${a} + ${b}) ${TIMES} 2 ${TIMES} ${c} = <b>${(a+b)*2*c} cm²</b>.`,key:'bx0'+a+b+c});
+  if(t===1)return Q_number({prompt:`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Tính <b>diện tích toàn phần</b>.`,visual:HV.svg(`hhcn|${a}|${b}|${c}|cm`),answer:(a+b)*2*c+2*a*b,unit:'cm²',explain:`Diện tích toàn phần = diện tích xung quanh + 2 ${TIMES} diện tích đáy = ${(a+b)*2*c} + 2 ${TIMES} ${a*b} = <b>${(a+b)*2*c+2*a*b} cm²</b>.`,key:'bx1'+a+b+c});
+  return Q_number({prompt:`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Tính <b>thể tích</b>.`,visual:HV.svg(`hhcn|${a}|${b}|${c}|cm`),answer:a*b*c,unit:'cm³',explain:`Thể tích = dài ${TIMES} rộng ${TIMES} cao = ${a} ${TIMES} ${b} ${TIMES} ${c} = <b>${vn(a*b*c)} cm³</b>.`,key:'bx2'+a+b+c});}
 function g5_cube(t){const a=rnd(2,12);t=t==null?rnd(0,2):t;
-  if(t===0)return Q_number({prompt:`Hình lập phương cạnh ${a} cm. Tính diện tích xung quanh.`,visual:HV.svg(`hhcn|${a}|${a}|${a}|cm`),answer:4*a*a,unit:'cm²',explain:`Sxq = cạnh ${TIMES} cạnh ${TIMES} 4 = <b>${4*a*a} cm²</b>.`,key:'cu0'+a});
-  if(t===1)return Q_number({prompt:`Hình lập phương cạnh ${a} cm. Tính diện tích toàn phần.`,visual:HV.svg(`hhcn|${a}|${a}|${a}|cm`),answer:6*a*a,unit:'cm²',explain:`Stp = cạnh ${TIMES} cạnh ${TIMES} 6 = <b>${6*a*a} cm²</b>.`,key:'cu1'+a});
-  return Q_number({prompt:`Hình lập phương cạnh ${a} cm. Tính thể tích.`,visual:HV.svg(`hhcn|${a}|${a}|${a}|cm`),answer:a*a*a,unit:'cm³',explain:`V = cạnh ${TIMES} cạnh ${TIMES} cạnh = <b>${a*a*a} cm³</b>.`,key:'cu2'+a});}
+  if(t===0)return Q_number({prompt:`Hình lập phương cạnh ${a} cm. Tính diện tích xung quanh.`,visual:HV.svg(`hhcn|${a}|${a}|${a}|cm`),answer:4*a*a,unit:'cm²',explain:`Diện tích xung quanh = cạnh ${TIMES} cạnh ${TIMES} 4 = ${a} ${TIMES} ${a} ${TIMES} 4 = <b>${4*a*a} cm²</b>.`,key:'cu0'+a});
+  if(t===1)return Q_number({prompt:`Hình lập phương cạnh ${a} cm. Tính diện tích toàn phần.`,visual:HV.svg(`hhcn|${a}|${a}|${a}|cm`),answer:6*a*a,unit:'cm²',explain:`Diện tích toàn phần = cạnh ${TIMES} cạnh ${TIMES} 6 = ${a} ${TIMES} ${a} ${TIMES} 6 = <b>${6*a*a} cm²</b>.`,key:'cu1'+a});
+  return Q_number({prompt:`Hình lập phương cạnh ${a} cm. Tính thể tích.`,visual:HV.svg(`hhcn|${a}|${a}|${a}|cm`),answer:a*a*a,unit:'cm³',explain:`Thể tích = cạnh ${TIMES} cạnh ${TIMES} cạnh = ${a} ${TIMES} ${a} ${TIMES} ${a} = <b>${vn(a*a*a)} cm³</b>.`,key:'cu2'+a});}
 function g5_net(){const F=[['Hình lập phương có mấy cạnh?',12],['Hình lập phương có mấy đỉnh?',8],['Hình hộp chữ nhật có mấy mặt?',6],['Hình khai triển của hình hộp chữ nhật gồm mấy hình chữ nhật?',6],['Hình trụ có mấy mặt đáy?',2],['Hình lập phương có mấy mặt?',6],['Hình khai triển của hình lập phương gồm mấy hình vuông?',6],['Hình hộp chữ nhật có mấy cạnh?',12],['Hình hộp chữ nhật có mấy đỉnh?',8]];const f=pick(F);return Q_number({prompt:f[0],answer:f[1],explain:`Đáp án: ${f[1]}.`,key:'ne'+f[0]});}
 /* --- thời gian, vận tốc --- */
 function g5_time(){const T=[['giờ','phút',60],['phút','giây',60],['ngày','giờ',24],['năm','tháng',12],['thế kỉ','năm',100]];const [b,s,k]=pick(T),t=rnd(0,1);
@@ -961,11 +961,11 @@ function g5_timeCalc(t){const a=rnd(1,8),b=rnd(5,55),c=rnd(1,5),d=rnd(5,55);t=t=
   if(t===2){const x=a*60+b,y=c*60+d;if(x<=y+60||(x-y)%60===0)return g5_timeCalc(2);const r=x-y,muon=b<d;return Q_number({prompt:`${a} giờ ${b} phút ${MINUS} ${c} giờ ${d} phút = <span class="blank">?</span> phút`,answer:r,unit:'phút',explain:`${muon?`Đổi ${a} giờ ${b} phút = ${a-1} giờ ${b+60} phút. `:''}${muon?a-1:a} giờ ${muon?b+60:b} phút ${MINUS} ${c} giờ ${d} phút = ${Math.floor(r/60)} giờ ${r%60} phút = <b>${r} phút</b>.`,key:'tc2'+a+b+c+d});}
   if(t===3){const k=rnd(2,4),q=rnd(25,150),T=q*k,h=Math.floor(T/60),m=T%60;if(!h||!m)return g5_timeCalc(3);return Q_number({prompt:`${h} giờ ${m} phút : ${k} = <span class="blank">?</span> phút`,answer:q,unit:'phút',explain:`${h} giờ ${m} phút = ${T} phút; ${T} : ${k} = <b>${q} phút</b>.`,key:'tc3'+h+m+k});}
   if(t===0){const tot=(a+c)*60+b+d;return Q_number({prompt:`${a} giờ ${b} phút + ${c} giờ ${d} phút = <span class="blank">?</span> phút`,answer:tot,unit:'phút',explain:`= ${a+c} giờ ${b+d} phút${b+d>=60?` = ${a+c+1} giờ ${b+d-60} phút`:''} = <b>${tot} phút</b>.`,key:'tc0'+a+b+c+d});}
-  const k=rnd(2,4);return Q_number({prompt:`${a} giờ ${b} phút ${TIMES} ${k} = <span class="blank">?</span> phút`,answer:(a*60+b)*k,unit:'phút',explain:`${a} giờ ${b} phút = ${a*60+b} phút; ${a*60+b} ${TIMES} ${k} = <b>${(a*60+b)*k} phút</b>.`,key:'tc1'+a+b+k});}
+  const k=rnd(2,4);return Q_number({prompt:`${a} giờ ${b} phút ${TIMES} ${k} = <span class="blank">?</span> phút`,answer:(a*60+b)*k,unit:'phút',explain:`${a} giờ ${b} phút = ${a*60+b} phút; ${a*60+b} ${TIMES} ${k} = <b>${vn((a*60+b)*k)} phút</b>.`,key:'tc1'+a+b+k});}
 function g5_speed(k){const X=pick([['Một người đi bộ',[4,5]],['Một người đạp xe',[12,15]],['Một xe máy chạy',[30,35,40,45]],['Một ô tô chạy',[40,45,50,60]]]),v=pick(X[1]),t=pick([0.5,1.5,2,2.5,3,4]),s=r2(v*t);k=k==null?rnd(0,2):k;
-  if(k===0)return Qn({prompt:`${X[0]} quãng đường <b>${vn(s)} km</b> hết <b>${vn(t)} giờ</b>. Tính vận tốc.`,answer:v,unit:'km/giờ',explain:`v = s : t = ${vn(s)} : ${vn(t)} = <b>${v} km/giờ</b>.`,key:'sp0'+s+t});
-  if(k===1)return Qn({prompt:`${X[0]} với vận tốc <b>${v} km/giờ</b> trong <b>${vn(t)} giờ</b>. Tính quãng đường.`,answer:s,unit:'km',explain:`s = v ${TIMES} t = ${v} ${TIMES} ${vn(t)} = <b>${vn(s)} km</b>.`,key:'sp1'+v+t});
-  return Qn({prompt:`${X[0]} quãng đường <b>${vn(s)} km</b> với vận tốc <b>${v} km/giờ</b>. Tính thời gian đi.`,answer:t,unit:'giờ',explain:`t = s : v = ${vn(s)} : ${v} = <b>${vn(t)} giờ</b>.`,key:'sp2'+s+v});}
+  if(k===0)return Qn({prompt:`${X[0]} quãng đường <b>${vn(s)} km</b> hết <b>${vn(t)} giờ</b>. Tính vận tốc.`,answer:v,unit:'km/h',explain:`v = s : t = ${vn(s)} : ${vn(t)} = <b>${v} km/h</b>.`,key:'sp0'+s+t});
+  if(k===1)return Qn({prompt:`${X[0]} với vận tốc <b>${v} km/h</b> trong <b>${vn(t)} giờ</b>. Tính quãng đường.`,answer:s,unit:'km',explain:`s = v ${TIMES} t = ${v} ${TIMES} ${vn(t)} = <b>${vn(s)} km</b>.`,key:'sp1'+v+t});
+  return Qn({prompt:`${X[0]} quãng đường <b>${vn(s)} km</b> với vận tốc <b>${v} km/h</b>. Tính thời gian đi.`,answer:t,unit:'giờ',explain:`t = s : v = ${vn(s)} : ${v} = <b>${vn(t)} giờ</b>.`,key:'sp2'+s+v});}
 /* --- thống kê, xác suất --- */
 function pieSVG(parts){let a0=-Math.PI/2,s='<svg viewBox="0 0 330 200" class="svg-mid" style="width:min(420px,90vw)" role="img" aria-label="Biểu đồ hình quạt tròn">';const C=['#4DABF7','#FF922B','#51CF66','#F06595','#FCC419'];
   parts.forEach((p,i)=>{const a1=a0+p[1]/100*2*Math.PI;const x0=100+80*Math.cos(a0),y0=100+80*Math.sin(a0),x1=100+80*Math.cos(a1),y1=100+80*Math.sin(a1);s+=`<path d="M100,100 L${x0.toFixed(1)},${y0.toFixed(1)} A80,80 0 ${p[1]>50?1:0},1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${C[i]}" stroke="#fff" stroke-width="2"/>`;s+=`<rect x="190" y="${30+i*28}" width="16" height="16" fill="${C[i]}"/><text x="210" y="${43+i*28}" font-size="15">${p[0]} ${p[1]}%</text>`;a0=a1;});return s+'</svg>';}
@@ -1177,9 +1177,9 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=346"></script>
-<script src="muc-h.js?v=346"></script>
-<script src="muc-l5.js?v=346"></script>
+<script src="muc.js?v=347"></script>
+<script src="muc-h.js?v=347"></script>
+<script src="muc-l5.js?v=347"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1404,8 +1404,8 @@ function answersHTML(q,st){
     return `<div class="slots${dv}" aria-label="Câu trả lời">${st.sel.map((ti,k)=>`<button class="${cls}" data-act="unpick" data-k="${k}" ${done?'disabled':''}>${chu(q.tokens[ti])}</button>`).join('')}</div>${done?'':`<div class="pool${dv}">${q.tokens.map((t,ti)=>`<button class="${cls}${used.has(ti)?' used':''}" data-act="pick" data-ti="${ti}" ${used.has(ti)?'tabindex="-1" aria-hidden="true"':''}>${chu(t)}</button>`).join('')}</div><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(st.sel.length<(q.need||q.tokens.length))}</div>`}`;}
   if(q.type==='match'){const pairOf={};Object.entries(st.links).forEach(([l,r],k)=>{pairOf['l'+l]=k;pairOf['r'+r]=k;});
     const okL=i=>q.perm[st.links[i]]===i;
-    const L=q.left.map((t,i)=>{const k=pairOf['l'+i];let c='btn mbtn'+(q.big?' bigl':'');if(st.lsel===i)c+=' sel';if(k!==undefined)c+=' linked';if(done)c+=okL(i)?' correct':' wrong';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="ml" data-i="${i}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:chu(t)}</button>`;}).join('');
-    const R=q.right.map((t,j)=>{const k=pairOf['r'+j];let c='btn mbtn'+(q.big?' bigl':'');if(k!==undefined)c+=' linked';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="mr" data-j="${j}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:chu(t)}</button>`;}).join('');
+    const L=q.left.map((t,i)=>{const k=pairOf['l'+i];let c='btn mbtn'+(q.big?q.vua?' bigl vua':' bigl':'');if(st.lsel===i)c+=' sel';if(k!==undefined)c+=' linked';if(done)c+=okL(i)?' correct':' wrong';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="ml" data-i="${i}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:chu(t)}</button>`;}).join('');
+    const R=q.right.map((t,j)=>{const k=pairOf['r'+j];let c='btn mbtn'+(q.big?q.vua?' bigl vua':' bigl':'');if(k!==undefined)c+=' linked';return `<button class="${c}" style="${k!==undefined?`--lc:${LINKC[k%5]};--lcs:${LINKS[k%5]}`:''}" data-act="mr" data-j="${j}">${k!==undefined?'<span class="tagc"></span>':''}${q.html?t:chu(t)}</button>`;}).join('');
     const cd=L=>Math.max(...L.map(x=>String(x).replace(/<svg[^]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').length)),cl=cd(q.left),cr=cd(q.right),c2=cl>2*cr?'1.7fr 1fr':cr>2*cl?'1fr 1.7fr':'1fr 1fr';
     return `<div class="match${Math.max(cl,cr)>24?' dai':''}${done?' done':''}" style="--cot:${c2}"><div class="mcol">${L}</div><div class="mcol">${R}</div></div>${done?'':`<p class="hint">Chạm một ô bên trái, rồi chạm ô hợp với nó bên phải. Hai ô nối với nhau sẽ cùng màu.</p><div class="actions-row"><button class="btn" data-act="clear">Làm lại</button>${CK(Object.keys(st.links).length<q.left.length)}</div>`}`;}
   if(q.type==='sort'){const chip=(it,i,inBin)=>{let c='chip';if(st.isel===i)c+=' sel';if(done)c+=it.b===st.placed[i]?' correct':' wrong';const label=q.itemHtml?`<span>${it.t}</span>`:chu(it.t);return `<button class="${c}" ${done?'':`data-drag="${i}"`} aria-label="${q.itemHtml?'':esc(it.t)}">${label}</button>`;};

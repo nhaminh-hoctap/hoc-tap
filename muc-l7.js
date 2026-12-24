@@ -17,7 +17,7 @@
   function mu(a, n) { return a + '<sup>' + n + '</sup>'; }
   function m1(n) { return String(n).split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]; }).join(''); }   /* số mũ viết trong thẻ chữ: 2⁵ */
   function lcm(a, c) { return a * c / gcd(a, c); }
-  function can(x) { return '√<span style="border-top:2px solid currentColor;padding:0 .12em">' + x + '</span>'; }
+  function can(x) { return '√<span style="display:inline-block;line-height:.8;border-top:.07em solid currentColor;padding:.06em .1em 0;margin-left:-.06em">' + x + '</span>'; }
   function khac0(a, c) { var x; do { x = rnd(a, c); } while (!x); return x; }
   function toigian(ds, m) { var d, n; do { d = pick(ds); n = khac0(-m * d, m * d); } while (gcd(n, d) !== 1 || d === 1); return [n, d]; }   /* phân số tối giản, |giá trị| ≤ m */
   var GHI = ' <small>(phân số tối giản, mẫu dương)</small>';
@@ -2447,7 +2447,7 @@
     return buoch('Hình lập phương có cạnh ' + a + ' cm. Tính:', ['Diện tích một mặt: ' + b(a * a) + ' cm²', 'Diện tích xung quanh: ' + b(4 * a * a) + ' cm²', 'Thể tích: ' + b(a * a * a) + ' cm³'], 'Một mặt là hình vuông: ' + mu(a, 2) + ' = ' + a * a + ' (cm²). Xung quanh có 4 mặt: 4 · ' + a * a + ' = ' + 4 * a * a + ' (cm²). Thể tích: ' + mu(a, 3) + ' = ' + vn(a * a * a) + ' (cm³).', { v: V('hhcn', a, a, a, 'cm') });
   }
   function b36_be() {
-    var x = [rnd(5, 9), rnd(3, 5), rnd(4, 6)], k = pick([[1, 2], [3, 4], [2, 3], [4, 5], [2, 5]]), v0 = x[0] * x[1] * x[2]; if (v0 * k[0] % k[1]) return b36_be();
+    var x = [rnd(5, 9), rnd(3, 5), rnd(4, 6)], k = pick([[1, 2], [3, 4], [2, 3], [4, 5], [2, 5]]), v0 = x[0] * x[1] * x[2]; if (v0 * k[0] % k[1] || x[2] * k[0] * 10 % k[1]) return b36_be();
     return buoch('Bể cá hình hộp chữ nhật dài ' + x[0] + ' dm, rộng ' + x[1] + ' dm, cao ' + x[2] + ' dm (đo trong lòng bể). Nước chiếm ' + ps(k[0], k[1]) + ' bể.', ['Bể đầy chứa được ' + b(v0) + ' lít nước', 'Lượng nước đang có: ' + b(v0 * k[0] / k[1]) + ' lít', 'Mực nước cao ' + b(x[2] * k[0] / k[1]) + ' dm'], '1 dm³ = 1 lít. Thể tích bể: ' + x.join(' · ') + ' = ' + v0 + ' (dm³). Lượng nước: ' + v0 + ' · ' + ps(k[0], k[1]) + ' = ' + v0 * k[0] / k[1] + ' (lít). Mực nước cũng bằng ' + ps(k[0], k[1]) + ' chiều cao: ' + vn(x[2] * k[0] / k[1]) + ' dm.', { comma: 1, v: veHop(x, 'dm') });
   }
   function b36_timCao() {

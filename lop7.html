@@ -288,7 +288,7 @@ svg text{fill:currentColor;font-family:var(--body)}
 .svg-mid{width:min(300px,80vw);height:auto;display:block;margin:0 auto}.svg-small{width:120px;height:auto;display:block;margin:0 auto}
 .dots.many{gap:2px;min-width:0}.dots.many .dot{border-width:1px;min-width:0}   /* 22/12/2026: đề 30 câu trên điện thoại */
 .gh{display:inline-block;line-height:1.05;padding:.26em .06em 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M3 18L50 3L97 18' fill='none' stroke='%231c2147' stroke-width='2.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% .28em no-repeat}
-.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-weight:800}.frac .fd{border-top:3px solid currentColor;padding:0 .15em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;font-weight:800}.frac .fd{align-self:stretch;text-align:center;border-top:3px solid currentColor;padding:0 .15em}
 .vcalc .bar{grid-column:1/-1;width:auto;border:0;border-top:4px solid var(--ink);border-radius:0;background:none;height:8px;margin-top:4px}
 /* kết quả */
 .result{text-align:center}
@@ -677,11 +677,11 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=346"></script>
-<script src="giang.js?v=346"></script>
-<script src="hinh.js?v=346"></script>
-<script src="giang-l7.js?v=346"></script>
-<script src="giang-v7.js?v=346"></script>
+<script src="lop-chung.js?v=347"></script>
+<script src="giang.js?v=347"></script>
+<script src="hinh.js?v=347"></script>
+<script src="giang-l7.js?v=347"></script>
+<script src="giang-v7.js?v=347"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -874,7 +874,7 @@ function g7_qset(){const t=rnd(0,2);
   if(t===0){const [n,d]=rq();const [a,b]=fr(n,d);return Q_choice({prompt:`Số đối của ${frH(a,b)} là:`,correct:frT(-a,b),wrong:uniq([frT(a,b),frT(b,a),frT(-b,a),'0','2']).filter(x=>x!==frT(-a,b)).slice(0,3),layout:'sym',explain:`Số đối của a là −a: số đối của ${frH(a,b)} là <b>${frH(-a,b)}</b>.`,key:'qs0'+a+b});}
   if(t===1){let [n1,d1]=rq(),[n2,d2]=rq();if(n1*d2===n2*d1)n2++;const s=n1*d2>n2*d1?'>':'<';const [a1,b1]=fr(n1,d1),[a2,b2]=fr(n2,d2),M=b1*b2/gcd(b1,b2),u1=a1*M/b1,u2=a2*M/b2,fu=x=>(x<0?'−':'')+FR(Math.abs(x),M);return Q_choice({prompt:`Chọn dấu thích hợp:<br><span class="cmp">${frH(n1,d1)} <span class="blank">?</span> ${frH(n2,d2)}</span>`,options:['>','<','='],answer:['>','<','='].indexOf(s),layout:'sym',explain:M>1?`Quy đồng mẫu số dương: ${fu(u1)} và ${fu(u2)}; so sánh tử số: ${vn(u1)} ${s} ${vn(u2)}.`:`So sánh hai số nguyên: ${vn(u1)} ${s} ${vn(u2)}.`,key:'qs1'+n1+d1+n2+d2});}
   const S=pick([['−0,5',0],[FR(3,4),0],['1,75',0],['−'+FR(2,7),0],['−0,(3)',0],['−7',1],['0',1],['12',1],['−'+FR(8,4),1,'−8/4 = −2'],[FR(15,5),1,'15/5 = 3']]),O=['Thuộc ℚ, không thuộc ℤ','Thuộc cả ℤ và ℚ','Không thuộc ℚ'];
-  return Q_choice({prompt:`Số <b>${S[0]}</b> thuộc tập hợp nào?`,options:O,answer:S[1],layout:'sym',explain:(S[2]?`Rút gọn: ${S[2]}, là số nguyên. `:'')+(S[1]?'Số nguyên cũng là số hữu tỉ nên số này thuộc cả ℤ và ℚ.':'Số này viết được dưới dạng phân số nên thuộc ℚ, nhưng không phải số nguyên nên không thuộc ℤ.'),key:'qs2'+S[0]});}
+  return Q_choice({prompt:`Số <b>${S[0]}</b> thuộc tập hợp nào?`,options:O,answer:S[1],explain:(S[2]?`Rút gọn: ${S[2]}, là số nguyên. `:'')+(S[1]?'Số nguyên cũng là số hữu tỉ nên số này thuộc cả ℤ và ℚ.':'Số này viết được dưới dạng phân số nên thuộc ℚ, nhưng không phải số nguyên nên không thuộc ℤ.'),key:'qs2'+S[0]});}
 function g7_qcalc(){const [a,b]=rq(),[c,d]=rq(),op=pick(['+','−','×',':']);let n,m;
   if(op==='+'){n=a*d+c*b;m=b*d;}else if(op==='−'){n=a*d-c*b;m=b*d;}else if(op==='×'){n=a*c;m=b*d;}else{n=a*d;m=b*c;}
   return frChoice(`Tính: ${frH(a,b)} ${op} ${c<0&&op!=='×'&&op!==':'?'('+frH(c,d)+')':c<0?'('+frH(c,d)+')':frH(c,d)} = ?`,n,m,op==='+'||op==='−'?'Quy đồng mẫu số rồi cộng (trừ) các tử số.':op==='×'?'Nhân tử với tử, mẫu với mẫu (chú ý dấu).':'Nhân với số nghịch đảo của số chia.','qc'+a+b+op+c+d,
@@ -1274,10 +1274,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=346"></script>
-<script src="muc-h.js?v=346"></script>
-<script src="muc-l7.js?v=346"></script>
-<script src="muc-v7.js?v=346"></script>
+<script src="muc.js?v=347"></script>
+<script src="muc-h.js?v=347"></script>
+<script src="muc-l7.js?v=347"></script>
+<script src="muc-v7.js?v=347"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};

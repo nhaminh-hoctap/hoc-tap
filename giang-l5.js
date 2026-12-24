@@ -6,7 +6,7 @@ window.LOP5_GIANG={};
 const {tia,doan,gio,thanh,dat,bang,luoi,chuoi,tho,svg,txt,hinh,ps,vd,thu,nho,loi}=window.GI,P=s=>`<p>${s}</p>`,K="#1c2147",XANH="#2f6fe4",CAM="#e8590c";
 /* chữ số cách lớp nghìn, dấu phép tính với số đứng sau, số với đơn vị: không để rời nhau khi xuống dòng (không đụng bên trong thẻ) */
 const dinh=h=>h.replace(/(\S)<br>/g,"$1 <br>").replace(/(<[^>]*>)|([^<]+)/g,(m,t,c)=>t||c.replace(/(\d) (?=\d{3}(?!\d))/g,"$1\u00a0").replace(/(^|[^\p{L}])([×:+−=≈]|&lt;|&gt;) (?=[\d(?])/gu,"$1$2\u00a0").replace(/(\d) (?=(?:mm|cm|dm|m|km|ha|g|kg|yến|tạ|tấn|lít|ml|giờ|phút|giây|đồng|km\/giờ|m\/phút|m\/giây)(?![\p{L}\d]))/gu,"$1\u00a0"));
-/* nút có chữ liền dài (100 km/giờ; 12,56 dm²): trên điện thoại xếp dọc cho khỏi tràn, xem .gi-lc.vua trong lop5.html */
+/* nút có chữ liền dài (100 km/h; 12,56 dm²): trên điện thoại xếp dọc cho khỏi tràn, xem .gi-lc.vua trong lop5.html */
 const nutDoc=h=>/>[^<]{9,}<\/button>/.test(h)?h.replace('class="gi-lc"','class="gi-lc vua"'):h;
 function B(id,f){let a=null;Object.defineProperty(G,"t"+id,{enumerable:true,configurable:true,get(){if(a)return a;const o=f();for(const k of "yvunl")if(o[k])o[k]=dinh(o[k]);if(o.u)o.u=nutDoc(o.u);if(o.m)o.m[1]=dinh(o.m[1]);
  a=[["🎒 Bắt đầu từ chuyện quen thuộc",o.y],["✍️ Làm từng bước",o.v],["🙋 Thử một câu",o.u],["💡 Nhớ một câu",nho(o.n)+(o.l?loi("<b>Dễ sai:</b> "+o.l):"")]];a.on=nho(o.n)+(o.u||"");if(o.m)a.meo=o.m;return a}})}
@@ -280,21 +280,21 @@ B(58,()=>({y:P("Làm một chiếc đèn ông sao hết 1 giờ 25 phút. Làm 3
  u:thu("Tính 2 phút 20 giây × 4.",["9 phút 20 giây","8 phút 20 giây","12 phút"],"8 phút 80 giây = 9 phút 20 giây."),
  l:"chia còn dư 1 giờ mà bỏ quên, không đổi ra phút.",n:"Nhân thì quá 60 đổi lên. Chia thì còn dư đổi xuống.",
  m:["Đổi hết ra phút","7 giờ 30 phút là 450 phút. 450 : 3 = 150 phút, đổi lại là <b>2 giờ 30 phút</b>."]}));
-B(59,()=>({y:P("Ô tô đi 150 km trong 3 giờ, giờ nào cũng đi như nhau. Mỗi giờ đi được bao nhiêu ki-lô-mét?")+doan([["Đường",[[1,"1 giờ"],[1,"1 giờ","c"],[1,"1 giờ"]],"150 km"]])+P("150 : 3 = 50. Mỗi giờ đi 50 km, ta nói <b>vận tốc</b> là 50 km/giờ. Vận tốc cho biết đi nhanh hay chậm."),
- v:vd("Đi 120 km hết 2 giờ 30 phút. Tính vận tốc",["Đổi thời gian ra giờ: 2 giờ 30 phút = 2,5 giờ.","Lấy quãng đường chia cho thời gian: 120 : 2,5 = 48.","Vận tốc là <b>48 km/giờ</b>."])+vd("Chạy 60 m hết 12 giây. Tính vận tốc",["60 : 12 = 5.","Quãng đường tính bằng mét, thời gian tính bằng giây: <b>5 m/giây</b>."]),
+B(59,()=>({y:P("Ô tô đi 150 km trong 3 giờ, giờ nào cũng đi như nhau. Mỗi giờ đi được bao nhiêu ki-lô-mét?")+doan([["Đường",[[1,"1 giờ"],[1,"1 giờ","c"],[1,"1 giờ"]],"150 km"]])+P("150 : 3 = 50. Mỗi giờ đi 50 km, ta nói <b>vận tốc</b> là <b>50 km/h</b>, đọc là “năm mươi ki-lô-mét trên giờ”. Vận tốc cho biết đi nhanh hay chậm."),
+ v:vd("Đi 120 km hết 2 giờ 30 phút. Tính vận tốc",["Đổi thời gian ra giờ: 2 giờ 30 phút = 2,5 giờ.","Lấy quãng đường chia cho thời gian: 120 : 2,5 = 48.","Vận tốc là <b>48 km/h</b>."])+vd("Chạy 60 m hết 12 giây. Tính vận tốc",["60 : 12 = 5.","Quãng đường tính bằng mét, thời gian tính bằng giây: <b>5 m/s</b>, đọc là “năm mét trên giây”."]),
  u:thu("Đi bộ 2 000 m hết 25 phút. Vận tốc là bao nhiêu?",["80 m/phút","80 m/giờ","50 m/phút"],"2 000 : 25 = 80, đơn vị là m/phút."),
  l:"viết 2 giờ 30 phút thành 2,3 giờ. Đúng phải là 2,5 giờ.",n:"Vận tốc bằng quãng đường chia thời gian.",
  m:["Đổi phút ra giờ cho nhanh","30 phút = 0,5 giờ; 15 phút = 0,25 giờ; 12 phút = 0,2 giờ; 6 phút = 0,1 giờ; 45 phút = <b>0,75 giờ</b>."]}));
 /* tam giác quãng đường, vận tốc, thời gian */
 const tgVST=()=>svg(150,112,`<path d="M75 6L144 104H6Z" fill="#fff" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M42 56H108M75 56V104" stroke="${K}" stroke-width="2.5"/>`+txt(75,46,"s",{s:24,c:"#e03131"})+txt(50,90,"v",{s:24,c:XANH})+txt(100,90,"t",{s:24,c:CAM}),150);
 B(60,()=>({y:P("Xe đạp mỗi giờ đi 12 km. Đi 3 giờ thì được 3 lần 12 km.")+doan([["Đường",[[1,"12 km"],[1,"12 km","c"],[1,"12 km"]],"?"]])+bang([["Muốn tìm","Làm thế nào"],["quãng đường","vận tốc × thời gian"],["thời gian","quãng đường : vận tốc"],["vận tốc","quãng đường : thời gian"]]),
- v:vd("Xe máy đi 40 km/giờ trong 2 giờ 30 phút. Đi được bao xa?",["Vận tốc tính theo giờ nên đổi thời gian ra giờ: 2,5 giờ.","40 × 2,5 = <b>100 (km)</b>."])+vd("Quãng đường 90 km, đi với vận tốc 45 km/giờ. Hết bao lâu?",["Hỏi: 90 km gồm mấy lần 45 km?","90 : 45 = <b>2 (giờ)</b>."]),
- u:thu("Đi 30 km với vận tốc 12 km/giờ thì hết bao lâu?",["2,5 giờ","18 giờ","360 giờ"],"30 : 12 = 2,5."),
+ v:vd("Xe máy đi 40 km/h trong 2 giờ 30 phút. Đi được bao xa?",["Vận tốc tính theo giờ nên đổi thời gian ra giờ: 2,5 giờ.","40 × 2,5 = <b>100 (km)</b>."])+vd("Quãng đường 90 km, đi với vận tốc 45 km/h. Hết bao lâu?",["Hỏi: 90 km gồm mấy lần 45 km?","90 : 45 = <b>2 (giờ)</b>."]),
+ u:thu("Đi 30 km với vận tốc 12 km/h thì hết bao lâu?",["2,5 giờ","18 giờ","360 giờ"],"30 : 12 = 2,5."),
  l:"vận tốc tính theo giờ mà thời gian để nguyên phút.",n:"Tìm quãng đường thì nhân, tìm thời gian thì chia cho vận tốc.",
  m:["Tam giác che chữ",hinh(tgVST())+"s là quãng đường, v là vận tốc, t là thời gian. Che chữ cần tìm: che s thì còn v và t đứng cạnh nhau, đem nhân. Che t thì s ở trên v, đem chia."]}));
-B(61,()=>({y:P("Nhớ vài vận tốc quen thuộc, con đoán được thời gian đi đường:")+bang([["Đi bằng","Vận tốc khoảng"],["đi bộ","5 km/giờ"],["xe đạp","12 km/giờ"],["xe máy trong phố","30 km/giờ"],["ô tô trên cao tốc","100 km/giờ"]]),
- v:vd("Nhà cách trường 2,5 km. Đi bộ hết khoảng bao lâu?",["Đi bộ khoảng 5 km/giờ.","2,5 : 5 = 0,5 (giờ).","0,5 giờ là <b>30 phút</b>."])+vd("Xe đi lúc 7 giờ, đến nơi lúc 9 giờ 45 phút, dọc đường nghỉ 15 phút. Vận tốc 50 km/giờ. Quãng đường dài bao nhiêu?",["Từ lúc đi đến lúc tới nơi: 2 giờ 45 phút.","Bớt thời gian nghỉ: xe chạy 2 giờ 30 phút = 2,5 giờ.","Quãng đường: 50 × 2,5 = <b>125 (km)</b>."]),
- u:thu("Vận tốc nào hợp lí với bạn nhỏ đi xe đạp?",["10 km/giờ","100 km/giờ","1 km/giờ"],"1 km/giờ còn chậm hơn đi bộ, 100 km/giờ là ô tô trên cao tốc."),
+B(61,()=>({y:P("Nhớ vài vận tốc quen thuộc, con đoán được thời gian đi đường:")+bang([["Đi bằng","Vận tốc khoảng"],["đi bộ","5 km/h"],["xe đạp","12 km/h"],["xe máy trong phố","30 km/h"],["ô tô trên cao tốc","100 km/h"]]),
+ v:vd("Nhà cách trường 2,5 km. Đi bộ hết khoảng bao lâu?",["Đi bộ khoảng 5 km/h.","2,5 : 5 = 0,5 (giờ).","0,5 giờ là <b>30 phút</b>."])+vd("Xe đi lúc 7 giờ, đến nơi lúc 9 giờ 45 phút, dọc đường nghỉ 15 phút. Vận tốc 50 km/h. Quãng đường dài bao nhiêu?",["Từ lúc đi đến lúc tới nơi: 2 giờ 45 phút.","Bớt thời gian nghỉ: xe chạy 2 giờ 30 phút = 2,5 giờ.","Quãng đường: 50 × 2,5 = <b>125 (km)</b>."]),
+ u:thu("Vận tốc nào hợp lí với bạn nhỏ đi xe đạp?",["10 km/h","100 km/h","1 km/h"],"1 km/h còn chậm hơn đi bộ, 100 km/h là ô tô trên cao tốc."),
  l:"quên bớt thời gian nghỉ dọc đường.",n:"Giờ đến trừ giờ đi, bớt giờ nghỉ, còn lại là thời gian chạy xe."}));
 OT(62,"Con ôn tính thời gian và ba câu hỏi về chuyển động: nhanh bao nhiêu, bao xa, bao lâu.",[[57,"Cộng, trừ thời gian"],[58,"Nhân, chia thời gian"],[59,"Vận tốc"],[60,"Quãng đường, thời gian"]]);
 

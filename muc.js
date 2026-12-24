@@ -661,7 +661,7 @@
     var st = round && round.state; if (!st || st.answered || view.name !== 'quiz') return; var q = curQ();
     if (a === 'sbox' && q.type === 'steps') { st.sc = +b.dataset.i; render(); return; }
     if (a === 'skey' && q.type === 'steps') { var k = b.dataset.k, A = stAns(q), v = st.sb[st.sc] || '';
-      if (k === 'del') v = v.slice(0, -1); else if (k === '±') { if (DAU.test(A[st.sc])) return; v = v[0] === '−' ? v.slice(1) : '−' + v; } else if (DAU.test(k) !== DAU.test(A[st.sc]) && k !== 'nx') return; else if (DAU.test(k)) { st.sb[st.sc] = k; if (st.sc < A.length - 1) st.sc++; render(); return; } else if (k === 'nx') { st.sc = (st.sc + 1) % A.length; render(); return; } else if (v.replace('−', '').length < 7) v = (v.replace('−', '') === '0' && k !== ',' ? v.slice(0, -1) : v) + k;
+      if (k === 'del') v = v.slice(0, -1); else if (k === '±') { if (DAU.test(A[st.sc])) return; v = v[0] === '−' ? v.slice(1) : '−' + v; } else if (DAU.test(k) !== DAU.test(A[st.sc]) && k !== 'nx') return; else if (DAU.test(k)) { st.sb[st.sc] = k; if (st.sc < A.length - 1) st.sc++; render(); return; } else if (k === 'nx') { st.sc = (st.sc + 1) % A.length; render(); return; } else if (v.replace('−', '').length < 7) v = (v.replace('−', '') === '0' && k !== ',' && !/^−?0\d/.test(A[st.sc]) ? v.slice(0, -1) : v) + k;   /* đáp án 00, 09 thì gõ được số 0 đứng đầu */
       st.sb[st.sc] = v; render(); }
   }
 
