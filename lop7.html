@@ -674,11 +674,11 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=340"></script>
-<script src="giang.js?v=340"></script>
-<script src="hinh.js?v=340"></script>
-<script src="giang-l7.js?v=340"></script>
-<script src="giang-v7.js?v=340"></script>
+<script src="lop-chung.js?v=341"></script>
+<script src="giang.js?v=341"></script>
+<script src="hinh.js?v=341"></script>
+<script src="giang-l7.js?v=341"></script>
+<script src="giang-v7.js?v=341"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -886,7 +886,7 @@ function g7_order(){const a=rnd(-9,9),b=rnd(2,5),c=rnd(-6,6),d=rnd(2,3),t=rnd(0,
   if(t===0){e=`${sgn(a)} + ${b} · ${sgn(c)}`;r=a+b*c;ex=`Nhân trước: ${b} · ${sgn(c)} = ${vn(b*c)}; rồi cộng: ${vn(a)} + ${sgn(b*c)} = <b>${vn(r)}</b>.`;}
   else if(t===1){e=`(${vn(a)} − ${sgn(c)}) · ${b}`;r=(a-c)*b;ex=`Trong ngoặc trước: ${vn(a)} − ${sgn(c)} = ${vn(a-c)}; rồi nhân ${b}: <b>${vn(r)}</b>.`;}
   else{e=`${b}<sup>${d}</sup> − ${sgn(a)} · 2`;r=b**d-2*a;ex=`Lũy thừa trước: ${b}<sup>${d}</sup> = ${b**d}; nhân: ${sgn(a)} · 2 = ${vn(2*a)}; trừ: <b>${vn(r)}</b>.`;}
-  return Qn({prompt:`Tính giá trị biểu thức: <b>${e}</b>`,answer:r,explain:ex+' Thứ tự: ngoặc → lũy thừa → nhân, chia → cộng, trừ.',key:'or'+e});}
+  return Qn({prompt:`Tính giá trị biểu thức: <b>${e}</b>`,answer:r,explain:ex+' Thứ tự: trong ngoặc trước, rồi lũy thừa, rồi nhân chia, sau cùng cộng trừ.',key:'or'+e});}
 function g7_transpose(){const a=rnd(-15,15),b=rnd(-15,15),t=rnd(0,1);
   if(t===0)return Qn({prompt:`Tìm x, biết: <b>x + ${sgn(a)} = ${vn(b)}</b>`,answer:b-a,explain:`Chuyển vế đổi dấu: x = ${vn(b)} − ${sgn(a)} = <b>${vn(b-a)}</b>.`,key:'tr0'+a+b});
   const k=pick([2,3,4,5,-2,-3]),x=rnd(-9,9);return Qn({prompt:`Tìm x, biết: <b>${vn(k)}x − ${sgn(a)} = ${vn(k*x-a)}</b>`,answer:x,explain:`${vn(k)}x = ${vn(k*x-a)} + ${sgn(a)} = ${vn(k*x)}; x = ${vn(k*x)} : ${sgn(k)} = <b>${vn(x)}</b>.`,key:'tr1'+k+x+a});}
@@ -1003,12 +1003,12 @@ function g7_dataKind(){const D=pick([['Tên các loại trái cây yêu thích',
   return Q_choice({prompt:`Dữ liệu “<b>${D[0]}</b>” thuộc loại nào?`,options:['Dữ liệu là số (số liệu)','Dữ liệu không phải là số'],answer:D[1]==='là số'?0:1,explain:`Dữ liệu này ${D[1]}.`,key:'dk'+D[0]});}
 /* --- Chương VI. Tỉ lệ thức, đại lượng tỉ lệ --- */
 function g7_prop(){const a=rnd(2,12),b=rnd(2,12),k=rnd(2,6),t=rnd(0,1);
-  if(t===0)return Qn({prompt:`Tìm x trong tỉ lệ thức: ${FR('x',b)} = ${FR(a*k,b*k)}`,answer:a,explain:`Nhân chéo: x · ${b*k} = ${b} · ${a*k} → x = ${b*a*k} : ${b*k} = <b>${a}</b>.`,key:'pr0'+a+b+k});
-  return Qn({prompt:`Tìm x, biết ${FR(a,'x')} = ${FR(a*k,b*k)}`,answer:b,explain:`Nhân chéo: ${a} · ${b*k} = x · ${a*k} → x = <b>${b}</b>.`,key:'pr1'+a+b+k});}
+  if(t===0)return Qn({prompt:`Tìm x trong tỉ lệ thức: ${FR('x',b)} = ${FR(a*k,b*k)}`,answer:a,explain:`Nhân chéo: x · ${b*k} = ${b} · ${a*k} nên x = ${b*a*k} : ${b*k} = <b>${a}</b>.`,key:'pr0'+a+b+k});
+  return Qn({prompt:`Tìm x, biết ${FR(a,'x')} = ${FR(a*k,b*k)}`,answer:b,explain:`Nhân chéo: ${a} · ${b*k} = x · ${a*k} nên x = <b>${b}</b>.`,key:'pr1'+a+b+k});}
 function g7_series(){const p=rnd(2,7),q=rnd(2,7),k=rnd(2,9),diff=Math.random()<0.4;if(p===q)return g7_series();const S=diff?(p-q)*k:(p+q)*k;const yx=diff&&p<q;/* p < q: hỏi y − x để mẫu số dương */
   return Qn({prompt:`Tìm hai số x, y biết ${FR('x',p)} = ${FR('y',q)} và <b>${yx?'y − x':'x '+(diff?'−':'+')+' y'} = ${vn(yx?-S:S)}</b>. Giá trị của x là:`,answer:p*k,explain:`Theo tính chất dãy tỉ số bằng nhau: ${FR('x',p)} = ${FR('y',q)} = ${yx?FR('y − x',q+' − '+p):FR('x '+(diff?'−':'+')+' y',p+(diff?' − ':' + ')+q)} = ${FR(vn(yx?-S:S),yx?q-p:diff?p-q:p+q)} = ${k}. Vậy x = ${k} · ${p} = <b>${p*k}</b>.`,key:'se'+p+q+k+diff});}
 function g7_direct(tt){const t=tt===undefined?rnd(0,1):tt,k=rnd(2,9);if(t===0){const x1=rnd(2,9),x2=rnd(2,12);return Q_number({prompt:`Mua ${x1} quyển vở hết ${vn(x1*k*1000)} đồng. Hỏi mua ${x2} quyển vở như thế hết bao nhiêu tiền?`,answer:x2*k*1000,unit:'đồng',explain:`Số vở và số tiền là hai đại lượng tỉ lệ thuận: giá 1 quyển ${vn(k*1000)} đồng; ${x2} quyển: <b>${vn(x2*k*1000)} đồng</b>.`,key:'di0'+x1+x2+k});}
-  const w=rnd(2,6),d=rnd(4,12),w2=pick([w*2,w+1,w*3].filter(x=>w*d%x===0));if(!w2)return g7_direct(t);return Q_number({prompt:`${w} công nhân làm xong một việc trong ${d} ngày. Hỏi ${w2} công nhân (cùng năng suất) làm xong việc đó trong bao nhiêu ngày?`,answer:w*d/w2,unit:'ngày',explain:`Số công nhân và số ngày là hai đại lượng tỉ lệ nghịch: ${w} · ${d} = ${w2} · x → x = <b>${w*d/w2}</b> ngày.`,key:'di1'+w+d+w2});}
+  const w=rnd(2,6),d=rnd(4,12),w2=pick([w*2,w+1,w*3].filter(x=>w*d%x===0));if(!w2)return g7_direct(t);return Q_number({prompt:`${w} công nhân làm xong một việc trong ${d} ngày. Hỏi ${w2} công nhân (cùng năng suất) làm xong việc đó trong bao nhiêu ngày?`,answer:w*d/w2,unit:'ngày',explain:`Số công nhân và số ngày là hai đại lượng tỉ lệ nghịch: ${w} · ${d} = ${w2} · x nên x = <b>${w*d/w2}</b> ngày.`,key:'di1'+w+d+w2});}
 /* --- Chương VII. Biểu thức đại số, đa thức --- */
 const poly=(c)=>{const t=[];for(let i=c.length-1;i>=0;i--){const a=c[i];if(!a)continue;const s=a<0?' − ':' + ',m=Math.abs(a);t.push([s,(m===1&&i>0?'':m)+(i>1?'x'+'⁰¹²³⁴⁵⁶⁷⁸⁹'[i]:i===1?'x':'')]);}if(!t.length)return '0';return t.map((x,j)=>j===0?(x[0]===' − '?'−':'')+x[1]:x[0]+x[1]).join('');};
 function g7_expr(){const x=rnd(-5,5),a=rnd(1,5),b=rnd(-9,9),c=rnd(-5,5);const r=a*x*x+b*x+c;
@@ -1017,7 +1017,7 @@ function g7_polyInfo(){const c=[rnd(-9,9),rnd(-9,9),rnd(-9,9),rnd(1,6)];const d=
   if(t===0)return Q_number({prompt:`Bậc của đa thức <b>${poly(c)}</b> là:`,answer:d,explain:`Số mũ cao nhất của x là ${d} nên đa thức có bậc <b>${d}</b>.`,key:'pi0'+c.join()});
   if(t===1)return Qn({prompt:`Hệ số cao nhất của đa thức <b>${poly(c)}</b> là:`,answer:c[d],explain:`Hệ số của hạng tử bậc cao nhất (x<sup>${d}</sup>) là <b>${vn(c[d])}</b>.`,key:'pi1'+c.join()});
   return Qn({prompt:`Hệ số tự do của đa thức <b>${poly(c)}</b> là:`,answer:c[0],explain:`Hạng tử không chứa x là <b>${vn(c[0])}</b>.`,key:'pi2'+c.join()});}
-function g7_root(){const r=rnd(-6,6),k=pick([1,2,3,-1,-2]);return Qn({prompt:`Tìm nghiệm của đa thức <b>${poly([-k*r,k])}</b>.`,answer:r,explain:`${poly([-k*r,k])} = 0 → x = <b>${vn(r)}</b>.`,key:'ro'+r+k});}
+function g7_root(){const r=rnd(-6,6),k=pick([1,2,3,-1,-2]);return Qn({prompt:`Tìm nghiệm của đa thức <b>${poly([-k*r,k])}</b>.`,answer:r,explain:`${poly([-k*r,k])} = 0 khi x = <b>${vn(r)}</b>.`,key:'ro'+r+k});}
 function g7_polyAdd(){const A=[rnd(-9,9),rnd(-9,9),rnd(1,5)],B=[rnd(-9,9),rnd(-9,9),rnd(-5,5)],minus=Math.random()<0.5;const R=A.map((a,i)=>minus?a-B[i]:a+B[i]);
   const right=poly(R);const W=uniq([poly(A.map((a,i)=>minus?a+B[i]:a-B[i])),poly(R.map((x,i)=>i===0?x+1:x)),poly(R.map((x,i)=>i===1?-x:x))]).filter(x=>x!==right);
   return Q_choice({prompt:`Cho A = ${poly(A)}, B = ${poly(B)}. Tính <b>A ${minus?'−':'+'} B</b>.`,correct:right,wrong:W,optHtml:true,explain:`Cộng (trừ) các hạng tử cùng bậc: A ${minus?'−':'+'} B = <b>${right}</b>.`,key:'pa'+A+B+minus});}
@@ -1034,8 +1034,10 @@ function g7_event(){const E=pick([['Gieo một con xúc xắc, số chấm xuấ
 /* xác suất: đáp án sai là lỗi hay gặp (lấy phần còn lại, chỉ đếm một kết quả, chia cho số kết quả còn lại) */
 function prChoice(prompt,n,d,ex,key){const right=frT(n,d),W=uniq([frT(d-n,d),frT(1,d),d>n?frT(n,d-n):'1',frT(n+1,d),frT(n,d+1),'1']).filter(x=>x!==right&&x!=='0');
   return Q_choice({prompt,correct:right,wrong:W.slice(0,3),layout:'sym',explain:ex+` Xác suất là <b>${frH(n,d)}</b>.`,key});}
-function g7_prob(){const t=rnd(0,2);if(t===2){const r=rnd(1,6),b=rnd(1,6);return prChoice(`Hộp có ${r} bóng đỏ và ${b} bóng xanh (cùng kích thước). Lấy ngẫu nhiên 1 quả. Xác suất lấy được bóng đỏ là:`,r,r+b,`Có ${r+b} quả bóng nên có ${r+b} kết quả đồng khả năng, trong đó ${r} kết quả là bóng đỏ.`,'pb2'+r+b);}if(t===0){const n=pick([2,3,4,5,6]);return prChoice(`Một hộp có ${n} quả bóng khác màu nhau. Lấy ngẫu nhiên một quả. Xác suất lấy được quả màu đỏ (có đúng 1 quả đỏ) là:`,1,n,`Có ${n} kết quả đồng khả năng, trong đó 1 kết quả là quả màu đỏ.`,'pb0'+n);}
-  const k=pick([[1,'mặt 6 chấm',1],[2,'mặt có số chấm chẵn',3],[3,'mặt có số chấm lớn hơn 4',2],[4,'mặt có số chấm là số nguyên tố',3]]);return prChoice(`Gieo một con xúc xắc cân đối. Xác suất xuất hiện ${k[1]} là:`,k[2],6,`Có 6 mặt nên có 6 kết quả đồng khả năng, trong đó ${k[2]} kết quả thuận lợi.`,'pb1'+k[0]);}
+function g7_prob(){const t=rnd(0,3);if(t===2){const r=rnd(1,8);return prChoice(`Hộp có ${r} bóng đỏ và ${r} bóng xanh (cùng kích thước). Lấy ngẫu nhiên 1 quả. Xác suất lấy được bóng đỏ là:`,1,2,`Số bóng hai màu bằng nhau nên lấy được bóng đỏ và lấy được bóng xanh là 2 khả năng như nhau.`,'pb2'+r);}
+  if(t===0){const n=pick([2,3,4,5,6]);return prChoice(`Một hộp có ${n} quả bóng khác màu nhau. Lấy ngẫu nhiên một quả. Xác suất lấy được quả màu đỏ (có đúng 1 quả đỏ) là:`,1,n,`Có ${n} khả năng như nhau, trong đó 1 khả năng là lấy được quả màu đỏ.`,'pb0'+n);}
+  if(t===3){const c=pick(['chẵn','lẻ']);return prChoice(`Gieo một con xúc xắc cân đối. Xác suất xuất hiện mặt có số chấm ${c} là:`,1,2,`Có 3 mặt chẵn và 3 mặt lẻ nên số chấm chẵn và số chấm lẻ là 2 khả năng như nhau.`,'pb3'+c);}
+  const k=rnd(1,6);return prChoice(`Gieo một con xúc xắc cân đối. Xác suất xuất hiện mặt ${k} chấm là:`,1,6,'Có 6 mặt nên có 6 khả năng như nhau.','pb1'+k);}
 /* --- Chương IX. Quan hệ giữa các yếu tố trong tam giác --- */
 function g7_sideAngle(){const a=rnd(3,12),b=rnd(3,12),c=rnd(3,12);if(a===b||b===c||a===c||a+b<=c+1||a+c<=b+1||b+c<=a+1)return g7_sideAngle();const sides={BC:a,CA:b,AB:c},ang={BC:'Â',CA:'B̂',AB:'Ĉ'};const mx=Object.keys(sides).reduce((x,y)=>sides[y]>sides[x]?y:x);
   return Q_choice({prompt:`Tam giác ABC có AB = ${c} cm, BC = ${a} cm, CA = ${b} cm. Góc nào <b>lớn nhất</b>?`,visual:H7V('baCanh',c,a,b),options:['Â','B̂','Ĉ'],answer:['Â','B̂','Ĉ'].indexOf(ang[mx]),layout:'sym',explain:`Trong tam giác, góc đối diện với cạnh lớn hơn là góc lớn hơn. Cạnh lớn nhất là ${mx} nên góc lớn nhất là <b>${ang[mx]}</b>.`,key:'sa'+a+b+c});}
@@ -1071,7 +1073,7 @@ function g7_solid(tt){const a=rnd(2,10),b=rnd(2,10),c=rnd(2,10),t=tt===undefined
   const s=rnd(2,12),h=rnd(3,12);return Qn({prompt:`Hình lăng trụ đứng tam giác có diện tích đáy <b>${s} cm²</b>, chiều cao <b>${h} cm</b>. Tính thể tích.`,visual:HV.svg(`lt|3||||${h} cm`),answer:s*h,unit:'cm³',explain:`V = S đáy · h = ${s} · ${h} = <b>${s*h} cm³</b>.`,key:'so2'+s+h});}
 /* Bài 36: hình hộp chữ nhật và hình lập phương (Sxq hình hộp = 2(a + b)·h; hình lập phương cạnh a: Sxq = 4a², V = a³) */
 function g7_cube(){const t=rnd(0,6),a=rnd(2,10),lp=HV.svg(`hhcn|${a}|${a}|${a}|cm`);
-  if(t===0){const b=rnd(2,10),h=rnd(2,10);return Q_number({prompt:`Hình hộp chữ nhật có chiều dài ${a} cm, chiều rộng ${b} cm, chiều cao ${h} cm. Tính <b>diện tích xung quanh</b>.`,visual:HV.svg(`hhcn|${a}|${b}|${h}|cm`),answer:2*(a+b)*h,unit:'cm²',explain:`Sxq = 2(a + b) · h = 2 · (${a} + ${b}) · ${h} = <b>${2*(a+b)*h} cm²</b>.`,key:'lp0'+a+'_'+b+'_'+h});}
+  if(t===0){const b=rnd(a+1,13),h=rnd(2,10);return Q_number({prompt:`Hình hộp chữ nhật có chiều dài ${b} cm, chiều rộng ${a} cm, chiều cao ${h} cm. Tính <b>diện tích xung quanh</b>.`,visual:HV.svg(`hhcn|${b}|${a}|${h}|cm`),answer:2*(a+b)*h,unit:'cm²',explain:`Sxq = 2(a + b) · h = 2 · (${b} + ${a}) · ${h} = <b>${2*(a+b)*h} cm²</b>.`,key:'lp0'+a+'_'+b+'_'+h});}
   if(t===1)return Q_number({prompt:`Hình lập phương có cạnh <b>${a} cm</b>. Tính <b>diện tích xung quanh</b>.`,visual:lp,answer:4*a*a,unit:'cm²',explain:`Diện tích xung quanh hình lập phương là diện tích 4 mặt bên: Sxq = 4a² = 4 · ${a}² = <b>${4*a*a} cm²</b>.`,key:'lp1'+a});
   if(t===2)return Q_number({prompt:`Hình lập phương có cạnh <b>${a} cm</b>. Tính tổng diện tích tất cả các mặt (<b>diện tích toàn phần</b>).`,visual:lp,answer:6*a*a,unit:'cm²',explain:`Hình lập phương có 6 mặt là các hình vuông bằng nhau: S = 6a² = 6 · ${a}² = <b>${6*a*a} cm²</b>.`,key:'lp2'+a});
   if(t===3)return Q_number({prompt:`Hình lập phương có cạnh <b>${a} cm</b>. Tính <b>thể tích</b>.`,visual:lp,answer:a*a*a,unit:'cm³',explain:`V = a³ = ${a} · ${a} · ${a} = <b>${a*a*a} cm³</b>.`,key:'lp3'+a});
@@ -1084,13 +1086,13 @@ const CHAPTERS=[
  {no:1,hk:1,title:'Chương I. Số hữu tỉ',icon:'n100',col:'blue',lessons:[L(1,'Tập hợp các số hữu tỉ',[g7_qset,g7_qset]),L(2,'Cộng, trừ, nhân, chia số hữu tỉ',[g7_qcalc,g7_qcalc,g7_qdec]),L(3,'Lũy thừa với số mũ tự nhiên của một số hữu tỉ',[g7_pow,g7_pow]),L(4,'Thứ tự thực hiện các phép tính. Quy tắc chuyển vế',[g7_order,g7_transpose,g7_transpose])]},
  {no:2,hk:1,title:'Chương II. Số thực',icon:'blocks',col:'purple',lessons:[L(5,'Làm quen với số thập phân vô hạn tuần hoàn',[g7_repeat,g7_repeat,g7_roundR]),L(6,'Số vô tỉ. Căn bậc hai số học',[g7_sqrt,g7_sqrt]),L(7,'Tập hợp các số thực',[g7_abs,g7_sqrt,g7_roundR])]},
  {no:3,hk:1,title:'Chương III. Góc và đường thẳng song song',icon:'shapes',col:'green',lessons:[L(8,'Góc ở vị trí đặc biệt. Tia phân giác của một góc',[g7_angle,g7_angle]),L(9,'Hai đường thẳng song song và dấu hiệu nhận biết',[g7_parSign,g7_parPair]),L(10,'Tiên đề Euclid. Tính chất của hai đường thẳng song song',[g7_parallel,g7_parallel,()=>g7_theorem(10)]),L(11,'Định lí và chứng minh định lí',[()=>g7_theorem(11),g7_angle])]},
- {no:4,hk:1,title:'Chương IV. Tam giác bằng nhau',icon:'shapes',col:'orange',lessons:[L(12,'Tổng các góc trong một tam giác',[g7_triSum,g7_triSum]),L(13,'Hai tam giác bằng nhau. Trường hợp bằng nhau thứ nhất của tam giác',[g7_congr13,g7_congrSide]),L(14,'Trường hợp bằng nhau thứ hai và thứ ba của tam giác',[g7_congr,g7_congrSide]),L(15,'Các trường hợp bằng nhau của tam giác vuông',[g7_right,g7_triSum]),L(16,'Tam giác cân. Đường trung trực của đoạn thẳng',[g7_iso,g7_iso])]},
- {no:5,hk:1,title:'Chương V. Thu thập và biểu diễn dữ liệu',icon:'chart',col:'teal',lessons:[L(17,'Thu thập và phân loại dữ liệu',[g7_dataKind,g7_dataKind,g7_data]),L(18,'Biểu đồ hình quạt tròn',[()=>g7_data(0)]),L(19,'Biểu đồ đoạn thẳng',[()=>g7_data(rnd(1,2)),()=>g7_data(rnd(1,2))])]},
+ {no:4,hk:1,title:'Chương IV. Tam giác bằng nhau',icon:'shapes',col:'orange',lessons:[L(12,'Tổng các góc trong một tam giác',[g7_triSum,g7_triSum]),L(13,'Hai tam giác bằng nhau. Trường hợp bằng nhau thứ nhất của tam giác',[g7_congr13,g7_congrSide]),L(14,'Trường hợp bằng nhau thứ hai và thứ ba của tam giác',[g7_congr,g7_congrSide]),L(15,'Các trường hợp bằng nhau của tam giác vuông',[g7_right]),L(16,'Tam giác cân. Đường trung trực của đoạn thẳng',[g7_iso,g7_iso])]},
+ {no:5,hk:1,title:'Chương V. Thu thập và biểu diễn dữ liệu',icon:'chart',col:'teal',lessons:[L(17,'Thu thập và phân loại dữ liệu',[g7_dataKind]),L(18,'Biểu đồ hình quạt tròn',[()=>g7_data(0)]),L(19,'Biểu đồ đoạn thẳng',[()=>g7_data(rnd(1,2)),()=>g7_data(rnd(1,2))])]},
  {no:6,hk:1,title:'Ôn tập học kì 1',icon:'star',col:'yellow',review:true,lessons:[L('Ô1','Ôn tập số hữu tỉ, số thực',{from:[1,2,3,4,5,6,7]}),L('Ô2','Ôn tập hình học',{from:[8,9,10,12,13,14,15,16]}),L('Ô3','Ôn tập chung học kì 1',{from:'hk1'})]},
  {no:7,hk:2,title:'Chương VI. Tỉ lệ thức và đại lượng tỉ lệ',icon:'times',col:'pink',lessons:[L(20,'Tỉ lệ thức',[g7_prop,g7_prop]),L(21,'Tính chất của dãy tỉ số bằng nhau',[g7_series,g7_series]),L(22,'Đại lượng tỉ lệ thuận',[()=>g7_direct(0),()=>g7_direct(0)]),L(23,'Đại lượng tỉ lệ nghịch',[()=>g7_direct(1),()=>g7_direct(1)])]},
  {no:8,hk:2,title:'Chương VII. Biểu thức đại số và đa thức một biến',icon:'column',col:'purple',lessons:[L(24,'Biểu thức đại số',[g7_expr,g7_expr]),L(25,'Đa thức một biến',[g7_polyInfo,g7_polyInfo,g7_root]),L(26,'Phép cộng và phép trừ đa thức một biến',[g7_polyAdd,g7_polyAdd]),L(27,'Phép nhân đa thức một biến',[g7_polyMul,g7_polyMul]),L(28,'Phép chia đa thức một biến',[g7_polyDiv,g7_polyDiv])]},
  {no:9,hk:2,title:'Chương VIII. Làm quen với biến cố và xác suất của biến cố',icon:'chart',col:'green',lessons:[L(29,'Làm quen với biến cố',[g7_event,g7_event]),L(30,'Làm quen với xác suất của biến cố',[g7_prob,g7_prob])]},
- {no:10,hk:2,title:'Chương IX. Quan hệ giữa các yếu tố trong một tam giác',icon:'shapes',col:'red',lessons:[L(31,'Quan hệ giữa góc và cạnh đối diện trong một tam giác',[g7_sideAngle,g7_sideAngle]),L(32,'Quan hệ giữa đường vuông góc và đường xiên',[g7_perp,g7_perp,g7_sideAngle]),L(33,'Quan hệ giữa ba cạnh của một tam giác',[g7_triIneq,g7_triIneq]),L(34,'Sự đồng quy của ba đường trung tuyến, ba đường phân giác trong một tam giác',[()=>g7_centroid(34),()=>g7_centroid(34)]),L(35,'Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác',[()=>g7_centroid(35),()=>g7_centroid(35),g7_iso])]},
+ {no:10,hk:2,title:'Chương IX. Quan hệ giữa các yếu tố trong một tam giác',icon:'shapes',col:'red',lessons:[L(31,'Quan hệ giữa góc và cạnh đối diện trong một tam giác',[g7_sideAngle,g7_sideAngle]),L(32,'Quan hệ giữa đường vuông góc và đường xiên',[g7_perp,g7_perp]),L(33,'Quan hệ giữa ba cạnh của một tam giác',[g7_triIneq,g7_triIneq]),L(34,'Sự đồng quy của ba đường trung tuyến, ba đường phân giác trong một tam giác',[()=>g7_centroid(34),()=>g7_centroid(34)]),L(35,'Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác',[()=>g7_centroid(35),()=>g7_centroid(35)])]},
  {no:11,hk:2,title:'Chương X. Một số hình khối trong thực tiễn',icon:'solids',col:'blue',lessons:[L(36,'Hình hộp chữ nhật và hình lập phương',[()=>g7_solid(0),g7_cube,g7_cube]),L(37,'Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác',[()=>g7_solid(rnd(1,2)),()=>g7_solid(rnd(1,2))])]},
  {no:12,hk:2,title:'Ôn tập cuối năm',icon:'trophy',col:'yellow',review:true,lessons:[L('Ô4','Ôn tập đại số',{from:[20,21,22,23,24,25,26,27,28]}),L('Ô5','Ôn tập hình học và xác suất',{from:[29,30,31,32,33,34,36,37]}),L('Ô6','Ôn tập chung cả năm',{from:'all'})]}];
 
@@ -1269,10 +1271,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=340"></script>
-<script src="muc-h.js?v=340"></script>
-<script src="muc-l7.js?v=340"></script>
-<script src="muc-v7.js?v=340"></script>
+<script src="muc.js?v=341"></script>
+<script src="muc-h.js?v=341"></script>
+<script src="muc-l7.js?v=341"></script>
+<script src="muc-v7.js?v=341"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
