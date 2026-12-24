@@ -1,0 +1,529 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 95ce49c..40fd492 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 24/12/2026 | 0344 | Toán lớp 2 Mức 1: 45 bài (2–5, 7–9, 11–13, 15–23, 27, 30, 31, 37, 38, 41, 42, 45, 49–53, 55, 57–67, 74) thêm 2–5 dạng câu mỗi bài (đúng sai có câu sửa, chọn hết phép tính cùng kết quả, dãy phép tính liền nhau, chọn dấu + −, đọc đồng hồ, lịch, biểu đồ, gạch vạch…); làm lại Mức 1 còn 1–8% câu cũ. Cân nặng con vật cho hợp thực tế. Lớp 1, 2, 3, 5, 7 trên điện thoại: ô chọn nhiều đáp án ngắn giữ phép tính trên một dòng. |
+ | 24/12/2026 | 0343 | Tiếng Việt 1 học kì 2 (Hưng): mỗi tuần từ 19 đến 34 có thêm mười dạng câu Mức 1 (điền tiếng còn thiếu, chọn tiếng viết đúng, đọc câu rồi trả lời, câu đố có tranh, nối câu với tranh, tìm tiếng có vần, nghe rồi chọn tiếng, xếp thẻ thành câu, nối tranh với từ, chạm tiếng có vần) và một dạng Mức 3 (nối câu đố với tranh). Làm lại Mức 1 trước đây gặp 16 đến 26% câu cũ, nay còn 2 đến 10%. Nguồn: `cong-cu/soat-muc/lop1/p10.js`. |
+ | 24/12/2026 | 0342 | Tiếng Việt lớp 2, 3 (Phong, Mun, Su): kho chính tả mới dùng chung trong `muc-tv.js` (41 cặp, 321 câu, 573 từ ngữ), mỗi tuần thêm 3 dạng Mức 1 (chạm từ viết sai trong câu, chọn hết từ ngữ viết đúng, điền chữ rồi xếp nhóm); 31 tuần Tiếng Việt 3 thêm 4 đến 6 dạng Mức 1 về từ và câu (sự vật, hoạt động, đặc điểm; so sánh; từ trái nghĩa, gần nghĩa; dấu câu; kiểu câu; hỏi đáp, lời thoại). Làm lại Mức 1 chỉ còn gặp khoảng 4 đến 5% câu cũ (trước đó Tiếng Việt 3 là 10 đến 42%). |
+diff --git a/index.html b/index.html
+index d43cd09..4c72979 100644
+--- a/index.html
++++ b/index.html
+@@ -396,11 +396,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=343"></script>
+-<script src="giongdoc.js?v=343"></script>
+-<script src="bank.js?v=343"></script>
+-<script src="thidua.js?v=343"></script>
+-<script src="monhoc.js?v=343"></script>
+-<script src="chat.js?v=343"></script>
+-<script src="ruong.js?v=343"></script>
++<script src="claude-shim.js?v=344"></script>
++<script src="giongdoc.js?v=344"></script>
++<script src="bank.js?v=344"></script>
++<script src="thidua.js?v=344"></script>
++<script src="monhoc.js?v=344"></script>
++<script src="chat.js?v=344"></script>
++<script src="ruong.js?v=344"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lop1.html b/lop1.html
+index c5fdfdd..80bfba8 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -350,4 +350,7 @@ svg text{fill:currentColor;font-family:var(--body)}
+   .answers.grid{grid-template-columns:1fr}
+   .multi{grid-template-columns:repeat(2,minmax(0,1fr))}
++  .multi.gon{display:flex;flex-wrap:wrap;gap:12px}
++  .multi.gon .opt{flex:1 1 calc(50% - 6px);white-space:nowrap;font-size:21px;padding:10px 8px;gap:8px}
++  .multi.gon .tick{width:26px;height:26px}
+   .keypad{grid-template-columns:repeat(3,70px)}
+   .bins{grid-template-columns:1fr}
+@@ -674,8 +677,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=343"></script>
+-<script src="giang.js?v=343"></script>
+-<script src="hinh.js?v=343"></script>
+-<script src="giang-l1.js?v=343"></script>
++<script src="lop-chung.js?v=344"></script>
++<script src="giang.js?v=344"></script>
++<script src="hinh.js?v=344"></script>
++<script src="giang-l1.js?v=344"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1284,7 +1287,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=343"></script>
+-<script src="muc-h.js?v=343"></script>
+-<script src="muc-l1.js?v=343"></script>
++<script src="muc.js?v=344"></script>
++<script src="muc-h.js?v=344"></script>
++<script src="muc-l1.js?v=344"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1520,5 +1523,5 @@ function answersHTML(q,st){
+   if(q.type==='multi'){const on=new Set(st.on);
+     if(q.inline){return `<div class="sentence">${q.options.map((t,i)=>{let c='tok';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}const shown=(on.has(i)||(done&&q.correct.includes(i)))?cap(t):t;return `<button class="${c}" data-act="tog" data-i="${i}">${esc(shown)}</button>`;}).join('')}<span class="word">.</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+-    return `<div class="multi${!q.optHtml&&q.options.some(o=>String(o).length>13)?' cau':''}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
++    return `<div class="multi${!q.optHtml&&q.options.some(o=>String(o).length>13)?' cau':q.optHtml?'':' gon'}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
+   if(q.type==='gaps'){const g=new Set(st.gaps);let h='<div class="sentence">';q.tokens.forEach((t,i)=>{h+=`<span class="word">${esc(i===0?cap(t):t)}</span>`;if(i<q.tokens.length-1){let c='gap';if(g.has(i))c+=' on';if(done){if(q.commas.includes(i))c+=' correct';else if(g.has(i))c+=' wrong';}h+=`<button class="${c}" data-act="gap" data-i="${i}" aria-label="Chỗ trống ${i+1}">${g.has(i)||(done&&q.commas.includes(i))?',':''}</button>`;}});
+     return h+`<span class="word">${q.end}</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+diff --git a/lop2.html b/lop2.html
+index 217b5c1..3bbdc21 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -353,4 +353,7 @@ svg text{fill:currentColor;font-family:var(--body)}
+   .multi{grid-template-columns:repeat(2,minmax(0,1fr))}
+   .multi.dai{grid-template-columns:1fr}
++  .multi.gon{display:flex;flex-wrap:wrap;gap:12px}
++  .multi.gon .opt{flex:1 1 calc(50% - 6px);white-space:nowrap;font-size:21px;padding:10px 8px;gap:8px}
++  .multi.gon .tick{width:26px;height:26px}
+   .keypad{grid-template-columns:repeat(3,70px)}
+   .bins{grid-template-columns:1fr}
+@@ -658,8 +661,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=343"></script>
+-<script src="giang.js?v=343"></script>
+-<script src="giang-l2.js?v=343"></script>
+-<script src="giang-tv2.js?v=343"></script>
++<script src="lop-chung.js?v=344"></script>
++<script src="giang.js?v=344"></script>
++<script src="giang-l2.js?v=344"></script>
++<script src="giang-tv2.js?v=344"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1492,11 +1495,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=343"></script>
+-<script src="muc-l2.js?v=343"></script>
+-<script src="muc-l2b.js?v=343"></script>
+-<script src="muc-h.js?v=343"></script>
+-<script src="muc-l2c.js?v=343"></script>
+-<script src="muc-tv.js?v=343"></script>
+-<script src="muc-tv2.js?v=343"></script>
++<script src="muc.js?v=344"></script>
++<script src="muc-l2.js?v=344"></script>
++<script src="muc-l2b.js?v=344"></script>
++<script src="muc-h.js?v=344"></script>
++<script src="muc-l2c.js?v=344"></script>
++<script src="muc-tv.js?v=344"></script>
++<script src="muc-tv2.js?v=344"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1717,5 +1720,5 @@ function answersHTML(q,st){
+   if(q.type==='multi'){const on=new Set(st.on);
+     if(q.inline){return `<div class="sentence">${q.options.map((t,i)=>{let c='tok';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}const shown=(on.has(i)||(done&&q.correct.includes(i)))?cap(t):t;return `<button class="${c}" data-act="tog" data-i="${i}">${esc(shown)}</button>`;}).join('')}<span class="word">.</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+-    return `<div class="multi${q.options.some(o=>!q.optHtml&&o.length>16)?' dai':''}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
++    return `<div class="multi${q.options.some(o=>!q.optHtml&&o.length>16)?' dai':q.optHtml?'':' gon'}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
+   if(q.type==='gaps'){const g=new Set(st.gaps);let h='<div class="sentence">';q.tokens.forEach((t,i)=>{h+=`<span class="word">${esc(i===0?cap(t):t)}</span>`;if(i<q.tokens.length-1){let c='gap';if(g.has(i))c+=' on';if(done){if(q.commas.includes(i))c+=' correct';else if(g.has(i))c+=' wrong';}h+=`<button class="${c}" data-act="gap" data-i="${i}" aria-label="Chỗ trống ${i+1}">${g.has(i)||(done&&q.commas.includes(i))?',':''}</button>`;}});
+     return h+`<span class="word">${q.end}</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+diff --git a/lop3.html b/lop3.html
+index 31edf1d..e984ad8 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -353,4 +353,7 @@ svg text{fill:currentColor;font-family:var(--body)}
+   .answers.grid{grid-template-columns:1fr}
+   .multi{grid-template-columns:repeat(2,minmax(0,1fr))}
++  .multi.gon{display:flex;flex-wrap:wrap;gap:12px}
++  .multi.gon .opt{flex:1 1 calc(50% - 6px);white-space:nowrap;font-size:21px;padding:10px 8px;gap:8px}
++  .multi.gon .tick{width:26px;height:26px}
+   .multi.dai{grid-template-columns:1fr}
+   .keypad{grid-template-columns:repeat(3,70px)}
+@@ -665,10 +668,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=343"></script>
+-<script src="giang.js?v=343"></script>
+-<script src="hinh.js?v=343"></script>
+-<script src="giang-l3.js?v=343"></script>
+-<script src="giang-tv2.js?v=343"></script>
+-<script src="giang-tv3.js?v=343"></script>
++<script src="lop-chung.js?v=344"></script>
++<script src="giang.js?v=344"></script>
++<script src="hinh.js?v=344"></script>
++<script src="giang-l3.js?v=344"></script>
++<script src="giang-tv2.js?v=344"></script>
++<script src="giang-tv3.js?v=344"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1581,10 +1584,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=343"></script>
+-<script src="muc-l3.js?v=343"></script>
+-<script src="muc-h.js?v=343"></script>
+-<script src="muc-l3b.js?v=343"></script>
+-<script src="muc-tv.js?v=343"></script>
+-<script src="muc-tv3.js?v=343"></script>
++<script src="muc.js?v=344"></script>
++<script src="muc-l3.js?v=344"></script>
++<script src="muc-h.js?v=344"></script>
++<script src="muc-l3b.js?v=344"></script>
++<script src="muc-tv.js?v=344"></script>
++<script src="muc-tv3.js?v=344"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1819,5 +1822,5 @@ function answersHTML(q,st){
+   if(q.type==='multi'){const on=new Set(st.on);
+     if(q.inline){return `<div class="sentence">${q.options.map((t,i)=>{let c='tok';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}const shown=(on.has(i)||(done&&q.correct.includes(i)))?cap(t):t;return `<button class="${c}" data-act="tog" data-i="${i}">${esc(shown)}</button>`;}).join('')}<span class="word">.</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+-    return `<div class="multi${!q.optHtml&&q.options.some(o=>String(o).length>16)?' dai':''}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
++    return `<div class="multi${!q.optHtml&&q.options.some(o=>String(o).length>16)?' dai':q.optHtml?'':' gon'}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:esc(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
+   if(q.type==='gaps'){const g=new Set(st.gaps);let h='<div class="sentence">';q.tokens.forEach((t,i)=>{h+=`<span class="word">${esc(i===0?cap(t):t)}</span>`;if(i<q.tokens.length-1){let c='gap';if(g.has(i))c+=' on';if(done){if(q.commas.includes(i))c+=' correct';else if(g.has(i))c+=' wrong';}h+=`<button class="${c}" data-act="gap" data-i="${i}" aria-label="Chỗ trống ${i+1}">${g.has(i)||(done&&q.commas.includes(i))?',':''}</button>`;}});
+     return h+`<span class="word">${q.end}</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+diff --git a/lop5.html b/lop5.html
+index 24c16c5..4e674b6 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -350,4 +350,7 @@ svg text{fill:currentColor;font-family:var(--body)}
+   .answers.grid{grid-template-columns:1fr}
+   .multi{grid-template-columns:repeat(2,minmax(0,1fr))}
++  .multi.gon{display:flex;flex-wrap:wrap;gap:12px}
++  .multi.gon .opt{flex:1 1 calc(50% - 6px);white-space:nowrap;font-size:21px;padding:10px 8px;gap:8px}
++  .multi.gon .tick{width:26px;height:26px}
+   .keypad{grid-template-columns:repeat(3,70px)}
+   .bins{grid-template-columns:1fr}
+@@ -672,8 +675,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=343"></script>
+-<script src="giang.js?v=343"></script>
+-<script src="hinh.js?v=343"></script>
+-<script src="giang-l5.js?v=343"></script>
++<script src="lop-chung.js?v=344"></script>
++<script src="giang.js?v=344"></script>
++<script src="hinh.js?v=344"></script>
++<script src="giang-l5.js?v=344"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1175,7 +1178,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=343"></script>
+-<script src="muc-h.js?v=343"></script>
+-<script src="muc-l5.js?v=343"></script>
++<script src="muc.js?v=344"></script>
++<script src="muc-h.js?v=344"></script>
++<script src="muc-l5.js?v=344"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1412,5 +1415,5 @@ function answersHTML(q,st){
+   if(q.type==='multi'){const on=new Set(st.on);
+     if(q.inline){return `<div class="sentence">${q.options.map((t,i)=>{let c='tok';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}const shown=(on.has(i)||(done&&q.correct.includes(i)))?cap(t):t;return `<button class="${c}" data-act="tog" data-i="${i}">${esc(shown)}</button>`;}).join('')}<span class="word">.</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+-    return `<div class="multi${q.options.some(o=>!/<(svg|img|table|div)/.test(o)&&o.replace(/<[^>]+>/g,'').length>12)?' dai':''}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:chu(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
++    return `<div class="multi${q.options.some(o=>!/<(svg|img|table|div)/.test(o)&&o.replace(/<[^>]+>/g,'').length>12)?' dai':q.optHtml?'':' gon'}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:chu(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
+   if(q.type==='gaps'){const g=new Set(st.gaps);let h='<div class="sentence">';q.tokens.forEach((t,i)=>{h+=`<span class="word">${esc(i===0?cap(t):t)}</span>`;if(i<q.tokens.length-1){let c='gap';if(g.has(i))c+=' on';if(done){if(q.commas.includes(i))c+=' correct';else if(g.has(i))c+=' wrong';}h+=`<button class="${c}" data-act="gap" data-i="${i}" aria-label="Chỗ trống ${i+1}">${g.has(i)||(done&&q.commas.includes(i))?',':''}</button>`;}});
+     return h+`<span class="word">${q.end}</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+diff --git a/lop6.html b/lop6.html
+index 310d570..65cddb0 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1871,11 +1871,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=343"></script>
+-<script src="muc-l6.js?v=343"></script>
+-<script src="muc-l6b.js?v=343"></script>
+-<script src="muc-l6c.js?v=343"></script>
+-<script src="giang.js?v=343"></script>
+-<script src="giang-l6.js?v=343"></script>
+-<script src="giang-v6.js?v=343"></script>
++<script src="hinh.js?v=344"></script>
++<script src="muc-l6.js?v=344"></script>
++<script src="muc-l6b.js?v=344"></script>
++<script src="muc-l6c.js?v=344"></script>
++<script src="giang.js?v=344"></script>
++<script src="giang-l6.js?v=344"></script>
++<script src="giang-v6.js?v=344"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 1c1dc13..266e1c2 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -353,4 +353,7 @@ svg text{fill:currentColor;font-family:var(--body)}
+   .answers.grid{grid-template-columns:1fr}
+   .multi{grid-template-columns:repeat(2,minmax(0,1fr))}.multi.dai{grid-template-columns:1fr}
++  .multi.gon{display:flex;flex-wrap:wrap;gap:12px}
++  .multi.gon .opt{flex:1 1 calc(50% - 6px);white-space:nowrap;font-size:21px;padding:10px 8px;gap:8px}
++  .multi.gon .tick{width:26px;height:26px}
+   .keypad{grid-template-columns:repeat(3,70px)}
+   .bins{grid-template-columns:1fr}
+@@ -675,9 +678,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=343"></script>
+-<script src="giang.js?v=343"></script>
+-<script src="hinh.js?v=343"></script>
+-<script src="giang-l7.js?v=343"></script>
+-<script src="giang-v7.js?v=343"></script>
++<script src="lop-chung.js?v=344"></script>
++<script src="giang.js?v=344"></script>
++<script src="hinh.js?v=344"></script>
++<script src="giang-l7.js?v=344"></script>
++<script src="giang-v7.js?v=344"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1272,8 +1275,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=343"></script>
+-<script src="muc-h.js?v=343"></script>
+-<script src="muc-l7.js?v=343"></script>
+-<script src="muc-v7.js?v=343"></script>
++<script src="muc.js?v=344"></script>
++<script src="muc-h.js?v=344"></script>
++<script src="muc-l7.js?v=344"></script>
++<script src="muc-v7.js?v=344"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1520,5 +1523,5 @@ function answersHTML(q,st){
+   if(q.type==='multi'){const on=new Set(st.on);
+     if(q.inline){return `<div class="sentence">${q.options.map((t,i)=>{let c='tok';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}const shown=(on.has(i)||(done&&q.correct.includes(i)))?cap(t):t;return `<button class="${c}" data-act="tog" data-i="${i}">${esc(shown)}</button>`;}).join('')}<span class="word">.</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+-    return `<div class="multi${!q.optHtml&&q.options.some(o=>o.length>12)?' dai':''}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:chu(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
++    return `<div class="multi${!q.optHtml&&q.options.some(o=>o.length>12)?' dai':q.optHtml?'':' gon'}">${q.options.map((o,i)=>{let c='btn opt';if(on.has(i))c+=' on';if(done){if(q.correct.includes(i))c+=' correct';else if(on.has(i))c+=' wrong';}return `<button class="${c}" data-act="tog" data-i="${i}" aria-pressed="${on.has(i)}"><span class="tick">${on.has(i)?'✓':''}</span>${q.optHtml?o:chu(o)}</button>`;}).join('')}</div>${done?'':`<div class="actions-row">${CK(!st.on.length)}</div>`}`;}
+   if(q.type==='gaps'){const g=new Set(st.gaps);let h='<div class="sentence">';q.tokens.forEach((t,i)=>{h+=`<span class="word">${esc(i===0?cap(t):t)}</span>`;if(i<q.tokens.length-1){let c='gap';if(g.has(i))c+=' on';if(done){if(q.commas.includes(i))c+=' correct';else if(g.has(i))c+=' wrong';}h+=`<button class="${c}" data-act="gap" data-i="${i}" aria-label="Chỗ trống ${i+1}">${g.has(i)||(done&&q.commas.includes(i))?',':''}</button>`;}});
+     return h+`<span class="word">${q.end}</span></div>${done||TM?'':`<div class="actions-row">${CK(false)}</div>`}`;}
+diff --git a/muc-l2c.js b/muc-l2c.js
+index f44edcf..bc5ad96 100644
+--- a/muc-l2c.js
++++ b/muc-l2c.js
+@@ -487,6 +487,6 @@
+     return SVG(400, 146, dia(L, 98) + dia(R1, 302) + `<path d="M98 160H302" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M200 160l-24 30h48z" fill="#E63946" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, 460, 'Cân thăng bằng').replace('viewBox="0 0 400 146"', 'viewBox="0 52 400 144"');
+   };
+-  const VC = [['🍉', 'quả dưa hấu'], ['🐔', 'con gà'], ['🐶', 'con chó'], ['🦆', 'con vịt'], ['🐇', 'con thỏ'], ['🐱', 'con mèo']], QC = [1, 2, 5];
+-  const t15_them = () => { const x = pick(VC), [w, q, L] = lap(() => { const w = rnd(2, 7), q = pick([1, 2]), S = w + q, L = S === 3 ? [2, 1] : S === 4 ? [2, 2] : S === 5 ? [5] : S === 6 ? [5, 1] : S === 7 ? [5, 2] : S === 8 ? [5, 2, 1] : [5, 2, 2]; return [w, q, L]; }, v => v[0] > 1), S = w + q; return so('Cân thăng bằng. ' + cl(x[1]) + ' nặng bao nhiêu ki-lô-gam?', w, 'kg', 'Bên phải nặng ' + L.join(' + ') + ' = ' + S + ' (kg). Bên trái có thêm quả cân ' + q + ' kg, nên ' + x[1] + ' nặng ' + S + ' − ' + q + ' = ' + w + ' (kg).', canSVG([[x[0]], [q + ' kg', 1]], L.map(v => [v + ' kg', 1])), { key: 'can' + x[1] + w + q }); };
++  const VC = [['🍉', 'quả dưa hấu', 2, 7], ['🐔', 'con gà', 1, 4], ['🐶', 'con chó', 4, 9], ['🦆', 'con vịt', 2, 4], ['🐇', 'con thỏ', 2, 4], ['🐱', 'con mèo', 3, 6], ['🥔', 'túi khoai', 2, 9], ['🍎', 'túi táo', 2, 7], ['🐟', 'con cá', 1, 5], ['📦', 'thùng hàng', 3, 9]], QC = [1, 2, 5];
++  const t15_them = () => { const x = pick(VC), [w, q, L] = lap(() => { const w = rnd(Math.max(2, x[2]), Math.min(7, x[3])), q = pick([1, 2]), S = w + q, L = S === 3 ? [2, 1] : S === 4 ? [2, 2] : S === 5 ? [5] : S === 6 ? [5, 1] : S === 7 ? [5, 2] : S === 8 ? [5, 2, 1] : [5, 2, 2]; return [w, q, L]; }, v => v[0] > 1), S = w + q; return so('Cân thăng bằng. ' + cl(x[1]) + ' nặng bao nhiêu ki-lô-gam?', w, 'kg', 'Bên phải nặng ' + L.join(' + ') + ' = ' + S + ' (kg). Bên trái có thêm quả cân ' + q + ' kg, nên ' + x[1] + ' nặng ' + S + ' − ' + q + ' = ' + w + ' (kg).', canSVG([[x[0]], [q + ' kg', 1]], L.map(v => [v + ' kg', 1])), { key: 'can' + x[1] + w + q }); };
+   const dv2 = (u, n) => () => { const [a, b, c, p, q] = lap(() => [rnd(5, 48), rnd(3, 40), rnd(2, 30), pick(['+', TRU]), pick(['+', TRU])], x => hoc(n, x[0], x[1], x[3]) && tinh(x[0], x[1], x[3]) > 3 && hoc(n, tinh(x[0], x[1], x[3]), x[2], x[4]) && tinh(tinh(x[0], x[1], x[3]), x[2], x[4]) > 1 && x[1] !== x[2]), m = tinh(a, b, p), r = tinh(m, c, q); return buoc('Tính: <b>' + a + ' ' + u + ' ' + p + ' ' + b + ' ' + u + ' ' + q + ' ' + c + ' ' + u + '</b>', [a + ' ' + u + ' ' + p + ' ' + b + ' ' + u + ' = {' + m + '} ' + u, m + ' ' + u + ' ' + q + ' ' + c + ' ' + u + ' = {' + r + '} ' + u], 'Tính như số thường rồi viết đơn vị ' + u + ' sau kết quả: ' + bang(a, b, p) + ', ' + bang(m, c, q) + '.'); };
+   const DOVAT = [[['Con gà', 2], ['Quả bưởi', 1], ['Con mèo', 4], ['Cặp sách', 3], ['Quả dưa hấu', 3], ['Con thỏ', 2]], [['Con chó', 15], ['Bao gạo nhỏ', 10], ['Em bé 5 tuổi', 18], ['Xe đạp', 14], ['Con ngỗng to', 7], ['Thùng nước nhỏ', 12]], [['Con lợn to', 90], ['Bố', 65], ['Mẹ', 52], ['Bao xi măng', 50], ['Chú bộ đội', 68], ['Con hươu', 85]]];
+@@ -496,5 +496,5 @@
+   /* chọn quả cân để cân đủ */
+   const t15_quacan = () => { const K = [1, 2, 5, 10], D1 = lap(() => K.filter(() => Math.random() < .55), x => x.length > 1 && x.length < 4), S = D1.reduce((a, b) => a + b, 0); return nhieu('Có bốn quả cân. Cần dùng những quả cân nào để cân được đúng <b>' + S + ' kg</b> gạo?', D1.map(x => x + ' kg'), K.filter(x => D1.indexOf(x) < 0).map(x => x + ' kg'), 'Bắt đầu từ quả cân nặng nhất mà không quá ' + S + ' kg: ' + D1.slice().reverse().join(' + ') + ' = ' + S + ' (kg).'); };
+-  const t15_haidia = () => { const x = pick(VC), [w, a, b, c] = lap(() => [rnd(2, 6), pick(QC), pick(QC), pick(QC)], v => v[0] + v[1] === v[2] + v[3] && v[1] !== v[2] && v[1] !== v[3]); return buoc('Cân thăng bằng. Con tìm xem ' + x[1] + ' nặng bao nhiêu:', ['Đĩa bên phải nặng {' + (b + c) + '} kg', cl(x[1]) + ' nặng {' + w + '} kg'], 'Bên phải: ' + b + ' + ' + c + ' = ' + (b + c) + ' (kg). Bên trái cũng nặng ' + (b + c) + ' kg, trong đó quả cân ' + a + ' kg. ' + (b + c) + ' − ' + a + ' = ' + w + ' (kg).', { v: canSVG([[x[0]], [a + ' kg', 1]], [[b + ' kg', 1], [c + ' kg', 1]]) }); };
++  const t15_haidia = () => { const x = pick(VC), [w, a, b, c] = lap(() => [rnd(Math.max(2, x[2]), Math.min(6, x[3])), pick(QC), pick(QC), pick(QC)], v => v[0] + v[1] === v[2] + v[3] && v[1] !== v[2] && v[1] !== v[3]); return buoc('Cân thăng bằng. Con tìm xem ' + x[1] + ' nặng bao nhiêu:', ['Đĩa bên phải nặng {' + (b + c) + '} kg', cl(x[1]) + ' nặng {' + w + '} kg'], 'Bên phải: ' + b + ' + ' + c + ' = ' + (b + c) + ' (kg). Bên trái cũng nặng ' + (b + c) + ' kg, trong đó quả cân ' + a + ' kg. ' + (b + c) + ' − ' + a + ' = ' + w + ' (kg).', { v: canSVG([[x[0]], [a + ' kg', 1]], [[b + ' kg', 1], [c + ' kg', 1]]) }); };
+   const t15_hop = () => { const w = rnd(2, 6), k = rnd(2, 3), t = pick([['quả bí', 'quả bưởi'], ['túi gạo to', 'túi gạo nhỏ'], ['hộp to', 'hộp nhỏ']]); return so('Một ' + t[0] + ' nặng bằng ' + k + ' ' + t[1] + ', mỗi ' + t[1] + ' nặng ' + w + ' kg. Hỏi ' + t[0] + ' nặng bao nhiêu ki-lô-gam?', k * w, 'kg', 'Cộng ' + k + ' lần ' + w + ' kg: ' + Array(k).fill(w).join(' + ') + ' = ' + k * w + ' (kg).'); };
+   const t15_vo = () => { const r = rnd(1, 2), w = rnd(3, 9), x = pick([['Cả giỏ cam', 'cái giỏ', 'cam'], ['Cả thùng táo', 'cái thùng', 'táo'], ['Cả rổ khoai', 'cái rổ', 'khoai']]), a = rnd(2, w - 1); return Math.random() < .5 ? so(x[0] + ' cân được ' + (w + r) + ' kg. Riêng ' + x[1] + ' nặng ' + r + ' kg. Hỏi trong đó có bao nhiêu ki-lô-gam ' + x[2] + '?', w, 'kg', 'Tất cả nặng ' + (w + r) + ' kg, bớt ' + r + ' kg của ' + x[1] + ': ' + bang(w + r, r, TRU) + ' (kg).') : buoc(x[0] + ' cân được ' + (w + r) + ' kg. Riêng ' + x[1] + ' nặng ' + r + ' kg. Mẹ lấy ra ' + a + ' kg ' + x[2] + '.', ['Lúc đầu có {' + w + '} kg ' + x[2], 'Còn lại {' + (w - a) + '} kg ' + x[2]], 'Bớt phần của ' + x[1] + ': ' + bang(w + r, r, TRU) + ' (kg). Lấy ra ' + a + ' kg: ' + bang(w, a, TRU) + ' (kg).'); };
+@@ -514,5 +514,5 @@
+   const t16_haican = () => { const [a, b] = lap(() => [rnd(3, 9), rnd(4, 9)], x => x[0] !== x[1] && x[0] + x[1] > 10), r = a + b, S = lap(() => sample(day(2, 10).filter(x => x !== a && x !== b), 3), L => { const M = [a, b].concat(L); return M.every((x, i) => M.every((y, j) => i >= j || x + y !== r || i + j === 1)); }); return nhieu('Chọn <b>hai can</b> để đựng vừa hết <b>' + r + ' l</b> nước, can nào cũng đầy:', [a + ' l', b + ' l'], S.map(x => x + ' l'), a + ' + ' + b + ' = ' + r + ' (l). Hai can khác cộng lại không được ' + r + ' l.'); };
+   const t16_sang = () => { const k = rnd(1, 5), b = rnd(3, 9), a = b + 2 * k; return a > 19 ? t16_sang() : so('Thùng A có ' + a + ' l dầu, thùng B có ' + b + ' l dầu. Phải rót từ thùng A sang thùng B bao nhiêu lít để hai thùng có số dầu bằng nhau?', k, 'l', 'Thùng A hơn thùng B: ' + bang(a, b, TRU) + ' (l). Rót sang một nửa phần hơn là ' + k + ' l. Khi đó mỗi thùng có ' + (a - k) + ' l.'); };
+-  const t17_can = () => { const v = rnd(1, 9), [ic, y] = pick(VC), x = cl(y); return so(x + ' đặt trên đĩa cân, kim chỉ như hình. ' + x + ' nặng bao nhiêu ki-lô-gam?', v, 'kg', 'Kim đỏ chỉ vào số ' + v + ', nên ' + y + ' nặng ' + v + ' kg.', dongHoSVG(v, 10, ic), { key: 'dh' + v + x }); };
++  const t17_can = () => { const [ic, y, tu, den] = pick(VC), v = rnd(tu, den), x = cl(y); return so(x + ' đặt trên đĩa cân, kim chỉ như hình. ' + x + ' nặng bao nhiêu ki-lô-gam?', v, 'kg', 'Kim đỏ chỉ vào số ' + v + ', nên ' + y + ' nặng ' + v + ' kg.', dongHoSVG(v, 10, ic), { key: 'dh' + v + x }); };
+   const t17_canThem = () => { const v = rnd(2, 6), k = rnd(1, 3), x = pick([['cam', 'Túi cam', '🍊🍊🍊'], ['khoai', 'Túi khoai', '🥔🥔🥔'], ['táo', 'Túi táo', '🍎🍎🍎']]); return buoc(x[1] + ' đặt trên cân, kim chỉ như hình. Bỏ thêm vào túi ' + k + ' kg ' + x[0] + ' nữa.', ['Lúc đầu túi nặng {' + v + '} kg', 'Lúc sau kim chỉ số {' + (v + k) + '}'], 'Kim đang chỉ số ' + v + '. Thêm ' + k + ' kg thì kim quay tới số ' + (v + k) + '.', { v: dongHoSVG(v, 10, x[2]), k: 'dt' + v + k + x[0] }); };
+   const t17_binh = () => { const st = pick([1, 2]), M = st * 5, [a, b] = lap(() => [st * rnd(1, 5), st * rnd(1, 5)], x => x[0] !== x[1]); return buoc('Hai bình có vạch chia. Con đọc xem mỗi bình có bao nhiêu lít nước:', ['Bình A có {' + a + '} l, bình B có {' + b + '} l', 'Hai bình hơn kém nhau {' + Math.abs(a - b) + '} l'], 'Mực nước bình A ngang vạch ' + a + ' l, bình B ngang vạch ' + b + ' l. ' + bang(Math.max(a, b), Math.min(a, b), TRU) + ' (l).', { v: '<div style="display:flex;justify-content:center;gap:4%">' + binhSVG(a, M, st, 'A') + binhSVG(b, M, st, 'B') + '</div>' }); };
+@@ -1098,4 +1098,188 @@
+   };
+ 
++  /* ---------- 🪜 Mức 1 đủ dạng: bài mới có 1–5 dạng thì thêm cho đủ 6 dạng trở lên (24/12/2026) ---------- */
++  /* dùng chung cho các bài tính; K là họ số của bài (mục "họ số" ở đầu tệp) */
++  const layN = (K, n) => { const L = [], s = {}; for (let z = 0; L.length < n && z < 4000; z++) { const x = lay2(K), k = pt(x[0], x[1], x[2]); if (!s[k]) { s[k] = 1; L.push(x); } } return L; };
++  const ptx = x => pt(x[0], x[1], x[2]), bgx = x => bang(x[0], x[1], x[2]);
++  const b1Ds = K => () => { const L = layN(K, 4), s = rnd(1, 3); return nhom('Bạn An làm bốn phép tính. Phép tính nào bạn làm đúng, phép tính nào bạn làm sai?', ['Đúng', 'Sai'], shuffle(L.map((x, i) => i < s ? [ptx(x) + ' = ' + sai(x[0], x[1], x[2])[0], 1] : [bgx(x), 0])), 'Sửa lại cho đúng: ' + L.slice(0, s).map(bgx).join('; ') + '.'); };
++  const b1Cung = K => () => {
++    const [o, r] = lap(() => { const g = {}; layN(K, 60).forEach(x => { (g[x[3]] = g[x[3]] || []).push(x); }); const R = Object.keys(g).filter(k => g[k].length > 1); return R.length ? [g, pick(R)] : [g, null]; }, x => x[1] != null && Object.keys(x[0]).length > 3);
++    const A = sample(o[r], Math.min(o[r].length, rnd(2, 3))), B = Object.keys(o).filter(k => k !== r).sort((x, y) => Math.abs(x - r) - Math.abs(y - r)).slice(0, 5), S1 = sample(B, 5 - A.length).map(k => pick(o[k]));
++    return nhieu('Những phép tính nào có kết quả bằng <b>' + r + '</b>?', A.map(ptx), S1.map(ptx), A.concat(S1).map(bgx).join('; ') + '.');
++  };
++  /* bốn phép tính liền nhau: số đứng sau thêm 1 thì kết quả thêm (bớt) 1 */
++  const b1Lien = K => () => { const [a, b, p] = lap(() => { const x = lay2(K); return [x[0], rnd(2, 6), x[2]]; }, x => day(x[1], x[1] + 3).every(v => hoc(K.n, x[0], v, x[2]) && co(x[0], v, x[2]) && tinh(x[0], v, x[2]) > 0)), L = day(b, b + 3); return buoc('Con tính lần lượt từ trên xuống:', L.map(v => pt(a, v, p) + ' = {' + tinh(a, v, p) + '}'), L.map(v => bang(a, v, p)).join('; ') + '. ' + (p === '+' ? 'Cộng thêm 1 đơn vị thì kết quả thêm 1 đơn vị.' : 'Bớt thêm 1 đơn vị thì kết quả kém đi 1 đơn vị.')); };
++  const b1Loi = K => () => { const L = layN(K, 3), C = { '+': [(a, b, r) => 'Thêm ' + b + ' vào ' + a + ' thì được {' + r + '}', (a, b, r) => 'Tổng của ' + a + ' và ' + b + ' là {' + r + '}', (a, b, r) => a + ' cộng ' + b + ' bằng {' + r + '}'], '−': [(a, b, r) => a + ' bớt đi ' + b + ' thì còn {' + r + '}', (a, b, r) => 'Hiệu của ' + a + ' và ' + b + ' là {' + r + '}', (a, b, r) => a + ' trừ ' + b + ' bằng {' + r + '}'] }, T3 = shuffle([0, 1, 2]); return buoc('Con đọc kĩ rồi điền số:', L.map((x, i) => C[x[2]][T3[i]](x[0], x[1], x[3])), L.map(bgx).join('; ') + '.'); };
++  const b1Bang = K => () => { const L = layN(K, 3); return buoc('Con điền số còn thiếu:', L.map(x => x[2] === '+' ? 'Số hạng ' + x[0] + ', số hạng ' + x[1] + ': tổng là {' + x[3] + '}' : 'Số bị trừ ' + x[0] + ', số trừ ' + x[1] + ': hiệu là {' + x[3] + '}'), L.map(bgx).join('; ') + '.'); };
++  const b1Dau = K => () => { const L = lap(() => layN(K, 3), x => x.some(y => y[2] === '+') && x.some(y => y[2] === TRU)); return buoc('Con chọn dấu <b>+</b> hay dấu <b>−</b> để được phép tính đúng:', L.map(x => x[0] + ' {' + x[2] + '} ' + x[1] + ' = ' + x[3]), 'Kết quả lớn hơn số đầu thì cộng, bé hơn số đầu thì trừ: ' + L.map(bgx).join('; ') + '.', { dau: '+−' }); };
++  const b1Dat = K => () => { const x = lay2(K); return so('Đặt tính rồi tính:', x[3], '', cach(x[0], x[1], x[2]), cot(x[0], x[1], x[2], ''), { key: 'b1dat' + ptx(x) }); };
++  /* hàng hình: n vật, mỗi hàng 10 vật; g vật cuối gạch chéo (đã lấy đi) */
++  const hangVat = (ic, n, g) => { const c = 10, r = Math.ceil(n / c), k = 40; return SVG(c * k + 4, r * 46 + 4, day(0, n - 1).map(i => { const x = 22 + (i % c) * k, y = 38 + Math.floor(i / c) * 46; return T(x, y, ic, 30) + (g && i >= n - g ? `<path d="M${x - 15} ${y - 26}L${x + 15} ${y + 5}" stroke="#E63946" stroke-width="5" stroke-linecap="round"/>` : ''); }).join(''), 460, n + ' vật'); };
++
++  /* như xetCau, câu sửa viết hoa chữ đầu */
++  const xetD = (q, D1, S1, n) => xetCau(q, D1, S1.map(x => [x[0], cl(x[1])]), n);
++
++  /* nhiều hình xếp chồng từ trên xuống (khung .visual xếp ngang) */
++  const chong = L => '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:560px">' + L.join('') + '</div>';
++  /* các nhóm vật vẽ gọn cho thẻ nối: hai cột, vật to */
++  const nhomNho = (n, m, ic) => { const r = Math.ceil(m / 2); let s = ''; for (let i = 0; i < m; i++) { const X = 46 + (i % 2) * 92 + (m % 2 && i === m - 1 ? 46 : 0), Y = 35 + Math.floor(i / 2) * 70; s += `<rect x="${X - 42}" y="${Y - 31}" width="84" height="62" rx="16" fill="#e7f5ff" stroke="${INK}" stroke-width="2.5"/>` + CHO[n].map(p => T(X + p[0] * 18, Y + p[1] * 13.5 + 9, ic, 25)).join(''); } return SVG(184, r * 70, s, 184, m + ' nhóm, mỗi nhóm ' + n); };
++
++  /* Bài 2 */
++  const b2_day = () => { const a = pick([rnd(11, 90), rnd(2, 9) * 10 - rnd(1, 4)]), L = day(a, a + 5), B = sample(day(1, 5), 3); return buoc('Các số viết liền nhau trên tia số. Con điền số còn thiếu:', [L.map((x, i) => B.indexOf(i) >= 0 ? '{' + x + '}' : x).join(', ')], 'Mỗi số hơn số đứng ngay trước 1 đơn vị: ' + L.join(', ') + '.'); };
++  const b2_dung = () => { const n = sample(day(2, 9), 4).map(c => c * 10); return xetD('Mỗi câu sau đúng hay sai?', ['Số liền sau của ' + (n[0] - 1) + ' là ' + n[0], 'Số liền trước của ' + n[1] + ' là ' + (n[1] - 1), 'Trên tia số, số ' + (n[2] - 3) + ' đứng trước số ' + n[2]], [['Số liền sau của ' + n[3] + ' là ' + (n[3] - 1), 'số liền sau của ' + n[3] + ' là ' + (n[3] + 1) + '.'], ['Số liền trước của ' + (n[0] + 1) + ' là ' + (n[0] + 2), 'số liền trước của ' + (n[0] + 1) + ' là ' + n[0] + '.'], ['Trên tia số, số ' + (n[1] + 4) + ' đứng trước số ' + n[1], 'số ' + (n[1] + 4) + ' lớn hơn nên đứng sau số ' + n[1] + '.']], 4); };
++  const b2_ben = () => { const n = rnd(3, 8) * 10, A = sample(day(n - 9, n - 1), 2), B = sample(day(n + 1, n + 9), 3); return nhom('Trên tia số, số bé đứng bên trái, số lớn đứng bên phải. Các số sau đứng bên nào của số <b>' + n + '</b>?', ['Bên trái', 'Bên phải'], A.map(x => [String(x), 0]).concat(B.map(x => [String(x), 1])), 'Bé hơn ' + n + ' thì đứng bên trái, lớn hơn ' + n + ' thì đứng bên phải.'); };
++  const b2_xep = () => { const c = rnd(2, 8), L = sample(day(c * 10 - 6, c * 10 + 14), 4).sort((x, y) => x - y); return xep('Xếp các số theo thứ tự gặp trên tia số, đi từ <b>trái sang phải</b>:', L, 'Đi sang phải thì số lớn dần: ' + L.join(', ') + '.'); };
++
++  /* Bài 3 */
++  const b3_goi = () => { const p = pick(['+', TRU]), [a, b] = lap(() => khongNho(p), x => uniq([x[0], x[1], tinh(x[0], x[1], p)]).length === 3), r = tinh(a, b, p), w = lap(() => rnd(11, 98), x => [a, b, r].indexOf(x) < 0); return p === '+' ? nhieu('Trong phép tính <b>' + bang(a, b, p) + '</b>, những số nào là <b>số hạng</b>?', [String(a), String(b)], [String(r), String(w)], a + ' và ' + b + ' là số hạng, ' + r + ' là tổng.') : noi('Trong phép tính <b>' + bang(a, b, p) + '</b>, nối tên gọi với số đúng:', [['Số bị trừ', a], ['Số trừ', b], ['Hiệu', r]].map(x => [x[0], String(x[1])]), a + ' là số bị trừ, ' + b + ' là số trừ, ' + r + ' là hiệu.', { key: 'b3goi' + a + '_' + b }); };
++  const b3_dung = () => { const [a, b, s, c, d, h] = lap(() => { const x = khongNho('+'), y = khongNho(TRU); return [x[0], x[1], x[0] + x[1], y[0], y[1], y[0] - y[1]]; }, x => uniq(x).length === 6); return xetD('Có hai phép tính <b>' + bang(a, b, '+') + '</b> và <b>' + bang(c, d, TRU) + '</b>. Mỗi câu sau đúng hay sai?', [s + ' là tổng', a + ' là số hạng', c + ' là số bị trừ', h + ' là hiệu'], [[s + ' là số hạng', s + ' là tổng.'], [d + ' là số bị trừ', d + ' là số trừ.'], [h + ' là tổng', h + ' là hiệu.']], 4); };
++
++  /* Bài 4 */
++  const VATDEM = [['🍎', 'quả táo'], ['🌸', 'bông hoa'], ['🐟', 'con cá'], ['⭐', 'ngôi sao'], ['🍬', 'cái kẹo'], ['🎈', 'quả bóng bay'], ['🐥', 'con gà con'], ['🍪', 'cái bánh']];
++  const b4_hinh = () => { const [x, y] = sample(VATDEM, 2), [a, b] = lap(() => [rnd(4, 10), rnd(3, 9)], z => z[0] > z[1]); return buoc('Con đếm mỗi hàng rồi so sánh:', ['Hàng trên có {' + a + '} ' + x[1], 'Hàng dưới có {' + b + '} ' + y[1], 'Hàng trên hơn hàng dưới {' + (a - b) + '}'], bang(a, b, TRU) + '. Hàng trên hơn hàng dưới ' + (a - b) + '.', { v: chong([hangVat(x[0], a), hangVat(y[0], b)]), k: x[0] + y[0] }); };
++  const b4_noi = () => { const D1 = sample(day(1, 9), 4), L = D1.map(d => { const b = lap(() => rnd(2, 9), v => v !== d); return [b + d, b]; }); return noi('Nối hai số với phần hơn kém nhau của chúng:', L.map((x, i) => [x[0] + ' và ' + x[1], D1[i] + ' đơn vị']), 'Đếm thêm từ số bé đến số lớn: ' + L.map((x, i) => 'từ ' + x[1] + ' đến ' + x[0] + ' thêm ' + D1[i]).join('; ') + '.'); };
++  const b4_tim = () => { const [a, b] = lap(() => sample(day(12, 88), 2), x => x.every(v => v % 10 > 0 && v % 10 < 9)), k = rnd(1, 9 - a % 10), l = rnd(1, b % 10); return buoc('Con tìm số:', ['Số hơn ' + a + ' đúng ' + k + ' đơn vị là {' + (a + k) + '}', 'Số kém ' + b + ' đúng ' + l + ' đơn vị là {' + (b - l) + '}'], 'Hơn thì cộng thêm: ' + bang(a, k, '+') + '. Kém thì trừ đi: ' + bang(b, l, TRU) + '.'); };
++  const b4_dung = () => { const N = hai(), [a, b] = lap(() => [rnd(12, 19), rnd(11, 18)], x => x[0] > x[1] && x[0] % 10 >= x[1] % 10), x = pick([['viên bi', 'viên'], ['nhãn vở', 'cái'], ['cái kẹo', 'cái']]), d = a - b; return xetD(N[0] + ' có ' + a + ' ' + x[0] + ', ' + N[1] + ' có ' + b + ' ' + x[0] + '. Mỗi câu sau đúng hay sai?', [N[0] + ' có nhiều hơn ' + N[1] + ' ' + d + ' ' + x[1], N[1] + ' có ít hơn ' + N[0] + ' ' + d + ' ' + x[1]], [[N[1] + ' có nhiều hơn ' + N[0] + ' ' + d + ' ' + x[1], N[1] + ' có ít hơn ' + N[0] + '.'], [N[0] + ' có nhiều hơn ' + N[1] + ' ' + (d + 1) + ' ' + x[1], 'hơn ' + d + ' ' + x[1] + ' vì ' + bang(a, b, TRU) + '.']], 3); };
++
++  /* Bài 7, 8, 11, 12 */
++  const b7_tranh = () => { const [a, b] = cong10(), [x, y] = sample(VATDEM, 2); return buoc('Con đếm hai hàng rồi tính:', ['Hàng trên có {' + a + '}, hàng dưới có {' + b + '}', 'Tất cả có ' + a + ' + ' + b + ' = {' + (a + b) + '}'], cach(a, b, '+'), { v: chong([hangVat(x[0], a), hangVat(y[0], b)]), k: x[0] + y[0] }); };
++  const b8_doi = () => { const [a, b] = lap(cong10, x => x[0] !== x[1]), [c, d] = lap(cong10, x => x[0] !== x[1] && x[0] !== a && x[1] !== b); return buoc('Đổi chỗ hai số hạng thì tổng không đổi. Con điền số:', [a + ' + ' + b + ' = ' + b + ' + {' + a + '} = {' + (a + b) + '}', c + ' + ' + d + ' = {' + d + '} + ' + c + ' = {' + (c + d) + '}'], bang(a, b, '+') + ' và ' + bang(b, a, '+') + '; ' + bang(c, d, '+') + ' và ' + bang(d, c, '+') + '.'); };
++  const b11_tranh = () => { const [a, b] = tru10(), x = pick(VATDEM); return buoc('Có một số ' + x[1] + ', gạch bớt đi như trong hình:', ['Lúc đầu có {' + a + '} ' + x[1], 'Đã gạch {' + b + '} ' + x[1], 'Còn lại ' + a + ' − ' + b + ' = {' + (a - b) + '} ' + x[1]], cach(a, b, TRU), { v: hangVat(x[0], a, b), k: x[0] }); };
++  const b12_thu = () => { const L = lap(() => [tru10(), tru10()], x => x[0][0] !== x[1][0]); return buoc('Dùng phép cộng để tìm nhanh kết quả phép trừ:', L.map(x => x[1] + ' + {' + (x[0] - x[1]) + '} = ' + x[0] + ' nên ' + x[0] + ' − ' + x[1] + ' = {' + (x[0] - x[1]) + '}'), L.map(x => bang(x[1], x[0] - x[1], '+') + ' nên ' + bang(x[0], x[1], TRU)).join('; ') + '.'); };
++
++  /* Bài 9, 13: chọn phép tính cho câu chuyện */
++  const CHV9 = [['+', 'Có {a} cái kẹo, mẹ cho thêm {b} cái'], ['+', 'Có {a} con chim, {b} con nữa bay đến'], ['+', 'Hái {a} quả cam, hái thêm {b} quả'], ['+', 'Có {a} bạn, {b} bạn nữa chạy tới'], ['+', 'Có {a} quyển vở, mua thêm {b} quyển'], [TRU, 'Có {a} quả trứng, dùng hết {b} quả'], [TRU, 'Có {a} bạn, {b} bạn ra về'], [TRU, 'Có {a} cái bánh, ăn mất {b} cái'], [TRU, 'Có {a} quả bóng, bay mất {b} quả'], [TRU, 'Có {a} con vịt, bán đi {b} con']];
++  const CHV13 = [['+', 'Lan có {a} bông hoa, Mai có nhiều hơn {b} bông'], ['+', 'Dây đỏ dài {a} cm, dây xanh dài hơn {b} cm'], ['+', 'Em {a} tuổi, chị hơn em {b} tuổi'], ['+', 'Tổ Một có {a} bạn, tổ Hai nhiều hơn {b} bạn'], [TRU, 'Lan có {a} bông hoa, Mai có ít hơn {b} bông'], [TRU, 'Bút chì dài {a} cm, bút mực ngắn hơn {b} cm'], [TRU, 'Chị {a} tuổi, em kém chị {b} tuổi'], [TRU, 'Tổ Một có {a} bạn, tổ Hai ít hơn {b} bạn']];
++  const soCh = (g, kin) => { const k = (/tuổi/.test(kin)); return g === '+' ? (k ? [rnd(7, 9), rnd(2, 6)] : lap(() => [rnd(6, 14), rnd(3, 9)], x => x[0] + x[1] < 20 && x[0] !== x[1])) : (k ? [rnd(11, 16), rnd(3, 6)] : lap(() => [rnd(11, 18), rnd(3, 9)], x => x[0] - x[1] > 1 && x[0] - x[1] !== x[1])); };
++  const chuyenPT = (H1, tim) => () => { const n = rnd(2, 3), A = sample(H1.filter(x => x[0] === '+'), n), B = sample(H1.filter(x => x[0] === TRU), 5 - n); return nhom(tim, ['Phép cộng', 'Phép trừ'], shuffle(A.concat(B)).map(x => { const v = soCh(x[0], x[1]); return [f(x[1], { a: v[0], b: v[1] }), x[0] === '+' ? 0 : 1]; }), H1 === CHV9 ? 'Thêm vào, bay đến, mua thêm thì cộng. Dùng hết, ăn mất, ra về thì trừ.' : 'Nhiều hơn, dài hơn thì cộng thêm. Ít hơn, ngắn hơn, kém thì trừ đi.'); };
++  const chuyenDau = (H1, tim) => () => { const L = lap(() => sample(H1, 2).map(x => { const v = soCh(x[0], x[1]); return [f(x[1], { a: v[0], b: v[1] }), v[0], v[1], x[0]]; }), x => x[0][3] !== x[1][3] || Math.random() < .15); return buoc(tim, L.map(x => x[0] + '. Phép tính: ' + x[1] + ' {' + x[3] + '} ' + x[2] + ' = {' + tinh(x[1], x[2], x[3]) + '}'), L.map(x => '“' + x[0] + '”: ' + bang(x[1], x[2], x[3])).join('; ') + '. ' + (H1 === CHV9 ? 'Thêm vào thì cộng, bớt đi thì trừ.' : 'Nhiều hơn thì cộng, ít hơn thì trừ.'), { dau: '+−' }); };
++  const b9_nhom = chuyenPT(CHV9, 'Muốn biết <b>có tất cả</b> hay <b>còn lại</b> bao nhiêu thì làm phép tính gì?'), b9_noi = chuyenDau(CHV9, 'Con chọn dấu <b>+</b> hay dấu <b>−</b> rồi tính số có tất cả hoặc số còn lại:');
++  const b13_nhom = chuyenPT(CHV13, 'Muốn tìm số của người (vật) nói sau thì làm phép tính gì?'), b13_noi = chuyenDau(CHV13, 'Con chọn dấu <b>+</b> hay dấu <b>−</b> rồi tính số của người (vật) nói sau:');
++  const b9_tt = () => { const g = Math.random() < .5, x = pick(VATDEM), [a, b] = g ? cong10() : lap(() => [rnd(12, 19), rnd(2, 9)], v => v[0] % 10 >= v[1]), r = g ? a + b : a - b; return buoc('Con đọc tóm tắt rồi tìm kết quả:', g ? ['Có: ' + a + ' ' + x[1], 'Thêm: ' + b + ' ' + x[1], 'Tất cả: {' + r + '} ' + x[1]] : ['Có: ' + a + ' ' + x[1], 'Bớt đi: ' + b + ' ' + x[1], 'Còn lại: {' + r + '} ' + x[1]], (g ? 'Thêm thì cộng: ' : 'Bớt đi thì trừ: ') + bang(a, b, g ? '+' : TRU) + '.'); };
++  const b9_tranh = () => { const [a, b] = lap(cong10, x => x[0] < 10), x = pick(VATDEM); return buoc('Trong hình có một số ' + x[1] + '. Thêm <b>' + b + '</b> ' + x[1] + ' nữa thì có tất cả bao nhiêu?', ['Trong hình có {' + a + '} ' + x[1], 'Tất cả có ' + a + ' + ' + b + ' = {' + (a + b) + '} ' + x[1]], cach(a, b, '+'), { v: hangVat(x[0], a), k: x[0] }); };
++  const b13_hang = () => { const g = Math.random() < .5, x = pick(VATDEM), [a, b] = g ? cong10() : lap(tru10, y => y[0] < 17), r = g ? a + b : a - b; return buoc('Hàng trên như trong hình. Hàng dưới có <b>' + (g ? 'nhiều hơn' : 'ít hơn') + ' ' + b + '</b> ' + x[1] + '.', ['Hàng trên có {' + a + '} ' + x[1], 'Hàng dưới có {' + r + '} ' + x[1]], (g ? 'Nhiều hơn thì cộng: ' : 'Ít hơn thì trừ: ') + bang(a, b, g ? '+' : TRU) + '.', { v: hangVat(x[0], a), k: x[0] }); };
++  const b13_so = () => { const [a, b] = cong10(), [c, d] = tru10(); return buoc('Con điền số:', shuffle([['Số nhiều hơn ' + a + ' là ' + b + ' đơn vị: {' + (a + b) + '}', 0], ['Số ít hơn ' + c + ' là ' + d + ' đơn vị: {' + (c - d) + '}', 1]]).map(x => x[0]), 'Nhiều hơn thì cộng: ' + bang(a, b, '+') + '. Ít hơn thì trừ: ' + bang(c, d, TRU) + '.'); };
++
++  /* Bài 15–18: ki-lô-gam, lít */
++  const b15_dongHo = () => { const [ic, y, tu, den] = pick(VC), v = rnd(tu, den); return so('Kim của cân chỉ số mấy thì vật nặng bấy nhiêu ki-lô-gam. ' + cl(y) + ' nặng bao nhiêu?', v, 'kg', 'Kim chỉ vào số ' + v + ' nên ' + y + ' nặng ' + v + ' kg.', dongHoSVG(v, 10, ic), { key: 'b15dh' + v + ic }); };
++  const tinhDV = u => () => { const L = lap(() => day(0, 2).map(() => { const p = pick(['+', TRU]), x = Math.random() < .5 ? khongNho(p) : p === '+' ? cong10() : tru10(); return [x[0], x[1], p]; }), x => uniq(x.map(ptx)).length === 3); return buoc('Tính (nhớ có đơn vị ' + (u === 'kg' ? 'ki-lô-gam' : 'lít') + '):', L.map(x => x[0] + ' ' + u + ' ' + x[2] + ' ' + x[1] + ' ' + u + ' = {' + tinh(x[0], x[1], x[2]) + '} ' + u), 'Tính như với số thường rồi viết đơn vị ' + u + ' vào sau kết quả: ' + L.map(bgx).join('; ') + '.'); };
++  const b15_tinh = tinhDV('kg'), b16_tinh = tinhDV('l');
++  const VATKG = ['Túi gạo', 'Bao ngô', 'Thùng sách', 'Thùng táo', 'Túi khoai', 'Bao thóc', 'Thùng cam', 'Túi đường'], VATL = ['Can dầu', 'Xô nước', 'Bình nước', 'Thùng nước', 'Can nước mắm', 'Bể cá nhỏ'];
++  const b15_nhom = () => { const n = pick([5, 8, 10]), g = rnd(2, 3), V = sample(VATKG, 5), A = sample(day(n + 1, n + 12), g), B = sample(day(1, n - 1), 5 - g); return nhom('Vật nào nặng hơn <b>' + n + ' kg</b>, vật nào nhẹ hơn <b>' + n + ' kg</b>?', ['Nặng hơn', 'Nhẹ hơn'], shuffle(A.map(x => [x, 0]).concat(B.map(x => [x, 1]))).map((x, i) => [V[i] + ' ' + x[0] + ' kg', x[1]]), 'So sánh số ki-lô-gam của mỗi vật với ' + n + '.'); };
++  const b15_dung = () => { const [a, b] = lap(() => sample(day(2, 19), 2), x => x[0] > x[1]); return xetD('Mỗi câu sau đúng hay sai?', ['Ki-lô-gam viết tắt là kg', 'Muốn biết một vật nặng bao nhiêu thì dùng cân', 'Túi ' + a + ' kg nặng hơn túi ' + b + ' kg', 'Hai đĩa cân ngang nhau thì hai bên nặng bằng nhau'], [['Ki-lô-gam viết tắt là cm', 'ki-lô-gam viết tắt là kg.'], ['Đĩa cân thấp hơn thì bên đó nhẹ hơn', 'đĩa cân nào thấp hơn thì bên đó nặng hơn.'], ['Túi ' + b + ' kg nặng hơn túi ' + a + ' kg', 'túi ' + a + ' kg nặng hơn túi ' + b + ' kg.'], ['Cân dùng để đo độ dài', 'cân dùng để biết nặng, nhẹ.']], 4); };
++  const b16_nhom = () => { const n = rnd(2, 3); return nhom('Đo bằng ki-lô-gam hay bằng lít?', ['Ki-lô-gam', 'Lít'], sample(['Bao gạo', 'Con lợn', 'Túi cam', 'Quả bí', 'Bạn Nam', 'Thùng khoai'], n).map(x => [x, 0]).concat(sample(['Nước trong can', 'Sữa trong bình', 'Dầu ăn trong can', 'Xăng trong bình xe', 'Nước mắm trong chai', 'Nước trong bể cá'], 5 - n).map(x => [x, 1])), 'Muốn biết nặng hay nhẹ thì đo bằng ki-lô-gam. Muốn biết có nhiều hay ít nước, dầu, sữa thì đo bằng lít.'); };
++  const b16_dung = () => { const [a, b] = lap(() => sample(day(1, 20), 2), x => x[0] > x[1]), k = rnd(3, 9); return xetD('Mỗi câu sau đúng hay sai?', ['Lít viết tắt là l', 'Can ' + a + ' l chứa được nhiều nước hơn can ' + b + ' l', 'Rót đầy ' + k + ' chai 1 l thì hết ' + k + ' l nước', 'Lít dùng để đo lượng nước, dầu, sữa'], [['Can ' + b + ' l chứa được nhiều nước hơn can ' + a + ' l', 'can ' + a + ' l chứa được nhiều hơn can ' + b + ' l.'], ['Lít dùng để đo xem dài hay ngắn', 'lít đo lượng nước; xăng-ti-mét đo độ dài.'], ['Rót đầy ' + k + ' chai 1 l thì hết ' + (k + 1) + ' l nước', 'rót đầy ' + k + ' chai 1 l thì hết ' + k + ' l nước.']], 4); };
++  const b16_xep = () => { const L = sample(day(1, 30), 4).sort((x, y) => x - y), V = sample(VATL, 4), g = Math.random() < .5; if (g) L.reverse(); return xep('Xếp theo lượng nước từ <b>' + (g ? 'nhiều đến ít' : 'ít đến nhiều') + '</b>:', L.map((x, i) => V[i] + ' ' + x + ' l'), 'So sánh số lít: ' + L.map(x => x + ' l').join(', ') + '.'); };
++
++  /* Bài 27 */
++  const b27_ve = () => { const [a, b, c] = lap(() => [rnd(3, 12), rnd(1, 4), rnd(3, 8)], x => x[1] + x[2] <= 12); return buoc('Con dùng thước có vạch chia xăng-ti-mét để vẽ đoạn thẳng:', ['Đoạn thẳng dài ' + a + ' cm, điểm đầu ở vạch 0 thì điểm cuối ở vạch {' + a + '}', 'Đoạn thẳng dài ' + c + ' cm, điểm đầu ở vạch ' + b + ' thì điểm cuối ở vạch {' + (b + c) + '}'], 'Từ vạch 0 đếm thêm ' + a + ' là tới vạch ' + a + '. Từ vạch ' + b + ' đếm thêm ' + c + ' là tới vạch ' + (b + c) + '.'); };
++  const b27_so = () => { const [a, b] = lap(() => [rnd(3, 11), rnd(3, 11)], x => x[0] - x[1] > 1), g = Math.random() < .5; return buoc('Con đo hai đoạn thẳng ở hai chiếc thước:', ['Đoạn thẳng ở trên dài {' + (g ? a : b) + '} cm', 'Đoạn thẳng ở dưới dài {' + (g ? b : a) + '} cm', 'Hai đoạn thẳng hơn kém nhau {' + (a - b) + '} cm'], 'Đầu A ở vạch 0 thì đầu B ở vạch nào, đoạn thẳng dài bấy nhiêu. ' + bang(a, b, TRU) + ' (cm).', { v: chong([rulerSVG(0, g ? a : b), rulerSVG(0, g ? b : a)]), k: g }); };
++  const b27_nhom = () => { const A = sample([0, 1, 2], 2), B = sample(day(0, 5), 2), c = rnd(3, 5), M1 = shuffle(MAU6); return kh(nhom('Xếp mỗi hình vào đúng ô:', ['Hình tam giác', 'Hình tứ giác', 'Hình khác'], A.map((i, j) => [vua(veDa(KHACHINH[i], M1[j])), 0]).concat(B.map((i, j) => [vua(veDa(TUGIAC[i], M1[2 + j])), 1]), [[vua(veDa(KHACHINH[c], M1[4])), 2]]), 'Hình tam giác có 3 cạnh. Hình tứ giác có 4 cạnh. Con đếm số cạnh của từng hình.', { itemHtml: true }), 'b27nhom' + A + '_' + B + '_' + c); };
++  const b27_dung = () => { const [a, b] = lap(() => sample(day(3, 15), 2), x => x[0] > x[1]); return xetD('Mỗi câu sau đúng hay sai?', ['Gấp đôi tờ giấy hình vuông thì được hai phần bằng nhau', 'Cắt hình vuông theo đường chéo thì được 2 hình tam giác', 'Đoạn thẳng ' + a + ' cm dài hơn đoạn thẳng ' + b + ' cm', 'Khi đo, đặt một đầu đoạn thẳng trùng với vạch 0 của thước'], [['Cắt hình vuông theo đường chéo thì được 2 hình tròn', 'cắt hình vuông theo đường chéo thì được 2 hình tam giác.'], ['Đoạn thẳng ' + b + ' cm dài hơn đoạn thẳng ' + a + ' cm', 'đoạn thẳng ' + a + ' cm dài hơn đoạn thẳng ' + b + ' cm.'], ['Hình tứ giác có 3 cạnh', 'hình tứ giác có 4 cạnh.']], 4); };
++
++  /* Bài 30, 31 */
++  const b30_ke = () => { const d = rnd(2, 27), m = rnd(1, 12); return buoc('Hôm nay là ngày <b>' + d + ' tháng ' + m + '</b>. Con điền số:', ['Ngày mai là ngày {' + (d + 1) + '} tháng {' + m + '}', 'Hôm qua là ngày {' + (d - 1) + '} tháng {' + m + '}'], 'Ngày mai thêm 1 ngày: ngày ' + (d + 1) + '. Hôm qua bớt 1 ngày: ngày ' + (d - 1) + '.'); };
++  const b30_thang = () => { const n = rnd(2, 3); return nhom('Tháng nào có 30 ngày, tháng nào có 31 ngày?', ['30 ngày', '31 ngày'], sample(THANG.filter(x => x[1] === 30), n).map(x => ['Tháng ' + x[0], 0]).concat(sample(THANG.filter(x => x[1] === 31), 5 - n).map(x => ['Tháng ' + x[0], 1])), 'Các tháng 4, 6, 9, 11 có 30 ngày. Các tháng 1, 3, 5, 7, 8, 10, 12 có 31 ngày.'); };
++  const b30_dien = () => { const i = rnd(1, 3), d = rnd(3, 24), L = day(0, 3).map(k => [THU[i + k], d + k]), B = sample([1, 2, 3], 2); return buoc('Các ngày liền nhau trong một tháng. Con điền tiếp:', L.map((x, k) => x[0] + ' là ngày ' + (B.indexOf(k) >= 0 ? '{' + x[1] + '}' : x[1])), 'Mỗi ngày sau thêm 1: ' + L.map(x => x[0] + ' ngày ' + x[1]).join(', ') + '.'); };
++  const b30_lich = () => { const [y, m] = pick(LICH), w = rnd(0, 6), L = ngayThu(y, m, w), A = sample(L, rnd(2, 3)), B = sample(day(1, 28).filter(v => L.indexOf(v) < 0), 5 - A.length); return nhieu('Xem tờ lịch tháng ' + m + '. Những ngày nào là <b>' + THU[w] + '</b>?', A.map(v => 'Ngày ' + v), B.map(v => 'Ngày ' + v), 'Dóng theo cột ' + THU[w] + ': các ngày ' + L.join(', ') + '.', { v: calendarHTML(y, m), k: y + '_' + m }); };
++  const b30_dung = () => xetD('Mỗi câu sau đúng hay sai?', ['Một tuần có 7 ngày', 'Một năm có 12 tháng', 'Tháng 2 có 28 hoặc 29 ngày', 'Sau thứ Bảy là Chủ nhật', 'Sau tháng 12 là đến tháng 1 năm sau'], [['Một tuần có 5 ngày', 'một tuần có 7 ngày.'], ['Tháng 4 có 31 ngày', 'tháng 4 có 30 ngày.'], ['Một năm có 10 tháng', 'một năm có 12 tháng.'], ['Trước thứ Hai là thứ Ba', 'trước thứ Hai là Chủ nhật.']], 4);
++  const gioChu = (h, m) => h + ' giờ' + (m ? ' ' + m + ' phút' : '');
++  const b31_noi = () => { const L = lap(() => day(0, 2).map(() => [rnd(1, 12), pick([0, 15, 30])]), x => uniq(x.map(y => y.join())).length === 3 && uniq(x.map(y => y[0])).length === 3); return kh(noi('Nối đồng hồ với giờ đúng:', L.map(x => [clockSVG(x[0], x[1], 104), gioChu(x[0], x[1])]), 'Kim ngắn chỉ giờ, kim dài chỉ phút. Kim dài ở số 12 là giờ đúng, ở số 3 là 15 phút, ở số 6 là 30 phút.', { html: true }), 'b31n' + L.map(x => x.join('_')).join('-')); };
++
++  /* Bài 37, 38 */
++  const b37_dem = () => { const [a, n] = be2(), x = pick(NHOM); return buoc('Con nhìn hình rồi điền số:', ['Mỗi ' + x[3] + ' có {' + a + '} ' + x[2], 'Có {' + n + '} ' + x[3] + ' như thế', 'Viết là: {' + a + '} × {' + n + '}'], cl(lan(a, n)) + ' thì viết là ' + N1(a, n) + '.', { v: nhomSVG(a, n, x[0]), k: x[1] }); };
++  const b37_lan = () => { const [[a, n], [b, m]] = lap(() => [be2(), be2()], x => x[0].join() !== x[1].join()); return buoc('Con viết thành phép nhân:', [lan(a, n) + ': {' + a + '} × {' + n + '}', lan(b, m) + ': {' + b + '} × {' + m + '}'], cl(lan(a, n)) + ' là ' + N1(a, n) + '; ' + lan(b, m) + ' là ' + N1(b, m) + '.'); };
++  const b37_hinh = () => { const L = lap(() => [be2(), be2(), be2()], x => uniq(x.map(y => y.join())).length === 3 && uniq(x.map(y => y[0] * y[1])).length === 3 && x.every(y => y[0] < 5 && y[1] < 5)), I = sample(NHOM, 3); return kh(noi('Nối mỗi hình với phép nhân đúng:', L.map((x, i) => [vua(nhomNho(x[0], x[1], I[i][0]), 'clamp(104px,29vw,170px)'), N1(x[0], x[1])]), cl(L.map(x => 'mỗi nhóm ' + x[0] + ', có ' + x[1] + ' nhóm là ' + N1(x[0], x[1])).join('; ')) + '.', { html: true }), 'b37h' + L.map(x => x.join('_')).join('-')); };
++  const b37_dung = () => { const [a, n] = lap(be2, x => x[0] !== x[1] && x[1] > 2), [b, m] = lap(be2, x => x[0] !== x[1] && x[0] !== a); return xetD('Mỗi câu sau đúng hay sai?', [ktong(a, n) + ' = ' + N1(a, n), ktong(b, m) + ' = ' + N1(b, m), cl(lan(a, n)) + ' viết là ' + N1(a, n)], [[ktong(b, 2) + ' = ' + (b === 2 ? '2 + 2 + 2' : N1(b, b)), ktong(b, 2) + ' = ' + N1(b, 2) + '.'], [ktong(a, n) + ' = ' + a + ' + ' + n, ktong(a, n) + ' = ' + N1(a, n) + '.'], [a + ' + ' + (a + 1) + ' = ' + N1(a, a + 1), 'hai số hạng khác nhau thì không viết thành phép nhân.']], 4); };
++  const b37_tong = () => { const L = lap(() => [be2(), be2()], x => x[0].join() !== x[1].join()); return buoc('Con tính tổng rồi điền kết quả phép nhân:', L.map(x => [ktong(x[0], x[1]) + ' = {' + x[0] * x[1] + '}', N1(x[0], x[1]) + ' = {' + x[0] * x[1] + '}']).reduce((x, y) => x.concat(y), []), L.map(x => N1(x[0], x[1]) + ' = ' + ktong(x[0], x[1]) + ' = ' + x[0] * x[1]).join('; ') + '.'); };
++  const thua = () => lap(() => [rnd(2, 6), rnd(2, 6)], x => x[0] !== x[1] && x[0] * x[1] <= 30);
++  const b38_hoi = () => { const [a, b] = thua(); return buoc('Trong phép nhân <b>' + N2(a, b) + '</b>:', ['Thừa số thứ nhất là {' + a + '}', 'Thừa số thứ hai là {' + b + '}', 'Tích là {' + a * b + '}'], 'Hai số nhân với nhau là hai thừa số, kết quả là tích.'); };
++  const b38_nhom = () => { const [x, y] = lap(() => [thua(), thua()], z => uniq([z[0][0], z[0][1], z[0][0] * z[0][1], z[1][0], z[1][1], z[1][0] * z[1][1]]).length === 6); return nhom('Có hai phép nhân <b>' + N2(x[0], x[1]) + '</b> và <b>' + N2(y[0], y[1]) + '</b>. Xếp mỗi số vào đúng ô:', ['Thừa số', 'Tích'], [[x[0], 0], [x[1], 0], [x[0] * x[1], 1], [y[0], 0], [y[1], 0], [y[0] * y[1], 1]].map(z => [String(z[0]), z[1]]), x[0] * x[1] + ' và ' + y[0] * y[1] + ' là tích, các số còn lại là thừa số.'); };
++  const b38_noi = () => { const L = lap(() => [thua(), thua(), thua(), thua()], x => uniq(x.map(y => y[0] * y[1])).length === 4); return noi('Nối hai thừa số với tích của chúng:', L.map(x => [x[0] + ' và ' + x[1], String(x[0] * x[1])]), L.map(x => N2(x[0], x[1])).join('; ') + '.'); };
++  const b38_dung = () => { const [a, b] = lap(thua, x => x[0] * x[1] > 9), t = a * b; return xetD('Có phép nhân <b>' + N2(a, b) + '</b>. Mỗi câu sau đúng hay sai?', [a + ' là thừa số', b + ' là thừa số', t + ' là tích', 'Tích của ' + a + ' và ' + b + ' là ' + t], [[t + ' là thừa số', t + ' là tích.'], [b + ' là tích', b + ' là thừa số.'], [a + ' là tổng', a + ' là thừa số.'], ['Tích của ' + a + ' và ' + b + ' là ' + (a + b), a + ' + ' + b + ' mới bằng ' + (a + b) + ', còn ' + N2(a, b) + '.']], 4); };
++  const b38_tong = () => { const [a, b] = thua(); return buoc('Con tìm tích của <b>' + a + '</b> và <b>' + b + '</b>:', [N1(a, b) + ' = ' + ktong(a, b) + ' = {' + a * b + '}', 'Vậy tích là {' + a * b + '}'], cl(lan(a, b)) + ' là ' + a * b + '.'); };
++
++  /* Bài 41, 42, 45 */
++  const b41_doi = () => { const [a, b] = thua(), t = a * b; return buoc('Từ phép nhân <b>' + N2(a, b) + '</b>, con viết hai phép chia:', [t + ' : ' + a + ' = {' + b + '}', t + ' : ' + b + ' = {' + a + '}'], 'Lấy tích chia cho thừa số này thì được thừa số kia: ' + C2(t, a) + '; ' + C2(t, b) + '.'); };
++  const b41_nhom = () => { const [a, n] = be2(), x = pick(NHOM), t = a * n; return buoc('Có ' + t + ' ' + x[1] + ', xếp mỗi ' + x[3] + ' ' + a + ' ' + x[2] + ' như hình:', ['Xếp được {' + n + '} ' + x[3], 'Viết là: ' + t + ' : ' + a + ' = {' + n + '}'], 'Đếm số ' + x[3] + ' trong hình: có ' + n + '. Vậy ' + C2(t, a) + '.', { v: nhomSVG(a, n, x[0]), k: x[1] }); };
++  const CHV41 = [['Chia đều {t} cái kẹo cho {a} bạn'], ['Xếp đều {t} quả cam vào {a} đĩa'], ['Cắm đều {t} bông hoa vào {a} lọ'], ['Chia đều {t} quyển vở cho {a} bạn'], ['Thả đều {t} con cá vào {a} bể']];
++  const b41_noi = () => { const L = lap(() => [thua(), thua(), thua()], x => uniq(x.map(y => y[0] * y[1])).length === 3), T3 = sample(CHV41, 3); return noi('Nối mỗi việc với phép chia đúng:', L.map((x, i) => [f(T3[i][0], { t: x[0] * x[1], a: x[0] }), C1(x[0] * x[1], x[0])]), 'Có bao nhiêu vật thì viết số đó trước, chia thành mấy phần thì viết sau dấu chia: ' + L.map(x => C1(x[0] * x[1], x[0])).join('; ') + '.'); };
++  const b41_dung = () => { const [a, b] = thua(), t = a * b; return xetD('Biết <b>' + N2(a, b) + '</b>. Mỗi phép tính sau đúng hay sai?', [C2(t, a), C2(t, b), N2(b, a)], [[t + ' : ' + a + ' = ' + a, C2(t, a) + '.'], [a + ' : ' + b + ' = ' + t, 'số bị chia phải là ' + t + ', không phải ' + a + '.'], [t + ' : ' + b + ' = ' + b, C2(t, b) + '.']], 4); };
++  const b42_hoi = () => { const [t, a, m] = lap(cb25, x => uniq(x).length === 3); return buoc('Trong phép chia <b>' + C2(t, a) + '</b>:', ['Số bị chia là {' + t + '}', 'Số chia là {' + a + '}', 'Thương là {' + m + '}'], 'Số bị chia đứng trước dấu chia, số chia đứng sau dấu chia, kết quả là thương.'); };
++  const b42_nhom = () => { const [x, y] = lap(() => [cb25(), cb25()], z => uniq(z[0].concat(z[1])).length === 6); return nhom('Có hai phép chia <b>' + C2(x[0], x[1]) + '</b> và <b>' + C2(y[0], y[1]) + '</b>. Xếp mỗi số vào đúng ô:', ['Số bị chia', 'Số chia', 'Thương'], x.map((v, i) => [String(v), i]).concat(y.map((v, i) => [String(v), i])), x[0] + ' và ' + y[0] + ' là số bị chia; ' + x[1] + ' và ' + y[1] + ' là số chia; ' + x[2] + ' và ' + y[2] + ' là thương.'); };
++  const b42_noi = () => { const L = lap(() => [cb25(), cb25(), cb25(), cb25()], x => uniq(x.map(y => y[2])).length === 4); return noi('Nối phép chia với thương đúng:', L.map(x => [C1(x[0], x[1]), String(x[2])]), L.map(x => N2(x[1], x[2]) + ' nên ' + C2(x[0], x[1])).join('; ') + '.'); };
++  const b42_dung = () => { const [t, a, m] = lap(cb25, x => uniq(x).length === 3); return xetD('Có phép chia <b>' + C2(t, a) + '</b>. Mỗi câu sau đúng hay sai?', [t + ' là số bị chia', a + ' là số chia', m + ' là thương'], [[t + ' là số chia', t + ' là số bị chia.'], [m + ' là số bị chia', m + ' là thương.'], [a + ' là thương', a + ' là số chia.']], 4); };
++  const b45_tinh = () => { const L = lap(() => { const p = [b25(), b25()], c = [cb25(), cb25()]; return [N1(p[0][0], p[0][1]) + ' = {' + p[0][0] * p[0][1] + '}', C1(c[0][0], c[0][1]) + ' = {' + c[0][2] + '}', N1(p[1][0], p[1][1]) + ' = {' + p[1][0] * p[1][1] + '}', C1(c[1][0], c[1][1]) + ' = {' + c[1][2] + '}']; }, x => uniq(x).length === 4); return buoc('Con tính nhẩm:', L, 'Nhớ lại bảng nhân 2, bảng nhân 5: ' + L.map(x => x.replace(/[{}]/g, '')).join('; ') + '.'); };
++  const b45_ds = () => { const p = lap(() => [b25(), b25(), b25()], x => uniq(x.map(y => y.join())).length === 3), c = lap(() => [cb25(), cb25(), cb25()], x => uniq(x.map(y => y.join())).length === 3); return xetD('Mỗi phép tính sau đúng hay sai?', [N2(p[0][0], p[0][1]), C2(c[0][0], c[0][1]), N2(p[1][0], p[1][1])], [[N1(p[2][0], p[2][1]) + ' = ' + (p[2][0] * p[2][1] + p[2][0]), N2(p[2][0], p[2][1]) + '.'], [C1(c[1][0], c[1][1]) + ' = ' + (c[1][2] + 1), C2(c[1][0], c[1][1]) + '.'], [C1(c[2][0], c[2][1]) + ' = ' + (c[2][2] - 1), C2(c[2][0], c[2][1]) + '.']], 4); };
++  const b45_noi = () => { const L = lap(() => [b25(), b25(), cb25(), cb25()], x => uniq([x[0][0] * x[0][1], x[1][0] * x[1][1], x[2][2], x[3][2]]).length === 4); return noi('Nối phép tính với kết quả đúng:', [[N1(L[0][0], L[0][1]), L[0][0] * L[0][1]], [N1(L[1][0], L[1][1]), L[1][0] * L[1][1]], [C1(L[2][0], L[2][1]), L[2][2]], [C1(L[3][0], L[3][1]), L[3][2]]].map(x => [x[0], String(x[1])]), [N2(L[0][0], L[0][1]), N2(L[1][0], L[1][1]), C2(L[2][0], L[2][1]), C2(L[3][0], L[3][1])].join('; ') + '.'); };
++
++  /* Bài 49–53: các số trong phạm vi 1000 */
++  const b49_day = () => { const h = Math.random() < .4, st = h ? 100 : 10, a = h ? rnd(1, 5) * 100 : rnd(11, 94) * 10, L = day(0, 5).map(i => a + i * st).filter(x => x <= 1000), B = sample(day(1, L.length - 1), 2); return buoc('Các số tròn ' + (h ? 'trăm' : 'chục') + ' liền nhau. Con điền số còn thiếu:', [L.map((x, i) => B.indexOf(i) >= 0 ? '{' + x + '}' : x).join(', ')], 'Mỗi số hơn số đứng trước ' + st + ' đơn vị: ' + L.join(', ') + '.'); };
++  const b49_doc = () => { const L = lap(() => [rnd(2, 9) * 100, rnd(2, 9) * 100, rnd(11, 99) * 10, rnd(11, 99) * 10], x => uniq(x).length === 4); return noi('Nối số với cách đọc đúng:', L.map(x => [String(x), words(x)]), L.map(x => x + ' đọc là ' + words(x)).join('; ') + '.'); };
++  const b49_tach = () => { const a = rnd(2, 9), [b, c] = [rnd(1, 9), rnd(1, 9)]; return buoc('Con điền số thích hợp:', shuffle([a * 100 + ' gồm {' + a + '} trăm', b * 100 + c * 10 + ' gồm {' + b + '} trăm và {' + c + '} chục', '1 trăm gồm {10} chục']), a * 100 + ' là ' + a + ' trăm; ' + (b * 100 + c * 10) + ' là ' + b + ' trăm ' + c + ' chục; 1 trăm là 10 chục.'); };
++  const b49_nhom = () => { const A = sample(day(1, 9), 2).map(x => x * 100), B = lap(() => sample(day(11, 98), 3), x => x.every(y => y % 10)).map(x => x * 10); return nhom('Số nào tròn trăm, số nào chỉ tròn chục?', ['Tròn trăm', 'Chỉ tròn chục'], shuffle(A.map(x => [String(x), 0]).concat(B.map(x => [String(x), 1]))), 'Số tròn trăm có hai chữ số 0 ở cuối: ' + A.join(', ') + '. Số chỉ có một chữ số 0 ở cuối thì tròn chục.'); };
++  const b49_dung = () => { const a = rnd(2, 8), b = rnd(1, 8); return xetD('Mỗi câu sau đúng hay sai?', [a + ' trăm viết là ' + a * 100, '10 trăm là 1 nghìn', 'Số tròn trăm liền sau ' + a * 100 + ' là ' + (a + 1) * 100, a + ' trăm ' + b + ' chục viết là ' + (a * 100 + b * 10)], [[a + ' trăm viết là ' + a * 10, a + ' trăm viết là ' + a * 100 + '.'], ['10 chục là 1 nghìn', '10 chục là 1 trăm.'], ['Số tròn chục liền sau ' + (a * 100 + b * 10) + ' là ' + (a * 100 + b * 10 + 1), 'số tròn chục liền sau ' + (a * 100 + b * 10) + ' là ' + (a * 100 + b * 10 + 10) + '.']], 4); };
++  /* điền ba dấu so sánh; g: hàm trả về [số, số] */
++  const baDau = g => () => { const L = lap(() => [g(), g(), g()], x => uniq(x.map(y => y.join())).length === 3 && uniq(x.map(y => dau3(y[0], y[1]))).length > 1); return buoc('Con điền dấu <b>&gt;</b>, <b>&lt;</b> hoặc <b>=</b>:', L.map(x => x[0] + ' {' + dau3(x[0], x[1]) + '} ' + x[1]), 'So sánh hàng trăm trước, rồi đến hàng chục, hàng đơn vị: ' + L.map(x => x[0] + ' ' + dau3(x[0], x[1]).replace('<', '&lt;').replace('>', '&gt;') + ' ' + x[1]).join('; ') + '.', { dau: '<=>' }); };
++  const xepSo = g => () => { const L = lap(() => [g(), g(), g(), g()], x => uniq(x).length === 4).sort((x, y) => x - y), t = Math.random() < .5; if (t) L.reverse(); return xep('Xếp các số theo thứ tự từ <b>' + (t ? 'lớn đến bé' : 'bé đến lớn') + '</b>:', L, 'So sánh hàng trăm trước, hàng trăm bằng nhau thì so sánh tiếp hàng chục, hàng đơn vị: ' + L.join(', ') + '.'); };
++  const nhomSo = (g, mocs) => () => { const n = pick(mocs), k = rnd(2, 3), A = lap(() => day(1, k).map(g), x => uniq(x).length === k && x.every(y => y < n)), B = lap(() => day(1, 5 - k).map(g), x => uniq(x).length === 5 - k && x.every(y => y > n)); return nhom('Số nào bé hơn <b>' + n + '</b>, số nào lớn hơn <b>' + n + '</b>?', ['Bé hơn ' + n, 'Lớn hơn ' + n], shuffle(A.map(x => [String(x), 0]).concat(B.map(x => [String(x), 1]))), 'So sánh từng số với ' + n + ', bắt đầu từ hàng trăm.'); };
++  const tron10 = () => pick([rnd(1, 9) * 100, rnd(11, 99) * 10, rnd(11, 99) * 10]), gan10 = () => { const a = tron10(), b = pick([a, a + 10, a - 10, a + 100, Math.floor(a / 100) * 100]); return b > 0 && b <= 1000 ? [a, b] : [a, a]; };
++  const gan1 = () => { const a = rnd(111, 988), b = pick([a, a + 1, a - 1, a + 10, a - 10, a + 100, hg(a, 2) * 100 + hg(a, 0) * 10 + hg(a, 1)]); return b > 99 && b < 1000 ? [a, b] : [a, a]; };
++  const b50_dau = baDau(gan10), b50_xep = xepSo(tron10), b50_nhom = nhomSo(tron10, [300, 400, 500, 600, 700]);
++  const b50_dung = () => { const a = rnd(2, 8), b = rnd(1, 8); return xetD('Mỗi câu sau đúng hay sai?', [a * 100 + ' lớn hơn ' + (a * 100 - 10), (a * 100 + b * 10) + ' bé hơn ' + (a + 1) * 100, '1000 lớn hơn 900'], [[(a * 100 + b * 10) + ' lớn hơn ' + (a + 1) * 100, (a * 100 + b * 10) + ' bé hơn ' + (a + 1) * 100 + ' vì có ít trăm hơn.'], ['90 lớn hơn ' + a * 100, '90 chỉ có hai chữ số nên bé hơn ' + a * 100 + '.'], [a * 100 + ' bé hơn ' + (a * 100 - b * 10), a * 100 + ' lớn hơn ' + (a * 100 - b * 10) + '.']], 4); };
++  const b50_max = () => { const L = lap(() => [tron10(), tron10(), tron10(), tron10()], x => uniq(x).length === 4), S = L.slice().sort((x, y) => x - y); return buoc('Con tìm trong các số <b>' + L.join(', ') + '</b>:', ['Số bé nhất là {' + S[0] + '}', 'Số lớn nhất là {' + S[3] + '}'], 'Xếp từ bé đến lớn: ' + S.join(', ') + '.'); };
++  const b51_bang = () => { const L = lap(() => [rnd(111, 999), rnd(1, 9) * 100 + rnd(1, 9), rnd(11, 99) * 10], x => uniq(x).length === 3), x = sample(L, 2); return buoc('Con phân tích từng số:', x.map(n => n + ': {' + hg(n, 2) + '} trăm, {' + hg(n, 1) + '} chục, {' + hg(n, 0) + '} đơn vị'), 'Đọc các chữ số từ trái sang phải: hàng trăm, hàng chục, hàng đơn vị.'); };
++  const b51_day = () => { const a = pick([rnd(101, 990), rnd(11, 98) * 10 - rnd(1, 4), rnd(2, 9) * 100 - rnd(1, 4)]), L = day(a, a + 5), B = sample(day(1, 5), 3); return buoc('Các số liền nhau. Con điền số còn thiếu:', [L.map((x, i) => B.indexOf(i) >= 0 ? '{' + x + '}' : x).join(', ')], 'Mỗi số hơn số đứng trước 1 đơn vị: ' + L.join(', ') + '.'); };
++  const b51_dung = () => { const [a, b] = lap(() => [rnd(1, 9), rnd(1, 9)], x => x[0] !== x[1]), n = a * 100 + b, m = a * 100 + b * 10; return xetD('Mỗi câu sau đúng hay sai?', ['Số ' + n + ' đọc là ' + words(n), 'Số ' + m + ' đọc là ' + words(m), 'Số ' + n + ' có chữ số hàng chục là 0', '999 là số lớn nhất có ba chữ số'], [['Số ' + n + ' đọc là ' + words(m), 'số ' + n + ' đọc là ' + words(n) + '.'], ['Số ' + m + ' có chữ số hàng đơn vị là ' + b, 'số ' + m + ' có chữ số hàng đơn vị là 0.'], ['Số ' + m + ' gồm ' + a + ' trăm và ' + b + ' đơn vị', 'số ' + m + ' gồm ' + a + ' trăm và ' + b + ' chục.']], 4); };
++  const haiSo3 = () => lap(() => [rnd(111, 999), pick([rnd(1, 9) * 100 + rnd(1, 9), rnd(11, 99) * 10])], x => hg(x[0], 1) && hg(x[0], 0) && x[1] % 100);
++  const ps3 = n => [hg(n, 2) * 100, hg(n, 1) * 10, hg(n, 0)].filter(Boolean);
++  const b52_ba = () => { const x = haiSo3(); return buoc('Viết mỗi số thành tổng các trăm, chục, đơn vị:', x.map(n => n + ' = ' + ps3(n).map(v => '{' + v + '}').join(' + ')), x.map(n => n + ' = ' + ps3(n).join(' + ')).join('; ') + '. Hàng nào là 0 thì không cần viết.'); };
++  const b52_gop = () => { const x = haiSo3().concat(rnd(111, 999)); return buoc('Con viết kết quả của mỗi tổng:', x.map(n => ps3(n).join(' + ') + ' = {' + n + '}'), 'Ghép số trăm, số chục và số đơn vị lại: ' + x.join('; ') + '.'); };
++  const b52_noi = () => { const [a, b, c] = lap(() => [rnd(1, 9), rnd(1, 9), rnd(1, 9)], x => uniq(x).length === 3), L = [a * 100 + b * 10 + c, a * 100 + b, a * 100 + b * 10, b * 100 + a * 10 + c]; return noi('Nối số với tổng đúng:', shuffle(L).map(n => [String(n), ps3(n).join(' + ')]), L.map(n => n + ' = ' + ps3(n).join(' + ')).join('; ') + '.'); };
++  const b52_dung = () => { const [a, b, c] = lap(() => [rnd(1, 9), rnd(1, 9), rnd(1, 9)], x => uniq(x).length === 3), n = a * 100 + b * 10 + c, m = a * 100 + c, v = b * 100 + c * 10, T3 = x => x + ' = ' + ps3(x).join(' + '); return xetD('Mỗi cách viết sau đúng hay sai?', [T3(n), T3(m), T3(v)], [[n + ' = ' + a + ' + ' + b + ' + ' + c, T3(n) + '.'], [m + ' = ' + a * 100 + ' + ' + c * 10, T3(m) + '.'], [v + ' = ' + b * 100 + ' + ' + c, T3(v) + '.']], 4); };
++  const b53_dau = baDau(gan1), b53_nhom = nhomSo(() => rnd(101, 999), [350, 420, 500, 565, 640, 708]);
++  const b53_dung = () => { const [a, b, c] = lap(() => [rnd(2, 8), rnd(1, 8), rnd(1, 8)], x => x[1] !== x[2]), n = a * 100 + b * 10 + c, m = a * 100 + c * 10 + b, [s, l] = [Math.min(n, m), Math.max(n, m)]; return xetD('Mỗi câu sau đúng hay sai?', [s + ' &lt; ' + l, l + ' &gt; ' + a * 100, '99 &lt; ' + s, l + ' &lt; ' + (a + 1) * 100].map(x => x.replace('&lt;', '<').replace('&gt;', '>')), [[s + ' > ' + l, s + ' bé hơn ' + l + '.'], ['98 > ' + a * 100, '98 chỉ có hai chữ số nên bé hơn ' + a * 100 + '.'], [l + ' > ' + (a + 1) * 100, l + ' có ít trăm hơn nên bé hơn ' + (a + 1) * 100 + '.']], 4); };
++
++  /* Bài 55–58: độ dài */
++  const DOI55 = () => { const a = rnd(2, 9), b = rnd(2, 9), c = rnd(2, 9), d = rnd(2, 9); return [['1 m = {10} dm', 0], ['1 dm = {10} cm', 1], ['1 m = {100} cm', 0], ['1 km = {1000} m', 2], [a + ' m = {' + a * 10 + '} dm', 0], [b + ' dm = {' + b * 10 + '} cm', 1], [c * 10 + ' cm = {' + c + '} dm', 1], [d * 10 + ' dm = {' + d + '} m', 0]]; };
++  const b55_doi3 = () => { const L = lap(() => sample(DOI55(), 3), x => uniq(x.map(y => y[1])).length > 1).map(x => x[0]); return buoc('Con điền số thích hợp:', L, 'Nhớ: 1 m = 10 dm, 1 dm = 10 cm, 1 m = 100 cm, 1 km = 1000 m. ' + L.map(x => x.replace(/[{}]/g, '')).join('; ') + '.'); };
++  const b55_dung = () => { const a = rnd(2, 9); return xetD('Mỗi câu sau đúng hay sai?', ['1 m bằng 10 dm', '1 km bằng 1000 m', a + ' dm bằng ' + a * 10 + ' cm', '1 m dài hơn 9 dm'], [['1 m bằng 10 cm', '1 m bằng 100 cm.'], ['1 km bằng 100 m', '1 km bằng 1000 m.'], [a + ' m bằng ' + a * 100 + ' dm', a + ' m bằng ' + a * 10 + ' dm.'], ['1 dm dài hơn 20 cm', '1 dm bằng 10 cm nên ngắn hơn 20 cm.']], 4); };
++  const b55_tinh = () => { const L = lap(() => ['cm', 'dm', 'm', 'km'].map(u => { const p = pick(['+', TRU]), x = khongNho(p); return [x[0], x[1], p, u]; }), x => uniq(x.map(ptx)).length === 4), M1 = sample(L, 3); return buoc('Tính (nhớ có đơn vị đo):', M1.map(x => x[0] + ' ' + x[3] + ' ' + x[2] + ' ' + x[1] + ' ' + x[3] + ' = {' + tinh(x[0], x[1], x[2]) + '} ' + x[3]), 'Tính như với số thường rồi viết đơn vị vào sau: ' + M1.map(x => bgx(x) + ' (' + x[3] + ')').join('; ') + '.'); };
++  const b55_xep = () => { const L = [[rnd(3, 9) + ' cm', 1], [rnd(2, 8) + ' dm', 2], [rnd(2, 9) + ' m', 3], ['1 km', 4]], g = Math.random() < .5; if (g) L.reverse(); return xep('Xếp các độ dài từ <b>' + (g ? 'dài đến ngắn' : 'ngắn đến dài') + '</b>:', L.map(x => x[0]), 'Xăng-ti-mét ngắn nhất, rồi đến đề-xi-mét, mét, ki-lô-mét: ' + L.map(x => x[0]).join(', ') + '.'); };
++  const b57_do = () => { const s = rnd(1, 4), a = rnd(3, 12 - s), g = Math.random() < .5; return g ? buoc('Con nhìn thước rồi điền số:', ['Đầu A ở vạch {' + s + '}, đầu B ở vạch {' + (s + a) + '}', 'Đoạn thẳng AB dài {' + a + '} cm'], 'Đếm số khoảng từ vạch ' + s + ' đến vạch ' + (s + a) + ': ' + bang(s + a, s, TRU) + ' (cm).', { v: rulerSVG(s, a) }) : buoc('Con nhìn thước rồi điền số:', ['Đoạn thẳng AB dài {' + a + '} cm', 'Vẽ kéo dài thêm 1 cm thì được đoạn thẳng dài {' + (a + 1) + '} cm'], 'Đầu A ở vạch 0, đầu B ở vạch ' + a + ' nên AB dài ' + a + ' cm. Thêm 1 cm là ' + (a + 1) + ' cm.', { v: rulerSVG(0, a) }); };
++  const b57_uoc = () => { const k = rnd(0, 2), V = [['Chiều dài cái bút chì', 'Chiều rộng quyển vở', 'Chiều dài cục tẩy', 'Chiều dài ngón tay'], ['Chiều cao cửa ra vào', 'Chiều dài phòng học', 'Chiều dài cái bảng lớp', 'Chiều cao cột cờ'], ['Đường từ Hà Nội đến Hải Phòng', 'Đường từ tỉnh này sang tỉnh khác', 'Quãng đường tàu hoả chạy trong một giờ']], A = sample(V[k], 2), B = sample(V[(k + 1) % 3], 1).concat(sample(V[(k + 2) % 3], 2)); return nhieu('Những độ dài nào nên đo bằng <b>' + ['xăng-ti-mét', 'mét', 'ki-lô-mét'][k] + '</b>?', A, B, ['Vật nhỏ, ngắn thì đo bằng xăng-ti-mét.', 'Phòng học, bảng lớp, cửa ra vào thì đo bằng mét.', 'Quãng đường rất dài thì đo bằng ki-lô-mét.'][k]); };
++
++  /* Bài 64–67, 74: số liệu, khả năng */
++  const TEN64 = { tron: 'hình tròn', tg: 'hình tam giác', vuong: 'hình vuông' };
++  const dem64 = () => { const c = lap(() => [rnd(3, 8), rnd(2, 8), rnd(2, 7)], x => uniq(x).length === 3), K3 = shuffle(['tron', 'tg', 'vuong']); return { c, K3, v: shapesScatterSVG(shuffle([].concat(...K3.map((k, i) => Array(c[i]).fill(k))))) }; };
++  const b64_hai = () => { const x = dem64(); return buoc('Con kiểm đếm từng loại hình:', x.K3.map((k, i) => cl(TEN64[k]) + ': {' + x.c[i] + '} hình'), 'Đếm xong hình nào thì đánh dấu hình đó để không sót: ' + x.K3.map((k, i) => x.c[i] + ' ' + TEN64[k]).join(', ') + '.', { v: x.v, k: x.c.join() + rnd(1, 99) }); };
++  const b64_nhieu = () => { const x = dem64(), S = [0, 1, 2].sort((i, j) => x.c[j] - x.c[i]), g = Math.random() < .5; return kh(chon('Con kiểm đếm rồi cho biết: loại hình nào có <b>' + (g ? 'nhiều nhất' : 'ít nhất') + '</b>?', cl(TEN64[x.K3[S[g ? 0 : 2]]]), S.filter(i => i !== S[g ? 0 : 2]).map(i => cl(TEN64[x.K3[i]])), 'Có ' + x.K3.map((k, i) => x.c[i] + ' ' + TEN64[k]).join(', ') + '.', { v: x.v }), 'b64nh' + x.K3 + x.c + g); };
++  const b64_vach = () => { const L = lap(() => [rnd(6, 14), rnd(3, 14)], x => x[0] !== x[1]), N = sample(['Táo', 'Cam', 'Chuối', 'Dưa hấu', 'Nho'], 2); return buoc('Các bạn kiểm đếm loại quả yêu thích bằng cách gạch vạch:', L.map((n, i) => N[i] + ': {' + n + '} bạn'), 'Mỗi nhóm có 5 vạch: ' + L.map((n, i) => N[i] + ' có ' + NT5(n) + ', là ' + n).join('; ') + '.', { v: bangO(L.map((n, i) => [N[i], TK.vach(n)]), 2, 19), k: L.join() + N }); };
++  const b64_bang = () => { const N = sample(['bóng đá', 'nhảy dây', 'đá cầu', 'bơi', 'cờ vua'], 3), c = lap(() => [rnd(4, 14), rnd(4, 14), rnd(4, 14)], x => uniq(x).length === 3), S = [0, 1, 2].sort((i, j) => c[j] - c[i]); return buoc('Lớp em kiểm đếm số bạn thích mỗi môn: ' + N.map((n, i) => '<b>' + n + ' ' + c[i] + ' bạn</b>').join(', ') + '.', ['Môn nhiều bạn thích nhất có {' + c[S[0]] + '} bạn', 'Môn ít bạn thích nhất có {' + c[S[2]] + '} bạn', 'Hai môn đó hơn kém nhau {' + (c[S[0]] - c[S[2]]) + '} bạn'], 'Nhiều nhất là ' + N[S[0]] + ', ít nhất là ' + N[S[2]] + ': ' + c[S[0]] + ' − ' + c[S[2]] + ' = ' + (c[S[0]] - c[S[2]]) + '.'); };
++  const b65_hai = () => { const x = TK.bd(1), S = sample([0, 1, 2, 3], 2); return buoc('Con nhìn biểu đồ rồi điền số:', S.map(i => x.T[3][i] + ': {' + x.c[i] + '} ' + x.T[5]), 'Mỗi hình là 1 ' + x.T[2] + '. Đếm số hình ở mỗi hàng: ' + S.map(i => x.T[3][i] + ' có ' + x.c[i]).join(', ') + '.', { v: x.v, k: x.c.join() + x.T[1] }); };
++  const b65_max = () => { const x = TK.bd(1), S = thuTu(x), g = Math.random() < .5, i = S[g ? 0 : 3]; return kh(chon('Con nhìn biểu đồ. Hàng nào có <b>' + (g ? 'nhiều' : 'ít') + ' ' + x.T[2] + ' nhất</b>?', x.T[3][i], S.filter(j => j !== i).map(j => x.T[3][j]), 'Hàng nào ' + (g ? 'nhiều' : 'ít') + ' hình nhất thì ' + (g ? 'nhiều' : 'ít') + ' nhất: ' + x.T[3][i] + ' có ' + x.c[i] + ' ' + x.T[2] + '.', { v: x.v, max: 4 }), 'b65m' + x.T[1] + x.c + g); };
++  const b65_hon = () => { const x = TK.bd(1), [i, j] = lap(() => sample([0, 1, 2, 3], 2), y => x.c[y[0]] > x.c[y[1]]); return buoc('Con nhìn biểu đồ rồi so sánh:', [x.T[3][i] + ' có {' + x.c[i] + '} ' + x.T[5], x.T[3][j] + ' có {' + x.c[j] + '} ' + x.T[5], x.T[3][i] + ' nhiều hơn ' + x.n(j) + ' {' + (x.c[i] - x.c[j]) + '} ' + x.T[5]], bang(x.c[i], x.c[j], TRU) + '. Nhiều hơn ' + (x.c[i] - x.c[j]) + ' ' + x.T[5] + '.', { v: x.v, k: x.c.join() + x.T[1] }); };
++  const b65_dung = () => { const x = TK.bd(1), S = thuTu(x), [i, j] = sample([0, 1, 2, 3], 2), C = (a, n) => x.T[3][a] + ' có ' + n + ' ' + x.T[5]; const q = xetD('Con nhìn biểu đồ. Mỗi câu sau đúng hay sai?', [C(i, x.c[i]), x.T[3][S[0]] + ' nhiều nhất', x.T[3][S[3]] + ' ít nhất'], [[C(j, x.c[j] + 1), C(j, x.c[j]) + '.'], [x.T[3][S[1]] + ' nhiều nhất', x.T[3][S[0]] + ' mới nhiều nhất.'], [x.T[3][S[2]] + ' ít nhất', x.T[3][S[3]] + ' mới ít nhất.']], 4); q.visual = x.v; return kh(q, 'b65d' + x.T[1] + x.c + i + j); };
++  const b65_xep = () => { const x = TK.bd(1), S = thuTu(x), g = Math.random() < .5; if (g) S.reverse(); return xep('Con nhìn biểu đồ rồi xếp theo thứ tự từ <b>' + (g ? 'ít đến nhiều' : 'nhiều đến ít') + '</b>:', S.map(i => x.T[3][i]), 'Đếm số hình ở mỗi hàng: ' + S.map(i => x.T[3][i] + ' ' + x.c[i]).join(', ') + '.', { visual: x.v, key: 'b65x' + x.T[1] + x.c + g }); };
++  const b66_nhieu = () => { const k = rnd(0, 2), A = sample(CHUYEN[k], 2), B = sample(CHUYEN[(k + 1) % 3], 1).concat(sample(CHUYEN[(k + 2) % 3], 1)); return nhieu('Những việc nào <b>' + ['chắc chắn', 'có thể', 'không thể'][k] + '</b> xảy ra?', A, B, ['Lúc nào cũng xảy ra là chắc chắn.', 'Lúc xảy ra, lúc không là có thể.', 'Không bao giờ xảy ra là không thể.'][k]); };
++  const b66_hop = () => { const m = rnd(0, 2), o = lap(() => rnd(0, 2), v => v !== m), H1 = (a, b) => { const c = [0, 0, 0]; c[m] = a; c[o] = b; return hopM(c).replace('width="150"', 'width="112"'); }, a = rnd(3, 5), b = rnd(2, 3), c = rnd(2, 3), d = rnd(3, 5); return kh(noi('Nhắm mắt lấy một quả bóng ở mỗi hộp. Lấy được <b>bóng ' + MB[m] + '</b> là chắc chắn, có thể hay không thể?', [[H1(a, 0), 'Chắc chắn'], [H1(b, c), 'Có thể'], [H1(0, d), 'Không thể']], 'Hộp toàn bóng ' + MB[m] + ' thì chắc chắn. Hộp có cả bóng ' + MB[m] + ' và bóng ' + MB[o] + ' thì có thể. Hộp không có bóng ' + MB[m] + ' thì không thể.', { html: true }), 'b66h' + m + o + a + b + c + d); };
++  const b66_dung = () => { const [m, o] = sample([0, 1, 2], 2), n = rnd(4, 9), b = rnd(2, 5); return xetD('Hộp A có ' + n + ' quả bóng ' + MB[m] + '. Hộp B có ' + b + ' quả bóng ' + MB[m] + ' và ' + b + ' quả bóng ' + MB[o] + '. Nhắm mắt lấy một quả. Mỗi câu sau đúng hay sai?', ['Hộp A chắc chắn lấy được bóng ' + MB[m], 'Hộp A không thể lấy được bóng ' + MB[o], 'Hộp B có thể lấy được bóng ' + MB[m]], [['Hộp B chắc chắn lấy được bóng ' + MB[o], 'hộp B có thể lấy được bóng ' + MB[o] + ', nhưng không chắc chắn vì còn có bóng ' + MB[m] + '.'], ['Hộp A có thể lấy được bóng ' + MB[o], 'hộp A không thể lấy được bóng ' + MB[o] + ' vì chỉ có bóng ' + MB[m] + '.'], ['Hộp B không thể lấy được bóng ' + MB[m], 'hộp B có thể lấy được bóng ' + MB[m] + '.']], 4); };
++
++  const THEM2 = {
++    t2: [b2_day, b2_dung, b2_ben, b2_xep], t3: [b3_goi, b3_dung, b1Bang(K5), b1Loi(K5)], t4: [b4_hinh, b4_noi, b4_tim, b4_dung],
++    t5: [b1Dau(K5), b1Cung(K5), b1Loi(K5)], t7: [noiKQ(K7), b1Lien(K7), b1Cung(K7), b7_tranh, b1Bang(K7)], t8: [b1Lien(K7), b1Ds(K7), b1Loi(K7), b8_doi],
++    t9: [b9_nhom, b9_noi, b9_tt, b9_tranh], t11: [noiKQ(K11), b1Lien(K11), b1Cung(K11), b11_tranh, b1Bang(K11)], t12: [b1Lien(K11), b1Ds(K11), b1Loi(K11), b12_thu],
++    t13: [b13_nhom, b13_noi, b13_hang, b13_so], t15: [b15_dongHo, b15_tinh, b15_nhom, b15_dung], t16: [b16_tinh, b16_nhom, b16_dung, b16_xep],
++    t17: [b16_nhom, b15_dongHo, b15_nhom, b16_xep], t18: [b15_tinh, b16_tinh, b15_nhom, b16_dung],
++    t19: [b1Lien(K19), b1Cung(K19), b1Loi(K19), b1Dat(K19), b1Bang(K19)], t20: [noiKQ(K20), b1Ds(K20), b1Loi(K20), b1Bang(K20), b1Cung(K20)], t21: [b1Loi(K21), b1Ds(K21)],
++    t22: [b1Lien(K22), b1Cung(K22), b1Loi(K22), b1Dat(K22), b1Bang(K22)], t23: [b1Ds(K23), b1Cung(K23), b1Loi(K23), b1Dat(K23), b1Bang(K23)],
++    t27: [b27_ve, b27_so, b27_nhom, b27_dung], t30: [b30_ke, b30_thang, b30_dien, b30_lich, b30_dung], t31: [b31_noi, b30_ke, b30_dien, b30_lich],
++    t37: [b37_dem, b37_lan, b37_hinh, b37_dung, b37_tong], t38: [b38_hoi, b38_nhom, b38_noi, b38_dung, b38_tong], t41: [b41_doi, b41_nhom, b41_noi, b41_dung], t42: [b42_hoi, b42_nhom, b42_noi, b42_dung],
++    t45: [b45_tinh, b45_ds, b45_noi], t49: [b49_day, b49_doc, b49_tach, b49_nhom, b49_dung], t50: [b50_dau, b50_xep, b50_nhom, b50_dung, b50_max], t51: [b51_bang, b51_day, b51_dung],
++    t52: [b52_ba, b52_gop, b52_noi, b52_dung, b49_tach], t53: [b53_dau, b53_nhom, b53_dung], t55: [b55_doi3, b55_dung, b55_tinh, b55_xep], t57: [b57_do, b57_uoc, b55_doi3, b55_xep], t58: [b55_doi3, b55_tinh, b55_dung],
++    t59: [noiKQ(K59), b1Loi(K59), b1Bang(K59)], t60: [noiKQ(K60), b1Ds(K60), b1Loi(K60), b1Bang(K60)], t61: [noiKQ(K61), b1Loi(K61), b1Bang(K61)], t62: [noiKQ(K62), b1Ds(K62), b1Loi(K62), b1Bang(K62)], t63: [b1Ds(K60), b1Loi(K62), noiKQ(K62)],
++    t64: [b64_hai, b64_nhieu, b64_vach, b64_bang], t65: [b65_hai, b65_max, b65_hon, b65_dung, b65_xep], t66: [b66_nhieu, b66_hop, b66_dung], t67: [b64_hai, b64_vach, b65_hai, b64_bang], t74: [b66_nhieu, b65_hon, b64_vach]
++  };
++
+   /* ---------- GHÉP DẠNG VÀO TỪNG BÀI ---------- */
+   const V4 = van(BHK, TRU, 4), V5 = van(BTB, '+−', 5), V9 = van(BTB, '+−', 9), V13 = van(BNI, '+−', 13), V14 = van(BTB.concat(BNI, BHK), '+−', 14), V15 = van(BKG, '+−', 15), V16 = van(BL, '+−', 16), V18 = van(BKG.concat(BL), '+−', 18),
+@@ -1182,4 +1366,4 @@
+   Object.keys(M).forEach(id => { const d = D[id] = D[id] || {}; [2, 3].forEach((lv, i) => { d[lv] = (d[lv] || []).concat(M[id][i]); }); });
+   const THEM1 = { t3: [e3_viet, e3_o, noiKQ(K5)], t5: [noiKQ(K5), V5.giai], t16: [e16_ca, V16.giai], t19: [noiKQ(K19), V19.giai], t22: [noiKQ(K22), V22.giai], t23: [noiKQ(K23), V23.giai] };
+-  [THEM1, THEM0].forEach(B => { try { Object.keys(B).forEach(id => { if (REG[id] && REG[id].gens) REG[id].gens.push.apply(REG[id].gens, B[id]); }); } catch (e) { } });
++  [THEM1, THEM0, THEM2].forEach(B => { try { Object.keys(B).forEach(id => { if (REG[id] && REG[id].gens) REG[id].gens.push.apply(REG[id].gens, B[id]); }); } catch (e) { } });
+ })();
+diff --git a/sw.js b/sw.js
+index ca194d7..28182a4 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v343';
++const V = 'hoc-tap-v344';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=343', 'giongdoc.js?v=343', 'bank.js?v=343', 'thidua.js?v=343', 'monhoc.js?v=343', 'chat.js?v=343', 'ruong.js?v=343', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=343', 'muc.js?v=343', 'muc-l2.js?v=343', 'muc-l3.js?v=343','muc-l6.js?v=343', 'giang.js?v=343', 'giang-l2.js?v=343', 'giang-tv2.js?v=343', 'giang-l3.js?v=343', 'giang-tv3.js?v=343', 'giang-l6.js?v=343', 'giang-v6.js?v=343', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=344', 'giongdoc.js?v=344', 'bank.js?v=344', 'thidua.js?v=344', 'monhoc.js?v=344', 'chat.js?v=344', 'ruong.js?v=344', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=344', 'muc.js?v=344', 'muc-l2.js?v=344', 'muc-l3.js?v=344','muc-l6.js?v=344', 'giang.js?v=344', 'giang-l2.js?v=344', 'giang-tv2.js?v=344', 'giang-l3.js?v=344', 'giang-tv3.js?v=344', 'giang-l6.js?v=344', 'giang-v6.js?v=344', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
