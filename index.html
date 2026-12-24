@@ -273,6 +273,11 @@ h2{font-size:19px;margin:24px 2px 10px}
 @media (max-width:520px){.recent table{font-size:13px}.recent th:first-child,.recent td:first-child{width:56px}}
 .hide{display:none!important}
 .b3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;max-width:560px}.b3.b4{grid-template-columns:repeat(4,minmax(0,1fr));max-width:680px}@media (max-width:640px){.b3.b4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 📖 24/12/2026 anh chọn A: hai ô to dưới hàng sao, xu: từ đã học, từ thuộc chắc */
+.wd2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;max-width:560px}.b3.b4+.wd2{max-width:680px}
+.wd2>*{background:#fff;color:var(--ink);border:0;font:inherit;border-radius:18px;box-shadow:0 3px 0 rgba(0,0,0,.12);display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;min-width:0;min-height:58px}.wd2>button{cursor:pointer;touch-action:manipulation}
+.wd2 .e{font-size:26px;line-height:1}.wd2 b{display:block;font-size:27px;font-weight:900;line-height:1.05}.wd2 small{display:block;font-size:14px;font-weight:700;color:var(--ink2);line-height:1.25}.wd2 .ok b{color:#15803D}
+@media (max-width:640px){#pKid .wd2{grid-column:1/-1;max-width:none;width:100%;gap:6px;margin-top:6px}.wd2>*{gap:6px;padding:7px 8px;border-radius:14px}.wd2 .e{font-size:22px}.wd2 small{font-size:13.5px;white-space:nowrap}}
 .b3i{background:#fff;color:var(--ink);border-radius:18px;padding:8px 10px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.12);line-height:1.2}
 .b3i .e{font-size:22px}.b3i b{font-size:26px;font-weight:900;display:inline-block;margin-left:2px}.b3i small{display:block;font-size:13.5px;font-weight:700;color:var(--ink2)}
 .b3i i{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#B45309;margin-top:2px;min-height:15px}.b3i.neg b{color:#DC2626}
@@ -395,13 +400,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=351"></script>
-<script src="giongdoc.js?v=351"></script>
-<script src="bank.js?v=351"></script>
-<script src="thidua.js?v=351"></script>
-<script src="monhoc.js?v=351"></script>
-<script src="chat.js?v=351"></script>
-<script src="ruong.js?v=351"></script>
+<script src="claude-shim.js?v=352"></script>
+<script src="giongdoc.js?v=352"></script>
+<script src="bank.js?v=352"></script>
+<script src="thidua.js?v=352"></script>
+<script src="monhoc.js?v=352"></script>
+<script src="chat.js?v=352"></script>
+<script src="ruong.js?v=352"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -522,6 +527,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
         <h1 id="pHi"></h1>
         <div id="pPetLine"></div>
         <div class="b3" id="pBig3"></div>
+        <div class="wd2 hide" id="pWords"></div>
       </div>
     </div>
 
@@ -1048,6 +1054,34 @@ function renderKid(){keepOpen($('pKid'),renderKid0)}
 function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(id),f=N&&BANK.nkStart?BANK.nkStart(id):null;if(!N||!f||m<=1)return '';
   var a=f.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
   return '🌱 bài đua tuần xu ×'+(m>=2?'2':'1,5')+' · còn '+left+' ngày'}
+/* ---------- 📖 Số từ đã học, thuộc chắc (24/12/2026) ----------
+   Đếm y như màn Học tiếng Anh (tuvung.html: learned, sMaster): đã học = vocab_progress_v1, thuộc chắc = từ có mức nhớ b>=3.
+   Sam, Soo: như mamnon.html (từ đã gặp; đúng ở 3 ngày khác nhau). Lấy bản trên máy gộp với bản trên kho; mỗi bé đọc kho 5 phút một lần (~5 lượt đọc),
+   giữa hai lần dùng số đã tính, lưu ở máy (portal_words_v1: h đã học, c thuộc chắc, q tổng lượt trả lời, t lúc đọc kho). */
+var WDC={},WDL={},WDB={};
+function wdMerge(o,n,mn){var r=Object.assign({},o);Object.keys(n||{}).forEach(function(w){var a=r[w],b=n[w];if(!b||typeof b!=='object')return;if(!a||typeof a!=='object'){r[w]=b;return}
+  if(mn){r[w]={n:Math.max(+a.n||0,+b.n||0),dd:Math.max(+a.dd||0,+b.dd||0)};return}
+  var xa=+a.x||0,xb=+b.x||0;r[w]=xb>xa?b:xa>xb?a:(String(b.r||'')+String(b.d||''))>=(String(a.r||'')+String(a.d||''))?b:a});return r}
+function wdNum(p,s,mn){var K=Object.keys(s||{}),o={h:mn?K.length:+p||0,c:0,q:0};K.forEach(function(w){var x=s[w]||{};o.q+=+(mn?x.n:x.x)||0;if(mn?(+x.dd||0)>=3:x.b>=3&&!x.k0)o.c++});return o}
+function wdLocal(k){   /* chỉ tính lại khi dữ liệu trên máy đổi */
+  var key=k.mn?'mamnon-v1-'+k.id:'vocab_srs_v1',raw=null;try{raw=sessionStorage.getItem('ls~'+key)||localStorage.getItem(key)}catch(e){}
+  var L=WDL[k.id];if(!L||L.raw!==raw){var v=null;try{v=JSON.parse(raw||'null')}catch(e){}L=WDL[k.id]={raw:raw,s:(v&&(k.mn?v.W:v[k.id]))||{}}}
+  return {p:k.mn?0:+(lsGet('vocab_progress_v1')||{})[k.id]||0,s:L.s}}
+function wdOf(id){var k=kidById(id),L=wdLocal(k),C=WDC[id],S=(lsGet('portal_words_v1')||{})[id];
+  if(C)return wdNum(Math.max(L.p,C.p),wdMerge(C.s,L.s,k.mn),k.mn);
+  var n=wdNum(L.p,L.s,k.mn);return S&&(S.q>n.q||S.h>n.h)?{h:Math.max(S.h,n.h),c:S.c,q:S.q}:n.q||n.h||S?n:null}
+function wdPaint(){var el=$('pWords'),k=CUR&&kidById(CUR);if(!el||!k)return;el.classList.toggle('hide',!!k.nl);if(k.nl)return;
+  var n=wdOf(CUR),f=function(x){return n?x.toLocaleString('vi-VN'):'…'},t=k.mn?'button type="button"':'div',h=n?n.h:0,c=n?n.c:0;
+  el.innerHTML='<'+t+'><span class="e">📖</span><span><b>'+f(h)+'</b><small>từ đã học</small></span></'+t.split(' ')[0]+'><'+t+' class="ok"><span class="e">✅</span><span><b>'+f(c)+'</b><small>từ thuộc chắc</small></span></'+t.split(' ')[0]+'>';
+  if(k.mn&&n){el.children[0].onclick=function(){mnSay('Con đã học '+h+' từ tiếng Anh.',true)};el.children[1].onclick=function(){mnSay(c?'Con đã thuộc chắc '+c+' từ tiếng Anh. Giỏi quá!':'Con học thêm vài ngày nữa là có từ thuộc chắc nhé!',true)}}}
+async function wdDoc(path){var sn=await BANK.db.doc(path).get();if(!sn.exists)return null;var x=sn.data()||{},s=x.json||x.v;   /* lỗi mạng thì báo lỗi, không trả về rỗng (getJSON) để khỏi hiện nhầm số 0 */
+  if(x.c){s='';for(var i=0;i<x.c;i++){var p=await BANK.db.doc(path+'~'+i).get();s+=(p.data()||{}).p||''}}return s==null?null:JSON.parse(s)}
+async function wdLoad(id){var k=kidById(id);if(!k||k.nl||WDB[id])return;var S=(lsGet('portal_words_v1')||{})[id];if(S&&Date.now()-S.t<300000)return;WDB[id]=1;
+  try{await BANK.ready;if(!BANK.db)return;
+    if(k.mn){var m=await wdDoc('data/users/gia-dinh/'+k.store);WDC[id]={p:0,s:(m&&m.W)||{}}}
+    else{var R=await Promise.all([wdDoc('sync/vocab_progress_v1.'+id),wdDoc('sync/vocab_srs_v1.'+id)]);WDC[id]={p:+R[0]||0,s:R[1]||{}}}
+    var n=wdOf(id),A=lsGet('portal_words_v1')||{};n.t=Date.now();A[id]=n;lsSet('portal_words_v1',A);if(CUR===id&&!P.app)wdPaint();
+  }catch(e){}finally{WDB[id]=0}}
 function renderKid0(){
   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
   $('pKid').classList.toggle('nu',!!(BANK.girl&&BANK.girl(CUR)&&!k.nl));   /* 🌸 16/12/2026 anh chọn A: trang học bé gái tông hồng pastel, hoa */
@@ -1060,6 +1094,7 @@ function renderKid0(){
   $('pBig3').innerHTML=(fam?'<div class="b3i'+(tot<0?' neg':'')+'" id="pBal"><span class="e">⭐</span><b>'+tot+'</b><small>sao thưởng</small><i>'+(tdS?'hôm nay +'+tdS:'')+'</i></div><div class="b3i"><span class="e">🪙</span><b>'+xuOf(CUR)+'</b><small>xu nuôi thú</small><i>'+xuDay(CUR)+'</i></div>':'<div class="b3i" id="pBal"><span class="e">🪙</span><b>'+xuOf(CUR)+'</b><small>xu nuôi thú</small><i>'+(xuDay(CUR)||(low?'':nbTxt(CUR)))+'</i></div>')+
     '<div class="b3i"><span class="e">🔥</span><b>'+(stk==null?'…':stk)+'</b><small>ngày liên tiếp</small><i>'+(shG?'🛡️ khiên giữ chuỗi':shN?'🛡️ '+shN+' khiên':'')+'</i></div>'+
     '<div class="b3i"><span class="e">🏆</span><b>'+(wp==null?'…':wp)+'</b><small>điểm tuần /105</small><i>'+(has&&!low?T.leadTxt(CUR):'')+'</i></div>';
+  wdPaint();wdLoad(CUR);
   /* 📌 17/12/2026 (mục 22): bố mẹ giao ôn một bài → hộp ở đầu trang, chạm là mở đúng bài; con làm xong một lượt bài đó thì hộp tự ẩn */
   var gv=T&&T.giaoOf&&!k.nl&&!k.mn?T.giaoOf(CUR):null;
   $('pGiao').innerHTML=gv&&APPS[k.app]?'<button class="giao" id="pGiaoBtn"><span class="gi">📌</span><span><b>Bố mẹ giao: ôn bài '+esc(String(gv.nm||gv.lid).replace(/^[^0-9A-Za-zÀ-ỹ]+/,''))+'</b><small>Chạm để ôn ngay nhé!</small></span><span class="ga">›</span></button>':'';
