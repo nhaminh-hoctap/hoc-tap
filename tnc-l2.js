@@ -10,21 +10,21 @@ const DS=(r,stm,ok,why)=>{const o=r.ch(.5)?["Đúng","Sai"]:["Đúng","Sai"];ret
 
 /* ---------- Dạng mới: Toán khoảng cách ---------- */
 def("n2_cay","K","Trồng cây, cắm cờ trên đường thẳng","Planting trees",(r,lv)=>{
- const d=r.pick([2,5,10]),k=r.int(3,lv==1?6:9),L=d*k,vat=r.pick([["cây","trồng cây"],["lá cờ","cắm cờ"],["cột đèn","dựng cột đèn"]]);
- if(lv==1)return{vi:`Một con đường dài ${L} m. Người ta ${vat[1]} ở cả hai đầu đường, hai ${vat[0]} liền nhau cách nhau ${d} m. Có tất cả bao nhiêu ${vat[0]}?`,ans:k+1,u:vat[0],
+ const d0=r.pick([2,5,10]),k=r.int(3,lv==1?6:9),vat=r.pick([["cây","trồng cây"],["lá cờ","cắm cờ"],["cột đèn","dựng cột đèn"]]),d=vat[0]==="cột đèn"?10:d0,L=d*k;/* cột đèn không dựng cách nhau 2 m */
+ if(lv==1)return{vi:`Một con đường dài ${L} m. Người ta ${vat[1]} dọc đường, hai đầu đường đều có ${vat[0]}, hai ${vat[0]} liền nhau cách nhau ${d} m. Có tất cả bao nhiêu ${vat[0]}?`,ans:k+1,u:vat[0],
   sol:[`Số khoảng cách: ${L} : ${d} = ${k} khoảng.`,`Hai đầu đều có ${vat[0]} nên số ${vat[0]} nhiều hơn số khoảng 1: ${k} + 1 = ${k+1} ${vat[0]}.`],
   steps:[["Số khoảng: ",k," khoảng"],[`Số ${vat[0]}: `,k+1,` ${vat[0]}`]]};
  if(lv==2){const t=r.pick([0,1]);return t?{vi:`Một con đường dài ${L} m. Người ta ${vat[1]} dọc đường, hai ${vat[0]} liền nhau cách nhau ${d} m, nhưng KHÔNG ${vat[1].split(" ")[0]} ở hai đầu đường. Có bao nhiêu ${vat[0]}?`,ans:k-1,u:vat[0],
    sol:[`Số khoảng cách: ${L} : ${d} = ${k} khoảng.`,`Hai đầu không có ${vat[0]} nên số ${vat[0]} ít hơn số khoảng 1: ${k} − 1 = ${k-1}.`],steps:[["Số khoảng: ",k," khoảng"],[`Số ${vat[0]}: `,k-1,` ${vat[0]}`]]}
-  :{vi:`Có ${k+1} ${vat[0]} trồng thẳng hàng, ${vat[0]} đầu ở đầu đường, ${vat[0]} cuối ở cuối đường. Hai ${vat[0]} liền nhau cách nhau ${d} m. Con đường dài bao nhiêu mét?`,ans:L,u:"m",
+  :{vi:`Có ${k+1} ${vat[0]} ${vat[1].split(" ")[0]} thẳng hàng, ${vat[0]} đầu ở đầu đường, ${vat[0]} cuối ở cuối đường. Hai ${vat[0]} liền nhau cách nhau ${d} m. Con đường dài bao nhiêu mét?`,ans:L,u:"m",
    sol:[`${k+1} ${vat[0]} tạo ra ${k+1} − 1 = ${k} khoảng.`,`Độ dài: ${k} × ${d} = ${L} m.`],steps:[["Số khoảng: ",k," khoảng"],["Độ dài đường: ",L," m"]]}}
- const t=r.pick([0,1]);if(t)return{vi:`Hai bên một con đường dài ${L} m, mỗi bên đều trồng cây ở cả hai đầu, hai cây liền nhau cách nhau ${d} m. Cả hai bên đường trồng bao nhiêu cây?`,ans:2*(k+1),u:"cây",
+ const t=r.pick([0,1]);if(t)return{vi:`Một con đường dài ${L} m được trồng cây ở hai bên. Mỗi bên trồng một hàng cây, hai đầu đường đều có cây, hai cây liền nhau cách nhau ${d} m. Cả hai bên đường trồng bao nhiêu cây?`,ans:2*(k+1),u:"cây",
   sol:[`Một bên: ${L} : ${d} = ${k} khoảng → ${k} + 1 = ${k+1} cây.`,`Hai bên: ${k+1} + ${k+1} = ${2*(k+1)} cây.`],steps:[["Số khoảng một bên: ",k," khoảng"],["Số cây một bên: ",k+1," cây"],["Cả hai bên: ",2*(k+1)," cây"]]};
- return{vi:`Quanh một cái ao hình tròn dài ${L} m, người ta trồng cây, hai cây liền nhau cách nhau ${d} m. Trồng được bao nhiêu cây?`,ans:k,u:"cây",
+ return{vi:`Con đường vòng quanh một cái ao hình tròn dài ${L} m. Người ta trồng cây dọc con đường đó, hai cây liền nhau cách nhau ${d} m. Trồng được bao nhiêu cây?`,ans:k,u:"cây",
   sol:[`Số khoảng: ${L} : ${d} = ${k} khoảng.`,`Đường khép kín (vòng tròn) thì cây đầu cũng là cây cuối, nên số cây BẰNG số khoảng: ${k} cây.`],steps:[["Số khoảng: ",k," khoảng"],["Số cây: ",k," cây"]]}},
  "Đường thẳng, hai đầu có cây: cây = khoảng + 1. Không trồng hai đầu: cây = khoảng − 1. Đường vòng tròn: cây = khoảng.");
 def("n2_cua","K","Cưa gỗ, cắt dây: số nhát và thời gian","Cutting",(r,lv)=>{
- const n=r.int(3,lv==1?8:10),t=r.pick([2,5]),vat=r.pick([["khúc gỗ","cưa","nhát cưa","đoạn"],["sợi dây","cắt","nhát cắt","đoạn"],["thanh sắt","cưa","nhát cưa","đoạn"]]);
+ const n=r.int(3,lv==1?8:10),t=r.pick([2,5]),vat0=r.pick([["khúc gỗ","cưa","nhát cưa","đoạn"],["sợi dây","cắt","nhát cắt","đoạn"],["thanh sắt","cưa","nhát cưa","đoạn"]]),vat=lv>1&&vat0[1]==="cắt"?["cây tre","cưa","nhát cưa","đoạn"]:vat0;/* cắt một nhát dây không thể mất mấy phút */
  if(lv==1){if(r.ch(.35)){const ok=r.ch(.5),m=ok?n-1:n;return DS(r,`“${vat[1][0].toUpperCase()+vat[1].slice(1)} một ${vat[0]} thành ${n} ${vat[3]} thì cần ${m} ${vat[2]}.”`,ok,[`Mỗi ${vat[2]} chỉ tạo thêm 1 ${vat[3]}: 1 nhát → 2 ${vat[3]}, 2 nhát → 3 ${vat[3]}…`,`${n} ${vat[3]} cần ${n} − 1 = ${n-1} nhát. Câu này ${ok?"đúng":"sai"}.`])}
   return{vi:`Bố ${vat[1]} một ${vat[0]} thành ${n} ${vat[3]}. Bố phải ${vat[1]} bao nhiêu ${vat[2]}?`,ans:n-1,u:"nhát",sol:[`1 nhát được 2 ${vat[3]}, 2 nhát được 3 ${vat[3]}: số ${vat[3]} luôn hơn số nhát 1.`,`Số nhát: ${n} − 1 = ${n-1} nhát.`]}}
  if(lv==2)return{vi:`Mỗi ${vat[2]} mất ${t} phút. ${vat[1][0].toUpperCase()+vat[1].slice(1)} một ${vat[0]} thành ${n} ${vat[3]} mất bao nhiêu phút?`,ans:(n-1)*t,u:"phút",
@@ -34,8 +34,8 @@ def("n2_cua","K","Cưa gỗ, cắt dây: số nhát và thời gian","Cutting",(
   steps:[["Số nhát: ",n-1," nhát"],["Thời gian cưa: ",(n-1)*t," phút"],["Số lần nghỉ: ",n-2," lần"],["Tổng thời gian: ",(n-1)*t+(n-2)*rr," phút"]]}},
  "Số nhát = số đoạn − 1. Số lần nghỉ giữa các nhát = số nhát − 1.");
 def("n2_tang","K","Leo cầu thang, đánh trống, đồng hồ điểm","Stairs",(r,lv)=>{
- if(lv==1){const b=r.int(3,6),s=r.pick([2,5,10]);return{vi:`Mỗi tầng cầu thang có ${s} bậc. Từ tầng 1 lên tầng ${b}, bạn phải leo bao nhiêu bậc?`,ans:(b-1)*s,u:"bậc",sol:[`Từ tầng 1 lên tầng ${b} chỉ phải leo ${b} − 1 = ${b-1} đoạn cầu thang (tầng 1 đã đứng sẵn).`,`Số bậc: ${b-1} × ${s} = ${(b-1)*s} bậc.`]}}
- if(lv==2){const p=r.pick([2,5]),a=1,b=a+p,per=r.pick([2,5,10]),T=p*per,c=r.int(2,4),dd=c+r.pick([2,3,4]);
+ if(lv==1){const b=r.int(3,6),s=r.pick([10,12,20]);return{vi:`Mỗi tầng cầu thang có ${s} bậc. Từ tầng 1 lên tầng ${b}, bạn phải leo bao nhiêu bậc?`,ans:(b-1)*s,u:"bậc",sol:[`Từ tầng 1 lên tầng ${b} chỉ phải leo ${b} − 1 = ${b-1} đoạn cầu thang (tầng 1 đã đứng sẵn).`,`Số bậc: ${b-1} × ${s} = ${(b-1)*s} bậc.`]}}
+ if(lv==2){const p=r.pick([2,5]),a=1,b=a+p,per=r.pick([5,10,20]),T=p*per,c=r.int(2,4),dd=c+r.pick([2,3,4]);
   return{vi:`Bạn Hà đi bộ từ tầng 1 lên tầng ${b} hết ${T} giây. Đi đều như vậy, từ tầng ${c} lên tầng ${dd} hết bao nhiêu giây?`,ans:(dd-c)*per,u:"giây",
    sol:[`Từ tầng 1 lên tầng ${b} có ${b} − 1 = ${p} đoạn cầu thang. Mỗi đoạn: ${T} : ${p} = ${per} giây.`,`Từ tầng ${c} lên tầng ${dd}: ${dd} − ${c} = ${dd-c} đoạn → ${dd-c} × ${per} = ${(dd-c)*per} giây.`],steps:[["Số đoạn từ tầng 1 lên tầng "+b+": ",p," đoạn"],["Mỗi đoạn hết: ",per," giây"],[`Từ tầng ${c} lên tầng ${dd}: `,(dd-c)*per," giây"]]}}
  const n=r.pick([3,6]),g=r.pick([2,5]),T=(n-1)*g,m=r.int(n+1,n+5);
@@ -63,7 +63,7 @@ def("n2_tuoi","T","Hiệu số tuổi không đổi","Age difference",(r,lv)=>{
  const [a,b]=two(r),x=r.int(5,9),h=r.int(2,6);
  if(lv==1){const n=r.int(2,9);return{vi:`Năm nay ${a} ${x} tuổi, anh của ${a} ${x+h} tuổi. Hỏi ${n} năm nữa anh hơn ${a} bao nhiêu tuổi?`,ans:h,u:"tuổi",
   sol:[`Năm nay anh hơn ${a}: ${x+h} − ${x} = ${h} tuổi.`,`Mỗi năm cả hai cùng thêm 1 tuổi, nên anh luôn hơn ${a} đúng ${h} tuổi, ${n} năm nữa cũng vậy.`]}}
- if(lv==2){return{vi:`Năm nay ${a} ${x} tuổi, chị ${b} ${x+h} tuổi. Khi ${a} bằng tuổi chị ${b} hiện nay thì chị ${b} bao nhiêu tuổi?`,ans:x+2*h,u:"tuổi",
+ if(lv==2){const c={Nam:"Nga",Tùng:"Thu",Khoa:"Vân",Dũng:"Yến",Hùng:"Hương"}[b]||b;return{vi:`Năm nay ${a} ${x} tuổi, chị ${c} ${x+h} tuổi. Khi ${a} bằng tuổi chị ${c} hiện nay thì chị ${c} bao nhiêu tuổi?`,ans:x+2*h,u:"tuổi",
   sol:[`Chị hơn ${a}: ${x+h} − ${x} = ${h} tuổi (hiệu này không bao giờ đổi).`,`Khi ${a} ${x+h} tuổi thì chị: ${x+h} + ${h} = ${x+2*h} tuổi.`],steps:[["Chị hơn "+a+": ",h," tuổi"],["Lúc đó chị: ",x+2*h," tuổi"]]}}
  const t=r.pick([0,1]);if(t){const S=x+x+h,n=r.int(2,6);return{vi:`Tổng số tuổi của hai anh em hiện nay là ${S} tuổi. Hỏi ${n} năm nữa tổng số tuổi của hai anh em là bao nhiêu?`,ans:S+2*n,u:"tuổi",
   sol:[`Sau ${n} năm, anh thêm ${n} tuổi, em cũng thêm ${n} tuổi.`,`Tổng thêm: ${n} + ${n} = ${2*n} tuổi. Tổng mới: ${S} + ${2*n} = ${S+2*n} tuổi.`],steps:[["Mỗi người thêm: ",n," tuổi"],["Tổng thêm: ",2*n," tuổi"],["Tổng mới: ",S+2*n," tuổi"]]}}
@@ -96,7 +96,7 @@ def("n2_hon","W","Nhiều hơn, ít hơn qua nhiều bước","More or less",(r,
  const [a,b]=two(r),vat=r.pick(["quả táo","con tem","cái bút","viên bi"]),x=r.int(20,60),h=r.int(5,19);
  if(lv==1)return r.ch(.5)?{vi:`${a} có ${x} ${vat}, ${b} có nhiều hơn ${a} ${h} ${vat}. Hỏi ${b} có bao nhiêu ${vat}?`,ans:x+h,u:vat,sol:[`“Nhiều hơn” thì cộng: ${x} + ${h} = ${x+h} ${vat}.`]}:{vi:`${a} có ${x+h} ${vat}, ${a} có nhiều hơn ${b} ${h} ${vat}. Hỏi ${b} có bao nhiêu ${vat}?`,ans:x,u:vat,sol:[`${a} nhiều hơn ${b} nghĩa là ${b} ít hơn ${a} ${h}.`,`${b}: ${x+h} − ${h} = ${x} ${vat}. (Bẫy: thấy chữ “nhiều hơn” mà cộng là sai!)`]};
  if(lv==2){return{vi:`${a} có ${x} ${vat}, ${b} có ít hơn ${a} ${h} ${vat}. Hỏi cả hai bạn có bao nhiêu ${vat}?`,ans:2*x-h,u:vat,sol:[`${b}: ${x} − ${h} = ${x-h} ${vat}.`,`Cả hai: ${x} + ${x-h} = ${2*x-h} ${vat}.`],steps:[[`${b} có: `,x-h," "+vat],["Cả hai có: ",2*x-h," "+vat]]}}
- const k=r.int(4,12);if(x-k-h<3)return G.n2_hon.f(r,lv);return{vi:`${a} có ${x} ${vat}. ${a} cho bạn ${k} ${vat} thì ${a} còn nhiều hơn ${b} ${h} ${vat}. Hỏi ${b} có bao nhiêu ${vat}?`,ans:x-k-h,u:vat,sol:[`Sau khi cho, ${a} còn: ${x} − ${k} = ${x-k} ${vat}.`,`${b} ít hơn số đó ${h}: ${x-k} − ${h} = ${x-k-h} ${vat}.`],steps:[[`${a} còn: `,x-k," "+vat],[`${b} có: `,x-k-h," "+vat]]}},
+ const k=r.int(4,12);if(x-k-h<3)return G.n2_hon.f(r,lv);return{vi:`${a} có ${x} ${vat}. ${a} cho em trai ${k} ${vat} thì ${a} còn nhiều hơn ${b} ${h} ${vat}. Hỏi ${b} có bao nhiêu ${vat}?`,ans:x-k-h,u:vat,sol:[`Sau khi cho, ${a} còn: ${x} − ${k} = ${x-k} ${vat}.`,`${b} ít hơn số đó ${h}: ${x-k} − ${h} = ${x-k-h} ${vat}.`],steps:[[`${a} còn: `,x-k," "+vat],[`${b} có: `,x-k-h," "+vat]]}},
  "Đọc kĩ AI nhiều hơn AI. “A nhiều hơn B” mà hỏi B thì phải trừ.");
 
 /* ---------- Dạng mới: Tiền Việt Nam, đo lường ---------- */
@@ -110,7 +110,7 @@ def("n2_tien","D","Tiền Việt Nam: trả tiền, tiền thừa","Money",(r,lv
  "Tiền trả lại = tiền đưa − tiền mua. Mua nhiều món thì cộng giá các món trước.");
 def("n2_do","D","Đổi và so sánh đơn vị đo độ dài","Length units",(r,lv)=>{
  if(lv==1){const a=r.int(1,9),b=r.int(1,9);return r.ch(.5)?{vi:`${a} dm ${b} cm = ? cm`,ans:a*10+b,u:"cm",sol:[`1 dm = 10 cm nên ${a} dm = ${a*10} cm.`,`${a*10} + ${b} = ${a*10+b} cm.`]}:{vi:`${a} m = ? dm`,ans:a*10,u:"dm",sol:[`1 m = 10 dm nên ${a} m = ${a*10} dm.`]}}
- if(lv==2){const a=r.int(2,9),b=r.int(11,95);const big=a*100>b*10;return{vi:`Đoạn dây thứ nhất dài ${a} m, đoạn dây thứ hai dài ${b} dm. Đoạn dây nào dài hơn và dài hơn bao nhiêu xăng-ti-mét?`,ans:Math.abs(a*100-b*10),u:"cm",
+ if(lv==2){const a=r.int(2,9),b0=r.int(11,95),b=b0===a*10?b0+5:b0;const big=a*100>b*10;return{vi:`Đoạn dây thứ nhất dài ${a} m, đoạn dây thứ hai dài ${b} dm. Đoạn dây nào dài hơn và dài hơn bao nhiêu xăng-ti-mét?`,ans:Math.abs(a*100-b*10),u:"cm",
   sol:[`Đổi cùng đơn vị cm: ${a} m = ${a*100} cm; ${b} dm = ${b*10} cm.`,`${big?"Đoạn thứ nhất":"Đoạn thứ hai"} dài hơn: ${Math.max(a*100,b*10)} − ${Math.min(a*100,b*10)} = ${Math.abs(a*100-b*10)} cm.`],steps:[[`${a} m = `,a*100," cm"],[`${b} dm = `,b*10," cm"],["Dài hơn: ",Math.abs(a*100-b*10)," cm"]]}}
  const p=r.int(2,5),q=r.int(11,p*10-4);return{vi:`Một sợi dây dài ${p} m. Bạn Lan cắt đi ${q} dm. Sợi dây còn lại dài bao nhiêu đề-xi-mét?`,ans:p*10-q,u:"dm",sol:[`Đổi: ${p} m = ${p*10} dm.`,`Còn lại: ${p*10} − ${q} = ${p*10-q} dm.`],steps:[[`${p} m = `,p*10," dm"],["Còn lại: ",p*10-q," dm"]]}},
  "1 m = 10 dm = 100 cm; 1 dm = 10 cm. Muốn so sánh hay cộng trừ phải đổi về cùng một đơn vị.");
@@ -118,18 +118,18 @@ def("n2_do","D","Đổi và so sánh đơn vị đo độ dài","Length units",(
 /* ---------- Dạng mới: Điền dấu, tính nhanh ---------- */
 def("n2_dau","C","Điền dấu + hoặc − cho đúng","Signs",(r,lv)=>{
  const n=lv==1?3:4,ns=Array.from({length:n},()=>r.int(lv==1?2:5,lv==3?60:30));const ops=[];for(let i=1;i<n;i++)ops.push(r.ch(.5)?"+":"−");
- let v=ns[0];ops.forEach((o,i)=>v=o=="+"?v+ns[i+1]:v-ns[i+1]);if(v<0)return G.n2_dau.f(r,lv);
+ let v=ns[0];ops.forEach((o,i)=>v=v<0?v:o=="+"?v+ns[i+1]:v-ns[i+1]);if(v<0)return G.n2_dau.f(r,lv);/* bước giữa cũng không âm */
  const all=[];const rec=(i,cur,acc)=>{if(i==n){all.push([acc.slice(),cur]);return}["+","−"].forEach(o=>{acc.push(o);rec(i+1,o=="+"?cur+ns[i]:cur-ns[i],acc);acc.pop()})};rec(1,ns[0],[]);
  if(all.filter(x=>x[1]===v).length>1)return G.n2_dau.f(r,lv);
  const fmt=o=>ns.map((x,i)=>i?o[i-1]+" "+x:String(x)).join(" ");
  const dis=all.filter(x=>x[1]!==v).map(x=>x[0].join("  "));
  return{vi:`Điền dấu + hoặc − vào chỗ trống cho đúng: ${ns.join(" ☐ ")} = ${v}. Chọn các dấu theo thứ tự từ trái sang phải.`,ans:ops.join("  "),dis:r.shuffle(dis).slice(0,3),nonum:true,
-  sol:[`Thử: ${fmt(ops)} = ${v} ✓.`,"Mẹo: kết quả nhỏ hơn số đầu nhiều thì phải có dấu trừ; lớn hơn thì nhiều dấu cộng."]}},"Thử từng cách, tính từ trái sang phải. Kết quả nhỏ thì có dấu trừ.");
+  sol:[`Thử: ${fmt(ops)} = ${v} ✓.`,"Mẹo: kết quả bé hơn số đầu thì phải có dấu trừ; lớn hơn số đầu thì phải có dấu cộng."]}},"Thử từng cách, tính từ trái sang phải. Kết quả nhỏ thì có dấu trừ.");
 def("n2_tron","C","Tính nhanh bằng cách thêm bớt cho tròn","Round numbers",(r,lv)=>{
  if(lv==1){const a=r.int(2,8)*10+9,b=r.int(11,59);return{vi:`Tính nhanh: ${a} + ${b}`,ans:a+b,sol:[`${a} gần ${a+1}: ${a} + ${b} = ${a+1} + ${b} − 1.`,`= ${a+1+b} − 1 = ${a+b}.`]}}
- if(lv==2){const a=r.int(1,8)*100+99,b=r.int(101,399);return{vi:`Tính nhanh: ${a} + ${b}`,ans:a+b,sol:[`Lấy 1 từ ${b} cho ${a}: ${a} + 1 = ${a+1}; ${b} − 1 = ${b-1}.`,`${a+1} + ${b-1} = ${a+b}.`],steps:[[`${a} + 1 = `,a+1,""],[`${b} − 1 = `,b-1,""],["Kết quả: ",a+b,""]]}}
- const k=r.int(3,6),base=r.int(2,5)*10;const L=Array.from({length:k},(_,i)=>base+(i%2?-(i+1):i+1));const s=L.reduce((x,y)=>x+y,0);
- return{vi:`Tính nhanh: ${L.join(" + ")}`,ans:s,sol:[`Các số đều gần ${base}: ${L.map(x=>x>base?`${base} + ${x-base}`:x<base?`${base} − ${base-x}`:base).join("; ")}.`,`${k} lần ${base} là ${k*base}; phần thêm bớt: ${s-k*base>=0?"+":""}${s-k*base}.`,`Kết quả: ${s}.`]}},
+ if(lv==2){const a=r.int(1,7)*100+99,b=r.int(101,Math.min(399,1000-a));/* tổng không quá 1000 */return{vi:`Tính nhanh: ${a} + ${b}`,ans:a+b,sol:[`Lấy 1 từ ${b} cho ${a}: ${a} + 1 = ${a+1}; ${b} − 1 = ${b-1}.`,`${a+1} + ${b-1} = ${a+b}.`],steps:[[`${a} + 1 = `,a+1,""],[`${b} − 1 = `,b-1,""],["Kết quả: ",a+b,""]]}}
+ const k=r.int(3,6),base=r.int(2,5)*10;const L=Array.from({length:k},(_,i)=>base+(i%2?-(i+1):i+1));const s=L.reduce((x,y)=>x+y,0),tg=A=>A.length>1?`${A.join(" + ")} = ${A.reduce((x,y)=>x+y,0)}`:A[0],du=L.filter(x=>x>base).map(x=>x-base),th=L.filter(x=>x<base).map(x=>base-x);
+ return{vi:`Tính nhanh: ${L.join(" + ")}`,ans:s,sol:[`Các số đều gần ${base}: ${L.map(x=>x>base?`${base} + ${x-base}`:x<base?`${base} − ${base-x}`:base).join("; ")}.`,`${k} lần ${base} là ${k*base}. Phần thừa: ${tg(du)}. Phần thiếu: ${tg(th)}.`,`${k*base} + ${du.reduce((x,y)=>x+y,0)} − ${th.reduce((x,y)=>x+y,0)} = ${s}.`]}},
  "Số gần tròn chục, tròn trăm (19, 99, 199…): thêm cho tròn rồi bớt lại đúng phần đã thêm.");
 const T=[
 {id:"cauto",ic:"🔢",ten:"Cấu tạo số, so sánh, chẵn lẻ",mo:"Trăm, chục, đơn vị · lập số · số chẵn lẻ · đếm chữ số",gens:["n_place","n_value","n_order","n_form","n_digitsum","n_cmpdigit","n_oddeven","n_tensones","n_between","n_digitcount","n_special","n_plus8","n_hasdigit","n_reverse","n_missdig"]},
