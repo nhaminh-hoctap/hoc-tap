@@ -573,7 +573,7 @@ def(T6+"prime","N","Số nguyên tố, hợp số","Primes and composite numbers
 
 def(T6+"gcd","N","ƯCLN và BCNN trong bài toán","GCD and LCM word problems",(r,lv)=>{
  if(lv==1){const g=r.int(4,12),a=g*r.pick([2,3,5]),b=g*r.pick([7,4,9].filter(x=>gcd(x,a/g)==1)),ans=gcd(a,b);
-  return{en:`There are ${a} red roses and ${b} white roses. A florist makes the greatest possible number of identical bunches using all the roses. How many bunches can she make?`,vi:`Có ${a} bông hồng đỏ và ${b} bông hồng trắng. Người bán hoa bó thành nhiều bó giống hệt nhau nhất có thể, dùng hết hoa. Bó được bao nhiêu bó?`,ans,dis:[ans/2|0,ans*2,a/ans,b/ans,lcm(a,b)].filter(x=>x>0),sol:[`Số bó là ước chung lớn nhất của ${a} và ${b}.`,`ƯCLN(${a}, ${b}) = ${ans}.`]}}
+  return{en:`There are ${a} red roses and ${b} white roses. A florist makes the greatest possible number of identical bunches using all the roses. How many bunches can she make?`,vi:`Có ${a} bông hồng đỏ và ${b} bông hồng trắng. Người bán hoa dùng hết số hoa để bó thành các bó giống hệt nhau. Bó được nhiều nhất bao nhiêu bó?`,ans,dis:[ans/2|0,ans*2,a/ans,b/ans,lcm(a,b)].filter(x=>x>0),sol:[`Số bó là ước chung lớn nhất của ${a} và ${b}.`,`ƯCLN(${a}, ${b}) = ${ans}.`]}}
  if(lv==2){const ps=r.shuffle([4,6,8,9,10,12,15]).slice(0,3),L=ps.reduce(lcm),h=r.int(6,8),ans=L;
   return{en:`Three lights flash every ${ps[0]}, ${ps[1]} and ${ps[2]} seconds. They flash together at ${h}:00. After how many seconds will they next flash together?`,vi:`Ba đèn nháy sau mỗi ${ps[0]}, ${ps[1]} và ${ps[2]} giây. Lúc ${h} giờ chúng cùng nháy. Sau ít nhất bao nhiêu giây chúng lại cùng nháy?`,ans,dis:[ps[0]*ps[1]*ps[2],ps[0]+ps[1]+ps[2],L*2,L/2].filter(x=>x%1==0),sol:[`Cần số nhỏ nhất chia hết cho ${ps.join(", ")}.`,`BCNN = ${ans} giây.`]}}
  const g=r.pick([6,8,12,15]),x=r.pick([2,3,5]),y=r.pick([7,4]).valueOf(),a=g*x,b=g*(gcd(x,y)==1?y:y+1),G2=gcd(a,b),L=lcm(a,b),ans=L;
@@ -584,37 +584,37 @@ def(T6+"rem","N","Bài toán số dư","Remainders",(r,lv)=>{
   return{en:`When a number N is divided by ${d}, the remainder is ${m}. What is the remainder when ${k}N is divided by ${d}?`,vi:`Số N chia ${d} dư ${m}. Hỏi ${k}N chia ${d} dư bao nhiêu?`,ans,dis:[m*k,m,(m+k)%d,ans+1].filter(x=>x!=ans),sol:[`${k}N chia ${d} có cùng số dư với ${k} × ${m} = ${k*m}.`,`${k*m} : ${d} dư ${ans}.`]}}
  if(lv==2){const a=r.pick([[3,4],[4,5],[3,5],[5,6]]),L=lcm(a[0],a[1]),ans=L*r.int(1,3)+1+ (0);const lo=ans-L+1;
   return{en:`What is the smallest number greater than ${lo-1} that leaves a remainder of 1 when divided by ${a[0]} and also when divided by ${a[1]}?`,vi:`Số nhỏ nhất lớn hơn ${lo-1} mà chia ${a[0]} dư 1 và chia ${a[1]} cũng dư 1 là số nào?`,ans,dis:[ans+L,ans-1,ans+1,L].filter(x=>x>lo-1&&x!=ans),sol:[`Số đó trừ 1 chia hết cho ${a[0]} và ${a[1]}, tức chia hết cho ${L}.`,`Bội của ${L} lớn hơn ${lo-2}: ${ans-1} → số cần tìm ${ans}.`]}}
- const d=r.pick([6,7,8,9]),e=r.int(20,60),b=r.pick([2,3]),cyc=[];let v=1;for(let i=0;i<d*2;i++){v=v*b%d;cyc.push(v)}const ans=(b**1,(()=>{let p=1;for(let i=0;i<e;i++)p=p*b%d;return p})());
- return{en:`What is the remainder when ${b}^${e} is divided by ${d}?`,vi:`${b}^${e} chia cho ${d} dư bao nhiêu?`,ans,dis:[(ans+1)%d,(ans+2)%d,(ans+3)%d,e%d].filter(x=>x!=ans),sol:[`Số dư của ${b}, ${b}², ${b}³, … khi chia ${d}: ${cyc.slice(0,8).join(", ")}, … lặp lại.`,`Theo chu kì, ${b}^${e} chia ${d} dư ${ans}.`]}},"Số dư của tổng, tích = tổng, tích các số dư (rồi lấy dư lần nữa). Lũy thừa: tìm chu kì số dư.");
+ const d=r.pick([6,7,8,9]),e=r.int(20,60),b=r.pick([2,3]),cyc=[];let v=1;for(let i=0;i<d*2;i++){v=v*b%d;cyc.push(v)}const ans=(b**1,(()=>{let p=1;for(let i=0;i<e;i++)p=p*b%d;return p})());let ck=1;while(ck<d&&cyc.some((x,i)=>i+ck<cyc.length&&cyc[i+ck]!=x))ck++;
+ return{en:`What is the remainder when ${b}^${e} is divided by ${d}?`,vi:`${b}^${e} chia cho ${d} dư bao nhiêu?`,ans,dis:[(ans+1)%d,(ans+2)%d,(ans+3)%d,e%d].filter(x=>x!=ans),sol:[`Số dư của ${b}, ${b}², ${b}³, … khi chia ${d}: ${cyc.slice(0,8).join(", ")}, …`,ck==d||ck==1?`Từ ${b}^${cyc.indexOf(ans)+1} trở đi số dư luôn là ${ans}, nên ${b}^${e} chia ${d} dư ${ans}.`:`Cứ ${ck} số thì lặp lại. ${e} : ${ck} dư ${e%ck} nên lấy số thứ ${e%ck||ck}${e%ck?"":" (cuối chu kì)"}: ${b}^${e} chia ${d} dư ${ans}.`]}},"Số dư của tổng, tích = tổng, tích các số dư (rồi lấy dư lần nữa). Lũy thừa: tìm chu kì số dư.");
 
 def(T6+"digits","N","Đếm chữ số, tổng chữ số","Counting digits",(r,lv)=>{
  if(lv==1){const n=r.int(30,99)*1,ans=9+(n-9)*2;
   return{en:`How many digits are used to write all the whole numbers from 1 to ${n}?`,vi:`Viết các số từ 1 đến ${n} cần bao nhiêu chữ số?`,ans,dis:[n*2,ans+1,ans-9,n],sol:["1 đến 9: 9 chữ số.",`10 đến ${n}: ${n-9} số × 2 = ${(n-9)*2} chữ số.`,`Tổng: ${ans}.`]}}
- if(lv==2){const n=r.int(105,300);let c=0;for(let i=1;i<=n;i++)c+=String(i).split("1").length-1;const ans=c;
-  return{en:`How many times is the digit 1 written when writing all the whole numbers from 1 to ${n}?`,vi:`Viết các số từ 1 đến ${n}, chữ số 1 xuất hiện bao nhiêu lần?`,ans,dis:[ans-10,ans+1,ans+10,ans-1],sol:["Đếm riêng từng hàng: hàng đơn vị, hàng chục, hàng trăm.",`Cộng lại được ${ans} lần.`]}}
+ if(lv==2){const n=r.int(105,300);let c=0;for(let i=1;i<=n;i++)c+=String(i).split("1").length-1;const ans=c,H=[1,10,100].map(p=>{let s=0;for(let i=1;i<=n;i++)if(Math.floor(i/p)%10==1)s++;return s});
+  return{en:`How many times is the digit 1 written when writing all the whole numbers from 1 to ${n}?`,vi:`Viết các số từ 1 đến ${n}, chữ số 1 xuất hiện bao nhiêu lần?`,ans,dis:[ans-10,ans+1,ans+10,ans-1],sol:["Đếm riêng từng hàng: hàng đơn vị, hàng chục, hàng trăm.",`Chữ số 1 ở hàng đơn vị: ${H[0]} lần; ở hàng chục: ${H[1]} lần; ở hàng trăm: ${H[2]} lần.`,`Tất cả: ${H.join(" + ")} = ${ans} lần.`]}}
  const k=r.int(3,5),ans=(10**k-10**(k-1))/2*1,low=10**(k-1);let s=0;for(let i=low;i<10**k;i++)if(String(i).split("").reduce((a,b)=>a+ +b,0)%2==0)s++;
  return{en:`How many ${k}-digit numbers have an even sum of digits?`,vi:`Có bao nhiêu số có ${k} chữ số mà tổng các chữ số là số chẵn?`,ans:s,dis:[s*2,s+1,9*10**(k-1),s-1],sol:[`Có ${9*10**(k-1)} số có ${k} chữ số.`,"Cố định các chữ số đầu, chữ số cuối có đúng 5 cách làm tổng chẵn.",`Đúng một nửa: ${s}.`]}},"Đếm theo nhóm số có 1, 2, 3 chữ số. Đếm chữ số 1: tách từng hàng.");
 
 /* ===================== F: PHÂN SỐ, SỐ THẬP PHÂN, PHẦN TRĂM ===================== */
 def(T6+"fadd","F","Cộng, trừ, nhân phân số","Operations with fractions",(r,lv)=>{
- if(lv==1){const b=r.pick([3,4,5,6,8]),d=r.pick([2,3,4,6].filter(x=>x!=b)),a=r.int(1,b-1),c=r.int(1,d-1),L=lcm(b,d),ans=fr(a*d+c*b,b*d);
+ if(lv==1){const b=r.pick([3,4,5,6,8]),d=r.pick([2,3,4,6].filter(x=>x!=b)),ts=m=>r.pick([1,2,3,4,5,6,7].filter(x=>x<m&&gcd(x,m)==1)),a=ts(b),c=ts(d),L=lcm(b,d),ans=fr(a*d+c*b,b*d);
   return{nonum:true,en:`What is ${a}/${b} + ${c}/${d}?`,vi:`Tính ${a}/${b} + ${c}/${d}.`,ans,dis:uniq([fr(a+c,b+d),fr(a*c,b*d),fr(a*d+c*b+1,b*d),fr(a+c,L)]).filter(x=>x!=ans),sol:[`Quy đồng mẫu ${L}: ${a*L/b}/${L} + ${c*L/d}/${L}.`,`= ${(a*L/b)+(c*L/d)}/${L}${(a*L/b)+(c*L/d)+"/"+L===ans?"":" = "+ans}.`]}}
- if(lv==2){const n=r.int(4,9),terms=[];for(let i=1;i<=n;i++)terms.push(`1/${i*(i+1)}`);const ans=fr(n,n+1);
-  return{nonum:true,en:`Calculate: ${terms.slice(0,3).join(" + ")} + … + 1/${n*(n+1)}.`,vi:`Tính: ${terms.slice(0,3).join(" + ")} + … + 1/${n*(n+1)}.`,ans,dis:uniq([fr(n-1,n),fr(1,n+1),fr(n,n+2),fr(n+1,n+2)]).filter(x=>x!=ans),sol:[`1/(k(k+1)) = 1/k − 1/(k+1).`,`Tổng = 1 − 1/${n+1} = ${ans}.`]}}
+ if(lv==2){const n=r.int(5,12),terms=[];for(let i=1;i<=n;i++)terms.push(`1/${i*(i+1)}`);const ans=fr(n,n+1);
+  return{nonum:true,en:`Calculate: ${terms.slice(0,3).join(" + ")} + … + 1/${n*(n+1)}.`,vi:`Tính: ${terms.slice(0,3).join(" + ")} + … + 1/${n*(n+1)}.`,ans,dis:uniq(n%2?[fr(n-1,n),fr(1,n+1),fr(n+1,n+2)]:[fr(n+1,n+2),fr(n+2,n+3),fr(1,n+1)]).filter(x=>x!=ans),sol:[`1/(k(k+1)) = 1/k − 1/(k+1).`,`Tổng = 1 − 1/${n+1} = ${ans}.`]}}
  const a=r.int(2,5),b=a+1,c=r.int(2,4);const ans=fr((a+1)*c,(b+1)*1);const v=fr(1,1);
- const p=r.int(2,9),q=p+r.int(1,4),n=r.int(3,6);let num=1,den=1;for(let i=0;i<n;i++){num*=p+i;den*=p+i+1}const A2=fr(num,den);
+ const p=r.int(2,9),q=p+r.int(1,4),n=r.int(4,7);let num=1,den=1;for(let i=0;i<n;i++){num*=p+i;den*=p+i+1}const A2=fr(num,den);
  return{nonum:true,en:`What is the value of (${p}/${p+1}) × (${p+1}/${p+2}) × … × (${p+n-1}/${p+n})?`,vi:`Tính (${p}/${p+1}) × (${p+1}/${p+2}) × … × (${p+n-1}/${p+n}).`,ans:A2,dis:uniq([fr(1,p+n),fr(p,p+n-1),fr(p+1,p+n),fr(n,p+n)]).filter(x=>x!=A2),sol:["Tử số của phân số sau rút gọn với mẫu số của phân số trước.",`Còn lại ${p}/${p+n}${p+"/"+(p+n)===A2?"":" = "+A2}.`]}},"Quy đồng trước khi cộng. Dãy nhân phân số: rút gọn chéo. 1/(k(k+1)) = 1/k − 1/(k+1).");
 
 def(T6+"fcmp","F","So sánh phân số","Comparing fractions",(r,lv)=>{
- const n=lv==1?4:5,pool=[];const lim=lv==1?9:lv==2?15:30;while(pool.length<n){const q=r.int(3,lim),p=r.int(1,q-1);if(gcd(p,q)==1&&!pool.some(x=>x[0]*q==p*x[1]))pool.push([p,q])}
+ const n=4,pool=[];const lim=lv==1?9:lv==2?15:30;while(pool.length<n){const q=r.int(3,lim),p=r.int(1,q-1);if(gcd(p,q)==1&&!pool.some(x=>x[0]*q==p*x[1]))pool.push([p,q])}
  const big=r.ch(.5),best=pool.reduce((m,x)=>(big?x[0]*m[1]>m[0]*x[1]:x[0]*m[1]<m[0]*x[1])?x:m),ans=`${best[0]}/${best[1]}`;
- return{nonum:true,en:`Which of the following fractions is the ${big?"greatest":"smallest"}?`,vi:`Phân số nào ${big?"lớn nhất":"bé nhất"}?`,ans,dis:pool.filter(x=>x!=best).map(x=>`${x[0]}/${x[1]}`),sol:[`Đổi ra số thập phân: ${pool.map(x=>`${x[0]}/${x[1]} ≈ ${dec(x[0]/x[1])}`).join("; ")}.`,`${big?"Lớn":"Bé"} nhất: ${ans}.`]}},"So sánh bằng cách quy đồng tử hoặc mẫu, hoặc so với 1/2, hoặc nhân chéo a/b > c/d ⇔ a × d > b × c.");
+ return{nonum:true,en:`Which of the following fractions is the ${big?"greatest":"smallest"}?`,vi:`Phân số nào ${big?"lớn nhất":"bé nhất"}?`,ans,dis:pool.filter(x=>x!=best).map(x=>`${x[0]}/${x[1]}`),sol:[`Đổi ra số thập phân: ${pool.map(x=>`${x[0]}/${x[1]} ${x[0]*1000%x[1]?"≈":"="} ${dec(x[0]/x[1])}`).join("; ")}.`,`${big?"Lớn":"Bé"} nhất: ${ans}.`]}},"So sánh bằng cách quy đồng tử hoặc mẫu, hoặc so với 1/2, hoặc nhân chéo a/b > c/d ⇔ a × d > b × c.");
 
 def(T6+"dec","F","Tính với số thập phân","Decimals",(r,lv)=>{
  if(lv==1){const a=r.int(101,999)/100,b=r.int(11,99)/10,plus=r.ch(.5),v=plus?a+b:a-b;if(v<0)return G[T6+"dec"].f(r,1);const ans=dec(v);
   return{nonum:true,en:`Calculate: ${a} ${plus?"+":"−"} ${b}.`,vi:`Tính: ${a} ${plus?"+":"−"} ${b}.`,ans,dis:uniq([dec(v+0.1),dec(v-0.1),dec(plus?a+b/10:a-b/10),dec(v+1)]).filter(x=>x!=ans&&+x>=0),sol:["Đặt thẳng dấu phẩy rồi tính như số tự nhiên.",`Kết quả: ${ans}.`]}}
  if(lv==2){const a=r.int(11,99)/10,k=r.pick([0.1,0.01,10,100]),ans=dec(a*k),op=k<1?"×":"×";
-  const x=r.int(11,99)/10;const y=r.pick([2,3,4,6,7,8]);
+  const x=r.int(11,99)/10;const y=r.pick([2,3,4,6,7,8]);if(x%1==0)return G[T6+"dec"].f(r,2);
   return{nonum:true,en:`Calculate: ${x} × ${y} + ${x} × ${10-y}.`,vi:`Tính nhanh: ${x} × ${y} + ${x} × ${10-y}.`,ans:dec(x*10),dis:uniq([dec(x*10+1),dec(x),dec(x*100),dec(x*y)]).filter(x2=>x2!=dec(x*10)),sol:[`= ${x} × (${y} + ${10-y}) = ${x} × 10 = ${dec(x*10)}.`]}}
  const a=r.int(2015,2030),b=r.int(1,9),ans=dec(a+b/1000-0.0);const v=a-0.018;const A=dec(a-0.018);
  return{nonum:true,en:`Calculate: ${a} − 0.009 − 0.009.`,vi:`Tính: ${a} − 0,009 − 0,009.`,ans:A,dis:uniq([dec(a-0.18),dec(a-0.009),dec(a-0.0018),dec(a-0.018+1)]).filter(x=>x!=A),sol:[`0,009 + 0,009 = 0,018.`,`${a} − 0,018 = ${A}.`]}},"Đặt thẳng dấu phẩy. Nhân với 10, 100 dời dấu phẩy sang phải; với 0,1, 0,01 dời sang trái. Trong đề tiếng Anh dấu chấm là dấu phẩy thập phân.");
@@ -625,15 +625,15 @@ def(T6+"pct","F","Phần trăm","Percentages",(r,lv)=>{
  if(lv==2){const price=r.int(4,30)*10000,p=r.pick([10,20,25,30,40]),ans=price*(100-p)/100;
   return{en:`A bag costs ${price.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} dong. It is sold at a ${p}% discount. What is the new price, in dong?`,vi:`Một chiếc cặp giá ${price.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} đồng, được giảm ${p}%. Giá mới là bao nhiêu đồng?`,ans,dis:[price*p/100,price-p*1000,ans+price/10,price],sol:[`Giảm ${p}% còn ${100-p}% giá cũ.`,`${price} × ${100-p}% = ${ans} đồng.`]}}
  const a=r.int(2,9)*10,b=r.pick([20,25,50]);const ans=Math.round((a*(100+b)/100-a)/a*100);const up=r.pick([10,20,25,50]),dn=r.pick([10,20,50].filter(x=>x!=up)),res=(100+up)*(100-dn)/100;
- const ch=Math.round((res-100)*100)/100;if(ch%1||ch==0)return G[T6+"pct"].f(r,2);
+ const ch=Math.round((res-100)*100)/100;if(ch%1||ch==0)return G[T6+"pct"].f(r,3);
  return{en:`The price of a toy goes up by ${up}%, and then the new price goes down by ${dn}%. Compared with the original price, by what percent did the price change? (Answer the size of the change.)`,vi:`Giá một món đồ chơi tăng ${up}%, sau đó giá mới lại giảm ${dn}%. So với giá ban đầu, giá đã thay đổi bao nhiêu phần trăm? (Trả lời độ lớn của thay đổi.)`,ans:Math.abs(ch),dis:[Math.abs(up-dn),up+dn,Math.abs(ch)+1,dn],sol:[`Giá sau = 100% × ${(100+up)/100} × ${(100-dn)/100} = ${res}%.`,`${ch>0?"Tăng":"Giảm"} ${Math.abs(ch)}% so với ban đầu.`]}},"p% của n = n × p : 100. Giảm p% còn (100 − p)%. Tăng rồi giảm cùng số % không về giá cũ.");
 
 def(T6+"int","F","Lãi suất, tiền gửi","Interest",(r,lv)=>{
  const P=r.int(2,20)*1000000,p=r.pick([4,5,6,8,10]),y=lv==1?1:lv==2?r.int(2,3):2;
  if(lv<3){const ans=P*p/100*y;
-  return{en:`${nm(r)} deposits ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} dong in a bank with simple interest of ${p}% per year. How much interest, in dong, does ${y==1?"the deposit":"it"} earn after ${y} year${y>1?"s":""}?`,vi:`Gửi ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} đồng vào ngân hàng, lãi suất ${p}%/năm (lãi đơn, không nhập gốc). Sau ${y} năm được bao nhiêu tiền lãi?`,ans,dis:[P*p/100,ans+P/100,P+ans,ans*2],sol:[`Lãi một năm: ${P} × ${p}% = ${P*p/100}.`,`${y} năm: ${ans} đồng.`]}}
+  return{en:`${nm(r)} deposits ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} dong in a bank with simple interest of ${p}% per year. How much interest, in dong, does ${y==1?"the deposit":"it"} earn after ${y} year${y>1?"s":""}?`,vi:`Gửi ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} đồng vào ngân hàng, lãi suất ${p}%/năm (lãi đơn, không nhập gốc). Sau ${y} năm được bao nhiêu đồng tiền lãi?`,ans,dis:[P*p/100,ans+P/100,P+ans,ans*2],sol:[`Lãi một năm: ${P} × ${p}% = ${P*p/100}.`,`${y} năm: ${ans} đồng.`]}}
  const A=P*(100+p)/100*(100+p)/100;
- return{en:`${nm(r)} deposits ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} dong at ${p}% interest per year. After 1 year the interest is added to the deposit, and the total is kept for one more year at the same rate. What is the total amount, in dong, after 2 years?`,vi:`Gửi ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} đồng, lãi suất ${p}%/năm. Hết năm thứ nhất lãi được nhập vào gốc và gửi tiếp năm thứ hai cùng lãi suất. Sau 2 năm có tất cả bao nhiêu tiền?`,ans:A,dis:[P+P*p/50,A-P,P*(100+p)/100,A+P/100],sol:[`Sau năm 1: ${P} × ${(100+p)/100} = ${P*(100+p)/100}.`,`Sau năm 2: × ${(100+p)/100} = ${A} đồng.`]}},"Lãi đơn: lãi mỗi năm như nhau = gốc × lãi suất. Lãi nhập gốc: nhân với (1 + lãi suất) mỗi năm.");
+ return{en:`${nm(r)} deposits ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} dong at ${p}% interest per year. After 1 year the interest is added to the deposit, and the total is kept for one more year at the same rate. What is the total amount, in dong, after 2 years?`,vi:`Gửi ${P.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")} đồng, lãi suất ${p}%/năm. Hết năm thứ nhất lãi được nhập vào gốc và gửi tiếp năm thứ hai cùng lãi suất. Sau 2 năm có tất cả bao nhiêu đồng?`,ans:A,dis:[P+P*p/50,A-P,P*(100+p)/100,A+P/100],sol:[`Sau năm 1: ${P} × ${(100+p)/100} = ${P*(100+p)/100}.`,`Sau năm 2: × ${(100+p)/100} = ${A} đồng.`]}},"Lãi đơn: lãi mỗi năm như nhau = gốc × lãi suất. Lãi nhập gốc: nhân với (1 + lãi suất) mỗi năm.");
 
 /* ===================== A: BIỂU THỨC, TÍNH NHANH, TÌM x ===================== */
 def(T6+"quick","A","Tính nhanh","Clever calculation",(r,lv)=>{
@@ -647,10 +647,10 @@ def(T6+"quick","A","Tính nhanh","Clever calculation",(r,lv)=>{
 def(T6+"eq","A","Tìm x","Solving equations",(r,lv)=>{
  if(lv==1){const x=r.int(5,60),a=r.int(2,9),b=r.int(5,90),c=a*x+b;
   return{en:`If ${a}x + ${b} = ${c}, what is the value of x?`,vi:`Biết ${a}x + ${b} = ${c}. Tìm x.`,ans:x,dis:[(c+b)/a,c-b,x+1,x*a].filter(v=>v%1==0),sol:[`${a}x = ${c} − ${b} = ${c-b}.`,`x = ${c-b} : ${a} = ${x}.`]}}
- if(lv==2){let x,a,b,c,rhs;do{x=r.int(3,30);a=r.int(3,9);b=r.int(1,a-1);c=r.int(2,40);rhs=a*x-c-b*x}while(rhs<=0);
-  return{en:`Find x if ${a}x − ${c} = ${b}x + ${rhs}.`,vi:`Tìm x biết ${a}x − ${c} = ${b}x + ${rhs}.`,ans:x,dis:[x+1,x-1,(rhs-c)/(a-b),x*2,rhs+c].filter(v=>v%1==0&&v>0),sol:[`Chuyển vế: ${a}x − ${b}x = ${rhs} + ${c}.`,`${a-b}x = ${rhs+c} → x = ${x}.`]}}
+ if(lv==2){let x,a,b,c,rhs;do{x=r.int(3,30);a=r.int(3,9);b=r.int(1,a-1);c=r.int(2,40);rhs=a*x-c-b*x}while(rhs<=0);const hs=k=>k==1?"x":k+"x";
+  return{en:`Find x if ${a}x − ${c} = ${hs(b)} + ${rhs}.`,vi:`Tìm x biết ${a}x − ${c} = ${hs(b)} + ${rhs}.`,ans:x,dis:[x+1,x-1,(rhs-c)/(a-b),x*2,rhs+c].filter(v=>v%1==0&&v>0),sol:[`Chuyển vế: ${a}x − ${hs(b)} = ${rhs} + ${c}.`,a-b==1?`x = ${x}.`:`${a-b}x = ${rhs+c} → x = ${x}.`]}}
  const t=r.pick([2,3,4,6]),x=r.int(2,12)*t,a=r.int(2,5),ans=x;
- return{en:`If x/${t} + x/${t*2} = ${x/t+x/(t*2)}, what is x?`,vi:`Tìm x biết x/${t} + x/${t*2} = ${x/t+x/(t*2)}.`,ans,dis:[ans/2,ans+t,ans*2,(x/t+x/(t*2))*t],sol:[`x/${t} + x/${2*t} = 3x/${2*t}.`,`3x/${2*t} = ${x/t+x/(t*2)} → x = ${ans}.`]}},"Chuyển số hạng sang vế kia thì đổi dấu. Có phân số: nhân cả hai vế với mẫu chung.");
+ return{en:`If x/${t} + x/${t*2} = ${x/t+x/(t*2)}, what is x?`,vi:`Tìm x biết x/${t} + x/${t*2} = ${x/t+x/(t*2)}.`,ans,dis:[ans/2,ans+t,ans*2,(x/t+x/(t*2))*t],sol:[`x/${t} + x/${2*t} = 3x/${2*t}${t%3?"":` = x/${2*t/3}`}.`,t%3?`3x/${2*t} = ${x/t+x/(t*2)} → x = ${x/t+x/(t*2)} × ${2*t} : 3 = ${ans}.`:`x/${2*t/3} = ${x/t+x/(t*2)} → x = ${x/t+x/(t*2)} × ${2*t/3} = ${ans}.`]}},"Chuyển số hạng sang vế kia thì đổi dấu. Có phân số: nhân cả hai vế với mẫu chung.");
 
 def(T6+"sum","A","Tổng dãy số cách đều","Sums of sequences",(r,lv)=>{
  if(lv==1){const n=r.int(20,100),ans=n*(n+1)/2;
@@ -663,7 +663,7 @@ def(T6+"sum","A","Tổng dãy số cách đều","Sums of sequences",(r,lv)=>{
 def(T6+"order","A","Thứ tự thực hiện phép tính, lũy thừa","Order of operations and powers",(r,lv)=>{
  if(lv==1){const a=r.int(2,9),b=r.int(2,9),c=r.int(2,6),d=r.int(10,40),ans=d+a*b-c*c;if(ans<0)return G[T6+"order"].f(r,1);
   return{en:`Calculate: ${d} + ${a} × ${b} − ${c}².`,vi:`Tính ${d} + ${a} × ${b} − ${c}².`,ans,dis:[(d+a)*b-c*c,d+a*b-2*c,d+a*b+c*c,ans+1].filter(x=>x>=0),sol:[`Lũy thừa trước: ${c}² = ${c*c}; rồi nhân: ${a} × ${b} = ${a*b}.`,`${d} + ${a*b} − ${c*c} = ${ans}.`]}}
- if(lv==2){const a=r.pick([2,3,5]),m=r.int(5,10),n=r.int(2,m-2),ans=a**(m-n);
+ if(lv==2){const a=r.pick([2,3,5]),m=r.int(5,10),n=r.int(2,m-2),ans=a**(m-n);if(ans>7000)return G[T6+"order"].f(r,2);
   return{en:`Calculate: ${a}^${m} ÷ ${a}^${n}.`,vi:`Tính ${a}^${m} : ${a}^${n}.`,ans,dis:[a**(m/n|0),a**(m-n+1),a**(m-n-1),m-n],sol:[`Chia hai lũy thừa cùng cơ số: trừ số mũ.`,`${a}^${m-n} = ${ans}.`]}}
  const n=r.int(5,9),ans=n*(n+1)*(2*n+1)/6;
  return{en:`Calculate: 1² + 2² + 3² + … + ${n}².`,vi:`Tính 1² + 2² + … + ${n}².`,ans,dis:[(n*(n+1)/2)**2,ans+n*n,ans-n*n,n*n*n],sol:[`Cộng lần lượt: ${Array.from({length:n},(_,i)=>(i+1)**2).join(" + ")} = ${ans}.`]}},"Trong ngoặc trước, rồi lũy thừa, rồi nhân chia, cuối cùng cộng trừ (trái sang phải). aᵐ : aⁿ = aᵐ⁻ⁿ.");
@@ -686,7 +686,7 @@ def(T6+"last","P","Chữ số tận cùng","Last digits",(r,lv)=>{
   return{en:`What is the last digit of ${b}^${e}?`,vi:`Chữ số tận cùng của ${b}^${e} là chữ số nào?`,ans,dis:cyc.filter(x=>x!=ans).concat([b,e%10,0]),sol:[`Tận cùng của ${b}¹, ${b}², ${b}³, ${b}⁴: ${cyc.join(", ")}, lặp lại sau 4.`,`${e} : 4 dư ${e%4} → tận cùng ${ans}.`]}}
  if(lv==2){const n=r.int(5,30),ans=0;const k=r.int(4,9);let s=0,f=1;for(let i=1;i<=k;i++){f*=i;s+=f}const A=s%10;
   return{en:`What is the last digit of 1! + 2! + 3! + … + ${k}! ? (n! = 1 × 2 × … × n)`,vi:`Chữ số tận cùng của 1! + 2! + … + ${k}! là chữ số nào? (n! = 1 × 2 × … × n)`,ans:A,dis:[(A+1)%10,(A+3)%10,(A+5)%10,(A+7)%10],sol:["Từ 5! trở đi tận cùng là 0.","1 + 2 + 6 + 24 = 33 → tận cùng 3."+(k>=5?"":` (cộng đến ${k}!: ${s})`)]}}
- const n=r.int(10,60),ans=Math.floor(n/5)+Math.floor(n/25);
+ const n=r.int(25,60),ans=Math.floor(n/5)+Math.floor(n/25);
  return{en:`How many zeros are at the end of ${n}! (that is 1 × 2 × 3 × … × ${n})?`,vi:`Số ${n}! = 1 × 2 × … × ${n} có bao nhiêu chữ số 0 tận cùng?`,ans,dis:[Math.floor(n/5),Math.floor(n/10),ans+1,ans-1].filter(x=>x>=0),sol:["Mỗi cặp 2 × 5 tạo một số 0; thừa số 5 ít hơn thừa số 2.",`Số thừa số 5: ${Math.floor(n/5)}${n>=25?` + ${Math.floor(n/25)} (từ ${[25,50].filter(x=>x<=n).join(", ")})`:""} = ${ans}.`]}},"Tận cùng của lũy thừa lặp theo chu kì 4. Số 0 tận cùng của n! = số thừa số 5.");
 
 def(T6+"grow","P","Dãy hình tăng dần","Growing patterns",(r,lv)=>{
@@ -740,11 +740,11 @@ def(T6+"tri","G","Diện tích tam giác trong hình chữ nhật","Triangles in
 /* ===================== C: ĐẾM VÀ XÁC SUẤT ===================== */
 def(T6+"prob","C","Xác suất","Probability",(r,lv)=>{
  if(lv==1){const R=r.int(2,9),B=r.int(2,9),Gn=r.int(1,6),T=R+B+Gn,ans=fr(R,T);
-  return{nonum:true,en:`A bag has ${R} red, ${B} blue and ${Gn} green balls. One ball is picked at random. What is the probability that it is red?`,vi:`Túi có ${R} bi đỏ, ${B} bi xanh dương, ${Gn} bi xanh lá. Lấy ngẫu nhiên một viên. Xác suất lấy được bi đỏ là bao nhiêu?`,ans,dis:uniq([fr(B,T),fr(R,T-R),fr(1,3),fr(R+1,T),fr(Gn,T),fr(T-R,T),fr(R,T+1),fr(1,R)]).filter(x=>x!=ans),sol:[`Tổng số bi: ${T}.`,`Xác suất bi đỏ: ${R}/${T} = ${ans}.`]}}
+  return{nonum:true,en:`A bag has ${R} red, ${B} blue and ${Gn} green balls. One ball is picked at random. What is the probability that it is red?`,vi:`Túi có ${R} bi đỏ, ${B} bi xanh dương, ${Gn} bi xanh lá. Lấy ngẫu nhiên một viên. Xác suất lấy được bi đỏ là bao nhiêu?`,ans,dis:uniq([fr(B,T),fr(R,T-R),fr(1,3),fr(R+1,T),fr(Gn,T),fr(T-R,T),fr(R,T+1),fr(1,R)]).filter(x=>x!=ans),sol:[`Tổng số bi: ${T}.`,`Xác suất bi đỏ: ${R}/${T}${ans!=R+"/"+T?" = "+ans:""}.`]}}
  if(lv==2){const n=r.pick([10,12,15,20,30]),k=r.pick([2,3,4,5].filter(x=>n%x!=0||true)),c=Math.floor(n/k),ans=fr(c,n);
-  return{nonum:true,en:`A card is drawn at random from cards numbered 1 to ${n}. What is the probability that the number is a multiple of ${k}?`,vi:`Rút ngẫu nhiên một thẻ trong các thẻ đánh số 1 đến ${n}. Xác suất rút được số chia hết cho ${k} là bao nhiêu?`,ans,dis:uniq([fr(1,k+1),fr(c+1,n),fr(c,n-c),fr(k,n),fr(c-1,n)]).filter(x=>x!=ans&&x!="0"),sol:[`Các số chia hết cho ${k}: ${c} số.`,`Xác suất: ${c}/${n} = ${ans}.`]}}
+  return{nonum:true,en:`A card is drawn at random from cards numbered 1 to ${n}. What is the probability that the number is a multiple of ${k}?`,vi:`Rút ngẫu nhiên một thẻ trong các thẻ đánh số 1 đến ${n}. Xác suất rút được số chia hết cho ${k} là bao nhiêu?`,ans,dis:uniq([fr(1,k+1),fr(c+1,n),fr(c,n-c),fr(k,n),fr(c-1,n)]).filter(x=>x!=ans&&x!="0"),sol:[`Các số chia hết cho ${k}: ${c} số.`,`Xác suất: ${c}/${n}${ans!=c+"/"+n?" = "+ans:""}.`]}}
  const s=r.pick([5,6,7,8,9,10,11,12]);let c=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a+b==s)c++;const ans=fr(c,36);
- return{nonum:true,en:`Two dice are rolled. What is the probability that the sum of the two numbers is ${s}?`,vi:`Gieo hai con xúc xắc. Xác suất tổng số chấm bằng ${s} là bao nhiêu?`,ans,dis:uniq([fr(1,6),fr(c,12),fr(c+1,36),fr(1,11),fr(c,6)]).filter(x=>x!=ans),sol:[`Có 6 × 6 = 36 kết quả.`,`Tổng bằng ${s}: ${c} cách.`,`Xác suất: ${c}/36 = ${ans}.`]}},"Xác suất = số kết quả thuận lợi : số kết quả có thể. Hai xúc xắc có 36 kết quả.");
+ return{nonum:true,en:`Two dice are rolled. What is the probability that the sum of the two numbers is ${s}?`,vi:`Gieo hai con xúc xắc. Xác suất tổng số chấm bằng ${s} là bao nhiêu?`,ans,dis:uniq([fr(1,6),fr(c,12),fr(c+1,36),fr(1,11),fr(c,6)]).filter(x=>x!=ans),sol:[`Có 6 × 6 = 36 kết quả.`,`Tổng bằng ${s}: ${c} cách.`,`Xác suất: ${c}/36${ans!=c+"/36"?" = "+ans:""}.`]}},"Xác suất = số kết quả thuận lợi : số kết quả có thể. Hai xúc xắc có 36 kết quả.");
 
 def(T6+"count","C","Đếm số cách, bắt tay","Counting",(r,lv)=>{
  if(lv==1){const n=r.int(6,15),ans=n*(n-1)/2;
@@ -752,7 +752,7 @@ def(T6+"count","C","Đếm số cách, bắt tay","Counting",(r,lv)=>{
  if(lv==2){const ds=r.shuffle([1,2,3,4,5,6,7,8,9]).slice(0,r.int(4,6)),z=r.ch(.5),D=z?[0,...ds.slice(1)]:ds,n=D.length,ans=z?(n-1)*(n-1)*(n-2):n*(n-1)*(n-2);
   return{en:`How many three-digit numbers with all different digits can be made using the digits ${D.join(", ")}?`,vi:`Từ các chữ số ${D.join(", ")} lập được bao nhiêu số có ba chữ số khác nhau?`,ans,dis:[n*(n-1)*(n-2),n**3,ans/2,(n-1)**3].filter(x=>x!=ans&&x%1==0),sol:z?[`Hàng trăm khác 0: ${n-1} cách; hàng chục: ${n-1} cách; hàng đơn vị: ${n-2} cách.`,`${n-1} × ${n-1} × ${n-2} = ${ans}.`]:[`${n} × ${n-1} × ${n-2} = ${ans}.`]}}
  const n=r.int(4,7),m=r.int(3,6),ans=n*(n-1)/2*m*(m-1)/2;
- return{en:`A grid has ${n} vertical lines and ${m} horizontal lines. How many rectangles can be formed using these lines as sides?`,vi:`Có ${n} đường thẳng đứng và ${m} đường nằm ngang cắt nhau tạo thành lưới. Đếm được bao nhiêu hình chữ nhật có cạnh nằm trên các đường đó?`,ans,dis:[(n-1)*(m-1),n*m,ans+n,ans/2|0].filter(x=>x!=ans),sol:[`Chọn 2 đường dọc: ${n*(n-1)/2} cách; chọn 2 đường ngang: ${m*(m-1)/2} cách.`,`${n*(n-1)/2} × ${m*(m-1)/2} = ${ans}.`]}},"Quy tắc nhân: đếm số lựa chọn từng bước rồi nhân. Chọn 2 trong n (không thứ tự): n × (n − 1) : 2.");
+ return{en:`A grid has ${n} vertical lines and ${m} horizontal lines. How many rectangles can be formed using these lines as sides?`,vi:`Có ${n} đường thẳng đứng và ${m} đường nằm ngang cắt nhau tạo thành lưới. Đếm được bao nhiêu hình chữ nhật có cạnh nằm trên các đường đó (tính cả hình vuông, nếu có)?`,ans,dis:[(n-1)*(m-1),n*m,ans+n,ans/2|0].filter(x=>x!=ans),sol:[`Chọn 2 đường dọc: ${n*(n-1)/2} cách; chọn 2 đường ngang: ${m*(m-1)/2} cách.`,`${n*(n-1)/2} × ${m*(m-1)/2} = ${ans}.`]}},"Quy tắc nhân: đếm số lựa chọn từng bước rồi nhân. Chọn 2 trong n (không thứ tự): n × (n − 1) : 2.");
 
 def(T6+"group","C","Chia nhóm, tích bằng nhau","Splitting into groups",(r,lv)=>{
  if(lv<3){const k=lv==1?r.pick([2,3]):r.pick([3,4]),n=k*r.int(4,9),sz=n/k;
@@ -762,24 +762,25 @@ def(T6+"group","C","Chia nhóm, tích bằng nhau","Splitting into groups",(r,lv
   return   {en:`${n} players are divided into ${k} teams of equal size. Each team plays every other team once. How many matches are played?`,vi:`${n} vận động viên chia thành ${k} đội đều nhau. Mỗi đội gặp mỗi đội khác một trận. Có bao nhiêu trận?`,ans:k*(k-1)/2,dis:[k*(k-1),n,sz,k],sol:[`Số trận chỉ phụ thuộc số đội: ${k} × ${k-1} : 2 = ${k*(k-1)/2}.`]}}
  const sets=[[[1,2,3,4,5,6,7,8,9,10],"no"],[[2,3,4,5,6],"yes"]];
  const S=r.pick([[[2,3,4,9,10,15],[2,9,10],[3,4,15]],[[3,4,6,8,9,16],[3,6,16],[4,8,9]],[[2,3,4,8,9,12],[2,8,9],[3,4,12]]]),A=S[0];const P=A.reduce((a,b)=>a*b,1),q=Math.round(Math.sqrt(P));
- return{en:`The numbers ${A.join(", ")} are split into two groups so that the products of the numbers in the two groups are equal. What is that product?`,vi:`Chia các số ${A.join(", ")} thành hai nhóm sao cho tích các số trong mỗi nhóm bằng nhau. Tích đó bằng bao nhiêu?`,ans:q,dis:[P,q*2,P/2,q+6],sol:[`Tích tất cả: ${P}.`,`Mỗi nhóm có tích bằng căn bậc hai của ${P}: ${q} (vì ${q} × ${q} = ${P}).`,`Cách chia: ${S[1].join(" × ")} = ${S[2].join(" × ")} = ${q}.`]}},"Hai nhóm tích bằng nhau: mỗi nhóm có tích bằng số mà nhân với chính nó ra tích tất cả.");
+ const tsnt=n=>{const L=[];for(let p=2;n>1;p++){let e=0;while(n%p==0){n/=p;e++}if(e)L.push(e>1?p+"^"+e:""+p)}return L.join(" · ")};
+ return{en:`The numbers ${A.join(", ")} are split into two groups so that the products of the numbers in the two groups are equal. What is that product?`,vi:`Chia các số ${A.join(", ")} thành hai nhóm sao cho tích các số trong mỗi nhóm bằng nhau. Tích đó bằng bao nhiêu?`,ans:q,dis:[P,q*2,P/2,q+6],sol:[`Tách các số ra thừa số nguyên tố rồi gộp lại, tích tất cả là ${tsnt(P)}.`,`Mỗi nhóm được một nửa số thừa số mỗi loại: ${tsnt(q)} = ${q}.`,`Cách chia: ${S[1].join(" × ")} = ${S[2].join(" × ")} = ${q}.`]}},"Hai nhóm tích bằng nhau: mỗi nhóm có tích bằng số mà nhân với chính nó ra tích tất cả.");
 
 def(T6+"divs","C","Ước số, tổng các ước","Divisors",(r,lv)=>{
  const n=lv==1?r.pick([12,18,20,24,28,30,36]):lv==2?r.pick([48,60,72,84,90,96,100]):r.pick([120,144,180,200,210,240]),d=divs(n);
- if(lv==1)return{en:`How many divisors does ${n} have?`,vi:`${n} có bao nhiêu ước?`,ans:d.length,dis:[d.length-1,d.length+1,d.length-2,d.length+2],sol:[`Các ước của ${n}: ${d.join(", ")}.`,`Có ${d.length} ước.`]};
+ if(lv==1)return{en:`How many divisors does ${n} have?`,vi:`Số ${n} có bao nhiêu ước tự nhiên?`,ans:d.length,dis:[d.length-1,d.length+1,d.length-2,d.length+2],sol:[`Các ước của ${n}: ${d.join(", ")}.`,`Có ${d.length} ước.`]};
  const s=d.reduce((a,b)=>a+b,0);
- if(lv==2)return{en:`What is the sum of all the divisors of ${n}?`,vi:`Tổng tất cả các ước của ${n} bằng bao nhiêu?`,ans:s,dis:[s-n,s-1,s+n,2*n],sol:[`Các ước: ${d.join(", ")}.`,`Tổng: ${s}.`]};
+ if(lv==2)return{en:`What is the sum of all the divisors of ${n}?`,vi:`Tổng tất cả các ước tự nhiên của ${n} bằng bao nhiêu?`,ans:s,dis:[s-n,s-1,s+n,2*n],sol:[`Các ước: ${d.join(", ")}.`,`Tổng: ${s}.`]};
  const o=d.filter(x=>x%2),so=o.reduce((a,b)=>a+b,0);
- return{en:`What is the sum of all the odd divisors of ${n}?`,vi:`Tổng các ước lẻ của ${n} bằng bao nhiêu?`,ans:so,dis:[s-so,so+1,so-1,o.length],sol:[`Các ước lẻ: ${o.join(", ")}.`,`Tổng: ${so}.`]}},"Liệt kê ước theo cặp (1 và n, 2 và n : 2, …) để không sót.");
+ return{en:`What is the sum of all the odd divisors of ${n}?`,vi:`Trong các ước tự nhiên của ${n}, tổng các ước là số lẻ bằng bao nhiêu?`,ans:so,dis:[s-so,so+1,so-1,o.length],sol:[`Các ước lẻ: ${o.join(", ")}.`,`Tổng: ${so}.`]}},"Liệt kê ước theo cặp (1 và n, 2 và n : 2, …) để không sót.");
 
 /* ===================== L: LOGIC, LỊCH, TUỔI, TRÒ CHƠI ===================== */
 def(T6+"cal","L","Lịch, thứ trong tuần","Calendar",(r,lv)=>{
  if(lv==1){const d=r.int(0,6),k=r.int(20,150),ans=DAYS[(d+k)%7];
-  return{nonum:true,en:`Today is ${DAYS[d]}. What day of the week will it be ${k} days from today?`,vi:`Hôm nay là ${THU[d]}. ${k} ngày nữa là thứ mấy?`,ans,dis:DAYS.filter(x=>x!=ans),sol:[`${k} = ${Math.floor(k/7)} tuần + ${k%7} ngày.`,`${THU[d]} thêm ${k%7} ngày là ${THU[(d+k)%7]} (${ans}).`]}}
+  return{nonum:true,en:`Today is ${DAYS[d]}. What day of the week will it be ${k} days from today?`,vi:`Hôm nay là ${THU[d]}. ${k} ngày nữa là thứ mấy?`,ans,dis:r.shuffle(DAYS.filter(x=>x!=ans)),sol:[`${k} = ${Math.floor(k/7)} tuần + ${k%7} ngày.`,`${THU[d]} thêm ${k%7} ngày là ${THU[(d+k)%7]} (${ans}).`]}}
  if(lv==2){const M=[["January",31,"tháng 1"],["March",31,"tháng 3"],["May",31,"tháng 5"],["July",31,"tháng 7"],["August",31,"tháng 8"],["October",31,"tháng 10"],["April",30,"tháng 4"],["June",30,"tháng 6"],["September",30,"tháng 9"],["November",30,"tháng 11"]],m=r.pick(M),d0=r.int(0,6),dd=r.int(1,28),ans=DAYS[(d0+m[1])%7];
-  return{nonum:true,en:`The ${ORD(dd)} of ${m[0]} is a ${DAYS[d0]}. What day of the week is the ${ORD(dd)} of the next month? (${m[0]} has ${m[1]} days.)`,vi:`Ngày ${dd} ${m[2]} là ${THU[d0]}. Ngày ${dd} tháng sau là thứ mấy? (Tháng đó có ${m[1]} ngày.)`,ans,dis:DAYS.filter(x=>x!=ans),sol:[`Cách nhau ${m[1]} ngày = 4 tuần + ${m[1]-28} ngày.`,`${THU[d0]} thêm ${m[1]-28} ngày: ${THU[(d0+m[1])%7]}.`]}}
+  return{nonum:true,en:`The ${ORD(dd)} of ${m[0]} is a ${DAYS[d0]}. What day of the week is the ${ORD(dd)} of the next month? (${m[0]} has ${m[1]} days.)`,vi:`Ngày ${dd} ${m[2]} là ${THU[d0]}. Ngày ${dd} tháng sau là thứ mấy? (${m[2].replace("t","T")} có ${m[1]} ngày.)`,ans,dis:r.shuffle(DAYS.filter(x=>x!=ans)),sol:[`Cách nhau ${m[1]} ngày = 4 tuần + ${m[1]-28} ngày.`,`${THU[d0]} thêm ${m[1]-28} ngày: ${THU[(d0+m[1])%7]}.`]}}
  const y=r.int(2026,2035),d0=(new Date(y,0,1).getDay()+6)%7,days=y%4==0?366:365,ans=DAYS[(d0+days)%7];
- return{nonum:true,en:`The 1st of January ${y} is a ${DAYS[d0]}. What day of the week is the 1st of January ${y+1}?`,vi:`Ngày 1/1/${y} là ${THU[d0]}. Ngày 1/1/${y+1} là thứ mấy?`,ans,dis:DAYS.filter(x=>x!=ans),sol:[`Năm ${y} có ${days} ngày${days==366?" (năm nhuận, chia hết cho 4)":""}.`,`${days} = 52 tuần + ${days-364} ngày → ${THU[d0]} thêm ${days-364} ngày: ${THU[(d0+days)%7]}.`]}},"Cứ 7 ngày lặp lại thứ cũ: lấy số ngày chia 7, nhìn số dư. Năm thường 365 ngày = 52 tuần + 1 ngày, năm nhuận 366 ngày.");
+ return{nonum:true,en:`The 1st of January ${y} is a ${DAYS[d0]}. What day of the week is the 1st of January ${y+1}?`,vi:`Ngày 1/1/${y} là ${THU[d0]}. Ngày 1/1/${y+1} là thứ mấy?`,ans,dis:r.shuffle(DAYS.filter(x=>x!=ans)),sol:[`Năm ${y} có ${days} ngày${days==366?" (năm nhuận, chia hết cho 4)":""}.`,`${days} = 52 tuần + ${days-364} ngày → ${THU[d0]} thêm ${days-364} ngày: ${THU[(d0+days)%7]}.`]}},"Cứ 7 ngày lặp lại thứ cũ: lấy số ngày chia 7, nhìn số dư. Năm thường 365 ngày = 52 tuần + 1 ngày, năm nhuận 366 ngày.");
 
 def(T6+"age","L","Bài toán tuổi","Ages",(r,lv)=>{
  if(lv==1){let c,k;do{c=r.int(8,14);k=r.int(3,4)}while((k-1)*c<22||(k-1)*c>38);const f=c*k,y=r.int(2,10);
@@ -800,7 +801,7 @@ def(T6+"league","L","Bảng điểm bóng đá","Football tables",(r,lv)=>{
 
 def(T6+"logic","L","Suy luận, xếp hàng","Logic puzzles",(r,lv)=>{
  if(lv==1){const L=r.int(5,15),R=r.int(5,15),ans=L+R-1;
-  return{en:`In a line of students, ${nm(r)} is the ${ORD(L)} from the front and the ${ORD(R)} from the back. How many students are in the line?`,vi:`Trong một hàng, bạn ấy đứng thứ ${L} từ đầu và thứ ${R} từ cuối. Hàng có bao nhiêu bạn?`,ans,dis:[L+R,L+R+1,ans-1,Math.abs(L-R)],sol:[`Bạn ấy được đếm hai lần: ${L} + ${R} − 1 = ${ans}.`]}}
+  return{en:`In a line of students, ${nm(r)} is the ${ORD(L)} from the front and the ${ORD(R)} from the back. How many students are in the line?`,vi:`Trong một hàng, có một bạn đứng thứ ${L} tính từ đầu và thứ ${R} tính từ cuối. Hàng có bao nhiêu bạn?`,ans,dis:[L+R,L+R+1,ans-1,Math.abs(L-R)],sol:[`Bạn ấy được đếm hai lần: ${L} + ${R} − 1 = ${ans}.`]}}
  if(lv==2){const a=r.int(3,8),b=r.int(2,6),c=a+b,ans=c*2;const T=r.int(20,40)*2,x=r.int(4,T/2-4);const legs=x*4+(T-x)*2;
   return{en:`A farm has chickens and rabbits. There are ${T} heads and ${legs} legs. How many rabbits are there?`,vi:`Trang trại có gà và thỏ, tất cả ${T} con với ${legs} chân. Có bao nhiêu con thỏ?`,ans:x,dis:[T-x,legs/4|0,x+2,legs/2-T+1],sol:[`Giả sử tất cả là gà: ${T*2} chân, thiếu ${legs-T*2} chân.`,`Mỗi thỏ thêm 2 chân: ${legs-T*2} : 2 = ${x} con thỏ.`]}}
  const n=r.int(10,25),k=r.int(2,4);const ans=n-Math.floor(n/k);
