@@ -343,6 +343,12 @@
      Sửa điểm ở bảng tuần (cúp vẫn chỉ so giữa hai con trong nhà nên không đổi) và tặng Mun 1 rương Sử thi–Huyền thoại bù việc bị xuống hạng 2 (dòng BANK src 'px', k 'pxr30', mở trong Nuôi thú). */
   var LG_FIX = { '2026-12-07': { s: { moon: 91 }, gift: { moon: ['bu-rk-2026-12-07', 'pxr30', '🎁 Bố mẹ thưởng rương Sử thi–Huyền thoại (bù hạng tuần 7/12–13/12)'] } } };
   function fixLg(lg) { Object.keys(LG_FIX).forEach(function (w) { var L = lg[w], F = LG_FIX[w]; if (!L || !L.s) return; Object.keys(F.s).forEach(function (k) { if (L.s[k] !== F.s[k]) { L.s[k] = F.s[k]; L.fixW = 1; } }); }); }
+  /* 25/12/2026: sổ sao lúc vừa mở trang có thể là bản cũ trong máy, chưa có dòng cúp máy khác đã ghi; ghi lại cùng mã thì giờ nhận nhảy sang hôm nay.
+     Chưa thấy dòng cúp thì hỏi thẳng máy chủ; máy chủ đã có hoặc không hỏi được thì không ghi (lần mở sau xét lại) */
+  async function chuaTrao(kid, id) {
+    if (BANK.hasId(kid, id)) return false;
+    try { var ex = await BANK.db.doc('bankx/' + kid + '/e/' + id).get({ source: 'server' }); return !!ex && !ex.exists && !BANK.hasId(kid, id); } catch (e) { return false; }
+  }
   async function finalize() {
     var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
     for (var wk = START; addD(wk, 7) <= cur; wk = addD(wk, 7)) {
@@ -363,15 +369,15 @@
       if (ext === null) ext = await BANK.extReady;
       if (!ext) continue; // chưa đọc được kho sao: lần sau trao
       var GF = (LG_FIX[wk] || {}).gift || {};
-      Object.keys(GF).forEach(function (k) { if (KIDS.indexOf(k) >= 0 && !BANK.hasId(k, GF[k][0])) BANK.add(k, { id: GF[k][0], v: 0, r: GF[k][2], src: 'px', k: GF[k][1], key: GF[k][0] }); });
-      doc.win.forEach(function (k) {
-        var id = 'cup-' + wk;
-        if (!BANK.hasId(k, id)) BANK.add(k, { id: id, v: CUP, r: '🏆 Cúp vô địch tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k] + ' điểm)', src: 'cup', k: 'cup', key: id });
-      });
-      (doc.good || []).forEach(function (k) {
-        var id = 'good-' + wk;
-        if (!BANK.hasId(k, id)) BANK.add(k, { id: id, v: GOOD, r: '💪 Làm tốt tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k] + ' điểm)', src: 'cup', k: 'cup', key: id });
-      });
+      for (var gk in GF) if (KIDS.indexOf(gk) >= 0 && await chuaTrao(gk, GF[gk][0])) BANK.add(gk, { id: GF[gk][0], v: 0, r: GF[gk][2], src: 'px', k: GF[gk][1], key: GF[gk][0] });
+      for (var wi = 0; wi < doc.win.length; wi++) {
+        var k = doc.win[wi], id = 'cup-' + wk;
+        if (await chuaTrao(k, id)) BANK.add(k, { id: id, v: CUP, r: '🏆 Cúp vô địch tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k] + ' điểm)', src: 'cup', k: 'cup', key: id });
+      }
+      for (var gi = 0; gi < (doc.good || []).length; gi++) {
+        var k2 = doc.good[gi], id2 = 'good-' + wk;
+        if (await chuaTrao(k2, id2)) BANK.add(k2, { id: id2, v: GOOD, r: '💪 Làm tốt tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k2] + ' điểm)', src: 'cup', k: 'cup', key: id2 });
+      }
     }
   }
   function cupsOf(kid) { return Object.keys(D.lg).filter(function (w) { return (D.lg[w].win || []).indexOf(kid) >= 0; }).length; }
