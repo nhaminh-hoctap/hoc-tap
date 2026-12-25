@@ -106,11 +106,11 @@ function mergeDoc(R,L,dv){R=R&&typeof R==='object'?R:{};L=L||emptyL();
   if((+lp.setAt||0)>pref.setAt){pref.settings=lp.settings;pref.setAt=+lp.setAt;}
   let devs={...(R.devs||{})};if(dv){const o=devs[dv.id];devs[dv.id]={label:dv.label,first:(o&&o.first)||dv.seen,seen:dv.seen};}
   const dk=Object.keys(devs);if(dk.length>12)devs=Object.fromEntries(dk.sort((a,b)=>(devs[b].seen||0)-(devs[a].seen||0)).slice(0,12).map(k=>[k,devs[k]]));
-  if(rounds.length>1500){const old=rounds.splice(0,rounds.length-1200);base=applyRounds(clone(base),old);folded=old[old.length-1][0];base.at=Math.max(+base.at||0,folded);}
+  /* 25/12/2026: xu, cúp ngày cũ tính lại từ các lượt này nên giữ thật dài */if(rounds.length>4500){const old=rounds.splice(0,rounds.length-4200);base=applyRounds(clone(base),old);folded=old[old.length-1][0];base.at=Math.max(+base.at||0,folded);}
   let tf=+R.testsFoldedUpTo||0;const tseen=new Set(),tests=[];
   for(const r of [...(Array.isArray(R.tests)?R.tests:[]),...(L.tests||[])]){if(!Array.isArray(r)||r.length<6)continue;const k=r[0]+'|'+r[1];if(tseen.has(k))continue;tseen.add(k);if(r[0]<=resetAt||r[0]<=tf)continue;tests.push(r);}
   tests.sort((a,b)=>a[0]-b[0]);
-  if(tests.length>500){const old=tests.splice(0,tests.length-400);base=base?clone(base):{topics:{},totalStars:0,rounds:0,history:[]};base.testStars=(+base.testStars||0)+old.reduce((a,r)=>a+(+r[5]||0),0);tf=old[old.length-1][0];base.at=Math.max(+base.at||0,tf);}
+  if(tests.length>1500){const old=tests.splice(0,tests.length-1400);base=base?clone(base):{topics:{},totalStars:0,rounds:0,history:[]};base.testStars=(+base.testStars||0)+old.reduce((a,r)=>a+(+r[5]||0),0);tf=old[old.length-1][0];base.at=Math.max(+base.at||0,tf);}
   let df=+R.drillsFoldedUpTo||0;const dseen=new Set(),drills=[];
   for(const r of [...(Array.isArray(R.drills)?R.drills:[]),...(L.drills||[])]){if(!Array.isArray(r)||r.length<10)continue;const k=r[0]+'|'+r[1];if(dseen.has(k))continue;dseen.add(k);if(r[0]<=resetAt||r[0]<=df)continue;drills.push(r);}
   drills.sort((a,b)=>a[0]-b[0]);

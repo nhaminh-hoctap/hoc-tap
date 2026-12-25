@@ -169,10 +169,10 @@
   var CACHE_KEY = 'bank_ext_cache_v1';
   var cache = {};   // id -> dòng sao (Toán/TV/Văn), mỗi bé một ngăn
   KIDS.forEach(function (k) { cache[k.id] = {}; });
-  var pending = {};                               // id -> dòng chưa lên kho
+  var pending = {}, unsure = {};                  // id -> dòng chưa lên kho; unsure: dòng cần hỏi máy chủ trước khi ghi (25/12/2026)
   /* 17/12/2026 (rà soát giả lập 1 tuần): lưu dòng chưa lên kho vào máy — trước đây chỉ giữ trong bộ nhớ, tải lại trang lúc đang gửi thì mất dòng xu/sao */
   var BKP_KEY = 'bank_pending_v1';
-  try { var bp = JSON.parse(localStorage.getItem(BKP_KEY) || '{}') || {}; Object.keys(bp).forEach(function (p) { var e = bp[p], kid = p.split('/')[0]; if (e && e.id && KIDS.some(function (k) { return k.id === kid; })) pending[p] = e; }); } catch (e) { }
+  try { var bp = JSON.parse(localStorage.getItem(BKP_KEY) || '{}') || {}; Object.keys(bp).forEach(function (p) { var e = bp[p], kid = p.split('/')[0]; if (e && e.id && KIDS.some(function (k) { return k.id === kid; })) { pending[p] = e; if (e.key && !e.void) unsure[p] = 1; } }); } catch (e) { }
   function savePending() { try { var ks = Object.keys(pending); if (ks.length) localStorage.setItem(BKP_KEY, JSON.stringify(pending)); else localStorage.removeItem(BKP_KEY); } catch (e) { } }
   var vocab = { anhphong: null, thanhnghi: null };// {bal, led} của Học từ vựng (đọc từ kho)
   try { var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && c.anhphong) { cache = c; KIDS.forEach(function (k) { if (!cache[k.id]) cache[k.id] = {}; }); } } catch (e) { }
@@ -312,12 +312,13 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'sau' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
       var fid = o.id || (o.key ? kid53(String(o.key)) : '');
       if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
       var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
+      if (fid && !extSv[kid]) unsure[kid + '/' + e.id] = 1;
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; savePending(); saveCacheNow(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : (e.src === 'tnc' || e.src === 'tusach') && !e.v ? '🪙 ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' || e.src === 'sau' ? '' : (e.src === 'tnc' || e.src === 'tusach') && !e.v ? '🪙 ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */
@@ -357,7 +358,9 @@
         if (bkSent[p] === e && Date.now() - (bkAt[p] || 0) < 90000) return;   // sửa 0064: đang gửi thì không gửi lại (quá 90 giây chưa xong thì gửi lại, cùng mã nên không trùng)
         bkSent[p] = e; bkAt[p] = Date.now();
         if (!bkRetry) bkRetry = setTimeout(function () { bkRetry = 0; if (Object.keys(pending).length) B._flush(); }, 95000);
-        B.db.doc('bankx/' + kid + '/e/' + e.id).set(e).then(function () { if (bkSent[p] === e) delete bkSent[p]; if (pending[p] === e) { delete pending[p]; savePending(); } }).catch(function () { if (bkSent[p] === e) delete bkSent[p]; setTimeout(B._flush, 15000); });
+        /* 25/12/2026: dòng có mã cố định ghi lúc sổ trên máy còn là bản cũ → hỏi máy chủ trước, đã có thì giữ dòng cũ (không đổi giờ, số, không làm sống lại dòng đã huỷ) */
+        var ref = B.db.doc('bankx/' + kid + '/e/' + e.id);
+        (unsure[p] && !e.void ? ref.get({ source: 'server' }).then(function (s) { delete unsure[p]; if (!s || !s.exists || e.void) return ref.set(e); if (cache[kid] && pending[p] === e) { cache[kid][e.id] = s.data(); saveCache(); B._emit(); } }) : ref.set(e)).then(function () { if (bkSent[p] === e) delete bkSent[p]; if (pending[p] === e) { delete pending[p]; savePending(); } }).catch(function () { if (bkSent[p] === e) delete bkSent[p]; setTimeout(B._flush, 15000); });
       });
     }
   };
@@ -382,13 +385,15 @@
      (sao lưu, máy chưa cập nhật vẫn đọc đủ). Bản tóm tắt cũ hơn vẫn đúng (chỉ đọc nhiều dòng hơn).
      Dựng lại: khoảng 10 ngày một lần, một máy đọc trọn bộ dòng từ máy chủ rồi ghi bản mới với mốc = đầu ngày (dòng mới nhất − 7 ngày). */
   var ARCH = {}, ARCH_KEEP = 7 * 864e5, ARCH_EVERY = 10 * 864e5, ARCH_MIN = 60, archTried = {};
-  function applyExt(kid, docs) {
-    var m = {}, a = ARCH[kid];
-    if (a) Object.keys(a.m).forEach(function (id) { m[id] = a.m[id]; });
-    docs.forEach(function (x) { if (x && x.id) m[x.id] = x; });
+  function applyExt(kid, docs, old) {   /* old: bản lưu trong máy (chưa hỏi được máy chủ), có thể thiếu dòng mới → gộp với sổ đang có, chưa báo là đã đủ (25/12/2026) */
+    var m = {}, a = ARCH[kid], c0 = cache[kid] || {};
+    if (old) Object.keys(c0).forEach(function (id) { m[id] = c0[id]; });
+    var put = function (x) { if (x && x.id && !(old && m[x.id] && m[x.id].void)) m[x.id] = x; };
+    if (a) Object.keys(a.m).forEach(function (id) { put(a.m[id]); });
+    docs.forEach(put);
     Object.keys(pending).forEach(function (p) { if (p.indexOf(kid + '/') === 0) { var e = pending[p]; m[e.id] = e; } });
     Object.keys(m).forEach(function (id) { var x = m[id]; if (x && x.vo && m[x.vo] && !m[x.vo].void) { var o = {}; for (var f in m[x.vo]) o[f] = m[x.vo][f]; o.void = true; o.vt = x.t; m[x.vo] = o; } });
-    cache[kid] = m; saveCache(); extGot[kid] = 1; if (KIDS.every(function (x) { return extGot[x.id]; })) extDone(true); B._emit();
+    cache[kid] = m; saveCache(); extGot[kid] = 1; if (!old) extSv[kid] = 1; if (KIDS.every(function (x) { return extSv[x.id]; })) extDone(true); B._emit();
   }
   function readArch(d) {
     if (!(d && d.v === 1 && d.upTo > 0 && typeof d.a === 'string')) return null;
@@ -403,7 +408,7 @@
     }, function () { ARCH[kid] = null; return 0; }).then(function (u) {
       (u ? col.where('t', '>=', u) : col).onSnapshot(function (snap) {
         var docs = snap.docs.map(function (d) { return d.data(); });
-        applyExt(kid, docs);
+        applyExt(kid, docs, !!(snap.metadata && snap.metadata.fromCache));
         if (!archTried[kid] && ((!u && docs.length >= ARCH_MIN && docs.filter(function (x) { return +x.t < Date.now() - ARCH_KEEP - 864e5; }).length >= 40) || (u && Date.now() - u > ARCH_EVERY))) { archTried[kid] = 1; setTimeout(function () { buildArch(db, kid, u); }, 20000 + Math.random() * 20000); }
       }, function () { B.state = 'err'; B._emit(); });
     });
@@ -423,7 +428,7 @@
       return db.doc('bankx/' + kid).set({ v: 1, upTo: U, n: arr.length, a: str, at: Date.now(), dev: DEV });
     }).catch(function () { });
   }
-  var extGot = {}, extDone; B.extReady = new Promise(function (r) { extDone = r; setTimeout(function () { r(false); }, 20000); });
+  var extGot = {}, extSv = {}, extDone; B.extReady = new Promise(function (r) { extDone = r; setTimeout(function () { r(false); }, 20000); });
   /* 🪙 đã có dòng sao/xu của bạn này chưa (từ máy chủ, từ bản lưu trong máy, hoặc không có máy chủ): chưa có thì THIDUA.xuBal trả null để màn hình hiện "…" thay vì một số xu thiếu (17/12/2026, mục 9) */
   B.extHas = function (kid) { return !!extGot[kid] || Object.keys(cache[kid] || {}).length > 0 || B.state === 'off' || B.state === 'err'; };
   B.ready = (async function () {

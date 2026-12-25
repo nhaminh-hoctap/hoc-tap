@@ -891,7 +891,7 @@ function srsSave(kd,o){const a=store.get('vocab_srs_v1',{});a[kd.id]=o;store.set
 function logOf(kd){const l=store.get('vocab_daily_v1',{})[kd.id]||{};l.per=l.per||kd.nw||5;l.old=l.old||15;l.days=l.days||{};return l}
 function logSave(kd,o){const a=store.get('vocab_daily_v1',{});a[kd.id]=o;store.set('vocab_daily_v1',a)}
 function recToday(kd){const l=logOf(kd);return l.days[today()]||{}}
-function updRec(kd,fn){const l=logOf(kd);const t=today();l.days[t]=l.days[t]||{};fn(l.days[t]);logSave(kd,l)}
+function updRec(kd,fn,day){const l=logOf(kd);const t=day||today();l.days[t]=l.days[t]||{};fn(l.days[t]);logSave(kd,l)}
 const dayDone=r=>!!(r&&(r.done||(r.newDone&&r.reviewDone)));
 function shUsed(kd){return (store.get('vocab_shield_v1',{})[kd.id]||{}).used||{}}
 function streakOf(kd){const days=logOf(kd).days,u=shUsed(kd),ok=d=>dayDone(days[d])||!!u[d];let d=today(),n=0;if(!ok(d))d=addDays(d,-1);while(ok(d)){n++;d=addDays(d,-1)}return n}
@@ -1362,7 +1362,7 @@ $('fNext').onclick=()=>{
   const kd=kid(),srs=srsOf(kd),t=today();
   S.newWords.forEach(w=>{if(!srs[w.n])srs[w.n]=kd.nl?{b:0,d:addDays(t,1),x:1,r:t}:{b:0,d:addDays(t,1)}});srsSave(kd,srs);
   advLearned(kd,S.newWords.map(w=>w.n)); // 🏅 09/12/2026: từ ITMC học trước không làm nhảy mốc
-  updRec(kd,r=>{r.new=[...new Set([...(r.new||[]),...S.newWords.map(w=>w.n)])]});
+  updRec(kd,r=>{r.new=[...new Set([...(r.new||[]),...S.newWords.map(w=>w.n)])]});S.newDay=today();
   // bước 2: kiểm tra nhanh — mỗi từ 2 câu: nghe→nghĩa, nghĩa→từ (+ tự đọc nếu có micro)
   const items=[];
   // 4 lượt, mỗi lượt đi hết các từ rồi mới quay lại (giãn cách trong buổi), dễ → khó
@@ -1870,7 +1870,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('quiz').classList
 document.querySelectorAll('[data-exit]').forEach(b=>b.onclick=()=>{vdUnlock();if((S.kind==='practice'||S.kind==='ls')&&!$('quiz').classList.contains('hide'))savePracticeLog(true);statTime();stopListening();clearTimeout(autoTimer);S.practiceFlash=false;renderHome();show('home')});
 
 // ----- 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai). Từ vựng lưu theo số thứ tự, câu đã trả lời thì mở câu sau -----
-const DD_F=['kind','items','i','score','wrong','seen','hintOk','credited','newMast','run','t0','meta','extra','newWords','phU'];
+const DD_F=['kind','items','i','score','wrong','seen','hintOk','credited','newMast','run','t0','meta','extra','newWords','newDay','phU'];
 if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>{
     if($('nlt')&&!$('nlt').classList.contains('hide')&&NLV){const m=NLV.mode,X=m==='gram'?NG:m==='nghe'?NH:m==='nc'?NCQ:m==='doc'?NR:null;if(X&&document.querySelector('#nlt .nl-bar')&&X.i<X.items.length)return {m,X:Object.assign({},X,{lock:!!X.lock}),k:kid().id}}
     if($('quiz').classList.contains('hide')||!S.items||S.i>=S.items.length)return null;
@@ -1899,8 +1899,9 @@ function finishSession(){
   let btns='';
   if(S.kind==='new'){
     const Lnow=lrnN(kd),Lbefore=Lnow-S.newWords.length;const mile=Math.floor(Lnow/50)>Math.floor(Lbefore/50)?Math.floor(Lnow/50)*50:0;
-    updRec(kd,r=>{r.newDone=true;if(c5(kd)||!reviewPlan(kd).words.length)r.reviewDone=true});
-    if(!S.extra){if(!starFlag(kd,'new'))addStars(kd,STAR.newDone,'📘 Học xong từ mới hôm nay')}else if(!starFlag(kd,'extra'))addStars(kd,STAR.extra,'📘 Học thêm từ mới');
+    const nd=!S.extra&&S.newDay&&S.newDay<today()?S.newDay:'';   /* 25/12/2026: học thẻ trước 0 giờ, làm xong bài sau 0 giờ → tính cho ngày đã học, không làm mất bài từ mới của hôm nay */
+    updRec(kd,r=>{r.newDone=true;if(c5(kd)||!reviewPlan(kd).words.length)r.reviewDone=true},nd);
+    if(!S.extra){if(!starFlag(kd,'new',nd))addStars(kd,STAR.newDone,'📘 Học xong từ mới hôm nay')}else if(!starFlag(kd,'extra'))addStars(kd,STAR.extra,'📘 Học thêm từ mới');
     $('rTitle').textContent=`Học xong ${S.newWords.length} từ mới!`;
     $('rMsg').innerHTML=`${S.newWords.map(w=>`${emoH(w)} <b>${esc(w.main)}</b>`).join(', ')}<br>Đúng ngay lần đầu ${right}/${firstTry} câu · ngày mai sẽ ôn lại`+(mile?`<br>🏅 <b>Mốc mới: bé đã học ${mile} từ!</b>`:'');
     const rp=reviewPlan(kd);
@@ -1997,15 +1998,22 @@ function ownStars(kd){const a=store.get('vocab_stars_v1',{});return a[kd.id]||{b
 function starsOf(kd){const o=ownStars(kd);const B=window.BANK;if(!B)return o;
   const ext=B.extList(kd.id).filter(e=>e.v).map(e=>({t:e.t,v:e.v,r:e.r,k:'x',x:e.id,src:e.src}));
   return {bal:(+o.bal||0)+B.extSum(kd.id),led:ext.length?[...o.led,...ext].sort((a,b)=>b.t-a.t):o.led,paidB:o.paidB,paidM:o.paidM}}
+/* 25/12/2026 (tổng kiểm tra sao, xu): xu tính lại từ sổ và nhật ký luyện nên không được bỏ bớt dòng cũ (trước đây giữ 500 dòng sổ, 300 bài luyện: đầy thì xu tự tụt).
+   Sổ quá LED_MAX dòng: gấp các dòng cũ không dùng tính xu thành tổng cv (mốc ct), số sao giữ nguyên */
+const LED_MAX=3000,LED_K=Date.parse('2026-12-17T00:00:00+07:00'),ledKeep=e=>e.t<LED_K||/^🏆 Thuộc chắc/.test(String(e.r)),ledSum=a=>(a||[]).reduce((x,e)=>x+(+e.v||0),0);
+function ledCut(s){if(s.led.length<=LED_MAX)return s;const ct=s.led[LED_MAX].t,d=s.led.filter(e=>e.t<=ct&&!ledKeep(e));s.led=s.led.filter(e=>e.t>ct||ledKeep(e));s.cv=(+s.cv||0)+ledSum(d);s.ct=Math.max(+s.ct||0,ct);return s}
+/* nhật ký luyện: giữ đủ 300 bài gần nhất, bài cũ hơn bỏ phần từ sai cho nhẹ */
+const plogCut=l=>l.slice(0,6000).map((e,i)=>{if(i<300||!e.wrong)return e;const r=Object.assign({},e);delete r.wrong;return r});
 function addStars(kd,v,reason,k,m){if(!v)return 0;const a=store.get('vocab_stars_v1',{});const s=a[kd.id]||(a[kd.id]={bal:0,led:[]});
-  s.bal=s.bal+v;s.led.unshift({t:Date.now(),v,r:reason,k:k||'auto',m:m||0});s.led=s.led.slice(0,500);store.set('vocab_stars_v1',a);
+  s.bal=s.bal+v;s.led.unshift({t:Date.now(),v,r:reason,k:k||'auto',m:m||0});ledCut(s);store.set('vocab_stars_v1',a);
   try{if(window.BANK&&BANK.log)BANK.log(kd.id,'sao',(BANK.fam&&!BANK.fam(kd.id)?'📗 Ghi sổ (tính xu): ':(v>0?'+':'')+v+' ⭐ ')+reason,{v,bal:BANK.fam&&!BANK.fam(kd.id)?null:s.bal,app:'tuvung'})}catch(e){}   // nhật ký toàn diện
   if(v>0&&S&&!(window.BANK&&BANK.fam&&!BANK.fam(kd.id)))(S.earned=S.earned||[]).push([v,reason]);return v}  // bạn không có sao: vẫn ghi sổ (để tính bài làm tốt → xu) nhưng không hiện sao
-function starFlag(kd,key){let got=0;updRec(kd,r=>{r.st=r.st||{};got=r.st[key]||0;r.st[key]=got+1});return got} // trả về số lần đã nhận hôm nay
+function starFlag(kd,key,day){let got=0;updRec(kd,r=>{r.st=r.st||{};got=r.st[key]||0;r.st[key]=got+1},day);return got} // trả về số lần đã nhận hôm nay
 function todayStars(kd){const d=today();return starsOf(kd).led.filter(e=>e.v>0&&!String(e.r).startsWith('📌')&&ymd(new Date(e.t))===d).reduce((s,e)=>s+e.v,0)}
-function checkStreakStars(kd){const st=streakOf(kd);if(!st)return;
-  updRec(kd,r=>{if(r.streakPaid)return;r.streakPaid=1;
-    if(st%30===0)addStars(kd,STAR.streak30,`🔥 Chuỗi ${st} ngày học liên tiếp`);else if(st%7===0)addStars(kd,STAR.streak7,`🔥 Chuỗi ${st} ngày học liên tiếp`)})}
+/* 25/12/2026: ngày thứ 7, 14, 30… rơi đúng ngày khiên giữ (hoặc bài làm vắt qua 0 giờ) thì trước đây lỡ thưởng; nay xét cả 2 ngày liền trước, mỗi ngày một lần */
+function checkStreakStars(kd){const st=streakOf(kd);for(let j=0;j<3;j++){const n=st-j,d=addDays(today(),-j);if(n<=0||(j&&d<'2026-12-26'))break;
+  if((logOf(kd).days[d]||{}).streakPaid)continue;updRec(kd,r=>{r.streakPaid=1},d);
+  if(n%30===0)addStars(kd,STAR.streak30,`🔥 Chuỗi ${n} ngày học liên tiếp`);else if(n%7===0)addStars(kd,STAR.streak7,`🔥 Chuỗi ${n} ngày học liên tiếp`)}}
 function renderStarPill(){}
 /* ===== 08/12/2026 Sao thưởng "Tuần của con" (bố mẹ chọn A): 3 ô, biểu đồ 7 ngày, đổi được gì; không đổi luật sao ===== */
 const ST_WD=['CN','T2','T3','T4','T5','T6','T7'],ST_WDL=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
@@ -2352,7 +2360,7 @@ function savePracticeLog(partial){
   const e={t:S.meta.start,dur:Math.round((Date.now()-S.meta.start)/1000),type:S.meta.type,src:S.meta.src,from:S.meta.from,to:S.meta.to,
     words:S.meta.words,level:S.meta.level,total:S.items.length,done:partial?done:S.items.length,score:S.score,wrong:wc};
   if(!partial&&S.kind==='practice'){e.clean=S.score-(S.hintOk||0);e.star=S.pracStar||0;S.pracStar=0}
-  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=l.slice(0,300);store.set('vocab_practice_log_v1',a);
+  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=plogCut(l);store.set('vocab_practice_log_v1',a);
   S.meta=null;
 }
 const scoreColor=p=>p>=.9?'#22A06B':p>=.7?'#65A30D':p>=.5?'#F59E0B':'#E5484D';
@@ -2364,7 +2372,7 @@ function renderHistory(){
   const wk=L.filter(e=>Date.now()-e.t<7*864e5).length;
   $('hSum').innerHTML=`<span class="pill">📝 ${L.length} lần luyện</span><span class="pill">🎯 Điểm TB ${full.length?avg.toFixed(1):'–'}/${PNk}</span><span class="pill">📅 7 ngày qua: ${wk} lần</span>`;
   if(!L.length){$('hList').innerHTML='<p class="hint">Chưa có lần luyện nào. Hãy bắt đầu ở mục “Luyện thêm”.</p>';return}
-  $('hList').innerHTML=L.map((e,i)=>{
+  $('hList').innerHTML=L.slice(0,300).map((e,i)=>{
     const p=e.done?e.score/e.done:0;const src=(e.type==='ng'||e.type==='nh')?esc(nlTitle(e.src)):e.src==='ls'?`${lsName(e.level)} · ${e.words} từ đã học`:e.src==='weak'?'❗ Từ hay sai':e.src==='redo'?'🔁 Từ sai lần trước':e.src==='smart'?`🧠 Chọn thông minh · ${e.words} từ`:`Từ ${e.from}–${e.to}`;
     const wrongs=Object.entries(e.wrong||{}).sort((a,b)=>b[1]-a[1]);
     return `<div class="hrow" data-i="${i}"><div class="hh">
@@ -2477,17 +2485,20 @@ function mRec(o,n){ // gộp một bản ghi: số lấy lớn hơn, đúng/sai 
   if(typeof o==='boolean'||typeof n==='boolean')return !!(o||n);
   return n}
 const ONE_LINE=/^(📌 Số sao chuyển|🏆 Thuộc chắc \d+ từ|🎁 Rương báu ngày|📌 Bố mẹ điều chỉnh số sao)/;
-function ledKey(e){return ONE_LINE.test(String(e.r))?'r|'+String(e.r).replace(/\s*\(.*$/,''):e.t+'|'+e.r+'|'+e.v}
+/* 25/12/2026: từ 26/12 các dòng mỗi ngày (mỗi tuần) một lần chỉ giữ một, hai máy cùng ghi thì lấy dòng ghi trước */
+const ONE_DAY=/^(📘 Học xong từ mới hôm nay|📘 Học thêm từ mới|🔁 Hoàn thành ôn tập hôm nay|🔥 Chuỗi \d+ ngày)/,ONE_WEEK=/^🎯 Đạt mục tiêu tuần/,ONE_FROM=Date.parse('2026-12-26T00:00:00+07:00');
+function ledKey(e){const r=String(e.r);if(ONE_LINE.test(r))return 'r|'+r.replace(/\s*\(.*$/,'');
+  if(e.t>=ONE_FROM){const d=ymd(new Date(e.t));if(ONE_DAY.test(r))return 'r|'+d+'|'+r;if(ONE_WEEK.test(r))return 'r|'+weekStart(d)+'|'+r}return e.t+'|'+e.r+'|'+e.v}
 function mergeKidVal(k,o,n){ // o: bản cũ hơn, n: bản mới hơn (cùng một bé)
   if(k==='vocab_progress_v1'&&o!=null&&n!=null)return Math.max(+o||0,+n||0);   // số từ đã học: lấy số lớn hơn
   if(o==null||typeof o!=='object')return n;if(n==null||typeof n!=='object')return o;
   if(k==='vocab_daily_v1'){const r=Object.assign({},o,n);if((+o.perAt||0)>(+n.perAt||0)){r.per=o.per;r.perAt=o.perAt}   // sửa 0064: số từ mới mỗi ngày lấy theo lần bố mẹ đổi gần nhất (trước đây máy bé đang học dở gửi lên đè mất số bố mẹ vừa đổi)
-    r.days=Object.assign({},o.days||{});Object.keys(n.days||{}).forEach(d=>{r.days[d]=mRec((o.days||{})[d],n.days[d])});return r}
-  if(k==='vocab_practice_log_v1'&&Array.isArray(o)&&Array.isArray(n)){const m=new Map();[...o,...n].forEach(e=>{if(e&&e.t!=null)m.set(e.t+'|'+(e.type||'')+'|'+(e.src||''),e)});return [...m.values()].sort((a,b)=>b.t-a.t).slice(0,400)}
+    r.days=Object.assign({},o.days||{});Object.keys(n.days||{}).forEach(d=>{r.days[d]=mRec((o.days||{})[d],n.days[d])});if(o.wk||n.wk)r.wk=Object.assign({},o.wk,n.wk);return r}   /* wk: dấu đã thưởng mục tiêu tuần, gộp cả hai máy */
+  if(k==='vocab_practice_log_v1'&&Array.isArray(o)&&Array.isArray(n)){const m=new Map();[...o,...n].forEach(e=>{if(e&&e.t!=null)m.set(e.t+'|'+(e.type||'')+'|'+(e.src||''),e)});return plogCut([...m.values()].sort((a,b)=>b.t-a.t))}
   if(k==='vocab_stars_v1'){const del=new Set([...(o.del||[]),...(n.del||[])]),m=new Map();
-    [...(o.led||[])].concat(n.led||[]).forEach(e=>{if(!e)return;const key=ledKey(e);if(del.has(e.t+'|'+e.r+'|'+e.v))return;const p=m.get(key);if(!p||(ONE_LINE.test(String(e.r))?e.t<p.t:true))m.set(key,e)});
-    const led=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,500),sum=a=>(a||[]).reduce((x,e)=>x+(+e.v||0),0),off=(+n.bal||0)-sum(n.led);
-    const r=Object.assign({},o,n,{led,bal:sum(led)+((n.led||[]).length>=500?off:0)});if(del.size)r.del=[...del].slice(-300);['paidM','paidB'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});return r}
+    [...(o.led||[])].concat(n.led||[]).forEach(e=>{if(!e)return;const key=ledKey(e);if(del.has(e.t+'|'+e.r+'|'+e.v))return;const p=m.get(key);if(!p||(key.startsWith('r|')?e.t<p.t:true))m.set(key,e)});
+    const c=(+o.ct||0)>(+n.ct||0)?o:n,ct=+c.ct||0,r=Object.assign({},o,n,{led:[...m.values()].filter(e=>e.t>ct||ledKeep(e)).sort((a,b)=>b.t-a.t)});
+    if(ct){r.cv=+c.cv||0;r.ct=ct}ledCut(r);r.bal=ledSum(r.led)+(+r.cv||0);if(del.size)r.del=[...del].slice(-300);['paidM','paidB'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});return r}
   if(k==='vocab_srs_v1'){ // lịch ôn: từng từ lấy bản đã trả lời nhiều lần hơn (x), bằng nhau thì lấy bản ôn gần hơn; giữ dấu đã thưởng thuộc chắc
     const r=Object.assign({},o);Object.keys(n).forEach(w=>{const a=o[w],b=n[w];if(!a||typeof a!=='object'){r[w]=b;return}if(!b||typeof b!=='object')return;
       const xa=+a.x||0,xb=+b.x||0,k0=z=>!!z.k0&&!z.kt,c=Object.assign({},k0(a)!==k0(b)&&!(a.k0&&b.k0)?(k0(a)?b:a):xb>xa?b:xa>xb?a:(String(b.r||'')+String(b.d||''))>=(String(a.r||'')+String(a.d||''))?b:a);
@@ -4095,7 +4106,7 @@ function nlGAns(ok,say,note,why){NG.lock=true;if(ok)NG.ok++;else NG.wrong.push(N
   $('nlFb').innerHTML=`<div class="nl-fb ${ok?'ok':'bad'}">${ok?'✅ Chính xác!':'❌ Chưa đúng'}${note?`<div>${esc(note)}</div>`:''}${why?(ok?`<details class="nc-why"><summary>💡 Vì sao?</summary>${esc(why)}</details>`:`<div class="nc-why">💡 ${esc(why)}</div>`):''}${ok||!Array.isArray(LV)?'':`<details class="nc-why"${why?'':' open'}><summary>💡 Nhớ lại quy tắc</summary><ul class="nl-ul" style="margin:4px 0 0">${LV.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></details>`}</div><button class="nl-go" id="nlNext">${last?'Xem kết quả':'Tiếp theo ▶'}</button>`;
   if(say){speak(say);$('nlFb').querySelector('.nl-fb').insertAdjacentHTML('afterbegin','<button class="nl-say sm" id="nlFs" aria-label="Nghe lại" style="float:right">🔊</button>');$('nlFs').onclick=e=>speak(say,{btn:e.currentTarget})}const c=$('nlChk');if(c)c.remove();$('nlNext').onclick=()=>{NG.i++;if(NG.i>=NG.items.length){if(NG.end)NG.end();else nlGEnd()}else nlGQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 function nlLog(kd,type,src,total,score,t0){const e={t:t0,dur:Math.round((Date.now()-t0)/1000),type,src,total,done:total,score};
-  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=l.slice(0,300);store.set('vocab_practice_log_v1',a)}
+  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=plogCut(l);store.set('vocab_practice_log_v1',a)}
 function nlStar(kd,pct,label){if(pct<90)return 0;return addStars(kd,pct>=100?2:1,label)}   // bài làm tốt (đúng từ 90%): ghi sổ để tính xu như các bé
 function nlGEnd(){const kd=kid(),L=NG.L,n=NG.items.length,pct=Math.round(NG.ok/n*100);
   nlLog(kd,'ng',L.id,n,NG.ok,NG.t0);nlStar(kd,pct,`📗 Ngữ pháp đúng ${NG.ok}/${n}`);
