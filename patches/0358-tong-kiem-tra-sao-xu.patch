@@ -1,0 +1,426 @@
+diff --git a/bank.js b/bank.js
+index 429823f..bb61d17 100644
+--- a/bank.js
++++ b/bank.js
+@@ -170,8 +170,8 @@
+   var cache = {};   // id -> dòng sao (Toán/TV/Văn), mỗi bé một ngăn
+   KIDS.forEach(function (k) { cache[k.id] = {}; });
+-  var pending = {};                               // id -> dòng chưa lên kho
++  var pending = {}, unsure = {};                  // id -> dòng chưa lên kho; unsure: dòng cần hỏi máy chủ trước khi ghi (25/12/2026)
+   /* 17/12/2026 (rà soát giả lập 1 tuần): lưu dòng chưa lên kho vào máy — trước đây chỉ giữ trong bộ nhớ, tải lại trang lúc đang gửi thì mất dòng xu/sao */
+   var BKP_KEY = 'bank_pending_v1';
+-  try { var bp = JSON.parse(localStorage.getItem(BKP_KEY) || '{}') || {}; Object.keys(bp).forEach(function (p) { var e = bp[p], kid = p.split('/')[0]; if (e && e.id && KIDS.some(function (k) { return k.id === kid; })) pending[p] = e; }); } catch (e) { }
++  try { var bp = JSON.parse(localStorage.getItem(BKP_KEY) || '{}') || {}; Object.keys(bp).forEach(function (p) { var e = bp[p], kid = p.split('/')[0]; if (e && e.id && KIDS.some(function (k) { return k.id === kid; })) { pending[p] = e; if (e.key && !e.void) unsure[p] = 1; } }); } catch (e) { }
+   function savePending() { try { var ks = Object.keys(pending); if (ks.length) localStorage.setItem(BKP_KEY, JSON.stringify(pending)); else localStorage.removeItem(BKP_KEY); } catch (e) { } }
+   var vocab = { anhphong: null, thanhnghi: null };// {bal, led} của Học từ vựng (đọc từ kho)
+@@ -313,10 +313,11 @@
+     /* ghi một dòng sao: {v, r, src, k, key?} */
+     add: function (kid, o) {
+-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
++      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'sau' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
+       var fid = o.id || (o.key ? kid53(String(o.key)) : '');
+       if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
+       var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
++      if (fid && !extSv[kid]) unsure[kid + '/' + e.id] = 1;
+       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; savePending(); saveCacheNow(); B._emit(); B._flush();
+-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' ? '' : (e.src === 'tnc' || e.src === 'tusach') && !e.v ? '🪙 ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
++      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' || e.src === 'sau' ? '' : (e.src === 'tnc' || e.src === 'tusach') && !e.v ? '🪙 ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+       return e;
+     },
+@@ -358,5 +359,7 @@
+         bkSent[p] = e; bkAt[p] = Date.now();
+         if (!bkRetry) bkRetry = setTimeout(function () { bkRetry = 0; if (Object.keys(pending).length) B._flush(); }, 95000);
+-        B.db.doc('bankx/' + kid + '/e/' + e.id).set(e).then(function () { if (bkSent[p] === e) delete bkSent[p]; if (pending[p] === e) { delete pending[p]; savePending(); } }).catch(function () { if (bkSent[p] === e) delete bkSent[p]; setTimeout(B._flush, 15000); });
++        /* 25/12/2026: dòng có mã cố định ghi lúc sổ trên máy còn là bản cũ → hỏi máy chủ trước, đã có thì giữ dòng cũ (không đổi giờ, số, không làm sống lại dòng đã huỷ) */
++        var ref = B.db.doc('bankx/' + kid + '/e/' + e.id);
++        (unsure[p] && !e.void ? ref.get({ source: 'server' }).then(function (s) { delete unsure[p]; if (!s || !s.exists || e.void) return ref.set(e); if (cache[kid] && pending[p] === e) { cache[kid][e.id] = s.data(); saveCache(); B._emit(); } }) : ref.set(e)).then(function () { if (bkSent[p] === e) delete bkSent[p]; if (pending[p] === e) { delete pending[p]; savePending(); } }).catch(function () { if (bkSent[p] === e) delete bkSent[p]; setTimeout(B._flush, 15000); });
+       });
+     }
+@@ -383,11 +386,13 @@
+      Dựng lại: khoảng 10 ngày một lần, một máy đọc trọn bộ dòng từ máy chủ rồi ghi bản mới với mốc = đầu ngày (dòng mới nhất − 7 ngày). */
+   var ARCH = {}, ARCH_KEEP = 7 * 864e5, ARCH_EVERY = 10 * 864e5, ARCH_MIN = 60, archTried = {};
+-  function applyExt(kid, docs) {
+-    var m = {}, a = ARCH[kid];
+-    if (a) Object.keys(a.m).forEach(function (id) { m[id] = a.m[id]; });
+-    docs.forEach(function (x) { if (x && x.id) m[x.id] = x; });
++  function applyExt(kid, docs, old) {   /* old: bản lưu trong máy (chưa hỏi được máy chủ), có thể thiếu dòng mới → gộp với sổ đang có, chưa báo là đã đủ (25/12/2026) */
++    var m = {}, a = ARCH[kid], c0 = cache[kid] || {};
++    if (old) Object.keys(c0).forEach(function (id) { m[id] = c0[id]; });
++    var put = function (x) { if (x && x.id && !(old && m[x.id] && m[x.id].void)) m[x.id] = x; };
++    if (a) Object.keys(a.m).forEach(function (id) { put(a.m[id]); });
++    docs.forEach(put);
+     Object.keys(pending).forEach(function (p) { if (p.indexOf(kid + '/') === 0) { var e = pending[p]; m[e.id] = e; } });
+     Object.keys(m).forEach(function (id) { var x = m[id]; if (x && x.vo && m[x.vo] && !m[x.vo].void) { var o = {}; for (var f in m[x.vo]) o[f] = m[x.vo][f]; o.void = true; o.vt = x.t; m[x.vo] = o; } });
+-    cache[kid] = m; saveCache(); extGot[kid] = 1; if (KIDS.every(function (x) { return extGot[x.id]; })) extDone(true); B._emit();
++    cache[kid] = m; saveCache(); extGot[kid] = 1; if (!old) extSv[kid] = 1; if (KIDS.every(function (x) { return extSv[x.id]; })) extDone(true); B._emit();
+   }
+   function readArch(d) {
+@@ -404,5 +409,5 @@
+       (u ? col.where('t', '>=', u) : col).onSnapshot(function (snap) {
+         var docs = snap.docs.map(function (d) { return d.data(); });
+-        applyExt(kid, docs);
++        applyExt(kid, docs, !!(snap.metadata && snap.metadata.fromCache));
+         if (!archTried[kid] && ((!u && docs.length >= ARCH_MIN && docs.filter(function (x) { return +x.t < Date.now() - ARCH_KEEP - 864e5; }).length >= 40) || (u && Date.now() - u > ARCH_EVERY))) { archTried[kid] = 1; setTimeout(function () { buildArch(db, kid, u); }, 20000 + Math.random() * 20000); }
+       }, function () { B.state = 'err'; B._emit(); });
+@@ -424,5 +429,5 @@
+     }).catch(function () { });
+   }
+-  var extGot = {}, extDone; B.extReady = new Promise(function (r) { extDone = r; setTimeout(function () { r(false); }, 20000); });
++  var extGot = {}, extSv = {}, extDone; B.extReady = new Promise(function (r) { extDone = r; setTimeout(function () { r(false); }, 20000); });
+   /* 🪙 đã có dòng sao/xu của bạn này chưa (từ máy chủ, từ bản lưu trong máy, hoặc không có máy chủ): chưa có thì THIDUA.xuBal trả null để màn hình hiện "…" thay vì một số xu thiếu (17/12/2026, mục 9) */
+   B.extHas = function (kid) { return !!extGot[kid] || Object.keys(cache[kid] || {}).length > 0 || B.state === 'off' || B.state === 'err'; };
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 6bfcbca..c7372ce 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 25/12/2026 | 0358 | 🔍 **Tổng kiểm tra thưởng, phạt sao và xu** (anh giao): đối chiếu mọi chỗ cộng, trừ với quy tắc và sổ thật; không đổi con số nào. Sửa: (1) xu tính lại từ nhật ký luyện và sổ sao mà hai sổ chỉ giữ 300–400 bài, 500 dòng → đầy là xu tự tụt; nay giữ đủ (`plogCut`, `ledCut`, lượt lớp 1/2/3/5/7 trong `lop-chung.js`); (2) Học từ sâu của người lớn chưa bao giờ ghi được +5 xu (`BANK.add` thiếu nguồn 'sau'); (3) máy vừa mở còn sổ cũ: gộp với sổ đang có, chỉ báo đủ sổ khi máy chủ đã trả lời, dòng có mã cố định thì hỏi máy chủ trước, không đè dòng cũ, không làm sống lại dòng bố mẹ đã huỷ; (4) hai máy cùng ghi thưởng mỗi ngày, mỗi tuần một lần (từ mới, chuỗi, mục tiêu tuần) thì chỉ tính một, từ 26/12; dấu đã thưởng tuần được gộp cả hai máy; (5) chuỗi 7, 30 ngày rơi đúng ngày khiên giữ vẫn có sao; (6) bài từ mới làm vắt qua 0 giờ tính cho ngày đã học. |
+ | 25/12/2026 | 0357 | 🏆 **Sửa giờ nhận cúp tuần bị nhảy sang ngày khác** (anh hỏi vì sao cúp tuần 14/12–20/12 của Thanh Nghị hiện ngày 25/12): cúp đã cộng từ thứ Hai, nhưng máy mở trang bằng bản cũ trong máy ghi lại cùng dòng đó với giờ mới (tổng sao không bị cộng thêm). Nay hỏi thẳng máy chủ trước khi ghi cúp, sao "làm tốt", quà bù (`chuaTrao` trong thidua.js) |
+ | 24/12/2026 | 0356 | 📖 **Trang của người lớn có ba ô: từ đã học, từ thuộc chắc, từ 💎 hiểu sâu** (anh yêu cầu, tương tự các bé). Từ biết sẵn qua bài kiểm tra ghi riêng một dòng nhỏ trong ô "từ đã học", không trộn vào số đã học; số thuộc chắc, hiểu sâu đếm y như màn Học tiếng Anh (`wdNl` trong index.html) |
+diff --git a/index.html b/index.html
+index 63a17b7..c6257f3 100644
+--- a/index.html
++++ b/index.html
+@@ -403,11 +403,11 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=357"></script>
+-<script src="giongdoc.js?v=357"></script>
+-<script src="bank.js?v=357"></script>
+-<script src="thidua.js?v=357"></script>
+-<script src="monhoc.js?v=357"></script>
+-<script src="chat.js?v=357"></script>
+-<script src="ruong.js?v=357"></script>
++<script src="claude-shim.js?v=358"></script>
++<script src="giongdoc.js?v=358"></script>
++<script src="bank.js?v=358"></script>
++<script src="thidua.js?v=358"></script>
++<script src="monhoc.js?v=358"></script>
++<script src="chat.js?v=358"></script>
++<script src="ruong.js?v=358"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lop-chung.js b/lop-chung.js
+index 02f3cc6..e5dcc96 100644
+--- a/lop-chung.js
++++ b/lop-chung.js
+@@ -107,9 +107,9 @@ function mergeDoc(R,L,dv){R=R&&typeof R==='object'?R:{};L=L||emptyL();
+   let devs={...(R.devs||{})};if(dv){const o=devs[dv.id];devs[dv.id]={label:dv.label,first:(o&&o.first)||dv.seen,seen:dv.seen};}
+   const dk=Object.keys(devs);if(dk.length>12)devs=Object.fromEntries(dk.sort((a,b)=>(devs[b].seen||0)-(devs[a].seen||0)).slice(0,12).map(k=>[k,devs[k]]));
+-  if(rounds.length>1500){const old=rounds.splice(0,rounds.length-1200);base=applyRounds(clone(base),old);folded=old[old.length-1][0];base.at=Math.max(+base.at||0,folded);}
++  /* 25/12/2026: xu, cúp ngày cũ tính lại từ các lượt này nên giữ thật dài */if(rounds.length>4500){const old=rounds.splice(0,rounds.length-4200);base=applyRounds(clone(base),old);folded=old[old.length-1][0];base.at=Math.max(+base.at||0,folded);}
+   let tf=+R.testsFoldedUpTo||0;const tseen=new Set(),tests=[];
+   for(const r of [...(Array.isArray(R.tests)?R.tests:[]),...(L.tests||[])]){if(!Array.isArray(r)||r.length<6)continue;const k=r[0]+'|'+r[1];if(tseen.has(k))continue;tseen.add(k);if(r[0]<=resetAt||r[0]<=tf)continue;tests.push(r);}
+   tests.sort((a,b)=>a[0]-b[0]);
+-  if(tests.length>500){const old=tests.splice(0,tests.length-400);base=base?clone(base):{topics:{},totalStars:0,rounds:0,history:[]};base.testStars=(+base.testStars||0)+old.reduce((a,r)=>a+(+r[5]||0),0);tf=old[old.length-1][0];base.at=Math.max(+base.at||0,tf);}
++  if(tests.length>1500){const old=tests.splice(0,tests.length-1400);base=base?clone(base):{topics:{},totalStars:0,rounds:0,history:[]};base.testStars=(+base.testStars||0)+old.reduce((a,r)=>a+(+r[5]||0),0);tf=old[old.length-1][0];base.at=Math.max(+base.at||0,tf);}
+   let df=+R.drillsFoldedUpTo||0;const dseen=new Set(),drills=[];
+   for(const r of [...(Array.isArray(R.drills)?R.drills:[]),...(L.drills||[])]){if(!Array.isArray(r)||r.length<10)continue;const k=r[0]+'|'+r[1];if(dseen.has(k))continue;dseen.add(k);if(r[0]<=resetAt||r[0]<=df)continue;drills.push(r);}
+diff --git a/lop1.html b/lop1.html
+index db855f4..75b372d 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -677,8 +677,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=357"></script>
+-<script src="giang.js?v=357"></script>
+-<script src="hinh.js?v=357"></script>
+-<script src="giang-l1.js?v=357"></script>
++<script src="lop-chung.js?v=358"></script>
++<script src="giang.js?v=358"></script>
++<script src="hinh.js?v=358"></script>
++<script src="giang-l1.js?v=358"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1287,7 +1287,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=357"></script>
+-<script src="muc-h.js?v=357"></script>
+-<script src="muc-l1.js?v=357"></script>
++<script src="muc.js?v=358"></script>
++<script src="muc-h.js?v=358"></script>
++<script src="muc-l1.js?v=358"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop2.html b/lop2.html
+index 171e34c..8fa706e 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -661,8 +661,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=357"></script>
+-<script src="giang.js?v=357"></script>
+-<script src="giang-l2.js?v=357"></script>
+-<script src="giang-tv2.js?v=357"></script>
++<script src="lop-chung.js?v=358"></script>
++<script src="giang.js?v=358"></script>
++<script src="giang-l2.js?v=358"></script>
++<script src="giang-tv2.js?v=358"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1495,11 +1495,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=357"></script>
+-<script src="muc-l2.js?v=357"></script>
+-<script src="muc-l2b.js?v=357"></script>
+-<script src="muc-h.js?v=357"></script>
+-<script src="muc-l2c.js?v=357"></script>
+-<script src="muc-tv.js?v=357"></script>
+-<script src="muc-tv2.js?v=357"></script>
++<script src="muc.js?v=358"></script>
++<script src="muc-l2.js?v=358"></script>
++<script src="muc-l2b.js?v=358"></script>
++<script src="muc-h.js?v=358"></script>
++<script src="muc-l2c.js?v=358"></script>
++<script src="muc-tv.js?v=358"></script>
++<script src="muc-tv2.js?v=358"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index d8efdcf..79d92b8 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -668,10 +668,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=357"></script>
+-<script src="giang.js?v=357"></script>
+-<script src="hinh.js?v=357"></script>
+-<script src="giang-l3.js?v=357"></script>
+-<script src="giang-tv2.js?v=357"></script>
+-<script src="giang-tv3.js?v=357"></script>
++<script src="lop-chung.js?v=358"></script>
++<script src="giang.js?v=358"></script>
++<script src="hinh.js?v=358"></script>
++<script src="giang-l3.js?v=358"></script>
++<script src="giang-tv2.js?v=358"></script>
++<script src="giang-tv3.js?v=358"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1585,10 +1585,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=357"></script>
+-<script src="muc-l3.js?v=357"></script>
+-<script src="muc-h.js?v=357"></script>
+-<script src="muc-l3b.js?v=357"></script>
+-<script src="muc-tv.js?v=357"></script>
+-<script src="muc-tv3.js?v=357"></script>
++<script src="muc.js?v=358"></script>
++<script src="muc-l3.js?v=358"></script>
++<script src="muc-h.js?v=358"></script>
++<script src="muc-l3b.js?v=358"></script>
++<script src="muc-tv.js?v=358"></script>
++<script src="muc-tv3.js?v=358"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index 29ec798..ee583cf 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -675,8 +675,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=357"></script>
+-<script src="giang.js?v=357"></script>
+-<script src="hinh.js?v=357"></script>
+-<script src="giang-l5.js?v=357"></script>
++<script src="lop-chung.js?v=358"></script>
++<script src="giang.js?v=358"></script>
++<script src="hinh.js?v=358"></script>
++<script src="giang-l5.js?v=358"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1178,7 +1178,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=357"></script>
+-<script src="muc-h.js?v=357"></script>
+-<script src="muc-l5.js?v=357"></script>
++<script src="muc.js?v=358"></script>
++<script src="muc-h.js?v=358"></script>
++<script src="muc-l5.js?v=358"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop6.html b/lop6.html
+index f66f07b..268e55c 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1871,11 +1871,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=357"></script>
+-<script src="muc-l6.js?v=357"></script>
+-<script src="muc-l6b.js?v=357"></script>
+-<script src="muc-l6c.js?v=357"></script>
+-<script src="giang.js?v=357"></script>
+-<script src="giang-l6.js?v=357"></script>
+-<script src="giang-v6.js?v=357"></script>
++<script src="hinh.js?v=358"></script>
++<script src="muc-l6.js?v=358"></script>
++<script src="muc-l6b.js?v=358"></script>
++<script src="muc-l6c.js?v=358"></script>
++<script src="giang.js?v=358"></script>
++<script src="giang-l6.js?v=358"></script>
++<script src="giang-v6.js?v=358"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 762e0ab..c5e6d31 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -678,9 +678,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=357"></script>
+-<script src="giang.js?v=357"></script>
+-<script src="hinh.js?v=357"></script>
+-<script src="giang-l7.js?v=357"></script>
+-<script src="giang-v7.js?v=357"></script>
++<script src="lop-chung.js?v=358"></script>
++<script src="giang.js?v=358"></script>
++<script src="hinh.js?v=358"></script>
++<script src="giang-l7.js?v=358"></script>
++<script src="giang-v7.js?v=358"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1276,8 +1276,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=357"></script>
+-<script src="muc-h.js?v=357"></script>
+-<script src="muc-l7.js?v=357"></script>
+-<script src="muc-v7.js?v=357"></script>
++<script src="muc.js?v=358"></script>
++<script src="muc-h.js?v=358"></script>
++<script src="muc-l7.js?v=358"></script>
++<script src="muc-v7.js?v=358"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/sw.js b/sw.js
+index da80c8c..791a481 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v357';
++const V = 'hoc-tap-v358';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=357', 'giongdoc.js?v=357', 'bank.js?v=357', 'thidua.js?v=357', 'monhoc.js?v=357', 'chat.js?v=357', 'ruong.js?v=357', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=357', 'muc.js?v=357', 'muc-l2.js?v=357', 'muc-l3.js?v=357','muc-l6.js?v=357', 'giang.js?v=357', 'giang-l2.js?v=357', 'giang-tv2.js?v=357', 'giang-l3.js?v=357', 'giang-tv3.js?v=357', 'giang-l6.js?v=357', 'giang-v6.js?v=357', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=358', 'giongdoc.js?v=358', 'bank.js?v=358', 'thidua.js?v=358', 'monhoc.js?v=358', 'chat.js?v=358', 'ruong.js?v=358', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=358', 'muc.js?v=358', 'muc-l2.js?v=358', 'muc-l3.js?v=358','muc-l6.js?v=358', 'giang.js?v=358', 'giang-l2.js?v=358', 'giang-tv2.js?v=358', 'giang-l3.js?v=358', 'giang-tv3.js?v=358', 'giang-l6.js?v=358', 'giang-v6.js?v=358', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tuvung.html b/tuvung.html
+index c18abf2..b127016 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -892,5 +892,5 @@ function logOf(kd){const l=store.get('vocab_daily_v1',{})[kd.id]||{};l.per=l.per
+ function logSave(kd,o){const a=store.get('vocab_daily_v1',{});a[kd.id]=o;store.set('vocab_daily_v1',a)}
+ function recToday(kd){const l=logOf(kd);return l.days[today()]||{}}
+-function updRec(kd,fn){const l=logOf(kd);const t=today();l.days[t]=l.days[t]||{};fn(l.days[t]);logSave(kd,l)}
++function updRec(kd,fn,day){const l=logOf(kd);const t=day||today();l.days[t]=l.days[t]||{};fn(l.days[t]);logSave(kd,l)}
+ const dayDone=r=>!!(r&&(r.done||(r.newDone&&r.reviewDone)));
+ function shUsed(kd){return (store.get('vocab_shield_v1',{})[kd.id]||{}).used||{}}
+@@ -1363,5 +1363,5 @@ $('fNext').onclick=()=>{
+   S.newWords.forEach(w=>{if(!srs[w.n])srs[w.n]=kd.nl?{b:0,d:addDays(t,1),x:1,r:t}:{b:0,d:addDays(t,1)}});srsSave(kd,srs);
+   advLearned(kd,S.newWords.map(w=>w.n)); // 🏅 09/12/2026: từ ITMC học trước không làm nhảy mốc
+-  updRec(kd,r=>{r.new=[...new Set([...(r.new||[]),...S.newWords.map(w=>w.n)])]});
++  updRec(kd,r=>{r.new=[...new Set([...(r.new||[]),...S.newWords.map(w=>w.n)])]});S.newDay=today();
+   // bước 2: kiểm tra nhanh — mỗi từ 2 câu: nghe→nghĩa, nghĩa→từ (+ tự đọc nếu có micro)
+   const items=[];
+@@ -1871,5 +1871,5 @@ document.querySelectorAll('[data-exit]').forEach(b=>b.onclick=()=>{vdUnlock();if
+ 
+ // ----- 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai). Từ vựng lưu theo số thứ tự, câu đã trả lời thì mở câu sau -----
+-const DD_F=['kind','items','i','score','wrong','seen','hintOk','credited','newMast','run','t0','meta','extra','newWords','phU'];
++const DD_F=['kind','items','i','score','wrong','seen','hintOk','credited','newMast','run','t0','meta','extra','newWords','newDay','phU'];
+ if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>{
+     if($('nlt')&&!$('nlt').classList.contains('hide')&&NLV){const m=NLV.mode,X=m==='gram'?NG:m==='nghe'?NH:m==='nc'?NCQ:m==='doc'?NR:null;if(X&&document.querySelector('#nlt .nl-bar')&&X.i<X.items.length)return {m,X:Object.assign({},X,{lock:!!X.lock}),k:kid().id}}
+@@ -1900,6 +1900,7 @@ function finishSession(){
+   if(S.kind==='new'){
+     const Lnow=lrnN(kd),Lbefore=Lnow-S.newWords.length;const mile=Math.floor(Lnow/50)>Math.floor(Lbefore/50)?Math.floor(Lnow/50)*50:0;
+-    updRec(kd,r=>{r.newDone=true;if(c5(kd)||!reviewPlan(kd).words.length)r.reviewDone=true});
+-    if(!S.extra){if(!starFlag(kd,'new'))addStars(kd,STAR.newDone,'📘 Học xong từ mới hôm nay')}else if(!starFlag(kd,'extra'))addStars(kd,STAR.extra,'📘 Học thêm từ mới');
++    const nd=!S.extra&&S.newDay&&S.newDay<today()?S.newDay:'';   /* 25/12/2026: học thẻ trước 0 giờ, làm xong bài sau 0 giờ → tính cho ngày đã học, không làm mất bài từ mới của hôm nay */
++    updRec(kd,r=>{r.newDone=true;if(c5(kd)||!reviewPlan(kd).words.length)r.reviewDone=true},nd);
++    if(!S.extra){if(!starFlag(kd,'new',nd))addStars(kd,STAR.newDone,'📘 Học xong từ mới hôm nay')}else if(!starFlag(kd,'extra'))addStars(kd,STAR.extra,'📘 Học thêm từ mới');
+     $('rTitle').textContent=`Học xong ${S.newWords.length} từ mới!`;
+     $('rMsg').innerHTML=`${S.newWords.map(w=>`${emoH(w)} <b>${esc(w.main)}</b>`).join(', ')}<br>Đúng ngay lần đầu ${right}/${firstTry} câu · ngày mai sẽ ôn lại`+(mile?`<br>🏅 <b>Mốc mới: bé đã học ${mile} từ!</b>`:'');
+@@ -1998,13 +1999,20 @@ function starsOf(kd){const o=ownStars(kd);const B=window.BANK;if(!B)return o;
+   const ext=B.extList(kd.id).filter(e=>e.v).map(e=>({t:e.t,v:e.v,r:e.r,k:'x',x:e.id,src:e.src}));
+   return {bal:(+o.bal||0)+B.extSum(kd.id),led:ext.length?[...o.led,...ext].sort((a,b)=>b.t-a.t):o.led,paidB:o.paidB,paidM:o.paidM}}
++/* 25/12/2026 (tổng kiểm tra sao, xu): xu tính lại từ sổ và nhật ký luyện nên không được bỏ bớt dòng cũ (trước đây giữ 500 dòng sổ, 300 bài luyện: đầy thì xu tự tụt).
++   Sổ quá LED_MAX dòng: gấp các dòng cũ không dùng tính xu thành tổng cv (mốc ct), số sao giữ nguyên */
++const LED_MAX=3000,LED_K=Date.parse('2026-12-17T00:00:00+07:00'),ledKeep=e=>e.t<LED_K||/^🏆 Thuộc chắc/.test(String(e.r)),ledSum=a=>(a||[]).reduce((x,e)=>x+(+e.v||0),0);
++function ledCut(s){if(s.led.length<=LED_MAX)return s;const ct=s.led[LED_MAX].t,d=s.led.filter(e=>e.t<=ct&&!ledKeep(e));s.led=s.led.filter(e=>e.t>ct||ledKeep(e));s.cv=(+s.cv||0)+ledSum(d);s.ct=Math.max(+s.ct||0,ct);return s}
++/* nhật ký luyện: giữ đủ 300 bài gần nhất, bài cũ hơn bỏ phần từ sai cho nhẹ */
++const plogCut=l=>l.slice(0,6000).map((e,i)=>{if(i<300||!e.wrong)return e;const r=Object.assign({},e);delete r.wrong;return r});
+ function addStars(kd,v,reason,k,m){if(!v)return 0;const a=store.get('vocab_stars_v1',{});const s=a[kd.id]||(a[kd.id]={bal:0,led:[]});
+-  s.bal=s.bal+v;s.led.unshift({t:Date.now(),v,r:reason,k:k||'auto',m:m||0});s.led=s.led.slice(0,500);store.set('vocab_stars_v1',a);
++  s.bal=s.bal+v;s.led.unshift({t:Date.now(),v,r:reason,k:k||'auto',m:m||0});ledCut(s);store.set('vocab_stars_v1',a);
+   try{if(window.BANK&&BANK.log)BANK.log(kd.id,'sao',(BANK.fam&&!BANK.fam(kd.id)?'📗 Ghi sổ (tính xu): ':(v>0?'+':'')+v+' ⭐ ')+reason,{v,bal:BANK.fam&&!BANK.fam(kd.id)?null:s.bal,app:'tuvung'})}catch(e){}   // nhật ký toàn diện
+   if(v>0&&S&&!(window.BANK&&BANK.fam&&!BANK.fam(kd.id)))(S.earned=S.earned||[]).push([v,reason]);return v}  // bạn không có sao: vẫn ghi sổ (để tính bài làm tốt → xu) nhưng không hiện sao
+-function starFlag(kd,key){let got=0;updRec(kd,r=>{r.st=r.st||{};got=r.st[key]||0;r.st[key]=got+1});return got} // trả về số lần đã nhận hôm nay
++function starFlag(kd,key,day){let got=0;updRec(kd,r=>{r.st=r.st||{};got=r.st[key]||0;r.st[key]=got+1},day);return got} // trả về số lần đã nhận hôm nay
+ function todayStars(kd){const d=today();return starsOf(kd).led.filter(e=>e.v>0&&!String(e.r).startsWith('📌')&&ymd(new Date(e.t))===d).reduce((s,e)=>s+e.v,0)}
+-function checkStreakStars(kd){const st=streakOf(kd);if(!st)return;
+-  updRec(kd,r=>{if(r.streakPaid)return;r.streakPaid=1;
+-    if(st%30===0)addStars(kd,STAR.streak30,`🔥 Chuỗi ${st} ngày học liên tiếp`);else if(st%7===0)addStars(kd,STAR.streak7,`🔥 Chuỗi ${st} ngày học liên tiếp`)})}
++/* 25/12/2026: ngày thứ 7, 14, 30… rơi đúng ngày khiên giữ (hoặc bài làm vắt qua 0 giờ) thì trước đây lỡ thưởng; nay xét cả 2 ngày liền trước, mỗi ngày một lần */
++function checkStreakStars(kd){const st=streakOf(kd);for(let j=0;j<3;j++){const n=st-j,d=addDays(today(),-j);if(n<=0||(j&&d<'2026-12-26'))break;
++  if((logOf(kd).days[d]||{}).streakPaid)continue;updRec(kd,r=>{r.streakPaid=1},d);
++  if(n%30===0)addStars(kd,STAR.streak30,`🔥 Chuỗi ${n} ngày học liên tiếp`);else if(n%7===0)addStars(kd,STAR.streak7,`🔥 Chuỗi ${n} ngày học liên tiếp`)}}
+ function renderStarPill(){}
+ /* ===== 08/12/2026 Sao thưởng "Tuần của con" (bố mẹ chọn A): 3 ô, biểu đồ 7 ngày, đổi được gì; không đổi luật sao ===== */
+@@ -2353,5 +2361,5 @@ function savePracticeLog(partial){
+     words:S.meta.words,level:S.meta.level,total:S.items.length,done:partial?done:S.items.length,score:S.score,wrong:wc};
+   if(!partial&&S.kind==='practice'){e.clean=S.score-(S.hintOk||0);e.star=S.pracStar||0;S.pracStar=0}
+-  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=l.slice(0,300);store.set('vocab_practice_log_v1',a);
++  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=plogCut(l);store.set('vocab_practice_log_v1',a);
+   S.meta=null;
+ }
+@@ -2365,5 +2373,5 @@ function renderHistory(){
+   $('hSum').innerHTML=`<span class="pill">📝 ${L.length} lần luyện</span><span class="pill">🎯 Điểm TB ${full.length?avg.toFixed(1):'–'}/${PNk}</span><span class="pill">📅 7 ngày qua: ${wk} lần</span>`;
+   if(!L.length){$('hList').innerHTML='<p class="hint">Chưa có lần luyện nào. Hãy bắt đầu ở mục “Luyện thêm”.</p>';return}
+-  $('hList').innerHTML=L.map((e,i)=>{
++  $('hList').innerHTML=L.slice(0,300).map((e,i)=>{
+     const p=e.done?e.score/e.done:0;const src=(e.type==='ng'||e.type==='nh')?esc(nlTitle(e.src)):e.src==='ls'?`${lsName(e.level)} · ${e.words} từ đã học`:e.src==='weak'?'❗ Từ hay sai':e.src==='redo'?'🔁 Từ sai lần trước':e.src==='smart'?`🧠 Chọn thông minh · ${e.words} từ`:`Từ ${e.from}–${e.to}`;
+     const wrongs=Object.entries(e.wrong||{}).sort((a,b)=>b[1]-a[1]);
+@@ -2478,15 +2486,18 @@ function mRec(o,n){ // gộp một bản ghi: số lấy lớn hơn, đúng/sai
+   return n}
+ const ONE_LINE=/^(📌 Số sao chuyển|🏆 Thuộc chắc \d+ từ|🎁 Rương báu ngày|📌 Bố mẹ điều chỉnh số sao)/;
+-function ledKey(e){return ONE_LINE.test(String(e.r))?'r|'+String(e.r).replace(/\s*\(.*$/,''):e.t+'|'+e.r+'|'+e.v}
++/* 25/12/2026: từ 26/12 các dòng mỗi ngày (mỗi tuần) một lần chỉ giữ một, hai máy cùng ghi thì lấy dòng ghi trước */
++const ONE_DAY=/^(📘 Học xong từ mới hôm nay|📘 Học thêm từ mới|🔁 Hoàn thành ôn tập hôm nay|🔥 Chuỗi \d+ ngày)/,ONE_WEEK=/^🎯 Đạt mục tiêu tuần/,ONE_FROM=Date.parse('2026-12-26T00:00:00+07:00');
++function ledKey(e){const r=String(e.r);if(ONE_LINE.test(r))return 'r|'+r.replace(/\s*\(.*$/,'');
++  if(e.t>=ONE_FROM){const d=ymd(new Date(e.t));if(ONE_DAY.test(r))return 'r|'+d+'|'+r;if(ONE_WEEK.test(r))return 'r|'+weekStart(d)+'|'+r}return e.t+'|'+e.r+'|'+e.v}
+ function mergeKidVal(k,o,n){ // o: bản cũ hơn, n: bản mới hơn (cùng một bé)
+   if(k==='vocab_progress_v1'&&o!=null&&n!=null)return Math.max(+o||0,+n||0);   // số từ đã học: lấy số lớn hơn
+   if(o==null||typeof o!=='object')return n;if(n==null||typeof n!=='object')return o;
+   if(k==='vocab_daily_v1'){const r=Object.assign({},o,n);if((+o.perAt||0)>(+n.perAt||0)){r.per=o.per;r.perAt=o.perAt}   // sửa 0064: số từ mới mỗi ngày lấy theo lần bố mẹ đổi gần nhất (trước đây máy bé đang học dở gửi lên đè mất số bố mẹ vừa đổi)
+-    r.days=Object.assign({},o.days||{});Object.keys(n.days||{}).forEach(d=>{r.days[d]=mRec((o.days||{})[d],n.days[d])});return r}
+-  if(k==='vocab_practice_log_v1'&&Array.isArray(o)&&Array.isArray(n)){const m=new Map();[...o,...n].forEach(e=>{if(e&&e.t!=null)m.set(e.t+'|'+(e.type||'')+'|'+(e.src||''),e)});return [...m.values()].sort((a,b)=>b.t-a.t).slice(0,400)}
++    r.days=Object.assign({},o.days||{});Object.keys(n.days||{}).forEach(d=>{r.days[d]=mRec((o.days||{})[d],n.days[d])});if(o.wk||n.wk)r.wk=Object.assign({},o.wk,n.wk);return r}   /* wk: dấu đã thưởng mục tiêu tuần, gộp cả hai máy */
++  if(k==='vocab_practice_log_v1'&&Array.isArray(o)&&Array.isArray(n)){const m=new Map();[...o,...n].forEach(e=>{if(e&&e.t!=null)m.set(e.t+'|'+(e.type||'')+'|'+(e.src||''),e)});return plogCut([...m.values()].sort((a,b)=>b.t-a.t))}
+   if(k==='vocab_stars_v1'){const del=new Set([...(o.del||[]),...(n.del||[])]),m=new Map();
+-    [...(o.led||[])].concat(n.led||[]).forEach(e=>{if(!e)return;const key=ledKey(e);if(del.has(e.t+'|'+e.r+'|'+e.v))return;const p=m.get(key);if(!p||(ONE_LINE.test(String(e.r))?e.t<p.t:true))m.set(key,e)});
+-    const led=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,500),sum=a=>(a||[]).reduce((x,e)=>x+(+e.v||0),0),off=(+n.bal||0)-sum(n.led);
+-    const r=Object.assign({},o,n,{led,bal:sum(led)+((n.led||[]).length>=500?off:0)});if(del.size)r.del=[...del].slice(-300);['paidM','paidB'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});return r}
++    [...(o.led||[])].concat(n.led||[]).forEach(e=>{if(!e)return;const key=ledKey(e);if(del.has(e.t+'|'+e.r+'|'+e.v))return;const p=m.get(key);if(!p||(key.startsWith('r|')?e.t<p.t:true))m.set(key,e)});
++    const c=(+o.ct||0)>(+n.ct||0)?o:n,ct=+c.ct||0,r=Object.assign({},o,n,{led:[...m.values()].filter(e=>e.t>ct||ledKeep(e)).sort((a,b)=>b.t-a.t)});
++    if(ct){r.cv=+c.cv||0;r.ct=ct}ledCut(r);r.bal=ledSum(r.led)+(+r.cv||0);if(del.size)r.del=[...del].slice(-300);['paidM','paidB'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});return r}
+   if(k==='vocab_srs_v1'){ // lịch ôn: từng từ lấy bản đã trả lời nhiều lần hơn (x), bằng nhau thì lấy bản ôn gần hơn; giữ dấu đã thưởng thuộc chắc
+     const r=Object.assign({},o);Object.keys(n).forEach(w=>{const a=o[w],b=n[w];if(!a||typeof a!=='object'){r[w]=b;return}if(!b||typeof b!=='object')return;
+@@ -4096,5 +4107,5 @@ function nlGAns(ok,say,note,why){NG.lock=true;if(ok)NG.ok++;else NG.wrong.push(N
+   if(say){speak(say);$('nlFb').querySelector('.nl-fb').insertAdjacentHTML('afterbegin','<button class="nl-say sm" id="nlFs" aria-label="Nghe lại" style="float:right">🔊</button>');$('nlFs').onclick=e=>speak(say,{btn:e.currentTarget})}const c=$('nlChk');if(c)c.remove();$('nlNext').onclick=()=>{NG.i++;if(NG.i>=NG.items.length){if(NG.end)NG.end();else nlGEnd()}else nlGQ()};try{$('nlNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+ function nlLog(kd,type,src,total,score,t0){const e={t:t0,dur:Math.round((Date.now()-t0)/1000),type,src,total,done:total,score};
+-  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=l.slice(0,300);store.set('vocab_practice_log_v1',a)}
++  const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=plogCut(l);store.set('vocab_practice_log_v1',a)}
+ function nlStar(kd,pct,label){if(pct<90)return 0;return addStars(kd,pct>=100?2:1,label)}   // bài làm tốt (đúng từ 90%): ghi sổ để tính xu như các bé
+ function nlGEnd(){const kd=kid(),L=NG.L,n=NG.items.length,pct=Math.round(NG.ok/n*100);
