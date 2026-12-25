@@ -522,7 +522,8 @@
     var bd = {}; o.busy = 0; if (isNL(kid)) Object.keys(vd).forEach(function (k) { if (!ed[k] && nlBusyOk(kid, k)) { bd[k] = 1; o.busy++; } });   /* 😮‍💨 ngày bận của người lớn */
     var sd = {}; o.subXu = 0; Object.keys(sj).concat(SUB_BU[kid] || []).forEach(function (k) { if (!sd[k] && subOk(kid, k)) { sd[k] = 1; o.sub++; o.subXu += subXu(kid, k); } });
     var gd = goodDays(kid); o.first = 0; Object.keys(gd).forEach(function (d) { if (d >= START) { o.good += goodN(gd[d]); o.goodHard = (o.goodHard || 0) + goodHardN(gd[d]); o.first += gd[d].first; } });
-    var days = Object.keys(ed).concat(Object.keys(bd)).sort(), run = 0, prev = null;
+    var shd = (D.sh[kid] && D.sh[kid].used) || {};   /* 🛡️ anh chốt 25/12/2026: ngày khiên giữ cũng nối chuỗi xu, như chuỗi sao */
+    var days = Object.keys(ed).concat(Object.keys(bd), Object.keys(shd).filter(function (d) { return !ed[d] && !bd[d]; })).sort(), run = 0, prev = null;
     var stD = {}; days.forEach(function (d) { run = prev && addD(prev, 1) === d ? run + 1 : 1; prev = d; if (run % 7 === 0) { o.streak++; stD[d] = 1; } });
     var MUL = window.BANK && BANK.xuMul ? function (d) { return BANK.xuMul(kid, d); } : function () { return 1; };
     var GK = grpOf(kid);   // 🧑 so trong cùng nhóm (bé / người lớn)

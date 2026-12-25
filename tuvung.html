@@ -2094,15 +2094,17 @@ const FAMILY={
 let PG={g:'earn',i:-1};
 const starKids=()=>KIDS.filter(k=>!NF(k));
 function penaltyThisWeek(kd){const from=Date.now()-7*864e5;return starsOf(kd).led.some(e=>e.k==='pen'&&e.t>=from)}
+/* anh chốt 25/12/2026: thưởng “Cả tuần không bị phạt” chỉ 1 lần mỗi 7 ngày */
+function weekGiven(kd){const from=addDays(today(),-6);return ownStars(kd).led.some(e=>e.k==='earn'&&String(e.r).includes('Cả tuần không bị phạt')&&ymd(new Date(e.t))>=from)}
 function timeToday(kd){const d=today();return starsOf(kd).led.filter(e=>e.k==='time'&&ymd(new Date(e.t))===d).reduce((s,e)=>s+(e.m||0),0)}
 function itemsFor(g,kd){return FAMILY[g].map((x,i)=>[x,i]).filter(([x])=>!x.only||x.only===kd.id)}
 function renderPresets(){
   const kd=kid(),g=PG.g;
   $('pgTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
-  $('pgNote').textContent=g==='earn'?(penaltyThisWeek(kd)?'7 ngày qua bé có bị phạt sao.':'✓ 7 ngày qua bé chưa bị phạt sao nào.'):
+  $('pgNote').textContent=g==='earn'?(penaltyThisWeek(kd)?'7 ngày qua bé có bị phạt sao.':'✓ 7 ngày qua bé chưa bị phạt sao nào'+(weekGiven(kd)?', đã thưởng cả tuần rồi.':'.')):
     g==='pen'?'Trừ sao có thể làm số sao âm.':(starsOf(kd).bal<0?`Bé đang nợ ${-starsOf(kd).bal} sao (trả dần bằng sao kiếm được sau)`:`Đang có ${starsOf(kd).bal} sao`)+` · game/TV hôm nay đã đổi ${timeToday(kd)} phút. Được tiêu cả khi chưa đủ sao (ghi nợ).`;
   $('pgTiles').innerHTML=itemsFor(g,kd).map(([x,i])=>{
-    const dis=(x.week&&penaltyThisWeek(kd));
+    const dis=x.week&&(penaltyThisWeek(kd)||weekGiven(kd));
     const val=typeof x.v==='number'?(g==='spend'?x.v+' sao':(x.v>0?'+':'')+x.v+' ⭐'):x.v;
     return `<button class="ptile ${g} ${PG.i===i?'sel':''}" data-i="${i}" ${dis?'disabled':''}><span class="e">${x.e}</span><span class="r">${esc(x.r)}</span><span class="v">${val}</span></button>`}).join('');
   $('pgTiles').querySelectorAll('.ptile').forEach(b=>b.onclick=()=>{PG.i=+b.dataset.i;renderPresets();openConfirm()});
@@ -2121,6 +2123,7 @@ $('pgCancel').onclick=()=>{PG.i=-1;renderPresets()};
 $('pgOk').onclick=()=>{
   const kd=kid(),x=FAMILY[PG.g][PG.i];if(!x)return;
   if($('stPin').value.trim()!==(store.get('vocab_pin','')||'5789')){toast('Mã bố mẹ chưa đúng');return}
+  if(x.week&&weekGiven(kd)){toast('Tuần này đã thưởng rồi, đủ 7 ngày mới thưởng tiếp');return}
   const n=pgStars();if(n<=0){toast('Số lượng chưa hợp lệ');return}
   const qtxt=x.q?` (${x.q.f(+$('pgQty').value||0)})`:'';
   const g=PG.g;
