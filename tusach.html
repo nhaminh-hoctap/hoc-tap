@@ -445,8 +445,8 @@ function vRes(){const r=V.res,u=RD.u,b=bookOf(RD.b),d=DATA[RD.b],need=Math.ceil(
   if(nx){const m=maxRw(nx);h+=`<button class="big" data-act="read" data-u="${nx.id}">▶ Đọc tiếp ${b.hd.toLowerCase()} ${nx.i+1} · tới ${thg(m.v,m.xu)}</button>`}
   h+=`<button class="big w" data-act="home">← Về tủ sách</button>`}
  else{h+=`<div class="res"><div class="e">🫙🔒</div><h2>Còn ${need-TS.ok} câu nữa là mở hũ!</h2><div class="sc">${TS.ok}/${TS.tot}</div>
-  <p class="fb" style="background:#fff9db;color:#8a5a00;border:2px solid #ffe066">Hũ vẫn giữ nguyên ${trongHu(u.st)} chờ ${c_}. Cần đúng ${need}/${TS.tot} câu (80%).</p><p class="mu">${C} đọc lại ${b.hd.toLowerCase()} rồi làm đề mới (câu hỏi khác) nhé.</p></div>
-  <button class="big" data-act="read" data-u="${u.id}">📖 Đọc lại ${b.hd.toLowerCase()} này</button><button class="big w" data-act="retest">📝 Làm đề mới</button>`}
+  <p class="fb" style="background:#fff9db;color:#8a5a00;border:2px solid #ffe066">Hũ vẫn giữ nguyên ${trongHu(u.st)} chờ ${c_}. Cần đúng ${need}/${TS.tot} câu (80%).</p><p class="mu">${ust(RD.b,u.id).ok?`${C} đọc lại ${b.hd.toLowerCase()} rồi làm đề mới (câu hỏi khác) nhé.`:`${C} đọc lại ${b.hd.toLowerCase()} thật kĩ, đọc hết thì đề mới (câu hỏi khác) sẽ mở.`}</p></div>
+  <button class="big" data-act="read" data-u="${u.id}">📖 Đọc lại ${b.hd.toLowerCase()} này</button>${ust(RD.b,u.id).ok?`<button class="big w" data-act="retest">📝 Làm đề mới</button>`:`<button class="big w" data-act="home">← Về tủ sách</button>`}`}   /* 26/12/2026 anh chốt: chưa đạt thì đọc lại hết bài mới được làm lại câu hỏi (trước đây làm lại ngay nên bé đoán đáp án); phần đã nhận thưởng thì vẫn làm lại tự do */
  return h}
 function vBookDone(){const b=bookOf(RD.b),d=DATA[RD.b];const W=d.units.reduce((s,u)=>s+u.w,0);
  const gv=d.units.reduce((s,u)=>s+(ust(b.id,u.id).v||0),0),gx=d.units.reduce((s,u)=>s+(ust(b.id,u.id).xu||0),0);
