@@ -477,7 +477,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
 .nt-acts.nt-acts2 .big{grid-column:auto;min-height:120px;flex-direction:column;gap:2px;font-size:21px;white-space:normal;line-height:1.2;text-align:center}
 .nt-acts.nt-acts2 .big small{font-size:14px}
 .nt-acts.nt-acts2 .fight{background:linear-gradient(135deg,#FEE2E2,#FECACA);border-color:#F87171;box-shadow:0 5px 0 #DC2626}
-.nt-acts.nt-acts3{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.nt-acts.nt-acts3{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
 .nt-acts.nt-acts3 button{grid-column:auto;min-height:60px;flex-direction:column;gap:0;font-size:15px;white-space:normal;line-height:1.2;text-align:center;padding:6px}
 .nt-howxu>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:44px;touch-action:manipulation}
 .nt-howxu>summary::-webkit-details-marker{display:none}
@@ -490,7 +490,9 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
   .nt-scene{min-height:380px}
   .nt-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:760px){.nt-acts.nt-acts2{grid-template-columns:1fr 1fr}.nt-acts2 .nt-feed{grid-column:1/-1;grid-template-columns:1fr 1fr}.nt-acts.nt-acts2 .big{min-height:96px;font-size:18px}.nt-acts.nt-acts3{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.nt-acts.nt-acts2{grid-template-columns:1fr 1fr}.nt-acts2 .nt-feed{grid-column:1/-1;grid-template-columns:1fr 1fr}.nt-acts.nt-acts2 .big{min-height:96px;font-size:18px}.nt-acts.nt-acts3{grid-template-columns:1fr 1fr}.nt-acts.nt-acts3 .visit{grid-column:1/-1}}
+.nt-acts .an{background:#F3EEFF;border-color:#B79CF7;box-shadow:0 4px 0 #8B5CF6}
+.nt-anl{display:block;width:100%;min-height:48px;margin-top:12px;border:2px solid #D8CCF6;border-radius:14px;background:#F8F5FF;color:#4C1D95;font:800 15px/1.35 Nunito,sans-serif;text-align:left;padding:8px 14px;cursor:pointer;touch-action:manipulation}
 /* ✈️ Phi đội thú (10/12/2026) */
 .nt-acts.nt-acts2{grid-template-columns:1.1fr 1fr 1fr 1fr}
 .nt-acts.nt-acts2 .pd{background:linear-gradient(135deg,#E0F2FE,#BAE6FD);border-color:#38BDF8;box-shadow:0 5px 0 #0284C7}
@@ -623,6 +625,7 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
     <div class="nt-acts nt-acts3">
       <button class="play" id="ntPlay">🎮 Chơi cùng thú</button>
       <button class="gear" id="ntGearBtn">🎒 Túi đồ · trang bị</button>
+      <button class="an" id="ntAnBtn">🔯 Linh Ấn</button>
       <button class="deco" id="ntDecoBtn">🖼️ Đổi phông nền</button>
       <button class="visit" id="ntVisitBtn">🏠 Thăm thú</button>
     </div>
@@ -708,9 +711,14 @@ img.pic{width:1em;height:1em;object-fit:contain;display:inline-block;vertical-al
       <p class="mu" style="margin:10px 0 0" id="ntGearNote"></p></div>
     <div class="card"><h2>🛡️ Đang đeo</h2><div class="nt-eqs" id="ntGearSlots"></div>
       <div class="nt-sets" id="ntGearSet"></div>
-      <div id="ntLinhAn"></div></div>
+      <button class="nt-anl" id="ntAnGo"></button></div>
     <div class="card"><div class="nt-gxu" id="ntGearXu"></div><div class="nt-gtabs" id="ntGearTabs"></div><div class="nt-items" id="ntGearList"></div>
       <p class="mu" style="margin:12px 0 0">🎁 Làm bài tốt (được sao) có cơ hội nhận rương: mỗi bài 8%, tối đa 2 rương/ngày; 10 bài tốt liền chưa có rương thì bài thứ 10 chắc chắn có. Xếp hạng đấu trường tuần (từ 50 điểm) đều có rương đồ: hạng 1 Huyền thoại (kèm 3 mảnh rèn), hạng 2 Sử thi hoặc Huyền thoại, hạng 3 Sử thi, hạng 4 đến 6 Hiếm hoặc Sử thi, hạng 7 đến 10 Hiếm. Rơi trùng món thì đổi thành 🔩 mảnh rèn.</p></div>
+  </section>
+  <!-- Linh Ấn: phần riêng (anh yêu cầu 26/12/2026) -->
+  <section id="ntAn" class="hide">
+    <div class="nt-ghead"><span>🔯 Linh Ấn</span><button class="nt-btn" data-back>⬅ Về chuồng</button></div>
+    <div id="ntLinhAn"></div>
   </section>
   <!-- chọn đối thủ -->
   <section id="ntArena" class="hide">
@@ -839,7 +847,7 @@ async function push1(){if(!REM||!B||!B.db)return;var ref=B.db.doc('thu-cung/'+KI
 /* ---------- gộp ba bên (sửa 0064, kiểm thử 60 ngày): bs = bản trên mạng lần đồng bộ trước của máy này, m = bản trên máy, t = bản trên mạng bây giờ.
    Số đếm (điểm lớn, xu đã tiêu, xu thắng, trận, thức ăn, mảnh rèn, cấp rèn, lượt chơi…) cộng phần tăng/giảm của cả hai bên;
    thời điểm lấy mới nhất; tên, phông, đồ đang đeo… bên nào đổi thì lấy bên đó; danh sách gộp không trùng. ---------- */
-var MG_MAX={ux:1,us:1,rkSh:1,t:1,fAt:1,hAt:1,dropT:1,seen:1,aws:1,hap:1,full:1,bsc:1,la0:1,la1:1,la2:1},MG_MINE={lc:1,pity:1,xu0:1,sp:1,name:1,rs1121:1},MG_POS={n:1,s:1,shard:1};
+var MG_MAX={ux:1,us:1,rkSh:1,t:1,fAt:1,hAt:1,dropT:1,seen:1,aws:1,hap:1,full:1,bsc:1,ba:1},MG_MINE={lc:1,pity:1,xu0:1,sp:1,name:1,rs1121:1},MG_POS={n:1,s:1,shard:1};
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function isO(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
 function merge3(b,m,t){if(same(m,b))return t;if(same(t,b))return m;
@@ -920,7 +928,7 @@ function awFx(s){if(!s)return '';var h='<span class="awfx aw'+s+'" aria-hidden="
 /* hình của thú theo điểm lớn: ★5 dùng hình Thức tỉnh riêng (chưa có ảnh thì dùng hình cấp cuối) */
 function awPic(sp,i,g,k){k=k||KID;return awOf(g).s>=5&&i>=8?T.pic9(k,sp):T.petsL(k,sp)[i][1]}
 /* ---------- vẽ ---------- */
-function show(id){['ntLock','ntChoose','ntHome','ntGames','ntG1','ntG2','ntG3','ntG4','ntG5','ntDeco','ntVisit','ntGear','ntArena','ntBattle','ntTD','ntPD','ntBS'].forEach(function(x){if(x==='ntTD'&&id!=='ntPD'&&PD)PD=null;$(x).classList.toggle('hide',x!==id)});window.scrollTo(0,0)}
+function show(id){['ntLock','ntChoose','ntHome','ntGames','ntG1','ntG2','ntG3','ntG4','ntG5','ntDeco','ntVisit','ntGear','ntAn','ntArena','ntBattle','ntTD','ntPD','ntBS'].forEach(function(x){if(x==='ntTD'&&id!=='ntPD'&&PD)PD=null;$(x).classList.toggle('hide',x!==id)});window.scrollTo(0,0)}
 function bgOf(){var b=DECO.bg.filter(function(x){return x.id===S.deco.bg})[0];var p=pet();
   if(b&&b.c)return b.c.indexOf('url(')===0?b.c+' center/cover no-repeat':'linear-gradient(160deg,'+b.c+')';
   var sp=T&&T.SPECIES&&T.SPECIES[T.spOf(KID)];return sp?'linear-gradient(160deg,'+sp.S[p?p.i:0]+')':'#FEF3C7'}
@@ -1514,15 +1522,16 @@ function giveItem(id,cup){var o=bagOf(S),dup=o.bag[id]!=null,r=itParse(id).r;o.c
 function showChests(list,done){RUONG.show(list,done,{kid:KID,snd:snd,stats:function(x){return stTxt(itStats(x.id,0))}})}   // 16/12/2026: rương đóng, con chạm vào mới mở ra đồ (ruong.js)
 
 /* ---------- túi đồ, bộ sưu tập, rèn ---------- */
-/* 🔯 Linh Ấn (linhan.js, anh chốt 26/12/2026): thẻ ấn ngay dưới 4 món đồ; laSync tính lại bậc từ số liệu học, ấn lên bậc thì mừng */
+/* 🔯 Linh Ấn (linhan.js, anh chốt 26/12/2026): màn riêng ntAn, Túi đồ chỉ còn một dòng nhắc; laSync tính lại bậc từ số liệu học, ấn lên bậc thì mừng */
 var LAV=null,LAT=0;
+function moAn(){snd('tap');renderLA();show('ntAn')}
 function renderLA(){var b=$('ntLinhAn');if(!b||!window.LINHAN)return;if(!LAV)LAV=LINHAN.giaTri(KID);
   LINHAN.the({kid:KID,la:S.la,v:LAV,tuDoc:!!((B&&B.kid&&B.kid(KID))||{}).mn,lon:NL_ME,open:function(a,j){if(window.PORTAL&&PORTAL.open)PORTAL.open(a,null,j)},say:function(t){if(window.GIONG)GIONG.say(t,{lang:'vi',rate:.9})}},b)}
 function laSync(force){if(!window.LINHAN||!RLOK||!S.sp||(!force&&Date.now()-LAT<6e4))return;LAT=Date.now();
   try{LAV=LINHAN.giaTri(KID);var r=LINHAN.capNhat(KID,S,LAV);if(!r)return;save();if(!r.up.length)return;
     nk('an','🔯 Linh Ấn lên bậc: '+r.up.map(function(x){return x.an.n+' '+LINHAN.T[x.den-1]}).join(', ')+(r.dai?' · Đại Ấn '+LINHAN.DA[r.dai.den-1]:''));
-    dlgLater('<b style="font-size:22px">🔯 Linh Ấn '+(r.dai?'và Đại Ấn ':'')+(r.up.length>1?'sáng lên!':'lên bậc!')+'</b>'+LINHAN.mung(r)+'<div class="mu">Thú mạnh thêm nhờ '+(NL_ME?'bạn':'con')+' học chăm. Xem ấn trong 🎒 Túi đồ nhé!</div>',[['Tuyệt vời!',null,'ok']]);snd('level');
-    if(!$('ntGear').classList.contains('hide'))renderGear()}catch(e){console.error(e)}}
+    dlgLater('<b style="font-size:22px">🔯 Linh Ấn '+(r.dai?'và Đại Ấn ':'')+(r.up.length>1?'sáng lên!':'lên bậc!')+'</b>'+LINHAN.mung(r)+'<div class="mu">Thú mạnh thêm nhờ '+(NL_ME?'bạn':'con')+' học chăm. Xem ấn trong mục 🔯 Linh Ấn nhé!</div>',[['Tuyệt vời!',null,'ok']]);snd('level');
+    if(!$('ntAn').classList.contains('hide'))renderLA();if(!$('ntGear').classList.contains('hide'))renderGear()}catch(e){console.error(e)}}
 function laTai(){if(!window.LINHAN)return;laSync();LINHAN.taiKho(KID).then(function(x){if(x)laSync(1)}).catch(function(){})}
 var GTAB='all',GVIEW='bag';
 function renderGear(){var o=bagOf(S),st=myStats(),list=gearList(o),sets=setOf(list),xu=xuNow();
@@ -1532,7 +1541,7 @@ function renderGear(){var o=bagOf(S),st=myStats(),list=gearList(o),sets=setOf(li
   var bgx=myBg()&&BGFX[myBg()];$('ntGearNote').innerHTML=(extra.length?'<b>'+extra.join(' · ')+'</b><br>':'')+(bgx?'🏞️ Phông nền <b>'+esc(DECO.bg.filter(function(b){return b.id===myBg()})[0].n)+'</b>: '+bgx.t+'<br>':'🏞️ Chọn phông nền đặc biệt để thú mạnh thêm khi đấu nhé!<br>')+'✨ Tuyệt chiêu của '+esc(SPN[S.sp]||'thú')+': <b>'+KIND[S.sp].u+'</b> — '+KIND[S.sp].ud+'.<br>💨 Tốc cao hơn đối thủ thì được đánh trước và <b>né thêm</b>: cứ nhanh hơn 10% né thêm 2%, nhiều nhất +8%.';
   $('ntGearSlots').innerHTML=GRP.map(function(G){var id=o.eqp[G.k],has=id&&o.bag[id]!=null,r=has?itParse(id).r:0;
     return '<button class="nt-eq'+(has?' r'+r:'')+'" data-id="'+(has?id:'')+'">'+(has?itImg(id)+'<b>'+esc(itName(id))+(o.bag[id]?' +'+o.bag[id]:'')+'</b>':'<span class="em">'+G.e+'</span><b>'+G.n+'</b><small>chưa có</small>')+'</button>'}).join('');
-  renderLA();
+  if(window.LINHAN){var ta=LINHAN.tong(KID,S.la);$('ntAnGo').innerHTML='🔯 '+(ta.length?'Linh Ấn cộng thêm: '+ta.join(', '):'Linh Ấn: học chăm để thú mạnh thêm')+' ›';$('ntAnGo').onclick=moAn}
   $('ntGearSet').innerHTML=LOI.map(function(L){var n=sets.c[L.k]||0;return '<div class="nt-set'+(n>=4?' on':'')+'" style="--sc:'+L.col+'"><b>'+L.e+' '+L.n+' '+n+'/4</b><small>'+(n>=4?'Bộ '+RAR[sets.r-1]+': '+L.setT(L.sdR[sets.r-1])+(sets.r<4?'<br>Đổi hết sang đồ '+RAR[sets.r]+' sẽ thành: '+L.setT(L.sdR[sets.r]):''):L.set+'<br><span style="opacity:.8">Đồ càng hiếm, bộ càng mạnh</span>')+'</small></div>'}).join('');
   var ncol=Object.keys(o.col).length;
   $('ntGearXu').innerHTML='🪙 '+xu+' xu · 🔩 '+o.shard+' mảnh rèn · 📚 Bộ sưu tập '+ncol+'/80'+(S.pity?' · rương bảo hiểm còn '+(DROP.pity-S.pity)+' bài tốt':'')+forgeTip(o);
@@ -1812,6 +1821,7 @@ $('ntBUlt').onclick=function(){if(!BT||BT.busy||BT.me.r<FIGHT.rageMax)return;BT.
   if(!ok&&q)log('😅 "'+esc(q[0])+'" nghĩa là <b>'+esc(q[1])+'</b>. Tuyệt chiêu chỉ mạnh một nửa thôi!');doUlt('me',ok)})};
 $('ntFightBtn').onclick=function(){snd('tap');renderArena();show('ntArena')};
 $('ntGearBtn').onclick=function(){snd('tap');renderGear();show('ntGear')};
+$('ntAnBtn').onclick=moAn;
 
 /* ===== 🏰 Thủ thành (01/12/2026; 09/12/2026 bản thử: 20 cửa ải, mỗi cửa 3 sao): thú của bé làm tướng, xây tháp ở ô đặt sẵn, quái đi đường cố định ===== */
 /* ---------- 🏰 Thủ thành: con số ----------
