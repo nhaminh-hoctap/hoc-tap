@@ -153,7 +153,7 @@
     o.tnc = [ten(A.kt, function (x) { return x.ok; }), ten(A.tp, function (x) { return x[3] && x[3].ok; }), so1(kid, /^tnc\|de\|[^|]*$/)];
     var B = (X.sach || {}).u || {}, W = {}; ((X.sach || {}).log || []).forEach(function (e) { if (e && +e.w) W[e.b + '|' + e.u] = +e.w; });
     o.sach = [Object.keys(B).reduce(function (t, i) { return t + (B[i] && B[i].ok ? +B[i].w || W[i] || TB[k.app] || 690 : 0); }, 0)];
-    o.hh = { phan: dem(B, function (x) { return x.ok; }), dung: dem(B, function (x) { return x.ok && +x.n > 0 && +x.best >= +x.n; }), chu: o.sach[0], cd: o.tnc[0], hsg: o.tnc[1], muoi: Object.keys(A.tp || {}).reduce(function (t, i) { return t + dem(A.tp[i], function (x) { return +x.b >= 10; }); }, 0), suOn: o.su[2] };
+    o.hh = { phan: dem(B, function (x) { return x.ok; }), dung: dem(B, function (x) { return x.ok && +x.n > 0 && +x.best >= +x.n; }), chu: o.sach[0], cd: o.tnc[0], tnNho: Object.keys(A.nho || {}).length, hsg: o.tnc[1], muoi: Object.keys(A.tp || {}).reduce(function (t, i) { return t + dem(A.tp[i], function (x) { return +x.b >= 10; }); }, 0), suOn: o.su[2] };
     return o;
   }
   /* sổ BANK: đếm các dòng có khoá khớp (mỗi khoá một lần) */

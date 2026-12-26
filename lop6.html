@@ -5006,7 +5006,7 @@ function ml6Ladder(L) {
     var p = ml6Pass(lid, lv), o = ml6Open(lid, lv), xt = p ? '✓ Đã qua' : !o ? (lv === 1 ? '🔒 Đọc bài giảng trước' : '🔒 Qua mức trên để mở') : '+' + ml6Xu(lv) + ' 🪙' + (lv === 'k' ? ' · ✓ thuộc' : ' <small>10/10 thêm +' + M.full + '</small>');
     return '<button class="ml6r' + (p ? ' done' : o ? ' open' : ' lock') + '" data-act="mucgo" data-l="' + lv + '"' + (o ? '' : ' disabled') + '><span class="ic">' + (p ? '✓' : lv === 'k' ? '✓' : lv) + '</span><span class="tx"><b>' + ML6_NAME[lv] + '</b><small>' + ML6_SUB[lv] + (p ? ' · làm lại để luyện thêm' : '') + '</small></span><span class="xu">' + xt + '</span></button>';
   }).join('');
-  return '<section class="ml6"><div class="ml6h"><span class="pill">🪙 Bài này: ' + ml6Got(lid) + ' / ' + ml6Max(lid) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (th ? '✓ Em đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
+  return '<section class="ml6"><div class="ml6h"><span class="pill">🪙 Bài này: ' + ml6Got(lid) + ' / ' + ml6Max(lid) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (ml6Has(ml6Key(lid, 'n')) ? '🧠 Em nhớ lâu bài này' : th ? '✓ Em đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
     (tt ? '<p class="ml6t">⏩ ' + (tt === 1 ? 'Bài này em đã làm tốt từ trước. Em vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 em đúng hết. Em thử <b>Kiểm tra bài</b> luôn được nhé!') + '</p>' : '') + r +
     (Lv.length < 4 ? '<p class="small muted" style="margin:4px 2px 0">Bài này có Mức ' + Lv.slice(0, -1).join(', ') + '. Qua hết thì làm Kiểm tra bài nhé.</p>' : '') +
     '<p class="small muted" style="margin:6px 2px 0">Mỗi lượt đúng từ 80% là qua và mở mức tiếp theo. Xu chỉ có ở lần đầu qua mỗi mức. Đọc Bài giảng, Ghi nhớ bên dưới trước khi làm nhé.</p></section>';
@@ -5036,22 +5036,47 @@ var KD_N = 5, KD_XU = 3;
 function kdKey() { return 'ml|kd|' + BANK.ymd(); }
 function kdOn() { return mlOn6() && !(window.PORTAL && PORTAL.parent); }
 function kdDone() { return ml6Has(kdKey()); }
+/* 🧠 NHỚ LÂU (anh chốt 26/12/2026): vẫn 5 câu Khởi động, dành tối đa 1 câu Toán, 1 câu Văn cho bài đã thuộc từ lâu. Đúng hai lần liền (hai ngày khác nhau), lần sau cách ngày thuộc từ NHO_D ngày
+   thì ghi dòng sổ 'ml|<bài>|n' (không xu, chỉ để hiện nhãn và tính huy hiệu ở monhoc.js). Kết quả từng bài đọc lại từ dòng 'ml|kd|<ngày>' ("Toán 3 ✓, Đọc 2 ✗"). */
+var NHO_D = 30, KDTEN = null;
+function kdTen(lid) { var L = LESSON[lid]; return (L.subj === 'toan' ? 'Toán' : partOf(L).no) + ' ' + L.no.replace(/\D+/g, ''); }
+function kdSo() {   /* th: ngày thuộc, n: đã nhớ lâu, h: các lần Khởi động gặp bài, mới nhất trước */
+  if (!KDTEN) { KDTEN = {}; for (var i in LESSON) KDTEN[kdTen(i)] = i; }
+  var R = { th: {}, n: {}, h: {} }; BANK.extList(KID6).forEach(function (e) { var k = String(e.key || ''), m; if (e.void || k.indexOf('ml|') !== 0) return;
+    if ((m = /^ml\|([tv]\w+)\|([kn])$/.exec(k)) && LESSON[m[1]]) { R[m[2] === 'k' ? 'th' : 'n'][m[1]] = e.t; return; }
+    if (/^ml\|kd\|/.test(k)) String(e.r).replace(/([^,:]+ \d+) ([✓✗])/g, function (_, a, x) { var id = KDTEN[a.trim()]; if (id) (R.h[id] = R.h[id] || []).push([e.t, x === '✓']); return _; }); });
+  for (var j in R.h) R.h[j].sort(function (a, b) { return b[0] - a[0]; });
+  return R;
+}
+function kdNho() {   /* bài đã thuộc đến lượt thử nhớ lâu: lần đầu sau 18 ngày; đúng thì gặp lại sau 12 ngày, sai thì sau 3 ngày */
+  var R = kdSo(), D = 864e5, now = Date.now(), A = { toan: [], van: [] };
+  for (var id in R.th) { if (R.n[id]) continue; var h = (R.h[id] || [])[0], den = !h ? R.th[id] + 18 * D : h[1] ? Math.max(h[0] + 12 * D, R.th[id] + NHO_D * D) : h[0] + 3 * D; if (den <= now) A[LESSON[id].subj].push([id, den]); }
+  for (var s in A) A[s] = A[s].sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; });
+  return A;
+}
+function nhoGhi(ss, R) {
+  var kq = {}, out = [], now = Date.now(); ss.qs.forEach(function (q, i) { var l = q.sid.split(':')[0]; kq[l] = kq[l] !== false && !!ss.ok[i]; });
+  for (var id in kq) { if (!kq[id] || !R.th[id] || R.n[id] || now - R.th[id] < NHO_D * 864e5 || !R.h[id] || !R.h[id][0][1]) continue;
+    try { if (BANK.add(KID6, { v: 0, r: '🧠 Nhớ lâu: ' + lname(LESSON[id]), src: LESSON[id].subj === 'van' ? 'van' : 'toan', k: 'mlx0', key: ml6Key(id, 'n') })) out.push(id); } catch (e) { } }
+  return out;
+}
 function kdPick() {
   var A = { toan: [], van: [] }, seen = {}, out = [], per = {}, add = function (sid, m) { var L = LESSON[m ? m.lid : sid.split(':')[0]]; if (!L || seen[sid] || /:c\d+$/.test(sid)) return; seen[sid] = 1; A[L.subj].push({ sid: sid, lid: L.id, m: m }); };
   S.mistakes.slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (m) { add(m.sid, m); });
   dueList().forEach(function (d) { add(d.sid, null); });
   var take = function (s, n, cap) { for (var i = 0; i < A[s].length && n > 0 && out.length < KD_N; i++) { var x = A[s][i]; if (x.u || (per[x.lid] || 0) >= cap) continue; x.u = 1; per[x.lid] = (per[x.lid] || 0) + 1; out.push(x); n--; } };
-  take('toan', 3, 2); take('van', 2, 2); take('toan', KD_N, 2); take('van', KD_N, 2); take('toan', KD_N, 9); take('van', KD_N, 9);
+  var N = kdNho(), nho = function (s, n) { for (; n > 0 && out.length < KD_N && N[s].length; n--) { var l = N[s].shift(); per[l] = (per[l] || 0) + 1; out.push({ lid: l, nho: 1 }); } }; nho('toan', 1); nho('van', 1);
+  take('toan', 4 - out.length, 2); take('van', KD_N - out.length, 2); take('toan', KD_N, 2); take('van', KD_N, 2); take('toan', KD_N, 9); take('van', KD_N, 9); nho('toan', KD_N); nho('van', KD_N);
   return out;
 }
 function kdNeed() { return kdOn() && !kdDone() && kdPick().length >= KD_N; }
 function kdHtml(L) {
-  return '<h1>🔥 Khởi động 5 câu cũ</h1><div class="kdbox"><p>Trước khi vào Toán, em làm lại <b>5 câu</b> từng sai hoặc đến hạn ôn, chỉ khoảng 3–5 phút.</p>' +
+  return '<h1>🔥 Khởi động 5 câu cũ</h1><div class="kdbox"><p>Trước khi vào Toán, em làm lại <b>5 câu</b> từng sai hoặc đã học từ lâu, chỉ khoảng 3–5 phút.</p>' +
     '<p class="small muted">Sổ lỗi sai còn ' + S.mistakes.length + ' câu. Làm đúng câu nào, câu đó ra khỏi sổ.</p>' +
     '<button class="btn" data-act="kdgo" data-lid="' + (L ? L.id : '') + '">▶ Bắt đầu · +' + KD_XU + ' 🪙</button></div><p style="text-align:center"><a href="#home" style="display:inline-block;padding:12px 16px">Về trang Hôm nay</a></p>';
 }
 function kdStart(lid) {
-  var qs = kdPick().map(function (x) { return x.m && x.sid.indexOf(':g') < 0 ? fromMistake(x.m) : makeQ(x.sid); }).filter(Boolean);
+  var qs = kdPick().map(function (x) { if (x.nho) return buildPractice(LESSON[x.lid], 4).filter(function (q) { return q.t !== 'c'; })[0]; return x.m && x.sid.indexOf(':g') < 0 ? fromMistake(x.m) : makeQ(x.sid); }).filter(Boolean);
   startSession('mistakes', qs, { subj: 'toan', kd: 1, kdLid: lid || '' });
 }
 function ml6Award(ss, c, n) {
@@ -5060,7 +5085,8 @@ function ml6Award(ss, c, n) {
   if (m.de) { if (n < 20 || c < M.de[0]) return out; var u = ml6DeUsed(src); if (u.today || u.n >= M.deWeek) { ss.deCap = 1; return out; }
     var k = 'ml|de|' + src + '|' + BANK.ymd(); if (ml6Add(k, M.de[1], '🏁 ' + m.de.title + ' (' + c + '/' + n + ')', src)) out.push([m.de.title + ' đạt ' + c + '/' + n, M.de[1]]);
     if (out.length && c >= M.de2[0] && ml6Add(k + '|p', M.de2[1], '🏁 ' + m.de.title + ' rất giỏi', src)) out.push(['Đúng từ ' + M.de2[0] + ' câu', M.de2[1]]); return out; }
-  if (m.kd) { if (n >= KD_N && ml6Add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + ')', 'toan')) out.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]); return out; }
+  if (m.kd) { var R0 = kdSo(), kq = ss.qs.map(function (q, i) { return kdTen(q.sid.split(':')[0]) + ' ' + (ss.ok[i] ? '✓' : '✗'); }).join(', ');
+    if (n >= KD_N && ml6Add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + kq, 'toan')) { out.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]); ss.nho = nhoGhi(ss, R0); } return out; }
   var gx = function (k, r) { try { BANK.add(KID6, { v: 0, r: r + ': ' + lname(LESSON[m.lid]), src: 'gx', k: 'gx', key: 'gx|' + m.lid + '|' + k }); } catch (e) { } };
   if (m.lv === 2 && m.mpre && n >= 10 && c === n && !ml6Tat(m.lid)) gx('k', 'Mức 2 đúng hết, được thử Kiểm tra bài');
   if (m.lv === 'k' && !m.mpre && n && c < M.pass * n - 1e-9 && ml6Tat(m.lid)) gx('kx', 'Kiểm tra bài chưa đạt');
@@ -5074,7 +5100,7 @@ function ml6Award(ss, c, n) {
 }
 function ml6Box(ss) {
   var R5 = window.THIDUA && THIDUA.subRule ? THIDUA.subRule(KID6) : null, RL = R5 && R5.on && !ss.meta.kd ? '<div class="small">🏆 ' + R5.day + '</div>' : '', X = ss.xu || [], M = BANK.ML, m = ss.meta;
-  if (X.length) return '<div class="starbox"><div class="big">🪙 +' + X.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div>' + X.map(function (e) { return '<div class="small">' + esc(e[0]) + ' <b>+' + e[1] + '</b></div>'; }).join('') + RL + '<div class="small muted">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>';
+  if (X.length) return '<div class="starbox"><div class="big">🪙 +' + X.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div>' + X.map(function (e) { return '<div class="small">' + esc(e[0]) + ' <b>+' + e[1] + '</b></div>'; }).join('') + (ss.nho && ss.nho.length ? '<div class="small">🧠 Em <b>nhớ lâu</b> thêm: ' + ss.nho.map(function (l) { return esc(lname(LESSON[l])); }).join('; ') + '</div>' : '') + RL + '<div class="small muted">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>';
   var note = ss.kind === 'test' ? 'Bài kiểm tra 30 câu: lần đầu đúng từ ' + M.ky[0] + ' câu được +' + M.ky[1] + ' 🪙.' : m.de ? (ss.deCap ? ml6DeTxt(m.subj === 'van' ? 'van' : 'toan') + '.' : 'Cần đúng từ ' + M.de[0] + '/20 câu để nhận +' + M.de[1] + ' 🪙.') :
     m.lv ? (m.mpre ? 'Mức này em đã qua rồi. Làm lại để luyện thêm, không có xu nhé.' : 'Cần đúng từ 80% để qua mức và nhận +' + ml6Xu(m.lv) + ' 🪙. Thử lại nhé!') : 'Phần này để luyện thêm, không có xu. Xu có ở các mức của từng bài.';
   return '<div class="starbox off"><div class="small">' + note + '</div>' + RL + '</div>';

@@ -173,7 +173,7 @@ const LVN=["","Cơ bản","Nâng cao","Học sinh giỏi"],LVE=["","🌱","🚀"
 
 /* ---------- Trạng thái, lưu, đồng bộ (giống vuatv.html: localStorage + Firestore data/users/<id>/tnc-<bé>, hai máy thì gộp) ---------- */
 const KEY="tnc-v1-"+(KID||"khach");
-const DEF=()=>({v:1,upd:0,vong:1,tp:{},kt:{},seen:{},gf:{},dg:{},yeu:null,hn:null,sai:{},log:[],days:{},pend:[]});
+const DEF=()=>({v:1,upd:0,vong:1,tp:{},kt:{},seen:{},gf:{},dg:{},yeu:null,hn:null,sai:{},log:[],days:{},pend:[],nho:{},nhoA:{}});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?y:!y?x:(x<y?x:y);n.upd=mx(a.upd,b.upd);n.vong=mx(a.vong,b.vong)||1;
@@ -182,6 +182,8 @@ function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?
   for(const k in z.kt||{}){const x=n.kt[k]||(n.kt[k]={b:0,n:0,ok:""}),q=z.kt[k];x.b=mx(x.b,q.b);x.n=mx(x.n,q.n);x.ok=mn(x.ok,q.ok)}
   for(const k in z.seen||{})n.seen[k]=mn(n.seen[k],z.seen[k]);
   for(const k in z.gf||{})n.gf[k]=1;
+  for(const k in z.nho||{})n.nho[k]=mn(n.nho[k],z.nho[k]);
+  for(const k in z.nhoA||{}){const x=n.nhoA[k]||"",y=z.nhoA[k];n.nhoA[k]=x>y?x:y}
   for(const k in z.dg||{})n.dg[k]=mn(n.dg[k],z.dg[k]);
   if(z.yeu&&!n.yeu)n.yeu=z.yeu;
   if(z.hn&&z.hn.d&&(!n.hn||z.hn.d>n.hn.d||(z.hn.d===n.hn.d&&(z.hn.at||0)<(n.hn.at||0))))n.hn=Object.assign({},z.hn);
@@ -247,9 +249,13 @@ async function docYeu(){if(S.yeu||!KID||PAR||!(await dbInit()))return;
   save();if(V.v==="home")render()}catch(e){}}
 /* Bài hôm nay: chọn một lần lúc đầu ngày (lưu S.hn, đồng bộ hai máy) — chuyên đề chưa thuộc theo vòng → đề chặng còn lượt → ôn chuyên đề thuộc lâu nhất */
 let HNCHO=true;
+/* 🧠 NHỚ LÂU (anh chốt 26/12/2026): chuyên đề thuộc từ 30 ngày trước thì có một ngày Bài hôm nay là làm lại Kiểm tra chuyên đề đó, THAY cho bài mới, không thêm bài; hai lần cách nhau ít nhất 3 ngày.
+   Đúng từ 8/10: S.nho[chuyên đề]=ngày (không sao, không xu, tính huy hiệu ở monhoc.js). S.nhoA = ngày làm lại gần nhất, đạt hay chưa. */
+const nhoCu=t=>thuoc(t)&&!S.nho[t]&&ktSt(t).ok<=addD(today(),-30);
+function nhoDen(){const m=addD(today(),-3);if(Object.values(S.nhoA).some(d=>d>m))return null;return thuocList().filter(t=>nhoCu(t.id)).sort((a,b)=>(S.nhoA[a.id]||"").localeCompare(S.nhoA[b.id]||""))[0]||null}
 function hnPick(){if(S.hn&&S.hn.d===today()&&(S.hn.k==="de"||TOPI[S.hn.id]))return S.hn;
- let o;const t=vongXong()?null:curTopic();
- if(t)o={k:"tp",id:t.id};else if(deLeft().left&&(chang().length||vongXong()))o={k:"de"};
+ let o;const t=vongXong()?null:curTopic(),nl=nhoDen();
+ if(nl)o={k:"nho",id:nl.id};else if(t)o={k:"tp",id:t.id};else if(deLeft().left&&(chang().length||vongXong()))o={k:"de"};
  else{const L=thuocList();o={k:"on",id:(L[0]||TOP[0]).id}}
  if(!S.yeu&&!PAR&&BK&&PT&&HNCHO)return o;   /* chưa đọc xong sổ cũ thì chưa chốt bài của ngày */
  o.d=today();o.at=Date.now();S.hn=o;save();return o}
@@ -304,7 +310,7 @@ function ladder(t){const d=[1,2,3].map(l=>({l,ok:!!lvSt(t.id,l).ok,open:lvOpen(t
  return `<div class="lad">${d.map(x=>`<div class="${x.ok?"ok":ns.k==="luot"&&ns.lv===x.l?"now":""}"><b>${x.ok?"✓":thg(RWD.lv[x.l-1],0)||LVE[x.l]}</b>${LVN[x.l]}</div>`).join("")}<div class="${kt?"ok":ns.k==="kt"?"now":""}"><b>${kt?"✓":SAO?"+"+RWD.kt[0]+"⭐":"+"+RWD.kt[1]+"🪙"}</b>Kiểm tra${kt||!SAO?"":" +"+RWD.kt[1]+"🪙"}</div></div>`}
 function stepLabel(t,ns){return ns.k==="bai"?"📖 Học dạng "+(dgTiep(t.id)+1)+"/"+BG[t.id].d.length:ns.k==="kt"?"📝 Làm kiểm tra chuyên đề":"▶ Làm mức "+LVN[ns.lv]}
 function topicTile(t,cur){const ok=thuoc(t.id),m=[1,2,3].map(l=>`<i class="${lvSt(t.id,l).ok?"on":""}"></i>`).join("")+`<i class="${ok?"kt":""}"></i>`;
- return `<button class="tl${ok?" ok":""}${cur?" cur":""}" data-act="topic" data-v="${t.id}">${ok?'<span class="ck">✅</span>':""}<span class="e">${t.ic}</span><span class="n">Chuyên đề ${t.i+1}${t.hk2?" · học trước":""}</span><span class="t">${esc(t.ten)}</span><span class="m">${m}</span></button>`}
+ return `<button class="tl${ok?" ok":""}${cur?" cur":""}" data-act="topic" data-v="${t.id}">${ok?`<span class="ck">${S.nho[t.id]?"🧠":"✅"}</span>`:""}<span class="e">${t.ic}</span><span class="n">Chuyên đề ${t.i+1}${t.hk2?" · học trước":""}</span><span class="t">${esc(t.ten)}</span><span class="m">${m}</span></button>`}
 function deCard(){const ch=chang(),dl=deLeft(),L=thuocList(),need=3-(L.length%3),xong=vongXong();
  const head=`<div style="display:flex;align-items:center;gap:8px;margin:10px 0 2px;flex-wrap:wrap">${wk(dl.wk)}<b style="font:800 14px Nunito">Tuần này ${dl.wk}/${RWD.week} lần có thưởng${dl.today?" · hôm nay đã làm":""}</b></div>`;
  const lad=`<div class="lad" style="grid-template-columns:1fr 1fr"><div><b>${thg(RWD.de[1],RWD.de[2])}</b>đúng ${RWD.de[0]}–${RWD.de2[0]-1}</div><div><b>${thg(RWD.de[1]+RWD.de2[1],RWD.de[2]+RWD.de2[2])}</b>đúng ${RWD.de2[0]}–20</div></div>`;
@@ -314,10 +320,10 @@ function deCard(){const ch=chang(),dl=deLeft(),L=thuocList(),need=3-(L.length%3)
 function vHome(){const nT=thuocList().length,sai=Object.values(S.sai).filter(x=>!x.fx).length;
  let h=top("🧠 Toán nâng cao","exit",`<span class="pill">Vòng ${S.vong}</span>`);
  if(PAR)return h+vParent();
- const hn=hnPick(),t=hn.k==="de"?curTopic():TOPI[hn.id],ns=nextStep(t);
+ const hn=hnPick(),t=hn.k==="de"?curTopic():TOPI[hn.id],ns=nextStep(t),nx=hn.k==="nho"&&S.nhoA[t.id]===today();
  const kho=TOP.reduce((s,x)=>s+[1,2,3].reduce((a,l)=>a+(lvSt(x.id,l).ok?0:RWD.lv[l-1]),0)+(thuoc(x.id)?0:RWD.kt[0]),0);
  h+=`<div class="box" style="display:flex;gap:10px;align-items:center;padding:12px 14px"><span style="font-size:30px;flex:none">🎁</span><div><b>Kho thưởng vòng ${S.vong}: còn ${SAO?kho+"⭐ và ":""}${TOP.filter(x=>!thuoc(x.id)).length*RWD.kt[1]}🪙</b><div class="mu" style="font-size:14.5px;font-weight:700">${SAO?"Mỗi mức chỉ thưởng lần đầu đạt 8/10.":"Đạt Kiểm tra của mỗi chuyên đề là được "+RWD.kt[1]+"🪙."} Làm lại để luyện thì thoải mái.</div></div></div>`;
- const main=hn.k==="de"?`<div class="card gold"><span class="chip">BÀI HÔM NAY · ĐỀ CHẶNG</span><span class="ic">🏁</span><h3>Làm một đề 20 câu</h3><div class="s">Trộn các chuyên đề ${c_} đã thuộc. Đúng từ ${RWD.de[0]}/20 là có thưởng.</div><button class="go" data-act="delist">🏁 Vào đề chặng</button></div>`:`<div class="card gold"><span class="chip">BÀI HÔM NAY · ${hn.k==="on"?"ÔN ":""}CHUYÊN ĐỀ ${t.i+1}</span><span class="ic">${t.ic}</span><h3>${esc(t.ten)}</h3><div class="s">${esc(t.mo||"")}</div>${hn.k==="tp"&&S.yeu&&S.yeu[t.id]<65?`<div class="s">🎯 Đây là chỗ ${c_} cần luyện nhất, nên mình học trước.</div>`:""}${ladder(t)}<button class="go" data-act="next" data-v="${t.id}">${stepLabel(t,ns)}</button><button class="go" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${t.id}">Xem chuyên đề này</button></div>`;
+ const main=hn.k==="nho"?`<div class="card gold"><span class="chip">BÀI HÔM NAY · THỬ TRÍ NHỚ</span><span class="ic">🧠</span><h3>${esc(t.ten)}</h3>${nx?`<div class="s">${S.nho[t.id]?`✅ Xong rồi! ${C} đã nhớ lâu chuyên đề này.`:"✅ Hôm nay xong rồi. Vài hôm nữa mình thử lại nhé."} Hôm nay không cần làm thêm.</div>${vongXong()?"":`<button class="go" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${curTopic().id}">Muốn học tiếp: ${esc(curTopic().ten)}</button>`}`:`<div class="s">${C} thuộc chuyên đề này hơn một tháng rồi. Hôm nay làm lại 10 câu xem còn nhớ không nhé, chưa cần học bài mới. Đúng từ 8 câu là được dấu 🧠 Nhớ lâu.</div><button class="go" data-act="kt" data-v="${t.id}">🧠 Thử trí nhớ · 10 câu</button>`}</div>`:hn.k==="de"?`<div class="card gold"><span class="chip">BÀI HÔM NAY · ĐỀ CHẶNG</span><span class="ic">🏁</span><h3>Làm một đề 20 câu</h3><div class="s">Trộn các chuyên đề ${c_} đã thuộc. Đúng từ ${RWD.de[0]}/20 là có thưởng.</div><button class="go" data-act="delist">🏁 Vào đề chặng</button></div>`:`<div class="card gold"><span class="chip">BÀI HÔM NAY · ${hn.k==="on"?"ÔN ":""}CHUYÊN ĐỀ ${t.i+1}</span><span class="ic">${t.ic}</span><h3>${esc(t.ten)}</h3><div class="s">${esc(t.mo||"")}</div>${hn.k==="tp"&&S.yeu&&S.yeu[t.id]<65?`<div class="s">🎯 Đây là chỗ ${c_} cần luyện nhất, nên mình học trước.</div>`:""}${ladder(t)}<button class="go" data-act="next" data-v="${t.id}">${stepLabel(t,ns)}</button><button class="go" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${t.id}">Xem chuyên đề này</button></div>`;
  h+=`<div class="wide2"><div>${main}</div><div>${deCard()}</div></div>`;
  h+=`<div class="btn3"><button data-act="all"><b>📚</b>Tất cả chuyên đề</button><button data-act="sai"><b>🔁</b>Ôn câu sai<br><span class="mu" style="font-size:12.5px">${sai?sai+" câu · để hiểu":"chưa có câu sai"}</span></button><button data-act="prog"><b>📈</b>Tiến bộ</button></div>`;
  h+=`<div class="sec">Các chuyên đề · đã thuộc ${nT}/${TOP.length}</div><div class="tiles">${TOP.map(x=>topicTile(x,x===t)).join("")}</div>`;
@@ -328,7 +334,7 @@ function vTopic(id){const t=TOPI[id],kt=ktSt(id);let h=top(`${t.ic} Chuyên đ�
  h+=`<div class="lst"><button data-act="bai" data-v="${id}"><span style="font-size:28px">📖</span><div>Bài giảng<small>${BG[id].d.length} dạng bài, có hình và làm từng bước${meoOf(id).length?(meoMo(id)?" · ⚡ có mẹo làm nhanh":" · 🔒 mẹo làm nhanh mở khi đạt mức Nâng cao"):""}${S.seen[id]?" · đã học":""}</small></div><span class="rw ${S.seen[id]?"got":""}">${S.seen[id]?"✓":needGate(id)&&dgTiep(id)>0?"Đã học "+BG[id].d.filter((d,i)=>dgOk(id,i)).length+"/"+BG[id].d.length:"Học trước"}</span></button>`;
  for(let l=1;l<=3;l++){const st=lvSt(id,l),op=lvOpen(id,l),key="tnc|l|"+S.vong+"|"+id+"|"+l,got=!!st.ok||has(key);
   h+=`<button class="${op?"":"lk"}" data-act="${op?"luot":"lock"}" data-v="${id}" data-l="${l}"><span style="font-size:28px">${op?LVE[l]:"🔒"}</span><div>${LVN[l]} · 10 câu<small>${op?(st.n?`Đã làm ${st.n} lượt · cao nhất ${st.b}/10`:"Chưa làm")+(st.ok?" · ✓ đạt":""):l===1?"Học hết các dạng trong bài giảng để mở":"Đạt 8/10 mức "+LVN[l-1]+" để mở"}</small></div><span class="rw ${got?"got":""}">${got?(SAO?"✓ đã nhận":"✓ đạt"):thg(RWD.lv[l-1],0)||(op?"▶ Làm":"🔒")}</span></button>`}
- const ko=ktOpen(id);h+=`<button class="${ko?"":"lk"}" data-act="${ko?"kt":"lock"}" data-v="${id}"><span style="font-size:28px">${ko?"📝":"🔒"}</span><div>Kiểm tra chuyên đề · 10 câu<small>${ko?(kt.n?`Đã làm ${kt.n} lần · cao nhất ${kt.b}/10`:"Trộn 3 mức, đạt 8/10 là thuộc"):"Đạt mức Nâng cao để mở"}</small></div><span class="rw ${kt.ok?"got":""}">${kt.ok?"✓ đã thuộc":thg(RWD.kt[0],RWD.kt[1])}</span></button></div>`;
+ const ko=ktOpen(id);h+=`<button class="${ko?"":"lk"}" data-act="${ko?"kt":"lock"}" data-v="${id}"><span style="font-size:28px">${ko?"📝":"🔒"}</span><div>Kiểm tra chuyên đề · 10 câu<small>${ko?(kt.n?`Đã làm ${kt.n} lần · cao nhất ${kt.b}/10`:"Trộn 3 mức, đạt 8/10 là thuộc"):"Đạt mức Nâng cao để mở"}</small></div><span class="rw ${kt.ok?"got":""}">${S.nho[id]?"🧠 nhớ lâu":kt.ok?"✓ đã thuộc":thg(RWD.kt[0],RWD.kt[1])}</span></button></div>`;
  return h}
 /* Bài giảng (22/12/2026): mỗi dạng một trang nhỏ, bấm số để chuyển. Trang ⚡ là mẹo làm nhanh, chỉ mở khi đã đạt mức Nâng cao (đã thạo cách làm thường).
    V.k = dạng đang xem; XEM[id] = các dạng đã mở hết bước trong lần mở app này (lần đầu học phải xem đủ mọi dạng) */
@@ -430,7 +436,7 @@ function nextQ(){V.fb=null;V.inp="";V.sel=null;V.sv=[];V.box=0;V.hint=false;
 function logQ(q,r){const d=today(),x=S.days[d]||[0,0,0];x[0]++;if(r.ok)x[1]++;S.days[d]=x;if(V.o.mode==="gate")return save();
  const sk=q.g+"|"+q.lv;if(!r.ok){const o=S.sai[sk]||{g:q.g,lv:q.lv,tp:q.tp,n:0};o.n++;o.t=Date.now();o.fx="";S.sai[sk]=o}else if(S.sai[sk]&&!S.sai[sk].fx&&V.o.mode!=="de"&&V.o.mode!=="kt"){S.sai[sk].fx=d;S.sai[sk].t=Date.now()}
  save()}
-function finish(){clearInterval(TM);const o=V.o,c=V.res.filter(r=>r.ok).length,n=V.qs.length,gifts=[];let msg="",kind="";
+function finish(){clearInterval(TM);let nho=0;const o=V.o,c=V.res.filter(r=>r.ok).length,n=V.qs.length,gifts=[];let msg="",kind="";
  if(o.mode==="gate"){const id=o.t,ok=c>=2;let kq="gno";
   if(ok){S.dg[id+"|"+o.k]=today();kq="gdg";if(dgTiep(id)<0){kq="gok";S.seen[id]=today();if(BK&&BK.add&&!PAR){try{BK.add(KID,{v:0,src:"gx",k:"gx",key:"gx|tnc-"+id,r:"Đã xem bài giảng: "+TOPI[id].ten})}catch(e){}}}}else S.gf[id+"|"+o.k]=1;
   S.log.push({id:Date.now().toString(36)+rnd(1e4),t:Date.now(),n:"Học "+TOPI[id].ten+", dạng "+(o.k+1),c,m:n,d:Math.round((Date.now()-V.t0)/1000)});
@@ -442,11 +448,11 @@ function finish(){clearInterval(TM);const o=V.o,c=V.res.filter(r=>r.ok).length,n
   if(pass&&!st.ok)st.ok=today();
   if(first&&SAO){const v=RWD.lv[o.lv-1]+(c===n?RWD.full:0),g=give("tnc|l|"+S.vong+"|"+o.t+"|"+o.lv,v,0,TOPI[o.t].ten+" · "+LVN[o.lv]+" ("+c+"/"+n+")");if(g)gifts.push(["🎯 Lần đầu đạt "+LVN[o.lv],RWD.lv[o.lv-1],0]);if(g&&c===n)gifts.push(["💯 Đúng cả 10/10",RWD.full,0])}
   kind=pass?(first?"first":"again"):"fail"}
- else if(o.mode==="kt"){const k=tk(o.t),st=S.kt[k]||(S.kt[k]={b:0,n:0,ok:""});st.n++;st.b=Math.max(st.b,c);const first=pass&&!st.ok;if(first){st.ok=today();const g=give("tnc|kt|"+S.vong+"|"+o.t,RWD.kt[0],RWD.kt[1],"Kiểm tra "+TOPI[o.t].ten+" ("+c+"/"+n+")");if(g)gifts.push(["📝 Thuộc chuyên đề "+TOPI[o.t].ten,RWD.kt[0],RWD.kt[1]])}kind=pass?(first?"first":"again"):"fail"}
+ else if(o.mode==="kt"){if(nhoCu(o.t)){S.nhoA[o.t]=today();nho=pass?1:-1;if(pass)S.nho[o.t]=today()}const k=tk(o.t),st=S.kt[k]||(S.kt[k]={b:0,n:0,ok:""});st.n++;st.b=Math.max(st.b,c);const first=pass&&!st.ok;if(first){st.ok=today();const g=give("tnc|kt|"+S.vong+"|"+o.t,RWD.kt[0],RWD.kt[1],"Kiểm tra "+TOPI[o.t].ten+" ("+c+"/"+n+")");if(g)gifts.push(["📝 Thuộc chuyên đề "+TOPI[o.t].ten,RWD.kt[0],RWD.kt[1]])}kind=pass?(first?"first":"again"):"fail"}
  else if(o.mode==="de"){const dl=deLeft();if(c>=RWD.de[0]&&dl.left){const top2=c>=RWD.de2[0],v=RWD.de[1]+(top2?RWD.de2[1]:0),x=RWD.de[2]+(top2?RWD.de2[2]:0);const g=give("tnc|de|"+today(),v,x,nm+" ("+c+"/"+n+")");if(g){gifts.push(["🥈 Đúng từ "+RWD.de[0]+"/20",RWD.de[1],RWD.de[2]]);if(top2)gifts.push(["🥇 Đúng từ "+RWD.de2[0]+"/20",RWD.de2[1],RWD.de2[2]])}}
   kind=c>=RWD.de[0]?(gifts.length?"first":"again"):"fail";if(kind==="again")msg=dl.left?"":"Hôm nay hoặc tuần này đã hết lượt có thưởng, bài này để luyện."}
  else kind=pass?"again":"fail";
- save();V={v:"res",o,c,n,gifts,kind,msg,qs:V.qs,res:V.res};render();window.scrollTo(0,0);
+ save();V={v:"res",o,c,n,gifts,kind,msg,nho,qs:V.qs,res:V.res};render();window.scrollTo(0,0);
  if(BK&&BK.log&&!PAR){try{BK.log(KID,"hoc","🧠 Toán nâng cao: "+nm+" "+c+"/"+n,{app:"tnc"})}catch(e){}}}
 function vRes(){const o=V.o,pct=V.c/V.n;let h=top(o.mode==="de"?"Kết quả đề":"Kết quả","home");
  if(o.mode==="gate"){const t=TOPI[o.t],D=BG[o.t].d,k2=dgTiep(o.t);
@@ -457,6 +463,7 @@ function vRes(){const o=V.o,pct=V.c/V.n;let h=top(o.mode==="de"?"Kết quả đ�
  const face=pct>=.95?"🏆":pct>=.8?"🎉":pct>=.6?"💪":"🌱",ms=pct>=.8?"Xuất sắc!":pct>=.6?"Gần đạt rồi!":"Cố lên, mình luyện thêm nhé!";
  h+=`<div class="res"><div style="font-size:56px">${face}</div><div class="sc">${V.c}/${V.n}</div><div class="ms">${ms}</div></div>`;
  if(V.gifts.length){const ts=V.gifts.reduce((s,g)=>s+g[1],0),tx=V.gifts.reduce((s,g)=>s+g[2],0);h+=`<div class="gift">🎁<b>${SAO?"+"+ts+"⭐"+(tx?" +"+tx+"🪙":""):"+"+tx+"🪙"}</b>${V.gifts.map(g=>`<div class="gl"><span>${g[0]}</span><span class="rw">${SAO?"+"+g[1]+"⭐"+(g[2]?" +"+g[2]+"🪙":""):"+"+g[2]+"🪙"}</span></div>`).join("")}<div class="mu" style="font-size:14px;font-weight:700">${SAO?"Sao và xu đã vào kho chung.":"Xu đã vào kho của "+c_+"."}</div></div>`}
+ else if(V.nho)h+=`<div class="box" style="text-align:center;font-weight:800">${V.nho>0?`🧠 ${C} <b>nhớ lâu</b> chuyên đề ${esc(TOPI[o.t].ten)} rồi! Hơn một tháng mà vẫn làm tốt.`:`Lâu rồi mới gặp lại nên quên một chút là bình thường. ${C} xem lại câu sai, vài hôm nữa mình thử lại nhé!`}</div>`;
  else if(V.kind==="again")h+=`<div class="box" style="text-align:center;font-weight:800">✅ Đạt rồi! ${V.msg||(SAO||o.mode!=="luot"?"Phần thưởng của bài này "+c_+" đã nhận lần trước, lần này là luyện thêm cho chắc.":"Lần này là luyện thêm cho chắc.")}</div>`;
  else if(V.kind==="first"&&o.mode==="luot")h+=`<div class="box" style="text-align:center;font-weight:800">🎯 Đạt mức ${LVN[o.lv]}! ${["","Đã mở mức Nâng cao.","Đã mở mức Học sinh giỏi và bài Kiểm tra chuyên đề.",""][o.lv]}</div>`;
  else if(V.kind==="fail"&&o.mode!=="sai")h+=`<div class="box" style="text-align:center;font-weight:800">${o.mode==="de"?"Cần đúng từ "+RWD.de[0]+" câu để nhận thưởng.":"Cần đúng từ 8/10 để đạt. "+C+" xem lại câu sai rồi làm lượt mới nhé (số liệu mới)!"}</div>`;
@@ -466,6 +473,7 @@ function vRes(){const o=V.o,pct=V.c/V.n;let h=top(o.mode==="de"?"Kết quả đ�
  if(!instant()){h+=`<div class="sec">Từng câu</div><div class="lst">${V.qs.map((q,i)=>{const r=V.res[i]||{};return `<button data-act="rev" data-v="${i}"><span style="font-size:22px">${r.ok?"✅":"❌"}</span><div>Câu ${i+1} · ${LVN[q.lv]}<small>${esc(phang(q.vi).slice(0,70))}${q.vi.length>70?"…":""}</small></div><span class="rw">Xem</span></button>`}).join("")}</div>`}
  const t=o.t&&TOPI[o.t];let nx="";
  if(o.mode==="luot"&&V.kind==="fail")nx=`<button class="big" data-act="luot" data-v="${o.t}" data-l="${o.lv}">🔄 Làm lượt mới</button>`;
+ else if(V.nho)nx="";
  else if(t){const ns=nextStep(t);nx=`<button class="big" data-act="next" data-v="${t.id}">${stepLabel(t,ns)}</button>`}
  h+=nx+`<button class="big w" data-act="home">🏠 Về màn chính</button>`;return h}
 function vRev(i){const q=V.qs[i],r=V.res[i]||{};return top("Câu "+(i+1),"res")+qText(q)+(r.ok?`<div class="fb ok">✅ ${c_} đúng: ${sx(rightAns(q))}</div>`:`<div class="cmp"><div style="border-color:var(--red);color:var(--red)">${sx(userAns(q,r))}<small>${c_} trả lời</small></div><div style="border-color:var(--ok);color:var(--ok)">${sx(rightAns(q))}<small>đáp án</small></div></div>`)+solBlock(q,r)+`<div class="row2">${r.ok?"":`<button class="big w" style="font-size:16px" data-act="bai" data-v="${q.tp}" data-g="${q.g}">📖 Xem cách làm</button>`}<button class="big" data-act="res">← Về kết quả</button></div>`}

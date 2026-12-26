@@ -424,7 +424,7 @@
     }).join('');
     var soon = L.length < 4 ? '<p class="mh-soon">Mức ' + [2, 3].filter(function (x) { return L.indexOf(x) < 0; }).join(', ') + ' của bài này đang soạn, con làm Mức 1 rồi Kiểm tra bài nhé.</p>' : '';
     $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">' + UI.back + '</button><h1 style="font-size:26px">' + esc(title) + '</h1></div>' +
-      '<div class="mh-sum"><span class="pill">🪙 Bài này: ' + got(id) + ' / ' + lessonMax(id) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (th ? '✓ Con đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
+      '<div class="mh-sum"><span class="pill">🪙 Bài này: ' + got(id) + ' / ' + lessonMax(id) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (nhoLau(id) ? '🧠 Con nhớ lâu bài này' : th ? '✓ Con đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
       (lect ? '<div class="actions" style="justify-content:flex-start;margin:0 0 14px"><button class="btn' + (xem ? '' : ' primary') + '" data-act="mucgiang" data-t="' + id + '">📖 ' + (xem ? 'Xem lại bài giảng' : 'Học bài giảng trước') + '</button></div>' : '') +
       (tt ? '<p class="mh-tat">⏩ ' + (tt === 1 ? 'Bài này con đã làm tốt từ trước. Con vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 con đúng hết. Con thử <b>Kiểm tra bài</b> luôn được nhé!') + '</p>' : '') +
       '<div class="mh-lad">' + rungs + '</div>' + soon +
@@ -440,7 +440,7 @@
   function chips() {
     css(); document.querySelectorAll('#app .lesson[data-act="learn"][data-t], #app .tile[data-act="learn"][data-t]').forEach(function (b) {
       var id = b.dataset.t; if (!isLesson(id) || b.querySelector('.mchip')) return; var L = levels(id), n = L.filter(function (lv) { return passed(id, lv); }).length, th = thuoc(id);
-      var c = '<span class="mchip' + (th ? ' ok' : '') + '">' + (th ? '✓ Thuộc' : '🪜 ' + n + '/' + L.length) + '</span>', host = b.querySelector('.lt') || b.querySelector('.tile-title') || b;
+      var c = '<span class="mchip' + (th ? ' ok' : '') + '">' + (nhoLau(id) ? '🧠 Nhớ lâu' : th ? '✓ Thuộc' : '🪜 ' + n + '/' + L.length) + '</span>', host = b.querySelector('.lt') || b.querySelector('.tile-title') || b;
       host.insertAdjacentHTML('beforeend', c);
     });
   }
@@ -539,6 +539,17 @@
      Chọn bài đến hạn ôn nhất: bài lần trước làm yếu ôn sau 3 ngày, khá 6 ngày, tốt 12 ngày; mỗi lần khởi động đúng thì giãn gấp đôi (tối đa 48 ngày), sai thì hôm sau gặp lại.
      Kết quả từng bài nằm ngay trong dòng sổ 'ml|kd|<ngày>' ("Bài 5 ✓, Tuần 3 ✗"), kdHist đọc lại từ đó. */
   var KD_N = 5, KD_XU = 3, KDP = null;
+  /* 🧠 NHỚ LÂU (anh chốt 26/12/2026): không thêm bài nào, dùng chính 5 câu Khởi động. Bài đã thuộc mà Khởi động đúng hai lần liền (hai ngày khác nhau), lần sau cách ngày thuộc từ NHO_D ngày
+     thì ghi dòng sổ 'ml|<bài>|n' (không xu, chỉ để hiện nhãn và tính huy hiệu ở monhoc.js). */
+  var NHO_D = 30;
+  function nhoLau(id) { return has(key(id, 'n')); }
+  function nhoGhi(H) {   /* H: kết quả các lần Khởi động trước hôm nay */
+    var th = {}, kq = {}, out = [], now = Date.now(); ext().forEach(function (e) { var m = /^ml\|(.+)\|k$/.exec(e.key || ''); if (m && !e.void) th[m[1]] = e.t; });
+    round.qs.forEach(function (q, i) { kq[q.kdId] = kq[q.kdId] !== false && !!(round.results[i] && round.results[i].ok); });
+    Object.keys(kq).forEach(function (id) { if (!kq[id] || !th[id] || now - th[id] < NHO_D * 864e5 || !H[id] || !H[id][0][1] || nhoLau(id)) return;
+      try { if (BANK.add(KID2, { v: 0, r: '🧠 Nhớ lâu: ' + lbl(REG[id]), src: REG[id].subj === 'toan' ? 'toan' : lop7() ? 'van' : 'tv', k: 'mlx0', key: key(id, 'n') })) out.push(id); } catch (e) { } });
+    return out;
+  }
   function kdKey() { return 'ml|kd|' + BANK.ymd(); }
   function kdOn() { return on() && !(window.PORTAL && PORTAL.parent); }
   function kdHist() {
@@ -575,15 +586,15 @@
     go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
   }
   function kdXong() {
-    var r = round, n = r.qs.length, ok = function (i) { return !!(r.results[i] && r.results[i].ok); }, c = r.qs.filter(function (q, i) { return ok(i); }).length, xu = [];
-    if (n >= KD_N && add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + r.qs.map(function (q, i) { return (/^t/.test(q.kdId) ? 'Bài ' + q.kdId.slice(1) : lop7() ? 'Văn ' + vanB(q.kdId).toLowerCase() : 'Tuần ' + q.kdId.slice(1)) + ' ' + (ok(i) ? '✓' : '✗'); }).join(', '), 'toan')) xu.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]);
-    r.summary = { c: c, n: n, s: 0, xu: xu }; go({ name: 'result' }); if (c === n) confetti();
+    var r = round, n = r.qs.length, ok = function (i) { return !!(r.results[i] && r.results[i].ok); }, c = r.qs.filter(function (q, i) { return ok(i); }).length, xu = [], H = kdHist(), nho = [];
+    if (n >= KD_N && add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + r.qs.map(function (q, i) { return (/^t/.test(q.kdId) ? 'Bài ' + q.kdId.slice(1) : lop7() ? 'Văn ' + vanB(q.kdId).toLowerCase() : 'Tuần ' + q.kdId.slice(1)) + ' ' + (ok(i) ? '✓' : '✗'); }).join(', '), 'toan')) { xu.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]); nho = nhoGhi(H); }
+    r.summary = { c: c, n: n, s: 0, xu: xu, nho: nho }; go({ name: 'result' }); if (c === n) confetti();
   }
   function renderKdXong() {
     var r = round, c = r.summary.c, n = r.summary.n, wrong = r.results.filter(function (x) { return x && !x.ok; }), to = r.kdTo; $app.className = 'app s-toan';
     $app.innerHTML = '<section class="result"><h1>' + (c === n ? '🔥 Khởi động tuyệt vời!' : '🔥 Khởi động xong!') + '</h1>' +
       '<div class="res-top"><div style="width:140px;height:140px">' + mascot('happy') + '</div><div class="score" aria-label="Đúng ' + c + ' trên ' + n + ' câu">' + c + '<small>/ ' + n + ' câu</small></div></div>' +
-      '<div class="bank-box"><div class="bb-big">🪙 +' + r.summary.xu.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div><div class="bb-l">' + (wrong.length ? 'Câu nào sai, hôm sau con gặp lại bài đó nhé.' : 'Con nhớ bài cũ rất tốt!') + '</div></div>' +
+      '<div class="bank-box"><div class="bb-big">🪙 +' + r.summary.xu.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div><div class="bb-l">' + (wrong.length ? 'Câu nào sai, hôm sau con gặp lại bài đó nhé.' : 'Con nhớ bài cũ rất tốt!') + '</div>' + (r.summary.nho.length ? '<div class="bb-l">🧠 Con <b>nhớ lâu</b> thêm: ' + r.summary.nho.map(function (id) { return esc(lbl(REG[id])); }).join('; ') + '</div>' : '') + '</div>' +
       '<div class="actions"><button class="btn primary" data-act="' + (isKy(to) || isDe(to) ? 'start' : 'learn') + '" data-t="' + to + '">▶ Vào ' + (isKy(to) || isDe(to) ? 'làm đề' : 'bài') + ' Toán</button><button class="btn" data-act="home">Trang chủ</button></div>' +
       (wrong.length ? '<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>' + wrong.map(function (x) { return '<div class="rv"><div class="rq">' + x.prompt + '</div><div class="ra">Con trả lời: ' + esc(x.yours || '—') + ' · Đáp án: <b>' + esc(x.right) + '</b></div><div class="rx">' + (x.explain || '') + '</div></div>'; }).join('') + '</div>' : '') + '</section>';
   }
