@@ -1917,6 +1917,7 @@ function genEn(){
     return {h:[["Con tìm hình","vi"],[enW(w),"en"]],ht:"Con tìm hình: "+enW(w),o:shuf([w].concat(ds)).map(x=>({h:`<img src="${wImg(x)}" alt="" loading="eager" decoding="async">`,ok:x===w})),w:w.w,after:[[enW(w),"en"],[w.vi,"vi"]]}})}
 function curTopic(){const m=new Date().getMonth()+1;if(KP[m])return KP[m];   /* 12/12/2026: học đúng chủ đề tháng này, học hết bài thì ôn lại bài trong tháng (không nhảy sớm sang chủ đề tháng sau) */
   for(const k of KP_ORDER){const T=KP[k];if(T&&T.bai.some(b=>!S.kp[b.id]))return T}return KP[KP_ORDER[0]]}
+const kpOk=(id,het)=>{S.kp[id]=Math.max(+S.kp[id]||0,het?2:1)};   /* 2 = trả lời đúng hết (viên ngọc Hiểu sâu của Ấn Khám Phá, linhan.js) */
 function curLesson(){const T=curTopic();return T.bai.find(b=>!S.kp[b.id])||pick(T.bai)}
 function genKp(b){const qs=b.q.map(q=>{const op=q[1].map((o,j)=>({h:`<span class="big">${o[0].startsWith("img:")?`<img class="emimg" src="img/${o[0].slice(4)}.webp" alt="" draggable="false">`:o[0]}</span><span class="lb">${esc(o[1])}</span>`,ok:j===q[2],t:o[1]}));return {h:q[0],o:shuf(op)}});
   /* 📚 truyện có tranh đoạn: câu 2 đổi thành "chạm vào tranh đúng" (vẫn 5 câu) — đoạn 3 hoặc đoạn 2 xen kẽ theo truyện, 2 tranh sai là đoạn khác */
@@ -2227,8 +2228,9 @@ function finish(){
   if(Q.st==="kt"){V.q=null;ktSeg(Q.res);return}
   if(Q.st==="nho"){save();if(c)confetti();V.view="end";render();setTimeout(()=>{const b=$("#app .end .spk");if(b)b.click()},300);return}
   const pass=passOf(Q);
-  if(c>=pass&&!d[Q.st]){d[Q.st]=c+1;if(Q.st==="kp"&&V.les)S.kp[V.les.id]=1;confetti()}
-  else if(c>=pass&&Q.st==="kp"&&V.les)S.kp[V.les.id]=1;
+  if(c>=pass&&!d[Q.st]){d[Q.st]=c+1;confetti()}
+  else if(c>=pass&&d[Q.st]&&c+1>d[Q.st])d[Q.st]=c+1;   /* làm lại đúng hơn thì ghi điểm cao hơn (ngày làm đúng tất cả: viên ngọc Hiểu sâu, linhan.js) */
+  if(d[Q.st]&&c>=pass&&Q.st==="kp"&&V.les)kpOk(V.les.id,c>=Q.qs.length);
   save();payAll();V.view="end";render();setTimeout(()=>{const b=$("#app .end .spk");if(b)b.click()},300);
   try{window.THIDUA&&THIDUA.load&&THIDUA.load()}catch(e){}}
 function openChest(){

@@ -183,7 +183,7 @@ function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?
  const nw=(a.upd||0)>=(b.upd||0)?a:b;n.cur=nw.cur||a.cur||b.cur;n.fs=nw.fs||0;
  n.cfg=(+(a.cfg||{}).t||0)>=(+(b.cfg||{}).t||0)?Object.assign({},a.cfg):Object.assign({},b.cfg);
  [a,b].forEach(z=>{for(const k in z.u||{}){const x=n.u[k]||(n.u[k]={ok:"",best:0,n:0,tr:0,rt:0,used:[]}),y=z.u[k];
-   x.ok=mn(x.ok,y.ok);x.best=mx(x.best,y.best);x.n=mx(x.n,y.n);x.tr=mx(x.tr,y.tr);x.rt=mx(x.rt,y.rt);x.used=Array.from(new Set([...(x.used||[]),...(y.used||[])])).slice(-60)}
+   x.ok=mn(x.ok,y.ok);x.best=mx(x.best,y.best);x.n=mx(x.n,y.n);x.tr=mx(x.tr,y.tr);x.rt=mx(x.rt,y.rt);if(x.f1||y.f1)x.f1=1;x.used=Array.from(new Set([...(x.used||[]),...(y.used||[])])).slice(-60)}
   (z.pend||[]).forEach(p=>{if(!n.pend.some(q=>q.key===p.key))n.pend.push(p)});
   for(const k in z.tu||{})if(!n.tu[k]||(z.tu[k].t||0)>(n.tu[k].t||0))n.tu[k]=z.tu[k];
   for(const k in z.rd||{})if(!n.rd[k]||(z.rd[k].t||0)>(n.rd[k].t||0))n.rd[k]=z.rd[k];
@@ -425,7 +425,8 @@ function goCau(){const q=TS.qs[TS.i];if(TS.go||TS.tot>4||q.go||q.k-(TS.ok-TS.ok0
 const nxBtn=()=>goCau()?`<button class="big" data-act="nextq">🔁 Gỡ lại 1 câu ▶</button>`:`<button class="big g" data-act="nextq">Câu tiếp ▶</button>`;
 function nextQ(){const g=goCau();if(g){TS.go=1;TS.qs.splice(TS.i+1,0,Object.assign({},g,{go:1}))}TS.i++;if(TS.i>=TS.qs.length)return finishTest();prepQ();render();window.scrollTo(0,0)}
 function finishTest(){const u=RD.u,b=RD.b,key=uk(b,u.id),x=Object.assign({ok:"",best:0,n:0,tr:0,rt:0,used:[]},S.u[key]||{});
- const pass=TS.ok>=Math.ceil(TS.tot*PASS);x.tr=(x.tr||0)+1;x.best=Math.max(x.best||0,TS.ok);x.n=TS.tot;x.rt=Math.max(x.rt||0,Math.round(RD.rt));
+ const pass=TS.ok>=Math.ceil(TS.tot*PASS);x.tr=(x.tr||0)+1;x.best=Math.max(x.best||0,TS.ok);x.n=TS.tot;if(x.tr===1&&TS.ok>=TS.tot)x.f1=1;   /* đúng hết ngay lần đầu: viên ngọc Hiểu sâu của Ấn Cú Thần (linhan.js) */
+ x.rt=Math.max(x.rt||0,Math.round(RD.rt));
  x.used=Array.from(new Set([...(x.used||[]),...TS.qs.map(q=>q.id)])).slice(-60);
  const bk=bookOf(b),cd=bk.de?Math.round(TS.ok/TS.tot*u.st):TS.ok,v=SAO?u.st+cd:0,xu=2*cd;let res={pass,v,xu,first:false};
  if(pass&&!x.ok){x.ok=today();x.v=v;x.xu=xu;const g=give("ts|"+b+"|"+u.id,v,xu,`${bk.ten} · ${u.ten} (đúng ${TS.ok}/${TS.tot})`);res.first=g!==false}
