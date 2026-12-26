@@ -139,7 +139,7 @@
       a(2, '🥇', 'Đầu Bảng Vàng', 'Một lần đứng hạng 1 Bảng vàng tuần Vua tiếng Việt', vtd, 1); a(3, '🎩', 'Bậc Thầy Câu Chữ', 'Qua 150 ván Vua tiếng Việt', vtv, 150); a(4, '👑', 'Vương Miện Tiếng Việt', 'Qua 300 ván Vua tiếng Việt', vtv, 300); };
     if (K.mn) {
       nhom('ct'); a(1, '🧸', 'Truyện Đầu Tiên', 'Nghe xong 1 truyện cổ tích', h.ct, 1); a(1, '🍪', 'Năm Truyện Ngọt Ngào', 'Nghe xong 5 truyện cổ tích', h.ct, 5); a(2, '🏕️', 'Lều Truyện Nhỏ', 'Nghe xong 15 truyện cổ tích', h.ct, 15);
-      a(2, '🦉', 'Cú Con Nhớ Truyện', '10 truyện trả lời đúng cả 5 câu', h.ct5, 10); a(3, '🎑', 'Đêm Trăng Kể Chuyện', 'Nghe xong 30 truyện cổ tích', h.ct, 30); a(3, '🪞', 'Gương Thần Cổ Tích', '50 truyện trả lời đúng cả 5 câu', h.ct5, 50);
+      a(2, '🦉', 'Cú Con Nhớ Truyện', '10 truyện trả lời đúng cả 5 câu', h.ct5, 10); a(2, '🎑', 'Đêm Trăng Kể Chuyện', 'Nghe xong 30 truyện cổ tích', h.ct, 30); a(3, '🪞', 'Gương Thần Cổ Tích', '50 truyện trả lời đúng cả 5 câu', h.ct5, 50);
       a(3, '🏰', 'Lâu Đài Cổ Tích', 'Nghe xong 60 truyện cổ tích', h.ct, 60); a(4, '📚', 'Kho Truyện Của Bé', 'Nghe xong cả 90 truyện cổ tích', h.ct, 90);
       nhom('to'); a(1, '🖍️', 'Nét Bút Đầu Tiên', 'Tô xong 5 bài Tập tô', h.to, 5); a(1, '✏️', 'Bàn Tay Khéo Léo', 'Tô xong 15 bài Tập tô', h.to, 15); a(2, '📝', 'Tự Viết Được Rồi', '10 bài con tự viết được', h.toG, 10);
       a(2, '🎨', 'Hộp Màu Đầy Ắp', 'Tô xong 30 bài Tập tô', h.to, 30); a(3, '🖌️', 'Nét Chữ Thật Đẹp', '40 bài con tự viết được', h.toG, 40); a(4, '🏅', 'Nghệ Sĩ Nét Chữ', 'Tô xong cả 60 bài Tập tô', h.to, 60);
