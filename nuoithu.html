@@ -1407,12 +1407,9 @@ var GRP=[{k:'vk',n:'Vũ khí',e:'⚔️',p:{a:3}},{k:'gi',n:'Áo giáp',e:'🛡�
    con số cân lại 22/11/2026, rồi 13/12/2026. 26/12/2026 bố mẹ chọn làm lại: mỗi bộ một chiêu riêng, bỏ trần bạo kích 60% và hút máu 25% (máy tự đấu 4 loài × 5 bộ: mỗi bộ thắng 44–56%) */
 var LOI=[{k:'cong',n:'Cuồng công',e:'🔥',col:'#EF4444',q:{a:1.3},sdR:[{dm:1.07,hang:.09},{dm:1.1,hang:.1},{dm:1.1,hang:.11},{dm:1.1,hang:.12}],setT:function(v){return '🔥 Dồn đòn: mỗi đòn trúng làm đòn sau mạnh thêm '+Math.round(v.hang*100)+'% (tối đa 5 nấc), +'+Math.round((v.dm-1)*100)+'% sát thương'}},
   {k:'bao',n:'Bạo kích',e:'⚡',col:'#EAB308',q:{c:3},sdR:[{c:17,cm:2,dm:1.15},{c:17,cm:2,dm:1.15},{c:19,cm:2,dm:1.15},{c:22,cm:2,dm:1.1}],setT:function(v){return '⚡ Siêu bạo: +'+v.c+'% bạo kích, đòn bạo ×2. Vượt 100% thì phần vượt là cơ hội nổ siêu bạo ×3. +'+Math.round((v.dm-1)*100)+'% sát thương'}},
-  {k:'trau',n:'Trâu bò',e:'🪨',col:'#92400E',q:{h:8,d:1.1},sdR:[{vo:4,gai:.13},{vo:4,gai:.12},{vo:4,gai:.12},{vo:4,gai:.1}],setT:function(v){return '🪨 Vỏ đá: cứ bị đánh '+v.vo+' đòn thì một đòn chỉ mất nửa máu. Húc: đòn đánh cộng thêm '+Math.round(v.gai*100)+'% sức thủ'}},
+  {k:'trau',n:'Trâu bò',e:'🪨',col:'#92400E',q:{h:8,d:1.1},sdR:[{vo:4,gai:.13},{vo:4,gai:.12},{vo:4,gai:.12},{vo:4,gai:.1}],setT:function(v){return '🪨 Vỏ đá: cứ bị đánh '+v.vo+' đòn thì một đòn chỉ mất nửa máu, đòn mạnh của boss thì lần nào cũng đỡ. Húc: đòn đánh cộng thêm '+Math.round(v.gai*100)+'% sức thủ'}},
   {k:'toc',n:'Tốc độ',e:'🌪️',col:'#06B6D4',q:{s:1.5,dg:1.2},sdR:[{dg:9,dm:1.1,pd:.15},{dg:11,dm:1.1,pd:.15},{dg:12,dm:1.12,pd:.15},{dg:14,dm:1.12,pd:.15}],setT:function(v){return '🌪️ Phản đòn: +'+v.dg+'% né, né được thì đánh trả ngay. Né càng nhiều, đánh trả càng mạnh. +'+Math.round((v.dm-1)*100)+'% sát thương'}},
   {k:'hoi',n:'Hồi phục',e:'💚',col:'#16A34A',q:{ls:1.4},sdR:[{rg:7,kh:.12},{rg:7.5,kh:.12},{rg:8,kh:.12},{rg:9,kh:.12}],setT:function(v){return '💚 Khiên máu: đầu lượt hồi '+String(v.rg).replace('.',',')+'% máu, máu hồi thừa thành khiên (tới '+Math.round(v.kh*100)+'% máu)'}}];
-/* 🎨 đồ pha (bố mẹ chốt 26/12/2026): chưa đủ bộ mà có từ 2 món cùng lối thì được gần nửa chiêu của bộ (NUA); hai cặp thì được cả hai */
-var NUA=.4;
-function nuaSd(v){var o={};Object.keys(v).forEach(function(k){o[k]=k==='dm'?Math.round((1+(v[k]-1)*NUA)*100)/100:k==='cm'?1.5+(v[k]-1.5)*NUA:k==='hang'?Math.round(v[k]*25)/100:k==='vo'?Math.round(v[k]/NUA):Math.round(v[k]*NUA*1000)/1000});return o}
 LOI.forEach(function(L){L.sd=L.sdR[0];L.set=L.setT(L.sdR[0])});
 function setLine(L,r){return L.setT(L.sdR[r-1])}
 var NAMES=RUONG.NAMES;
@@ -1450,34 +1447,34 @@ var KHAC={moc:[5,10],doi:10,
 function kpOf(o,id,up){var q=(o&&o.kp||{})[id]||{};return KHAC.moc.filter(function(m){return up>=m&&q['k'+m]}).map(function(m){return q['k'+m]})}
 function kpInfo(k){for(var g in KHAC)if(Array.isArray(KHAC[g])&&KHAC[g][0].k)for(var i=0;i<KHAC[g].length;i++)if(KHAC[g][i].k===k)return KHAC[g][i];return null}
 function gearList(o){o=o||{};var bag=o.bag||{},eq=o.eqp||{},L=[];GRP.forEach(function(G){var id=eq[G.k];if(id&&bag[id]!=null)L.push({id:id,up:+bag[id]||0,kp:kpOf(o,id,+bag[id]||0)})});return L}
-function setOf(list){var c={},mr={};list.forEach(function(x){var p=itParse(x.id);c[p.l]=(c[p.l]||0)+1;mr[p.l]=Math.min(mr[p.l]||9,p.r||1)});var full=null;Object.keys(c).forEach(function(k){if(c[k]>=4)full=k});return{c:c,full:full,r:full?mr[full]:0,mr:mr,doi:full?[]:Object.keys(c).filter(function(k){return c[k]>=2})}}   // doi: các lối có từ 2 món (đồ pha)
-/* la: phần Linh Ấn cộng thêm (LINHAN.bonus, linhan.js, 26/12/2026): % máu, công, thủ, tốc, điểm bạo kích, % sát thương tuyệt chiêu, May Mắn của Đại Ấn */
+function setOf(list){var c={},mr={};list.forEach(function(x){var p=itParse(x.id);c[p.l]=(c[p.l]||0)+1;mr[p.l]=Math.min(mr[p.l]||9,p.r||1)});var full=null;Object.keys(c).forEach(function(k){if(c[k]>=4)full=k});return{c:c,full:full,r:full?mr[full]:0,mr:mr}}
+/* la: phần Linh Ấn cộng thêm (LINHAN.bonus, linhan.js, 26/12/2026): % máu, công, thủ, tốc, điểm bạo kích, % sát thương tuyệt chiêu, May Mắn của Đại Ấn, hai tuyệt kỹ của ấn học khó: dy Nhìn Thấu, dc Đọc Chiêu (%) */
 function laOf(id,o){try{return window.LINHAN?LINHAN.bonus(id,o&&o.la):null}catch(e){return null}}
 function statsOf(sp,g,list,mul,bg,la){var k=KIND[sp]||KIND.quai,lv=lvOf(g),i=sp==='quai'?Math.min(8,Math.floor(lv/6)):stageOf(sp,g),m=(1+.05*i)*(mul||1),o={lv:lv,i:i};
   o.h=Math.round((120+6*(lv-1))*k.h*m);o.a=Math.round((15+.9*(lv-1))*k.a*m);o.d=Math.round((11+.7*(lv-1))*k.d*m);o.s=Math.round((10+.35*(lv-1))*k.s*m);o.c=Math.round(k.c+.1*lv);
   o.dg=FIGHT.dodge;o.ls=0;o.dm=1;o.cm=1.5;o.tk=1;o.rg=0;o.hang=o.gai=o.pd=o.kh=o.vo=0;
   o.base={h:o.h,a:o.a,d:o.d,s:o.s,c:o.c,dg:o.dg,ls:0};list=list||[];
   list.forEach(function(x){var s=sp==='quai'?itStats(x.id,x.up):itPct(x.id,x.up,o.base);Object.keys(s).forEach(function(k){o[k]=(o[k]||0)+s[k]})});
-  var st=setOf(list);o.set=st.full;o.setR=st.r;o.doi=st.doi;(st.full?[st.full]:st.doi).forEach(function(l){var v=LOI.filter(function(L){return L.k===l})[0].sdR[Math.max(0,Math.min(3,st.mr[l]-1))];if(!st.full)v=nuaSd(v);
-    Object.keys(v).forEach(function(k){if(k==='dm')o.dm*=v.dm;else if(k==='cm')o.cm=Math.max(o.cm,v.cm);else if(k==='vo')o.vo=v.vo;else o[k]+=v[k]})});
+  var st=setOf(list);o.set=st.full;o.setR=st.r;if(st.full){var v=LOI.filter(function(L){return L.k===st.full})[0].sdR[Math.max(0,Math.min(3,st.r-1))];
+    Object.keys(v).forEach(function(k){if(k==='dm')o.dm*=v.dm;else if(k==='cm')o.cm=Math.max(o.cm,v.cm);else if(k==='vo')o.vo=v.vo;else o[k]+=v[k]})}
   var kp=o.kp={};list.forEach(function(x){(x.kp||[]).forEach(function(k){kp[k]=1})});o.uh=(kp.hoc?1.25:1)*(kp.ben?1.1:1);
   var bx=bg&&BGFX[bg];o.bg=bx?bg:'';o.r0=0;
   if(bx){['h','a','d','s'].forEach(function(k){o[k]=Math.round(o[k]*(1+((bx[k]||0)+(bx.all||0))/100))});
     o.c+=bx.c||0;o.dg+=bx.dg||0;o.ls+=bx.ls||0;o.rg+=bx.rg||0;o.dm*=bx.dm||1;o.tk*=bx.tk||1;o.r0=bx.r0||0}
   if(kp.no)o.r0+=2;
   var aw=sp==='quai'?0:awOf(g).s;o.aw=aw;o.um=(aw>=3?AWK.um:1)*(o.uh||1);if(aw){['h','a','d','s'].forEach(function(k){o[k]=Math.round(o[k]*(1+AWK.mul[aw]))});if(aw>=5)o.rv=1}
-  o.ulx=1;o.mm=0;if(la){['h','a','d','s'].forEach(function(k){o[k]=Math.round(o[k]*(1+la[k]/100))});o.c+=la.c;o.dg+=la.dg||0;o.ulx=1+la.u/100;o.um*=o.ulx;o.mm=la.mm/100}
+  o.ulx=1;o.mm=o.dy=o.dc=0;if(la){o.dy=la.dy||0;o.dc=la.dc||0;['h','a','d','s'].forEach(function(k){o[k]=Math.round(o[k]*(1+la[k]/100))});o.c+=la.c;o.dg+=la.dg||0;o.ulx=1+la.u/100;o.um*=o.ulx;o.mm=la.mm/100}
   if(o.dg>30){o.pd+=(o.dg-30)*TRAN.dg;o.dg=30}if(o.ls>60){o.kh+=(o.ls-60)*TRAN.ls;o.ls=60}return o}   // phần vượt mức thành chiêu nhìn thấy được
 /* né tối đa 30%: mỗi 1% né thừa làm đòn đánh trả mạnh thêm 1,9% sức đánh; hút máu tối đa 60%: mỗi 1% thừa thêm 0,5% khiên. Bạo kích không có trần: từ 100% luôn bạo, phần vượt là cơ hội siêu bạo (26/12/2026) */
 var TRAN={dg:.019,ls:.005};
 /* 🔥 LỰC CHIẾN: một con số ước lượng sức mạnh khi đấu, tính từ mọi chỉ số (cấp, trang bị, rèn, chiêu riêng của bộ, phông nền, Linh Ấn).
    Tính từ sức đánh mỗi lượt × số lượt chịu được so với một đối thủ chuẩn (công 30, thủ 22). Thêm chỉ số nào cũng tăng lực chiến. */
 function lcOf(st){if(!st)return 0;var aR=30,dR=22,W=LCW,A=st.a+(st.gai||0)*st.d,dg=Math.min(30,st.dg||0)/100;
-  var off=A*A/(A+dR)*(st.dm||1)*(1+(st.c||0)/100*((st.cm||1.5)-1))*(1+(st.hang||0)*W.hang)*(1+dg*(st.pd||0)*W.pd)*(1+((st.s||10)-10)/W.s)*(1+(st.r0||0)*.04)*(1+(st.mm||0)*.5)*(1+Object.keys(st.kp||{}).length*W.kp);
-  var take=aR*aR/(aR+st.d)*(st.tk||1)*(1-dg)*(1-(st.vo?W.vo/st.vo:0))*(1-(st.mm||0)*.5);
+  var off=A*A/(A+dR)*(st.dm||1)*(1+(st.c||0)/100*((st.cm||1.5)-1))*(1+(st.hang||0)*W.hang)*(1+dg*(st.pd||0)*W.pd)*(1+((st.s||10)-10)/W.s)*(1+(st.r0||0)*.04)*(1+(st.mm||0)*.5)*(1+(st.dy||0)/100*W.dy)*(1+Object.keys(st.kp||{}).length*W.kp);
+  var take=aR*aR/(aR+st.d)*(st.tk||1)*(1-dg)*(1-(st.vo?W.vo/st.vo:0))*(1-(st.mm||0)*.5)*(1-(st.dc||0)/100*W.dc);
   var hp=st.h*(1+(st.rg||0)/100*W.rg+(st.kh||0)*W.kh)*(st.rv?1.2:1)+off*(st.ls||0)/100*W.ls;
   return Math.max(1,Math.round(Math.pow(Math.sqrt(off*hp/take)*25,W.p)*W.k))}
-var LCW={hang:2.5,pd:.13,s:72,vo:.31,rg:8.1,kh:1.1,ls:3.7,k:1.62,p:.9186,kp:.04};   // khớp với kết quả máy tự đấu 26/12/2026 (lệch mỗi bộ không quá 2 điểm %); p, k giữ con số gần như cũ, không thú nào bị tụt
+var LCW={hang:2.5,pd:.13,s:72,vo:.31,rg:8.1,kh:1.1,ls:3.7,k:1.62,p:.9186,kp:.04,dy:.55,dc:.21};   // khớp với kết quả máy tự đấu 26/12/2026 (lệch mỗi bộ không quá 2 điểm %); p, k giữ con số gần như cũ, không thú nào bị tụt
 function lcTag(n,cls){return '<span class="nt-lc'+(cls?' '+cls:'')+'">🔥 Lực chiến <b>'+n+'</b></span>'}
 function myLc(){try{return S.sp&&T&&T.SPECIES?lcOf(myStats()):0}catch(e){return 0}}
 function myBg(){var x=DECO.bg.filter(function(b){return b.id===(S.deco.bg||'')})[0];return x&&!bgLock(x)?x.id:''}
@@ -1535,7 +1532,7 @@ function renderGear(){var o=bagOf(S),st=myStats(),list=gearList(o),sets=setOf(li
   $('ntGearSlots').innerHTML=GRP.map(function(G){var id=o.eqp[G.k],has=id&&o.bag[id]!=null,r=has?itParse(id).r:0;
     return '<button class="nt-eq'+(has?' r'+r:'')+'" data-id="'+(has?id:'')+'">'+(has?itImg(id)+'<b>'+esc(itName(id))+(o.bag[id]?' +'+o.bag[id]:'')+'</b>':'<span class="em">'+G.e+'</span><b>'+G.n+'</b><small>chưa có</small>')+'</button>'}).join('');
   renderLA();
-  $('ntGearSet').innerHTML=LOI.map(function(L){var n=sets.c[L.k]||0;return '<div class="nt-set'+(n>=4||sets.doi.indexOf(L.k)>=0?' on':'')+'" style="--sc:'+L.col+'"><b>'+L.e+' '+L.n+' '+n+'/4</b><small>'+(n>=4?'Bộ '+RAR[sets.r-1]+': '+L.setT(L.sdR[sets.r-1])+(sets.r<4?'<br>Đổi hết sang đồ '+RAR[sets.r]+' sẽ thành: '+L.setT(L.sdR[sets.r]):''):sets.doi.indexOf(L.k)>=0?'🎨 Đồ pha, được gần nửa chiêu: '+L.setT(nuaSd(L.sdR[sets.mr[L.k]-1])):L.set+'<br><span style="opacity:.8">Đồ càng hiếm, bộ càng mạnh</span>')+'</small></div>'}).join('');
+  $('ntGearSet').innerHTML=LOI.map(function(L){var n=sets.c[L.k]||0;return '<div class="nt-set'+(n>=4?' on':'')+'" style="--sc:'+L.col+'"><b>'+L.e+' '+L.n+' '+n+'/4</b><small>'+(n>=4?'Bộ '+RAR[sets.r-1]+': '+L.setT(L.sdR[sets.r-1])+(sets.r<4?'<br>Đổi hết sang đồ '+RAR[sets.r]+' sẽ thành: '+L.setT(L.sdR[sets.r]):''):L.set+'<br><span style="opacity:.8">Đồ càng hiếm, bộ càng mạnh</span>')+'</small></div>'}).join('');
   var ncol=Object.keys(o.col).length;
   $('ntGearXu').innerHTML='🪙 '+xu+' xu · 🔩 '+o.shard+' mảnh rèn · 📚 Bộ sưu tập '+ncol+'/80'+(S.pity?' · rương bảo hiểm còn '+(DROP.pity-S.pity)+' bài tốt':'')+forgeTip(o);
   $('ntGearTabs').innerHTML=[['bag','🎒 Túi đồ'],['col','📚 Bộ sưu tập']].map(function(t){return '<button class="'+(GVIEW===t[0]?'on':'')+'" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'<span class="sp"></span>'+
@@ -1579,7 +1576,7 @@ function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]=
   var cur=o.eqp[x.g]&&o.eqp[x.g]!==id?o.eqp[x.g]:null;
   var h='<div class="nt-itd r'+x.r+'">'+itImg(id)+'</div><div class="crar" style="color:'+RCOL[x.r-1]+'">'+RAR[x.r-1]+' · '+L.e+' '+L.n+'</div><div class="cnm">'+esc(itName(id))+(u?' +'+u:'')+'</div>'+
     '<div style="font-weight:800;margin:6px 0">'+stTxt(itStatsMe(id,u))+'</div>'+(itParse(id).r>=3?'<div class="mu">📈 Đồ '+RAR[itParse(id).r-1]+': công, thủ, máu, tốc lớn dần theo thú của con</div>':'')+(cur?'<div class="mu">Đang đeo: '+esc(itName(cur))+' ('+stTxt(itStatsMe(cur,o.bag[cur]))+')</div>':'')+
-    '<div class="mu" style="margin-top:6px">Đủ 4 món '+L.n+' '+RAR[x.r-1]+': '+setLine(L,x.r)+'. Có 2 món thì được gần nửa.</div>'+
+    '<div class="mu" style="margin-top:6px">Đủ 4 món '+L.n+' '+RAR[x.r-1]+': '+setLine(L,x.r)+'</div>'+
     khacH(id,u)+(c?'<div class="mu" style="margin-top:6px">Rèn lên +'+c.to+': '+stTxt(itStatsMe(id,c.to))+'</div>':'<div class="mu" style="margin-top:6px">👑 Đã rèn tối đa +'+UPMAX+'</div>');
   var lc0=lcOf(myStats()),lcD=function(n){var d=n-lc0;return '<span style="white-space:nowrap">'+lcTag(n)+(d?' <span class="nt-lc"><span class="dt'+(d<0?' dn':'')+'">'+(d>0?'▲ +':'▼ ')+d+'</span></span>':'')+'</span>'};
   if(!on){var tl=gearList(o).filter(function(g){return itParse(g.id).g!==x.g});tl.push({id:id,up:u,kp:kpOf(o,id,u)});h+='<div style="margin-top:8px">Nếu đeo món này: '+lcD(lcOf(statsOf(S.sp,growth(),tl,1,myBg(),laOf(KID,S))))+'</div>'}
@@ -1689,12 +1686,12 @@ function cxOf(c,force){c=Math.max(0,+c||0);var t=Math.floor(c/100)+(Math.random(
 function hoiMau(x,v){var h0=x.H,s0=x.sh||0,m=x.st.h;x.H+=v;if(x.H>m){if(x.st.kh)x.sh=Math.min(Math.round(m*x.st.kh),s0+x.H-m);x.H=m}return x.H-h0+(x.sh||0)-s0}
 function matMau(x,v){if(x.sh>0){var q=Math.min(x.sh,v);x.sh-=q;v-=q}x.H=Math.max(0,x.H-v);if(x.st.kp&&x.st.kp.suc&&!x.k4&&x.H>0&&x.H/x.st.h<.5){x.k4=1;x.hs=hoiMau(x,Math.round(x.st.h*.08))}}   // hs: máu vừa hồi nhờ phép Hồi sức (để hiện chữ)
 /* tính một đòn; o: {crit: null | true | false, cap: trần tuyệt chiêu, tn: vòng (từ 0)}. Trả {v, t: tầng bạo, lk, ma, md, vo: vỏ đá đỡ, hh: đỡ hoàn hảo} */
-function donDanh(A,D,mul,o){var a=A.st,d=D.st,R=Math.random,K=LOIDANH,p=a.a+(a.gai||0)*a.d,t=o.crit===false?0:cxOf(a.c,o.crit||(a.kp&&a.kp.dau&&!A.k1)),thu=d.d*(a.kp&&a.kp.xuyen?.85:1),hh=!!(o.cap&&D.g===true),
+function donDanh(A,D,mul,o){var a=A.st,d=D.st,R=Math.random,K=LOIDANH,p=a.a+(a.gai||0)*a.d,t=o.crit===false?0:cxOf(a.c,o.crit||(a.kp&&a.kp.dau&&!A.k1)),nt=!!a.dy&&R()*100<a.dy,dc=!!d.dc&&!!(o.cap||o.big)&&D.g!==true&&R()*100<d.dc,thu=nt?0:d.d*(a.kp&&a.kp.xuyen?.85:1),hh=dc||!!(o.cap&&D.g===true),
   v=p*p/(p+thu)*FIGHT.K*mul*(a.dm||1)*(d.tk||1)*(1-LUCK.vr+R()*2*LUCK.vr)*(1+t*((a.cm||1.5)-1))*(hh?K.gh:D.g?.5:1)*(A.ral?1+LUCK.rally:1)*(1+(a.hang||0)*(A.hg||0))*(o.tn>=K.escAt?1+(o.tn-K.escAt+1)*K.esc:1),lk=R()<LUCK.lk,mm=mmK(a,d),vo=false,ka=a.kp||{},kd=d.kp||{};
   if(ka.dau)A.k1=1;if(ka.ket&&D.H/d.h<.35)v*=1.3;if(ka.da&&(o.rd||0)<2)v*=1.15;if(kd.day&&t)v*=.9;if(kd.luot&&!D.k2){D.k2=1;v*=.65}if(kd.thep&&(o.cap||o.big)&&!D.k3){D.k3=1;v*=.65}
   if(lk)v*=LUCK.lkm;v=Math.max(1,Math.round(v*mm.k));if(o.cap)v=Math.min(v,Math.max(1,Math.floor(d.h*(o.cap+(ka.hoc?.05:0)))));
-  if(d.vo){D.bi=(D.bi||0)+1;if(D.bi%d.vo===0){vo=true;v=Math.max(1,Math.round(v*.5))}}
-  if(a.hang)A.hg=Math.min(K.hm,(A.hg||0)+1);return{v:v,t:t,lk:lk,ma:mm.a,md:mm.d,vo:vo,hh:hh}}
+  if(d.vo){D.bi=(D.bi||0)+1;if(o.big||D.bi%d.vo===0){vo=true;v=Math.max(1,Math.round(v*.5))}}
+  if(a.hang)A.hg=Math.min(K.hm,(A.hg||0)+1);return{v:v,t:t,lk:lk,ma:mm.a,md:mm.d,vo:vo,hh:hh,nt:nt,dc:dc}}
 function simFight(A,B){var F=FIGHT,LU=LUCK,R=Math.random,mk=function(x){return{sp:x.sp,st:x.st,H:x.st.h,r:Math.min(F.rageMax,x.st.r0||0),g:false}},X={me:mk(A),fo:mk(B)};
   X.me.dgE=dgIn(X.me,X.fo);X.fo.dgE=dgIn(X.fo,X.me);var od=X.me.st.s>X.fo.st.s||(X.me.st.s===X.fo.st.s&&R()<.5)?['me','fo']:['fo','me'];
   var t=0;
@@ -1769,8 +1766,8 @@ function strike(c,mul,crit,after,nd,cap){var A=BT[c],D=BT[c==='me'?'fo':'me'],fa
       setTimeout(function(){if(!alive())return;var q=donDanh(D,A,D.st.pd,{crit:null,tn:BT.turn,rd:BT.turn});matMau(A,q.v);fa.classList.remove('hurt');void fa.offsetWidth;fa.classList.add('hurt');pop(A.cls,(q.t?'💥 ':'🌪️ ')+'-'+q.v,q.t?'cr':'');snd('pop');banner('🌪️ Phản đòn!');
         if(D.st.ls){var h=hoiMau(D,Math.round(q.v*D.st.ls/100));if(h>0)pop(D.cls,'+'+h,'heal')}if(!A.ral&&A.H>0&&A.H/A.st.h<LUCK.rallyAt)A.ral=1;bars();log('🌪️ <b>'+esc(D.name)+'</b> né và đánh trả: −'+q.v+' máu!');after&&after(0)},450);return}
     var r=donDanh(A,D,mul,{crit:crit,cap:cap,tn:BT.turn,rd:BT.turn});r.cr=r.t>0;matMau(D,r.v);if(r.hh)D.r=Math.min(FIGHT.rageMax,D.r+LOIDANH.gr);fd.classList.remove('hurt');void fd.offsetWidth;fd.classList.add('hurt');
-    pop(D.cls,(r.t>1?'💥💥 ':r.t?'💥 ':r.lk||r.ma?'🍀 ':'')+'-'+r.v,r.t||r.lk||r.ma?'cr':'');var dd=r.hh?'🛡️ đỡ hoàn hảo':r.vo?'🪨 vỏ đá đỡ nửa':r.md?'🍀 đỡ nửa đòn':'';if(dd)setTimeout(function(){pop(D.cls,dd,'heal')},260);snd(r.t?'crack':'pop');
-    if(r.hh)banner('🛡️ ĐỠ HOÀN HẢO!');else if(r.t>1)banner('💥💥 SIÊU BẠO KÍCH!');else if(r.t)banner('💥 BẠO KÍCH!');else if(r.ma)banner('🍀 Đại Ấn: đòn mạnh gấp rưỡi!');else if(r.vo)banner('🪨 Vỏ đá!');else if(r.md)banner('🍀 Đại Ấn: chỉ mất nửa máu!');else if(A.st.hang&&A.hg===LOIDANH.hm&&!A.hb){A.hb=1;banner('🔥 Dồn đòn hết cỡ!')}else if(r.lk)banner('🍀 Đòn may mắn!');
+    pop(D.cls,(r.t>1?'💥💥 ':r.t?'💥 ':r.lk||r.ma?'🍀 ':'')+'-'+r.v,r.t||r.lk||r.ma?'cr':'');if(r.nt)setTimeout(function(){pop(D.cls,'👁️ nhìn thấu','cr')},130);var dd=r.dc?'📖 đọc chiêu':r.hh?'🛡️ đỡ hoàn hảo':r.vo?'🪨 vỏ đá đỡ nửa':r.md?'🍀 đỡ nửa đòn':'';if(dd)setTimeout(function(){pop(D.cls,dd,'heal')},260);snd(r.t?'crack':'pop');
+    if(r.dc)banner('📖 ĐỌC CHIÊU! Tự đỡ hoàn hảo');else if(r.hh)banner('🛡️ ĐỠ HOÀN HẢO!');else if(r.nt)banner('👁️ NHÌN THẤU!'+(r.t>1?' 💥💥 Siêu bạo':r.t?' 💥 Bạo kích':''));else if(r.t>1)banner('💥💥 SIÊU BẠO KÍCH!');else if(r.t)banner('💥 BẠO KÍCH!');else if(r.ma)banner('🍀 Đại Ấn: đòn mạnh gấp rưỡi!');else if(r.vo)banner('🪨 Vỏ đá!');else if(r.md)banner('🍀 Đại Ấn: chỉ mất nửa máu!');else if(A.st.hang&&A.hg===LOIDANH.hm&&!A.hb){A.hb=1;banner('🔥 Dồn đòn hết cỡ!')}else if(r.lk)banner('🍀 Đòn may mắn!');
     if(!D.ral&&D.H>0&&D.H/D.st.h<LUCK.rallyAt){D.ral=1;setTimeout(function(){if(!alive())return;banner('🔥 '+esc(D.name)+' hăng máu!');pop(D.cls,'🔥 +'+Math.round(LUCK.rally*100)+'% sức đánh','heal')},700)}
     var was=D.g;if(A.st.ls){var hv=hoiMau(A,Math.round(r.v*A.st.ls/100));if(hv>0)setTimeout(function(){pop(A.cls,'+'+hv,'heal')},250)}if(D.hs){var hs=D.hs;D.hs=0;setTimeout(function(){pop(D.cls,'💗 +'+hs,'heal')},420)}bars();after&&after(r.v,r.cr,was)},300)}
 function endTurn(){if(!alive())return;
@@ -2696,14 +2693,14 @@ function bsAct(G,ult){if(G.end)return null;var R=Math.random,st=G.st,me=G.me,B=G
     else me.r++;
     if(cr==null&&me.mc>0)cr=false;if(me.mc>0)me.mc--;
     if(!u&&R()*100<B.dg-(st.kp&&st.kp.bam?6:0))ev.miss=1;
-    else{var d=donDanh(me,G.bo,mul,{crit:cr,rd:G.rd});if(d.ma)ev.mm=1;ev.v=d.v;ev.cr=d.t;ev.lk=d.lk;G.bH-=d.v;if(st.ls){var l=hoiMau(me,Math.round(d.v*st.ls/100));if(l>0)ev.ls=l}}
+    else{var d=donDanh(me,G.bo,mul,{crit:cr,rd:G.rd});if(d.ma)ev.mm=1;if(d.nt)ev.nt=1;ev.v=d.v;ev.cr=d.t;ev.lk=d.lk;G.bH-=d.v;if(st.ls){var l=hoiMau(me,Math.round(d.v*st.ls/100));if(l>0)ev.ls=l}}
     if(G.bH<=0){G.bH=0;G.end='win'}}
   else{G.br++;var m4=G.br%4===0,ma=B.tr==='gian'&&G.bH<B.h*.5?1.3:1,n=B.tr==='soi'?2:1,base=B.tr==='soi'?.6:1;ev.hits=[];
     if(B.tr==='hoi'&&m4){var hh=Math.min(B.h-G.bH,Math.round(B.h*.08));G.bH+=hh;ev.bheal=hh}
     if(B.tr==='muc'&&G.br%5===0){me.mc=2;ev.ink=1}
     for(var j=0;j<n&&!G.end;j++){var mul2=base*ma*(m4&&B.tr!=='hoi'&&j===0?B.h4:1);
       if(R()*100<G.dgMe){var pq=st.pd?donDanh(me,G.bo,st.pd,{crit:null,rd:G.rd}):null;ev.hits.push({miss:1,pd:pq?pq.v:0});me.g=0;if(pq){G.bH-=pq.v;if(G.bH<=0){G.bH=0;G.end='win'}}continue}
-      var d2=donDanh(G.bo,me,mul2,{crit:null,rd:G.rd,big:m4});me.g=0;matMau(me,d2.v);ev.hits.push({v:d2.v,cr:d2.t,big:m4&&j===0,mm:d2.md,vo:d2.vo});
+      var d2=donDanh(G.bo,me,mul2,{crit:null,rd:G.rd,big:m4});me.g=0;if(d2.hh)me.r=Math.min(F.rageMax,me.r+LOIDANH.gr);matMau(me,d2.v);ev.hits.push({v:d2.v,cr:d2.t,big:m4&&j===0,mm:d2.md,vo:d2.vo,dc:d2.dc});
       if(!me.ral&&me.H>0&&me.H/st.h<LUCK.rallyAt){me.ral=1;ev.ral=1}
       if(me.H<=0){if(st.rv&&!me.rv){me.rv=1;me.H=Math.max(1,Math.round(st.h*.3));ev.rv=1}else{me.H=0;G.end='lose'}}}}
   G.i++;if(G.i>=2){G.i=0;G.rd++;if(!G.end&&G.rd>=BSC.rounds)G.end='time'}
@@ -2805,12 +2802,12 @@ function bsDo(ult,auto){var G=BS.G,k=KIND[BS.sp]||KIND.quai,ev=bsAct(G,ult);if(!
   var nm=S.name||'Thú',t='';
   if(ev.who==='me'){if(ev.ult)t=(ev.ult===2?k.ue+' '+k.u+'!':'💫 '+k.u+' (yếu hơn'+(auto?', con chưa bấm':'')+')')+' ';
     if(ev.miss){t+=BSC.forms[bsFi(G.k)].n+' né được!';bsFloat('b','Trượt','#E2E8F0')}
-    else{t+=(ev.cr>1?'💥💥 Siêu bạo kích! ':ev.cr?'💥 Bạo kích! ':'')+(ev.mm?'🍀 Đại Ấn, đòn gấp rưỡi! ':'')+nm+' gây '+ev.v+' sát thương.';bsFloat('b','−'+ev.v,ev.cr||ev.ult?'#F87171':'#FDE047',ev.cr||ev.ult===2);bsShake('bsBI');snd(ev.ult?'crack':'pop')}
+    else{t+=(ev.nt?'👁️ Nhìn Thấu, bỏ qua sức thủ! ':'')+(ev.cr>1?'💥💥 Siêu bạo kích! ':ev.cr?'💥 Bạo kích! ':'')+(ev.mm?'🍀 Đại Ấn, đòn gấp rưỡi! ':'')+nm+' gây '+ev.v+' sát thương.';bsFloat('b','−'+ev.v,ev.cr||ev.ult?'#F87171':'#FDE047',ev.cr||ev.ult===2);bsShake('bsBI');snd(ev.ult?'crack':'pop')}
     if(ev.heal)bsFloat('p','+'+ev.heal,'#86EFAC');if(ev.ls)bsFloat('p','+'+ev.ls,'#86EFAC')}
   else{if(ev.bheal){t+='💚 Boss tự hồi '+ev.bheal+' máu. ';bsFloat('b','+'+ev.bheal,'#86EFAC')}
     if(ev.ink)t+='🦑 Boss phun mực! ';
-    ev.hits.forEach(function(h,j){setTimeout(function(){if(!BS)return;if(h.miss){bsFloat('p','Né!','#E2E8F0');if(h.pd)bsFloat('b','🌪️ −'+h.pd,'#67E8F9')}else{bsFloat('p',(h.mm?'🍀 ':h.vo?'🪨 ':'')+'−'+h.v,h.cr||h.big?'#F87171':'#FECACA',h.cr||h.big);bsShake('bsPI')}},j*180/(BS.spd||1))});
-    var hv=ev.hits.filter(function(h){return !h.miss});t+=hv.length?(ev.hits[0].big?'👊 Đòn mạnh! ':'')+'Boss đánh '+hv.map(function(h){return h.v}).join(' + ')+' sát thương.':nm+' né được'+(ev.hits.some(function(h){return h.pd})?' và đánh trả':'')+'!';
+    ev.hits.forEach(function(h,j){setTimeout(function(){if(!BS)return;if(h.miss){bsFloat('p','Né!','#E2E8F0');if(h.pd)bsFloat('b','🌪️ −'+h.pd,'#67E8F9')}else{bsFloat('p',(h.dc?'📖 ':h.mm?'🍀 ':h.vo?'🪨 ':'')+'−'+h.v,h.cr||h.big?'#F87171':'#FECACA',h.cr||h.big);bsShake('bsPI')}},j*180/(BS.spd||1))});
+    var hv=ev.hits.filter(function(h){return !h.miss});t+=hv.length?(ev.hits.some(function(h){return h.dc})?'📖 Đọc Chiêu, tự đỡ hoàn hảo! ':'')+(ev.hits[0].big?'👊 Đòn mạnh! ':'')+'Boss đánh '+hv.map(function(h){return h.v}).join(' + ')+' sát thương.':nm+' né được'+(ev.hits.some(function(h){return h.pd})?' và đánh trả':'')+'!';
     if(ev.ral)t+=' 🔥 '+nm+' hăng máu!';if(ev.rv)t+=' ✨ '+nm+' hồi sinh!';snd('flip')}
   $('bsLog').textContent=t;bsHud();bsLater(ev.end?900:700)}
 function bsFloat(who,txt,c,big){var fx=$('bsFx');if(!fx)return;var e=document.createElement('span');e.className='bs-dmg'+(big?' big':'');e.textContent=txt;e.style.color=c;

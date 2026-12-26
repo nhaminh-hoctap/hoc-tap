@@ -20,6 +20,9 @@
   function g(viec, cach, Y, dv) { return { viec: viec, cach: cach, Y: Y, m: moc(Y), dv: dv }; }
 
   /* ---------- 6 ấn của từng nhóm ---------- */
+  /* tuyệt kỹ riêng của hai ấn học khó (anh chốt 26/12/2026), bộ nào cũng có đủ hai: học khó thì thú có chiêu mà ấn khác không có */
+  var TK = { dy: { n: 'Nhìn Thấu', e: '👁️', v: [1, 3, 5, 7, 9, 12], t: 'Đòn đánh có thể trúng điểm yếu, bỏ qua hết sức thủ của đối thủ.' },
+    dc: { n: 'Đọc Chiêu', e: '📖', v: [4, 8, 12, 18, 24, 30], t: 'Đối thủ tung tuyệt chiêu, thú có thể tự đỡ hoàn hảo mà không cần bấm Thủ thế. Gặp đòn mạnh của boss cũng vậy.' } };
   function lichSu() { return { h: 'su', n: 'Trống Đồng', m: 'Lịch sử Việt Nam', s: 'u', v: U, app: 'lichsu', go: '🏯 Đi học Lịch sử', g: [
     g('Thêm @ giai đoạn huy chương Vàng', 'Học hết các bài rồi làm bài thử thách của giai đoạn.', 16, 'giai đoạn huy chương Vàng'),
     g('Đạt thêm @ Đại khảo', 'Có bốn Đại khảo chặng, rồi Đại khảo 4.000 năm. Đúng từ 8 phần 10 là đạt.', 5, 'Đại khảo đã đạt'),
@@ -37,11 +40,11 @@
         g('Thêm @ từ còn nhớ lâu', 'Làm Ôn tập mỗi ngày, từ cũ sẽ tự quay lại hỏi con.', 600, 'từ còn nhớ lâu')] },
       { h: 'toan', n: 'Thần Toán', m: 'Toán trên lớp', s: 'a', v: PA, app: k.app, go: '🔢 Đi học Toán', g: lopG('Toán', L[0], L[0]) },
       { h: 'tv', n: 'Hoa Sen', m: tv, s: 'h', v: PH, app: k.app, go: '📖 Đi học ' + tv, g: lopG(tv, L[1], L[2]) },
-      { h: 'tnc', n: 'Trí Tuệ', m: 'Toán nâng cao', s: 'c', v: C, app: 'toannc', go: '🧠 Vào Toán nâng cao', g: [
+      { h: 'tnc', n: 'Trí Tuệ', m: 'Toán nâng cao', k: 'dy', s: 'c', v: C, app: 'toannc', go: '🧠 Vào Toán nâng cao', g: [
         g('Thuộc thêm @ chuyên đề', 'Đạt Kiểm tra chuyên đề, đúng từ 8 câu trong 10 câu.', L[3], 'chuyên đề đã thuộc'),
         g('Vượt mức HSG thêm @ chuyên đề', 'Mức HSG là mức khó nhất của mỗi chuyên đề.', L[3], 'chuyên đề vượt mức HSG'),
         g('Đạt thêm @ đề chặng', 'Đề 20 câu trộn các chuyên đề cũ, đúng từ 16 câu là đạt.', 12, 'đề chặng đạt')] },
-      { h: 'sach', n: 'Cú Thần', m: 'Tủ sách', s: 'd', v: PD, app: 'tusach', go: '📚 Mở Tủ sách', g: [
+      { h: 'sach', n: 'Cú Thần', m: 'Tủ sách', k: 'dc', s: 'd', v: PD, app: 'tusach', go: '📚 Mở Tủ sách', g: [
         g('Đọc xong thêm @ phần sách', 'Đọc hết phần rồi trả lời đúng từ 8 phần 10.', 90, 'phần sách đọc đạt'),
         g('Thêm @ phần đúng hết ngay lần đầu', 'Đọc thật kĩ rồi mới trả lời.', 45, 'phần đúng hết lần đầu'),
         g('Đọc trọn thêm @ quyển', 'Theo một quyển từ phần đầu đến phần cuối.', k.app === 'lop1' ? 6 : 7, 'quyển đọc trọn')] },
@@ -60,7 +63,7 @@
       g('Thuộc thêm @ chữ cái', 'Trả lời đúng ngay 3 lần là thuộc.', 29, 'chữ cái đã thuộc'),
       g('Thêm @ ngày làm đúng tất cả', 'Nhìn kĩ mặt chữ rồi chạm nhé.', 120, 'ngày làm đúng tất cả'),
       g('Thêm @ chữ còn nhớ sau một tháng', NHO, 29, 'chữ còn nhớ sau một tháng')] },
-    { h: 'hd', n: 'Hướng Dương', m: 'Khéo tay, tinh mắt', s: 'c', v: C, app: 'mamnon', go: '✏️ Vào Khéo tay, tinh mắt', g: [
+    { h: 'hd', n: 'Hướng Dương', m: 'Khéo tay, tinh mắt', k: 'dy', s: 'c', v: C, app: 'mamnon', go: '✏️ Vào Khéo tay, tinh mắt', g: [
       g('Xong thêm @ bài tô chữ và tinh mắt', 'Mỗi bài học hai buổi là xong.', 120, 'bài tô chữ và tinh mắt đã xong'),
       g('Thêm @ bài thật khéo', 'Tự viết được chữ, tìm đúng ngay lần đầu.', 110, 'bài làm thật khéo'),
       g('Thêm @ bài còn nhớ sau một tháng', NHO, 90, 'bài còn nhớ sau một tháng')] },
@@ -68,14 +71,14 @@
       g('Nghe thêm @ bài Khám phá', 'Mỗi ngày một bài kể ngắn.', 200, 'bài đã nghe'),
       g('Thêm @ bài trả lời đúng tất cả', 'Nghe hết bài rồi mới chạm nhé.', 100, 'bài đúng tất cả'),
       g('Thêm @ bài còn nhớ sau một tháng', NHO, 60, 'bài còn nhớ sau một tháng')] },
-    { h: 'ct', n: 'Cổ Tích', m: 'Truyện cổ tích', s: 'u', v: U, app: 'truyen', go: '📚 Nghe truyện cổ tích', g: [
+    { h: 'ct', n: 'Cổ Tích', m: 'Truyện cổ tích', k: 'dc', s: 'u', v: U, app: 'truyen', go: '📚 Nghe truyện cổ tích', g: [
       g('Nghe thêm @ truyện', 'Nghe hết truyện, đúng từ 4 câu trong 5 câu.', 90, 'truyện đã nghe'),
       g('Thêm @ truyện đúng cả 5 câu', 'Nhớ xem ai làm gì trong truyện nhé.', 50, 'truyện đúng cả 5 câu'),
       g('Thêm @ truyện còn nhớ sau một tháng', NHO, 40, 'truyện còn nhớ sau một tháng')] }]; }
   function boLon() {
     var th = function (k) { return g('Đạt thêm @ lần Kiểm tra cuối tháng', 'Mở từ ngày 26 hằng tháng. Phần ' + k + ' đúng từ 80% là đạt.', 10, 'tháng phần ' + k + ' đạt 80%'); };
     return [
-      { h: 'en', n: 'Cánh Gió', m: 'Từ vựng', s: 's', v: PS, app: 'tuvung', go: '📘 Học từ vựng', g: [
+      { h: 'en', n: 'Cánh Gió', m: 'Từ vựng', k: 'dy', s: 's', v: PS, app: 'tuvung', go: '📘 Học từ vựng', g: [
         g('Thuộc chắc thêm @ từ', 'Ôn đúng 3 lần cách ngày, có một lần tự gõ đúng.', 2000, 'từ thuộc chắc'),
         g('Hiểu sâu thêm @ từ', 'Vào Học từ sâu, đúng cả bốn dạng, mỗi dạng hai lần.', 1000, 'từ Hiểu sâu'),
         g('Thêm @ từ còn nhớ lâu', 'Làm Ôn tập mỗi ngày, từ cũ sẽ tự quay lại.', 1000, 'từ còn nhớ lâu')] },
@@ -89,7 +92,7 @@
         g('Viết đạt thêm @ câu dịch', 'Mỗi buổi ba câu, đúng từ 85% là đạt.', 280, 'câu dịch đạt'),
         g('Viết đạt thêm @ email', 'Viết đủ ý, đúng từ 85% là đạt.', 56, 'email đạt'),
         g('Viết lại đúng thêm @ câu từng sai', 'Câu từng sai sẽ quay lại sau vài ngày.', 90, 'câu từng sai đã viết đúng')] },
-      { h: 'doc', n: 'Nguyệt Thư', m: 'Đọc hiểu', s: 'd', v: PD, app: 'tuvung', go: '📖 Luyện đọc hiểu', g: [
+      { h: 'doc', n: 'Nguyệt Thư', m: 'Đọc hiểu', k: 'dc', s: 'd', v: PD, app: 'tuvung', go: '📖 Luyện đọc hiểu', g: [
         g('Qua thêm @ bài đọc', 'Đúng từ 70% là qua.', 140, 'bài đọc đã qua'),
         g('Thêm @ bài đọc từ 90%', 'Đọc kĩ, tìm câu làm chứng trước khi chọn.', 90, 'bài đọc từ 90%'), th('đọc')] },
       lichSu()];
@@ -177,8 +180,8 @@
   function dai(L) { return L.length ? Math.min.apply(null, L) : 0; }
   /* chỉ số thú được cộng từ các bậc đã lưu: {h, a, d, s: %, c: điểm bạo kích, u: % tuyệt chiêu, mm: may mắn %, dai, L} */
   function bonus(kid, la) {
-    if (!la && !thu(kid)) return null; var S = set(kid), L = cap(bac(kid, la)), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, dg: 0, u: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
-    S.forEach(function (x, i) { if (L[i]) { o[x.s] += x.v[L[i] - 1]; if (x.s === 's') o.dg += NE[L[i] - 1]; } }); return L.some(Boolean) ? o : null;
+    if (!la && !thu(kid)) return null; var S = set(kid), L = cap(bac(kid, la)), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, dg: 0, u: 0, dy: 0, dc: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
+    S.forEach(function (x, i) { if (L[i]) { o[x.s] += x.v[L[i] - 1]; if (x.s === 's') o.dg += NE[L[i] - 1]; if (x.k) o[x.k] += TK[x.k].v[L[i] - 1]; } }); return L.some(Boolean) ? o : null;
   }
   /* ghi bậc mới vào S.la; trả về danh sách ấn vừa lên bậc [{an, tu, den}] và Đại Ấn {tu, den} */
   function capNhat(kid, S, v) {
@@ -194,6 +197,8 @@
   function pic(h, l) { return 'img/an/' + h + Math.max(1, l) + '.webp'; }
   function gem(l) { return '<i class="la-g" style="--c:' + (l ? TC[l - 1] : '#54478a') + '"></i>'; }
   function so2(s, n) { return ST[s].toLowerCase() + ' +' + n + '%' + (s === 's' ? ', né +' + NE[PS.indexOf(n)] + '%' : ''); }
+  function tk2(a, j) { return a.k ? TK[a.k].e + ' ' + TK[a.k].n + ' ' + TK[a.k].v[j] + '%' : ''; }
+  function so3(a, j) { return so2(a.s, a.v[j]) + (a.k ? ', ' + tk2(a, j) : ''); }
   var CSS = '.la{background:radial-gradient(110% 120% at 50% 35%,#4B2AA0,#1D0F45 75%);border-radius:22px;color:#fff;padding:14px;margin:14px 0;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:8px 26px;align-items:center}' +
     '.la-h{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:800 21px/1.2 "Baloo 2",Nunito,sans-serif}.la-h small{font:800 15px Nunito,sans-serif;color:#FFD56B}' +
     '.la-fl{position:relative;width:100%;max-width:430px;margin:4px auto 0;aspect-ratio:1/.99}.la-fl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
@@ -215,6 +220,7 @@
     '.la-six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font:800 14px/1.25 Nunito,sans-serif}.la-six div{background:#F5F2FD;border-radius:14px;padding:8px 4px}.la-six .y{background:#EDFBF1}.la-six small{display:block;color:#5B5478;font-weight:700}' +
     '.la-tb{overflow:auto;margin-top:6px}.la-tb table{border-collapse:collapse;width:100%;font:700 14px/1.3 Nunito,sans-serif}.la-tb td,.la-tb th{padding:7px 6px;border-bottom:1px solid #E5DFF5;text-align:left;vertical-align:top}' +
     '.la-mm{margin:12px 0 0;padding:11px 14px;border-radius:18px;background:#EDFBF1;font:700 16px/1.45 Nunito,sans-serif}.la-mm b{color:#15803D}' +
+    '.la-mm.tk{margin:0 0 12px;background:#FFF6DC}.la-mm.tk b{color:#B45309}.la-x.tk{z-index:1}.la-n{z-index:2}.la-x.tk::after{content:"";position:absolute;inset:3% 1%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 5%,5% 27.5%,5% 72.5%,50% 95%,95% 72.5%,95% 27.5%,50% 5%);background:linear-gradient(160deg,#FFF3B0,#FFC93D 45%,#FF8A3D);pointer-events:none}' +
     '.la-up{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:8px 0}.la-up div{width:112px;font:800 15px/1.25 Nunito,sans-serif}.la-up img{width:100%;display:block}.la-up.big div{width:190px}' +
     '.la-thu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 14px Nunito,sans-serif;color:#D9CFF7}.la-thu button{font:800 14px Nunito,sans-serif;min-height:44px;padding:4px 10px;border-radius:12px;border:1px solid #ffffff55;background:none;color:#fff;cursor:pointer}.la-thu .on{background:#FFD56B;color:#1D0F45}' +
     '@media(prefers-reduced-motion:reduce){.la-x.near::before{animation:none}}';
@@ -236,9 +242,9 @@
   function hoa(z) {
     var s = ''; X.map(function (x, q) { return [x, ASP * 50 + Y0[q] * H]; }).concat([[50, ASP * 50]]).forEach(function (p) { s += '<polygon points="' + hex(p[0], p[1], H / 2) + '" fill="#2B1766" stroke="#C99A3C" stroke-width=".7"/>'; });
     var h = '<div class="la-fl"><svg viewBox="0 0 100 ' + ASP * 100 + '" aria-hidden="true">' + s + '</svg>';
-    Q6.forEach(function (q) { var i = ORD[q], l = z.L[i]; h += '<button class="la-x' + (l ? '' : ' off') + (l < 6 && z.thieu(i).length === 1 ? ' near' : '') + '" style="left:' + X[q] + '%;top:' + py(Y0[q]) + '%" data-an="' + i + '" aria-label="Ấn ' + z.A[i].n + ', ' + (l ? 'bậc ' + T[l - 1] : 'chưa sáng') + '"><img src="' + pic(z.A[i].h, l) + '" alt=""></button>'; });
+    Q6.forEach(function (q) { var i = ORD[q], l = z.L[i]; h += '<button class="la-x' + (l ? '' : ' off') + (z.A[i].k ? ' tk' : '') + (l < 6 && z.thieu(i).length === 1 ? ' near' : '') + '" style="left:' + X[q] + '%;top:' + py(Y0[q]) + '%" data-an="' + i + '" aria-label="Ấn ' + z.A[i].n + ', ' + (l ? 'bậc ' + T[l - 1] : 'chưa sáng') + '"><img src="' + pic(z.A[i].h, l) + '" alt=""></button>'; });
     h += '<button class="la-x' + (z.D ? '' : ' off') + '" style="left:50%;top:50%" data-dai="1" aria-label="Đại Ấn"><img src="' + pic('dai', z.D) + '" alt=""></button>';
-    Q6.forEach(function (q) { var i = ORD[q]; h += '<div class="la-n" style="left:' + X[q] + '%;top:' + py(Y0[q]) + '%"><span class="la-gm">' + z.B[i].map(gem).join('') + '</span><b>' + z.A[i].n + '</b></div>'; });
+    Q6.forEach(function (q) { var i = ORD[q]; h += '<div class="la-n" style="left:' + X[q] + '%;top:' + py(Y0[q]) + '%"><span class="la-gm">' + z.B[i].map(gem).join('') + '</span><b>' + (z.A[i].k ? TK[z.A[i].k].e + ' ' : '') + z.A[i].n + '</b></div>'; });
     return h + '<div class="la-n" style="left:50%;top:50%"><b>' + (z.D ? DA[z.D - 1].split(' ').slice(-2).join(' ') : 'Đại Ấn') + '</b></div></div>';
   }
   /* thẻ Linh Ấn trong Túi đồ */
@@ -247,7 +253,7 @@
     var row = function (i, two) { var t = z.thieu(i).length; return '<button class="la-b' + (two ? ' two' : '') + '" data-an="' + i + '"><span><b>' + z.cau(i, z.uu(i)) + '</b><small>Ấn ' + z.A[i].n + (t === 1 ? ' chỉ còn thiếu viên này là lên ' : ' còn thiếu ' + t + ' viên ngọc để lên ') + T[z.L[i]] + '</small></span></button>'; };
     box.innerHTML = '<div class="la"><div class="la-h"><span>Linh Ấn</span><small>' + n + '/6 ấn đã sáng</small></div>' + hoa(z) + '<div class="la-sd">' + (z.gan.length ? row(z.gan[0]) : '') + (z.gan.length > 1 ? row(z.gan[1], 1) : '') +
       '<button class="la-b" data-dai="1"><span>' + (z.D ? '<b>Đại Ấn ' + DA[z.D - 1] + '</b><small>+' + z.D + '% máu, công, thủ, tốc · 🍀 May Mắn ' + MM[z.D - 1] + '%</small>' : '<b>Đại Ấn đang ngủ</b><small>Cả 6 ấn cùng lên Đồng thì Đại Ấn thức dậy, có thêm 🍀 May Mắn</small>') + '</span></button>' +
-      '<p class="la-lg">Mỗi ấn có 3 viên ngọc: Học rộng, Hiểu sâu, Nhớ lâu. Đủ 3 viên cùng bậc thì ấn lên bậc.</p></div>' +
+      '<p class="la-lg">Mỗi ấn có 3 viên ngọc: Học rộng, Hiểu sâu, Nhớ lâu. Đủ 3 viên cùng bậc thì ấn lên bậc. Hai ấn 👁️ 📖 khó hơn nên có tuyệt kỹ riêng.</p></div>' +
       (THUB ? '<div class="la-thu"><span>Chỉ có ở bản thử, xem trước:</span>' + ['Số liệu thật'].concat(T).map(function (x, i) { return '<button data-thu="' + i + '" class="' + (THU === i ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>' : '') + '</div>';
     box.onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b.dataset.thu != null) { THU = +b.dataset.thu; env.redraw(); return; } if (b.dataset.dai) bangDai(env); else if (b.dataset.an) bang(env, +b.dataset.an); };
   }
@@ -263,11 +269,11 @@
     var z = xem(env), a = z.A[i], l = z.L[i], u = l < 6 ? z.uu(i) : -1, t = z.thieu(i);
     var row = function (j) { var b = z.B[i][j], ok = b > l || l > 5, g1 = a.g[j], n = g1.m[Math.min(5, l)], v = z.val(i, j);
       return '<div class="la-r ' + (ok ? 'ok' : j === u ? 'go1' : '') + '">' + gem(b) + '<h4>' + G3[j] + (ok ? ' · <em>✓ đã xong cho bậc này</em>' : '') + '</h4><div class="d">' + (ok ? so(v) + ' ' + g1.dv : z.cau(i, j)) + '</div><div>' + (ok ? '' : '<div class="la-br"><i style="width:' + Math.max(2, z.pct(i, j)) + '%"></i></div><div class="la-ct"><span>Đang có ' + so(v) + '</span><span>Cần ' + so(n) + '</span></div><small>' + g1.cach + '</small>') + '</div></div>'; };
-    var k = l > 5 ? 'Đã lên bậc cao nhất!' : 'Thắp thêm ' + t.length + ' viên ngọc là ' + (l ? 'lên ' : 'sáng lên ') + T[l] + ', ' + so2(a.s, a.v[l]);
-    mo('<div class="la-tp"><img class="' + (l ? '' : 'off') + '" src="' + pic(a.h, l) + '" alt=""><div><h3>Ấn ' + a.n + '</h3><p>' + a.m + (l ? ' · Bậc ' + T[l - 1] + ', ' + so2(a.s, a.v[l - 1]) : ' · Chưa sáng') + '</p><p class="k">' + k + '</p></div></div><div class="la-bd">' + [0, 1, 2].map(row).join('') + '<button class="la-go" data-go="1">' + a.go + '</button>' +
-      '<details><summary>Xem đường lên Thần thoại</summary><div class="la-ev">' + T.map(function (x, j) { return '<div class="' + (j === l ? 'now' : '') + '"><img src="' + pic(a.h, j + 1) + '" alt="" loading="lazy"><span>' + x + '<br>' + so2(a.s, a.v[j]).replace(/^./, function (z) { return z.toUpperCase(); }) + '</span></div>'; }).join('') + '</div><div class="la-tb"><table><tr><th></th>' + G3.map(function (x, q) { return '<th>' + x + '<br><small>' + a.g[q].dv + '</small></th>'; }).join('') + '</tr>' +
+    var k = l > 5 ? 'Đã lên bậc cao nhất!' : 'Thắp thêm ' + t.length + ' viên ngọc là ' + (l ? 'lên ' : 'sáng lên ') + T[l] + ', ' + so3(a, l);
+    mo('<div class="la-tp"><img class="' + (l ? '' : 'off') + '" src="' + pic(a.h, l) + '" alt=""><div><h3>Ấn ' + a.n + '</h3><p>' + a.m + (l ? ' · Bậc ' + T[l - 1] + ', ' + so3(a, l - 1) : ' · Chưa sáng') + '</p><p class="k">' + k + '</p></div></div><div class="la-bd">' + (a.k ? '<div class="la-mm tk">' + TK[a.k].e + ' <b>Tuyệt kỹ ' + TK[a.k].n + '</b>, chỉ ấn này mới có. ' + TK[a.k].t + '</div>' : '') + [0, 1, 2].map(row).join('') + '<button class="la-go" data-go="1">' + a.go + '</button>' +
+      '<details><summary>Xem đường lên Thần thoại</summary><div class="la-ev">' + T.map(function (x, j) { return '<div class="' + (j === l ? 'now' : '') + '"><img src="' + pic(a.h, j + 1) + '" alt="" loading="lazy"><span>' + x + '<br>' + so2(a.s, a.v[j]).replace(/^./, function (z) { return z.toUpperCase(); }) + (a.k ? '<br>' + TK[a.k].e + ' ' + TK[a.k].v[j] + '%' : '') + '</span></div>'; }).join('') + '</div><div class="la-tb"><table><tr><th></th>' + G3.map(function (x, q) { return '<th>' + x + '<br><small>' + a.g[q].dv + '</small></th>'; }).join('') + '</tr>' +
       T.map(function (x, j) { return '<tr><td><b>' + x + '</b></td>' + [0, 1, 2].map(function (q) { return '<td>' + so(a.g[q].m[j]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div></details></div>', env,
-      'Ấn ' + a.n + '. ' + k.replace('%', ' phần trăm') + '. ' + t.map(function (j) { return z.cau(i, j); }).join('. ') + '.', a.app);
+      'Ấn ' + a.n + '. ' + k.replace(/%/g, ' phần trăm').replace(/👁️|📖/g, '') + '. ' + (a.k ? 'Tuyệt kỹ ' + TK[a.k].n + '. ' + TK[a.k].t + ' ' : '') + t.map(function (j) { return z.cau(i, j); }).join('. ') + '.', a.app);
   }
   function mmTxt(p) { return '🍀 <b>May Mắn ' + p + '%</b>, chỉ Đại Ấn mới có:<br>· Khi đấu: đòn đánh có thể mạnh gấp rưỡi, đòn bị đánh có thể chỉ mất nửa máu.<br>· Khi mở rương: món đồ có thể lên một bậc hiếm.'; }
   function bangDai(env) {
@@ -278,7 +284,7 @@
       'Đại Ấn. ' + (d ? DA[d - 1] + '. ' : 'Đại Ấn đang ngủ. ') + k.replace(/%/g, ' phần trăm') + '.');
   }
   /* nội dung cửa sổ mừng ấn lên bậc */
-  function mung(r) { css(); return '<div class="la-up' + (r.up.length === 1 && !r.dai ? ' big' : '') + '">' + r.up.map(function (x) { return '<div><img src="' + pic(x.an.h, x.den) + '" alt="">Ấn ' + x.an.n + '<br><span style="color:#B45309">' + T[x.den - 1] + ' · ' + so2(x.an.s, x.an.v[x.den - 1]) + '</span></div>'; }).join('') + '</div>' +
+  function mung(r) { css(); return '<div class="la-up' + (r.up.length === 1 && !r.dai ? ' big' : '') + '">' + r.up.map(function (x) { return '<div><img src="' + pic(x.an.h, x.den) + '" alt="">Ấn ' + x.an.n + '<br><span style="color:#B45309">' + T[x.den - 1] + ' · ' + so3(x.an, x.den - 1) + '</span></div>'; }).join('') + '</div>' +
     (r.dai ? '<div class="la-up big"><div><img src="' + pic('dai', r.dai.den) + '" alt=""><b>Đại Ấn ' + DA[r.dai.den - 1] + '</b><br><span style="color:#15803D">🍀 May Mắn ' + MM[r.dai.den - 1] + '%</span></div></div>' : ''); }
   var THUB = 0, THU = 0;   /* bản thử: THUB = 1 (dung-ban-thu.py đổi) thì có hàng nút xem trước từng bậc; trang thật luôn 0 */
   window.LINHAN = { SACH: SACH,  set: set, giaTri: giaTri, taiKho: taiKho, capNhat: capNhat, bonus: bonus, ruong: ruong, the: the, mung: mung, bac: bac, cap: cap, dai: dai, tinh: tinh, T: T, DA: DA, MM: MM };
