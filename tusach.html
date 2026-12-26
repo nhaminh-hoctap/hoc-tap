@@ -115,6 +115,7 @@ button:focus-visible{outline:3px solid #ffa94d;outline-offset:2px}
 .step{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-weight:800}
 .step .ct{display:flex;align-items:center;gap:8px}.step .ct button{width:46px;height:46px;border-radius:12px;background:#fff4e6;border:2px solid #ffc078;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2118;color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;z-index:50}
+.loa{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:8px 18px;margin:0 0 10px;border:2px solid #74c0fc;border-radius:999px;background:#e7f5ff;color:#1864ab;font:inherit;font-size:18px;font-weight:800;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -151,7 +152,14 @@ const BOOKS=NGHI?[
  {id:"ad",ten:"Truyện Andersen",tg:"H. C. Andersen (kể lại)",e:"🦢",c:"#1971c2",hd:"Truyện",q:1},
  {id:"pino",ten:"Pinocchio",tg:"C. Collodi (kể lại)",e:"🤥",c:"#e8590c",hd:"Chương",q:1},
  {id:"nld",ten:"Nghìn lẻ một đêm",tg:"Truyện cổ Ả Rập (kể lại)",e:"🧞",c:"#6741d9",hd:"Truyện",q:1}];
-const WPS=NGHI?250:120,PW=NGHI?300:130,WPM0={moon:250,su:250,bi:350}[KID]||(NGHI?400:200),PASS=.8;
+const L1=KID==="hung";   /* lớp 1 mới biết đọc: sách nhỏ riêng (wps 25: khoảng 25 chữ một câu hỏi), trang ngắn, có nút loa đọc giúp */
+if(L1)BOOKS.splice(0,BOOKS.length,
+ {id:"cv1",ten:"Con vật quanh em",tg:"Tập đọc lớp 1",e:"🐥",c:"#e67700",hd:"Bài",q:1,wps:25},
+ {id:"tn1",ten:"Trời, mây, cây, hoa",tg:"Tập đọc lớp 1",e:"🌈",c:"#1971c2",hd:"Bài",q:1,wps:25},
+ {id:"nv1",ten:"Em ở nhà, em đến trường",tg:"Tập đọc lớp 1",e:"🎒",c:"#c2255c",hd:"Bài",q:1,wps:25},
+ {id:"tk1",ten:"Truyện kể cho bé",tg:"Truyện dân gian kể ngắn",e:"🏮",c:"#5f3dc4",hd:"Truyện",q:1,wps:25},
+ ...BOOKS.filter(b=>b.id==="dd"||b.id==="ng"));
+const WPS=NGHI?250:120,PW=L1?45:NGHI?300:130,WPM0={hung:70,moon:250,su:250,bi:350}[KID]||(NGHI?400:200),PASS=.8;
 /* "Đọc hiểu kiểu đề thi" soạn cho Ngữ văn 6: Pi (lớp 5) chưa cần, Khôi (lớp 7) vẫn luyện được */
 if(KID==="bi")BOOKS.splice(BOOKS.findIndex(b=>b.id==="dh"),1);if(KID==="khoi")BOOKS.find(b=>b.id==="dh").tg="Luyện cách làm bài đọc hiểu";
 const C=NGHI?"Em":"Con",c_=NGHI?"em":"con";
@@ -212,7 +220,7 @@ function flushPend(){if(!rwOn()||!S.pend.length)return;if(BK.extHas&&!BK.extHas(
 /* ---------- Dữ liệu sách ---------- */
 const DATA={};
 function loadBook(id){if(DATA[id])return Promise.resolve(DATA[id]);
- return fetch("tusach/"+id+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{d.units.forEach((u,i)=>{u.i=i;u.st=Math.ceil(u.w/WPS)});DATA[id]=d;return d})}
+ return fetch("tusach/"+id+".json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{d.units.forEach((u,i)=>{u.i=i;u.st=Math.ceil(u.w/(bookOf(id).wps||WPS))});DATA[id]=d;return d})}
 const bookOf=id=>BOOKS.find(b=>b.id===id)||BOOKS[0];
 const uk=(b,u)=>b+"|"+u;
 const ust=(b,u)=>S.u[uk(b,u)]||{ok:"",best:0,n:0,tr:0,rt:0,used:[]};
@@ -228,6 +236,16 @@ function pages(u){if(u._pg)return u._pg;const P=[];let cur=[],cw=0;
   else{cur.push(par);cw+=w}if(cw>=PW*.9)push()});push();
  if(P.length>1&&P[P.length-1].w<PW*.35){const l=P.pop();P[P.length-1].p.push(...l.p);P[P.length-1].w+=l.w}
  u._pg=P;return P}
+
+/* ---------- Loa đọc giúp cho lớp 1: chỉ đọc khi bé bấm ---------- */
+const loa=t=>L1&&window.GIONG?`<button class="loa" data-act="loa">🔊 ${t}</button>`:"";
+const im=()=>{if(L1&&window.GIONG)try{GIONG.stop()}catch(e){}};
+function docTo(){let t="";if(V.v==="read")t=pages(RD.u)[RD.pg].p.join(" ");
+ else if(V.v==="test"){const q=TS.qs[TS.i],st=TS.st;
+  if(q.t==="ds")t=st.done?q.x[2]:q.x[0]+" Đúng hay sai?";
+  else if(q.t==="vs")t=st.done?q.x[3]:q.x[0]+" "+st.o.map(j=>q.x[1][j]).join(". ")+".";
+  else if(q.t==="xep")t="Xếp theo thứ tự trước sau. "+(st.done?q.x:st.o.filter(k=>!st.pl.includes(k)).map(k=>q.x[k])).join(". ")+"."}
+ im();if(t)try{GIONG.say(t,{lang:"vi"})}catch(e){}}
 
 /* ---------- Màn hình ---------- */
 let V={v:"home"};
@@ -282,7 +300,7 @@ function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg==
  let h=`<div class="rdw">`+top(`${esc(b.ten)} · ${esc(u.ten)}`,"home",`<button class="aa" data-act="fs" aria-label="Cỡ chữ">Aa</button>`);
  const j=jarN();h+=`<div class="jar">🫙 ${HU} ${SAO?j:j*2}/${trongHu(u.st)}<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở khi đúng ${Math.ceil(nQ(b,u)*PASS)}${b.de?"/"+b.de:""} câu</span></div>`;
  if(RD.pg===0&&prev&&prev.nhac)h+=`<div class="recap">📌 ${b.hd} trước: ${esc(prev.nhac)}</div>`;
- h+=`<div class="page${u.tho?" tho":""}">${markPage(pg.p,u)}</div>`;
+ h+=loa("Nghe đọc trang này")+`<div class="page${u.tho?" tho":""}">${markPage(pg.p,u)}</div>`;
  h+=`<div class="pnav"><button class="pv" data-act="pp" ${RD.pg?"":"disabled style='opacity:.4'"}>‹ Trang trước</button><button class="nx" data-act="np">${last?"Làm bài kiểm tra ✓":"Trang tiếp ›"}</button></div>`;
  h+=`<div class="note" style="margin-top:8px">Trang ${RD.pg+1}/${P.length}<br>${u.tk&&u.tk.length?"Chạm từ <span style='border-bottom:2px dotted #e8590c'>gạch chân</span> để xem nghĩa. ":""}Chạm giữ một từ chưa hiểu để ghi vào sổ từ.</div></div>`;return h}
 function pageNext(){const P=pages(RD.u),i=RD.pg,dt=(Date.now()-RD.t0)/1000,need=P[i].w/WPM()*60;
@@ -376,7 +394,7 @@ function vTest(){const q=TS.qs[TS.i],st=TS.st,b=bookOf(RD.b),TY=b.de?TYPD:b.q?TY
  const from=TS.qs.slice(0,TS.i).reduce((s,x)=>s+(x.go?0:x.k),0)+1,to=from+q.k-1;
  let h=top(q.go?"🔁 Câu gỡ":`Câu hỏi ${from}${q.k>1?"–"+to:""}/${TS.tot}`,"close",b.de?`<button class="aa dhb" data-act="xbai" aria-label="Xem lại bài đọc" style="padding:0 12px">📖 Bài đọc</button>`:`<span class="rw">+${thg(1,2)}/câu</span>`);
  if(b.de)h+=`<div class="dhv">${bai(RD.u)}<div>`;
- h+=`<div class="qh">✓ ${TS.ok} đúng<span class="bar"><i style="width:${Math.round(TS.ok/Math.ceil(TS.tot*PASS)*100)}%"></i></span>cần ${Math.ceil(TS.tot*PASS)}</div>`;
+ h+=`<div class="qh">✓ ${TS.ok} đúng<span class="bar"><i style="width:${Math.round(TS.ok/Math.ceil(TS.tot*PASS)*100)}%"></i></span>cần ${Math.ceil(TS.tot*PASS)}</div>`+loa(st.done&&q.t!=="xep"?"Nghe giải thích":"Nghe đọc câu hỏi");
  if(q.t==="sai"){const ne=q.k;
   h+=`<div class="q"><span class="tag">${TYPN.sai} · ${ne} chỗ sai</span><br>Đoạn tóm tắt dưới đây có ${ne} chỗ sai so với truyện. ${C} chạm vào từng chỗ sai. Mỗi chỗ tìm đúng được 1 câu.</div>`;
   h+=`<div class="sum">${st.segs.map((g,i)=>{if(g.sp)return esc(g.t);const cls=g.f?"f":g.x?"x":g.m?"m":"";const fix=g.f?`<span class="fix">✓ Đúng rồi! Truyện viết: ${esc(g.fix)}</span>`:g.m?`<span class="fix miss">➜ Chỗ sai này: truyện viết “${esc(g.fix)}”</span>`:g.x?`<span class="fix no">✗ Chỗ này đúng với truyện</span>`:"";return `<span class="c ${cls}" data-act="tap" data-i="${i}">${esc(g.t)}</span>${fix}`}).join("")}</div>`;
@@ -454,6 +472,7 @@ function render(){closeSheet();const a=$("#app");let h="";document.body.classNam
  a.innerHTML=h;const on=a.querySelector(".shelf .on");if(on){const s=on.closest(".shelf"),o=on.getBoundingClientRect(),r=s.getBoundingClientRect();s.scrollLeft+=o.left-r.left-(r.width-o.width)/2}}
 function goHome(){if(PT&&PT.home)PT.home();else location.href="index.html"}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const A=el.dataset.act;
+ if(A==="loa")return docTo();if(A!=="tkin")im();
  if(A==="exit")return goHome();
  if(A==="home"){V={v:"home"};render();window.scrollTo(0,0);return}
  if(A==="close"){if(confirmLeave())return;V={v:"home"};render();return}
@@ -481,7 +500,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  if(A==="vs"){const st=TS.st;if(st.done)return;st.pick=+el.dataset.k;st.done=true;if(st.pick===TS.qs[TS.i].x[2])TS.ok++;render();return}
  if(A==="nextq")return nextQ();
  if(A==="retest")return startTest();
- if(A==="wpm"){S.cfg={wpm:Math.max(100,Math.min(800,WPM()+ +el.dataset.d)),t:Date.now()};save();if(PAR&&DREF)queueSync(true);render();return}
+ if(A==="wpm"){S.cfg={wpm:Math.max(L1?30:100,Math.min(800,WPM()+ +el.dataset.d)),t:Date.now()};save();if(PAR&&DREF)queueSync(true);render();return}
 });
 let leaveAsk=0;
 function confirmLeave(){if(V.v!=="test")return false;if(Date.now()-leaveAsk<4000){leaveAsk=0;return false}leaveAsk=Date.now();toast("Chạm “Đóng” lần nữa để thoát bài kiểm tra (bài làm dở sẽ không tính).");return true}
