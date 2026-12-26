@@ -310,6 +310,7 @@ function saveRd(sec){if(PAR||!RD.ok.size)return;const k=uk(RD.b,RD.u.id),P=pages
  save()}
 
 /* ----- Đọc ----- */
+const NHAC_BAI=new Set("ae hp kv nd oz po pp pt tg".split(" "));   /* sách dịch: nhac giải nghĩa chữ của chính bài đó; sách khác: nhac tóm tắt bài, hiện ở đầu bài sau */
 let RD=null;   /* {b,u,pg,ok:Set,t0,rt} */
 function startRead(bid,uid){const d=DATA[bid],u=d.units.find(x=>x.id===uid);if(!u)return;
  const r=rdOf(bid,u);RD={b:bid,u,pg:r?Math.min(r.pg,r.P-1):0,ok:new Set(r?r.ok:[]),t0:Date.now(),rt:r?r.rt||0:0};V={v:"read"};render();if(r&&RD.pg)toast("Đọc tiếp từ trang "+(RD.pg+1)+" nhé!")}
@@ -318,7 +319,8 @@ function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg==
  const prev=u.i>0?DATA[RD.b].units[u.i-1]:null;
  let h=`<div class="rdw">`+top(`${esc(b.ten)} · ${esc(u.ten)}`,"home",`<button class="aa" data-act="fs" aria-label="Cỡ chữ">Aa</button>`);
  const j=jarN();h+=`<div class="jar">🫙 ${HU} ${SAO?j:j*XC}/${trongHu(u.st)}<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở khi đúng ${Math.ceil(nQ(b,u)*PASS)}${b.de?"/"+b.de:""} câu</span></div>`;
- if(RD.pg===0&&prev&&prev.nhac)h+=`<div class="recap">📌 ${b.hd} trước: ${esc(prev.nhac)}</div>`;
+ if(RD.pg===0&&NHAC_BAI.has(b.id)){if(u.nhac)h+=`<div class="recap">💡 Nên biết trước khi đọc: ${esc(u.nhac)}</div>`}
+ else if(RD.pg===0&&prev&&prev.nhac)h+=`<div class="recap">📌 ${b.hd} trước: ${esc(prev.nhac)}</div>`;
  h+=loa("Nghe đọc trang này")+`<div class="page${u.tho?" tho":""}">${markPage(pg.p,u)}</div>`;
  h+=`<div class="pnav"><button class="pv" data-act="pp" ${RD.pg?"":"disabled style='opacity:.4'"}>‹ Trang trước</button><button class="nx" data-act="np">${last?"Làm bài kiểm tra ✓":"Trang tiếp ›"}</button></div>`;
  h+=`<div class="note" style="margin-top:8px">Trang ${RD.pg+1}/${P.length}<br>${u.tk&&u.tk.length?"Chạm từ <span style='border-bottom:2px dotted #e8590c'>gạch chân</span> để xem nghĩa. ":""}Chạm giữ một từ chưa hiểu để ghi vào sổ từ.</div></div>`;return h}
