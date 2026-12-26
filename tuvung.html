@@ -3041,6 +3041,7 @@ function badgeDefs(kd){
   add('place','secret',3,'🕵️','Thám Tử Từ Cũ','Thuộc chắc toàn bộ 300 từ đầu tiên',c.m300,300,true); // 11/12/2026 bố mẹ chốt: đổi điều kiện vì đã bỏ “Kiểm tra từ cũ”
   // 🧮📖 huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026: mỗi bạn 20 + 20, tính trong monhoc.js)
   try{if(window.MONHOC&&!kd.nl)MONHOC.defs(kd.id).forEach(b=>B.push(Object.assign({secret:false},b)))}catch(e){console.error(e)}
+  try{if(window.MONHOC&&MONHOC.dacBiet&&!kd.nl){const dy=logOf(kd).days;MONHOC.dacBiet(kd.id,Object.keys(dy).filter(d=>dayDone(dy[d]))).forEach(b=>B.push(Object.assign({secret:false},b)))}}catch(e){console.error(e)}   /* 🏵️ 4 huy chương đặc biệt 26/12/2026 */
   try{lsDefs(kd).forEach(b=>B.push(b))}catch(e){console.error(e)}
   if(kd.nl)try{nlDefs(kd).forEach(b=>B.push(b))}catch(e){console.error(e)}   /* 🧑 40 huy chương người lớn */
   if(kd.nl)B.forEach(b=>{const n=NL_BNAME[b.id];if(n)b.n=n});   /* 🧑 người lớn: tên hợp người lớn (bố mẹ chọn 12/12/2026), điều kiện giữ nguyên */
@@ -3148,7 +3149,7 @@ function lsDefs(kd){const c=lsStat(kd),B=[],add=(id,t,e,n,d,v,goal)=>B.push({id:
    nên lên được danh hiệu, khung tới cấp 12 như các bạn (cấp 12 cần 470 điểm + 4 Huyền thoại). Đọc từ các dòng sổ BANK src 'mn' (mamnon.html),
    máy nào cũng như nhau. Mỗi huy hiệu có xu như huy chương môn học: Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50 (bố mẹ chốt 12/12/2026, MN_XU). */
 const mnDefs=kd=>BANK.mnDefs(kd.id);   /* 🌷 định nghĩa nằm trong bank.js (dùng chung để tính xu) */
-const BGROUP={nlg:'📗 Huy chương Ngữ pháp',nlh:'👂 Huy chương Nghe hiểu',nlo:'🎯 Huy chương theo mục tiêu',nls:'💎 Huy chương Hiểu sâu',mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử'};
+const BGROUP={nlg:'📗 Huy chương Ngữ pháp',nlh:'👂 Huy chương Nghe hiểu',nlo:'🎯 Huy chương theo mục tiêu',nls:'💎 Huy chương Hiểu sâu',mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử',db:'🏵️ Huy chương đặc biệt'};
 function medal(b,big){const t=TIER[b.t];const lock=!b.ok;
   return `<div class="medal ${t.c} ${lock?'lock':''} ${big?'big':''}"><div class="ring"><div class="core">${lock&&b.secret?'❓':b.e}</div></div><div class="rib"></div></div>`}
 // kiểm tra & trao huy hiệu mới
@@ -3305,7 +3306,7 @@ function titleDoc(kd){return store.get('vocab_title_v1',{})[kd.id]||{}}
 const FX_RV={khoi:{fx:['xcp','xa1'],pa:'ls1412'}};
 function fxRvDone(kd){try{const r=FX_RV[kd.id],o=window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):null;return !!(r&&o&&o.padj&&o.padj[r.pa])}catch(e){return false}}
 function titleCalc(kd){
-  const B=badgeDefs(kd),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});
+  const B=badgeDefs(kd).filter(b=>b.g!=='db'),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});   // 🏵️ huy chương đặc biệt không cộng điểm danh hiệu
   const list=Object.values(E),pts=list.reduce((s,b)=>s+(TPTS[b.t]||0),0),atLeast=t=>list.filter(b=>b.t>=t).length;
   const meets=R=>pts>=R.p&&(!R.q||atLeast(R.q[0])>=R.q[1]);
   const doc=titleDoc(kd);let rank=Math.max(1,+doc.rank||1);RANKS.forEach(R=>{if(meets(R))rank=Math.max(rank,R.r)});

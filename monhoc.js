@@ -93,5 +93,32 @@
   /* đủ dữ liệu để trao huy chương: đã tải xong số liệu học (không thiếu) và sổ sao các môn của cả 6 bạn */
   var EXT = false; try { if (window.BANK && BANK.extReady) BANK.extReady.then(function (r) { EXT = !!r; }); } catch (e) { }
   function ready(kid) { var D = window.THIDUA && THIDUA.data && THIDUA.data(); return !!(EXT && D && !D.partial && stats(kid).ok); }
-  window.MONHOC = { CAT: CAT, defs: defs, stats: stats, ready: ready, XU: { 1: 3, 2: 6, 3: 12, 4: 25, 5: 50 } };
+  /* 🏵️ 4 huy chương đặc biệt (anh chọn 26/12/2026): không xu, không cộng điểm danh hiệu. ta = các ngày đã học đủ tiếng Anh (tuvung.html đưa vào).
+     Trạng thái đọc từ dữ liệu sẵn có: sổ BANK (đề Toán nâng cao, Tủ sách, ngày học Toán, Tiếng Việt) và các lượt làm bài đã lưu. */
+  var QUYEN = null;
+  function dacBiet(kid, ta) {
+    var co = 0, sach = {}, tr = 0, ng = { toan: {}, tv: {} }, D = window.THIDUA && THIDUA.data && THIDUA.data(), ph = 0;
+    QUYEN = window.LINHAN && LINHAN.SACH || {};
+    try { if (window.BANK && BANK.extList) BANK.extList(kid).forEach(function (e) {
+      if (!e || e.void) return; var k = String(e.key || ''), m;
+      if (/^tnc\|de\|/.test(k)) { if ((m = /\((\d+)\/(\d+)\)/.exec(e.r || '')) && +m[2] >= 20 && m[1] === m[2]) co = 1; }
+      else if ((m = /^ts\|([^|]+)\|(.+)$/.exec(k))) (sach[m[1]] = sach[m[1]] || {})[m[2]] = 1;
+      if (/^(toan|tv|van)$/.test(e.src)) ng[e.src === 'toan' ? 'toan' : 'tv'][e.day || ymd(e.t)] = 1;
+    }); } catch (e) { }
+    Object.keys(sach).forEach(function (b) { if (QUYEN[b] && Object.keys(sach[b]).length >= QUYEN[b]) tr++; });
+    var gm = (ta || []).filter(function (d) { return ng.toan[d] && ng.tv[d]; }).length;
+    try {
+      if (D && appOf(kid) === 'lop6') { var L = ((THIDUA.l6Of ? THIDUA.l6Of(kid) : D.l6) || {}).lessons || {};
+        Object.keys(L).forEach(function (id) { var h = String((L[id] || {}).h || ''); if (h.length >= 20 && (h.slice(0, 10).match(/1/g) || []).length < 5 && h.slice(-10) === '1111111111') ph++; }); }
+      else if (D && D.lx && D.lx[lxOf(kid)]) { var th = {}, xg = {};
+        (D.lx[lxOf(kid)].rounds || []).slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) { if (!Array.isArray(r) || !(+r[4] >= 5)) return; if (+r[3] / +r[4] < 0.5) th[r[2]] = 1; else if (th[r[2]] && +r[3] === +r[4]) xg[r[2]] = 1; });
+        ph = Object.keys(xg).length; }
+    } catch (e) { }
+    return [['co', 3, '🚩', 'Cắm Cờ Đỉnh Núi', 'Làm một đề 20 câu Toán nâng cao đúng cả 20 câu', co, 1],
+      ['sach', 3, '⛵', 'Thuyền Trưởng Sách', 'Đọc trọn 3 quyển trong Tủ sách', tr, 3],
+      ['mam', 4, '🌾', 'Người Gieo Mầm', '30 ngày học đủ cả tiếng Anh, Toán và ' + tvName(kid), gm, 30],
+      ['ph', 4, '🌅', 'Phượng Hoàng Tái Sinh', '5 bài từng dưới 5 điểm, con làm lại và đúng hết', ph, 5]
+    ].map(function (x) { return { id: 'db_' + x[0], g: 'db', t: x[1], e: x[2], n: x[3], d: x[4], v: Math.min(x[5], x[6]), goal: x[6], ok: x[5] >= x[6] }; });
+  }
+  window.MONHOC = { CAT: CAT, dacBiet: dacBiet, defs: defs, stats: stats, ready: ready, XU: { 1: 3, 2: 6, 3: 12, 4: 25, 5: 50 } };
 })();

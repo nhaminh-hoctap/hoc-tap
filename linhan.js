@@ -281,5 +281,5 @@
   function mung(r) { css(); return '<div class="la-up' + (r.up.length === 1 && !r.dai ? ' big' : '') + '">' + r.up.map(function (x) { return '<div><img src="' + pic(x.an.h, x.den) + '" alt="">Ấn ' + x.an.n + '<br><span style="color:#B45309">' + T[x.den - 1] + ' · ' + so2(x.an.s, x.an.v[x.den - 1]) + '</span></div>'; }).join('') + '</div>' +
     (r.dai ? '<div class="la-up big"><div><img src="' + pic('dai', r.dai.den) + '" alt=""><b>Đại Ấn ' + DA[r.dai.den - 1] + '</b><br><span style="color:#15803D">🍀 May Mắn ' + MM[r.dai.den - 1] + '%</span></div></div>' : ''); }
   var THUB = 0, THU = 0;   /* bản thử: THUB = 1 (dung-ban-thu.py đổi) thì có hàng nút xem trước từng bậc; trang thật luôn 0 */
-  window.LINHAN = { set: set, giaTri: giaTri, taiKho: taiKho, capNhat: capNhat, bonus: bonus, ruong: ruong, the: the, mung: mung, bac: bac, cap: cap, dai: dai, tinh: tinh, T: T, DA: DA, MM: MM };
+  window.LINHAN = { SACH: SACH,  set: set, giaTri: giaTri, taiKho: taiKho, capNhat: capNhat, bonus: bonus, ruong: ruong, the: the, mung: mung, bac: bac, cap: cap, dai: dai, tinh: tinh, T: T, DA: DA, MM: MM };
 })();
