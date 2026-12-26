@@ -127,6 +127,7 @@ table.rules tr.g td{background:#FFF7E0;font-weight:800;color:var(--ink)}
 .bdLegend{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:.78rem;color:var(--muted);margin:8px 0 2px}
 .tierdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .bdGroup{margin-top:12px}.bdGh{font-weight:800;font-size:1rem;margin-bottom:6px}.bdGh small{color:var(--muted);font-weight:700}
+.bdNear{margin:10px 0 4px;display:grid;gap:8px}.bdNear .bdN{flex-direction:row;gap:12px;padding:8px 12px;text-align:left;width:100%;min-height:60px}.bdN .bic{flex:none}.bnT{flex:1;min-width:0;display:grid;gap:3px}.bnN{font-weight:800;font-size:.95rem}.bnT small{color:var(--muted);font-weight:600;font-size:.8rem;line-height:1.25}.bdN .bprog{display:block;width:100%}.bnC{flex:none;font-weight:800;color:#B45309;font-size:.9rem}
 .bdRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .bdItem{border:none;background:#FBF8F2;border-radius:16px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);cursor:pointer;font-family:inherit}
 .bdItem.on{background:linear-gradient(180deg,#FFFBEB,#FEF3C7)}
@@ -2519,6 +2520,7 @@ function mergeKidVal(k,o,n){ // o: bản cũ hơn, n: bản mới hơn (cùng m�
     if(o.lg&&n.lg){const m=new Map();o.lg.concat(n.lg).forEach(e=>m.set(e.t,e));r.lg=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,80)}
     if(o.mt&&n.mt){const m=new Map();o.mt.concat(n.mt).forEach(e=>{const a=m.get(e.m);if(!a||(+e.at||0)<(+a.at||0))m.set(e.m,e)});r.mt=[...m.values()].sort((a,b)=>a.m<b.m?-1:1)}   /* kiểm tra cuối tháng: mỗi tháng một kết quả, lấy lần làm trước */
     if(o.ot&&n.ot&&o.ot.d>n.ot.d)r.ot=o.ot;if(o.wt&&n.wt&&o.wt.d>n.wt.d)r.wt=o.wt;
+    if(o.otn||n.otn)r.otn=Math.max(+o.otn||0,+n.otn||0);
     if(o.wr||n.wr){const m=Object.assign({},o.wr||{});Object.keys(n.wr||{}).forEach(k=>{const a=m[k],b=n.wr[k];if(!a||(+b[3]||0)>=(+a[3]||0))m[k]=b});r.wr=m}if(o.wn||n.wn)r.wn=Math.max(+o.wn||0,+n.wn||0);if((+o.wlt||0)>(+n.wlt||0)){r.wl=o.wl;r.wlt=o.wlt}
     ['sdn','sdp'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});
     if((+o.hlt||0)>(+n.hlt||0)){r.hl=o.hl;r.hs=o.hs;r.hlt=o.hlt}if((+o.dlt||0)>(+n.dlt||0)){r.dl=o.dl;r.ds=o.ds;r.dlt=o.dlt}   /* bậc nghe, bậc đọc theo lần tự chọn gần nhất */
@@ -2987,8 +2989,14 @@ function bctx(kd){
     phL:phDone('l'),phF:phDone('f'),phD:phDone('d'),phV:phDone('v'),phAll:PH_UNITS.every(u=>ph[u.id]&&ph[u.id].done)};
 }
 // [id, nhóm, bậc, emoji, tên, mô tả, giá trị hiện tại(c), mục tiêu, bí mật?]
+function hmDefs(kd){   /* 🏅 huy hiệu mới cho mọi tính năng (anh chốt 26/12/2026): định nghĩa ở monhoc.js them */
+  try{if(!window.MONHOC||!MONHOC.them)return [];const h=window.LINHAN?LINHAN.giaTri(kd.id).hh||{}:{};if(kd.mn)return MONHOC.them(kd.id,null,h);
+    const c=bctx(kd),ok=s=>kd.nl?s.m:!s.k0&&(s.m||+s.b>=3),n={};
+    c.nho=Object.values(srsOf(kd)).filter(s=>s&&ok(s)&&+s.b>=5).length;c.lsK=plogOf(kd).filter(e=>e&&e.type==='ls'&&e.level==='hard'&&e.total>=8&&e.done>=e.total&&e.score>=e.total*.9-1e-9).length;
+    if(kd.nl){const D=(NLH&&NLH.doc)||[],dd=nlOf(kd).dd||{};n.c1=D.filter(x=>x.lv>=5&&dd[x.id]&&dd[x.id].b>=85).length;const m={};BANK.extList(kd.id).forEach(e=>{const k=e&&!e.void&&/^nc\|m\|(.+)$/.exec(e.key||'');if(k)m[k[1]]=1});n.tr=Object.keys(m).length}
+    return MONHOC.them(kd.id,c,h,n)}catch(e){console.error(e);return []}}
 function badgeDefs(kd){
-  if(kd.mn)return mnDefs(kd);   /* 🌷 Sam (mầm non): bộ huy hiệu riêng theo Vườn ươm */
+  if(kd.mn)return mnDefs(kd).concat(hmDefs(kd));   /* 🌷 Sam (mầm non): bộ huy hiệu riêng theo Vườn ươm */
   const c=bctx(kd),B=[];
   const add=(id,g,t,e,n,d,v,goal,secret)=>B.push({id,g,t,e,n,d,v:Math.min(v,goal),goal,ok:v>=goal,secret:!!secret});
   // 🧠 Thuộc chắc
@@ -3047,6 +3055,7 @@ function badgeDefs(kd){
   try{if(window.MONHOC&&MONHOC.dacBiet&&!kd.nl){const dy=logOf(kd).days;MONHOC.dacBiet(kd.id,Object.keys(dy).filter(d=>dayDone(dy[d]))).forEach(b=>B.push(Object.assign({secret:false},b)))}}catch(e){console.error(e)}   /* 🏵️ 4 huy chương đặc biệt 26/12/2026 */
   try{lsDefs(kd).forEach(b=>B.push(b))}catch(e){console.error(e)}
   if(kd.nl)try{nlDefs(kd).forEach(b=>B.push(b))}catch(e){console.error(e)}   /* 🧑 40 huy chương người lớn */
+  hmDefs(kd).forEach(b=>B.push(b));
   if(kd.nl)B.forEach(b=>{const n=NL_BNAME[b.id];if(n)b.n=n});   /* 🧑 người lớn: tên hợp người lớn (bố mẹ chọn 12/12/2026), điều kiện giữ nguyên */
   return B;
 }
@@ -3152,19 +3161,26 @@ function lsDefs(kd){const c=lsStat(kd),B=[],add=(id,t,e,n,d,v,goal)=>B.push({id:
    nên lên được danh hiệu, khung tới cấp 12 như các bạn (cấp 12 cần 470 điểm + 4 Huyền thoại). Đọc từ các dòng sổ BANK src 'mn' (mamnon.html),
    máy nào cũng như nhau. Mỗi huy hiệu có xu như huy chương môn học: Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50 (bố mẹ chốt 12/12/2026, MN_XU). */
 const mnDefs=kd=>BANK.mnDefs(kd.id);   /* 🌷 định nghĩa nằm trong bank.js (dùng chung để tính xu) */
-const BGROUP={nlg:'📗 Huy chương Ngữ pháp',nlh:'👂 Huy chương Nghe hiểu',nlo:'🎯 Huy chương theo mục tiêu',nls:'💎 Huy chương Hiểu sâu',mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử',db:'🏵️ Huy chương đặc biệt'};
+/* thứ tự nhóm trong màn Huy hiệu: nhóm mới đứng cạnh nhóm cùng môn */
+const BORD=['mast','hnho','trip','fire','habit','hdeu','aim','hxa','voice','htai','phon','secret','toan','hmt','htn','hkd','tv','hmv','hts','hvt','ls','hsu','nlg','nlh','hdoc','hviet','nlo','nls','hnc','hon','mnso','mnchu','mnen','htu','mnkp','hct','hto','htm','hnl','mnch','mnbm','db'];
+const BGROUP={hts:'📚 Tủ sách',htn:'🧠 Toán nâng cao',hkd:'⚡ Tính nhanh',hvt:'👑 Vua tiếng Việt',hmt:'🧮 Toán: thuộc bài, thử thách',hmv:'📖 Tiếng Việt / Ngữ văn: thuộc bài, thử thách',htai:'🎧 Đôi tai: chặng cao',hxa:'🎯 Thiện xạ: chặng cao',hdeu:'📅 Bền bỉ cả năm',hnho:'🧠 Thuộc chắc, nhớ lâu: chặng cao',hsu:'📜 Lịch sử nhớ lâu',
+  hdoc:'📖 Đọc hiểu',hviet:'✍️ Tập viết',hnc:'🚀 Học nâng cao',hon:'🔁 Ôn trộn, Kiểm tra cuối tháng',hct:'📚 Truyện cổ tích',hto:'✏️ Tập tô',htm:'🔍 Tinh mắt',htu:'🐶 Tiếng Anh: chặng cao',hnl:'🐘 Bé nhớ lâu',nlg:'📗 Huy chương Ngữ pháp',nlh:'👂 Huy chương Nghe hiểu',nlo:'🎯 Huy chương theo mục tiêu',nls:'💎 Huy chương Hiểu sâu',mast:'🧠 Thuộc chắc',fire:'🔥 Kiên trì',trip:'🗺️ Hành trình 3000 từ',habit:'📅 Thói quen tốt',aim:'🎯 Thiện xạ',voice:'🎧 Đôi tai',phon:'🔤 Âm – chữ',secret:'🎁 Huy hiệu bí mật',toan:'🧮 Huy chương Toán',tv:'📖 Huy chương Tiếng Việt / Ngữ văn',mnso:'🔢 Số của bé',mnchu:'🔤 Chữ cái',mnen:'🐶 Tiếng Anh của bé',mnkp:'🌏 Khám phá',mnch:'💖 Chăm học',mnbm:'🎁 Huy hiệu bí mật',ls:'📜 Huy chương Lịch sử',db:'🏵️ Huy chương đặc biệt'};
 function medal(b,big){const t=TIER[b.t];const lock=!b.ok;
   return `<div class="medal ${t.c} ${lock?'lock':''} ${big?'big':''}"><div class="ring"><div class="core">${lock&&b.secret?'❓':b.e}</div></div><div class="rib"></div></div>`}
 // kiểm tra & trao huy hiệu mới
-let BQ=[];
+let BQ=[];const HMK={};
 function checkBadges(kd,silent){if(!kd||!canDecorate0(kd))return; // sửa: chỉ xét, chúc mừng huy chương của đúng bạn đang mở (máy mới / máy dùng chung từng hiện nhầm huy chương Anh Phong)
 
   const a=store.get('vocab_badges_v1',{}),got=a[kd.id]||(a[kd.id]={}),first=!got._i;
   const mhOn=!!(window.MONHOC&&MONHOC.ready(kd.id)),mh0=mhOn&&!got._mh,isMH=b=>/^m[tv]_/.test(b.id);
-  const news=[];badgeDefs(kd).forEach(b=>{if(isMH(b)&&!mhOn)return;if(b.ok&&!got[b.id]){got[b.id]=today();news.push(b)}});
+  /* 🏅 huy hiệu mới 'hm_…' (26/12/2026): chỉ trao khi đã đọc xong số liệu trên kho; cái đạt sẵn ở lần đầu thì trao mà không kèm xu (_h0) */
+  if(window.LINHAN&&LINHAN.taiKho&&!HMK[kd.id]){HMK[kd.id]=1;LINHAN.taiKho(kd.id).then(x=>{if(x&&window.__mhCheck)window.__mhCheck()}).catch(()=>{HMK[kd.id]=0});if(kd.nl&&!NLH)nlhLoad().catch(()=>{})}   /* người lớn: bậc của bài đọc nằm trong nl-hoc.json */
+  const isHM=b=>/^hm_/.test(b.id),hmOn=!!(window.LINHAN&&LINHAN.coKho&&LINHAN.coKho(kd.id)&&window.MONHOC&&MONHOC.ext()&&(!kd.nl||NLH)),hm0=hmOn&&!got._hm;
+  const news=[];badgeDefs(kd).forEach(b=>{if(isMH(b)&&!mhOn||isHM(b)&&!hmOn)return;if(b.ok&&!got[b.id]){got[b.id]=today();news.push(b)}});
+  if(hm0){got._hm=today();got._h0={};news.filter(isHM).forEach(b=>{got._h0[b.id]=1})}
   if(mh0){got._mh=today();got._m0=news.filter(isMH).map(b=>b.id)} // ngày bật huy chương môn học: huy chương đã có từ trước vẫn trao nhưng không cộng xu
   if(first)got._i=1;
-  if(news.length||first||mh0)store.set('vocab_badges_v1',a);
+  if(news.length||first||mh0||hm0)store.set('vocab_badges_v1',a);
   // lần đầu bật tính năng: ghi nhận huy hiệu đã có, không hiện chúc mừng dồn
   if(!first&&!silent)news.forEach(b=>BQ.push([kd,b])); // huy hiệu là cơ chế riêng, không cộng sao
   titleRefresh(kd,!first&&!silent); // danh hiệu: tính lại, báo lên cấp (sau các huy hiệu mới)
@@ -3173,7 +3189,7 @@ function checkBadges(kd,silent){if(!kd||!canDecorate0(kd))return; // sửa: ch�
 // số liệu Toán, Tiếng Việt tải xong (thidua.js) → xét lại huy chương môn học của bé đang mở
 window.__mhCheck=()=>{try{if(!document.getElementById('bdPop'))return;const kd=kid();if(kd&&canDecorate0(kd)&&!PORTAL_PARENT()){checkBadges(kd);if(BDV&&$('bdGrid')&&!$('badges').classList.contains('hide'))renderBadges()}}catch(e){console.error(e)}};
 if(window.THIDUA&&THIDUA.onUpdate&&!window.__mhHook){window.__mhHook=1;THIDUA.onUpdate(()=>{if(window.__mhCheck)window.__mhCheck()})}
-const mhXuOf=(kd,b)=>{if(/^mn_/.test(b.id))return MN_XU[b.t]||0;if(/^nl[ghos]_/.test(b.id))return window.MONHOC?(MONHOC.XU[b.t]||0):0;if(!/^m[tv]_/.test(b.id)||!window.MONHOC)return 0;const g=earnedBadges(kd);return g._mh&&!(g._m0||[]).includes(b.id)?(MONHOC.XU[b.t]||0):0};
+const mhXuOf=(kd,b)=>{if(/^hm_/.test(b.id)){const g=earnedBadges(kd);return g._hm&&!(g._h0||{})[b.id]?MN_XU[b.t]||0:0}if(/^mn_/.test(b.id))return MN_XU[b.t]||0;if(/^nl[ghos]_/.test(b.id))return window.MONHOC?(MONHOC.XU[b.t]||0):0;if(!/^m[tv]_/.test(b.id)||!window.MONHOC)return 0;const g=earnedBadges(kd);return g._mh&&!(g._m0||[]).includes(b.id)?(MONHOC.XU[b.t]||0):0};
 let SNB_T=0;
 function showNextBadge(){if(SNB_T)return;SNB_T=setTimeout(()=>{SNB_T=0;showNextBadge0()},400)} // chờ chút để gom các thành tích đến cùng lúc
 function showNextBadge0(){
@@ -3213,9 +3229,12 @@ function renderBadges(){
   const kd=kid(),B=badgeDefs(kd),got=earnedBadges(kd);B.forEach(b=>{if(got[b.id])b.ok=true});
   const n=B.filter(b=>b.ok).length;
   $('bdTitle').innerHTML=`🏅 Bộ sưu tập huy hiệu <span class="bdCount">${n}/${B.length}</span>`;
-  const groups={};B.forEach(b=>(groups[b.g]=groups[b.g]||[]).push(b));
+  const groups={};B.slice().sort((a,b)=>BORD.indexOf(a.g)-BORD.indexOf(b.g)).forEach(b=>(groups[b.g]=groups[b.g]||[]).push(b));
+  if(/lop6/.test((window.BANK&&BANK.kid(kd.id)||{}).app||''))BGROUP.hkd='⚡ Khởi động';else BGROUP.hkd='⚡ Tính nhanh';
+  /* ⏳ Sắp đạt: ba huy hiệu gần nhất, mỗi nhóm một cái */
+  const near=[],seenG={};B.filter(b=>!b.ok&&!b.secret&&b.v>=b.goal*.25).sort((a,b)=>b.v/b.goal-a.v/a.goal).forEach(b=>{if(near.length<3&&!seenG[b.g]){seenG[b.g]=1;near.push(b)}});
   renderNameCard();
-  $('bdGrid').innerHTML=`<div class="bdLegend">${Object.entries(TIER).map(([k,t])=>`<span class="tierdot ${t.c}"></span>${t.n} <small style="opacity:.75">${TPTS[k]}đ</small>`).join(' ')} <span style="opacity:.8">· huy hiệu không kèm sao</span></div>`+
+  $('bdGrid').innerHTML=(near.length?`<div class="bdNear"><b>⏳ Sắp đạt</b>${near.map(b=>`<button class="bdItem bdN" data-id="${b.id}">${bic(b)}<span class="bnT"><span class="bnN">${esc(b.n)}</span><small>${esc(b.d)}</small><span class="bprog"><i style="width:${Math.round(b.v/b.goal*100)}%"></i></span></span><span class="bnC">còn ${(b.goal-b.v).toLocaleString('vi')}</span></button>`).join('')}</div>`:'')+`<div class="bdLegend">${Object.entries(TIER).map(([k,t])=>`<span class="tierdot ${t.c}"></span>${t.n} <small style="opacity:.75">${TPTS[k]}đ</small>`).join(' ')} <span style="opacity:.8">· huy hiệu không kèm sao</span></div>`+
     Object.entries(groups).map(([g,list])=>{const ok=list.filter(b=>b.ok);return `<details class="bdGroup" data-g="${g}"${BDOPEN===g?' open':''}><summary><div class="bdGh">${BGROUP[g]} <small>${ok.length}/${list.length}</small><span class="bgb"><i style="width:${Math.round(ok.length/list.length*100)}%"></i></span></div><span class="bdGe">${ok.slice(-3).map(b=>b.e).join('')}</span></summary><div class="bdRow">`+
     [...ok,...list.filter(b=>!b.ok)].map((b,i,arr)=>`<button class="bdItem ${b.ok?'on':''} ${!b.ok&&(i===0||arr[i-1].ok)?'nextb':''}" data-id="${b.id}">${bic(b)}<div class="bn">${b.ok||!b.secret?esc(b.n):'???'}</div>`+
       (!b.ok&&!b.secret?`<div class="bprog"><i style="width:${Math.round(b.v/b.goal*100)}%"></i></div>`:'')+`</button>`).join('')+`</div></details>`}).join('');
@@ -3303,20 +3322,22 @@ const XFRAMES=[
 /* 🪙 xu huy chương môn học (bố mẹ chốt 02/12/2026: Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50), chỉ tính huy chương đạt từ ngày bật; thidua.js cộng vào xu */
 const MN_XU=BANK.MN_XU;   /* 🌷 huy hiệu của Sam có xu như huy chương môn học (bố mẹ chốt 12/12/2026) */
 function mhXu(c){const g=c.got||{},m0=g._m0||[];if(c.kd&&c.kd.mn)return c.B.filter(b=>/^mn_/.test(b.id)&&(b.ok||g[b.id])).reduce((s,b)=>s+(MN_XU[b.t]||0),0);if(c.kd&&c.kd.nl)return window.MONHOC?c.B.filter(b=>/^nl[ghos]_/.test(b.id)&&(b.ok||g[b.id])).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0):0;if(!g._mh||!window.MONHOC)return 0;return c.B.filter(b=>/^m[tv]_/.test(b.id)&&g[b.id]&&!m0.includes(b.id)).reduce((s,b)=>s+(MONHOC.XU[b.t]||0),0)}
+/* 🪙 xu huy hiệu mới 'hm_…': mọi lứa tuổi, trừ cái đạt sẵn lúc mở (_h0) */
+function hmXu(c){const g=c.got||{},h0=g._h0||{};if(!g._hm)return 0;return c.B0.filter(b=>/^hm_/.test(b.id)&&g[b.id]&&!h0[b.id]).reduce((s,b)=>s+(MN_XU[b.t]||0),0)}
 function titleDoc(kd){return store.get('vocab_title_v1',{})[kd.id]||{}}
 /* 🛠️ bố mẹ chốt 14/12/2026: Khôi bị bớt 745 điểm lớn (bản 0176, xu Lịch sử 13/12 nhân đôi) → thú chưa đạt hình cuối / Thức tỉnh ★1 nên bỏ 2 viền đã giữ: Cánh Phượng (xcp), Ánh Trăng Bạc (xa1).
    Viền giữ cũ của các mã này không tính nữa; chỉ giữ khi thú đạt lại SAU khi đã bớt điểm (ghi vào doc.fxk, các máy gộp hợp lại nên không mất). Trước khi thú được bớt (padj) thì không mở. */
 const FX_RV={khoi:{fx:['xcp','xa1'],pa:'ls1412'}};
 function fxRvDone(kd){try{const r=FX_RV[kd.id],o=window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):null;return !!(r&&o&&o.padj&&o.padj[r.pa])}catch(e){return false}}
 function titleCalc(kd){
-  const B=badgeDefs(kd).filter(b=>b.g!=='db'),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});   // 🏵️ huy chương đặc biệt không cộng điểm danh hiệu
+  const B0=badgeDefs(kd),B=B0.filter(b=>b.g!=='db'&&!b.x),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});   // 🏵️ huy chương đặc biệt không cộng điểm danh hiệu
   const list=Object.values(E),pts=list.reduce((s,b)=>s+(TPTS[b.t]||0),0),atLeast=t=>list.filter(b=>b.t>=t).length;
   const meets=R=>pts>=R.p&&(!R.q||atLeast(R.q[0])>=R.q[1]);
   const doc=titleDoc(kd);let rank=Math.max(1,+doc.rank||1);RANKS.forEach(R=>{if(meets(R))rank=Math.max(rank,R.r)});
   const sp=SPECIALS.filter(x=>x.ok(E,B,kd)).map(x=>x.id);(doc.sp||[]).forEach(id=>{if(!sp.includes(id)&&SPECIALS.some(x=>x.id===id))sp.push(id)});
   const rv=FX_RV[kd.id],rvIn=id=>!!(rv&&rv.fx.includes(id)),rvLive=rv&&!fxRvDone(kd);   // 🛠️ viền bố mẹ thu lại khi hạ điểm thú (FX_RV)
   const c0={E,sp},fx=XFRAMES.filter(x=>{if(rvLive&&rvIn(x.id))return false;try{return x.ok(c0,kd)}catch(e){return false}}).map(x=>x.id);(doc.fx||[]).forEach(id=>{if(!fx.includes(id)&&(!rvIn(id)||(doc.fxk||[]).includes(id))&&XFRAMES.some(x=>x.id===id&&x.keep))fx.push(id)});
-  return {B,E,list,got,pts,rank,sp,fx,atLeast,kd};
+  return {B,B0,E,list,got,pts,rank,sp,fx,atLeast,kd};
 }
 function titleShow(c,doc){
   const sel=doc.sel||{};let T=null;
@@ -3334,7 +3355,7 @@ function titleRefresh(kd,notify){
     c.sp.filter(id=>!(doc.sp||[]).includes(id)).forEach(id=>BQ.push([kd,{k:'sp',S:Q.S.find(x=>x.id===id)}]));
     if(doc.fx)c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)&&!doc.fx.includes(id)).forEach(id=>BQ.push([kd,{k:'fx',X:Q.X.find(x=>x.id===id)}]));
   }
-  const R=Q.R[c.rank-1],nd=Object.assign({},doc,{_i:1,rank:c.rank,pts:c.pts,sp:c.sp,re:R.e,rn:R.n,spe:c.sp.map(id=>Q.S.find(x=>x.id===id).e),fx:c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)),mxu:mhXu(c)});{const rv=FX_RV[kd.id];if(rv&&fxRvDone(kd)){const k=[...new Set([...(doc.fxk||[]),...c.fx.filter(id=>rv.fx.includes(id))])];if(k.length)nd.fxk=k}}
+  const R=Q.R[c.rank-1],nd=Object.assign({},doc,{_i:1,rank:c.rank,pts:c.pts,sp:c.sp,re:R.e,rn:R.n,spe:c.sp.map(id=>Q.S.find(x=>x.id===id).e),fx:c.fx.filter(id=>XFRAMES.some(x=>x.id===id&&x.keep)),mxu:mhXu(c),hxu:hmXu(c)});{const rv=FX_RV[kd.id];if(rv&&fxRvDone(kd)){const k=[...new Set([...(doc.fxk||[]),...c.fx.filter(id=>rv.fx.includes(id))])];if(k.length)nd.fxk=k}}
   nd.show=titleShow(c,nd);
   if(JSON.stringify(nd)!==JSON.stringify(doc)){a[kd.id]=nd;store.set('vocab_title_v1',a);if(kd.id===(KIDS[KI]||{}).id)applyKidTheme()}
   if(window.BANK&&BANK.setTitle)BANK.setTitle(kd.id,nd);
@@ -3883,7 +3904,7 @@ function renderNlCard(kd){let c=$('nlCard');if(!kd.nl||PORTAL_PARENT()){if(c)c.r
    Tiến độ lưu trong vocab_nl_v1[người]: gd (bài ngữ pháp), hd (bài nghe), hl (bậc nghe 1–5), hlt (lúc tự chọn bậc), hs (điểm 5 bài nghe gần nhất).
    Mỗi bài làm xong ghi vào nhật ký luyện (vocab_practice_log_v1) type 'ng' / 'nh' để Thi đua tính buổi học, học thêm, rương. */
 let NLH=null,NLH_P=null;
-function nlhLoad(){if(NLH)return Promise.resolve(NLH);if(!NLH_P)NLH_P=fetch('nl-hoc.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>(NLH=j)).catch(e=>{NLH_P=null;throw e});return NLH_P}
+function nlhLoad(){if(NLH)return Promise.resolve(NLH);if(!NLH_P)NLH_P=fetch('nl-hoc.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{NLH=j;setTimeout(()=>{if(window.__mhCheck)window.__mhCheck()},0);return j}).catch(e=>{NLH_P=null;throw e});return NLH_P}
 function nlGoal(kd){return nlOf(kd).goal||'gt'}
 function nlCN(kd){return (NLRAW&&NLRAW.cuts&&NLRAW.cuts[NLRAW.cuts.length-1])||kd.words.length}   // số từ kho chung (3.434)
 function nlPack(kd){const P=NLRAW&&NLRAW.packs;return (P&&P[nlGoal(kd)])||[]}

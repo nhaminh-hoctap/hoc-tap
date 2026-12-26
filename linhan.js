@@ -133,6 +133,7 @@
       o.hd = [dem(M.TT, xong) + dem(M.TM, xong), dem(M.TTs, xong) + dem(M.TMs, function (x) { return +x >= 5; }), khoa(R, /^[vx]:/)];
       o.kp = [dem(M.kp, function (x) { return x; }), dem(M.kp, xong), khoa(R, /^k:/)];
       o.ct = [dem(M.tc, function (x) { return +x >= 4; }), dem(M.tc, function (x) { return +x >= 5; }), khoa(R, /^c:/)];
+      o.hh = { ct: o.ct[0], ct5: o.ct[1], to: dem(M.TT, xong), toG: dem(M.TTs, xong), tm: dem(M.TM, xong), tmG: dem(M.TMs, function (x) { return +x >= 5; }), tu: o.en[0], nho: khoa(R, /./) };   /* hh: số liệu cho huy hiệu mới (monhoc.js them) */
       return o;
     }
     w = tuDien(X, k.nl); o.su = lichSuV(X.su);
@@ -142,6 +143,8 @@
       o.en = [w.thuoc, dem(N.sd, function (p) { return p[0] >= 2 && p[1] >= 2 && p[2] >= 2 && p[3] >= 2; }), w.nho];
       o.np = [dem(N.gd, qua), dem(N.gd, gioi), th(1)]; o.nghe = [dem(N.hd, qua), dem(N.hd, gioi), th(2)]; o.doc = [dem(N.dd, qua), dem(N.dd, gioi), th(3)];
       o.viet = [dat('w'), dat('e'), dem(wr, function (p) { return p[1] >= 95; })];
+      o.hh = { doc: o.doc[0], docG: o.doc[1], docP: dem(N.dd, function (x) { return +x.b >= 100; }), cau: o.viet[0], thu: o.viet[1], chuan: o.viet[2], nc: dem(N.nc, qua), ncG: dem(N.nc, gioi), suOn: o.su[2],
+        on: Math.max(+N.otn || 0, N.ot ? 1 : 0), kt: dem(N.mt, function (e) { var a = 0, b = 0; (e.r || []).forEach(function (r) { if (r) { a += +r[0] || 0; b += +r[1] || 0; } }); return b > 0 && a / b >= .8 - 1e-9; }) };
       return o;
     }
     var c2 = k.app === 'lop6' || k.app === 'lop7';
@@ -150,6 +153,7 @@
     o.tnc = [ten(A.kt, function (x) { return x.ok; }), ten(A.tp, function (x) { return x[3] && x[3].ok; }), so1(kid, /^tnc\|de\|[^|]*$/)];
     var B = (X.sach || {}).u || {}, W = {}; ((X.sach || {}).log || []).forEach(function (e) { if (e && +e.w) W[e.b + '|' + e.u] = +e.w; });
     o.sach = [Object.keys(B).reduce(function (t, i) { return t + (B[i] && B[i].ok ? +B[i].w || W[i] || TB[k.app] || 690 : 0); }, 0)];
+    o.hh = { phan: dem(B, function (x) { return x.ok; }), dung: dem(B, function (x) { return x.ok && +x.n > 0 && +x.best >= +x.n; }), chu: o.sach[0], cd: o.tnc[0], hsg: o.tnc[1], muoi: Object.keys(A.tp || {}).reduce(function (t, i) { return t + dem(A.tp[i], function (x) { return +x.b >= 10; }); }, 0), suOn: o.su[2] };
     return o;
   }
   /* sổ BANK: đếm các dòng có khoá khớp (mỗi khoá một lần) */
@@ -163,19 +167,20 @@
       o[s] = [Math.min(L[i], Object.keys(b).length), Object.keys(th[s]).length, so1(kid, i ? /^ml\|(de|ky)\|(tv|van)\|[^|]+$/ : /^ml\|(de|ky)\|toan\|[^|]+$/)]; });
     return o;
   }
+  var DOCLOI = 0;   /* lần đọc kho vừa rồi có lỗi mạng: chưa trao huy hiệu theo số liệu thiếu (coKho) */
   async function doc(db, path) {
     try { var s = await db.doc(path).get(); if (!s.exists) return null; var x = s.data() || {}; if (typeof x.json === 'string') return JSON.parse(x.json); if (typeof x.v === 'string') return JSON.parse(x.v);
-      if (x.c) { var t = ''; for (var i = 0; i < x.c; i++) { var p = await db.doc(path + '~' + i).get(); t += (p.exists ? (p.data() || {}).p : '') || ''; } return JSON.parse(t); } return null; } catch (e) { return null; }
+      if (x.c) { var t = ''; for (var i = 0; i < x.c; i++) { var p = await db.doc(path + '~' + i).get(); t += (p.exists ? (p.data() || {}).p : '') || ''; } return JSON.parse(t); } return null; } catch (e) { DOCLOI = 1; return null; }
   }
-  var CK = 'linhan_v2', TTL = 90 * 6e4;   /* bản trên kho: mỗi máy đọc lại nhiều nhất 90 phút một lần (7 tài liệu), giữ số đếm trên máy */
+  var CK = 'linhan_v3', TTL = 90 * 6e4;   /* bản trên kho: mỗi máy đọc lại nhiều nhất 90 phút một lần (7 tài liệu), giữ số đếm trên máy */
   async function taiKho(kid) {
     var c = (lsGet(CK) || {})[kid]; if (c && Date.now() - c.t < TTL) return false;
     if (!window.BANK) return false; await BANK.ready; var db = BANK.db, k = kidOf(kid); if (!db) return false;
     var uid = 'gia-dinh'; try { var us = window.claude && claude.use && await claude.use('user'), u2 = us && await us.id(); if (u2) uid = u2; } catch (e) { }
     var G = 'data/users/' + uid + '/', J = k.mn ? { mn: G + 'mamnon-' + kid } : k.nl ? { srs: 'sync/vocab_srs_v1.' + kid, nl: 'sync/vocab_nl_v1.' + kid, su: G + 'lichsu-' + kid } :
-      { srs: 'sync/vocab_srs_v1.' + kid, pl: 'sync/vocab_practice_log_v1.' + kid, tnc: G + 'tnc-' + kid, sach: G + 'tusach-' + kid, su: G + 'lichsu-' + kid }, X = {};
+      { srs: 'sync/vocab_srs_v1.' + kid, pl: 'sync/vocab_practice_log_v1.' + kid, tnc: G + 'tnc-' + kid, sach: G + 'tusach-' + kid, su: G + 'lichsu-' + kid }, X = {}; DOCLOI = 0;
     await Promise.all(Object.keys(J).map(async function (n) { X[n] = await doc(db, J[n]); }));
-    var a = lsGet(CK) || {}; a[kid] = { t: Date.now(), v: tinh(kid, X), li: lich(k, X), da: daHoc(k, X) }; try { localStorage.setItem(CK, JSON.stringify(a)); } catch (e) { } return true;
+    var a = lsGet(CK) || {}; a[kid] = { t: Date.now() - (DOCLOI ? TTL - 6e4 : 0), ok: DOCLOI ? 0 : 1, v: tinh(kid, X), li: lich(k, X), da: daHoc(k, X) }; try { localStorage.setItem(CK, JSON.stringify(a)); } catch (e) { } return true;
   }
   /* giá trị hiện tại {<ấn>: [rộng, sâu, nhớ]} */
   function giaTri(kid) {
@@ -183,6 +188,7 @@
     set(kid).forEach(function (x) { var p = a[x.h] || [], q = c[x.h] || []; o[x.h] = [0, 1, 2].map(function (i) { return Math.max(+p[i] || 0, +q[i] || 0); }); });
     var X = local(kid); o.li = X.mn || X.su ? lich(k, X) : ((lsGet(CK) || {})[kid] || {}).li || {};
     var d0 = daHoc(k, X), d1 = ((lsGet(CK) || {})[kid] || {}).da || {}; Object.keys(d1).forEach(function (i) { d0[i] = Math.max(d0[i] || 0, d1[i]); });
+    var h1 = a.hh || {}, h2 = c.hh || {}; o.hh = {}; Object.keys(Object.assign({}, h1, h2)).forEach(function (i) { o.hh[i] = Math.max(+h1[i] || 0, +h2[i] || 0); });
     if (a.th) ['toan', 'tv'].forEach(function (s) { Object.keys(a.tot[s]).forEach(function (i) { d0[s + ':' + i] = 1; }); Object.keys(a.th[s]).forEach(function (i) { d0[s + ':' + i] = 2; }); });
     o.da = d0; return o;
   }
@@ -367,5 +373,5 @@
   /* nội dung cửa sổ mừng ấn lên bậc */
   function mung(r) { css(); return '<div class="la-up' + (r.up.length === 1 && !r.dai ? ' big' : '') + '">' + r.up.map(function (x) { return '<div><img src="' + pic(x.an.h, x.den) + '" alt="">Ấn ' + x.an.n + '<br><span style="color:#B45309">' + T[x.den - 1] + ' · ' + so3(x.an, x.den - 1) + '</span></div>'; }).join('') + '</div>' +
     (r.dai ? '<div class="la-up big"><div><img src="' + pic('dai', r.dai.den) + '" alt=""><b>Đại Ấn ' + DA[r.dai.den - 1] + '</b><br><span style="color:#15803D">🍀 May Mắn ' + MM[r.dai.den - 1] + '%</span></div></div>' : ''); }
-  window.LINHAN = { SACH: SACH, goiY: goiY, taiBai: taiBai, set: set, giaTri: giaTri, taiKho: taiKho, capNhat: capNhat, bonus: bonus, ruong: ruong, the: the, mung: mung, bac: bac, cap: cap, dai: dai, tinh: tinh, T: T, DA: DA, MM: MM };
+  window.LINHAN = { SACH: SACH, CHU: CHU, LOP: LOP, coKho: function (kid) { var c = (lsGet(CK) || {})[kid]; return !!(c && c.ok); }, goiY: goiY, taiBai: taiBai, set: set, giaTri: giaTri, taiKho: taiKho, capNhat: capNhat, bonus: bonus, ruong: ruong, the: the, mung: mung, bac: bac, cap: cap, dai: dai, tinh: tinh, T: T, DA: DA, MM: MM };
 })();
