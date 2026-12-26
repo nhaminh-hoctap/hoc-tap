@@ -601,7 +601,7 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
   },
   /* mở thẳng một ứng dụng khác (từ khung chat: nút vào học tiếng Anh): gửi nốt dữ liệu của ứng dụng đang mở rồi mới chuyển */
   open:function(app,mode,jump){ddStop();var f=null;try{f=window.__beforeHome&&window.__beforeHome()}catch(e){}window.__beforeHome=null;var done=false,go=function(){if(done)return;done=true;pushNav({p:'app',app:app});mount(app,P.kid,mode,jump)};
-    if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()},
+    if(f&&f.then){showLoading();f.then(go,go);setTimeout(go,3000)}else go()},
   mounted:function(){clearTimeout(P._mt);requestAnimationFrame(function(){document.documentElement.classList.remove('pmount')})}, // ứng dụng con báo đã hiện đúng màn
   homeBtnHtml:function(style){if(document.getElementById('pbar'))return ''; // đã có thanh trên cùng chung
     var h='<button type="button" class="portal-home" onclick="PORTAL.home()" title="Về trang chính" style="'+(style||'')+'">🏠</button>';
@@ -906,7 +906,8 @@ function whoSet(ids){try{var all=BANK.KIDS.map(function(k){return k.id});if(!ids
 function whoBgOf(id){var T=window.THIDUA,tc=T&&T.tcOf?T.tcOf(id):null,b=tc&&tc.deco&&tc.deco.bg;return b&&typeof KBG==='object'&&KBG[b]?b:''}
 function whoBgAttr(id){var b=whoBgOf(id);return b?' data-bg="'+b+'"':''}
 function whoBgLoad(){document.querySelectorAll('#pWhoGrid .whoBtn[data-bg]').forEach(function(b){b.style.setProperty('--im','url(img/thu/nho/bg_'+b.dataset.bg+'.webp)');b.classList.add('kbA')})}
-var WHO_H='';function renderWho(){
+var WHO_H='';function renderWho(){var T=window.THIDUA;return T&&T.gop?T.gop(renderWho0):renderWho0()}
+function renderWho0(){
   var AK=BANK.activeKids().filter(function(k){return whoShown(k.id)}),hid=BANK.KIDS.filter(function(k){return !whoShown(k.id)}).length;
   var wh0=AK.map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
     var fam=BANK.fam(k.id),nl=!!k.nl,sep=nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!(AKs[i+1]||{}).nl?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung, Minh ở nhóm riêng; 13/12 gom 3 ô một hàng */
@@ -1059,7 +1060,7 @@ setInterval(function(){if(!CUR||P.app||document.hidden||!$('pPetSay'))return;var
 var DOPEN={};
 function dKey(d){var s=d.querySelector('summary');return (d.className||'')+'|'+(s?s.textContent.replace(/[\d\s.,:\/–+-]+/g,'').slice(0,24):'')}
 function keepOpen(root,fn){if(!root)return fn();root.querySelectorAll('details').forEach(function(d){DOPEN[dKey(d)]=d.open});fn();root.querySelectorAll('details').forEach(function(d){if(DOPEN[dKey(d)]&&!d.open)d.open=true})}
-function renderKid(){keepOpen($('pKid'),renderKid0)}
+function renderKid(){var T=window.THIDUA,f=function(){keepOpen($('pKid'),renderKid0)};T&&T.gop?T.gop(f):f()}
 /* 🌱 bạn mới (BANK.NEWKID, bố mẹ chốt 12/12/2026): nhắc bé đang được xu ×2 / ×1,5 và còn mấy ngày */
 function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(id),f=N&&BANK.nkStart?BANK.nkStart(id):null;if(!N||!f||m<=1)return '';
   var a=f.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
@@ -1109,7 +1110,7 @@ function renderKid0(){
   if(!CUR)return;kidBg(CUR);var k=kidById(CUR),tot=showTotal(CUR),td=BANK.todayBySrc(CUR),T=window.THIDUA,has=T&&T.data();
   $('pKid').classList.toggle('nu',!!(BANK.girl&&BANK.girl(CUR)&&!k.nl));   /* 🌸 16/12/2026 anh chọn A: trang học bé gái tông hồng pastel, hoa */
   $('pAv').innerHTML=T&&T.pet(CUR)?T.petScene(CUR,150):'<span style="font-size:80px">'+BANK.avOf(k.id)+'</span>';$('pAv').style.cursor='pointer';$('pAv').title='Vào chuồng nuôi thú';$('pAv').onclick=function(){go('thu')};
-  $('pHi').innerHTML=BANK.nameplate(CUR,'L');$('pGr').textContent='· '+k.grade;$('pGr').previousSibling.textContent=k.nl?'Chào bạn! 👋 ':'Chào con! 👋 ';
+  {var nh=BANK.nameplate(CUR,'L'),ph=$('pHi');if(ph._h!==nh||!ph.firstChild){ph._h=nh;ph.innerHTML=nh}}$('pGr').textContent='· '+k.grade;$('pGr').previousSibling.textContent=k.nl?'Chào bạn! 👋 ':'Chào con! 👋 ';
   $('pPetLine').innerHTML=has?T.petLine(CUR):'';
   var tdS=Object.keys(td).reduce(function(a,s){return a+(td[s]>0?td[s]:0)},0),stk=has?T.streak(CUR):null,shG=has&&T.shieldGap?T.shieldGap(CUR):0,shN=has?Math.max(0,T.shieldHave(CUR)-shG):0,wp=has?T.weekPts(CUR):null;
   var fam=BANK.fam(CUR),low=!!(k.mn||k.app==='lop1');   /* 🌷 lớp 1, mầm non: bỏ dòng nhỏ về đua tuần, hệ số xu (17/12/2026, mục 16) */
@@ -2097,7 +2098,8 @@ var fresh=nav&&Date.now()-(+nav.t||0)<30000;
 if(fresh)lsSet(NAV_KEY,{app:'',kid:nav.kid,t:0}); // dùng một lần
 if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){if(/^parent/.test(nav.mode||'')){PARENT=true;try{P.pin=sessionStorage.getItem('portal_pin')||P.pin}catch(e){}}mount(nav.app,nav.kid,nav.mode||undefined,nav.jump)}
 else if(!fresh&&(nav=ddRead()))ddOpen(nav);
-else{renderWho();renderSync();if(fresh&&nav.parent){var mg0=false;try{mg0=sessionStorage.getItem('portal_mg')==='1'}catch(e){}openParent(true);if(mg0)openMg()}else if(fresh&&nav.kid&&kidById(nav.kid)){HOMEBACK=true;openKid(nav.kid,true)}}
+else{if(!(fresh&&!nav.parent&&nav.kid&&kidById(nav.kid)&&kidOk(nav.kid)))renderWho();   /* 26/12/2026: đang về trang của bé thì khỏi dựng trang chủ (đằng sau), bấm Đổi bạn mới dựng */
+  renderSync();if(fresh&&nav.parent){var mg0=false;try{mg0=sessionStorage.getItem('portal_mg')==='1'}catch(e){}openParent(true);if(mg0)openMg()}else if(fresh&&nav.kid&&kidById(nav.kid)){HOMEBACK=true;openKid(nav.kid,true)}}
 if(document.getElementById('pSnap'))requestAnimationFrame(function(){requestAnimationFrame(snapHide)});
 
 /* ---------- 🌷 Đọc to cho bé chưa biết đọc (Sam, bố mẹ chốt 12/12/2026) ----------

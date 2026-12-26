@@ -886,7 +886,10 @@ function learned(kd){const p=store.get('vocab_progress_v1',{});return Math.min(k
 function learnedAll(kd){const L=learned(kd),srs=srsOf(kd);let c=L;for(const k in srs)if(+k>L&&srs[k]&&!srs[k].k0)c++;return c}
 function setLearned(kd,n){n=Math.min(kd.words.length,Math.max(0,Math.round(+n||0)));const p=store.get('vocab_progress_v1',{});p[kd.id]=n;store.set('vocab_progress_v1',p)}
 const INTERVALS=[1,3,7,14,30,60],INTERVALS_NL=[1,3,7,14,30,60,120],ivOf=kd=>kd&&kd.nl?INTERVALS_NL:INTERVALS;   /* 🧑 23/12/2026: người lớn ôn thưa dần tới 120 ngày */
-function srsOf(kd){const s=store.get('vocab_srs_v1',{})[kd.id]||{};if(kd.nl)nlUnmark(kd,s);return s}
+/* 26/12/2026: một lần vẽ màn gọi srsOf, plogOf, ownStars 60–80 lần, mỗi lần đọc lại cả lịch ôn (~600 KB) → điện thoại chậm mất cả giây.
+   Nay trong một lượt chạy chỉ đọc một lần; dữ liệu vừa ghi thì chuỗi đổi, đọc lại ngay; hết lượt thì bỏ. */
+const RO=new Map();function storeRO(k){const r=LS.getItem(k),c=RO.get(k);if(c&&c.r===r)return c.v;const v=store.get(k,{});if(!RO.size)Promise.resolve().then(()=>RO.clear());RO.set(k,{r,v});return v}
+function srsOf(kd){const s=storeRO('vocab_srs_v1')[kd.id]||{};if(kd.nl)nlUnmark(kd,s);return s}
 function srsSave(kd,o){const a=store.get('vocab_srs_v1',{});a[kd.id]=o;store.set('vocab_srs_v1',a)}
 function logOf(kd){const l=store.get('vocab_daily_v1',{})[kd.id]||{};l.per=l.per||kd.nw||5;l.old=l.old||15;l.days=l.days||{};return l}
 function logSave(kd,o){const a=store.get('vocab_daily_v1',{});a[kd.id]=o;store.set('vocab_daily_v1',a)}
@@ -1993,7 +1996,7 @@ const PRAC_CUT=2,PRAC_CUT_STAR=3;
 const pracCut=kd=>!NF(kd)&&pracStarGot(kd)>=PRAC_CUT;
 const pracStarsK=(kd,c)=>kd&&kd.c1?(pracCut(kd)?(c>=29?PRAC_CUT_STAR:0):pracStars30(c)):pracCut(kd)?(c>=49?PRAC_CUT_STAR:0):pracStars(c);
 const lsCut=(kd,hard)=>!hard&&!NF(kd)&&((recToday(kd).st||{}).ls||0)>=1;
-function ownStars(kd){const a=store.get('vocab_stars_v1',{});return a[kd.id]||{bal:0,led:[]}}
+function ownStars(kd){const a=storeRO('vocab_stars_v1');return a[kd.id]||{bal:0,led:[]}}
 // Sao chung: sao Từ vựng + sao Toán / Tiếng Việt / Ngữ văn (kho Sao thưởng chung)
 function starsOf(kd){const o=ownStars(kd);const B=window.BANK;if(!B)return o;
   const ext=B.extList(kd.id).filter(e=>e.v).map(e=>({t:e.t,v:e.v,r:e.r,k:'x',x:e.id,src:e.src}));
@@ -2355,7 +2358,7 @@ function nlHardEar(){if(!nlHardLs())return;const sl=$('qSlow');if(sl)sl.remove()
   a.onclick=ev=>{if(!S.answered){if(n>=2){toast('Bài Khó: mỗi câu chỉ nghe lại 2 lần');return}n++;a.title='Nghe lại còn '+(2-n)+' lần';if(n>=2)a.style.opacity=.45}f&&f(ev)}}
 
 // ================= PRACTICE HISTORY =================
-function plogOf(kd){return store.get('vocab_practice_log_v1',{})[kd.id]||[]}
+function plogOf(kd){return storeRO('vocab_practice_log_v1')[kd.id]||[]}
 function savePracticeLog(partial){
   if((S.kind!=='practice'&&S.kind!=='ls')||!S.meta)return;
   const done=S.i+(S.answered&&partial?1:0);if(partial&&done<1)return;
@@ -4650,7 +4653,7 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
     else if(PORTAL.mode==='tl'){$('appTitle').textContent='📻 Nghe thả lỏng';document.title='Nghe thả lỏng';tlHome()}   /* 18/12/2026 anh chọn B */
     else if(PORTAL.mode==='sau'){$('appTitle').textContent='🔍 Học từ sâu';document.title='Học từ sâu';if(!NLCAU)try{nlcauLoad()}catch(e){}sdHome()}
     else{renderHome();show('home')}
-    if(window.BANK)BANK.onChange(()=>{try{refreshAfterRemote()}catch(e){}});
+    if(window.BANK)BANK.onChange(()=>{try{refreshAfterRemote()}catch(e){}},150);
     if(PORTAL.mounted)PORTAL.mounted(); // đã chọn đúng màn → bỏ che trang
   }else{$('kidChip').onclick=openWho;openWho()} // mỗi lần mở ứng dụng: hỏi “Ai đang học?”
   if(syncMode!=='off'){syncLive();if(syncMode==='empty')syncPushAll()}

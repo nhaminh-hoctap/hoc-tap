@@ -856,7 +856,8 @@ function merge3(b,m,t){if(same(m,b))return t;if(same(t,b))return m;
 function baseGet(){var a=lsGet('thu_base_v1',{});return a&&a[KID]||null}
 function baseSet(r){var a=lsGet('thu_base_v1',{})||{};a[KID]=r;lsSet('thu_base_v1',a)}
 /* sửa 0062: bấm về trang chính thì gửi nốt bản thú lên mạng rồi mới tải lại trang (trước đây lần lưu cuối có thể chưa kịp gửi, máy khác thấy thú bị lùi) */
-window.__beforeHome=function(){clearTimeout(saveT);if(!REM||!B||!B.db)return Promise.resolve();return push()};
+window.__beforeHome=function(){clearTimeout(saveT);if(!REM||!B||!B.db)return Promise.resolve();if(!PUSHING&&same(S,baseGet()))return Promise.resolve();   /* 26/12/2026: không có gì mới thì về ngay, khỏi chờ mạng */
+  return push()};
 /* 🛠️ bố mẹ chốt 14/12/2026: 13/12 xu Lịch sử còn được nhân 2 (luật cũ) → bớt điểm lớn tương ứng phần xu dư, MỘT lần (cờ S.padj[id], adj+1 để bản này thắng các bản cũ trên máy khác); xu giữ nguyên.
    Khôi: 1.485 xu dư ≈ 149 phần ăn (10 xu/phần) = 745 điểm; Su: 125 xu dư ≈ 13 phần = 65 điểm. Chỉ chạy sau khi tải được bản trên mạng (không phải bản lưu tạm). */
 var PADJ={khoi:{id:'ls1412',g:745},su:{id:'ls1412',g:65}},RLOK=false;

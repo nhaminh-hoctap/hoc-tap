@@ -207,10 +207,10 @@ function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,n
    Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
    Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
 let RM=null,SV=null,RCK=0;
-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
+async function doWrite(){wT=null;if(!DREF)return;if(writing){pend=true;return}writing=true;try{
  if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=(d&&d.json?JSON.parse(d.json):null);if(R&&R.upd!==SV)RM=R}catch(e){}}
  const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
-window.__beforeHome=function(){stopSpeak();clearInterval(TM);clearTimeout(wT);return DREF?doWrite():Promise.resolve()};
+window.__beforeHome=function(){stopSpeak();clearInterval(TM);const c=wT;clearTimeout(wT);return DREF&&(c||S.upd!==SV)?doWrite():Promise.resolve()};   /* 26/12/2026: không có gì mới thì về ngay, khỏi chờ mạng */
 
 /* ---------- Xu và sổ ---------- */
 const rwOn=()=>!!(BK&&KID&&!PAR&&PT);

@@ -81,6 +81,11 @@
   function nlDay(kid, k) { return chestCheck(D.vd[kid][k], D.pl[kid], k, kid); }
   function nlBusyOk(kid, k) { if (!isNL(kid) || k < NL2_FROM || cupN5(kid, k)) return false; var c = nlDay(kid, k); return !c.buoi && c.busy && dayDone(D.vd[kid][k]); }   /* 😮‍💨 Hôm nay bận: ôn tập + 5 từ mới → +8 xu, giữ chuỗi, không có rương */
 
+  /* 26/12/2026: vẽ trang của bé, trang chủ gọi điểm ngày, điểm môn, thú của từng bạn hàng chục lần. Trong một lần vẽ (THIDUA.gop) mỗi thứ chỉ tính một lần; ngoài lúc vẽ thì tính như cũ. */
+  var MB = null;
+  function nho(k, f) { if (!MB) return f(); return k in MB ? MB[k] : (MB[k] = f()); }
+  function gop(f) { if (MB) return f(); MB = {}; try { return f(); } finally { MB = null; } }
+
   /* ---------- đọc dữ liệu ---------- */
   var D = null, AT = 0, LOADING = null, subs = [], WORDS = null, RD_BAD = 0, RETRY_N = 0;   // RD_BAD: số lần đọc lỗi hoặc chỉ có bản cũ trong bộ nhớ máy (sửa 0064)
   async function readDoc(db, path) {
@@ -275,7 +280,8 @@
   function l6Need(id, x) { return Math.min(10, +x[2] || L6_N[id] || 10); }
   function subCnt(kid, k, n) { var tv = subTV(kid, k, n); return (tv.t ? 1 : 0) + (tv.v ? 1 : 0); }   /* 16/12/2026: trước đây chưa có dữ liệu thì trả false (hiện "false/2") */
   var DE30_FROM = '2026-12-22';   /* 📝 22/12/2026: đề 30 câu (thẻ Bài hôm nay khi gần thi) đúng từ 80% cũng là xong bài hôm nay của môn đó */
-  function subTV(kid, k, n) {
+  function subTV(kid, k, n) { return n ? subTV0(kid, k, n) : nho('s' + kid + k, function () { return subTV0(kid, k); }); }
+  function subTV0(kid, k, n) {
     var tv = {}, cnt = function () { return tv; };
     if (L2F[appOf(kid)]) {
       var doc = vvDoc(kid, n); if (!doc) return tv; var best = {}, tp = (doc.base && doc.base.topics) || {};
@@ -300,7 +306,8 @@
   function subPair(kid) { var a = appOf(kid), v = a === 'lop6' || a === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt'; return today() >= CUP4_FROM ? '1 bài Toán + 1 bài ' + v + (mlOn(kid) ? ' chưa thuộc' : a === 'lop6' ? ' chưa 10 điểm' : ' chưa 3 sao') + ' (đúng từ ' + (today() >= CUP5_FROM ? 80 : 70) + '%)' : '1 bài Toán + 1 bài ' + v + (a === 'lop6' ? ' chưa thành thạo' : ' chưa đạt 3 sao'); }
   function lblOf(kid, k) { return isMN(kid) ? mnLbl(k) : cupN5(kid, k) ? (nlRead(k) ? Object.assign({}, NL5_LBL, { nh: ['📖', '1 bài đọc hiểu', 2] }) : NL5_LBL) : nl3(kid, k) ? TODAY_NL : cup5(kid, k) && appOf(kid) ? cup5Lbl(kid) : cup3(kid, k) ? cup3Lbl(kid) : acc95(kid, k) ? TODAY_LBL2 : TODAY_LBL; }
   var ACC90_FROM = '2026-12-16';
-  function prGood(kid, k) {   /* bài Luyện thêm xong trong ngày: số bài đúng từ 95%, % bài gần nhất (anh dặn hiện "đang xx%") */
+  function prGood(kid, k) { return nho('p' + kid + k, function () { return prGood0(kid, k); }); }
+  function prGood0(kid, k) {   /* bài Luyện thêm xong trong ngày: số bài đúng từ 95%, % bài gần nhất (anh dặn hiện "đang xx%") */
     var pr = (D.pl[kid] || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total && e.type !== 'ls' && e.type !== 'ng' && e.type !== 'nh' && !prLow(e); }).sort(function (a, b) { return b.t - a.t; });
     var pc = function (e) { return ((e.clean != null ? e.clean : e.score) || 0) / e.total; };
     var th = k >= ACC90_FROM ? 0.9 : 0.95;   /* 16/12/2026 anh chốt: từ 16/12 chỉ cần đúng từ 90% (45/50 câu) */
@@ -313,7 +320,8 @@
     if (cupN5(kid, k)) { p.rv = 0; p.pr = 0; p.g90 = 0; p.acc = Math.min(2, g) * 2; p.p3 = g >= 3 ? 2 : 0; p.t = p.nw + p.ng + p.nh + p.acc + p.ls + p.p3; }
     return p;
   }
-  function dayPts(kid, k) {
+  function dayPts(kid, k) { return nho('d' + kid + (k || ''), function () { return dayPts0(kid, k); }); }
+  function dayPts0(kid, k) {
     if (isMN(kid)) return mnPts(kid, k);
     if (nl3(kid, k)) return nlPts(kid, k);
     var r = D.vd[kid][k], sj = D.sj[kid][k] || { q: 0, c: 0 }, goal = D.goal[kid], ch = chestCheck(r, D.pl[kid], k, kid);
@@ -412,7 +420,8 @@
   /* 02/12/2026: thêm bản ghi nhớ thú lấy từ kho lần trước (thu_hien_v1, chỉ để hiện hình, không gửi lên kho)
      → mở trang là thấy ngay thú hiện nay, không hiện thú cũ của máy này 1–2 giây rồi mới đổi */
   function tcPick(a, b) { if (!(a && b)) return a || b || null; var pa = tcProg(a), pb = tcProg(b); return pa !== pb ? (pa > pb ? a : b) : ((+a.t || 0) >= (+b.t || 0) ? a : b); }
-  function tcOf(kid) { var a = lsGet('thu_cung_v1', {})[kid] || null, b = D && D.tc && D.tc[kid] || null; if (!b) b = lsGet('thu_hien_v1', {})[kid] || null; return tcPick(a, b) || {}; }
+  function tcOf(kid) { return nho('c' + kid, function () { return tcOf0(kid); }); }
+  function tcOf0(kid) { var a = lsGet('thu_cung_v1', {})[kid] || null, b = D && D.tc && D.tc[kid] || null; if (!b) b = lsGet('thu_hien_v1', {})[kid] || null; return tcPick(a, b) || {}; }
   function tcKeep(n) { var o = {}; KIDS.forEach(function (k) { if (n.tc[k]) o[k] = n.tc[k]; }); if (Object.keys(o).length) lsSet('thu_hien_v1', Object.assign(lsGet('thu_hien_v1', {}), o)); }
   /* Tên các cấp và hình vẽ (img/thu/<loài><cấp>.webp, bố mẹ tạo bằng Gemini 20/11/2026) */
   var PNAMES = { dino: ['Trứng khủng long', 'Khủng long sơ sinh', 'Khủng long tập đi', 'Khủng long chạy nhảy', 'Khủng long khiên lá', 'Khủng long phiêu lưu', 'Khủng long gầm vang', 'Hiệp sĩ khủng long', 'Vua khủng long'],
@@ -1699,7 +1708,7 @@
     '@media (max-width:760px){.wr-grid{grid-template-columns:1fr}}@media (max-width:480px){.wr-nav{width:100%}.wr-nav button{flex:1}.wr-stats b{font-size:17px}.wr-k{padding:10px 12px}}';
 
   window.THIDUA = { chest5Ready: function (k) { var t = today(); return D && (cup5(k, t) && appOf(k) || cupN5(k, t)) && dayPts(k, t).t >= CHEST_MIN ? { d: t, xu: chestXu(k, t) } : null; }, learnOn: learnOn, l6Of: l6Of, cupTip: cupTip, cupLeft: cupLeft, dayPts: function (k, d) { return D ? dayPts(k, d || today()) : null; }, cupLbl: function (k, d) { return lblOf(k, d || today()); },
-    load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
+    gop: gop, load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
     nlRead: nlRead, chestXu: chestXu, rankChests: rankChests, vtXu: vtXu, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, subRule: subRule,
     /* null = chưa đủ dữ liệu (chưa tải thi đua hoặc chưa có dòng sao/xu của bạn này) → màn hình hiện "…" */
     xuBal: function (k, rec) { if (!D || (window.BANK && BANK.extHas && !BANK.extHas(k))) return null; return balXu(k, rec); }, xuToday: function (k) { return D ? xpToday(k) : null; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, xuGuide: function (k) { return D ? xuGuide(k) : ''; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },
