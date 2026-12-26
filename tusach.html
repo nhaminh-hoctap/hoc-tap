@@ -136,6 +136,9 @@ const BOOKS=NGHI?[
  {id:"tng",ten:"Thành ngữ trong đời sống",tg:"Truyện ngắn kèm sổ tay thành ngữ",e:"💬",c:"#e67700",hd:"Truyện",q:1},
  {id:"pm",ten:"Những phát minh đổi đời",tg:"Chuyện có thật về các nhà phát minh",e:"💡",c:"#1971c2",hd:"Bài",q:1},
  {id:"tg",ten:"Tiếng gọi nơi hoang dã",tg:"Jack London (dịch đủ từ tiếng Anh)",e:"🐺",c:"#364fc7",hd:"Phần",q:1},
+ {id:"nd",ten:"80 ngày vòng quanh thế giới",tg:"Jules Verne (dịch đủ từ tiếng Pháp)",e:"🎈",c:"#0c8599",hd:"Phần",q:1},
+ {id:"hp",ten:"Hoàng tử hạnh phúc",tg:"Oscar Wilde (dịch đủ)",e:"🗽",c:"#b08900",hd:"Phần",q:1},
+ {id:"oz",ten:"Phù thuỷ xứ Oz",tg:"L. Frank Baum (dịch đủ)",e:"🌪️",c:"#2b8a3e",hd:"Phần",q:1},
  {id:"kh",ten:"Khoa học quanh ta",tg:"Những chuyện có thật về khoa học",e:"🔭",c:"#0b7285",hd:"Bài",q:1},
  {id:"st",ten:"Sống thông minh",tg:"Kĩ năng cho học sinh cấp hai",e:"🧭",c:"#5f3dc4",hd:"Bài",q:1},
  {id:"vqt",ten:"Vua Quang Trung",tg:"Kể theo sử sách",e:"🐘",c:"#a61e4d",hd:"Chương",q:1},
@@ -145,6 +148,10 @@ const BOOKS=NGHI?[
  {id:"ck",ten:"Truyện cổ tích Việt Nam",tg:"Dân gian Việt Nam",e:"🦊",c:"#2b8a3e",hd:"Truyện"},
  {id:"ta",ten:"Tả cho hay",tg:"Đoạn văn mẫu và giỏ từ",e:"🖍️",c:"#d6336c",hd:"Bài",q:1},
  {id:"tme",ten:"Tìm mẹ",tg:"Nguyễn Huy Tưởng (nguyên văn)",e:"🦅",c:"#c92a2a",hd:"Phần",q:1},
+ {id:"po",ten:"Gấu Pooh",tg:"A. A. Milne (dịch đủ)",e:"🍯",c:"#e67700",hd:"Phần",q:1},
+ {id:"oz",ten:"Phù thuỷ xứ Oz",tg:"L. Frank Baum (dịch đủ)",e:"🌪️",c:"#2b8a3e",hd:"Phần",q:1},
+ {id:"pt",ten:"Thỏ Peter và các bạn",tg:"Beatrix Potter (dịch đủ)",e:"🐰",c:"#1971c2",hd:"Phần",q:1},
+ {id:"ae",ten:"Ngụ ngôn Aesop",tg:"Aesop (dịch đủ)",e:"🐢",c:"#5c940d",hd:"Truyện",q:1},
  {id:"ngh",ten:"Nghề quanh em",tg:"Những người làm việc quanh ta",e:"👩‍🚒",c:"#d9480f",hd:"Bài",q:1},
  {id:"vn",ten:"Đi khắp Việt Nam",tg:"Chuyến đi của bạn Mây",e:"🗺️",c:"#087f5b",hd:"Chặng",q:1},
  {id:"vi",ten:"Vì sao? Vì sao?",tg:"Khoa học cho bé",e:"🔎",c:"#0b7285",hd:"Bài",q:1},
@@ -160,11 +167,14 @@ if(L1)BOOKS.splice(0,BOOKS.length,
  {id:"lh1",ten:"Em nói lời hay",tg:"Tập đọc lớp 1",e:"😊",c:"#2b8a3e",hd:"Bài",q:1,wps:25},
  {id:"cho1",ten:"Đi chợ cùng mẹ",tg:"Tập đọc lớp 1",e:"🧺",c:"#d9480f",hd:"Bài",q:1,wps:25},
  {id:"mua1",ten:"Bốn mùa của bé",tg:"Tập đọc lớp 1",e:"🍂",c:"#0b7285",hd:"Bài",q:1,wps:25},
+ {id:"ae",ten:"Ngụ ngôn Aesop",tg:"Aesop (dịch đủ)",e:"🐢",c:"#5c940d",hd:"Truyện",q:1,wps:25},
+ {id:"pt",ten:"Thỏ Peter và các bạn",tg:"Beatrix Potter (dịch đủ)",e:"🐰",c:"#1971c2",hd:"Phần",q:1,wps:25},
  ...(Date.now()>=new Date(2027,0,18)?BOOKS.filter(b=>b.id==="dd"):[]));   /* đồng dao dài hơn: học kì 2 mới mở */
 const WPS=NGHI?250:120,PW=L1?45:NGHI?300:130,WPM0={hung:70,moon:250,su:250,bi:350}[KID]||(NGHI?400:200),PASS=.8;
 /* "Đọc hiểu kiểu đề thi" soạn cho Ngữ văn 6: Pi (lớp 5) chưa cần, Khôi (lớp 7) vẫn luyện được */
 /* Lá cờ, Thơ hay cũng nặng với lớp 5: Pi chưa đọc */
-if(KID==="bi")["dh","lc","tho"].forEach(id=>BOOKS.splice(BOOKS.findIndex(b=>b.id===id),1));if(KID==="khoi")BOOKS.find(b=>b.id==="dh").tg="Luyện cách làm bài đọc hiểu";
+if(KID==="bi")["dh","lc","tho"].forEach(id=>BOOKS.splice(BOOKS.findIndex(b=>b.id===id),1));else if(NGHI)BOOKS.splice(BOOKS.findIndex(b=>b.id==="oz"),1);   /* Oz: Pi đọc chung với lớp 2, lớp 3 */
+if(KID==="khoi")BOOKS.find(b=>b.id==="dh").tg="Luyện cách làm bài đọc hiểu";
 const C=NGHI?"Em":"Con",c_=NGHI?"em":"con";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
