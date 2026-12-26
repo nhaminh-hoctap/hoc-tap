@@ -244,7 +244,8 @@
   function got(id) { var n = 0, seen = {}, pre = 'ml|' + id + '|'; ext().forEach(function (e) { var m = /^mlx(\d+)$/.exec(e.k || ''); if (!m || String(e.key || '').indexOf(pre) !== 0 || seen[e.key] || e.void) return; seen[e.key] = 1; n += +m[1]; }); return n; }
   function lbl(t) { return (t.b ? 'Bài ' + t.b + '. ' : t.tuan ? 'Tuần ' + t.tuan + '. ' : '') + (t.title || (t.titles || []).join(' · ')); }
   function soBai(id) { var b = null; UNITS.forEach(function (u) { (u.weeks || []).forEach(function (w) { if (w.id === id) b = w.b[0]; }); }); return b; }
-  function ngan(id) { var t = REG[id]; return t.b ? 'Bài ' + t.b : lop7() ? 'Bài ' + soBai(id) : 'Tuần ' + (t.title.match(/Tuần (\d+)/) || [0, ''])[1]; }
+  function vanB(id) { var t = (REG[id] || {}).title || ''; return (/Đọc thêm:/.test(t) ? 'Đọc ' : /Tập viết:/.test(t) ? 'Viết ' : 'Bài ') + soBai(id); }   /* lớp 7: mỗi bài Văn tách ba (26/12/2026) */
+  function ngan(id) { var t = REG[id]; return t.b ? 'Bài ' + t.b : lop7() ? vanB(id) : 'Tuần ' + (t.title.match(/Tuần (\d+)/) || [0, ''])[1]; }
   function tenZ(c) { return lop7() ? 'Đề cả ' + c.title : c.no ? 'Đề cả chủ đề ' + c.no + ': ' + c.title : 'Đề cả chủ điểm: ' + c.title; }
   function add(k, x, r, src) { try { return BANK.add(KID2, { v: 0, r: r + ' (+' + x + ' 🪙)', src: src, k: 'mlx' + x, key: k }); } catch (e) { return null; } }
 
@@ -541,7 +542,7 @@
   function kdKey() { return 'ml|kd|' + BANK.ymd(); }
   function kdOn() { return on() && !(window.PORTAL && PORTAL.parent); }
   function kdHist() {
-    var m = {}; ext().forEach(function (e) { if (!/^ml\|kd\|/.test(e.key || '')) return; String(e.r).replace(/(Bài|Tuần|Văn bài) (Ô?\d+) ([✓✗])/g, function (_, a, n, x) { var id = a === 'Bài' ? 't' + n : a === 'Tuần' ? 'w' + n : lessonsOf('tv').filter(function (w) { return soBai(w) === +n; })[0]; (m[id] = m[id] || []).push([e.t, x === '✓']); return _; }); });
+    var m = {}; ext().forEach(function (e) { if (!/^ml\|kd\|/.test(e.key || '')) return; String(e.r).replace(/(Bài|Tuần|Văn bài|Văn đọc|Văn viết) (Ô?\d+) ([✓✗])/g, function (_, a, n, x) { var id = a === 'Bài' ? 't' + n : a === 'Tuần' ? 'w' + n : lessonsOf('tv').filter(function (w) { return 'Văn ' + vanB(w).toLowerCase() === a + ' ' + n; })[0]; (m[id] = m[id] || []).push([e.t, x === '✓']); return _; }); });
     return m;   /* mới nhất trước */
   }
   function kdPick() {   /* tính một lần mỗi ngày cho cả ngày */
@@ -575,7 +576,7 @@
   }
   function kdXong() {
     var r = round, n = r.qs.length, ok = function (i) { return !!(r.results[i] && r.results[i].ok); }, c = r.qs.filter(function (q, i) { return ok(i); }).length, xu = [];
-    if (n >= KD_N && add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + r.qs.map(function (q, i) { return (/^t/.test(q.kdId) ? 'Bài ' + q.kdId.slice(1) : lop7() ? 'Văn bài ' + soBai(q.kdId) : 'Tuần ' + q.kdId.slice(1)) + ' ' + (ok(i) ? '✓' : '✗'); }).join(', '), 'toan')) xu.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]);
+    if (n >= KD_N && add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + r.qs.map(function (q, i) { return (/^t/.test(q.kdId) ? 'Bài ' + q.kdId.slice(1) : lop7() ? 'Văn ' + vanB(q.kdId).toLowerCase() : 'Tuần ' + q.kdId.slice(1)) + ' ' + (ok(i) ? '✓' : '✗'); }).join(', '), 'toan')) xu.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]);
     r.summary = { c: c, n: n, s: 0, xu: xu }; go({ name: 'result' }); if (c === n) confetti();
   }
   function renderKdXong() {

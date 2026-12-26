@@ -1719,10 +1719,10 @@ function applyDrills(base,list){const facts=clone((base&&base.facts)||{}),best=c
     var ea=+A.epoch||0,eb=+B.epoch||0;C.epoch=ea===eb?ea:Math.max(ea,eb)+1;   // hai bản khác epoch (đã xoá tiến độ sau lúc sao lưu): gộp rồi tăng epoch để máy khác nhận bản gộp
     return trim6(C)}
   /* --- mầm non: chép mergeS của mamnon.html --- */
-  function mergeMn(a,b){a=a||{};b=b||{};var n={v:1,upd:0,d:{},L:{},N:{},W:{},wi:0,kp:{},m:{},tc:{},tcd:{}},mx=function(x,y){return Math.max(+x||0,+y||0)};n.upd=mx(a.upd,b.upd);n.wi=mx(a.wi,b.wi);
+  function mergeMn(a,b){a=a||{};b=b||{};var n={v:1,upd:0,d:{},L:{},N:{},W:{},wi:0,kp:{},m:{},tc:{},tcd:{},H:{},K:{},R:{},Ra:{},TT:{},TM:{},TTs:{},TMs:{}},mx=function(x,y){return Math.max(+x||0,+y||0)};n.upd=mx(a.upd,b.upd);n.wi=mx(a.wi,b.wi);
     var p=(+a.perAt||0)>=(+b.perAt||0)?a:b,q=p===a?b:a,w=p.per?p:q;if(w.per){n.per=w.per;n.perAt=+w.perAt||0}
     [a,b].forEach(function(z){var d,k;for(d in z.d||{}){var x=n.d[d]||(n.d[d]={}),y=z.d[d];for(k in y)x[k]=k==='w'?(x.w||y.w):mx(x[k],y[k])}
-      ['L','N','kp','m','tc','tcd'].forEach(function(f){for(var k in z[f]||{})n[f][k]=mx(n[f][k],z[f][k])});
+      ['L','N','kp','m','tc','tcd','H','TT','TM','TTs','TMs'].forEach(function(f){for(var k in z[f]||{})n[f][k]=mx(n[f][k],z[f][k])});for(k in z.K||{})n.K[k]=n.K[k]&&n.K[k]<z.K[k]?n.K[k]:z.K[k];['R','Ra'].forEach(function(f){for(var k in z[f]||{})n[f][k]=(n[f][k]||'')>z[f][k]?n[f][k]:z[f][k]});
       for(k in z.W||{}){var x2=n.W[k],y2=z.W[k];if(!x2){n.W[k]=Object.assign({},y2);continue}x2.n=mx(x2.n,y2.n);x2.dd=mx(x2.dd,y2.dd);x2.s=x2.s&&y2.s?(x2.s<y2.s?x2.s:y2.s):(x2.s||y2.s);x2.ld=(x2.ld||'')>(y2.ld||'')?x2.ld:y2.ld}});
     return n}
   function prog(o){o=o||{};var f=o.fw||{};return (+o.base||0)+(+o.grow||0)+(+o.xuSpent||0)+(+o.xuWin||0)+(+f.w||0)+(+f.l||0)+(+o.adj||0)*100000}   // như nuoithu.html
