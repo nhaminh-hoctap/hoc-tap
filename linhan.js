@@ -172,20 +172,19 @@
     var a = tinh(kid, local(kid)), c = ((lsGet(CK) || {})[kid] || {}).v || {}, k = kidOf(kid), o = {}; if (!k.mn && !k.nl) Object.assign(a, monLop(kid));
     set(kid).forEach(function (x) { var p = a[x.h] || [], q = c[x.h] || []; o[x.h] = [0, 1, 2].map(function (i) { return Math.max(+p[i] || 0, +q[i] || 0); }); }); return o;
   }
-  function thu(kid) { return THU && window.PORTAL && PORTAL.kid === kid ? THU : 0; }
   function bacCua(m, v) { var r = 0; while (r < 6 && v >= m[r]) r++; return r; }
   /* bậc từng viên: lấy bậc cao hơn giữa số liệu hôm nay và bậc đã lưu (không tụt) */
-  function bac(kid, la, v) { return set(kid).map(function (x) { var s = (la || {})[x.h] || {}, z = v && v[x.h]; return [0, 1, 2].map(function (i) { return thu(kid) || Math.max(+s['la' + i] || 0, z ? bacCua(x.g[i].m, z[i]) : 0); }); }); }
+  function bac(kid, la, v) { return set(kid).map(function (x) { var s = (la || {})[x.h] || {}, z = v && v[x.h]; return [0, 1, 2].map(function (i) { return Math.max(+s['la' + i] || 0, z ? bacCua(x.g[i].m, z[i]) : 0); }); }); }
   function cap(b) { return b.map(function (x) { return Math.min(x[0], x[1], x[2]); }); }
   function dai(L) { return L.length ? Math.min.apply(null, L) : 0; }
   /* chỉ số thú được cộng từ các bậc đã lưu: {h, a, d, s: %, c: điểm bạo kích, u: % tuyệt chiêu, mm: may mắn %, dai, L} */
   function bonus(kid, la) {
-    if (!la && !thu(kid)) return null; var S = set(kid), L = cap(bac(kid, la)), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, dg: 0, u: 0, dy: 0, dc: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
+    if (!la) return null; var S = set(kid), L = cap(bac(kid, la)), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, dg: 0, u: 0, dy: 0, dc: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
     S.forEach(function (x, i) { if (L[i]) { o[x.s] += x.v[L[i] - 1]; if (x.s === 's') o.dg += NE[L[i] - 1]; if (x.k) o[x.k] += TK[x.k].v[L[i] - 1]; } }); return L.some(Boolean) ? o : null;
   }
   /* ghi bậc mới vào S.la; trả về danh sách ấn vừa lên bậc [{an, tu, den}] và Đại Ấn {tu, den} */
   function capNhat(kid, S, v) {
-    if (THU) return null; var A = set(kid), la = S.la || {}, L0 = cap(bac(kid, la)), B = bac(kid, la, v), doi = false;
+    var A = set(kid), la = S.la || {}, L0 = cap(bac(kid, la)), B = bac(kid, la, v), doi = false;
     A.forEach(function (x, i) { B[i].forEach(function (t, j) { var o = la[x.h] || (la[x.h] = {}); if (t > (+o['la' + j] || 0)) { o['la' + j] = t; doi = true; } }); });
     if (!doi) return null; S.la = la; var L1 = cap(B), up = []; A.forEach(function (x, i) { if (L1[i] > L0[i]) up.push({ an: x, tu: L0[i], den: L1[i] }); });
     return { up: up, dai: dai(L1) > dai(L0) ? { tu: dai(L0), den: dai(L1) } : null };
@@ -222,17 +221,16 @@
     '.la-mm{margin:12px 0 0;padding:11px 14px;border-radius:18px;background:#EDFBF1;font:700 16px/1.45 Nunito,sans-serif}.la-mm b{color:#15803D}' +
     '.la-mm.tk{margin:0 0 12px;background:#FFF6DC}.la-mm.tk b{color:#B45309}.la-x.tk{z-index:1}.la-n{z-index:2}.la-x.tk::after{content:"";position:absolute;inset:3% 1%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 5%,5% 27.5%,5% 72.5%,50% 95%,95% 72.5%,95% 27.5%,50% 5%);background:linear-gradient(160deg,#FFF3B0,#FFC93D 45%,#FF8A3D);pointer-events:none}' +
     '.la-up{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:8px 0}.la-up div{width:112px;font:800 15px/1.25 Nunito,sans-serif}.la-up img{width:100%;display:block}.la-up.big div{width:190px}' +
-    '.la-thu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 14px Nunito,sans-serif;color:#D9CFF7}.la-thu button{font:800 14px Nunito,sans-serif;min-height:44px;padding:4px 10px;border-radius:12px;border:1px solid #ffffff55;background:none;color:#fff;cursor:pointer}.la-thu .on{background:#FFD56B;color:#1D0F45}' +
     '@media(prefers-reduced-motion:reduce){.la-x.near::before{animation:none}}';
   function css() { if (document.getElementById('laCss')) return; var s = document.createElement('style'); s.id = 'laCss'; s.textContent = CSS; document.head.appendChild(s); }
   /* bông hoa bảy ô: giữa là Đại Ấn, sáu ấn quanh */
   var W = 33.333, H = W * 1.1547, X = [50 - W / 2, 50 + W / 2, 50 + W, 50 + W / 2, 50 - W / 2, 50 - W], Y0 = [-.75, -.75, 0, .75, .75, 0], ASP = .99, ORD = [0, 1, 2, 5, 4, 3], Q6 = [0, 1, 2, 3, 4, 5];
   function py(y) { return 50 + y * H / ASP; }
   function hex(cx, cy, r) { return Q6.map(function (a) { var t = Math.PI / 3 * a - Math.PI / 2; return (cx + r * Math.cos(t)).toFixed(2) + ',' + (cy + r * Math.sin(t)).toFixed(2); }).join(' '); }
-  /* env: {kid, la, v (giaTri), lon: người lớn, open(app), say(text), redraw()} */
+  /* env: {kid, la, v (giaTri), lon: người lớn, open(app), say(text)} */
   function xem(env) { var A = set(env.kid), B = bac(env.kid, env.la, env.v), L = cap(B);
     var z = { A: A, B: B, L: L, D: dai(L) };
-    z.val = function (i, j) { return THU ? A[i].g[j].m[THU - 1] : ((env.v || {})[A[i].h] || [0, 0, 0])[j]; };
+    z.val = function (i, j) { return ((env.v || {})[A[i].h] || [0, 0, 0])[j]; };
     z.thieu = function (i) { return L[i] > 5 ? [] : [0, 1, 2].filter(function (j) { return B[i][j] <= L[i]; }); };
     z.pct = function (i, j) { return Math.min(100, 100 * z.val(i, j) / A[i].g[j].m[Math.min(5, L[i])]); };
     z.uu = function (i) { return z.thieu(i).sort(function (a, b) { return z.pct(i, b) - z.pct(i, a); })[0]; };
@@ -253,9 +251,8 @@
     var row = function (i, two) { var t = z.thieu(i).length; return '<button class="la-b' + (two ? ' two' : '') + '" data-an="' + i + '"><span><b>' + z.cau(i, z.uu(i)) + '</b><small>Ấn ' + z.A[i].n + (t === 1 ? ' chỉ còn thiếu viên này là lên ' : ' còn thiếu ' + t + ' viên ngọc để lên ') + T[z.L[i]] + '</small></span></button>'; };
     box.innerHTML = '<div class="la"><div class="la-h"><span>Linh Ấn</span><small>' + n + '/6 ấn đã sáng</small></div>' + hoa(z) + '<div class="la-sd">' + (z.gan.length ? row(z.gan[0]) : '') + (z.gan.length > 1 ? row(z.gan[1], 1) : '') +
       '<button class="la-b" data-dai="1"><span>' + (z.D ? '<b>Đại Ấn ' + DA[z.D - 1] + '</b><small>+' + z.D + '% máu, công, thủ, tốc · 🍀 May Mắn ' + MM[z.D - 1] + '%</small>' : '<b>Đại Ấn đang ngủ</b><small>Cả 6 ấn cùng lên Đồng thì Đại Ấn thức dậy, có thêm 🍀 May Mắn</small>') + '</span></button>' +
-      '<p class="la-lg">Mỗi ấn có 3 viên ngọc: Học rộng, Hiểu sâu, Nhớ lâu. Đủ 3 viên cùng bậc thì ấn lên bậc. Hai ấn 👁️ 📖 khó hơn nên có tuyệt kỹ riêng.</p></div>' +
-      (THUB ? '<div class="la-thu"><span>Chỉ có ở bản thử, xem trước:</span>' + ['Số liệu thật'].concat(T).map(function (x, i) { return '<button data-thu="' + i + '" class="' + (THU === i ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div>' : '') + '</div>';
-    box.onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b.dataset.thu != null) { THU = +b.dataset.thu; env.redraw(); return; } if (b.dataset.dai) bangDai(env); else if (b.dataset.an) bang(env, +b.dataset.an); };
+      '<p class="la-lg">Mỗi ấn có 3 viên ngọc: Học rộng, Hiểu sâu, Nhớ lâu. Đủ 3 viên cùng bậc thì ấn lên bậc. Hai ấn 👁️ 📖 khó hơn nên có tuyệt kỹ riêng.</p></div>' + '</div>';
+    box.onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b.dataset.dai) bangDai(env); else if (b.dataset.an) bang(env, +b.dataset.an); };
   }
   function mo(html, env, loi, app) {
     var w = document.createElement('div'); w.className = 'la-sh'; w.innerHTML = '<div role="dialog" aria-modal="true"><button class="la-c" data-x="1" aria-label="Đóng">✕</button>' + (env.say ? '<button class="la-c say" data-say="1" aria-label="Nghe">🔊</button>' : '') + html + '</div>';
@@ -286,6 +283,5 @@
   /* nội dung cửa sổ mừng ấn lên bậc */
   function mung(r) { css(); return '<div class="la-up' + (r.up.length === 1 && !r.dai ? ' big' : '') + '">' + r.up.map(function (x) { return '<div><img src="' + pic(x.an.h, x.den) + '" alt="">Ấn ' + x.an.n + '<br><span style="color:#B45309">' + T[x.den - 1] + ' · ' + so3(x.an, x.den - 1) + '</span></div>'; }).join('') + '</div>' +
     (r.dai ? '<div class="la-up big"><div><img src="' + pic('dai', r.dai.den) + '" alt=""><b>Đại Ấn ' + DA[r.dai.den - 1] + '</b><br><span style="color:#15803D">🍀 May Mắn ' + MM[r.dai.den - 1] + '%</span></div></div>' : ''); }
-  var THUB = 0, THU = 0;   /* bản thử: THUB = 1 (dung-ban-thu.py đổi) thì có hàng nút xem trước từng bậc; trang thật luôn 0 */
   window.LINHAN = { SACH: SACH,  set: set, giaTri: giaTri, taiKho: taiKho, capNhat: capNhat, bonus: bonus, ruong: ruong, the: the, mung: mung, bac: bac, cap: cap, dai: dai, tinh: tinh, T: T, DA: DA, MM: MM };
 })();
