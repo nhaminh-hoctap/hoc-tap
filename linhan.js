@@ -14,7 +14,7 @@
   /* số bài của từng lớp: [Toán, Tiếng Việt / Ngữ văn, bài có Kiểm tra bài của TV / Văn, chuyên đề Toán nâng cao] */
   var LOP = { lop1: [41, 35, 31, 10], lop2: [75, 35, 31, 13], lop3: [81, 35, 31, 16], lop5: [75, 35, 31, 16], lop6: [43, 29, 29, 14], lop7: [43, 28, 28, 16] };
   /* số phần của từng quyển trong Tủ sách (thêm sách thì thêm vào đây) */
-  var SACH = { ad: 10, ae: 44, an: 15, bt1: 15, cho1: 12, ck: 24, cv1: 15, dd: 14, dgv: 9, dh: 10, gl: 3, gr: 10, hp: 50, ht: 9, hvd: 8, kh: 16, lc: 31, lh1: 12, mua1: 12, nd: 117, ng: 16, ngh: 10, nld: 15, nv1: 15, oz: 124, pino: 10, pm: 10, po: 79, pt: 67, qs: 8, que1: 15, rbs: 7, sh: 9, st: 15, ta: 10, tg: 64, tho: 13, tk1: 15, tlcc: 11, tme: 22, tn1: 15, tng: 8, tom: 7, tt: 11, tx1: 15, vi: 15, vn: 12, vqt: 7 };
+  var SACH = { ad: 10, ae: 44, an: 15, bt1: 15, cho1: 12, ck: 24, cv1: 15, dd: 14, dgv: 9, dh: 10, gl: 3, gr: 10, hp: 50, ht: 9, hvd: 8, kh: 16, kv: 149, lc: 31, lh1: 12, mua1: 12, nd: 117, ng: 16, ngh: 10, nld: 15, nv1: 15, oz: 124, pino: 10, pm: 10, po: 79, pp: 170, pt: 67, qs: 8, que1: 15, rbs: 7, sh: 9, st: 15, ta: 10, tg: 64, tho: 13, tk1: 15, tlcc: 11, tme: 22, tn1: 15, tng: 8, tom: 7, tt: 11, tx1: 15, vi: 15, vn: 12, vqt: 7 };
   /* Ấn Cú Thần: số chữ đọc đạt cho sáu bậc của từng lớp; TB là số chữ trung bình một phần, dùng khi bản lưu cũ không ghi số chữ */
   var CHU = { lop1: [1500, 3600, 7200, 12000, 18000, 24000], lop2: [6000, 15000, 30000, 50000, 75000, 100000], lop3: [7000, 18000, 36000, 60000, 90000, 120000], lop5: [11000, 27000, 54000, 90000, 135000, 180000], lop6: [12000, 30000, 60000, 100000, 150000, 200000] }, TB = { lop1: 109, lop2: 299, lop3: 299 };
   CHU.lop7 = CHU.lop6;
