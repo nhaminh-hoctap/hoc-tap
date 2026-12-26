@@ -695,7 +695,7 @@
     var lb = typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p;
     return Q_choice({ prompt: 'Câu nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + lb + ')</small>', correct: opts[0], wrong: opts.slice(1), layout: 'list', explain: 'Viết đúng:<br>' + its.map(function (it) { return it[0].replace('___', '<b>' + it[1] + '</b>'); }).join('<br>'), key: 'sp3' + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') });
   }
-  function init(app) {
+  function init(app) { css();
     APP = app; if (!window.BANK || !BANK.ML) return; regDe(); document.addEventListener('click', onClick);
     var W = window, o = {};
     if (typeof W.g_spell === 'function') { var gs0 = W.g_spell; W.g_spell = function (pairs) { return on() ? spell3(pairs, gs0) : gs0(pairs); }; }

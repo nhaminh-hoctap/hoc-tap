@@ -724,21 +724,21 @@
       if (r.steps) t = steps(r.steps);
       else if (k === 'write') t = 'bố mẹ chấm từ +' + r.min + ' đến +' + r.max;
       else t = '+' + r.v;
-      rows.push('<li><b>' + r.label + '</b>: ' + t + (r.cap != null ? ' <span style="opacity:.7">(tối đa ' + r.cap + ' lần/ngày)</span>' : '') + '</li>');
+      rows.push('<li><b>' + r.label + '</b>: ' + t + (r.cap != null ? ' <span>(tối đa ' + r.cap + ' lần/ngày)</span>' : '') + '</li>');
     });
     var it = '';
     it += '<div style="font-weight:700;margin:10px 0 4px">🧮 Tính nhanh (chỉ xu, không có sao, tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
-      '<li><b>Làm tốt</b> (một lượt từ 20 câu, đúng từ 90%): +' + TN.good + ' 🪙 · <b>Rất tốt</b> (đúng hết 20 câu hoặc đạt mục tiêu Thử thách 1 phút): +' + TN.great + ' 🪙 · <b>Phá kỉ lục</b>: +' + TN.rec + ' 🪙 <span style="opacity:.7">(tối đa ' + TN.cap + ' 🪙/ngày)</span></li>' +
+      '<li><b>Làm tốt</b> (một lượt từ 20 câu, đúng từ 90%): +' + TN.good + ' 🪙 · <b>Rất tốt</b> (đúng hết 20 câu hoặc đạt mục tiêu Thử thách 1 phút): +' + TN.great + ' 🪙 · <b>Phá kỉ lục</b>: +' + TN.rec + ' 🪙 <span>(tối đa ' + TN.cap + ' 🪙/ngày)</span></li>' +
       '<li><b>Thuộc chắc một bảng nhân</b> hoặc <b>một bảng chia</b>: +' + TN.table + ' 🪙 · đủ 8 bảng nhân và chia 2–9: thêm +' + TN.all + ' 🪙 · <b>vượt một mức Cộng trừ nhanh</b>' + (kid === 'anhphong' ? '' : ' hoặc <b>một chặng Tính nhanh</b>') + ': +' + TN.level + ' 🪙 (mỗi mốc một lần)</li></ul>';
     if (B.itmcOn(kid)) {   /* 🏅 Luyện thi ITMC (06/12/2026; mở cho Mun, Thanh Nghị 12/12/2026) */
       var st = B.itmcStar(kid), fr = (ITMC.xuFree || []).indexOf(kid) >= 0, e = ITMC.ends[kid] || (st && ITMC.starEnds[kid]), p = e ? e.split('-') : null;
       it += '<div style="font-weight:700;margin:10px 0 4px">🏅 Luyện Toán ITMC (' + (p ? 'đến hết ' + p[2] + '/' + p[1] + ', ' : '') + (st ? '' : 'chỉ xu, ') + 'tính riêng)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' +
-        '<li><b>Luyện 10 câu</b>: ' + (st ? steps(ITMC.round.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('r') + ' <span style="opacity:.7">(' + (fr ? 'không giới hạn' : 'tối đa ' + ITMC.xrCap + ' lượt/ngày') + ')</span></li>' +
-        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + (st ? steps(ITMC.exam.steps) + ' <span style="opacity:.7">(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('e') + ' <span style="opacity:.7">(' + (fr ? 'lần nào đạt cũng có xu' : '1 lần/ngày') + ')</span></li>' +
+        '<li><b>Luyện 10 câu</b>: ' + (st ? steps(ITMC.round.steps) + ' <span>(tối đa ' + ITMC.round.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('r') + ' <span>(' + (fr ? 'không giới hạn' : 'tối đa ' + ITMC.xrCap + ' lượt/ngày') + ')</span></li>' +
+        '<li><b>Thi thử 30 câu</b> (theo % điểm): ' + (st ? steps(ITMC.exam.steps) + ' <span>(tối đa ' + ITMC.exam.cap + ' lần/ngày)</span>; xu: ' : '') + B.itmcXuTxt('e') + ' <span>(' + (fr ? 'lần nào đạt cũng có xu' : '1 lần/ngày') + ')</span></li>' +
         '<li><b>Xong việc lộ trình trong ngày</b>: ' + (st ? '+' + ITMC.plan.v + ' ⭐, kèm ' : '') + '+' + ITMC.xp + ' 🪙</li>' +
-        (ITMC.fast && ITMC.fast.kids.indexOf(kid) >= 0 && B.ymd(new Date()) <= ITMC.fast.to ? '<li><b>⚡ Luyện thi cấp tốc 20 câu</b> (' + ITMC.fast.from.slice(8) + '–' + ITMC.fast.to.slice(8) + '/12): đúng ' + ITMC.xf.slice().reverse().map(function (x) { return 'từ ' + x[0] + ' câu +' + x[1]; }).join(', ') + ' 🪙 <span style="opacity:.7">(' + (fr ? 'không giới hạn' : ITMC.xfCap + ' lần/ngày') + ')</span></li>' : '') + '</ul>';
+        (ITMC.fast && ITMC.fast.kids.indexOf(kid) >= 0 && B.ymd(new Date()) <= ITMC.fast.to ? '<li><b>⚡ Luyện thi cấp tốc 20 câu</b> (' + ITMC.fast.from.slice(8) + '–' + ITMC.fast.to.slice(8) + '/12): đúng ' + ITMC.xf.slice().reverse().map(function (x) { return 'từ ' + x[0] + ' câu +' + x[1]; }).join(', ') + ' 🪙 <span>(' + (fr ? 'không giới hạn' : ITMC.xfCap + ' lần/ngày') + ')</span></li>' : '') + '</ul>';
     }
-    if (B.mlOn(kid)) return '<div style="font-weight:700;margin-bottom:4px">' + sub + ' (chỉ xu, không có sao)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + B.mlRulesHtml(kid) + (R.drill ? '<li><b>' + R.drill.label + '</b>: +' + R.drill.v + ' ⭐ <span style="opacity:.7">(tối đa ' + R.drill.cap + ' lần/ngày)</span></li>' : '') + '</ul>' + it;   /* 🪜 21/12/2026: giữ sao phá kỉ lục */
+    if (B.mlOn(kid)) return '<div style="font-weight:700;margin-bottom:4px">' + sub + ' (chỉ xu, không có sao)</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + B.mlRulesHtml(kid) + (R.drill ? '<li><b>' + R.drill.label + '</b>: +' + R.drill.v + ' ⭐ <span>(tối đa ' + R.drill.cap + ' lần/ngày)</span></li>' : '') + '</ul>' + it;   /* 🪜 21/12/2026: giữ sao phá kỉ lục */
     return '<div style="font-weight:700;margin-bottom:4px">' + sub + '</div><ul style="margin:0;padding-left:20px;line-height:1.6">' + rows.join('') + '</ul>' + it;
   };
 

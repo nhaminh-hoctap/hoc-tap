@@ -41,16 +41,16 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:6px 16px;border-radius:14px;background:var(--paper);border:2px solid var(--line);font-weight:800;margin-bottom:12px}
 /* đầu trang hành trình */
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 20px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#c0782a);box-shadow:0 5px 0 #5a100b}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 20px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#94560f);box-shadow:0 5px 0 #5a100b}
 .hero h1{font-size:clamp(28px,5vw,40px)}
 .hero .drum{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;opacity:.16;background:repeating-radial-gradient(circle,#fff 0 3px,transparent 3px 16px)}
 .hero .drum::after{content:"✸";position:absolute;inset:0;display:grid;place-items:center;font-size:90px}
 .hero p{margin:6px 0 0;font-size:18px;opacity:.95}
-.lvchip{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:800;font-size:16px}
+.lvchip{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:rgba(0,0,0,.24);font-weight:800;font-size:16px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.stats>div{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 6px;text-align:center}
+.stats>div{background:rgba(0,0,0,.2);border-radius:16px;padding:10px 6px;text-align:center}
 .stats b{display:block;font:800 26px/1.1 "Baloo 2",Nunito,sans-serif}
-.stats small{font-size:14px;opacity:.95}
+.stats small{font-size:14px}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
 .quick button{display:flex;align-items:center;gap:12px;text-align:left;min-height:72px;padding:12px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .quick b{display:block;font-size:18px}
 .quick small{display:block;color:var(--ink2);font-size:15px}
 /* con đường các giai đoạn */
+.chg{background:#fff;border:2px solid var(--line);border-radius:20px;margin:0 0 10px;padding:0 12px}.chg>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding:12px 26px 12px 2px;min-height:56px;position:relative;touch-action:manipulation}.chg>summary::-webkit-details-marker{display:none}.chg>summary b{font-size:19px}.chg>summary small{font-size:15px;color:#6b5136;font-weight:700}.chg>summary::after{content:"›";position:absolute;right:6px;top:50%;margin-top:-16px;font-size:26px;transition:transform .15s}.chg[open]>summary::after{transform:rotate(90deg)}
 .road{position:relative;margin-top:8px;padding-left:34px}
 .road::before{content:"";position:absolute;left:15px;top:10px;bottom:10px;width:6px;border-radius:3px;background:repeating-linear-gradient(#d9c08a 0 14px,transparent 14px 22px)}
 .node{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
@@ -75,7 +76,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .node .md{flex:none;font-size:40px;line-height:1}
 .node .md.no{filter:grayscale(1);opacity:.35}
 /* 🏆 Đại khảo (08/12/2026) */
-.gate{position:relative;display:block;width:100%;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#c0782a);box-shadow:0 5px 0 #5a100b;border:0}
+.gate{position:relative;display:block;width:100%;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#94560f);box-shadow:0 5px 0 #5a100b;border:0}
 .gate::before{content:"🏆";position:absolute;left:-36px;top:50%;margin-top:-16px;font-size:26px}
 .gate.fin{background:linear-gradient(135deg,#78350f,#b45309 50%,#eab308);box-shadow:0 5px 0 #5b2a08}.gate.fin::before{content:"👑"}
 .gate.lk{background:#d9ccb4;color:#5b4a36;box-shadow:0 5px 0 #b8ab92}.gate.lk::before{filter:grayscale(1);opacity:.5}
@@ -393,6 +394,7 @@ function render(){SB.length=0;const A=$("#app");if(!D){A.innerHTML='<div class="
   if(PAR){A.innerHTML=parentView();return}
   const f={home:homeView,per:perView,les:lesView,quiz:quizView,res:resView,hall:hallView,rules:rulesView,dk:dkView}[V.view]||homeView;A.innerHTML=f()}
 
+let ROAD={};document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches(".chg"))ROAD[d.dataset.c]=d.open},true);
 function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsEarned():{xu:0,ch:0},cp=curPer();
   return `<div class="hero"><div class="drum" aria-hidden="true"></div><h1>📜 Lịch sử Việt Nam</h1>
    <p>${kidName()?esc(kidName())+" ơi, ":""}cùng đi qua hơn 4.000 năm dựng nước và giữ nước của ông cha ta nhé!</p>
@@ -412,8 +414,10 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
    <button data-act="rules"><span class="i">🎁</span><span><b>Phần thưởng đặc biệt</b><small>Xu và rương đồ cho thú · đã nhận ${e.ch} rương</small></span></button>
   </div>
   <h2 style="font-size:26px;margin:6px 0 10px">🗺️ Hành trình qua các thời kỳ</h2>
-  <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p,g=DK.find(c=>!c.fin&&c.b===p.i);
-    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`+(g?gateHtml(g):"")}).join("")}${gateHtml(DK.find(c=>c.fin))}</div>`}
+  ${DK.filter(c=>!c.fin).map((c,ci,A)=>{const P=PER.filter(p=>p.i<=c.b&&(!ci||p.i>A[ci-1].b)),xg=P.filter(p=>tierOf(p)).length,mo=ROAD[c.id]!=null?ROAD[c.id]:cp?P.includes(cp):ci===A.findIndex(x=>dkOpen(x)&&!dkLvl(x));
+    /* 📱 26/12/2026: hành trình gọn theo bốn chặng, chặng đang học mở sẵn, chặng khác bấm mới mở */
+    return `<details class="chg" data-c="${c.id}"${mo?" open":""}><summary><b>${xg===P.length?"✅":P.some(unlocked)?"🧭":"🔒"} Chặng ${ci+1}</b><small>${esc(P[0].ten)} đến ${esc(P[P.length-1].ten)} · xong ${xg}/${P.length} giai đoạn</small></summary><div class="road">${P.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p,g=DK.find(c=>!c.fin&&c.b===p.i);
+    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`+(g?gateHtml(g):"")}).join("")}</div></details>`}).join("")}<div class="road">${gateHtml(DK.find(c=>c.fin))}</div>`}
 
 function gateHtml(c){const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c);
   return `<button class="gate${c.fin?" fin":""}${op?"":" lk"}${l?" ok":""}" data-act="dk" data-c="${c.id}"><span class="gt">${op?c.ic:"🔒"} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)+":"} ${esc(c.ten)}${l?` <span class="tag">${l>=2?"Xuất sắc":"Đạt"} · ${st.best}%</span>`:""}</span>

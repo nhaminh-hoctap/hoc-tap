@@ -111,7 +111,7 @@
   /* ---------- giao diện rương ---------- */
   var CSS='.rg-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:9500;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;touch-action:manipulation}'+
     '.rg-ov>.rg-card{position:relative;background:#fff;border-radius:24px;padding:20px 18px;max-width:440px;width:100%;text-align:center;font-size:18px;font-weight:700;line-height:1.45;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}'+
-    '.rg-t{font-weight:900;font-size:21px}.rg-n{color:#64748B;font-size:15px;margin-top:4px}'+
+    '.rg-t{font-weight:900;font-size:21px}.rg-n{color:#4F5D73;font-size:15px;margin-top:4px}'+
     '.rg-box{position:relative;display:block;margin:6px auto 0;width:240px;max-width:72vw;aspect-ratio:1/1;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
     '.rg-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;-webkit-user-drag:none;user-select:none}'+
     '.rg-box .rg-c{animation:rgWob 1.6s ease-in-out infinite;transform-origin:50% 92%}.rg-box .rg-o{opacity:0}'+
@@ -123,8 +123,8 @@
     '.rg-card.op .rg-rays,.rg-card.op1 .rg-rays{animation:rgRay 6s linear infinite,rgIn .4s ease-out forwards}'+
     '.rg-it{position:relative;z-index:1;margin:6px auto;width:190px;height:190px;max-width:56vw;max-height:56vw;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--rb),#fff 70%);animation:rgPop .6s cubic-bezier(.3,1.6,.5,1)}'+
     '.rg-it img{width:86%;height:86%;object-fit:contain;animation:rgSpin 1.1s ease-out}'+
-    '.rg-r{position:relative;z-index:1;font-weight:900;font-size:19px;margin-top:2px}.rg-nm{position:relative;z-index:1;font-weight:900;font-size:23px}.rg-st{color:#64748B;font-size:16px}.rg-d{margin-top:8px;font-weight:700}'+
-    '.rg-btn{position:relative;z-index:1;margin:14px auto 0;min-height:56px;min-width:190px;padding:0 26px;border-radius:16px;border:2px solid #16A34A;background:#22C55E;color:#fff;font:inherit;font-size:20px;font-weight:900;box-shadow:0 4px 0 #15803D;cursor:pointer;touch-action:manipulation}'+
+    '.rg-r{position:relative;z-index:1;font-weight:900;font-size:19px;margin-top:2px}.rg-nm{position:relative;z-index:1;font-weight:900;font-size:23px}.rg-st{color:#4F5D73;font-size:16px}.rg-d{margin-top:8px;font-weight:700}'+
+    '.rg-btn{position:relative;z-index:1;margin:14px auto 0;min-height:56px;min-width:190px;padding:0 26px;border-radius:16px;border:2px solid #16A34A;background:#15803D;color:#fff;font:inherit;font-size:20px;font-weight:900;box-shadow:0 4px 0 #15803D;cursor:pointer;touch-action:manipulation}'+
     '.rg-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #15803D}'+
     '@keyframes rgWob{0%,62%,100%{transform:none}68%{transform:rotate(-5deg) scale(1.03)}74%{transform:rotate(5deg) scale(1.03)}80%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}'+
     '@keyframes rgTw{0%,100%{transform:scale(.6);opacity:.3}50%{transform:scale(1.1);opacity:1}}@keyframes rgBob{0%,100%{transform:none}50%{transform:translateY(-4px)}}'+
@@ -153,7 +153,7 @@
     var w=document.createElement('div');w.className='nt-dlg rg-ov';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
     w.innerHTML='<div class="rg-card" style="--rc:'+o.col+';--rb:'+o.col+'55"><div class="rg-rays"></div><div class="rg-t">'+esc(o.t)+'</div>'+
       '<div class="rg-s1"><button class="rg-box" type="button" aria-label="Chạm để mở '+esc(o.name)+'">'+BOX(o.k)+'<span class="rg-sp" style="left:4%;top:8%">✨</span><span class="rg-sp" style="right:2%;top:30%;animation-delay:.5s">✨</span><span class="rg-sp" style="left:12%;bottom:6%;animation-delay:.9s">⭐</span></button>'+
-      '<div class="rg-kn" style="background:'+o.col+'">'+esc(o.name)+'</div><div class="rg-why">'+esc(o.why)+'</div>'+
+      '<div class="rg-kn" style="background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),'+o.col+'">'+esc(o.name)+'</div><div class="rg-why">'+esc(o.why)+'</div>'+
       '<div class="rg-hint">👆 Chạm vào rương để mở!</div>'+(o.more?'<div class="rg-n">Còn '+o.more+' rương nữa đang chờ con</div>':'')+'</div></div>';
     document.body.appendChild(w);readMn(o.kid,o.name+'! '+o.why+' Chạm vào rương để mở nhé!');
     var card=w.firstChild,box=w.querySelector('.rg-box'),opened=false;
