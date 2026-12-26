@@ -755,7 +755,7 @@ function mnStat(kid){var kd={id:kid};const o={so:0,chu:0,en:0,kp:0,pso:0,pchu:0,
     if(w===1){let ok=1;for(let j=0;j<7;j++){const n=new Date(dt(d));n.setDate(n.getDate()+j);const s2=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(!has[s2]){ok=0;break}}o.pw+=ok}});
   Object.keys(D).forEach(d=>{const x=D[d];if(x.so&&x.chu&&x.en&&x.kp)o.pd++});
   return o}
-function mnDefs(kid){var kd={id:kid};const c=mnStat(kd),B=[],add=(id,g,t,e,n,d,v,goal,secret)=>B.push({id:'mn_'+id,g,t,e,n,d,v:Math.min(v,goal),goal,ok:v>=goal,secret:!!secret});
+function mnDefs(kid){const c=mnStat(kid),B=[],add=(id,g,t,e,n,d,v,goal,secret)=>B.push({id:'mn_'+id,g,t,e,n,d,v:Math.min(v,goal),goal,ok:v>=goal,secret:!!secret});
   // 🔢 Số
   add('n3','mnso',1,'🐞','Bọ Rùa Biết Đếm','Thuộc 3 con số',c.N,3);
   add('n5','mnso',1,'🌼','Năm Cánh Hoa Xinh','Thuộc 5 con số',c.N,5);

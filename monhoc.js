@@ -40,7 +40,9 @@
     var o = { toan: blank(), tv: blank() }, D = window.THIDUA && THIDUA.data && THIDUA.data(), app = appOf(kid), ok = false;
     try {
       if (window.BANK && BANK.extList) BANK.extList(kid).forEach(function (e) {
-        if (!e || !(e.v > 0) || !/^(toan|tv|van)$/.test(e.src) || !/^(round|review)$/.test(e.k)) return;
+        if (!e || e.void || !/^(toan|tv|van)$/.test(e.src)) return;
+        /* 26/12/2026: từ 21/12 bài học theo các mức, ghi sổ 'ml|<bài>|<mức hoặc k>', 'ml|de|…', 'ml|ky|…'; mỗi lần đạt đầu tiên là một bài làm tốt */
+        if (!(e.v > 0 && /^(round|review)$/.test(e.k)) && !/^ml\|(?:(?!kd\|)[^|]+\|[123k]|(?:de|ky)\|[^|]+\|[^|]+)$/.test(String(e.key || ''))) return;
         var s = e.src === 'toan' ? 'toan' : 'tv'; o[s].good++; o[s].days[e.day || ymd(e.t)] = 1;
       });
     } catch (e) { }
