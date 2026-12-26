@@ -7,7 +7,7 @@
   'use strict';
   if (window.LINHAN) return;
   var T = ['Đồng', 'Bạc', 'Vàng', 'Kim cương', 'Huyền thoại', 'Thần thoại'], TC = ['#D98B4A', '#C3CEDF', '#FFC53D', '#5FD4F4', '#B06BFF', '#FF7A6B'];
-  var TL = [.06, .15, .3, .5, .75, 1], P = [1, 2, 3, 4, 6, 8], C = [1, 1, 2, 3, 4, 5], U = [2, 4, 6, 8, 11, 15], MM = [10, 13, 16, 19, 22, 25];
+  var TL = [.06, .15, .3, .5, .75, 1], PA = [1, 1, 2, 3, 4, 5], PH = [1, 2, 3, 4, 5, 7], PD = [2, 3, 5, 7, 10, 14], PS = [1, 2, 3, 4, 6, 8], NE = [1, 1, 2, 3, 4, 5], C = [2, 3, 5, 8, 11, 15], U = [4, 7, 12, 18, 26, 35], MM = [10, 13, 16, 19, 22, 25];
   var DA = ['Cử Nhân', 'Thám Hoa', 'Bảng Nhãn', 'Trạng Nguyên', 'Lưỡng Quốc Trạng Nguyên', 'Văn Khúc Tinh Quân'], G3 = ['Học rộng', 'Hiểu sâu', 'Nhớ lâu'];
   var ST = { s: 'Tốc', a: 'Công', h: 'Máu', c: 'Bạo kích', d: 'Thủ', u: 'Tuyệt chiêu' };
   /* số bài của từng lớp: [Toán, Tiếng Việt / Ngữ văn, bài có Kiểm tra bài của TV / Văn, chuyên đề Toán nâng cao] */
@@ -31,32 +31,32 @@
   function boBe(k) {
     var L = LOP[k.app] || LOP.lop2, c2 = k.app === 'lop6' || k.app === 'lop7', tv = c2 ? 'Ngữ văn' : 'Tiếng Việt';
     return [
-      { h: 'en', n: 'Cánh Gió', m: 'Tiếng Anh', s: 's', v: P, app: 'tuvung', go: '📘 Đi học tiếng Anh', g: [
+      { h: 'en', n: 'Cánh Gió', m: 'Tiếng Anh', s: 's', v: PS, app: 'tuvung', go: '📘 Đi học tiếng Anh', g: [
         g('Thuộc chắc thêm @ từ', 'Từ ôn đúng 3 lần, ở 3 ngày khác nhau, là thuộc chắc.', 1200, 'từ thuộc chắc'),
         c2 ? g('Làm tốt thêm @ bài nghe Khó', 'Vào Luyện nghe, chọn Khó, đúng từ 9 câu trong 10 câu.', 80, 'bài nghe Khó làm tốt') : g('Làm tốt thêm @ bài nghe', 'Vào Luyện nghe, đúng từ 9 câu trong 10 câu.', 120, 'bài nghe làm tốt'),
         g('Thêm @ từ còn nhớ lâu', 'Làm Ôn tập mỗi ngày, từ cũ sẽ tự quay lại hỏi con.', 600, 'từ còn nhớ lâu')] },
-      { h: 'toan', n: 'Thần Toán', m: 'Toán trên lớp', s: 'a', v: P, app: k.app, go: '🔢 Đi học Toán', g: lopG('Toán', L[0], L[0]) },
-      { h: 'tv', n: 'Hoa Sen', m: tv, s: 'h', v: P, app: k.app, go: '📖 Đi học ' + tv, g: lopG(tv, L[1], L[2]) },
+      { h: 'toan', n: 'Thần Toán', m: 'Toán trên lớp', s: 'a', v: PA, app: k.app, go: '🔢 Đi học Toán', g: lopG('Toán', L[0], L[0]) },
+      { h: 'tv', n: 'Hoa Sen', m: tv, s: 'h', v: PH, app: k.app, go: '📖 Đi học ' + tv, g: lopG(tv, L[1], L[2]) },
       { h: 'tnc', n: 'Trí Tuệ', m: 'Toán nâng cao', s: 'c', v: C, app: 'toannc', go: '🧠 Vào Toán nâng cao', g: [
         g('Thuộc thêm @ chuyên đề', 'Đạt Kiểm tra chuyên đề, đúng từ 8 câu trong 10 câu.', L[3], 'chuyên đề đã thuộc'),
         g('Vượt mức HSG thêm @ chuyên đề', 'Mức HSG là mức khó nhất của mỗi chuyên đề.', L[3], 'chuyên đề vượt mức HSG'),
         g('Đạt thêm @ đề chặng', 'Đề 20 câu trộn các chuyên đề cũ, đúng từ 16 câu là đạt.', 12, 'đề chặng đạt')] },
-      { h: 'sach', n: 'Cú Thần', m: 'Tủ sách', s: 'd', v: P, app: 'tusach', go: '📚 Mở Tủ sách', g: [
+      { h: 'sach', n: 'Cú Thần', m: 'Tủ sách', s: 'd', v: PD, app: 'tusach', go: '📚 Mở Tủ sách', g: [
         g('Đọc xong thêm @ phần sách', 'Đọc hết phần rồi trả lời đúng từ 8 phần 10.', 90, 'phần sách đọc đạt'),
         g('Thêm @ phần đúng hết ngay lần đầu', 'Đọc thật kĩ rồi mới trả lời.', 45, 'phần đúng hết lần đầu'),
         g('Đọc trọn thêm @ quyển', 'Theo một quyển từ phần đầu đến phần cuối.', k.app === 'lop1' ? 6 : 7, 'quyển đọc trọn')] },
       lichSu()];
   }
   function boMamNon() { var NHO = 'Bài đã thuộc sau một tháng sẽ quay lại hỏi con.'; return [
-    { h: 'en', n: 'Cánh Gió', m: 'Tiếng Anh của bé', s: 's', v: P, app: 'mamnon', go: '🐶 Vào trạm Tiếng Anh', g: [
+    { h: 'en', n: 'Cánh Gió', m: 'Tiếng Anh của bé', s: 's', v: PS, app: 'mamnon', go: '🐶 Vào trạm Tiếng Anh', g: [
       g('Thuộc thêm @ từ', 'Từ nào con chọn đúng ở 3 ngày là thuộc.', 1000, 'từ đã thuộc'),
       g('Thêm @ ngày nghe đúng tất cả', 'Nghe kĩ rồi mới chạm nhé.', 120, 'ngày nghe đúng tất cả'),
       g('Thêm @ từ còn nhớ sau một tháng', NHO, 500, 'từ còn nhớ sau một tháng')] },
-    { h: 'xh', n: 'Xếp Hình', m: 'Số và hình', s: 'a', v: P, app: 'mamnon', go: '🔢 Vào trạm Số', g: [
+    { h: 'xh', n: 'Xếp Hình', m: 'Số và hình', s: 'a', v: PA, app: 'mamnon', go: '🔢 Vào trạm Số', g: [
       g('Thuộc thêm @ số và hình', 'Trả lời đúng ngay 3 lần là thuộc.', 30, 'số và hình đã thuộc'),
       g('Thêm @ ngày làm đúng tất cả', 'Đếm chậm thôi, đúng là được.', 120, 'ngày làm đúng tất cả'),
       g('Thêm @ số và hình còn nhớ sau một tháng', NHO, 30, 'số và hình còn nhớ sau một tháng')] },
-    { h: 'cv', n: 'Cầu Vồng', m: 'Chữ cái', s: 'h', v: P, app: 'mamnon', go: '🔤 Vào trạm Chữ cái', g: [
+    { h: 'cv', n: 'Cầu Vồng', m: 'Chữ cái', s: 'h', v: PH, app: 'mamnon', go: '🔤 Vào trạm Chữ cái', g: [
       g('Thuộc thêm @ chữ cái', 'Trả lời đúng ngay 3 lần là thuộc.', 29, 'chữ cái đã thuộc'),
       g('Thêm @ ngày làm đúng tất cả', 'Nhìn kĩ mặt chữ rồi chạm nhé.', 120, 'ngày làm đúng tất cả'),
       g('Thêm @ chữ còn nhớ sau một tháng', NHO, 29, 'chữ còn nhớ sau một tháng')] },
@@ -64,7 +64,7 @@
       g('Xong thêm @ bài tô chữ và tinh mắt', 'Mỗi bài học hai buổi là xong.', 120, 'bài tô chữ và tinh mắt đã xong'),
       g('Thêm @ bài thật khéo', 'Tự viết được chữ, tìm đúng ngay lần đầu.', 110, 'bài làm thật khéo'),
       g('Thêm @ bài còn nhớ sau một tháng', NHO, 90, 'bài còn nhớ sau một tháng')] },
-    { h: 'kp', n: 'Khám Phá', m: 'Khám phá thế giới', s: 'd', v: P, app: 'mamnon', go: '🌏 Vào trạm Khám phá', g: [
+    { h: 'kp', n: 'Khám Phá', m: 'Khám phá thế giới', s: 'd', v: PD, app: 'mamnon', go: '🌏 Vào trạm Khám phá', g: [
       g('Nghe thêm @ bài Khám phá', 'Mỗi ngày một bài kể ngắn.', 200, 'bài đã nghe'),
       g('Thêm @ bài trả lời đúng tất cả', 'Nghe hết bài rồi mới chạm nhé.', 100, 'bài đúng tất cả'),
       g('Thêm @ bài còn nhớ sau một tháng', NHO, 60, 'bài còn nhớ sau một tháng')] },
@@ -75,21 +75,21 @@
   function boLon() {
     var th = function (k) { return g('Đạt thêm @ lần Kiểm tra cuối tháng', 'Mở từ ngày 26 hằng tháng. Phần ' + k + ' đúng từ 80% là đạt.', 10, 'tháng phần ' + k + ' đạt 80%'); };
     return [
-      { h: 'en', n: 'Cánh Gió', m: 'Từ vựng', s: 's', v: P, app: 'tuvung', go: '📘 Học từ vựng', g: [
+      { h: 'en', n: 'Cánh Gió', m: 'Từ vựng', s: 's', v: PS, app: 'tuvung', go: '📘 Học từ vựng', g: [
         g('Thuộc chắc thêm @ từ', 'Ôn đúng 3 lần cách ngày, có một lần tự gõ đúng.', 2000, 'từ thuộc chắc'),
         g('Hiểu sâu thêm @ từ', 'Vào Học từ sâu, đúng cả bốn dạng, mỗi dạng hai lần.', 1000, 'từ Hiểu sâu'),
         g('Thêm @ từ còn nhớ lâu', 'Làm Ôn tập mỗi ngày, từ cũ sẽ tự quay lại.', 1000, 'từ còn nhớ lâu')] },
-      { h: 'np', n: 'Khóa Vàng', m: 'Ngữ pháp', s: 'a', v: P, app: 'tuvung', go: '📗 Học ngữ pháp', g: [
+      { h: 'np', n: 'Khóa Vàng', m: 'Ngữ pháp', s: 'a', v: PA, app: 'tuvung', go: '📗 Học ngữ pháp', g: [
         g('Qua thêm @ bài ngữ pháp', 'Đúng từ 70% là qua.', 108, 'bài ngữ pháp đã qua'),
         g('Thêm @ bài ngữ pháp từ 90%', 'Làm lại bài cũ để nâng điểm cũng được tính.', 80, 'bài ngữ pháp từ 90%'), th('ngữ pháp')] },
-      { h: 'nghe', n: 'Thính Âm', m: 'Nghe hiểu', s: 'h', v: P, app: 'tuvung', go: '👂 Luyện nghe hiểu', g: [
+      { h: 'nghe', n: 'Thính Âm', m: 'Nghe hiểu', s: 'h', v: PH, app: 'tuvung', go: '👂 Luyện nghe hiểu', g: [
         g('Qua thêm @ bài nghe', 'Đúng từ 70% là qua.', 180, 'bài nghe đã qua'),
         g('Thêm @ bài nghe từ 90%', 'Nghe lại bài cũ để nâng điểm cũng được tính.', 110, 'bài nghe từ 90%'), th('nghe')] },
       { h: 'viet', n: 'Thần Bút', m: 'Tập viết', s: 'c', v: C, app: 'tuvung', go: '✍️ Tập viết', g: [
         g('Viết đạt thêm @ câu dịch', 'Mỗi buổi ba câu, đúng từ 85% là đạt.', 280, 'câu dịch đạt'),
         g('Viết đạt thêm @ email', 'Viết đủ ý, đúng từ 85% là đạt.', 56, 'email đạt'),
         g('Viết lại đúng thêm @ câu từng sai', 'Câu từng sai sẽ quay lại sau vài ngày.', 90, 'câu từng sai đã viết đúng')] },
-      { h: 'doc', n: 'Nguyệt Thư', m: 'Đọc hiểu', s: 'd', v: P, app: 'tuvung', go: '📖 Luyện đọc hiểu', g: [
+      { h: 'doc', n: 'Nguyệt Thư', m: 'Đọc hiểu', s: 'd', v: PD, app: 'tuvung', go: '📖 Luyện đọc hiểu', g: [
         g('Qua thêm @ bài đọc', 'Đúng từ 70% là qua.', 140, 'bài đọc đã qua'),
         g('Thêm @ bài đọc từ 90%', 'Đọc kĩ, tìm câu làm chứng trước khi chọn.', 90, 'bài đọc từ 90%'), th('đọc')] },
       lichSu()];
@@ -177,8 +177,8 @@
   function dai(L) { return L.length ? Math.min.apply(null, L) : 0; }
   /* chỉ số thú được cộng từ các bậc đã lưu: {h, a, d, s: %, c: điểm bạo kích, u: % tuyệt chiêu, mm: may mắn %, dai, L} */
   function bonus(kid, la) {
-    if (!la && !thu(kid)) return null; var S = set(kid), L = cap(bac(kid, la)), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, u: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
-    S.forEach(function (x, i) { if (L[i]) o[x.s] += x.v[L[i] - 1]; }); return L.some(Boolean) ? o : null;
+    if (!la && !thu(kid)) return null; var S = set(kid), L = cap(bac(kid, la)), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, dg: 0, u: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
+    S.forEach(function (x, i) { if (L[i]) { o[x.s] += x.v[L[i] - 1]; if (x.s === 's') o.dg += NE[L[i] - 1]; } }); return L.some(Boolean) ? o : null;
   }
   /* ghi bậc mới vào S.la; trả về danh sách ấn vừa lên bậc [{an, tu, den}] và Đại Ấn {tu, den} */
   function capNhat(kid, S, v) {
@@ -193,7 +193,7 @@
   /* ---------- hình và bảng ---------- */
   function pic(h, l) { return 'img/an/' + h + Math.max(1, l) + '.webp'; }
   function gem(l) { return '<i class="la-g" style="--c:' + (l ? TC[l - 1] : '#54478a') + '"></i>'; }
-  function so2(s, n) { return ST[s].toLowerCase() + ' +' + n + '%'; }
+  function so2(s, n) { return ST[s].toLowerCase() + ' +' + n + '%' + (s === 's' ? ', né +' + NE[PS.indexOf(n)] + '%' : ''); }
   var CSS = '.la{background:radial-gradient(110% 120% at 50% 35%,#4B2AA0,#1D0F45 75%);border-radius:22px;color:#fff;padding:14px;margin:14px 0;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:8px 26px;align-items:center}' +
     '.la-h{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:800 21px/1.2 "Baloo 2",Nunito,sans-serif}.la-h small{font:800 15px Nunito,sans-serif;color:#FFD56B}' +
     '.la-fl{position:relative;width:100%;max-width:430px;margin:4px auto 0;aspect-ratio:1/.99}.la-fl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
@@ -265,7 +265,7 @@
       return '<div class="la-r ' + (ok ? 'ok' : j === u ? 'go1' : '') + '">' + gem(b) + '<h4>' + G3[j] + (ok ? ' · <em>✓ đã xong cho bậc này</em>' : '') + '</h4><div class="d">' + (ok ? so(v) + ' ' + g1.dv : z.cau(i, j)) + '</div><div>' + (ok ? '' : '<div class="la-br"><i style="width:' + Math.max(2, z.pct(i, j)) + '%"></i></div><div class="la-ct"><span>Đang có ' + so(v) + '</span><span>Cần ' + so(n) + '</span></div><small>' + g1.cach + '</small>') + '</div></div>'; };
     var k = l > 5 ? 'Đã lên bậc cao nhất!' : 'Thắp thêm ' + t.length + ' viên ngọc là ' + (l ? 'lên ' : 'sáng lên ') + T[l] + ', ' + so2(a.s, a.v[l]);
     mo('<div class="la-tp"><img class="' + (l ? '' : 'off') + '" src="' + pic(a.h, l) + '" alt=""><div><h3>Ấn ' + a.n + '</h3><p>' + a.m + (l ? ' · Bậc ' + T[l - 1] + ', ' + so2(a.s, a.v[l - 1]) : ' · Chưa sáng') + '</p><p class="k">' + k + '</p></div></div><div class="la-bd">' + [0, 1, 2].map(row).join('') + '<button class="la-go" data-go="1">' + a.go + '</button>' +
-      '<details><summary>Xem đường lên Thần thoại</summary><div class="la-ev">' + T.map(function (x, j) { return '<div class="' + (j === l ? 'now' : '') + '"><img src="' + pic(a.h, j + 1) + '" alt="" loading="lazy"><span>' + x + '<br>' + ST[a.s] + ' +' + a.v[j] + '%</span></div>'; }).join('') + '</div><div class="la-tb"><table><tr><th></th>' + G3.map(function (x, q) { return '<th>' + x + '<br><small>' + a.g[q].dv + '</small></th>'; }).join('') + '</tr>' +
+      '<details><summary>Xem đường lên Thần thoại</summary><div class="la-ev">' + T.map(function (x, j) { return '<div class="' + (j === l ? 'now' : '') + '"><img src="' + pic(a.h, j + 1) + '" alt="" loading="lazy"><span>' + x + '<br>' + so2(a.s, a.v[j]).replace(/^./, function (z) { return z.toUpperCase(); }) + '</span></div>'; }).join('') + '</div><div class="la-tb"><table><tr><th></th>' + G3.map(function (x, q) { return '<th>' + x + '<br><small>' + a.g[q].dv + '</small></th>'; }).join('') + '</tr>' +
       T.map(function (x, j) { return '<tr><td><b>' + x + '</b></td>' + [0, 1, 2].map(function (q) { return '<td>' + so(a.g[q].m[j]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div></details></div>', env,
       'Ấn ' + a.n + '. ' + k.replace('%', ' phần trăm') + '. ' + t.map(function (j) { return z.cau(i, j); }).join('. ') + '.', a.app);
   }
