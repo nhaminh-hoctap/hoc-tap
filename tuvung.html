@@ -3911,6 +3911,7 @@ function nlHLv(kd){const o=nlOf(kd);if(o.hl)return o.hl;const r=o.res||{};if(r.h
 function nlHSeq(kd){if(!NLH)return [];const g=nlGoal(kd);return NLH.nghe.filter(x=>!x.goal||x.goal===g).sort((a,b)=>a.lv-b.lv||(a.goal?0:1)-(b.goal?0:1))}
 function nlHNext(kd){const S=nlHSeq(kd),lv=nlHLv(kd),hd=nlOf(kd).hd||{},bk=S.find(x=>x.lv<=lv&&nlBack(hd[x.id]));if(bk)return bk;
   for(const d of [0,1,-1,2,-2,3,-3,4,-4]){const x=S.find(x=>x.lv===lv+d&&!hd[x.id]);if(x)return x}
+  const y=NLH.nghe.filter(x=>!hd[x.id]).sort((a,b)=>Math.abs(a.lv-lv)-Math.abs(b.lv-lv))[0];if(y)return y;   /* 26/12/2026: hết bài của mục tiêu mình thì sang bài nghe của mục tiêu khác (như ngữ pháp), đủ bài cho viên ngọc của Thính Âm */
   return S.slice().sort((a,b)=>(hd[a.id].b||0)-(hd[b.id].b||0)||Math.abs(a.lv-lv)-Math.abs(b.lv-lv))[0]}
 const NL_LVN=['','A1 · Dễ nhất','A2 · Dễ','B1 · Vừa','B2 · Khó','C1 · Khó nhất'];
 function nlTodayN(kd,type){const t=today();return plogOf(kd).filter(e=>e&&e.type===type&&e.total>0&&e.done>=e.total&&ymd(new Date(e.t))===t).length}

@@ -600,7 +600,7 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
     try{var f=window.__beforeHome&&window.__beforeHome();if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()}catch(e){go()} // dự phòng: không tải lại được trang thì dựng lại trang chính tại chỗ
   },
   /* mở thẳng một ứng dụng khác (từ khung chat: nút vào học tiếng Anh): gửi nốt dữ liệu của ứng dụng đang mở rồi mới chuyển */
-  open:function(app,mode){ddStop();var f=null;try{f=window.__beforeHome&&window.__beforeHome()}catch(e){}window.__beforeHome=null;var done=false,go=function(){if(done)return;done=true;pushNav({p:'app',app:app});mount(app,P.kid,mode)};
+  open:function(app,mode,jump){ddStop();var f=null;try{f=window.__beforeHome&&window.__beforeHome()}catch(e){}window.__beforeHome=null;var done=false,go=function(){if(done)return;done=true;pushNav({p:'app',app:app});mount(app,P.kid,mode,jump)};
     if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()},
   mounted:function(){clearTimeout(P._mt);requestAnimationFrame(function(){document.documentElement.classList.remove('pmount')})}, // ứng dụng con báo đã hiện đúng màn
   homeBtnHtml:function(style){if(document.getElementById('pbar'))return ''; // đã có thanh trên cùng chung
@@ -675,13 +675,14 @@ function snapWait(jump){var t0=Date.now(),de=document.documentElement;clearInter
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 window.GIONG_LAZY=1;   /* 14/12/2026: bộ giọng tải về không tự khởi động ở trang chính, chỉ khi mở ứng dụng có đọc (cuối hàm mount) */
-async function mount(app,kid,mode){
+async function mount(app,kid,mode,jump){
   var A=APPS[app];if(!A)return;
   if(app==='chat'&&!/^parent/.test(mode||'')){if(window.GCHAT){if(kid&&!P.app&&typeof openKid==='function'&&CUR!==kid)openKid(kid,true);setTimeout(GCHAT.open,400)}return}   /* 💬 14/12/2026: các bé chat ở đám mây nổi, không còn màn Sân chơi */
   /* 12/12/2026 sửa: ứng dụng này đã chạy một lần trong trang (về trang chính mà trang chưa kịp tải lại) → chạy lại sẽ lỗi và hiện màn cũ.
      Nay tải lại trang rồi mở thẳng ứng dụng (đúng bé, đúng màn: Sao thưởng, Góc bố mẹ…) */
   if(P._ran&&Object.keys(P._ran).length){ddStop();   /* 14/12/2026 (rà soát lần 4): ứng dụng KHÁC đã chạy trong trang (Nuôi thú → Từ vựng, nút Quay lại của máy rồi mở ô khác…) cũng tải lại trang: chạy chồng hai ứng dụng trong một trang làm lỗi "đã khai báo" và ứng dụng mới đứng im */
-    lsSet(NAV_KEY,{app:app,kid:kid,mode:mode||'',t:Date.now()});showLoading();location.reload();return}
+    lsSet(NAV_KEY,{app:app,kid:kid,mode:mode||'',jump:jump||null,t:Date.now()});showLoading();location.reload();return}
+  if(jump)jumpTo(jump);
   P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':app==='nangcao'?'nc':app==='tusau'?'sau':app==='nghetl'?'tl':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
   showLoading();
   /* 14/12/2026: khởi động bộ giọng tải về chỉ ở ứng dụng có đọc (không ở Nuôi thú, Sân chơi, Sao thưởng, Huy hiệu, Góc bố mẹ).
@@ -1021,10 +1022,16 @@ function openGifts(){var T=window.THIDUA;if(!CUR||!T||!T.giftsHtml)return;var G=
   o.onclick=function(e){if(e.target===o||e.target.closest('[data-gx]')){closeGifts();return}
     var it=e.target.closest('[data-gi]');if(!it||!GIFT)return;var x=GIFT.rows[+it.dataset.gi];closeGifts();if(x&&x.app)goGift(x.app,x.ok?null:x.jump)}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('pGiftS'))closeGifts()});
+/* jump còn có (26/12/2026, 🔯 Linh Ấn: bấm bài là vào thẳng bài): act = {act, b…} bấm hộ một nút data-act, hash = '#bai-…' (lớp 6), fn + a = gọi hàm của ứng dụng (tiếng Anh người lớn), then = bước tiếp theo */
 /* mở ứng dụng rồi tìm đúng nút / thẻ của việc đó: click = bấm luôn (học từ mới, ôn tập, mở rương); còn lại cuộn tới và làm sáng thẻ để bé chọn dạng bài */
-function goGift(app,j){pushNav({p:'app',app:app});snapTake();if(snapShow())snapWait(!!j);mount(app,CUR);if(!j)return;
+function goGift(app,j){pushNav({p:'app',app:app});snapTake();if(snapShow())snapWait(!!j);mount(app,CUR);if(j)jumpTo(j)}
+function jumpTo(j){
   var t0=Date.now(),de=document.documentElement,iv=setInterval(function(){if(Date.now()-t0>9000){clearInterval(iv);snapHide();return}
     if(de.classList.contains('pmount')||!document.getElementById('pbar'))return;
+    if(j.act||j.hash||j.fn){if(j.fn&&!window[j.fn]||j.act&&!document.querySelector('[data-act]'))return;clearInterval(iv);
+      if(j.hash)location.hash=j.hash;else if(j.fn)window[j.fn].apply(null,j.a||[]);
+      else{var b=document.createElement('button');b.hidden=true;Object.keys(j.act).forEach(function(k){b.dataset[k]=j.act[k]});document.body.appendChild(b);b.click();b.remove()}
+      if(j.then)jumpTo(j.then);else setTimeout(function(){clearInterval(P._sw);snapHide()},250);return}
     var re=j.text?new RegExp(j.text,'i'):null,els=[].slice.call(document.querySelectorAll(j.sel)).filter(function(e){return e.offsetParent&&(!re||re.test(e.textContent))});
     if(!els.length)return;clearInterval(iv);
     if(j.click&&!els[0].disabled){els[0].click();setTimeout(function(){clearInterval(P._sw);snapHide()},250);return}clearInterval(P._sw);snapHide();
@@ -2088,7 +2095,7 @@ try{if(!history.state)history.replaceState({p:'who'},'',location.pathname+locati
 var nav=lsGet(NAV_KEY);
 var fresh=nav&&Date.now()-(+nav.t||0)<30000;
 if(fresh)lsSet(NAV_KEY,{app:'',kid:nav.kid,t:0}); // dùng một lần
-if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){if(/^parent/.test(nav.mode||'')){PARENT=true;try{P.pin=sessionStorage.getItem('portal_pin')||P.pin}catch(e){}}mount(nav.app,nav.kid,nav.mode||undefined)}
+if(fresh&&nav.app&&APPS[nav.app]&&nav.kid){if(/^parent/.test(nav.mode||'')){PARENT=true;try{P.pin=sessionStorage.getItem('portal_pin')||P.pin}catch(e){}}mount(nav.app,nav.kid,nav.mode||undefined,nav.jump)}
 else if(!fresh&&(nav=ddRead()))ddOpen(nav);
 else{renderWho();renderSync();if(fresh&&nav.parent){var mg0=false;try{mg0=sessionStorage.getItem('portal_mg')==='1'}catch(e){}openParent(true);if(mg0)openMg()}else if(fresh&&nav.kid&&kidById(nav.kid)){HOMEBACK=true;openKid(nav.kid,true)}}
 if(document.getElementById('pSnap'))requestAnimationFrame(function(){requestAnimationFrame(snapHide)});

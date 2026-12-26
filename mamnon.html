@@ -2119,7 +2119,10 @@ function render(){
 }
 function onBtn(x,can){return `<button class="st on${x.on?" done":""}${can?"":" lock"}" data-act="st" data-st="on"><span class="ic">${can?ST.on.ic:"🔒"}</span><span class="tx"><b>${ST.on.t}</b><small>${x.on?"Xong rồi! Con ôn giỏi lắm":can?`${ON_N} câu trộn số, chữ, tiếng Anh. Đúng ${ON_PASS} câu là qua, +${MNX.on} xu`:"Qua đủ 4 trạm là mở bài ôn tập"}</small></span>${x.on?'<span class="ok">✅</span>':""}</button>`}
 ST.nho={ic:"💭",t:"Con còn nhớ không?",s:"Nhớ lại điều đã học tháng trước"};
-function nhoBtn(){const n=nhoDue().length;return n?`<button class="st on nho" data-act="st" data-st="nho"><span class="ic">💭</span><span class="tx"><b>${ST.nho.t}</b><small>${Math.min(n,NHO_N)} câu về những điều con học tháng trước</small></span></button>`:""}
+function nhoBtn(){const n=nhoDue().length;return n?`<button class="st on nho" data-act="st" data-st="nho"><span class="ic">💭</span><span class="tx"><b>${ST.nho.t}</b><small>${Math.min(n,NHO_N)} câu về những điều con học tháng trước</small></span></button>`:nhoCho()}
+/* 26/12/2026: chưa tới ngày hỏi lại thì vẫn hiện nút (khoá), bố mẹ biết phần này ở đâu, ngày nào mở */
+function nhoCho(){const t=Object.keys(S.K).filter(x=>!/^[vx]:/.test(x)&&!S.R[x]).map(x=>{const a=addD(S.K[x],NHO_D),b=S.Ra[x]?addD(S.Ra[x],NHO_L):"";return a>b?a:b}).sort()[0];if(!t)return"";const d=+t.slice(8)+"/"+(+t.slice(5,7));
+  return `<button class="st on nho lock" data-act="nhocho" data-d="${d}"><span class="ic">💭</span><span class="tx"><b>${ST.nho.t}</b><small>Mở ngày ${d}: hỏi lại những điều con học từ tháng trước</small></span></button>`}
 function homeHtml(){
   const t=today(),x=S.d[t]||{},n4=ORDER.filter(s=>x[s]).length,can=n4===4;
   const sts=ORDER.map(s=>`<button class="st ${s}${x[s]?" done":""}" data-act="st" data-st="${s}"><span class="ic">${ST[s].ic}</span><b>${ST[s].t.replace("Trạm ","")}</b><small>${x[s]?"Xong rồi! Chơi lại nhé":s==="en"?(enToday().map(w=>enW(w)).join(" · ")||ST[s].s):s==="kp"?esc(curTopic().t):ST[s].s}</small>${x[s]?'<span class="ok">✅</span>':""}</button>`).join("");
@@ -2198,12 +2201,12 @@ function memQ(){const Q=V.q,q=Q&&Q.qs[Q.i];if(!q||!q.mem||q.seen||V.view!=="quiz
 function sayQ(){const Q=V.q;if(!Q)return;const q=Q.qs[Q.i];if(q.mem&&!q.seen)return;say(q.h,$("#app [data-act=sayq]"))}
 function confetti(){const c=document.createElement("div");c.className="conf";c.innerHTML=Array.from({length:24},()=>`<i style="left:${rnd(100)}%;animation-delay:${Math.random()*0.6}s">${pick(["🌸","⭐","🪙","🎉","🌷"])}</i>`).join("");document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
 
-function startStation(s){
+function startStation(s,les){
   if(s==="on"&&!all4(today())){const n=4-ORDER.filter(k=>(S.d[today()]||{})[k]).length;say(`Con qua thêm ${n} trạm nữa là mở được bài ôn tập nhé!`);return}
   SB.length=0;V.st=s;
   if(s==="en"){V.view="intro";render();return}
   if(s==="kt"){ktStart();return}
-  if(s==="kp"){V.les=curLesson();V.view="intro";render();return}
+  if(s==="kp"){V.les=curTopic().bai.find(b=>b.id===les)||curLesson();V.view="intro";render();return}
   beginQuiz();
 }
 function genOn(){const a=shuf(genSo()).slice(0,4),b=shuf(genChu().slice(1)).slice(0,4),c=shuf(genEn()).slice(0,4);return shuf(a.concat(b,c)).slice(0,ON_N).map((q,i,L)=>q.cmp?qNhieu(i,L.length):q)}   /* câu so sánh tạo lại theo chỗ đứng trong bài ôn (đầu bài chênh nhiều, cuối bài mới gần nhau) */
@@ -2251,7 +2254,8 @@ document.addEventListener("click",e=>{
   if(a==="toxem"){if(TO&&!TO.lock)toDemo();return}
   if(a==="toxoa"){if(TO&&!TO.lock){TO.ink=[];$("#toF").innerHTML=""}return}
   if(a==="toxong"){toXong();return}
-  if(a==="st"){startStation(el.dataset.st);return}
+  if(a==="st"){startStation(el.dataset.st,el.dataset.les);return}
+  if(a==="nhocho"){say("Phần này mở vào ngày "+el.dataset.d.replace("/"," tháng ")+", con nhé!");return}
   if(a==="go"){if(V.st==="tc"&&V.view==="intro"&&Date.now()<V.tcUn){say("Con nghe cô kể hết truyện đã nhé, rồi mình trả lời câu hỏi.");return}beginQuiz();return}
   if(a==="sayo"){const q=V.q&&V.q.qs[V.q.i],o=q&&q.o[+el.dataset.o];if(o&&o.t)say(o.t,el);return}   /* 20/12/2026 bố mẹ: loa ở từng đáp án Truyện cổ tích/Khám phá để bé nghe trước khi chọn */
   if(a==="ans"){answer(+el.dataset.o);return}

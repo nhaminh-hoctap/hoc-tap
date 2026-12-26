@@ -402,7 +402,10 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
     const nb=cp&&unlocked(cp)?cp.bai.find(x=>!lesDone(x)):null;
     return `<section class="hn"><div class="hn-k">Hôm nay · ${cp?"giai đoạn "+(PER.indexOf(cp)+1)+"/"+PER.length:"đã đi hết hành trình"}</div><div class="hn-t">${cp?esc(cp.ten):"🎉 Con đã đi hết hành trình!"}</div>${nb?`<div class="hn-s">Bài tiếp theo: ${esc(nb.ten||"")}</div>`:cp?`<div class="hn-s">Làm thử thách để lấy huy chương nhé</div>`:""}
     <button class="hn-go" data-act="cont">${cp?"▶ Học tiếp":"🏅 Xem phòng huy chương"}</button></section>`})()}
-  ${(()=>{const L=rvDue();return L.length?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng${NL&&L.length>1?" · còn "+L.length+" bài":""}</div><div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Bài này học hơn một tháng trước. Trả lời lại ${LES_N} câu xem còn nhớ không nhé!</div>
+  ${(()=>{const L=rvDue(),nh=rvDone(),nx=rvNext(),so=nl?` · đã nhớ lâu ${nh}/${tot} bài`:"";
+    /* 26/12/2026 (anh góp ý chưa thấy phần ôn ở đâu): chưa tới ngày cũng hiện thẻ, nói rõ bài nào, ngày nào */
+    if(!L.length)return nl?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng${so}</div><div class="hn-s">${nx?`Bài học xong một tháng thì quay lại đây hỏi ${NL?"bạn":"con"} ${LES_N} câu. Sớm nhất là bài <b>${esc(nx.b.ten)}</b>, ngày <b>${dm(nx.t)}</b>.`:nh>=nl?`${NL?"Bạn":"Con"} đã ôn đạt hết các bài đã học rồi!`:"Vài hôm nữa mình hỏi lại những bài chưa đạt nhé!"}</div></section>`:"";
+    return L.length?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng · ${L.length} bài đang chờ${so}</div><div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Bài này học hơn một tháng trước. Trả lời lại ${LES_N} câu xem còn nhớ không nhé!</div>
     <button class="hn-go" data-act="lq" data-b="${L[0].id}">✏️ Ôn lại ${LES_N} câu</button></section>`:""})()}
   <div class="quick">
    <button data-act="hall"><span class="i">🏅</span><span><b>Phòng huy chương</b><small>${nTier(1)} huy chương · ${isLegend()?"đã có Huyền thoại!":"Huyền thoại đang chờ"}</small></span></button>
@@ -431,7 +434,7 @@ function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();con
   <div class="phead" style="--c1:${p.c1||"#7a1610"};--c2:${p.c2||"#c0782a"}"><div class="row"><span class="big">${p.ic}</span><span style="flex:1"></span>${spk([p.ten+". "+p.nam+".",intro],"Nghe")}</div><h2>${esc(p.ten)}</h2><div class="yr">${esc(p.nam)}</div><p>${esc(intro)}</p></div>
   ${(p.moc||[]).filter(m=>(m[2]||1)<=LV).length?`<div class="tl" aria-label="Các mốc thời gian">${p.moc.filter(m=>(m[2]||1)<=LV).map(m=>`<div><b>${esc(m[0])}</b>${esc(m[1])}</div>`).join("")}</div>`:""}
   ${lk?`<div class="card" style="margin-top:12px">🔒 Con hoàn thành giai đoạn <b>${esc(PER[p.i-1].ten)}</b> (từ huy chương Đồng) để mở giai đoạn này nhé! Bài học vẫn xem trước được.</div>`:""}
-  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?"✓ Đã học":"Chưa học"}</span></button>`}).join("")}</div>
+  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?rvTag(S.b[b.id]):"Chưa học"}</span></button>`}).join("")}</div>
   <div class="chal"><h3>⚔️ Thử thách giai đoạn</h3>
    <p style="margin:6px 0">${co?`${nQ()} câu hỏi về cả giai đoạn. Đúng từ ${LS_RW.pct[1]}% được huy chương Đồng, ${LS_RW.pct[2]}% Bạc, ${LS_RW.pct[3]}% Vàng.`:`Học xong ${p.bai.length} bài ở trên (mỗi bài trả lời đúng từ ${LES_PASS}/${LES_N} câu hỏi nhanh) để mở thử thách.`}</p>
    <div class="medals3">${[1,2,3].map(k=>`<div class="${t>=k?"got":"no"}"><span class="m">${MED[k]}</span><b>${MEDN[k]}</b><br>🪙 +${LS_RW.tier[k]-LS_RW.tier[k-1]}${k===3?"<br>🔩 +"+LS_RW.goldShard+" mảnh rèn":""}</div>`).join("")}</div>
@@ -503,6 +506,10 @@ function nlPick(pool,n){const w=pickQs(pool.filter(q=>q.vs),2),h=w.map(z=>z.q);r
 /* 🔁 Ôn lại sau một tháng (người lớn từ 0322; các bé từ 26/12/2026, anh chọn bù chương trình trước khi mở Linh Ấn): bài học xong từ 30 ngày trước, trả lời lại 5 câu,
    đúng từ RV_PASS câu thì thôi; chưa đạt thì 3 ngày sau nhắc lại. Không có xu. */
 const RV_D=864e5,RV_PASS=4,rvOn=x=>!!(x&&x.ok&&!x.rp&&x.at&&Date.now()-x.at>=30*RV_D);
+const dm=t=>{const d=new Date(t);return d.getDate()+"/"+(d.getMonth()+1)},rvDone=()=>Object.keys(S.b).filter(k=>LES[k]&&S.b[k].rp).length;
+/* ngày tới lượt ôn của một bài: 30 ngày sau khi học xong, lần trước chưa đạt thì 3 ngày sau lần đó */
+const rvAt=x=>Math.max(x.at+30*RV_D,(x.ra||0)+3*RV_D),rvTag=x=>!x||!x.at?"✓ Đã học":x.rp?"💎 Nhớ lâu":rvAt(x)<=Date.now()?"🔁 Tới lúc ôn":"✓ Đã học · ôn "+dm(rvAt(x));
+function rvNext(){let r=null;for(const k in S.b){const x=S.b[k];if(!LES[k]||!x.ok||!x.at||x.rp)continue;const t=rvAt(x);if(t>Date.now()&&(!r||t<r.t))r={b:LES[k],t}}return r}
 const rvDue=()=>Object.keys(S.b).filter(k=>LES[k]&&rvOn(S.b[k])&&!(Date.now()-(S.b[k].ra||0)<3*RV_D)).sort((a,b)=>S.b[a].at-S.b[b].at).map(k=>LES[k]);
 function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
   if(!pool.length){toast("Bài này chưa có câu hỏi");return}

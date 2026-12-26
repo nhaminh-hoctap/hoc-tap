@@ -545,4 +545,6 @@
   </style>`);
 
   window.NLX = { mtTask, mtStart, mtShow, mtMonth, mtBuild, done, trung, hq, card, bind, task, start, openBook, due, ready, build, qk, book, lesson, rdOn, rdLv, rdNext, rdPick, rdPickHtml, rdStart, rdQ, rdEnd, look, rdLoad, wOn, wLoad, wStart, wTask, wBuild, wShow, so, loi };
+  /* 🔯 Linh Ấn (26/12/2026): vào thẳng một bài ngữ pháp (g), nghe (h), đọc (r) */
+  window.nlToi = (k, id) => nlhLoad().then(() => { const x = NLH[{ g: 'gram', h: 'nghe', r: 'doc' }[k]].find(x => x.id === id); if (k === 'g') nlGStart(x); else if (k === 'h') nlHStart(x); else rdStart(x) }).catch(e => console.error(e));
 })();
