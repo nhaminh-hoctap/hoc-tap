@@ -3,7 +3,7 @@
 <!-- 📚 Tủ sách (Anh Phong lớp 2, Thanh Nghị lớp 6) · anh chốt 19/12/2026, thay ITMC của hai bạn cùng Toán nâng cao.
      Đọc từng chương của một quyển truyện lớn, hũ sao đầy dần; đọc xong làm kiểm tra đọc hiểu.
      Luật thưởng (anh chốt 21:43): Phong 1 sao / 120 chữ, Nghị 1 sao / 250 chữ (làm tròn lên); số câu hỏi = số sao đọc;
-     mỗi câu đúng +1 sao +2 xu; chỉ thưởng khi đúng từ 80% (cả sao đọc + sao, xu câu đúng); dưới 80% làm lại câu khác.
+     mỗi câu đúng +1 sao +3 xu (gấp rưỡi từ 26/12/2026); chỉ thưởng khi đúng từ 80% (cả sao đọc + sao, xu câu đúng); dưới 80% làm lại câu khác.
      Bạn học cùng (anh chọn 23/12/2026): Mun, Su đọc kệ của Phong; Pi, Zin, Khôi đọc kệ của Nghị; chỉ nhận xu của câu đúng, không có sao.
      Dạng câu (anh chốt 22:00): Phong: tìm chỗ sai, xếp thứ tự, Đúng/Sai/Truyện không nói. Nghị: tìm chỗ sai, xếp thứ tự, Vì sao.
      Đọc quá nhanh (Phong trên 200 chữ/phút, Nghị trên 400; bố mẹ chỉnh được) thì nhắc, trang đó chưa vào hũ.
@@ -127,7 +127,8 @@ const PT=window.PORTAL&&window.PORTAL.app==="tusach"?window.PORTAL:null;
 const KID=PT?PT.kid:(new URLSearchParams(location.search).get("be")||"anhphong"),PAR=!!(PT&&PT.parent);
 const BK=window.BANK&&window.BANK.add?window.BANK:null;
 const NGHI=/^(thanhnghi|zin|bi|khoi)$/.test(KID);   /* kệ sách lớn (lớp 5 đến lớp 7); còn lại là kệ sách nhỏ (lớp 2, lớp 3) */
-const SAO=!BK||!BK.fam||!!BK.fam(KID),HU=SAO?"Hũ sao":"Hũ xu",thg=(v,xu)=>(SAO?v+"⭐ ":"")+xu+"🪙",trongHu=n=>SAO?n+"⭐":n*2+"🪙";
+const XC=3; /* xu mỗi câu đúng: anh tăng gấp rưỡi, 2 lên 3 (26/12/2026) */
+const SAO=!BK||!BK.fam||!!BK.fam(KID),HU=SAO?"Hũ sao":"Hũ xu",thg=(v,xu)=>(SAO?v+"⭐ ":"")+xu+"🪙",trongHu=n=>SAO?n+"⭐":n*XC+"🪙";
 /* Sách của từng bé. soon: đang soạn. de: mỗi bài là một đề, luôn hỏi đủ ngần ấy câu theo thứ tự như đề thi, được xem lại bài đọc khi làm; thưởng vẫn tính theo số chữ như sách khác. */
 const BOOKS=NGHI?[
  {id:"lc",ten:"Lá cờ thêu sáu chữ vàng",tg:"Nguyễn Huy Tưởng",e:"🚩",c:"#c92a2a",hd:"Chương"},
@@ -264,7 +265,7 @@ function docTo(){let t="";if(V.v==="read")t=pages(RD.u)[RD.pg].p.join(" ");
 let V={v:"home"};
 function top(t,back,right){return `<div class="top">${(back||"exit")==="exit"&&PT?'<span style="min-width:60px"></span>':`<button class="bk" data-act="${back||"exit"}">${back==="close"?"✕ Đóng":back==="home"?"← Tủ sách":"← Trang bé"}</button>`}<div class="tt">${t}</div>${right||'<span style="min-width:60px"></span>'}</div>`}
 const rwTag=(st,v,xu,ok)=>ok?`<span class="rw got">✓ ${thg(v,xu)}</span>`:`<span class="rw">tới ${thg(v,xu)}</span>`;
-const maxRw=u=>({v:u.st*2,xu:u.st*2});
+const maxRw=u=>({v:u.st*2,xu:u.st*XC});
 const nQ=(b,u)=>b.de||u.st;
 function cover(b,cls){return `<div class="bkc ${cls||""}" style="background:${b.c}"><span class="e">${b.e}</span>${esc(b.ten)}</div>`}
 function vHome(){const b=bookOf(S.cur),d=DATA[b.id];
@@ -279,7 +280,7 @@ function vHome(){const b=bookOf(S.cur),d=DATA[b.id];
  let L=`<div class="cur">${cover(b)}<div style="flex:1"><h2>${esc(b.ten)}</h2><div class="mu">${esc(b.tg)}</div><div class="mu">${d.units.length} ${b.hd.toLowerCase()} · ${W.toLocaleString("vi")} chữ</div>
   <div class="tienbar"><i style="width:${Math.round(nOk/d.units.length*100)}%"></i></div><div class="mu">Đã nhận <b style="color:#e8590c">${thg(gv,gx)}</b> / tới ${thg(mv,mv)}</div></div></div>`;
  if(cu){const m=maxRw(cu),r=rdOf(b.id,cu);L+=`<button class="big" data-act="read" data-u="${cu.id}">${r?`▶ Đọc tiếp ${b.hd.toLowerCase()} ${cu.i+1} · trang ${r.pg+1}/${r.P}`:`▶ Đọc ${b.hd.toLowerCase()} ${cu.i+1} · tới ${thg(m.v,m.xu)}`}</button>
-  <div class="note">${SAO?WPS+" chữ = 1⭐":"Mỗi câu đúng 2🪙"} · đúng từ 80% câu hỏi mới mở hũ</div>`}
+  <div class="note">${SAO?WPS+" chữ = 1⭐":"Mỗi câu đúng "+XC+"🪙"} · đúng từ 80% câu hỏi mới mở hũ</div>`}
  else L+=`<div class="box" style="text-align:center"><div style="font-size:44px">🏅</div><b>${C} đã đọc hết quyển này!</b><div class="mu">Chọn quyển khác ở kệ sách nhé.</div></div><button class="big" data-act="shelf">📚 Chọn quyển khác</button>`;
  const nTu=tuList().length;L+=`<button class="big w" data-act="tu">📒 Sổ từ của ${c_}${nTu?` · ${nTu} từ`:""}</button>`;
  let R=`<div class="sec">Các ${b.hd.toLowerCase()}</div><div class="chs">`;
@@ -311,7 +312,7 @@ function jarN(){const P=pages(RD.u);let w=0;RD.ok.forEach(i=>w+=P[i].w);return M
 function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg===P.length-1;
  const prev=u.i>0?DATA[RD.b].units[u.i-1]:null;
  let h=`<div class="rdw">`+top(`${esc(b.ten)} · ${esc(u.ten)}`,"home",`<button class="aa" data-act="fs" aria-label="Cỡ chữ">Aa</button>`);
- const j=jarN();h+=`<div class="jar">🫙 ${HU} ${SAO?j:j*2}/${trongHu(u.st)}<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở khi đúng ${Math.ceil(nQ(b,u)*PASS)}${b.de?"/"+b.de:""} câu</span></div>`;
+ const j=jarN();h+=`<div class="jar">🫙 ${HU} ${SAO?j:j*XC}/${trongHu(u.st)}<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở khi đúng ${Math.ceil(nQ(b,u)*PASS)}${b.de?"/"+b.de:""} câu</span></div>`;
  if(RD.pg===0&&prev&&prev.nhac)h+=`<div class="recap">📌 ${b.hd} trước: ${esc(prev.nhac)}</div>`;
  h+=loa("Nghe đọc trang này")+`<div class="page${u.tho?" tho":""}">${markPage(pg.p,u)}</div>`;
  h+=`<div class="pnav"><button class="pv" data-act="pp" ${RD.pg?"":"disabled style='opacity:.4'"}>‹ Trang trước</button><button class="nx" data-act="np">${last?"Làm bài kiểm tra ✓":"Trang tiếp ›"}</button></div>`;
@@ -441,7 +442,7 @@ function finishTest(){const u=RD.u,b=RD.b,key=uk(b,u.id),x=Object.assign({ok:"",
  const pass=TS.ok>=Math.ceil(TS.tot*PASS);x.tr=(x.tr||0)+1;x.best=Math.max(x.best||0,TS.ok);x.n=TS.tot;x.w=u.w;   /* số chữ của phần: Ấn Cú Thần cộng các phần đã đạt (linhan.js) */
  x.rt=Math.max(x.rt||0,Math.round(RD.rt));
  x.used=Array.from(new Set([...(x.used||[]),...TS.qs.map(q=>q.id)])).slice(-60);
- const bk=bookOf(b),cd=bk.de?Math.round(TS.ok/TS.tot*u.st):TS.ok,v=SAO?u.st+cd:0,xu=2*cd;let res={pass,v,xu,first:false};
+ const bk=bookOf(b),cd=bk.de?Math.round(TS.ok/TS.tot*u.st):TS.ok,v=SAO?u.st+cd:0,xu=XC*cd;let res={pass,v,xu,first:false};
  if(pass&&!x.ok){x.ok=today();x.v=v;x.xu=xu;const g=give("ts|"+b+"|"+u.id,v,xu,`${bk.ten} · ${u.ten} (đúng ${TS.ok}/${TS.tot})`);res.first=g!==false}
  S.u[key]=x;S.rd[key]={x:1,t:Date.now()};S.log.push({id:Date.now()+"-"+rnd(1e6),t:Date.now(),d:today(),b,u:u.id,ten:u.ten,c:TS.ok,n:TS.tot,ok:pass&&res.first?1:0,v:pass&&res.first?v:0,xu:pass&&res.first?xu:0,rt:Math.round(RD.rt),w:u.w});save();
  if(BK&&BK.log&&!PAR){try{BK.log(KID,"hoc",`📚 Tủ sách: ${bk.ten} · ${u.ten} ${TS.ok}/${TS.tot}`,{app:"tusach"})}catch(e){}}
@@ -451,7 +452,7 @@ function vRes(){const r=V.res,u=RD.u,b=bookOf(RD.b),d=DATA[RD.b],need=Math.ceil(
  let h=top(`${esc(u.ten)} · Kết quả`,"home");
  if(r.pass){const nx=curUnit(RD.b,d);
   h+=`<div class="res"><div class="e">🫙✨</div><h2>${r.first?"Mở "+HU.toLowerCase()+"!":"Giỏi lắm!"} Đúng ${TS.ok}/${TS.tot} câu</h2>`;
-  if(r.first)h+=`<table class="tbl"><tr><th>Phần</th><th style="text-align:right">Thưởng</th></tr>${SAO?`<tr><td>📖 Đọc ${u.w.toLocaleString("vi")} chữ (${u.st} × ${WPS})</td><td style="text-align:right">+${u.st}⭐</td></tr>`:""}<tr><td>${b.de?`✅ Làm đề đúng ${TS.ok}/${TS.tot} câu`:`✅ ${TS.ok} câu đúng × ${SAO?"(1⭐ 2🪙)":"2🪙"}`}</td><td style="text-align:right">${SAO?"+"+(r.v-u.st)+"⭐ ":""}+${r.xu}🪙</td></tr></table><div class="tot">${SAO?`<div>${r.v}⭐<small>Tổng sao</small></div>`:""}<div>${r.xu}🪙<small>Tổng xu</small></div></div>`;
+  if(r.first)h+=`<table class="tbl"><tr><th>Phần</th><th style="text-align:right">Thưởng</th></tr>${SAO?`<tr><td>📖 Đọc ${u.w.toLocaleString("vi")} chữ (${u.st} × ${WPS})</td><td style="text-align:right">+${u.st}⭐</td></tr>`:""}<tr><td>${b.de?`✅ Làm đề đúng ${TS.ok}/${TS.tot} câu`:`✅ ${TS.ok} câu đúng × ${SAO?"(1⭐ "+XC+"🪙)":XC+"🪙"}`}</td><td style="text-align:right">${SAO?"+"+(r.v-u.st)+"⭐ ":""}+${r.xu}🪙</td></tr></table><div class="tot">${SAO?`<div>${r.v}⭐<small>Tổng sao</small></div>`:""}<div>${r.xu}🪙<small>Tổng xu</small></div></div>`;
   else h+=`<p class="mu">${b.hd} này ${c_} đã nhận thưởng trước rồi, đọc lại để nhớ lâu hơn nhé.</p>`;
   h+=`</div>`;
   if(bookDone(RD.b,d)&&r.first)return h+vBookDone();
