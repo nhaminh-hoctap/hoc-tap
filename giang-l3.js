@@ -24,19 +24,19 @@ const so=n=>String(n).replace(/(\d)(?=\d{3}$)/,"$1 "),truc=(a,b,x,chu)=>{const X
 const bn=n=>{const R=[];for(const a of [1,6]){const h=[],k=[];for(let i=a;i<a+5;i++){h.push(n+" × "+i);k.push((i===5||i===10?"*":"")+n*i)}R.push(h,k)}return `<div class="gi-hinh"><table class="gi-bang">${R.map((r,i)=>"<tr>"+r.map(c=>i%2?`<td${c[0]==="*"?' class="o"':""}>${c.replace("*","")}</td>`:`<th>${c}</th>`).join("")+"</tr>").join("")}</table></div>`};
 
 /* ===== Chủ đề 1 ===== */
-B(1,{y:P("10 ô nhỏ ghép thành 1 thanh. 10 thanh ghép thành 1 tấm.")+que([[2,3,4,"234"]],"2 trăm, 3 chục, 4 đơn vị: hai trăm ba mươi tư")+P("<b>Làm tròn</b> là tìm số tròn chục ở gần nhất.")+tia(430,440,1,[],[430,437,440],"437 gần 440 hơn"),
- v:vd("So sánh 536 và 528",["Hàng trăm: 5 và 5, bằng nhau. Xem tiếp.","Hàng chục: 3 và 2. 3 lớn hơn.","Vậy <b>536 &gt; 528</b>. Không cần xem hàng đơn vị nữa."])+vd("Làm tròn 432 đến hàng chục",["432 nằm giữa 430 và 440.","Nhìn chữ số đơn vị: 2, chưa đến nửa đường (5).","Quay về <b>430</b>."]),
+B(1,{y:P("10 ô nhỏ ghép thành 1 thanh. 10 thanh ghép thành 1 tấm.")+que([[2,3,4,"234"]],"2 trăm, 3 chục, 4 đơn vị: hai trăm ba mươi tư")+P("<b>Làm tròn đến hàng chục</b> là tìm số tròn chục ở gần nhất.")+tia(430,440,1,[],[430,437,440],"437 gần 440 hơn"),
+ v:vd("So sánh 536 và 528",["Hàng trăm: 5 và 5, bằng nhau. Xem tiếp.","Hàng chục: 3 và 2. 3 lớn hơn.","Vậy <b>536 &gt; 528</b>. Không cần xem hàng đơn vị nữa."])+vd("Làm tròn 432 đến hàng chục",["432 nằm giữa 430 và 440.","Nhìn chữ số đơn vị: 2, chưa đến nửa đường (5).","Quay về <b>430</b>. Còn làm tròn đến hàng trăm thì nhìn chữ số hàng chục: 3, dưới 5, nên về <b>400</b>."]),
  u:thu("Làm tròn 365 đến hàng chục được số nào?",["370","360","300"],"Chữ số đơn vị là 5 thì tiến lên 370."),
- l:"so hàng đơn vị trước. Phải so từ hàng trăm.",n:"So từ trái sang phải. Làm tròn: dưới 5 thì lùi, từ 5 thì tiến."});
+ l:"so hàng đơn vị trước. Phải so từ hàng trăm.",n:"So từ trái sang phải. Làm tròn: nhìn chữ số ngay bên phải hàng cần làm tròn, dưới 5 thì giữ, từ 5 thì tiến."});
 B(2,{y:P("Cộng trừ như xếp đồ vào ngăn: <b>đơn vị với đơn vị, chục với chục, trăm với trăm</b>. Đủ 10 thì đổi thành 1 ở ngăn bên trái.")+que([[0,0,13,"13 ô lẻ"],"→",[0,1,3,"1 thanh, 3 ô"]]),
  v:vd("Đặt tính rồi tính 358 + 127",["Đơn vị: 8 + 7 = 15. Viết 5, nhớ 1.","Chục: 5 + 2 = 7, thêm 1 là 8.","Trăm: 3 + 1 = 4. Được <b>485</b>."],dat("+",[358,127],485,"1 "))+vd("Đặt tính rồi tính 642 − 318",["Đơn vị: 2 không trừ được 8. Mượn 1 chục thành 12. 12 − 8 = 4, nhớ 1.","Chục: 1 thêm 1 là 2. 4 − 2 = 2.","Trăm: 6 − 3 = 3. Được <b>324</b>."],dat("−",[642,318],324)),
  u:thu("246 + 138 bằng bao nhiêu?",["384","374","3714"],"6 + 8 = 14, viết 4 nhớ 1. 4 + 3 thêm 1 là 8."),
  l:"quên cộng số đã nhớ. Con ghi số nhớ nhỏ ở trên cho chắc.",n:"Tính từ phải sang trái. Có nhớ thì cộng ngay vào hàng bên cạnh.",
  m:["Cộng với số gần tròn trăm","358 + 199: coi 199 là 200 cho dễ. 358 + 200 = 558, bớt 1 còn <b>557</b>."]});
-B(3,{y:P("Có một hộp kẹo bị che mất. Con dùng số còn lại để đoán ra.")+doan([["Kẹo",[[35,"?","v"],[25,"25","x"]]]],{chu:"Cả thanh là 60. Muốn biết phần che, lấy 60 bớt 25"})+P("Tìm <b>một phần</b> thì lấy cả thanh <b>trừ</b> phần kia. Tìm <b>cả thanh</b> thì <b>cộng</b> hai phần."),
- v:vd("? + 25 = 60",["Tìm một phần. Lấy cả thanh trừ phần kia.","60 − 25 = <b>35</b>","Thử lại: 35 + 25 = 60. Đúng."])+vd("? − 14 = 30",["Có một số, bớt 14 còn 30. Số đó là cả thanh.","Gộp lại: 30 + 14 = <b>44</b>","Thử lại: 44 − 14 = 30. Đúng."])+vd("50 − ? = 18",["Cả thanh là 50, còn 18. Bớt đi mấy?","50 − 18 = <b>32</b>"]),
+B(3,{y:P("Có một hộp kẹo bị che mất. Con dùng số còn lại để đoán ra.")+doan([["Kẹo",[[35,"?","v"],[25,"25","x"]]]],{chu:"Cả thanh là 60. Muốn biết phần che, lấy 60 bớt 25"})+P("Số hạng, số trừ là <b>một phần</b>: lấy cả thanh <b>trừ</b> phần kia. Số bị trừ là <b>cả thanh</b>: <b>cộng</b> hai phần."),
+ v:vd("? + 25 = 60",["Tìm số hạng, tức là tìm một phần. Lấy cả thanh trừ phần kia.","60 − 25 = <b>35</b>","Thử lại: 35 + 25 = 60. Đúng."])+vd("? − 14 = 30",["Có một số, bớt 14 còn 30. Số đó là số bị trừ, là cả thanh.","Gộp lại: 30 + 14 = <b>44</b>","Thử lại: 44 − 14 = 30. Đúng."])+vd("50 − ? = 18",["Tìm số trừ. Cả thanh là 50, còn 18. Bớt đi mấy?","50 − 18 = <b>32</b>"]),
  u:thu("? − 20 = 45. Số cần tìm là số nào?",["65","25","45"],"Gộp lại: 45 + 20 = 65."),
- l:"thấy dấu trừ là làm phép trừ ngay. Hãy hỏi: mình đang tìm một phần hay cả thanh?",n:"Tìm một phần thì trừ. Tìm cả thanh thì cộng."});
+ l:"thấy dấu trừ là làm phép trừ ngay. Hãy hỏi: mình đang tìm một phần hay cả thanh?",n:"Tìm số hạng, số trừ (một phần) thì trừ. Tìm số bị trừ (cả thanh) thì cộng."});
 B(4,{y:P("Mỗi con vịt có 2 chân. Mỗi bàn tay có 5 ngón. Đếm nhiều lần cho nhanh thì dùng <b>phép nhân</b>.")+nhom([5,5,5,5],"🍬","5 × 4 = 20: 4 nhóm, mỗi nhóm 5 cái")+P("Chia là làm ngược lại: 20 cái chia mỗi bạn 5 cái thì được 4 bạn. <b>20 : 5 = 4</b>"),
  v:vd("Tính 35 : 5",["Hỏi ngược: 5 nhân mấy bằng 35?","Đếm thêm 5: 5, 10, 15, 20, 25, 30, 35. Đếm 7 lần.","Vậy 35 : 5 = <b>7</b>"]),
  u:thu("18 : 2 bằng mấy?",["9","8","16"],"Vì 2 × 9 = 18."),
@@ -45,7 +45,7 @@ B(5,{y:P("Mỗi xe ba bánh có 3 bánh. Thêm một xe là thêm 3 bánh.")+nho
  v:vd("Quên mất 3 × 7 thì làm sao?",["Nhớ câu dễ: 3 × 5 = 15.","Thiếu 2 lần 3 nữa: 15, 18, 21.","3 × 7 = <b>21</b>"])+vd("Tính 24 : 3",["Hỏi ngược: 3 nhân mấy bằng 24?","3 × 8 = 24.","24 : 3 = <b>8</b>"]),
  u:thu("3 × 6 bằng bao nhiêu?",["18","15","21"],"3 × 5 = 15, thêm 3 là 18."),
  l:"thêm thiếu một lần 3.",n:"Quên câu nào, đi từ câu 3 × 5 = 15 rồi thêm 3."});
-B(6,{y:P("Mỗi con chó có 4 chân. Thêm một con là thêm 4 chân.")+nhom([4,4,4],"🐾","4 × 3 = 12")+bn(4),
+B(6,{y:P("Mỗi con chó có 4 chân. Thêm một con là thêm 4 chân.")+nhom([1,1,1],"🐕","3 con: 4 × 3 = 12 chân")+bn(4),
  v:vd("Quên mất 4 × 6",["Nhớ câu dễ: 4 × 5 = 20.","Thêm 1 lần 4: 20 + 4 = <b>24</b>"])+vd("32 chân thì có mấy con chó?",["Mỗi con 4 chân. Tính 32 : 4.","4 nhân mấy bằng 32? 4 × 8 = 32.","Có <b>8 con</b>."]),
  u:thu("4 × 7 bằng bao nhiêu?",["28","24","32"],"4 × 5 = 20, thêm 4, thêm 4 nữa là 28."),
  l:"nhầm 4 × 6 với 4 + 6.",n:"Mỗi lần thêm 4. Quên thì đi từ 4 × 5 = 20.",
@@ -76,10 +76,10 @@ B(12,{y:P("9 gần bằng 10. Mua 4 hộp, mỗi hộp 9 cái bánh, gần bằn
  u:thu("9 × 8 bằng bao nhiêu?",["72","81","63"],"9 × 10 = 90, bớt 2 lần 9 là 72."),
  l:"nhầm 9 × 7 = 63 với 9 × 6 = 54.",n:"Quên thì đi từ 9 × 5 = 45. Cộng hai chữ số của kết quả luôn được 9.",
  m:["Nhân 9 bằng mười ngón tay","Xoè 10 ngón. Tính 9 × 4 thì gập ngón thứ 4. Bên trái còn 3 ngón, bên phải còn 6 ngón: <b>36</b>."]});
-B(13,{y:P("Xếp ghế thành hàng. Biết hai số là tìm ra số thứ ba.")+cham(3,6,"3 hàng, mỗi hàng 6 ghế, tất cả 18 ghế")+bang([["Biết","Tìm","Làm"],["18 ghế, 3 hàng","mỗi hàng mấy ghế","18 : 3 = 6"],["3 hàng, mỗi hàng 6","tất cả mấy ghế","3 × 6 = 18"]])+P("Tìm <b>tất cả</b> thì nhân. Tìm <b>một phần</b> thì chia."),
- v:vd("? × 6 = 42",["Tất cả là 42. Tìm một phần nên chia.","42 : 6 = <b>7</b>","Thử lại: 7 × 6 = 42. Đúng."])+vd("? : 4 = 8",["Có một số chia làm 4 phần, mỗi phần 8. Số đó là tất cả.","Nhân lại: 8 × 4 = <b>32</b>"])+vd("35 : ? = 5",["Tất cả là 35, mỗi phần 5. Có mấy phần?","35 : 5 = <b>7</b>"]),
+B(13,{y:P("Xếp ghế thành hàng. Biết hai số là tìm ra số thứ ba.")+cham(3,6,"3 hàng, mỗi hàng 6 ghế, tất cả 18 ghế")+bang([["Biết","Tìm","Làm"],["18 ghế, 3 hàng","mỗi hàng mấy ghế","18 : 3 = 6"],["3 hàng, mỗi hàng 6 ghế","tất cả mấy ghế","6 × 3 = 18"]])+P("Tìm <b>tất cả</b> (số bị chia) thì nhân. Tìm <b>một phần</b> (thừa số, số chia) thì chia."),
+ v:vd("? × 6 = 42",["Tìm thừa số. Tất cả là 42, tìm một phần nên chia.","42 : 6 = <b>7</b>","Thử lại: 7 × 6 = 42. Đúng."])+vd("? : 4 = 8",["Có một số chia làm 4 phần, mỗi phần 8. Số đó là số bị chia, là tất cả.","Nhân lại: 8 × 4 = <b>32</b>"])+vd("35 : ? = 5",["Tìm số chia. Tất cả là 35, mỗi phần 5. Có mấy phần?","35 : 5 = <b>7</b>"]),
  u:thu("? : 3 = 9. Số cần tìm là số nào?",["27","3","12"],"Tìm tất cả nên nhân: 9 × 3 = 27."),
- l:"thấy dấu chia là làm phép chia ngay. Số bị chia là “tất cả” nên phải nhân.",n:"Tìm tất cả thì nhân. Tìm một phần thì chia. Xong thử lại."});
+ l:"thấy dấu chia là làm phép chia ngay. Số bị chia là “tất cả” nên phải nhân.",n:"Tìm số bị chia (tất cả) thì nhân. Tìm thừa số, số chia thì chia. Xong thử lại."});
 B(14,{y:P("Cắt bánh thành 4 miếng <b>bằng nhau</b>, lấy 1 miếng. Đó là <b>một phần tư</b>, viết 1/4.")+thanh([[4,1,"1/4"],[2,1,"1/2","c"],[3,1,"1/3","l"]],"Cắt càng nhiều miếng thì mỗi miếng càng nhỏ"),
  v:vd("1/5 của 20 quả cam là mấy quả?",["Chia 20 quả thành 5 phần bằng nhau: 20 : 5 = 4.","Lấy 1 phần: <b>4 quả</b>."],nhom([4,4,4,4,4],"🍊")),
  u:thu("1/3 của 12 cái kẹo là mấy cái?",["4 cái","9 cái","3 cái"],"12 : 3 = 4."),
@@ -99,11 +99,11 @@ B(18,{y:P("Góc giống cái kéo mở ra: có một <b>đỉnh</b> và hai <b>c
  v:vd("Kiểm tra một góc có vuông không",["Lấy ê ke (hoặc góc quyển vở).","Đặt góc vuông của ê ke trùng vào đỉnh, một cạnh sát nhau.","Cạnh kia cũng trùng khít: <b>góc vuông</b>. Bị hở hoặc bị che: không vuông."]),
  u:thu("Kim đồng hồ lúc 3 giờ đúng tạo thành góc gì?",["góc vuông","góc không vuông"],"Lúc 3 giờ, hai kim giống góc quyển vở.",gio([[3,0]])),
  l:"nghĩ cạnh vẽ dài thì góc to hơn. Góc chỉ tính độ mở.",n:"Áp ê ke vào, trùng khít là góc vuông."});
-B(19,{y:P("Nhìn số cạnh và góc là gọi được tên hình.")+hinh(svg(330,100,`<path d="M10 78L45 14L80 78Z" fill="#ffc9c9" stroke="${K}" stroke-width="3"/><path d="M100 72L112 20L160 12L170 78Z" fill="#ffec99" stroke="${K}" stroke-width="3"/><rect x="190" y="30" width="72" height="44" fill="#a5d8ff" stroke="${K}" stroke-width="3"/><rect x="278" y="28" width="46" height="46" fill="#b2f2bb" stroke="${K}" stroke-width="3"/>`+txt(45,96,"tam giác",{s:13})+txt(135,96,"tứ giác",{s:13})+txt(226,96,"chữ nhật",{s:13})+txt(301,96,"vuông",{s:13})))+bang([["Hình","Góc vuông","Cạnh"],["chữ nhật","4","2 cạnh dài bằng nhau, 2 cạnh ngắn bằng nhau"],["vuông","4","4 cạnh bằng nhau"]]),
+B(19,{y:P("Nhìn số cạnh và góc là gọi được tên hình.")+hinh(svg(330,100,`<path d="M10 78L45 14L80 78Z" fill="#ffc9c9" stroke="${K}" stroke-width="3"/><path d="M100 72L112 20L160 12L170 78Z" fill="#ffec99" stroke="${K}" stroke-width="3"/><rect x="190" y="30" width="72" height="44" fill="#a5d8ff" stroke="${K}" stroke-width="3"/><rect x="278" y="28" width="46" height="46" fill="#b2f2bb" stroke="${K}" stroke-width="3"/>`+txt(45,96,"tam giác",{s:13})+txt(135,96,"tứ giác",{s:13})+txt(226,96,"chữ nhật",{s:13})+txt(301,96,"vuông",{s:13})))+bang([["Hình","Góc vuông","Cạnh"],["chữ nhật","4","2 cạnh dài bằng nhau (chiều dài), 2 cạnh ngắn bằng nhau (chiều rộng)"],["vuông","4","4 cạnh bằng nhau"]]),
  v:vd("Hình có 4 góc vuông và 4 cạnh đều 5 cm. Hình gì?",["4 cạnh: là hình tứ giác.","4 góc vuông: là chữ nhật hoặc vuông.","4 cạnh bằng nhau: là <b>hình vuông</b>."]),
  u:thu("Hình tam giác có mấy đỉnh?",["3","4","6"],"3 cạnh thì có 3 đỉnh, 3 góc."),
  l:"thấy 4 góc vuông là nói hình vuông. Phải xem cả 4 cạnh.",n:"4 góc vuông là chữ nhật. Thêm 4 cạnh bằng nhau là hình vuông."});
-B(20,{y:P("Hôm nay con làm hoạ sĩ, dùng ê ke và com-pa.")+chuoi([["📐","Ê ke vẽ góc vuông"],["🧭","Com-pa vẽ đường tròn"],["📏","Thước kẻ cạnh thẳng"]],{so:0}),
+B(20,{y:P("Hôm nay con làm hoạ sĩ, dùng ê ke và com-pa.")+chuoi([["📐","Ê ke vẽ góc vuông"],["⭕","Com-pa vẽ đường tròn"],["📏","Thước kẻ cạnh thẳng"]],{so:0}),
  v:vd("Vẽ đường tròn bán kính 3 cm",["Mở com-pa: đầu nhọn ở vạch 0, đầu bút ở vạch 3.","Cắm đầu nhọn vào điểm O. Đó là tâm.","Giữ chặt đầu nhọn, quay một vòng."])+vd("Vẽ hình chữ nhật dài 5 ô, rộng 3 ô trên vở",["Kẻ cạnh dài 5 ô.","Từ hai đầu, kẻ xuống 3 ô theo dòng kẻ.","Nối hai điểm cuối lại."],luoi(["xxxxx","xxxxx","xxxxx"],{o:26})),
  u:thu("Muốn vẽ đường tròn, con dùng gì?",["com-pa","ê ke","thước kẻ"],"Com-pa quay một vòng là được đường tròn."),
  l:"đang quay thì com-pa bị mở rộng ra hoặc đầu nhọn bị trượt.",n:"Ê ke vẽ góc vuông. Com-pa mở bằng bán kính."});
@@ -114,7 +114,7 @@ B(21,{y:P("Con xúc xắc là <b>khối lập phương</b>. Hộp sữa là <b>k
  l:"chỉ đếm những mặt nhìn thấy. Còn mặt ở phía sau và phía dưới.",n:"6 mặt, 8 đỉnh, 12 cạnh. Mặt vuông hết là lập phương."});
 
 /* ===== Chủ đề 4 ===== */
-B(23,{y:P("Có 3 túi, mỗi túi 26 viên bi. 26 là 2 chục và 6 viên lẻ. Nhân viên lẻ trước, rồi nhân chục.")+que([[0,2,6,"26"],[0,2,6,"26"],[0,2,6,"26"]]),
+B(23,{y:P("Có 3 túi, mỗi túi 26 viên bi. 26 là 2 chục và 6 viên lẻ. Nhân phần lẻ trước, rồi nhân phần chục.")+que([[0,2,6,"26"],[0,2,6,"26"],[0,2,6,"26"]]),
  v:vd("Đặt tính rồi tính 26 × 3",["Đơn vị: 3 × 6 = 18. Viết 8, nhớ 1 chục.","Chục: 3 × 2 = 6, thêm 1 là 7. Viết 7.","Được <b>78</b>."],dat("×",[26,3],78,"1 ")),
  u:thu("14 × 6 bằng bao nhiêu?",["84","64","624"],"6 × 4 = 24, viết 4 nhớ 2. 6 × 1 = 6, thêm 2 là 8."),
  l:"cộng số nhớ trước rồi mới nhân. Phải nhân xong mới thêm số nhớ.",n:"Nhân từ phải sang trái. Nhân xong mới cộng số nhớ.",
@@ -145,7 +145,7 @@ B(30,{y:P("Nhìn thước kẻ: từ vạch 0 đến vạch 1 có 10 khoảng nh
  v:vd("3 cm 4 mm bằng bao nhiêu mi-li-mét?",["1 cm = 10 mm nên 3 cm = 30 mm.","Thêm 4 mm: 30 + 4 = 34.","<b>34 mm</b>"]),
  u:thu("5 cm bằng bao nhiêu mi-li-mét?",["50 mm","5 mm","500 mm"],"5 × 10 = 50."),
  l:"cộng 3 + 4 = 7 mà quên đổi.",n:"1 cm = 10 mm. 1 m = 1000 mm."});
-B(31,{y:P("Con cầm thử một quả trứng, nặng khoảng <b>50 gam</b>. Gói đường nặng <b>1 ki-lô-gam</b>, bằng 1000 gam.")+chuoi([["🍬","kẹo: g"],["🥚","trứng: g"],["🍚","bao gạo: kg"],["🧒","em bé: kg"]],{so:0})+nho("1 kg = 1000 g"),
+B(31,{y:P("Con cầm thử một quả trứng, nặng khoảng <b>50 gam</b>. Gói đường nặng <b>1 ki-lô-gam</b>, bằng 1000 gam.")+chuoi([["🍬","kẹo: g"],["🥚","trứng: g"],["🌾","bao gạo: kg"],["🧒","em bé: kg"]],{so:0})+nho("1 kg = 1000 g"),
  v:vd("Túi 1 kg đường, đã dùng 300 g. Còn bao nhiêu gam?",["Khác đơn vị. Đổi 1 kg = 1000 g.","1000 − 300 = 700.","Còn <b>700 g</b>."]),
  u:thu("Một quả táo nặng khoảng bao nhiêu?",["200 g","200 kg","2 g"],"200 kg là nặng hơn cả hai người lớn."),
  l:"lấy 1 trừ 300. Phải đổi ra gam trước.",n:"Vật nhẹ dùng g, vật nặng dùng kg. 1 kg = 1000 g."});
@@ -195,16 +195,16 @@ B(45,{y:P("10 tấm trăm xếp chồng lên thành <b>1 nghìn</b>. Mỗi chữ
  l:"ghế trống quên viết số 0: năm nghìn không trăm linh hai lại viết 52.",n:"Bốn ghế: nghìn, trăm, chục, đơn vị. Ghế nào trống thì viết 0."});
 B(46,{y:P("Hai bạn thi xem ai nhiều tiền hơn: đếm <b>tờ nghìn</b> trước, bằng nhau mới đếm tờ trăm.")+bang([["nghìn","trăm","chục","đơn vị"],["4","*3","5","2"],["4","*5","2","9"]]),
  v:vd("So sánh 4 352 và 4 529",["Cùng có 4 chữ số.","Hàng nghìn: 4 và 4, bằng nhau.","Hàng trăm: 3 bé hơn 5. Dừng lại!","<b>4 352 &lt; 4 529</b>"])+vd("So sánh 998 và 1 002",["998 có 3 chữ số, 1 002 có 4 chữ số.","Nhiều chữ số hơn thì lớn hơn: <b>998 &lt; 1 002</b>"]),
- u:thu("Số nào lớn nhất?",["6 120","6 102","6 012"],"Hàng nghìn bằng nhau. Trăm: 1, 1, 0. Rồi chục: 2 lớn hơn 0."),
+ u:thu("Số nào lớn nhất?",["6 120","6 102","6 012"],"Hàng nghìn bằng nhau. Trăm: 0 bé hơn 1 nên bỏ 6 012. Chục: 2 lớn hơn 0 nên 6 120 lớn nhất."),
  l:"nhìn chữ số cuối thấy lớn là chọn luôn.",n:"Nhiều chữ số hơn thì lớn hơn. Bằng nhau thì so từ trái sang."});
 B(47,{y:P("Trên đồng hồ cổ có chữ số La Mã. Chỉ cần nhớ ba chữ:")+bang([["I","V","X"],["1","5","10"]])+P("Số nhỏ đứng <b>sau</b> thì cộng thêm: VI = 5 + 1 = 6. Số nhỏ đứng <b>trước</b> thì bớt đi: IV = 5 − 1 = 4.")+bang([["I","II","III","IV","V","VI"],["1","2","3","*4","5","6"]])+bang([["VII","VIII","IX","X","XI","XII"],["7","8","*9","10","11","12"]]),
- v:vd("Đọc số XIV",["Tách ra: X và IV.","X là 10. IV là 4.","10 + 4 = <b>14</b>"])+vd("Viết số 19",["19 = 10 + 9.","10 là X, 9 là IX.","<b>XIX</b>"]),
+ v:vd("Đọc số XIV",["Tách ra: X và IV.","X là 10. IV là 4.","10 + 4 = <b>14</b>"])+vd("Viết số 19",["19 = 10 + 9.","10 là X, 9 là IX.","<b>XIX</b>. Còn 20 là hai chữ X: <b>XX</b>"]),
  u:thu("IX là số mấy?",["9","11","6"],"I đứng trước X nên bớt 1: 10 − 1 = 9."),
  l:"viết 4 là IIII. Phải viết IV.",n:"Đứng sau thì cộng, đứng trước thì bớt."});
 B(48,{y:P("Đi từ 3 400 đến 3 500, đang ở 3 462. Đích nào gần hơn?")+truc(3400,3500,3462,"3 462 đã quá nửa đường (3 450), nên gần 3 500 hơn"),
  v:vd("Làm tròn 3 462 đến hàng trăm",["Tìm chữ số hàng trăm: 4.","Nhìn chữ số <b>ngay bên phải</b> nó: 6.","6 đã từ 5 trở lên: tiến thành 5.","Các số phía sau thành 0: <b>3 500</b>"])+vd("Làm tròn 3 462 đến hàng chục",["Chữ số hàng chục: 6. Bên phải nó là 2.","2 dưới 5: giữ nguyên.","<b>3 460</b>"]),
  u:thu("Làm tròn 7 238 đến hàng trăm được số nào?",["7 200","7 300","7 240"],"Chữ số hàng chục là 3, dưới 5 nên giữ nguyên."),
- l:"nhìn chữ số cuối cùng thay vì chữ số ngay bên phải.",n:"Nhìn chữ số ngay bên phải. Dưới 5 thì giữ, từ 5 thì tiến."});
+ l:"nhìn chữ số cuối cùng thay vì chữ số ngay bên phải. Gặp số 9 mà tiến thì thành 10, nhớ 1 sang trái: 2 398 làm tròn đến hàng chục là 2 400.",n:"Nhìn chữ số ngay bên phải. Dưới 5 thì giữ, từ 5 thì tiến."});
 
 /* ===== Chủ đề 9 ===== */
 B(50,{y:P("Con kiến bò một vòng quanh mép quyển vở. Quãng đường đó là <b>chu vi</b>.")+khung(180,120,"6 cm","4 cm","Một vòng: 6 + 4 + 6 + 4 = 20 cm"),
@@ -252,7 +252,7 @@ B(60,{y:P("Vẫn như so tiền: tờ to trước. Viết hai số thẳng hàng
 B(61,{y:P("Báo viết “khoảng 44 nghìn người” cho dễ nhớ, thật ra là 43 712 người. Đó là <b>làm tròn</b>.")+truc(43000,44000,43712,"43 712 gần 44 000 hơn"),
  v:vd("Làm tròn 43 712 đến hàng nghìn",["Chữ số hàng nghìn: 3. Bên phải nó: 7.","7 từ 5 trở lên: tiến thành 4.","<b>44 000</b>"])+vd("Làm tròn 43 712 đến hàng chục nghìn",["Chữ số hàng chục nghìn: 4. Bên phải nó: 3.","3 dưới 5: giữ nguyên.","<b>40 000</b>"]),
  u:thu("Làm tròn 26 480 đến hàng nghìn được số nào?",["26 000","27 000","26 500"],"Bên phải hàng nghìn là 4, dưới 5 nên giữ."),
- l:"làm tròn nhầm hàng. Con gạch chân hàng cần làm tròn trước.",n:"Gạch chân hàng cần làm tròn, nhìn số bên phải: dưới 5 giữ, từ 5 tiến."});
+ l:"làm tròn nhầm hàng. Gặp số 9 mà tiến thì nhớ 1 sang trái: 69 835 làm tròn đến hàng nghìn là 70 000.",n:"Gạch chân hàng cần làm tròn, nhìn số bên phải: dưới 5 giữ, từ 5 tiến."});
 B(63,{y:P("Số dài hơn nhưng cách làm y như cũ. Bí quyết là <b>viết thẳng cột</b>."),
  v:vd("Đặt tính rồi tính 35 467 + 27 518",["Đơn vị: 7 + 8 = 15. Viết 5, nhớ 1.","Chục: 6 + 1 = 7, thêm 1 là 8.","Trăm: 4 + 5 = 9.","Nghìn: 5 + 7 = 12. Viết 2, nhớ 1.","Chục nghìn: 3 + 2 = 5, thêm 1 là 6. Được <b>62 985</b>."],dat("+",[35467,27518],62985,"1  1 ")),
  u:thu("20 000 + 35 000 bằng bao nhiêu?",["55 000","37 000","5 500"],"20 nghìn thêm 35 nghìn là 55 nghìn."),
@@ -263,7 +263,7 @@ B(64,{y:P("Trừ số dài vẫn là <b>thiếu thì mượn, mượn thì trả
  l:"gặp số 0 ở trên thì bối rối. Cứ mượn thành 10 như thường.",n:"Thiếu thì mượn, mượn thì trả. Thử lại bằng phép cộng."});
 
 /* ===== Chủ đề 13 ===== */
-B(66,{y:P("Kim ngắn chỉ giờ. Kim dài chỉ phút: mỗi <b>số</b> là 5 phút, mỗi <b>vạch nhỏ</b> là 1 phút.")+gio([[8,10,"8 giờ 10 phút"],[8,50,"9 giờ kém 10"]]),
+B(66,{y:P("Kim ngắn chỉ giờ. Kim dài chỉ phút: mỗi <b>số</b> là 5 phút, mỗi <b>vạch nhỏ</b> là 1 phút.")+gio([[8,10,"8 giờ 10 phút"],[8,50,"8 giờ 50 phút"]],"8 giờ 50 phút còn gọi là 9 giờ kém 10 phút"),
  v:vd("Đồng hồ này chỉ mấy giờ?",["Kim ngắn đã qua số 7, chưa tới số 8: 7 giờ.","Kim dài chỉ số 4: 5 × 4 = 20 phút.","<b>7 giờ 20 phút</b>"],gio([[7,20]]))+vd("8 giờ 50 phút còn gọi là gì?",["Còn mấy phút nữa đến 9 giờ? 60 − 50 = 10.","<b>9 giờ kém 10 phút</b>"]),
  u:thu("Kim dài chỉ số 7 là bao nhiêu phút?",["35 phút","7 phút","30 phút"],"5 × 7 = 35.")+thu("Tháng 4 có bao nhiêu ngày?",["30 ngày","31 ngày","28 ngày"],"Tháng 4, 6, 9, 11 có 30 ngày. Tháng 2 có 28 hoặc 29. Còn lại 31."),
  l:"8 giờ 50 lại đọc 9 giờ 50 vì kim ngắn gần số 9. Chưa tới số 9 thì vẫn là 8 giờ.",n:"Kim dài: lấy số nhân 5. Quá 30 phút có thể đọc giờ kém.",
