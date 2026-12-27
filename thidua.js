@@ -1261,7 +1261,7 @@
     var o = { k: 'vt', ic: '👑', t: mn ? 'Gameshow Vua nhí' : 'Gameshow Vua tiếng Việt', ok: x >= V.cap, lock: lock && x < V.cap, prog: x >= V.cap ? '' : x + '/' + V.cap + ' 🪙', pills: [{ v: 'tới +' + V.cap, u: '🪙', c: 'xu' }],
       note: (lock ? lockTxt : '') + (mn ? 'Mỗi ván 10 câu chữ cái, số, so sánh (đọc to), đúng từ ' + V.passMN + ' câu là đạt: ván 1 +' + V.day[0] + ', ván 2 và 3 mỗi ván +' + V.day[1] + ' 🪙'
         : 'Mỗi ván 10 câu đố chữ: ván 1 đúng từ ' + V.pass[0] + '/10 +' + V.day[0] + ', ván 2 và 3 đúng từ ' + V.pass[1] + '/10 mỗi ván +' + V.day[1] + ' 🪙') + '. ' + C + ' vào Bảng vàng tuần chung với cả nhà', app: 'vuatv' };
-    if (o.ok) o.note = C + ' đã nhận đủ ' + V.cap + ' 🪙 hôm nay. Chơi thêm cho vui, không có xu và không tính điểm Bảng vàng';
+    if (o.ok) o.note = C + ' đã nhận đủ ' + V.cap + ' 🪙 hôm nay. Chơi thêm không có xu nhưng vẫn tính điểm Bảng vàng';
     return o;
   }
   function mnGifts(kid) {
@@ -1297,7 +1297,7 @@
       : li('🏆', 'Thuộc chắc thêm 50 từ tiếng Anh' + (mf ? ' (mốc đầu có xu: ' + (mf + 50) + ' từ)' : ''), '+' + XU.mast) + li('🏅', 'Huy chương mới: Đồng / Bạc / Vàng / Kim cương / Huyền thoại', '+3 / +6 / +12 / +25 / +50') +
         (B.TN && B.TN.kids.indexOf(kid) >= 0 ? li('⚡', 'Tính nhanh: thuộc một bảng nhân hoặc chia / đủ 8 bảng / vượt một mức', '+' + B.TN.table + ' / +' + B.TN.all + ' / +' + B.TN.level) : '') +
         li('📜', 'Lịch sử: huy chương Đồng / Bạc / Vàng mỗi thời kỳ', '+20 / +15 / +15') + (NL ? li('🚀', 'Học nâng cao: xong cả một mảng', '+20') : '');
-    function vtWk() { var r = V.rank; return li('👑', 'Bảng vàng ' + (MN ? 'Vua nhí' : 'Vua tiếng Việt') + ' (một bảng chung cả nhà, từ ' + V.minR + ' ván có xu): hạng 1 / 2 / 3', '+' + r.slice(0, 3).join(' / +')) + li('👑', 'Bảng vàng: hạng 4 / 5 / 6–' + r.length + ', kèm rương đồ như đua tuần', '+' + r.slice(3, 6).join(' / +')); }
+    function vtWk() { var r = V.rank; return li('👑', 'Bảng vàng ' + (MN ? 'Vua nhí' : 'Vua tiếng Việt') + ' (một bảng chung cả nhà, cộng ' + BANK.VT.top + ' ván điểm cao nhất tuần, từ ' + V.minR + ' ván có xu): hạng 1 / 2 / 3', '+' + r.slice(0, 3).join(' / +')) + li('👑', 'Bảng vàng: hạng 4 / 5 / 6–' + r.length + ', kèm rương đồ như đua tuần', '+' + r.slice(3, 6).join(' / +')); }
     ms += li('👑', (MN ? 'Vua nhí' : 'Vua tiếng Việt') + ': ' + V.miles.map(function (m) { return m[0]; }).join(' / ') + ' ván có xu', '+' + V.miles.map(function (m) { return m[1]; }).join(' / +'));
     var gm = li('⚔️', 'Đấu thú: thắng bạn ngang sức / bạn mạnh hơn / bạn kém từ 10 cấp', '+2 / +3 / +1') + li('⚔️', 'Thắng quái · thua bạn hơn ' + (NL ? 'mình' : 'con') + ' từ 10 cấp', '+2 · +1') +
       li('🏰', 'Thủ thành, Phi đội: lần đầu đạt ★ / ★★ / ★★★ ở mỗi cửa', '+2 / +4 / +8') + li('🏰', 'Cửa đã 3 sao, đánh lại được 3 sao', '+3') +

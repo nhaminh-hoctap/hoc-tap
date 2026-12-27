@@ -82,7 +82,20 @@
      de: đề chặng / đề cả vòng 20 câu [điểm đạt, sao, xu]; de2: [điểm, sao, xu] thêm khi 19–20/20; week: số đề có thưởng mỗi tuần (mỗi ngày 1).
      Dòng sổ src 'tnc', k 'tncx<xu>'. 📚 Tủ sách (tusach.html): src 'tusach', k 'tsx<xu>', luật ghi trong tệp. */
   var TNC = { lv: [4, 6, 8], full: 2, kt: [10, 20], de: [16, 15, 30], de2: [19, 5, 10], week: 5 };
-  var VT = { day: [8, 6, 6], pass: [7, 7, 7], passMN: 7, cap: 20, miles: [[20, 20], [60, 30], [150, 50], [300, 100]], rank: [100, 80, 65, 50, 40, 30, 30, 30, 30, 30], minR: 5, from: '2026-12-14', shard1: 3 };
+  var VT = { day: [8, 6, 6], pass: [7, 7, 7], passMN: 7, cap: 20, miles: [[20, 20], [60, 30], [150, 50], [300, 100]], rank: [100, 80, 65, 50, 40, 30, 30, 30, 30, 30], minR: 5, from: '2026-12-14', shard1: 3, top: 12, topFrom: '2026-12-21' };
+  /* Điểm Bảng vàng của một người trong tuần bắt đầu thứ Hai w ('YYYY-MM-DD'), dùng chung cho vuatv.html và trang chủ.
+     Từ tuần topFrom (anh chốt 27/12/2026): tổng điểm VT.top ván cao nhất tuần, tính MỌI ván chơi hết 10 câu, kể cả ván chơi thêm; tuần trước đó: mọi ván có xu.
+     s.d[ngày][1..3] = ván có xu {s, c, t}; s.x[ngày][t] = điểm mọi ván (cùng t là cùng một ván). Trả p điểm, r số ván có xu (xét đủ minR), n số ván được cộng điểm. */
+  function vtWeek(s, w) {
+    var a = w.split('-'), pts = [], r = 0;
+    for (var i = 0; i < 7; i++) {
+      var day = ymd(new Date(+a[0], a[1] - 1, +a[2] + i)), d = ((s && s.d) || {})[day] || {}, x = ((s && s.x) || {})[day] || {}, seen = {}, k;
+      for (k in d) if (+k >= 1 && +k <= 3) { r++; pts.push(+d[k].s || 0); if (d[k].t) seen[d[k].t] = 1; }
+      if (w >= VT.topFrom) for (k in x) if (!seen[k]) pts.push(+x[k] || 0);
+    }
+    if (w >= VT.topFrom) pts = pts.sort(function (m, n) { return n - m; }).slice(0, VT.top);
+    return { p: pts.reduce(function (m, n) { return m + n; }, 0), r: r, n: pts.length };
+  }
   var TN = { kids: ['anhphong', 'thanhnghi', 'hung', 'moon', 'su', 'zin', 'bi', 'khoi'], cap: 10, good: 2, great: 4, rec: 2, table: 10, all: 30, level: 10 };
   /* 12/12/2026: mở cho Mun (lớp 3, chỉ xu) và Thanh Nghị (lớp 6, sao như Anh Phong, bố mẹ chốt) — nội dung itmc-l3.js / itmc-l6.js.
      end: ngày thi của Anh Phong (để hiện chữ); ends[kid]: hết thưởng (không có = thưởng mãi); starEnds[kid]: hết sao, vẫn còn xu. */
@@ -236,7 +249,7 @@
   var PROG6 = KIDS.filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
   var B = {
     PROG: PROG, PROG6: PROG6,
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ML: ML, LICH: LICH, tuan: tuan, thi: thi, TNC: TNC, TN: TN, VT: VT, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ML: ML, LICH: LICH, tuan: tuan, thi: thi, TNC: TNC, TN: TN, VT: VT, vtWeek: vtWeek, ymd: ymd, stepStars: stepStars,
     REST: REST,
     /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
     restInfo: function () { var o = null; try { o = JSON.parse(localStorage.getItem(REST.key) || 'null'); } catch (e) { }

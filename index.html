@@ -402,13 +402,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=362"></script>
-<script src="giongdoc.js?v=362"></script>
-<script src="bank.js?v=362"></script>
-<script src="thidua.js?v=362"></script>
-<script src="monhoc.js?v=362"></script>
-<script src="chat.js?v=362"></script>
-<script src="ruong.js?v=362"></script>
+<script src="claude-shim.js?v=363"></script>
+<script src="giongdoc.js?v=363"></script>
+<script src="bank.js?v=363"></script>
+<script src="thidua.js?v=363"></script>
+<script src="monhoc.js?v=363"></script>
+<script src="chat.js?v=363"></script>
+<script src="ruong.js?v=363"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -935,16 +935,16 @@ function vtHomeLoad(){if(HB.busy||Date.now()-HB.vtT<300000)return;HB.busy=true;H
     var o={};await Promise.all(BANK.activeKids().map(async function(k){try{var sn=await db.doc('data/users/'+uid+'/vuatv-'+k.id).get();var d=sn&&sn.exists?sn.data():null;o[k.id]=d&&d.json?JSON.parse(d.json):null}catch(e){o[k.id]=null}}));
     HB.vt=o;if(!P.app)homeBoards()}catch(e){}finally{HB.busy=false}})()}
 function vtHomeRank(){var V=BANK.VT||{minR:5,rank:[]},w0=hbMon(new Date()),L=[];
-  Object.keys(HB.vt||{}).forEach(function(id){var s=HB.vt[id];if(!s||!s.d)return;var p=0,r=0;for(var i=0;i<7;i++){var dd=new Date(w0);dd.setDate(dd.getDate()+i);var d=s.d[hbYmd(dd)];if(!d)continue;for(var kk in d){if(+kk>=1&&+kk<=3){p+=+d[kk].s||0;r++}}}if(r)L.push({id:id,p:p,r:r})});
+  Object.keys(HB.vt||{}).forEach(function(id){var s=HB.vt[id];if(!s||!s.d)return;var x=BANK.vtWeek(s,hbYmd(w0));if(x.n)L.push({id:id,p:x.p,r:x.r,n:x.n})});
   L.sort(function(a,b){return (b.r>=V.minR)-(a.r>=V.minR)||b.p-a.p||b.r-a.r});
   L.forEach(function(x){if(x.r<V.minR||!x.p){x.rk=0;return}var bt={};L.forEach(function(y){if(y.r>=V.minR&&y.p>x.p)bt[y.p]=1});x.rk=Object.keys(bt).length+1});
   return L}
 function vtHomeHtml(){var V=BANK.VT||{minR:5,rank:[]},w0=hbMon(new Date()),w6=new Date(w0);w6.setDate(w6.getDate()+6);
   if(!HB.vt)return '<p class="vtb-x">Đang tải bảng của cả nhà…</p>';var L=vtHomeRank();
   var rows=L.map(function(x){var med=x.rk===1?'🥇':x.rk===2?'🥈':x.rk===3?'🥉':x.rk?x.rk:'–',k=kidById(x.id)||{};
-    return '<li class="'+(x.rk?'':'out')+'"><span class="rk">'+med+'</span><span>'+BANK.nameplate(x.id,'S',null,{av:true})+'<small>'+(k.mn?'Vua nhí · ':'')+(x.rk&&x.rk<=V.rank.length?'🪙 +'+V.rank[x.rk-1]+' và rương':x.rk?'':'cần '+V.minR+' ván có xu')+'</small></span><span class="pt">'+x.p+'<small>'+x.r+' ván</small></span></li>'}).join('');
+    return '<li class="'+(x.rk?'':'out')+'"><span class="rk">'+med+'</span><span>'+BANK.nameplate(x.id,'S',null,{av:true})+'<small>'+(k.mn?'Vua nhí · ':'')+(x.rk&&x.rk<=V.rank.length?'🪙 +'+V.rank[x.rk-1]+' và rương':x.rk?'':'cần '+V.minR+' ván có xu')+'</small></span><span class="pt">'+x.p+'<small>'+x.n+' ván</small></span></li>'}).join('');
   return (rows?'<ol class="vtb">'+rows+'</ol>':'<p class="vtb-x">Tuần này chưa ai chơi. Ai mở hàng nào!</p>')+
-    '<p class="vtb-x">Tuần '+hbDm(w0)+' – '+hbDm(w6)+' · một bảng chung cả nhà, người lớn và các bé · cần từ '+V.minR+' ván có xu · hạng 1–'+V.rank.length+' được xu và rương đồ (hạng 1: +'+V.rank[0]+' 🪙).</p>'}
+    '<p class="vtb-x">Tuần '+hbDm(w0)+' – '+hbDm(w6)+' · một bảng chung cả nhà, người lớn và các bé · cộng '+V.top+' ván điểm cao nhất tuần, kể cả ván chơi thêm · cần từ '+V.minR+' ván có xu · hạng 1–'+V.rank.length+' được xu và rương đồ (hạng 1: +'+V.rank[0]+' 🪙).</p>'}
 function homeFold(key,cls,title,sub,body){return '<details class="lg-fold '+cls+'" data-hb="'+key+'"'+(HB.open[key]?' open':'')+'><summary>'+title+' <small>'+sub+'</small></summary>'+body+'</details>'}
 function homeBoards(){var box=$('pLeagueW');if(!box)return;var T=window.THIDUA,out='';
   if(T){if(T.data()){var grp=function(nl){var G=BANK.activeKids().filter(function(k){return !k.nl===!nl}).map(function(k){return {k:k,p:T.weekPts(k.id)}}).sort(function(a,b){return b.p-a.p});return G[0]&&G[0].p?'dẫn đầu: '+esc(G[0].k.name)+' '+G[0].p+' điểm':'tuần mới chưa có điểm'};
