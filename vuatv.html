@@ -139,10 +139,10 @@ button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
      Hết giờ là sai. Chỉ ván chơi hết 10 câu mới tính.
    - Xu (BANK.VT): ván nào cũng cần từ 7/10 câu đúng (anh chốt 15/12): ván đạt thứ 1 trong ngày +8, ván đạt thứ 2 và 3 mỗi ván +6, tối đa 20/ngày. Vua nhí ván nào cũng 7/10.
      Dòng sổ src 'vt' v 0 k 'vtx<xu>', key 'vt|d|<ngày>|<1-3>' (hai máy không trả trùng). Mốc theo số ván có xu: key 'vt|m|<số ván>'.
-   - Bảng vàng tuần: MỘT BẢNG CHUNG cả bé và người lớn. Điểm tuần = tổng điểm các ván có xu (tối đa 3 ván/ngày), cần từ BANK.VT.minR ván có xu.
+   - Bảng vàng tuần: MỘT BẢNG CHUNG cả bé và người lớn. Điểm tuần = tổng điểm BANK.VT.top (12) ván cao nhất tuần, tính mọi ván chơi hết 10 câu kể cả ván chơi thêm (anh chốt 27/12/2026, BANK.vtWeek), cần từ BANK.VT.minR ván có xu.
      Bằng điểm cùng hạng. Từ thứ Hai, máy đầu tiên mở trò chơi ghi thưởng tuần trước cho cả bảng: key 'vt|w|<thứ Hai>' xu theo hạng,
      '|r' rương (k 'vtk<hạng>', Nuôi thú mở như rương hạng đua tuần), hạng 1 thêm '|s' mảnh rèn (k 'vts<số>').
-   - Tiến độ: localStorage vuatv-v1-<bé> + Firestore data/users/<id>/vuatv-<bé> {upd,json,t}; hai máy thì gộp (ván theo ô 1–3 mỗi ngày, câu đã gặp).
+   - Tiến độ: localStorage vuatv-v1-<bé> + Firestore data/users/<id>/vuatv-<bé> {upd,json,t}; hai máy thì gộp (ván có xu theo ô 1–3 mỗi ngày, điểm mọi ván x[ngày][giờ], câu đã gặp).
    ================================================================ */
 (function(){
 "use strict";
@@ -180,14 +180,15 @@ const TITLES=[[0,"Học trò chữ"],[20,"Tú tài"],[60,"Cử nhân"],[150,"Tr�
 
 /* ---------- Trạng thái và lưu ---------- */
 const KEY="vuatv-v1-"+(KID||"khach");
-const DEF=()=>({v:1,upd:0,seen:{},d:{},best:0,n:0});
+const DEF=()=>({v:1,upd:0,seen:{},d:{},x:{},best:0,n:0});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.upd,b.upd);n.best=mx(a.best,b.best);n.n=mx(a.n,b.n);
   [a,b].forEach(z=>{for(const k in z.seen||{}){if(!n.seen[k]||n.seen[k]<z.seen[k])n.seen[k]=z.seen[k]}
-    for(const d in z.d||{}){const x=n.d[d]||(n.d[d]={}),y=z.d[d]||{};for(const k in y){if(!x[k]||(+y[k].s||0)>(+x[k].s||0))x[k]=Object.assign({},y[k])}}});
+    for(const d in z.d||{}){const x=n.d[d]||(n.d[d]={}),y=z.d[d]||{};for(const k in y){if(!x[k]||(+y[k].s||0)>(+x[k].s||0))x[k]=Object.assign({},y[k])}}
+    for(const d in z.x||{})n.x[d]=Object.assign(n.x[d]||{},z.x[d])});
   return prune(n)}
-function prune(s){const lim=addD(today(),-70);Object.keys(s.d).forEach(d=>{if(d<lim)delete s.d[d]});const lim2=addD(today(),-120);Object.keys(s.seen).forEach(k=>{if(s.seen[k]<lim2)delete s.seen[k]});return s}
+function prune(s){const lim=addD(today(),-70);Object.keys(s.d).forEach(d=>{if(d<lim)delete s.d[d]});Object.keys(s.x).forEach(d=>{if(d<lim)delete s.x[d]});const lim2=addD(today(),-120);Object.keys(s.seen).forEach(k=>{if(s.seen[k]<lim2)delete s.seen[k]});return s}
 let DREF=null,DB=null,UID=null,wT=null,writing=false,pend=false,SYNC=false;
 async function dbInit(){if(DB)return true;try{const CL=window.claude;if(!CL||!CL.use)return false;const [db,user]=await Promise.all([CL.use("db"),CL.use("user")]);if(!db||!user)return false;const id=await user.id();if(!id)return false;DB=db;UID=id;return true}catch(e){return false}}
 async function getServer(ref){let snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),10000))]);
@@ -227,13 +228,13 @@ function payMiles(){const out=[];if(!rwOn()||!EXT)return out;const n=nRounds(KID
 
 /* ---------- Bảng vàng tuần (một bảng chung) ---------- */
 let BOARD=null,BOARD_OK=false,BTAB="now",EXT=false;
-function weekOf(s,w){let p=0,r=0;for(let i=0;i<7;i++){const d=(s.d||{})[addD(w,i)];if(!d)continue;for(const k in d){if(+k>=1&&+k<=3){p+=+d[k].s||0;r++}}}return{p,r}}
+const weekOf=(s,w)=>window.BANK.vtWeek(s,w);
 const players=()=>{try{return (BK.activeKids?BK.activeKids():BK.KIDS).map(k=>k.id)}catch(e){return []}};
 async function loadBoard(){if(!(await dbInit()))return;const ids=players(),o={};let ok=true;
   await Promise.all(ids.map(async k=>{try{const sn=await getServer(DB.doc("data/users/"+UID+"/vuatv-"+k));if(sn&&sn.metadata&&sn.metadata.fromCache)ok=false;const d=sn&&sn.exists?sn.data():null;o[k]=d&&d.json?JSON.parse(d.json):DEF()}catch(e){ok=false;o[k]=null}}));
   if(KID&&!PAR&&o[KID])o[KID]=mergeS(o[KID],S);
   BOARD=o;BOARD_OK=ok;if(ok)payWeeks();if(!G)render()}
-function rankWeek(w){const L=[];Object.keys(BOARD||{}).forEach(k=>{const s=BOARD[k];if(!s)return;const x=weekOf(s,w);if(x.r||k===KID)L.push({id:k,p:x.p,r:x.r})});
+function rankWeek(w){const L=[];Object.keys(BOARD||{}).forEach(k=>{const s=BOARD[k];if(!s)return;const x=weekOf(s,w);if(x.n||k===KID)L.push({id:k,p:x.p,r:x.r,n:x.n})});
   L.sort((a,b)=>(b.r>=VT.minR)-(a.r>=VT.minR)||b.p-a.p||b.r-a.r);
   L.forEach(x=>{if(x.r<VT.minR||!x.p){x.rk=0;return}const better={};L.forEach(y=>{if(y.r>=VT.minR&&y.p>x.p)better[y.p]=1});x.rk=Object.keys(better).length+1});
   return L}
@@ -349,11 +350,12 @@ function nextQ(){stopSpeak();if(G.i<9){G.i++;startQ()}else endGame()}
 let LAST=null;
 function endGame(){clearInterval(TM);const cor=G.res.filter(r=>r.ok&&!r.hint).length;const out={cor,score:G.score,slot:0,xu:0,miles:[],res:G.res};
   S.n=(+S.n||0)+1;if(G.score>(+S.best||0))S.best=G.score;
-  const k=slotsToday()+1;
-  if(k<=3&&cor>=passOf(k)){const day=today(),d=S.d[day]||(S.d[day]={});d[k]={s:G.score,c:cor,t:Date.now()};out.slot=k;
+  const k=slotsToday()+1,now=Date.now();(S.x[today()]||(S.x[today()]={}))[now]=G.score;
+  if(k<=3&&cor>=passOf(k)){const day=today(),d=S.d[day]||(S.d[day]={});d[k]={s:G.score,c:cor,t:now};out.slot=k;
     if(rwOn()&&give(KID,"vt|d|"+day+"|"+k,VT.day[k-1],(MN?"Vua nhí":"Vua tiếng Việt")+": ván đạt thứ "+k+" hôm nay, "+cor+"/10 câu"))out.xu=VT.day[k-1];
-    out.miles=payMiles();if(BOARD&&BOARD[KID])BOARD[KID]=mergeS(BOARD[KID],S)}
+    out.miles=payMiles()}
   else out.need=k<=3?passOf(k):0;
+  if(BOARD&&BOARD[KID])BOARD[KID]=mergeS(BOARD[KID],S);
   save();LAST=out;G=null;VIEW="res";render();
   speak(out.slot?[(out.xu?"Hoan hô! "+C()+" được "+out.xu+" xu.":"Hoan hô! Ván đạt rồi.")]:[C()+" đúng "+cor+" câu. Cố lên nhé!"])}
 function askExit(){if(!G){VIEW="home";render();return}dlg("Bỏ ván này?","Ván bỏ dở không có xu và không tính điểm Bảng vàng.",[["Chơi tiếp",null,"ghost"],["Bỏ ván",()=>{clearInterval(TM);stopSpeak();G=null;VIEW="home";render()},""]])}
@@ -380,7 +382,7 @@ function homeView(){const n=slotsToday(),xt=xuToday(),nr=nRounds(),ti=titleOf(nr
    <span class="chip">${LVN[LV]} · ${LVD[LV]}</span><span class="chip">🎓 ${ti[1]}</span>
    <div class="slots">${sl}</div>
    <button class="btn gold wide play" data-act="play">▶ ${n>=3?"Chơi thêm cho vui":"Chơi ván "+(n+1)}${n>=3?"":" · cần "+passOf(n+1)+"/10 câu đúng"}</button>
-   ${n>=3?`<p style="margin-top:8px">${C()} đã nhận đủ ${VT.cap} 🪙 hôm nay. Ván thêm không có xu, không tính Bảng vàng.</p>`:xt?`<p style="margin-top:8px">Hôm nay ${c_()} đã nhận ${xt} 🪙</p>`:""}</div>
+   ${n>=3?`<p style="margin-top:8px">${C()} đã nhận đủ ${VT.cap} 🪙 hôm nay. Ván thêm không có xu nhưng vẫn tính điểm Bảng vàng.</p>`:xt?`<p style="margin-top:8px">Hôm nay ${c_()} đã nhận ${xt} 🪙</p>`:""}</div>
   <div class="card"><div class="stats"><div><b>${me.p}</b><small>điểm tuần này</small></div><div><b>${me.r}</b><small>ván có xu tuần này</small></div><div><b>${nr}</b><small>tổng ván có xu</small></div></div>
    ${nx?`<p class="mu" style="margin:10px 0 0;text-align:center">Còn ${nx[0]-nr} ván có xu nữa là lên <b>${nx[1]}</b>${(VT.miles.find(m=>m[0]===nx[0])||[])[1]?" (+"+VT.miles.find(m=>m[0]===nx[0])[1]+" 🪙)":""}</p>`:""}</div>
   ${boardCard()}
@@ -388,9 +390,9 @@ function homeView(){const n=slotsToday(),xt=xuToday(),nr=nRounds(),ti=titleOf(nr
 function boardCard(){if(!BOARD)return `<div class="card"><h2 style="font-size:24px">🏆 Bảng vàng tuần</h2><p class="mu">Đang tải bảng của cả nhà…</p></div>`;
   const w=BTAB==="now"?monday(today()):addD(monday(today()),-7),L=rankWeek(w);
   return `<div class="card"><div class="sec"><h2>🏆 Bảng vàng tuần</h2><div class="tabs"><button class="${BTAB==="now"?"on":""}" data-act="tab" data-t="now">Tuần này</button><button class="${BTAB==="prev"?"on":""}" data-act="tab" data-t="prev">Tuần trước</button></div></div>
-   <p class="mu" style="margin:4px 0 0;font-size:15px">Tuần ${dm(w)}–${dm(addD(w,6))} · một bảng chung cả nhà · cần từ ${VT.minR} ván có xu</p>
+   <p class="mu" style="margin:4px 0 0;font-size:15px">Tuần ${dm(w)}–${dm(addD(w,6))} · một bảng chung cả nhà · ${w>=VT.topFrom?`cộng ${VT.top} ván điểm cao nhất, kể cả ván chơi thêm · `:""}cần từ ${VT.minR} ván có xu</p>
    ${L.length?`<ol class="board">${L.map(x=>{const k=kidInfo(x.id)||{};const med=x.rk===1?"🥇":x.rk===2?"🥈":x.rk===3?"🥉":x.rk?x.rk:"–";
-     return `<li class="${x.id===KID?"me":""}${x.rk?"":" out"}"><span class="rk">${med}</span><span class="nm">${esc(k.av||"")} ${esc(k.name||x.id)}<small>${LVN[lvOf(x.id)]}${x.rk&&x.rk<=VT.rank.length?" · 🪙 +"+VT.rank[x.rk-1]+" và rương":""}${x.rk?"":" · cần "+VT.minR+" ván"}</small></span><span class="pt">${x.p}<small>${x.r} ván</small></span></li>`}).join("")}</ol>`:`<p>Chưa ai chơi tuần này. ${C()} mở hàng nhé!</p>`}
+     return `<li class="${x.id===KID?"me":""}${x.rk?"":" out"}"><span class="rk">${med}</span><span class="nm">${esc(k.av||"")} ${esc(k.name||x.id)}<small>${LVN[lvOf(x.id)]}${x.rk&&x.rk<=VT.rank.length?" · 🪙 +"+VT.rank[x.rk-1]+" và rương":""}${x.rk?"":" · cần "+VT.minR+" ván có xu"}</small></span><span class="pt">${x.p}<small>${x.n} ván</small></span></li>`}).join("")}</ol>`:`<p>Chưa ai chơi tuần này. ${C()} mở hàng nhé!</p>`}
    <p class="prize">Hạng 1 +${VT.rank[0]}, hạng 2 +${VT.rank[1]}, hạng 3 +${VT.rank[2]}, hạng 4 +${VT.rank[3]}, hạng 5 +${VT.rank[4]}, hạng 6–${VT.rank.length} +${VT.rank[5]} 🪙. Rương đồ: hạng 1 Huyền thoại (thêm ${VT.shard1} mảnh rèn), 2 Sử thi–Huyền thoại, 3 Sử thi, 4–6 Hiếm hoặc Sử thi, 7–10 Hiếm. Thưởng tuần ghi từ thứ Hai, rương mở trong 🐾 Nuôi thú.</p></div>`}
 function qHead(q){const t=MN?{l:"Nghe và chọn chữ",g:"Chữ nào giống hệt?",n:"Nghe và chọn số",d:"Đếm hình",cmp:"Lớn hơn, bé hơn hay bằng?"}[q.k]:{x:"Xếp chữ thành từ",c:"Chọn từ viết đúng chính tả",t:"Điền từ còn thiếu",s:"Xếp từ thành câu"}[q.k];return (q.crown?"👑 Câu Vương miện · ":q.q9?"⭐ Câu khó · ":"")+t}
 function gameView(){const q=G.qs[G.i],left=Math.max(0,G.lim-(Date.now()-G.t0));
@@ -426,7 +428,7 @@ function nhiBody(q){let top="";
 function resView(){const o=LAST,wr=o.res.filter(r=>!r.ok||r.hint);
   return `<div class="card res"><div class="big">${o.slot?"🏆":o.cor>=5?"💪":"🌱"}</div><h2>${o.cor}/10 câu đúng</h2><p class="mu">Điểm ván: <b>${o.score}</b>${o.score>=(+S.best||0)&&o.score?" · kỉ lục mới!":""}</p>
    <div class="gain">${o.xu?`<span>🪙 +${o.xu} xu</span>`:""}${o.slot?`<span>✅ Ván đạt ${o.slot}/3 hôm nay</span>`:""}${o.miles.map(m=>`<span>🎓 Mốc ${m[0]} ván: +${m[1]} 🪙</span>`).join("")}</div>
-   <p>${o.slot?(o.xu?"":"Ván đạt rồi, xu đã được tính ở máy khác."):o.need?`Cần đúng từ ${o.need}/10 câu (không dùng gợi ý) để ván này có xu. Thử lại nhé!`:"Hôm nay đã đủ 3 ván có xu. Ván này để luyện cho vui."}</p>
+   <p>${o.slot?(o.xu?"":"Ván đạt rồi, xu đã được tính ở máy khác."):o.need?`Cần đúng từ ${o.need}/10 câu (không dùng gợi ý) để ván này có xu. Điểm ván vẫn được xét vào Bảng vàng. Thử lại nhé!`:"Hôm nay đã đủ 3 ván có xu. Điểm ván này vẫn được xét vào Bảng vàng."}</p>
    ${wr.length&&!MN?`<div class="rev"><h3 style="font-size:20px">Xem lại</h3><ol>${wr.map(r=>`<li>${esc(corText(r.q))}${r.hint&&r.ok?" <span class='mu'>(đúng, có gợi ý)</span>":""}</li>`).join("")}</ol></div>`:""}
    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" data-act="play">▶ Chơi ván nữa</button><button class="btn ghost" data-act="home">🏆 Bảng vàng</button></div></div>`}
 function rulesView(){return `<button class="back" data-act="back">⬅ Quay lại</button>
@@ -439,7 +441,7 @@ function rulesView(){return `<button class="back" data-act="back">⬅ Quay lại
     ${VT.miles.map(m=>`<tr><td>Mốc ${m[0]} ván có xu (${(TITLES.find(x=>x[0]===m[0])||[0,""])[1]})</td><td>🪙 +${m[1]}</td></tr>`).join("")}
     <tr><td>Bảng vàng tuần hạng 1 / 2 / 3 / 4 / 5</td><td>🪙 +${VT.rank.slice(0,5).join(" / +")} và rương đồ</td></tr>
     <tr><td>Bảng vàng tuần hạng 6–${VT.rank.length}</td><td>🪙 +${VT.rank[5]} và rương Hiếm${VT.rank.length>6?" (hạng 6: Hiếm hoặc Sử thi)":""}</td></tr></table>
-   <p class="mu" style="margin-top:10px">Bảng vàng là một bảng chung cho cả nhà, người lớn và các bé. Mỗi người chơi đúng mức của mình nên ai cũng có cơ hội. Điểm tuần là tổng điểm các ván có xu (tối đa 3 ván mỗi ngày), cần từ ${VT.minR} ván có xu trong tuần mới được xếp hạng. Bằng điểm thì cùng hạng.</p></div>`}
+   <p class="mu" style="margin-top:10px">Bảng vàng là một bảng chung cho cả nhà, người lớn và các bé. Mỗi người chơi đúng mức của mình nên ai cũng có cơ hội. Điểm tuần là tổng điểm của ${VT.top} ván cao nhất trong tuần, tính cả ván chơi thêm cho vui. Cần từ ${VT.minR} ván có xu trong tuần mới được xếp hạng. Bằng điểm thì cùng hạng.</p></div>`}
 
 /* ---------- Góc bố mẹ ---------- */
 let PLOAD=false;
@@ -450,10 +452,10 @@ function parentView(){if(!PLOAD){PLOAD=true;(async()=>{if(await dbInit()){try{co
   return `<div class="card"><h2 style="font-size:26px">👑 Gameshow Vua tiếng Việt · cả nhà</h2>
    <table class="tb"><tr><th>Người chơi</th><th>Mức</th><th>Hôm nay</th><th>Tuần này</th><th>Tổng ván có xu</th></tr>
    ${ids.map(k=>{const s=BOARD[k]||DEF(),x=weekOf(s,w),dd=Object.keys((s.d||{})[td]||{}).length;const cur=lvOf(k);
-     return `<tr><td><b>${esc((kidInfo(k)||{}).av||"")} ${esc(nameOf(k))}</b></td><td>${isMN(k)?LVN[0]:`<select class="sel" data-kid="${k}">${[1,2,3,4].map(l=>`<option value="${l}"${l===cur?" selected":""}>${LVN[l]} (${LVD[l]})</option>`).join("")}</select>`}</td><td>${dd}/3 ván</td><td>${x.p} điểm · ${x.r} ván</td><td>${nRounds(k)}</td></tr>`}).join("")}</table>
+     return `<tr><td><b>${esc((kidInfo(k)||{}).av||"")} ${esc(nameOf(k))}</b></td><td>${isMN(k)?LVN[0]:`<select class="sel" data-kid="${k}">${[1,2,3,4].map(l=>`<option value="${l}"${l===cur?" selected":""}>${LVN[l]} (${LVD[l]})</option>`).join("")}</select>`}</td><td>${dd}/3 ván</td><td>${x.p} điểm · ${x.n} ván</td><td>${nRounds(k)}</td></tr>`}).join("")}</table>
    <p class="mu" style="margin-top:8px">Đổi mức có hiệu lực từ lần mở trò chơi sau. Vua nhí dành cho bé mầm non, câu do máy tạo.</p></div>
   <div class="card"><h3>Kho câu</h3><ul>${[1,2,3,4].map(l=>`<li>${LVN[l]}: ${cnt(l)}</li>`).join("")}</ul></div>
-  <div class="card"><h3>🏆 Bảng vàng tuần trước (${dm(addD(w,-7))}–${dm(addD(w,-1))})</h3><ol>${rankWeek(addD(w,-7)).filter(x=>x.rk).map(x=>`<li>${esc(nameOf(x.id))}: ${x.p} điểm, ${x.r} ván · hạng ${x.rk}</li>`).join("")||"<li>Chưa có ai được xếp hạng.</li>"}</ol></div>`}
+  <div class="card"><h3>🏆 Bảng vàng tuần trước (${dm(addD(w,-7))}–${dm(addD(w,-1))})</h3><ol>${rankWeek(addD(w,-7)).filter(x=>x.rk).map(x=>`<li>${esc(nameOf(x.id))}: ${x.p} điểm, ${x.n} ván · hạng ${x.rk}</li>`).join("")||"<li>Chưa có ai được xếp hạng.</li>"}</ol></div>`}
 async function setLv(kid,lv){CFG.lv=CFG.lv||{};CFG.lv[kid]=+lv;saveCfg();try{if(await dbInit())await DB.doc("data/users/"+UID+"/vuatv-cfg").set({json:JSON.stringify(CFG),t:Date.now()})}catch(e){}render()}
 document.addEventListener("change",ev=>{const el=ev.target;if(el&&el.matches&&el.matches("select.sel[data-kid]"))setLv(el.dataset.kid,el.value)});
 
