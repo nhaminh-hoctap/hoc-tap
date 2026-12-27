@@ -12,7 +12,7 @@ window.__manPaint=function(o){try{var d=document.getElementById('pMan');if(!d){d
   d.shadowRoot.innerHTML='<style>div.h{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1F2937;box-sizing:border-box}.i{font-size:92px;line-height:1.1}.t{font-weight:900;font-size:30px;line-height:1.2;max-width:18em}.s{font-weight:700;font-size:19px;line-height:1.35;color:#4F5D73;max-width:22em}.d{display:flex;gap:10px;margin-top:8px}.d i{width:14px;height:14px;border-radius:50%;background:'+e(o.mau||'#EA580C')+';animation:n .9s ease-in-out infinite}.d i:nth-child(2){animation-delay:.15s}.d i:nth-child(3){animation-delay:.3s}@keyframes n{0%,60%,100%{transform:none}30%{transform:translateY(-12px)}}@media (prefers-reduced-motion:reduce){.d i{animation:none}}</style>'+
     '<div class="h"><div class="i">'+e(o.ic)+'</div><div class="t">'+e(o.t)+'</div>'+(o.s?'<div class="s">'+e(o.s)+'</div>':'')+'<div class="d"><i></i><i></i><i></i></div></div>';return d}catch(x){return null}};
 window.__snapPaint=function(S){try{var o=document.createElement('div');o.id='pSnap';o.setAttribute('aria-hidden','true');
-  o.style.cssText='position:fixed;inset:0;z-index:2147483000;overflow:hidden;transition:opacity .18s;background:'+(S.bg&&S.bg!=='rgba(0, 0, 0, 0)'?S.bg:'#fff')+';--soft:'+(S.soft||'');
+  o.style.cssText='position:fixed;inset:0;z-index:2147483000;overflow:hidden;transition:opacity .18s;background:'+(S.bg&&S.bg!=='rgba(0, 0, 0, 0)'?S.bg:'#fff')+(S.vs||'');
   var r=o.attachShadow({mode:'open'}),css=String(S.css||'').replace(/:root/g,':host').replace(/(^|[\s,}>])(html|body)(?=[\s,{.:\[>#])/g,function(m,a,b){return a+(b==='html'?':host':'.sb')});
   r.innerHTML='<style>'+css+'\n:host{display:block}.sb{margin:0;min-height:100%}.sb *{animation:none!important;transition:none!important}</style><div class="sb '+(S.cls||'')+'" style="transform:translateY('+(-(S.y||0))+'px)">'+S.h+'</div>';
   /* chạm vào ảnh tĩnh (trang thật chưa kịp dựng xong): nhớ lại ô vừa chạm, trang dựng xong thì mở đúng ô đó, không mất lần chạm */
@@ -21,11 +21,7 @@ window.__snapPaint=function(S){try{var o=document.createElement('div');o.id='pSn
 (function(){try{var n=JSON.parse(localStorage.getItem('portal_nav_v1')||'null');if(!n||Date.now()-(+n.t||0)>30000)return;
   var M=JSON.parse(sessionStorage.getItem('portal_man')||'null');if(M)window.__manPaint(M);if(n.app)return;
   var S=JSON.parse(sessionStorage.getItem('portal_snap')||'null');sessionStorage.removeItem('portal_snap');
-  if(S&&S.kid&&S.kid===n.kid&&Date.now()-(+S.t||0)<30000){var o=window.__snapPaint(S);
-    /* hình nền, hình thú chưa giải nén kịp thì khoan vẽ (trình duyệt giữ nguyên khung hình trước), để không nháy trang thiếu hình */
-    if(o&&S.im&&S.im.length){var de=document.documentElement,cho=function(){if(!de.classList.contains('pcho'))return;de.classList.remove('pcho')};de.classList.add('pcho');setTimeout(cho,350);
-      Promise.all(S.im.map(function(u){var i=new Image();i.src=u;return i.decode().catch(function(){})})).then(cho)}}}catch(e){}})();</script>
-<style>html.pcho body,html.pcho #pSnap{visibility:hidden!important}</style>
+  if(S&&S.kid&&S.kid===n.kid&&Date.now()-(+S.t||0)<30000){window.__snapPT=S.pt;window.__snapPaint(S)}}catch(e){}})();</script>
 <meta name="app-version" content="2026-11-18a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* ===== ÂM THANH TRÊN iPAD, iPHONE: vẫn phát tiếng khi máy đang để chế độ im lặng ===== */
@@ -405,7 +401,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 .setList .si{font-size:30px;width:40px;text-align:center}.setList b{display:block;font-size:17px}.setList small{display:block;color:var(--ink2);font-size:14px}.setList .ar{margin-left:auto;font-size:22px;color:#94A3B8}
 .setList .rn{display:flex;gap:14px;padding:12px 18px;border-top:1px solid var(--line)}.setList .rnk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.setList .rnk button{width:auto;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:999px;font-weight:800;font-size:16px;gap:6px}
 .kidsum .ks{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-.petsay{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px 10px 14px;border:0;border-radius:18px;background:#fff;color:#1E293B;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;min-height:54px;box-shadow:0 4px 0 rgba(15,23,42,.12);animation:psIn .35s ease-out}
+.petsay{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px 10px 14px;border:0;border-radius:18px;background:#fff;color:#1E293B;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;min-height:54px;box-shadow:0 4px 0 rgba(15,23,42,.12)}
 .petsay:before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:#fff}
 .petsay .ps-t{flex:1;min-width:0;font-size:17px;line-height:1.3;font-weight:700}.petsay .ps-t small{display:block;font-size:13px;font-weight:800;color:#9A3412;letter-spacing:.02em;margin-bottom:2px}
 .petsay .ps-go{flex:none;font-weight:800;font-size:15px;color:#fff;background:#C2410C;border-radius:12px;padding:11px 13px;white-space:nowrap}.petsay.done .ps-go{background:#15803D}.petsay.lock .ps-go{background:#64748B}
@@ -622,6 +618,9 @@ function lsGet(k){try{var t=sessionStorage.getItem('ls~'+k);if(t!=null)return JS
 function lsSet(k,v){var s=JSON.stringify(v);try{localStorage.setItem(k,s);if(localStorage.getItem(k)===s){try{sessionStorage.removeItem('ls~'+k)}catch(e){}return true}}catch(e){}
   try{sessionStorage.setItem('ls~'+k,s)}catch(e){}return false}
 
+/* chờ màn hình vẽ xong một khung (tối đa 80 ms) */
+function khung(f){var d=0,g=function(){if(!d){d=1;f()}};setTimeout(g,80);requestAnimationFrame(function(){setTimeout(g,0)})}
+
 /* Thông tin chung cho ứng dụng con */
 var P=window.PORTAL={kid:null,app:null,mode:null,
   tnOk:function(){return !!(P.kid&&APPS.tinhnhanh.kids.indexOf(P.kid)>=0)},   /* ⚡ 16/12/2026: Tính nhanh lớp 6 mở từ trong trang Toán */
@@ -635,7 +634,8 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
     if(!(SNAP&&!P.parent&&snapShow())){manPaint(P.parent?{ic:'👨‍👩‍👧',t:'Góc bố mẹ',mau:'#4338CA',nen:'#F1F5F9'}:manKid(P.kid));try{sessionStorage.setItem('portal_man',JSON.stringify(MANO))}catch(e){}}else{try{SNAP.t=Date.now();sessionStorage.setItem('portal_snap',JSON.stringify(SNAP))}catch(e){}}
     // gửi nốt dữ liệu học vừa làm (sao, tiến độ) lên kho rồi mới tải lại trang
     var go=function(){if(go.d)return;go.d=1;location.reload();setTimeout(restorePortal,2500)};
-    try{var f=window.__beforeHome&&window.__beforeHome();if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()}catch(e){go()} // dự phòng: không tải lại được trang thì dựng lại trang chính tại chỗ
+    // dự phòng: không tải lại được trang thì dựng lại trang chính tại chỗ. Chờ một khung hình cho trang của bé kịp hiện ra rồi mới làm việc nặng
+    khung(function(){try{var f=window.__beforeHome&&window.__beforeHome();if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()}catch(e){go()}})
   },
   /* mở thẳng một ứng dụng khác (từ khung chat: nút vào học tiếng Anh): gửi nốt dữ liệu của ứng dụng đang mở rồi mới chuyển */
   open:function(app,mode,jump){ddStop();var f=null;try{f=window.__beforeHome&&window.__beforeHome()}catch(e){}window.__beforeHome=null;var done=false,go=function(){if(done)return;done=true;pushNav({p:'app',app:app});mount(app,P.kid,mode,jump)};
@@ -681,11 +681,14 @@ var SNAP=null;
 function snapTake(){try{var k=$('pKid');if(!k||k.classList.contains('hide')||P.app)return;
   var im={},H=innerHeight,W=innerWidth,y=window.scrollY||0,g=getComputedStyle(document.documentElement).getPropertyValue('--kbg')||'',m=/url\(["']?([^"')]+)/.exec(g);if(m&&document.body.classList.contains('kbg'))im[m[1]]=1;
   [].forEach.call(document.querySelectorAll('#pKid img'),function(i){var r=i.getBoundingClientRect();if(r.width&&r.top+y<H&&r.left<W)im[i.getAttribute('src')]=1});
-  SNAP={kid:CUR,t:0,h:document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/gi,''),y:0,cls:document.body.className,im:Object.keys(im).slice(0,12),
+  var B=document.body.cloneNode(true),de=document.documentElement.style,vs='';   /* bỏ phần đang ẩn và hình ngoài khung nhìn cho nhẹ: lúc về ảnh hiện ra nhanh */
+  B.querySelectorAll('script,.hide,#pSnap,#pGiftS').forEach(function(e){e.remove()});B.querySelectorAll('img').forEach(function(i){if(!im[i.getAttribute('src')])i.removeAttribute('src')});
+  for(var q=0;q<de.length;q++)if(/^--/.test(de[q]))vs+=';'+de[q]+':'+de.getPropertyValue(de[q]);
+  SNAP={kid:CUR,t:0,pt:{i:PT.i,key:PT.key,txt:PT.txt,cur:PT.cur&&{k:PT.cur.k}},h:B.innerHTML,vs:vs,y:0,cls:document.body.className,
     css:[].map.call(document.querySelectorAll('head style'),function(e){return e.textContent}).join('\n'),
-    bg:getComputedStyle(document.body).backgroundColor,soft:getComputedStyle(document.documentElement).getPropertyValue('--soft')}}catch(e){SNAP=null}}
+    bg:getComputedStyle(document.body).backgroundColor}}catch(e){SNAP=null}}
 function snapShow(){if(!SNAP)return null;var o=document.getElementById('pSnap');if(o)return o;return window.__snapPaint?window.__snapPaint(SNAP):null}
-function snapHide(){var o=document.getElementById('pSnap');if(o)o.remove();document.documentElement.classList.remove('pcho')}
+function snapHide(){var o=document.getElementById('pSnap');if(o)o.remove()}
 var MANO=null;
 function manPaint(o){MANO=o;var d=window.__manPaint&&window.__manPaint(o);if(!d)showLoading();return d}
 function manKid(id){var k=kidById(id)||{};return{ic:BANK.avOf?BANK.avOf(id):'🏠',t:'Trang của '+(k.name||'con'),mau:k.color,nen:k.soft}}
@@ -745,7 +748,7 @@ async function mount(app,kid,mode,jump){
   if(P._dm&&Date.now()-P._dm<1500)return;P._dm=Date.now();   /* đang mở dở (chạm đúp) */
   P._nhay=jump?1:0;P._mo=P._cho=P._scr=0;
   /* màn chuyển phải kịp vẽ ra trước khi máy bận dựng môn: phản hồi ngay ở lần chạm */
-  manMo(app,mode,kid,jump);await new Promise(function(r){setTimeout(r,80);requestAnimationFrame(function(){setTimeout(r,0)})});P._dm=0;
+  manMo(app,mode,kid,jump);await new Promise(khung);P._dm=0;
   snapTake();snapHide();
   if(jump)jumpTo(jump);
   P.kid=kid;P.app=app;P.mode=mode||(app==='sao'?'sao':app==='huyhieu'?'badges':app==='nangcao'?'nc':app==='tusau'?'sau':app==='nghetl'?'tl':'learn');P.parent=/^parent/.test(P.mode);if(!P.parent)kidTouch(kid);
@@ -1113,7 +1116,7 @@ function jumpTo(j){
     box[0].scrollIntoView({block:'center'});P._nhay=0;setTimeout(function(){box.forEach(function(b){b.classList.remove('gf-glow')})},6000)},60)}
 /* ---------- 🐾 Thú nhắc việc còn được xu (08/12/2026, bố mẹ yêu cầu): bong bóng lời thú trên trang của bé ----------
    Lời nhắc lấy từ THIDUA.petNudge (việc nhiều xu nói trước). Cứ 9 giây đổi sang việc kế tiếp; bấm vào là vào thẳng việc đó (như 🎁 Quà hôm nay). */
-var PT={i:0,key:''};
+var PT=window.__snapPT||{i:0,key:''};   /* về trang bé: thú nói tiếp đúng câu lúc nãy */
 function petTalk(sw){var T=window.THIDUA,el=$('pPetSay');
   if(!CUR||!T||!T.petNudge||!T.data()||!T.pet(CUR)){if(el)el.remove();return}
   var N=T.petNudge(CUR);if(!N)return;var L=N.list.slice(0,4);
