@@ -23,7 +23,7 @@
   function noi(q, P, e, o) { P = P.map(function (x) { return x.map(lien); }); if (o && o.big) { var d = coChu(P); if (d > 5) o = Object.assign({}, o, d > 12 ? { big: false } : { vua: 1 }); } return Q_match(Object.assign({ prompt: q, pairs: o && o.html ? P.map(function (x) { return x.map(gom); }) : P, explain: e, key: q + '#' + P.map(function (x) { return x[0]; }).join('|') }, o || {})); }
   function nhom(q, bins, items, e, o) { return Q_sort(Object.assign({ prompt: q, bins: bins, items: items.map(function (x) { return [lien(x[0]), x[1]]; }), explain: e, key: q + '#' + items.map(function (x) { return x[0]; }).join('|') }, o || {})); }
   function hai(t) { return sample(NAMES.filter(function (n) { return n !== 'Trang' || !/trang/.test(t || ''); }), 2); }   /* bài nói về số trang thì không dùng tên Trang */
-  function tinh(a, b, p) { return p === '+' ? a + b : p === '−' ? a - b : p === '×' ? a * b : a / b; }
+  function tinh(a, b, p) { return p === '+' ? a + b : p === '−' ? a - b : p === '×' ? a * b : a / b; } function gtri(s) { s = String(s).replace(/[^\d()+−×:]/g, ''); while (/\(/.test(s)) s = s.replace(/\(([^()]*)\)/, function (y, z) { return gtri(z); }); return s.split('+').reduce(function (A, t) { return A + t.split('−').map(function (u) { return u.split(/(?=[×:])/).reduce(function (P, w) { return w[0] === '×' ? P * w.slice(1) : w[0] === ':' ? P / w.slice(1) : +w; }, 1); }).reduce(function (P, w) { return P - w; }); }, 0); }
   function lay(L, n) { return shuffle(L).slice(0, n); }
   /* các số sai gần đúng: L là các lỗi hay gặp, thiếu thì lấy số lân cận */
   function gan(a, L, n) { var o = []; (L || []).concat([a + 10, a - 10, a + 1, a - 1, a + 2]).forEach(function (x) { if (x !== a && x > 0 && Number.isInteger(x) && o.indexOf(x) < 0 && o.length < (n || 3)) o.push(x); }); return o; }
@@ -92,7 +92,7 @@
       gop: function (rg) { return function () { var x = de(rg), a = x.b1, b = x.b2, e1 = S(a[1]) + ' ' + a[2] + ' ' + S(a[3]), nang = /[+−]/.test(a[2]) && /[×:]/.test(b[2]), dung, doi, D = { '+': '−', '−': '+', '×': ':', ':': '×' };
         if (b[1] === x.m) { dung = (nang ? '(' + e1 + ')' : e1) + ' ' + b[2] + ' ' + S(b[3]); doi = (nang ? '(' + e1 + ')' : e1) + ' ' + D[b[2]] + ' ' + S(b[3]); }
         else { dung = S(b[1]) + ' ' + b[2] + ' ' + (nang || b[2] === '−' && /[+−]/.test(a[2]) ? '(' + e1 + ')' : e1); doi = S(b[1]) + ' ' + D[b[2]] + ' ' + (nang ? '(' + e1 + ')' : e1); }
-        var sai = [e1, nang && b[1] === x.m ? e1 + ' ' + b[2] + ' ' + S(b[3]) : doi, S(a[1]) + ' ' + D[a[2]] + ' ' + S(a[3]) + (b[1] === x.m ? ' ' + b[2] + ' ' + S(b[3]) : ' ' + b[2] + ' ' + S(b[1]))];
+        var sai = [e1, nang && b[1] === x.m ? e1 + ' ' + b[2] + ' ' + S(b[3]) : doi, S(a[1]) + ' ' + D[a[2]] + ' ' + S(a[3]) + (b[1] === x.m ? ' ' + b[2] + ' ' + S(b[3]) : ' ' + b[2] + ' ' + S(b[1]))].filter(function (y) { return gtri(y) !== x.r; });
         return chon(x.t + '<br><b>Biểu thức nào cho đáp số của bài toán?</b>', dung, sai, x.v + ' ' + dung + ' = ' + S(x.r) + ' (' + x.u2 + ').', { l: 'list' }); }; },
       choSai: function (rg) { return function () { var x = de(rg), k = rnd(0, 2), m = x.m, r = x.r, nm = pick(NAMES), b2 = x.b2.slice();
         if (k === 0) { m = x.m + (x.m > 20 ? -10 : 10); if (b2[1] === x.m) b2[1] = m; else b2[3] = m; r = tinh(b2[1], b2[3], b2[2]); if (!Number.isInteger(r) || r < 1) return K.choSai(rg)(); }

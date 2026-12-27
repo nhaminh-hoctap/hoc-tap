@@ -60,7 +60,7 @@
   function gViSao(ids) { var L = []; ids.forEach(function (id) { STORIES[id].qs.forEach(function (q, i) { if (q[3]) L.push([id, i]); }); }); var r = tui(L); return function () { var x = r(); return readingQ(x[0], x[1]); }; }
 
   /* ---------- 24/12/2026: ngắt đoạn thành câu, đọc bài rồi chọn hết ý đúng (Mức 2, Mức 3) ---------- */
-  var RIENG = /^(Nam|Hà|Lan|Bi|Tú|Mai|Hai Bà|Rùa Vàng) /, DINH = /^(Sáng nay|Bây giờ|Nay) /;   /* RIENG: tên riêng đầu câu, vẫn viết hoa. DINH: chữ chỉ thời gian không có dấu phẩy, viết liền thì đọc dính vào câu trước được, nên không dùng */
+  var RIENG = /^(Nam|Hà|Lan|Bi|Tú|Tùng|Mai|Hai Bà|Rùa Vàng) /, DINH = /^(Sáng nay|Bây giờ|Nay) /;   /* RIENG: tên riêng đầu câu, vẫn viết hoa. DINH: chữ chỉ thời gian không có dấu phẩy, viết liền thì đọc dính vào câu trước được, nên không dùng */
   function gNgat(L, n, P) {   /* n câu liền nhau của một đoạn viết liền, thiếu n − 1 dấu chấm: con chạm từ đứng ngay trước chỗ thiếu */
     var khuc = function (L) { var C = []; (L || []).forEach(function (x) { for (var i = 1; i + n <= x.length; i++) { var c = x.slice(i, i + n); if (c.every(function (s, k) { return /[^”!?]\.$/.test(s) && !(k && DINH.test(s)); })) C.push([x[0], c]); } }); return C; };
     var r = tron(khuc(L), khuc(P));
@@ -147,7 +147,7 @@
   }
   var HOIBO = /từ nào|từ ngữ nào|câu nào|tiếng nào|cặp tiếng|tên riêng|tên nước|kiểu câu|là câu|là từ chỉ|câu nêu|nghĩa là gì|dấu gì|hình ảnh gì|trả lời câu hỏi/i;   /* câu hỏi về từ ngữ, không hỏi nội dung bài */
   /* hai câu hỏi của một bài mà câu trả lời đổi chỗ nhau vẫn nghe được: không cho vào cùng một câu nối */
-  var GAN = { s5: '4-5', s14: '6-7', s17: '0-1', s19: '6-7', s20: '2-7 4-7', s26: '2-5', k1: '2-5', k6: '3-5', k15: '0-5', k18: '1-4', k37: '0-2', k49: '0-4' };
+  var GAN = { s5: '4-5', s14: '6-7', s17: '0-1', s19: '6-7', s20: '2-7 4-7', s26: '2-5', k1: '2-5', k6: '3-5', k15: '0-5', k18: '1-4', k35: '1-3', k37: '0-2 0-3', k49: '0-4' };
   function gNoiHoi(ids, kho) {   /* nối 3 câu hỏi với câu trả lời; kho = 1: có ít nhất 1 câu phải suy nghĩ (câu có lời giải thích riêng) */
     var D = {}, L = ids.filter(function (id) { D[id] = STORIES[id].qs.map(function (q, i) { return !HOIBO.test(q[0]) && q[0].length <= 72 && q[1].length <= 62 ? i : -1; }).filter(function (i) { return i >= 0; }); return D[id].length > 3; });
     if (!L.length) return null; var r = tui(L);
