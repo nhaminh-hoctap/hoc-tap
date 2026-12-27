@@ -63,6 +63,7 @@ button:focus-visible{outline:3px solid #ffa94d;outline-offset:2px}
 .rdw{display:flex;flex-direction:column;min-height:calc(100dvh - 30px)}
 .jar{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px;font-weight:800;font-size:14.5px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
 .jar .bar{flex:1;height:12px;background:#f1e7d8;border-radius:7px;overflow:hidden}.jar .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd43b,#fab005);transition:width .4s}
+.tranh{margin:10px auto 0;width:100%;max-width:640px}.tranh img{display:block;width:100%;height:auto;border-radius:18px;background:#f1e7d8;box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .recap{background:#fff9db;border-radius:14px;padding:8px 12px;font-size:14.5px;font-weight:700;margin:10px 0 0;color:#5c4a00}
 .page{flex:1;background:var(--paper);border-radius:18px;margin:10px 0;padding:18px clamp(16px,4vw,44px);box-shadow:0 3px 0 rgba(0,0,0,.06);font-family:Literata,Georgia,"Times New Roman",serif;font-weight:500;color:#2b2118}
 .page p{margin:0 0 .8em;text-indent:1.4em;text-align:justify;hyphens:auto}
@@ -316,12 +317,15 @@ let RD=null;   /* {b,u,pg,ok:Set,t0,rt} */
 function startRead(bid,uid){const d=DATA[bid],u=d.units.find(x=>x.id===uid);if(!u)return;
  const r=rdOf(bid,u);RD={b:bid,u,pg:r?Math.min(r.pg,r.P-1):0,ok:new Set(r?r.ok:[]),t0:Date.now(),rt:r?r.rt||0:0};V={v:"read"};render();if(r&&RD.pg)toast("Đọc tiếp từ trang "+(RD.pg+1)+" nhé!")}
 function jarN(){const P=pages(RD.u);let w=0;RD.ok.forEach(i=>w+=P[i].w);return Math.min(RD.u.st,Math.floor(w/RD.u.w*RD.u.st+1e-9))}
+/* Phần nào có tranh minh hoạ ở đầu trang 1: img/ts/<mã phần>.webp */
+const TRANH=new Set("ck01 ck02 ck02b ck03 oz01 oz03 oz05 oz06 oz09 oz10 oz15 oz20 oz23 oz29 oz35 oz36 oz40 oz42 oz43 oz48 oz55 oz56 oz59 oz62 oz63 oz64 oz68 oz69".split(" ")),tranhSrc=id=>`img/ts/${id}.webp?v=1`;
 function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg===P.length-1;
  const prev=u.i>0?DATA[RD.b].units[u.i-1]:null;
  let h=`<div class="rdw">`+top(`${esc(b.ten)} · ${esc(u.ten)}`,"home",`<button class="aa" data-act="fs" aria-label="Cỡ chữ">Aa</button>`);
  const j=jarN();h+=`<div class="jar">🫙 ${HU} ${SAO?j:j*XC}/${trongHu(u.st)}<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở${SAO?", nhân đôi":""} khi đúng ${Math.ceil(nQ(b,u)*PASS)}${b.de?"/"+b.de:""} câu</span></div>`;
  if(RD.pg===0&&NHAC_BAI.has(b.id)){if(u.nhac)h+=`<div class="recap">💡 Nên biết trước khi đọc: ${esc(u.nhac)}</div>`}
  else if(RD.pg===0&&prev&&prev.nhac)h+=`<div class="recap">📌 ${b.hd} trước: ${esc(prev.nhac)}</div>`;
+ if(RD.pg===0&&TRANH.has(u.id))h+=`<div class="tranh"><img src="${tranhSrc(u.id)}" width="640" height="${b.id==="oz"?356:424}" alt="Tranh minh hoạ: ${esc(u.ten)}" decoding="async" onerror="this.parentNode.remove()"></div>`;
  h+=loa("Nghe đọc trang này")+`<div class="page${u.tho?" tho":""}">${markPage(pg.p,u)}</div>`;
  h+=`<div class="pnav"><button class="pv" data-act="pp" ${RD.pg?"":"disabled style='opacity:.4'"}>‹ Trang trước</button><button class="nx" data-act="np">${last?"Làm bài kiểm tra ✓":"Trang tiếp ›"}</button></div>`;
  h+=`<div class="note" style="margin-top:8px">Trang ${RD.pg+1}/${P.length}<br>${u.tk&&u.tk.length?"Chạm từ <span style='border-bottom:2px dotted #e8590c'>gạch chân</span> để xem nghĩa. ":""}Chạm giữ một từ chưa hiểu để ghi vào sổ từ.</div></div>`;return h}
