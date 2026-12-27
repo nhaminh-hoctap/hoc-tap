@@ -1092,7 +1092,9 @@ const W1=[];for(let i=0;i<WB1.length;i++){const [w,e]=WB1[i];if(!e&&i+1<WB1.leng
 SIMPLE1.forEach(w=>{if(!W1.some(x=>x[0]===w))W1.push([w,'']);});
 const TONEMARK={'̀':'huyền','́':'sắc','̉':'hỏi','̃':'ngã','̣':'nặng'};
 const ONSETS=['ngh','ng','gh','gi','kh','ch','nh','ph','qu','th','tr','b','c','d','đ','g','h','k','l','m','n','p','r','s','t','v','x'];
-function syl(t){/* tách một tiếng: [âm đầu, vần, thanh] */
+/* 27/12/2026: kho câu gọi hàm này cả triệu lần lúc mở (mở lớp 1 đứng máy nhiều giây) → mỗi tiếng chỉ tách một lần rồi nhớ lại */
+const SYL=new Map();function syl(t){let r=SYL.get(t);if(!r)SYL.set(t,r=sylTach(t));return r}
+function sylTach(t){/* tách một tiếng: [âm đầu, vần, thanh] */
   let d=t.toLowerCase().normalize('NFD'),tone='ngang';for(const k in TONEMARK)if(d.includes(k)){tone=TONEMARK[k];d=d.replace(k,'');}
   const w=d.normalize('NFC');let on='';for(const o of ONSETS)if(w.startsWith(o)&&w.length>o.length){on=o;break;}
   if(on==='gi'&&!/[aăâeêoôơuưy]/.test(w.slice(2)))on='g';
