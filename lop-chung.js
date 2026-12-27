@@ -38,7 +38,7 @@ function g_m1_parts(){
       return Q_choice({prompt:`Trong phép cộng <b>${a} + ${b} = ${c}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:shuffle(['Số hạng','Tổng','Hiệu','Số trừ','Số bị trừ']),explain:`Trong phép cộng ${a} + ${b} = ${c}: ${a} và ${b} là các số hạng, ${c} là tổng.`,key:'pa'+a+b+w});}
     const [a,b]=noBorrow2(),c=a-b,w=rnd(0,2),num=[a,b,c][w],cor=['Số bị trừ','Số trừ','Hiệu'][w];
     if((w===0&&(a===b||a===c))||(w===1&&b===c)||(w===2&&c===b))return g_m1_parts();
-    return Q_choice({prompt:`Trong phép trừ <b>${a} ${MINUS} ${b} = ${c}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:shuffle(['Số bị trừ','Số trừ','Hiệu','Tổng','Số hạng']),explain:`Trong phép trừ ${a} ${MINUS} ${b} = ${c}: ${a} là số bị trừ, ${b} là số trừ, ${c} là hiệu.`,key:'ps'+a+b+w});}
+    return Q_choice({prompt:`Trong phép trừ <b>${a} ${MINUS} ${b} = ${c}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:['Số bị trừ','Số trừ','Hiệu',pick(['Tổng','Số hạng'])],explain:`Trong phép trừ ${a} ${MINUS} ${b} = ${c}: ${a} là số bị trừ, ${b} là số trừ, ${c} là hiệu.`,key:'ps'+a+b+w});}
   if(Math.random()<0.5){const [a,b]=noCarry2();return Q_number({prompt:`Hai số hạng là <b>${a}</b> và <b>${b}</b>. Tổng là bao nhiêu?`,answer:a+b,explain:`Tổng = số hạng + số hạng: ${a} + ${b} = ${a+b}.`,key:'pt'+a+b});}
   const [a,b]=noBorrow2();return Q_number({prompt:`Số bị trừ là <b>${a}</b>, số trừ là <b>${b}</b>. Hiệu là bao nhiêu?`,answer:a-b,explain:`Hiệu = số bị trừ ${MINUS} số trừ: ${a} ${MINUS} ${b} = ${a-b}.`,key:'ph'+a+b});}
 function g_spell(pairs){const p=pick(pairs);

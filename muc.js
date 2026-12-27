@@ -24,7 +24,7 @@
     return { 2: (d[2] || []).concat(a[2]), 3: (d[3] || []).concat(a[3]) }; }
   /* ---- Tiếng Việt: Mức 2, Mức 3 tự sinh từ chính tả của tuần (chạm từ sai, xếp nhóm, xếp câu); ít câu chọn ---- */
   function noTone(w) { return String(w).normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC').toLowerCase(); }
-  function spOf(p) { return (typeof SP !== 'undefined' && SP[p]) || null; }
+  function spOf(p) { return (typeof SP !== 'undefined' && SP[p]) || null; } function sachLo(S, p) { var L = p === 'hoi/nga' ? ['dấu', 'hỏi', 'ngã'] : p.split('/'), D = L.concat('từ viết sai đúng chính tả câu nào chạm vào'.split(' ')), R = S.filter(function (it) { return it.slice(1).every(function (x) { return D.indexOf(x.toLowerCase()) < 0; }); }); return R.length ? R : S; }
   function lsOf(p) { return (typeof LETTER_SETS !== 'undefined' && LETTER_SETS[p]) || null; }
   function clsOf(p, w) {
     if (p === 'hoi/nga') { var n = String(w).normalize('NFD'); return n.indexOf('\u0309') >= 0 ? 0 : n.indexOf('\u0303') >= 0 ? 1 : -1; }
@@ -38,7 +38,7 @@
   function fillBad(it, b) { return it[0].replace('___', b); }
   function tapWrong(pairs, two) {
     var sp = pairs.filter(spOf); if (!sp.length) return null; var p = pick(sp), L = spOf(p), n = two ? 2 : 1;
-    var its = sample(L.filter(function (it) { return it[1].indexOf(' ') < 0; }), n); if (its.length < n) return null;
+    var its = sample(sachLo(L.filter(function (it) { return it[1].indexOf(' ') < 0; }), p), n); if (its.length < n) return null;
     var toks = [], cor = [], end = '.', fix = [];
     for (var k = 0; k < n; k++) { var it = its[k], b = pick(it.slice(2)), z = splitS(fillBad(it, b)), j = z.toks.findIndex(function (t) { return t.replace(/[,;:]$/, '') === b; });
       if (j < 0) return null; if (k < n - 1) z.toks[z.toks.length - 1] += z.end; cor.push(toks.length + j); toks = toks.concat(z.toks); end = z.end; fix.push(it[0].replace('___', '<b>' + it[1] + '</b>')); }
@@ -690,7 +690,7 @@
     }
     var S = (typeof SP !== 'undefined') && SP[p]; if (!S || S.length < 3) return old(pairs);
     its = sample(S, 3); if (its[0].length > 3 && Math.random() < 0.5) { var it = its[0]; return Q_choice({ prompt: 'Chọn từ viết đúng (<b>' + (typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p) + '</b>):<br>' + it[0].replace('___', BLE), options: shuffle(it.slice(1)), answer: -1, correctText: it[1], explain: 'Câu viết đúng: ' + it[0].replace('___', '<b>' + it[1] + '</b>'), key: 'sp' + it[0] }); }
-    ok = function (it) { return it[0].replace('___', it[1]); }; bad = function (it) { return it[0].replace('___', pick(it.slice(2))); };
+    var sl = sachLo(S, p), i0 = pick(sl); if (sl.indexOf(its[0]) < 0) its = [i0].concat(its.filter(function (x) { return x !== i0; })).slice(0, 3); ok = function (it) { return it[0].replace('___', it[1]); }; bad = function (it) { return it[0].replace('___', pick(it.slice(2))); };
     opts = wr ? [bad(its[0]), ok(its[1]), ok(its[2])] : [ok(its[0]), bad(its[1]), bad(its[2])];
     var lb = typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p;
     return Q_choice({ prompt: 'Câu nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + lb + ')</small>', correct: opts[0], wrong: opts.slice(1), layout: 'list', explain: 'Viết đúng:<br>' + its.map(function (it) { return it[0].replace('___', '<b>' + it[1] + '</b>'); }).join('<br>'), key: 'sp3' + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') });
