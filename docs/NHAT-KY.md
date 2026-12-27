@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 27/12/2026 | 0364 | 👑 **Vua tiếng Việt thêm ba kiểu hỏi (anh đồng ý 27/12)**: trong 7 câu chính tả mỗi ván có 1 câu bắt lỗi (chạm vào chữ viết sai), 1 câu điền âm, vần hoặc dấu, 1 câu phân biệt cặp dễ nhầm, còn 4 câu chọn từ như cũ. Thêm 369 câu nối cuối; câu bắt lỗi dựng từ câu chính tả có sẵn. Số câu, điểm, xu không đổi (vuatv.html, vuatv-data.js, tools/vuatv-kiem.py) |
 | 27/12/2026 | 0364 | 👑 **Vua tiếng Việt có lời giải thích (anh yêu cầu 27/12)**: xong mỗi câu hiện vì sao đúng (chính tả), ý nghĩa và nguồn gốc (tục ngữ, ca dao, thành ngữ, thơ), nghĩa của từ (Vương miện người lớn), dừng 1 giây rồi mới hiện nút sang câu; phần Xem lại cũng có. Thêm 686 câu nối cuối (chính tả khoảng 300 câu mỗi mức), thay 40 câu có đáp án nhiễu đặt dấu sai chỗ. Cơ cấu ván, điểm, xu không đổi; Vua nhí giữ như cũ (vuatv.html, vuatv-data.js, tools/vuatv-kiem.py) |
 | 27/12/2026 | 0364 | 📚 **Truyện cổ tích Việt Nam thêm 8 truyện (anh yêu cầu 27/12)**: Trí khôn của ta đây, Quạ và Công, Sự tích hoa mào gà, Em bé thông minh, Sự tích Táo quân, Lấy vợ Cóc, Ai mua hành tôi, Nàng út ống tre (ck21–ck28, nối cuối), đủ câu hỏi và từ khó. |
 | 27/12/2026 | 0364 | Nuôi thú: máy chủ trả lời chậm thì giữ màn chuyển tới khi màn thú vẽ xong (tối đa 15 giây), trước đó gỡ sớm nên thấy màn trắng (index.html, chuaVe) |
