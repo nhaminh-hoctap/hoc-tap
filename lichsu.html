@@ -569,7 +569,7 @@ function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=dkMax(c))re
   V.quiz={kind:"dk",id:c.id,L,i:0,ok:0,ans:null,rec:[]};go({view:"quiz",busy:true})}
 function qParts(z){return [z.q.q].concat(z.ord.map((oi,k)=>"Đáp án "+"ABCD"[k]+": "+z.q.o[oi]+"."))}
 function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.L.length,a=Z.ans,q=z.q;
-  const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:Z.kind==="dk"?"🏆 Đại khảo · "+dkOf(Z.id).ten+" · bình tĩnh làm hết bài nhé!":"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
+  const title=Z.kind==="dk"?"🏆 Đại khảo · bình tĩnh làm hết bài nhé!":(Z.kind==="les"?"Câu hỏi nhanh":"⚔️ Thử thách")+(a!=null?" · "+(Z.kind==="les"?LES[Z.id]:PER.find(x=>x.id===Z.id)).ten:"");
   return `<div class="qtop"><button class="back" style="margin:0" data-act="qexit">✖ Dừng</button><div class="bar"><i style="width:${Math.round(Z.i/n*100)}%"></i></div><b>${Z.i+1}/${n}</b></div>
   <div class="card qcard"><div class="row"><span class="qn" style="flex:1">${esc(title)}</span>${spk(qParts(z),"Nghe câu hỏi")}</div>
   <div class="qq">${esc(q.q)}</div>
