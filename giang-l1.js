@@ -114,7 +114,7 @@ B("t23",()=>({y:P("Bảng số này giống toà nhà 10 tầng. Mỗi tầng c�
 OT(24,"Con ôn lại các số có hai chữ số nhé.",[[21,"Chục và đơn vị"],[22,"So sánh"],[23,"Bảng các số đến 100"]]);
 
 /* ----- Độ dài ----- */
-B("t25",()=>({y:P("Hai băng giấy đặt thẳng một đầu. Con nhìn đầu kia xem băng nào thò ra.")+H(V.bang([[V.BG[0],8],[V.BG[1],5]]))+P("Băng đỏ <b>dài hơn</b> băng xanh. Băng xanh <b>ngắn hơn</b> băng đỏ.")+H(dungCao([["🦒",104,"Hươu"],["🐕",56,"Chó"]]))+P("Hươu <b>cao hơn</b> chó. Chó <b>thấp hơn</b> hươu."),
+B("t25",()=>({y:P("Hai băng giấy đặt thẳng một đầu. Con nhìn đầu kia xem băng nào thò ra.")+H(V.bang([[V.BG[0],8],[V.BG[1],5]]))+P("Băng đỏ <b>dài hơn</b> băng xanh. Băng xanh <b>ngắn hơn</b> băng đỏ.")+H(dungCao([["🦒",104,"Hươu cao cổ"],["🐕",56,"Chó"]]))+P("Hươu cao cổ <b>cao hơn</b> chó. Chó <b>thấp hơn</b> hươu cao cổ."),
  v:vd("Băng giấy nào dài nhất?",["Ba băng đều bắt đầu ở một vạch.","Nhìn đầu bên phải: băng vàng thò ra xa nhất.","Băng <b>vàng dài nhất</b>. Băng <b>đỏ ngắn nhất</b>."],H(V.bang([[V.BG[0],4],[V.BG[2],9],[V.BG[1],6]]))),
  u:thu("Băng giấy nào ngắn nhất?",["Băng tím","Băng đỏ","Băng vàng"],"Ba băng thẳng một đầu. Băng tím hết trước nên ngắn nhất.",H(V.bang([[V.BG[0],7],[V.BG[4],3],[V.BG[2],9]]))),
  n:"Đặt thẳng một đầu, rồi so đầu kia. Bên nào thò ra thì dài hơn.",l:"hai vật để lệch nhau mà đã so. Con xếp cho thẳng một đầu trước."}));
@@ -123,9 +123,9 @@ B("t26",()=>({y:P("Bút chì dài bao nhiêu nhỉ? Mình dùng <b>thước</b> 
  u:thu("Bút vàng dài mấy xăng-ti-mét?",["5 cm","4 cm","6 cm"],"Đuôi bút ở vạch 0, đầu bút ở vạch 5.",H(V.thuoc([[V.BG[2],0,5]]))),
  n:"Đặt vạch 0 trùng một đầu. Đầu kia chỉ số mấy thì vật dài bấy nhiêu xăng-ti-mét.",l:"bắt đầu đo từ vạch 1. Con nhớ đặt ở vạch 0."}));
 B("t27",()=>({y:P("Không có thước, con đo bằng <b>gang tay</b> hoặc <b>bước chân</b> cũng được.")+H(gang(4))+P("Cái bàn dài <b>4 gang tay</b>."),
- v:vd("Hộp bút dài khoảng mấy xăng-ti-mét?",["Nhìn kĩ rồi <b>đoán</b>: khoảng 8 cm.","Lấy thước ra <b>đo</b>: 9 cm.","Đoán gần đúng là giỏi rồi! Số đo bằng thước mới là số đúng."],H(V.thuoc([[V.BG[3],0,9]]))),
+ v:vd("Bút xanh lá dài khoảng mấy xăng-ti-mét?",["Nhìn kĩ rồi <b>đoán</b>: khoảng 8 cm.","Lấy thước ra <b>đo</b>: 9 cm.","Đoán gần đúng là giỏi rồi! Số đo bằng thước mới là số đúng."],H(V.thuoc([[V.BG[3],0,9]]))),
  u:thu("Đo chiều dài lớp học, dùng gì cho nhanh?",["Bước chân","Cục tẩy","Đốt ngón tay"],"Lớp học dài lắm. Đo bằng bước chân là nhanh nhất."),
- n:"Đoán trước, đo sau. Vật ngắn thì đo bằng gang tay, đường dài thì đo bằng bước chân.",l:"đặt gang tay cách xa nhau. Các gang tay phải nối liền nhau."}));
+ n:"Đoán trước, đo sau. Vật ngắn thì đo bằng thước, mặt bàn thì đo bằng gang tay, đường dài thì đo bằng bước chân.",l:"đặt gang tay cách xa nhau. Các gang tay phải nối liền nhau."}));
 OT(28,"Con ôn lại dài ngắn và cách đo nhé.",[[25,"Dài hơn, ngắn hơn"],[26,"Xăng-ti-mét"],[27,"Đoán và đo"]]);
 
 /* ----- Cộng, trừ trong phạm vi 100 ----- */
@@ -163,9 +163,9 @@ B("t35",()=>({y:P("Một tuần có <b>7 ngày</b>. Con đọc theo thứ tự n
  n:"Một tuần có 7 ngày: thứ Hai, thứ Ba, thứ Tư, thứ Năm, thứ Sáu, thứ Bảy, Chủ nhật.",l:"lẫn hôm qua với ngày mai. Hôm qua là ngày đã qua. Ngày mai là ngày chưa tới.",
  m:["Đúng một tuần sau","Hôm nay thứ Ba thì 7 ngày nữa lại là <b>thứ Ba</b>."]}));
 B("t36",()=>({y:P("Tờ lịch cho con biết hôm nay là <b>thứ mấy, ngày mấy, tháng mấy</b>.")+H(toLich(9,7,"Thứ Hai"),"Thứ Hai, ngày 7 tháng 9: ngày đầu tiên con đi học."),
- v:vd("Con đọc tờ lịch này nhé!",["Số to nhất là <b>ngày</b>: ngày 20.","Dòng trên là <b>tháng</b>: tháng 10.","Dòng dưới là <b>thứ</b>: thứ Ba. Đọc: <b>thứ Ba, ngày 20 tháng 10</b>."],H(toLich(10,20,"Thứ Ba"))),
+ v:vd("Con đọc tờ lịch này nhé!",["Số to ở giữa là <b>ngày</b>: ngày 20.","Dòng trên là <b>tháng</b>: tháng 10.","Dòng dưới là <b>thứ</b>: thứ Ba. Đọc: <b>thứ Ba, ngày 20 tháng 10</b>."],H(toLich(10,20,"Thứ Ba"))),
  u:thu("Hôm nay ngày 14. Ngày mai là ngày mấy?",["Ngày 15","Ngày 13","Ngày 16"],"Ngày mai là ngày ngay sau. Sau 14 là 15.",H(toLich(9,14,"Thứ Hai"))),
- n:"Nhìn lịch để biết ngày. Nhìn đồng hồ để biết giờ.",l:"lẫn thứ với ngày. Thứ Ba là một ngày trong tuần, ngày 20 là số ghi trên lịch."}));
+ n:"Nhìn lịch để biết ngày. Lịch cả tháng: tìm số ngày, rồi nhìn lên đầu cột để biết thứ. Nhìn đồng hồ để biết giờ.",l:"lẫn thứ với ngày. Thứ Ba là một ngày trong tuần, ngày 20 là số ghi trên lịch."}));
 OT(37,"Con ôn lại xem giờ và xem lịch nhé.",[[34,"Xem giờ đúng"],[35,"Các ngày trong tuần"],[36,"Tờ lịch"]]);
 OT(38,"Cuối năm rồi! Con ôn lại các số đến 10.",[[4,"So sánh hai số"],[5,"Mấy và mấy"],[12,"Cộng và trừ"]]);
 OT(39,"Con ôn lại các số đến 100, cộng và trừ.",[[21,"Chục và đơn vị"],[22,"So sánh"],[30,"Cộng hai số có hai chữ số"],[32,"Trừ hai số có hai chữ số"]]);
