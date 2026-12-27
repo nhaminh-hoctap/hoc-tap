@@ -355,7 +355,7 @@
        - Câu đã đọc bằng giọng tải về được cất lại ('c|…'), lần sau phát ngay; quá ~40 MB thì bỏ nửa cũ nhất.
        - Lỗi gì thì bỏ qua, đọc như cũ. */
     var AM = (function () {
-      var Q = null, HAS = {}, MAN = null, MANQ = null, GOT = {}, LIST = [], RUN = false, MAXZ = 40e6;
+      var Q = null, HAS = {}, MAN = null, MANQ = null, GOT = {}, AGAIN = {}, LIST = [], RUN = false, MAXZ = 40e6;
       function K(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim().toLowerCase().replace(/[.!?…;:,]+$/, ''); }
       function rr(r) { return String(Math.round((+r || 1) * 100) / 100); }
       function adb() { if (!Q) { Q = new Promise(function (ok, no) { try { var r = indexedDB.open('giong-am', 1); r.onupgradeneeded = function () { r.result.createObjectStore('a'); r.result.createObjectStore('k'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; } catch (e) { no(e); } }); Q.catch(function () { }); } return Q; }
@@ -412,7 +412,8 @@
         var v = keyOf(lg || 'en'); if (v !== 'enf' && v !== 'enm') return;
         READY.then(man).then(function (M) {
           var ids = [];
-          (texts || []).forEach(function (t) { var k = K(t); if (!k || HAS['p|' + v + '|' + k]) return; var i = M.m[k]; if (i == null) return; var id = v + '/' + Math.floor(i / M.n); if (!GOT[id] && ids.indexOf(id) < 0) ids.push(id); });
+          (texts || []).forEach(function (t) { var k = K(t); if (!k || HAS['p|' + v + '|' + k]) return; var i = M.m[k]; if (i == null) return; var id = v + '/' + Math.floor(i / M.n); if (GOT[id] === 1 && !AGAIN[id]) { AGAIN[id] = 1; delete GOT[id]; }   /* gói đã tải nhưng thiếu từ (từ mới nối thêm vào gói): tải lại một lần */
+            if (!GOT[id] && ids.indexOf(id) < 0) ids.push(id); });
           if (!ids.length) return;
           LIST = front ? ids.concat(LIST.filter(function (x) { return ids.indexOf(x) < 0; })) : LIST.concat(ids.filter(function (x) { return LIST.indexOf(x) < 0; }));
           pump();
