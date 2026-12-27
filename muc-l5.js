@@ -87,7 +87,7 @@
   function b1_vietThem() {
     var k = rnd(0, 1), c = rnd(1, 9), m = rnd(112, 986);
     if (!k) return so('Viết thêm chữ số <b>' + c + '</b> vào <b>bên trái</b> một số có ba chữ số thì số mới hơn số cũ bao nhiêu đơn vị?', c * 1000, 'đơn vị', 'Chữ số ' + c + ' đứng ở hàng nghìn của số mới nên số mới hơn số cũ ' + S(c * 1000) + ' đơn vị.');
-    return buoc('Viết thêm chữ số 0 vào <b>bên phải</b> một số tự nhiên thì được số mới hơn số cũ ' + S(m * 9) + ' đơn vị. Tìm số cũ.', ['Số mới gấp ' + b(10) + ' lần số cũ', 'Số mới hơn số cũ ' + b(9) + ' lần số cũ', 'Số cũ là: ' + S(m * 9) + ' : 9 = ' + b(m)], 'Viết thêm chữ số 0 vào bên phải thì số đó gấp lên 10 lần, tức là hơn 9 lần số cũ. Số cũ: ' + S(m * 9) + ' : 9 = ' + S(m) + '.');
+    return buoc('Viết thêm chữ số 0 vào <b>bên phải</b> một số tự nhiên thì được số mới hơn số cũ ' + S(m * 9) + ' đơn vị. Tìm số cũ.', ['Số mới gấp ' + b(10) + ' lần số cũ', 'Số mới hơn số cũ ' + b(9) + ' lần số cũ', 'Số cũ là: ' + S(m * 9) + ' : ' + b(9) + ' = ' + b(m)], 'Viết thêm chữ số 0 vào bên phải thì số đó gấp lên 10 lần, tức là hơn 9 lần số cũ. Số cũ: ' + S(m * 9) + ' : 9 = ' + S(m) + '.');
   }
   function b1_quyLuat() {
     var k = rnd(0, 3), a = rnd(1, 9), d = rnd(2, 4), L = [a], i, e;
@@ -635,7 +635,7 @@
   function docTP(x) { var p = String(x).split('.'), f = p[1]; return doc99(+p[0]) + ' phẩy ' + (f.length === 2 && f[0] === '0' ? 'không ' + doc99(+f[1]) : doc99(+f)); }   /* phần nguyên dưới 100, nhiều nhất hai chữ số ở phần thập phân */
   function b10_honSo() {
     var k = rnd(1, 3), M = Math.pow(10, k), w = rnd(1, 19), f; do { f = rnd(1, M - 1); } while (f % 10 === 0); var x = r2(w + f / M);
-    return buoc('Viết số thập phân <b>' + n(x) + '</b> thành hỗn số rồi thành phân số thập phân:', [n(x) + ' = ' + ho(w, f, M), n(x) + ' = ' + ot(w * M + f, M)], 'Phần thập phân có ' + k + ' chữ số nên mẫu số là ' + S(M) + ': ' + n(x) + ' = ' + hs(w, f, M) + ' = ' + ps(w * M + f, M) + '.');
+    return buoc('Viết số thập phân <b>' + n(x) + '</b> thành hỗn số rồi thành phân số thập phân:', [n(x) + ' = ' + ho(w, f, M), n(x) + ' = ' + op(w * M + f, M)], 'Phần thập phân có ' + k + ' chữ số nên mẫu số là ' + S(M) + ': ' + n(x) + ' = ' + hs(w, f, M) + ' = ' + ps(w * M + f, M) + '.');
   }
   function b10_giaTri() {
     var c = lay(mang(1, 9), 5), x = +(c[0] + '' + c[1] + '.' + c[2] + c[3] + c[4]), i = rnd(0, 2), M = Math.pow(10, i + 1);
@@ -1058,7 +1058,7 @@
     return chon('Bạn viết: “' + K[0] + '.” Số đo nào hợp lí hơn?', K[1], K[2], 'So với vật thật thì ' + K[1] + ' là hợp lí.', { l: 'sym' });
   }
   function b17_dungCu() {
-    return noi('Chọn dụng cụ đo phù hợp cho mỗi việc:', lay([['Đo chiều dài sân trường', 'Thước dây'], ['Đo khối lượng túi gạo', 'Cân đồng hồ'], ['Đo lượng nước mắm', 'Bình chia độ'], ['Đo thời gian chạy 60 m', 'Đồng hồ bấm giây'], ['Đo nhiệt độ cơ thể', 'Nhiệt kế'], ['Vẽ đường tròn', 'Com pa'], ['Kiểm tra góc vuông', 'Ê ke'], ['Đo số đo của một góc', 'Thước đo góc']], 4), 'Độ dài đo bằng thước, khối lượng đo bằng cân, chất lỏng đo bằng bình chia độ, thời gian đo bằng đồng hồ, nhiệt độ đo bằng nhiệt kế. Ê ke dùng để kiểm tra góc vuông, thước đo góc dùng để đo góc, com pa dùng để vẽ đường tròn.');
+    return noi('Chọn dụng cụ đo phù hợp cho mỗi việc:', lay([['Đo chiều dài sân trường', 'Thước dây'], ['Đo khối lượng túi gạo', 'Cân đồng hồ'], ['Đo lượng nước mắm', 'Bình chia độ'], ['Đo thời gian chạy 60 m', 'Đồng hồ bấm giây'], ['Đo xem em bé có bị sốt không', 'Nhiệt kế'], ['Vẽ đường tròn', 'Com pa'], ['Kiểm tra góc vuông', 'Ê ke'], ['Đo độ mở của chiếc quạt giấy', 'Thước đo góc']], 4), 'Độ dài đo bằng thước, khối lượng đo bằng cân, chất lỏng đo bằng bình chia độ, thời gian đo bằng đồng hồ, nhiệt độ đo bằng nhiệt kế. Ê ke dùng để kiểm tra góc vuông, thước đo góc dùng để đo góc, com pa dùng để vẽ đường tròn.');
   }
   function b17_son() {
     var a = rnd(4, 8), h = pick([3, 4]), k = pick([4, 5, 8]), cua = rnd(2, 4), s = a * h - cua; if (s % k) return b17_son();
@@ -1394,8 +1394,8 @@
     return buoc('10 quyển sổ như nhau nặng ' + n(r2(x)) + ' kg.', ['Mỗi quyển nặng ' + b(x / 10) + ' kg', k * 100 + ' quyển nặng ' + b(x * 10 * k) + ' kg'], n(x) + ' : 10 = ' + n(r2(x / 10)) + ' (kg). ' + n(r2(x / 10)) + ' × ' + k * 100 + ' = ' + n(r2(x * 10 * k)) + ' (kg).', { comma: 1 });
   }
   function b23_nham() {
-    var a = rnd(2, 9), x = tpk(1, 12, 1);
-    return bd('Tính nhẩm bằng cách tách số tròn chục, tròn trăm:', [n(x) + ' × ' + a * 10 + ' = ' + n(x) + ' × 10 × ' + a + ' = ' + b(x * 10) + ' × ' + a + ' = ' + b(x * 10 * a), n(r2(x * a)) + ' : ' + a * 10 + ' = ' + n(r2(x * a)) + ' : ' + a + ' : 10 = ' + b(x) + ' : 10 = ' + b(x / 10)], a * 10 + ' = 10 × ' + a + ' nên nhân (chia) với 10 trước hoặc sau đều được.');
+    var a = rnd(2, 9), x = tpk(1, 12, 1), y; do { y = tpk(1, 12, 1); } while (y === x);
+    return bd('Tính nhẩm bằng cách tách số tròn chục, tròn trăm:', [n(x) + ' × ' + a * 10 + ' = ' + n(x) + ' × 10 × ' + a + ' = ' + b(x * 10) + ' × ' + a + ' = ' + b(x * 10 * a), n(r2(y * a)) + ' : ' + a * 10 + ' = ' + n(r2(y * a)) + ' : ' + a + ' : 10 = ' + b(y) + ' : 10 = ' + b(y / 10)], a * 10 + ' = 10 × ' + a + ' nên nhân (chia) với 10 trước hoặc sau đều được.');
   }
   function b23_sai() {
     var x = tpk(2, 90, 1), nm = pick(NM), K = pick([['×', '0,01', x / 100, 'trái', x * 100, 'hai'], [':', '0,01', x * 100, 'phải', x / 100, 'hai'], ['×', '0,1', x / 10, 'trái', x * 10, 'một'], [':', '0,1', x * 10, 'phải', x / 10, 'một']]);
@@ -1442,7 +1442,7 @@
     return buoc('Hình tam giác có diện tích ' + n(s) + ' dm², ' + (k ? 'độ dài đáy ' + a : 'chiều cao ' + h) + ' dm. Tính ' + (k ? 'chiều cao' : 'độ dài đáy') + '.', [n(s) + ' × 2 : ' + (k ? a : h) + ' = ' + b(k ? h : a) + ' (dm)'], 'Diện tích nhân 2 thì được tích của đáy và chiều cao: ' + n(s) + ' × 2 = ' + a * h + '. ' + a * h + ' : ' + (k ? a : h) + ' = ' + (k ? h : a) + ' (dm).');
   }
   function b25_loai() {
-    var L = [['Có ba góc 60°; 60°; 60°', 0], ['Có ba góc 50°; 60°; 70°', 0], ['Có một góc 90°', 1], ['Có ba góc 30°; 60°; 90°', 1], ['Có một góc 120°', 2], ['Có ba góc 25°; 35°; 120°', 2], ['Có một góc 100°', 2], ['Có ba góc 80°; 55°; 45°', 0], ['Có hai cạnh vuông góc với nhau', 1]], P = [0, 1, 2].map(function (i) { return lay(L.filter(function (x) { return x[1] === i; }), 2); });
+    var L = [['Có ba góc 60°; 60°; 60°', 0], ['Có ba góc 50°; 60°; 70°', 0], ['Có một góc 90°', 1], ['Có ba góc 30°; 60°; 90°', 1], ['Có một góc 120°', 2], ['Có ba góc 25°; 35°; 120°', 2], ['Có một góc 100°', 2], ['Có ba góc 80°; 55°; 45°', 0], ['Có ba góc 90°; 45°; 45°', 1]], P = [0, 1, 2].map(function (i) { return lay(L.filter(function (x) { return x[1] === i; }), 2); });
     return nhom('Xếp mỗi hình tam giác vào đúng loại:', ['Tam giác nhọn', 'Tam giác vuông', 'Tam giác tù'], P[0].concat(P[1], P[2]), 'Tam giác nhọn có ba góc đều bé hơn 90°. Tam giác vuông có một góc 90°. Tam giác tù có một góc lớn hơn 90°.');
   }
   function b25_duongCao() {
@@ -1709,7 +1709,7 @@
   onBai(31, [19, 20, 21, 22, 23], [b31_timX, b31_mua], [b31_bieuThuc, b31_mua, b24_xang]);
 
   function b32_nhanBiet() {
-    var L = lay([['Hình tam giác tù', 'Có một góc lớn hơn 90°'], ['Hình thang', 'Có một cặp cạnh đối diện song song'], ['Hình tròn', 'Mọi điểm trên đường viền cách đều tâm'], ['Hình tam giác đều', 'Có ba cạnh bằng nhau'], ['Hình thang vuông', 'Hình thang có một cạnh bên vuông góc với đáy'], ['Hình tam giác vuông', 'Có một góc 90°']], 4);
+    var L = lay([['Hình tam giác tù', 'Có một góc lớn hơn 90°'], ['Hình thang', 'Có một cặp cạnh đối diện song song'], ['Hình tròn', 'Mọi điểm trên đường viền cách đều tâm'], ['Hình tam giác đều', 'Có ba cạnh bằng nhau'], ['Hình thang vuông', 'Có hai đáy và một cạnh bên tạo với đáy góc 90°'], ['Hình tam giác vuông', 'Có một góc 90°']], 4);
     return noi('Nối mỗi hình với đặc điểm của hình đó:', L, L.map(function (x) { return x[0] + ': ' + x[1].toLowerCase(); }).join('. ') + '.');
   }
   onBai(32, [25, 26, 27, 28], [b32_nhanBiet, b29_tamGiacThang], [b32_nhanBiet, b29_soSanh]);
@@ -1791,7 +1791,7 @@
   }
   function b36_haiLop() {
     var K = pick([[20, 25], [20, 40], [25, 50], [40, 50]]), p = 5 * rnd(8, 16), q = p + pick([-10, -5, 5, 10]), a = K[0] * p / 100, c = K[1] * q / 100; if (!Number.isInteger(a) || !Number.isInteger(c)) return b36_haiLop();
-    return buoc('Bạn A làm đúng ' + a + ' câu trong ' + K[0] + ' câu, bạn B làm đúng ' + c + ' câu trong ' + K[1] + ' câu.', ['Bạn A đúng ' + bpt(p) + ', bạn B đúng ' + bpt(q), 'So sánh: ' + p + '% {' + (p < q ? '<' : '>') + '} ' + q + '%, nên bạn ' + (p < q ? 'B' : 'A') + ' có tỉ lệ đúng cao hơn'], ps(a, K[0]) + ' = ' + ps(p, 100) + ' = ' + p + '%; ' + ps(c, K[1]) + ' = ' + ps(q, 100) + ' = ' + q + '%.', { dau: '<>' });
+    return buoc('Bạn A làm đúng ' + a + ' câu trong ' + K[0] + ' câu, bạn B làm đúng ' + c + ' câu trong ' + K[1] + ' câu.', ['Bạn A đúng ' + bpt(p) + ', bạn B đúng ' + bpt(q), 'So sánh: ' + b(p) + '% {' + (p < q ? '<' : '>') + '} ' + b(q) + '%'], ps(a, K[0]) + ' = ' + ps(p, 100) + ' = ' + p + '%; ' + ps(c, K[1]) + ' = ' + ps(q, 100) + ' = ' + q + '%. Vậy bạn ' + (p < q ? 'B' : 'A') + ' có tỉ lệ đúng cao hơn.', { dau: '<>' });
   }
   function b36_dung() {
     var a = rnd(2, 9);
@@ -2047,7 +2047,7 @@
   }
   function b41_uocLuong() {
     var a = pick([201, 398, 602, 797, 1005]), g = Math.round(a / 100) * 100, p = pick([10, 20, 25, 50]);
-    return buoc('Ước lượng ' + p + '% của ' + S(a) + ' bằng cách làm tròn đến hàng trăm:', [S(a) + ' làm tròn thành ' + b(g), p + '% của ' + S(g) + ' là ' + b(g * p / 100)], S(a) + ' gần ' + S(g) + '. ' + S(g) + ' : 100 × ' + p + ' = ' + g * p / 100 + '. Vậy ' + p + '% của ' + S(a) + ' khoảng ' + g * p / 100 + '.');
+    return buoc('Ước lượng ' + p + '% của ' + S(a) + ' bằng cách làm tròn đến hàng trăm:', [S(a) + ' làm tròn thành ' + b(g), p + '% của ' + b(g) + ' là ' + b(g * p / 100)], S(a) + ' gần ' + S(g) + '. ' + S(g) + ' : 100 × ' + p + ' = ' + g * p / 100 + '. Vậy ' + p + '% của ' + S(a) + ' khoảng ' + g * p / 100 + '.');
   }
   them(41, [b41_buoc, b41_bt, b41_nham, b41_haiPhan, b41_giam, b41_lai, b41_ss], [b41_baLoai, b41_haiLan, b41_danSo, b41_sai, b41_uocLuong, b41_giam, b41_lai]);
 
@@ -2461,7 +2461,7 @@
   /* ---------- Bài 58. Nhân, chia số đo thời gian với một số ---------- */
   function b58_nhan() { var h = rnd(1, 4), m = rnd(12, 38), k = rnd(2, 6), g = pick(TG60); if (m * k < 61) return b58_nhan(); return buoc('Tính ' + h + ' ' + g[0] + ' ' + m + ' ' + g[1] + ' × ' + k + ':', ['Nhân từng số đo: ' + b(h * k) + ' ' + g[0] + ' ' + b(m * k) + ' ' + g[1], 'Đổi lại: ' + bgp((h * 60 + m) * k, g[0], g[1])], h + ' × ' + k + ' = ' + h * k + ' (' + g[0] + '); ' + m + ' × ' + k + ' = ' + m * k + ' (' + g[1] + '). Đổi ' + m * k + ' ' + g[1] + ' = ' + gp(m * k, g[0], g[1]) + ' nên được ' + gp((h * 60 + m) * k, g[0], g[1]) + '.'); }
   function b58_chia() { var k = rnd(2, 7), h = rnd(1, 4), m = rnd(3, Math.floor(58 / k)), g = pick(TG60); return buoc('Tính:', [h * k + ' ' + g[0] + ' ' + m * k + ' ' + g[1] + ' : ' + k + ' = ' + b(h) + ' ' + g[0] + ' ' + b(m) + ' ' + g[1]], 'Chia từng số đo: ' + h * k + ' : ' + k + ' = ' + h + '; ' + m * k + ' : ' + k + ' = ' + m + '. Vậy được ' + h + ' ' + g[0] + ' ' + m + ' ' + g[1] + '.'); }
-  function b58_chiaDoi() { var k = rnd(3, 6), q = rnd(62, 150), T = q * k, h = Math.floor(T / 60), m = T % 60, r = h % k; if (!r || !m || q % 60 === 0) return b58_chiaDoi(); return buoc('Tính ' + h + ' giờ ' + m + ' phút : ' + k + ':', [h + ' giờ : ' + k + ' = ' + b(Math.floor(h / k)) + ' giờ (dư ' + b(r) + ' giờ)', 'Đổi phần dư: ' + r + ' giờ ' + m + ' phút = ' + b(r * 60 + m) + ' phút', b(r * 60 + m) + ' phút : ' + k + ' = ' + b((r * 60 + m) / k) + ' phút'], h + ' : ' + k + ' = ' + Math.floor(h / k) + ' (dư ' + r + '). ' + r + ' giờ = ' + r * 60 + ' phút, thêm ' + m + ' phút là ' + (r * 60 + m) + ' phút. ' + (r * 60 + m) + ' : ' + k + ' = ' + (r * 60 + m) / k + '. Kết quả: ' + gp(q) + '.'); }
+  function b58_chiaDoi() { var k = rnd(3, 6), q = rnd(62, 150), T = q * k, h = Math.floor(T / 60), m = T % 60, r = h % k; if (!r || !m || q % 60 === 0) return b58_chiaDoi(); return buoc('Tính ' + h + ' giờ ' + m + ' phút : ' + k + ':', [h + ' giờ : ' + k + ' = ' + b(Math.floor(h / k)) + ' giờ (dư ' + b(r) + ' giờ)', 'Đổi phần dư: ' + b(r) + ' giờ ' + m + ' phút = ' + b(r * 60 + m) + ' phút', b(r * 60 + m) + ' phút : ' + k + ' = ' + b((r * 60 + m) / k) + ' phút'], h + ' : ' + k + ' = ' + Math.floor(h / k) + ' (dư ' + r + '). ' + r + ' giờ = ' + r * 60 + ' phút, thêm ' + m + ' phút là ' + (r * 60 + m) + ' phút. ' + (r * 60 + m) + ' : ' + k + ' = ' + (r * 60 + m) / k + '. Kết quả: ' + gp(q) + '.'); }
   function b58_bt() { var X = pick([['Một người thợ làm một chiếc ghế hết', 'chiếc ghế', 'giờ', 'phút'], ['Máy in một quyển sách hết', 'quyển sách', 'phút', 'giây'], ['Vòi nước chảy đầy một thùng hết', 'thùng', 'phút', 'giây'], ['Mai chạy một vòng sân hết', 'vòng', 'phút', 'giây']]), t = rnd(1, 3) * 60 + rnd(15, 50), k = rnd(3, 6); return buoc(X[0] + ' ' + gp(t, X[2], X[3]) + '.', [(X[1] === 'vòng' ? 'Chạy ' : 'Với ') + k + ' ' + X[1] + ' như thế thì hết ' + bgp(t * k, X[2], X[3])], gp(t, X[2], X[3]) + ' × ' + k + ' = ' + Math.floor(t / 60) * k + ' ' + X[2] + ' ' + t % 60 * k + ' ' + X[3] + (t % 60 * k >= 60 ? ' = ' + gp(t * k, X[2], X[3]) : '') + '.'); }
   function b58_tuan() { var m = pick([35, 40, 45, 50, 25]), h = rnd(0, 1), t = h * 60 + m, k = pick([5, 6, 7]); return buoc('Mỗi ngày ' + pick(NM) + ' tự học ' + gp(t) + '.', [k + ' ngày bạn ấy tự học ' + bgp(t * k)], gp(t) + ' × ' + k + ' = ' + (h ? k + ' giờ ' : '') + m * k + ' phút = ' + gp(t * k) + '.'); }
   function b58_tb() { var q = rnd(65, 170), d = lay([3, 5, 8, 10], 1)[0], L = shuffle([q, q - d, q + d]); return buoc('Ba bạn chạy cùng một quãng đường hết lần lượt ' + L.map(function (x) { return gp(x, 'phút', 'giây'); }).join('; ') + '.', ['Cả ba bạn hết ' + bgp(3 * q, 'phút', 'giây'), 'Trung bình mỗi bạn hết ' + bgp(q, 'phút', 'giây')], 'Tổng: ' + gp(3 * q, 'phút', 'giây') + '. Chia đều cho 3: ' + gp(q, 'phút', 'giây') + '.'); }
@@ -2638,7 +2638,7 @@
     'Cô_lao_công/d quét/đ con_phố/d dài/t.', 'Chiếc_ghe/d chở/đ dưa_hấu/d và xoài/d chín/t.', 'Phiên_chợ/d đông_vui/t họp/đ dưới chân_núi/d.', 'Người_lính/d dũng_cảm/t canh_giữ/đ hòn_đảo/d xa_xôi/t.',
     'Nhân_dân/d xây/đ ngôi_đền/d để tưởng_nhớ/đ vị_tướng/d.', 'Con_tàu/d khổng_lồ/t bay/đ vào vũ_trụ/d bao_la/t.', 'Các bạn_nhỏ/d trồng/đ cây/d và nhặt/đ rác/d ở công_viên/d.', 'Cơn_mưa/d lớn/t gột_rửa/đ những mái_nhà/d đỏ/t.'];
   /* câu không có tính từ */
-  var TL_KT = ['Em viết thư cho ông bà.', 'Nam đá bóng cùng các bạn.', 'Bố sửa xe trong sân.', 'Lớp em trồng cây trước cổng trường.', 'Chim hót trên cành cây.', 'Bà bán hoa ở chợ.', 'Cả nhà ngồi quanh mâm cơm.', 'Thuyền rời bến lúc bình minh.', 'Chúng em xếp hàng vào lớp.', 'Mẹ gấp quần áo cho cả nhà.', 'Đàn chim bay về tổ.', 'Ông pha trà mời khách.', 'Cô thủ thư đặt sách lên giá.', 'Các chú công nhân xây cầu qua sông.'];
+  var TL_KT = ['Em viết thư gửi ông bà ngoại ở quê.', 'Nam đá bóng cùng các bạn trong xóm.', 'Bố sửa chiếc xe đạp của em ngoài sân.', 'Lớp em trồng cây trước cổng trường.', 'Chim hót trên cành cây bên cửa sổ.', 'Bà bán hoa và rau ở chợ đầu làng.', 'Cả nhà ngồi quanh mâm cơm trò chuyện.', 'Thuyền rời bến ra khơi lúc bình minh.', 'Chúng em xếp hàng vào lớp sau tiếng trống.', 'Mẹ gấp quần áo cho cả nhà vào buổi tối.', 'Đàn chim bay về tổ trên ngọn tre.', 'Ông pha trà mời khách ngoài hiên nhà.', 'Cô thủ thư đặt những cuốn sách lên giá.', 'Các chú công nhân xây cầu qua sông.'];
   /* một từ, hai từ loại: [từ, loại 1, câu 1, loại 2, câu 2] */
   var TL_HAI = dongs(`
 kỉ niệm|d|Cuốn sổ giữ nhiều * của lớp em.|đ|Trường em * mười năm thành lập.
@@ -2721,12 +2721,12 @@ Quyển từ điển nằm trên giá cao. Em phải bắc ghế mới lấy đ�
   var DT_THAY2 = dongs(`
 Chị em thích đọc truyện cổ tích. Em cũng *vậy*.|vậy|thích đọc truyện cổ tích|chị em; truyện cổ tích
 Ông ngoại dậy từ năm giờ sáng. Bà ngoại cũng *thế*.|thế|dậy từ năm giờ sáng|ông ngoại; năm giờ sáng
-Minh nói dối mẹ rồi thấy rất ân hận. Cậu tự hứa sẽ không bao giờ làm *thế* nữa.|thế|nói dối mẹ|thấy rất ân hận; tự hứa với mình
-Lớp em nhặt rác trên bãi biển. Việc *đó* làm ai cũng vui.|đó|nhặt rác trên bãi biển|làm ai cũng vui; bãi biển sạch
-Hà tập đàn mỗi ngày một giờ. Nhờ *vậy*, tiếng đàn của Hà ngày càng hay.|vậy|tập đàn mỗi ngày một giờ|tiếng đàn hay; ngày càng hay
+Minh nói dối mẹ rồi thấy rất ân hận. Cậu tự hứa sẽ không bao giờ làm *thế* nữa.|thế|nói dối mẹ|thấy rất ân hận; cậu tự hứa
+Lớp em nhặt rác trên bãi biển. Việc *đó* làm ai cũng vui.|đó|nhặt rác trên bãi biển|làm ai cũng vui; trên bãi biển
+Hà tập đàn mỗi ngày một giờ. Nhờ *vậy*, tiếng đàn của Hà ngày càng hay.|vậy|tập đàn mỗi ngày một giờ|tiếng đàn của Hà; ngày càng hay
 Lan rất chăm tưới cây. Hoa cũng *thế*.|thế|rất chăm tưới cây|Lan; cây
 Trời đang nắng bỗng đổ mưa to. *Điều đó* làm đoàn tham quan bất ngờ.|Điều đó|trời đang nắng bỗng đổ mưa to|đoàn tham quan; bất ngờ
-Nam nhường ghế cho cụ già trên xe buýt. Ai cũng khen việc làm *đó*.|đó|nhường ghế cho cụ già|đi xe buýt; khen Nam
+Nam nhường ghế cho cụ già trên xe buýt. Ai cũng khen việc làm *đó*.|đó|nhường ghế cho cụ già|trên xe buýt; ai cũng khen
 Tuấn xin lỗi bạn trước cả lớp. Làm được *như thế* là rất dũng cảm.|như thế|xin lỗi bạn trước cả lớp|rất dũng cảm; cả lớp
 Mẹ em làm nghề may, dì em cũng *vậy*.|vậy|làm nghề may|mẹ em; dì em`);
   function dtHTML(s) { return s.replace(/\*([^*]+)\*/, '<b>$1</b>'); }
@@ -2749,9 +2749,9 @@ Mẹ em làm nghề may, dì em cũng *vậy*.|vậy|làm nghề may|mẹ em; d�
   var DT_SUA = [
     ['Bà em trồng hoa hồng. Bà em chăm hoa hồng như chăm con.', 'Bà em trồng hoa hồng. Bà chăm chúng như chăm con.', ['Bà em trồng hoa hồng. Họ chăm nó như chăm con.', 'Bà em trồng hoa hồng. Chúng chăm bà như chăm con.']],
     ['Nam có một chú chó. Ngày nào Nam cũng tắm cho chú chó.', 'Nam có một chú chó. Ngày nào cậu cũng tắm cho nó.', ['Nam có một chú chó. Ngày nào nó cũng tắm cho cậu.', 'Nam có một chú chó. Ngày nào họ cũng tắm cho chúng.']],
-    ['Các bạn lớp 5A tập kịch. Các bạn lớp 5A diễn vở kịch vào thứ Sáu.', 'Các bạn lớp 5A tập kịch. Họ diễn vở kịch ấy vào thứ Sáu.', ['Các bạn lớp 5A tập kịch. Nó diễn vở kịch ấy vào thứ Sáu.', 'Các bạn lớp 5A tập kịch. Vở kịch ấy diễn họ vào thứ Sáu.']],
-    ['Hội An có phố cổ. Du khách đến Hội An để ngắm đèn lồng.', 'Hội An có phố cổ. Du khách đến đó để ngắm đèn lồng.', ['Hội An có phố cổ. Du khách đến họ để ngắm đèn lồng.', 'Hội An có phố cổ. Đó đến du khách để ngắm đèn lồng.']],
-    ['Lan thích học vẽ. Hà cũng thích học vẽ.', 'Lan thích học vẽ. Hà cũng vậy.', ['Lan thích học vẽ. Hà cũng họ.', 'Lan thích học vẽ. Hà cũng đó.']],
+    ['Các bạn lớp 5A tập kịch. Các bạn lớp 5A diễn vở kịch vào thứ Sáu.', 'Các bạn lớp 5A tập kịch. Họ diễn vở kịch ấy vào thứ Sáu.', ['Các bạn lớp 5A tập kịch. Nó diễn vở kịch ấy vào thứ Sáu.', 'Các bạn lớp 5A tập kịch. Cậu ấy diễn vở kịch ấy vào thứ Sáu.']],
+    ['Hội An có phố cổ. Du khách đến Hội An để ngắm đèn lồng.', 'Hội An có phố cổ. Du khách đến đó để ngắm đèn lồng.', ['Hội An có phố cổ. Du khách đến họ để ngắm đèn lồng.', 'Hội An có phố cổ. Du khách đến nó để ngắm đèn lồng.']],
+    ['Lan thích học vẽ. Hà cũng thích học vẽ.', 'Lan thích học vẽ. Hà cũng vậy.', ['Lan thích học vẽ. Họ cũng vậy.', 'Lan cũng vậy. Hà thích học vẽ.']],
     ['Đàn trâu về làng. Trên lưng đàn trâu là mấy chú bé.', 'Đàn trâu về làng. Trên lưng chúng là mấy chú bé.', ['Đàn trâu về làng. Trên lưng họ là mấy chú bé.', 'Đàn trâu về làng. Trên lưng đó là mấy chú bé.']]];
   var rDT = tui(DT_CAU), rDTx = tui(DT_CAU.filter(function (s) { return tuNhan(s, 'x').length && (tuNhan(s, 'h').length || tuNhan(s, 't').length); })), rThay = tui(DT_THAY), rThoai = tui(DT_THOAI), rSua = tui(DT_SUA);
   function dtGiai(s) { return ['x', 'h', 't'].map(function (g) { var L = uniq(tuNhan(s, g).map(nho1ten)); return L.length ? cl(DT_TEN[g]) + ': ' + ke(L) : ''; }).filter(Boolean).join('. ') + '.'; }
@@ -2759,7 +2759,7 @@ Mẹ em làm nghề may, dì em cũng *vậy*.|vậy|làm nghề may|mẹ em; d�
   function dt_cham2() { var s = rDTx(), g = pick(['x', 'h', 't'].filter(function (g) { return tuNhan(s, g).length; })), k = tuNhan(s, g).length; return cham('Chỉ chạm vào <b>' + DT_TEN[g] + '</b> trong câu <small>(có ' + k + ' từ)</small>:', s, g, dtGiai(s), 'dt2'); }
   function dtThay(x) { return chon('Từ in đậm thay cho từ ngữ nào?' + eg(dtHTML(x[0])), x[2], x[3].split('; '), '“' + x[1] + '” thay cho “' + x[2] + '” ở câu trước để khỏi lặp từ.', { l: 'list' }); }
   function dt_thay() { return dtThay(rThay()); }
-  function dt_thay2() { var L = lay(DT_THAY2, 4); return noi('Mỗi từ in đậm thay cho những từ ngữ nào ở trước nó?', L.map(function (x) { return [dtHTML(x[0]), x[2]]; }), L.map(function (x) { return dtHTML(x[0]) + ' (“' + x[1] + '” thay cho “' + x[2] + '”)'; }).join('<br>'), { html: true }); }
+  function dt_thay2() { return dtThay(pick(DT_THAY2)); }
   function dt_hoi() { var L = lay(DT_HOI, 4); return noi('Mỗi đại từ sau dùng để hỏi về điều gì?', L, L.map(function (x) { return '“' + x[0] + '” hỏi về ' + x[1]; }).join('; ') + '.'); }
   function dt_nhom() {
     var W = { x: ['tôi', 'chúng tớ', 'họ', 'nó', 'chúng ta', 'mình', 'chúng nó'], h: ['ai', 'gì', 'đâu', 'bao nhiêu', 'nào', 'bao giờ'], t: ['vậy', 'thế', 'đó', 'như thế', 'như vậy'] }, I = []; ['x', 'h', 't'].forEach(function (g, i) { lay(W[g], 2).forEach(function (w) { I.push([w, i]); }); });
@@ -2861,43 +2861,43 @@ Chân yếu/a tay mềm/a.|không có sức khoẻ để làm việc nặng
     'Trưa nay trời oi_bức/a, căn phòng nhỏ càng nóng_nực/a.', 'Thầy giảng bài thong_thả/a, giọng thầy từ_tốn/a và ấm.', 'Muốn giỏi phải kiên_trì/a, nhẫn_nại/a luyện tập mỗi ngày.', 'Chợ hoa ngày Tết tấp_nập/a, phố xá nhộn_nhịp/a từ sáng sớm.', 'Người lính cứu hoả dũng_cảm/a, đồng đội của anh cũng gan_dạ/a.'];
   var DN_VUNG = [['quả', 'trái'], ['lợn', 'heo'], ['bố', 'ba'], ['hoa', 'bông'], ['thìa', 'muỗng'], ['ô', 'dù'], ['ngô', 'bắp'], ['lạc', 'đậu phộng'], ['dứa', 'khóm'], ['bát', 'chén'], ['cốc', 'ly'], ['tất', 'vớ'], ['sắn', 'khoai mì'], ['na', 'mãng cầu']];
   var DN_MUC = [['se lạnh', 'lạnh', 'rét', 'rét cắt da cắt thịt'], ['hơi ấm', 'ấm', 'nóng', 'nóng bỏng'], ['mưa lất phất', 'mưa nặng hạt', 'mưa như trút nước'], ['thì thầm', 'nói', 'gọi to', 'hét toáng'], ['đi thong thả', 'rảo bước', 'chạy', 'lao vun vút'], ['trăng trắng', 'trắng', 'trắng xoá'], ['đo đỏ', 'đỏ', 'đỏ rực'], ['hơi buồn', 'buồn', 'đau khổ'], ['mỉm cười', 'cười khúc khích', 'cười vang', 'cười nghiêng ngả'], ['nhỏ xíu', 'vừa', 'to', 'khổng lồ'], ['gió hiu hiu', 'gió thổi mạnh', 'gió giật ầm ầm'], ['hơi đói', 'đói', 'đói cồn cào', 'đói lả']];
-  var rDNc = tui(DN_CAU), rDNl = tui(DN_LAC), rDNd = tui(DN_DIEN), rDNt = tui(DN_TN), rDNm = tui(DN_MUC);
-  function dn_noi() { var L = lay(DN_NHOM, 4).map(function (g) { return lay(g, 2); }); return noi('Nối các cặp <b>từ đồng nghĩa</b>:', L, L.map(function (x) { return ke(x); }).join('; ') + ' là các cặp từ có nghĩa giống nhau hoặc gần giống nhau.'); }
-  function dn_nhom() { var G = lay(DN_NHOM, 3), I = []; G.forEach(function (g, i) { lay(g.slice(1), 2).forEach(function (w) { I.push([w, i]); }); }); return nhom('Xếp mỗi từ vào nhóm đồng nghĩa với từ đã cho:', G.map(function (g) { return cl(g[0]); }), I, G.map(function (g) { return ke(g); }).join('<br>') + '.'); }
+  var rDNc = tui(DN_CAU), rDNl = tui(DN_LAC), rDNd = tui(DN_DIEN), rDNt = tui(DN_TN), rDNm = tui(DN_MUC); function dnTr(a, c) { c = c.toLowerCase().split(' '); return a.toLowerCase().split(' ').some(function (w) { return c.indexOf(w) >= 0; }); } function dnDau(g, k) { var r = null; g.some(function (h) { var T = g.filter(function (w) { return w !== h && !dnTr(w, h); }); if (T.length >= k) r = [h].concat(T); return r; }); return r; } function dnL(k) { return DN_NHOM.map(function (g) { return dnDau(g, k); }).filter(Boolean); }   /* từ đứng đầu và ít nhất k từ đồng nghĩa không trùng tiếng nào */
+  function dn_noi() { var L = lay(dnL(1), 4).map(function (g) { g = dnDau(shuffle(g), 1); return [g[0], pick(g.slice(1))]; }); return noi('Nối các cặp <b>từ đồng nghĩa</b>:', L, L.map(function (x) { return ke(x); }).join('; ') + ' là các cặp từ có nghĩa giống nhau hoặc gần giống nhau.'); }
+  function dn_nhom() { var G = lay(dnL(2), 3), I = []; G.forEach(function (g, i) { lay(g.slice(1), 2).forEach(function (w) { I.push([w, i]); }); }); return nhom('Xếp mỗi từ vào nhóm đồng nghĩa với từ đã cho:', G.map(function (g) { return cl(g[0]); }), I, G.map(function (g) { return ke(g); }).join('<br>') + '.'); }
   function dn_cham() { var s = rDNc(), L = tuNhan(s, 'a'); return cham('Chạm vào <b>' + L.length + ' từ đồng nghĩa</b> với nhau trong câu:', s, 'a', ke(L) + ' có nghĩa giống nhau hoặc gần giống nhau.', 'dn'); }
   function dn_lac() { var x = rDNl(), T = x[1].split(', '); return chon('Từ nào <b>không đồng nghĩa</b> với ba từ còn lại?', x[0], T, '“' + cl(x[0]) + '” ' + x[2] + '. Ba từ ' + T.join(', ') + ' đồng nghĩa với nhau.', { max: 4 }); }
   function dn_vung() { var L = lay(DN_VUNG, 4); return noi('Cùng một vật, mỗi miền gọi một khác. Nối từ thường dùng ở <b>miền Bắc</b> với từ ở <b>miền Nam</b>:', L, L.map(function (x) { return x[0] + ' = ' + x[1]; }).join('; ') + '. Đó cũng là những từ đồng nghĩa.'); }
   function dn_dien() { var x = rDNd(); return chon('Chọn từ <b>hợp nhất</b> với câu:<br>' + trong(x[0]), x[1], x[2].split('; '), x[3], { l: 'sym' }); }
   function dn_tn() { var x = rDNt(), L = tuNhan(x[0], 'a'); return cham('Chạm vào <b>hai từ đồng nghĩa</b> trong thành ngữ, tục ngữ:', x[0], 'a', ke(L) + ' cùng nghĩa với nhau. Cả câu ý nói: ' + x[1] + '.', 'dnt'); }
   function dn_muc() { var x = rDNm(); return xep('Xếp các từ ngữ theo mức độ <b>tăng dần</b>:', x, 'Các từ ngữ gần nghĩa nhưng khác nhau về mức độ: ' + x.join(' → ') + '.', { big: 1, finish: function (a) { return a.join(' → '); } }); }
-  function dn_nhieu() { var g = pick(DN_NHOM.filter(function (x) { return x.length === 4; })), k = lay(DN_NHOM.filter(function (x) { return x !== g && !(/^(to lớn|bao la)$/.test(x[0]) && /^(to lớn|bao la)$/.test(g[0])); }), 3).map(function (x) { return pick(x); }); return nhieu('Những từ nào đồng nghĩa với <b>“' + g[0] + '”</b>?', g.slice(1), k, 'Cùng nhóm nghĩa: ' + ke(g) + '.'); }
+  function dn_nhieu() { var o = pick(DN_NHOM.filter(function (x) { return x.length === 4 && dnDau(x, 2); })), g = dnDau(o, 2), k = lay(DN_NHOM.filter(function (x) { return x !== o && !(/^(to lớn|bao la)$/.test(x[0]) && /^(to lớn|bao la)$/.test(g[0])); }), 3).map(function (x) { return pick(x); }); return nhieu('Những từ nào đồng nghĩa với <b>“' + g[0] + '”</b>?', g.slice(1), k, 'Cùng nhóm nghĩa: ' + ke(g) + '.'); }
   TVC.dn = { 2: [dn_noi, dn_nhom, dn_cham, dn_lac, dn_vung], 3: [dn_dien, dn_tn, dn_muc, dn_nhieu, dn_nhom] };
 
   /* ---------- 4. Từ đa nghĩa ---------- */
   /* từ | nghĩa gốc | câu nghĩa gốc; câu nghĩa gốc | nghĩa chuyển = câu | nghĩa chuyển = câu … (dấu * là chỗ của từ) */
   var DG = dongs(`
 chân|bộ phận dưới cùng của cơ thể, dùng để đi, đứng|Bé tập đi, đôi * còn chưa vững.; Đi bộ cả ngày, * em mỏi nhừ.|phần dưới của đồ vật, giúp vật đứng vững = Chiếc bàn bị gãy một *.|phần thấp nhất, tiếp giáp với mặt đất = Đoàn người nghỉ dưới * núi.
-mắt|bộ phận trên mặt dùng để nhìn|Đôi * bé tròn xoe.; Bà đeo kính vì * đã kém.|chỗ lồi ra trên thân cây = Thân tre có nhiều *.|phần lồi trên vỏ của một số quả = Mẹ gọt kĩ từng * dứa.
-đầu|phần trên cùng của cơ thể người|Em đội mũ lên *.; Bà xoa * em, khen em ngoan.|chỗ bắt đầu của một nơi = Nhà em ở * làng.|vị trí thứ nhất = Bạn Hà dẫn * cuộc thi chạy.
+mắt|bộ phận trên mặt dùng để nhìn|Đôi * bé tròn xoe.; Bà đeo kính vì * đã kém.|chỗ lồi ra, nơi mọc cành lá = Thân tre có nhiều *.|phần lồi trên vỏ của một số quả = Mẹ gọt kĩ từng * dứa.
+đầu|phần trên cùng của cơ thể người|Em đội mũ lên *.; Bà xoa * em, khen em ngoan.|chỗ tới trước tiên của một nơi = Nhà em ở * làng.|vị trí thứ nhất = Bạn Hà dẫn * cuộc thi chạy.
 miệng|bộ phận trên mặt dùng để ăn, nói|Bé cười, * chúm chím.; Em che * khi ho.|phần mở ra ở trên cùng của đồ vật = Chiếc bát có viền hoa quanh *.|lối vào của một nơi sâu và tối = Chú hướng dẫn viên đứng chờ ở * hang.
-lưỡi|bộ phận mềm trong miệng, dùng để nếm|Con mèo thè * liếm lông.; Ăn ớt cay, * em rát bỏng.|phần mỏng và sắc của dụng cụ để cắt = Bố mài lại * dao.|bộ phận bằng sắt để lật đất = Đất được lật lên theo * cày.
-mũi|bộ phận trên mặt dùng để thở và ngửi|Trời lạnh, * bé đỏ ửng.; Chú chó hít hít cái *.|phần nhô ra phía trước của tàu, thuyền = Sóng vỗ vào * thuyền.|phần nhọn của đồ vật = Chị xâu chỉ rồi cắm * kim vào vải.
-cổ|phần nối đầu với thân|Hươu có cái * rất dài.; Em quàng khăn vào *.|phần áo ở quanh gáy = Mẹ là phẳng chiếc * áo.|phần thắt lại ở gần miệng chai, lọ = Chú buộc sợi dây vào * chai.
-lưng|phần phía sau của thân người|Bé ngủ ngon trên * mẹ.; Ông còng * gánh thóc.|phần của ghế để dựa vào = Chiếc ghế có * bằng mây.|khoảng giữa của ngọn núi, quả đồi = Bản nhỏ nằm ở * đồi.
+lưỡi|bộ phận mềm trong miệng, dùng để nếm|Con mèo thè * liếm lông.; Ăn ớt cay, * em rát bỏng.|phần mỏng và sắc của dụng cụ để cắt = Bố mài lại * dao.|bộ phận bằng sắt để xới ruộng = Đất được lật lên theo * cày.
+mũi|bộ phận trên mặt dùng để thở và ngửi|Trời lạnh, * bé đỏ ửng.; Chú chó hít hít cái *.|phần nhô ra phía trước của phương tiện đi trên nước = Sóng vỗ vào * thuyền.|phần nhọn của đồ vật = Chị xâu chỉ rồi cắm * kim vào vải.
+cổ|phần nối đầu với thân|Hươu có cái * rất dài.; Em quàng khăn vào *.|phần may ôm quanh gáy = Mẹ là phẳng chiếc * áo.|phần thắt lại ở gần trên cùng của đồ đựng = Chú buộc sợi dây vào * chai.
+lưng|phần phía sau của thân người|Bé ngủ ngon trên * mẹ.; Ông còng * gánh thóc.|phần để dựa vào khi ngồi = Chiếc ghế có * bằng mây.|khoảng ở giữa chân và đỉnh = Bản nhỏ nằm ở * đồi.
 răng|phần cứng trong miệng dùng để cắn, nhai|Bé mới mọc hai chiếc *.; Tối nào em cũng đánh *.|phần nhọn xếp thành hàng của đồ vật = Chiếc lược bị gãy mấy cái *.|phần sắc của dụng cụ xẻ gỗ = Bác thợ giũa từng cái * cưa.
-tay|bộ phận của cơ thể dùng để cầm, nắm|Em rửa * trước khi ăn.; Hai chị em nắm * nhau qua đường.|phần áo che cánh tay = Mẹ vá lại * áo bị sờn.|người giỏi một việc nào đó = Chú Hùng là một * bơi cừ khôi.
-chạy|di chuyển nhanh bằng chân|Bé lon ton * trên sân.; Đàn ngựa * trên đồng cỏ.|(máy móc) hoạt động = Chiếc đồng hồ cũ vẫn * tốt.|(xe, tàu) đi trên đường = Đoàn tàu * suốt đêm về phương nam.|nằm trải dài = Con đường đất * qua giữa cánh đồng.
-ăn|cho thức ăn vào miệng rồi nhai, nuốt|Cả nhà đang * cơm.; Đàn gà * thóc ngoài sân.|vui một ngày lễ, ngày tết = Nhà em về quê * Tết.|(xe, máy) dùng hết nhiều nhiên liệu = Chiếc xe cũ này rất * xăng.|giành phần thắng = Đội em * liền hai ván cờ.
+tay|bộ phận của cơ thể dùng để cầm, nắm|Em rửa * trước khi ăn.; Hai chị em nắm * nhau qua đường.|phần may nối từ vai xuống = Mẹ vá lại * áo bị sờn.|người giỏi một việc nào đó = Chú Hùng là một * bơi cừ khôi.
+chạy|di chuyển nhanh bằng chân|Bé lon ton * trên sân.; Đàn ngựa * trên đồng cỏ.|(máy móc) hoạt động = Chiếc đồng hồ cũ vẫn * tốt.|(phương tiện giao thông) di chuyển = Đoàn tàu * suốt đêm về phương nam.|nằm trải dài = Con đường đất * qua giữa cánh đồng.
+ăn|đưa thực phẩm vào miệng rồi nhai, nuốt|Cả nhà đang * cơm.; Đàn gà * thóc ngoài sân.|vui chơi, nghỉ ngơi trong dịp vui lớn = Nhà em về quê * Tết.|(máy móc) tiêu hao nhiều nhiên liệu = Chiếc xe cũ này rất * xăng.|giành phần thắng = Đội em * liền hai ván cờ.
 đi|di chuyển bằng chân|Em * bộ đến trường.; Cụ già * chậm rãi trên hè phố.|mang vào chân = Trời lạnh, em nhớ * tất cho ấm.|di chuyển bằng xe, tàu… = Cả nhà * máy bay vào Đà Nẵng.
 đứng|ở tư thế thẳng người trên đôi chân|Cả lớp * dậy chào cô.; Chú bảo vệ * bên cổng trường.|ở vào một thứ bậc = Lớp em * thứ nhất về phong trào đọc sách.|ngừng chuyển động = Trưa hè, trời * gió.
-ngọt|có vị như đường, mật|Quả xoài chín rất *.; Bát chè hơi * so với em.|(lời nói) nhẹ nhàng, dễ nghe = Chị nói * nên bé chịu uống thuốc.|(giọng hát, tiếng đàn) êm dịu = Tiếng sáo của chú nghe rất *.
+ngọt|có vị như đường, mật|Quả xoài chín rất *.; Bát chè hơi * so với em.|(cách trò chuyện) nhẹ nhàng, khéo léo = Chị nói * nên bé chịu uống thuốc.|(âm thanh) êm dịu = Tiếng sáo của chú nghe rất *.
 chín|(quả, hạt) già, ăn được|Vườn cam đã * vàng.; Mùa lúa *, cả làng ra đồng.|(thức ăn) đã được nấu kĩ = Nồi cơm vừa *, thơm lừng.|kĩ càng, đầy đủ = Em nghĩ thật * rồi mới trả lời.
-nặng|có trọng lượng lớn|Bao gạo này rất *.; Chiếc cặp * trĩu vai em.|ở mức độ trầm trọng = Bà bị ốm *, phải nằm viện.|(lời nói) gay gắt, làm người nghe buồn = Bố không bao giờ nói * lời với em.
+nặng|có trọng lượng lớn|Bao gạo này rất *.; Chiếc cặp * trĩu vai em.|ở mức độ trầm trọng = Bà bị ốm *, phải nằm viện.|gay gắt, làm người khác buồn lòng = Bố không bao giờ nói * lời với em.
 cao|có khoảng cách lớn từ dưới lên trên|Toà nhà * chọc trời.; Cây cau * vút trước sân.|hơn mức bình thường về số lượng, chất lượng = Năm nay, lúa cho năng suất rất *.|(âm thanh) thanh và vang = Cô ca sĩ hát được những nốt rất *.
-sâu|có khoảng cách lớn từ mặt xuống đáy|Cái giếng làng rất *.; Hồ này *, em không được bơi.|ở mức độ khó quên = Câu chuyện để lại ấn tượng * trong lòng em.|(ngủ) rất say = Đi chơi về mệt, bé ngủ thật *.
-tươi|(rau, quả, cá…) còn mới, chưa héo, chưa khô|Mẹ mua mớ rau còn *.; Lọ hoa hồng vẫn * sau ba ngày.|vui vẻ, rạng rỡ = Cô bé có nụ cười rất *.|(màu sắc) sáng và đẹp = Chiếc khăn có màu đỏ *.
+sâu|có khoảng cách lớn từ mặt xuống đáy|Cái giếng làng rất *.; Hồ này *, em không được bơi.|ở mức độ khó quên = Câu chuyện để lại ấn tượng * trong lòng em.|rất say, khó đánh thức = Đi chơi về mệt, bé ngủ thật *.
+tươi|(rau, quả, cá…) còn mới, chưa héo, chưa khô|Mẹ mua mớ rau còn *.; Lọ hoa hồng vẫn * sau ba ngày.|vui vẻ, rạng rỡ = Cô bé có nụ cười rất *.|sáng, đậm, trông rất nổi = Chiếc khăn có màu đỏ *.
 xuân|mùa đầu tiên trong năm|Hoa đào nở báo tin * về.; Mưa * lất phất bay.|tuổi (của người già) = Bà em đã bảy mươi *.|trẻ trung, đầy sức sống = Ông tuổi cao mà lòng vẫn còn *.
-ấm|có nhiệt độ vừa phải, hơi nóng, dễ chịu|Em uống một cốc nước *.; Nắng lên, trời * dần.|(giọng nói) trầm và dễ nghe = Thầy có giọng đọc rất *.|vui vì được yêu thương = Lời chúc của bạn làm em * lòng.
+ấm|có nhiệt độ vừa phải, hơi nóng, dễ chịu|Em uống một cốc nước *.; Nắng lên, trời * dần.|(âm thanh) trầm và dễ nghe = Thầy có giọng đọc rất *.|vui vì được yêu thương = Lời chúc của bạn làm em * lòng.
 bay|di chuyển trên không bằng cánh|Đàn chim * về tổ.; Con bướm * quanh khóm hoa.|chuyển động theo gió = Lá cờ * phấp phới trên đỉnh cột.|phai mất, biến mất = Phơi nắng nhiều, áo em * hết màu.
 mở|làm cho không còn đóng kín|Em * cửa sổ đón gió.; Nam * nắp hộp bánh.|tổ chức, bắt đầu một việc = Nhà trường * lớp dạy bơi.|làm cho máy hoạt động = Bố * ti vi xem bóng đá.`).map(function (x) { return { w: x[0], g: x[1], c: x[2].split(/;\s*(?=[^;]*\*)/), ch: x.slice(3).map(function (y) { return y.split(' = '); }) }; });
   var DG_CHUNG = dongs(`
@@ -2947,7 +2947,7 @@ lá|phổi, thư, cờ`);
   function tdSx(L) { return L.slice().sort(function (x, y) { return tdKhoa(x) < tdKhoa(y) ? -1 : 1; }); }
   var TD_KH = [['d.', 'danh từ'], ['đg.', 'động từ'], ['t.', 'tính từ'], ['đ.', 'đại từ'], ['k.', 'kết từ']];
   var TD_BUOC = ['Chọn quyển từ điển hợp với điều cần tra.', 'Tìm phần có chữ cái đầu của từ cần tra.', 'Dò theo thứ tự bảng chữ cái để tìm đúng từ ấy.', 'Đọc lần lượt các nghĩa và ví dụ của từ.', 'Chọn nghĩa hợp với câu văn mình đang đọc.'];
-  var TD_LOAI = [['Từ điển tiếng Việt', ['“Thung lũng” nghĩa là gì?', '“Kì vĩ” nghĩa là gì?', 'Từ “chạy” có những nghĩa nào?']], ['Từ điển chính tả', ['Viết “sum suê” hay “xum xuê”?', 'Viết “dành dụm” hay “giành giụm”?', 'Viết “chỉn chu” hay “chỉnh chu”?']], ['Từ điển thành ngữ, tục ngữ', ['“Nước chảy đá mòn” ý nói gì?', '“Lá lành đùm lá rách” ý nói gì?', '“Chân cứng đá mềm” ý nói gì?']], ['Từ điển từ đồng nghĩa', ['Có từ nào thay được cho “chăm chỉ”?', 'Ngoài “mênh mông” còn từ nào giống nghĩa?', 'Từ nào gần nghĩa với “biết ơn”?']], ['Từ điển Việt – Anh', ['“Con bướm” trong tiếng Anh là gì?', '“Cầu vồng” trong tiếng Anh là gì?', '“Mặt trăng” trong tiếng Anh là gì?']]];
+  var TD_LOAI = [['Từ điển tiếng Việt', ['“Thung lũng” nghĩa là gì?', '“Kì vĩ” nghĩa là gì?', 'Từ “chạy” có những nghĩa nào?']], ['Từ điển chính tả', ['Viết “sum suê” hay “xum xuê”?', 'Viết “dành dụm” hay “giành giụm”?', 'Viết “chỉn chu” hay “chỉnh chu”?']], ['Từ điển thành ngữ, tục ngữ', ['“Nước chảy đá mòn” ý nói gì?', '“Lá lành đùm lá rách” ý nói gì?', '“Chân cứng đá mềm” ý nói gì?']], ['Từ điển từ đồng nghĩa', ['Có từ nào thay được cho “chăm chỉ”?', 'Ngoài “mênh mông” còn từ nào giống nghĩa?', 'Từ nào gần nghĩa với “biết ơn”?']], ['Từ điển Việt – Anh', ['Bạn người Mỹ gọi “con bướm” là gì?', 'Bạn người Mỹ gọi “cầu vồng” là gì?', 'Bạn người Mỹ gọi “mặt trăng” là gì?']]];
   function tdMuc(x, L) { return khung('<b style="font-size:1.15em">' + x.w + '</b> <i>' + (DGL[x.w] || 'd.') + '</i><br>' + L.map(function (y, i) { return '<b>' + (i + 1) + '.</b> ' + cl(y) + (/…$/.test(y) ? '' : '.'); }).join('<br>')); }
   var DGL = { 'chạy': 'đg.', 'ăn': 'đg.', 'đi': 'đg.', 'đứng': 'đg.', bay: 'đg.', 'mở': 'đg.', 'ngọt': 't.', 'chín': 't.', 'nặng': 't.', cao: 't.', 'sâu': 't.', 'tươi': 't.', 'ấm': 't.' };
   function td_xep() { var K = lay(Object.keys(TD_TU), 4), L = tdSx(K.map(function (k) { return pick(TD_TU[k]); })); return xep('Xếp các từ theo thứ tự trong <b>từ điển</b>:', L, 'So chữ cái đầu theo bảng chữ cái (a, ă, â, b, c, d, đ, e, ê, g, h…): ' + L.join(' → ') + '.', { finish: function (a) { return a.join(' → '); } }); }
@@ -3033,30 +3033,30 @@ Quyển sổ nhỏ|nơi em ghi những điều hay|đã gần kín|hết các tr
   /* ---------- 7. Điệp từ, điệp ngữ ---------- */
   /* ca dao, tục ngữ: từ lặp | số lần | tác dụng | các dòng (cách nhau bằng /) */
   var DP_THO = dongs(`
-nhớ|5|nhấn mạnh nỗi nhớ quê da diết của người đi xa|Anh đi anh nhớ quê nhà,/Nhớ canh rau muống, nhớ cà dầm tương,/Nhớ ai dãi nắng dầm sương,/Nhớ ai tát nước bên đường hôm nao.|quê; canh; sương
-trông|9|nhấn mạnh nỗi lo và sự mong mỏi của người đi cấy|Tôi nay đi cấy còn trông nhiều bề:/Trông trời, trông đất, trông mây,/Trông mưa, trông nắng, trông ngày, trông đêm,/Trông cho chân cứng đá mềm…|đất; mây; cấy
-xem|3|cho thấy niềm háo hức khi đi ngắm cảnh Hồ Gươm|Rủ nhau xem cảnh Kiếm Hồ,/Xem cầu Thê Húc, xem chùa Ngọc Sơn.|cảnh; cầu; chùa
-có|3|nhấn mạnh Lạng Sơn có nhiều cảnh đẹp|Đồng Đăng có phố Kỳ Lừa,/Có nàng Tô Thị, có chùa Tam Thanh.|phố; nàng; chùa
-bay|4|gợi hình ảnh cánh cò bay mãi, nhịp nhàng, thong thả|Con cò bay lả bay la,/Bay từ cửa phủ, bay ra cánh đồng.|cò; cửa; đồng
-leo|4|cho thấy con kiến loay hoay mãi mà không tìm được lối ra|Con kiến mà leo cành đa,/Leo phải cành cộc, leo ra, leo vào.|kiến; đa; ra
-học|4|nhấn mạnh việc gì trong cuộc sống cũng cần phải học|Học ăn, học nói, học gói, học mở.|ăn; nói; mở
-có|4|nhấn mạnh ai cũng có nguồn cội, tổ tiên|Con người có tổ có tông,/Như cây có cội, như sông có nguồn.|người; cây; sông
-mà|4|nhắc nhở người vội vàng bằng giọng vui, dí dỏm|Đi đâu mà vội mà vàng,/Mà vấp phải đá, mà quàng phải dây.|đâu; đá; dây
+nhớ|5|nhấn mạnh tình cảm da diết của người đi xa|Anh đi anh nhớ quê nhà,/Nhớ canh rau muống, nhớ cà dầm tương,/Nhớ ai dãi nắng dầm sương,/Nhớ ai tát nước bên đường hôm nao.|quê; canh; sương
+trông|9|nhấn mạnh nỗi lo và sự mong mỏi của người nông dân|Tôi nay đi cấy còn trông nhiều bề:/Trông trời, trông đất, trông mây,/Trông mưa, trông nắng, trông ngày, trông đêm,/Trông cho chân cứng đá mềm…|đất; mây; cấy
+xem|3|cho thấy niềm háo hức của người đi chơi|Rủ nhau xem cảnh Kiếm Hồ,/Xem cầu Thê Húc, xem chùa Ngọc Sơn.|cảnh; cầu; chùa
+có|3|nhấn mạnh niềm tự hào về một vùng đất giàu đẹp|Đồng Đăng có phố Kỳ Lừa,/Có nàng Tô Thị, có chùa Tam Thanh.|phố; nàng; chùa
+bay|4|gợi chuyển động nhịp nhàng, thong thả, kéo dài mãi|Con cò bay lả bay la,/Bay từ cửa phủ, bay ra cánh đồng.|cò; cửa; đồng
+leo|4|cho thấy sự loay hoay mãi mà không tìm được lối thoát|Con kiến mà leo cành đa,/Leo phải cành cộc, leo ra, leo vào.|kiến; đa; ra
+học|4|nhấn mạnh việc gì trong cuộc sống cũng cần rèn luyện|Học ăn, học nói, học gói, học mở.|ăn; nói; mở
+có|4|nhấn mạnh ai sinh ra cũng có gốc gác, họ hàng|Con người có tổ có tông,/Như cây có cội, như sông có nguồn.|người; cây; sông
+mà|4|nhắc nhở người hấp tấp bằng giọng vui, dí dỏm|Đi đâu mà vội mà vàng,/Mà vấp phải đá, mà quàng phải dây.|đâu; đá; dây
 cũng|3|nhấn mạnh quyết tâm vượt qua mọi khó khăn|Yêu nhau mấy núi cũng trèo,/Mấy sông cũng lội, mấy đèo cũng qua.|núi; sông; qua`).map(function (x) { return { w: x[0], n: +x[1], t: x[2], h: '<i>' + x[3].replace(/\//g, '<br>') + '</i>', s: x[4].split('; ') }; });
   var DP_CAU = ['Em yêu/a mái trường, yêu/a hàng cây, yêu/a cả tiếng trống quen thuộc.', 'Nắng/a vàng trên mái nhà, nắng/a nhảy trên tàu lá, nắng/a rơi đầy sân.', 'Tiếng_gà/a gọi mặt trời, tiếng_gà/a đánh thức cả xóm nhỏ.', 'Mẹ lo từng/a bữa ăn, từng/a giấc ngủ, từng/a tấm áo cho em.', 'Đây/a là cái ao làng, đây/a là cây đa cổ thụ, đây/a là mái đình rêu phong.',
     'Tre/a cho bóng mát, tre/a dựng nhà, tre/a đan thành rổ rá.', 'Biển lúc/a xanh lơ, lúc/a xanh thẫm, lúc/a lại đục ngầu.', 'Cảm_ơn/a hạt gạo trắng, cảm_ơn/a bàn tay mẹ, cảm_ơn/a cánh đồng quê.', 'Vẫn/a con ngõ nhỏ, vẫn/a hàng cau cao, mà sao hôm nay đẹp lạ.', 'Chúng em cùng/a trồng cây, cùng/a tưới nước, cùng/a đợi ngày hoa nở.', 'Không_ai/a bảo, không_ai/a nhắc, Nam vẫn tự giác dậy sớm.',
     'Những_ngày/a nắng, những_ngày/a mưa, bà đều gánh rau ra chợ.', 'Gió/a hát trong vòm lá, gió/a thì thầm bên cửa sổ, gió/a ru em ngủ.', 'Bà kể chuyện ngày_xưa/a, ngày_xưa/a có cô Tấm, ngày_xưa/a có quả thị vàng.', 'Đội em chạy nhanh_hơn/a, nhanh_hơn/a, nhanh_hơn/a nữa!'];
   var DP_DIEN = dongs(`
-Em ___ ông bà, ___ cha mẹ, ___ cả ngôi nhà nhỏ của mình.|yêu|là; của
-Đi xa, em ___ cánh đồng, ___ dòng sông, ___ cả mùi rơm mới.|nhớ|đến; vì
-Ông dạy em ___ hạt thóc, ___ cái cày, ___ giọt mồ hôi.|quý|rất; bởi
-Chúng em ___ nhau học, ___ nhau chơi, ___ nhau tiến bộ.|giúp|với; là
-Quê em ___ sông, ___ núi, ___ những cánh đồng thẳng cánh cò bay.|có|bị; hay
-Phiên chợ ___ tiếng nói, ___ tiếng cười, ___ sắc màu.|đầy|để; rồi
-Trên sân, ___ nhảy dây, ___ đá cầu, ___ ngồi đọc sách.|người|nên; hoặc
-Mưa ___ cho cây tươi, ___ cho đất ấm, ___ cho lòng người vui.|rơi|vì; mà
-Bà ___ vườn rau, ___ đàn gà, ___ cả những khóm hoa.|chăm|do; ở
-Em ___ một ngày nắng, ___ một cánh diều, ___ cả bầu trời xanh.|vẽ|thì; và`);
+Em ___ ông bà, ___ cha mẹ, ___ cả ngôi nhà nhỏ của mình.|yêu|mời; hỏi
+Đi xa, em ___ cánh đồng, ___ dòng sông, ___ cả mùi rơm mới.|nhớ|ngắm; tắm
+Ông dạy em ___ hạt thóc, ___ cái cày, ___ giọt mồ hôi.|quý|gieo; lau
+Chúng em ___ nhau học, ___ nhau chơi, ___ nhau tiến bộ.|giúp|đố; tặng
+Quê em ___ sông, ___ núi, ___ những cánh đồng thẳng cánh cò bay.|có|trồng; xây
+Phiên chợ ___ tiếng nói, ___ tiếng cười, ___ sắc màu.|đầy|nghe; bán
+Trên sân, ___ nhảy dây, ___ đá cầu, ___ ngồi đọc sách.|người|bóng; chim
+Mưa ___ cho cây tươi, ___ cho đất ấm, ___ cho lòng người vui.|rơi|chiếu; thổi
+Bà ___ vườn rau, ___ đàn gà, ___ cả những khóm hoa.|chăm|tưới; nuôi
+Em ___ một ngày nắng, ___ một cánh diều, ___ cả bầu trời xanh.|vẽ|thả; gấp`);
   var DP_LOI = ['Con mèo của em là con mèo đẹp, em yêu con mèo vì con mèo ngoan.', 'Hôm qua em đi chợ với mẹ, đi chợ với mẹ rất vui vì được đi chợ với mẹ.', 'Quyển truyện này hay nên em thích đọc quyển truyện này vì quyển truyện này hay.', 'Bạn Nam học giỏi, bạn Nam là bạn của em nên em quý bạn Nam.', 'Cái áo của em màu đỏ, cái áo em mặc là cái áo mẹ mua.', 'Nhà em có cây cam, cây cam nhà em là cây cam ông trồng.', 'Bạn Hoa cho em mượn bút nên em cảm ơn bạn Hoa vì bạn Hoa cho em mượn bút.'];
   /* viết lại để có điệp từ: [câu thường, câu có điệp từ, các câu chưa hay] */
   var DP_TAO = [
@@ -3222,7 +3222,7 @@ sao … vậy …|Bố dạy ___, con nghe ___.`);
   var NV_GOP = [
     ['Trời nổi gió.', 'Lá rụng đầy sân.', 'Trời nổi gió, lá rụng đầy sân.', ['Trời nổi gió nhưng lá rụng đầy sân.', 'Trời nổi gió hoặc lá rụng đầy sân.']], ['Chiếc thuyền nhỏ.', 'Nó đi được rất xa.', 'Chiếc thuyền nhỏ nhưng nó đi được rất xa.', ['Vì chiếc thuyền nhỏ nên nó đi được rất xa.', 'Chiếc thuyền nhỏ hoặc nó đi được rất xa.']],
     ['Đường bị ngập.', 'Xe không đi được.', 'Vì đường bị ngập nên xe không đi được.', ['Tuy đường bị ngập nhưng xe không đi được.', 'Đường bị ngập hoặc xe không đi được.']], ['Chị dạy em học.', 'Chị nấu cơm giúp mẹ.', 'Chị không những dạy em học mà chị còn nấu cơm giúp mẹ.', ['Vì chị dạy em học nên chị nấu cơm giúp mẹ.', 'Tuy chị dạy em học nhưng chị nấu cơm giúp mẹ.']],
-    ['Bài toán khó.', 'Hà vẫn cố giải đến cùng.', 'Tuy bài toán khó nhưng Hà vẫn cố giải đến cùng.', ['Vì bài toán khó nên Hà vẫn cố giải đến cùng.', 'Nếu bài toán khó thì Hà vẫn cố giải đến cùng.']], ['Anh đánh đàn.', 'Em hát.', 'Anh đánh đàn còn em hát.', ['Vì anh đánh đàn nhưng em hát.', 'Anh đánh đàn nên hoặc em hát.']],
+    ['Bài toán khó.', 'Hà vẫn cố giải đến cùng.', 'Tuy bài toán khó nhưng Hà vẫn cố giải đến cùng.', ['Vì bài toán khó nên Hà vẫn cố giải đến cùng.', 'Nếu bài toán khó thì Hà vẫn cố giải đến cùng.']], ['Anh đánh đàn.', 'Em hát.', 'Anh đánh đàn còn em hát.', ['Tuy anh đánh đàn nhưng em hát.', 'Anh đánh đàn hoặc em hát.']],
     ['Nắng lên cao.', 'Sương tan hết.', 'Nắng lên cao, sương tan hết.', ['Nắng lên cao nhưng sương tan hết.', 'Tuy nắng lên cao nhưng sương tan hết.']], ['Em ăn nhiều rau.', 'Cơ thể em sẽ khoẻ mạnh.', 'Nếu em ăn nhiều rau thì cơ thể em sẽ khoẻ mạnh.', ['Tuy em ăn nhiều rau nhưng cơ thể em sẽ khoẻ mạnh.', 'Em ăn nhiều rau hoặc cơ thể em sẽ khoẻ mạnh.']]];
   var rGop = tui(NV_GOP), rNVd = tui(CG_DOAN.filter(function (L) { return L.filter(function (x) { return x[0] === '*'; }).length === 2; }));
   function nv_gop() { var x = rGop(); return chon('Nối hai câu đơn thành một câu ghép, cách nào <b>hợp nghĩa nhất</b>?' + eg(x[0] + ' ' + x[1]), x[2], x[3], 'Con đọc kĩ xem hai ý có quan hệ gì (cùng xảy ra, trái ngược, nguyên nhân và kết quả…) rồi chọn từ nối cho hợp: <b>' + x[2] + '</b>', { l: 'list' }); }
@@ -3262,18 +3262,18 @@ Rác thải nhựa rất khó phân huỷ.|Do_đó/a, chúng ta nên hạn chế
   var LK_QH = { t: 'ý trái ngược', k: 'ý chỉ kết quả', g: 'việc xảy ra tiếp theo', b: 'ý bổ sung thêm' };
   /* câu 1 | câu 2 | từ ngữ được thay | nhóm (để ghép không bị trùng) */
   var LK_THAY = dongs(`
-Bé Na rất thích vẽ tranh.|Em/a thường mang theo hộp bút màu.|bé Na|1
-Hoa là lớp trưởng lớp em.|Bạn_ấy/a rất chăm chỉ và vui tính.|Hoa|1
-Mẹ em là bác sĩ.|Người_phụ_nữ_nhỏ_bé_ấy/a đã cứu sống nhiều bệnh nhân.|mẹ em|1
-Chú mèo mướp nằm trên bậc cửa.|Nó/a lim dim mắt sưởi nắng.|chú mèo mướp|2
-Sư tử là loài vật rất khoẻ.|Vị_chúa_tể_đồng_cỏ/a thường sống thành đàn.|sư tử|2
-Những cánh én bay về.|Chúng/a báo hiệu mùa xuân đã đến.|những cánh én|3
-Đàn kiến tha mồi về tổ.|Chúng/a nối đuôi nhau khiêng từng hạt cơm.|đàn kiến|3
-Trường em nằm cạnh dòng sông.|Nơi_đây/a có rất nhiều cây xanh.|trường em|4
-Đà Lạt nổi tiếng với những vườn hoa.|Thành_phố_ngàn_hoa/a đón du khách quanh năm.|Đà Lạt|4
-Hà Nội có nhiều hồ đẹp.|Thủ_đô/a còn có những hàng cây cổ thụ.|Hà Nội|4
-Trần Quốc Tuấn là vị tướng tài thời Trần.|Ông/a là tác giả của “Hịch tướng sĩ”.|Trần Quốc Tuấn|5
-Nguyễn Ngọc Ký bị liệt hai tay từ nhỏ.|Thầy/a đã kiên trì tập viết bằng chân.|Nguyễn Ngọc Ký|5`);
+Bé Na rất thích vẽ tranh.|Em/a thường mang theo hộp bút màu.|bé Na|1|tranh; hộp bút màu
+Hoa là lớp trưởng lớp em.|Bạn_ấy/a rất chăm chỉ và vui tính.|Hoa|1|lớp em; em
+Mẹ em là bác sĩ.|Người_phụ_nữ_nhỏ_bé_ấy/a đã cứu sống nhiều bệnh nhân.|mẹ em|1|em; nhiều bệnh nhân
+Chú mèo mướp nằm trên bậc cửa.|Nó/a lim dim mắt sưởi nắng.|chú mèo mướp|2|bậc cửa; nắng
+Sư tử là loài vật rất khoẻ.|Vị_chúa_tể_đồng_cỏ/a thường sống thành đàn.|sư tử|2|đồng cỏ; đàn thú
+Những cánh én bay về.|Chúng/a báo hiệu mùa xuân đã đến.|những cánh én|3|mùa xuân; mọi người
+Đàn kiến tha mồi về tổ.|Chúng/a nối đuôi nhau khiêng từng hạt cơm.|đàn kiến|3|tổ kiến; hạt cơm
+Trường em nằm cạnh dòng sông.|Nơi_đây/a có rất nhiều cây xanh.|trường em|4|cây xanh; chúng em
+Đà Lạt nổi tiếng với những vườn hoa.|Thành_phố_ngàn_hoa/a đón du khách quanh năm.|Đà Lạt|4|những vườn hoa; du khách
+Hà Nội có nhiều hồ đẹp.|Thủ_đô/a còn có những hàng cây cổ thụ.|Hà Nội|4|hồ đẹp; hàng cây cổ thụ
+Trần Quốc Tuấn là vị tướng tài thời Trần.|Ông/a là tác giả của “Hịch tướng sĩ”.|Trần Quốc Tuấn|5|nhà Trần; tướng sĩ
+Nguyễn Ngọc Ký bị liệt hai tay từ nhỏ.|Thầy/a đã kiên trì tập viết bằng chân.|Nguyễn Ngọc Ký|5|hai tay; bàn chân`);
   /* đoạn có ba chỗ trống cho từ ngữ nối, theo đúng thứ tự */
   var LK_DOAN = [
     ['Muốn trồng cây đậu, (1) …, em ngâm hạt vào nước ấm. (2) …, em gieo hạt vào đất ẩm. (3) …, em tưới nước đều mỗi ngày và chờ cây lớn.', ['trước hết', 'Tiếp theo', 'Cuối cùng']], ['Hải rất mê bóng đá. (1) …, sức khoẻ của cậu không tốt. (2) …, ngày nào cậu cũng dậy sớm tập chạy. (3) …, cậu đã được vào đội bóng của trường.', ['Tuy nhiên', 'Vì thế', 'Một năm sau']],
@@ -3294,7 +3294,7 @@ Nguyễn Ngọc Ký bị liệt hai tay từ nhỏ.|Thầy/a đã kiên trì t�
   function lk_dien() { var L = ['t', 'k', 'g', 'b'].map(function (g) { return pick(LK_NOI.filter(function (x) { return x[2] === g; })); }); return noi('Nối mỗi cặp câu với <b>từ ngữ nối</b> điền vào chỗ trống:', L.map(function (x) { var w = tuNhan(x[1], 'a')[0]; return [x[0] + ' ' + sach(x[1]).replace(w, '…'), w]; }), L.map(function (x) { return '“' + tuNhan(x[1], 'a')[0] + '” cho biết ' + LK_QH[x[2]]; }).join('; ') + '.'); }
   function lk_loai() { var L = ['t', 'k', 'g', 'b'].map(function (g) { return [tuNhan(pick(LK_NOI.filter(function (x) { return x[2] === g; }))[1], 'a')[0], 'cho biết ' + LK_QH[g]]; }); return noi('Mỗi từ ngữ nối sau cho biết điều gì?', L, L.map(function (x) { return '“' + x[0] + '” ' + x[1]; }).join('; ') + '.'); }
   function lk_the() { var L = lay(['1', '2', '3', '4', '5'], 4).map(function (g) { return pick(LK_THAY.filter(function (x) { return x[3] === g; })); }); return noi('Nối mỗi cặp câu với <b>từ ngữ thay thế</b> điền vào chỗ trống:', L.map(function (x) { var w = tuNhan(x[1], 'a')[0]; return [x[0] + ' ' + sach(x[1]).replace(w, '…'), w]; }), L.map(function (x) { return '“' + tuNhan(x[1], 'a')[0] + '” thay cho “' + x[2] + '”'; }).join('; ') + '.'); }
-  function lk_cho() { var x = pick(LK_THAY), W = lay(uniq(LK_THAY.filter(function (y) { return y[3] !== x[3]; }).map(function (y) { return y[2]; })), 2); return chon('Từ in đậm thay cho từ ngữ nào?' + eg(lkDam(x)), x[2], W, '“' + tuNhan(x[1], 'a')[0] + '” nói về ' + x[2] + ' ở câu trước.', { l: 'sym' }); }
+  function lk_cho() { var x = pick(LK_THAY), W = x[4].split('; '); return chon('Từ in đậm thay cho từ ngữ nào?' + eg(lkDam(x)), x[2], W, '“' + tuNhan(x[1], 'a')[0] + '” nói về ' + x[2] + ' ở câu trước.', { l: 'sym' }); }
   var rLKd = tui(LK_DOAN);
   function lk_doan() { var x = rLKd(); return xep('Xếp ba từ ngữ nối theo thứ tự các chỗ trống (1), (2), (3):' + eg(x[0]), x[1], 'Con đọc câu trước và câu sau chỗ trống xem ý sau trái ngược, là kết quả, bổ sung hay xảy ra tiếp theo: ' + x[1].map(function (y, i) { return '(' + (i + 1) + ') ' + y; }).join(', ') + '.', { finish: function (a) { return a.map(function (y, i) { return '(' + (i + 1) + ') ' + y; }).join(', '); } }); }
   function lk_sai() {
@@ -3508,14 +3508,14 @@ Hoa chỉ nở rộ chừng một tuần rồi tàn. Nhưng chẳng ai tiếc, b
 Chợ phiên trên núi mỗi tuần chỉ họp một buổi. Từ tờ mờ sáng, người từ các bản xa đã lên đường. Họ đi bộ, cưỡi ngựa, địu trên lưng những gùi rau cải mèo, măng khô, mật ong rừng. Váy áo thêu hoa của các cô gái rực rỡ cả con đường mòn.
 Ở chợ, người ta không nói thách. Rau xếp sẵn từng bó, gà nhốt trong lồng đan bằng nứa. Ai ưng thì mua, không ưng thì cười rồi đi tiếp. Góc chợ, chảo thắng cố bốc khói nghi ngút. Mấy người bạn lâu ngày gặp nhau ngồi quây quần bên bát canh nóng, chuyện trò mãi không dứt.
 Hoá ra, nhiều người đi chợ không hẳn để mua bán. Có cụ già đi bộ ba tiếng đồng hồ, bán xong hai con gà thì mua một gói muối, thời gian còn lại chỉ để gặp bạn. Với người vùng cao, phiên chợ còn là ngày hội.`, {
-    c: [['Vì sao nói phiên chợ còn là ngày hội?', 'Vì ở đó mọi người được gặp gỡ, chuyện trò', ['Vì ở đó có nhiều trò chơi thi đấu vui', 'Vì ở đó hàng hoá được phát không mất tiền'], 'Nhiều người đi chợ để gặp bạn, chuyện trò mãi không dứt.'], ['Chi tiết nào cho thấy người bán hàng thật thà?', 'Người ta không nói thách', ['Rau được xếp sẵn từng bó', 'Gà nhốt trong lồng nứa'], '“Không nói thách” là nói đúng giá, không đòi giá cao hơn.'], ['Cụ già đi bộ ba tiếng đến chợ chủ yếu để làm gì?', 'Gặp lại bạn bè', ['Bán thật nhiều gà', 'Mua váy áo thêu hoa'], 'Bán gà, mua muối xong, thời gian còn lại cụ chỉ để gặp bạn.']],
+    c: [['Vì sao nói phiên chợ còn là ngày hội?', 'Vì ở đó mọi người được gặp gỡ, chuyện trò', ['Vì ở đó có nhiều trò chơi thi đấu vui', 'Vì ở đó hàng hoá được phát không mất tiền'], 'Nhiều người đi chợ để gặp bạn, chuyện trò mãi không dứt.'], ['Chi tiết nào cho thấy người bán hàng thật thà?', 'Không ai nói thách', ['Rau được xếp sẵn từng bó', 'Gà nhốt trong lồng nứa'], '“Không nói thách” là nói đúng giá, không đòi giá cao hơn.'], ['Cụ già đi bộ ba tiếng đến chợ chủ yếu để làm gì?', 'Gặp lại bạn bè', ['Bán thật nhiều gà', 'Mua váy áo thêu hoa'], 'Bán gà, mua muối xong, thời gian còn lại cụ chỉ để gặp bạn.']],
     ds: [['Chợ họp tất cả các ngày trong tuần.', 0], ['Có người cưỡi ngựa đến chợ.', 1], ['Ở chợ, người ta không nói thách.', 1], ['Cụ già mua một gói muối.', 1], ['Mọi người mua bán xong là về ngay.', 0]],
     n: [['chiếc gùi', 'đựng rau, măng, mật ong'], ['lồng nứa', 'nhốt gà'], ['chảo lớn', 'nấu thắng cố'], ['váy áo', 'thêu hoa rực rỡ']] });
   B5('u6', 'Hai anh em bánh Tết', `
 Ngày Tết, miền Bắc có bánh chưng, miền Nam có bánh tét. Hai thứ bánh như hai anh em: cùng sinh ra từ gạo nếp, đậu xanh và thịt lợn, cùng khoác tấm áo lá xanh.
 Bánh chưng hình vuông, gói bằng lá dong, lạt buộc ngang dọc. Bánh tét hình trụ dài, gói bằng lá chuối, lạt quấn từng vòng đều đặn. Lúc ăn, người ta dùng chính sợi lạt để cắt bánh tét thành từng khoanh.
 Dù vuông hay tròn, bánh nào cũng phải luộc rất lâu, thường từ tám đến mười hai tiếng. Thế nên, đêm giáp Tết, cả nhà quây quần bên nồi bánh, người canh lửa, người kể chuyện. Trẻ con ngủ gật rồi vẫn cố mở mắt chờ chiếc bánh nhỏ gói riêng cho mình. Có lẽ vì vậy mà hương vị bánh Tết luôn có cả mùi khói bếp và tiếng cười.`, {
-    c: [['Vì sao tác giả nói hai thứ bánh như hai anh em?', 'Vì cùng làm từ gạo nếp, đậu xanh, thịt lợn', ['Vì cùng có hình vuông, buộc lạt ngang dọc', 'Vì cùng được gói bằng một loại lá dong'], 'Hai thứ bánh khác hình dáng nhưng cùng sinh ra từ gạo nếp, đậu xanh và thịt lợn.'], ['Vì sao hương vị bánh Tết có cả “mùi khói bếp và tiếng cười”?', 'Vì bánh gắn với đêm cả nhà sum họp bên bếp', ['Vì bánh luộc lâu nên bị ám khói, cháy xém', 'Vì người ta vừa ăn bánh vừa kể chuyện cười'], 'Đêm luộc bánh, cả nhà quây quần, người canh lửa, người kể chuyện.'], ['Người ta dùng gì để cắt bánh tét?', 'Sợi lạt buộc bánh', ['Con dao thật sắc', 'Chiếc lá chuối'], 'Đoạn hai: dùng chính sợi lạt để cắt bánh thành từng khoanh.']],
+    c: [['Vì sao tác giả nói hai thứ bánh như hai anh em?', 'Vì cùng làm từ gạo nếp, đậu xanh, thịt lợn', ['Vì cùng có hình vuông, buộc lạt ngang dọc', 'Vì cùng được gói bằng một loại lá dong'], 'Hai thứ bánh khác hình dáng nhưng cùng sinh ra từ gạo nếp, đậu xanh và thịt lợn.'], ['Vì sao hương vị bánh Tết có cả “mùi khói bếp và tiếng cười”?', 'Vì bánh gắn với đêm cả nhà sum họp bên bếp', ['Vì bánh luộc lâu nên bị ám khói, cháy xém', 'Vì người ta vừa ăn bánh vừa kể chuyện cười'], 'Đêm luộc bánh, cả nhà quây quần, người canh lửa, người kể chuyện.'], ['Người ta dùng gì để cắt bánh tét?', 'Một sợi lạt', ['Con dao thật sắc', 'Chiếc lá chuối'], 'Đoạn hai: dùng chính sợi lạt để cắt bánh thành từng khoanh.']],
     ds: [['Bánh chưng gói bằng lá dong.', 1], ['Bánh tét có hình vuông.', 0], ['Cả hai loại bánh đều phải luộc rất lâu.', 1], ['Hai loại bánh làm từ những thứ khác hẳn nhau.', 0], ['Trẻ con được gói riêng chiếc bánh nhỏ.', 1]],
     n: [['bánh chưng', 'hình vuông, gói lá dong'], ['bánh tét', 'hình trụ, gói lá chuối'], ['sợi lạt', 'buộc bánh, cắt bánh'], ['đêm giáp Tết', 'cả nhà canh nồi bánh']] });
 
@@ -3652,108 +3652,108 @@ Trên trạm có người của nhiều nước. Họ nói những thứ tiếng
   var TN5 = {
     u1: dongs(`
 Trẻ người non *dạ*|gan, lòng|còn ít tuổi nên suy nghĩ chưa chín chắn|Cu Bi sáu tuổi nghe bạn rủ là trốn mẹ đi chơi xa. Ông bảo: “Cháu còn nhỏ, chưa biết nghĩ.”|
-Tre già *măng* mọc|trúc, lúa|lớp người trước già đi thì có lớp người sau thay thế|Các cụ trong đội trống làng nghỉ dần, đã có lũ trẻ học đánh trống để nối tiếp.|
-Trẻ lên ba, cả nhà học *nói*|múa, viết|em bé tập nói làm cả nhà vui và nói theo|Bé Na bi bô từng tiếng, bố mẹ, ông bà cứ nhại theo rồi cười.|
-Chị ngã em *nâng*|cười, nhìn|anh chị em giúp nhau khi gặp khó khăn|Chị bị ốm, Hùng tự nấu cháo, rửa bát và chép bài giúp chị.|a
-Con có cha như nhà có *nóc*|cửa, vách|có cha che chở, gia đình mới vững vàng|Những đêm mưa bão, có bố chằng mái, chèn cửa, mấy mẹ con thấy yên tâm hẳn.|b
-Học ăn, học nói, học *gói*, học mở|viết, may|phải học từ cách ăn nói, cư xử nhỏ nhất|Bà dạy Mai từ cách mời cơm, thưa gửi đến cách đưa đồ vật bằng hai tay.|c
+Tre già *măng* mọc|trúc, lúa|lớp người trước lui về thì có lớp người sau thay thế|Các cụ trong đội trống làng nghỉ dần, đã có lũ trẻ học đánh trống để nối tiếp.|
+Trẻ lên ba, cả nhà học *nói*|múa, viết|em bé bắt đầu biết phát âm, ai nấy đều vui và bắt chước theo|Bé Na bi bô từng tiếng, bố mẹ, ông bà cứ nhại theo rồi cười.|
+Chị ngã em *nâng*|cười, nhìn|người ruột thịt giúp nhau khi gặp khó khăn|Thấy Mai ốm, cậu út Hùng tự nấu cháo, rửa bát và chép bài giúp.|a
+Con có cha như nhà có *nóc*|cửa, vách|có bố làm chỗ dựa, gia đình mới vững vàng|Những đêm mưa bão, có bố chằng mái, chèn cửa, mấy mẹ con thấy yên tâm hẳn.|b
+Học ăn, học nói, học *gói*, học mở|viết, may|phải rèn từ cách giao tiếp, cư xử nhỏ nhất|Bà dạy Mai từ cách mời cơm, thưa gửi đến cách đưa đồ vật bằng hai tay.|c
 Như *hình* với bóng|trăng, đèn|luôn ở bên nhau, không rời|Lan và Vy đi học cùng, về cùng, chơi gì cũng có nhau.|d
-Vui như *Tết*|nắng, hoa|rất vui, rộn ràng|Nghe tin bố đi công tác xa sắp về, mấy chị em nhảy múa, cười nói khắp nhà.|
-Dạy con từ thuở còn *thơ*|mơ, thương|phải dạy dỗ con ngay từ khi con còn nhỏ|Bé Tôm mới lên bốn, mẹ đã tập cho bé tự cất đồ chơi và nói lời cảm ơn.|c
-Trẻ cậy cha, già cậy *con*|bạn, nhà|lúc nhỏ nhờ cha mẹ, khi cha mẹ già lại nhờ con|Ngày xưa ông nuôi bố khôn lớn, nay ông yếu, bố ngày ngày chăm ông từng bữa.|b
-Anh em như thể tay *chân*|mắt, áo|anh em ruột thịt gắn bó, không thể tách rời|Hai anh em cãi nhau, bà khuyên: “Các cháu là ruột thịt, phải thương nhau.”|a
-Bạn *nối* khố|may, vá|bạn thân từ thuở còn thơ ấu, nghèo khó|Ông nội và ông Tư chăn trâu chung, lớn lên mỗi người một nơi mà vẫn thân như xưa.|d`),
+Vui như *Tết*|nắng, hoa|hết sức phấn khởi, rộn ràng|Nghe tin bố đi công tác xa sắp về, mấy chị em nhảy múa, cười nói khắp nhà.|
+Dạy con từ thuở còn *thơ*|mơ, thương|phải uốn nắn trẻ nhỏ càng sớm càng tốt|Bé Tôm mới lên bốn, mẹ đã tập cho bé tự cất đồ chơi và nói lời cảm ơn.|c
+Trẻ cậy cha, già cậy *con*|bạn, nhà|lúc nhỏ nhờ bố mẹ nuôi, về sau lại chăm lo cho bố mẹ|Ngày xưa ông nuôi bố khôn lớn, nay ông yếu, bố ngày ngày chăm ông từng bữa.|b
+Anh em như thể tay *chân*|mắt, áo|người ruột thịt gắn bó, không thể tách rời|Hai cậu bé sinh đôi cãi nhau, bà khuyên: “Các cháu là ruột thịt, phải thương nhau.”|a
+Bạn *nối* khố|may, vá|chơi thân với nhau từ lúc còn bé, nghèo khó|Ông nội và ông Tư chăn trâu chung, lớn lên mỗi người một nơi mà vẫn thân như xưa.|d`),
     u2: dongs(`
-Rừng *vàng* biển bạc|xanh, núi|rừng và biển nước ta giàu có, quý giá|Cô kể rừng nước ta có nhiều gỗ quý, biển nước ta có nhiều tôm cá.|
+Rừng *vàng* biển bạc|xanh, núi|đất nước ta giàu của cải thiên nhiên, rất quý giá|Cô kể nước ta có nhiều gỗ quý, nhiều mỏ than, lại sẵn tôm cá.|
 Lên *thác* xuống ghềnh|núi, đồi|trải qua nhiều gian nan, vất vả|Chở được thuyền hàng về xuôi, bác lái đò đã qua bao khúc sông hiểm trở.|
-Non xanh nước *biếc*|sâu, mát|cảnh thiên nhiên tươi đẹp|Đứng trên đèo, cả nhà trầm trồ trước núi đồi xanh mướt và mặt hồ trong vắt.|
-Mưa thuận gió *hoà*|bay, xa|thời tiết tốt lành, thuận lợi cho mùa màng|Năm nay mưa nắng đều đặn, không bão lụt, lúa nhà nào cũng được mùa.|a
+Non xanh nước *biếc*|sâu, mát|cảnh thiên nhiên tươi đẹp|Đứng trên đèo, cả nhà trầm trồ trước đồi núi mướt cây và mặt hồ trong vắt.|
+Mưa thuận gió *hoà*|bay, xa|thời tiết tốt lành, có lợi cho mùa màng|Năm nay không hạn hán, không bão lụt, lúa nhà nào cũng được mùa.|a
 Góp gió thành *bão*|mây, mưa|gom nhiều cái nhỏ sẽ được cái lớn|Mỗi bạn bỏ ống hai nghìn đồng, cuối năm cả lớp mua được một tủ sách.|
 Nước chảy *đá* mòn|cát, gỗ|bền bỉ, kiên trì thì việc khó cũng xong|Ngày nào Hà cũng tập đàn nửa tiếng, sau hai năm em đã chơi được bản nhạc khó.|
-Chớp đông nhay nháy, *gà* gáy thì mưa|chim, vịt|nhìn chớp ở phía đông mà đoán trời sắp mưa|Thấy phía đông loé chớp từ đêm, ông bảo sáng mai nhớ mang áo mưa.|a
+Chớp đông nhay nháy, *gà* gáy thì mưa|chim, vịt|kinh nghiệm nhìn trời để đoán thời tiết sắp xấu|Đêm thấy đằng xa loé sáng liên hồi, ông bảo sáng mai nhớ mang ô.|a
 Chân trời góc *biển*|núi, vườn|nơi rất xa xôi|Chú Sáu là thuỷ thủ, quanh năm đi tới những nơi xa tít tắp.|
-Mưa như *trút* nước|uống, nấu|mưa rất to|Vừa ra khỏi cổng trường, trời mưa ào ào, mười bước đã không nhìn rõ mặt nhau.|a
-Nắng tốt *dưa*, mưa tốt lúa|chè, hoa|nắng có lợi cho dưa, mưa có lợi cho lúa|Trời nắng to, bác Tư vui vì ruộng dưa, còn bà Năm lại mong mưa cho ruộng lúa.|a
-Nhanh như *cắt*|cá, mây|rất nhanh|Quả bóng vừa bay tới, thủ môn đã lao người ôm gọn.|
-Khoẻ như *voi*|mèo, hươu|rất khoẻ|Anh Lực một mình vác bao thóc nặng bảy mươi ki-lô-gam lên gác.|`),
+Mưa như *trút* nước|uống, nấu|hạt rất dày, rất to, ào ạt đổ xuống|Vừa ra khỏi cổng trường, trời đổ ào ào, mười bước đã không nhìn rõ mặt nhau.|a
+Nắng tốt *dưa*, mưa tốt lúa|chè, hoa|mỗi loại cây hợp với một kiểu thời tiết|Trời khô ráo, bác Tư mừng cho ruộng bí, còn bà Năm lại lo ruộng mạ thiếu nước.|a
+Nhanh như *cắt*|cá, mây|hết sức mau lẹ|Quả bóng vừa bay tới, thủ môn đã lao người ôm gọn.|
+Khoẻ như *voi*|mèo, hươu|có sức lực hơn người|Anh Lực một mình vác bao thóc nặng bảy mươi ki-lô-gam lên gác.|`),
     u3: dongs(`
-Học thầy không tày học *bạn*|trò, sách|ngoài học thầy, phải học thêm ở bạn bè|Minh học được cách vẽ sơ đồ giải toán rất hay từ Nam ngồi bên.|
-Đi một ngày đàng, học một *sàng* khôn|thúng, sân|đi đây đi đó thì biết thêm nhiều điều|Sau chuyến đi Huế, Linh biết thêm bao điều về lăng tẩm, món ăn, giọng nói nơi ấy.|
+Học thầy không tày học *bạn*|trò, sách|nên học hỏi cả những người cùng lứa với mình|Minh học được cách vẽ sơ đồ giải toán rất hay từ Nam ngồi bên.|
+Đi một ngày đàng, học một *sàng* khôn|thúng, sân|đến nhiều nơi thì hiểu biết thêm nhiều điều|Sau chuyến đi Huế, Linh biết thêm bao điều về lăng tẩm, món ăn, giọng nói nơi ấy.|
 Có công mài *sắt*, có ngày nên kim|đá, dao|kiên trì thì việc khó mấy cũng thành công|Tay bị tật, Khoa vẫn tập viết từng nét, sau một năm chữ em đẹp nhất lớp.|a
-Học đi đôi với *hành*|chơi, nghe|học phải gắn với thực hành|Học xong bài về cây xanh, cả lớp ra vườn tự tay ươm hạt, tưới cây.|
-Không thầy đố mày làm *nên*|bài, nhà|đề cao công lao dạy dỗ của người thầy|Đỗ vào đội tuyển, anh Quân nói: “Nếu không có cô dạy, em không làm được.”|b
-Học một biết *mười*|năm, trăm|thông minh, từ một điều hiểu ra nhiều điều|Cô chỉ giảng một bài mẫu mà Tuệ tự làm được cả những bài khó hơn.|
-Văn hay chữ *tốt*|to, xinh|viết văn hay, viết chữ đẹp|Bài của Trâm lời lẽ hấp dẫn, nét chữ đều tăm tắp, cô đem cho cả lớp xem.|
-Thua keo này, bày *keo* khác|trò, bàn|thất bại lần này thì làm lại lần khác, không nản|Trượt giải cờ vua năm nay, Hiếu lại bắt tay tập cho giải năm sau.|a
+Học đi đôi với *hành*|chơi, nghe|biết lí thuyết rồi thì phải tập làm|Học xong bài về cây xanh, cả lớp ra vườn tự tay ươm hạt, tưới cây.|
+Không thầy đố mày làm *nên*|bài, nhà|đề cao công lao của người dạy dỗ mình|Đỗ vào đội tuyển, anh Quân nói: “Nếu không có cô dạy, em không làm được.”|b
+Học một biết *mười*|năm, trăm|thông minh, từ điều ít ỏi suy ra được nhiều điều|Cô chỉ giảng một bài mẫu mà Tuệ tự làm được cả những bài khó hơn.|
+Văn hay chữ *tốt*|to, xinh|bài viết hấp dẫn, nét bút lại đẹp|Bài của Trâm lời lẽ hấp dẫn, nét bút đều tăm tắp, cô đem cho cả lớp xem.|
+*Thua* keo này, bày keo khác|Thắng, Được|thất bại lần này thì làm lại lần khác, không nản|Trượt giải cờ vua năm nay, Hiếu lại bắt tay tập cho giải năm sau.|a
 Chín người *mười* ý|hai, năm|mỗi người một ý, khó thống nhất|Cả tổ bàn xem vẽ gì lên báo tường, bạn nào cũng muốn theo ý mình.|
 Nói như *vẹt*|ve, gà|nhắc lại trơn tru mà không hiểu gì|Tú đọc vanh vách quy tắc, nhưng hỏi vì sao thì không trả lời được.|
-Muốn biết phải hỏi, muốn *giỏi* phải học|khoẻ, vui|chăm hỏi, chăm học thì mới hiểu biết, giỏi giang|Hễ có chỗ nào chưa rõ, Ngân lại giơ tay hỏi cô rồi về nhà đọc thêm.|
-Kính thầy *yêu* bạn|nhớ, tìm|lễ phép với thầy cô, thân ái với bạn bè|Ở trường, Phương luôn chào hỏi thầy cô và vui vẻ giúp đỡ các bạn.|b`),
+Muốn biết phải hỏi, muốn *giỏi* phải học|khoẻ, vui|chịu khó tìm tòi, rèn luyện thì mới tiến bộ|Hễ có chỗ nào chưa rõ, Ngân lại giơ tay nhờ cô giảng rồi về nhà đọc thêm.|
+Kính thầy *yêu* bạn|nhớ, tìm|lễ phép với người dạy mình, thân ái với mọi người trong lớp|Ở trường, Phương luôn lễ phép chào hỏi cô giáo và vui vẻ giúp đỡ cả lớp.|b`),
     u4: dongs(`
-Khéo tay hay *làm*|múa, nói|khéo léo lại chăm chỉ|Chị Tâm rảnh là đan len, cắm hoa, món nào cũng xinh xắn.|
+Khéo tay hay *làm*|múa, nói|giỏi việc thủ công lại chăm chỉ|Chị Tâm rảnh là đan len, cắm hoa, món nào cũng xinh xắn.|
 Rồng bay *phượng* múa|công, hạc|nét chữ, nét vẽ đẹp, uốn lượn|Ngày Tết, ông đồ viết chữ, nét bút lượn lên lượn xuống mềm mại vô cùng.|b
-Trăm hay không bằng *tay* quen|mắt, miệng|biết nhiều cũng không bằng làm nhiều cho thạo|Đọc bao nhiêu sách dạy nặn gốm, anh vẫn thua bác thợ ngày nào cũng làm.|a
-Thiên biến *vạn* hoá|trăm, mười|biến đổi rất nhiều kiểu|Chỉ một tờ giấy, qua tay chú hề bỗng thành con chim, bông hoa rồi cái mũ.|
-Mười phân vẹn *mười*|chín, trăm|hoàn toàn tốt đẹp, không thiếu gì|Bức tranh có bố cục đẹp, màu hài hoà, ý tưởng lại hay, ai cũng khen hết lời.|b
-Một nghề cho *chín* còn hơn chín nghề|nhiều, sâu|thạo hẳn một nghề tốt hơn biết nhiều nghề nửa vời|Chú học đàn, học vẽ, học may đều bỏ dở. Ông khuyên chú theo hẳn một việc.|a
-Vẽ rắn thêm *chân*|mắt, đuôi|thêm vào thứ thừa, làm hỏng việc|Bức tranh đã đẹp, Bo tô thêm mấy đám mây tím chèn lên mặt người, thế là hỏng.|
+Trăm hay không bằng *tay* quen|mắt, miệng|lí thuyết giỏi vẫn thua người làm nhiều cho thạo|Đọc bao nhiêu sách dạy nặn gốm, anh vẫn thua bác thợ ngày nào cũng làm.|a
+Thiên biến *vạn* hoá|trăm, mười|thay đổi rất nhiều kiểu|Chỉ một tờ giấy, qua tay chú hề bỗng thành con chim, bông hoa rồi cái mũ.|
+Mười phân *vẹn* mười|chia, còn|hoàn toàn tốt đẹp, không thiếu gì|Bức tranh có bố cục đẹp, màu hài hoà, ý tưởng lại hay, ai cũng khen hết lời.|b
+Một nghề cho chín còn *hơn* chín nghề|kém, bằng|nên thạo hẳn một việc, đừng làm nhiều việc nửa vời|Chú học đàn, học vẽ, học may đều bỏ dở. Ông khuyên chú theo hẳn một việc.|a
+Vẽ rắn thêm *chân*|mắt, đuôi|làm điều thừa nên hỏng cả việc|Bức tranh đã đẹp, Bo tô mấy đám mây tím chèn lên mặt người, thế là hỏng.|
 Múa *rìu* qua mắt thợ|quạt, lửa|khoe tài trước người giỏi hơn mình nhiều|Mới học đàn một tuần, Tí đã đòi trổ tài trước một nghệ sĩ nổi tiếng.|
-Hát hay không bằng *hay* hát|giọng, thầy|mạnh dạn, chăm hát quý hơn có giọng hay mà không hát|Giọng Vân không đặc biệt nhưng lần nào lớp có văn nghệ, bạn cũng xung phong.|
+Hát hay không *bằng* hay hát|phải, cần|mạnh dạn, chăm tập quý hơn có giọng tốt mà ngại ngùng|Giọng Vân không đặc biệt nhưng lần nào lớp có văn nghệ, bạn cũng xung phong.|
 Đàn gảy tai *trâu*|mèo, voi|nói điều hay cho người không hiểu thì vô ích|Anh say sưa giảng về nhạc cổ điển, còn cu Tí chẳng hiểu gì, chỉ ngồi ngáp.|
-Đẹp như *tranh*|chữ, nhạc|rất đẹp|Con đường làng mùa hoa gạo khiến ai đi qua cũng dừng lại chụp ảnh.|b
-Nhất nghệ tinh, nhất *thân* vinh|nhà, trường|giỏi hẳn một nghề thì bản thân được vẻ vang|Nhờ làm đèn lồng khéo nhất vùng, chú Năm được mời đi biểu diễn ở nhiều nước.|a`),
+Đẹp như *tranh*|chữ, nhạc|trông vô cùng thích mắt|Con đường làng mùa hoa gạo khiến ai đi qua cũng dừng lại chụp ảnh.|b
+Nhất nghệ tinh, nhất *thân* vinh|nhà, trường|giỏi hẳn một nghề thì được vẻ vang, trọng vọng|Nhờ làm đèn lồng khéo nhất vùng, chú Năm được mời đi biểu diễn ở nhiều nước.|a`),
     u5: dongs(`
 Lá lành đùm lá *rách*|xanh, non|người đủ đầy giúp đỡ người khó khăn|Trường em góp sách vở, quần áo gửi các bạn vùng lũ.|a
-Thương người như thể thương *thân*|nhà, cha|yêu thương người khác như chính mình|Thấy cụ già đi lạc run vì lạnh, chị khoác áo của mình cho cụ rồi đưa cụ về.|ab
+Thương người như thể thương *thân*|nhà, cha|chăm lo cho mọi người như cho chính mình|Thấy cụ già đi lạc run vì lạnh, chị khoác áo của mình cho cụ rồi đưa cụ về.|ab
 Môi hở *răng* lạnh|tai, tay|người thân thiết phải che chở nhau|Hai nhà sát vách, nhà này gặp chuyện thì nhà kia cũng khó yên.|a
 Một miếng khi đói bằng một *gói* khi no|túi, nồi|giúp đúng lúc khó khăn mới thật quý|Giữa lúc nhà Mận hết gạo vì bão, bơ gạo của bác hàng xóm quý vô cùng.|a
-Đẹp người đẹp *nết*|áo, mặt|đẹp cả vẻ ngoài lẫn tính tình|Cô Thảo xinh xắn, lại hiền lành, hay giúp người nên cả xóm ai cũng quý.|c
+Đẹp người đẹp *nết*|áo, mặt|vẻ ngoài và tính tình đều đáng mến|Cô Thảo xinh xắn, lại hiền lành, hay giúp người nên cả xóm ai cũng quý.|c
 Tốt *gỗ* hơn tốt nước sơn|đá, đất|phẩm chất bên trong quý hơn vẻ ngoài|Chiếc cặp cũ kĩ mà rất bền, còn chiếc cặp bóng bẩy mới dùng đã rách.|c
-Lời nói chẳng mất tiền *mua*|trao, thuê|nên nói năng lịch sự, dễ nghe|Bà nhắc Tú: “Nhờ ai việc gì, cháu nhớ nói cho nhẹ nhàng.”|
-Đói cho *sạch*, rách cho thơm|no, vui|dù nghèo vẫn giữ mình trong sạch, ngay thẳng|Nhà khó khăn, nhặt được ví tiền, Sơn vẫn đem trả người đánh mất.|
+Lời nói chẳng mất tiền *mua*|trao, thuê|nên cư xử lịch sự, dùng từ dễ nghe|Bà nhắc Tú: “Nhờ ai việc gì, cháu nhớ thưa gửi cho nhẹ nhàng.”|
+Đói cho *sạch*, rách cho thơm|no, vui|dù nghèo vẫn giữ mình ngay thẳng, thật thà|Nhà khó khăn, nhặt được ví tiền, Sơn vẫn đem trả người đánh mất.|
 Một nắng hai *sương*|mưa, mây|làm lụng vất vả từ sáng sớm đến tối mịt|Bố mẹ ra đồng khi gà vừa gáy, tối mịt mới về.|
 Chung lưng đấu *cật*|tay, vai|cùng góp sức làm việc|Cả xóm người xúc cát, người đóng cọc, đắp xong con đê trong một đêm.|
-Ở *hiền* gặp lành|xa, gần|sống tốt thì sẽ gặp điều tốt|Cô bé hay giúp mọi người, đến khi gặp nạn, ai cũng chạy đến giúp cô.|ac
-Kính già yêu *trẻ*|bạn, nhà|kính trọng người già, yêu quý trẻ nhỏ|Trên xe, anh Long nhường ghế cho cụ già rồi bế giúp một em bé.|b`),
+Ở *hiền* gặp lành|xa, gần|sống tốt thì sẽ nhận được điều tốt|Cô bé hay giúp mọi người, đến khi hoạn nạn, ai cũng chạy đến giúp cô.|ac
+Kính già yêu *trẻ*|bạn, nhà|lễ phép với người cao tuổi, thương mến em bé|Trên xe, anh Long nhường ghế cho một cụ bà rồi bế giúp một em bé.|b`),
     u6: dongs(`
-Quê cha đất *tổ*|làng, nước|nơi tổ tiên mình sinh sống từ lâu đời|Dù lập nghiệp ở xa, giỗ nào bác cũng về ngôi làng các cụ từng sống.|a
-Nhập gia tuỳ *tục*|khách, chủ|đến đâu thì theo phong tục ở đó|Đến chơi nhà bạn ở vùng cao, Huy cũng ngồi ghế mây, nắm xôi bằng tay như cả nhà.|
+Quê cha đất *tổ*|làng, nước|nơi ông bà, cụ kị mình sinh sống từ lâu đời|Dù lập nghiệp ở xa, giỗ nào bác cũng về ngôi làng các cụ từng sống.|a
+Nhập gia tuỳ *tục*|khách, chủ|đến đâu thì theo nếp sống ở đó|Đến chơi nhà bạn ở vùng cao, Huy cũng ngồi ghế mây, nắm xôi bằng tay như cả nhà.|
 Đất lành *chim* đậu|bướm, cây|nơi tốt đẹp thì nhiều người tìm đến ở|Vùng quê yên bình, dễ làm ăn nên mỗi năm lại thêm nhiều gia đình chuyển đến.|
 Bán anh em *xa*, mua láng giềng gần|đông, giàu|hàng xóm giúp nhau kịp thời nên rất đáng quý|Nửa đêm bà ốm, các cô chú ở xa chưa về kịp, may có bác hàng xóm đưa bà đi viện.|
-Đất khách quê *người*|nhà, ta|nơi xa lạ, không phải quê mình|Sang nước ngoài học, mấy tháng đầu chị Ngân nhớ nhà vì chẳng quen ai.|a
-Đông như trẩy *hội*|quả, thi|rất đông người|Ngày khai trương công viên, người đi chật kín các lối.|
+Đất khách quê *người*|nhà, ta|nơi xa lạ, không phải chỗ mình sinh ra|Sang nước ngoài học, mấy tháng đầu chị Ngân nhớ nhà vì chẳng quen ai.|a
+Đông như trẩy *hội*|quả, thi|người kéo đến nườm nượp|Ngày khai trương công viên, người đi chật kín các lối.|
 Thẳng cánh *cò* bay|diều, ong|đồng ruộng rộng mênh mông|Đứng ở đầu làng nhìn ra, ruộng lúa chạy mãi đến tận chân trời.|
 Muôn *màu* muôn vẻ|hoa, nhà|rất phong phú, nhiều kiểu khác nhau|Ở hội chợ, váy áo của các dân tộc mỗi bộ một kiểu, không bộ nào giống bộ nào.|
-Mùa nào *thức* nấy|áo, gió|mỗi mùa có những món ngon riêng|Hè có vải, thu có hồng, đông có cam, vườn bà lúc nào cũng có quả.|
-Của một đồng, công một *nén*|cân, xe|món quà nhỏ nhưng tấm lòng, công sức rất quý|Bà đi bộ năm cây số chỉ để mang cho cháu mấy quả na trong vườn.|
+Mùa nào *thức* nấy|áo, gió|thời gian nào trong năm cũng có món ngon riêng|Hè có vải, thu có hồng, đông có cam, vườn bà lúc nào cũng có quả.|
+Của một đồng, công một *nén*|cân, xe|món quà nhỏ nhưng tấm lòng người tặng rất quý|Bà đi bộ năm cây số chỉ để mang cho cháu mấy quả na trong vườn.|
 Lá rụng về *cội*|cành, sân|người đi xa cuối cùng cũng muốn về quê|Sống ở nước ngoài bốn mươi năm, về già ông Bảy trở lại làng cũ.|a
-Cơm dẻo canh *ngọt*|cua, xanh|bữa cơm ngon do nấu khéo|Bữa cơm mẹ nấu tuy giản dị mà món nào cũng vừa miệng, ai cũng ăn thêm bát nữa.|`),
+Cơm dẻo canh *ngọt*|cua, xanh|bữa ăn ngon do nấu khéo|Bữa tối mẹ nấu tuy giản dị mà món nào cũng vừa miệng, ai cũng ăn thêm bát nữa.|`),
     u7: dongs(`
-Uống nước nhớ *nguồn*|sông, giếng|nhớ ơn người đem lại điều tốt đẹp cho mình|Ngày 27 tháng 7, lớp em quét dọn và thắp hương ở nghĩa trang liệt sĩ.|a
-Con Rồng cháu *Tiên*|Phượng, Hổ|người Việt Nam có chung tổ tiên cao quý|Nghe chuyện Lạc Long Quân và Âu Cơ, Nam tự hào về nguồn gốc dân tộc mình.|a
-Tôn sư trọng *đạo*|trò, lớp|kính trọng thầy cô và việc dạy học|Ngày 20 tháng 11, học trò cũ tóc đã bạc vẫn về thăm thầy.|a
+Uống nước nhớ *nguồn*|sông, giếng|biết ơn người đem lại điều tốt đẹp cho mình|Ngày 27 tháng 7, lớp em quét dọn và thắp hương ở nghĩa trang liệt sĩ.|a
+Con Rồng cháu *Tiên*|Phượng, Hổ|người Việt Nam có chung nguồn gốc cao quý|Nghe chuyện Lạc Long Quân và Âu Cơ, Nam tự hào về nguồn gốc dân tộc mình.|a
+Tôn sư trọng *đạo*|trò, lớp|lễ phép với thầy cô, đề cao việc dạy học|Ngày 20 tháng 11, học trò cũ tóc đã bạc vẫn về thăm thầy.|a
 Vào sinh ra *tử*|trận, cửa|trải qua nhiều nguy hiểm đến tính mạng|Ông kể về những đồng đội từng cùng ông vượt qua bao trận đánh ác liệt.|c
 Gan vàng dạ *sắt*|đồng, bạc|dũng cảm, kiên định, không gì lay chuyển|Bị giặc tra tấn, chị vẫn không khai một lời.|c
-Đồng sức đồng *lòng*|tay, nhà|cùng một ý chí, cùng góp sức|Vua tôi nhà Trần trên dưới một ý nên ba lần đánh thắng quân Nguyên.|b
-Một cây làm chẳng nên *non*|nhà, vườn|một mình thì khó làm nên việc lớn|Nam định tự dựng cả sân khấu, loay hoay mãi không xong. Có cả lớp giúp, một giờ là xong.|b
-Giặc đến nhà, đàn bà cũng *đánh*|chạy, khóc|khi đất nước có giặc, ai cũng đứng lên chống giặc|Nghe chuyện hai chị em bà Trưng cưỡi voi ra trận, Hoa thấy thật tự hào.|c
-Con hơn cha là nhà có *phúc*|tiền, của|con giỏi hơn cha mẹ là điều đáng mừng|Bố là thợ xây, con trai nay thiết kế được cả toà nhà. Bố cười rất tươi.|
+Đồng sức đồng *lòng*|tay, nhà|cùng một ý chí, cùng nhau làm việc|Vua tôi nhà Trần trên dưới một ý nên ba lần đánh thắng quân Nguyên.|b
+Một cây làm chẳng nên *non*|nhà, vườn|lẻ loi thì khó thành việc lớn|Nam định tự dựng cả sân khấu, loay hoay mãi không xong. Có cả lớp giúp, một giờ là xong.|b
+Giặc đến nhà, đàn bà cũng *đánh*|chạy, khóc|khi đất nước bị xâm lược, ai cũng đứng lên bảo vệ|Nghe chuyện hai chị em bà Trưng cưỡi voi ra trận, Hoa thấy thật tự hào.|c
+Con hơn cha là nhà có *phúc*|tiền, của|lớp sau giỏi giang vượt lớp trước là điều đáng mừng|Bố là thợ xây, con trai nay thiết kế được cả toà nhà. Bố cười rất tươi.|
 Cây có cội, nước có *nguồn*|dòng, bờ|ai cũng có tổ tiên, gốc gác|Ông giở cuốn gia phả, chỉ cho các cháu xem tên từng đời trong dòng họ.|a
 Dời *non* lấp biển|nhà, sông|sức mạnh to lớn, làm được việc phi thường|Hàng nghìn người cùng đào đất, chỉ vài tháng đã có con kênh dài mấy chục cây số.|b
 Chân cứng đá *mềm*|bay, xanh|mạnh khoẻ, vượt qua mọi gian khổ trên đường|Tiễn con lên đường nhập ngũ, bà chúc con đi bình an, khoẻ mạnh.|`),
     u8: dongs(`
 Bốn biển một *nhà*|bờ, sông|người khắp thế giới đều như anh em|Trại hè có bạn đến từ mười nước, sau một tuần ai cũng quý mến nhau như ruột thịt.|a
-Thuận vợ thuận chồng, tát Biển Đông cũng *cạn*|đầy, sâu|vợ chồng đồng lòng thì việc lớn mấy cũng làm được|Hai cô chú tay trắng lập nghiệp, cùng bàn bạc, cùng làm, nay đã có trang trại lớn.|
-Tích tiểu thành *đại*|tài, tiền|gom góp những thứ nhỏ sẽ thành lớn|Mỗi ngày nhặt vài chiếc vỏ chai, cuối năm chi đội đổi được hai chục cây xanh.|
+Thuận vợ thuận chồng, tát Biển Đông cũng *cạn*|đầy, sâu|hai người cùng nhà đồng lòng thì việc lớn mấy cũng làm được|Hai cô chú tay trắng lập nghiệp, cùng bàn bạc, cùng làm, nay đã có trang trại lớn.|
+Tích tiểu thành *đại*|tài, tiền|gom góp dần những thứ nhỏ thì sẽ có thứ lớn|Mỗi ngày nhặt vài chiếc vỏ chai, cuối năm chi đội đổi được hai chục cây xanh.|
 Năm châu bốn *biển*|sông, nhà|khắp mọi nơi trên thế giới|Vận động viên từ mọi miền trên Trái Đất đều về dự thế vận hội.|a
-Tấc đất tấc *vàng*|đồng, gạo|đất đai quý như vàng|Bác Ba không bỏ trống góc vườn nào, chỗ trồng rau, chỗ trồng chuối.|b
+Tấc đất tấc *vàng*|đồng, gạo|ruộng vườn vô cùng quý giá|Bác Ba không bỏ trống góc vườn nào, chỗ trồng rau, chỗ trồng chuối.|b
 Một con ngựa đau, cả tàu bỏ *cỏ*|chạy, nước|một người gặp nạn, cả tập thể lo lắng, chia sẻ|Bạn Hiền nằm viện, cả lớp chẳng ai muốn nô đùa, thay nhau vào thăm bạn.|
 Nước đổ lá *khoai*|chuối, bàng|nói bao nhiêu cũng không có tác dụng|Mẹ nhắc đi nhắc lại chuyện tắt đèn khi ra khỏi phòng, vậy mà Bin vẫn quên.|
-Nhà sạch thì mát, *bát* sạch ngon cơm|nồi, tay|giữ sạch sẽ thì sống dễ chịu, ăn ngon miệng|Dọn xong căn bếp, rửa xong chồng bát, cả nhà ngồi ăn mà thấy ngon hẳn.|
-Trời yên biển *lặng*|xanh, sâu|yên ổn, không có sóng gió|Bão tan, ngư dân lại chuẩn bị lưới cho chuyến ra khơi.|
-Trăm nghe không bằng một *thấy*|nói, hỏi|tự mắt nhìn đáng tin hơn nghe kể nhiều lần|Nghe kể mãi về hang động ấy, đến khi vào tận nơi, Khánh mới thực sự sững sờ.|
-Tiếng *lành* đồn xa|trống, cười|việc tốt thì được nhiều người ở xa biết đến|Quán cô Tư nấu ngon lại thật thà, chẳng cần quảng cáo mà khách khắp nơi tìm đến.|
-Trồng cây gây *rừng*|vườn, gió|trồng nhiều cây để tạo nên rừng|Mỗi mùa xuân, cả xã ra quân phủ xanh những quả đồi trọc.|b`)
+Nhà sạch thì mát, *bát* sạch ngon cơm|nồi, tay|giữ vệ sinh thì sống dễ chịu, ăn uống thích thú|Quét dọn căn bếp, rửa xong chồng đĩa, mọi người ngồi ăn mà thấy vừa miệng hẳn.|
+Trời yên biển *lặng*|xanh, sâu|mọi thứ êm ả, không có sóng gió|Bão tan, ngư dân lại chuẩn bị lưới cho chuyến ra khơi.|
+Trăm nghe không bằng một *thấy*|nói, hỏi|tự mắt nhìn đáng tin hơn lời kể của người khác|Được kể mãi về hang động ấy, đến khi vào tận nơi, Khánh mới thực sự sững sờ.|
+Tiếng *lành* đồn xa|trống, cười|việc tốt thì được nhiều người khắp nơi biết đến|Quán cô Tư nấu ngon lại thật thà, chẳng cần quảng cáo mà khách khắp nơi tìm đến.|
+Trồng cây gây *rừng*|vườn, gió|góp sức làm cho đất trống xanh trở lại|Mỗi mùa xuân, cả xã ra quân phủ xanh những quả đồi trọc.|b`)
   };
   function tnCau(x) { return x[0].replace(/\*/g, ''); }
   function tnGan(a, b) { return (a[4] || '').split('').some(function (c) { return (b[4] || '').indexOf(c) >= 0; }); }
@@ -3903,7 +3903,7 @@ Mặt hồ lặng gió|phẳng như tấm gương
 Sương sớm|giăng như tấm màn mỏng
 Đồng lúa chín|trải rộng như tấm thảm vàng
 Đám mây trắng|bồng bềnh như cuộn bông
-Tiếng suối|róc rách như tiếng trò chuyện
+Tiếng suối|róc rách như lời trò chuyện
 Hàng cau|đứng thẳng như đoàn quân
 Giọt sương|long lanh như hạt ngọc
 Cầu vồng|cong như chiếc cổng bảy màu`),
@@ -3934,9 +3934,9 @@ Tiếng cười em bé|giòn tan như bánh đa`)
 
   /* u3: báo cáo công việc */
   var VBC = [
-    [['Tên báo cáo', 'Báo cáo công việc tháng 11 của tổ 2'], ['Người nhận', 'Kính gửi: Cô giáo chủ nhiệm lớp 5A'], ['Kết quả', 'Cả tổ được 52 bông hoa điểm tốt'], ['Người viết', 'Tổ trưởng: Nguyễn Hà My']],
-    [['Tên báo cáo', 'Báo cáo việc quyên góp sách cũ'], ['Người nhận', 'Kính gửi: Thầy Tổng phụ trách Đội'], ['Việc đã làm', 'Các tổ nhận sách, phân loại, dán nhãn'], ['Kết quả', 'Chi đội góp được 126 cuốn sách']],
-    [['Nơi viết, ngày viết', 'Hà Nội, ngày 28 tháng 11 năm 2026'], ['Việc đã làm', 'Tổ 3 trồng mười chậu hoa ở hành lang'], ['Đề nghị', 'Xin thêm hai bình tưới cây'], ['Người viết', 'Tổ trưởng: Trần Minh Đức']]];
+    [['Tiêu đề', 'Báo cáo công việc tháng 11 của tổ 2'], ['Người nhận', 'Kính gửi: Cô giáo chủ nhiệm lớp 5A'], ['Kết quả', 'Cả tổ được 52 bông hoa điểm tốt'], ['Người viết', 'Tổ trưởng: Nguyễn Hà My']],
+    [['Tiêu đề', 'Báo cáo việc quyên góp sách cũ'], ['Người nhận', 'Kính gửi: Thầy Tổng phụ trách Đội'], ['Việc đã làm', 'Các tổ nhận sách, phân loại, dán nhãn'], ['Kết quả', 'Chi đội góp được 126 cuốn sách']],
+    [['Nơi và thời gian viết', 'Hà Nội, ngày 28 tháng 11 năm 2026'], ['Việc đã làm', 'Tổ 3 trồng mười chậu hoa ở hành lang'], ['Đề nghị', 'Xin thêm hai bình tưới cây'], ['Người viết', 'Tổ trưởng: Trần Minh Đức']]];
   function vBC() { var r = tui(VBC); return function () { var L = r(); return noi('Nối mỗi phần của <b>báo cáo công việc</b> với nội dung phù hợp:', L, 'Báo cáo cần đủ: nơi viết và ngày viết, tên báo cáo, người nhận, việc đã làm, kết quả, người viết kí tên.', { key: 'vb' + L[0][1] + L[1][1] }); }; }
   var VBC1 = ['Cả tổ đi học đầy đủ, đúng giờ.', 'Tổ có ba bạn được khen về môn Toán.', 'Còn hai bạn quên khăn quàng.', 'Tổ đã trồng mười chậu hoa ở hành lang.', 'Tổ đề nghị mượn thêm sách của thư viện.', 'Tháng tới, tổ cố gắng không bạn nào đi muộn.'], VBC0 = ['Bạn Nam có chiếc cặp màu xanh rất đẹp.', 'Hôm qua, em được bố cho đi ăn phở.', 'Em thích nhất con mèo nhà bạn Vy.', 'Bạn Huy kể một chuyện cười trong giờ ra chơi.', 'Chiều nay, em sẽ đi cắt tóc.'];
   function vBC1() { return function () { var I = shuffle(lay(VBC1, 3).map(function (x) { return [x, 0]; }).concat(lay(VBC0, 2).map(function (x) { return [x, 1]; }))); return nhom('Viết <b>báo cáo công việc tháng của tổ</b>, câu nào nên đưa vào, câu nào không?', ['Nên đưa vào', 'Không nên'], I, 'Báo cáo chỉ nêu việc chung của tổ: việc đã làm, kết quả, điều còn thiếu, đề nghị. Chuyện riêng thì không đưa vào.', { key: 'vr' + I.map(function (x) { return x[0]; }).join() }); }; }
@@ -3969,17 +3969,17 @@ Tiếng cười em bé|giòn tan như bánh đa`)
       ['Không nên đặt biệt danh xấu cho bạn.', ['Bạn bị gọi như thế sẽ buồn, tủi thân.', 'Trêu nhau mãi thì mất tình bạn.', 'Người khác có thể bắt chước theo.'], ['Biệt danh thì ngắn, dễ gọi.', 'Lớp em có hai bạn cùng tên Nam.', 'Nghe biệt danh, cả lớp cười rất to.']]]
   };
   function vLL(u) { var r = tui(VLL[u]); return function () { var d = r(); return nhieu('Ý kiến: ' + eg('<b>' + d[0] + '</b>') + ' Những câu nào là <b>lí lẽ</b> giúp ý kiến ấy thuyết phục hơn?', d[1], lay(d[2], 2), 'Lí lẽ tốt trả lời câu hỏi “Vì sao?”: ' + d[1].join(' ') + ' Các câu còn lại không giúp ý kiến mạnh thêm.', { k: 'vl' + u }); }; }
-  var VYK = [['Em hoàn toàn đồng ý với đề nghị ấy.', 0], ['Theo em, đó là việc rất nên làm.', 0], ['Em ủng hộ ý kiến của bạn Lan.', 0], ['Việc ấy mang lại lợi ích cho cả lớp.', 0], ['Em không đồng tình với cách làm ấy.', 1], ['Theo em, không nên làm như vậy.', 1], ['Em phản đối việc xả rác ra đường.', 1], ['Việc ấy gây hại nhiều hơn là có lợi.', 1]];
+  var VYK = [['Em hoàn toàn đồng ý với đề nghị ấy.', 0], ['Theo em, đó là việc rất nên làm.', 0], ['Em ủng hộ ý kiến của bạn Lan.', 0], ['Việc ấy mang lại lợi ích cho cả lớp.', 0], ['Em không đồng tình với cách làm ấy.', 1], ['Theo em, không nên làm như vậy.', 1], ['Em không thể chấp nhận việc xả rác ra đường.', 1], ['Việc ấy gây hại nhiều hơn là có lợi.', 1]];
   function vYK() { return function () { var I = shuffle(lay(VYK.filter(function (x) { return !x[1]; }), 2).concat(lay(VYK.filter(function (x) { return x[1]; }), 2))); return nhom('Mỗi câu sau thể hiện sự <b>tán thành</b> hay <b>phản đối</b>?', ['Tán thành', 'Phản đối'], I, 'Tán thành: đồng ý, ủng hộ, nên làm. Phản đối: không đồng tình, không nên, gây hại.', { key: 'vy' + I.map(function (x) { return x[0]; }).join() }); }; }
   var VDC = dongs(`
 Cây cho bóng mát|Gốc bàng giữa sân lúc nào cũng đông bạn ngồi
-Đọc sách làm giàu vốn từ|Chị em đọc nhiều nên viết văn rất hay
+Đọc sách làm giàu vốn từ|Chị em mê truyện nên viết văn rất hay
 Tập thể dục giúp khoẻ người|Từ khi chạy bộ, Nam không còn ốm vặt
 Rác nhựa làm hại vật sống|Có chú rùa biển chết vì nuốt phải túi ni lông
 Nhìn màn hình lâu hại mắt|Lớp em đã có mười bạn phải đeo kính
 Giúp việc nhà làm bố mẹ vui|Mẹ cười suốt buổi tối em nấu cơm
-Cần tiết kiệm nước|Nhiều nơi phải đi rất xa mới lấy được nước ngọt
-Lời khen làm bạn cố gắng hơn|Được cô khen, Tuấn viết chữ ngày càng đẹp`);
+Cần tiết kiệm nước|Có nơi phải đi bộ nửa ngày mới gánh được hai thùng về dùng
+Lời khen làm bạn cố gắng hơn|Nghe cô bảo “Em tiến bộ lắm!”, Tuấn viết chữ ngày càng đẹp`);
   function vDC() { return function () { var L = lay(VDC, 4); return noi('Viết ý kiến cần có dẫn chứng. Nối mỗi <b>lí lẽ</b> với <b>dẫn chứng</b> phù hợp:', L, L.map(function (x) { return '<b>' + x[0] + '</b>: ' + x[1] + '.'; }).join('<br>'), { key: 'vz' + L.map(function (x) { return x[0]; }).join() }); }; }
 
   /* ---------- 19. Ghép vào 31 tuần: mỗi mức gồm các dạng của kiến thức trong tuần, rồi một dạng ôn kiến thức tuần trước, thành ngữ, đọc hiểu, đoạn văn, phần viết của chủ điểm ---------- */
@@ -4095,7 +4095,7 @@ Bức tranh ___ đẹp nhất triển lãm?|nào|đâu, bao nhiêu
 Cả nhà mình sẽ đi ___ vào kì nghỉ hè?|đâu|ai, mấy
 Trong giỏ còn ___ quả cam?|mấy|đâu, sao
 Con vật ___ được gọi là chúa sơn lâm?|nào|ai, đâu`);
-  var m1_dtHoi = dienChon('Điền <b>đại từ dùng để hỏi</b> nào vào chỗ trống?', DTH);
+  var m1_dtHoi = dienChon('Điền <b>đại từ dùng để hỏi</b> vào chỗ trống:', DTH);
   function m1_dtNoiHoi() { var co = {}, L = shuffle(DTH).filter(function (x) { var w = x[1].toLowerCase(); if (w === 'mấy' && co['bao nhiêu'] || w === 'bao nhiêu' && co['mấy'] || w === 'nào' && co['gì'] || w === 'gì' && co['nào']) return 0; return co[w] ? 0 : (co[w] = 1); }).slice(0, 4); return noi('Nối mỗi câu hỏi với <b>đại từ</b> điền vào chỗ trống:', L.map(function (x) { return [x[0].replace('___', '…'), x[1].toLowerCase()]; }), L.map(function (x) { return x[0].replace('___', '<b>' + x[1] + '</b>'); }).join('<br>')); }
   var DTA = dongs(`
 *Tớ* quên mang bút rồi.|0
@@ -4122,33 +4122,33 @@ Ngày mai *cậu* có đi đá bóng không?|1`);
 
   /* từ đồng nghĩa */
   var TRAI = 'cao – thấp, béo – gầy, nóng – lạnh, sáng – tối, vui – buồn, chăm chỉ – lười biếng, dũng cảm – hèn nhát, rộng rãi – chật hẹp, nhanh nhẹn – chậm chạp, sạch sẽ – bẩn thỉu, ồn ào – yên tĩnh, mềm – cứng, nặng – nhẹ, xa – gần, già – trẻ, khoẻ mạnh – ốm yếu, đoàn kết – chia rẽ, thật thà – dối trá, gọn gàng – bừa bộn, khó – dễ, mở – đóng, thắng – thua, khen – chê, đêm – ngày'.split(', ');
-  function m1_dnDoi() { var n = rnd(2, 3), A = lay(DN_NHOM, n).map(function (g) { return [lay(g, 2).join(' – '), 0]; }), C = lay(TRAI, 5 - n).map(function (x) { return [x, 1]; }); return nhom('Hai từ trong mỗi ô <b>đồng nghĩa</b> hay <b>trái nghĩa</b>?', ['Đồng nghĩa', 'Trái nghĩa'], A.concat(C), 'Từ đồng nghĩa có nghĩa giống hoặc gần giống nhau: ' + A.map(function (x) { return '<b>' + x[0] + '</b>'; }).join('; ') + '. Từ trái nghĩa có nghĩa trái ngược nhau: ' + C.map(function (x) { return '<b>' + x[0] + '</b>'; }).join('; ') + '.'); }
+  function m1_dnDoi() { var n = rnd(2, 3), A = lay(dnL(1), n).map(function (g) { return [dnDau(shuffle(g), 1).slice(0, 2).join(' – '), 0]; }), C = lay(TRAI, 5 - n).map(function (x) { return [x, 1]; }); return nhom('Hai từ trong mỗi ô <b>đồng nghĩa</b> hay <b>trái nghĩa</b>?', ['Đồng nghĩa', 'Trái nghĩa'], A.concat(C), 'Từ đồng nghĩa có nghĩa giống hoặc gần giống nhau: ' + A.map(function (x) { return '<b>' + x[0] + '</b>'; }).join('; ') + '. Từ trái nghĩa có nghĩa trái ngược nhau: ' + C.map(function (x) { return '<b>' + x[0] + '</b>'; }).join('; ') + '.'); }
   var DNT = dongs(`
 Bạn Hoa rất *siêng năng* học bài.|chăm chỉ|thông minh, vui vẻ
 Nhà ông nằm ở nơi *yên tĩnh*.|vắng lặng|đông vui, xa xôi
 Chú bộ đội rất *dũng cảm*.|gan dạ|hiền lành, khoẻ mạnh
 Mặt biển *mênh mông* không thấy bờ.|bao la|xanh biếc, lặng sóng
-Chúng em rất *yêu quý* cô giáo.|quý mến|biết ơn, vâng lời
+Chúng em rất *yêu quý* cô giáo.|thương mến|biết ơn, vâng lời
 Trời hôm nay *nóng nực*.|oi bức|mát mẻ, lộng gió
 Cả lớp *vui mừng* đón bạn mới.|phấn khởi|lặng lẽ, vội vàng
-Con ngõ này rất *nhỏ hẹp*.|chật hẹp|quanh co, gồ ghề
+Con ngõ này rất *nhỏ hẹp*.|chật chội|quanh co, gồ ghề
 Em *giúp đỡ* bạn học bài.|hỗ trợ|khen ngợi, chờ đợi
 Bác Tư *ngắm* dòng sông hồi lâu.|nhìn|nghe, hỏi
 Chú thỏ *chạy* thật nhanh về hang.|phóng|ngủ, nằm
 Đêm khuya, xóm nhỏ *vắng vẻ*.|hiu quạnh|nhộn nhịp, sáng đèn
-Cụ già *hiền hậu* mỉm cười.|hiền từ|yếu ớt, nhanh nhẹn
+Cụ già *hiền hậu* mỉm cười.|nhân từ|yếu ớt, nhanh nhẹn
 Nước hồ *trong vắt*.|trong veo|mát lạnh, xanh rêu
-Quả dưa hấu này *to tướng*.|to đùng|ngọt lịm, tròn xoe
+Quả dưa hấu này *to tướng*.|khổng lồ|ngọt lịm, tròn xoe
 Bạn Nam *im lặng* nghe thầy nói.|lặng thinh|chăm chú, lễ phép
 Phố ngày Tết thật *đông vui*.|nhộn nhịp|sạch sẽ, dài rộng
-Mẹ *lo lắng* khi trời đổ mưa to.|lo âu|giận dỗi, ngạc nhiên
+Mẹ *lo lắng* khi trời đổ mưa to.|bồn chồn|giận dỗi, ngạc nhiên
 Nam *trả lời* rất to, rõ ràng.|đáp|hỏi, hát
-Chú mèo có bộ lông *trắng muốt*.|trắng tinh|mềm mượt, dày dặn
+Chú mèo có bộ lông *trắng muốt*.|trắng tinh|trắng đen, mềm mượt
 Bà *dặn* em nhớ mang ô.|nhắc|hỏi, khen
 Trận đấu *kết thúc* lúc năm giờ.|chấm dứt|bắt đầu, tạm nghỉ`);
   var rDNT = tui(DNT);
   function m1_dnThay() { var x = rDNT(), w = x[0].match(/\*(.+)\*/)[1]; return chon('Từ nào <b>đồng nghĩa</b> với từ in đậm?' + eg(x[0].replace(/\*(.+)\*/, '<b>$1</b>')), x[1], x[2].split(', '), '“' + cl(w) + '” và “' + x[1] + '” có nghĩa gần giống nhau. Thay vào câu, nghĩa của câu không đổi.', { l: 'sym', k: x[0] }); }
-  function m1_dnThem() { var g = shuffle(pick(DN_NHOM.filter(function (x) { return x.length >= 3; }))), S1 = lay(DN_NHOM.filter(function (x) { return x.indexOf(g[0]) < 0 && ![/yên tĩnh|vắng vẻ/, /chăm chỉ|kiên trì/, /vui vẻ|đông vui/, /to lớn|bao la/].some(function (r) { return r.test(x.join()) && r.test(g.join()); }); }), 2).map(function (x) { return pick(x); }); return chon('Từ nào xếp được vào nhóm từ đồng nghĩa này?' + eg(ke(g.slice(0, 2)) + ', …'), g[2], S1, 'Cùng nhóm nghĩa: ' + ke(g) + '.', { l: 'sym' }); }
+  function m1_dnThem() { var g, z = 0; do { g = shuffle(pick(DN_NHOM.filter(function (x) { return x.length >= 3; }))); } while (z++ < 80 && (dnTr(g[2], g[0]) || dnTr(g[2], g[1]))); var S1 = lay(DN_NHOM.filter(function (x) { return x.indexOf(g[0]) < 0 && ![/yên tĩnh|vắng vẻ/, /chăm chỉ|kiên trì/, /vui vẻ|đông vui/, /to lớn|bao la/].some(function (r) { return r.test(x.join()) && r.test(g.join()); }); }), 2).map(function (x) { return pick(x); }); return chon('Từ nào xếp được vào nhóm từ đồng nghĩa này?' + eg(ke(g.slice(0, 2)) + ', …'), g[2], S1, 'Cùng nhóm nghĩa: ' + ke(g) + '.', { l: 'sym' }); }
   var rDNca = tui(DN_CAU);
   function m1_dnCau() { var s = rDNca(), W = tuNhan(s, 'a').map(nho1ten); return chon('Câu nào có <b>các từ đồng nghĩa</b> với nhau?', sach(s), lay(CDAI, 2), 'Trong câu có ' + ke(W) + ' là các từ đồng nghĩa.', { l: 'list' }); }
   M1.dn = [m1_dnDoi, m1_dnThay, m1_dnThem, m1_dnCau];
@@ -4178,7 +4178,7 @@ Trận đấu *kết thúc* lúc năm giờ.|chấm dứt|bắt đầu, tạm ng
   function m1_gnLa() { var x = rGNl(); return thu('<b>Dấu gạch ngang</b> trong ví dụ sau dùng để làm gì?' + eg(x[1]), GNK.map(function (g) { return GN_TEN[g]; }), GNK.indexOf(x[0]), 'Đứng đầu lời thoại: đánh dấu lời nói. Đứng giữa câu, kèm lời giải thích: đánh dấu phần chú thích. Đứng đầu mỗi ý: đánh dấu các ý liệt kê. Đứng giữa các tên: nối các từ ngữ trong liên danh.', { l: 'list', k: x[1] }); }
   function m1_gnCau() { var g = pick(GNK), K = lay(GNK.filter(function (x) { return x !== g; }), 2), c = function (h) { return pick(GN_CAU.filter(function (x) { return x[0] === h; }))[1]; }; return chon('Trường hợp nào dùng dấu gạch ngang để <b>' + nho1(GN_TEN[g]) + '</b>?', c(g), K.map(c), 'Hai trường hợp kia dùng dấu gạch ngang để ' + K.map(function (h) { return nho1(GN_TEN[h]); }).join(' và để ') + '.', { l: 'list', h: 1 }); }
   var rGNt = tui(GN_CHU);
-  function m1_gnChu() { var x = rGNt(), P = x.p, i = x.i; return chon('Phần nào trong câu là <b>phần chú thích</b>?' + eg(gnViet(x).join(' ')), cl(P[i].replace(/\.$/, '')), lay(P.filter(function (_, j) { return j !== i; }).map(function (y) { return cl(y.replace(/\.$/, '')); }), 2), 'Phần chú thích là phần giải thích thêm, nằm sau dấu gạch ngang: <b>' + P[i].replace(/\.$/, '') + '</b>.', { l: 'list' }); }
+  function m1_gnChu() { var x = rGNt(), P = x.p, i = x.i; return chon('Phần nào trong câu là <b>phần chú thích</b>?' + eg(gnViet(x).join(' ')), cl(P[i].replace(/\.$/, '')), (i > 2 ? [P[0] + ' ' + P[1], P[2]] : [P.slice(0, i).join(' '), P.slice(i + 1).join(' ')]).map(function (y) { return cl(y.replace(/\.$/, '')); }), 'Phần chú thích là phần giải thích thêm, nằm sau dấu gạch ngang: <b>' + P[i].replace(/\.$/, '') + '</b>.', { l: 'list' }); }
   var m1_gnDS = dsai('dấu gạch ngang', ['Lời nói của nhân vật thường bắt đầu bằng dấu gạch ngang ở đầu dòng.', 'Dấu gạch ngang có thể đứng giữa câu để đánh dấu phần chú thích.', 'Viết các ý liệt kê thành từng dòng, đầu mỗi dòng có dấu gạch ngang.', 'Trong “tàu Hà Nội – Lào Cai”, dấu gạch ngang nối hai tên trong một liên danh.', 'Dấu gạch ngang dài hơn dấu gạch nối.', 'Phần chú thích ở giữa câu có dấu gạch ngang ở cả hai bên.'], ['Dấu gạch ngang luôn đứng ở cuối câu.', 'Câu hỏi nào cũng phải có dấu gạch ngang.', 'Tên “Mát-xcơ-va” được viết bằng dấu gạch ngang.', 'Dấu gạch ngang dùng thay cho dấu chấm hỏi.', 'Chỉ lời nói của nhân vật mới dùng dấu gạch ngang.'], 'Dấu gạch ngang có bốn công dụng: đánh dấu lời nói, phần chú thích, các ý liệt kê và nối các từ ngữ trong liên danh. Tên nước ngoài dùng dấu gạch nối.');
   M1.gn = [m1_gnLa, m1_gnCau, m1_gnChu, m1_gnDS];
 
@@ -4222,8 +4222,8 @@ Cây đa ___ làng em đã hơn trăm tuổi.|của|nên, nhưng
 Chúng em quét lớp ___ lau bảng.|và|vì, nếu
 Vì đường trơn ___ mọi người đi rất chậm.|nên|nhưng, hoặc
 Con có thể vẽ ___ nặn con vật mình thích.|hoặc|vì, nên
-Bà trồng rau ___ cả nhà có rau sạch để ăn.|để|nhưng, của`);
-  var m1_ktDien = dienChon('Chọn <b>kết từ</b> thích hợp để điền vào chỗ trống:', KTDC);
+Bà trồng rau ___ cả nhà có rau sạch quanh năm.|để|nhưng, của`);
+  var m1_ktDien = dienChon('Chọn <b>kết từ</b> thích hợp điền vào chỗ trống:', KTDC);
   M1.kt = [m1_ktNhieu, m1_ktCap, m1_ktDien];
 
   /* câu đơn, câu ghép */
@@ -4307,7 +4307,7 @@ Cạnh trường có một công viên nhỏ.|Công_viên/a rợp bóng cây xan
   function m1_l1Tu() { var x = rLAP2(), w = lapTu(x), T = uniq(tokTV(x[1]).filter(function (t) { return !t.g && t.w.length > 2 && x[0].toLowerCase().indexOf(t.w.toLowerCase()) < 0; }).map(function (t) { return t.w.toLowerCase(); })); return chon('<b>Từ ngữ nào</b> được lặp lại để nối hai câu với nhau?' + eg(x[0] + ' ' + sach(x[1])), nho1ten(w), lay(T, 2), '“' + cl(w) + '” có ở cả hai câu. Đó là cách liên kết câu bằng lặp từ ngữ.', { l: 'sym', k: x[0] }); }
   var rLKa = tui(LAP1.map(function (x) { return [lkCap(x), 0]; }).concat(LK_NOI1.filter(function (x) { return !/(^|\s)cậu(\s|$)/.test(x[1]); }).map(function (x) { return [lkCap(x), 1]; }), LK_THAY1.map(function (x) { return [lkCap(x), 2]; })));
   function m1_lkLa() { var x = rLKa(); return thu('Hai câu sau liên kết với nhau bằng cách nào?' + eg(x[0]), ['Lặp từ ngữ', 'Dùng từ ngữ nối', 'Thay thế từ ngữ'], x[1], ['Câu sau nhắc lại một từ ngữ của câu trước.', 'Đầu câu sau có từ ngữ nối ý với câu trước.', 'Câu sau dùng một từ ngữ khác để thay cho từ ngữ của câu trước.'][x[1]] + ' Đó là cách ' + ['lặp từ ngữ', 'dùng từ ngữ nối', 'thay thế từ ngữ'][x[1]] + '.', { l: 'list', k: x[0] }); }
-  function m1_lkLa1() { for (var k = 0; k < 9; k++) { var q = m1_lkLa(); if (q.answer < 2) return q; } return q; }
+  function m1_lkLa1() { for (var k = 0, t = pick([0, 1]); k < 60; k++) { var q = m1_lkLa(); if (q.answer === t) return q; } return q; }
   M1.l1 = [m1_l1Dien, m1_l1Tu, m1_lkLa1];
   var NOIT = ['Vì vậy', 'Tuy nhiên', 'Ngoài ra', 'Hơn nữa', 'Sau đó', 'Cuối cùng', 'Thế nhưng', 'Do đó', 'Bên cạnh đó', 'Đầu tiên', 'Chẳng hạn', 'Tiếp theo'], NOIX = ['Cánh đồng', 'Dòng sông', 'Học sinh', 'Chạy nhảy', 'Rực rỡ', 'Chăm chỉ', 'Ngôi trường', 'Bông hoa', 'Lắng nghe', 'Xanh biếc', 'Quyển sách', 'Bạn bè'];
   function m1_l2Nhieu() { var A = lay(NOIT, 3); return nhieu('Những từ ngữ nào thường dùng để <b>nối câu sau với câu trước</b>?', A, lay(NOIX, 3), 'Từ ngữ nối thường đứng đầu câu sau: ' + ke(A) + '.'); }
@@ -4333,7 +4333,7 @@ Em nhặt rau, vo gạo. ___, em bắc nồi lên bếp.|Cuối cùng|Tuy nhiên
 Trời nắng gắt. ___, các bác nông dân vẫn ra đồng.|Tuy nhiên|Vì vậy, Chẳng hạn
 Ra nắng, bạn nên đội mũ. ___, bạn cần uống đủ nước.|Bên cạnh đó|Tuy nhiên, Chẳng hạn`);
   var m1_l2Dien = dienChon('Điền <b>từ ngữ nối</b> nào vào chỗ trống?', L2D);
-  function m1_lkLa2() { for (var k = 0; k < 9; k++) { var q = m1_lkLa(); if (q.answer === 1 || q.answer === 0) return q; } return q; }
+  function m1_lkLa2() { for (var k = 0, t = pick([0, 1]); k < 60; k++) { var q = m1_lkLa(); if (q.answer === t) return q; } return q; }
   M1.l2 = [m1_l2Nhieu, m1_l2Dien, m1_lkLa2];
   var L3C = dongs(`
 Võ Thị Sáu hi sinh khi tuổi còn rất trẻ. ___ là tấm gương cho thanh niên noi theo.|Chị|Nó, Chúng
@@ -4341,13 +4341,13 @@ Bác Hồ rất yêu thiếu nhi. ___ thường gửi thư chúc mừng các ch�
 Đàn bò thong thả gặm cỏ. ___ ve vẩy đuôi đuổi ruồi.|Chúng|Ông ấy, Nơi đây
 Các bác sĩ làm việc suốt đêm. ___ không nghỉ một phút nào.|Họ|Nó, Nơi ấy
 Huế có nhiều đền đài, lăng tẩm. ___ từng là kinh đô của nước ta.|Nơi đây|Ông ấy, Chúng
-Ông ngoại em trồng rất nhiều hoa. ___ dậy từ sớm để tưới cây.|Ông|Nó, Họ
+Cụ Sáu trồng rất nhiều hoa. ___ dậy từ sớm để tưới cây.|Ông|Nó, Họ
 Cây phượng đứng giữa sân trường. ___ nở hoa đỏ rực mỗi độ hè về.|Nó|Họ, Anh ấy
 Nam và Bình học rất giỏi. ___ còn hay giúp đỡ mọi người.|Hai bạn|Nó, Nơi đây
 Vịnh Hạ Long có hàng nghìn hòn đảo. ___ được công nhận là di sản thế giới.|Kì quan ấy|Người ấy, Họ
 Lan vừa đạt giải Nhất vẽ tranh. ___ cười rất tươi khi nhận quà.|Cô bé|Nơi ấy, Chúng
 Đỉnh Phan-xi-păng cao nhất nước ta. ___ được gọi là “nóc nhà Đông Dương”.|Ngọn núi ấy|Cô bé ấy, Họ
-Bà cụ chống gậy qua đường. Em chạy lại dắt tay ___.|cụ|nó, chúng
+Bà Tư chống gậy qua đường. Em chạy lại dắt tay ___.|cụ|nó, chúng
 Mấy chú gà con mới nở. ___ lẽo đẽo theo mẹ khắp sân.|Chúng|Bác ấy, Nơi đây
 Cô Hà dạy chúng em môn Âm nhạc. ___ hát rất hay.|Cô|Nó, Chúng
 Chú mèo mướp nằm trên bậc cửa. ___ lim dim mắt sưởi nắng.|Nó|Họ, Nơi đây
@@ -4359,7 +4359,7 @@ Trần Quốc Tuấn là vị tướng tài thời Trần. ___ là tác giả c�
     var x = rL3L(), m = x[0].match(/^(.+?) \[(.+?)\] (.+)$/); if (!m) return null; var S2 = x[1] === 'Họ' ? ['Nó'] : ['Họ', 'Chúng'].filter(function (y) { return y !== x[1]; });
     return chon('Câu nào viết tiếp được mà <b>không lặp lại từ ngữ</b> của câu trước?' + eg(m[1]), x[1] + ' ' + m[3], [m[2] + ' ' + m[3], pick(S2) + ' ' + m[3]], '“' + cl(x[1]) + '” thay cho “' + nho1ten(m[2]) + '”. Hai câu vừa liên kết với nhau, vừa không bị lặp từ.', { l: 'list' });
   }
-  function m1_lkLa3() { for (var k = 0; k < 9; k++) { var q = m1_lkLa(); if (q.answer !== 1) return q; } return q; }
+  function m1_lkLa3() { for (var k = 0, t = pick([0, 2]); k < 60; k++) { var q = m1_lkLa(); if (q.answer === t) return q; } return q; }
   M1.l3 = [m1_l3Chon, m1_l3Cau, m1_lkLa3];
   M1.lk = [m1_lkLa, m1_l1Dien, m1_l2Dien, m1_l3Chon, m1_l2Nhieu];
 
@@ -4452,7 +4452,7 @@ um tùm|(cây cối) mọc dày và rậm|Vườn bỏ hoang, cây cối mọc _
 lởm chởm|(đá) nhọn, nhô lên không đều|Vách núi đá ___ rất khó leo.|róc rách, um tùm
 lấp lánh|phát ra ánh sáng lúc mạnh lúc nhẹ|Đêm hè, muôn vì sao ___ trên trời.|um tùm, róc rách
 thạch nhũ|khối đá rủ từ trần hang do nước nhỏ giọt tạo thành|Những cột ___ trong hang trông như rèm đá.|cỏ non, sương sớm
-tán lá|phần lá cây xoè rộng như cái ô|Nắng xuyên qua ___ rọi xuống mặt đất.|rễ cây, lòng đất
+tán lá|phần cành xanh xoè rộng như cái ô|Nắng xuyên qua ___ rọi xuống mặt đất.|rễ cây, lòng đất
 thuỷ triều|nước biển dâng lên, hạ xuống theo giờ trong ngày|Khi ___ rút, bãi cát lộ ra mênh mông.|cầu vồng, bão tuyết
 phù sa|đất mịn, màu mỡ do nước sông bồi đắp|Nước lũ rút, để lại lớp ___ màu mỡ.|sương mù, nắng gắt
 nguyên sinh|(rừng) có từ lâu đời, chưa bị con người thay đổi|Khu rừng ___ này có nhiều cây cổ thụ nghìn năm.|nhân tạo, mới trồng
@@ -4462,33 +4462,33 @@ bảo tồn|giữ gìn để không bị mất đi|Chúng ta phải ___ các lo�
 heo hút|(nơi) xa và vắng người|Bản nhỏ nằm ___ giữa núi rừng.|róc rách, lấp lánh`),
     u3: dongs(`
 kiên trì|làm đến cùng dù gặp khó khăn|Nhờ ___ luyện viết, chữ Nam đẹp hẳn lên.|lơ đãng, vội vàng
-hiếu học|ham thích học tập|Cậu bé nghèo ___ ngày ngày ra thư viện đọc sách.|lười biếng, tham ăn
-khổ luyện|luyện tập rất vất vả trong thời gian dài|Sau nhiều năm ___, chị trở thành vận động viên giỏi.|rong chơi, ngủ quên
+hiếu học|ham thích tìm tòi, mở mang hiểu biết|Cậu bé nghèo ___ ngày ngày ra thư viện đọc sách.|lười biếng, tham ăn
+khổ luyện|rèn tập rất vất vả trong thời gian dài|Sau nhiều năm ___, chị trở thành vận động viên giỏi.|rong chơi, ngủ quên
 sáng tạo|nghĩ ra cái mới|Các bạn ___ ra một món đồ chơi từ vỏ hộp.|sao chép, bắt chước
 kiến thức|những điều hiểu biết do học tập mà có|Sách cho em nhiều ___ bổ ích.|đồ ăn, tiếng động
 lơ đãng|không chú ý vào việc đang làm|Vì ___ trong giờ học, Tuấn không hiểu bài.|chăm chú, kiên trì
 thắc mắc|chưa hiểu, muốn được giải đáp|Có điều gì ___, em cứ hỏi cô nhé.|khoe khoang, giận dỗi
 thành thạo|làm quen tay, rất giỏi|Sau một tháng, em đã dùng máy tính ___.|vụng về, lơ đãng
-tài năng|khả năng giỏi giang hơn người|Cả trường khâm phục ___ đánh đàn của Hà.|sự lười nhác, lỗi lầm
+tài năng|sự giỏi giang hơn hẳn người khác về một việc|Cả trường khâm phục ___ đánh đàn của Hà.|sự lười nhác, lỗi lầm
 trải nghiệm|tự mình làm, tự mình biết|Buổi tham quan cho em được ___ nghề làm gốm.|quên lãng, trốn tránh
 nghiền ngẫm|đọc, suy nghĩ kĩ và lâu|Bố ngồi ___ từng trang sách cổ.|xé nát, bỏ quên
 tấm gương|người tốt để mọi người noi theo|Thầy Nguyễn Ngọc Ký là ___ về nghị lực.|câu đố, bài toán
 say mê|rất thích, dồn hết tâm trí|Minh ___ đọc sách đến quên giờ ngủ.|chán ghét, lơ đãng
 bền bỉ|dai sức, làm lâu mà không biết mệt|Vận động viên ___ chạy hết quãng đường dài.|lơ đãng, nản chí`),
     u4: dongs(`
-nghệ nhân|người rất giỏi nghề thủ công hoặc nghệ thuật dân gian|Bác Sáu là ___ nặn tò he nổi tiếng.|khán giả, bệnh nhân
+nghệ nhân|người rất khéo tay, rất giỏi một việc thủ công cổ truyền|Bác Sáu là ___ nặn tò he nổi tiếng.|khán giả, bệnh nhân
 khán giả|người xem biểu diễn|Cuối buổi diễn, ___ vỗ tay vang dội.|nhạc cụ, sân khấu
 du dương|(âm thanh) êm ái, lúc cao lúc thấp|Tiếng sáo ___ vang lên giữa đêm trăng.|chói tai, rực rỡ
 uyển chuyển|(động tác) mềm mại, nhẹ nhàng|Điệu múa nón thật ___, ai xem cũng khen.|cứng nhắc, chua chát
 hoạ tiết|hình vẽ trang trí|Trên mặt trống đồng có nhiều ___ hình chim.|tiếng nói, mùi hương
-nhạc cụ|đồ dùng để tạo ra tiếng nhạc|Đàn bầu là ___ của dân tộc ta.|trang phục, món ăn
+nhạc cụ|đồ dùng để đánh, gảy, thổi ra âm thanh|Đàn bầu là ___ của dân tộc ta.|trang phục, món ăn
 biểu diễn|trình bày nghệ thuật cho người khác xem|Tối nay, đội văn nghệ ___ ở sân đình.|cày ruộng, chấm bài
-dân gian|do nhân dân sáng tạo, truyền từ đời này sang đời khác|Tranh Đông Hồ là dòng tranh ___ của nước ta.|hiện đại, nước ngoài
-điêu luyện|rất giỏi, thành thục nhờ luyện tập nhiều|Cô nghệ sĩ kéo đàn thật ___.|vụng về, ngượng nghịu
+dân gian|do nhiều người bình thường sáng tạo, truyền từ đời này sang đời khác|Tranh Đông Hồ là dòng tranh ___ của nước ta.|hiện đại, nước ngoài
+điêu luyện|rất giỏi, rất thành thục nhờ làm đi làm lại nhiều|Cô nghệ sĩ kéo đàn thật ___.|vụng về, ngượng nghịu
 tưởng tượng|hình dung trong đầu điều chưa thấy|Em ___ ra một thành phố dưới đáy biển.|sờ thấy, cân đo
 giai điệu|chuỗi âm thanh nối nhau thành bài nhạc|Bài dân ca có ___ nhẹ nhàng.|màu sắc, mùi vị
-trưng bày|bày ra cho nhiều người xem|Tranh của các bạn được ___ ở hành lang.|cất kín, xoá bỏ
-nhào nặn|bóp, nặn cho dẻo và thành hình|Đôi tay bác thợ ___ khối đất thành chiếc bình.|thổi sáo, gảy đàn
+trưng bày|đặt ra cho nhiều người đến xem|Tranh của các bạn được ___ ở hành lang.|cất kín, xoá bỏ
+nhào nặn|bóp đi bóp lại cho dẻo và thành hình|Đôi tay bác thợ ___ khối đất thành chiếc bình.|thổi sáo, gảy đàn
 say sưa|rất thích thú, quên hết mọi việc|Cả nhà ___ xem chèo, quên cả giờ ngủ.|chán nản, giận dữ`),
     u5: dongs(`
 sẻ chia|cùng chịu, cùng hưởng với người khác|Bạn bè ___ với nhau niềm vui, nỗi buồn.|giành giật, cãi cọ
@@ -4502,43 +4502,43 @@ lam lũ|làm ăn vất vả, cực nhọc|Mẹ ___ sớm hôm ngoài đồng.|th
 ấm áp|cho ta cảm giác dễ chịu vì được yêu thương|Lời động viên ___ của cô giúp em tự tin hơn.|lạnh nhạt, gắt gỏng
 bao dung|rộng lòng tha thứ cho người có lỗi|Thầy ___ bỏ qua lỗi lầm của chúng em.|lạnh lùng, giận dữ
 nhường nhịn|chịu thiệt một chút để người khác vui|Anh em trong nhà phải biết ___ nhau.|tranh giành, trêu tức
-tự nguyện|tự mình muốn làm, không ai bắt|Không ai bắt, các bạn vẫn ___ đến dọn vườn trường vào Chủ nhật.|bị ép, miễn cưỡng
+tự nguyện|vui lòng làm, không ai bắt|Không ai bắt, các bạn vẫn ___ đến dọn vườn trường vào Chủ nhật.|bị ép, miễn cưỡng
 hiếu thảo|kính yêu, chăm sóc ông bà, cha mẹ|Người con ___ ngày đêm chăm mẹ ốm.|vô tâm, bướng bỉnh
 lạc quan|luôn vui và tin vào điều tốt đẹp|Dù bị ốm, chú vẫn ___, hay cười.|buồn rầu, cau có`),
     u6: dongs(`
 đặc sản|món ngon, vật quý riêng của một vùng|Nhãn lồng là ___ của Hưng Yên.|trò chơi, câu hát
-lễ hội|ngày vui chung của cả vùng, có nghi lễ và trò chơi|Hằng năm, ___ đền Hùng diễn ra vào tháng Ba âm lịch.|đặc sản, cánh đồng
+lễ hội|ngày vui chung của cả vùng, có rước kiệu, trò chơi|Hằng năm, ___ đền Hùng diễn ra vào tháng Ba âm lịch.|đặc sản, cánh đồng
 thổ cẩm|vải dệt tay nhiều màu của đồng bào miền núi|Váy áo may bằng ___ rực rỡ sắc màu.|giấy báo, vỏ cây
 kênh rạch|đường nước nhỏ nối với sông|Miền Tây có ___ chằng chịt, đi đâu cũng bằng xuồng.|đồi núi, hang động
 đại ngàn|rừng rất rộng, có nhiều cây to lâu đời|Tiếng cồng vang xa giữa ___ Tây Nguyên.|mặt biển, sa mạc
 trù phú|giàu có, đông vui, nhiều sản vật|Nhờ phù sa, vùng đất này ngày càng ___.|nghèo nàn, khô cằn
-hương vị|mùi thơm và vị ngon riêng của món ăn|Bát phở giữ nguyên ___ xưa.|âm thanh, tiếng nói
+hương vị|mùi thơm và độ ngon riêng của món ăn|Bát phở giữ nguyên ___ xưa.|âm thanh, tiếng nói
 nhộn nhịp|đông người, nhiều hoạt động|Chợ nổi ___ từ lúc tờ mờ sáng.|vắng tanh, im lìm
 truyền thống|nếp hay có từ lâu, được giữ gìn qua nhiều đời|Gói bánh chưng ngày Tết là nét đẹp ___.|xa lạ, mới mẻ
 hiếu khách|niềm nở, tốt với người đến chơi nhà|Người dân nơi đây rất ___, gặp ai cũng mời vào nhà.|khó tính, keo kiệt
-thơ mộng|đẹp và gợi cảm xúc như trong thơ|Dòng sông Hương ___ chảy qua thành phố Huế.|khô cằn, ồn ã
+thơ mộng|đẹp và gợi cảm xúc như trong tranh vẽ|Dòng sông Hương ___ chảy qua thành phố Huế.|khô cằn, ồn ã
 xao xuyến|rung động, nhớ nhung trong lòng|Câu hò khiến người xa quê ___.|giận dữ, buồn ngủ
 trĩu trịt|(quả) sai đến nỗi cành nặng xuống|Năm nay được mùa, vườn nhãn ___ quả.|trống trơn, thưa thớt
 bạt ngàn|nhiều và trải rất rộng|Cây cao su mọc ___ trên đất đỏ, nhìn mãi không thấy hết.|lưa thưa, lẻ loi`),
     u7: dongs(`
-văn hiến|truyền thống văn hoá lâu đời, tốt đẹp|Nước ta có nghìn năm ___.|giao thông, thời tiết
+văn hiến|nền nếp, học vấn lâu đời, tốt đẹp|Nước ta có nghìn năm ___.|giao thông, thời tiết
 danh y|thầy thuốc giỏi, nổi tiếng|Hải Thượng Lãn Ông là một ___.|hoạ sĩ, ca sĩ
-hiền tài|người tài giỏi và có đức|Nhà vua mở khoa thi để tìm ___.|giặc ngoại xâm, vàng bạc
+hiền tài|người giỏi giang và có đức|Nhà vua mở khoa thi để tìm ___.|giặc ngoại xâm, vàng bạc
 anh hùng|người có công lao lớn, được mọi người kính phục|Phan Đình Giót là ___ lấy thân mình lấp lỗ châu mai.|khán giả, du khách
 khởi nghĩa|nổi dậy đánh đuổi kẻ thống trị|Hai Bà Trưng phất cờ ___.|biểu diễn, thi đấu
 độc lập|không bị nước khác thống trị|Ngày 2 tháng 9 năm 1945, nước ta tuyên bố ___.|đầu hàng, giải tán
-kháng chiến|chiến đấu lâu dài chống giặc xâm lược|Cả nước cùng ___ chống giặc.|du lịch, ca hát
+kháng chiến|đánh giặc lâu dài để giữ nước|Cả nước cùng ___ chống giặc.|du lịch, ca hát
 di tích|nơi còn lại dấu vết của thời xưa|Văn Miếu – Quốc Tử Giám là ___ nổi tiếng.|bãi biển, khu chợ
 liêm khiết|trong sạch, không tham của cải|Vị quan ___ trả lại hết quà biếu.|tham lam, kiêu ngạo
 tận tuỵ|hết lòng vì công việc|Người thầy thuốc ___ chăm sóc bệnh nhân suốt đêm.|hời hợt, cẩu thả
-bất khuất|không chịu đầu hàng, không khuất phục|Nhân dân ta có truyền thống ___ chống ngoại xâm.|yếu hèn, sợ hãi
+bất khuất|không chịu đầu hàng, không cúi đầu trước kẻ thù|Nhân dân ta có truyền thống ___ chống ngoại xâm.|yếu hèn, sợ hãi
 hậu thế|những người đời sau|Tên tuổi của ông được ___ ghi nhớ mãi.|kẻ thù, người xưa
 nghị lực|sức mạnh tinh thần giúp vượt khó|Mù loà, cụ Đồ Chiểu vẫn đầy ___.|sợ hãi, nghi ngờ
 công lao|việc tốt lớn đã làm cho mọi người|Chúng em nhớ ơn ___ của các anh hùng.|lỗi lầm, giấc mơ`),
     u8: dongs(`
 hoà bình|không có chiến tranh|Trẻ em trên thế giới đều mong được sống trong ___.|bóng tối, bão tố
 hành tinh|khối tròn rất lớn quay quanh một ngôi sao|Trái Đất là ___ xanh của chúng ta.|đám mây, tia nắng
-biên giới|đường ranh giới giữa hai nước|Các chú bộ đội ngày đêm canh gác vùng ___.|sân trường, hồ bơi
+biên giới|đường chia đất đai giữa hai nước|Các chú bộ đội ngày đêm canh gác vùng ___.|sân trường, hồ bơi
 tiết kiệm|dùng vừa đủ, không phí phạm|Tắt đèn khi ra khỏi phòng là ___ điện.|lãng phí, đánh mất
 hữu nghị|thân thiết, hợp tác giữa các nước|Hai nước luôn giúp đỡ nhau, có quan hệ ___ lâu đời.|thù địch, xa lạ
 công nghệ|cách làm và máy móc hiện đại phục vụ cuộc sống|Nhờ ___, em nhìn thấy bố qua màn hình khi bố ở xa.|truyện cổ, trò đùa
@@ -4610,7 +4610,7 @@ Hôm không có đom đóm, cậu học nhờ ánh sáng gì?|Lửa đốt lá k
 Bài đọc nêu mấy cách để nhớ lâu?|Ba cách|Hai cách; Năm cách
 Mỗi lần ôn chỉ cần bao lâu?|Năm, mười phút|Hai, ba giờ; Cả buổi tối
 Cách thứ ba là gì?|Ngủ đủ giấc|Uống nhiều nước; Chép lại mười lần
-Chỗ nào không nhớ thì nên làm gì?|Mở sách xem lại chỗ ấy|Bỏ qua, học bài khác; Chép lại cả quyển sách
+Chỗ nào không nhớ thì nên làm gì?|Mở sách xem lại|Bỏ qua, học bài khác; Chép lại cả quyển sách
 > Sân khấu trên mặt ao
 Bài đọc viết về nghệ thuật nào?|Múa rối nước|Hát chèo; Múa sạp
 Nhân vật nào ra chào bà con?|Chú Tễu|Ông Bụt; Chị Hằng
@@ -4640,7 +4640,7 @@ Bống viết gì trên mảnh giấy?|“Mẹ ăn đi kẻo nguội.”|“Mẹ
 Nam học lớp mấy?|Lớp Năm|Lớp Ba; Lớp Bảy
 Nam nhường ghế cho ai?|Một cụ già chống gậy|Một cô bế em nhỏ; Một chị sinh viên
 Ai nhường ghế cho cô bế em nhỏ?|Chú thanh niên|Bác phụ xe; Chị sinh viên
-Chị sinh viên đã giúp việc gì?|Cầm giúp chiếc túi nặng|Đỡ tay từng người già; Trả hộ tiền vé
+Chị sinh viên đã giúp việc gì?|Cầm hộ chiếc túi nặng|Đỡ tay từng người già; Trả hộ tiền vé
 > Mùa hoa cà phê
 Hoa cà phê ở Tây Nguyên nở vào khi nào?|Cuối tháng Hai|Giữa tháng Sáu; Đầu tháng Chín
 Hoa cà phê có màu gì?|Trắng muốt|Đỏ tươi; Tím biếc
@@ -4695,15 +4695,15 @@ Mỗi ngày, họ tập thể dục khoảng bao lâu?|Hai tiếng|Mười phút
   /* thêm câu hỏi dễ vào mười bài đọc cũ (chỉ nối cuối) */
   var MD1 = {
     m1: [['Khung cánh diều được làm bằng gì?', 'Tre vót mỏng', ['Dây thép', 'Gỗ xoan']], ['Cánh diều được dán giấy màu gì?', 'Màu đỏ thắm', ['Màu xanh lá', 'Màu vàng tươi']], ['Lũ trẻ thả diều vào lúc nào?', 'Chiều hè', ['Sáng mùa đông', 'Đêm Trung thu']], ['Bạn nhỏ nằm ở đâu để ngắm diều?', 'Trên thảm cỏ', ['Trên đống rơm', 'Trên mái nhà']]],
-    m2: [['Chiếc hộp đựng thư làm bằng gì?', 'Bằng gỗ', ['Bằng sắt', 'Bằng giấy']], ['Các bạn viết thư vào lúc nào?', 'Cuối năm lớp Năm', ['Đầu năm lớp Một', 'Giữa kì nghỉ hè']], ['Trong thư, bạn nhỏ kể về con vật nào?', 'Chú chó nhỏ', ['Chú mèo mướp', 'Con vẹt xanh']], ['Người bạn thân của bạn nhỏ ngồi ở đâu?', 'Ngồi cùng bàn', ['Ở bàn cuối lớp', 'Ở lớp bên cạnh']]],
+    m2: [['Chiếc hộp đựng thư làm bằng gì?', 'Bằng gỗ', ['Bằng sắt', 'Bằng giấy']], ['Các bạn viết thư vào lúc nào?', 'Cuối năm lớp Năm', ['Đầu năm lớp Một', 'Giữa kì nghỉ hè']], ['Trong thư, bạn nhỏ kể về con vật nào?', 'Chú chó nhỏ', ['Chú mèo nhỏ', 'Con vẹt xanh']], ['Người bạn thân của bạn nhỏ ngồi ở đâu?', 'Ở cùng bàn', ['Ở bàn cuối lớp', 'Ở lớp bên cạnh']]],
     m3: [['Ruộng bậc thang trong bài ở đâu?', 'Ở vùng cao', ['Ở ven biển', 'Ở giữa thành phố']], ['Tiếng con vật nào vang khắp thung lũng?', 'Tiếng trâu', ['Tiếng gà', 'Tiếng ngựa']], ['Người dân bản đang làm gì trên ruộng?', 'Cày bừa, gieo mạ', ['Gặt lúa, phơi thóc', 'Thả cá, nuôi vịt']], ['Chẳng bao lâu nữa, sườn đồi có màu gì?', 'Xanh mướt của lúa non', ['Vàng óng của lúa chín', 'Trắng xoá của hoa ban']]],
     m4: [['Hang động nằm ở đâu?', 'Trong núi đá vôi', ['Dưới đáy biển', 'Giữa sa mạc cát']], ['Thứ gì bay lơ lửng giữa lòng hang?', 'Mây', ['Diều', 'Bướm']], ['Các nhà thám hiểm vào sâu trong hang bằng cách nào?', 'Đi bộ nhiều ngày', ['Đi xe máy', 'Cưỡi ngựa']], ['Theo lời dặn, du khách chỉ nên mang về thứ gì?', 'Những bức ảnh', ['Vài hòn đá đẹp', 'Mấy cành cây lạ']]],
     m5: [['Minh đọc sách dưới ánh sáng gì?', 'Đèn dầu', ['Đèn điện', 'Ánh trăng']], ['Vì sao Minh không mua sách?', 'Vì nhà nghèo', ['Vì ở xa hiệu sách', 'Vì không thích sách']], ['Minh ghi những điều đã học vào đâu?', 'Một cuốn sổ nhỏ', ['Một tấm bảng đen', 'Một tờ lịch cũ']], ['Thầy Minh ví sách với ai?', 'Với người thầy', ['Với người mẹ', 'Với người bạn']]],
     m6: [['Ai là người làm tranh trong bài?', 'Một nghệ nhân ở làng', ['Một bạn học sinh', 'Một cô giáo dạy vẽ']], ['Màu đen trong tranh lấy từ đâu?', 'Than lá tre', ['Hoa hòe', 'Sỏi son']], ['Chú bé trong tranh cưỡi con gì?', 'Con trâu', ['Con ngựa', 'Con voi']], ['Chú bé ngồi trên lưng trâu làm gì?', 'Thổi sáo', ['Đánh trống', 'Thả diều']]],
     m7: [['Tháng sáu, trời nắng thế nào?', 'Nắng như đổ lửa', ['Nắng nhẹ, mát mẻ', 'Nắng vàng như mật']], ['Ai thức trắng đêm những ngày mưa bão?', 'Bố', ['Mẹ', 'Ông nội']], ['Mùa gặt, âm thanh nào rộn ràng trên bờ ruộng?', 'Tiếng cười nói', ['Tiếng trống hội', 'Tiếng sóng vỗ']], ['Mỗi bát cơm chứa đựng điều gì?', 'Mồ hôi, tình yêu của người trồng lúa', ['Nắng gió, muối mặn của biển khơi', 'Màu sắc, hương thơm của vườn hoa']]],
-    m8: [['Người ta chở hàng đến chợ nổi bằng gì?', 'Ghe, xuồng', ['Xe tải', 'Xe ngựa']], ['Những loại quả nào được bán ở chợ nổi trong bài?', 'Dưa hấu, xoài, khóm', ['Táo, lê, nho', 'Mận, đào, hồng']], ['“Cây bẹo” là gì?', 'Cây sào cao treo hàng', ['Cái mái chèo dài', 'Cái cần câu cá']], ['Nắng ban mai làm mặt sông thế nào?', 'Lấp loáng', ['Tối sẫm', 'Đóng băng']]],
+    m8: [['Người ta chở hàng đến chợ nổi bằng gì?', 'Ghe, xuồng', ['Xe tải', 'Xe ngựa']], ['Những loại quả nào được bán ở chợ nổi trong bài?', 'Dưa hấu, xoài, khóm', ['Táo, lê, nho', 'Mận, đào, hồng']], ['“Cây bẹo” là gì?', 'Cây sào cao treo hàng', ['Cây dù che nắng', 'Cây cần câu cá']], ['Nắng ban mai làm mặt sông thế nào?', 'Lấp loáng', ['Tối sẫm', 'Đóng băng']]],
     m9: [['Ông ghi chép điều gì về cây thuốc?', 'Công dụng của từng loại lá, rễ', ['Giá bán của từng loại hoa, quả', 'Tên của người trồng cây thuốc']], ['Ông chữa bệnh bằng loại thuốc nào?', 'Thuốc nam', ['Thuốc tiêm', 'Thuốc tây']], ['Trời thế nào khi ông vượt sông?', 'Mưa gió', ['Nắng đẹp', 'Có tuyết rơi']], ['Nhân dân đối với ông thế nào?', 'Rất kính trọng', ['Rất sợ hãi', 'Không quan tâm']]],
-    m10: [['Có bao nhiêu người cùng tắt đèn?', 'Hàng triệu người', ['Vài chục người', 'Hơn một trăm người']], ['Khi tắt đèn, các toà nhà cao tầng thế nào?', 'Chìm vào bóng tối', ['Sáng rực hơn trước', 'Đổi sang màu xanh']], ['Bài đọc nhắc ta trồng thêm gì?', 'Cây xanh', ['Đèn đường', 'Nhà cao tầng']], ['Ta cần hạn chế loại rác nào?', 'Rác thải nhựa', ['Lá cây khô', 'Vỏ trái cây']]]
+    m10: [['Có bao nhiêu người cùng tắt đèn?', 'Hàng triệu người', ['Vài chục người', 'Hơn một trăm người']], ['Khi tắt đèn, các toà nhà cao tầng thế nào?', 'Chìm vào bóng tối', ['Sáng rực hơn trước', 'Đổi sang màu xanh']], ['Bài đọc nhắc ta trồng thêm gì?', 'Cây xanh', ['Đèn đường', 'Nhà cao tầng']], ['Ta cần hạn chế loại rác nào?', 'Rác thải nhựa', ['Rác lá cây khô', 'Rác vỏ trái cây']]]
   };
   Object.keys(MD1).forEach(function (k) { if (STORIES[k] && STORIES[k].qs.length === 4) [].push.apply(STORIES[k].qs, MD1[k]); });
 
@@ -5071,10 +5071,10 @@ Mỗi ngày, họ tập thể dục khoảng bao lâu?|Hai tiếng|Mười phút
   /* Bài 17. Thực hành và trải nghiệm với một số đơn vị đo đại lượng */
   var rVat17 = lay5([['Diện tích phòng học', '48 m²'], ['Diện tích sân bóng đá', '7 000 m²'], ['Diện tích mặt bàn học', '60 dm²'], ['Diện tích con tem', '6 cm²'], ['Diện tích một khu rừng', '25 ha'], ['Chiều dài cây bút', '15 cm'], ['Chiều cao ngôi nhà ba tầng', '11 m'], ['Bề dày quyển sách', '8 mm'], ['Quãng đường Hà Nội – Hải Phòng', '120 km'], ['Khối lượng con trâu', '4 tạ'], ['Khối lượng quả cam', '200 g'], ['Khối lượng ô tô con', '1,5 tấn'], ['Khối lượng một học sinh lớp 5', '32 kg']], 4);
   function a17_uoc() { var L = rVat17(); return noi('Nối mỗi đại lượng với số đo hợp lí:', L, 'Nghĩ xem thứ đó lớn hay bé, dài hay ngắn rồi chọn đơn vị: ' + L.map(function (x) { return ha(x[0]) + ' khoảng ' + x[1]; }).join('; ') + '.'); }
-  var rDung17 = lay5([['Đo chiều dài phòng học', 'thước dây'], ['Cân một quả dưa hấu', 'cân đồng hồ'], ['Đo thời gian chạy 60 m', 'đồng hồ bấm giây'], ['Đong 250 ml sữa', 'cốc có vạch chia'], ['Đo góc trên giấy', 'thước đo góc'], ['Đo độ dài cây bút', 'thước kẻ'], ['Đo nhiệt độ cơ thể', 'nhiệt kế']], 4);
+  var rDung17 = lay5([['Đo chiều dài phòng học', 'thước dây'], ['Đo khối lượng quả dưa hấu', 'cân đồng hồ'], ['Đo thời gian chạy 60 m', 'đồng hồ bấm giây'], ['Đong 250 ml sữa', 'cốc có vạch chia'], ['Đo độ mở của chiếc quạt giấy', 'thước đo góc'], ['Đo độ dài cây bút', 'thước kẻ'], ['Đo xem em bé có bị sốt không', 'nhiệt kế']], 4);
   function a17_dung() { var L = rDung17(); return noi('Dùng dụng cụ nào để đo?', L, 'Chọn dụng cụ hợp với thứ cần đo: ' + L.map(function (x) { return ha(x[0]) + ' bằng ' + x[1]; }).join('; ') + '.'); }
   var a17_dien = dienChon('Chọn đơn vị thích hợp:', [['Sân trường em rộng khoảng 2 000 ___', 'm²', 'dm², ha'], ['Hồ Gươm rộng khoảng 12 ___', 'ha', 'm², km²'], ['Tờ giấy A4 rộng khoảng 6 ___', 'dm²', 'mm², m²'], ['Ngón tay cái rộng khoảng 2 ___', 'cm', 'mm, dm'], ['Bao gạo to nặng 50 ___', 'kg', 'yến, tạ'], ['Chai nước nhỏ có 500 ___', 'ml', 'lít, kg'], ['Xe tải lớn chở được 15 ___ hàng', 'tấn', 'tạ, kg'], ['Quãng đường từ nhà đến trường dài 2 ___', 'km', 'm, dm'], ['Cánh cửa lớp cao khoảng 2 ___', 'm', 'dm, km'], ['Quả trứng gà nặng khoảng 50 ___', 'g', 'kg, yến'], ['Diện tích một ô vở nhỏ khoảng 25 ___', 'mm²', 'cm², dm²'], ['Tỉnh Nghệ An rộng khoảng 16 500 ___', 'km²', 'ha, m²']], function (x) { return 'Câu đúng: ' + x[0].replace('___', '<b>' + x[1] + '</b>') + '. Nghĩ đến độ lớn thật của vật rồi chọn đơn vị cho hợp lí.'; });
-  function a17_o() { var c = pick([[10, 1, 'dm', 'm²', 100], [10, 1, 'cm', 'dm²', 100]]), k = rnd(2, 9), m = rnd(2, 12); return buoc(c[2] === 'dm' ? 'Nền phòng lát bằng các viên gạch hình vuông cạnh 1 dm, mỗi hàng ' + 10 * k + ' viên, có ' + 10 * m + ' hàng. Tính diện tích nền phòng:' : 'Tấm bìa được kẻ thành các ô vuông cạnh 1 cm, mỗi hàng ' + 10 * k + ' ô, có ' + 10 * m + ' hàng. Tính diện tích tấm bìa:', [10 * k + ' × ' + 10 * m + ' = ' + b(100 * k * m) + ' (' + c[2] + '²)', S(100 * k * m) + ' ' + c[2] + '² = ' + b(k * m) + ' ' + c[3]], 'Mỗi ' + (c[2] === 'dm' ? 'viên' : 'ô') + ' rộng 1 ' + c[2] + '². ' + S(100 * k * m) + ' ' + c[2] + '² : 100 = ' + k * m + ' ' + c[3] + '.'); }
+  function a17_o() { var c = pick([[10, 1, 'dm', 'm²', 100], [10, 1, 'cm', 'dm²', 100]]), k = rnd(2, 9), m = rnd(2, 12); return buoc(c[2] === 'dm' ? 'Nền phòng lát bằng các viên gạch hình vuông cạnh 1 dm, mỗi hàng ' + 10 * k + ' viên, có ' + 10 * m + ' hàng. Tính diện tích nền phòng:' : 'Tấm bìa được kẻ thành các ô vuông cạnh 1 cm, mỗi hàng ' + 10 * k + ' ô, có ' + 10 * m + ' hàng. Tính diện tích tấm bìa:', [10 * k + ' × ' + 10 * m + ' = ' + b(100 * k * m) + ' (' + c[2] + '²)', b(100 * k * m) + ' ' + c[2] + '² = ' + b(k * m) + ' ' + c[3]], 'Mỗi ' + (c[2] === 'dm' ? 'viên' : 'ô') + ' rộng 1 ' + c[2] + '². ' + S(100 * k * m) + ' ' + c[2] + '² : 100 = ' + k * m + ' ' + c[3] + '.'); }
   T2[17] = [a17_uoc, a17_dung, a17_dien, a17_o, a15_khu, a16_noi, a12_ss];
 
   /* Bài 19, 20. Cộng, trừ số thập phân */
@@ -5243,7 +5243,7 @@ Mỗi ngày, họ tập thể dục khoảng bao lâu?|Hai tiếng|Mười phút
   /* Bài 50, 52. Hình hộp chữ nhật */
   function a50_buoc() { var K = hop3(12), u = u25(), p = (K[0] + K[1]) * 2; return buoc('Tính diện tích xung quanh của hình hộp chữ nhật:', ['Chu vi đáy: (' + K[0] + ' + ' + K[1] + ') × 2 = ' + b(p) + ' (' + u + ')', 'Diện tích xung quanh: ' + b(p) + ' × ' + K[2] + ' = ' + b(p * K[2]) + ' (' + u + '²)'], 'Lấy chu vi đáy nhân với chiều cao: ' + p + ' × ' + K[2] + ' = ' + p * K[2] + ' (' + u + '²).', { v: hinhHop(K, u), k: K.join() }); }
   function a50_tp() { var K = hop3(10), p = (K[0] + K[1]) * 2 * K[2], d = K[0] * K[1]; return buoc('Hình hộp chữ nhật dài ' + K[0] + ' cm, rộng ' + K[1] + ' cm, cao ' + K[2] + ' cm có diện tích xung quanh là ' + p + ' cm²:', ['Diện tích một mặt đáy: ' + K[0] + ' × ' + K[1] + ' = ' + b(d) + ' (cm²)', 'Diện tích toàn phần: ' + p + ' + ' + b(d) + ' × 2 = ' + b(p + 2 * d) + ' (cm²)'], 'Diện tích toàn phần bằng diện tích xung quanh cộng diện tích hai mặt đáy: ' + p + ' + ' + 2 * d + ' = ' + (p + 2 * d) + ' (cm²).'); }
-  function a50_loai() { var L = [['Dán giấy màu quanh bốn mặt bên của hộp', 0], ['Quét sơn bốn bức tường phòng học', 0], ['Bọc giấy kín cả hộp quà', 1], ['Sơn tất cả các mặt của thùng gỗ có nắp', 1], ['Dán nhãn vòng quanh thân hộp bánh', 0], ['Dùng bìa làm một hộp có đủ sáu mặt', 1], ['Che rèm quanh bốn phía của lều', 0], ['Làm hộp sắt kín có đáy và nắp', 1]], z; do { z = lay(L, 4); } while (uniq(z.map(function (x) { return x[1]; })).length < 2); return nhom('Việc nào cần tính diện tích xung quanh, việc nào cần tính diện tích toàn phần?', ['Diện tích xung quanh', 'Diện tích toàn phần'], z, 'Chỉ dùng bốn mặt bên thì tính diện tích xung quanh. Dùng đủ sáu mặt thì tính diện tích toàn phần.'); }
+  function a50_loai() { var L = [['Dán giấy màu lên bốn mặt bên của hộp', 0], ['Quét sơn bốn bức tường phòng học', 0], ['Bọc giấy kín cả hộp quà', 1], ['Sơn tất cả các mặt của thùng gỗ có nắp', 1], ['Dán nhãn kín bốn mặt bên hộp bánh', 0], ['Dùng bìa làm một hộp có đủ sáu mặt', 1], ['Che rèm kín bốn phía của lều', 0], ['Làm hộp sắt kín có đáy và nắp', 1]], z; do { z = lay(L, 4); } while (uniq(z.map(function (x) { return x[1]; })).length < 2); return nhom('Việc nào cần tính diện tích xung quanh, việc nào cần tính diện tích toàn phần?', ['Diện tích xung quanh', 'Diện tích toàn phần'], z, 'Chỉ dùng bốn mặt bên thì tính diện tích xung quanh. Dùng đủ sáu mặt thì tính diện tích toàn phần.'); }
   var a50_ds = dsai('hình hộp chữ nhật', ['Hình hộp chữ nhật có 6 mặt, 12 cạnh, 8 đỉnh', 'Diện tích xung quanh là tổng diện tích bốn mặt bên', 'Muốn tính diện tích xung quanh, lấy chu vi đáy nhân với chiều cao', 'Diện tích toàn phần bằng diện tích xung quanh cộng diện tích hai đáy', 'Hai mặt đối diện bằng nhau', 'Diện tích toàn phần lớn hơn diện tích xung quanh'], ['Hình hộp chữ nhật có 8 mặt', 'Diện tích xung quanh là tổng diện tích sáu mặt', 'Muốn tính diện tích xung quanh, lấy diện tích đáy nhân với chiều cao', 'Diện tích toàn phần bằng diện tích xung quanh cộng diện tích một đáy', 'Sáu mặt của hình hộp chữ nhật luôn bằng nhau', 'Hình hộp chữ nhật có 6 đỉnh'], 'Diện tích xung quanh bằng chu vi đáy nhân với chiều cao. Cộng thêm hai mặt đáy thì được diện tích toàn phần.');
   T2[50] = [a50_buoc, a50_tp, a50_loai, a50_ds];
   function a52_buoc() { var K = hop3(12), u = u25(), d = K[0] * K[1]; return buoc('Tính thể tích hình hộp chữ nhật:', ['Diện tích đáy: ' + K[0] + ' × ' + K[1] + ' = ' + b(d) + ' (' + u + '²)', 'Thể tích: ' + b(d) + ' × ' + K[2] + ' = ' + b(d * K[2]) + ' (' + u + '³)'], 'Lấy chiều dài nhân chiều rộng rồi nhân với chiều cao: ' + K.join(' × ') + ' = ' + S(d * K[2]) + ' (' + u + '³).', { v: hinhHop(K, u), k: K.join() }); }
@@ -5279,7 +5279,7 @@ Mỗi ngày, họ tập thể dục khoảng bao lâu?|Hai tiếng|Mười phút
   T2[57] = [a57_doi, a57_cong, a57_tru, a57_de, a57_den, a57_lau, a57_dh, a57_ds];
   function a58_nhan() { var U = pick(U57), a = rnd(1, 5), k = rnd(2, 6), c, z = 0; do { c = rnd(11, 58); } while (z++ < 99 && (c * k < 61 || c * k % 60 === 0)); var t = c * k, g = Math.floor(t / 60); return buoc('Tính:', [tg(a, c, U) + ' × ' + k + ' = ' + btg(a * k, t, U), '= ' + btg(a * k + g, t % 60, U)], 'Nhân riêng từng đơn vị được ' + tg(a * k, t, U) + '. Vì ' + t + ' ' + U[1] + ' = ' + tg(g, t % 60, U) + ' nên kết quả là ' + tg(a * k + g, t % 60, U) + '.'); }
   function a58_de() { var U = pick([['giờ', 'phút'], ['phút', 'giây']]), k = rnd(2, 6), t = Math.random() < 0.5, a = rnd(1, 9), c = rnd(2, Math.floor(58 / k)); return t ? buoc('Tính:', [tg(a, c, U) + ' × ' + k + ' = ' + btg(a * k, c * k, U)], 'Nhân số đo của từng đơn vị với ' + k + ': ' + a + ' × ' + k + ' = ' + a * k + '; ' + c + ' × ' + k + ' = ' + c * k + '.') : buoc('Tính:', [tg(a * k, c * k, U) + ' : ' + k + ' = ' + btg(a, c, U)], 'Chia số đo của từng đơn vị cho ' + k + ': ' + a * k + ' : ' + k + ' = ' + a + '; ' + c * k + ' : ' + k + ' = ' + c + '.'); }
-  function a58_chia() { var U = pick(U57), k = rnd(2, 5), a = rnd(1, 4), r = rnd(1, k - 1), c, z = 0; do { c = rnd(12, 58); } while (z++ < 200 && (c * k - r * 60 < 1 || c * k - r * 60 > 59)); if (z > 199) return a58_chia(); var m = c * k - r * 60, h = a * k + r; return buoc('Tính ' + tg(h, m, U) + ' : ' + k + ' theo từng bước:', [h + ' ' + U[0] + ' : ' + k + ' = ' + b(a) + ' ' + U[0] + ', dư ' + b(r) + ' ' + U[0], tg(r, m, U) + ' = ' + b(r * 60 + m) + ' ' + U[1], b(r * 60 + m) + ' ' + U[1] + ' : ' + k + ' = ' + b(c) + ' ' + U[1]], 'Phần dư ' + r + ' ' + U[0] + ' đổi ra ' + r * 60 + ' ' + U[1] + ' rồi gộp với ' + m + ' ' + U[1] + ' để chia tiếp. Kết quả: ' + tg(a, c, U) + '.'); }
+  function a58_chia() { var U = pick(U57), k = rnd(2, 5), a = rnd(1, 4), r = rnd(1, k - 1), c, z = 0; do { c = rnd(12, 58); } while (z++ < 200 && (c * k - r * 60 < 1 || c * k - r * 60 > 59)); if (z > 199) return a58_chia(); var m = c * k - r * 60, h = a * k + r; return buoc('Tính ' + tg(h, m, U) + ' : ' + k + ' theo từng bước:', [h + ' ' + U[0] + ' : ' + k + ' = ' + b(a) + ' ' + U[0] + ', dư ' + b(r) + ' ' + U[0], b(r) + ' ' + U[0] + ' ' + m + ' ' + U[1] + ' = ' + b(r * 60 + m) + ' ' + U[1], b(r * 60 + m) + ' ' + U[1] + ' : ' + k + ' = ' + b(c) + ' ' + U[1]], 'Phần dư ' + r + ' ' + U[0] + ' đổi ra ' + r * 60 + ' ' + U[1] + ' rồi gộp với ' + m + ' ' + U[1] + ' để chia tiếp. Kết quả: ' + tg(a, c, U) + '.'); }
   function a58_bai() { var N1 = ['giờ', 'phút'], k = rnd(3, 6), a = rnd(1, 2), c = rnd(2, 9) * 5, t = (a * 60 + c) * k, g = Math.floor(t / 60), K = pick([['Bác thợ may xong một bộ quần áo hết ', 'May ' + k + ' bộ như thế hết'], ['Một ô tô chạy một chuyến hết ', 'Chạy ' + k + ' chuyến như thế hết'], ['Làm xong một chiếc đèn lồng hết ', 'Làm ' + k + ' chiếc như thế hết'], ['Mỗi buổi tập bơi kéo dài ', k + ' buổi tập như thế kéo dài']]); if (t % 60 === 0) return a58_bai(); return buoc(K[0] + tg(a, c, N1) + '.', [K[1] + ' ' + btg(g, t % 60, N1)], tg(a, c, N1) + ' × ' + k + ' = ' + tg(a * k, c * k, N1) + (c * k > 59 ? ' = ' + tg(g, t % 60, N1) : '') + '.'); }
   function a58_deu() { var N1 = ['giờ', 'phút'], k = rnd(3, 6), c = rnd(11, 55), t = c * k; if (t < 61 || t % 60 === 0) return a58_deu(); var K = pick([['Người thợ làm ' + k + ' sản phẩm hết ', 'Trung bình làm một sản phẩm hết'], ['Vận động viên chạy ' + k + ' vòng hồ hết ', 'Trung bình chạy một vòng hết'], ['Bạn Mai giải ' + k + ' đề toán hết ', 'Trung bình giải một đề hết']]); return buoc(K[0] + tg(Math.floor(t / 60), t % 60, N1) + '.', ['Đổi ra phút: ' + b(t) + ' phút', K[1] + ' ' + b(c) + ' phút'], tg(Math.floor(t / 60), t % 60, N1) + ' = ' + t + ' phút; ' + t + ' : ' + k + ' = ' + c + ' (phút).'); }
   function a58_tp() { var L = layK(function () { var U = pick(['giờ', 'phút', 'giây']), a = pick([1.5, 2.5, 3.5, 1.2, 2.4, 3.6, 4.5, 0.5]), k = rnd(2, 6), t = Math.random() < 0.5; return [t ? n(a) + ' ' + U + ' × ' + k : n(r2(a * k)) + ' ' + U + ' : ' + k, t ? r2(a * k) : a, U]; }, 2); return bd('Số đo viết dưới dạng số thập phân thì tính như với số thập phân:', L.map(function (x) { return x[0] + ' = ' + b(x[1]) + ' ' + x[2]; }), L.map(function (x) { return x[0] + ' = ' + n(x[1]) + ' ' + x[2]; }).join('; ') + '.'); }
@@ -5302,7 +5302,7 @@ Mỗi ngày, họ tập thể dục khoảng bao lâu?|Hai tiếng|Mười phút
   /* Bài 63. Thu thập, phân loại, sắp xếp các số liệu */
   function hangHinh(L, r) { return '<div style="display:grid;grid-template-columns:repeat(' + r + ',minmax(30px,46px));justify-content:center;gap:6px;font-size:28px;line-height:1.2;text-align:center">' + L.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>'; }
   function a63_dem() { var K = pick([['quả', ['🍎', 'táo'], ['🍊', 'cam'], ['🍌', 'chuối'], ['🍇', 'nho']], ['con vật', ['🐶', 'chó'], ['🐱', 'mèo'], ['🐟', 'cá'], ['🐰', 'thỏ']]]), C = lay(K.slice(1), 3), L = lay(mang(2, 8), 3), D = shuffle(L.reduce(function (a, x, i) { return a.concat(new Array(x).fill(C[i][0])); }, [])); return buoc('Mỗi bạn chọn một ' + K[0] + ' mình thích nhất. Đếm rồi ghi lại số liệu:', C.map(function (c, i) { return c[0] + ' ' + cl(c[1]) + ': ' + b(L[i]) + ' bạn'; }), C.map(function (c, i) { return c[1] + ' ' + L[i]; }).join(', ') + '. Tất cả có ' + tong(L) + ' bạn. Đếm xong nên cộng lại để kiểm tra.', { v: hangHinh(D, 7), k: D.join('') }); }
-  var rThu63 = lay5([['Chiều cao của các bạn trong tổ', 'dùng thước để đo'], ['Cân nặng của các bạn trong tổ', 'dùng cân để cân'], ['Nhiệt độ mỗi buổi sáng', 'đọc trên nhiệt kế'], ['Thời gian chạy 60 m', 'dùng đồng hồ bấm giây'], ['Môn thể thao các bạn thích', 'hỏi từng bạn rồi ghi lại'], ['Số xe đi qua cổng trường', 'đứng quan sát và đếm'], ['Dân số các tỉnh', 'tra trong sách, báo']], 4);
+  var rThu63 = lay5([['Chiều cao của các bạn trong tổ', 'dùng thước để đo'], ['Cặp sách của mỗi bạn nặng bao nhiêu', 'dùng cân để cân'], ['Mỗi buổi sáng trời nóng, lạnh bao nhiêu độ', 'đọc trên nhiệt kế'], ['Thời gian chạy 60 m', 'dùng đồng hồ bấm giây'], ['Môn thể thao các bạn thích', 'hỏi từng bạn rồi ghi lại'], ['Số xe đi qua cổng trường', 'đứng quan sát và đếm'], ['Dân số các tỉnh', 'tra trong sách, báo']], 4);
   function a63_thu() { var L = rThu63(); return noi('Muốn có số liệu thì làm thế nào?', L, L.map(function (x) { return x[0] + ': ' + x[1]; }).join('; ') + '.'); }
   function a63_loai() { var n1 = rnd(2, 3), A = lay(['Cao ' + rnd(131, 149) + ' cm', 'Nặng ' + rnd(28, 40) + ' kg', rnd(28, 38) + ' học sinh', 'Nhiệt độ ' + rnd(18, 34) + ' °C', 'Chạy hết ' + rnd(11, 15) + ' giây', rnd(5, 30) + ' quyển sách', rnd(3, 15) + ' điểm 10'], n1), B = lay(['Thích màu xanh', 'Quả xoài', 'Môn bóng đá', 'Trời nắng', 'Đi bộ đến trường', 'Thích đọc truyện', 'Môn Toán'], 5 - n1); return nhom('Thông tin nào là <b>số liệu</b>?', ['Là số liệu', 'Không phải số liệu'], A.map(function (x) { return [x, 0]; }).concat(B.map(function (x) { return [x, 1]; })), 'Số liệu là thông tin ghi bằng số: ' + A.map(ha).join(', ') + '.'); }
   function a63_day() { var K = pick([['số cây năm tổ trồng được', 5, 30], ['số quyển sách năm bạn đọc trong hè', 3, 25], ['nhiệt độ (°C) lúc 7 giờ sáng của năm ngày', 14, 32], ['số điểm 10 của năm bạn trong tháng', 2, 18]]), L = lay(mang(K[1], K[2]), 5), i = rnd(1, 4), T = ['nhất', 'hai', 'ba', 'tư', 'năm']; return buoc('Dãy số liệu về ' + K[0] + ': <b>' + L.join('; ') + '</b>.', ['Số liệu thứ ' + T[i] + ' là ' + b(L[i]), 'Số liệu lớn nhất là ' + b(Math.max.apply(null, L)), 'Số liệu bé nhất là ' + b(Math.min.apply(null, L))], 'Đếm từ trái sang phải, số liệu thứ ' + T[i] + ' là ' + L[i] + '. Xếp từ bé đến lớn: ' + L.slice().sort(function (x, y) { return x - y; }).join('; ') + '.'); }
