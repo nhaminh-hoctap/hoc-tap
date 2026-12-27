@@ -29,6 +29,9 @@
     { id: 'zin', name: 'Zin', av: '⚡', grade: 'Lớp 6', color: '#0891B2', soft: '#CFFAFE', light: '#22D3EE', app: 'lop6', store: 'lop6-zin', fam: false, words: 'thanhnghi' },
     { id: 'bi', name: 'Pi', av: '⚽', grade: 'Lớp 5', color: '#0284C7', soft: '#E0F2FE', light: '#38BDF8', app: 'lop5', fam: false, words: 'lop5' },
     { id: 'khoi', name: 'Khôi', av: '🦅', grade: 'Lớp 7', color: '#B45309', soft: '#FEF3C7', light: '#FBBF24', app: 'lop7', fam: false, words: 'lop7' },
+    /* 🐺 Bá Chương (lớp 11), bố mẹ yêu cầu 27/12/2026: học tiếng Anh theo chương trình người lớn (nl: true, words 'nl') nhưng thuộc nhóm các bạn nhỏ (tre: true):
+       ô trên trang chủ, Đấu trường tuần, danh sách trong Góc bố mẹ đều nằm với các bạn (BANK.bm). tu: ngày tạo hồ sơ, mốc đếm ngày tự vào nghỉ ngơi. */
+    { id: 'bachuong', name: 'Bá Chương', av: '🐺', grade: 'Lớp 11', color: '#475569', soft: '#E8EDF5', light: '#94A3B8', fam: false, words: 'nl', nw: 10, nl: true, tre: true, tu: '2026-12-28' },
     /* 🧑 Người lớn học tiếng Anh (bố mẹ chốt 12/12/2026, phương án B): Định, Chi, Nhung. Chỉ học tiếng Anh ở tuvung.html với danh sách riêng
        words-nl.json (NGSL + từ nâng cao, 10 bậc), có bài kiểm tra đầu vào (chọn mục tiêu, tự chọn bậc, 150 câu từ + 50 câu ngữ pháp).
        Không sao (fam:false), xu y như các bé, nuôi thú và đấu thú với các bé; Đấu trường tuần RIÊNG của người lớn (nl: true, thidua.js grpOf). */
@@ -113,6 +116,7 @@
     sam: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     soo: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // 🐰 Soo (13/12/2026): như Sam
     zin: { after: '2026-12-13', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // ⚡ Zin (13/12/2026): bạn mới như Su, Sam
+    bachuong: { after: '2026-12-27', x2: 7, x15: 7, gift: 500, chest: [2, 3] },   // 🐺 Bá Chương (27/12/2026): bạn mới như Zin, Soo
     /* 🧑 người lớn (bố mẹ chốt 12/12/2026): khởi đầu như Sam và Su, tính từ ngày đầu tiên người đó học xong */
     dinh: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
     chi: { after: '2026-12-12', x2: 7, x15: 7, gift: 500, chest: [2, 3] },
@@ -281,6 +285,7 @@
     gtChosen: function (id) { var o = GT.m[id]; return !!(o && (o.g === 'm' || o.g === 'f')); },
     mn: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.mn); },
     nl: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; return !!(k && k.nl); },   // 🧑 người lớn học tiếng Anh: Đấu trường riêng   // 🌷 bé mầm non (Sam): học ở mamnon.html
+    bm: function (id) { var k = B.kid(id); return !!(k && k.nl && !k.tre); },   // thuộc nhóm người lớn (Đấu trường bố mẹ); nl là học chương trình người lớn, Bá Chương nl mà không bm
     fam: function (id) { var k = B.kid(id); return !k || k.fam !== false; },   // bé nhà mình (có sao thưởng)
     /* 🏅 ITMC: bé có thưởng ngày t không / có sao không (12/12/2026) */
     NEWKID: NEWKID,
