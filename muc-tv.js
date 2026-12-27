@@ -30,11 +30,11 @@
     });
     return z;
   }
-  var NUT = '<div class="ng"><div class="ng-nut"><button class="btn primary" data-act="speak">🔊 Nghe câu</button><button class="btn" data-ng="cham">🐢 Nghe chậm</button><button class="btn nho" data-ng="nhin">👀 Không nghe được?</button></div><div class="ng-cau" aria-live="polite" hidden></div></div>';
+  var NUT = '<div class="ng"><div class="ng-nut"><button class="btn primary" data-act="speak">🔊 Nghe câu</button><button class="btn" data-ng="cham">🐢 Nghe chậm</button><button class="btn nho" data-ng="nhin">👀 Không nghe được?</button></div><div class="ng-cau" aria-live="polite" hidden></div></div>'; function nut() { return window.GIONG && GIONG.has && GIONG.has('vi') ? NUT.replace(/<button class="btn nho".*?<\/button>/, '') : NUT; }
   var DE_NGHE = ['Con nghe câu rồi chạm các thẻ để xếp lại cho đúng.', 'Viết chính tả: con nghe đọc, chọn những thẻ viết đúng rồi xếp thành câu.'];
   function nghe(z, khoa, k) {
     var cau = z.tok.join(' ') + z.end;
-    var q = Q_order({ prompt: DE_NGHE[k] + ' <small>(Có ' + z.sai.length + ' thẻ viết sai, con đừng chọn nhé.)</small>', visual: NUT, tokens: z.tok.concat(z.sai), accepts: [z.tok], finish: function (a) { return a.join(' ') + z.end; },
+    var q = Q_order({ prompt: DE_NGHE[k] + ' <small>(Có ' + z.sai.length + ' thẻ viết sai, con đừng chọn nhé.)</small>', visual: nut(), tokens: z.tok.concat(z.sai), accepts: [z.tok], finish: function (a) { return a.join(' ') + z.end; },
       explain: 'Nhớ viết: ' + z.cap.map(function (c) { return '<b>' + c[0] + '</b> (không viết <s>' + c[1] + '</s>)'; }).join(', ') + '.', speak: cau, key: khoa });
     q.need = z.tok.length; q.nghe = cau; return q;
   }
@@ -95,7 +95,7 @@
   };
   HAY['tr/ch'] = HAY['ch/tr'];
   function bangLoi(cap, cau) {   /* chữ viết đúng → chữ viết sai, gom từ các cặp chính tả đã học và các câu nghe viết đã luyện */
-    var M = {}, nap = function (d, s) { d = d.toLowerCase(); s = s.toLowerCase(); if (!/[ _]/.test(d + s) && BO.indexOf(' ' + d + '>' + s + ' ') < 0 && !M[d]) M[d] = s; };
+    var M = {}, nap = function (d, s) { d = d.toLowerCase(); s = s.toLowerCase(); if (!/[ _]/.test(d + s) && BO.indexOf(' ' + d + '>' + s + ' ') < 0 && ' chữ viết sai chính tả đoạn văn có tìm và chạm vào các đó con '.indexOf(' ' + d + ' ') < 0 && !M[d]) M[d] = s; };
     cap.forEach(function (p) { if (CT[p]) CT[p].c.concat(CT[p].t).forEach(function (s) { var z = tachCT(s); nap(z.d, z.s); }); (HAY[p] || '').split(' ').forEach(function (x) { x = x.split('/'); if (x[1]) nap(x[0], x[1]); }); });
     (cau || []).forEach(function (s) { s.replace(/\{([^/}]+)\/([^}]+)\}/g, function (_, d, x) { nap(d, x); }); });
     return M;
@@ -256,7 +256,7 @@
   function tachCT(s) { var m = s.match(/^(.*?)\{([^\/}]+)\/([^}]+)\}(.*)$/); return { a: m[1], d: m[2], s: m[3], z: m[4], dung: m[1] + m[2] + m[4], sai: m[1] + m[3] + m[4], dam: m[1] + '<b>' + m[2] + '</b>' + m[4] }; }
   function nhanCT(p) { return p === 'hoi/nga' ? 'dấu hỏi/dấu ngã' : p; }
   /* chạm từ viết sai trong câu */
-  function ctSai(P) { var L = []; P.forEach(function (p) { CT[p].c.forEach(function (s) { L.push([p, s]); }); }); var r = tui(L);
+  function ctSai(P) { var L = []; P.forEach(function (p) { CT[p].c.forEach(function (s) { var z = tachCT(s), V = p === 'hoi/nga' ? ['dấu', 'hỏi', 'ngã'] : p.split('/'); V.push('viết', 'chính'); if (V.indexOf(z.d) < 0 && V.indexOf(z.s) < 0) L.push([p, s]); }); }); var r = tui(L);
     return function () { var x = r(), z = tachCT(x[1]), end = (z.z.match(/[.!?]$/) || ['.'])[0], T = z.sai.replace(/[.!?]$/, '').split(' '), i = z.a ? z.a.trim().split(' ').length : 0;
       return { type: 'tap', prompt: 'Chạm vào <b>từ</b> viết sai chính tả <small>(' + nhanCT(x[0]) + ')</small>:', tokens: T, correct: [i], end: end, explain: 'Viết đúng: ' + z.dam, key: 'ct1' + z.dung }; }; }
   /* chọn hết các từ ngữ viết đúng */
