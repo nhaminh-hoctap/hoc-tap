@@ -284,7 +284,8 @@ function vHome(){const b=bookOf(S.cur),d=DATA[b.id];
  if(tdy.length)h+=`<div class="today">✅ Hôm nay ${c_} đã đọc xong ${tdy.length} ${b.hd.toLowerCase()} · +${thg(tdy.reduce((s,e)=>s+(e.v||0),0),tdy.reduce((s,e)=>s+(e.xu||0),0))}</div>`;
  const cu=curUnit(b.id,d),nOk=d.units.filter(u=>ust(b.id,u.id).ok).length,W=d.units.reduce((s,u)=>s+u.w,0);
  const gv=d.units.reduce((s,u)=>s+((got(b.id,u)||{}).v||0),0),gx=d.units.reduce((s,u)=>s+((got(b.id,u)||{}).xu||0),0),mv=d.units.reduce((s,u)=>s+u.st*2,0);
- let L=`<div class="cur">${cover(b)}<div style="flex:1"><h2>${esc(b.ten)}</h2><div class="mu">${esc(b.tg)}</div><div class="mu">${d.units.length} ${b.hd.toLowerCase()} · ${W.toLocaleString("vi")} chữ</div>
+ let L=TRANH.has(b.id+"-bia")?`<div class="tranh"><img src="${tranhSrc(b.id+"-bia")}" width="640" height="${b.id==="oz"?356:424}" alt="Bìa sách ${esc(b.ten)}" decoding="async" onerror="this.parentNode.remove()"></div>`:"";
+ L+=`<div class="cur">${cover(b)}<div style="flex:1"><h2>${esc(b.ten)}</h2><div class="mu">${esc(b.tg)}</div><div class="mu">${d.units.length} ${b.hd.toLowerCase()} · ${W.toLocaleString("vi")} chữ</div>
   <div class="tienbar"><i style="width:${Math.round(nOk/d.units.length*100)}%"></i></div><div class="mu">Đã nhận <b style="color:#e8590c">${thg(gv,gx)}</b> / tới ${thg(mv,mv)}</div></div></div>`;
  if(cu){const m=maxRw(cu),r=rdOf(b.id,cu);L+=`<button class="big" data-act="read" data-u="${cu.id}">${r?`▶ Đọc tiếp ${b.hd.toLowerCase()} ${cu.i+1} · trang ${r.pg+1}/${r.P}`:`▶ Đọc ${b.hd.toLowerCase()} ${cu.i+1} · tới ${thg(m.v,m.xu)}`}</button>
   <div class="note">${SAO?WPS+" chữ = 1⭐, đạt câu hỏi thì sao nhân đôi và có xu gấp đôi số sao":L1?"Mỗi câu đúng "+XC+"🪙":WPS+" chữ = "+XC+"🪙"} · đúng từ 80% mới mở hũ</div>`}
@@ -318,7 +319,7 @@ function startRead(bid,uid){const d=DATA[bid],u=d.units.find(x=>x.id===uid);if(!
  const r=rdOf(bid,u);RD={b:bid,u,pg:r?Math.min(r.pg,r.P-1):0,ok:new Set(r?r.ok:[]),t0:Date.now(),rt:r?r.rt||0:0};V={v:"read"};render();if(r&&RD.pg)toast("Đọc tiếp từ trang "+(RD.pg+1)+" nhé!")}
 function jarN(){const P=pages(RD.u);let w=0;RD.ok.forEach(i=>w+=P[i].w);return Math.min(RD.u.st,Math.floor(w/RD.u.w*RD.u.st+1e-9))}
 /* Phần nào có tranh minh hoạ ở đầu trang 1: img/ts/<mã phần>.webp */
-const TRANH=new Set("ck01 ck02 ck02b ck03 ck03b ck04 ck04b ck05 ck06 ck07 ck08 ck09 oz01 oz03 oz05 oz06 oz09 oz10 oz100 oz101 oz15 oz20 oz23 oz29 oz35 oz36 oz40 oz42 oz43 oz48 oz55 oz56 oz59 oz62 oz63 oz64 oz68 oz69 oz72 oz74 oz76 oz78 oz82 oz83 oz89 oz96 oz97 oz98".split(" ")),tranhSrc=id=>`img/ts/${id}.webp?v=1`;
+const TRANH=new Set("ck01 ck02 ck02b ck03 ck03b ck04 ck04b ck05 ck06 ck07 ck08 ck09 ck10 ck11 ck12 ck13 oz-bia oz01 oz03 oz05 oz06 oz09 oz10 oz100 oz101 oz103 oz108 oz111 oz115 oz117 oz120 oz121 oz123 oz124 oz15 oz20 oz23 oz29 oz35 oz36 oz40 oz42 oz43 oz48 oz55 oz56 oz59 oz62 oz63 oz64 oz68 oz69 oz72 oz74 oz76 oz78 oz82 oz83 oz89 oz96 oz97 oz98".split(" ")),tranhSrc=id=>`img/ts/${id}.webp?v=1`;
 function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg===P.length-1;
  const prev=u.i>0?DATA[RD.b].units[u.i-1]:null;
  let h=`<div class="rdw">`+top(`${esc(b.ten)} · ${esc(u.ten)}`,"home",`<button class="aa" data-act="fs" aria-label="Cỡ chữ">Aa</button>`);
