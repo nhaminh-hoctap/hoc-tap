@@ -705,13 +705,15 @@ function manXong(){clearInterval(P._sw);P._ms=null;MANO=null;var o=document.getE
 /* chờ hình đang nhìn thấy giải nén xong (tối đa ms) rồi chạy tiếp: màn hiện ra là đủ hình, không hiện dần từng mảng */
 function hinhXong(ms,f){var d=0,go=function(){if(!d){d=1;f()}},H=innerHeight,L=[].filter.call(document.images,function(i){if(i.complete||!i.src)return false;var r=i.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<H}).slice(0,30);
   if(!L.length)return go();setTimeout(go,ms);Promise.all(L.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(go)}
+/* Nuôi thú chờ tải xong mới vẽ màn đầu, bên dưới còn trắng: máy chủ chậm thì giữ màn chuyển tối đa 15 giây (27/12/2026) */
+function chuaVe(){return !P._mo&&(APPS[P.app]||{}).file==='nuoithu.html'}
 function monXong(){var de=document.documentElement;if(!P._scr||!document.getElementById('pbar')||de.classList.contains('pmount'))return false;   /* môn đã vẽ đúng màn chưa */
-  if(!P._mo&&(P._cho||/^(tuvung|nuoithu|sanchoi)/.test((APPS[P.app]||{}).file)))return Date.now()-P._scr>(P._cho?2500:5000);
+  if(!P._mo&&(P._cho||/^(tuvung|nuoithu|sanchoi)/.test((APPS[P.app]||{}).file)))return Date.now()-P._scr>(chuaVe()?15000:P._cho?2500:5000);
   var r=document.getElementById('app')||document.getElementById('root');if(r&&(!r.childElementCount||/^\W*(Đang (mở|tải)|.{0,3}Đang (mở|tải))/.test((r.textContent||'').trim().slice(0,30))))return false;
   return![].some.call(document.querySelectorAll('.nl-sub'),function(e){return e.offsetParent&&/^\W*Đang (mở|tải)/.test(e.textContent)})}   /* Tiếng Anh: thẻ “Đang tải bài…” chưa phải màn thật */
 /* gỡ màn chuyển khi môn xong; nhảy thẳng vào bài (jump) thì jumpTo báo P._nhay=0 mới gỡ */
 function manCho(jump){var t0=Date.now();clearInterval(P._sw);
-  P._sw=setInterval(function(){if(Date.now()-(P._scr||t0)<(P._scr?jump?9500:7000:3e4)&&(P._nhay||!monXong()||document.documentElement.classList.contains('pdd')))return;clearInterval(P._sw);hinhXong(400,function(){requestAnimationFrame(function(){manXong()})})},30)}
+  P._sw=setInterval(function(){if(Date.now()-(P._scr||t0)<(P._scr?chuaVe()?15000:jump?9500:7000:3e4)&&(P._nhay||!monXong()||document.documentElement.classList.contains('pdd')))return;clearInterval(P._sw);hinhXong(400,function(){requestAnimationFrame(function(){manXong()})})},30)}
 /* trang của bé đã có đủ số liệu thật chưa (bảng thi đua đã tải, đã vẽ lại) → gỡ ảnh tĩnh; bé đã chạm một ô trên ảnh thì mở luôn ô đó */
 function snapCho(ms){var t0=Date.now(),iv=setInterval(function(){var T=window.THIDUA,x=window.__snapTap;
     if(x&&CUR){clearInterval(iv);window.__snapTap=null;var j=null;try{j=x.j?JSON.parse(x.j):null}catch(e){}if(j)goGift(x.app,j);else go(x.app);snapHide();return}
