@@ -461,7 +461,7 @@
   /* câu có đúng từ đang học để che đi; không có thì hỏi bằng cách chọn nghĩa */
   function mtGap(w) {
     const a = optWord(w.main); if (a.split(/\s+/).length > 2 || /[^A-Za-z' -]/.test(a)) return null; const re = new RegExp('(^|[^A-Za-z-])(' + a + ')(?![A-Za-z-])', 'i');
-    for (const e of shuffle(sentsOf(w).slice())) { const k = e.v && re.exec(e.s); if (k) { const i = k.index + k[1].length; return { s: e.s.slice(0, i) + '___' + e.s.slice(i + a.length), v: e.v, a: e.s.slice(i, i + a.length) } } } return null;
+    for (const e of shuffle(sentsOf(w).slice())) { const k = e.v && re.exec(e.s); if (k && !re.test(e.s.replace(re, ' '))) { const i = k.index + k[1].length; return { s: e.s.slice(0, i) + '___' + e.s.slice(i + a.length), v: e.v, a: e.s.slice(i, i + a.length) } } } return null;
   }
   async function mtBuild(kd, m) {
     const o = nlOf(kd), out = [], used = new Set((o.mt || []).flatMap(x => x.p || [])), D = logOf(kd).days, M = new Set();

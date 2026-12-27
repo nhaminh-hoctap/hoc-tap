@@ -829,7 +829,7 @@ const VI_LEAD=/^(môn|thứ|tháng|tiếng|người|thành|sông|núi|biển|h�
 const viCase=(s,w)=>{s=String(s==null?'':s);if(!s||(w&&PROPER.test(w.main||'')))return s;
   const one=x=>{const m=x.match(/^(\s*)(\S+)(?:\s+(\S))?/);if(!m||/^\p{Lu}{2}/u.test(m[2])||(m[3]&&/\p{Lu}/u.test(m[3])&&!VI_LEAD.test(m[2])))return x;const k=m[1].length;return x.slice(0,k)+x.charAt(k).toLocaleLowerCase('vi')+x.slice(k+1)};
   return s.split('/').map(one).join('/')};   // nhiều nghĩa "tàu hỏa / Xe lửa": từng nghĩa đều chữ thường ở đầu
-const viKey=s=>norm(s.replace(/\(.*?\)/g,''));
+const viDe=w=>{const m=String(w.main||'').replace(/[…?!.]+$/,'').trim();return m?viCase(w.vi,w).replace(/\([^)]*\)/g,g=>g.replace(new RegExp('(^|[^a-zà-ỹ])'+m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-zà-ỹ])','gi'),'$1…')):viCase(w.vi,w)};const viKey=s=>norm(s.replace(/\(.*?\)/g,''));
 function toast(t,ms=2600){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms)}
 const KID_AV={anhphong:'🦖',thanhnghi:'🚀',hung:'🐯',moon:'🌙',su:'🌸',zin:'⚡',bi:'⚽',khoi:'🦅',sam:'🌷',soo:'🐰',dinh:'🦁',chi:'🌺',nhung:'🌻',minh:'🐬',minhchop:'🦊'};
 function kidAv(k){return KID_AV[k.id]||'🙂'}
@@ -1076,7 +1076,7 @@ function dictGap(w,sent){if(!sent||!w)return null;const low=sent.toLowerCase(),k
   for(let k=low.indexOf(key);k>=0;k=low.indexOf(key,k+1))if(!isL(low[k-1])&&!isL(low[k+key.length])){at=k;len=key.length;break}
   if(at<0&&!/\s/.test(key)){const e=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),st=key.endsWith('y')?'|'+e.slice(0,-1)+'(?:ies|ied)':'',se=key.endsWith('e')?'|'+e.slice(0,-1)+'ing':'',db=key.length>2?'|'+e+e.slice(-1)+'(?:ed|ing)':'';
     const m=new RegExp("(^|[^a-zà-ÿ'])((?:"+e+"(?:s|es|ed|d|ing|er|ly)?"+st+se+db+"))(?![a-zà-ÿ])",'i').exec(sent);if(m){at=m.index+m[1].length;len=m[2].length}}
-  if(at<0)return null;const ans=sent.substr(at,len);
+  if(at<0)return null;const ans=sent.substr(at,len);if(new RegExp('(^|[^a-zà-ÿ])'+ans.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-zà-ÿ])','i').test(sent.slice(0,at)+' '+sent.slice(at+len)))return null;
   return {pre:sent.slice(0,at),post:sent.slice(at+len),ans,mask:ans[0]+ans.slice(1).replace(/[a-zà-ÿ]/gi,'_')}}
 function dictTiles(sent){return String(sent||'').split(/\s+/).map(x=>x.replace(/^[^A-Za-z0-9À-ÿ']+|[^A-Za-z0-9À-ÿ']+$/g,'')).filter(Boolean)}
 function dictDraw(){const A=$('dAns'),B=$('dBank');if(!A||!B)return;
@@ -1488,7 +1488,7 @@ const czOn=kd=>!!kd&&(kd.nl||(!kd.c1&&!kd.mn));
 function clozeRe(w){const m=String(w&&w.main||'').replace(/[…?!.]+$/,'').trim();return m?new RegExp('(^|[^A-Za-z])('+m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z])','i'):null}
 /* 17/12/2026 bố mẹ duyệt (mục 11): câu điền từ không dùng câu ví dụ đã hiện trước đó trong bài (sau mỗi câu Luyện thêm máy hiện câu ví dụ của từ vừa hỏi).
    seen: các câu đã hiện; vdSeenAt(ws): seen tại từng vị trí của dãy từ ws */
-function clozeSent(w,seen,commit){const re=clozeRe(w),kd=kid();if(!re||!kd)return null;const a=sentsOf(w).filter(e=>e&&e.s&&re.test(e.s)&&!(seen&&seen.has(e.s)));if(!a.length)return null;
+function clozeSent(w,seen,commit){const re=clozeRe(w),kd=kid();if(!re||!kd)return null;const a=sentsOf(w).filter(e=>e&&e.s&&re.test(e.s)&&!re.test(e.s.replace(re,' '))&&!(seen&&seen.has(e.s)));if(!a.length)return null;
   if(!S.vdp)vdReset();const R=vdRot(),k='c:'+vdKey(kd,w),last=Number.isInteger(R[k])?R[k]:-1,own=S.vdp.get(vdKey(kd,w));
   let pi=-1;for(let j=1;j<=a.length;j++){const i=(last+j)%a.length;if(!S.vdUsed.has(a[i].s)){pi=i;break}}
   if(pi<0)for(let j=1;j<=a.length;j++){const i=(last+j)%a.length;if(!(own&&own.s===a[i].s)){pi=i;break}}
@@ -1728,17 +1728,17 @@ function renderQ(){
   let h='';
   if(t==='listen') h=`<div style="margin:8px 0">${spk}</div>`;
   else if(t==='see') h=`<div class="word">${esc(w.raw)} <button class="spk xs" id="qSpk">🔊</button></div>`;
-  else if(t==='vi2en') h=`<div class="vi" style="font-size:1.7rem;margin:8px 0">${esc(viCase(w.vi,w))}${emojiOf(w)?` <span class="emoS">${emoH(w)}</span>`:''}</div>`;
-  else if(t==='wspell') h=`<div class="vi" style="font-size:1.6rem;margin:6px 0">${esc(viCase(w.vi,w))}${emojiOf(w)?` <span class="emoS">${emoH(w)}</span>`:''}</div><div style="margin:4px 0">${spk}</div>
+  else if(t==='vi2en') h=`<div class="vi" style="font-size:1.7rem;margin:8px 0">${esc(viDe(w))}${emojiOf(w)?` <span class="emoS">${emoH(w)}</span>`:''}</div>`;
+  else if(t==='wspell') h=`<div class="vi" style="font-size:1.6rem;margin:6px 0">${esc(viDe(w))}${emojiOf(w)?` <span class="emoS">${emoH(w)}</span>`:''}</div><div style="margin:4px 0">${spk}</div>
       <div class="opts sp">${S.spOpts.o.map((o,k)=>`<button class="opt" data-s="${k}" lang="en">${esc(optWord(o))}</button>`).join('')}</div>`;
   else if(t==='pic') h=`<div class="emo" style="font-size:4.6rem;margin:4px 0">${emoH(w,'b')}</div>`;
   else if(t==='cloze'&&it.ph==='practice'){const e={s:it.cs},m=e.s.match(clozeRe(w)),k=m.index+m[1].length;
     h=`<div class="clz" lang="en">${esc(e.s.slice(0,k))}<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>${esc(e.s.slice(k+m[2].length))}</div>`}
-  else if(t==='cloze'){const e=it.ce||(it.ce=clozeSent(w,new Set([(vdPick(w)||{}).s]),true)||sentOf(w));const blank=esc(e.s).replace(new RegExp('\\b'+w.main.replace(/[…?!.]+$/,'').trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\w*)','i'),'<u>&nbsp;</u>$1');
+  else if(t==='cloze'){const e=it.ce||(it.ce=clozeSent(w,new Set([(vdPick(w)||{}).s]),true)||sentOf(w));const blank=esc(e.s).replace(new RegExp('\\b'+w.main.replace(/[…?!.]+$/,'').trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\w*)','gi'),'<u>&nbsp;</u>$1');
     h=`<div class="clz">${blank}</div><div class="hint">${esc(e.v||'')}</div>`}
-  else if(t==='spell') h=`<div style="margin:6px 0">${spk}</div><div class="hint">${esc(viCase(w.vi,w))} · ${w.main.length} ký tự · bắt đầu bằng “${esc(optWord(w.main)[0])}”</div>
+  else if(t==='spell') h=`<div style="margin:6px 0">${spk}</div><div class="hint">${esc(viDe(w))} · ${w.main.length} ký tự · bắt đầu bằng “${esc(optWord(w.main)[0])}”</div>
       <form class="typebox" id="spF"><input id="spI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ ở đây…"><button class="btn" type="submit">Kiểm tra</button></form>`;
-  else if(t==='vtype') h=`<div class="vi" style="font-size:1.6rem;margin:8px 0">${esc(viCase(w.vi,w))}</div><div class="hint">${esc(optWord(w.main).split(/\s+/).map(x=>x.replace(/[a-z]/gi,'_ ').trim()).join('   '))} · ${optWord(w.main).replace(/[^a-z]/gi,'').length} chữ cái</div>
+  else if(t==='vtype') h=`<div class="vi" style="font-size:1.6rem;margin:8px 0">${esc(viDe(w))}</div><div class="hint">${esc(optWord(w.main).split(/\s+/).map(x=>x.replace(/[a-z]/gi,'_ ').trim()).join('   '))} · ${optWord(w.main).replace(/[^a-z]/gi,'').length} chữ cái</div>
       <form class="typebox" id="spF"><input id="spI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ từ tiếng Anh…"><button class="btn" type="submit">Kiểm tra</button></form>`;
   else if(t==='say') h=`<div class="word">${esc(w.raw)}</div><div class="hint" style="font-size:1rem">${esc(w.vi)}</div>
       <div style="margin-top:8px"><button class="spk s" id="qSpk">🔊</button> <button class="mic" id="qMic">🎤</button></div>
@@ -2339,11 +2339,11 @@ function renderLS(it){
   const say=chain?chain.map(x=>x.main).join(', '):t==='lsSent'||t==='lsSM'?e.s:w.main,k=easy?2:3;
   let h=`<div style="margin:8px 0"><button class="spk" id="qSpk">🔊</button> <button class="spk s" id="qSlow">🐢</button></div>`,opts;
   if(t==='lsGap'){
-    const low=optWord(w.main);h+=`<div class="gapw" id="gapW">${esc(low.slice(0,gap.i))}<span class="gp">${'_'.repeat(gap.len)}</span>${esc(low.slice(gap.i+gap.len))}</div><div class="hint">${esc(w.vi)}</div>`;
+    const low=optWord(w.main);h+=`<div class="gapw" id="gapW">${esc(low.slice(0,gap.i))}<span class="gp">${'_'.repeat(gap.len)}</span>${esc(low.slice(gap.i+gap.len))}</div><div class="hint">${esc(viDe(w))}</div>`;
     opts=gap.opts.map(o=>({v:o,ok:o===gap.ans,txt:o}));
   } else if(t==='lsSpell'){
     opts=shuffle([{v:w.main,ok:true,txt:optWord(w.main)},...mis.slice(0,k).map(m=>({v:m,ok:false,txt:optWord(m)}))]);
-    h+=`<div class="hint">${esc(w.vi)}</div>`;
+    h+=`<div class="hint">${esc(viDe(w))}</div>`;
   } else if(sm){
     opts=sm.map(v=>({v,ok:v===e.v,txt:v}));
   } else if(chain){
@@ -4117,7 +4117,7 @@ function nlGStart(L){if(!L)return;const kd=kid();NLV={mode:'gram'};const el=nlEl
     <button class="nl-go" id="nlGq">✍️ Làm bài tập · ${NG.items.length} câu</button></div>`;
   $('nlHome').onclick=nlBackHome;el.querySelectorAll('.nl-ex .nl-say').forEach(b=>b.onclick=()=>speak(exs[+b.dataset.i][0],{btn:b}));
   $('nlGq').onclick=()=>{NG.t0=Date.now();nlGQ()};if($('nlGq0'))$('nlGq0').onclick=$('nlGq').onclick}
-const NL_GT={c:'Chọn đáp án đúng',r:'Chọn câu có nghĩa giống câu đã cho',e:'Chạm vào phần bị sai',f:'Điền dạng đúng của từ',o:'Sắp xếp thành câu đúng'};
+const nlLoT=(t,a)=>{const z=s=>' '+String(s).toLowerCase().replace(/[^\p{L}\p{N}']+/gu,' ').trim()+' ',b=z(a);return !!b.trim()&&z(t).includes(b)};const NL_GT={c:'Chọn đáp án đúng',r:'Chọn câu có nghĩa giống câu đã cho',e:'Chạm vào phần bị sai',f:'Điền dạng đúng của từ',o:'Sắp xếp thành câu đúng'};
 function nlGQ(){const el=nlEl(),it=NG.items[NG.i],q=it.q,n=NG.items.length;NG.lock=false;if(it.h||it.x)return NLX.hq(it);   /* câu nghe trong phần Ôn trộn; từ vựng, đọc hiểu trong bài kiểm tra cuối tháng */
   let body='';
   if(q[0]==='c'){it.o=it.o||shuffle(q[2].map((x,i)=>i));body=`<div class="nl-sent">${esc(q[1]).replace('___','<span class="gap">_____</span>')}</div><div class="nl-ans">${it.o.map(i=>`<button class="nl-a" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div>`}
@@ -4127,8 +4127,8 @@ function nlGQ(){const el=nlEl(),it=NG.items[NG.i],q=it.q,n=NG.items.length;NG.lo
   else if(q[0]==='o'){it.w=it.w||(()=>{const W=q[1].replace(/[.?!]$/,'').split(/\s+/);let s;let t=0;do{s=shuffle(W);t++}while(s.join(' ')===W.join(' ')&&t<8);return s})();it.pick=[];
     body=`<div class="nl-qk">${esc(q[2])}</div><div class="nl-ord" id="nlOrd"></div><div class="nl-chips" id="nlChips"></div><button class="nl-go" id="nlChk">Kiểm tra</button>`}
   /* 14/12/2026 anh: thêm loa nghe câu ngữ pháp (chỗ trống đọc ngắt nghỉ; dạng xếp câu không có loa để khỏi lộ đáp án) */
-  const qs=q[0]==='o'?'':String(q[1]||'').replace(/\{([^}]*)\}/g,'$1').replace(/_{3,}/g,'…').replace(/\s*\([^)]*\)/g,'');
-  el.innerHTML=`<div class="nl-card"><div class="nl-top"><button class="nl-link" id="nlHome" style="margin:0;padding:4px 10px 4px 0">← Thoát</button><span class="nl-tag">📗 ${NG.mt?'Ngữ pháp':esc((it.L||NG.L).t)}</span><span>Câu ${NG.i+1}/${n}</span></div>
+  const qs=q[0]==='o'||q[0]==='r'&&/[ạ-ỹăđơư]/i.test(q[1])?'':String(q[1]||'').replace(/\{([^}]*)\}/g,'$1').replace(/_{3,}/g,'…').replace(/\s*\([^)]*\)/g,'');
+  el.innerHTML=`<div class="nl-card"><div class="nl-top"><button class="nl-link" id="nlHome" style="margin:0;padding:4px 10px 4px 0">← Thoát</button><span class="nl-tag">📗 ${NG.mt||q[0]==='c'&&nlLoT((it.L||NG.L).t,q[2][q[3]])?'Ngữ pháp':esc((it.L||NG.L).t)}</span><span>Câu ${NG.i+1}/${n}</span></div>
     <div class="nl-bar"><i style="width:${NG.i/n*100}%"></i></div><div class="nl-qk"><b>${NL_GT[q[0]]}</b>${qs?' <button class="nl-say sm" id="nlQs" aria-label="Nghe câu">🔊</button>':''}</div>${body}<div id="nlFb"></div></div>`;
   if(qs)$('nlQs').onclick=e=>speak(qs,{btn:e.currentTarget});
   $('nlHome').onclick=()=>{if(NG.i>0&&!confirm(NG.out||(NG.ot?'Thoát phần ôn? Các câu đã trả lời vẫn được ghi vào sổ.':'Thoát bài này? Bài làm dở sẽ không được tính.')))return;nlBackHome()};
@@ -4170,11 +4170,11 @@ const NL_STOP=new Set('the a an and or but to of in on at for with is are was we
 function nlHItems(L){const it=L.q.map(q=>({q}));const lines=L.l.map(x=>x[1]);
   const pool=[];lines.forEach((s,li)=>s.split(/\s+/).forEach(w=>{const c=w.replace(/[^A-Za-z'-]/g,'');if(c.length>=4&&!NL_STOP.has(c.toLowerCase())&&!/^[A-Z]/.test(c))pool.push([c,li])}));
   const uniq=[...new Map(pool.map(p=>[p[0].toLowerCase(),p])).values()];
-  if(uniq.length>=4){const [w,li]=uniq[Math.floor(Math.random()*uniq.length)];const ds=shuffle(uniq.filter(p=>p[0].toLowerCase()!==w.toLowerCase())).slice(0,3).map(p=>p[0]);
+  const evL=new Set(L.q.flatMap(q=>q[0]==='m'?[].concat(q[4]):q[0]==='t'?[].concat(q[3]):[])),sh0=L.l.map((x,i)=>[x[1],i]).filter(([s])=>{const n=nlWords(s).length;return n>=3&&n<=(L.lv<=2?7:10)});if(uniq.length>=4){const u3=uniq.filter(p=>sh0.length!==1||p[1]!==sh0[0][1]),u2=u3.filter(p=>!evL.has(p[1])),[w,li]=(u=>u[Math.floor(Math.random()*u.length)])(u2.length?u2:u3.length?u3:uniq);const ds=shuffle(uniq.filter(p=>p[0].toLowerCase()!==w.toLowerCase())).slice(0,3).map(p=>p[0]);
     it.push({q:['g',li,w,shuffle([w,...ds])]})}   // nghe câu, điền từ còn thiếu
   if(uniq.length>=4){const [w]=uniq[Math.floor(Math.random()*uniq.length)];const ds=shuffle(uniq.filter(p=>p[0].toLowerCase()!==w.toLowerCase()).sort((a,b)=>Math.abs(a[0].length-w.length)-Math.abs(b[0].length-w.length)).slice(0,6)).slice(0,3).map(p=>p[0]);
     it.push({q:['w',w,shuffle([w,...ds])]})}   // nghe một từ, chọn từ đúng
-  const short=L.l.map((x,i)=>[x[1],i]).filter(([s])=>{const n=nlWords(s).length;return n>=3&&n<=(L.lv<=2?7:10)});
+  const gL=it.filter(z=>z.q[0]==='g').map(z=>z.q[1]),sh2=sh0.filter(x=>!gL.includes(x[1])),sh1=sh2.filter(x=>!evL.has(x[1])),short=sh1.length?sh1:sh2.length?sh2:sh0;
   if(short.length){const [s,li]=short[Math.floor(Math.random()*short.length)];it.push({q:['d',li,s]})}   // chép chính tả
   return it}
 function nlVoices(){const V0=(typeof V!=='undefined'&&V.voices)||[];if(!V0.length)return [];const pref=V0.find(v=>v.name===($('voicePick')&&$('voicePick').value||V.voiceName))||V0[0];
@@ -4222,7 +4222,7 @@ function nlHQ(){const el=nlEl(),it=NH.items[NH.i],q=it.q,n=NH.items.length,L=NH.
   const all=L.l.map((x,i)=>i);
   if(q[0]==='m'){it.o=it.o||shuffle(q[2].map((x,i)=>i));body=`<div class="nl-sent" style="font-size:23px">${esc(q[1])}</div><div class="nl-ans">${it.o.map(i=>`<button class="nl-a" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div>`;play='all'}
   else if(q[0]==='t'){body=`<div class="nl-sent" style="font-size:23px">${esc(q[1])}</div><div class="nl-yn"><button class="nl-a" data-v="1">✔️ Đúng (True)</button><button class="nl-a" data-v="0">✖️ Sai (False)</button></div>`;play='all'}
-  else if(q[0]==='g'){const s=L.l[q[1]][1],re=new RegExp('\\b'+q[2].replace(/[-']/g,'\\$&')+'\\b');body=`<div class="nl-sent" style="font-size:23px">${esc(s.replace(re,'_____')).replace('_____','<span class="gap">_____</span>')}</div><div class="nl-ans">${q[3].map(w=>`<button class="nl-a" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;play='line'}
+  else if(q[0]==='g'){const s=L.l[q[1]][1],re=new RegExp('\\b'+q[2].replace(/[-']/g,'\\$&')+'\\b','gi');body=`<div class="nl-sent" style="font-size:23px">${esc(s.replace(re,'_____')).replace(/_____/g,'<span class="gap">_____</span>')}</div><div class="nl-ans">${q[3].map(w=>`<button class="nl-a" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;play='line'}
   else if(q[0]==='w'){body=`<div class="nl-ans">${q[2].map(w=>`<button class="nl-a" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;play='word'}
   else if(q[0]==='d'){body=`<input class="nl-in" id="nlIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ lại câu bạn nghe được"><button class="nl-go" id="nlChk">Kiểm tra</button>`;play='line'}
   el.innerHTML=`<div class="nl-card"><div class="nl-top"><button class="nl-link" id="nlHome" style="margin:0;padding:4px 10px 4px 0">← Thoát</button><span class="nl-tag">👂 ${esc(L.t)}</span><span>Câu ${NH.i+1}/${n}</span></div>
@@ -4332,7 +4332,7 @@ function ncQ(){const el=nlEl(),it=NCQ.items[NCQ.i],q=it.q,n=NCQ.items.length,u=N
   else if(q[0]==='e'){let k=0;body=`<div class="nl-sent nl-es">${esc(q[1]).replace(/\{([^}]*)\}/g,(m,t)=>`<button class="nl-seg" data-i="${k++}">${t}</button>`)}</div>`}
   else if(q[0]==='o'){it.w=it.w||(()=>{const W=q[1].replace(/[.?!]$/,'').split(/\s+/);let s,t=0;do{s=shuffle(W);t++}while(s.join(' ')===W.join(' ')&&t<8);return s})();it.pick=[];
     body=`<div class="nl-qk">${esc(q[2])}</div><div class="nl-ord" id="nlOrd"></div><div class="nl-chips" id="nlChips"></div><button class="nl-go" id="nlChk">Kiểm tra</button>`}
-  el.innerHTML=`<div class="nl-card"><div class="nl-top nc-top"><button class="nl-link" id="ncX" style="margin:0;padding:4px 10px 4px 0">← Thoát</button><span class="nl-tag">🚀 ${esc(u.t.length>34?u.t.slice(0,32)+'…':u.t)}</span><span>Câu ${NCQ.i+1}/${n}</span></div>
+  el.innerHTML=`<div class="nl-card"><div class="nl-top nc-top"><button class="nl-link" id="ncX" style="margin:0;padding:4px 10px 4px 0">← Thoát</button><span class="nl-tag">🚀 ${'csml'.includes(q[0])&&nlLoT(u.t,q[2][q[3]])?'Học nâng cao':esc(u.t.length>34?u.t.slice(0,32)+'…':u.t)}</span><span>Câu ${NCQ.i+1}/${n}</span></div>
     <div class="nl-bar"><i style="width:${NCQ.i/n*100}%"></i></div>${u.rd?`<details class="nc-rdq"${innerWidth>700?' open':''}><summary>📄 ${esc(u.rd.k)}: ${esc(u.rd.t)}</summary>${ncRdHtml(u)}</details>`:''}
     <div class="nl-qk"><b>${q[0]==='l'?esc(q[1]):NC_QT[q[0]]}</b></div>${q[0]==='l'?body.replace(/^<div class="nc-sit">.*?<\/div>/,''):body}<div id="nlFb"></div></div>`;
   $('ncX').onclick=()=>{if(NCQ.i>0&&!confirm('Thoát bài này? Bài làm dở sẽ không được lưu.'))return;nlStopPlay();ncHome()};
@@ -4597,7 +4597,7 @@ function sdCardView(){const el=nlEl(),w=SDQ.L[SDQ.ci],c=sdCard(w.n),n=SDQ.L.leng
   $('sdNx').onclick=()=>{nlStopPlay();if(last){SDQ.i=0;sdQ()}else{SDQ.ci++;sdCardView()}};if($('sdPv'))$('sdPv').onclick=()=>{SDQ.ci--;sdCardView()};
   setTimeout(()=>{if(SDQ&&SDQ.L[SDQ.ci]===w)sdSay(w.main||w.raw)},300)}
 function sdQ(){const el=nlEl(),x=SDQ.qs[SDQ.i],n=SDQ.qs.length;SDQ.lock=false;window.scrollTo(0,0);nlStopPlay();
-  el.innerHTML=`<div class="nl-card"><div class="nl-top nc-top"><button class="nl-link" id="sdX" style="margin:0;padding:4px 10px 4px 0">← Thoát</button><span class="nl-tag">🔍 ${sdWordHtml(x.w)}</span><span>Câu ${SDQ.i+1}/${n}</span></div>
+  el.innerHTML=`<div class="nl-card"><div class="nl-top nc-top"><button class="nl-link" id="sdX" style="margin:0;padding:4px 10px 4px 0">← Thoát</button><span class="nl-tag">🔍 ${x.t===3?sdWordHtml(x.w):'Học từ sâu'}</span><span>Câu ${SDQ.i+1}/${n}</span></div>
     <div class="nl-bar"><i style="width:${SDQ.i/n*100}%"></i></div>
     <div class="nl-qk"><b>${SD_QK[x.t-1]}</b></div>
     ${x.t===4?`<div style="margin:6px 0"><button class="nl-say" id="sdL" aria-label="Nghe">🔊</button> <button class="nl-say" id="sdLs" aria-label="Nghe chậm">🐢</button></div>
