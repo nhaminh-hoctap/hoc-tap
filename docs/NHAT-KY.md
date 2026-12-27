@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 27/12/2026 | 0364 | 🐺 **Thêm hồ sơ Bá Chương, lớp 11 (anh yêu cầu 27/12)**: học tiếng Anh theo chương trình người lớn, không có Toán, Tiếng Việt, Toán nâng cao; nằm và đua tuần cùng các bạn nhỏ (`tre: true`, `BANK.bm`); quà bạn mới như các bạn khác (500 xu, rương Hiếm–Sử thi, ×2 rồi ×1,5). |
 | 27/12/2026 | 0364 | 🔊 **Thu sẵn giọng cho 814 từ tiếng Anh mới (anh yêu cầu 27/12)**: các từ thêm hay đổi sau 16/12 (Giáng sinh, Tết, sách lớp 3, lớp 6, lớp 5, lớp 7) và từ còn thiếu của Vườn ươm, đủ cô Lessac và thầy Daniel; bấm là đọc ngay. Chỉ thêm tệp trong `am/`. |
 | 27/12/2026 | 0364 | 🎨 **Tủ sách có tranh minh họa (anh đồng ý và đã xem 27/12)**: Truyện cổ tích Việt Nam, Phù thuỷ xứ Oz, Peter Pan, Gấu Pooh, Tiếng gọi nơi hoang dã, Khu vườn bí mật, Hoàng tử hạnh phúc, Tìm mẹ, Ngụ ngôn Aesop, Lá cờ thêu sáu chữ vàng, 80 ngày vòng quanh thế giới có tranh bìa và tranh ở đầu nhiều phần; Thỏ Peter dùng tranh gốc của Beatrix Potter (img/ts, danh sách TRANH trong tusach.html). Tranh chỉ tải khi mở phần đó |
 | 27/12/2026 | 0364 | 👑 **Vua tiếng Việt thêm ba kiểu hỏi (anh đồng ý 27/12)**: trong 7 câu chính tả mỗi ván có 1 câu bắt lỗi (chạm vào chữ viết sai), 1 câu điền âm, vần hoặc dấu, 1 câu phân biệt cặp dễ nhầm, còn 4 câu chọn từ như cũ. Thêm 369 câu nối cuối; câu bắt lỗi dựng từ câu chính tả có sẵn. Số câu, điểm, xu không đổi (vuatv.html, vuatv-data.js, tools/vuatv-kiem.py) |

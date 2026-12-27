@@ -989,7 +989,7 @@ var WHO_H='';function renderWho(){var T=window.THIDUA;return T&&T.gop?T.gop(rend
 function renderWho0(){
   var AK=BANK.activeKids().filter(function(k){return whoShown(k.id)}),hid=BANK.KIDS.filter(function(k){return !whoShown(k.id)}).length;
   var wh0=AK.map(function(k,i,AKs){var b=showTotal(k.id);   /* 😴 bạn đang nghỉ ngơi nằm trong dòng riêng bên dưới (12/12/2026) */
-    var fam=BANK.fam(k.id),nl=!!k.nl,sep=nl&&!(AKs[i-1]||{}).nl?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!(AKs[i+1]||{}).nl?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung, Minh ở nhóm riêng; 13/12 gom 3 ô một hàng */
+    var fam=BANK.fam(k.id),nl=BANK.bm(k.id),sep=nl&&!BANK.bm((AKs[i-1]||{}).id)?'<div class="whoSep">🧑 Người lớn học tiếng Anh</div><div class="nlRow">':'',end=nl&&!BANK.bm((AKs[i+1]||{}).id)?'</div>':'';   /* 12/12/2026: Định, Chi, Nhung, Minh ở nhóm riêng; 13/12 gom 3 ô một hàng */
     return sep+'<button class="whoBtn '+k.id+(nl?' nlK':'')+'" data-k="'+k.id+'" style="background:linear-gradient(160deg,'+(k.light||k.color)+','+k.color+');--c2:'+k.color+'"'+whoBgAttr(k.id)+'><span class="av">'+petE(k)+'</span><span class="nm">'+BANK.nameplate(k.id,'L',null,{noBadges:1})+'</span></button>'+end}).join('')+
     (hid?'<div class="whoHid">👀 Máy này đang ẩn '+hid+' bạn · <button type="button" id="pWhoHid">⚙️ Hiện lại</button></div>':'')+restBoxHtml()+
     '<button class="parentBtn" id="pParBtn"><span class="av">👨‍👩‍👧</span><span><b>Góc bố mẹ</b><small>Theo dõi và quản lý việc học của các con</small><span class="chips"><i>⭐ Thưởng · phạt · tiêu sao</i><i>📊 Báo cáo</i><i>⚙️ Cài đặt</i></span></span><span class="lock">🔒 Vào</span></button>';
@@ -1029,9 +1029,9 @@ function vtHomeHtml(){var V=BANK.VT||{minR:5,rank:[]},w0=hbMon(new Date()),w6=ne
     '<p class="vtb-x">Tuần '+hbDm(w0)+' – '+hbDm(w6)+' · một bảng chung cả nhà, người lớn và các bé · cộng '+V.top+' ván điểm cao nhất tuần, kể cả ván chơi thêm · cần từ '+V.minR+' ván có xu · hạng 1–'+V.rank.length+' được xu và rương đồ (hạng 1: +'+V.rank[0]+' 🪙).</p>'}
 function homeFold(key,cls,title,sub,body){return '<details class="lg-fold '+cls+'" data-hb="'+key+'"'+(HB.open[key]?' open':'')+'><summary>'+title+' <small>'+sub+'</small></summary>'+body+'</details>'}
 function homeBoards(){var box=$('pLeagueW');if(!box)return;var T=window.THIDUA,out='';
-  if(T){if(T.data()){var grp=function(nl){var G=BANK.activeKids().filter(function(k){return !k.nl===!nl}).map(function(k){return {k:k,p:T.weekPts(k.id)}}).sort(function(a,b){return b.p-a.p});return G[0]&&G[0].p?'dẫn đầu: '+esc(G[0].k.name)+' '+G[0].p+' điểm':'tuần mới chưa có điểm'};
+  if(T){if(T.data()){var grp=function(nl){var G=BANK.activeKids().filter(function(k){return BANK.bm(k.id)===nl}).map(function(k){return {k:k,p:T.weekPts(k.id)}}).sort(function(a,b){return b.p-a.p});return G[0]&&G[0].p?'dẫn đầu: '+esc(G[0].k.name)+' '+G[0].p+' điểm':'tuần mới chưa có điểm'};
       out+=homeFold('kid','','🏆 Đấu trường tuần',grp(false),T.leagueHtml(null,false,'mini'));
-      if(BANK.activeKids().some(function(k){return k.nl}))out+=homeFold('nl','','🏆 Đấu trường bố mẹ',grp(true),T.leagueHtml('#nl',false,'mini'))}
+      if(BANK.activeKids().some(function(k){return BANK.bm(k.id)}))out+=homeFold('nl','','🏆 Đấu trường bố mẹ',grp(true),T.leagueHtml('#nl',false,'mini'))}
     tdRefresh('who')}
   var L=HB.vt?vtHomeRank():[],top=L.filter(function(x){return x.rk===1});
   out+=homeFold('vt','vt','👑 Bảng vàng Gameshow Vua tiếng Việt',HB.vt?(top.length?'dẫn đầu: '+top.map(function(x){return esc((kidById(x.id)||{}).name||x.id)}).join(', ')+' '+top[0].p+' điểm':'tuần này chưa ai đủ '+((BANK.VT||{}).minR||5)+' ván'):'đang tải…',vtHomeHtml());
@@ -1224,8 +1224,8 @@ function renderKid0(){
   $('pLtH').innerHTML=lon?'📚 Học thêm khi thích <small style="font-size:15px;font-weight:700;color:#475569">· không đua cúp</small>':'📚 Học thêm';   /* 16/12/2026 anh dặn ghi rõ */   /* 🧩 16/12/2026 anh: Học thêm, Phần thưởng thành hàng ô nhỏ gọn */
   document.querySelectorAll('#pTiles .tile,#pMini button[data-app]').forEach(function(b){b.onclick=function(){go(b.dataset.app)}});
   var lgO=$('pLeague').querySelector('details.klg'),lgOpen=lgO?lgO.open:false;
-  if(has){var KS=BANK.activeKids().filter(function(x){return !x.nl===!k.nl}).map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
-    $('pLeague').innerHTML='<details class="klg"'+(lgOpen?' open':'')+'><summary>🏆 '+(k.nl?'Đấu trường bố mẹ':'Đấu trường tuần')+' <small>'+(rk===1?(k.nl?'bạn':'con')+' đang dẫn đầu':rk?(k.nl?'bạn':'con')+' đang hạng '+rk:(k.nl?'bạn':'con')+' chưa có điểm tuần này')+' · '+wp+'/105 điểm · bấm để xem</small>'+'</summary>'+T.leagueHtml(CUR,false,'compact')+'</details>'}   /* 💡 nhắc việc còn kiếm được điểm: 14/12/2026 chuyển lên thẻ Nhiệm vụ (dải Cúp hôm nay) */
+  if(has){var KS=BANK.activeKids().filter(function(x){return BANK.bm(x.id)===BANK.bm(k.id)}).map(function(x){return {id:x.id,p:T.weekPts(x.id)}}).sort(function(a,b){return b.p-a.p}),rk=0;KS.forEach(function(x,i){if(x.id===CUR&&x.p)rk=i+1});
+    $('pLeague').innerHTML='<details class="klg"'+(lgOpen?' open':'')+'><summary>🏆 '+(BANK.bm(k.id)?'Đấu trường bố mẹ':'Đấu trường tuần')+' <small>'+(rk===1?(k.nl?'bạn':'con')+' đang dẫn đầu':rk?(k.nl?'bạn':'con')+' đang hạng '+rk:(k.nl?'bạn':'con')+' chưa có điểm tuần này')+' · '+wp+'/105 điểm · bấm để xem</small>'+'</summary>'+T.leagueHtml(CUR,false,'compact')+'</details>'}   /* 💡 nhắc việc còn kiếm được điểm: 14/12/2026 chuyển lên thẻ Nhiệm vụ (dải Cúp hôm nay) */
   else $('pLeague').innerHTML='';
   $('pMission').innerHTML=has?T.missionHtml(CUR):'';
   document.querySelectorAll('#pMission .ms-it').forEach(function(b){b.onclick=function(){var j=null;try{j=b.dataset.j?JSON.parse(b.dataset.j):null}catch(e){}if(j)goGift(b.dataset.app,j,(b.innerText||'').split('\n').filter(function(x){return /\p{L}{2}/u.test(x)})[0]);else go(b.dataset.app)}});   /* 08/12/2026: Học tiếp / bước tròn nhảy thẳng vào đúng việc (như 🎁 Quà hôm nay) */
@@ -1300,7 +1300,7 @@ document.addEventListener('keydown',function(e){var s=$('pKp');if(!s||s.classLis
    Luật và tên ở bank.js (BANK.gender / gtSet / tset / TN). Chỉ đổi phần nhìn, điểm và điều kiện giữ nguyên. */
 function renderGtAdm(){var box=$('pParGt');if(!box||!BANK.gender)return;var prev=null;
   box.innerHTML='<div class="gtNote">Chọn để danh hiệu, khung tên, viền, tên và hình thú hợp với từng người. Thành tích, điểm, sức mạnh giữ nguyên; đổi qua lại không mất gì. Máy nào cũng tự đổi theo.</div>'+
-    BANK.KIDS.map(function(k){var g=BANK.gender(k.id),sep=k.nl&&!(prev&&prev.nl)?'<div class="gtSep">🧑 Người lớn'+(BANK.KIDS.some(function(x){return x.nl&&!BANK.gtChosen(x.id)})?' · mời anh chị chọn lần đầu':'')+'</div>':'';prev=k;
+    BANK.KIDS.map(function(k){var g=BANK.gender(k.id),sep=BANK.bm(k.id)&&!(prev&&BANK.bm(prev.id))?'<div class="gtSep">🧑 Người lớn'+(BANK.KIDS.some(function(x){return BANK.bm(x.id)&&!BANK.gtChosen(x.id)})?' · mời anh chị chọn lần đầu':'')+'</div>':'';prev=k;
       var ask=k.nl&&!BANK.gtChosen(k.id);
       return sep+'<div class="mkRow" data-k="'+k.id+'"><span class="mkN"><b>'+esc(k.av||'')+' '+esc(k.name)+' <small style="display:inline">· '+esc(k.grade||'')+'</small></b><small>'+(ask?'Chưa chọn (đang dùng bộ chung)':g==='f'?'Bộ '+(k.nl?'nữ người lớn':'bé gái'):'Bộ '+(k.nl?'nam người lớn':'bé trai'))+'</small></span>'+
         '<span class="gtSeg'+(ask?' ask':'')+'"><button data-g="m" class="'+(!ask&&g==='m'?'on':'')+'" aria-label="Nam">👦 Nam</button><button data-g="f" class="'+(!ask&&g==='f'?'on':'')+'" aria-label="Nữ">👧 Nữ</button></span>'+
@@ -2106,8 +2106,8 @@ function mgFlag(on){try{on?sessionStorage.setItem('portal_mg','1'):sessionStorag
 function openMg(fromPop){if(!PARENT)return;if(!fromPop)pushNav({p:'parmg'});mgFlag(true);show('pParMg');renderMkAdm();window.scrollTo(0,0)}
 /* bố mẹ chốt 23/11/2026: Đấu trường tuần thu gọn, chỉ một dòng người dẫn đầu; bấm vào mới hiện bảng đầy đủ */
 function renderLeagueFold(){var TD=window.THIDUA,box=$('pParLeague');if(!TD||!TD.data()||!box)return;var was=box.querySelector('details.lg-fold'),op=was?was.open:false;
-  var sc=BANK.activeKids().filter(function(k){return !k.nl}).map(function(k){return {k:k,p:TD.weekPts?TD.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p}),top=sc[0];
-  box.innerHTML='<details class="lg-fold"'+(op?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(top&&top.p?'dẫn đầu: '+esc(top.k.name)+' '+top.p+' điểm':'tuần mới chưa có điểm')+' · bấm để xem bảng</small></summary>'+TD.leagueHtml(null,true)+(BANK.activeKids().some(function(k){return k.nl})?TD.leagueHtml('#nl',true):'')+'</details>'}   /* 🧑 Đấu trường bố mẹ riêng */
+  var sc=BANK.activeKids().filter(function(k){return !BANK.bm(k.id)}).map(function(k){return {k:k,p:TD.weekPts?TD.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p}),top=sc[0];
+  box.innerHTML='<details class="lg-fold"'+(op?' open':'')+'><summary>🏆 Đấu trường tuần <small>'+(top&&top.p?'dẫn đầu: '+esc(top.k.name)+' '+top.p+' điểm':'tuần mới chưa có điểm')+' · bấm để xem bảng</small></summary>'+TD.leagueHtml(null,true)+(BANK.activeKids().some(function(k){return BANK.bm(k.id)})?TD.leagueHtml('#nl',true):'')+'</details>'}   /* 🧑 Đấu trường bố mẹ riêng */
 function goParent(app){if(app==='p-arena'){openArAdm();return}if(app==='p-nk'){openNk();return}pushNav({p:'app',app:app});if(!P.pin){try{P.pin=sessionStorage.getItem('portal_pin')}catch(e){}}P.pin=P.pin||'5789';var m={'p-chat':['chat','parent'],'p-sao':['tuvung','parent-sao'],'p-report':['tuvung','parent-report'],'p-tuvung':['tuvung','parent-set'],'p-lop2':['lop2','parent'],'p-lop6':['lop6','parent'],'p-lop6z':['lop6','parent'],'p-itmc':['itmc','parent'],'p-itmc6':['itmc','parent'],'p-lichsu':['lichsu','parent'],'p-vuatv':['vuatv','parent']}[app],tt=/^p-(tnc|ts)-(\w+)$/.exec(app);if(tt)m=[tt[1]==='tnc'?'toannc':'tusach','parent'];if(!m)return;
   var kid=tt?tt[2]:app==='p-lop2'||app==='p-itmc'?'anhphong':app==='p-lop6'||app==='p-itmc6'?'thanhnghi':app==='p-lop6z'?'zin':(lsGet('portal_last_kid')||'anhphong');
   mount(m[0],kid,m[1])}

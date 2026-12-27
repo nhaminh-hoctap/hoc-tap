@@ -16,7 +16,8 @@
   /* 🧑 người lớn (bố mẹ chốt 12/12/2026): Đấu trường tuần RIÊNG. Xếp hạng, xu hạng, rương hạng, tiến bộ nhất, mục tiêu cả nhóm chỉ so trong cùng nhóm
      (các bé với nhau, người lớn với nhau). Mục tiêu cả nhóm của người lớn tính theo tỷ lệ số người (teamMinOf). */
   function isNL(k) { try { return !!(window.BANK && BANK.nl && BANK.nl(k)); } catch (e) { return false; } }
-  function grpOf(k) { var a = isNL(k); return KIDS.filter(function (x) { return isNL(x) === a; }); }
+  function isBM(k) { try { return !!(window.BANK && BANK.bm && BANK.bm(k)); } catch (e) { return false; } }   /* nhóm thi đua: Bá Chương học như người lớn (isNL) nhưng đua với các bạn nhỏ */
+  function grpOf(k) { var a = isBM(k); return KIDS.filter(function (x) { return isBM(x) === a; }); }
   /* 🤝 bố mẹ chốt 13/12/2026: từ tuần 14/12 mục tiêu chung của nhóm các bé tính theo số bạn đang học (400 điểm cho 7 bạn, không quá 400):
      tuần đang chạy đếm bạn không nghỉ ngơi; tuần đã chốt đếm bạn có điểm trong tuần (nên số đã chốt không đổi về sau). Tuần trước 14/12 giữ 400. */
   var TEAM_FROM = '2026-12-14', TEAM_BASE = 7;
@@ -861,7 +862,7 @@
   }
   function leagueHtml(focus, withHist, mode) {
     if (!D) return ''; css();
-    var G = focus === '#nl' ? KIDS.filter(isNL) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isNL(x); }), NLG = isNL(G[0]); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
+    var G = focus === '#nl' ? KIDS.filter(isBM) : focus ? grpOf(focus) : KIDS.filter(function (x) { return !isBM(x); }), NLG = isBM(G[0]); if (focus === '#nl') focus = null;   /* 🧑 Đấu trường bố mẹ riêng */
     var AK = activeIds(); G = G.filter(function (k) { return AK.indexOf(k) >= 0; });   // 😴 bạn đang nghỉ ngơi không hiện trên bảng (bảng các tuần cũ vẫn đủ)
     var t = today(), wk = monday(t), left = 6 - Math.round((parse(t) - parse(wk)) / 864e5);
     var s = {}; G.forEach(function (k) { s[k] = weekPts(k, wk); });
@@ -921,11 +922,12 @@
         var d = D.lg[x]; return '<tr><td>' + dm(x) + '–' + dm(addD(x, 6)) + '</td>' + G.map(function (k) { return '<td>' + (d.s[k] || 0) + '</td>'; }).join('') + '<td>' + ((d.win || []).length ? '🏆 ' + d.win.map(nameOf).map(esc).join(', ') : '—') + ((d.good || []).length ? ' · 💪 ' + d.good.map(nameOf).map(esc).join(', ') : '') + ((d.sh || []).length ? ' · 🛡️ ' + d.sh.map(nameOf).map(esc).join(', ') : '') + '</td></tr>';
       }).join('') + '</table></div>';
     }
+    var LB = !NLG && !(focus && isNL(focus)), LN = focus && !NLG ? (isNL(focus) ? [focus] : []) : G.filter(isNL);   /* LB: luật của các bé; LN: người học chương trình người lớn */
     h += '<details><summary>📜 Luật đấu trường</summary><ul>' +
       '<li>Mỗi bạn được chấm theo <b>mục tiêu riêng của mình</b>, nên bạn lớn hay bạn nhỏ đều có cơ hội như nhau.</li>' +
-      (!NLG && today() >= CUP5_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học từ mới +4 · 🎯 Luyện thêm mỗi bài đạt 45/50 câu (bé cấp 1: 27/30 câu) +2 (tối đa 2 bài) · 🎧 1 bài Luyện nghe +3 · 🧮 1 bài Toán +2 · 📖 1 bài Tiếng Việt/Ngữ văn +2. Đủ 10 điểm là mở rương hằng ngày 10–15 xu.</li>' : '') +
+      (LB && today() >= CUP5_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học từ mới +4 · 🎯 Luyện thêm mỗi bài đạt 45/50 câu (bé cấp 1: 27/30 câu) +2 (tối đa 2 bài) · 🎧 1 bài Luyện nghe +3 · 🧮 1 bài Toán +2 · 📖 1 bài Tiếng Việt/Ngữ văn +2. Đủ 10 điểm là mở rương hằng ngày 10–15 xu.</li>' : '') +
       (!NLG && today() >= CUP3_FROM && today() < CUP5_FROM ? '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 từ mới + ôn tập +4 · 🎯 Luyện thêm +1 mỗi bài (2 bài) · 🎧 Luyện nghe +1, Khó +2 · ✨ bài từ 90% (45/50 câu) +1 (tối đa 2) · 💪 bài thứ 3 +1 · 🧮 1 bài Toán + 1 bài Tiếng Việt/Văn ' + (today() >= CUP4_FROM ? 'chưa đạt tối đa (chưa 3 sao, lớp 6 chưa 10 điểm), từ 10 câu (bài ít câu thì làm hết bài), đúng từ 70%' : 'chưa đạt 3 sao') + ' +4.</li>' : '<li>Mỗi ngày tối đa <b>15 điểm</b>: 📘 học đủ bài tiếng Anh +5 · 🧮 đạt mục tiêu môn chính (Toán/Tiếng Việt hoặc Toán/Ngữ văn ' + D.goal.anhphong + ' câu; bạn chưa có bài Toán/Tiếng Việt thì làm đủ 4 việc tiếng Anh) +4 · 🎯 từ 15/12: mỗi bài Luyện thêm 50 câu đúng ngay từ 90% (từ 16/12; 15/12 là 95%) +1, tối đa 2 (trước đó: đúng từ 90% +2, từ 80% +1) · 🎁 đủ điều kiện rương báu +2 · 💪 làm gấp đôi mục tiêu (hoặc 4 bài luyện thêm tiếng Anh) +2.</li>') +
-      (NLG && today() >= CUP5_FROM ? '<li>🧑 Người lớn: 📘 học từ mới +3 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu hoặc 📖 đọc hiểu (xen kẽ từng ngày) +2 · 🎯 Luyện thêm mỗi bài đạt 45/50 +2 (tối đa 2 bài) · 🎧 1 bài Luyện nghe +2 · 💪 bài Luyện thêm thứ 3 đạt 45/50 +2. Đủ 10 điểm là mở rương hằng ngày 10–15 xu.</li>' : '') +
+      (LN.length && today() >= CUP5_FROM ? '<li>' + (NLG ? '🧑 Người lớn' : '🎓 ' + LN.map(nameOf).map(esc).join(', ') + ' (chỉ học tiếng Anh)') + ': 📘 học từ mới +3 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu hoặc 📖 đọc hiểu (xen kẽ từng ngày) +2 · 🎯 Luyện thêm mỗi bài đạt 45/50 +2 (tối đa 2 bài) · 🎧 1 bài Luyện nghe +2 · 💪 bài Luyện thêm thứ 3 đạt 45/50 +2. Đủ 10 điểm là mở rương hằng ngày 10–15 xu.</li>' : '') +
       (NLG && today() < CUP5_FROM ? '<li>🧑 Người lớn (từ 15/12/2026): 📘 học từ mới +3 · 🔁 ôn tập +2 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu +2 · 🎯 1 bài Luyện thêm 50 câu +2 · 🎧 1 bài Luyện nghe +2 · mỗi bài Luyện thêm đúng từ 90% +1 (tối đa 2) → làm đủ 6 bài mới đủ 15.</li>' : '') +
       (focus && isMN(focus) ? '<li>🌷 Riêng ' + ((window.BANK && BANK.kid(focus) || {}).name || 'bé') + ': 🐶 trạm Tiếng Anh +3 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🔁 bài Ôn tập (đúng 9/12 câu) +2 · 🎯 đúng ngay từ 90% +1 · 🎁 mở rương báu +1 · 📚 nghe hết truyện cổ tích và đúng từ 4/5 câu: truyện thứ nhất +2, truyện thứ hai +1 → đủ 15.</li>' : '') +
       '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến ' + RXG.length + ' lần lượt <b>+' + RXG.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): ' + (RXG === XU.rankA ? RKA_TXT + ' (hạng 1 kèm 3 mảnh rèn, các hạng khác 2)' : 'hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến ' + RXG.length + ' <b>Thường đến Hiếm</b>') + '. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Bạn nào được trên 70 điểm trong tuần (từ ' + PASS_MIN + ' điểm) được thêm <b>+' + PASS_XU + ' xu</b>.</li>' +
@@ -1303,7 +1305,7 @@
     var td = g.main.concat(g.extra).filter(function (r) { return r.k !== 'fi'; }).map(function (r) {
       var st = r.ok ? '<span class="xg-s ok">✅</span>' : r.lock ? '<span class="xg-s">🔒</span>' : r.prog ? '<span class="xg-s">' + r.prog + '</span>' : '';
       return li(r.ic, esc(r.t), xuOf(r), st); }).join('');
-    var rk = rkXu(kid, monday(today())), wk = (rk === XU.rankA ? li('🏆', (NL ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3', '+' + rk.slice(0, 3).join(' / +')) + li('🏆', 'Hạng 4 / 5 / 6–' + rk.length, '+' + rk.slice(3, 6).join(' / +')) : li('🏆', (NL ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3 / 4–' + rk.length, '+' + rk[0] + ' / +' + rk[1] + ' / +' + rk[2] + ' / +' + rk[3])) +
+    var rk = rkXu(kid, monday(today())), wk = (rk === XU.rankA ? li('🏆', (isBM(kid) ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3', '+' + rk.slice(0, 3).join(' / +')) + li('🏆', 'Hạng 4 / 5 / 6–' + rk.length, '+' + rk.slice(3, 6).join(' / +')) : li('🏆', (isBM(kid) ? 'Đấu trường bố mẹ' : 'Đấu trường tuần') + ' (từ ' + WIN_MIN + ' điểm): hạng 1 / 2 / 3 / 4–' + rk.length, '+' + rk[0] + ' / +' + rk[1] + ' / +' + rk[2] + ' / +' + rk[3])) +
       li('🎯', 'Trên 70 điểm cúp trong tuần', '+' + PASS_XU) + li('🌱', 'Tiến bộ nhất so với tuần trước (tăng từ ' + XU.progMin + ' điểm)', '+' + XU.prog) +
       vtWk() +
       li('🔥', 'Học liền 7 ngày', '+' + XU.streak) + (MN ? li('🔥', 'Ngày thứ 3, 10, 17… của chuỗi đủ 4 trạm', '+' + MNX.s3) : '');
@@ -1431,7 +1433,7 @@
       if (R.never.indexOf(k) >= 0) return;
       var r = ng[k] || (R.init[k] ? { s: 'nghi', d: R.init[k], by: 'bm' } : null), last = lastStudy(k);
       if (r && r.s === 'nghi') { if (!last || last <= r.d) { ids.push(k); why[k] = { d: r.d, by: r.by || 'bm', last: last }; } return; }
-      var base = [R.base, r && r.s === 'hoc' ? r.d : '', last || ''].sort().pop();
+      var base = [(BANK.kid(k) || {}).tu || R.base, r && r.s === 'hoc' ? r.d : '', last || ''].sort().pop();
       if (Math.round((parse(t) - parse(base)) / 864e5) >= R.days) { ids.push(k); why[k] = { d: addD(base, R.days), by: 'auto', last: last }; }
     });
     var o = { ids: ids, ng: ng, why: why, at: Date.now() }; BANK._restSave(o); return o;
