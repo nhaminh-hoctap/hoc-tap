@@ -16,7 +16,7 @@ B(1,{y:P("Que tính lẻ thì khó đếm. Cứ <b>10 que bó thành 1 bó</b>, 
  v:vd("So sánh 38 và 52",["Nhìn số bó trước. 38 có 3 bó, 52 có 5 bó.","3 bó ít hơn 5 bó.","Vậy <b>38 &lt; 52</b>. Không cần nhìn que lẻ nữa."],que([[0,3,8,"38"],[0,5,2,"52"]]))+vd("Viết 47 thành tổng",["4 bó là 40.","7 que lẻ là 7.","<b>47 = 40 + 7</b>"]),
  u:thu("Số nào gồm 6 chục và 3 đơn vị?",["63","36","9"],"6 bó và 3 que lẻ là 63.")+thu("Số nào lớn hơn?",["71","69"],"7 bó nhiều hơn 6 bó."),
  l:"thấy 8 lớn hơn 2 nên nói 38 lớn hơn 52. Phải so số bó trước.",n:"Bên trái là chục, bên phải là đơn vị. So chục trước, bằng nhau mới so đơn vị.",
- m:["Đọc đúng số có 1, 5","Hàng chục từ 2 trở lên: 1 đọc là <b>mốt</b> (51: năm mươi mốt), 5 đọc là <b>lăm</b> (55: năm mươi lăm)."]});
+ m:["Đọc đúng số có 1, 5","Hàng chục từ 2 trở lên: 1 đọc là <b>mốt</b> (51: năm mươi mốt). Hàng chục từ 1 trở lên: 5 đọc là <b>lăm</b> (15: mười lăm, 55: năm mươi lăm)."]});
 B(2,{y:P("Các số xếp hàng trên một con đường gọi là <b>tia số</b>. Càng đi sang phải, số càng lớn.")+tia(36,42,1,[[39,40,"+1"],[39,38,"−1","l"]],[38,39,40],"Bạn đứng ngay trước 39 là 38. Bạn đứng ngay sau 39 là 40"),
  v:vd("Tìm số liền trước và số liền sau của 70",["Liền trước là lùi 1 bước: 70 − 1 = <b>69</b>.","Liền sau là tiến 1 bước: 70 + 1 = <b>71</b>."],tia(67,73,1,[],[70])),
  u:thu("Số liền sau của 59 là số nào?",["60","58","69"],"59 tiến 1 bước là 60."),
@@ -38,7 +38,7 @@ B(7,{y:P("Khay trứng có 10 ô. Có 9 quả trong khay và 5 quả để ngoà
  u:thu("8 + 5 bằng bao nhiêu?",["13","12","14"],"8 thêm 2 là 10, còn 3 nữa là 13."),
  l:"lấy 1 quả lấp khay rồi vẫn cộng đủ 5. Đã lấy 1 thì chỉ còn 4.",n:"Lấp cho đầy 10 trước, rồi cộng phần còn lại.",
  m:["Cộng với 9","Cộng 9 thì <b>cộng 10 rồi bớt 1</b>. 6 + 9: 6 + 10 = 16, bớt 1 còn 15."]});
-B(8,{y:P("Bảng cộng qua 10 nhìn dài nhưng chỉ cần nhớ một nửa, vì <b>đổi chỗ hai số thì tổng vẫn thế</b>. 8 + 3 cũng bằng 3 + 8.")+bang([["9 + 2 = 11","8 + 3 = 11"],["9 + 3 = 12","8 + 4 = 12"],["9 + 4 = 13","8 + 5 = 13"],["9 + 5 = 14","8 + 6 = 14"],["7 + 4 = 11","6 + 5 = 11"],["7 + 5 = 12","6 + 6 = 12"],["7 + 6 = 13",""],["7 + 7 = 14",""]],{hd:0}),
+B(8,{y:P("Bảng cộng qua 10 nhìn dài nhưng chỉ cần nhớ một nửa, vì <b>đổi chỗ hai số thì tổng vẫn thế</b>. 8 + 3 cũng bằng 3 + 8.")+bang([["9 + 2 = 11","8 + 3 = 11"],["9 + 3 = 12","8 + 4 = 12"],["9 + 4 = 13","8 + 5 = 13"],["9 + 5 = 14","8 + 6 = 14"],["9 + 6 = 15","8 + 7 = 15"],["9 + 7 = 16","8 + 8 = 16"],["9 + 8 = 17","7 + 4 = 11"],["9 + 9 = 18","7 + 5 = 12"],["6 + 5 = 11","7 + 6 = 13"],["6 + 6 = 12","7 + 7 = 14"]],{hd:0}),
  v:vd("Phép tính nào có kết quả 13: 9 + 4 hay 7 + 5?",["9 + 4: lấy 1 lấp đầy 10, còn 3. Được 13.","7 + 5: lấy 3 lấp đầy 10, còn 2. Được 12.","Chọn <b>9 + 4</b>."]),
  u:thu("4 + 9 bằng bao nhiêu?",["13","14","12"],"Đổi chỗ thành 9 + 4 = 13."),
  l:"quên một phép tính rồi đoán. Con lấp cho đầy 10 là tính lại được ngay.",n:"Đổi chỗ để số lớn đứng trước cho dễ tính.",
@@ -46,7 +46,7 @@ B(8,{y:P("Bảng cộng qua 10 nhìn dài nhưng chỉ cần nhớ một nửa, 
 B(9,{y:P("Đọc đề như xem một câu chuyện. Cuối chuyện, số đồ vật <b>nhiều lên</b> hay <b>ít đi</b>?")+bang([["Chuyện kể","Làm tính"],["thêm, mua, được cho, bay đến","cộng"],["bớt, cho đi, ăn, bay đi","trừ"]]),
  v:vd("Trên cành có 8 con chim, bay đến thêm 5 con. Có tất cả mấy con chim?",["Kể lại: có 8 con, thêm 5 con. Nhiều lên.","Phép tính: 8 + 5 = 13.","Trả lời: Có tất cả <b>13 con chim</b>."])+vd("Có 12 cái bánh, đã ăn 4 cái. Còn lại mấy cái bánh?",["Kể lại: có 12 cái, ăn mất 4 cái. Ít đi.","12 − 4 = <b>8 cái bánh</b>."]),
  u:thu("Lan có 9 bông hoa, tặng bạn 3 bông. Lan còn mấy bông?",["6","12","9"],"Tặng đi thì ít đi: 9 − 3 = 6."),
- l:"chỉ nhìn số rồi tính, không đọc chuyện.",n:"Nhiều lên thì cộng. Ít đi thì trừ."});
+ l:"thấy chữ “thêm” là cộng ngay. Đề hỏi <b>lúc đầu</b> thì làm ngược lại: bỏ phần đã thêm ra, hoặc gộp lại phần đã bớt.",n:"Hỏi lúc sau: nhiều lên thì cộng, ít đi thì trừ."});
 B(11,{y:P("Có 13 quả trứng: một khay đầy 10 quả và 3 quả ở ngoài. Cần lấy 5 quả. Lấy hết <b>3 quả ở ngoài trước</b>, rồi mới lấy trong khay.")+tia(7,14,1,[[13,10,"−3"],[10,8,"−2","l"]],[8,10,13]),
  v:vd("13 − 5",["Lấy 3 quả ở ngoài: 13 − 3 = 10.","5 gồm 3 và 2, còn phải lấy thêm 2.","10 − 2 = <b>8</b>."])+vd("? + 6 = 14",["Bỏ 6 ra khỏi 14 thì còn số cần tìm.","14 − 4 = 10, rồi 10 − 2 = 8. Số đó là <b>8</b>.","Thử lại: 8 + 6 = 14."]),
  u:thu("12 − 5 bằng bao nhiêu?",["7","8","17"],"12 − 2 = 10, rồi 10 − 3 = 7."),
@@ -64,7 +64,7 @@ B(15,{y:P("Hai bên cân nặng bằng nhau thì cân <b>thăng bằng</b>. Ki-l
  v:vd("Bao gạo 10 kg, bao ngô 7 kg. Bao gạo nặng hơn bao ngô mấy ki-lô-gam?",["Hỏi hơn bao nhiêu thì trừ.","10 kg − 7 kg = <b>3 kg</b>. Nhớ viết kg."])+vd("5 kg + 3 kg − 2 kg",["Tính từ trái sang: 5 + 3 = 8.","8 − 2 = 6. Được <b>6 kg</b>."]),
  u:thu("Con gà cân thăng bằng với hai quả cân 2 kg và 1 kg. Con gà nặng mấy ki-lô-gam?",["3","2","1"],"2 + 1 = 3 kg."),
  l:"quên viết kg sau kết quả.",n:"Bên nào chìm xuống thì bên đó nặng hơn."});
-B(16,{y:P("Rót đầy một chai to rồi đổ ra ca. Lít cho biết bình, chai, can chứa được <b>bao nhiêu nước</b>. Lít viết tắt là <b>l</b>.")+hang(["🥛","🥛","🥛"],{so:0,chu:"Can nước rót đầy 3 ca, mỗi ca 1 l. Can chứa 3 l"}),
+B(16,{y:P("Đổ đầy nước vào can rồi rót ra các ca. Lít cho biết bình, chai, can chứa được <b>bao nhiêu nước</b>. Lít viết tắt là <b>l</b>.")+hang(["🥛","🥛","🥛"],{so:0,chu:"Can nước rót đầy 3 ca, mỗi ca 1 l. Can chứa 3 l"}),
  v:vd("Can có 12 l dầu, rót ra 5 l. Còn lại mấy lít?",["Rót ra thì ít đi.","12 l − 5 l = <b>7 l</b>."]),
  u:thu("Muốn biết xô chứa bao nhiêu nước thì dùng đơn vị nào?",["lít","ki-lô-gam","xăng-ti-mét"],"Lít đo lượng nước chứa được."),
  l:"nhầm lít với ki-lô-gam. Nặng bao nhiêu là kg, chứa bao nhiêu nước là l.",n:"Nước, sữa, dầu đo bằng lít."});
@@ -85,7 +85,7 @@ B(20,{y:P("Giống bài trước, nhưng lần này cả hai số đều có bó
 B(22,{y:P("Có 4 bó và 2 que lẻ. Cần lấy 7 que mà chỉ có 2 que lẻ. Làm thế nào? <b>Tháo 1 bó ra</b> thành 10 que lẻ!")+que([[0,4,2,"42"],"→",[0,3,12,"3 bó và 12 que"]],"Vẫn là 42 que, chỉ tháo 1 bó"),
  v:vd("Đặt tính rồi tính 42 − 7",["2 không trừ được 7. Tháo 1 bó: có 12 que lẻ.","12 − 7 = 5, viết 5.","4 bó đã tháo 1 bó, còn 3 bó, viết 3. Được <b>35</b>."],hinh(dat("−",["42","7"],"35"))),
  u:thu("53 − 8 bằng bao nhiêu?",["45","55","51"],"13 − 8 = 5, 5 bó còn 4 bó."),
- l:"lấy 7 − 2 = 5 cho dễ. Phải lấy số trên trừ số dưới, không đổi chỗ.",n:"Thiếu que lẻ thì tháo 1 bó, nhớ bớt 1 ở hàng chục.",
+ l:"tính 52 − 8 mà lấy 8 − 2 = 6 cho dễ. Phải tháo 1 bó rồi lấy 12 − 8 = 4, được 44.",n:"Thiếu que lẻ thì tháo 1 bó, nhớ bớt 1 ở hàng chục.",
  m:["Trừ về tròn chục","42 − 7: trừ 2 trước còn 40, rồi trừ nốt 5 còn <b>35</b>."]});
 B(23,{y:P("Vẫn tháo 1 bó như bài trước, rồi lấy bó trừ bó.")+que([[0,6,3,"63"],"→",[0,5,13,"5 bó và 13 que"]],"Cần lấy 2 bó và 8 que: lấy được rồi!"),
  v:vd("Đặt tính rồi tính 63 − 28",["3 không trừ được 8. Tháo 1 bó: 13 − 8 = 5, viết 5.","6 bó đã tháo 1, còn 5 bó. 5 − 2 = 3, viết 3.","Được <b>35</b>.","Ở lớp cô hay nói “2 thêm 1 là 3, 6 trừ 3 bằng 3”. Hai cách nói cho cùng kết quả."],hinh(dat("−",["63","28"],"35"))),
@@ -96,16 +96,16 @@ B(25,{y:hinh(svg(330,170,'<circle cx="40" cy="26" r="5" fill="#e03131"/>'+txt(40
  v:vd("Ba điểm A, B, C có thẳng hàng không?",["Đặt mép thước qua A và C.","B nằm đúng trên mép thước.","A, B, C <b>thẳng hàng</b>, giống ba bạn xếp hàng ngay ngắn."],hinh(svg(260,70,'<rect x="10" y="34" width="240" height="26" fill="#fff3bf" stroke="#1c2147" stroke-width="2"/>'+[[40,"A"],[120,"B"],[220,"C"]].map(p=>`<circle cx="${p[0]}" cy="33" r="6" fill="#e03131"/>`+txt(p[0],20,p[1])).join("")))),
  u:thu("Đường nào có hai đầu?",["đoạn thẳng","đường thẳng","tia số"],"Đoạn thẳng có hai đầu, đo được bằng thước."),
  l:"nhìn bằng mắt rồi nói thẳng hàng. Con đặt thước mới chắc.",n:"Đoạn thẳng có hai đầu. Đường thẳng kéo dài mãi."});
-B(26,{y:P("Con kiến bò từ A đến B, rẽ sang C, rồi tới D. Đường đi ấy là <b>đường gấp khúc</b> ABCD.")+hinh(svg(320,130,'<path d="M20 100L100 30L190 90L300 40" fill="none" stroke="#e8590c" stroke-width="5" stroke-linejoin="round"/>'+[[20,100,"A",0,24],[100,30,"B",0,-10],[190,90,"C",0,26],[300,40,"D",0,-10]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#1c2147"/>`+txt(p[0]+p[3],p[1]+p[4],p[2])).join("")+txt(44,58,"5 cm",{s:14,c:"#2f6fe4"})+txt(160,52,"4 cm",{s:14,c:"#2f6fe4"})+txt(252,86,"6 cm",{s:14,c:"#2f6fe4"}))),
+B(26,{y:P("Con kiến bò từ A đến B, rẽ sang C, rồi tới D. Đường đi ấy là <b>đường gấp khúc</b> ABCD.")+hinh(svg(320,130,'<path d="M20 100L90 29L145 87L255 39" fill="none" stroke="#e8590c" stroke-width="5" stroke-linejoin="round"/>'+[[20,100,"A",0,24],[90,29,"B",0,-10],[145,87,"C",0,26],[255,39,"D",0,-10]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#1c2147"/>`+txt(p[0]+p[3],p[1]+p[4],p[2])).join("")+txt(32,60,"5 cm",{s:14,c:"#2f6fe4"})+txt(142,56,"4 cm",{s:14,c:"#2f6fe4"})+txt(216,84,"6 cm",{s:14,c:"#2f6fe4"}))),
  v:vd("Con kiến đã bò bao xa?",["Đi 5 cm, rồi 4 cm, rồi 6 cm.","5 + 4 + 6 = <b>15 cm</b>.","Đó là độ dài đường gấp khúc ABCD."])+vd("Hình nào là hình tứ giác?",["“Tứ” nghĩa là bốn. Hình tứ giác có <b>4 cạnh</b>.","Đếm cạnh từng hình: hình tam giác 3 cạnh, không phải.","Hình vuông, hình chữ nhật có 4 cạnh nên cũng là hình tứ giác."],hinh(svg(300,80,'<path d="M20 66L50 12L84 66z" fill="#ffc9c9" stroke="#1c2147" stroke-width="3"/><path d="M112 66L122 16L180 24L172 66z" fill="#b2f2bb" stroke="#1c2147" stroke-width="3"/><rect x="215" y="16" width="70" height="50" fill="#b2f2bb" stroke="#1c2147" stroke-width="3"/>'))),
  u:thu("Đường gấp khúc có hai đoạn 7 cm và 5 cm. Dài bao nhiêu?",["12 cm","2 cm","7 cm"],"7 + 5 = 12."),
  l:"đếm số điểm thay vì số đoạn. Bốn điểm A, B, C, D chỉ có 3 đoạn.",n:"Độ dài đường gấp khúc là cộng tất cả các đoạn."});
-B(27,{y:P("Đo hay vẽ đoạn thẳng đều bắt đầu từ <b>vạch số 0</b>.")+thuoc(9,0,6,"Đoạn thẳng từ vạch 0 đến vạch 6 dài 6 cm"),
+B(27,{y:P("Đo hay vẽ đoạn thẳng, dễ nhất là bắt đầu từ <b>vạch số 0</b>.")+thuoc(9,0,6,"Đoạn thẳng từ vạch 0 đến vạch 6 dài 6 cm"),
  v:vd("Vẽ đoạn thẳng MN dài 8 cm",["Chấm điểm M ở vạch 0.","Chấm điểm N ở vạch 8.","Nối M với N theo mép thước."])+vd("Đoạn thẳng nằm từ vạch 2 đến vạch 7. Dài bao nhiêu?",["Nó không bắt đầu từ vạch 0.","Đếm số khoảng từ 2 đến 7: 7 − 2 = <b>5 cm</b>."],thuoc(9,2,7)),
  u:thu("Đoạn thẳng từ vạch 0 đến vạch 4 dài bao nhiêu?",["4 cm","5 cm","3 cm"],"Từ 0 đến 4 có 4 khoảng."),
- l:"đặt đầu thước (mép nhựa) thay cho vạch 0. Hoặc bắt đầu từ vạch 1.",n:"Luôn tìm vạch 0 trước."});
+ l:"lấy mép nhựa của thước làm vạch 0. Hoặc bắt đầu từ vạch 1 mà vẫn đọc luôn số cuối.",n:"Từ vạch 0 thì đọc luôn số cuối. Không từ vạch 0 thì lấy số cuối trừ số đầu."});
 B(29,{y:P("Kim <b>ngắn</b> đi chậm, chỉ <b>giờ</b>. Kim <b>dài</b> đi nhanh, chỉ <b>phút</b>.")+gio([[8,0,"8 giờ"],[8,15,"8 giờ 15"],[8,30,"8 giờ 30"]])+P("Một ngày có <b>24 giờ</b>. Kim ngắn quay hai vòng: vòng đầu từ đêm đến trưa, vòng sau từ trưa đến đêm. Sau 12 giờ trưa, đếm tiếp 13, 14, 15…"),
- v:vd("5 giờ chiều còn gọi là mấy giờ?",["12 giờ trưa rồi đếm tiếp 5 giờ nữa.","12 + 5 = <b>17 giờ</b>."])+vd("Đồng hồ này chỉ mấy giờ?",["Kim ngắn chỉ số 3.","Kim dài chỉ số 12, là giờ đúng.","<b>3 giờ</b>."],gio([[3,0]])),
+ v:vd("5 giờ chiều còn gọi là mấy giờ?",["12 giờ trưa rồi đếm tiếp 5 giờ nữa.","12 + 5 = <b>17 giờ</b>. Đổi ngược lại thì bớt 12: 17 − 12 = 5, là 5 giờ chiều."])+vd("Đồng hồ này chỉ mấy giờ?",["Kim ngắn chỉ số 3.","Kim dài chỉ số 12, là giờ đúng.","<b>3 giờ</b>."],gio([[3,0]])),
  u:thu("Kim dài chỉ số 6 là bao nhiêu phút?",["30 phút","6 phút","15 phút"],"Kim dài đi nửa vòng là 30 phút.")+thu("8 giờ tối là mấy giờ?",["20 giờ","18 giờ","8 giờ sáng"],"12 + 8 = 20."),
  l:"thấy kim dài chỉ số 3 rồi đọc 3 phút. Số 3 của kim dài là 15 phút.",n:"Kim ngắn chỉ giờ, kim dài chỉ phút. 1 giờ = 60 phút."});
 B(30,{y:P("Trên tờ lịch, mỗi cột là một thứ. Các ngày trong cùng một cột <b>hơn nhau 7</b>.")+bang([["T2","T3","T4","T5","T6","T7","CN"],["1","*2","3","4","5","6","7"],["8","*9","10","11","12","13","14"],["15","*16","17","18","19","20","21"]],{chu:"Các ngày thứ Ba: 2, 9, 16"}),
@@ -151,7 +151,7 @@ B(40,{y:P("Mỗi bàn tay có 5 ngón. Giơ thêm một bàn tay là thêm 5.")+
  v:vd("6 hộp bánh, mỗi hộp 5 cái. Có mấy cái bánh?",["Mỗi hộp 5, có 6 hộp: 5 × 6.","Đếm cách 5, sáu lần: 5, 10, 15, 20, 25, 30.","Có <b>30 cái bánh</b>."]),
  u:thu("5 × 7 bằng bao nhiêu?",["35","30","12"],"5 × 6 = 30, thêm 5 là 35."),
  l:"đếm cách 5 mà lỡ một nhịp. Con giơ ngón tay để đếm số lần.",n:"Nhân 5 là đếm cách 5: 5, 10, 15, 20…",
- m:["Nhìn kim đồng hồ","Kim dài chỉ số 7 là 35 phút, vì <b>5 × 7 = 35</b>. Mặt đồng hồ chính là bảng nhân 5!"]});
+ m:["Nhìn kim đồng hồ","Kim dài chỉ số 3 là 15 phút, vì <b>5 × 3 = 15</b>. Chỉ số 6 là 30 phút, vì <b>5 × 6 = 30</b>. Mặt đồng hồ chính là bảng nhân 5!"]});
 B(41,{y:P("Có 6 cái kẹo chia cho 2 bạn. Phát lần lượt mỗi bạn một cái, cho đến hết. Ai cũng được <b>bằng nhau</b>.")+nhom([3,3],"🍬","6 : 2 = 3, mỗi bạn 3 cái"),
  v:vd("10 quả cam xếp đều vào 5 đĩa. Mỗi đĩa mấy quả?",["Đặt mỗi đĩa 1 quả: hết 5 quả.","Đặt thêm mỗi đĩa 1 quả nữa: hết 10 quả.","Mỗi đĩa <b>2 quả</b>. Viết 10 : 5 = 2."],nhom([2,2,2,2,2],"🍊"))+vd("8 cái bánh, xếp mỗi hộp 2 cái. Được mấy hộp?",["Lấy ra từng nhóm 2 cái.","Được 4 nhóm. 8 : 2 = <b>4 hộp</b>."],nhom([2,2,2,2],"🧁")),
  u:thu("Chia đều 8 viên bi cho 2 bạn. Mỗi bạn mấy viên?",["4","6","2"],"4 và 4 là 8."),
@@ -185,7 +185,7 @@ B(49,{y:P("Số chỉ gồm các tấm một trăm gọi là <b>tròn trăm</b>:
 B(50,{y:P("Nhà nào có nhiều <b>tấm một trăm</b> hơn thì nhiều hơn.")+que([[3,4,0,"340"],[3,7,0,"370"]],"Số tấm bằng nhau thì so số thanh"),
  v:vd("So sánh 340 và 370",["Hàng trăm: 3 bằng 3.","Hàng chục: 4 nhỏ hơn 7.","<b>340 &lt; 370</b>"]),
  u:thu("Số nào lớn nhất?",["510","490","500"],"510 và 500 cùng 5 trăm, 510 có thêm 1 chục."),
- l:"thấy 490 có số 9 to nên nói lớn hơn 500. Phải so hàng trăm trước.",n:"So trăm trước, bằng nhau thì so chục."});
+ l:"thấy 490 có số 9 to nên nói lớn hơn 500. Phải so hàng trăm trước.",n:"Số có nhiều chữ số hơn thì lớn hơn: 1000 &gt; 800. Cùng ba chữ số thì so trăm trước, bằng nhau mới so chục."});
 B(51,{y:P("Mỗi chữ số ngồi một ghế: ghế trăm, ghế chục, ghế đơn vị.")+que([[2,4,3]])+bang([["Trăm","Chục","Đơn vị"],["*2","*4","*3"]],{chu:"243: hai trăm bốn mươi ba"}),
  v:vd("Viết số “bảy trăm linh tư”",["Ghế trăm: 7.","“Linh” nghĩa là ghế chục không có ai: viết 0.","Ghế đơn vị: 4. Được <b>704</b>."])+vd("Đọc số 315",["3 trăm, 1 chục, 5 đơn vị.","1 chục đọc là “mười”, 5 đọc là “lăm”.","<b>Ba trăm mười lăm</b>."]),
  u:thu("“Năm trăm linh sáu” viết là gì?",["506","56","560"],"Ghế chục trống nên viết 0."),
@@ -206,7 +206,7 @@ B(56,{y:P("Tiền cũng gom như que tính: nhiều tờ nhỏ đổi được m
  v:vd("Mua bút chì 500 đồng và cục tẩy 200 đồng. Hết bao nhiêu tiền?",["5 trăm thêm 2 trăm là 7 trăm.","<b>700 đồng</b>"])+vd("Đưa cô bán hàng 1000 đồng, mua kẹo 600 đồng. Được trả lại bao nhiêu?",["1000 là 10 trăm, bớt 6 trăm còn 4 trăm.","<b>400 đồng</b>"]),
  u:thu("Hai tờ 200 đồng và một tờ 100 đồng là bao nhiêu?",["500 đồng","300 đồng","400 đồng"],"200 + 200 + 100 = 500."),
  l:"đếm số tờ thay vì cộng số tiền. 3 tờ 200 đồng là 600 đồng.",n:"Cộng số ghi trên tờ tiền, không đếm số tờ."});
-B(57,{y:P("Trước khi đo, con <b>đoán</b> đã. Rồi đặt thước sao cho vạch 0 trùng một đầu vật.")+thuoc(9,0,8,"Cái tẩy dài 8 cm")+P("Vật dài hơn thước thì đo nhiều lần, đánh dấu chỗ dừng, rồi cộng lại."),
+B(57,{y:P("Trước khi đo, con <b>đoán</b> đã. Rồi đặt thước sao cho vạch 0 trùng một đầu vật.")+thuoc(9,0,8,"Cái bút sáp dài 8 cm")+P("Vật dài hơn thước thì đo nhiều lần, đánh dấu chỗ dừng, rồi cộng lại."),
  v:vd("Bàn dài 1 m và thêm 20 cm nữa. Dài bao nhiêu xăng-ti-mét?",["1 m là 100 cm.","100 + 20 = <b>120 cm</b>."]),
  u:thu("Chiều cao của bạn lớp 2 khoảng bao nhiêu?",["125 cm","25 cm","12 m"],"125 cm là hơn 1 m một chút. 25 cm chỉ dài hơn hai gang tay, còn 12 m cao bằng nhà ba, bốn tầng."),
  l:"xê dịch thước khi đang đo.",n:"Vạch 0 ở đầu này, đọc số ở đầu kia."});
@@ -230,10 +230,10 @@ B(64,{y:P("Đếm nhiều thứ lẫn lộn rất dễ sót. Con đếm đến �
  v:vd("Đếm số quả mỗi loại: 🍎🍊🍎🍎🍊🍎",["Đếm riêng táo trước: 4 quả.","Rồi đếm cam: 2 quả.","Cộng lại 4 + 2 = 6, đúng bằng số quả có trong hàng."]),
  u:thu("Hai nhóm 5 vạch và 3 vạch lẻ là bao nhiêu?",["13","8","53"],"5 + 5 + 3 = 13."),
  l:"đếm hai loại cùng một lúc.",n:"Đếm từng loại một, đếm xong gạch đi."});
-B(65,{y:P("Biểu đồ tranh dùng hình vẽ thay cho số. Đếm hình ở mỗi hàng là biết số lượng.")+bang([["Ngày","Số hoa nở"],["Thứ Hai","🌼🌼🌼"],["Thứ Ba","🌼🌼🌼🌼🌼"],["Thứ Tư","🌼🌼"]]),
+B(65,{y:P("Biểu đồ tranh dùng hình vẽ thay cho số. Đếm hình ở mỗi hàng là biết số lượng.")+bang([["Ngày","Số hoa nở"],["Thứ Hai","🌼🌼🌼"],["Thứ Ba","🌼🌼🌼🌼🌼"],["Thứ Tư","🌼🌼"]],{chu:"Mỗi 🌼 là 1 bông hoa"}),
  v:vd("Thứ Ba nở nhiều hơn thứ Hai mấy bông?",["Thứ Ba: 5 bông. Thứ Hai: 3 bông.","5 − 3 = <b>2 bông</b>."])+vd("Cả ba ngày nở mấy bông?",["3 + 5 + 2 = <b>10 bông</b>."]),
  u:thu("Nhìn bảng trên, ngày nào nở ít nhất?",["Thứ Tư","Thứ Hai","Thứ Ba"],"Thứ Tư chỉ có 2 bông."),
- l:"không đọc ghi chú. Có khi mỗi hình là 2 hoặc 5 đồ vật.",n:"Đọc ghi chú trước, rồi đếm hình."});
+ l:"không đọc ghi chú. Nếu ghi mỗi 🌼 là 2 bông thì 3 hình là 2 × 3 = 6 bông, không phải 3 bông.",n:"Đọc ghi chú trước, rồi đếm hình."});
 B(66,{y:P("Nhắm mắt lấy một viên bi trong hộp:")+bang([["Trong hộp","Lấy được bi đỏ"],["🔴🔴🔴","chắc chắn"],["🔴🔵🔵","có thể"],["🔵🔵🔵","không thể"]]),
  v:vd("Hộp có 2 bi đỏ và 1 bi vàng. Lấy một viên, được bi xanh không?",["Trong hộp có bi xanh không? Không có viên nào.","<b>Không thể</b> lấy được bi xanh."]),
  u:thu("“Con mèo biết bay” là chuyện thế nào?",["không thể","có thể","chắc chắn"],"Mèo không có cánh, không bao giờ bay được."),
@@ -257,10 +257,10 @@ B(70,{y:P("Ba hàng đứng thẳng cột: trăm, chục, đơn vị. Làm từ 
 B(71,{y:P("Một bức tranh, đọc được cả nhân lẫn chia.")+cham(2,5)+P("2 hàng, mỗi hàng 5 chấm: <b>5 × 2 = 10</b>. Chia 10 chấm thành 2 hàng: <b>10 : 2 = 5</b>."),
  v:vd("Mỗi bàn có 2 bạn. 16 bạn ngồi mấy bàn?",["Chia 16 bạn thành từng nhóm 2: 16 : 2.","2 nhân mấy bằng 16? 2 × 8.","Ngồi <b>8 bàn</b>."])+vd("Mỗi túi 5 quả, có 9 túi. Có mấy quả?",["5 lấy 9 lần: 5 × 9.","<b>45 quả</b>."]),
  u:thu("Có 20 cái bút chia đều vào 5 hộp. Mỗi hộp mấy cái?",["4","15","25"],"5 × 4 = 20."),
- l:"không biết nhân hay chia. Hỏi tất cả thì nhân, chia ra từng phần thì chia.",n:"Gộp các nhóm bằng nhau thì nhân. Tách ra thành nhóm bằng nhau thì chia."});
+ l:"không biết nhân hay chia. Biết mỗi nhóm có mấy, hỏi tất cả thì nhân. Biết tất cả, đem chia đều thì chia.",n:"Gộp các nhóm bằng nhau thì nhân. Tách ra thành nhóm bằng nhau thì chia."});
 B(72,{y:bang([["Hình phẳng (vẽ trên giấy)","Hình khối (cầm được)"],["tam giác: 3 cạnh","khối trụ: lon sữa"],["tứ giác: 4 cạnh","khối cầu: quả bóng"]]),
  v:vd("Đường gấp khúc ABCD có AB = 12 cm, BC = 8 cm, CD = 10 cm. Dài bao nhiêu?",["12 + 8 = 20.","20 + 10 = <b>30 cm</b>."]),
- u:thu("Hộp sữa ông Thọ có dạng khối gì?",["khối trụ","khối cầu"],"Có hai mặt tròn phẳng, đứng được."),
+ u:thu("Cục pin tròn dài có dạng khối gì?",["khối trụ","khối cầu"],"Có hai mặt tròn phẳng, đứng được."),
  l:"bỏ sót hình to khi đếm hình.",n:"Đường gấp khúc: cộng tất cả các đoạn."});
 B(73,{y:bang([["Đổi","Bằng"],["1 dm","10 cm"],["1 m","100 cm"],["1 km","1000 m"],["1 giờ","60 phút"],["1 ngày","24 giờ"],["1 tuần","7 ngày"]]),
  v:vd("Dây dài 1 m, cắt đi 30 cm. Còn bao nhiêu xăng-ti-mét?",["Đổi 1 m = 100 cm cho cùng đơn vị.","100 − 30 = <b>70 cm</b>."]),
@@ -269,7 +269,7 @@ B(73,{y:bang([["Đổi","Bằng"],["1 dm","10 cm"],["1 m","100 cm"],["1 km","100
 B(74,{y:bang([["Con vật","Số lượng"],["🐔","⭐⭐⭐⭐"],["🐶","⭐⭐"],["🐱","⭐⭐⭐"]],{chu:"Mỗi ⭐ là 1 con"}),
  v:vd("Gà nhiều hơn chó mấy con?",["Gà 4 con, chó 2 con.","4 − 2 = <b>2 con</b>."])+vd("Tung một đồng xu có hai mặt, ra mặt sấp là chuyện thế nào?",["Có khi ra mặt sấp, có khi ra mặt ngửa.","Đó là <b>có thể</b>."]),
  u:thu("Hộp chỉ có bút xanh. Lấy được bút xanh là chuyện thế nào?",["chắc chắn","có thể","không thể"],"Trong hộp toàn bút xanh."),
- l:"đếm hình mà không đọc ghi chú.",n:"Đếm từng loại, đọc ghi chú, rồi mới trả lời."});
+ l:"đếm hình mà không đọc ghi chú.",n:"Đọc ghi chú trước, đếm từng loại, rồi mới trả lời."});
 B(75,{y:P("Con đã đi hết một năm học! Bài này trộn tất cả. Con cứ làm theo ba việc quen thuộc:")+bang([["1. Đọc","Đề cho gì? Hỏi gì?"],["2. Vẽ hoặc kể lại","Nhiều lên, ít đi, gộp nhóm hay chia đều?"],["3. Tính, thử lại","Đúng đơn vị chưa?"]],{hd:0,cot:1}),
  v:vd("Có 5 hộp, mỗi hộp 5 cái bánh. Đã ăn 7 cái. Còn mấy cái?",["Các hộp bằng nhau thì nhân: 5 × 5 = 25 cái.","Ăn đi thì trừ: 25 − 7 = <b>18 cái</b>."]),
  u:thu("Số lớn nhất có hai chữ số là số nào?",["99","90","100"],"Sau 99 là 100, có ba chữ số."),
