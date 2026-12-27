@@ -81,7 +81,7 @@
   function finish(kd, R, only) {
     const n = NG.items.length, ok = NG.ok, t = today(), now = Date.now(), G = NG;
     nlSet(kd, o => {
-      o.rv = o.rv || {}; if (!only) { o.ot = { d: t, n, ok } }
+      o.rv = o.rv || {}; if (!only) { if (!o.ot || o.ot.d !== t) o.otn = (+o.otn || new Set((o.lg || []).filter(e => e.k === 'ot').map(e => ymd(new Date(e.t)))).size) + 1;   /* số ngày đã Ôn trộn (huy hiệu, 26/12/2026) */ o.ot = { d: t, n, ok } }
       if (!only) Object.keys(R).forEach(id => { const L = lesson(id), p = L && ((isG(L) ? o.gd : o.hd) || {})[id]; if (!p || p.b < NL_PASS) return; const r = rvOf(o, id, p); if (r[0] >= 3 || r[1] > t) return;
         const a = R[id], good = a.filter(Boolean).length * 2 > a.length; const s = good ? r[0] + 1 : r[0]; o.rv[id] = [s, s >= 3 ? '' : addDays(t, good ? STEP[s] : STEP[0]), now] });
       o.lg = [{ t: now, k: 'ot', n, ok, dur: Math.round((now - G.t0) / 1000) }].concat(o.lg || []).slice(0, 80);
@@ -461,7 +461,7 @@
   /* câu có đúng từ đang học để che đi; không có thì hỏi bằng cách chọn nghĩa */
   function mtGap(w) {
     const a = optWord(w.main); if (a.split(/\s+/).length > 2 || /[^A-Za-z' -]/.test(a)) return null; const re = new RegExp('(^|[^A-Za-z-])(' + a + ')(?![A-Za-z-])', 'i');
-    for (const e of shuffle(sentsOf(w).slice())) { const k = e.v && re.exec(e.s); if (k) { const i = k.index + k[1].length; return { s: e.s.slice(0, i) + '___' + e.s.slice(i + a.length), v: e.v, a: e.s.slice(i, i + a.length) } } } return null;
+    for (const e of shuffle(sentsOf(w).slice())) { const k = e.v && re.exec(e.s); if (k && !re.test(e.s.replace(re, ' '))) { const i = k.index + k[1].length; return { s: e.s.slice(0, i) + '___' + e.s.slice(i + a.length), v: e.v, a: e.s.slice(i, i + a.length) } } } return null;
   }
   async function mtBuild(kd, m) {
     const o = nlOf(kd), out = [], used = new Set((o.mt || []).flatMap(x => x.p || [])), D = logOf(kd).days, M = new Set();
@@ -545,4 +545,6 @@
   </style>`);
 
   window.NLX = { mtTask, mtStart, mtShow, mtMonth, mtBuild, done, trung, hq, card, bind, task, start, openBook, due, ready, build, qk, book, lesson, rdOn, rdLv, rdNext, rdPick, rdPickHtml, rdStart, rdQ, rdEnd, look, rdLoad, wOn, wLoad, wStart, wTask, wBuild, wShow, so, loi };
+  /* 🔯 Linh Ấn (26/12/2026): vào thẳng một bài ngữ pháp (g), nghe (h), đọc (r) */
+  window.nlToi = (k, id) => nlhLoad().then(() => { const x = NLH[{ g: 'gram', h: 'nghe', r: 'doc' }[k]].find(x => x.id === id); if (k === 'g') nlGStart(x); else if (k === 'h') nlHStart(x); else rdStart(x) }).catch(e => console.error(e));
 })();

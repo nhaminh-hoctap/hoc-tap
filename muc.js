@@ -24,7 +24,7 @@
     return { 2: (d[2] || []).concat(a[2]), 3: (d[3] || []).concat(a[3]) }; }
   /* ---- Tiếng Việt: Mức 2, Mức 3 tự sinh từ chính tả của tuần (chạm từ sai, xếp nhóm, xếp câu); ít câu chọn ---- */
   function noTone(w) { return String(w).normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC').toLowerCase(); }
-  function spOf(p) { return (typeof SP !== 'undefined' && SP[p]) || null; }
+  function spOf(p) { return (typeof SP !== 'undefined' && SP[p]) || null; } function sachLo(S, p) { var L = p === 'hoi/nga' ? ['dấu', 'hỏi', 'ngã'] : p.split('/'), D = L.concat('từ viết sai đúng chính tả câu nào chạm vào'.split(' ')), R = S.filter(function (it) { return it.slice(1).every(function (x) { return D.indexOf(x.toLowerCase()) < 0; }); }); return R.length ? R : S; }
   function lsOf(p) { return (typeof LETTER_SETS !== 'undefined' && LETTER_SETS[p]) || null; }
   function clsOf(p, w) {
     if (p === 'hoi/nga') { var n = String(w).normalize('NFD'); return n.indexOf('\u0309') >= 0 ? 0 : n.indexOf('\u0303') >= 0 ? 1 : -1; }
@@ -38,7 +38,7 @@
   function fillBad(it, b) { return it[0].replace('___', b); }
   function tapWrong(pairs, two) {
     var sp = pairs.filter(spOf); if (!sp.length) return null; var p = pick(sp), L = spOf(p), n = two ? 2 : 1;
-    var its = sample(L.filter(function (it) { return it[1].indexOf(' ') < 0; }), n); if (its.length < n) return null;
+    var its = sample(sachLo(L.filter(function (it) { return it[1].indexOf(' ') < 0; }), p), n); if (its.length < n) return null;
     var toks = [], cor = [], end = '.', fix = [];
     for (var k = 0; k < n; k++) { var it = its[k], b = pick(it.slice(2)), z = splitS(fillBad(it, b)), j = z.toks.findIndex(function (t) { return t.replace(/[,;:]$/, '') === b; });
       if (j < 0) return null; if (k < n - 1) z.toks[z.toks.length - 1] += z.end; cor.push(toks.length + j); toks = toks.concat(z.toks); end = z.end; fix.push(it[0].replace('___', '<b>' + it[1] + '</b>')); }
@@ -244,7 +244,8 @@
   function got(id) { var n = 0, seen = {}, pre = 'ml|' + id + '|'; ext().forEach(function (e) { var m = /^mlx(\d+)$/.exec(e.k || ''); if (!m || String(e.key || '').indexOf(pre) !== 0 || seen[e.key] || e.void) return; seen[e.key] = 1; n += +m[1]; }); return n; }
   function lbl(t) { return (t.b ? 'Bài ' + t.b + '. ' : t.tuan ? 'Tuần ' + t.tuan + '. ' : '') + (t.title || (t.titles || []).join(' · ')); }
   function soBai(id) { var b = null; UNITS.forEach(function (u) { (u.weeks || []).forEach(function (w) { if (w.id === id) b = w.b[0]; }); }); return b; }
-  function ngan(id) { var t = REG[id]; return t.b ? 'Bài ' + t.b : lop7() ? 'Bài ' + soBai(id) : 'Tuần ' + (t.title.match(/Tuần (\d+)/) || [0, ''])[1]; }
+  function vanB(id) { var t = (REG[id] || {}).title || ''; return (/Đọc thêm:/.test(t) ? 'Đọc ' : /Tập viết:/.test(t) ? 'Viết ' : 'Bài ') + soBai(id); }   /* lớp 7: mỗi bài Văn tách ba (26/12/2026) */
+  function ngan(id) { var t = REG[id]; return t.b ? 'Bài ' + t.b : lop7() ? vanB(id) : 'Tuần ' + (t.title.match(/Tuần (\d+)/) || [0, ''])[1]; }
   function tenZ(c) { return lop7() ? 'Đề cả ' + c.title : c.no ? 'Đề cả chủ đề ' + c.no + ': ' + c.title : 'Đề cả chủ điểm: ' + c.title; }
   function add(k, x, r, src) { try { return BANK.add(KID2, { v: 0, r: r + ' (+' + x + ' 🪙)', src: src, k: 'mlx' + x, key: k }); } catch (e) { return null; } }
 
@@ -423,7 +424,7 @@
     }).join('');
     var soon = L.length < 4 ? '<p class="mh-soon">Mức ' + [2, 3].filter(function (x) { return L.indexOf(x) < 0; }).join(', ') + ' của bài này đang soạn, con làm Mức 1 rồi Kiểm tra bài nhé.</p>' : '';
     $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">' + UI.back + '</button><h1 style="font-size:26px">' + esc(title) + '</h1></div>' +
-      '<div class="mh-sum"><span class="pill">🪙 Bài này: ' + got(id) + ' / ' + lessonMax(id) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (th ? '✓ Con đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
+      '<div class="mh-sum"><span class="pill">🪙 Bài này: ' + got(id) + ' / ' + lessonMax(id) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (nhoLau(id) ? '🧠 Con nhớ lâu bài này' : th ? '✓ Con đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
       (lect ? '<div class="actions" style="justify-content:flex-start;margin:0 0 14px"><button class="btn' + (xem ? '' : ' primary') + '" data-act="mucgiang" data-t="' + id + '">📖 ' + (xem ? 'Xem lại bài giảng' : 'Học bài giảng trước') + '</button></div>' : '') +
       (tt ? '<p class="mh-tat">⏩ ' + (tt === 1 ? 'Bài này con đã làm tốt từ trước. Con vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 con đúng hết. Con thử <b>Kiểm tra bài</b> luôn được nhé!') + '</p>' : '') +
       '<div class="mh-lad">' + rungs + '</div>' + soon +
@@ -439,7 +440,7 @@
   function chips() {
     css(); document.querySelectorAll('#app .lesson[data-act="learn"][data-t], #app .tile[data-act="learn"][data-t]').forEach(function (b) {
       var id = b.dataset.t; if (!isLesson(id) || b.querySelector('.mchip')) return; var L = levels(id), n = L.filter(function (lv) { return passed(id, lv); }).length, th = thuoc(id);
-      var c = '<span class="mchip' + (th ? ' ok' : '') + '">' + (th ? '✓ Thuộc' : '🪜 ' + n + '/' + L.length) + '</span>', host = b.querySelector('.lt') || b.querySelector('.tile-title') || b;
+      var c = '<span class="mchip' + (th ? ' ok' : '') + '">' + (nhoLau(id) ? '🧠 Nhớ lâu' : th ? '✓ Thuộc' : '🪜 ' + n + '/' + L.length) + '</span>', host = b.querySelector('.lt') || b.querySelector('.tile-title') || b;
       host.insertAdjacentHTML('beforeend', c);
     });
   }
@@ -538,10 +539,21 @@
      Chọn bài đến hạn ôn nhất: bài lần trước làm yếu ôn sau 3 ngày, khá 6 ngày, tốt 12 ngày; mỗi lần khởi động đúng thì giãn gấp đôi (tối đa 48 ngày), sai thì hôm sau gặp lại.
      Kết quả từng bài nằm ngay trong dòng sổ 'ml|kd|<ngày>' ("Bài 5 ✓, Tuần 3 ✗"), kdHist đọc lại từ đó. */
   var KD_N = 5, KD_XU = 3, KDP = null;
+  /* 🧠 NHỚ LÂU (anh chốt 26/12/2026): không thêm bài nào, dùng chính 5 câu Khởi động. Bài đã thuộc mà Khởi động đúng hai lần liền (hai ngày khác nhau), lần sau cách ngày thuộc từ NHO_D ngày
+     thì ghi dòng sổ 'ml|<bài>|n' (không xu, chỉ để hiện nhãn và tính huy hiệu ở monhoc.js). */
+  var NHO_D = 30;
+  function nhoLau(id) { return has(key(id, 'n')); }
+  function nhoGhi(H) {   /* H: kết quả các lần Khởi động trước hôm nay */
+    var th = {}, kq = {}, out = [], now = Date.now(); ext().forEach(function (e) { var m = /^ml\|(.+)\|k$/.exec(e.key || ''); if (m && !e.void) th[m[1]] = e.t; });
+    round.qs.forEach(function (q, i) { kq[q.kdId] = kq[q.kdId] !== false && !!(round.results[i] && round.results[i].ok); });
+    Object.keys(kq).forEach(function (id) { if (!kq[id] || !th[id] || now - th[id] < NHO_D * 864e5 || !H[id] || !H[id][0][1] || nhoLau(id)) return;
+      try { if (BANK.add(KID2, { v: 0, r: '🧠 Nhớ lâu: ' + lbl(REG[id]), src: REG[id].subj === 'toan' ? 'toan' : lop7() ? 'van' : 'tv', k: 'mlx0', key: key(id, 'n') })) out.push(id); } catch (e) { } });
+    return out;
+  }
   function kdKey() { return 'ml|kd|' + BANK.ymd(); }
   function kdOn() { return on() && !(window.PORTAL && PORTAL.parent); }
   function kdHist() {
-    var m = {}; ext().forEach(function (e) { if (!/^ml\|kd\|/.test(e.key || '')) return; String(e.r).replace(/(Bài|Tuần|Văn bài) (Ô?\d+) ([✓✗])/g, function (_, a, n, x) { var id = a === 'Bài' ? 't' + n : a === 'Tuần' ? 'w' + n : lessonsOf('tv').filter(function (w) { return soBai(w) === +n; })[0]; (m[id] = m[id] || []).push([e.t, x === '✓']); return _; }); });
+    var m = {}; ext().forEach(function (e) { if (!/^ml\|kd\|/.test(e.key || '')) return; String(e.r).replace(/(Bài|Tuần|Văn bài|Văn đọc|Văn viết) (Ô?\d+) ([✓✗])/g, function (_, a, n, x) { var id = a === 'Bài' ? 't' + n : a === 'Tuần' ? 'w' + n : lessonsOf('tv').filter(function (w) { return 'Văn ' + vanB(w).toLowerCase() === a + ' ' + n; })[0]; (m[id] = m[id] || []).push([e.t, x === '✓']); return _; }); });
     return m;   /* mới nhất trước */
   }
   function kdPick() {   /* tính một lần mỗi ngày cho cả ngày */
@@ -574,15 +586,15 @@
     go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
   }
   function kdXong() {
-    var r = round, n = r.qs.length, ok = function (i) { return !!(r.results[i] && r.results[i].ok); }, c = r.qs.filter(function (q, i) { return ok(i); }).length, xu = [];
-    if (n >= KD_N && add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + r.qs.map(function (q, i) { return (/^t/.test(q.kdId) ? 'Bài ' + q.kdId.slice(1) : lop7() ? 'Văn bài ' + soBai(q.kdId) : 'Tuần ' + q.kdId.slice(1)) + ' ' + (ok(i) ? '✓' : '✗'); }).join(', '), 'toan')) xu.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]);
-    r.summary = { c: c, n: n, s: 0, xu: xu }; go({ name: 'result' }); if (c === n) confetti();
+    var r = round, n = r.qs.length, ok = function (i) { return !!(r.results[i] && r.results[i].ok); }, c = r.qs.filter(function (q, i) { return ok(i); }).length, xu = [], H = kdHist(), nho = [];
+    if (n >= KD_N && add(kdKey(), KD_XU, '🔥 Khởi động ' + KD_N + ' câu cũ (' + c + '/' + n + '): ' + r.qs.map(function (q, i) { return (/^t/.test(q.kdId) ? 'Bài ' + q.kdId.slice(1) : lop7() ? 'Văn ' + vanB(q.kdId).toLowerCase() : 'Tuần ' + q.kdId.slice(1)) + ' ' + (ok(i) ? '✓' : '✗'); }).join(', '), 'toan')) { xu.push(['Khởi động ' + KD_N + ' câu cũ', KD_XU]); nho = nhoGhi(H); }
+    r.summary = { c: c, n: n, s: 0, xu: xu, nho: nho }; go({ name: 'result' }); if (c === n) confetti();
   }
   function renderKdXong() {
     var r = round, c = r.summary.c, n = r.summary.n, wrong = r.results.filter(function (x) { return x && !x.ok; }), to = r.kdTo; $app.className = 'app s-toan';
     $app.innerHTML = '<section class="result"><h1>' + (c === n ? '🔥 Khởi động tuyệt vời!' : '🔥 Khởi động xong!') + '</h1>' +
       '<div class="res-top"><div style="width:140px;height:140px">' + mascot('happy') + '</div><div class="score" aria-label="Đúng ' + c + ' trên ' + n + ' câu">' + c + '<small>/ ' + n + ' câu</small></div></div>' +
-      '<div class="bank-box"><div class="bb-big">🪙 +' + r.summary.xu.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div><div class="bb-l">' + (wrong.length ? 'Câu nào sai, hôm sau con gặp lại bài đó nhé.' : 'Con nhớ bài cũ rất tốt!') + '</div></div>' +
+      '<div class="bank-box"><div class="bb-big">🪙 +' + r.summary.xu.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div><div class="bb-l">' + (wrong.length ? 'Câu nào sai, hôm sau con gặp lại bài đó nhé.' : 'Con nhớ bài cũ rất tốt!') + '</div>' + (r.summary.nho.length ? '<div class="bb-l">🧠 Con <b>nhớ lâu</b> thêm: ' + r.summary.nho.map(function (id) { return esc(lbl(REG[id])); }).join('; ') + '</div>' : '') + '</div>' +
       '<div class="actions"><button class="btn primary" data-act="' + (isKy(to) || isDe(to) ? 'start' : 'learn') + '" data-t="' + to + '">▶ Vào ' + (isKy(to) || isDe(to) ? 'làm đề' : 'bài') + ' Toán</button><button class="btn" data-act="home">Trang chủ</button></div>' +
       (wrong.length ? '<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>' + wrong.map(function (x) { return '<div class="rv"><div class="rq">' + x.prompt + '</div><div class="ra">Con trả lời: ' + esc(x.yours || '—') + ' · Đáp án: <b>' + esc(x.right) + '</b></div><div class="rx">' + (x.explain || '') + '</div></div>'; }).join('') + '</div>' : '') + '</section>';
   }
@@ -678,12 +690,12 @@
     }
     var S = (typeof SP !== 'undefined') && SP[p]; if (!S || S.length < 3) return old(pairs);
     its = sample(S, 3); if (its[0].length > 3 && Math.random() < 0.5) { var it = its[0]; return Q_choice({ prompt: 'Chọn từ viết đúng (<b>' + (typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p) + '</b>):<br>' + it[0].replace('___', BLE), options: shuffle(it.slice(1)), answer: -1, correctText: it[1], explain: 'Câu viết đúng: ' + it[0].replace('___', '<b>' + it[1] + '</b>'), key: 'sp' + it[0] }); }
-    ok = function (it) { return it[0].replace('___', it[1]); }; bad = function (it) { return it[0].replace('___', pick(it.slice(2))); };
+    var sl = sachLo(S, p), i0 = pick(sl); if (sl.indexOf(its[0]) < 0) its = [i0].concat(its.filter(function (x) { return x !== i0; })).slice(0, 3); ok = function (it) { return it[0].replace('___', it[1]); }; bad = function (it) { return it[0].replace('___', pick(it.slice(2))); };
     opts = wr ? [bad(its[0]), ok(its[1]), ok(its[2])] : [ok(its[0]), bad(its[1]), bad(its[2])];
     var lb = typeof PAIR_LABEL === 'function' ? PAIR_LABEL(p) : p;
     return Q_choice({ prompt: 'Câu nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + lb + ')</small>', correct: opts[0], wrong: opts.slice(1), layout: 'list', explain: 'Viết đúng:<br>' + its.map(function (it) { return it[0].replace('___', '<b>' + it[1] + '</b>'); }).join('<br>'), key: 'sp3' + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') });
   }
-  function init(app) {
+  function init(app) { css();
     APP = app; if (!window.BANK || !BANK.ML) return; regDe(); document.addEventListener('click', onClick);
     var W = window, o = {};
     if (typeof W.g_spell === 'function') { var gs0 = W.g_spell; W.g_spell = function (pairs) { return on() ? spell3(pairs, gs0) : gs0(pairs); }; }

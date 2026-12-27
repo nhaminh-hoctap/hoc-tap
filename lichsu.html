@@ -41,16 +41,16 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:6px 16px;border-radius:14px;background:var(--paper);border:2px solid var(--line);font-weight:800;margin-bottom:12px}
 /* đầu trang hành trình */
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 20px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#c0782a);box-shadow:0 5px 0 #5a100b}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 22px 20px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#94560f);box-shadow:0 5px 0 #5a100b}
 .hero h1{font-size:clamp(28px,5vw,40px)}
 .hero .drum{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;opacity:.16;background:repeating-radial-gradient(circle,#fff 0 3px,transparent 3px 16px)}
 .hero .drum::after{content:"✸";position:absolute;inset:0;display:grid;place-items:center;font-size:90px}
 .hero p{margin:6px 0 0;font-size:18px;opacity:.95}
-.lvchip{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:800;font-size:16px}
+.lvchip{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:rgba(0,0,0,.24);font-weight:800;font-size:16px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.stats>div{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 6px;text-align:center}
+.stats>div{background:rgba(0,0,0,.2);border-radius:16px;padding:10px 6px;text-align:center}
 .stats b{display:block;font:800 26px/1.1 "Baloo 2",Nunito,sans-serif}
-.stats small{font-size:14px;opacity:.95}
+.stats small{font-size:14px}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
 .quick button{display:flex;align-items:center;gap:12px;text-align:left;min-height:72px;padding:12px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .quick b{display:block;font-size:18px}
 .quick small{display:block;color:var(--ink2);font-size:15px}
 /* con đường các giai đoạn */
+.chg{background:#fff;border:2px solid var(--line);border-radius:20px;margin:0 0 10px;padding:0 12px}.chg>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding:12px 26px 12px 2px;min-height:56px;position:relative;touch-action:manipulation}.chg>summary::-webkit-details-marker{display:none}.chg>summary b{font-size:19px}.chg>summary small{font-size:15px;color:#6b5136;font-weight:700}.chg>summary::after{content:"›";position:absolute;right:6px;top:50%;margin-top:-16px;font-size:26px;transition:transform .15s}.chg[open]>summary::after{transform:rotate(90deg)}
 .road{position:relative;margin-top:8px;padding-left:34px}
 .road::before{content:"";position:absolute;left:15px;top:10px;bottom:10px;width:6px;border-radius:3px;background:repeating-linear-gradient(#d9c08a 0 14px,transparent 14px 22px)}
 .node{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
@@ -75,7 +76,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .node .md{flex:none;font-size:40px;line-height:1}
 .node .md.no{filter:grayscale(1);opacity:.35}
 /* 🏆 Đại khảo (08/12/2026) */
-.gate{position:relative;display:block;width:100%;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#c0782a);box-shadow:0 5px 0 #5a100b;border:0}
+.gate{position:relative;display:block;width:100%;text-align:left;margin:4px 0 16px;padding:14px 16px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#7a1610,#a8231c 55%,#94560f);box-shadow:0 5px 0 #5a100b;border:0}
 .gate::before{content:"🏆";position:absolute;left:-36px;top:50%;margin-top:-16px;font-size:26px}
 .gate.fin{background:linear-gradient(135deg,#78350f,#b45309 50%,#eab308);box-shadow:0 5px 0 #5b2a08}.gate.fin::before{content:"👑"}
 .gate.lk{background:#d9ccb4;color:#5b4a36;box-shadow:0 5px 0 #b8ab92}.gate.lk::before{filter:grayscale(1);opacity:.5}
@@ -303,10 +304,10 @@ function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,n
    Nay trước khi ghi (cách nhau từ 20 giây) đọc bản trên mạng một lần; nếu máy khác đã ghi (upd khác lần mình thấy) thì gộp bằng mergeS rồi mới ghi.
    Bản gộp chỉ dùng để ghi lên mạng, không thay S đang chạy; tải lại trang thì initSync gộp như cũ. */
 let RM=null,SV=null,RCK=0;
-async function doWrite(){if(!DREF)return;if(writing){pend=true;return}writing=true;try{
+async function doWrite(){wT=null;if(!DREF)return;if(writing){pend=true;return}writing=true;try{
  if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=(d&&d.json?JSON.parse(d.json):null);if(R&&R.upd!==SV)RM=R}catch(e){}}
  const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
-window.__beforeHome=function(){clearTimeout(wT);return DREF?doWrite():Promise.resolve()};
+window.__beforeHome=function(){const c=wT;clearTimeout(wT);return DREF&&(c||S.upd!==SV)?doWrite():Promise.resolve()};   /* 26/12/2026: không có gì mới thì về ngay, khỏi chờ mạng */
 
 /* ---------- Tính tiến độ ---------- */
 const lesDone=b=>!!(S.b[b.id]&&S.b[b.id].ok);
@@ -393,6 +394,7 @@ function render(){SB.length=0;const A=$("#app");if(!D){A.innerHTML='<div class="
   if(PAR){A.innerHTML=parentView();return}
   const f={home:homeView,per:perView,les:lesView,quiz:quizView,res:resView,hall:hallView,rules:rulesView,dk:dkView}[V.view]||homeView;A.innerHTML=f()}
 
+let ROAD={};document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches(".chg"))ROAD[d.dataset.c]=d.open},true);
 function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK&&KID?lsEarned():{xu:0,ch:0},cp=curPer();
   return `<div class="hero"><div class="drum" aria-hidden="true"></div><h1>📜 Lịch sử Việt Nam</h1>
    <p>${kidName()?esc(kidName())+" ơi, ":""}cùng đi qua hơn 4.000 năm dựng nước và giữ nước của ông cha ta nhé!</p>
@@ -402,15 +404,20 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
     const nb=cp&&unlocked(cp)?cp.bai.find(x=>!lesDone(x)):null;
     return `<section class="hn"><div class="hn-k">Hôm nay · ${cp?"giai đoạn "+(PER.indexOf(cp)+1)+"/"+PER.length:"đã đi hết hành trình"}</div><div class="hn-t">${cp?esc(cp.ten):"🎉 Con đã đi hết hành trình!"}</div>${nb?`<div class="hn-s">Bài tiếp theo: ${esc(nb.ten||"")}</div>`:cp?`<div class="hn-s">Làm thử thách để lấy huy chương nhé</div>`:""}
     <button class="hn-go" data-act="cont">${cp?"▶ Học tiếp":"🏅 Xem phòng huy chương"}</button></section>`})()}
-  ${(()=>{const L=rvDue();return L.length?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng${NL&&L.length>1?" · còn "+L.length+" bài":""}</div><div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Bài này học hơn một tháng trước. Trả lời lại ${LES_N} câu xem còn nhớ không nhé!</div>
+  ${(()=>{const L=rvDue(),nh=rvDone(),nx=rvNext(),so=nl?` · đã nhớ lâu ${nh}/${tot} bài`:"";
+    /* 26/12/2026 (anh góp ý chưa thấy phần ôn ở đâu): chưa tới ngày cũng hiện thẻ, nói rõ bài nào, ngày nào */
+    if(!L.length)return nl?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng${so}</div><div class="hn-s">${nx?`Bài học xong một tháng thì quay lại đây hỏi ${NL?"bạn":"con"} ${LES_N} câu. Sớm nhất là bài <b>${esc(nx.b.ten)}</b>, ngày <b>${dm(nx.t)}</b>.`:nh>=nl?`${NL?"Bạn":"Con"} đã ôn đạt hết các bài đã học rồi!`:"Vài hôm nữa mình hỏi lại những bài chưa đạt nhé!"}</div></section>`:"";
+    return L.length?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng · ${L.length} bài đang chờ${so}</div><div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Bài này học hơn một tháng trước. Trả lời lại ${LES_N} câu xem còn nhớ không nhé!</div>
     <button class="hn-go" data-act="lq" data-b="${L[0].id}">✏️ Ôn lại ${LES_N} câu</button></section>`:""})()}
   <div class="quick">
    <button data-act="hall"><span class="i">🏅</span><span><b>Phòng huy chương</b><small>${nTier(1)} huy chương · ${isLegend()?"đã có Huyền thoại!":"Huyền thoại đang chờ"}</small></span></button>
    <button data-act="rules"><span class="i">🎁</span><span><b>Phần thưởng đặc biệt</b><small>Xu và rương đồ cho thú · đã nhận ${e.ch} rương</small></span></button>
   </div>
   <h2 style="font-size:26px;margin:6px 0 10px">🗺️ Hành trình qua các thời kỳ</h2>
-  <div class="road">${PER.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p,g=DK.find(c=>!c.fin&&c.b===p.i);
-    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`+(g?gateHtml(g):"")}).join("")}${gateHtml(DK.find(c=>c.fin))}</div>`}
+  ${DK.filter(c=>!c.fin).map((c,ci,A)=>{const P=PER.filter(p=>p.i<=c.b&&(!ci||p.i>A[ci-1].b)),xg=P.filter(p=>tierOf(p)).length,mo=ROAD[c.id]!=null?ROAD[c.id]:cp?P.includes(cp):ci===A.findIndex(x=>dkOpen(x)&&!dkLvl(x));
+    /* 📱 26/12/2026: hành trình gọn theo bốn chặng, chặng đang học mở sẵn, chặng khác bấm mới mở */
+    return `<details class="chg" data-c="${c.id}"${mo?" open":""}><summary><b>${xg===P.length?"✅":P.some(unlocked)?"🧭":"🔒"} Chặng ${ci+1}</b><small>${esc(P[0].ten)} đến ${esc(P[P.length-1].ten)} · xong ${xg}/${P.length} giai đoạn</small></summary><div class="road">${P.map(p=>{const t=tierOf(p),lk=!unlocked(p),dn=perLesDone(p),cur=cp===p,g=DK.find(c=>!c.fin&&c.b===p.i);
+    return `<button class="node${t?" done":""}${cur?" cur":""}${lk?" lock":""}" data-act="per" data-p="${p.id}"><span class="ic">${p.ic}</span><span class="tx"><span class="nm">${esc(p.ten)}${cur?'<span class="tag">Đang học</span>':""}</span><span class="yr">${esc(p.nam)}</span><span class="pg">${lk?"🔒 Xong giai đoạn trước để mở":dn+"/"+p.bai.length+" bài"+(t?" · tốt nhất "+bestOf(p)+"%":"")}</span></span><span class="md${t?"":" no"}">${t?MED[t]:"🥇"}</span></button>`+(g?gateHtml(g):"")}).join("")}</div></details>`}).join("")}<div class="road">${gateHtml(DK.find(c=>c.fin))}</div>`}
 
 function gateHtml(c){const op=dkOpen(c),l=dkLvl(c),C=dkCfg(c),st=dkSt(c);
   return `<button class="gate${c.fin?" fin":""}${op?"":" lk"}${l?" ok":""}" data-act="dk" data-c="${c.id}"><span class="gt">${op?c.ic:"🔒"} ${c.fin?"Đại khảo":"Đại khảo chặng "+c.id.slice(1)+":"} ${esc(c.ten)}${l?` <span class="tag">${l>=2?"Xuất sắc":"Đạt"} · ${st.best}%</span>`:""}</span>
@@ -431,7 +438,7 @@ function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();con
   <div class="phead" style="--c1:${p.c1||"#7a1610"};--c2:${p.c2||"#c0782a"}"><div class="row"><span class="big">${p.ic}</span><span style="flex:1"></span>${spk([p.ten+". "+p.nam+".",intro],"Nghe")}</div><h2>${esc(p.ten)}</h2><div class="yr">${esc(p.nam)}</div><p>${esc(intro)}</p></div>
   ${(p.moc||[]).filter(m=>(m[2]||1)<=LV).length?`<div class="tl" aria-label="Các mốc thời gian">${p.moc.filter(m=>(m[2]||1)<=LV).map(m=>`<div><b>${esc(m[0])}</b>${esc(m[1])}</div>`).join("")}</div>`:""}
   ${lk?`<div class="card" style="margin-top:12px">🔒 Con hoàn thành giai đoạn <b>${esc(PER[p.i-1].ten)}</b> (từ huy chương Đồng) để mở giai đoạn này nhé! Bài học vẫn xem trước được.</div>`:""}
-  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?"✓ Đã học":"Chưa học"}</span></button>`}).join("")}</div>
+  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?rvTag(S.b[b.id]):"Chưa học"}</span></button>`}).join("")}</div>
   <div class="chal"><h3>⚔️ Thử thách giai đoạn</h3>
    <p style="margin:6px 0">${co?`${nQ()} câu hỏi về cả giai đoạn. Đúng từ ${LS_RW.pct[1]}% được huy chương Đồng, ${LS_RW.pct[2]}% Bạc, ${LS_RW.pct[3]}% Vàng.`:`Học xong ${p.bai.length} bài ở trên (mỗi bài trả lời đúng từ ${LES_PASS}/${LES_N} câu hỏi nhanh) để mở thử thách.`}</p>
    <div class="medals3">${[1,2,3].map(k=>`<div class="${t>=k?"got":"no"}"><span class="m">${MED[k]}</span><b>${MEDN[k]}</b><br>🪙 +${LS_RW.tier[k]-LS_RW.tier[k-1]}${k===3?"<br>🔩 +"+LS_RW.goldShard+" mảnh rèn":""}</div>`).join("")}</div>
@@ -503,6 +510,10 @@ function nlPick(pool,n){const w=pickQs(pool.filter(q=>q.vs),2),h=w.map(z=>z.q);r
 /* 🔁 Ôn lại sau một tháng (người lớn từ 0322; các bé từ 26/12/2026, anh chọn bù chương trình trước khi mở Linh Ấn): bài học xong từ 30 ngày trước, trả lời lại 5 câu,
    đúng từ RV_PASS câu thì thôi; chưa đạt thì 3 ngày sau nhắc lại. Không có xu. */
 const RV_D=864e5,RV_PASS=4,rvOn=x=>!!(x&&x.ok&&!x.rp&&x.at&&Date.now()-x.at>=30*RV_D);
+const dm=t=>{const d=new Date(t);return d.getDate()+"/"+(d.getMonth()+1)},rvDone=()=>Object.keys(S.b).filter(k=>LES[k]&&S.b[k].rp).length;
+/* ngày tới lượt ôn của một bài: 30 ngày sau khi học xong, lần trước chưa đạt thì 3 ngày sau lần đó */
+const rvAt=x=>Math.max(x.at+30*RV_D,(x.ra||0)+3*RV_D),rvTag=x=>!x||!x.at?"✓ Đã học":x.rp?"💎 Nhớ lâu":rvAt(x)<=Date.now()?"🔁 Tới lúc ôn":"✓ Đã học · ôn "+dm(rvAt(x));
+function rvNext(){let r=null;for(const k in S.b){const x=S.b[k];if(!LES[k]||!x.ok||!x.at||x.rp)continue;const t=rvAt(x);if(t>Date.now()&&(!r||t<r.t))r={b:LES[k],t}}return r}
 const rvDue=()=>Object.keys(S.b).filter(k=>LES[k]&&rvOn(S.b[k])&&!(Date.now()-(S.b[k].ra||0)<3*RV_D)).sort((a,b)=>S.b[a].at-S.b[b].at).map(k=>LES[k]);
 function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
   if(!pool.length){toast("Bài này chưa có câu hỏi");return}
@@ -558,7 +569,7 @@ function startDk(id){const c=dkOf(id);if(!c||!dkOpen(c)||dkTries(c)>=dkMax(c))re
   V.quiz={kind:"dk",id:c.id,L,i:0,ok:0,ans:null,rec:[]};go({view:"quiz",busy:true})}
 function qParts(z){return [z.q.q].concat(z.ord.map((oi,k)=>"Đáp án "+"ABCD"[k]+": "+z.q.o[oi]+"."))}
 function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.L.length,a=Z.ans,q=z.q;
-  const title=Z.kind==="les"?"Câu hỏi nhanh · "+LES[Z.id].ten:Z.kind==="dk"?"🏆 Đại khảo · "+dkOf(Z.id).ten+" · bình tĩnh làm hết bài nhé!":"⚔️ Thử thách · "+PER.find(x=>x.id===Z.id).ten;
+  const title=Z.kind==="dk"?"🏆 Đại khảo · bình tĩnh làm hết bài nhé!":(Z.kind==="les"?"Câu hỏi nhanh":"⚔️ Thử thách")+(a!=null?" · "+(Z.kind==="les"?LES[Z.id]:PER.find(x=>x.id===Z.id)).ten:"");
   return `<div class="qtop"><button class="back" style="margin:0" data-act="qexit">✖ Dừng</button><div class="bar"><i style="width:${Math.round(Z.i/n*100)}%"></i></div><b>${Z.i+1}/${n}</b></div>
   <div class="card qcard"><div class="row"><span class="qn" style="flex:1">${esc(title)}</span>${spk(qParts(z),"Nghe câu hỏi")}</div>
   <div class="qq">${esc(q.q)}</div>
@@ -673,9 +684,10 @@ async function boot(){
   try{if(!window.LS_DATA){const r=await fetch("lichsu-data.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
   if(NL&&!window.LS_NL)try{const r=await fetch("lichsu-nl.js",{cache:"no-cache"});if(r.ok){const t=await r.text();(new Function(t))()}}catch(e){}   // không tải được thì dùng bài chung
   if(!window.LS_DATA){$("#app").innerHTML='<div class="card">Chưa tải được bài học. Kiểm tra mạng rồi mở lại nhé.</div>';return}
+  if(window.PORTAL&&PORTAL.cho&&!S.upd)PORTAL.cho();   /* 🎬 máy chưa có bài lưu: giữ màn chuyển tới khi tải xong tiến độ */
   prep();render();loadTr();
   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
-  initSync();payAll()}
+  initSync().then(()=>{if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted()});payAll()}
 boot();
 /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
 const ddQ=(Z,f)=>Object.assign({},Z,{L:Z.L.map(z=>Object.assign({},z,{q:f(z.q)})),rec:(Z.rec||[]).map(r=>Object.assign({},r,{q:f(r.q)}))});   // câu bài học trỏ ngược về bài (q.b): lưu mã bài

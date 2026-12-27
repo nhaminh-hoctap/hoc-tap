@@ -23,10 +23,10 @@ def("h1_ctao","N","Chục và đơn vị","",(r,lv)=>{
  "Chữ số đứng trước là chục. Chữ số đứng sau là đơn vị.");
 def("h1_lapso","N","Ghép thẻ thành số","",(r,lv)=>{
  if(lv==1){const [a,b]=r.shuffle([1,2,3,4,5,6,7,8,9]).slice(0,2),L=r.ch(.5),x=Math.max(a,b)*10+Math.min(a,b),y=Math.min(a,b)*10+Math.max(a,b);return{vi:`Có hai thẻ số ${a} và ${b}. Ghép hai thẻ lại. Số ${L?"lớn":"bé"} hơn là số nào?`,ans:L?x:y,sol:[`Ghép được hai số: ${y} và ${x}.`,`Số ${L?"lớn":"bé"} hơn là ${L?x:y}.`]}}
- const co0=lv==3,d=r.shuffle([1,2,3,4,5,6,7,8,9]).slice(0,co0?2:3);if(co0)d.push(0);const D=r.shuffle(d),s=d.slice().sort((a,b)=>a-b);
- if(!co0){const L=r.ch(.5),x=L?s[2]*10+s[1]:s[0]*10+s[1];return{vi:`Có ba thẻ số ${D.join(", ")}. Lấy hai thẻ ghép thành một số. Số ${L?"lớn":"bé"} nhất là số nào?`,ans:x,sol:[`Chữ số đứng trước chọn ${L?"số lớn":"số bé"} nhất: ${L?s[2]:s[0]}.`,`Chữ số đứng sau chọn trong hai thẻ còn lại: ${s[1]}. Được ${x}.`],steps:[["Chữ số đứng trước: ",L?s[2]:s[0],""],["Số cần tìm: ",x,""]]}}
- const k=r.int(0,1);if(k)return{vi:`Có ba thẻ số ${D.join(", ")}. Lấy hai thẻ ghép thành số có hai chữ số. Số bé nhất là số nào?`,ans:s[1]*10,sol:["Số 0 không được đứng trước.",`Chữ số đứng trước là ${s[1]}. Chữ số đứng sau là 0.`,`Số bé nhất là ${s[1]*10}.`]};
- const L=[s[1]*10,s[1]*10+s[2],s[2]*10,s[2]*10+s[1]];return{vi:`Có ba thẻ số ${D.join(", ")}. Lấy hai thẻ ghép thành số có hai chữ số. Ghép được tất cả mấy số?`,ans:4,u:"số",sol:["Số 0 không được đứng trước.",`Các số là: ${L.join(", ")}.`,"Có tất cả 4 số."]}},
+ const dem=lv==3&&r.ch(.5),co0=lv==3&&(!dem||r.ch(.5)),d=r.shuffle([1,2,3,4,5,6,7,8,9]).slice(0,co0?2:3);if(co0)d.push(0);const D=r.shuffle(d),s=d.slice().sort((a,b)=>a-b);
+ if(lv<3){const L=r.ch(.5),x=L?s[2]*10+s[1]:s[0]*10+s[1];return{vi:`Có ba thẻ số ${D.join(", ")}. Lấy hai thẻ ghép thành một số. Số ${L?"lớn":"bé"} nhất là số nào?`,ans:x,sol:[`Chữ số đứng trước chọn ${L?"số lớn":"số bé"} nhất: ${L?s[2]:s[0]}.`,`Chữ số đứng sau chọn trong hai thẻ còn lại: ${s[1]}. Được ${x}.`],steps:[["Chữ số đứng trước: ",L?s[2]:s[0],""],["Số cần tìm: ",x,""]]}}
+ if(!dem)return{vi:`Có ba thẻ số ${D.join(", ")}. Lấy hai thẻ ghép thành số có hai chữ số. Số bé nhất là số nào?`,ans:s[1]*10,sol:["Số 0 không được đứng trước.",`Chữ số đứng trước là ${s[1]}. Chữ số đứng sau là 0.`,`Số bé nhất là ${s[1]*10}.`]};
+ const L=[];s.forEach(x=>s.forEach(y=>{if(x&&x!==y)L.push(x*10+y)}));return{vi:`Có ba thẻ số ${D.join(", ")}. Lấy hai thẻ ghép thành số có hai chữ số. Ghép được tất cả mấy số?`,ans:L.length,u:"số",sol:[co0?"Số 0 không được đứng trước.":"Thẻ nào cũng đứng trước được.",`Các số là: ${L.join(", ")}.`,`Có tất cả ${L.length} số.`]}},
  "Muốn số lớn thì thẻ lớn đứng trước. Số 0 không đứng trước.");
 def("h1_lien","N","Số liền trước, liền sau, số ở giữa","",(r,lv)=>{
  if(lv==1){const n=r.int(11,98),s=r.ch(.5);return{vi:`Số ${s?"liền sau":"liền trước"} của ${n} là số nào?`,ans:s?n+1:n-1,sol:[s?`Đếm thêm 1: ${n}, ${n+1}.`:`Đếm lùi 1: ${n}, ${n-1}.`]}}
@@ -49,7 +49,8 @@ def("h1_tongcs","N","Tổng hai chữ số","",(r,lv)=>{
 /* ---------- 2. Tính nhẩm khéo ---------- */
 def("h1_gop10","C","Gộp cho đủ 10","",(r,lv)=>{
  if(lv==1){const a=r.int(1,9),c=r.int(1,9),L=[a,10-a,c],M=r.ch(.5)?L:[a,c,10-a];return{vi:`Tính: ${M.join(" + ")}`,ans:10+c,sol:[`${a} và ${10-a} là đôi bạn đủ 10.`,`10 + ${c} = ${10+c}.`]}}
- if(lv==2){let a=r.int(1,4),b=r.int(1,4);if(a==b)b=a%4+1;const M=r.shuffle([a,10-a,b,10-b]);return{vi:`Tính nhanh: ${M.join(" + ")}`,ans:20,dis:[18,19,21,30],sol:[`Đôi bạn thứ nhất: ${a} + ${10-a} = 10.`,`Đôi bạn thứ hai: ${b} + ${10-b} = 10.`,"10 + 10 = 20."],steps:[[`${a} + ${10-a} = `,10,""],[`${b} + ${10-b} = `,10,""],["Tất cả: ",20,""]]}}
+ if(lv==2){if(r.ch(.5)){const a=r.int(1,4),c=r.int(1,8),d=r.int(1,9-c);return{vi:`Tính nhanh: ${r.shuffle([a,10-a,c,d]).join(" + ")}`,ans:10+c+d,sol:[`${a} và ${10-a} là đôi bạn đủ 10.`,`Hai số còn lại: ${c} + ${d} = ${c+d}.`,`10 + ${c+d} = ${10+c+d}.`],steps:[[`${a} + ${10-a} = `,10,""],[`${c} + ${d} = `,c+d,""],["Tất cả: ",10+c+d,""]]}}
+ let a=r.int(1,4),b=r.int(1,4);if(a==b)b=a%4+1;const M=r.shuffle([a,10-a,b,10-b]);return{vi:`Tính nhanh: ${M.join(" + ")}`,ans:20,dis:[18,19,21,30],sol:[`Đôi bạn thứ nhất: ${a} + ${10-a} = 10.`,`Đôi bạn thứ hai: ${b} + ${10-b} = 10.`,"10 + 10 = 20."],steps:[[`${a} + ${10-a} = `,10,""],[`${b} + ${10-b} = `,10,""],["Tất cả: ",20,""]]}}
  const a=r.int(1,4),b=r.int(1,4),c=r.int(1,9);const M=r.shuffle([a,10-a,b,10-b,c]);return{vi:`Tính nhanh: ${M.join(" + ")}`,ans:20+c,sol:[`Ghép đôi đủ 10: ${a} + ${10-a} và ${b} + ${10-b}.`,`Còn lẻ số ${c}. 10 + 10 + ${c} = ${20+c}.`],steps:[["Hai đôi bạn được ",20,""],["Cộng số còn lẻ được ",20+c,""]]}},
  "Tìm hai số đi với nhau đủ 10 rồi cộng trước.");
 def("h1_tron","C","Cộng trừ số tròn chục","",(r,lv)=>{
@@ -60,7 +61,7 @@ def("h1_tron","C","Cộng trừ số tròn chục","",(r,lv)=>{
 def("h1_day","C","Dãy tính dài","",(r,lv)=>{
  if(lv==1){const a=r.int(3,9),b=r.int(1,a-1),c=r.int(1,10-a+b);return{vi:`Tính: ${a} − ${b} + ${c}`,ans:a-b+c,sol:[`${a} − ${b} = ${a-b}.`,`${a-b} + ${c} = ${a-b+c}.`]}}
  if(lv==2){const a=r.int(11,69),b=r.int(2,9);return r.ch(.5)?{vi:`Tính nhanh: ${a} + ${b} − ${b}`,ans:a,sol:[`Thêm ${b} rồi lại bớt ${b} thì như cũ.`,`Kết quả là ${a}.`]}:{vi:`Tính nhanh: ${a} − ${Math.min(b,a%10||1)} + ${Math.min(b,a%10||1)}`,ans:a,sol:[`Bớt đi rồi thêm lại đúng số đó thì như cũ.`,`Kết quả là ${a}.`]}}
- const P=r.pick([[1,2,3,4],[1,2,3,4,5],[2,3,4,5,6,7,8],[3,4,5,6,7],[4,5,6],[1,3,5,7,9],[2,4,6,8],[1,2,3,4,5,6,7,8,9],[1,2,5,8,9],[1,4,5,6,9]]),n=P.length,t=P[0]+P[n-1],s=P.reduce((x,y)=>x+y,0),L=r.ch(.5)?P:r.shuffle(P),D=Array.from({length:Math.floor(n/2)},()=>t);
+ const P=r.pick([[1,2,3,4],[1,2,3,7,8,9],[2,3,4,5,6,7,8],[3,4,5,6,7],[4,5,6],[1,3,5,7,9],[2,4,6,8],[1,2,3,4,5,6,7,8,9],[1,2,5,8,9],[1,4,5,6,9]]),n=P.length,t=P[0]+P[n-1],s=P.reduce((x,y)=>x+y,0),L=r.ch(.5)?P:r.shuffle(P),D=Array.from({length:Math.floor(n/2)},()=>t);
  const C=D.map((_,i)=>`${P[i]} + ${P[n-1-i]} = ${t}`);if(n%2)D.push(P[(n-1)/2]);return{vi:`Tính nhanh: ${L.join(" + ")}`,ans:s,sol:[`Ghép số bé nhất với số lớn nhất: ${C.join("; ")}.`,`${D.join(" + ")} = ${s}.`]}},
  "Tính từ trái sang phải. Thêm rồi lại bớt đúng số đó thì như cũ.");
 def("h1_khongnho","C","Cộng trừ số có hai chữ số","",(r,lv)=>{
@@ -75,10 +76,10 @@ def("h1_ot","C","Tìm số trong ô trống","",(r,lv)=>{
  if(lv==1){const a=r.int(1,9),b=r.int(1,10-a),k=r.int(0,2);return k==0?{vi:`□ + ${a} = ${a+b}. Số trong ô trống là mấy?`,ans:b,sol:[`Lấy ${a+b} − ${a} = ${b}.`,`Thử lại: ${b} + ${a} = ${a+b}.`]}:k==1?{vi:`${a+b} − □ = ${a}. Số trong ô trống là mấy?`,ans:b,sol:[`Lấy ${a+b} − ${a} = ${b}.`,`Thử lại: ${a+b} − ${b} = ${a}.`]}:{vi:`□ − ${a} = ${b}. Số trong ô trống là mấy?`,ans:a+b,sol:[`Lấy ${b} + ${a} = ${a+b}.`,`Thử lại: ${a+b} − ${a} = ${b}.`]}}
  if(lv==2){const a=r.int(1,5),b=r.int(1,4),c=r.int(1,3),x=r.int(1,5);const s=x+b;return s-c>=0?{vi:`□ + ${b} − ${c} = ${s-c}. Số trong ô trống là mấy?`,ans:x,sol:[`Trước khi bớt ${c} là ${s-c} + ${c} = ${s}.`,`Trước khi thêm ${b} là ${s} − ${b} = ${x}.`],steps:[[`Trước khi bớt ${c} là `,s,""],["Số trong ô trống là ",x,""]]}:again("h1_ot",r,lv)}
  const a=r.int(2,9),b=r.int(1,10-a),c=r.int(1,a+b-1);return{vi:`${a} + ${b} = □ + ${c}. Số trong ô trống là mấy?`,ans:a+b-c,sol:[`Bên trái: ${a} + ${b} = ${a+b}.`,`Ô trống: ${a+b} − ${c} = ${a+b-c}.`],steps:[["Bên trái được ",a+b,""],["Ô trống là ",a+b-c,""]]}},
- "Đi ngược lại: thêm thì bớt, bớt thì thêm.");
+ "Đi ngược lại: thêm thì bớt, bớt thì thêm. Riêng 9 − □ = 5 thì lấy 9 − 5.");
 def("h1_dau","C","Điền dấu >, <, =","",(r,lv)=>{
  let L,R,l,q;if(lv==1){const a=r.int(1,8),b=r.int(1,9-a),c=r.int(Math.max(1,a+b-1),Math.min(10,a+b+1));L=`${a} + ${b}`;l=a+b;R=`${c}`;q=c}
- else if(lv==2){const a=r.int(1,5),b=r.int(1,5),c=r.int(1,5),t=Math.max(1,a+b-c+r.int(-1,1));L=`${a} + ${b}`;l=a+b;R=`${c} + ${t}`;q=c+t}
+ else if(lv==2){const a=r.int(1,5),b=r.int(1,5),c=r.int(1,5),t=Math.max(1,Math.min(10-c,a+b-c+r.int(-1,1)));L=`${a} + ${b}`;l=a+b;R=`${c} + ${t}`;q=c+t}
  else{const a=r.int(2,7)*10+r.int(4,6),x=r.int(1,4),y=r.int(1,4);const g=r.ch(.5);L=g?`${a} − ${x}`:`${a} + ${x-1}`;l=g?a-x:a+x-1;R=g?`${a} − ${y}`:`${a} + ${y-1}`;q=g?a-y:a+y-1}
  const d=l>q?">":l<q?"<":"=";return{vi:`${L} … ${R}. Chọn dấu đúng để điền vào chỗ chấm.`,ans:d,dis:[">","<","="].filter(x=>x!==d),nonum:true,sol:[`Bên trái: ${L} = ${l}.${/[+−]/.test(R)?` Bên phải: ${R} = ${q}.`:""}`,`${l} ${d} ${q}.`]}},
  "Tính hai bên trước rồi mới so sánh. Miệng dấu mở về phía số lớn.");
@@ -90,7 +91,7 @@ def("h1_hinh","C","Mỗi hình là một số","",(r,lv)=>{
  "Tìm dòng chỉ có một loại hình để tính trước.");
 def("h1_nghi","C","Bạn nghĩ ra số nào?","",(r,lv)=>{
  const t=r.pick(TEN);if(lv==1){const x=r.int(1,8),a=r.int(1,9-x);return{vi:`${t} nghĩ một số. Lấy số đó cộng ${a} thì được ${x+a}. ${t} nghĩ số mấy?`,ans:x,sol:[`Đi ngược lại: ${x+a} − ${a} = ${x}.`]}}
- if(lv==2){const x=r.int(3,9),a=r.int(1,x-1),b=r.int(1,6);return{vi:`${t} nghĩ một số. Bớt ${a} rồi thêm ${b} thì được ${x-a+b}. ${t} nghĩ số mấy?`,ans:x,sol:[`Trước khi thêm ${b}: ${x-a+b} − ${b} = ${x-a}.`,`Trước khi bớt ${a}: ${x-a} + ${a} = ${x}.`],steps:[[`Trước khi thêm ${b} là `,x-a,""],[`Số ${t} nghĩ là `,x,""]]}}
+ if(lv==2){const x=r.int(3,9),a=r.int(1,x-1),b=r.int(1,Math.min(6,10-x+a));return{vi:`${t} nghĩ một số. Bớt ${a} rồi thêm ${b} thì được ${x-a+b}. ${t} nghĩ số mấy?`,ans:x,sol:[`Trước khi thêm ${b}: ${x-a+b} − ${b} = ${x-a}.`,`Trước khi bớt ${a}: ${x-a} + ${a} = ${x}.`],steps:[[`Trước khi thêm ${b} là `,x-a,""],[`Số ${t} nghĩ là `,x,""]]}}
  const x=r.int(2,7),a=r.int(1,4)*10,b=r.int(1,8-x+1);return{vi:`${t} nghĩ một số. Thêm ${b}, rồi thêm ${a} thì được ${x+a+b}. ${t} nghĩ số mấy?`,ans:x,sol:[`Trước khi thêm ${a}: ${x+a+b} − ${a} = ${x+b}.`,`Trước khi thêm ${b}: ${x+b} − ${b} = ${x}.`],steps:[[`Trước khi thêm ${a} là `,x+b,""],[`Số ${t} nghĩ là `,x,""]]}},
  "Đi ngược từ kết quả về đầu.");
 
@@ -108,7 +109,7 @@ def("h1_lap","P","Dãy hình lặp lại","",(r,lv)=>{
 def("h1_daytang","P","Dãy số nhảy dài dần","",(r,lv)=>{
  if(lv==1){const a=r.int(1,4),b=r.int(1,4),L=[a,b,a,b,a];return a==b?again("h1_daytang",r,lv):{vi:"Số nào ở chỗ dấu hỏi?",seq:L.concat(["?"]),ans:b,sol:[`Hai số ${a} và ${b} thay nhau.`,`Sau ${a} là ${b}.`]}}
  if(lv==2){const a=r.int(0,9);const L=[a,a+1,a+3,a+6];return{vi:"Mỗi bước nhảy dài thêm 1. Số nào ở chỗ dấu hỏi?",seq:L.concat(["?"]),ans:a+10,sol:["Các bước nhảy: thêm 1, thêm 2, thêm 3. Bước sau thêm 4.",`${a+6} + 4 = ${a+10}.`]}}
- const a=r.int(1,6),b=r.int(1,5),L=[a,b];while(L.length<4)L.push(L[L.length-1]+L[L.length-2]);if(!nc(b,a+b)||!nc(a+b,a+2*b))return again("h1_daytang",r,lv);return{vi:"Hai số đứng cạnh nhau cộng lại thì được số tiếp theo. Số nào ở chỗ dấu hỏi?",seq:L.concat(["?"]),ans:L[2]+L[3],sol:[`${a} + ${b} = ${a+b}; ${b} + ${a+b} = ${a+2*b}.`,`${L[2]} + ${L[3]} = ${L[2]+L[3]}.`]}},
+ const a=r.int(1,6),b=r.int(1,5),L=[a,b];while(L.length<4)L.push(L[L.length-1]+L[L.length-2]);if(!nc(a,b)||!nc(b,a+b)||!nc(a+b,a+2*b))return again("h1_daytang",r,lv);return{vi:"Hai số đứng cạnh nhau cộng lại thì được số tiếp theo. Số nào ở chỗ dấu hỏi?",seq:L.concat(["?"]),ans:L[2]+L[3],sol:[`${a} + ${b} = ${a+b}; ${b} + ${a+b} = ${a+2*b}.`,`${L[2]} + ${L[3]} = ${L[2]+L[3]}.`]}},
  "Ghi bước nhảy dưới mỗi khoảng rồi nhìn xem nó thay đổi thế nào.");
 def("h1_thap","P","Tháp số","",(r,lv)=>{
  const o=(x,y,v)=>`<rect x="${x}" y="${y}" width="64" height="44" rx="8" class="ln${v==="?"?" fb":" fa"}"/>`+TX(x+32,y+23,v,v==="?"?"lg ac":"lg");
@@ -120,7 +121,7 @@ def("h1_thap","P","Tháp số","",(r,lv)=>{
 def("h1_gop","W","Thêm vào, gộp lại","",(r,lv)=>{
  const [A,B]=hai(r),d=r.pick(DO);if(lv==1){const a=r.int(2,7),b=r.int(1,10-a);return{vi:`${A} có ${a} ${d[1]}. Mẹ cho thêm ${b} ${loai(d)}. ${A} có tất cả mấy ${loai(d)}?`,ans:a+b,u:loai(d),sol:[`Thêm thì làm phép cộng.`,`${a} + ${b} = ${a+b} (${loai(d)}).`]}}
  if(lv==2){const a=r.int(1,5)*10+r.int(1,5),b=r.int(1,3)*10+r.int(1,4);return{vi:`${A} có ${a} ${d[1]}. ${B} có ${b} ${loai(d)}. Hai bạn có tất cả bao nhiêu ${loai(d)}?`,ans:a+b,u:loai(d),sol:["Gộp lại thì làm phép cộng.",`${a} + ${b} = ${a+b} (${loai(d)}).`]}}
- const a=r.int(1,5),b=r.int(1,4),c=r.int(1,10-a-b),t=a+b+c;return{vi:`Có ${a} ${d[1]} trong hộp đỏ, ${b} ${loai(d)} trong hộp xanh. Hộp vàng có ${c} ${loai(d)}. Cả ba hộp có mấy ${loai(d)}?`,ans:t,u:loai(d),sol:[`${a} + ${b} = ${a+b}.`,`${a+b} + ${c} = ${t} (${loai(d)}).`],steps:[["Hộp đỏ và hộp xanh: ",a+b,""],["Cả ba hộp: ",t,""]]}},
+ const x=r.int(1,4),y=r.int(1,3),a=r.int(1,4)*10+x,b=r.int(1,3)*10+y,c=r.int(2,9-x-y),t=a+b+c;return{vi:`Có ${a} ${d[1]} trong hộp đỏ, ${b} ${loai(d)} trong hộp xanh. Hộp vàng có ${c} ${loai(d)}. Cả ba hộp có bao nhiêu ${loai(d)}?`,ans:t,u:loai(d),sol:[`${a} + ${b} = ${a+b}.`,`${a+b} + ${c} = ${t} (${loai(d)}).`],steps:[["Hộp đỏ và hộp xanh: ",a+b,""],["Cả ba hộp: ",t,""]]}},
  "Thêm vào, gộp lại, tất cả: làm phép cộng.");
 def("h1_bot","W","Bớt đi, còn lại","",(r,lv)=>{
  const [A,B]=hai(r),d=r.pick(DO);if(lv==1){const a=r.int(4,10),b=r.int(1,a-1);return{vi:`${A} có ${a} ${d[1]}. ${A} cho bạn ${b} ${loai(d)}. ${A} còn mấy ${loai(d)}?`,ans:a-b,u:loai(d),sol:["Cho đi thì làm phép trừ.",`${a} − ${b} = ${a-b} (${loai(d)}).`]}}
@@ -131,13 +132,13 @@ def("h1_hon","W","Nhiều hơn, ít hơn mấy","",(r,lv)=>{
  const [A,B]=hai(r),d=r.pick(DO),l=loai(d);if(lv==1){const a=r.int(4,10),b=r.int(1,a-1),h=r.ch(.5);return{vi:`${A} có ${h?a:b} ${d[1]}. ${B} có ${h?b:a} ${l}. ${A} ${h?"nhiều":"ít"} hơn ${B} mấy ${l}?`,ans:a-b,u:l,sol:["Lấy số nhiều trừ số ít.",`${a} − ${b} = ${a-b} (${l}).`]}}
  const a=r.int(3,9),k=r.int(1,Math.min(a-1,5)),h=r.ch(.5),b=h?a+k:a-k;if(!nc(a,k)&&h||lv==3&&!nc(a,b))return again("h1_hon",r,lv);
  if(lv==2)return{vi:`${A} có ${a} ${d[1]}. ${B} có ${h?"nhiều":"ít"} hơn ${A} ${k} ${l}. ${B} có mấy ${l}?`,ans:b,u:l,sol:[h?`Nhiều hơn thì cộng: ${a} + ${k} = ${b}.`:`Ít hơn thì trừ: ${a} − ${k} = ${b}.`]};
- return{vi:`${A} có ${a} ${d[1]}. ${B} có ${h?"nhiều":"ít"} hơn ${A} ${k} ${l}. Cả hai bạn có mấy ${l}?`,ans:a+b,u:l,sol:[`${B} có: ${a} ${h?"+":"−"} ${k} = ${b}.`,`Cả hai bạn: ${a} + ${b} = ${a+b} (${l}).`],steps:[[`${B} có `,b,""],["Cả hai bạn có ",a+b,""]]}},
+ return{vi:`${A} có ${a} ${d[1]}. ${B} có ${h?"nhiều":"ít"} hơn ${A} ${k} ${l}. Cả hai bạn có bao nhiêu ${l}?`,ans:a+b,u:l,sol:[`${B} có: ${a} ${h?"+":"−"} ${k} = ${b}.`,`Cả hai bạn: ${a} + ${b} = ${a+b} (${l}).`],steps:[[`${B} có `,b,""],["Cả hai bạn có ",a+b,""]]}},
  "Vẽ mỗi thứ một chấm tròn, bạn này một hàng, bạn kia một hàng rồi so.");
 def("h1_thua","W","Đọc kĩ: số nào không cần?","",(r,lv)=>{
  const [A,B]=hai(r),d=r.pick(DO),l=loai(d),a=r.int(3,7),b=r.int(1,3),c=r.int(2,9);
  if(lv==1)return{vi:`${A} ${c<6?6:c} tuổi. ${A} có ${a} ${d[1]}, được cho thêm ${b} ${l}. ${A} có mấy ${l}?`,ans:a+b,u:l,sol:["Số tuổi không cần dùng.",`${a} + ${b} = ${a+b} (${l}).`]};
  if(lv==2)return{vi:`Trên cây có ${a+3} con chim. Dưới đất có ${c} con gà. ${b} con chim bay đi. Trên cây còn mấy con chim?`,ans:a+3-b,u:"con",sol:["Hỏi về chim nên không cần số gà.",`${a+3} − ${b} = ${a+3-b} con chim.`]};
- const x=r.int(2,5),y=r.int(1,x-1),z=r.int(1,4);return{vi:`Trên xe buýt có ${a+4} người. Đến bến, ${x} người xuống và ${y} người lên. Trên xe còn mấy người?`,ans:a+4-x+y,u:"người",sol:[`${x} người xuống: ${a+4} − ${x} = ${a+4-x}.`,`${y} người lên: ${a+4-x} + ${y} = ${a+4-x+y} (người).`],steps:[["Sau khi có người xuống: ",a+4-x,""],["Sau khi có người lên: ",a+4-x+y,""]]}},
+ const x=r.int(2,5),y=r.int(1,x-1),z=r.int(1,4);return{vi:`Trên xe buýt số ${c} có ${a+3} người. Đến bến, ${x} người xuống và ${y} người lên. Trên xe còn mấy người?`,ans:a+3-x+y,u:"người",sol:["Số của xe buýt không cần dùng.",`${x} người xuống: ${a+3} − ${x} = ${a+3-x}.`,`${y} người lên: ${a+3-x} + ${y} = ${a+3-x+y} (người).`],steps:[["Sau khi có người xuống: ",a+3-x,""],["Sau khi có người lên: ",a+3-x+y,""]]}},
  "Đọc câu hỏi trước, rồi chỉ lấy những số cần dùng.");
 
 /* ---------- 6. Xếp hàng ---------- */
@@ -149,7 +150,7 @@ def("h1_hang","L","Hàng có mấy bạn?","",(r,lv)=>{
  "Vẽ mỗi bạn một chấm tròn. Nhớ đếm cả bạn đứng giữa.");
 def("h1_thu","L","Đứng thứ mấy?","",(r,lv)=>{
  const [A,B]=hai(r);if(lv==1){const a=r.int(1,8);return r.ch(.5)?{vi:`Trước ${A} có ${a} bạn. ${A} đứng thứ mấy trong hàng?`,ans:a+1,sol:[`${a} bạn đứng trước, rồi đến ${A}.`,`${a} + 1 = ${a+1}. ${A} đứng thứ ${a+1}.`]}:{vi:`${A} đứng thứ ${a+1} trong hàng. Trước ${A} có mấy bạn?`,ans:a,u:"bạn",sol:[`Đếm đến ${A} là ${a+1}.`,`Trước ${A} có ${a+1} − 1 = ${a} bạn.`]}}
- if(lv==2){const p=r.int(1,4),k=r.int(1,5),q=p+k+1;return{vi:`${A} đứng thứ ${p}. ${B} đứng thứ ${q}. Giữa hai bạn có mấy bạn?`,ans:k,u:"bạn",sol:[`Các bạn ở giữa đứng thứ ${Array.from({length:k},(_,i)=>p+1+i).join(", ")}.`,`Có ${k} bạn.`]}}
+ if(lv==2){const p=r.int(1,4),k=r.int(1,5),q=p+k+1;return{vi:`${A} đứng thứ ${p==1?"nhất":p}. ${B} đứng thứ ${q}. Giữa hai bạn có mấy bạn?`,ans:k,u:"bạn",sol:[`Các bạn ở giữa đứng thứ ${Array.from({length:k},(_,i)=>p+1+i).join(", ")}.`,`Có ${k} bạn.`]}}
  const n=r.int(7,10),p=r.int(2,n-1);return{vi:`Hàng có ${n} bạn. Đếm từ đầu hàng, ${A} đứng thứ ${p}. Đếm từ cuối hàng, ${A} đứng thứ mấy?`,ans:n-p+1,sol:[`Sau ${A} có ${n} − ${p} = ${n-p} bạn.`,`Đếm từ cuối thì ${A} đứng thứ ${n-p} + 1 = ${n-p+1}.`],steps:[[`Sau ${A} có `,n-p," bạn"],["Đếm từ cuối, đứng thứ ",n-p+1,""]]}},
  "Vẽ hàng ra, đánh số 1, 2, 3 từ đầu hàng.");
 def("h1_cay","L","Cây, khoảng cách, sợi dây","",(r,lv)=>{
@@ -173,15 +174,15 @@ def("h1_cho","W","Cho để hai bạn bằng nhau","",(r,lv)=>{
 def("h1_chia","W","Chia đều bằng cách phát từng cái","",(r,lv)=>{
  const d=r.pick(DO.slice(0,3)),l=loai(d);if(lv==1){const k=r.int(1,5);return{vi:`Chia ${2*k} ${d[1]} cho 2 bạn bằng nhau. Mỗi bạn được mấy ${l}?`,ans:k,u:l,figd:svg(2*k*30+10,44,Array.from({length:2*k},(_,i)=>em(20+i*30,32,d[0],24)).join(""),Math.min(400,2*k*34)),sol:[`${k} + ${k} = ${2*k}.`,`Mỗi bạn được ${k} ${l}.`]}}
  if(lv==2){const k=r.int(1,3);return{vi:`Có 3 bạn, mỗi bạn được ${k} ${d[1]}. Cả ba bạn được mấy ${l}?`,ans:3*k,u:l,sol:[`${k} + ${k} = ${2*k}.`,`${2*k} + ${k} = ${3*k} (${l}).`]}}
- const k=r.int(2,5),x=1;return{vi:`Chia ${2*k+1} ${d[1]} cho 2 bạn bằng nhau, mỗi bạn được nhiều nhất. Còn thừa mấy ${l}?`,ans:1,dis:[2,k,0],u:l,sol:[`Mỗi bạn được ${k} ${l}: ${k} + ${k} = ${2*k}.`,`${2*k+1} − ${2*k} = 1. Còn thừa 1 ${l}.`],steps:[["Mỗi bạn được ",k,""],["Còn thừa ",1,""]]}},
+ const c=r.int(2,3),k=c==2?r.int(2,5):r.int(1,2),x=r.int(1,c-1),n=c*k+x;return{vi:`Chia ${n} ${d[1]} cho ${c} bạn bằng nhau, mỗi bạn được nhiều nhất. Còn thừa mấy ${l}?`,ans:x,dis:[x+1,k,0],u:l,sol:[`Mỗi bạn được ${k} ${l}: ${Array(c).fill(k).join(" + ")} = ${c*k}.`,`${n} − ${c*k} = ${x}. Còn thừa ${x} ${l}.`],steps:[["Mỗi bạn được ",k,""],["Còn thừa ",x,""]]}},
  "Phát mỗi bạn một cái, hết lượt lại phát tiếp.");
 
 /* ---------- 8. Giờ và ngày ---------- */
 const dongho=(h,m)=>{let s=`<circle cx="80" cy="80" r="72" class="ln"/>`;for(let k=1;k<=12;k++){const a=k*Math.PI/6;s+=TX((80+Math.sin(a)*58).toFixed(1),(80-Math.cos(a)*58).toFixed(1),k)}const p=(g,l,w,c)=>{const a=g*Math.PI/180;return `<path d="M80 80L${(80+Math.sin(a)*l).toFixed(1)} ${(80-Math.cos(a)*l).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};return svg(160,160,s+p(h%12*30+m/2,30,7,"#1c2147")+p(m*6,46,4,"#e8590c")+`<circle cx="80" cy="80" r="5" fill="#1c2147"/>`,190)};
 def("h1_gio","W","Đồng hồ chỉ mấy giờ","",(r,lv)=>{
  const h=r.int(1,12);if(lv==1)return{vi:"Đồng hồ chỉ mấy giờ?",figd:dongho(h,0),ans:h,u:"giờ",sol:["Kim dài chỉ số 12 là giờ đúng.",`Kim ngắn chỉ số ${h}. Đồng hồ chỉ ${h} giờ.`]};
- const k=r.int(1,3),a=r.int(1,9);if(lv==2)return{vi:`Con nhìn đồng hồ. ${k} giờ nữa là mấy giờ?`,figd:dongho(a,0),ans:a+k,u:"giờ",sol:[`Bây giờ là ${a} giờ.`,`${a} + ${k} = ${a+k} (giờ).`],steps:[["Bây giờ là ",a," giờ"],[`${k} giờ nữa là `,a+k," giờ"]]};
- const s=r.int(6,9),e=s+r.int(1,3),v=r.pick(["Lớp em học bơi","Nhà em đi công viên","Bé ngủ","Bố làm vườn"]);return{vi:`${v} từ ${s} giờ đến ${e} giờ. Việc đó kéo dài mấy giờ?`,ans:e-s,u:"giờ",sol:[`Đếm từ ${s} giờ đến ${e} giờ.`,`${e} − ${s} = ${e-s} (giờ).`]}},
+ const k=r.int(1,3),a=r.int(1,9);if(lv==2)return{vi:`Con nhìn đồng hồ. ${k} giờ nữa là mấy giờ?`,figd:dongho(a,0),ans:a+k,u:"giờ",sol:[`Bây giờ là ${a} giờ.`,`Đếm tiếp ${k} giờ: ${Array.from({length:k},(_,j)=>a+1+j+" giờ").join(", ")}.`],steps:[["Bây giờ là ",a," giờ"],[`${k} giờ nữa là `,a+k," giờ"]]};
+ const s=r.int(6,9),e=s+r.int(1,3),v=r.pick(["Lớp em học bơi","Nhà em đi công viên","Bé ngủ","Bố làm vườn"]);return{vi:`Con nhìn đồng hồ. ${v} từ lúc đó đến ${e} giờ. Việc đó kéo dài mấy giờ?`,figd:dongho(s,0),ans:e-s,u:"giờ",sol:[`Bắt đầu lúc ${s} giờ.`,`Đếm tiếp đến ${e} giờ: ${Array.from({length:e-s},(_,j)=>s+1+j+" giờ").join(", ")}.`,`Kéo dài ${e-s} giờ.`],steps:[["Bắt đầu lúc ",s," giờ"],["Kéo dài ",e-s," giờ"]]}},
  "Kim ngắn chỉ giờ. Kim dài chỉ số 12 là giờ đúng.");
 def("h1_thungay","W","Hôm nay là thứ mấy?","",(r,lv)=>{
  const i=r.int(0,6),at=k=>THU[(k%7+7)%7],q=(v,k,sol)=>({vi:v,ans:at(k),dis:[at(k+1),at(k-1),at(k+2)],nonum:true,sol});
@@ -191,7 +192,7 @@ def("h1_thungay","W","Hôm nay là thứ mấy?","",(r,lv)=>{
  "Đọc các ngày trong tuần theo thứ tự rồi đếm trên ngón tay.");
 def("h1_ngay","W","Ngày trên tờ lịch","",(r,lv)=>{
  const a=r.int(1,20),i=r.int(0,6);if(lv==1){const k=r.int(1,3),s=r.ch(.5)||a<4;return{vi:`Hôm nay là ngày ${a}. ${s?k+" ngày nữa":k+" ngày trước"} là ngày mấy?`,ans:s?a+k:a-k,sol:[s?`Đếm tiếp: ${Array.from({length:k},(_,j)=>a+1+j).join(", ")}.`:`Đếm lùi: ${Array.from({length:k},(_,j)=>a-1-j).join(", ")}.`,`Đó là ngày ${s?a+k:a-k}.`]}}
- if(lv==2)return{vi:`${THU[i][0].toUpperCase()+THU[i].slice(1)} tuần này là ngày ${a}. ${THU[i][0].toUpperCase()+THU[i].slice(1)} tuần sau là ngày mấy?`,ans:a+7,sol:["Tuần sau là 7 ngày nữa.",`Đếm thêm 7 ngày từ ngày ${a}: ngày ${a+7}.`]};
+ if(lv==2)return{vi:`${THU[i][0].toUpperCase()+THU[i].slice(1)} tuần này là ngày ${a}. ${THU[i][0].toUpperCase()+THU[i].slice(1)} tuần sau là ngày mấy?`,ans:a+7,sol:["Tuần sau là 7 ngày nữa.",`Đếm tiếp 7 ngày: ${Array.from({length:7},(_,j)=>a+1+j).join(", ")}.`]};
  const k=r.int(3,7),b=a+k-1;return{vi:`Nhà em đi biển từ ngày ${a} đến hết ngày ${b}. Nhà em đi mấy ngày?`,ans:k,u:"ngày",sol:[`Các ngày: ${Array.from({length:k},(_,j)=>a+j).join(", ")}.`,`Có ${k} ngày.`]}},
  "Viết các ngày ra rồi đếm. Một tuần có 7 ngày.");
 
@@ -200,12 +201,16 @@ def("h1_tamgiac","G","Đếm hình tam giác","",(r,lv)=>{
  const n=lv==1?2:lv==2?3:4,A=r.ch(.5);let s=`<path d="M160 15L20 190L300 190Z" class="ln fa"/>`;for(let i=1;i<n;i++)s+=`<path d="M160 15L${(20+i*280/n).toFixed(1)} 190" class="ln"/>`;
  for(let i=0;i<n;i++)s+=TX((160+((i+.5)*280/n-140)*.857).toFixed(1),165,i+1);const L=[];for(let k=1;k<=n;k++)L.push(`${k==1?"Hình 1 mảnh":"Hình ghép "+k+" mảnh"}: ${n-k+1}`);
  if(lv==1&&A){const m=r.int(3,6),c=r.int(2,4),S=r.shuffle([...Array(m).fill("t"),...Array(c).fill("v")]),W=52;return{vi:"Trong hình có mấy hình tam giác?",figd:svg(S.length*W+8,56,S.map((x,i)=>x==="t"?`<path d="M${i*W+27} 8L${i*W+48} 46L${i*W+6} 46Z" class="ln fa"/>`:`<rect x="${i*W+9}" y="9" width="36" height="36" class="ln fb"/>`).join(""),Math.min(440,S.length*W+8)),ans:m,u:"hình",sol:["Hình tam giác có 3 cạnh.",`Đếm được ${m} hình tam giác.`]}}
+ const E=lv==1?0:lv==2?r.int(0,1):r.int(0,2)*2,hv=(w,h,p,so,ans,sol)=>({vi:"Trong hình có tất cả mấy hình tam giác?",figd:svg(w,h,`<path d="${p[0]}" class="ln fa"/><path d="${p[1]}" class="ln"/>`+so.map((x,i)=>TX(x[0],x[1],i+1)).join(""),w),ans,u:"hình",sol});
+ if(E==1)return hv(320,204,["M160 15L20 190L300 190Z","M90 102.5L230 102.5L160 190Z"],[[160,75],[160,130],[90,165],[230,165]],5,["Hình nhỏ: 4.","Hình to ghép cả 4 mảnh: 1.","Tất cả: 4 + 1 = 5 (hình)."]);
+ if(E==2)return hv(212,212,["M16 16H196V196H16Z","M16 16L196 196M196 16L16 196"],[[106,48],[164,106],[106,164],[48,106]],8,["Hình 1 mảnh: 4.","Hình ghép 2 mảnh cạnh nhau: 4.","Tất cả: 4 + 4 = 8 (hình)."]);
+ if(E==4)return hv(320,204,["M160 15L20 190L300 190Z","M160 15V190M78 117.5H242"],[[136,92],[184,92],[108,155],[212,155]],6,["Phần trên có hình 1, hình 2 và hình ghép 1 với 2: 3 hình.","Hình 1 ghép 3, hình 2 ghép 4 và cả hình to: 3 hình.","Tất cả: 3 + 3 = 6 (hình)."]);
  return{vi:"Trong hình có tất cả mấy hình tam giác?",figd:svg(320,204,s,320),ans:n*(n+1)/2,dis:[n,n+1],u:"hình",sol:[L.join(". ")+".",`Tất cả: ${Array.from({length:n},(_,i)=>n-i).join(" + ")} = ${n*(n+1)/2} (hình).`]}},
  "Đánh số từng mảnh. Đếm hình một mảnh trước, rồi đến hình ghép.");
 def("h1_vuong","G","Đếm hình vuông trong lưới","",(r,lv)=>{
- const c=lv==2?r.int(2,3):r.int(3,4),R=lv==3?r.int(2,3):2,k=40;let s="";for(let i=0;i<R;i++)for(let j=0;j<c;j++)s+=`<rect x="${6+j*k}" y="${6+i*k}" width="${k}" height="${k}" class="ln fa"/>`;const n1=R*c,n2=(R-1)*(c-1),n3=R==3?c-2:0;
+ const [R,c]=r.pick(lv==2?[[2,2],[2,3],[3,2]]:[[2,4],[3,3],[3,4]]),k=40;let s="";for(let i=0;i<R;i++)for(let j=0;j<c;j++)s+=`<rect x="${6+j*k}" y="${6+i*k}" width="${k}" height="${k}" class="ln fa"/>`;const n1=R*c,n2=(R-1)*(c-1),n3=R==3?c-2:0;
  if(lv==1){const m=r.int(2,5),t=r.int(2,4),S=r.shuffle([...Array(m).fill("v"),...Array(t).fill("n")]);let x=6,h="";S.forEach(z=>{const w=z==="v"?34:58;h+=`<rect x="${x}" y="8" width="${w}" height="34" class="ln ${z==="v"?"fa":"fb"}"/>`;x+=w+12});return{vi:"Trong hình có mấy hình vuông?",figd:svg(x,50,h,Math.min(460,x)),ans:m,u:"hình",sol:["Hình vuông có 4 cạnh dài bằng nhau.",`Hình dài hơn là hình chữ nhật. Đếm được ${m} hình vuông.`]}}
- return{vi:"Trong hình có tất cả mấy hình vuông, kể cả hình vuông to?",figd:svg(c*k+12,R*k+12,s,c*56),ans:n1+n2+n3,dis:[n1,n1+1],u:"hình",sol:[`Hình vuông 1 ô: ${n1}.`,`Hình vuông 4 ô: ${n2}.${n3?" Hình vuông 9 ô: ${n3}.":""}`,`Tất cả: ${[n1,n2].concat(n3?[n3]:[]).join(" + ")} = ${n1+n2+n3} (hình).`]}},
+ return{vi:"Trong hình có tất cả mấy hình vuông, kể cả hình vuông to?",figd:svg(c*k+12,R*k+12,s,c*56),ans:n1+n2+n3,dis:[n1,n1+1],u:"hình",sol:[`Hình vuông 1 ô: ${n1}.`,`Hình vuông 4 ô: ${n2}.${n3?` Hình vuông 9 ô: ${n3}.`:""}`,`Tất cả: ${[n1,n2].concat(n3?[n3]:[]).join(" + ")} = ${n1+n2+n3} (hình).`]}},
  "Đếm hình vuông 1 ô trước, rồi hình vuông ghép 4 ô.");
 const khoi=H=>{const a=30,dx=13,dy=11,m=Math.max(...H),W=H.length*a+dx+12,Y=m*a+dy+10;let s="";H.forEach((h,i)=>{for(let j=0;j<h;j++){const x=6+i*a,y=Y-4-(j+1)*a;s+=`<path d="M${x+a} ${y}l${dx} ${-dy}v${a}l${-dx} ${dy}Z" fill="#c3cdf0" stroke="#1c2147" stroke-width="2"/>`;if(j==h-1)s+=`<path d="M${x} ${y}l${dx} ${-dy}h${a}l${-dx} ${dy}Z" fill="#fff" stroke="#1c2147" stroke-width="2"/>`;s+=`<rect x="${x}" y="${y}" width="${a}" height="${a}" fill="#fff"/><rect x="${x}" y="${y}" width="${a}" height="${a}" class="ln fa"/>`}});return svg(W,Y,s,W*1.5)};
 def("h1_khoi","G","Đếm khối lập phương","",(r,lv)=>{
@@ -224,19 +229,19 @@ def("h1_cm","G","Đo dài bằng xăng-ti-mét","",(r,lv)=>{
 def("h1_cao","L","Ai cao nhất, ai thấp nhất","",(r,lv)=>{
  const [a,b,c]=ba(r),W=r.pick([["cao hơn","cao","thấp"],["nặng hơn","nặng","nhẹ"],["chạy nhanh hơn","chạy nhanh","chạy chậm"]]);
  if(lv==1){const k=r.ch(.5);return{vi:`${a} ${W[0]} ${b}. ${b} ${W[0]} ${c}. Ai ${W[k?1:2]} nhất?`,ans:k?a:c,dis:[k?c:a,b],nonum:true,sol:[`Xếp hàng: ${a}, ${b}, ${c}.`,`${k?a:c} ${W[k?1:2]} nhất.`]}}
- if(lv==2){const k=r.int(0,2),L=[a,b,c],q=[`Ai ${W[1]} nhất?`,"Ai đứng giữa?",`Ai ${W[2]} nhất?`][k];return{vi:`${b} ${W[0]} ${c}. ${a} ${W[0]} ${b}. ${q}`,ans:L[k],dis:L.filter(x=>x!==L[k]),nonum:true,sol:[`Từ câu hai rồi câu một: ${a}, ${b}, ${c}.`,`Đáp án là ${L[k]}.`]}}
+ if(lv==2){const k=r.int(0,2),L=[a,b,c],q=[`Ai ${W[1]} nhất?`,`Ai ${W[1]} thứ hai?`,`Ai ${W[2]} nhất?`][k];return{vi:`${b} ${W[0]} ${c}. ${a} ${W[0]} ${b}. ${q}`,ans:L[k],dis:L.filter(x=>x!==L[k]),nonum:true,sol:[`Từ câu hai rồi câu một: ${a}, ${b}, ${c}.`,`Đáp án là ${L[k]}.`]}}
  const d=r.pick(TEN.filter(x=>![a,b,c].includes(x))),L=[a,b,c,d],k=r.int(0,3),q=[`Ai ${W[1]} nhất?`,`Ai ${W[1]} thứ hai?`,`Ai ${W[1]} thứ ba?`,`Ai ${W[2]} nhất?`][k];
  return{vi:`${b} ${W[0]} ${c}. ${c} ${W[0]} ${d}. ${a} ${W[0]} ${b}. ${q}`,ans:L[k],dis:L.filter(x=>x!==L[k]),nonum:true,sol:[`Xếp thành hàng: ${L.join(", ")}.`,`Đáp án là ${L[k]}.`]}},
  "Viết tên các bạn thành một hàng, bạn hơn đứng trước.");
 def("h1_loai","L","Đồ của ai?","",(r,lv)=>{
  const [a,b,c]=ba(r),M=r.shuffle([["🔴","đỏ"],["🔵","xanh"],["🟡","vàng"]]).map(x=>x[1]);
- if(lv==1)return{vi:`${a} và ${b} có hai quả bóng: một quả ${M[0]}, một quả ${M[1]}. Bóng của ${a} không phải màu ${M[1]}. Bóng của ${b} màu gì?`,ans:M[1],dis:[M[0],M[2]],nonum:true,sol:[`Bóng của ${a} màu ${M[0]}.`,`Vậy bóng của ${b} màu ${M[1]}.`]};
+ let i;if(lv==1)return{vi:`${a} và ${b} có hai quả bóng: một quả ${M[0]}, một quả ${M[1]}. Bóng của ${a} không phải màu ${M[1]}. Bóng của ${[a,b][i=r.int(0,1)]} màu gì?`,ans:M[i],dis:[M[1-i],M[2]],nonum:true,sol:[`Bóng của ${a} màu ${M[0]}.`,`Vậy bóng của ${b} màu ${M[1]}.`]};
  if(lv==2){const k=r.int(0,1);return{vi:`${a}, ${b}, ${c} có ba quả bóng đỏ, xanh, vàng, mỗi bạn một quả. ${a} có bóng ${M[0]}. ${b} không có bóng ${M[2]}. Bóng của ${k?b:c} màu gì?`,ans:k?M[1]:M[2],dis:M.filter(x=>x!==(k?M[1]:M[2])),nonum:true,sol:[`Màu ${M[0]} của ${a} rồi. ${b} không có màu ${M[2]} nên có màu ${M[1]}.`,`${c} có màu ${M[2]}.`]}}
  const k=r.int(0,2),O=[[a,M[0]],[b,M[1]],[c,M[2]]];return{vi:`${a}, ${b}, ${c} có ba quả bóng đỏ, xanh, vàng, mỗi bạn một quả. ${a} không có bóng ${M[1]} và không có bóng ${M[2]}. ${b} không có bóng ${M[2]}. Bóng của ${O[k][0]} màu gì?`,ans:O[k][1],dis:M.filter(x=>x!==O[k][1]),nonum:true,sol:[`${a} chỉ còn màu ${M[0]}.`,`${b} không có màu ${M[2]}, màu ${M[0]} đã của ${a}, nên ${b} có màu ${M[1]}.`,`${c} có màu ${M[2]}.`]}},
  "Gạch bỏ màu không đúng, màu còn lại là đáp án.");
 def("h1_chan","L","Đếm chân, đếm tai","",(r,lv)=>{
  const H=r.pick([["gà","🐔"],["vịt","🦆"],["chim","🐦"]]),B=r.pick([["mèo","🐱"],["chó","🐶"],["thỏ","🐰"],["bò","🐮"]]),ve=(n,e)=>svg(n*56+10,50,Array.from({length:n},(_,i)=>em(32+i*56,38,e,34)).join(""),n*70);
- if(lv==1){const m=r.ch(.5),g=r.int(1,m?2:5),k=m?4:2,X=m?B:H;return{vi:`${g} con ${X[0]} có mấy cái chân?`,figd:ve(g,X[1]),ans:k*g,u:"chân",sol:[`Mỗi con ${X[0]} có ${k} chân.`,g>1?`${Array(g).fill(k).join(" + ")} = ${k*g} (chân).`:`Có ${k} chân.`]}}
+ if(lv==1){const m=r.ch(.5),g=r.int(2,m?3:5),k=m?4:2,X=m?B:H;return{vi:`${g} con ${X[0]} có mấy cái chân?`,figd:ve(g,X[1]),ans:k*g,u:"chân",sol:[`Mỗi con ${X[0]} có ${k} chân.`,g>1?`${Array(g).fill(k).join(" + ")} = ${k*g} (chân).`:`Có ${k} chân.`]}}
  const [g,c]=r.pick([[1,1],[2,1],[3,1],[1,2],[5,1]]);
  if(lv==2)return{vi:`Có ${g} con ${H[0]} và ${c} con ${B[0]}. Tất cả có mấy cái chân?`,ans:2*g+4*c,u:"chân",sol:[`Chân ${H[0]}: ${2*g}. Chân ${B[0]}: ${4*c}.`,`${2*g} + ${4*c} = ${2*g+4*c} (chân).`],steps:[[`Chân ${H[0]}: `,2*g,""],[`Chân ${B[0]}: `,4*c,""],["Tất cả: ",2*g+4*c,""]]};
  const t=2*g+4*c;return{vi:`Trong sân có mấy con ${H[0]} và ${c} con ${B[0]}. Đếm được tất cả ${t} cái chân. Có mấy con ${H[0]}?`,ans:g,u:"con",sol:[`${c} con ${B[0]} có ${4*c} chân.`,`Chân ${H[0]}: ${t} − ${4*c} = ${2*g}.`,`Mỗi con ${H[0]} 2 chân nên có ${g} con ${H[0]}.`],steps:[[`Chân ${B[0]}: `,4*c,""],[`Chân ${H[0]}: `,2*g,""],[`Số con ${H[0]}: `,g,""]]}},
@@ -251,6 +256,7 @@ def("h1_boc","L","Chắc chắn, có thể, không thể","",(r,lv)=>{
  const [x,y]=r.shuffle([["đỏ"],["xanh"],["vàng"]]).map(z=>z[0]),a=r.int(2,5),b=r.int(1,4);
  if(lv==1){const k=r.int(0,2),n=["chắc chắn","có thể","không thể"][k];return{vi:k==0?`Hộp chỉ có bi ${x}. Nhắm mắt lấy 1 viên. Lấy được bi ${x} là chuyện gì?`:k==1?`Hộp có ${a} viên bi ${x} và ${b} viên bi ${y}. Nhắm mắt lấy 1 viên. Lấy được bi ${x} là chuyện gì?`:`Hộp chỉ có bi ${x}. Nhắm mắt lấy 1 viên. Lấy được bi ${y} là chuyện gì?`,ans:n,dis:["chắc chắn","có thể","không thể"].filter(z=>z!==n),nonum:true,sol:[k==0?`Viên nào cũng ${x} nên chắc chắn.`:k==1?`Có cả hai màu nên có thể được ${x}, cũng có thể được ${y}.`:`Trong hộp không có bi ${y} nên không thể.`]}}
  if(lv==2)return{vi:`Hộp có ${a} viên bi ${x} và ${b} viên bi ${y}. Nhắm mắt lấy ít nhất mấy viên để chắc chắn có bi ${x}?`,ans:b+1,dis:[1,a,b],u:"viên",sol:[`Lúc xui nhất, lấy ra hết ${b} viên bi ${y} trước.`,`Lấy thêm 1 viên nữa là bi ${x}: ${b} + 1 = ${b+1}.`]};
+ if(r.ch(.5)){const nh=Math.max(a+1,b+2);return{vi:`Ngăn kéo có ${a+1} chiếc tất ${x} và ${b+2} chiếc tất ${y}. Nhắm mắt lấy ít nhất mấy chiếc để chắc chắn có đủ cả hai màu?`,ans:nh+1,dis:[2,3,nh],u:"chiếc",sol:[`Lúc xui nhất, ${nh} chiếc đầu đều cùng một màu.`,`Lấy thêm 1 chiếc nữa thì có màu kia: ${nh} + 1 = ${nh+1}.`]}}
  return{vi:`Ngăn kéo có ${a+1} chiếc tất ${x} và ${b+2} chiếc tất ${y}. Nhắm mắt lấy ít nhất mấy chiếc để chắc chắn có 2 chiếc cùng màu?`,ans:3,dis:[2,4,a+1],u:"chiếc",sol:[`Lúc xui nhất, 2 chiếc đầu khác màu: một ${x}, một ${y}.`,"Chiếc thứ 3 chắc chắn cùng màu với một chiếc đã lấy.","Cần 3 chiếc."]}},
  "Tưởng tượng lúc xui nhất: toàn lấy phải màu khác.");
 

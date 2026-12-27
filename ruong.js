@@ -29,8 +29,12 @@
 
   /* quét mọi nguồn rương của một bé trên S (S thật trong Nuôi thú; bản sao khi chỉ xem trước). env: {S, kid, B, T, adm, give, save, nk, dlgLater, lsChoose, rankShards, nl, src} */
   function drops(env){
-    var S=env.S,KID=env.kid,B=env.B,T=env.T,ADM=env.adm||{},giveItem=env.give,save=env.save||nop,nk=env.nk||nop,dlgLater=env.dlgLater||nop,
+    var S=env.S,KID=env.kid,B=env.B,T=env.T,ADM=env.adm||{},give0=env.give,save=env.save||nop,nk=env.nk||nop,dlgLater=env.dlgLater||nop,
       lsChoose=env.lsChoose||nop,rankShards=env.rankShards||nop,NL_ME=!!env.nl,setSrc=env.src||nop;
+    /* 🍀 May Mắn của Đại Ấn (linhan.js, 26/12/2026): món quay ra có thể lên một bậc hiếm; mm để màn rương báo cho con biết */
+    var MMU={};
+    function quayMM(seed,a,b){var id=rollItem(seed,a,b),m=window.LINHAN?LINHAN.ruong(KID,S.la,id,seed):id;if(m!==id)MMU[m]=1;return m}
+    function giveItem(id,cup){var x=give0(id,cup);if(MMU[id]&&x){x.mm=1;delete MMU[id]}return x}
     function learnEvents(){var E=[];
       try{B.vocabLed(KID).forEach(function(e){if(e&&e.v>0&&(!e.k||e.k==='auto')&&!/^📌/.test(String(e.r)))E.push({key:'v'+e.t+String(e.r).slice(0,20),t:+e.t})})}catch(e){}
       try{B.extList(KID).forEach(function(e){if(!e||!(e.v>0))return;if(e.k==='cup'&&/^🏆/.test(String(e.r))){if(!(String(e.id).replace('cup-','')>=RK_FROM()))E.push({key:'x'+e.id,t:+e.t,cup:1})}   // từ tuần RK_FROM rương cúp thay bằng rương theo hạng (rankDrops)
@@ -45,23 +49,23 @@
        hạng 4–6 Hiếm hoặc Sử thi (40% Sử thi), hạng 7–10 Hiếm. Cả người lớn; các tuần trước giữ rkRange. */
     function RKA_FROM(){return (T&&T.RULE&&T.RULE.RKA_FROM)||'2026-12-14'}
     function rkNew(wk){return wk>=RKA_FROM()}   /* người lớn cũng áp dụng (anh chốt 15/12) */
-    function rkRoll(seed,wk,r){if(!rkNew(wk)){var q=rkRange(wk,r);return rollItem(seed,q[0],q[1])}
-      var u=hash(seed+'q')*100,R=r===1?4:r===2?(u<40?4:3):r===3?3:r<=6?(u<40?3:2):2;   /* anh sửa 15/12 10:46: hạng 2 Sử thi–Huyền thoại (40% HT) */return rollItem(seed,R,R)}
+    function rkRoll(seed,wk,r){if(!rkNew(wk)){var q=rkRange(wk,r);return quayMM(seed,q[0],q[1])}
+      var u=hash(seed+'q')*100,R=r===1?4:r===2?(u<40?4:3):r===3?3:r<=6?(u<40?3:2):2;   /* anh sửa 15/12 10:46: hạng 2 Sử thi–Huyền thoại (40% HT) */return quayMM(seed,R,R)}
     function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID),f=N&&B.nkStart?B.nkStart(KID):null;if(!N||!N.chest||S.wcGot||!f||today()<f)return null;S.wcGot=Date.now();
-      var it=giveItem(rollItem(KID+'|welcome',N.chest[0],N.chest[1]),'wc');return it}
+      var it=giveItem(quayMM(KID+'|welcome',N.chest[0],N.chest[1]),'wc');return it}
     function rankDrops(){var got=[];try{var wc=welcomeDrop();if(wc)got.push(wc);var L=T&&T.rankChests?T.rankChests(KID):[],rg=S.rkGot||(S.rkGot={});
       L.forEach(function(x){if(rg[x.wk]||x.r>10)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,it=giveItem(rkRoll(seed,x.wk,x.r),'r'+x.r),sh=rkNew(x.wk)&&x.r===1?3:DROP.rkShard;bagOf(S).shard+=sh;it.bsh=sh;got.push(it)});
       if(got.length)save()}catch(e){}rankShards();return got}
     /* 📜 rương Lịch sử Việt Nam (lichsu.html): dòng BANK src 'ls', k 'lsr<thấp nhất><cao nhất>' (0 = không chặn trên); mỗi key mở một lần (S.lsGot) */
     /* 👑 rương Bảng vàng Vua tiếng Việt (vuatv.html, anh chốt 15/12/2026): dòng BANK src 'vt', k 'vtk<hạng>' (độ hiếm như rương hạng đua tuần mới), k 'vts<số>' mảnh rèn */
-    function vtRoll(seed,r){var u=hash(seed+'q')*100,R=r===1?4:r===2?(u<40?4:3):r===3?3:r<=6?(u<40?3:2):2;return rollItem(seed,R,R)}
-    function lsDrops(){var got=[],sh=0,vsh=0;try{var gt=S.lsGot||(S.lsGot={});(B&&B.extList?B.extList(KID):[]).forEach(function(e){if(e&&e.src==='mn'&&e.key&&!gt[e.key]){var q=/^mnr(\d)(\d)$/.exec(e.k||'');if(q){gt[e.key]=1;got.push(giveItem(rollItem(KID+'|'+e.key,+q[1],+q[2]),'tc'))}return}   /* 📚 rương Truyện cổ tích của Sam (mamnon.html, 13/12/2026) */
-      if(e&&e.src==='px'&&e.key&&!gt[e.key]){var pr=/^pxr(\d)(\d)$/.exec(e.k||'');if(pr){gt[e.key]=1;got.push(giveItem(rollItem(KID+'|'+e.key,+pr[1],+pr[2]),'g'))}return}   // 🎁 rương bố mẹ thưởng (k 'pxr<thấp nhất><cao nhất>', 14/12/2026)
+    function vtRoll(seed,r){var u=hash(seed+'q')*100,R=r===1?4:r===2?(u<40?4:3):r===3?3:r<=6?(u<40?3:2):2;return quayMM(seed,R,R)}
+    function lsDrops(){var got=[],sh=0,vsh=0;try{var gt=S.lsGot||(S.lsGot={});(B&&B.extList?B.extList(KID):[]).forEach(function(e){if(e&&e.src==='mn'&&e.key&&!gt[e.key]){var q=/^mnr(\d)(\d)$/.exec(e.k||'');if(q){gt[e.key]=1;got.push(giveItem(quayMM(KID+'|'+e.key,+q[1],+q[2]),'tc'))}return}   /* 📚 rương Truyện cổ tích của Sam (mamnon.html, 13/12/2026) */
+      if(e&&e.src==='px'&&e.key&&!gt[e.key]){var pr=/^pxr(\d)(\d)$/.exec(e.k||'');if(pr){gt[e.key]=1;got.push(giveItem(quayMM(KID+'|'+e.key,+pr[1],+pr[2]),'g'))}return}   // 🎁 rương bố mẹ thưởng (k 'pxr<thấp nhất><cao nhất>', 14/12/2026)
       if(e&&e.src==='vt'&&e.key&&!gt[e.key]){var vk=/^vtk(\d+)$/.exec(e.k||''),vs=/^vts(\d+)$/.exec(e.k||'');if(vk){gt[e.key]=1;got.push(giveItem(vtRoll(KID+'|'+e.key,+vk[1]),'vt'))}else if(vs){gt[e.key]=1;vsh+=+vs[1]}return}   // 👑 Bảng vàng Vua tiếng Việt
       if(!e||e.src!=='ls'||!e.key||gt[e.key])return;
       var s=/^lsm(\d+)$/.exec(e.k||'');if(s){gt[e.key]=1;sh+=+s[1];return}   // 🔩 mảnh rèn khi đạt huy chương Vàng (bố mẹ đổi 07/12/2026)
       var c=/^lsc(\d)$/.exec(e.k||'');if(c){lsChoose(e,+c[1]);return}   // 👑 rương tự chọn món (Đại khảo 4.000 năm lần đầu đạt 95%, bố mẹ chốt 08/12/2026): đánh dấu nhận khi con chọn xong
-      var m=/^lsr(\d)(\d)$/.exec(e.k||'');if(!m)return;gt[e.key]=1;got.push(giveItem(rollItem(KID+'|'+e.key,+m[1],+m[2]),'ls'))});
+      var m=/^lsr(\d)(\d)$/.exec(e.k||'');if(!m)return;gt[e.key]=1;got.push(giveItem(quayMM(KID+'|'+e.key,+m[1],+m[2]),'ls'))});
       if(sh){bagOf(S).shard+=sh;nk('do','🔩 Lịch sử: huy chương Vàng +'+sh+' mảnh rèn');dlgLater('<div class="big">🔩</div>Con đạt <b>huy chương Vàng Lịch sử</b>!<br>Thưởng <b>+'+sh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
       if(vsh){bagOf(S).shard+=vsh;nk('do','🔩 Bảng vàng Vua tiếng Việt hạng 1: +'+vsh+' mảnh rèn');dlgLater('<div class="big">🔩</div>'+(NL_ME?'Bạn':'Con')+' đứng <b>hạng 1 Bảng vàng Vua tiếng Việt</b>!<br>Thưởng <b>+'+vsh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
       if(got.length||sh||vsh)save()}catch(e){}return got}
@@ -70,9 +74,9 @@
       var got=[],dd=S.dropDay||(S.dropDay={});
       var dk=S.dropK||(S.dropK=[]),ch=false;
       E.forEach(function(e){if(e.t<S.dropT||(e.t===S.dropT&&dk.indexOf(e.key)>=0))return;if(e.t>S.dropT){S.dropT=e.t;dk.length=0}dk.push(e.key);ch=true;var seed=KID+'|'+e.key,id=null;
-        if(e.cup)id=rollItem(seed,DROP.cupMin);
+        if(e.cup)id=quayMM(seed,DROP.cupMin);
         else{var day=new Date(e.t).toISOString().slice(0,10);if((dd[day]||0)>=DROP.perDay)return;S.pity=(+S.pity||0)+1;
-          if(hash(seed)<DROP.rate||S.pity>=DROP.pity){id=buffItem(rollItem(seed),seed);dd[day]=(dd[day]||0)+1;S.pity=0}}
+          if(hash(seed)<DROP.rate||S.pity>=DROP.pity){id=buffItem(quayMM(seed),seed);dd[day]=(dd[day]||0)+1;S.pity=0}}
         if(id)got.push(giveItem(id,e.cup))});
       Object.keys(dd).sort().slice(0,-14).forEach(function(k){delete dd[k]});
       if(ch)save();return rankDrops().concat(lsDrops(),got,giftDrops())}
@@ -80,7 +84,7 @@
        n rương học tốt kế tiếp theo kiểu đồ bố mẹ chọn; gift = số rương tặng thêm (hiện như rương học tốt bình thường). Đã dùng lưu ở S.bu[id]. Con không thấy gì khác. */
     function buffNow(){var b=ADM&&ADM.buff&&ADM.buff[KID];if(!b||!b.id)return null;var bu=S.bu||(S.bu={});Object.keys(bu).forEach(function(k){if(k!==String(b.id))delete bu[k]});
       var x=bu[b.id]||(bu[b.id]={n:0,g:0});return{b:b,x:x}}
-    function buffPick(seed,b){var r=Math.max(itParse(rollItem(seed)).r,Math.min(4,+b.minR||1)),gs=b.g?[b.g]:GK.slice(),ls=b.l?[b.l]:LK.slice(),C=[];
+    function buffPick(seed,b){var r=Math.max(itParse(quayMM(seed)).r,Math.min(4,+b.minR||1)),gs=b.g?[b.g]:GK.slice(),ls=b.l?[b.l]:LK.slice(),C=[];
       gs.forEach(function(g){ls.forEach(function(l){C.push(itId(g,l,r))})});var col=bagOf(S).col;
       if(b.fresh){var F=C.filter(function(id){return !col[id]});if(F.length)C=F}
       return C[Math.floor(hash(seed+'b')*C.length)]}
@@ -107,7 +111,7 @@
   /* ---------- giao diện rương ---------- */
   var CSS='.rg-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:9500;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;touch-action:manipulation}'+
     '.rg-ov>.rg-card{position:relative;background:#fff;border-radius:24px;padding:20px 18px;max-width:440px;width:100%;text-align:center;font-size:18px;font-weight:700;line-height:1.45;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}'+
-    '.rg-t{font-weight:900;font-size:21px}.rg-n{color:#64748B;font-size:15px;margin-top:4px}'+
+    '.rg-t{font-weight:900;font-size:21px}.rg-n{color:#4F5D73;font-size:15px;margin-top:4px}'+
     '.rg-box{position:relative;display:block;margin:6px auto 0;width:240px;max-width:72vw;aspect-ratio:1/1;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'+
     '.rg-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;-webkit-user-drag:none;user-select:none}'+
     '.rg-box .rg-c{animation:rgWob 1.6s ease-in-out infinite;transform-origin:50% 92%}.rg-box .rg-o{opacity:0}'+
@@ -119,8 +123,8 @@
     '.rg-card.op .rg-rays,.rg-card.op1 .rg-rays{animation:rgRay 6s linear infinite,rgIn .4s ease-out forwards}'+
     '.rg-it{position:relative;z-index:1;margin:6px auto;width:190px;height:190px;max-width:56vw;max-height:56vw;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--rb),#fff 70%);animation:rgPop .6s cubic-bezier(.3,1.6,.5,1)}'+
     '.rg-it img{width:86%;height:86%;object-fit:contain;animation:rgSpin 1.1s ease-out}'+
-    '.rg-r{position:relative;z-index:1;font-weight:900;font-size:19px;margin-top:2px}.rg-nm{position:relative;z-index:1;font-weight:900;font-size:23px}.rg-st{color:#64748B;font-size:16px}.rg-d{margin-top:8px;font-weight:700}'+
-    '.rg-btn{position:relative;z-index:1;margin:14px auto 0;min-height:56px;min-width:190px;padding:0 26px;border-radius:16px;border:2px solid #16A34A;background:#22C55E;color:#fff;font:inherit;font-size:20px;font-weight:900;box-shadow:0 4px 0 #15803D;cursor:pointer;touch-action:manipulation}'+
+    '.rg-r{position:relative;z-index:1;font-weight:900;font-size:19px;margin-top:2px}.rg-nm{position:relative;z-index:1;font-weight:900;font-size:23px}.rg-st{color:#4F5D73;font-size:16px}.rg-d{margin-top:8px;font-weight:700}'+
+    '.rg-btn{position:relative;z-index:1;margin:14px auto 0;min-height:56px;min-width:190px;padding:0 26px;border-radius:16px;border:2px solid #16A34A;background:#15803D;color:#fff;font:inherit;font-size:20px;font-weight:900;box-shadow:0 4px 0 #15803D;cursor:pointer;touch-action:manipulation}'+
     '.rg-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #15803D}'+
     '@keyframes rgWob{0%,62%,100%{transform:none}68%{transform:rotate(-5deg) scale(1.03)}74%{transform:rotate(5deg) scale(1.03)}80%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}'+
     '@keyframes rgTw{0%,100%{transform:scale(.6);opacity:.3}50%{transform:scale(1.1);opacity:1}}@keyframes rgBob{0%,100%{transform:none}50%{transform:translateY(-4px)}}'+
@@ -149,7 +153,7 @@
     var w=document.createElement('div');w.className='nt-dlg rg-ov';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
     w.innerHTML='<div class="rg-card" style="--rc:'+o.col+';--rb:'+o.col+'55"><div class="rg-rays"></div><div class="rg-t">'+esc(o.t)+'</div>'+
       '<div class="rg-s1"><button class="rg-box" type="button" aria-label="Chạm để mở '+esc(o.name)+'">'+BOX(o.k)+'<span class="rg-sp" style="left:4%;top:8%">✨</span><span class="rg-sp" style="right:2%;top:30%;animation-delay:.5s">✨</span><span class="rg-sp" style="left:12%;bottom:6%;animation-delay:.9s">⭐</span></button>'+
-      '<div class="rg-kn" style="background:'+o.col+'">'+esc(o.name)+'</div><div class="rg-why">'+esc(o.why)+'</div>'+
+      '<div class="rg-kn" style="background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),'+o.col+'">'+esc(o.name)+'</div><div class="rg-why">'+esc(o.why)+'</div>'+
       '<div class="rg-hint">👆 Chạm vào rương để mở!</div>'+(o.more?'<div class="rg-n">Còn '+o.more+' rương nữa đang chờ con</div>':'')+'</div></div>';
     document.body.appendChild(w);readMn(o.kid,o.name+'! '+o.why+' Chạm vào rương để mở nhé!');
     var card=w.firstChild,box=w.querySelector('.rg-box'),opened=false;
@@ -161,7 +165,7 @@
     var x=list.shift(),r=itParse(x.id).r||1,kid=opt.kid;
     chest({k:'r'+r,col:RCOL[r-1],t:title(x,kid),name:'Rương '+RAR[r-1],why:why(x,kid),more:list.length,kid:kid,snd:opt.snd,onOpen:function(){opt.onOpen&&opt.onOpen(x)},
       reveal:function(){var st=opt.stats?opt.stats(x):'';return '<div class="rg-it"><img alt="" draggable="false" src="img/do/'+esc(x.id)+'.webp"></div><div class="rg-r" style="color:'+RCOL[r-1]+'">'+RAR[r-1]+'</div><div class="rg-nm">'+esc(itName(x.id))+'</div>'+(st?'<div class="rg-st">'+st+'</div>':'')+
-          (x.dup?'<div class="rg-d">Con đã có món này rồi → đổi thành <b>'+x.sh+' 🔩 mảnh rèn</b></div>':'')+(x.bsh?'<div class="rg-d">Kèm theo <b>+'+x.bsh+' 🔩 mảnh rèn</b></div>':'')+(opt.note?'<div class="rg-n">'+opt.note+'</div>':'')+
+          (x.mm?'<div class="rg-d" style="color:#15803D">🍀 May Mắn của Đại Ấn: rương lên một bậc!</div>':'')+(x.dup?'<div class="rg-d">Con đã có món này rồi → đổi thành <b>'+x.sh+' 🔩 mảnh rèn</b></div>':'')+(x.bsh?'<div class="rg-d">Kèm theo <b>+'+x.bsh+' 🔩 mảnh rèn</b></div>':'')+(opt.note?'<div class="rg-n">'+opt.note+'</div>':'')+
           '<button class="rg-btn nt-btn ok" type="button">'+(list.length?'Mở rương tiếp ('+list.length+')':'Tuyệt vời!')+'</button>'},
       shown:function(snd){snd(r>=3?'level':'win');readMn(kid,'Con nhận được '+itName(x.id)+'!')},after:function(){show(list,done,opt)}})}
   /* 🎁 rương báu hàng ngày (xu): o = {kid, xu, why, note, done} */

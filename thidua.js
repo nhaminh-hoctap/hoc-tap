@@ -9,6 +9,8 @@
   'use strict';
   if (window.THIDUA) return;
   var START = '2026-11-16', CUP = 30, WIN_MIN = 50, SHIELD_MIN = 75, SHIELD_MAX = 2, NEWW = 5;
+  /* 27/12/2026 anh chốt: từ tuần 28/12 Đấu trường tuần không thưởng sao, chỉ thưởng xu; tuần trước đó vẫn trao như cũ. Kết quả vô địch, làm tốt vẫn ghi để hiện và tính huy hiệu. */
+  var CUP_END = '2026-12-28'; function cupSao(wk) { return wk < CUP_END; }
   var GOOD = 15, GOOD_MIN = 60; // bé không vô địch nhưng đạt từ 60 điểm: +15 sao
   var KIDS = (window.BANK && BANK.KIDS ? BANK.KIDS.map(function (k) { return k.id; }) : ['anhphong', 'thanhnghi']);
   /* 🧑 người lớn (bố mẹ chốt 12/12/2026): Đấu trường tuần RIÊNG. Xếp hạng, xu hạng, rương hạng, tiến bộ nhất, mục tiêu cả nhóm chỉ so trong cùng nhóm
@@ -81,6 +83,11 @@
   var NL2_FROM = '2026-12-13';
   function nlDay(kid, k) { return chestCheck(D.vd[kid][k], D.pl[kid], k, kid); }
   function nlBusyOk(kid, k) { if (!isNL(kid) || k < NL2_FROM || cupN5(kid, k)) return false; var c = nlDay(kid, k); return !c.buoi && c.busy && dayDone(D.vd[kid][k]); }   /* 😮‍💨 Hôm nay bận: ôn tập + 5 từ mới → +8 xu, giữ chuỗi, không có rương */
+
+  /* 26/12/2026: vẽ trang của bé, trang chủ gọi điểm ngày, điểm môn, thú của từng bạn hàng chục lần. Trong một lần vẽ (THIDUA.gop) mỗi thứ chỉ tính một lần; ngoài lúc vẽ thì tính như cũ. */
+  var MB = null;
+  function nho(k, f) { if (!MB) return f(); return k in MB ? MB[k] : (MB[k] = f()); }
+  function gop(f) { if (MB) return f(); MB = {}; try { return f(); } finally { MB = null; } }
 
   /* ---------- đọc dữ liệu ---------- */
   var D = null, AT = 0, LOADING = null, subs = [], WORDS = null, RD_BAD = 0, RETRY_N = 0;   // RD_BAD: số lần đọc lỗi hoặc chỉ có bản cũ trong bộ nhớ máy (sửa 0064)
@@ -276,7 +283,8 @@
   function l6Need(id, x) { return Math.min(10, +x[2] || L6_N[id] || 10); }
   function subCnt(kid, k, n) { var tv = subTV(kid, k, n); return (tv.t ? 1 : 0) + (tv.v ? 1 : 0); }   /* 16/12/2026: trước đây chưa có dữ liệu thì trả false (hiện "false/2") */
   var DE30_FROM = '2026-12-22';   /* 📝 22/12/2026: đề 30 câu (thẻ Bài hôm nay khi gần thi) đúng từ 80% cũng là xong bài hôm nay của môn đó */
-  function subTV(kid, k, n) {
+  function subTV(kid, k, n) { return n ? subTV0(kid, k, n) : nho('s' + kid + k, function () { return subTV0(kid, k); }); }
+  function subTV0(kid, k, n) {
     var tv = {}, cnt = function () { return tv; };
     if (L2F[appOf(kid)]) {
       var doc = vvDoc(kid, n); if (!doc) return tv; var best = {}, tp = (doc.base && doc.base.topics) || {};
@@ -301,7 +309,8 @@
   function subPair(kid) { var a = appOf(kid), v = a === 'lop6' || a === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt'; return today() >= CUP4_FROM ? '1 bài Toán + 1 bài ' + v + (mlOn(kid) ? ' chưa thuộc' : a === 'lop6' ? ' chưa 10 điểm' : ' chưa 3 sao') + ' (đúng từ ' + (today() >= CUP5_FROM ? 80 : 70) + '%)' : '1 bài Toán + 1 bài ' + v + (a === 'lop6' ? ' chưa thành thạo' : ' chưa đạt 3 sao'); }
   function lblOf(kid, k) { return isMN(kid) ? mnLbl(k) : cupN5(kid, k) ? (nlRead(k) ? Object.assign({}, NL5_LBL, { nh: ['📖', '1 bài đọc hiểu', 2] }) : NL5_LBL) : nl3(kid, k) ? TODAY_NL : cup5(kid, k) && appOf(kid) ? cup5Lbl(kid) : cup3(kid, k) ? cup3Lbl(kid) : acc95(kid, k) ? TODAY_LBL2 : TODAY_LBL; }
   var ACC90_FROM = '2026-12-16';
-  function prGood(kid, k) {   /* bài Luyện thêm xong trong ngày: số bài đúng từ 95%, % bài gần nhất (anh dặn hiện "đang xx%") */
+  function prGood(kid, k) { return nho('p' + kid + k, function () { return prGood0(kid, k); }); }
+  function prGood0(kid, k) {   /* bài Luyện thêm xong trong ngày: số bài đúng từ 95%, % bài gần nhất (anh dặn hiện "đang xx%") */
     var pr = (D.pl[kid] || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total && e.type !== 'ls' && e.type !== 'ng' && e.type !== 'nh' && !prLow(e); }).sort(function (a, b) { return b.t - a.t; });
     var pc = function (e) { return ((e.clean != null ? e.clean : e.score) || 0) / e.total; };
     var th = k >= ACC90_FROM ? 0.9 : 0.95;   /* 16/12/2026 anh chốt: từ 16/12 chỉ cần đúng từ 90% (45/50 câu) */
@@ -314,7 +323,8 @@
     if (cupN5(kid, k)) { p.rv = 0; p.pr = 0; p.g90 = 0; p.acc = Math.min(2, g) * 2; p.p3 = g >= 3 ? 2 : 0; p.t = p.nw + p.ng + p.nh + p.acc + p.ls + p.p3; }
     return p;
   }
-  function dayPts(kid, k) {
+  function dayPts(kid, k) { return nho('d' + kid + (k || ''), function () { return dayPts0(kid, k); }); }
+  function dayPts0(kid, k) {
     if (isMN(kid)) return mnPts(kid, k);
     if (nl3(kid, k)) return nlPts(kid, k);
     var r = D.vd[kid][k], sj = D.sj[kid][k] || { q: 0, c: 0 }, goal = D.goal[kid], ch = chestCheck(r, D.pl[kid], k, kid);
@@ -350,14 +360,17 @@
     if (BANK.hasId(kid, id)) return false;
     try { var ex = await BANK.db.doc('bankx/' + kid + '/e/' + id).get({ source: 'server' }); return !!ex && !ex.exists && !BANK.hasId(kid, id); } catch (e) { return false; }
   }
+  /* 27/12/2026: 20:38 một máy mới mở đọc thiếu, hỏi máy chủ không được mà vẫn chốt lại tuần 16/11 và 23/11, mất xu hạng tuần (Thanh Nghị 70, Mun 40, Phong 20) */
+  function thieuTuan(w) { var L = D.lg[w]; return !!L && KIDS.some(function (k) { var c = +(L.s || {})[k] || 0; return c >= 10 && weekPts(k, w) < c / 2; }); }
   async function finalize() {
-    var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
+    var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null, D0 = D, thieu = false;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
     for (var wk = START; addD(wk, 7) <= cur; wk = addD(wk, 7)) {
       var doc = D.lg[wk];
       if (doc && doc.fixW) { delete doc.fixW; doc.fix = 1; try { await db.doc('league/' + wk).set({ s: doc.s, fix: 1 }, { merge: true }); } catch (e) { } }
       /* 🛠️ 14/12/2026: chưa thấy kết quả tuần thì hỏi lại thẳng máy chủ trước khi ghi — máy khác đã chốt thì dùng kết quả đó, không ghi đè */
-      if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; } } catch (e) { } }
+      if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; thieu = true; } } catch (e) { return; } }   /* 27/12/2026: không hỏi được máy chủ thì không chốt, lần mở sau xét lại */
       if (!doc) {
+        if (D !== D0 || thieu || (today() < addD(wk, 9) && thieuTuan(addD(wk, -7))) || Object.keys(D.lg).some(function (w) { return w > wk; }) || KIDS.filter(famOf).some(function (k) { return !Object.keys(D.vd[k] || {}).length; })) return;   /* 27/12/2026: máy đọc thiếu (bảng tuần cũ có trên máy chủ mà lần đọc không thấy, điểm tuần trước tính lại hụt quá nửa (chờ đến hết thứ Ba), tuần sau đã chốt, hoặc chưa thấy ngày học nào của con) thì không chốt */
         var s = {}; KIDS.forEach(function (k) { s[k] = weekPts(k, wk); });
         /* cúp và sao "làm tốt" là luật riêng của nhà mình: chỉ so giữa các con trong nhà; xu xếp hạng tính cho cả 6 bạn (xpParts) */
         var FK = KIDS.filter(famOf), top = Math.max.apply(null, FK.map(function (k) { return s[k] || 0; }));
@@ -371,6 +384,7 @@
       if (!ext) continue; // chưa đọc được kho sao: lần sau trao
       var GF = (LG_FIX[wk] || {}).gift || {};
       for (var gk in GF) if (KIDS.indexOf(gk) >= 0 && await chuaTrao(gk, GF[gk][0])) BANK.add(gk, { id: GF[gk][0], v: 0, r: GF[gk][2], src: 'px', k: GF[gk][1], key: GF[gk][0] });
+      if (!cupSao(wk)) continue;
       for (var wi = 0; wi < doc.win.length; wi++) {
         var k = doc.win[wi], id = 'cup-' + wk;
         if (await chuaTrao(k, id)) BANK.add(k, { id: id, v: CUP, r: '🏆 Cúp vô địch tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k] + ' điểm)', src: 'cup', k: 'cup', key: id });
@@ -413,7 +427,8 @@
   /* 02/12/2026: thêm bản ghi nhớ thú lấy từ kho lần trước (thu_hien_v1, chỉ để hiện hình, không gửi lên kho)
      → mở trang là thấy ngay thú hiện nay, không hiện thú cũ của máy này 1–2 giây rồi mới đổi */
   function tcPick(a, b) { if (!(a && b)) return a || b || null; var pa = tcProg(a), pb = tcProg(b); return pa !== pb ? (pa > pb ? a : b) : ((+a.t || 0) >= (+b.t || 0) ? a : b); }
-  function tcOf(kid) { var a = lsGet('thu_cung_v1', {})[kid] || null, b = D && D.tc && D.tc[kid] || null; if (!b) b = lsGet('thu_hien_v1', {})[kid] || null; return tcPick(a, b) || {}; }
+  function tcOf(kid) { return nho('c' + kid, function () { return tcOf0(kid); }); }
+  function tcOf0(kid) { var a = lsGet('thu_cung_v1', {})[kid] || null, b = D && D.tc && D.tc[kid] || null; if (!b) b = lsGet('thu_hien_v1', {})[kid] || null; return tcPick(a, b) || {}; }
   function tcKeep(n) { var o = {}; KIDS.forEach(function (k) { if (n.tc[k]) o[k] = n.tc[k]; }); if (Object.keys(o).length) lsSet('thu_hien_v1', Object.assign(lsGet('thu_hien_v1', {}), o)); }
   /* Tên các cấp và hình vẽ (img/thu/<loài><cấp>.webp, bố mẹ tạo bằng Gemini 20/11/2026) */
   var PNAMES = { dino: ['Trứng khủng long', 'Khủng long sơ sinh', 'Khủng long tập đi', 'Khủng long chạy nhảy', 'Khủng long khiên lá', 'Khủng long phiêu lưu', 'Khủng long gầm vang', 'Hiệp sĩ khủng long', 'Vua khủng long'],
@@ -541,7 +556,9 @@
     o.mast = mastMiles(kid).length;
     /* 🏅 xu huy chương Toán, Tiếng Việt / Ngữ văn (bố mẹ chốt 02/12/2026): Đồng 3, Bạc 6, Vàng 12, Kim cương 25, Huyền thoại 50; ứng dụng Từ vựng tính sẵn (mxu), chỉ huy chương đạt từ ngày bật */
     o.mh = 0; try { var tt = window.BANK && BANK.title && BANK.title(kid); o.mh = Math.max(0, +(tt && tt.mxu) || 0); } catch (e) { }
+    var hx = 0; try { hx = Math.max(0, +((BANK.title(kid) || {}).hxu) || 0); } catch (e) { }   /* 🏅 xu huy hiệu mới 'hm_…' (26/12/2026), tuvung.html ghi */
     if (isMN(kid)) o.mh = BANK.mnBadgeXu(kid);   /* 🌷 Sam: xu huy hiệu tính thẳng từ sổ, không cần mở Huy hiệu */
+    o.mh += hx;
     o.itmc = itmcXu(kid); o.tn = tnXu(kid); o.ls = lsXu(kid); o.vt = vtXu(kid); o.tnc = srcXu(kid, 'tnc', /^tncx(\d+)$/) + srcXu(kid, 'tusach', /^tsx(\d+)$/); o.nc = ncXu(kid) + ncXu(kid, null, 'sau'); o.px = pxXu(kid); o.mn = mnXu(kid); o.ml = mlXu(kid);   /* 🌷 Sam: xu trạm học, rương, chuyên cần, mốc (dòng 'mn') */   /* 🪙 bố mẹ cộng xu (10/12/2026) + xu từ lần đổi sao cũ (đổi sao đã bỏ bản 0112) */   /* 📜 xu Lịch sử Việt Nam: thưởng thêm, ngoài bài học hằng ngày */   /* 🧮 xu tính nhanh (06/12/2026) */   /* 🏅 Luyện thi ITMC (06/12/2026): xu theo từng dòng sao ITMC, luật riêng ở BANK.ITMC */
     var NK = window.BANK && BANK.newKid && BANK.newKid(kid), NF = NK && BANK.nkStart ? BANK.nkStart(kid) : null;
     o.gift = 0; o.nbD = {};   // nbD: phần xu nhân thêm của bạn mới theo từng ngày (để "hôm nay +N" khớp số xu đang có)
@@ -736,35 +753,35 @@
   /* ---------- giao diện ---------- */
   var CSS = '.lg-x{margin:8px 0 2px;display:grid;gap:6px;font-size:14.5px;color:#334155}.lg-x>div{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:7px 10px}.lg-tb{display:block;height:7px;border-radius:9px;background:#E2E8F0;margin-top:5px;overflow:hidden}.lg-tb i{display:block;height:100%;background:linear-gradient(90deg,#34D399,#059669)}' +
     '.td-card{background:#fff;border:2px solid #E2E8F0;border-radius:22px;padding:14px 16px;margin-top:16px}' +
-    '.td-card h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.td-card h3 small{font-weight:600;color:#64748B;font-size:13px}' +
+    '.td-card h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.td-card h3 small{font-weight:600;color:#4F5D73;font-size:13px}' +
     '.lg-rows{display:grid;grid-template-columns:max-content minmax(90px,1fr) auto;gap:10px 14px;align-items:center;margin:8px 0}.lg-row{display:contents}.lg-row .np{max-width:none}.lg-row .np .npB{display:inline}' +
     '.lg-bar{height:16px;border-radius:99px;background:#F1F5F9;overflow:hidden;position:relative}.lg-bar i{display:block;height:100%;border-radius:99px;transition:width .6s}' +
     '.lg-bar i.anhphong{background:linear-gradient(90deg,#FDBA74,#EA580C)}.lg-bar i.thanhnghi{background:linear-gradient(90deg,#86EFAC,#15803D)}' +
-    '.lg-pt{font-weight:800;font-size:18px;min-width:64px;text-align:right}.lg-pt small{font-size:12px;color:#64748B;font-weight:600}' +
+    '.lg-pt{font-weight:800;font-size:18px;min-width:64px;text-align:right}.lg-pt small{font-size:12px;color:#4F5D73;font-weight:600}' +
     '.lg-lead{font-size:12px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:99px;padding:2px 8px;margin-left:4px}' +
     '.lg-meta{font-size:13.5px;color:#475569;margin-top:6px;line-height:1.5}' +
     '.lg-today{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lg-today span{font-size:13px;border-radius:12px;padding:5px 9px;background:#F8FAFC;border:1.5px solid #E2E8F0;color:#475569}' +
     '.lg-tip{margin-top:8px;font-size:15px;color:#7C2D12;background:#FFF7ED;border:1.5px dashed #FDBA74;border-radius:14px;padding:7px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lg-tip span{background:#fff;border:1.5px solid #FED7AA;border-radius:10px;padding:3px 8px;font-size:14px}.lg-tip.ok{color:#166534;background:#ECFDF5;border-color:#86EFAC}' +
     '.lg-today span.ok{background:#ECFDF5;border-color:#86EFAC;color:#166534;font-weight:700}' +
     '.lg-last{margin-top:10px;font-size:14px;background:linear-gradient(90deg,#FEF3C7,#FFF7ED);border-radius:14px;padding:8px 12px}' +
-    '.td-card details{margin-top:10px;font-size:14px;color:#334155}.td-card summary{cursor:pointer;font-weight:700}.td-card ul{margin:6px 0;padding-left:20px;line-height:1.6}' +
+    '.td-card details{margin-top:10px;font-size:14px;color:#334155}.td-card summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.td-card ul{margin:6px 0;padding-left:20px;line-height:1.6}' +
     '.lg-hist{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.lg-hist td,.lg-hist th{border-top:1px solid #F1F5F9;padding:6px 4px;text-align:left}' +
     '.pet{display:flex;gap:14px;align-items:center}.pet-scene{position:relative;width:118px;height:118px;flex:none;border-radius:24px;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 -10px 20px rgba(0,0,0,.08)}' +
     '.pet-e{line-height:1;animation:petBob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}.pet-a{position:absolute;font-size:24px;animation:petTw 2s ease-in-out infinite}' +
     '.pet-a.a1{top:6px;right:8px}.pet-a.a2{bottom:6px;left:8px;animation-delay:1s}.pet-scene.top{box-shadow:0 0 0 3px #FBBF24,0 0 18px rgba(251,191,36,.8)}' +
-    '.pet-info{flex:1;min-width:0}.pet-lv{font-size:13px;color:#64748B;font-weight:700}.pet-nm{font-size:20px;font-weight:800;margin:2px 0 6px}' +
+    '.pet-info{flex:1;min-width:0}.pet-lv{font-size:13px;color:#4F5D73;font-weight:700}.pet-nm{font-size:20px;font-weight:800;margin:2px 0 6px}' +
     '.pet-bar{height:14px;border-radius:99px;background:#F1F5F9;overflow:hidden}.pet-bar i{display:block;height:100%;background:linear-gradient(90deg,#FDE047,#F59E0B);border-radius:99px}' +
     '.pet-nx{font-size:13.5px;color:#475569;margin-top:5px}.pet-td{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#B45309;background:#FFFBEB;border-radius:99px;padding:2px 10px}' +
     '@keyframes petBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes petTw{0%,100%{opacity:.4;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}' +
     '.td-pop{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(15,23,42,.5);padding:20px}' +
     '.td-box{background:#fff;border-radius:26px;max-width:420px;width:100%;padding:24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);border:3px solid #F59E0B;position:relative;overflow:hidden}' +
     '.td-box .big{font-size:84px;line-height:1.1;animation:petBob 1.6s ease-in-out infinite}.td-box b.t{display:block;font-size:24px;color:#B45309;margin:8px 0 4px}.td-box p{color:#334155;font-size:16px;margin:6px 0}' +
-    '.td-box button{margin-top:14px;font-size:18px;font-weight:700;padding:12px 30px;border-radius:14px;border:0;background:#F59E0B;color:#fff;cursor:pointer}' +
+    '.td-box button{margin-top:14px;font-size:18px;font-weight:700;padding:12px 30px;border-radius:14px;border:0;background:#B45309;color:#fff;cursor:pointer}' +
     '.td-cf{position:fixed;top:-30px;z-index:100000;pointer-events:none;animation:tdFall linear forwards}@keyframes tdFall{to{transform:translateY(110vh) rotate(540deg)}}' +
     '@media (max-width:520px){.lg-rows{display:block}.lg-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:10px 0}.lg-row .lg-bar{grid-column:1/-1;grid-row:2}.pet-scene{width:96px;height:96px}}' +
-    '.lg-c>summary{list-style:none;cursor:pointer}.lg-c>summary::-webkit-details-marker{display:none}.lg-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:#334155;margin-top:4px}' +
+    '.lg-c>summary{list-style:none;cursor:pointer;display:block}.lg-c>summary::-webkit-details-marker{display:none}.lg-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:#334155;margin-top:4px}' +
     '.lg-more{font-weight:700;color:#2563EB;font-size:14px;margin-left:auto}.lg-c[open] .lg-more{display:none}.lg-mini h3{margin-bottom:2px}' +
-    '.pet-line{margin-top:8px}.pet-line>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.pet-line>summary::-webkit-details-marker{display:none}' +
+    '.pet-line{margin-top:8px}.pet-line>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:40px}.pet-line>summary::-webkit-details-marker{display:none}' +
     '.pl-n{font-weight:800;font-size:16px}.pl-n small{font-weight:600;opacity:.85}.pl-bar{flex:1;min-width:120px;max-width:260px;height:10px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}.pl-bar i{display:block;height:100%;background:#FDE047;border-radius:99px}' +
     '.pl-aw{flex-basis:100%;font-size:15px;font-weight:800}.pl-aw b{color:#FDE047;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.3)}.pl-aw i{font-style:normal;opacity:.55}.pl-x{font-size:13.5px;opacity:.95}.pl-how{margin-top:8px;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6}' +
     '.lg-meta{font-size:15px!important}.lg-today span{font-size:14.5px!important}.lg-self{margin-top:8px;font-size:15px;background:#ECFDF5;border-radius:12px;padding:7px 12px;color:#14532D}' +
@@ -776,10 +793,10 @@
     '.ms-it{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;border-radius:16px;border:2px solid #E2E8F0;background:#fff;text-align:left;font-family:inherit;color:#1E293B;cursor:pointer;box-shadow:0 3px 0 #E2E8F0;touch-action:manipulation}' +
     '.ms-it:active{transform:translateY(2px);box-shadow:0 1px 0 #E2E8F0}.ms-ck{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid #CBD5E1;display:grid;place-items:center;font-weight:900;color:#fff;font-size:16px}' +
     '.ms-it.ok{background:#F0FDF4;border-color:#86EFAC;box-shadow:0 3px 0 #86EFAC}.ms-it.ok .ms-ck{background:#22C55E;border-color:#22C55E}.ms-it.ok .ms-t{color:#166534}' +
-    '.ms-ic{font-size:26px;flex:none}.ms-t{flex:1;font-size:17px;font-weight:700;line-height:1.25}.ms-t small{display:block;font-weight:600;font-size:13.5px;color:#64748B}.ms-n{font-weight:800;font-size:16px;color:#475569;flex:none}' +
+    '.ms-ic{font-size:26px;flex:none}.ms-t{flex:1;font-size:17px;font-weight:700;line-height:1.25}.ms-t small{display:block;font-weight:600;font-size:13.5px;color:#4F5D73}.ms-n{font-weight:800;font-size:16px;color:#475569;flex:none}' +
     '.ms-cups{display:flex;flex-wrap:wrap;gap:2px 4px;width:100%;min-height:44px;align-items:center;background:none;border:0;padding:2px 0;font:inherit;font-size:22px;line-height:1.2;cursor:pointer;touch-action:manipulation}.ms-cups i{font-style:normal;opacity:.28;filter:grayscale(1)}.ms-cups i.on{opacity:1;filter:drop-shadow(0 1px 1px rgba(146,64,14,.45))}' +
-    '.ms-cup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:2px solid #FCD34D;border-radius:16px;padding:8px 10px}.ms-cupt{font-weight:800;color:#92400E;font-size:16px}.ms2 .ms-cup .ms-cupb{display:inline-flex;align-items:center;gap:4px;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:#7C2D12;background:#fff;border:1.5px solid #FDBA74;border-radius:12px;padding:4px 10px;cursor:pointer;touch-action:manipulation;text-align:left;box-shadow:none;width:auto}.ms-cupb b{color:#EA580C}.ms-cup.ok{color:#166534;background:#ECFDF5;border-color:#86EFAC;font-weight:700;font-size:15px}' +
-    '.ms-it.bonus{grid-column:1/-1;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#FCD34D;box-shadow:0 3px 0 #FCD34D}.ms-it.lock{opacity:.75}.ms2 .ms-go{display:flex;width:100%;margin-top:14px;min-height:76px;padding:12px 18px;gap:14px;border:0;border-radius:20px;background:var(--kid,#EA580C);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}.ms2 .ms-go:active{box-shadow:0 2px 0 rgba(0,0,0,.18)}.ms-gi{font-size:34px;flex:none}.ms-gt{flex:1;font-size:21px;font-weight:800;line-height:1.25;text-align:left}.ms-gt small{display:block;font-size:14.5px;font-weight:600;opacity:.92;margin-top:2px}.ms-ga{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:20px}.ms-path{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}.ms2 .ms-st{flex:1 1 0;min-width:84px;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;padding:8px 4px;border:0;box-shadow:none;background:none;text-align:center}.ms2 .ms-st:active{transform:none;box-shadow:none}.ms-dot{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:#F1F5F9;border:3px solid #E2E8F0;font-weight:900;color:#fff}.ms-lb{font-size:13.5px;font-weight:700;color:#475569;line-height:1.2}.ms-lb i{font-style:normal;color:#94A3B8;display:block}.ms2 .ms-st.ok{background:none}.ms2 .ms-st.ok .ms-dot{background:#22C55E;border-color:#22C55E}.ms2 .ms-st.ok .ms-lb{color:#166534}.ms2 .ms-st.now .ms-dot{background:#fff;border-color:var(--kid,#EA580C);box-shadow:0 0 0 5px rgba(0,0,0,.06)}.ms2 .ms-st.now .ms-lb{color:#0F172A}.ms2 .ms-st.lock .ms-dot{opacity:.65;font-size:20px}.ms2 .ms-st.lock{opacity:1}.ms-it.lock .ms-ck{border:0;font-size:18px}' +
+    '.ms-cup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:2px solid #FCD34D;border-radius:16px;padding:8px 10px}.ms-cupt{font-weight:800;color:#92400E;font-size:16px}.ms2 .ms-cup .ms-cupb{display:inline-flex;align-items:center;gap:4px;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:#7C2D12;background:#fff;border:1.5px solid #FDBA74;border-radius:12px;padding:4px 10px;cursor:pointer;touch-action:manipulation;text-align:left;box-shadow:none;width:auto}.ms-cupb b{color:#C2410C}.ms-cup.ok{color:#166534;background:#ECFDF5;border-color:#86EFAC;font-weight:700;font-size:15px}' +
+    '.ms-it.bonus{grid-column:1/-1;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#FCD34D;box-shadow:0 3px 0 #FCD34D}.ms-it.lock{opacity:.75}.ms2 .ms-go{display:flex;width:100%;margin-top:14px;min-height:76px;padding:12px 18px;gap:14px;border:0;border-radius:20px;background:var(--kid,#EA580C);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}.ms2 .ms-go:active{box-shadow:0 2px 0 rgba(0,0,0,.18)}.ms-gi{font-size:34px;flex:none}.ms-gt{flex:1;font-size:21px;font-weight:800;line-height:1.25;text-align:left}.ms-gt small{display:block;font-size:14.5px;font-weight:600;margin-top:2px}.ms-ga{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:20px}.ms-path{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}.ms2 .ms-st{flex:1 1 0;min-width:84px;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;padding:8px 4px;border:0;box-shadow:none;background:none;text-align:center}.ms2 .ms-st:active{transform:none;box-shadow:none}.ms-dot{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:#F1F5F9;border:3px solid #E2E8F0;font-weight:900;color:#fff}.ms-lb{font-size:13.5px;font-weight:700;color:#475569;line-height:1.2}.ms-lb i{font-style:normal;color:#5B6B82;display:block}.ms2 .ms-st.ok{background:none}.ms2 .ms-st.ok .ms-dot{background:#22C55E;border-color:#22C55E}.ms2 .ms-st.ok .ms-lb{color:#166534}.ms2 .ms-st.now .ms-dot{background:#fff;border-color:var(--kid,#EA580C);box-shadow:0 0 0 5px rgba(0,0,0,.06)}.ms2 .ms-st.now .ms-lb{color:#0F172A}.ms2 .ms-st.lock .ms-dot{opacity:.65;font-size:20px}.ms2 .ms-st.lock{opacity:1}.ms-it.lock .ms-ck{border:0;font-size:18px}' +
     '.al h3{margin-bottom:10px}.al-it{display:flex;gap:8px;align-items:flex-start;font-size:15.5px;line-height:1.5;padding:8px 12px;border-radius:12px;margin-top:6px}.al-it.warn{background:#FEF2F2;color:#7F1D1D}.al-it.info{background:#EFF6FF;color:#1E3A8A}.al-it.good{background:#F0FDF4;color:#14532D}' +
     '.td-box p .pm-row{display:flex;gap:12px;align-items:center;text-align:left;background:#FFFBEB;border-radius:14px;padding:8px 12px}.pm-ic{font-size:34px;flex:none}.td-box p small{font-size:14px;color:#475569}' +
     '@media (max-width:640px){.ms-list{grid-template-columns:1fr}}' +
@@ -897,8 +914,8 @@
     if (L) {
       var w = L.win || [];
       h += '<div class="lg-last">Tuần trước: ' + G.map(function (k) { return esc(nameOf(k)) + ' <b>' + (L.s[k] || 0) + '</b>'; }).join(' – ') + ' · ' +
-        (w.length ? '🏆 ' + w.map(nameOf).map(esc).join(' và ') + ' vô địch (+' + CUP + ' ⭐)' : 'chưa ai đạt ' + WIN_MIN + ' điểm để nhận cúp') +
-        ((L.good || []).length ? ' · 💪 ' + L.good.map(nameOf).map(esc).join(', ') + ' làm tốt (+' + GOOD + ' ⭐)' : '') +
+        (w.length ? '🏆 ' + w.map(nameOf).map(esc).join(' và ') + ' vô địch' + (cupSao(L.wk) ? ' (+' + CUP + ' ⭐)' : '') : 'chưa ai đạt ' + WIN_MIN + ' điểm để nhận cúp') +
+        ((L.good || []).length ? ' · 💪 ' + L.good.map(nameOf).map(esc).join(', ') + ' làm tốt' + (cupSao(L.wk) ? ' (+' + GOOD + ' ⭐)' : '') : '') +
         ((L.sh || []).length ? ' · 🛡️ ' + L.sh.map(nameOf).map(esc).join(', ') + ' được 1 khiên' : '') + '</div>';
     }
     h += '<div class="lg-meta">Tủ cúp: ' + G.map(function (k) { return esc(nameOf(k)) + ' ' + (cupsOf(k) ? '🏆×' + cupsOf(k) : '—') + ' · khiên 🛡️ ' + shieldHave(k); }).join(' &nbsp;|&nbsp; ') + '</div>';
@@ -917,7 +934,7 @@
       (NLG && today() < CUP5_FROM ? '<li>🧑 Người lớn (từ 15/12/2026): 📘 học từ mới +3 · 🔁 ôn tập +2 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu +2 · 🎯 1 bài Luyện thêm 50 câu +2 · 🎧 1 bài Luyện nghe +2 · mỗi bài Luyện thêm đúng từ 90% +1 (tối đa 2) → làm đủ 6 bài mới đủ 15.</li>' : '') +
       (focus && isMN(focus) ? '<li>🌷 Riêng ' + ((window.BANK && BANK.kid(focus) || {}).name || 'bé') + ': 🐶 trạm Tiếng Anh +3 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🔁 bài Ôn tập (đúng 9/12 câu) +2 · 🎯 đúng ngay từ 90% +1 · 🎁 mở rương báu +1 · 📚 nghe hết truyện cổ tích và đúng từ 4/5 câu: truyện thứ nhất +2, truyện thứ hai +1 → đủ 15.</li>' : '') +
       '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến ' + RXG.length + ' lần lượt <b>+' + RXG.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): ' + (RXG === XU.rankA ? RKA_TXT + ' (hạng 1 kèm 3 mảnh rèn, các hạng khác 2)' : 'hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến ' + RXG.length + ' <b>Thường đến Hiếm</b>') + '. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Bạn nào được trên 70 điểm trong tuần (từ ' + PASS_MIN + ' điểm) được thêm <b>+' + PASS_XU + ' xu</b>.</li>' +
-      (focus && famOf(focus) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
+      (focus && famOf(focus) && cupSao(monday(today())) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
       '<li>Tuần nào đạt từ <b>' + SHIELD_MIN + ' điểm</b> được thưởng <b>1 khiên 🛡️</b> (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học 🔥.</li></ul></details>' + (mode === 'compact' ? '</details>' : '</div>');
     return h;
   }
@@ -1152,17 +1169,17 @@
     if (sb) h += blk('lb-toan', subIc(kid), 'Toán', 'toan', v === 'Ngữ văn' ? 'Văn' : 'TV') + blk('lb-tv', '📖', v, 'tv', 'Toán');
     return h + '</div>';
   }
-  var LB_CSS = '@media(max-width:600px){.lb-hint{display:none!important}}.lb-hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;color:#92400E}.lb-hint>span{width:100%}.lb-sum:has(.lb-hint){align-items:flex-start}.lb-hint .lb-hc{min-height:36px;padding:6px 11px;border-radius:999px;border:2px solid #FCD34D;background:#FFFBEB;color:#92400E;font:inherit;font-size:14px;font-weight:800;cursor:pointer;touch-action:manipulation;width:auto;margin:0}.lb-hint .lb-hc b{color:#B45309}.nu .lb-hint{color:#9D174D}.nu .lb-hint .lb-hc{border-color:#F9A8D4;background:#FDF2F8;color:#9D174D}.nu .lb-hint .lb-hc b{color:#BE185D}' +
+  var LB_CSS = '@media(max-width:600px){.lb-hint{display:none!important}}.lb-hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;color:#92400E}.lb-hint>span{width:100%}.lb-sum:has(.lb-hint){align-items:flex-start}.lb-hint .lb-hc{min-height:44px;padding:6px 13px;border-radius:999px;border:2px solid #FCD34D;background:#FFFBEB;color:#92400E;font:inherit;font-size:14px;font-weight:800;cursor:pointer;touch-action:manipulation;width:auto;margin:0}.lb-hint .lb-hc b{color:#B45309}.nu .lb-hint{color:#9D174D}.nu .lb-hint .lb-hc{border-color:#F9A8D4;background:#FDF2F8;color:#9D174D}.nu .lb-hint .lb-hc b{color:#BE185D}' +
     '.lb-sum .ms-ring,.lb-sum .ms-sub{display:none}.lb-sum .lb-cup{margin-top:4px;font-size:17px}.lb-sum{display:flex;align-items:center;gap:14px}.lb-st{flex:1;min-width:0}.lb-st h3{margin:0 0 2px;font-size:20px}' +
     '.lb-cup{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;font-weight:800;color:#B45309}.lb-bar{flex:1;max-width:180px;height:10px;border-radius:9px;background:#FEF3C7;border:1px solid #FCD34D;overflow:hidden}.lb-bar{position:relative;overflow:visible}.lb-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#FBBF24,#F59E0B)}.lb-bar u{position:absolute;top:-9px;transform:translateX(-50%);font-size:15px;text-decoration:none}@media(min-width:720px){.lb-en .lb-its.lb-3{grid-template-columns:1fr 1fr 1fr}}' +
     '.lb-grid{display:grid;gap:14px;margin:14px 0}@media(min-width:720px){.lb-grid{grid-template-columns:1fr 1fr;align-items:start}.lb-en{grid-column:1/3}.lb-en .lb-its{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}' +
-    '.lb{border-radius:24px;padding:14px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12)}.lb-en{background:linear-gradient(135deg,#F76707,#FF922B)}.lb-toan{background:linear-gradient(135deg,#2F6FE4,#4C8DFF)}.lb-tv{background:linear-gradient(135deg,#D6336C,#F06595)}' +
-    '.lb-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.lb-hd>div{flex:1;min-width:0}.lb-hd b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:23px;line-height:1.1}.lb-hd small{font-size:13.5px;opacity:.95;font-weight:700}.lb-e{font-size:34px}' +
-    '.lb-ct{background:rgba(255,255,255,.25);border-radius:999px;padding:3px 11px;font-weight:900;font-size:15px}' +
+    '.lb{border-radius:24px;padding:14px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12)}.lb-en{background:linear-gradient(135deg,#B4380A,#C6430B)}.lb-toan{background:linear-gradient(135deg,#2257C4,#2F6FE4)}.lb-tv{background:linear-gradient(135deg,#A82656,#CC2F66)}' +
+    '.lb-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.lb-hd>div{flex:1;min-width:0}.lb-hd b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:23px;line-height:1.1}.lb-hd small{font-size:13.5px;font-weight:700}.lb-e{font-size:34px}' +
+    '.lb-ct{background:rgba(0,0,0,.24);border-radius:999px;padding:3px 11px;font-weight:900;font-size:15px}' +
     '.lb-it{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 8px;padding:9px 12px;border:3px solid transparent;border-radius:16px;background:#fff;color:#1E293B;font:800 16px Nunito,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}' +
-    '.lb-it.ok{background:rgba(255,255,255,.72);color:#15803D}.lb-it.nx{border-color:#FCD34D;box-shadow:0 0 0 3px rgba(252,211,77,.45)}.lb-it.y{background:#FFF9DB}.lb-it.y.ok{background:rgba(255,249,219,.75)}.lb-it.lock{opacity:.85}' +
-    '.lb-p{font-size:22px;flex:none}.lb-t{flex:1;min-width:0;line-height:1.25}.lb-t small{display:block;font-size:13px;color:#64748B;font-weight:700}.lb-t i{font-style:normal;color:#B45309}' +
-    '.lb-c{flex:none;background:#FFF3BF;color:#B45309;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:900;white-space:nowrap}.lb-c.g{background:#D3F9D8;color:#2B8A3E}@media(min-width:720px){.lb-en .lb-it{flex-wrap:wrap;align-content:center;gap:4px 10px}.lb-en .lb-t{flex:1 1 140px}}' +
+    '.lb-it.ok{background:rgba(255,255,255,.86);color:#14632F}.lb-it.nx{border-color:#FCD34D;box-shadow:0 0 0 3px rgba(252,211,77,.45)}.lb-it.y{background:#FFF9DB}.lb-it.y.ok{background:rgba(255,249,219,.75)}.lb-it.lock{opacity:.85}' +
+    '.lb-p{font-size:22px;flex:none}.lb-t{flex:1;min-width:0;line-height:1.25}.lb-t small{display:block;font-size:13px;color:#475569;font-weight:700}.lb-t i{font-style:normal;color:#B45309}' +
+    '.lb-c{flex:none;background:#FFF3BF;color:#B45309;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:900;white-space:nowrap}.lb-c.g{background:#D3F9D8;color:#1B6B30}@media(min-width:720px){.lb-en .lb-it{flex-wrap:wrap;align-content:center;gap:4px 10px}.lb-en .lb-t{flex:1 1 140px}}' +
     '.lb-go{display:block;width:100%;text-align:center;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#FFF3A3,#FFD43B);color:#7A4A00;font:900 18px Nunito,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(146,64,14,.35)}.lb-go:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(146,64,14,.35)}.lb-go.lt{background:rgba(255,255,255,.9);color:#1C5FD4}.lb-tv .lb-go.lt{color:#C2255C}' +
     '#pTiles.gon,#pMini.gon{display:flex;gap:10px;flex-wrap:nowrap}#pTiles.gon>*,#pMini.gon>*{flex:1 1 0;min-width:0;max-width:240px}#pMini.gon>*{max-width:none}#pTiles.gon .ln4{grid-column:auto;min-height:88px;padding:10px 4px;gap:2px}#pTiles.gon .ln4 .ic{font-size:32px}#pTiles.gon .ln4 .t{font-size:15px;line-height:1.15}#pTiles.gon .ln4 .s{display:none}' +
     '#pMini.gon{margin-top:10px}#pMini.gon button{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:88px;padding:10px 4px}#pMini.gon .mi{font-size:30px}#pMini.gon b{font-size:15px;line-height:1.15}#pMini.gon small{display:none}' +
@@ -1170,11 +1187,11 @@
     '.nu .lb{border:3px solid #fff;box-shadow:0 6px 18px rgba(236,72,153,.25);position:relative;overflow:hidden}.nu .lb-hd,.nu .lb-ct{position:relative;z-index:1}' +
     '.nu .lb::after{content:"🌸";position:absolute;right:-6px;top:-8px;font-size:64px;opacity:.35;transform:rotate(18deg);pointer-events:none}' +
     '.nu .lb::before{content:"✿ ❀ ✿";position:absolute;left:14px;bottom:-4px;font-size:22px;color:rgba(255,255,255,.55);letter-spacing:6px;pointer-events:none}' +
-    '.nu .lb-en{background:linear-gradient(135deg,#F472B6,#FBA4CF)}.nu .lb-toan{background:linear-gradient(135deg,#A78BFA,#C4B5FD)}.nu .lb-tv{background:linear-gradient(135deg,#FB7185,#FDA4AF)}' +
-    '.nu .lb-it{border-radius:20px}.nu .lb-it.nx{border-color:#F9A8D4;box-shadow:0 0 0 3px rgba(249,168,212,.5)}.nu .lb-c{background:#FCE7F3;color:#BE185D}.nu .lb-c.g{background:#D3F9D8;color:#2B8A3E}.nu .lb-t i{color:#BE185D}' +
-    '.nu .lb-go{background:linear-gradient(180deg,#FFE4F1,#F9A8D4);color:#9D174D;box-shadow:0 4px 0 rgba(190,24,93,.3)}.nu .lb-go.lt{background:rgba(255,255,255,.9);color:#BE185D}' +
+    '.nu .lb{color:#5A0F35}.nu .lb-ct{background:rgba(255,255,255,.55)}.nu .lb-en{background:linear-gradient(135deg,#F472B6,#FBA4CF)}.nu .lb-toan{background:linear-gradient(135deg,#A78BFA,#C4B5FD)}.nu .lb-tv{background:linear-gradient(135deg,#FB7185,#FDA4AF)}' +
+    '.nu .lb-it{border-radius:20px}.nu .lb-it.nx{border-color:#F9A8D4;box-shadow:0 0 0 3px rgba(249,168,212,.5)}.nu .lb-c{background:#FCE7F3;color:#BE185D}.nu .lb-c.g{background:#D3F9D8;color:#1B6B30}.nu .lb-t i{color:#BE185D}' +
+    '.nu .lb-go{background:linear-gradient(180deg,#FFE4F1,#F9A8D4);color:#831843;box-shadow:0 4px 0 rgba(190,24,93,.3)}.nu .lb-go.lt{background:rgba(255,255,255,.9);color:#BE185D}' +
     '.nu .lb-cup{color:#BE185D}.nu .lb-bar{background:#FCE7F3;border-color:#F9A8D4}.nu .lb-bar i{background:linear-gradient(90deg,#F9A8D4,#EC4899)}.nu .lb-sum{background:linear-gradient(135deg,#FFF1F7,#F5EDFF);border:2px dashed #F9A8D4}' +
-    '@media(max-width:400px){.lb-it{font-size:15px}.lb-c{font-size:12px;padding:3px 7px}}';
+    '@media(max-width:400px){.lb-it{font-size:15px}.lb-c{font-size:12.5px;padding:3px 7px}}';
   function missionSpeech(kid) {
     var L = tasks(kid).filter(function (x) { return !x.bonus && x.n < x.of; });
     var nm = nameOf(kid);
@@ -1198,8 +1215,8 @@
     var main = [
       row({ k: 'nw', ic: '📘', t: nw.t, n: nw.n, of: nw.of, pills: [S('+2'), X('+' + XU.good)], note: nw.sub || 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#nGo', click: 1 } }),
       row({ k: 'rv', ic: '🔁', t: 'Ôn tập từ cũ', n: rv.n, of: 1, pills: [S('+1…+2'), X('+' + XU.en)], note: (fam ? 'Ôn xong +1 ⭐, đúng ngay từ 90% thêm +1 ⭐. ' : '') + 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#rGo', click: 1 } }),
-      row({ k: 'pr', ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +5 mỗi bài'), X('+' + XU.good)], note: (fam ? 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +3 ⭐, 49–50 +5 ⭐. Bài thứ 3, 4 chỉ có sao khi đúng 49–50 câu (+3 ⭐). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
-      row({ k: 'ls', ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+2…+6'), X('+' + XU.good + '…+' + (XU.good + XU.hardLs))], note: (fam ? 'Bài Dễ: đúng 80–90% +2 ⭐, từ 91% +4 ⭐. Bài Khó: +3 ⭐ / +6 ⭐. Bài thứ 2 trong ngày chỉ có sao khi là bài Khó. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙, bài Khó +' + (XU.good + XU.hardLs) + ' 🪙', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
+      row({ k: 'pr', ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +3 mỗi bài'), X('+' + XU.good)], note: (fam ? (kid === 'anhphong' ? 'Mỗi bài 30 câu: 27 câu đúng +1 ⭐, 28 +2 ⭐, 29–30 +3 ⭐. Bài thứ 3, 4 chỉ có sao khi đúng 29–30 câu (+3 ⭐). ' : 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +2 ⭐, 49–50 +3 ⭐. Bài thứ 3, 4 chỉ có sao khi đúng 49–50 câu (+3 ⭐). ') : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
+      row({ k: 'ls', ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+1…+4'), X('+' + XU.good + '…+' + (XU.good + XU.hardLs))], note: (fam ? 'Bài Dễ: đúng 80–90% +1 ⭐, từ 91% +2 ⭐. Bài Khó: +2 ⭐ / +4 ⭐. Mỗi ngày tối đa 2 bài nghe có sao. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙, bài Khó +' + (XU.good + XU.hardLs) + ' 🪙', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
     ];
     if (sb) main.push(row({ k: 'sb', ic: sb.ic, t: sb.t, n: sb.n, of: sb.of, nb: sb.nb, pills: [X('+' + XU.sub), S('+' + Math.min.apply(null, rs) + '…+' + Math.max.apply(null, rs) + ' mỗi bài')],
       note: (sb.nb ? (today() >= CUP4_FROM ? 'Học trọn 1 lượt (từ 10 câu, bài ít câu thì làm hết bài; đúng từ ' + (today() >= CUP5_FROM ? 80 : 70) + '%) 1 bài Toán và 1 bài ' + (appOf(kid) === 'lop6' || appOf(kid) === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt') + (mlOn(kid) ? ' chưa thuộc (chưa đạt Kiểm tra bài), hoặc 1 đề chặng' : appOf(kid) === 'lop6' ? ' chưa đạt 10 điểm' : ' chưa đạt 3 sao') + (mlOn(kid) ? '' : ' hoặc chưa học (môn đã đạt tối đa mọi bài thì bài nào cũng được)') + ': +' : 'Học trọn 1 lượt (đạt từ 1 sao) 1 bài Toán và 1 bài ' + (appOf(kid) === 'lop6' || appOf(kid) === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa đạt 3 sao hoặc chưa học: +') + XU.sub + ' 🪙. ' : 'Đủ ' + g + ' câu hôm nay: +' + XU.sub + ' 🪙. ') + (fam ? 'Mỗi bài 10 câu đúng từ 90% +1 ⭐, đúng hết +2 ⭐ (tối đa ' + (R && R.round ? R.round.cap : 4) + ' bài). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodSub + ' bài), lần đầu làm tốt một bài thêm +' + XU.first + ' 🪙', app: app }));
@@ -1312,14 +1329,14 @@
   var GIFT_CSS = '.gf-sh{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));animation:gfIn .18s ease-out}' +
     '.gf-p{background:#fff;border-radius:26px;width:min(680px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(15,23,42,.35);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.3}' +
     '.gf-h{display:flex;align-items:flex-start;gap:12px}.gf-h h3{margin:0;font-size:24px}.gf-h p{margin:4px 0 0;color:#475569;font-size:16px}.gf-x{margin-left:auto;flex:none;width:48px;height:48px;border-radius:14px;border:2px solid #E2E8F0;background:#fff;font-size:22px;cursor:pointer;touch-action:manipulation}' +
-    '.gf-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.gf-box.b2{grid-template-columns:repeat(2,1fr)}.gf-box div{background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:10px 6px;text-align:center}.gf-box b{display:block;font-size:26px}.gf-box small{font-size:13px;color:#64748B;font-weight:700}' +
+    '.gf-box{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}.gf-box.b2{grid-template-columns:repeat(2,1fr)}.gf-box div{background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:10px 6px;text-align:center}.gf-box b{display:block;font-size:26px}.gf-box small{font-size:13px;color:#4F5D73;font-weight:700}' +
     '.gf-sec{font-size:14px;font-weight:900;color:#9A3412;margin:14px 2px 6px;letter-spacing:.03em}' +
     '.gf-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #E2E8F0;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit;min-height:64px;touch-action:manipulation;box-shadow:0 3px 0 #E2E8F0}' +
-    '.gf-it:active{transform:translateY(2px);box-shadow:0 1px 0 #E2E8F0}.gf-it .ic{font-size:28px;flex:none;width:36px;text-align:center}.gf-it .tx{flex:1;min-width:0}.gf-it .tx b{font-size:18px;display:block}.gf-it .tx small{display:block;font-size:13.5px;color:#64748B;margin-top:3px}' +
+    '.gf-it:active{transform:translateY(2px);box-shadow:0 1px 0 #E2E8F0}.gf-it .ic{font-size:28px;flex:none;width:36px;text-align:center}.gf-it .tx{flex:1;min-width:0}.gf-it .tx b{font-size:18px;display:block}.gf-it .tx small{display:block;font-size:13.5px;color:#4F5D73;margin-top:3px}' +
     '.gf-it .rw{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.gf-pl{font-size:13.5px;font-weight:800;border-radius:99px;padding:3px 10px;background:#FEF9C3;color:#A16207;border:1px solid #FDE047;white-space:nowrap}.gf-pl.xu{background:#FFF7ED;color:#C2410C;border-color:#FDBA74}' +
-    '.gf-it .go{flex:none;font-weight:800;font-size:15px;color:#fff;background:#EA580C;border-radius:12px;padding:9px 12px;white-space:nowrap}.gf-it .pg{flex:none;font-weight:800;color:#64748B;font-size:15px}' +
+    '.gf-it .go{flex:none;font-weight:800;font-size:15px;color:#fff;background:#EA580C;border-radius:12px;padding:9px 12px;white-space:nowrap}.gf-it .pg{flex:none;font-weight:800;color:#4F5D73;font-size:15px}' +
     '.gf-it.ok{background:#F0FDF4;border-color:#86EFAC;box-shadow:0 3px 0 #BBF7D0}.gf-it.ok .tx b{color:#15803D}.gf-it.ok .gf-pl{opacity:.6}.gf-it.ok .go{background:#22C55E}' +
-    '.gf-it.lock{background:#F8FAFC}.gf-it.lock .go{background:#94A3B8}.gf-ft{text-align:center;color:#64748B;font-size:13.5px;margin-top:8px}' +
+    '.gf-it.lock{background:#F8FAFC}.gf-it.lock .go{background:#94A3B8}.gf-ft{text-align:center;color:#4F5D73;font-size:13.5px;margin-top:8px}' +
     '@keyframes gfIn{from{opacity:0}to{opacity:1}}@media (max-width:520px){.gf-sh{align-items:flex-end;padding:0}.gf-p{border-radius:24px 24px 0 0;max-height:92vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.gf-it .go{display:none}.gf-box b{font-size:22px}}';
   function giftsHtml(kid) {
     var G = gifts(kid), i = 0;
@@ -1533,8 +1550,8 @@
     var lw = addD(monday(today()), -7), L = D.lg[lw];
     if (L && me.wk !== lw && CEL_PEND[kid] !== lw) {
       var won = (L.win || []).indexOf(kid) >= 0, gd = (L.good || []).indexOf(kid) >= 0, sh = (L.sh || []).indexOf(kid) >= 0;
-      if (won) items.push(['🏆', 'Con vô địch tuần!', ['Tuần ' + dm(lw) + '–' + dm(addD(lw, 6)) + ': <b>' + L.s[kid] + ' điểm</b>, thưởng <b>+' + CUP + ' sao</b>.']]);
-      if (gd) items.push(['💪', 'Con làm tốt tuần qua!', ['Con đạt <b>' + L.s[kid] + ' điểm</b>, thưởng <b>+' + GOOD + ' sao</b>.']]);
+      if (won) items.push(['🏆', 'Con vô địch tuần!', ['Tuần ' + dm(lw) + '–' + dm(addD(lw, 6)) + ': <b>' + L.s[kid] + ' điểm</b>' + (cupSao(lw) ? ', thưởng <b>+' + CUP + ' sao</b>' : '') + '.']]);
+      if (gd) items.push(['💪', 'Con làm tốt tuần qua!', ['Con đạt <b>' + L.s[kid] + ' điểm</b>' + (cupSao(lw) ? ', thưởng <b>+' + GOOD + ' sao</b>' : '') + '.']]);
       if (sh) items.push(['🛡️', 'Con nhận được 1 khiên!', ['Khiên tự giữ chuỗi ngày học nếu con lỡ nghỉ một ngày.']]);
       if (!items.length) { me.wk = lw; changed = true; }
       else {   /* có điều để báo: đánh dấu tuần đã xem lúc cửa sổ thật sự hiện (đang chờ trong hàng thì không thêm lần nữa) */
@@ -1588,14 +1605,14 @@
       '<div class="hw-main">' +
       '<div class="hw-c s1"><div class="ic">⭐</div><h3>1. Sao thưởng</h3><p>Sao dùng để <b>đổi quà</b> với bố mẹ. Con nhận sao khi:</p><ul>' +
         '<li>Học từ vựng tiếng Anh, làm đúng nhiều</li><li>Làm bài ' + sub + ' đúng từ 90%</li><li>Thuộc chắc thêm 50 từ tiếng Anh: <b>+150 sao</b></li>' +
-        '<li>Thắng đấu trường tuần: <b>+' + CUP + ' sao</b></li><li>Làm việc tốt ở nhà: bố mẹ thưởng</li></ul><p style="font-size:15px;color:#64748B">Chưa ngoan thì bố mẹ có thể trừ sao.</p></div>' +
+        (cupSao(monday(today())) ? '<li>Thắng đấu trường tuần: <b>+' + CUP + ' sao</b></li>' : '') + '<li>Làm việc tốt ở nhà: bố mẹ thưởng</li></ul><p style="font-size:15px;color:#4F5D73">Chưa ngoan thì bố mẹ có thể trừ sao.</p></div>' +
       '<div class="hw-c s2"><div class="ic">🔥</div><h3>2. Chuỗi ngày học</h3><p>Mỗi ngày con học <b>đủ bài tiếng Anh</b> (' + newN(kid) + ' từ mới và ôn tập), chuỗi tăng thêm 1 ngày.</p>' +
         '<p>Nghỉ một ngày thì chuỗi về 0, <b>trừ khi con có khiên 🛡️</b>.</p><p>Chuỗi càng dài, con càng giỏi!</p></div>' +
       '<div class="hw-c s3"><div class="ic">🏆</div><h3>3. Đấu trường tuần</h3><p>Mỗi ngày con được tối đa <b>15 điểm</b>:</p><ul>' +
         (cup3(kid) ? '<li>📘 Học từ mới + ôn tập: <b>4</b></li><li>🎯 Mỗi bài Luyện thêm: <b>1</b> (2 bài)</li><li>🎧 Luyện nghe: Dễ <b>1</b>, Khó <b>2</b></li><li>✨ Mỗi bài Luyện thêm đúng từ 90% (45/50 câu): <b>1</b> (tối đa <b>2</b>)</li><li>💪 Thêm bài Luyện thêm thứ 3: <b>1</b></li><li>' + subIc(kid) + ' Học ' + subPair(kid) + ': <b>4</b></li></ul>' :
         '<li>📘 Học đủ bài tiếng Anh: <b>5</b></li><li>' + subIc(kid) + ' Làm ' + g + ' câu ' + subN(kid, 0) + ': <b>4</b> (gấp đôi: thêm <b>2</b>)</li>' +
         '<li>🎯 Mỗi bài Luyện thêm đúng từ 90%: <b>1</b> (tối đa <b>2</b>)</li><li>🎁 Đủ việc mở rương: <b>2</b></li></ul>') +
-        '<p>Hết Chủ nhật, ai nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) được <b>cúp +' + CUP + ' sao</b>. Không thắng nhưng đạt từ ' + GOOD_MIN + ' điểm vẫn được <b>+' + GOOD + ' sao</b>.</p></div>' +
+        (cupSao(monday(today())) ? '<p>Hết Chủ nhật, ai nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) được <b>cúp +' + CUP + ' sao</b>. Không thắng nhưng đạt từ ' + GOOD_MIN + ' điểm vẫn được <b>+' + GOOD + ' sao</b>.</p></div>' : '<p>Hết Chủ nhật, mỗi bạn được thưởng <b>xu 🪙</b> theo hạng tuần và điểm của mình.</p></div>') +
       '</div>' +
       '<h2 class="hw-sub">🎈 Quà thêm cho con chăm chỉ</h2><div class="hw-ex">' +
       '<div class="hw-x"><span class="ic">🎁</span><div><b>Rương báu mỗi ngày</b><span>Làm xong 4 việc tiếng Anh (' + newN(kid) + ' từ mới, ôn tập, 2 bài luyện thêm, 1 bài luyện nghe) thì mở được rương, nhận ngẫu nhiên 5 đến 10 xu 🪙.</span></div></div>' +
@@ -1610,7 +1627,7 @@
   function howSpeech(kid) {
     return 'Cách chơi. Con chỉ cần nhớ 3 điều. Một: sao thưởng, dùng để đổi quà với bố mẹ. Con nhận sao khi học bài, làm đúng, thuộc chắc từ mới và thắng đấu trường. ' +
       'Hai: chuỗi ngày học. Mỗi ngày học đủ bài tiếng Anh thì chuỗi tăng thêm một ngày. ' +
-      'Ba: đấu trường tuần. Mỗi ngày được tối đa 15 điểm. Hết Chủ nhật, ai nhiều điểm hơn được cúp và 30 sao. ' +
+      'Ba: đấu trường tuần. Mỗi ngày được tối đa 15 điểm. ' + (cupSao(monday(today())) ? 'Hết Chủ nhật, ai nhiều điểm hơn được cúp và 30 sao. ' : 'Hết Chủ nhật, mỗi bạn được thưởng xu theo hạng tuần và điểm của mình. ') +
       'Mỗi ngày con chỉ cần làm hết nhiệm vụ hôm nay là có đủ cả ba.';
   }
 
@@ -1660,7 +1677,7 @@
       var wr = Object.keys(o.wrong).sort(function (x, y) { return o.wrong[y] - o.wrong[x]; }).slice(0, 6).map(function (n) { var w = wl && wl[n - 1]; return w ? '<b>' + esc(w[0]) + '</b> (' + esc(w[1]) + ') ×' + o.wrong[n] : ''; }).filter(Boolean);
       var ap = appOf(k), nm = ap === 'lop2' ? nameFns.l2 : ap === 'lop6' ? nameFns.l6 : ap === 'lop3' ? nameFns.l3 : null;
       var les = Object.keys(o.lessons).map(function (id) { var x = o.lessons[id]; return '<li>' + (nm ? nm(id) : esc(id)) + ' <span class="wr-mu">(' + (L2F[ap] ? (x.x > 1 ? x.x + ' lượt, ' : '') + x.c + '/' + x.n : x.n + ' câu') + ')</span></li>'; });
-      var res = L ? ((L.win || []).indexOf(k) >= 0 ? '🏆 Vô địch (+' + CUP + ' ⭐)' : (L.good || []).indexOf(k) >= 0 ? '💪 Làm tốt (+' + GOOD + ' ⭐)' : '') + ((L.sh || []).indexOf(k) >= 0 ? ' · 🛡️ +1 khiên' : '') : '';
+      var res = L ? ((L.win || []).indexOf(k) >= 0 ? '🏆 Vô địch' + (cupSao(L.wk) ? ' (+' + CUP + ' ⭐)' : '') : (L.good || []).indexOf(k) >= 0 ? '💪 Làm tốt' + (cupSao(L.wk) ? ' (+' + GOOD + ' ⭐)' : '') : '') + ((L.sh || []).indexOf(k) >= 0 ? ' · 🛡️ +1 khiên' : '') : '';
       // nhận xét tự động
       var vp = o.vq ? o.vc / o.vq : null, spp = o.sq ? o.sc / o.sq : null, good = [], need = [];
       if (o.en >= Math.max(1, o.days - 1)) good.push('học tiếng Anh đều (' + o.en + '/' + o.days + ' ngày)'); else if (o.days >= 3 && o.en <= o.days / 2) need.push('học tiếng Anh chưa đều (' + o.en + '/' + o.days + ' ngày đủ bài)');
@@ -1694,14 +1711,14 @@
     '.pc-m::after{content:"Xem chi tiết ▾";font-weight:700;color:#2563EB;font-size:14px;white-space:nowrap}.pcol[open] .pc-m::after{content:"Thu gọn ▴"}.pcol[open]>summary{margin-bottom:8px}.wr .wr-top{justify-content:flex-end}';
   CSS += '.wr-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wr-top h3{flex:1 1 240px;margin:0}.wr-nav{display:flex;gap:8px}.wr-nav button{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #E2E8F0;background:#fff;font-weight:700;font-size:15px;font-family:inherit;color:#1E293B;touch-action:manipulation}.wr-nav button:disabled{opacity:.4}' +
     '.wr-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.wr-k{border:2px solid #E2E8F0;border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.5}.wr-k.anhphong{border-color:#FDBA74}.wr-k.thanhnghi{border-color:#86EFAC}' +
-    '.wr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.wr-pt{font-weight:800;font-size:18px;white-space:nowrap}.wr-pt small{font-size:12px;color:#64748B;font-weight:600}.wr-res{margin-top:6px;font-weight:700;color:#B45309}' +
-    '.wr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}.wr-stats div{background:#F8FAFC;border-radius:12px;padding:6px;text-align:center}.wr-stats b{display:block;font-size:19px}.wr-stats small{display:block;font-size:12px;color:#64748B;line-height:1.25}' +
-    '.wr-k h4{margin:10px 0 2px;font-size:16px}.wr-k ul{margin:2px 0;padding-left:20px}.wr-mu{color:#64748B}.wr-warn{color:#B45309;font-weight:700}.wr-k details{margin-top:6px}' +
-    '.wr-nx{margin-top:10px}.wr-nx div{border-radius:12px;padding:6px 10px;margin-top:6px}.wr-nx .g{background:#ECFDF5;color:#14532D}.wr-nx .n{background:#FFF7ED;color:#7C2D12}.wr-nx .mu{color:#64748B}' +
+    '.wr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.wr-pt{font-weight:800;font-size:18px;white-space:nowrap}.wr-pt small{font-size:12px;color:#4F5D73;font-weight:600}.wr-res{margin-top:6px;font-weight:700;color:#B45309}' +
+    '.wr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}.wr-stats div{background:#F8FAFC;border-radius:12px;padding:6px;text-align:center}.wr-stats b{display:block;font-size:19px}.wr-stats small{display:block;font-size:12px;color:#4F5D73;line-height:1.25}' +
+    '.wr-k h4{margin:10px 0 2px;font-size:16px}.wr-k ul{margin:2px 0;padding-left:20px}.wr-mu{color:#4F5D73}.wr-warn{color:#B45309;font-weight:700}.wr-k details{margin-top:6px}' +
+    '.wr-nx{margin-top:10px}.wr-nx div{border-radius:12px;padding:6px 10px;margin-top:6px}.wr-nx .g{background:#ECFDF5;color:#14532D}.wr-nx .n{background:#FFF7ED;color:#7C2D12}.wr-nx .mu{color:#4F5D73}' +
     '@media (max-width:760px){.wr-grid{grid-template-columns:1fr}}@media (max-width:480px){.wr-nav{width:100%}.wr-nav button{flex:1}.wr-stats b{font-size:17px}.wr-k{padding:10px 12px}}';
 
   window.THIDUA = { chest5Ready: function (k) { var t = today(); return D && (cup5(k, t) && appOf(k) || cupN5(k, t)) && dayPts(k, t).t >= CHEST_MIN ? { d: t, xu: chestXu(k, t) } : null; }, learnOn: learnOn, l6Of: l6Of, cupTip: cupTip, cupLeft: cupLeft, dayPts: function (k, d) { return D ? dayPts(k, d || today()) : null; }, cupLbl: function (k, d) { return lblOf(k, d || today()); },
-    load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
+    gop: gop, load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
     nlRead: nlRead, chestXu: chestXu, rankChests: rankChests, vtXu: vtXu, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, subRule: subRule,
     /* null = chưa đủ dữ liệu (chưa tải thi đua hoặc chưa có dòng sao/xu của bạn này) → màn hình hiện "…" */
     xuBal: function (k, rec) { if (!D || (window.BANK && BANK.extHas && !BANK.extHas(k))) return null; return balXu(k, rec); }, xuToday: function (k) { return D ? xpToday(k) : null; }, picOf: picOf, SPECIES: SPECIES, spOf: spOf, petsL: petsL, pic9: pic9, girl: isGirl, tcOf: tcOf, awake: awake, awOf: awOf, lvOf: lvOf, tasks: function (k) { return D ? tasks(k) : []; }, petHtml: petHtml, petScene: petScene, petLine: petLine, missionHtml: missionHtml, missionSpeech: missionSpeech, gifts: function (k) { return D ? gifts(k) : null; }, xuGuide: function (k) { return D ? xuGuide(k) : ''; }, giftsHtml: function (k) { return D ? giftsHtml(k) : null; }, petNudge: function (k) { return D ? petNudge(k) : null; }, say: say, alertsHtml: alertsHtml, leagueHtml: leagueHtml, celebrate: celebrate, shieldHave: function (k) { return D ? shieldHave(k) : 0; },

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Kiểm kho câu Vua tiếng Việt: python3 -I tools/vuatv-kiem.py (kiểm vuatv-data.js) hoặc ... m1.txt [m2.txt ...]
-Dòng: x|từ  ·  c|gợi ý (có ___ hoặc rỗng)|đúng|sai|sai|sai  ·  t|câu có ___|đúng|sai|sai|sai  ·  s|câu đúng[|cách xếp khác]  ·  -|lý do (câu đã tắt, giữ chỗ cho mã câu)"""
+Dòng: x|từ[|nghĩa]  ·  c|gợi ý (có ___ hoặc rỗng)|đúng|sai|sai|sai|vì sao đúng  ·  t|câu có ___|đúng|sai|sai|sai|ý nghĩa|nguồn gốc  ·  s|câu đúng[|cách xếp khác]
+  f|câu có ___ trong tiếng, hoặc {nghi=nghỉ}|đúng|sai|sai|sai|vì sao  ·  p|câu có hai ___|a – b|sai|sai|sai|vì sao  ·  -|lý do (câu đã tắt, giữ chỗ cho mã câu)"""
 import sys, unicodedata, re, collections
 TONES = {'̀', '́', '̃', '̉', '̣'}
 VI = set("aăâbcdđeêghiklmnoôơpqrstuưvxy")
-LIM = {  # mức: (x, c, t, s)
-  1: (350, 200, 150, 0), 2: (300, 180, 150, 120), 3: (280, 170, 150, 180), 4: (270, 150, 150, 200)}
+LIM = {  # mức: (x, c, t, s, f, p)
+  1: (350, 296, 198, 0, 45, 52), 2: (300, 283, 199, 120, 45, 49), 3: (279, 292, 200, 180, 45, 43), 4: (270, 273, 245, 200, 46, 44)}
 SW = {2: (4, 7), 3: (5, 10), 4: (6, 13)}
 def base(ch):
     d = unicodedata.normalize('NFD', ch)
@@ -24,9 +25,24 @@ def check(path):
         if line != unicodedata.normalize('NFC', line): err.append((n, 'chưa NFC')); line = unicodedata.normalize('NFC', line)
         p = [x.strip() for x in line.split('|')]; k = p[0]; cnt[k] += 1
         if k == '-': continue
+        ex = p[2:] if k == 'x' else p[6:] if k in 'ctfp' else []  # lời giải thích, nguồn gốc
+        if len(ex) != {'c': 1, 'f': 1, 'p': 1, 't': 2, 'x': 1 if lv == 4 else 0}.get(k, 0) or any(not x for x in ex): err.append((n, 'thiếu hoặc thừa lời giải thích'))
+        if ex and len(ex[0].split()) > 26: err.append((n, 'lời giải thích dài quá 26 chữ'))
+        if k == 'x': p = p[:2]
+        elif k in 'ctfp': p = p[:6]
         key = (k, '|'.join(p[1:3]).lower())
         if key in seen: err.append((n, 'trùng dòng %d' % seen[key]))
         seen[key] = n
+        if k == 'f':  # ráp thành câu đủ rồi mới kiểm; đáp án là âm, vần hay tên dấu
+            if len(p) != 6 or len(set(p[2:])) != 4: err.append((n, 'f cần 6 phần, đáp án khác nhau')); continue
+            tm = re.search(r"\{([^=]+)=([^}]+)\}", p[1]); full = p[1].replace(tm[0], tm[2]) if tm else p[1].replace('___', p[2])
+            if not tm and p[1].count('___') != 1: err.append((n, 'f cần đúng một chỗ trống'))
+            if tm:
+                ten = {'\u0300': 'huyền', '\u0301': 'sắc', '\u0303': 'ngã', '\u0309': 'hỏi', '\u0323': 'nặng'}
+                if [('dấu ' + ten[c]) for c in unicodedata.normalize('NFD', tm[2]) if c in ten] != [p[2]] or ''.join(base(c) for c in tm[2]) != ''.join(base(c) for c in tm[1]): err.append((n, 'f: dấu không khớp từ'))
+            p = [k, full]
+        if k == 'p':
+            if len(p) != 6 or p[1].count('___') != 2 or len(set(p[2:])) != 4 or any(len(x.split(' – ')) != 2 for x in p[2:]): err.append((n, 'p cần hai ___ và 4 cặp khác nhau')); continue
         allw = [w for x in p[1:] for w in words(x) if '___' not in w]
         bad = [w for w in allw if not syl_ok(w)]
         if bad: err.append((n, 'tiếng lạ/sai dấu: ' + ', '.join(bad[:4])))
@@ -44,6 +60,7 @@ def check(path):
             if any(not x for x in o): err.append((n, 'đáp án rỗng'))
             if k == 't' and p[1].count('___') != 1: err.append((n, 't cần đúng một ___'))
             if k == 'c' and p[1] and p[1].count('___') != 1: err.append((n, 'c: gợi ý có câu thì cần đúng một ___'))
+        elif k in 'fp': pass
         elif k == 's':
             if lv == 1: err.append((n, 'mức 1 không có xếp câu'))
             if len(p) not in (2, 3): err.append((n, 's cần 2 hoặc 3 phần')); continue
@@ -52,8 +69,8 @@ def check(path):
             if len(p) == 3 and sorted(w.lower() for w in words(p[2])) != sorted(w.lower() for w in words(p[1])): err.append((n, 's: cách xếp khác không cùng bộ từ'))
             if not re.search(r"[.!?…]$", p[1]): err.append((n, 's: câu cần dấu kết thúc'))
         else: err.append((n, 'loại câu lạ: ' + k))
-    want = dict(zip('xcts', LIM[lv]))
-    print('%s · mức %d · %s' % (path, lv, ', '.join('%s %d/%d' % (k, cnt[k], want[k]) for k in 'xcts')))
+    want = dict(zip('xctsfp', LIM[lv]))
+    print('%s · mức %d · %s' % (path, lv, ', '.join('%s %d/%d' % (k, cnt[k], want[k]) for k in 'xctsfp')))
     for e in err[:80]: print('  dòng %d: %s' % e)
     if len(err) > 80: print('  … còn %d lỗi' % (len(err) - 80))
     return not err

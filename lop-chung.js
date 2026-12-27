@@ -38,7 +38,7 @@ function g_m1_parts(){
       return Q_choice({prompt:`Trong phép cộng <b>${a} + ${b} = ${c}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:shuffle(['Số hạng','Tổng','Hiệu','Số trừ','Số bị trừ']),explain:`Trong phép cộng ${a} + ${b} = ${c}: ${a} và ${b} là các số hạng, ${c} là tổng.`,key:'pa'+a+b+w});}
     const [a,b]=noBorrow2(),c=a-b,w=rnd(0,2),num=[a,b,c][w],cor=['Số bị trừ','Số trừ','Hiệu'][w];
     if((w===0&&(a===b||a===c))||(w===1&&b===c)||(w===2&&c===b))return g_m1_parts();
-    return Q_choice({prompt:`Trong phép trừ <b>${a} ${MINUS} ${b} = ${c}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:shuffle(['Số bị trừ','Số trừ','Hiệu','Tổng','Số hạng']),explain:`Trong phép trừ ${a} ${MINUS} ${b} = ${c}: ${a} là số bị trừ, ${b} là số trừ, ${c} là hiệu.`,key:'ps'+a+b+w});}
+    return Q_choice({prompt:`Trong phép trừ <b>${a} ${MINUS} ${b} = ${c}</b>, số <b>${num}</b> gọi là gì?`,correct:cor,wrong:['Số bị trừ','Số trừ','Hiệu',pick(['Tổng','Số hạng'])],explain:`Trong phép trừ ${a} ${MINUS} ${b} = ${c}: ${a} là số bị trừ, ${b} là số trừ, ${c} là hiệu.`,key:'ps'+a+b+w});}
   if(Math.random()<0.5){const [a,b]=noCarry2();return Q_number({prompt:`Hai số hạng là <b>${a}</b> và <b>${b}</b>. Tổng là bao nhiêu?`,answer:a+b,explain:`Tổng = số hạng + số hạng: ${a} + ${b} = ${a+b}.`,key:'pt'+a+b});}
   const [a,b]=noBorrow2();return Q_number({prompt:`Số bị trừ là <b>${a}</b>, số trừ là <b>${b}</b>. Hiệu là bao nhiêu?`,answer:a-b,explain:`Hiệu = số bị trừ ${MINUS} số trừ: ${a} ${MINUS} ${b} = ${a-b}.`,key:'ph'+a+b});}
 function g_spell(pairs){const p=pick(pairs);
@@ -253,20 +253,20 @@ function nxLab(s,id){const t=REG[id]||{};if(s==='toan')return (t.b?'Bài '+t.b+'
 const TC_CSS=`.tc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 20px}
 @media (max-width:760px){.tc-wrap{grid-template-columns:1fr;gap:14px}}
 .tc-note{grid-column:1/-1;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px 16px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.tc-note .ok{color:#2b8a3e}
+.tc-note .ok{color:#1b6b30}
 .tc{position:relative;border:3.5px solid var(--ink);border-radius:26px;padding:18px 18px 14px;color:#fff;box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;min-width:0}
-.tc.toan{background:linear-gradient(135deg,#2563EB,#4C8DFF)}.tc.tv{background:linear-gradient(135deg,#D6336C,#F06595)}.tc.van{background:linear-gradient(135deg,#7048E8,#9775FA)}
+.tc.toan{background:linear-gradient(135deg,#1F55CC,#2A67DA)}.tc.tv{background:linear-gradient(135deg,#A82656,#CC2F66)}.tc.van{background:linear-gradient(135deg,#5B36CC,#7048E8)}
 .tc .tc-ic{position:absolute;right:14px;top:12px;font-size:46px;line-height:1}
-.tc .tc-chip{align-self:flex-start;background:rgba(255,255,255,.24);border-radius:12px;padding:3px 11px;font-size:13px;font-weight:800;letter-spacing:.3px}
+.tc .tc-chip{align-self:flex-start;background:rgba(0,0,0,.22);border-radius:12px;padding:3px 11px;font-size:13px;font-weight:800;letter-spacing:.3px}
 .tc h3{margin:8px 58px 2px 0;font-size:25px;line-height:1.18;font-weight:800;overflow-wrap:anywhere}
-.tc .tc-sub{font-size:15px;font-weight:600;opacity:.95}
+.tc .tc-sub{font-size:15px;font-weight:600}
 .tc .tc-st{margin:8px 0 12px;display:flex;align-items:center;gap:4px;min-height:30px}
-.tc .tc-st svg{width:28px;height:28px}.tc .tc-st small{font-size:14px;font-weight:700;margin-left:6px;opacity:.95}
+.tc .tc-st svg{width:28px;height:28px}.tc .tc-st small{font-size:14px;font-weight:700;margin-left:6px}
 .tc .tc-go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;font:inherit;font-size:21px;font-weight:800;box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation}
 .tc .tc-go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .tc .tc-other{margin-top:10px;align-self:center;background:none;border:0;color:#fff;font:inherit;font-size:16px;font-weight:800;text-decoration:underline;padding:8px 14px;min-height:44px;cursor:pointer;touch-action:manipulation}
 .tc.done{filter:saturate(.85)}
-.tc-wrap.nu .tc{border-color:#BE185D;box-shadow:0 6px 0 #BE185D;overflow:hidden}.tc-wrap.nu .tc.toan{background:linear-gradient(135deg,#A78BFA,#C4B5FD)}.tc-wrap.nu .tc.tv{background:linear-gradient(135deg,#F472B6,#FBA4CF)}.tc-wrap.nu .tc.van{background:linear-gradient(135deg,#FB7185,#FDA4AF)}
+.tc-wrap.nu .tc,.tc-wrap.nu .tc .tc-other{color:#5A0F35}.tc-wrap.nu .tc .tc-chip{background:rgba(255,255,255,.55)}.tc-wrap.nu .tc{border-color:#BE185D;box-shadow:0 6px 0 #BE185D;overflow:hidden}.tc-wrap.nu .tc.toan{background:linear-gradient(135deg,#A78BFA,#C4B5FD)}.tc-wrap.nu .tc.tv{background:linear-gradient(135deg,#F472B6,#FBA4CF)}.tc-wrap.nu .tc.van{background:linear-gradient(135deg,#FB7185,#FDA4AF)}
 .tc-wrap.nu .tc::after{content:"🌸";position:absolute;right:-8px;bottom:-10px;font-size:70px;opacity:.3;transform:rotate(18deg);pointer-events:none}.tc-wrap.nu .tc>*{position:relative;z-index:1}.tc-wrap.nu .tc .tc-ic{position:absolute}
 .tc-wrap.nu .tc .tc-go{color:#9D174D;border-color:#BE185D;box-shadow:0 4px 0 #BE185D;background:linear-gradient(180deg,#fff,#FFE4F1)}.tc-wrap.nu .tc-note{border-color:#F9A8D4;border-style:dashed;background:linear-gradient(135deg,#FFF1F7,#F5EDFF)}`;
 function tcToday(){const d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
