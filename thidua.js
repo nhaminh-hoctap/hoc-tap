@@ -352,12 +352,8 @@
   }
   /* 🛠️ bố mẹ chốt 14/12/2026: tuần 7/12–13/12 bị chốt hai lần, lần sau (máy khác, 4 giờ 27 sáng) ghi đè và tính thiếu 7 điểm của Mun (đúng là 91).
      Sửa điểm ở bảng tuần (cúp vẫn chỉ so giữa hai con trong nhà nên không đổi) và tặng Mun 1 rương Sử thi–Huyền thoại bù việc bị xuống hạng 2 (dòng BANK src 'px', k 'pxr30', mở trong Nuôi thú). */
-  /* 27/12/2026: 20:38 một máy mới mở đọc thiếu dữ liệu, hỏi máy chủ không được mà vẫn chốt lại hai tuần đầu, mất xu hạng tuần (Thanh Nghị 70, Mun 40, Phong 20). Trả lại đúng bảng đã chốt 23/11 và 30/11. */
-  var LG_FIX = { '2026-11-16': { s: { anhphong: 66, thanhnghi: 57, moon: 15, khoi: 15, bi: 11, hung: 7 }, win: ['anhphong'], sh: [] },
-    '2026-11-23': { s: { anhphong: 95, moon: 93, thanhnghi: 53, khoi: 34, hung: 19, bi: 1 }, win: ['anhphong'], sh: ['anhphong', 'moon'] },
-    '2026-12-07': { s: { moon: 91 }, gift: { moon: ['bu-rk-2026-12-07', 'pxr30', '🎁 Bố mẹ thưởng rương Sử thi–Huyền thoại (bù hạng tuần 7/12–13/12)'] } } };
-  function fixLg(lg) { Object.keys(LG_FIX).forEach(function (w) { var L = lg[w], F = LG_FIX[w]; if (!L || !L.s) return; Object.keys(F.s).forEach(function (k) { if (L.s[k] !== F.s[k]) { L.s[k] = F.s[k]; L.fixW = 1; } });
-    ['win', 'sh'].forEach(function (f) { if (F[f] && String((L[f] || []).slice().sort()) !== String(F[f])) { L[f] = F[f].slice(); L.fixW = 1; } }); }); }
+  var LG_FIX = { '2026-12-07': { s: { moon: 91 }, gift: { moon: ['bu-rk-2026-12-07', 'pxr30', '🎁 Bố mẹ thưởng rương Sử thi–Huyền thoại (bù hạng tuần 7/12–13/12)'] } } };
+  function fixLg(lg) { Object.keys(LG_FIX).forEach(function (w) { var L = lg[w], F = LG_FIX[w]; if (!L || !L.s) return; Object.keys(F.s).forEach(function (k) { if (L.s[k] !== F.s[k]) { L.s[k] = F.s[k]; L.fixW = 1; } }); }); }
   /* 25/12/2026: sổ sao lúc vừa mở trang có thể là bản cũ trong máy, chưa có dòng cúp máy khác đã ghi; ghi lại cùng mã thì giờ nhận nhảy sang hôm nay.
      Chưa thấy dòng cúp thì hỏi thẳng máy chủ; máy chủ đã có hoặc không hỏi được thì không ghi (lần mở sau xét lại) */
   async function chuaTrao(kid, id) {
@@ -368,7 +364,7 @@
     var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null, D0 = D;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
     for (var wk = START; addD(wk, 7) <= cur; wk = addD(wk, 7)) {
       var doc = D.lg[wk];
-      if (doc && doc.fixW) { delete doc.fixW; doc.fix = 1; try { await db.doc('league/' + wk).set({ s: doc.s, win: doc.win || [], sh: doc.sh || [], fix: 1 }, { merge: true }); } catch (e) { } }
+      if (doc && doc.fixW) { delete doc.fixW; doc.fix = 1; try { await db.doc('league/' + wk).set({ s: doc.s, fix: 1 }, { merge: true }); } catch (e) { } }
       /* 🛠️ 14/12/2026: chưa thấy kết quả tuần thì hỏi lại thẳng máy chủ trước khi ghi — máy khác đã chốt thì dùng kết quả đó, không ghi đè */
       if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; } } catch (e) { return; } }   /* 27/12/2026: không hỏi được máy chủ thì không chốt, lần mở sau xét lại */
       if (!doc) {
