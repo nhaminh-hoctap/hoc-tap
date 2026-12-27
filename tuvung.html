@@ -1944,8 +1944,8 @@ function finishSession(){
     btns+=`<button class="btn blue" id="rbExtra">🔁 Ôn thêm ${EXTRA_N} từ nữa</button>`;
     {const l=pracStarLeft(kd);btns+=`<button class="btn" style="background:#0F9488" id="rbPrac">🎯 Luyện thêm ${prN(kd)} câu${l?` (còn ${l} bài được sao)`:''}</button>`}
   } else if(S.kind==='ls'){
-    {const p=firstTry?right/firstTry:0;const hard=S.meta&&S.meta.level==='hard',v=p>=0.91?(hard?STAR.lsHardPerfect:STAR.lsPerfect):p>=0.8?(hard?STAR.lsHardGood:STAR.lsGood):0; // bố mẹ chốt 08/12: bài Khó +3 / +6
-     if(v){if(lsCut(kd,hard))S.starNote=`Bài Luyện nghe thứ 2 trong ngày chỉ có sao khi chọn 🔥 Khó.`;else if(starFlag(kd,'ls')<STAR.lsPerDay)addStars(kd,v,`🎧 Luyện nghe${hard?' Khó':''} đúng ${right}/${firstTry}`);else S.starNote='Hôm nay đã nhận đủ sao phần Luyện nghe.'}}
+    {const p=firstTry?right/firstTry:0;const hard=S.meta&&S.meta.level==='hard',v=p>=0.91?(hard?STAR.lsHardPerfect:STAR.lsPerfect):p>=0.8?(hard?STAR.lsHardGood:STAR.lsGood):0; // anh chốt 27/12/2026: Dễ +1 / +2, Khó +2 / +4, tối đa 2 bài có sao mỗi ngày tính chung
+     if(v){if(starFlag(kd,'ls')<STAR.lsPerDay)addStars(kd,v,`🎧 Luyện nghe${hard?' Khó':''} đúng ${right}/${firstTry}`);else S.starNote='Hôm nay đã nhận đủ sao phần Luyện nghe.'}}
     savePracticeLog(false);
     $('rTitle').textContent=`🎧 Luyện nghe: ${right}/${firstTry}`;
     $('rMsg').textContent=S.wrong.length?'Các từ cần nghe thêm (bấm để nghe lại):':'Đôi tai của bé thính quá! 🎉';
@@ -1999,7 +1999,7 @@ function finishSession(){
 }
 
 // ================= SAO THƯỞNG =================
-const STAR={block:50,blockLow:0,blockStars:150,bigStars:300,newDone:2,extra:1,revDone:1,revAcc:1,streak7:10,streak30:50,lsGood:2,lsPerfect:4,lsHardGood:3,lsHardPerfect:6,pracMinWords:20,pracPerDay:4,lsPerDay:2};
+const STAR={block:50,blockLow:0,blockStars:150,bigStars:300,newDone:2,extra:1,revDone:1,revAcc:1,streak7:10,streak28:50,lsGood:1,lsPerfect:2,lsHardGood:2,lsHardPerfect:4,pracMinWords:20,pracPerDay:4,lsPerDay:2};
 const isPrac=e=>!!e&&e.type!=='ls'&&e.type!=='ng'&&e.type!=='nh';   // bài Luyện thêm (không tính Luyện nghe, 🧑 bài ngữ pháp, bài nghe của người lớn)
 const pracDoneToday=kd=>plogOf(kd).filter(e=>isPrac(e)&&e.total>0&&e.done>=e.total&&!pracLow(e)&&ymd(new Date(e.t))===today()).length; // số bài luyện thêm làm trọn vẹn hôm nay
 const pracStarGot=kd=>{const d=today();return Math.max((((recToday(kd).st)||{}).prac||0),ownStars(kd).led.filter(e=>e.v>0&&String(e.r).startsWith('🎯 Luyện thêm')&&ymd(new Date(e.t))===d).length)};
@@ -2008,14 +2008,13 @@ const pracStarLeft=kd=>Math.max(0,STAR.pracPerDay-pracStarGot(kd));
 const NF=kd=>!!(window.BANK&&BANK.fam&&kd&&!BANK.fam(kd.id));
 function nfTxt(kd,t){if(!t||!NF(kd))return t;return String(t).replace(/lượt nhận sao/g,'lượt tính bài làm tốt').replace(/đã nhận đủ sao (\d+) bài/g,'đã đủ $1 bài làm tốt').replace(/Hôm nay đã nhận sao cho/g,'Hôm nay đã đủ bài làm tốt cho').replace(/mới có sao/g,'mới được tính bài làm tốt')
   .replace(/bài được sao/g,'bài làm tốt được tính').replace(/bài có sao/g,'bài làm tốt').replace(/vẫn được sao/g,'vẫn được tính bài làm tốt').replace(/đã nhận đủ sao phần/g,'đã đủ bài làm tốt phần').replace(/chưa tính sao/g,'chưa được tính bài làm tốt')}
-const pracStars=c=>c>=49?5:c>=47?3:c>=45?1:0;   // luyện thêm 50 câu (bố mẹ giữ như cũ 22/11): 45–46 → 1, 47–48 → 3, 49–50 → 5
-const pracStars30=c=>c>=29?5:c>=28?3:c>=27?1:0;   // 17/12/2026 anh chốt, bé cấp 1 bài 30 câu: 27 → 1, 28 → 3, 29–30 → 5; từ bài thứ 3 trong ngày 29–30 → 3
+const pracStars=c=>c>=49?3:c>=47?2:c>=45?1:0;   // luyện thêm 50 câu (anh chốt 27/12/2026): 45–46 → 1, 47–48 → 2, 49–50 → 3
+const pracStars30=c=>c>=29?3:c>=28?2:c>=27?1:0;   // 17/12/2026 anh chốt, bé cấp 1 bài 30 câu: 27 → 1, 28 → 2, 29–30 → 3 (sao sửa 27/12/2026); từ bài thứ 3 trong ngày 29–30 → 3
 /* anh chốt 15/12/2026 (bớt sao phần làm vượt, chỉ hai con có sao): từ bài Luyện thêm thứ 3 trong ngày chỉ có sao khi đúng 49–50 câu (+3);
    bài Luyện nghe thứ 2 trong ngày chỉ có sao khi là bài Khó. Bài đầu giữ như cũ. Xem lượt đã nhận không làm tăng bộ đếm. */
 const PRAC_CUT=2,PRAC_CUT_STAR=3;
 const pracCut=kd=>!NF(kd)&&pracStarGot(kd)>=PRAC_CUT;
 const pracStarsK=(kd,c)=>kd&&kd.c1?(pracCut(kd)?(c>=29?PRAC_CUT_STAR:0):pracStars30(c)):pracCut(kd)?(c>=49?PRAC_CUT_STAR:0):pracStars(c);
-const lsCut=(kd,hard)=>!hard&&!NF(kd)&&((recToday(kd).st||{}).ls||0)>=1;
 function ownStars(kd){const a=storeRO('vocab_stars_v1');return a[kd.id]||{bal:0,led:[]}}
 // Sao chung: sao Từ vựng + sao Toán / Tiếng Việt / Ngữ văn (kho Sao thưởng chung)
 function starsOf(kd){const o=ownStars(kd);const B=window.BANK;if(!B)return o;
@@ -2033,10 +2032,11 @@ function addStars(kd,v,reason,k,m){if(!v)return 0;const a=store.get('vocab_stars
   if(v>0&&S&&!(window.BANK&&BANK.fam&&!BANK.fam(kd.id)))(S.earned=S.earned||[]).push([v,reason]);return v}  // bạn không có sao: vẫn ghi sổ (để tính bài làm tốt → xu) nhưng không hiện sao
 function starFlag(kd,key,day){let got=0;updRec(kd,r=>{r.st=r.st||{};got=r.st[key]||0;r.st[key]=got+1},day);return got} // trả về số lần đã nhận hôm nay
 function todayStars(kd){const d=today();return starsOf(kd).led.filter(e=>e.v>0&&!String(e.r).startsWith('📌')&&ymd(new Date(e.t))===d).reduce((s,e)=>s+e.v,0)}
-/* 25/12/2026: ngày thứ 7, 14, 30… rơi đúng ngày khiên giữ (hoặc bài làm vắt qua 0 giờ) thì trước đây lỡ thưởng; nay xét cả 2 ngày liền trước, mỗi ngày một lần */
+/* 27/12/2026 anh chốt: mỗi 4 tuần liền là một vòng: ngày 7, 14, 21 mỗi lần +10, ngày 28 +50, rồi lặp lại */
+/* 25/12/2026: ngày thứ 7, 14, 28… rơi đúng ngày khiên giữ (hoặc bài làm vắt qua 0 giờ) thì trước đây lỡ thưởng; nay xét cả 2 ngày liền trước, mỗi ngày một lần */
 function checkStreakStars(kd){const st=streakOf(kd);for(let j=0;j<3;j++){const n=st-j,d=addDays(today(),-j);if(n<=0||(j&&d<'2026-12-26'))break;
   if((logOf(kd).days[d]||{}).streakPaid)continue;updRec(kd,r=>{r.streakPaid=1},d);
-  if(n%30===0)addStars(kd,STAR.streak30,`🔥 Chuỗi ${n} ngày học liên tiếp`);else if(n%7===0)addStars(kd,STAR.streak7,`🔥 Chuỗi ${n} ngày học liên tiếp`)}}
+  if(n%28===0)addStars(kd,STAR.streak28,`🔥 Chuỗi ${n} ngày học liên tiếp`);else if(n%7===0)addStars(kd,STAR.streak7,`🔥 Chuỗi ${n} ngày học liên tiếp`)}}
 function renderStarPill(){}
 /* ===== 08/12/2026 Sao thưởng "Tuần của con" (bố mẹ chọn A): 3 ô, biểu đồ 7 ngày, đổi được gì; không đổi luật sao ===== */
 const ST_WD=['CN','T2','T3','T4','T5','T6','T7'],ST_WDL=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
@@ -2063,10 +2063,10 @@ function renderStars(){
         `Đã thuộc chắc <b>${g.M}</b> từ · còn <b>${g.left}</b> từ nữa đến mốc ${g.next}`+(g.paid?` · đã thưởng ${g.paid} mốc`:''))})()+
     T('📘 Học từ mới',`+${STAR.newDone} ⭐ / ngày`,'1 lần/ngày')+
     T('🔁 Ôn tập',`+${STAR.revDone} ⭐ / ngày`,`Đúng ngay ≥ 90%: +${STAR.revAcc}`)+
-    T('🔥 Học liên tục',`+${STAR.streak7} ⭐ / 7 ngày`,`Mỗi 30 ngày: +${STAR.streak30}`)+
-    T(`🎯 Luyện thêm ${pracN(kd)} câu`,`+1 · +3 · +5 ⭐<br>bài ${PRAC_CUT+1}–${STAR.pracPerDay}: +${PRAC_CUT_STAR} ⭐`,`${kd.c1?'27 · 28 · 29–30':'45–46 · 47–48 · 49–50'} câu đúng<br>từ bài ${PRAC_CUT+1}: chỉ khi đúng ${kd.c1?'29–30':'49–50'} câu<br>≥ ${STAR.pracMinWords} từ khác nhau · tối đa ${STAR.pracPerDay} bài/ngày`)+
-    T('🎧 Luyện nghe',`Dễ +${STAR.lsGood} · +${STAR.lsPerfect} ⭐<br>Khó +${STAR.lsHardGood} · +${STAR.lsHardPerfect} ⭐`,`Đúng 80–90% · 91–100%<br>tối đa ${STAR.lsPerDay} bài/ngày; bài thứ 2 chỉ có sao khi là bài Khó`)+
-    T('🎯 Mục tiêu tuần',`+${STAR2.week} ⭐ / tuần`,`Học đủ bài ${STAR2.weekDays}/7 ngày trong tuần (thứ Hai – Chủ nhật)`)+
+    T('🔥 Học liên tục',`+${STAR.streak7} ⭐ / 7 ngày`,`Ngày thứ 7, 14, 21: mỗi lần +${STAR.streak7}<br>ngày thứ 28: +${STAR.streak28}, rồi tính lại vòng mới`)+
+    T(`🎯 Luyện thêm ${pracN(kd)} câu`,`+1 · +2 · +3 ⭐<br>bài ${PRAC_CUT+1}–${STAR.pracPerDay}: +${PRAC_CUT_STAR} ⭐`,`${kd.c1?'27 · 28 · 29–30':'45–46 · 47–48 · 49–50'} câu đúng<br>từ bài ${PRAC_CUT+1}: chỉ khi đúng ${kd.c1?'29–30':'49–50'} câu<br>≥ ${STAR.pracMinWords} từ khác nhau · tối đa ${STAR.pracPerDay} bài/ngày`)+
+    T('🎧 Luyện nghe',`Dễ +${STAR.lsGood} · +${STAR.lsPerfect} ⭐<br>Khó +${STAR.lsHardGood} · +${STAR.lsHardPerfect} ⭐`,`Đúng 80–90% · 91–100%<br>tối đa ${STAR.lsPerDay} bài có sao mỗi ngày, tính chung cả Dễ và Khó`)+
+    T('🎯 Mục tiêu tuần',`+${STAR2.week} ⭐ / tuần`,`Học đủ bài ${wkStarDays(kd,weekStart(today()))}/7 ngày trong tuần (thứ Hai – Chủ nhật)`)+
     (PHON_ON&&kd.young?T('🔤 Phonics',`+${STAR2.phon} ⭐ / bài`,'Qua bài lần đầu (đúng ≥ 80%)'):'')+
     (window.BANK?`<div class="rl wide"><span class="rh">${kd.young?'🧮 Toán · 📖 Tiếng Việt lớp 2':'🧮 Toán · 📚 Ngữ văn lớp 6'}</span><span class="rs">${BANK.rulesHtml(kd.id)}</span></div>`:'');
   $('undoBox').classList.add('hide');
@@ -2107,10 +2107,12 @@ const FAMILY={
   {e:'🙅',r:'Vô lễ với thầy cô giáo',v:-30},
   {e:'📉',r:'Điểm 7 thi 8 tuần / học kỳ',v:-30,only:'thanhnghi'},
   {e:'⚠️',r:'Điểm 6 trở xuống thi 8 tuần / học kỳ',v:-50,only:'thanhnghi'},
+  {e:'✏️',r:'Phạt khác',v:'Tự nhập',custom:true,q:{lbl:'Số sao',calc:x=>x,f:x=>`${x} sao`}},
  ],
  spend:[
   {e:'🛒',r:'Mua đồ ăn, đồ chơi ở siêu thị',v:'1 sao = 1.000đ',q:{lbl:'Số tiền (nghìn đồng)',calc:x=>x,f:x=>`${x}.000đ`}},
   {e:'🎮',r:'Chơi game / xem TV (sau khi làm bài xong)',v:'1 sao = 3 phút',q:{lbl:'Số phút',calc:x=>Math.ceil(x/3),f:x=>`${x} phút`},time:true},
+  {e:'✏️',r:'Tiêu khác',v:'Tự nhập',custom:true,q:{lbl:'Số sao',calc:x=>x,f:x=>`${x} sao`}},
  ]};
 /* bố mẹ chốt 22/11/2026: bỏ giới hạn 60 phút game/TV mỗi ngày; được tiêu sao cả khi đang âm (nợ, trả dần bằng sao kiếm sau);
    Thưởng · Phạt · Tiêu sao chỉ dành cho bé có sao (Anh Phong, Thanh Nghị), không hiện các bạn học cùng */
@@ -2136,7 +2138,7 @@ function renderPresets(){
 function pgStars(){const x=FAMILY[PG.g][PG.i];if(!x)return 0;const q=Math.max(0,Math.round(+$('pgQty').value||0));return x.q?x.q.calc(q):Math.abs(x.v)}
 function openConfirm(){const x=FAMILY[PG.g][PG.i];if(!x)return;$('pgBox').classList.remove('hide');
   $('pgSel').textContent=`${x.e} ${x.r}${x.both?' — trừ cả Anh Phong và Thanh Nghị':''}`;
-  $('pgQtyWrap').classList.toggle('hide',!x.q);$('pgReasonWrap').classList.toggle('hide',!x.custom);if(x.custom)$('pgReason').value='';
+  $('pgQtyWrap').classList.toggle('hide',!x.q);$('pgReasonWrap').classList.toggle('hide',!x.custom);if(x.custom){$('pgReason').value='';$('pgReason').placeholder=PG.g==='earn'?'Lý do thưởng (vd: Giúp mẹ nấu cơm)':PG.g==='pen'?'Lý do phạt (tối đa 100 sao mỗi lần)':'Đổi sao lấy gì (tối đa 100 sao mỗi lần)'}
   if(x.q){$('pgQtyLbl').textContent=x.q.lbl+':';$('pgQty').value=x.time?30:(x.e==='📖'?3:x.custom?5:1)}
   updCalc();(x.custom?$('pgReason'):$('stPin')).focus()}
 function updCalc(){const n=pgStars(),g=PG.g;$('pgCalc').textContent=g==='earn'?`→ +${n} sao`:g==='pen'?`→ −${n} sao`:`→ trừ ${n} sao`+((b=>b-n<0?` (sau khi đổi: nợ ${n-b} sao)`:'')(starsOf(kid()).bal))}
@@ -2150,9 +2152,9 @@ $('pgOk').onclick=()=>{
   const n=pgStars();if(n<=0){toast('Số lượng chưa hợp lệ');return}
   const qtxt=x.q?` (${x.q.f(+$('pgQty').value||0)})`:'';
   const g=PG.g;
-  if(x.custom){const why=$('pgReason').value.trim();if(!why){toast('Bố mẹ ghi lý do thưởng nhé');$('pgReason').focus();return}
-    if(n>100){toast('Mỗi lần thưởng thêm tối đa 100 sao');return}
-    addStars(kd,n,`➕ 🎁 ${why}`,'earn')}
+  if(x.custom){const why=$('pgReason').value.trim();if(!why){toast(g==='earn'?'Bố mẹ ghi lý do thưởng nhé':g==='pen'?'Bố mẹ ghi lý do phạt nhé':'Bố mẹ ghi con đổi sao lấy gì nhé');$('pgReason').focus();return}
+    if(n>100){toast('Mỗi lần tự nhập tối đa 100 sao');return}
+    if(g==='earn')addStars(kd,n,`➕ 🎁 ${why}`,'earn');else if(g==='pen')addStars(kd,-n,`➖ ✏️ ${why}`,'pen');else addStars(kd,-n,`🎁 ✏️ ${why}`,'spend')}
   else if(g==='earn') addStars(kd,n,`➕ ${x.e} ${x.r}${qtxt}`,'earn');
   else if(g==='pen'){(x.both?starKids():[kd]).forEach(k=>addStars(k,-n,`➖ ${x.e} ${x.r}`,'pen'))}
   else{
@@ -2519,7 +2521,7 @@ function mergeKidVal(k,o,n){ // o: bản cũ hơn, n: bản mới hơn (cùng m�
   if(k==='vocab_progress_v1'&&o!=null&&n!=null)return Math.max(+o||0,+n||0);   // số từ đã học: lấy số lớn hơn
   if(o==null||typeof o!=='object')return n;if(n==null||typeof n!=='object')return o;
   if(k==='vocab_daily_v1'){const r=Object.assign({},o,n);if((+o.perAt||0)>(+n.perAt||0)){r.per=o.per;r.perAt=o.perAt}   // sửa 0064: số từ mới mỗi ngày lấy theo lần bố mẹ đổi gần nhất (trước đây máy bé đang học dở gửi lên đè mất số bố mẹ vừa đổi)
-    r.days=Object.assign({},o.days||{});Object.keys(n.days||{}).forEach(d=>{r.days[d]=mRec((o.days||{})[d],n.days[d])});if(o.wk||n.wk)r.wk=Object.assign({},o.wk,n.wk);return r}   /* wk: dấu đã thưởng mục tiêu tuần, gộp cả hai máy */
+    r.days=Object.assign({},o.days||{});Object.keys(n.days||{}).forEach(d=>{r.days[d]=mRec((o.days||{})[d],n.days[d])});if(o.wk||n.wk){r.wk=Object.assign({},o.wk,n.wk);Object.keys(o.wk||{}).forEach(w=>{r.wk[w]=Math.max(+o.wk[w]||1,+r.wk[w]||1)})}return r}   /* wk: dấu đã thưởng mục tiêu tuần, gộp cả hai máy */
   if(k==='vocab_practice_log_v1'&&Array.isArray(o)&&Array.isArray(n)){const m=new Map();[...o,...n].forEach(e=>{if(e&&e.t!=null)m.set(e.t+'|'+(e.type||'')+'|'+(e.src||''),e)});return plogCut([...m.values()].sort((a,b)=>b.t-a.t))}
   if(k==='vocab_stars_v1'){const del=new Set([...(o.del||[]),...(n.del||[])]),m=new Map();
     [...(o.led||[])].concat(n.led||[]).forEach(e=>{if(!e)return;const key=ledKey(e);if(del.has(e.t+'|'+e.r+'|'+e.v))return;const p=m.get(key);if(!p||(key.startsWith('r|')?e.t<p.t:true))m.set(key,e)});
@@ -2739,6 +2741,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 // ================= TÍNH NĂNG BỔ SUNG (11/2026) =================
 const STAR2={place:1,placePerDay:2,phon:2,week:5,weekDays:5};
+/* 27/12/2026 anh chốt: từ tuần 28/12 hai con học đủ 7/7 ngày mới được +5 sao. Dấu l.wk: 1 = đạt mục tiêu 5 ngày (huy hiệu, bạn không có sao), 2 = đã nhận sao tuần 7/7 */
+const wkStarDays=(kd,ws)=>!NF(kd)&&ws>='2026-12-28'?7:STAR2.weekDays;
 const weekStart=d=>{const [y,m,dd]=d.split('-').map(Number);const x=new Date(y,m-1,dd);const wd=(x.getDay()+6)%7;return addDays(d,-wd)}; // thứ Hai
 
 // ---------- 1. Kiểm tra nhanh từ cũ ----------
@@ -2974,13 +2978,15 @@ function renderJourney(){
     `<div class="hint" style="margin:2px 0 0">📍 Đang ở <b>${cur[2]}</b>`+(nx?` · còn <b>${nx[0]-L}</b> từ nữa đến ${nx[1]} ${nx[2]}`:' · 🎉 Hoàn thành hành trình!')+`</div>`;
   const ws=weekStart(today()),days=logOf(kd).days;let n=0;for(let d=ws,k=0;k<7;k++,d=addDays(d,1))if(dayDone(days[d]))n++;
   const got=(logOf(kd).wk||{})[ws];
-  $('sWeek').textContent=got?`🎯 Tuần này: ${n}/7 ngày ✓`+(NF(kd)?'':` +${STAR2.week}⭐`):`🎯 Mục tiêu tuần: ${n}/${STAR2.weekDays} ngày`;
-  $('sWeek').classList.toggle('ok',!!got);
+  const need=wkStarDays(kd,ws),done=need>STAR2.weekDays?got===2:!!got;
+  $('sWeek').textContent=done?`🎯 Tuần này: ${n}/7 ngày ✓`+(NF(kd)?'':` +${STAR2.week}⭐`):`🎯 Mục tiêu tuần: ${n}/${need} ngày`;
+  $('sWeek').classList.toggle('ok',done);
 }
 function checkWeekGoal(kd){
-  const ws=weekStart(today()),l=logOf(kd);l.wk=l.wk||{};if(l.wk[ws])return;
+  const ws=weekStart(today()),l=logOf(kd);l.wk=l.wk||{};const need=wkStarDays(kd,ws),two=need>STAR2.weekDays;if(l.wk[ws]&&(!two||l.wk[ws]===2))return;
   let n=0;for(let d=ws,k=0;k<7;k++,d=addDays(d,1))if(dayDone(l.days[d]))n++;
-  if(n>=STAR2.weekDays){l.wk[ws]=1;logSave(kd,l);addStars(kd,STAR2.week,`🎯 Đạt mục tiêu tuần: học đủ ${STAR2.weekDays} ngày`)}
+  if(n>=need){l.wk[ws]=two?2:1;logSave(kd,l);addStars(kd,STAR2.week,`🎯 Đạt mục tiêu tuần: học đủ ${need} ngày`)}
+  else if(two&&n>=STAR2.weekDays&&!l.wk[ws]){l.wk[ws]=1;logSave(kd,l)}
 }
 function maxStreak(kd){const LD=logOf(kd).days,days=[...new Set([...Object.keys(LD).filter(d=>dayDone(LD[d])),...Object.keys(shUsed(kd))])].sort();let best=0,run=0,prev=null;
   days.forEach(d=>{run=prev&&addDays(prev,1)===d?run+1:1;best=Math.max(best,run);prev=d});return best}
