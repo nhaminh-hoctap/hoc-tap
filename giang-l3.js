@@ -199,7 +199,7 @@ B(46,{y:P("Hai bạn thi xem ai nhiều tiền hơn: đếm <b>tờ nghìn</b> t
  l:"nhìn chữ số cuối thấy lớn là chọn luôn.",n:"Nhiều chữ số hơn thì lớn hơn. Bằng nhau thì so từ trái sang."});
 B(47,{y:P("Trên đồng hồ cổ có chữ số La Mã. Chỉ cần nhớ ba chữ:")+bang([["I","V","X"],["1","5","10"]])+P("Số nhỏ đứng <b>sau</b> thì cộng thêm: VI = 5 + 1 = 6. Số nhỏ đứng <b>trước</b> thì bớt đi: IV = 5 − 1 = 4.")+bang([["I","II","III","IV","V","VI"],["1","2","3","*4","5","6"]])+bang([["VII","VIII","IX","X","XI","XII"],["7","8","*9","10","11","12"]]),
  v:vd("Đọc số XIV",["Tách ra: X và IV.","X là 10. IV là 4.","10 + 4 = <b>14</b>"])+vd("Viết số 19",["19 = 10 + 9.","10 là X, 9 là IX.","<b>XIX</b>. Còn 20 là hai chữ X: <b>XX</b>"]),
- u:thu("IX là số mấy?",["9","11","6"],"I đứng trước X nên bớt 1: 10 − 1 = 9."),
+ u:thu("XIX là số mấy?",["19","21","11"],"XIX gồm X và IX: 10 + 9 = 19."),
  l:"viết 4 là IIII. Phải viết IV.",n:"Đứng sau thì cộng, đứng trước thì bớt."});
 B(48,{y:P("Đi từ 3 400 đến 3 500, đang ở 3 462. Đích nào gần hơn?")+truc(3400,3500,3462,"3 462 đã quá nửa đường (3 450), nên gần 3 500 hơn"),
  v:vd("Làm tròn 3 462 đến hàng trăm",["Tìm chữ số hàng trăm: 4.","Nhìn chữ số <b>ngay bên phải</b> nó: 6.","6 đã từ 5 trở lên: tiến thành 5.","Các số phía sau thành 0: <b>3 500</b>"])+vd("Làm tròn 3 462 đến hàng chục",["Chữ số hàng chục: 6. Bên phải nó là 2.","2 dưới 5: giữ nguyên.","<b>3 460</b>"]),

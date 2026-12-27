@@ -235,13 +235,13 @@ def("h1_cao","L","Ai cao nhất, ai thấp nhất","",(r,lv)=>{
  "Viết tên các bạn thành một hàng, bạn hơn đứng trước.");
 def("h1_loai","L","Đồ của ai?","",(r,lv)=>{
  const [a,b,c]=ba(r),M=r.shuffle([["🔴","đỏ"],["🔵","xanh"],["🟡","vàng"]]).map(x=>x[1]);
- if(lv==1)return{vi:`${a} và ${b} có hai quả bóng: một quả ${M[0]}, một quả ${M[1]}. Bóng của ${a} không phải màu ${M[1]}. Bóng của ${b} màu gì?`,ans:M[1],dis:[M[0],M[2]],nonum:true,sol:[`Bóng của ${a} màu ${M[0]}.`,`Vậy bóng của ${b} màu ${M[1]}.`]};
+ let i;if(lv==1)return{vi:`${a} và ${b} có hai quả bóng: một quả ${M[0]}, một quả ${M[1]}. Bóng của ${a} không phải màu ${M[1]}. Bóng của ${[a,b][i=r.int(0,1)]} màu gì?`,ans:M[i],dis:[M[1-i],M[2]],nonum:true,sol:[`Bóng của ${a} màu ${M[0]}.`,`Vậy bóng của ${b} màu ${M[1]}.`]};
  if(lv==2){const k=r.int(0,1);return{vi:`${a}, ${b}, ${c} có ba quả bóng đỏ, xanh, vàng, mỗi bạn một quả. ${a} có bóng ${M[0]}. ${b} không có bóng ${M[2]}. Bóng của ${k?b:c} màu gì?`,ans:k?M[1]:M[2],dis:M.filter(x=>x!==(k?M[1]:M[2])),nonum:true,sol:[`Màu ${M[0]} của ${a} rồi. ${b} không có màu ${M[2]} nên có màu ${M[1]}.`,`${c} có màu ${M[2]}.`]}}
  const k=r.int(0,2),O=[[a,M[0]],[b,M[1]],[c,M[2]]];return{vi:`${a}, ${b}, ${c} có ba quả bóng đỏ, xanh, vàng, mỗi bạn một quả. ${a} không có bóng ${M[1]} và không có bóng ${M[2]}. ${b} không có bóng ${M[2]}. Bóng của ${O[k][0]} màu gì?`,ans:O[k][1],dis:M.filter(x=>x!==O[k][1]),nonum:true,sol:[`${a} chỉ còn màu ${M[0]}.`,`${b} không có màu ${M[2]}, màu ${M[0]} đã của ${a}, nên ${b} có màu ${M[1]}.`,`${c} có màu ${M[2]}.`]}},
  "Gạch bỏ màu không đúng, màu còn lại là đáp án.");
 def("h1_chan","L","Đếm chân, đếm tai","",(r,lv)=>{
  const H=r.pick([["gà","🐔"],["vịt","🦆"],["chim","🐦"]]),B=r.pick([["mèo","🐱"],["chó","🐶"],["thỏ","🐰"],["bò","🐮"]]),ve=(n,e)=>svg(n*56+10,50,Array.from({length:n},(_,i)=>em(32+i*56,38,e,34)).join(""),n*70);
- if(lv==1){const m=r.ch(.5),g=r.int(1,m?2:5),k=m?4:2,X=m?B:H;return{vi:`${g} con ${X[0]} có mấy cái chân?`,figd:ve(g,X[1]),ans:k*g,u:"chân",sol:[`Mỗi con ${X[0]} có ${k} chân.`,g>1?`${Array(g).fill(k).join(" + ")} = ${k*g} (chân).`:`Có ${k} chân.`]}}
+ if(lv==1){const m=r.ch(.5),g=r.int(2,m?3:5),k=m?4:2,X=m?B:H;return{vi:`${g} con ${X[0]} có mấy cái chân?`,figd:ve(g,X[1]),ans:k*g,u:"chân",sol:[`Mỗi con ${X[0]} có ${k} chân.`,g>1?`${Array(g).fill(k).join(" + ")} = ${k*g} (chân).`:`Có ${k} chân.`]}}
  const [g,c]=r.pick([[1,1],[2,1],[3,1],[1,2],[5,1]]);
  if(lv==2)return{vi:`Có ${g} con ${H[0]} và ${c} con ${B[0]}. Tất cả có mấy cái chân?`,ans:2*g+4*c,u:"chân",sol:[`Chân ${H[0]}: ${2*g}. Chân ${B[0]}: ${4*c}.`,`${2*g} + ${4*c} = ${2*g+4*c} (chân).`],steps:[[`Chân ${H[0]}: `,2*g,""],[`Chân ${B[0]}: `,4*c,""],["Tất cả: ",2*g+4*c,""]]};
  const t=2*g+4*c;return{vi:`Trong sân có mấy con ${H[0]} và ${c} con ${B[0]}. Đếm được tất cả ${t} cái chân. Có mấy con ${H[0]}?`,ans:g,u:"con",sol:[`${c} con ${B[0]} có ${4*c} chân.`,`Chân ${H[0]}: ${t} − ${4*c} = ${2*g}.`,`Mỗi con ${H[0]} 2 chân nên có ${g} con ${H[0]}.`],steps:[[`Chân ${B[0]}: `,4*c,""],[`Chân ${H[0]}: `,2*g,""],[`Số con ${H[0]}: `,g,""]]}},

@@ -341,7 +341,7 @@ const LT={
  "Ghép thử: “những” với danh từ, “đang” với động từ, “rất” với tính từ.","thấy đi với “rất” là bảo tính từ ngay. “Rất yêu”, “rất thích” vẫn là động từ, vì chỉ tình cảm."],
 2:["Đại từ",()=>P("“Con mèo nhà em lười lắm. <b>Con mèo</b> chỉ thích ngủ.” Nhắc hai lần nghe thừa. Con thay bằng một từ ngắn: “<b>Nó</b> chỉ thích ngủ.” Từ “nó” là <b>đại từ</b>.")+bang([["Đại từ dùng để","Hay gặp"],["xưng hô","tôi, tớ, mình, chúng ta, nó, họ"],["hỏi (đại từ nghi vấn)","ai, gì, nào, đâu, sao, mấy, bao nhiêu, bao giờ"],["thay thế","thế, vậy, này, đó"]])
  +vd("Tìm đại từ: “Nam thích bơi. Tớ cũng vậy.”",["“Tớ” là người nói tự gọi mình: đại từ <b>xưng hô</b>.","“Vậy” thay cho “thích bơi”: đại từ <b>thay thế</b>.","Câu này không hỏi ai nên không có đại từ để hỏi."])
- +thu("Câu nào có đại từ dùng để hỏi?",["Ai trực nhật hôm nay?","Tôi trực nhật hôm nay.","Hôm nay chúng mình trực nhật."],"Từ “ai” hỏi về người."),
+ +thu("Câu nào có đại từ dùng để hỏi?",["Ai trực nhật hôm nay?","Tôi trực nhật hôm nay.","Bạn trực nhật hôm nay à?"],"Từ “ai” hỏi về người."),
  "Đại từ có ba việc: xưng hô, hỏi và thay thế.","quên rằng “thế” và “vậy” cũng là đại từ khi chúng thay cho lời đã nói trước."],
 3:["Đại từ xưng hô: chọn từ hợp vai",()=>P("Vẫn là con, nhưng nói với mỗi người lại xưng một khác. Ngoài đại từ như tớ, mình, cậu, ta còn mượn danh từ như con, em, bố, cô để xưng hô:")+bang([["Nói với","Gọi mình là","Gọi người nghe là"],["bố mẹ","con","bố, mẹ"],["thầy cô","em","thầy, cô"],["bạn bè","tớ, mình","cậu, bạn"]])
  +vd("“Cô ơi, … làm xong bài rồi ạ!” Chọn: tớ, em hay tao?",["Người nghe là cô giáo nên phải lễ phép.","“Tớ” chỉ dùng với bạn. “Tao” nghe thô, không nên dùng.","Chọn <b>em</b>: “Cô ơi, em làm xong bài rồi ạ!”"])
