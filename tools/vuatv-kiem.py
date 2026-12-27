@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Kiểm kho câu Vua tiếng Việt: python3 -I tools/vuatv-kiem.py (kiểm vuatv-data.js) hoặc ... m1.txt [m2.txt ...]
-Dòng: x|từ  ·  c|gợi ý (có ___ hoặc rỗng)|đúng|sai|sai|sai  ·  t|câu có ___|đúng|sai|sai|sai  ·  s|câu đúng[|cách xếp khác]  ·  -|lý do (câu đã tắt, giữ chỗ cho mã câu)"""
+Dòng: x|từ[|nghĩa]  ·  c|gợi ý (có ___ hoặc rỗng)|đúng|sai|sai|sai|vì sao đúng  ·  t|câu có ___|đúng|sai|sai|sai|ý nghĩa|nguồn gốc  ·  s|câu đúng[|cách xếp khác]  ·  -|lý do (câu đã tắt, giữ chỗ cho mã câu)"""
 import sys, unicodedata, re, collections
 TONES = {'̀', '́', '̃', '̉', '̣'}
 VI = set("aăâbcdđeêghiklmnoôơpqrstuưvxy")
 LIM = {  # mức: (x, c, t, s)
-  1: (350, 200, 150, 0), 2: (300, 180, 150, 120), 3: (280, 170, 150, 180), 4: (270, 150, 150, 200)}
+  1: (350, 296, 198, 0), 2: (300, 283, 199, 120), 3: (279, 292, 200, 180), 4: (270, 273, 245, 200)}
 SW = {2: (4, 7), 3: (5, 10), 4: (6, 13)}
 def base(ch):
     d = unicodedata.normalize('NFD', ch)
@@ -24,6 +24,11 @@ def check(path):
         if line != unicodedata.normalize('NFC', line): err.append((n, 'chưa NFC')); line = unicodedata.normalize('NFC', line)
         p = [x.strip() for x in line.split('|')]; k = p[0]; cnt[k] += 1
         if k == '-': continue
+        ex = p[2:] if k == 'x' else p[6:] if k in ('c', 't') else []  # lời giải thích, nguồn gốc
+        if len(ex) != {'c': 1, 't': 2, 'x': 1 if lv == 4 else 0}.get(k, 0) or any(not x for x in ex): err.append((n, 'thiếu hoặc thừa lời giải thích'))
+        if ex and len(ex[0].split()) > 26: err.append((n, 'lời giải thích dài quá 26 chữ'))
+        if k == 'x': p = p[:2]
+        elif k in ('c', 't'): p = p[:6]
         key = (k, '|'.join(p[1:3]).lower())
         if key in seen: err.append((n, 'trùng dòng %d' % seen[key]))
         seen[key] = n

@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 27/12/2026 | 0364 | 👑 **Vua tiếng Việt có lời giải thích (anh yêu cầu 27/12)**: xong mỗi câu hiện vì sao đúng (chính tả), ý nghĩa và nguồn gốc (tục ngữ, ca dao, thành ngữ, thơ), nghĩa của từ (Vương miện người lớn), dừng 1 giây rồi mới hiện nút sang câu; phần Xem lại cũng có. Thêm 686 câu nối cuối (chính tả khoảng 300 câu mỗi mức), thay 40 câu có đáp án nhiễu đặt dấu sai chỗ. Cơ cấu ván, điểm, xu không đổi; Vua nhí giữ như cũ (vuatv.html, vuatv-data.js, tools/vuatv-kiem.py) |
 | 27/12/2026 | 0364 | 📚 **Truyện cổ tích Việt Nam thêm 8 truyện (anh yêu cầu 27/12)**: Trí khôn của ta đây, Quạ và Công, Sự tích hoa mào gà, Em bé thông minh, Sự tích Táo quân, Lấy vợ Cóc, Ai mua hành tôi, Nàng út ống tre (ck21–ck28, nối cuối), đủ câu hỏi và từ khó. |
 | 27/12/2026 | 0364 | Nuôi thú: máy chủ trả lời chậm thì giữ màn chuyển tới khi màn thú vẽ xong (tối đa 15 giây), trước đó gỡ sớm nên thấy màn trắng (index.html, chuaVe) |
 | 27/12/2026 | 0364 | 🧠 **Linh Ấn: phần Nhớ lâu tự cộng khi học bình thường, không thêm bài** (anh đồng ý 27/12): Toán, Tiếng Việt / Văn, Toán nâng cao mỗi bài cũ còn nhớ sau 30 ngày (Khởi động, hoặc Bài hôm nay của Toán nâng cao) tính 1, mỗi đề chặng đạt cũng tính 1; mục tiêu năm = 9 phần 10 số bài (trước chỉ đếm đề chặng). Bảng ấn báo ngày bắt đầu hỏi lại. Từ vựng, Lịch sử, mầm non, người lớn giữ như cũ. |
