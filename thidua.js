@@ -9,6 +9,8 @@
   'use strict';
   if (window.THIDUA) return;
   var START = '2026-11-16', CUP = 30, WIN_MIN = 50, SHIELD_MIN = 75, SHIELD_MAX = 2, NEWW = 5;
+  /* 27/12/2026 anh chốt: từ tuần 28/12 Đấu trường tuần không thưởng sao, chỉ thưởng xu; tuần trước đó vẫn trao như cũ. Kết quả vô địch, làm tốt vẫn ghi để hiện và tính huy hiệu. */
+  var CUP_END = '2026-12-28'; function cupSao(wk) { return wk < CUP_END; }
   var GOOD = 15, GOOD_MIN = 60; // bé không vô địch nhưng đạt từ 60 điểm: +15 sao
   var KIDS = (window.BANK && BANK.KIDS ? BANK.KIDS.map(function (k) { return k.id; }) : ['anhphong', 'thanhnghi']);
   /* 🧑 người lớn (bố mẹ chốt 12/12/2026): Đấu trường tuần RIÊNG. Xếp hạng, xu hạng, rương hạng, tiến bộ nhất, mục tiêu cả nhóm chỉ so trong cùng nhóm
@@ -378,6 +380,7 @@
       if (!ext) continue; // chưa đọc được kho sao: lần sau trao
       var GF = (LG_FIX[wk] || {}).gift || {};
       for (var gk in GF) if (KIDS.indexOf(gk) >= 0 && await chuaTrao(gk, GF[gk][0])) BANK.add(gk, { id: GF[gk][0], v: 0, r: GF[gk][2], src: 'px', k: GF[gk][1], key: GF[gk][0] });
+      if (!cupSao(wk)) continue;
       for (var wi = 0; wi < doc.win.length; wi++) {
         var k = doc.win[wi], id = 'cup-' + wk;
         if (await chuaTrao(k, id)) BANK.add(k, { id: id, v: CUP, r: '🏆 Cúp vô địch tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k] + ' điểm)', src: 'cup', k: 'cup', key: id });
@@ -907,8 +910,8 @@
     if (L) {
       var w = L.win || [];
       h += '<div class="lg-last">Tuần trước: ' + G.map(function (k) { return esc(nameOf(k)) + ' <b>' + (L.s[k] || 0) + '</b>'; }).join(' – ') + ' · ' +
-        (w.length ? '🏆 ' + w.map(nameOf).map(esc).join(' và ') + ' vô địch (+' + CUP + ' ⭐)' : 'chưa ai đạt ' + WIN_MIN + ' điểm để nhận cúp') +
-        ((L.good || []).length ? ' · 💪 ' + L.good.map(nameOf).map(esc).join(', ') + ' làm tốt (+' + GOOD + ' ⭐)' : '') +
+        (w.length ? '🏆 ' + w.map(nameOf).map(esc).join(' và ') + ' vô địch' + (cupSao(L.wk) ? ' (+' + CUP + ' ⭐)' : '') : 'chưa ai đạt ' + WIN_MIN + ' điểm để nhận cúp') +
+        ((L.good || []).length ? ' · 💪 ' + L.good.map(nameOf).map(esc).join(', ') + ' làm tốt' + (cupSao(L.wk) ? ' (+' + GOOD + ' ⭐)' : '') : '') +
         ((L.sh || []).length ? ' · 🛡️ ' + L.sh.map(nameOf).map(esc).join(', ') + ' được 1 khiên' : '') + '</div>';
     }
     h += '<div class="lg-meta">Tủ cúp: ' + G.map(function (k) { return esc(nameOf(k)) + ' ' + (cupsOf(k) ? '🏆×' + cupsOf(k) : '—') + ' · khiên 🛡️ ' + shieldHave(k); }).join(' &nbsp;|&nbsp; ') + '</div>';
@@ -926,7 +929,7 @@
       (NLG && today() < CUP5_FROM ? '<li>🧑 Người lớn (từ 15/12/2026): 📘 học từ mới +3 · 🔁 ôn tập +2 · 📗 1 bài ngữ pháp +2 · 👂 1 bài nghe hiểu +2 · 🎯 1 bài Luyện thêm 50 câu +2 · 🎧 1 bài Luyện nghe +2 · mỗi bài Luyện thêm đúng từ 90% +1 (tối đa 2) → làm đủ 6 bài mới đủ 15.</li>' : '') +
       (focus && isMN(focus) ? '<li>🌷 Riêng ' + ((window.BANK && BANK.kid(focus) || {}).name || 'bé') + ': 🐶 trạm Tiếng Anh +3 · 🔢 trạm Số và Chữ cái +3 · 🌏 trạm Khám phá +2 · 🔁 bài Ôn tập (đúng 9/12 câu) +2 · 🎯 đúng ngay từ 90% +1 · 🎁 mở rương báu +1 · 📚 nghe hết truyện cổ tích và đúng từ 4/5 câu: truyện thứ nhất +2, truyện thứ hai +1 → đủ 15.</li>' : '') +
       '<li>Tuần chốt hết Chủ nhật. Bạn đạt từ ' + WIN_MIN + ' điểm: hạng 1 đến ' + RXG.length + ' lần lượt <b>+' + RXG.join(' / +') + ' xu</b>; mỗi bạn được thêm <b>🎁 1 rương đồ</b> (mở trong 🐾 Nuôi thú): ' + (RXG === XU.rankA ? RKA_TXT + ' (hạng 1 kèm 3 mảnh rèn, các hạng khác 2)' : 'hạng 1 <b>Sử thi đến Huyền thoại</b>, hạng 2 và 3 <b>Hiếm đến Huyền thoại</b>, hạng 4 đến ' + RXG.length + ' <b>Thường đến Hiếm</b>') + '. Bạn tăng điểm nhiều nhất so với tuần trước (từ ' + XU.progMin + ' điểm) được <b>+' + XU.prog + ' xu</b>. Bạn nào được trên 70 điểm trong tuần (từ ' + PASS_MIN + ' điểm) được thêm <b>+' + PASS_XU + ' xu</b>.</li>' +
-      (focus && famOf(focus) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
+      (focus && famOf(focus) && cupSao(monday(today())) ? '<li>Riêng trong nhà: con nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) nhận <b>cúp +' + CUP + ' sao</b>; không vô địch nhưng từ ' + GOOD_MIN + ' điểm được <b>+' + GOOD + ' sao</b>.</li>' : '') +
       '<li>Tuần nào đạt từ <b>' + SHIELD_MIN + ' điểm</b> được thưởng <b>1 khiên 🛡️</b> (giữ tối đa ' + SHIELD_MAX + '). Lỡ nghỉ một ngày, khiên tự giữ chuỗi ngày học 🔥.</li></ul></details>' + (mode === 'compact' ? '</details>' : '</div>');
     return h;
   }
@@ -1207,8 +1210,8 @@
     var main = [
       row({ k: 'nw', ic: '📘', t: nw.t, n: nw.n, of: nw.of, pills: [S('+2'), X('+' + XU.good)], note: nw.sub || 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#nGo', click: 1 } }),
       row({ k: 'rv', ic: '🔁', t: 'Ôn tập từ cũ', n: rv.n, of: 1, pills: [S('+1…+2'), X('+' + XU.en)], note: (fam ? 'Ôn xong +1 ⭐, đúng ngay từ 90% thêm +1 ⭐. ' : '') + 'Xong cả học từ mới và ôn tập: +' + XU.en + ' 🪙', app: 'tuvung', jump: { sel: '#rGo', click: 1 } }),
-      row({ k: 'pr', ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +5 mỗi bài'), X('+' + XU.good)], note: (fam ? 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +3 ⭐, 49–50 +5 ⭐. Bài thứ 3, 4 chỉ có sao khi đúng 49–50 câu (+3 ⭐). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
-      row({ k: 'ls', ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+2…+6'), X('+' + XU.good + '…+' + (XU.good + XU.hardLs))], note: (fam ? 'Bài Dễ: đúng 80–90% +2 ⭐, từ 91% +4 ⭐. Bài Khó: +3 ⭐ / +6 ⭐. Bài thứ 2 trong ngày chỉ có sao khi là bài Khó. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙, bài Khó +' + (XU.good + XU.hardLs) + ' 🪙', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
+      row({ k: 'pr', ic: '🎯', t: '2 bài luyện thêm', n: pr.n, of: 2, pills: [S('tới +3 mỗi bài'), X('+' + XU.good)], note: (fam ? (kid === 'anhphong' ? 'Mỗi bài 30 câu: 27 câu đúng +1 ⭐, 28 +2 ⭐, 29–30 +3 ⭐. Bài thứ 3, 4 chỉ có sao khi đúng 29–30 câu (+3 ⭐). ' : 'Mỗi bài 50 câu: 45–46 câu đúng +1 ⭐, 47–48 +2 ⭐, 49–50 +3 ⭐. Bài thứ 3, 4 chỉ có sao khi đúng 49–50 câu (+3 ⭐). ') : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodEn + ' bài tiếng Anh mỗi ngày)', app: 'tuvung', jump: { sel: '#pGo', card: '.part' } }),
+      row({ k: 'ls', ic: '🎧', t: '1 bài luyện nghe', n: ls.n, of: 1, pills: [S('+1…+4'), X('+' + XU.good + '…+' + (XU.good + XU.hardLs))], note: (fam ? 'Bài Dễ: đúng 80–90% +1 ⭐, từ 91% +2 ⭐. Bài Khó: +2 ⭐ / +4 ⭐. Mỗi ngày tối đa 2 bài nghe có sao. ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙, bài Khó +' + (XU.good + XU.hardLs) + ' 🪙', app: 'tuvung', jump: { sel: '#lsGo', card: '.part' } })
     ];
     if (sb) main.push(row({ k: 'sb', ic: sb.ic, t: sb.t, n: sb.n, of: sb.of, nb: sb.nb, pills: [X('+' + XU.sub), S('+' + Math.min.apply(null, rs) + '…+' + Math.max.apply(null, rs) + ' mỗi bài')],
       note: (sb.nb ? (today() >= CUP4_FROM ? 'Học trọn 1 lượt (từ 10 câu, bài ít câu thì làm hết bài; đúng từ ' + (today() >= CUP5_FROM ? 80 : 70) + '%) 1 bài Toán và 1 bài ' + (appOf(kid) === 'lop6' || appOf(kid) === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt') + (mlOn(kid) ? ' chưa thuộc (chưa đạt Kiểm tra bài), hoặc 1 đề chặng' : appOf(kid) === 'lop6' ? ' chưa đạt 10 điểm' : ' chưa đạt 3 sao') + (mlOn(kid) ? '' : ' hoặc chưa học (môn đã đạt tối đa mọi bài thì bài nào cũng được)') + ': +' : 'Học trọn 1 lượt (đạt từ 1 sao) 1 bài Toán và 1 bài ' + (appOf(kid) === 'lop6' || appOf(kid) === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa đạt 3 sao hoặc chưa học: +') + XU.sub + ' 🪙. ' : 'Đủ ' + g + ' câu hôm nay: +' + XU.sub + ' 🪙. ') + (fam ? 'Mỗi bài 10 câu đúng từ 90% +1 ⭐, đúng hết +2 ⭐ (tối đa ' + (R && R.round ? R.round.cap : 4) + ' bài). ' : '') + 'Bài làm tốt +' + XU.good + ' 🪙 (tối đa ' + XU.goodSub + ' bài), lần đầu làm tốt một bài thêm +' + XU.first + ' 🪙', app: app }));
@@ -1542,8 +1545,8 @@
     var lw = addD(monday(today()), -7), L = D.lg[lw];
     if (L && me.wk !== lw && CEL_PEND[kid] !== lw) {
       var won = (L.win || []).indexOf(kid) >= 0, gd = (L.good || []).indexOf(kid) >= 0, sh = (L.sh || []).indexOf(kid) >= 0;
-      if (won) items.push(['🏆', 'Con vô địch tuần!', ['Tuần ' + dm(lw) + '–' + dm(addD(lw, 6)) + ': <b>' + L.s[kid] + ' điểm</b>, thưởng <b>+' + CUP + ' sao</b>.']]);
-      if (gd) items.push(['💪', 'Con làm tốt tuần qua!', ['Con đạt <b>' + L.s[kid] + ' điểm</b>, thưởng <b>+' + GOOD + ' sao</b>.']]);
+      if (won) items.push(['🏆', 'Con vô địch tuần!', ['Tuần ' + dm(lw) + '–' + dm(addD(lw, 6)) + ': <b>' + L.s[kid] + ' điểm</b>' + (cupSao(lw) ? ', thưởng <b>+' + CUP + ' sao</b>' : '') + '.']]);
+      if (gd) items.push(['💪', 'Con làm tốt tuần qua!', ['Con đạt <b>' + L.s[kid] + ' điểm</b>' + (cupSao(lw) ? ', thưởng <b>+' + GOOD + ' sao</b>' : '') + '.']]);
       if (sh) items.push(['🛡️', 'Con nhận được 1 khiên!', ['Khiên tự giữ chuỗi ngày học nếu con lỡ nghỉ một ngày.']]);
       if (!items.length) { me.wk = lw; changed = true; }
       else {   /* có điều để báo: đánh dấu tuần đã xem lúc cửa sổ thật sự hiện (đang chờ trong hàng thì không thêm lần nữa) */
@@ -1597,14 +1600,14 @@
       '<div class="hw-main">' +
       '<div class="hw-c s1"><div class="ic">⭐</div><h3>1. Sao thưởng</h3><p>Sao dùng để <b>đổi quà</b> với bố mẹ. Con nhận sao khi:</p><ul>' +
         '<li>Học từ vựng tiếng Anh, làm đúng nhiều</li><li>Làm bài ' + sub + ' đúng từ 90%</li><li>Thuộc chắc thêm 50 từ tiếng Anh: <b>+150 sao</b></li>' +
-        '<li>Thắng đấu trường tuần: <b>+' + CUP + ' sao</b></li><li>Làm việc tốt ở nhà: bố mẹ thưởng</li></ul><p style="font-size:15px;color:#4F5D73">Chưa ngoan thì bố mẹ có thể trừ sao.</p></div>' +
+        (cupSao(monday(today())) ? '<li>Thắng đấu trường tuần: <b>+' + CUP + ' sao</b></li>' : '') + '<li>Làm việc tốt ở nhà: bố mẹ thưởng</li></ul><p style="font-size:15px;color:#4F5D73">Chưa ngoan thì bố mẹ có thể trừ sao.</p></div>' +
       '<div class="hw-c s2"><div class="ic">🔥</div><h3>2. Chuỗi ngày học</h3><p>Mỗi ngày con học <b>đủ bài tiếng Anh</b> (' + newN(kid) + ' từ mới và ôn tập), chuỗi tăng thêm 1 ngày.</p>' +
         '<p>Nghỉ một ngày thì chuỗi về 0, <b>trừ khi con có khiên 🛡️</b>.</p><p>Chuỗi càng dài, con càng giỏi!</p></div>' +
       '<div class="hw-c s3"><div class="ic">🏆</div><h3>3. Đấu trường tuần</h3><p>Mỗi ngày con được tối đa <b>15 điểm</b>:</p><ul>' +
         (cup3(kid) ? '<li>📘 Học từ mới + ôn tập: <b>4</b></li><li>🎯 Mỗi bài Luyện thêm: <b>1</b> (2 bài)</li><li>🎧 Luyện nghe: Dễ <b>1</b>, Khó <b>2</b></li><li>✨ Mỗi bài Luyện thêm đúng từ 90% (45/50 câu): <b>1</b> (tối đa <b>2</b>)</li><li>💪 Thêm bài Luyện thêm thứ 3: <b>1</b></li><li>' + subIc(kid) + ' Học ' + subPair(kid) + ': <b>4</b></li></ul>' :
         '<li>📘 Học đủ bài tiếng Anh: <b>5</b></li><li>' + subIc(kid) + ' Làm ' + g + ' câu ' + subN(kid, 0) + ': <b>4</b> (gấp đôi: thêm <b>2</b>)</li>' +
         '<li>🎯 Mỗi bài Luyện thêm đúng từ 90%: <b>1</b> (tối đa <b>2</b>)</li><li>🎁 Đủ việc mở rương: <b>2</b></li></ul>') +
-        '<p>Hết Chủ nhật, ai nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) được <b>cúp +' + CUP + ' sao</b>. Không thắng nhưng đạt từ ' + GOOD_MIN + ' điểm vẫn được <b>+' + GOOD + ' sao</b>.</p></div>' +
+        (cupSao(monday(today())) ? '<p>Hết Chủ nhật, ai nhiều điểm hơn (từ ' + WIN_MIN + ' điểm) được <b>cúp +' + CUP + ' sao</b>. Không thắng nhưng đạt từ ' + GOOD_MIN + ' điểm vẫn được <b>+' + GOOD + ' sao</b>.</p></div>' : '<p>Hết Chủ nhật, mỗi bạn được thưởng <b>xu 🪙</b> theo hạng tuần và điểm của mình.</p></div>') +
       '</div>' +
       '<h2 class="hw-sub">🎈 Quà thêm cho con chăm chỉ</h2><div class="hw-ex">' +
       '<div class="hw-x"><span class="ic">🎁</span><div><b>Rương báu mỗi ngày</b><span>Làm xong 4 việc tiếng Anh (' + newN(kid) + ' từ mới, ôn tập, 2 bài luyện thêm, 1 bài luyện nghe) thì mở được rương, nhận ngẫu nhiên 5 đến 10 xu 🪙.</span></div></div>' +
@@ -1619,7 +1622,7 @@
   function howSpeech(kid) {
     return 'Cách chơi. Con chỉ cần nhớ 3 điều. Một: sao thưởng, dùng để đổi quà với bố mẹ. Con nhận sao khi học bài, làm đúng, thuộc chắc từ mới và thắng đấu trường. ' +
       'Hai: chuỗi ngày học. Mỗi ngày học đủ bài tiếng Anh thì chuỗi tăng thêm một ngày. ' +
-      'Ba: đấu trường tuần. Mỗi ngày được tối đa 15 điểm. Hết Chủ nhật, ai nhiều điểm hơn được cúp và 30 sao. ' +
+      'Ba: đấu trường tuần. Mỗi ngày được tối đa 15 điểm. ' + (cupSao(monday(today())) ? 'Hết Chủ nhật, ai nhiều điểm hơn được cúp và 30 sao. ' : 'Hết Chủ nhật, mỗi bạn được thưởng xu theo hạng tuần và điểm của mình. ') +
       'Mỗi ngày con chỉ cần làm hết nhiệm vụ hôm nay là có đủ cả ba.';
   }
 
@@ -1669,7 +1672,7 @@
       var wr = Object.keys(o.wrong).sort(function (x, y) { return o.wrong[y] - o.wrong[x]; }).slice(0, 6).map(function (n) { var w = wl && wl[n - 1]; return w ? '<b>' + esc(w[0]) + '</b> (' + esc(w[1]) + ') ×' + o.wrong[n] : ''; }).filter(Boolean);
       var ap = appOf(k), nm = ap === 'lop2' ? nameFns.l2 : ap === 'lop6' ? nameFns.l6 : ap === 'lop3' ? nameFns.l3 : null;
       var les = Object.keys(o.lessons).map(function (id) { var x = o.lessons[id]; return '<li>' + (nm ? nm(id) : esc(id)) + ' <span class="wr-mu">(' + (L2F[ap] ? (x.x > 1 ? x.x + ' lượt, ' : '') + x.c + '/' + x.n : x.n + ' câu') + ')</span></li>'; });
-      var res = L ? ((L.win || []).indexOf(k) >= 0 ? '🏆 Vô địch (+' + CUP + ' ⭐)' : (L.good || []).indexOf(k) >= 0 ? '💪 Làm tốt (+' + GOOD + ' ⭐)' : '') + ((L.sh || []).indexOf(k) >= 0 ? ' · 🛡️ +1 khiên' : '') : '';
+      var res = L ? ((L.win || []).indexOf(k) >= 0 ? '🏆 Vô địch' + (cupSao(L.wk) ? ' (+' + CUP + ' ⭐)' : '') : (L.good || []).indexOf(k) >= 0 ? '💪 Làm tốt' + (cupSao(L.wk) ? ' (+' + GOOD + ' ⭐)' : '') : '') + ((L.sh || []).indexOf(k) >= 0 ? ' · 🛡️ +1 khiên' : '') : '';
       // nhận xét tự động
       var vp = o.vq ? o.vc / o.vq : null, spp = o.sq ? o.sc / o.sq : null, good = [], need = [];
       if (o.en >= Math.max(1, o.days - 1)) good.push('học tiếng Anh đều (' + o.en + '/' + o.days + ' ngày)'); else if (o.days >= 3 && o.en <= o.days / 2) need.push('học tiếng Anh chưa đều (' + o.en + '/' + o.days + ' ngày đủ bài)');
