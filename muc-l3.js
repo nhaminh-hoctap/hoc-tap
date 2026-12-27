@@ -34,13 +34,13 @@
   function m38_div() { var c = rnd(2, 9), q = rnd(10, 40), a = rnd(50, 200), v = a + q;
     return Q_number({ prompt: 'Tính giá trị của biểu thức: ' + a + ' + ' + (q * c) + ' : ' + c, answer: v, explain: 'Chia trước: ' + (q * c) + ' : ' + c + ' = ' + q + '; ' + a + ' + ' + q + ' = ' + v + '.', key: 'm38d' + a + q + c }); }
   function m38_pick() { var a = rnd(20, 60), b = rnd(2, 5), c = rnd(10, 30), r = a + b * c, w = (a + b) * c;
-    return Q_choice({ prompt: 'Biểu thức ' + a + ' + ' + b + ' × ' + c + ' có giá trị là:', correct: N5(r), wrong: [N5(w), N5(a + b + c), N5(r + 10)], explain: 'Nhân trước: ' + b + ' × ' + c + ' = ' + (b * c) + ', rồi ' + a + ' + ' + (b * c) + ' = ' + r + '. (' + N5(w) + ' là kết quả sai khi cộng trước.)', key: 'm38k' + a + b + c }); }
+    return Q_choice({ prompt: 'Biểu thức ' + a + ' + ' + b + ' × ' + c + ' có giá trị là:', correct: N5(r), wrong: [N5(w), N5(a + b + c), N5(r + pick([10, -10]))], explain: 'Nhân trước: ' + b + ' × ' + c + ' = ' + (b * c) + ', rồi ' + a + ' + ' + (b * c) + ' = ' + r + '. (' + N5(w) + ' là kết quả sai khi cộng trước.)', key: 'm38k' + a + b + c }); }
   function m38_st() { var a = rnd(12, 50), b = rnd(10, 40), c = rnd(2, 6);
     return steps({ prompt: 'Tính giá trị biểu thức từng bước: (' + a + ' + ' + b + ') × ' + c, lines: ['(' + a + ' + ' + b + ') × ' + c + ' = {' + (a + b) + '} × ' + c, '= {' + ((a + b) * c) + '}'], explain: 'Làm trong ngoặc trước, rồi nhân.', key: 'm38s' + a + b + c }); }
   function m38_word() { var nm = pick(NAME), n = rnd(3, 6), k = rnd(10, 15), g = rnd(5, 9), t = n * k;
     return steps({ prompt: 'Mẹ mua ' + n + ' túi kẹo, mỗi túi ' + k + ' cái. Mẹ cho ' + nm + ' ' + g + ' cái. Mẹ còn lại bao nhiêu cái kẹo?', lines: ['Mẹ mua tất cả: ' + n + ' × ' + k + ' = {' + t + '} cái.', 'Mẹ còn lại: ' + t + ' − ' + g + ' = {' + (t - g) + '} cái.'], explain: 'Viết gộp: ' + n + ' × ' + k + ' − ' + g + ' = ' + t + ' − ' + g + ' = ' + (t - g) + '.', key: 'm38w' + n + k + g }); }
-  function m38_cmp() { var a = rnd(20, 60), b = rnd(2, 5), c = rnd(10, 20), x = a + b * c, y = (a + b) * c;
-    return Q_choice({ prompt: 'So sánh: ' + a + ' + ' + b + ' × ' + c + ' ? (' + a + ' + ' + b + ') × ' + c, correct: x < y ? '<' : x > y ? '>' : '=', wrong: ['<', '>', '='], layout: 'sym', explain: a + ' + ' + b + ' × ' + c + ' = ' + x + '; (' + a + ' + ' + b + ') × ' + c + ' = ' + N5(y) + '.', key: 'm38c' + a + b + c }); }
+  function m38_cmp() { var a = rnd(20, 45), b = rnd(2, 5), c = rnd(10, 20), k = rnd(0, 2), A = a + ' + ' + b + ' × ' + c, B = '(' + a + ' + ' + b + ') × ' + c, E = b + ' × ' + c + ' + ' + a, L = k === 1 ? B : A, P = k === 0 ? B : k === 1 ? A : E, x = k === 1 ? (a + b) * c : a + b * c, y = k === 0 ? (a + b) * c : a + b * c;
+    return Q_choice({ prompt: 'So sánh: ' + L + ' ? ' + P, correct: x < y ? '<' : x > y ? '>' : '=', wrong: ['<', '>', '='], layout: 'sym', explain: L + ' = ' + N5(x) + '; ' + P + ' = ' + N5(y) + '.', key: 'm38c' + a + b + c + k }); }
 
   /* ---------- Toán · Bài 39. So sánh số lớn gấp mấy lần số bé ---------- */
   /* [vật bé, vật lớn, đơn vị, động từ, số bé từ, đến, số lớn từ, đến] cho hợp đời thường */
@@ -48,7 +48,7 @@
   function m39_word() { var p = pick(PAIR), s, k, b; do { s = rnd(p[4], p[5]); k = rnd(2, 6); b = s * k; } while (b < p[6] || b > p[7]);
     return Q_number({ prompt: p[0].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + p[3] + ' ' + s + ' ' + p[2] + ', ' + p[1] + ' ' + p[3] + ' ' + b + ' ' + p[2] + '. ' + p[1].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + p[3] + ' gấp mấy lần ' + p[0] + '?', answer: k, unit: 'lần', explain: 'Lấy số lớn chia số bé: ' + b + ' : ' + s + ' = ' + k + ' (lần).', key: 'm39w' + p[0] + s + k }); }
   function m39_cmp() { var s = rnd(3, 9), k = rnd(2, 8), b = s * k;
-    return Q_choice({ prompt: b + ' gấp mấy lần ' + s + '?', correct: k + ' lần', wrong: [(b - s) + ' lần', (k + 1) + ' lần', (k - 1 || k + 2) + ' lần'], explain: b + ' : ' + s + ' = ' + k + '. Chú ý: ' + (b - s) + ' là ' + b + ' hơn ' + s + ' bao nhiêu, không phải gấp mấy lần.', key: 'm39c' + s + k }); }
+    return Q_choice({ prompt: b + ' gấp mấy lần ' + s + '?', correct: k + ' lần', wrong: [b - s].concat(pick([[k + 1, k + 2], [k + 1, k - 1], [k - 1, k - 2 > 0 ? k - 2 : k + 1]])).map(function (z) { return z + ' lần'; }), explain: b + ' : ' + s + ' = ' + k + '. Chú ý: ' + (b - s) + ' là ' + b + ' hơn ' + s + ' bao nhiêu, không phải gấp mấy lần.', key: 'm39c' + s + k }); }
   function m39_girls() { var m = rnd(4, 9), k = rnd(2, 4), more = m * (k - 1), f = m * k;
     return steps({ prompt: 'Câu lạc bộ múa có ' + m + ' bạn nam. Số bạn nữ nhiều hơn số bạn nam ' + more + ' bạn. Hỏi số bạn nữ gấp mấy lần số bạn nam?', lines: ['Số bạn nữ: ' + m + ' + ' + more + ' = {' + f + '} bạn.', 'Số bạn nữ gấp số bạn nam: ' + f + ' : ' + m + ' = {' + k + '} lần.'], explain: 'Tìm số bạn nữ trước (' + f + '), rồi lấy ' + f + ' : ' + m + ' = ' + k + '.', key: 'm39g' + m + k }); }
   function m39_age() { var x = pick([[5, 6], [6, 5], [6, 6], [7, 5], [7, 6], [8, 4], [8, 5], [8, 6], [9, 4], [9, 5]]), c = x[0], k = x[1], d = c * k;
@@ -64,10 +64,10 @@
     return Q_choice({ prompt: 'Câu nào viết <b>' + (wr ? 'sai' : 'đúng') + '</b> chính tả? <small>(' + lb + ')</small>', correct: opts[0], wrong: opts.slice(1), layout: 'list', explain: 'Viết đúng:<br>' + its.map(function (it) { return f(it, '<b>' + it[1] + '</b>'); }).join('<br>'), key: key + (wr ? 's' : 'd') + its.map(function (x) { return x[0]; }).join('|') }); }
   /* ---------- Tiếng Việt · Tuần 16: Ngôi nhà trong cỏ – Những ngọn hải đăng (s/x, ao/au, từ chỉ sự vật, hoạt động, hỏi – đáp) ---------- */
   var HD = [[['Chú', 'dế', 'mèn', 'kéo', 'đàn'], [3]], [['Bác', 'cào', 'cào', 'nhảy', 'tanh', 'tách'], [3]], [['Chú', 'bộ', 'đội', 'đứng', 'gác', 'trên', 'đảo'], [3, 4]], [['Đàn', 'chim', 'hót', 'líu', 'lo'], [2]], [['Các', 'chú', 'bộ', 'đội', 'canh', 'giữ', 'biển', 'đảo'], [4, 5]], [['Sóng', 'biển', 'vỗ', 'vào', 'bờ', 'cát'], [2]]];
-  function v16_hd() { var x = pick(HD); return tap({ prompt: 'Chạm vào <b>các từ chỉ hoạt động</b> trong câu:', tokens: x[0], correct: x[1], explain: 'Từ chỉ hoạt động: <b>' + x[1].map(function (i) { return x[0][i]; }).join(', ') + '</b>.', key: 'v316h' + x[0].join(' ') }); }
+  function v16_hd() { var x = pick(HD); return tap({ prompt: 'Chạm vào <b>từ chỉ hoạt động</b> trong câu' + (x[1].length > 1 ? ' <small>(có ' + x[1].length + ' chỗ)</small>' : '') + ':', tokens: x[0], correct: x[1], explain: 'Từ chỉ hoạt động: <b>' + x[1].map(function (i) { return x[0][i]; }).join(', ') + '</b>.', key: 'v316h' + x[0].join(' ') }); }
   var SX = [['Ngôi nhà nằm … trong đám cỏ.', 'sâu', 'xâu'], ['Ngọn hải đăng … sáng mặt biển.', 'soi', 'xoi'], ['Cánh đồng cỏ … mướt.', 'xanh', 'sanh'], ['Mọi người … sàng giúp đỡ nhau.', 'sẵn', 'xẵn'], ['Đàn chim bay … quanh tổ.', 'xung', 'sung'], ['Bầy … bọ cùng nhau ca hát.', 'sâu', 'xâu']];
   function v16_sx() { return sent3(SX, 'v316s', 's/x'); }
-  var AO = [['Những ngôi … lấp lánh trên trời.', 'sao', 'sau'], ['Em chạy thật … về nhà.', 'mau', 'mao'], ['Người gác đèn … vệ tàu thuyền.', 'bảo', 'bảu'], ['Hàng … xanh trước ngõ.', 'cau', 'cao'], ['Ngọn hải đăng đứng … sừng sững.', 'cao', 'cau']];
+  var AO = [['Những ngôi … lấp lánh trên trời.', 'sao', 'sau'], ['Em chạy thật … về nhà.', 'mau', 'mao'], ['Người gác đèn … vệ tàu thuyền.', 'bảo', 'bảu'], ['Bà bổ quả … để têm trầu.', 'cau', 'cao'], ['Ngọn hải đăng đứng … sừng sững.', 'cao', 'cau']];
   function v16_ao() { return sent3(AO, 'v316a', 'ao/au'); }
   var QA = [['Chú dế đang làm gì?', ['Chú dế là con gì?', 'Chú dế có màu gì?', 'Chú dế ở đâu?']], ['Người gác đèn làm gì mỗi tối?', ['Người gác đèn là ai?', 'Ngọn hải đăng cao bao nhiêu?', 'Ngọn hải đăng ở đâu?']], ['Các bạn nhỏ đang làm gì?', ['Các bạn nhỏ là ai?', 'Các bạn nhỏ có vui không?', 'Các bạn nhỏ ở đâu?']]];
   function v16_qa() { var x = pick(QA); return Q_choice({ prompt: 'Câu hỏi nào <b>hỏi về hoạt động</b>?', correct: x[0], wrong: x[1], layout: 'list', explain: 'Câu hỏi về hoạt động thường có “làm gì”: “' + x[0] + '”', key: 'v316q' + x[0] }); }
@@ -91,7 +91,7 @@
   function m36_side() { var n = pick([3, 4]), a = rnd(105, Math.floor(999 / n));
     return Q_number({ prompt: 'Một khu đất hình ' + (n === 3 ? 'tam giác có ba cạnh' : 'vuông có bốn cạnh') + ' bằng nhau, mỗi cạnh dài ' + a + ' m. Tổng độ dài các cạnh là bao nhiêu mét?', answer: a * n, unit: 'm', explain: a + ' × ' + n + ' = ' + (a * n) + ' (m).', key: 'm36d' + n + a }); }
   function m36_more() { var b = rnd(2, 4), a = rnd(105, Math.floor(950 / b)), c = rnd(10, 49), v = a * b + c;
-    return Q_number({ prompt: 'Tính giá trị biểu thức: <b>' + a + ' × ' + b + ' + ' + c + '</b>', answer: v, explain: 'Nhân trước, cộng sau: ' + a + ' × ' + b + ' = ' + (a * b) + '; ' + (a * b) + ' + ' + c + ' = ' + v + '.', key: 'm36m' + a + b + c }); }
+    return Q_number({ prompt: 'Tính: <b>' + a + ' × ' + b + ' + ' + c + ' = ?</b>', answer: v, explain: 'Tính lần lượt: ' + a + ' × ' + b + ' = ' + (a * b) + '; ' + (a * b) + ' + ' + c + ' = ' + v + '.', key: 'm36m' + a + b + c }); }
   function m41_tbl() { var a = rnd(2, 9), b = rnd(2, 9), k = rnd(0, 2);
     if (k === 2) return Q_number({ prompt: 'Tìm số thích hợp: <b>' + (a * b) + ' : ? = ' + a + '</b>', answer: b, explain: 'Số chia = số bị chia : thương: ' + (a * b) + ' : ' + a + ' = ' + b + '.', key: 'm41t' + a + b + k });
     return Q_number({ prompt: 'Tìm số thích hợp: <b>' + (k ? a + ' × ?' : '? × ' + a) + ' = ' + (a * b) + '</b>', answer: b, explain: 'Thừa số chưa biết = tích : thừa số đã biết: ' + (a * b) + ' : ' + a + ' = ' + b + '.', key: 'm41t' + a + b + k }); }
@@ -110,7 +110,7 @@
     return Q_number({ prompt: 'Buổi ' + (up ? 'sáng' : 'trưa') + ' nhiệt độ là ' + a + ' °C. Đến ' + (up ? 'trưa nhiệt độ tăng thêm' : 'tối nhiệt độ giảm đi') + ' ' + k + ' °C. Buổi ' + (up ? 'trưa' : 'tối') + ' nhiệt độ là bao nhiêu độ C?', answer: up ? a + k : a - k, unit: '°C', explain: (up ? a + ' + ' + k : a + ' − ' + k) + ' = ' + (up ? a + k : a - k) + ' (°C).', key: 'm43t' + a + k + up }); }
   function m43_ml() { var v = pick([500, 750, 1000]), c = pick([100, 150, 200]), n = rnd(2, 3); if (c * n >= v) return m43_ml();
     return steps({ prompt: 'Chai nước có ' + cs(v) + ' ml. Rót ra ' + n + ' cốc, mỗi cốc ' + c + ' ml. Chai còn bao nhiêu mi-li-lít nước?', lines: ['Đã rót ra: ' + c + ' × ' + n + ' = {' + (c * n) + '} ml.', 'Chai còn: ' + cs(v) + ' − ' + (c * n) + ' = {' + (v - c * n) + '} ml.'], explain: c + ' × ' + n + ' = ' + (c * n) + '; ' + cs(v) + ' − ' + (c * n) + ' = ' + (v - c * n) + ' (ml).', key: 'm43l' + v + c + n }); }
-  function m43_bal() { var w = pick([100, 200, 300]), W = pick([500, 700, 1000]), it = pick(['quả đu đủ', 'túi nho', 'quả bưởi']); if (W <= w) return m43_bal();
+  function m43_bal() { var w = pick([100, 200, 300]), W = pick([500, 700, 1000]), it = pick(['quả xoài', 'túi nho', 'túi táo']); if (W <= w) return m43_bal();
     return Q_number({ prompt: 'Cân thăng bằng: đĩa bên trái có ' + it + ' và quả cân ' + w + ' g; đĩa bên phải có quả cân ' + (W === 1000 ? '1 kg' : W + ' g') + '. ' + it.charAt(0).toUpperCase() + it.slice(1) + ' nặng bao nhiêu gam?', answer: W - w, unit: 'g', explain: (W === 1000 ? '1 kg = 1 000 g. ' : '') + cs(W) + ' − ' + w + ' = ' + (W - w) + ' (g).', key: 'm43b' + w + W }); }
   function m43_kg() { var g = pick([150, 250, 350, 450, 600, 750]);
     return Q_number({ prompt: '<b>1 kg − ' + g + ' g = ? g</b>', answer: 1000 - g, unit: 'g', explain: '1 kg = 1 000 g; 1 000 − ' + g + ' = ' + (1000 - g) + ' g.', key: 'm43k' + g }); }
@@ -143,7 +143,7 @@
   function m46_between() { var a = rnd(1, 7) * 1000 + rnd(1, 9) * 100 + rnd(1, 99), b = a + rnd(3, 9) * 100, lo = Math.floor(a / 100) + 1, hi = Math.ceil(b / 100) - 1, n = hi - lo + 1;
     return Q_number({ prompt: 'Có bao nhiêu số tròn trăm lớn hơn <b>' + cs(a) + '</b> và bé hơn <b>' + cs(b) + '</b>?', answer: n, explain: 'Các số đó là: ' + Array.from({ length: n }, function (_, i) { return cs((lo + i) * 100); }).join('; ') + ' (' + n + ' số).', key: 'm46b' + a + b }); }
   function m46_x() { var t = rnd(2, 9), a = t * 1000 - rnd(1, 999), b = t * 1000 + rnd(1, 999);
-    return Q_number({ prompt: 'Tìm số tròn nghìn x, biết <b>' + cs(a) + ' < x < ' + cs(b) + '</b>.', answer: t * 1000, explain: 'Số tròn nghìn duy nhất nằm giữa ' + cs(a) + ' và ' + cs(b) + ' là ' + cs(t * 1000) + '.', key: 'm46x' + a + b }); }
+    return Q_number({ prompt: 'Tìm số tròn nghìn thích hợp: <b>' + cs(a) + ' < ? < ' + cs(b) + '</b>.', answer: t * 1000, explain: 'Số tròn nghìn duy nhất nằm giữa ' + cs(a) + ' và ' + cs(b) + ' là ' + cs(t * 1000) + '.', key: 'm46x' + a + b }); }
   D.t45 = { 2: [m45_place, m45_digit, m45_sum, m45_round], 3: [m45_make, m45_round, m45_sum] };
   D.t46 = { 2: [m46_max, m46_ord, m45_digit, m45_place], 3: [m46_between, m46_x, m45_make] };
 })();
