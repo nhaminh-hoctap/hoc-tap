@@ -1252,14 +1252,14 @@ window.__beforeHome=()=>{if(!sync.ref||(!hasPending()&&!sync.busy))return Promis
   return new Promise(r=>{const t0=Date.now();(function w(){if(!sync.busy&&hasPending())flush();if((!hasPending()&&!sync.busy)||Date.now()-t0>2500)r();else setTimeout(w,120)})()})};
 (async()=>{try{
   if(!window.claude||typeof window.claude.use!=='function')return;
-  sync.state='connecting';
+  sync.state='connecting';if(window.PORTAL&&PORTAL.cho&&!S.D)PORTAL.cho();   /* 🎬 máy chưa có bài lưu: giữ màn chuyển tới khi tải xong tiến độ */
   const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   if(!db||!user)return setSync('local');
   const uid=await user.id();if(!uid)return setSync('local');
   sync.ref=db.doc('data/users/'+uid+'/lop5');sync.legacyRef=db.doc('data/users/'+uid+'/lop5-cu');
   setSync('connecting');
   sync.loadTimer=setTimeout(()=>{if(sync.state==='connecting')setSync('offline');},10000);
-  sync.ref.onSnapshot(s=>applySnap(s,true),e=>{clearTimeout(sync.loadTimer);setSync(e&&e.code==='revoked'?'local':'error');});
+  sync.ref.onSnapshot(s=>{applySnap(s,true);if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted()},e=>{clearTimeout(sync.loadTimer);setSync(e&&e.code==='revoked'?'local':'error');});
   window.addEventListener('online',()=>scheduleFlush(500));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();});
 }catch(e){setSync('local');}})();

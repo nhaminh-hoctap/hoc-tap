@@ -2273,9 +2273,10 @@ document.addEventListener("click",e=>{
 });
 
 async function boot(){
+  if(window.PORTAL&&PORTAL.cho&&!S.upd)PORTAL.cho();   /* 🎬 máy chưa có bài lưu: giữ màn chuyển tới khi tải xong tiến độ */
   render();
   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
-  initSync();payAll()}
+  initSync().then(()=>{if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted()});payAll()}
 boot();
 /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
 if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>V.view==="quiz"&&V.q?{q:V.q,st:V.st,les:V.les,bo:V.bo}:null,

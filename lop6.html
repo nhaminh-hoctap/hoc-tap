@@ -3871,6 +3871,7 @@ function initSync() {
         if (snap.metadata && snap.metadata.hasPendingWrites) return;
         var d = snap.exists ? snap.data() : null;
         if (d) onRemote(d, cached);
+        if (window.PORTAL && PORTAL.mounted) PORTAL.mounted();
         if (cached) return;
         if (first) {
           first = false; clearTimeout(to);
@@ -5197,6 +5198,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.PORTAL && PORTAL.parent) { parentOpen = true; try { history.replaceState(null, '', '#phuhuynh'); } catch (e) { location.hash = '#phuhuynh'; } }
   else if (window.PORTAL && PORTAL.app && location.hash === '#phuhuynh') { try { history.replaceState(null, '', '#home'); } catch (e) { } }
   window.addEventListener('hashchange', route);
+  if (window.PORTAL && PORTAL.cho && !S.updatedAt) PORTAL.cho();   /* 🎬 máy chưa có bài lưu: giữ màn chuyển tới khi tải xong tiến độ */
   route();
   initSync();
   /* 📌 17/12/2026 (mục 22): con chạm "Bố mẹ giao: ôn bài …" ở trang chính → mở thẳng lượt luyện bài đó */

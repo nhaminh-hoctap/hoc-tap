@@ -684,9 +684,10 @@ async function boot(){
   try{if(!window.LS_DATA){const r=await fetch("lichsu-data.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}
   if(NL&&!window.LS_NL)try{const r=await fetch("lichsu-nl.js",{cache:"no-cache"});if(r.ok){const t=await r.text();(new Function(t))()}}catch(e){}   // không tải được thì dùng bài chung
   if(!window.LS_DATA){$("#app").innerHTML='<div class="card">Chưa tải được bài học. Kiểm tra mạng rồi mở lại nhé.</div>';return}
+  if(window.PORTAL&&PORTAL.cho&&!S.upd)PORTAL.cho();   /* 🎬 máy chưa có bài lưu: giữ màn chuyển tới khi tải xong tiến độ */
   prep();render();loadTr();
   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
-  initSync();payAll()}
+  initSync().then(()=>{if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted()});payAll()}
 boot();
 /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
 const ddQ=(Z,f)=>Object.assign({},Z,{L:Z.L.map(z=>Object.assign({},z,{q:f(z.q)})),rec:(Z.rec||[]).map(r=>Object.assign({},r,{q:f(r.q)}))});   // câu bài học trỏ ngược về bài (q.b): lưu mã bài

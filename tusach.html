@@ -529,7 +529,8 @@ function confirmLeave(){if(V.v!=="test")return false;if(Date.now()-leaveAsk<4000
 window.TS_DBG={get S(){return S},get RD(){return RD},get TS(){return TS},DATA,pages,buildTest,pool};
 render();
 loadBook(bookOf(S.cur).id).then(render).catch(()=>{const b=BOOKS.find(x=>!x.soon);if(b&&b.id!==S.cur){S.cur=b.id;loadBook(b.id).then(render).catch(()=>{})}else{$("#app").innerHTML+='<div class="box">Chưa tải được sách. '+C+' kiểm tra mạng rồi mở lại nhé!</div>'}});
-initSync().then(flushPend);if(BK&&BK.onChange){BK.onChange(flushPend);BK.onChange(()=>{if(V.v==="home")render()},150)}
+if(window.PORTAL&&PORTAL.cho&&!S.upd)PORTAL.cho();   /* 🎬 máy chưa có bài lưu: giữ màn chuyển tới khi tải xong tiến độ */
+initSync().then(flushPend).then(()=>{if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted()});if(BK&&BK.onChange){BK.onChange(flushPend);BK.onChange(()=>{if(V.v==="home")render()},150)}
 })();
 </script>
 </body>

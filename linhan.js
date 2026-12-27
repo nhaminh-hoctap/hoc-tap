@@ -103,7 +103,9 @@
   function set(kid) { var k = kidOf(kid), id = k.mn ? 'mn' : k.nl ? 'nl' : k.app; return BO[id] || (BO[id] = k.mn ? boMamNon() : k.nl ? boLon() : boBe(k)); }
 
   /* ---------- đọc số liệu ---------- */
-  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  /* một lần vẽ màn hỏi giá trị ấn gần 20 lần: trong một lượt chạy mỗi mục chỉ dịch một lần, chuỗi đổi thì đọc lại, hết lượt thì bỏ (như storeRO ở tuvung.html) */
+  var RO = {}, ROn = 0;
+  function lsGet(k) { try { var r = localStorage.getItem(k) || 'null', c = RO[k]; if (c && c.r === r) return c.v; var v = JSON.parse(r); if (!ROn++) Promise.resolve().then(function () { RO = {}; ROn = 0; }); RO[k] = { r: r, v: v }; return v; } catch (e) { return null; } }
   function vals(o) { return Object.keys(o || {}).map(function (k) { return o[k]; }); }
   function dem(o, f) { return vals(o).filter(function (x) { return x != null && f(x); }).length; }
   function khoa(o, rx) { return Object.keys(o || {}).filter(function (k) { return o[k] && rx.test(k); }).length; }

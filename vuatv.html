@@ -483,15 +483,16 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");
 
 /* ---------- Khởi động ---------- */
 async function boot(){
+  if(window.PORTAL&&PORTAL.cho)PORTAL.cho();   /* 🎬 giữ màn chuyển tới khi biết đã mở khoá chưa */
   if(!MN||PAR){try{if(!window.VT_DATA){const r=await fetch("vuatv-data.js",{cache:"no-cache"});const t=await r.text();(new Function(t))()}}catch(e){}}
   if(!MN&&!PAR&&!window.VT_DATA){$("#app").innerHTML='<div class="card">Chưa tải được kho câu. Kiểm tra mạng rồi mở lại nhé.</div>';return}
   render();
   if(BK&&BK.ready){try{await BK.ready}catch(e){}}
-  if(PAR){render();return}
+  if(PAR){render();if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted();return}
   if(BK&&BK.extReady){try{EXT=!!(await BK.extReady)}catch(e){}}else EXT=!!BK;   // đã tải đủ sổ của mọi người thì mới trả mốc và thưởng tuần (khỏi trả trùng)
   const T=window.THIDUA;if(T&&T.load&&!(T.data&&T.data())){try{await T.load()}catch(e){}}
-  render();
-  await initSync();payMiles();
+  render();if(S.upd)if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted();
+  await initSync();payMiles();if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted();
   loadBoard()}
 boot();
 /* 💾 22/12/2026: trang tải lại giữa ván thì chơi tiếp (index.html giuBai) */
