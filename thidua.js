@@ -360,14 +360,17 @@
     if (BANK.hasId(kid, id)) return false;
     try { var ex = await BANK.db.doc('bankx/' + kid + '/e/' + id).get({ source: 'server' }); return !!ex && !ex.exists && !BANK.hasId(kid, id); } catch (e) { return false; }
   }
+  /* 27/12/2026: 20:38 một máy mới mở đọc thiếu, hỏi máy chủ không được mà vẫn chốt lại tuần 16/11 và 23/11, mất xu hạng tuần (Thanh Nghị 70, Mun 40, Phong 20) */
+  function thieuTuan(w) { var L = D.lg[w]; return !!L && KIDS.some(function (k) { var c = +(L.s || {})[k] || 0; return c >= 10 && weekPts(k, w) < c / 2; }); }
   async function finalize() {
-    var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
+    var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null, D0 = D, thieu = false;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
     for (var wk = START; addD(wk, 7) <= cur; wk = addD(wk, 7)) {
       var doc = D.lg[wk];
       if (doc && doc.fixW) { delete doc.fixW; doc.fix = 1; try { await db.doc('league/' + wk).set({ s: doc.s, fix: 1 }, { merge: true }); } catch (e) { } }
       /* 🛠️ 14/12/2026: chưa thấy kết quả tuần thì hỏi lại thẳng máy chủ trước khi ghi — máy khác đã chốt thì dùng kết quả đó, không ghi đè */
-      if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; } } catch (e) { } }
+      if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; thieu = true; } } catch (e) { return; } }   /* 27/12/2026: không hỏi được máy chủ thì không chốt, lần mở sau xét lại */
       if (!doc) {
+        if (D !== D0 || thieu || (today() < addD(wk, 9) && thieuTuan(addD(wk, -7))) || Object.keys(D.lg).some(function (w) { return w > wk; }) || KIDS.filter(famOf).some(function (k) { return !Object.keys(D.vd[k] || {}).length; })) return;   /* 27/12/2026: máy đọc thiếu (bảng tuần cũ có trên máy chủ mà lần đọc không thấy, điểm tuần trước tính lại hụt quá nửa (chờ đến hết thứ Ba), tuần sau đã chốt, hoặc chưa thấy ngày học nào của con) thì không chốt */
         var s = {}; KIDS.forEach(function (k) { s[k] = weekPts(k, wk); });
         /* cúp và sao "làm tốt" là luật riêng của nhà mình: chỉ so giữa các con trong nhà; xu xếp hạng tính cho cả 6 bạn (xpParts) */
         var FK = KIDS.filter(famOf), top = Math.max.apply(null, FK.map(function (k) { return s[k] || 0; }));
