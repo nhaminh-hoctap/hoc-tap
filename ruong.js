@@ -116,6 +116,8 @@
   function mocThang(kid){var B=window.BANK,k=B&&B.kid&&B.kid(kid);return !k?[]:k.mn?['buoi','truyen']:k.nl?['nc','sau']:['toan','doc']}
   /* loại rương của mốc n: a, b là bậc thấp, cao; p là % ra bậc cao */
   function mocLoai(n){var m=(n-1)%5;return n%10===0?{a:4,b:4,p:0,chon:1,t:'Huyền thoại tự chọn'}:m===0?{a:2,b:2,p:0,t:'Hiếm'}:m===1?{a:2,b:3,p:40,t:'Hiếm hoặc Sử thi'}:m===2?{a:3,b:3,p:0,t:'Sử thi'}:m===3?{a:3,b:4,p:30,t:'Sử thi hoặc Huyền thoại'}:{a:4,b:4,p:0,t:'Huyền thoại'}}
+  /* số chữ của một phần sách đã đọc: ghi ở cuối lời dòng sổ; dòng cũ chưa ghi thì ước theo xu */
+  function chuOf(kid,e){var m=/ · ([\d.]+) chữ$/.exec(e.r||'');return m?+m[1].replace(/\./g,''):/^(thanhnghi|zin|bi|khoi)$/.test(kid)?(+String(e.k).slice(3)||4)/4*300:kid==='hung'?80:(+String(e.k).slice(3)||4)/4*150}
   function ngay(t){var d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
   /* số đã học của từng thang + các rương đã đạt: {<thang>: {n, r: {<mốc>: lúc đạt}}} */
   function mocDem(kid){var B=window.BANK,o={},A={},cu={};mocThang(kid).forEach(function(t){o[t]={n:0,r:{}};A[t]={}});
@@ -124,7 +126,7 @@
       if(ngay(e.t)<MOC_FROM){if(o.truyen&&/^mn\|tc\|/.test(k))cu[k]=1;return}
       if(o.toan&&/^tnc\|kt\|/.test(k))A.toan[k]=1;
       else if(o.nc&&/^nc\|[^|]+\|5$/.test(k)&&!/^nc\|m\|/.test(k))A.nc[k]=1;
-      else if(o.doc&&/^ts\|/.test(k)){m=/ · ([\d.]+) chữ$/.exec(e.r||'');A.doc[k]=m?+m[1].replace(/\./g,''):/^(thanhnghi|zin|bi|khoi)$/.test(kid)?(+String(e.k).slice(3)||4)/4*300:kid==='hung'?80:(+String(e.k).slice(3)||4)/4*150}});
+      else if(o.doc&&/^ts\|/.test(k))A.doc[k]=chuOf(kid,e)});
     Object.keys(o).forEach(function(t){Object.keys(A[t]).forEach(function(k){o[t].n+=t==='doc'?A[t][k]:1})});
     if(o.truyen)o.truyen.n+=Object.keys(cu).length%10;   // truyện lẻ chưa đủ 10 của rương cũ (mnr12) được tính tiếp
     return o}
@@ -153,6 +155,7 @@
     '.mc-c{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#B45309;color:#fff;font-weight:900;font-size:15px}'+
     '.mc-w{position:fixed;inset:0;z-index:9450;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));font-family:Nunito,system-ui,sans-serif}.mc-w>div{position:relative;background:#fff;color:#1E293B;border-radius:24px;width:100%;max-width:560px;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 16px;font-size:16px;font-weight:700;line-height:1.4}.mc-w h3{margin:0 52px 4px 0;font-size:22px;font-weight:900}.mc-w h4{margin:14px 0 6px;font-size:17px;font-weight:900}'+
     '.mc-x{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:#F1F5F9;font-size:20px;font-weight:900;color:#334155;cursor:pointer}.mc-t{display:grid;gap:5px}.mc-t div{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:14px;background:#F8FAFC}.mc-t img{width:40px;height:40px;object-fit:contain;flex:none}.mc-t span{flex:1;min-width:0}.mc-t em{font-style:normal;font-weight:900;color:#64748B;font-size:15px;text-align:right}.mc-t .x{background:#ECFDF3}.mc-t .x em{color:#15803D}.mc-t .k{background:#FFF7DB;box-shadow:inset 0 0 0 2px #F6C945}.mc-t .k em{color:#B45309}.mc-t .me{background:#FFF7DB}'+
+    '.mc-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.mc.mc-s{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px 10px 10px}.mc-s>img{width:62px;height:62px;object-fit:contain;flex:none}.mc-s>span{flex:1;min-width:0}.mc-s .mc-h b{font-size:17px}.mc-s .mc-b{height:12px;margin-top:4px}'+
     '.mc-sau{margin-top:8px;min-height:46px;padding:0 18px;border:0;background:none;font:800 16px Nunito,sans-serif;color:#64748B;cursor:pointer}'+
     '@media(max-width:560px){.mc{padding:11px 10px}.mc-l{flex-wrap:wrap;row-gap:8px}.mc-o{flex:0 0 calc(20% - 2px)}.mc-o img{max-width:46px}.mc-l.g .mc-o:not(.g5){display:none}}@media(prefers-reduced-motion:reduce){.mc-o.k img{animation:none}}';
   function mcss(){if(document.getElementById('mcCss'))return;var s=document.createElement('style');s.id='mcCss';s.textContent=MCSS;(document.head||document.documentElement).appendChild(s)}
@@ -164,6 +167,18 @@
       '<span class="mc-b" style="display:block"><i style="width:'+s.pc+'%"></i></span><span class="mc-n" style="display:block">'+mocLoi(s,kid)+(s.b>1?' <em>('+soV(s.co)+'/'+soV(s.b)+')</em>':'')+'</span>'+
       (f&&L.length>1?'<span class="mc-d" style="display:block">🏁 '+(f.k.id===kid?xung(kid)[1]+' đang dẫn đầu, cố giữ nhé!':esc(f.k.name)+' đang dẫn đầu với '+(f.n?f.n+' rương':soV(f.v)+' '+s.x.dv)+', đuổi theo nào!')+'</span>':'')+
       (c?'<span class="mc-c">👑 '+c+' rương tự chọn đang chờ ở Nuôi thú</span>':'')+'</button>'}
+  /* hai thanh nhỏ ở trang của bé; chạm vào xem chi tiết */
+  function mocNho(kid){var L=mocThang(kid);if(!L.length)return '';mcss();var D=mocDem(kid),c=choChon(kid),tong=0;L.forEach(function(t){tong+=mocTinh(kid,t,D).xong});
+    return '<div class="mc-2">'+L.map(function(t){var s=mocTinh(kid,t,D);return '<button type="button" class="mc mc-s" onclick="RUONG.MOC.mo(\''+kid+'\',\''+t+'\')">'+rImg(s.ke)+'<span><span class="mc-h"><b>'+s.x.e+' '+s.x.n+'</b><small>mốc '+s.ke+' · '+s.loai.t+'</small></span><span class="mc-b" style="display:block"><i style="width:'+s.pc+'%"></i></span><span class="mc-d" style="display:block">'+mocLoi(s,kid).replace(/ là được.*/,'')+(s.xong?' · đã được '+s.xong+' rương':'')+'</span></span></button>'}).join('')+'</div>'+(c?'<div style="text-align:center"><span class="mc-c">👑 '+c+' rương tự chọn đang chờ ở Nuôi thú</span></div>':'')}
+  /* còn học được bao nhiêu mốc nữa thì hết bài (thêm sách, truyện, bài thì sửa số ở đây; Toán nâng cao và Học từ sâu có vòng mới nên không tính) */
+  var KHO={doc:function(k){return k==='hung'?22318:k==='bi'?287175:/^(thanhnghi|zin|khoi)$/.test(k)?283309:167625},truyen:function(){return 241},nc:function(){return 192}};
+  function mocCon(kid,t){if(!KHO[t])return null;var B=window.BANK,h={},n=0,re={doc:/^ts\|/,truyen:/^mn\|tc\|/,nc:/^nc\|(?!m\|)[^|]+\|5$/}[t];(B&&B.extList?B.extList(kid):[]).forEach(function(e){if(e&&e.key&&re.test(e.key)&&!h[e.key]){h[e.key]=1;n+=t==='doc'?chuOf(kid,e):1}});return Math.max(0,Math.floor((KHO[t](kid)-n)/mocBuoc(kid,t)))}
+  /* bảng cho Góc bố mẹ */
+  function mocBang(kid){var L=mocThang(kid),D=mocDem(kid),T=window.THIDUA,o=(T&&T.tcOf&&T.tcOf(kid))||{},gt=o.lsGot||{};return L.map(function(t){var s=mocTinh(kid,t,D),con=mocCon(kid,t),lo=[0,0,0,0],R=Object.keys(s.r).map(Number).sort(function(a,b){return b-a});
+    var mon={};(o.dlog||[]).forEach(function(r){var m=/^mc\|(\w+)\|(\d+)$/.exec(r[2]||'');if(m&&m[1]===t)mon[m[2]]=r[1]});
+    var ds=R.map(function(n){var id=mon[n],k=id?itParse(id).r:mocLoai(n).a===mocLoai(n).b?mocLoai(n).a:0;if(k)lo[k-1]++;var d=new Date(s.r[n]);return '<div class="ln">Mốc '+n+' · '+d.getDate()+'/'+(d.getMonth()+1)+' · <b>'+(id?esc(itName(id)):mocLoai(n).t)+'</b>'+(id?'':gt['mc|'+t+'|'+n]?'':' (chưa mở)')+'</div>'});
+    return '<div class="tk-day"><b>'+s.x.e+' '+s.x.n+'</b><div class="ln">Đã học <b>'+soV(s.n)+' '+s.x.dv+'</b> · được <b>'+s.xong+' rương</b>'+(s.xong?' ('+[1,2,3].filter(function(i){return lo[i]}).map(function(i){return lo[i]+' '+RAR[i]}).join(', ')+')':'')+'</div><i class="tk-pb"><s style="width:'+s.pc+'%"></s></i><div class="ln">Rương kế, mốc '+s.ke+': '+s.loai.t+', còn '+soV(s.con)+' '+s.x.dv+'</div>'+
+      (con!=null&&con<3?'<div class="ln" style="color:#B45309"><b>⚠️ Bài còn lại chỉ đủ '+con+' mốc nữa, cần thêm nội dung.</b></div>':'')+ds.join('')+'</div>'}).join('')}
   function mocDoc(kid,t){var s=mocTinh(kid,t);return s.x.n+'. '+xung(kid)[1]+' đã được '+s.xong+' rương. '+mocLoi(s,kid)+'.'}
   function mocMo(kid,t){mcss();var s=mocTinh(kid,t),d=Math.floor(s.xong/10)*10,h='',B=window.BANK,x=xung(kid);
     for(var i=d+1;i<=d+10;i++){var L=mocLoai(i),z=i<=s.xong,k=i===s.ke;h+='<div class="'+(z?'x':k?'k':'')+'">'+rImg(i,z)+'<span>Mốc '+i+' · <b style="color:'+(L.b===4?'#B45309':L.b===3?'#7E22CE':'#1D4ED8')+'">'+L.t+'</b>'+(L.p?'<br><small>'+L.p+'% ra '+RAR[L.b-1]+'</small>':'')+'</span><em>'+(z?'✓ '+(s.r[i]?new Date(s.r[i]).getDate()+'/'+(new Date(s.r[i]).getMonth()+1):'đã đạt'):soV(i*s.b)+' '+s.x.dv)+'</em></div>'}
@@ -279,5 +294,5 @@
   function watch(getKid){GET=getKid;var B=window.BANK;if(B&&B.onChange)B.onChange(function(){poke()});document.addEventListener('visibilitychange',function(){if(!document.hidden)poke()});poke(2500)}
 
   window.RUONG = { DROP: DROP, NAMES: NAMES, RAR: RAR, RCOL: RCOL, hash: hash, rollItem: rollItem, itName: itName, drops: drops, title: title, show: show, showXu: showXu, unseen: unseen, peek: peek, watch: watch, poke: poke,
-    nhanDo: nhanDo, soMon: soMon, hnOf: hnOf, ttId: ttId, MOC: { FROM: MOC_FROM, TH: MTH, thang: mocThang, buoc: mocBuoc, loai: mocLoai, dem: mocDem, tinh: mocTinh, nhan: mocNhan, ghi: mocGhi, loi: mocLoi, doc: mocDoc, the: mocThe, mo: mocMo, choChon: choChon } };
+    nhanDo: nhanDo, soMon: soMon, hnOf: hnOf, ttId: ttId, MOC: { FROM: MOC_FROM, TH: MTH, thang: mocThang, buoc: mocBuoc, loai: mocLoai, dem: mocDem, tinh: mocTinh, nhan: mocNhan, ghi: mocGhi, loi: mocLoi, doc: mocDoc, the: mocThe, mo: mocMo, nho: mocNho, bang: mocBang, con: mocCon, choChon: choChon } };
 })();

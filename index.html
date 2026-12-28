@@ -293,6 +293,7 @@ h2{font-size:19px;margin:24px 2px 10px}
 .tiles.learn .tile{min-height:190px;padding:22px 22px 20px}.tiles.learn .ic{font-size:54px}.tiles.learn .t{font-size:24px}.tiles.learn .s{font-size:15.5px}
 .tiles.learn .go{font-size:18px;padding:12px 22px;border-radius:14px}
 .tiles .tile.wide{grid-column:1/-1}.tiles.learn .tile.wide{min-height:0}
+#pMoc{margin-top:14px}#pMoc:empty{display:none}
 .mini2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .mini2 button{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 18px;border-radius:20px;border:2px solid var(--line);background:#fff;text-align:left;box-shadow:0 4px 0 var(--line)}
 .mini2 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
@@ -372,14 +373,14 @@ button.bmR{touch-action:manipulation}.bmR .av{font-size:26px;line-height:1}.bmR 
 @media (min-width:1000px){
 .wrap:has(>#pKid:not(.hide)){max-width:1320px}
 #pKid:not(.hide){display:grid;grid-template-columns:minmax(330px,31%) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start}
-#pKid>.backrow,#pKid>.foot,#pKid>#pLeague{grid-column:1/-1}
+#pKid>.backrow,#pKid>.foot,#pKid>#pLeague,#pKid>#pMoc{grid-column:1/-1}
 #pKid>.hero{grid-column:1;grid-row:2/4;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;padding:14px;align-items:center}
 #pKid>#pGiao{grid-column:2;grid-row:2}#pKid>#pMission{grid-column:2;grid-row:3}#pKid>#pMission>:first-child{margin-top:0}
 #pKid .hinfo{display:contents}#pKid .hero .av{width:104px;height:104px;grid-row:3}#pKid .hiS{grid-column:1/-1;margin:0;font-size:16px}#pKid #pHi{grid-column:1/-1;min-width:0;margin-bottom:6px}#pKid #pPetLine{grid-row:3;grid-column:2;min-width:0}
 #pKid #pBig3,#pKid .petsay,#pKid .wd2{grid-column:1/-1;max-width:none;width:100%}#pKid .petsay{grid-row:4;margin:10px 0 4px}#pKid .b3:not(.b4)+.wd2>*{flex-direction:column;text-align:center;gap:2px;padding:8px 4px}
 #pKid .petsay:before{left:43px;top:-9px;margin:0;border:9px solid transparent;border-top:0;border-bottom-color:#fff}
 #pKid .b3.b4{grid-template-columns:1fr 1fr}#pKid .b3{margin-top:8px}
-#pKid>#pLtH{grid-column:2;grid-row:4}#pKid>#pTiles{grid-column:2;grid-row:5}#pKid>#pLtH+#pTiles+h2{grid-column:1;grid-row:4}#pKid>#pMini{grid-column:1;grid-row:5;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+#pKid>#pLtH{grid-column:2;grid-row:4}#pKid>#pTiles{grid-column:2;grid-row:5}#pKid>#pMoc+h2{grid-column:1;grid-row:4}#pKid>#pMini{grid-column:1;grid-row:5;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
 #pKid>#pMini.gon{display:grid;margin-top:0}#pKid>#pMini button{min-width:0}#pKid>#pTiles.gon{margin-top:0}
 }
 .learn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.learn4.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.learn4.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -565,6 +566,7 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
     <div id="pMission"></div>
     <h2 id="pLtH">📚 Học thêm</h2>
     <div class="learn4" id="pTiles"></div>
+    <div id="pMoc"></div>
     <h2>🎁 Phần thưởng của con</h2>
     <div class="mini2" id="pMini"></div>
     <div id="pLeague"></div>
@@ -1208,6 +1210,7 @@ function renderKid0(){
   if(T&&T.learnOn&&T.learnOn(CUR))LT=LT.filter(function(x){return x[0]!=='tuvung'&&x[0]!==k.app&&x[0]!=='tinhnhanh'});   /* 🧩 16/12/2026: Tiếng Anh, Toán, TV thành ba khối trong Nhiệm vụ hôm nay; anh dặn Tính nhanh cất vào trong trang Toán (lớp 6: nút trong lop6.html), ITMC và Vua TV ở Học thêm */   /* 👑 15/12/2026 anh chốt: Gameshow Vua tiếng Việt đứng trong Học thêm cạnh các môn (bỏ nút ở Phần thưởng) */
   $('pTiles').className='learn4'+(LT.length===1?' c1':LT.length===2?' c2':LT.length===4?'':' c3')+(LT.length%2?' odd':'')   /* 5–6 ô: 3 cột */
   $('pTiles').innerHTML=LT.map(function(x){var sh=k.nl&&x[0]==='tuvung'?['Tiếng Anh','Từ vựng · Ngữ pháp · Nghe · Đọc']:x[0]==='itmc'?['Toán ITMC',itS()]:x[0]==='mamnon'?['Vườn ươm của bé','Số · Chữ cái · Tiếng Anh · Khám phá']:x[0]==='truyen'?['Truyện cổ tích','Nghe truyện, trả lời câu hỏi']:x[0]==='vuatv'?[k.mn?'Gameshow Vua nhí':'Gameshow Vua tiếng Việt',has&&!enDoneHome(CUR)?(k.mn?'🔒 Học xong trạm Tiếng Anh để mở':'🔒 Học xong tiếng Anh để mở'):'Rất nhiều xu nhé']:SHORT[x[0]]||[x[1].t,''];return '<button class="tile ln4'+(x[0]==='vuatv'?' gs':'')+'" data-app="'+x[0]+'" title="'+esc(x[1].s)+'"><span class="ic">'+x[1].ic+'</span><span class="t">'+sh[0]+'</span><span class="s">'+sh[1]+'</span></button>'}).join('');
+  try{$('pMoc').innerHTML=RUONG.MOC.nho(CUR)}catch(e){$('pMoc').innerHTML=''}   /* 🎁 rương học thêm theo mốc (ruong.js, 28/12/2026) */
   var ti=BANK.title(CUR);
   $('pMini').className='mini2';
   $('pMini').innerHTML=(fam?'<button class="star" data-app="sao"><span class="mi">⭐</span><span><b>Sao thưởng</b><small>Xem sao, đổi quà</small></span></button>':'')+
@@ -1575,7 +1578,7 @@ var NK={kid:'thanhnghi',f:'all',q:''};
 var NK_TY={sao:['⭐','Sao / ghi sổ'],huy:['✖','Hủy dòng'],doi:['🔢','Số liệu thay đổi'],tut:['🚨','Giảm bất thường'],chan:['⛔','Chặn đè'],lui:['⚠️','Lùi giai đoạn'],mo:['📲','Mở'],gui:['⬆️','Gửi bản máy'],loi:['📵','Lỗi mạng'],adj:['🛠️','Bố mẹ chỉnh'],mua:['🛒','Mua'],an:['🍖','Cho ăn'],tienhoa:['🎉','Tiến hóa'],'do':['🎁','Đồ'],dau:['⚔️','Đấu'],thanh:['🏰','Thủ thành'],chup:['📸','Chụp dữ liệu']};
 var NK_F={all:['Tất cả',null],warn:['⚠️ Cảnh báo',['tut','chan','lui','loi']],sao:['⭐ Sao',['sao','huy']],num:['🔢 Xu, lượt học, thú',['doi','tut']],pet:['🐾 Nuôi thú',['mua','an','tienhoa','do','dau','thanh','lui']],sync:['📲 Đồng bộ',['mo','gui','chan','loi','chup']],adj:['🛠️ Bố mẹ chỉnh',['adj']]};
 var NK_APP={tuvung:'Từ vựng',toan:'Toán',tv:'Tiếng Việt',van:'Ngữ văn',home:'Bố mẹ',cup:'Đấu trường',nuoithu:'Nuôi thú',tong:'Tổng hợp',vocab:'Từ vựng'};
-function nkItem(id){var m=String(id).split('_'),G={vk:'Vũ khí',gi:'Áo giáp',gy:'Giày',bu:'Bùa'},Lo={cong:'Cuồng công',bao:'Bạo kích',trau:'Trâu bò',toc:'Tốc độ',hoi:'Hồi phục'},R=['Thường','Hiếm','Sử thi','Huyền thoại'];return (G[m[0]]||m[0])+' '+(Lo[m[1]]||m[1]||'')+' ('+(R[(+m[2]||1)-1]||'')+')'}
+function nkItem(id){var m=String(id).split('_'),G={vk:'Vũ khí',gi:'Áo giáp',gy:'Giày',bu:'Bùa'},Lo={cong:'Cuồng công',bao:'Bạo kích',trau:'Trâu bò',toc:'Tốc độ',hoi:'Hồi phục'},R=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thánh'];return (G[m[0]]||m[0])+' '+(Lo[m[1]]||m[1]||'')+' ('+(R[(+m[2]||1)-1]||'')+')'}
 function openNk(fromPop,opt){if(opt)Object.assign(NK,opt);if(!fromPop)pushNav({p:'nk'});show('pNk');window.scrollTo(0,0);renderNk()}
 async function nkRows(k){var L=[],cur=null;
   try{var q=await BANK.db.collection('nhatky/'+k+'/e').orderBy('t','desc').limit(400).get();q.docs.forEach(function(d){var e=d.data()||{};L.push({t:+e.t||0,ma:e.ma||('NK-'+String(d.id).toUpperCase()),dev:e.dev||'',ty:e.ty||'',app:e.app||'',txt:e.txt||'',v:e.v,bal:e.bal,x:e.x||null})})}catch(e){}
@@ -1679,26 +1682,26 @@ function bindXu(box,nm){
     if(!BANK.pxAdd(id,n)){bmNoi('Chưa ghi được, thử lại sau khi trang tải xong nhé.',true);return}bmNoi('✓ Đã thêm '+n+' xu cho '+nm(id)+'. Con mở Nuôi thú là thấy.');cfVe(1)}});
   box.querySelectorAll('[data-bon]').forEach(function(b){b.onclick=function(){var id=b.dataset.bon,n=+b.dataset.n;admDoi(function(A){var t=admToday(),c=A.kids[id]=A.kids[id]||{},bo=c.bonus=c.bonus||{};bo[t]=n?(+bo[t]||0)+n:0;if(!bo[t])delete bo[t]},n?'Thêm '+n+' năng lượng hôm nay cho '+nm(id):'Bỏ năng lượng thêm hôm nay của '+nm(id),id)}})}
 /* ---------- 🎒 Theo dõi nhặt đồ + 🎁 cân bằng đồ bí mật (buff rương kế tiếp; trang Nuôi thú đọc ADM.buff[bé], các con không thấy khác) ---------- */
-var GR_N={vk:'⚔️ Vũ khí',gi:'🛡️ Áo giáp',gy:'👟 Giày',bu:'🔮 Bùa'},LOI_N={cong:'🔥 Cuồng công',bao:'⚡ Bạo kích',trau:'🪨 Trâu bò',toc:'🌪️ Tốc độ',hoi:'💚 Hồi phục'},RAR_N=['Thường','Hiếm','Sử thi','Huyền thoại'],RAR_C=['#64748B','#2563EB','#9333EA','#D97706'],RAR_W=[1,2,4,8];
+var GR_N={vk:'⚔️ Vũ khí',gi:'🛡️ Áo giáp',gy:'👟 Giày',bu:'🔮 Bùa'},LOI_N={cong:'🔥 Cuồng công',bao:'⚡ Bạo kích',trau:'🪨 Trâu bò',toc:'🌪️ Tốc độ',hoi:'💚 Hồi phục'},RAR_N=['Thường','Hiếm','Sử thi','Huyền thoại','Thần thánh'],RAR_C=['#64748B','#2563EB','#9333EA','#D97706','#E11D48'],RAR_W=[1,2,4,8,16];
 var IT_N={vk:['Đại kiếm lửa','Song đao sấm sét','Búa đá khổng lồ','Thương gió','Gậy phép rừng xanh'],gi:['Giáp gai lửa','Giáp tia chớp','Giáp đá núi','Giáp lông vũ','Giáp lá rừng'],gy:['Giày lửa gai','Giày sấm sét','Giày đá tảng','Giày có cánh','Giày hoa lá'],bu:['Bùa nanh lửa','Bùa sao sét','Bùa khiên đá','Bùa lông gió','Bùa tim ngọc']};
 function itNm(id){var p=String(id).split('_'),li=Object.keys(LOI_N).indexOf(p[1]);return ((IT_N[p[0]]||[])[li]||id)}
-function gearInfo(o){o=o||{};var col=o.col||{},rc=[0,0,0,0],sc=0;Object.keys(col).forEach(function(id){var r=+String(id).split('_')[2]||1;rc[r-1]++;sc+=RAR_W[r-1]});
+function gearInfo(o){o=o||{};var col=o.col||{},rc=[0,0,0,0,0],sc=0;Object.keys(col).forEach(function(id){var r=+String(id).split('_')[2]||1;rc[r-1]++;sc+=RAR_W[r-1]});
   var wk=Date.now()-7*864e5,dl=o.dlog||[],d7=dl.filter(function(x){return x[0]>=wk}).length,last=dl.length?dl[dl.length-1]:null;return{rc:rc,sc:sc,n:Object.keys(col).length,d7:d7,hasLog:dl.length>0,last:last,lc:+o.lc||0}}
 function gearTrackHtml(KS,tc,A){var I={},act=KS.filter(function(k){return tc[k.id]&&tc[k.id].sp&&tc[k.id].sp!=='egg'});
   KS.forEach(function(k){I[k.id]=gearInfo(tc[k.id])});
   var avg=function(f){var v=act.map(function(k){return f(I[k.id])}).filter(function(x){return x>0});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:0},aS=avg(function(x){return x.sc||0.0001}),aL=avg(function(x){return x.lc});
-  var h='<h2>🎒 Theo dõi nhặt đồ</h2><p class="mu2">Điểm đồ = cộng các món đã từng nhặt: Thường 1 · Hiếm 2 · Sử thi 4 · Huyền thoại 8. Bạn có điểm đồ dưới 60% mức trung bình nhóm, hoặc lực chiến dưới 75% trung bình, được đánh dấu ⚠️. Lực chiến cập nhật khi bé mở Nuôi thú.</p>';
-  h+='<div class="ar-tw"><table class="ar-tb"><tr><th>Bạn</th><th>Nhận xét</th><th>🔥 Lực chiến</th><th>📚 Đã có</th><th>Thường · Hiếm · Sử thi · H.thoại</th><th>Điểm đồ</th><th>7 ngày qua</th><th>Lần gần nhất</th></tr>'+
+  var h='<h2>🎒 Theo dõi nhặt đồ</h2><p class="mu2">Điểm đồ = cộng các món đã từng nhặt: Thường 1 · Hiếm 2 · Sử thi 4 · Huyền thoại 8 · Thần thánh 16. Bạn có điểm đồ dưới 60% mức trung bình nhóm, hoặc lực chiến dưới 75% trung bình, được đánh dấu ⚠️. Lực chiến cập nhật khi bé mở Nuôi thú.</p>';
+  h+='<div class="ar-tw"><table class="ar-tb"><tr><th>Bạn</th><th>Nhận xét</th><th>🔥 Lực chiến</th><th>📚 Đã có</th><th>Thường · Hiếm · Sử thi · H.thoại · T.thánh</th><th>Điểm đồ</th><th>7 ngày qua</th><th>Lần gần nhất</th></tr>'+
     KS.map(function(k){var x=I[k.id],o=tc[k.id]||{},on=act.indexOf(k)>=0,w=[];
       if(on&&aS>=4&&x.sc<aS*.6)w.push('Ít đồ hơn các bạn');if(on&&aL&&x.lc&&x.lc<aL*.75)w.push('Lực chiến thấp');
       var ld=x.last?new Date(x.last[0]):null;
       var nx=!on?'<small>chưa có thú</small>':w.length?'<span class="ar-warn">⚠️ '+w.join(', ')+'</span>':'<span class="ar-okc">✅ Ổn</span>';
-      return '<tr><th>'+esc(k.name)+'</th><td>'+nx+'</td><td>'+(x.lc||'—')+'</td><td>'+x.n+'/80</td><td>'+x.rc.map(function(n,i){return '<b style="color:'+RAR_C[i]+'">'+n+'</b>'}).join(' · ')+'</td><td><b>'+x.sc+'</b>'+(on&&aS>=1?' <small>('+Math.round(x.sc/aS*100)+'%)</small>':'')+'</td><td>'+(x.hasLog?x.d7+' món':'<small>chưa ghi</small>')+'</td><td>'+(ld?ld.getDate()+'/'+(ld.getMonth()+1)+' <small>'+esc(itNm(x.last[1]))+'</small>':'—')+'</td></tr>'}).join('')+'</table></div>';
+      return '<tr><th>'+esc(k.name)+'</th><td>'+nx+'</td><td>'+(x.lc||'—')+'</td><td>'+x.n+'/100</td><td>'+x.rc.map(function(n,i){return '<b style="color:'+RAR_C[i]+'">'+n+'</b>'}).join(' · ')+'</td><td><b>'+x.sc+'</b>'+(on&&aS>=1?' <small>('+Math.round(x.sc/aS*100)+'%)</small>':'')+'</td><td>'+(x.hasLog?x.d7+' món':'<small>chưa ghi</small>')+'</td><td>'+(ld?ld.getDate()+'/'+(ld.getMonth()+1)+' <small>'+esc(itNm(x.last[1]))+'</small>':'—')+'</td></tr>'}).join('')+'</table></div>';
   /* món nhặt gần đây */
   var L=[];KS.forEach(function(k){((tc[k.id]||{}).dlog||[]).forEach(function(r){L.push({k:k,r:r})})});L.sort(function(a,b){return b.r[0]-a.r[0]});L=L.slice(0,25);
   var SRC={0:'Học tốt',1:'Cúp tuần',r1:'Hạng 1 tuần',r2:'Hạng 2 tuần',r3:'Hạng 3 tuần',r4:'Hạng 4 tuần',r5:'Hạng 5 tuần',r6:'Hạng 6 tuần',b:'Học tốt · có buff',g:'Bố mẹ tặng (bí mật)'};
   h+='<h3 style="margin:14px 0 6px">Món nhặt gần đây</h3>'+(L.length?'<div class="ar-tw"><table class="ar-tb ar-log"><tr><th>Lúc</th><th>Bạn</th><th>Món</th><th>Độ hiếm</th><th>Nguồn</th></tr>'+L.map(function(x){var r=x.r,d=new Date(r[0]),rr=+String(r[1]).split('_')[2]||1;
-    return '<tr><td>'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+d.getDate()+'/'+(d.getMonth()+1)+'</td><td>'+esc(x.k.name)+'</td><td>'+esc(itNm(r[1]))+(r[3]?' <small>(trùng → mảnh rèn)</small>':'')+'</td><td><b style="color:'+RAR_C[rr-1]+'">'+RAR_N[rr-1]+'</b></td><td>'+(SRC[r[2]]||'')+'</td></tr>'}).join('')+'</table></div>':'<p class="mu2">Chưa có món nào được ghi (nhật ký nhặt đồ bắt đầu ghi từ bản này).</p>');
+    return '<tr><td>'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' · '+d.getDate()+'/'+(d.getMonth()+1)+'</td><td>'+esc(x.k.name)+'</td><td>'+esc(itNm(r[1]))+(r[3]?' <small>(trùng → mảnh rèn)</small>':'')+'</td><td><b style="color:'+RAR_C[rr-1]+'">'+RAR_N[rr-1]+'</b></td><td>'+(SRC[r[2]]||(/^mc\|/.test(r[2])?'Rương '+RUONG.MOC.TH[r[2].split('|')[1]].n+' mốc '+r[2].split('|')[2]:''))+'</td></tr>'}).join('')+'</table></div>':'<p class="mu2">Chưa có món nào được ghi (nhật ký nhặt đồ bắt đầu ghi từ bản này).</p>');
   return h}
 /* 🎁 cân bằng đồ bí mật của một bạn (28/12/2026: chuyển từ trang Quản lý đấu thú về Từng bạn · Thưởng, thú) */
 function buffHtml(k,o,A){var b=(A.buff||{})[k.id]||{},u=(o.bu||{})[b.id]||{n:0,g:0},eq=o.eqp||{},bag=o.bag||{},miss=Object.keys(GR_N).filter(function(g){return !(eq[g]&&bag[eq[g]]!=null)}),lc={};
@@ -1709,7 +1712,7 @@ function buffHtml(k,o,A){var b=(A.buff||{})[k.id]||{},u=(o.bu||{})[b.id]||{n:0,g
       return '<div class="ar-xu" data-bk="'+k.id+'"><div class="ar-xr"><b>🎁 Chỉnh rương đồ (bí mật) <small>'+esc(hint)+'</small></b><small>Chọn kiểu đồ cho rương học tốt kế tiếp, hoặc tặng thêm rương (hiện khi con mở Nuôi thú lần tới). Con không biết bố mẹ chỉnh.</small></div>'+
         (b.id?'<div class="ar-on" style="margin-top:8px">'+(on?'🎁 Đang chỉnh: ':'✔️ Đã dùng hết: ')+'rương buff '+u.n+'/'+(+b.n||0)+' · rương tặng '+u.g+'/'+(+b.gift||0)+(u.n||u.g?'':' <small>(chờ bé mở Nuôi thú hoặc học tốt)</small>')+'</div>':'')+
         '<div class="ar-bf"><label>Số rương học tốt kế tiếp được chỉnh <span class="ar-step"><button data-bs="n" data-d="-1">−</button><b data-bv="n">'+(b.id?+b.n||0:2)+'</b><button data-bs="n" data-d="1">+</button></span></label>'+
-        '<label>Độ hiếm ít nhất '+sel('minR',RAR_N.map(function(r,i){return[i+1,r]}),b.minR||2)+'</label>'+
+        '<label>Độ hiếm ít nhất '+sel('minR',RAR_N.slice(0,4).map(function(r,i){return[i+1,r]}),b.minR||2)+'</label>'+
         '<label>Loại đồ '+sel('g',[['','Bất kỳ']].concat(Object.keys(GR_N).map(function(g){return[g,GR_N[g]+(miss.indexOf(g)>=0?' (còn trống)':'')]})),b.g!=null?b.g:(miss[0]||''))+'</label>'+
         '<label>Lối (bộ đồ) '+sel('l',[['','Bất kỳ']].concat(Object.keys(LOI_N).map(function(l){return[l,LOI_N[l]]})),b.l||'')+'</label>'+
         '<label>Ưu tiên món con chưa có <input type="checkbox" class="ar-sw" data-bf="fresh"'+(b.id?(b.fresh?' checked':''):' checked')+'></label>'+
@@ -2273,6 +2276,7 @@ function renderBan(ep){var box=$('pParToday');if(!box||!ep&&TRK.sua&&box.firstCh
       (ALL[k.id]?ALL[k.id].map(function(x,i){var n=x.L.filter(function(e){return e.t<8e15}).length;return sec(k.id,'n'+i,'📝 '+(i?x.d.lab:'Hôm nay')+' đã làm',n?n+' việc':'chưa học',dayList(x.L,subjOf[k.app]||'🧮 Toán · Tiếng Việt'),!i)}).join(''):
         sec(k.id,'n0','📝 Hôm nay đã làm','','<div class="mu">'+(RECENT.err?'Chưa kết nối được dữ liệu.':'Đang tải…')+'</div>',true))+
       (APPS.tusach.kids.indexOf(k.id)>=0?(function(L){return sec(k.id,'ts','📚 Tiến độ đọc sách',!TDX.d[k.id]?'':L.length?L.length+' quyển':'chưa đọc',TDX.d[k.id]?tsBlock(L):'<div class="mu">Đang tải…</div>',true)})(tsBooks(k.id)):'')+
+      sec(k.id,'mc','🎁 Rương học thêm theo mốc','',RUONG.MOC.bang(k.id),true)+
       sec(k.id,'pe','🐾 Nuôi thú · 3 ngày','',petBlock(k));
     var bt='<div class="banT" role="group" aria-label="Xem phần nào của '+esc(k.name)+'">'+BAN_T.map(function(x){return '<button type="button" data-tab="'+x[0]+'" aria-pressed="'+(x[0]===TAB)+'"'+(x[0]===TAB?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
     return '<details class="tk" data-k="'+k.id+'"'+(open[k.id]?' open':'')+' style="--kc:'+(k.color||'#6366F1')+'"><summary><span class="tk-av">'+esc(k.av)+'</span><span class="tk-n"><b>'+esc(k.name)+'</b><small>'+esc(k.grade)+'</small></span>'+

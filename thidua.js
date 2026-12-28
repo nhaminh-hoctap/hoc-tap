@@ -1203,6 +1203,7 @@
     var L = tasks(kid).filter(function (x) { return !x.bonus && x.n < x.of; });
     var nm = nameOf(kid);
     var C = cupLeft(kid), cs = C.length ? ' Con còn lấy thêm được ' + C.reduce(function (a, c) { return a + c.n; }, 0) + ' điểm cúp: ' + C.map(function (c) { return c.t.replace(/\s*\(.*\)$/, ''); }).join(', ') + '.' : ' Hôm nay con đã lấy đủ 15 điểm cúp.';   /* 🏆 14/12/2026: đọc cả việc còn lấy được điểm cúp */
+    try { if (window.RUONG && isMN(kid)) cs += ' ' + RUONG.MOC.thang(kid).map(function (t) { return RUONG.MOC.doc(kid, t); }).join(' '); } catch (e) {}   /* 🎁 rương học thêm theo mốc */
     if (!L.length) return 'Chào ' + nm + '. Hôm nay con đã làm xong hết nhiệm vụ rồi. Giỏi quá!' + cs;
     return 'Chào ' + nm + '. Hôm nay con còn ' + L.length + ' việc: ' + L.map(function (x) { return x.t.replace('/', ' và '); }).join('. ') + '.' + cs;
   }

@@ -4340,12 +4340,15 @@ function renderNcCard(kd){let c=$('ncCard');if(!kd.nl||PORTAL_PARENT()||window.P
   const n=Object.keys(ncDone(kd)).length,tot=NCD?NCD.units.length:0;
   c.innerHTML=`<div class="nc-ic">🚀</div><div class="nc-tx"><b>Học nâng cao</b><span class="nc-opt">Tự chọn · +5…+8 🪙 mỗi bài</span><small>Tiếng Anh sát thực tế: lỗi người Việt hay mắc, giao tiếp, công việc, cụm từ, đọc, nghe tinh${n?` · đã học ${n}${tot?'/'+tot:''} bài`:''}</small></div><button class="nc-go" id="ncGo">Vào học ▶</button>`;
   $('ncGo').onclick=ncHome}
+/* 🎁 thanh tiến độ rương theo mốc (ruong.js) */
+function mcThe(kd,t){try{return PORTAL_PARENT()?"":RUONG.MOC.the(kd.id,t)}catch(e){return ""}}
 function ncHome(){const kd=kid(),el=nlEl();nlStopPlay();NLV={mode:'nc'};show('nlt');window.scrollTo(0,0);
   if(!NCD){el.innerHTML='<div class="nl-card"><p class="nl-sub">Đang tải bài học nâng cao…</p></div>';
     ncLoad().then(()=>{if(NLV&&NLV.mode==='nc')ncHome()}).catch(()=>{el.innerHTML='<div class="nl-card"><p class="nl-sub">Chưa tải được bài. Kiểm tra mạng rồi mở lại nhé.</p><button class="nl-go" id="nlHome">← Về trang học</button></div>';$('nlHome').onclick=nlBackHome});return}
   ncSync(kd);const d=ncDone(kd),all=NCD.units,dn=all.filter(u=>d[u.id]).length;
   el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">${window.PORTAL&&PORTAL.mode==='nc'?'← Về trang chính':'← Về trang học'}</button><h2>🚀 Học nâng cao</h2>
     <p class="nl-sub">Phần tự chọn cho ai muốn nâng trình độ theo đúng tình huống thực tế. Không ảnh hưởng buổi học hằng ngày. Mỗi bài 5–8 phút: đọc mẹo, nghe mẫu câu, rồi làm 6–10 câu có giải thích. Đã học <b>${dn}/${all.length}</b> bài.</p>
+    ${mcThe(kd,"nc")}
     <details class="nc-tips" style="text-align:left"><summary style="min-height:44px;line-height:44px;cursor:pointer"><b>🪙 Xu Học nâng cao</b></summary><ul class="nl-ul"><li>Lần làm đầu: đúng từ 70% <b>+5</b>, từ 90% <b>+8</b></li><li>Làm lại: đúng từ 90% mới có xu (tối đa 8 xu mỗi bài)</li><li>Xong cả một mảng (mọi bài đều có xu): <b>+20</b></li></ul><small>Không tính điểm cúp hay thi đua.</small></details>
     <input id="ncTim" type="search" placeholder="🔍 Tìm nhanh bài, ví dụ: họp, email, giới từ" autocomplete="off" style="width:100%;min-height:50px;font:inherit;font-size:17px;padding:8px 14px;border:2px solid #CBD5E1;border-radius:14px;margin:4px 0 8px"><p class="nl-sub hide" id="ncKo">Chưa có bài nào khớp, bạn thử từ khác nhé.</p>
     ${NCD.tracks.map(t=>{const us=all.filter(u=>u.tr===t[0]),k=us.filter(u=>d[u.id]).length;
@@ -4414,7 +4417,7 @@ function ncEnd(){const kd=kid(),u=NCQ.u,n=NCQ.items.length,pct=Math.round(NCQ.ok
   const xm=gx?`🪙 +${gx} xu${tx?` · 🎉 xong cả mảng +${tx} xu`:''}`:hx>=NC_A+NC_B?'Bài này đã nhận đủ 8 xu rồi. Ôn lại vẫn rất tốt!':hx?'Làm lại đạt từ 90% để nhận thêm +3 xu nhé!':'Làm lại đạt từ 90% là được +8 xu nhé!';
   const d=ncDone(kd),i=NCD.units.indexOf(u),nx=NCD.units.slice(i+1).concat(NCD.units.slice(0,i)).find(x=>!d[x.id]);
   el.innerHTML=`<div class="nl-card nl-mid"><div class="nl-big">${pct>=90?'🌟':pct>=70?'👍':'💪'}</div><h2>${pct>=90?'Xuất sắc!':pct>=70?'Làm tốt lắm!':'Đọc lại phần giải thích rồi làm lại nhé!'}</h2>
-    <p class="nl-sub">🚀 ${esc(u.t)} · đúng <b>${NCQ.ok}/${n}</b> câu (${pct}%)</p><div class="nl-hc">${xm}</div>
+    <p class="nl-sub">🚀 ${esc(u.t)} · đúng <b>${NCQ.ok}/${n}</b> câu (${pct}%)</p><div class="nl-hc">${xm}</div>${mcThe(kd,"nc")}
     ${NCQ.wrong.length?`<div class="nl-hc" style="text-align:left"><b>Xem lại câu chưa đúng:</b>${NCQ.wrong.map(j=>{const q=NCQ.items[j].q;return `<div class="nc-rv"><b>${esc(ncRight(q))}</b><small>💡 ${esc(ncWhy(q)||'')}</small></div>`}).join('')}</div>`:''}
     ${nx?`<button class="nl-go" id="ncNx">▶ Bài tiếp: ${esc(nx.t)}</button>`:''}<button class="nl-go ${nx?'alt':''}" id="ncBack">🚀 Danh sách bài nâng cao</button><button class="nl-link" id="ncAgain">↻ Làm lại bài này</button><button class="nl-link" id="nlHome">🏠 ${window.PORTAL&&PORTAL.mode==='nc'?'Về trang chính':'Về trang học'}</button></div>`;
   if(pct>=90)try{confetti()}catch(e){}
@@ -4602,7 +4605,7 @@ function sdHome(){const kd=kid(),el=nlEl();nlStopPlay();NLV={mode:'sau'};show('n
   const dots=p=>'<span class="sd-dots">'+[0,1,2,3].map(t=>'<i class="'+(p&&p[t]>=1?'on':'')+'"></i><i class="'+(p&&p[t]>=2?'on':'')+'"></i>').join('<b></b>')+'</span>';
   el.innerHTML=`<div class="nl-card"><button class="nl-link" id="nlHome" style="margin:0 0 6px;text-align:left">${sdBackLbl()}</button><h2>🔍 Học từ sâu</h2>
     <p class="nl-sub">Hiểu kỹ từ đã thuộc: loại từ, họ từ, cụm từ hay đi kèm và chỗ người Việt dễ nhầm. Mỗi lượt xem thẻ ${SD_W} từ rồi làm 10 câu.</p>
-    <div class="sd-st"><div><b>${solid.toLocaleString('vi-VN')}</b><small>✅ Thuộc chắc</small></div><div><b>${rd.length.toLocaleString('vi-VN')}</b><small>🔍 Chờ học sâu</small></div><div><b>${deep.toLocaleString('vi-VN')}</b><small>💎 Hiểu sâu</small></div></div>
+    <div class="sd-st"><div><b>${solid.toLocaleString('vi-VN')}</b><small>✅ Thuộc chắc</small></div><div><b>${rd.length.toLocaleString('vi-VN')}</b><small>🔍 Chờ học sâu</small></div><div><b>${deep.toLocaleString('vi-VN')}</b><small>💎 Hiểu sâu</small></div></div>${mcThe(kd,"sau")}
     ${rd.length||deep?`<button class="nl-go" id="sdGo">▶ Bắt đầu lượt · ${SD_W} từ · 10 câu</button>`:`<div class="nl-hc">Chưa có từ nào thuộc chắc. Cứ học Tiếng Anh hằng ngày, từ ôn đủ chắc sẽ tự vào đây nhé.</div>`}
     <div class="nc-tips" style="text-align:left"><b>💎 Lên mức Hiểu sâu</b><ul class="nl-ul"><li>Chỉ từ đã <b>thuộc chắc</b> mới vào Học từ sâu</li><li><b>Dạng 1</b> chọn đúng dạng từ · <b>Dạng 2</b> chọn từ đi kèm · <b>Dạng 3</b> chọn câu dùng đúng từ · <b>Dạng 4</b> nghe câu, gõ từ còn thiếu</li><li>Cả 4 dạng, mỗi dạng đúng <b>2 lần</b> là từ đạt 💎</li></ul>
     <b>🪙 Xu</b><ul class="nl-ul"><li>Lượt 10 câu đúng từ 8 câu: <b>+${SD_XU} xu</b>, tối đa ${SD_MAX} lượt mỗi ngày (hôm nay đã ${xt}/${SD_MAX})</li><li>Huy chương 💎 Hiểu sâu theo số từ, có xu theo hạng</li></ul><small>Không tính điểm cúp hay thi đua.</small></div>
@@ -4678,11 +4681,12 @@ function sdAns(ok){const x=SDQ.qs[SDQ.i],last=SDQ.i>=SDQ.qs.length-1;SDQ.lock=tr
 function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/n*100);window.scrollTo(0,0);
   nlSet(kd,o=>{o.sd=o.sd||{};(SDQ.auto||[]).forEach(([n,t])=>{const p=sdP(o.sd[n]);p[t]=2;o.sd[n]=p});SDQ.qs.forEach(x=>{if(!x.ok)return;const p=sdP(o.sd[x.w.n]);p[x.t-1]=Math.min(2,p[x.t-1]+1);o.sd[x.w.n]=p});o.sdn=(+o.sdn||0)+1;if(SDQ.ok===n&&n>=10)o.sdp=(+o.sdp||0)+1});
   const sd=sdOf(kd),nw=SDQ.L.filter(w=>sdIsDeep(sd[w.n])&&!SDQ.deep0.has(w.n));
+  if(nw.length&&!PORTAL_PARENT())try{RUONG.MOC.ghi(kd.id,'sau',nw.map(w=>w.n).join(','),'💎 Hiểu sâu '+nw.length+' từ')}catch(e){}
   const gx=n>=10&&SDQ.ok>=Math.ceil(n*0.8)?sdGive(kd):0,xt=sdXuToday(kd);
   const xm=gx?`🪙 +${gx} xu (lượt ${xt}/${SD_MAX} hôm nay)`:n<10?'Lượt chưa đủ 10 câu nên chưa tính xu.':SDQ.ok<Math.ceil(n*0.8)?'Đúng từ 8/10 câu là được +'+SD_XU+' xu nhé!':`Hôm nay đã nhận đủ xu ${SD_MAX} lượt. Học thêm vẫn lên 💎 Hiểu sâu.`;
   el.innerHTML=`<div class="nl-card nl-mid"><div class="nl-big">${pct>=90?'🌟':pct>=80?'👍':'💪'}</div><h2>${pct>=90?'Xuất sắc!':pct>=80?'Làm tốt lắm!':'Xem lại thẻ từ rồi làm lượt mới nhé!'}</h2>
     <p class="nl-sub">🔍 Học từ sâu · đúng <b>${SDQ.ok}/${n}</b> câu (${pct}%)</p><div class="nl-hc">${xm}</div>
-    ${nw.length?`<div class="nl-hc">💎 Từ mới đạt Hiểu sâu: <b>${nw.map(sdWordHtml).join(', ')}</b> · tổng ${sdDeepN(kd)} từ</div>`:''}
+    ${nw.length?`<div class="nl-hc">💎 Từ mới đạt Hiểu sâu: <b>${nw.map(sdWordHtml).join(', ')}</b> · tổng ${sdDeepN(kd)} từ</div>`:''}${mcThe(kd,"sau")}
     ${SDQ.wrong.length?`<div class="nl-hc" style="text-align:left"><b>Xem lại câu chưa đúng:</b>${SDQ.wrong.map(j=>{const x=SDQ.qs[j];return `<div class="nc-rv"><b>${esc(x.t===3?x.q.a:x.t===4?x.q.s:x.q.s.replace('___',x.q.a))}</b><small>Dạng ${x.t} · ${sdWordHtml(x.w)}</small></div>`}).join('')}</div>`:''}
     <button class="nl-go" id="sdAgain">▶ Lượt tiếp theo</button><button class="nl-link" id="sdBack">🔍 Trang Học từ sâu</button></div>`;
   if(pct>=90)try{confetti()}catch(e){}
