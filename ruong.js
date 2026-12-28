@@ -107,7 +107,9 @@
      Vòng 5 mốc: 1 Hiếm · 2 Hiếm hoặc Sử thi (40%) · 3 Sử thi · 4 Sử thi hoặc Huyền thoại (30%) · 5 Huyền thoại; mốc 10, 20, 30… Huyền thoại TỰ CHỌN. May Mắn của Đại Ấn vẫn cộng, cao nhất Huyền thoại.
      Đếm thẳng từ sổ BANK nên máy nào cũng ra như nhau, không đọc thêm kho: Toán 'tnc|kt|<vòng>|<chuyên đề>', sách 'ts|<sách>|<phần>' (số chữ ghi ở cuối lời), Học nâng cao 'nc|<bài>|5',
      còn truyện, buổi Chữ và Số, từ Hiểu sâu là dòng src 'mc', k 'mcu', key 'mcu|<thang>|<mã>[,<mã>…]'. Rương: dòng src 'mc', k 'mcr', key 'mc|<thang>|<mốc>'. */
-  var MOC_FROM='2026-12-28';   // chỉ tính bài làm từ ngày này; lên trang thật ngày nào thì đổi sang ngày đó
+  var MOC_FROM='';   // để trống = tính cả bài cũ; ghi ngày yyyy-mm-dd = chỉ tính bài làm từ ngày đó (truyện mầm non không theo số này)
+  /* số chữ thật của các phần sách đọc trước khi sổ ghi số chữ (28/12/2026) */
+  var CU_CHU={'ck|ck01':795,'tt|tt03':478,'pino|pi01':280,'lc|lc01':767,'lc|lc02':559,'lc|lc03':1840,'lc|lc04':1205,'lc|lc05':687,'lc|lc05b':729,'lc|lc06':761,'tho|tho01':401,'tho|tho02':386,'tho|tho03':394,'tho|tho04':428,'tho|tho05':406,'tho|tho06':393};
   var MTH={toan:{n:'Toán nâng cao',e:'🧠',dv:'chuyên đề',lam:'đạt kiểm tra',app:'toannc',c:'#7C3AED'},doc:{n:'Đọc sách',e:'📚',dv:'chữ',lam:'đọc',app:'tusach',c:'#C2410C'},
     buoi:{n:'Chữ và Số nâng cao',e:'🔤',dv:'buổi',lam:'học',app:'mamnon',c:'#0369A1'},truyen:{n:'Truyện cổ tích',e:'📖',dv:'truyện',lam:'nghe hết',app:'truyen',c:'#BE185D'},
     nc:{n:'Học nâng cao',e:'🚀',dv:'bài',lam:'đạt',app:'nangcao',c:'#0F766E'},sau:{n:'Học từ sâu',e:'💎',dv:'từ',lam:'hiểu sâu',app:'tusau',c:'#1D4ED8'}};
@@ -117,18 +119,19 @@
   /* loại rương của mốc n: a, b là bậc thấp, cao; p là % ra bậc cao */
   function mocLoai(n){var m=(n-1)%5;return n%10===0?{a:4,b:4,p:0,chon:1,t:'Huyền thoại tự chọn'}:m===0?{a:2,b:2,p:0,t:'Hiếm'}:m===1?{a:2,b:3,p:40,t:'Hiếm hoặc Sử thi'}:m===2?{a:3,b:3,p:0,t:'Sử thi'}:m===3?{a:3,b:4,p:30,t:'Sử thi hoặc Huyền thoại'}:{a:4,b:4,p:0,t:'Huyền thoại'}}
   /* số chữ của một phần sách đã đọc: ghi ở cuối lời dòng sổ; dòng cũ chưa ghi thì ước theo xu */
-  function chuOf(kid,e){var m=/ · ([\d.]+) chữ$/.exec(e.r||'');return m?+m[1].replace(/\./g,''):/^(thanhnghi|zin|bi|khoi)$/.test(kid)?(+String(e.k).slice(3)||4)/4*300:kid==='hung'?80:(+String(e.k).slice(3)||4)/4*150}
+  function chuOf(kid,e){var m=/ · ([\d.]+) chữ$/.exec(e.r||'');return m?+m[1].replace(/\./g,''):CU_CHU[String(e.key).slice(3)]?CU_CHU[String(e.key).slice(3)]:/^(thanhnghi|zin|bi|khoi)$/.test(kid)?(+String(e.k).slice(3)||4)/4*300:kid==='hung'?80:(+String(e.k).slice(3)||4)/4*150}
   function ngay(t){var d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
   /* số đã học của từng thang + các rương đã đạt: {<thang>: {n, r: {<mốc>: lúc đạt}}} */
-  function mocDem(kid){var B=window.BANK,o={},A={},cu={};mocThang(kid).forEach(function(t){o[t]={n:0,r:{}};A[t]={}});
+  function mocDem(kid){var B=window.BANK,o={},A={},cu=0;mocThang(kid).forEach(function(t){o[t]={n:0,r:{}};A[t]={}});
     (B&&B.extList?B.extList(kid):[]).forEach(function(e){var k=e&&e.key,m;if(!k)return;
       if(e.src==='mc'){if((m=/^mc\|(\w+)\|(\d+)$/.exec(k))&&o[m[1]])o[m[1]].r[m[2]]=e.t;else if((m=/^mcu\|(\w+)\|(.+)$/.exec(k))&&A[m[1]])m[2].split(',').forEach(function(x){A[m[1]][x]=1});return}
-      if(ngay(e.t)<MOC_FROM){if(o.truyen&&/^mn\|tc\|/.test(k))cu[k]=1;return}
+      if(o.truyen){if((m=/^mn\|tc\|(.+)$/.exec(k)))A.truyen[m[1]]=1;else if((m=/^mn\|tr\|(\d+)$/.exec(k)))cu=Math.max(cu,+m[1]);return}
+      if(ngay(e.t)<MOC_FROM)return;
       if(o.toan&&/^tnc\|kt\|/.test(k))A.toan[k]=1;
       else if(o.nc&&/^nc\|[^|]+\|5$/.test(k)&&!/^nc\|m\|/.test(k))A.nc[k]=1;
       else if(o.doc&&/^ts\|/.test(k))A.doc[k]=chuOf(kid,e)});
     Object.keys(o).forEach(function(t){Object.keys(A[t]).forEach(function(k){o[t].n+=t==='doc'?A[t][k]:1})});
-    if(o.truyen)o.truyen.n+=Object.keys(cu).length%10;   // truyện lẻ chưa đủ 10 của rương cũ (mnr12) được tính tiếp
+    if(o.truyen)o.truyen.n=Math.max(0,o.truyen.n-cu);   // truyện đã đổi rương cũ (mn|tr|10, 20…) thì thôi, truyện lẻ được tính tiếp
     return o}
   /* ghi rương cho các mốc đã đạt; trả về số rương mới */
   function mocNhan(kid){var B=window.BANK,c=0;if(!B||!B.add||!B.extHas||!B.extHas(kid)||(window.PORTAL&&PORTAL.parent))return 0;var D=mocDem(kid);
