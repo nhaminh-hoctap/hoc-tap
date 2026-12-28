@@ -677,11 +677,11 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=366"></script>
-<script src="giang.js?v=366"></script>
-<script src="hinh.js?v=366"></script>
-<script src="giang-l7.js?v=366"></script>
-<script src="giang-v7.js?v=366"></script>
+<script src="lop-chung.js?v=367"></script>
+<script src="giang.js?v=367"></script>
+<script src="hinh.js?v=367"></script>
+<script src="giang-l7.js?v=367"></script>
+<script src="giang-v7.js?v=367"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1295,10 +1295,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=366"></script>
-<script src="muc-h.js?v=366"></script>
-<script src="muc-l7.js?v=366"></script>
-<script src="muc-v7.js?v=366"></script>
+<script src="muc.js?v=367"></script>
+<script src="muc-h.js?v=367"></script>
+<script src="muc-l7.js?v=367"></script>
+<script src="muc-v7.js?v=367"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};
@@ -1621,7 +1621,7 @@ function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s)
 function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearInterval(tTimer);
   let c=0;round.qs.forEach((q,i)=>{const st=T.states[i];let ok=false,y='(chưa làm)';
     if(isAnswered(q,st)){[ok,y]=evaluate(q,st);}
-    st.answered=true;st.ok=ok;if(ok)c++;
+    st.answered=true;st.ok=ok;if(ok)c++;cauLop(q,ok,y,'Kiểm tra · ');
     round.results[i]={ok,prompt:q.prompt,yours:y,right:correctLabel(q),explain:q.explain,passage:q.passage?q.passage.title:''};});
   const n=round.qs.length,score=score10(c,n),stars=testStars(score);
   const sec=Math.min(T.limit||Infinity,Math.round((Date.now()-T.t0)/1000));
@@ -1797,6 +1797,7 @@ function startDrill(kind,mode,cfg){clearInterval(dTimer);clearTimeout(dNext);
   if(mode==='c60'||mode==='q20')dTimer=setInterval(tickDrill,250);
   go({name:'drill'});}
 function answerDrill(){const D=drill,q=D.q,ok=parseInt(D.input,10)===q.ans;
+  try{BANK.cau(window.PORTAL&&PORTAL.kid,'tn','Tính nhanh',String(q.html||'').replace('▢','…'),D.input,q.ans,ok)}catch(e){}
   D.count++;D.seg.n++;
   const rec=(o)=>{const s=o[q.key]||(o[q.key]=[0,0,'+']);if(ok)s[0]++;else s[1]++;s[2]=ok?'+':'-';};
   rec(D.sess);if(D.facts||D.kind==='nc')rec(D.seg.f);

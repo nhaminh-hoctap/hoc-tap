@@ -78,7 +78,7 @@ function renderSet(){var s=$('qcSet'),on=CFG.on!==false,kh=CFG.khoa||{},td=ymd()
   s.innerHTML='<div class="qc-row"><span>Trò chuyện của cả nhà</span><button class="qc-sw'+(on?'':' off')+'" data-sw="_all">'+(on?'🟢 Đang mở':'🔴 Tạm đóng')+'</button></div>'+
     KIDS().map(function(k){var off=!!kh[k.id],d=DEM[k.id],n=d&&d.d===td?+d.n||0:0,m=MO[k.id],onl=m&&m.t&&Date.now()-m.t<150000;
       return '<div class="qc-row"><span>'+esc(k.av||'')+' '+esc(k.name)+' <small>· hôm nay '+n+'/10 câu'+(onl?' · 🟢 đang mở app':'')+'</small></span><button class="qc-sw'+(off?' off':'')+'" data-sw="'+esc(k.id)+'">'+(off?'🔴 Đang khóa':'🟢 Được nhắn')+'</button></div>'}).join('');
-  s.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=function(){var k=b.dataset.sw;if(k==='_all')CFG.on=!(CFG.on!==false);else{CFG.khoa=CFG.khoa||{};if(CFG.khoa[k])delete CFG.khoa[k];else CFG.khoa[k]=1}saveCfg();renderSet()}})}
+  s.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=function(){var k=b.dataset.sw;if(k==='_all')CFG.on=!(CFG.on!==false);else{CFG.khoa=CFG.khoa||{};if(CFG.khoa[k])delete CFG.khoa[k];else CFG.khoa[k]=1}saveCfg();if(P.bmGhi)P.bmGhi(k==='_all'?'':k,'Trò chuyện: '+(k==='_all'?(CFG.on?'mở cho cả nhà':'tạm đóng cả nhà'):CFG.khoa[k]?'khoá':'được nhắn'));renderSet()}})}
 function pairName(p){return p.split('-').map(function(x){return kid(x).name}).join(' ↔ ')}
 function renderPairs(){var box=$('qcPairs');if(TAB!=='rg'){box.innerHTML='';return}
   box.innerHTML=PAIRS.length?PAIRS.map(function(p){return '<button data-p="'+esc(p)+'" class="'+(p===PAIR?'on':'')+'">💬 '+esc(pairName(p))+'</button>'}).join(''):'<span class="qc-mu">Chưa có bạn nào chat riêng.</span>';

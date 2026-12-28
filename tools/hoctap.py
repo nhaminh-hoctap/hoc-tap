@@ -289,7 +289,7 @@ def cmd_taopatch(a):
 FLOWS = [('anhphong', 'tuvung'), ('anhphong', 'lop2'), ('anhphong', 'sao'), ('anhphong', 'huyhieu'),
          ('thanhnghi', 'tuvung'), ('thanhnghi', 'lop6'), ('anhphong', 'thu'), ('thanhnghi', 'thu'), ('anhphong', 'toannc'), ('thanhnghi', 'toannc'), ('anhphong', 'tusach'), ('thanhnghi', 'tusach'), ('zin', 'toannc'), ('moon', 'tusach'), ('zin', 'tusach'), ('moon', 'toannc'), ('anhphong', 'lichsu'), ('thanhnghi', 'lichsu'),
          ('moon', 'lop3'), ('su', 'lop3'), ('su', 'tuvung'), ('su', 'thu'), ('su', 'toannc'), ('su', 'lichsu'), ('bi', 'toannc'), ('khoi', 'toannc'), ('sam', 'mamnon'), ('sam', 'huyhieu'), ('sam', 'thu')]
-PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-tnc-anhphong', 'p-tnc-zin', 'p-tnc-moon', 'p-tnc-bi', 'p-tnc-khoi', 'p-ts-thanhnghi', 'p-ts-moon', 'p-lichsu']
+PARENT = ['p-sao', 'p-report', 'p-tuvung', 'p-lop2', 'p-lop6', 'p-lop-hung', 'p-lop-moon', 'p-lop-bi', 'p-lop-khoi', 'p-tnc-anhphong', 'p-tnc-zin', 'p-tnc-moon', 'p-tnc-bi', 'p-tnc-khoi', 'p-ts-thanhnghi', 'p-ts-moon', 'p-lichsu']
 VIEWS = {'ipad-ngang': (1180, 820), 'ipad-doc': (820, 1180), 'iphone': (390, 844), 'android': (360, 780), 'may-tinh': (1440, 900)}
 # các con học trên iPad, iPhone, máy Android và máy tính Windows: mọi màn học mở thêm ở cỡ điện thoại nhỏ nhất;
 # máy tính dùng chuột (không cảm ứng)
@@ -317,7 +317,7 @@ def cmd_trinhduyet(a):
         return 1
     shots = Path(a.anh)
     shots.mkdir(parents=True, exist_ok=True)
-    pin = (re.search(r"var pin='(\d+)'", read('index.html')) or [None, ''])[1]
+    pin = (re.search(r"PINDEF = '(\d+)'", read('bank.js')) or [None, ''])[1]
     httpd, base = serve()
     exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser') if Path(p).exists()), None)
     results = []
@@ -374,13 +374,13 @@ def cmd_trinhduyet(a):
                     pg.click('#pParBtn')
                     pg.fill('#pPinIn', pin)
                     pg.click('#pPinOk')
-                    # bản 0092: các mục cài đặt nằm trong ⚙️ Quản lý và cài đặt (#pParMg)
-                    if app == 'p-sao':  # nút ⭐ Sao · đổi quà ở bảng Hôm nay
-                        pg.wait_for_selector('#pPar [data-q="p-sao"]', timeout=10000)
-                        pg.click('#pPar [data-q="p-sao"]')
+                    # 28/12/2026: Góc bố mẹ bốn ngăn, thanh ngăn #bmNav (Sao · Quản lý #pParMg)
+                    if app == 'p-sao':
+                        pg.wait_for_selector('#bmNav [data-v="sao"]', timeout=10000)
+                        pg.click('#bmNav [data-v="sao"]')
                     else:
-                        pg.wait_for_selector('#pParMgBtn', timeout=10000)
-                        pg.click('#pParMgBtn')
+                        pg.wait_for_selector('#bmNav [data-v="ql"]', timeout=10000)
+                        pg.click('#bmNav [data-v="ql"]')
                         # bản 0114: trang ⚙️ Cài đặt chia nhóm bấm mở (details.sg) → mở hết nhóm rồi bấm mục đầu tiên
                         pg.eval_on_selector_all('#pParMg details', 'ds => ds.forEach(d => d.open = true)')
                         pg.wait_for_selector(f'#pParMg [data-app="{app}"]', timeout=10000)

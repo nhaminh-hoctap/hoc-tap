@@ -578,6 +578,7 @@ function quizView(){const Z=V.quiz;if(!Z)return homeView();const z=Z.L[Z.i],n=Z.
    <button class="btn wide next" data-act="nextq">${Z.i+1<n?"Câu tiếp theo ➜":"Xem kết quả 🏁"}</button>`:""}</div>`}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
+  try{BANK.cau(window.PORTAL&&PORTAL.kid,'ls',Z.kind==='dk'?'Đại khảo':Z.kind==='les'?(LES[Z.id]||{}).ten||(LES[Z.id]||{}).t||'Bài học':'Thử thách thời kì',q.q,q.o[oi],q.o[q.a],oi===q.a)}catch(e){}   // 📝 28/12/2026: từng câu cho bố mẹ xem
   if(Z.kind==="dk"){Z.ans=oi;if(oi===q.a)Z.ok++;else Z.rec.push({q,oi});const b=document.querySelector('[data-act=ans][data-o="'+oi+'"]');if(b)b.classList.add("pick");
     stopSpeak();setTimeout(nextQ,350);return} // Đại khảo: không hiện đúng/sai từng câu, xem lại cuối bài
   Z.ans=oi;if(oi===q.a)Z.ok++;else (Z.rec=Z.rec||[]).push({q,oi});render();   // 17/12/2026: ghi câu sai để xem lại ở màn kết quả

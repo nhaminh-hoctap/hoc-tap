@@ -1870,13 +1870,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=366"></script>
-<script src="muc-l6.js?v=366"></script>
-<script src="muc-l6b.js?v=366"></script>
-<script src="muc-l6c.js?v=366"></script>
-<script src="giang.js?v=366"></script>
-<script src="giang-l6.js?v=366"></script>
-<script src="giang-v6.js?v=366"></script>
+<script src="hinh.js?v=367"></script>
+<script src="muc-l6.js?v=367"></script>
+<script src="muc-l6b.js?v=367"></script>
+<script src="muc-l6c.js?v=367"></script>
+<script src="giang.js?v=367"></script>
+<script src="giang-l6.js?v=367"></script>
+<script src="giang-v6.js?v=367"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -3907,6 +3907,7 @@ function record(q, ok, opts) {
   else { it.b = 1; it.d = today() + 1; }
   it.u = now;
   S.items[q.sid] = it;
+  if (q.t !== 'c') try { var LC = LESSON[q.lid], SS = session; BANK.cau(window.PORTAL && PORTAL.kid, LC.subj, (SS && SS.kind === 'test' ? 'Kiểm tra · ' : opts.fix ? 'Sửa câu sai · ' : '') + LC.title, (q.h ? '[hình] ' : '') + q.q, givenText(q, opts.given), ansText(q), ok); } catch (e) { }   /* 📝 28/12/2026: từng câu cho bố mẹ xem */
   if (q.t !== 'c') {
     var was = lessonDone(q.lid);   /* 🏆 điểm cúp từ 16/12/2026: ghi số câu làm hôm nay ở bài chưa thành thạo (d.l[bài] = [câu, đúng]) */
     var dk0 = dayKey(today()), d0 = (S.days[dk0] || {})[DEV], c4 = dk0 >= '2026-12-15';
@@ -4414,10 +4415,13 @@ function writeTab(L) {
   return h;
 }
 function wordCount(s) { return (s.trim().match(/\S+/g) || []).length; }
+/* 28/12/2026: mã bố mẹ theo mã chung của Góc bố mẹ (BANK.pinThu, sai nhiều lần thì khoá); vẫn nhận mã riêng đã đặt trong trang này */
+function maDung6(v) { return PORTAL_BM() || BANK.pinThu(v, S.cfg.pinH && S.cfg.pinH !== PIN_DEFAULT_H && pinHash(v) === S.cfg.pinH ? true : undefined); }
+function PORTAL_BM() { return !!(window.PORTAL && PORTAL.parent); }
 function gradeWriting() {
   var L = LESSON[view.lid], w = L.write[view.wi], key = L.id + ':w' + view.wi;
   var pin = ($('#gpin') && $('#gpin').value || '').trim();
-  if (!(pin === '5789' || (S.cfg.pinH && pinHash(pin) === S.cfg.pinH))) { toast('Mã bố mẹ chưa đúng.'); return; }
+  if (!maDung6(pin)) { toast(BANK.pinLoi()); return; }
   var r = [], v = 0; $$('[data-rub]').forEach(function (c) { if (c.checked) { r.push(+c.dataset.rub); v += +c.dataset.pt; } });
   var R = window.BANK && BANK.RULES.thanhnghi.write; if (R) v = Math.max(r.length ? R.min : 0, Math.min(R.max, v));
   var sw = S.writings[key] = S.writings[key] || { text: '', chk: [] };
@@ -5162,7 +5166,7 @@ var ACTIONS = {
   },
   reset: function () { confirmBox('Xoá toàn bộ tiến độ và sổ lỗi sai của ' + esc(S.name) + ' trên tất cả các máy? Không thể hoàn tác.', 'Xoá hết', function () { var nm = S.name, cfg = S.cfg; S = freshState(); S.name = nm; S.cfg = cfg; S.cfgAt = Date.now(); S.epoch = Date.now(); save(); render(); toast('Đã xoá tiến độ.'); }); },
   syncnow: function () { refreshNow(true); },
-  unlock: function () { var v = ($('#pinin').value || '').trim(); if (v && pinHash(v) === S.cfg.pinH) { parentOpen = true; render(); } else { toast('Mã chưa đúng.'); var el = $('#pinin'); if (el) { el.value = ''; el.focus(); } } },
+  unlock: function () { var v = ($('#pinin').value || '').trim(); if (v && maDung6(v)) { parentOpen = true; render(); } else { toast(BANK.pinLoi()); var el = $('#pinin'); if (el) { el.value = ''; el.focus(); } } },
   lock: function () { parentOpen = false; render(); window.scrollTo(0, 0); },
   syncinfo: function () {
     var d = document.createElement('div'); d.className = 'dialog';
