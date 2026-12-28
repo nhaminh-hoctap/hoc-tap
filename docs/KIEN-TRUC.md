@@ -48,7 +48,7 @@ Tài liệu cho người sửa mã (thường là Claude). Cập nhật lần cu
 2. Chưa có mã gia đình trên máy → hiện màn nhập mã (`#pFam`). Có mã → `BANK.ready` kết nối Firestore; trạng thái `BANK.state`: `loading` → `ok` (đã đồng bộ) / `off` (chỉ trên máy này) / `err`.
 3. Các màn của trang chính (chỉ một màn hiện, hàm `show(id)`):
    - `#pWho` chọn bé · `#pKid` trang của bé (linh vật, 3 ô: sao / chuỗi ngày / điểm tuần, nhiệm vụ hôm nay, ô vào học, đấu trường)
-   - `#pPin` nhập mã bố mẹ · `#pPar` Góc bố mẹ (bảng Hôm nay `renderToday()`, 4 nút to, Tuần này) · `#pParMg` ⚙️ Quản lý và cài đặt (đấu thú, Sân chơi, mật khẩu, cài đặt từng môn, sao lưu; từ bản 0095) · `#pHow` Cách chơi
+   - `#pPin` nhập mã bố mẹ · Góc bố mẹ bốn ngăn (28/12/2026, thanh ngăn `#bmNav` do `bmNav()` vẽ, hiện cả khi mở ứng dụng từ đó): `#pPar` Hôm nay (`renderNay()`, thêm Tuần này) · Sao (`tuvung.html` chế độ `parent-sao`) · `#pParBan` Từng bạn (`renderBan()`) · `#pParMg` Quản lý; 5 phút không chạm thì tự khoá (`bmKiem()`) · `#pHow` Cách chơi
 4. Bấm vào một ô học → `go(app)` → `mount(app, kid, mode)`:
    - tải tệp ứng dụng bằng `fetch(…, {cache:'no-cache'})`, tách bằng `DOMParser`, chép `<style>` vào `<head>`, thay toàn bộ `<body>`, chạy lại từng `<script>` theo thứ tự; gặp tệp ngoài (`<script src>`, như `lop-chung.js`) thì chờ tải xong mới chạy khối sau (bản 0244);
    - tạm "giả" sự kiện `DOMContentLoaded`/`load` để mã khởi động của ứng dụng chạy ngay;

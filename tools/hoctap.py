@@ -374,13 +374,13 @@ def cmd_trinhduyet(a):
                     pg.click('#pParBtn')
                     pg.fill('#pPinIn', pin)
                     pg.click('#pPinOk')
-                    # bản 0092: các mục cài đặt nằm trong ⚙️ Quản lý và cài đặt (#pParMg)
-                    if app == 'p-sao':  # nút ⭐ Sao · đổi quà ở bảng Hôm nay
-                        pg.wait_for_selector('#pPar [data-q="p-sao"]', timeout=10000)
-                        pg.click('#pPar [data-q="p-sao"]')
+                    # 28/12/2026: Góc bố mẹ bốn ngăn, thanh ngăn #bmNav (Sao · Quản lý #pParMg)
+                    if app == 'p-sao':
+                        pg.wait_for_selector('#bmNav [data-v="sao"]', timeout=10000)
+                        pg.click('#bmNav [data-v="sao"]')
                     else:
-                        pg.wait_for_selector('#pParMgBtn', timeout=10000)
-                        pg.click('#pParMgBtn')
+                        pg.wait_for_selector('#bmNav [data-v="ql"]', timeout=10000)
+                        pg.click('#bmNav [data-v="ql"]')
                         # bản 0114: trang ⚙️ Cài đặt chia nhóm bấm mở (details.sg) → mở hết nhóm rồi bấm mục đầu tiên
                         pg.eval_on_selector_all('#pParMg details', 'ds => ds.forEach(d => d.open = true)')
                         pg.wait_for_selector(f'#pParMg [data-app="{app}"]', timeout=10000)
