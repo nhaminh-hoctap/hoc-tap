@@ -3394,8 +3394,8 @@ function titleDoc(kd){return store.get('vocab_title_v1',{})[kd.id]||{}}
 const FX_RV={khoi:{fx:['xcp','xa1'],pa:'ls1412'}};
 function fxRvDone(kd){try{const r=FX_RV[kd.id],o=window.THIDUA&&THIDUA.tcOf?THIDUA.tcOf(kd.id):null;return !!(r&&o&&o.padj&&o.padj[r.pa])}catch(e){return false}}
 function titleCalc(kd){
-  const B0=badgeDefs(kd),B=B0.filter(b=>b.g!=='db'&&!b.x),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});   // 🏵️ huy chương đặc biệt không cộng điểm danh hiệu
-  const list=Object.values(E),pts=list.reduce((s,b)=>s+(TPTS[b.t]||0),0),atLeast=t=>list.filter(b=>b.t>=t).length;
+  const B0=badgeDefs(kd),B=B0.filter(b=>b.g!=='db'&&!b.x),got=earnedBadges(kd),E={};B.forEach(b=>{if(b.ok||got[b.id])E[b.id]=b});   // 🏵️ huy chương đặc biệt không cộng điểm danh hiệu; huy hiệu mới hm_ (x) có cộng điểm, tính hạng (anh chốt 28/12/2026) nhưng không xét danh hiệu đặc biệt
+  const list=Object.values(E).concat(B0.filter(b=>b.x&&(b.ok||got[b.id]))),pts=list.reduce((s,b)=>s+(TPTS[b.t]||0),0),atLeast=t=>list.filter(b=>b.t>=t).length;
   const meets=R=>pts>=R.p&&(!R.q||atLeast(R.q[0])>=R.q[1]);
   const doc=titleDoc(kd);let rank=Math.max(1,+doc.rank||1);RANKS.forEach(R=>{if(meets(R))rank=Math.max(rank,R.r)});
   const sp=SPECIALS.filter(x=>x.ok(E,B,kd)).map(x=>x.id);(doc.sp||[]).forEach(id=>{if(!sp.includes(id)&&SPECIALS.some(x=>x.id===id))sp.push(id)});
