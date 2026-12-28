@@ -1077,8 +1077,12 @@ function vdPick(w){const kd=kid(),a=sentsOf(w);if(!kd||!a.length)return null;if(
 /* 18/12/2026 (soát sau 0269): Luyện nghe người lớn nghe một từ 3 vòng; câu điền từ, nghe chép lấy câu khác câu đã nghe ở vòng trước của cùng từ */
 function lsAlt(w,full){const kd=kid();if(!kd||!kd.nl||!w)return null;if(!S.lsU)S.lsU=new Map();const u=S.lsU.get(w.n)||new Set(),own=S.vdp&&S.vdp.get(vdKey(kd,w));if(own)u.add(own.s);S.lsU.set(w.n,u);
   const c=shuffle(sentsOf(w).filter(e=>e&&e.s&&!u.has(e.s)&&(full?dictTiles(e.s).length<=12:!!dictGap(w,e.s))));if(!c.length)return null;u.add(c[0].s);return c[0]}
-/* câu hiện sau mỗi câu Luyện thêm: từ của bé có nhiều nghĩa (cau-vd.json có hơn 1 câu) thì vẫn hiện đủ các nghĩa như trước, còn lại 1 câu đổi lần lượt */
-function vdShow(w){const kd=kid(),b=sentsBase(w);if(kd&&!kd.nl&&b.length>1)return b;const e=vdPick(w);return e?[e]:[]}
+/* câu hiện sau mỗi câu Luyện thêm: 1 câu, lần sau đổi câu khác; chỉ từ thật sự nhiều nghĩa mới hiện mỗi nghĩa một câu.
+   28/12/2026 anh báo từ Giáng sinh, Tết hiện 3–4 câu: có nhiều câu trong cau-vd.json chưa chắc là nhiều nghĩa, phải xem phần nghĩa có dấu ngăn ; / : " - " hoặc dấu phẩy ngoài ngoặc.
+   VD_1NGHIA: nghĩa có dấu ngăn nhưng các câu cùng một nghĩa. */
+const VD_1NGHIA=new Set(['interested','frustrated','stomach','chief','grand','spot','host','paint']);
+function vdNhieuNghia(w){const v=String(w.vi||'');return !VD_1NGHIA.has(String(w.main).toLowerCase())&&(/[;\/:]| - /.test(v)||v.replace(/\([^)]*\)/g,'').includes(','))}
+function vdShow(w){const kd=kid(),b=sentsBase(w);if(kd&&!kd.nl&&b.length>1&&vdNhieuNghia(w))return b;const e=vdPick(w);return e?[e]:[]}
 let NLCAU_P=null;function nlcauLoad(){if(!NLCAU_P)NLCAU_P=fetch('nl-cau.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{NLCAU=d&&d.c||null}).catch(()=>{NLCAU_P=null})}
 /* ✍️ Câu nghe (chỉ người lớn). 14/12/2026 anh thấy nghe rồi gõ lại cả câu quá khó → đổi thành 2 cách dễ hơn (vẫn kiểu 'dict', it.dm):
    'gap' điền từ còn thiếu: câu hiện sẵn, từ đang học bị che (chữ cái đầu + gạch), chỉ gõ 1 từ; 'order' xếp chữ thành câu: chạm từng chữ theo thứ tự.
