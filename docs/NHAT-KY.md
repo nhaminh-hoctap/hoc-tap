@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 28/12/2026 | 0366 | 🎯 **Bài Luyện thêm, Luyện nghe thoát giữa chừng rồi làm tiếp nay được tính đủ (anh báo Thanh Nghị làm mấy bài mà không vào được Nuôi thú)**: khi gộp với bản trên mạng, dòng "làm dở" đè mất dòng "đã xong" của cùng bài nên thiếu bài để mở Nuôi thú, thiếu cúp, xu. Nay giữ dòng làm được nhiều câu hơn. Ghi bù cho Thanh Nghị 2 bài sáng 28/12 (anh đồng ý; `VA_LT` trong thidua.js), sao không cộng thêm. |
 | 27/12/2026 | 0364 | 🐺 **Thêm hồ sơ Bá Chương, lớp 11 (anh yêu cầu 27/12)**: học tiếng Anh theo chương trình người lớn, không có Toán, Tiếng Việt, Toán nâng cao; nằm và đua tuần cùng các bạn nhỏ (`tre: true`, `BANK.bm`); quà bạn mới như các bạn khác (500 xu, rương Hiếm–Sử thi, ×2 rồi ×1,5). |
 | 27/12/2026 | 0365 | 🛡️ **Máy đọc thiếu dữ liệu không được chốt tuần (anh báo Thanh Nghị tụt 207 → 137 xu)**: một máy mới mở lúc 20:38 đọc thiếu nên chốt lại hai tuần cũ, mất xu hạng tuần của Thanh Nghị, Mun, Phong. Nay không hỏi được máy chủ hoặc thấy thiếu thì chờ lần mở sau. Anh tự cộng lại xu, app không tự trả. |
 | 27/12/2026 | 0365 | 🧰 **Khôi phục sao lưu giữ đủ lượt làm bài cũ**: phần gộp trong Khôi phục nay giữ 4.500 lượt như trang học (trước chỉ 1.500), xu và cúp ngày cũ không bị tính lại sai. |
