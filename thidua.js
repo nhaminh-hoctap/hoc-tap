@@ -144,6 +144,7 @@
         L6S.forEach(function (a, i) { n.l6x[a] = R[z6 + i] || null; }); }
       fixLg(lg);
       try { mergeLocal(n); } catch (e) { console.error(e); }
+      Object.keys(n.pl).forEach(function (k) { n.pl[k] = vaLt(n.pl[k]); });
       n.sj = {}; n.goal = {};
       KIDS.forEach(function (k) { n.sj[k] = subjDays(k, n); var s6 = appOf(k) === 'lop6' ? l6Of(k, n) : null; n.goal[k] = s6 ? ((s6.cfg && +s6.cfg.goal) || 20) : 20; });
       n.ng = ngIx >= 0 ? (R[ngIx] || {}) : ((BANK.restInfo && BANK.restInfo().ng) || {});
@@ -163,6 +164,12 @@
   /* Gộp thêm phần bé vừa học trên máy này mà có thể chưa kịp gửi lên kho
      (bé bấm về trang chính ngay, hoặc mạng yếu) — để nhiệm vụ, điểm tuần, linh vật cập nhật ngay */
   function dayScore(r) { return r ? (r.new || []).length * 10 + (r.newDone ? 5 : 0) + (r.reviewDone || r.done ? 5 : 0) + (r.chest ? 3 : 0) + (+r.q || 0) / 1000 : -1; }
+  /* 28/12/2026 anh đồng ý ghi bù cho Thanh Nghị 2 bài Luyện thêm sáng 28/12 đã làm trọn (sổ sao ghi 45/50, 48/50) nhưng bị dòng "làm dở" đè.
+     Theo đúng giờ bắt đầu bài: [số câu đúng, số giây, sao đã nhận]. */
+  var VA_LT = { 1798425516772: [45, 427, 1], 1798425968741: [48, 932, 2] };
+  function vaLt(l) {
+    return Array.isArray(l) ? l.map(function (e) { var v = e && e.type === 'mix' && e.done < e.total && VA_LT[e.t]; return v ? Object.assign({}, e, { done: e.total, score: v[0], clean: v[0], dur: v[1], star: v[2] }) : e; }) : l;
+  }
   function mergeLocal(n) {
     var vd = lsGet('vocab_daily_v1', {}), pl = lsGet('vocab_practice_log_v1', {});
     KIDS.forEach(function (k) {
@@ -1717,7 +1724,7 @@
     '.wr-nx{margin-top:10px}.wr-nx div{border-radius:12px;padding:6px 10px;margin-top:6px}.wr-nx .g{background:#ECFDF5;color:#14532D}.wr-nx .n{background:#FFF7ED;color:#7C2D12}.wr-nx .mu{color:#4F5D73}' +
     '@media (max-width:760px){.wr-grid{grid-template-columns:1fr}}@media (max-width:480px){.wr-nav{width:100%}.wr-nav button{flex:1}.wr-stats b{font-size:17px}.wr-k{padding:10px 12px}}';
 
-  window.THIDUA = { chest5Ready: function (k) { var t = today(); return D && (cup5(k, t) && appOf(k) || cupN5(k, t)) && dayPts(k, t).t >= CHEST_MIN ? { d: t, xu: chestXu(k, t) } : null; }, learnOn: learnOn, l6Of: l6Of, cupTip: cupTip, cupLeft: cupLeft, dayPts: function (k, d) { return D ? dayPts(k, d || today()) : null; }, cupLbl: function (k, d) { return lblOf(k, d || today()); },
+  window.THIDUA = { vaLt: vaLt, chest5Ready: function (k) { var t = today(); return D && (cup5(k, t) && appOf(k) || cupN5(k, t)) && dayPts(k, t).t >= CHEST_MIN ? { d: t, xu: chestXu(k, t) } : null; }, learnOn: learnOn, l6Of: l6Of, cupTip: cupTip, cupLeft: cupLeft, dayPts: function (k, d) { return D ? dayPts(k, d || today()) : null; }, cupLbl: function (k, d) { return lblOf(k, d || today()); },
     gop: gop, load: load, onUpdate: function (f) { subs.push(f); }, data: function () { return D; },
     nlRead: nlRead, chestXu: chestXu, rankChests: rankChests, vtXu: vtXu, pet: pet, xu: function (k) { return D ? xpParts(k).xp : 0; }, subRule: subRule,
     /* null = chưa đủ dữ liệu (chưa tải thi đua hoặc chưa có dòng sao/xu của bạn này) → màn hình hiện "…" */
