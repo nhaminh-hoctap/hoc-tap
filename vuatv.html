@@ -488,7 +488,7 @@ function parentView(){if(!PLOAD){PLOAD=true;(async()=>{if(await dbInit()){try{co
    <p class="mu" style="margin-top:8px">Đổi mức có hiệu lực từ lần mở trò chơi sau. Vua nhí dành cho bé mầm non, câu do máy tạo.</p></div>
   <div class="card"><h3>Kho câu</h3><ul>${[1,2,3,4].map(l=>`<li>${LVN[l]}: ${cnt(l)}</li>`).join("")}</ul></div>
   <div class="card"><h3>🏆 Bảng vàng tuần trước (${dm(addD(w,-7))}–${dm(addD(w,-1))})</h3><ol>${rankWeek(addD(w,-7)).filter(x=>x.rk).map(x=>`<li>${esc(nameOf(x.id))}: ${x.p} điểm, ${x.n} ván · hạng ${x.rk}</li>`).join("")||"<li>Chưa có ai được xếp hạng.</li>"}</ol></div>`}
-async function setLv(kid,lv){CFG.lv=CFG.lv||{};CFG.lv[kid]=+lv;saveCfg();try{if(await dbInit())await DB.doc("data/users/"+UID+"/vuatv-cfg").set({json:JSON.stringify(CFG),t:Date.now()})}catch(e){}render()}
+async function setLv(kid,lv){CFG.lv=CFG.lv||{};CFG.lv[kid]=+lv;saveCfg();if(window.PORTAL&&PORTAL.bmGhi)PORTAL.bmGhi(kid,'Vua tiếng Việt: '+LVN[+lv]);try{if(await dbInit())await DB.doc("data/users/"+UID+"/vuatv-cfg").set({json:JSON.stringify(CFG),t:Date.now()})}catch(e){}render()}
 document.addEventListener("change",ev=>{const el=ev.target;if(el&&el.matches&&el.matches("select.sel[data-kid]"))setLv(el.dataset.kid,el.value)});
 
 /* ---------- Bấm ---------- */

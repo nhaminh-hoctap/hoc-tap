@@ -63,7 +63,7 @@
 
   /* Rương báu: đủ số từ mới trong ngày (5; Hưng lớp 1: 3) + ôn tập + 2 bài luyện thêm trọn vẹn + 1 bài luyện nghe trọn vẹn (06/12/2026: bài nói đổi thành bài nghe) */
   function newN(kid) { var b = window.BANK && BANK.kid(kid); return (b && b.nw) || NEWW; }   // số từ mới mỗi ngày (Hưng 3, các bạn khác 5)
-  function mnPer(kid) { var S = lsGet('mamnon-v1-' + kid, null); return (S && +S.per) || 2; }   // 🌷 Sam, Soo: số từ tiếng Anh mới mỗi ngày (2 hoặc 5, chọn ở nút 📘 trang của bé, 15/12/2026)
+  function mnPer(kid) { var S = lsGet('mamnon-v1-' + kid, null), q = lsGet('portal_tumoi', {})[kid]; if (q && +q.t > (+(S || {}).perAt || 0)) return +q.n; return (S && +S.per) || 2; }   // 🌷 Sam, Soo: số từ tiếng Anh mới mỗi ngày (2 hoặc 5, chọn ở nút 📘 trang của bé, 15/12/2026)
   function chestCheck(r, plog, k, kid) {
     var base = kid ? ((D && D.per && +D.per[kid]) || newN(kid)) : NEWW;   /* 🧑 người lớn tự chọn 5 hay 10 từ mới/ngày (14/12/2026); 15/12/2026: mọi bạn tự chọn ở nút 📘 cạnh Quà hôm nay */
     var lg = (plog || []).filter(function (e) { return e && e.t && dayOf(e.t) === k && e.total > 0 && e.done >= e.total && !prLow(e); });
@@ -171,10 +171,11 @@
     return Array.isArray(l) ? l.map(function (e) { var v = e && e.type === 'mix' && e.done < e.total && VA_LT[e.t]; return v ? Object.assign({}, e, { done: e.total, score: v[0], clean: v[0], dur: v[1], star: v[2] }) : e; }) : l;
   }
   function mergeLocal(n) {
-    var vd = lsGet('vocab_daily_v1', {}), pl = lsGet('vocab_practice_log_v1', {});
+    var vd = lsGet('vocab_daily_v1', {}), pl = lsGet('vocab_practice_log_v1', {}), tm = lsGet('portal_tumoi', {});
     KIDS.forEach(function (k) {
       var ld = vd && vd[k] && vd[k].days || {}, cd = n.vd[k];
       if (vd && vd[k] && vd[k].per && (+vd[k].perAt || 0) >= (n.pat[k] || 0)) { n.per[k] = vd[k].per; n.pat[k] = +vd[k].perAt || 0; }
+      if (tm[k] && +tm[k].t > (n.pat[k] || 0)) { n.per[k] = +tm[k].n; n.pat[k] = +tm[k].t; }   // số từ mới bố mẹ đặt ở Góc bố mẹ (28/12/2026)
       Object.keys(ld).forEach(function (d) { if (dayScore(ld[d]) > dayScore(cd[d])) { cd[d] = ld[d]; n.ahead = true; } });
       var lp = pl && Array.isArray(pl[k]) ? pl[k] : [];
       if (lp.length) {
