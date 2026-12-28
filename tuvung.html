@@ -1303,10 +1303,14 @@ function smartPick(kd,N){
     if(!cand.length)cand=left;
     const mx=Math.max(...cand.map(r=>cnt.get(r)));cand=cand.filter(r=>cnt.get(r)===mx);
     const r=cand[Math.floor(Math.random()*cand.length)];seq.push(r.w);cnt.set(r,cnt.get(r)-1);lastAt.set(r,i)}
+  /* 📌 28/12/2026: từ hay sai bố mẹ giao ôn thế chỗ từ ít cần nhất trong bài; số câu, số sao như bài thường */
+  const gv=tuGiao(kd),tg=[];if(gv){const co=new Set(seq.map(w=>w.n)),bo=[...chosen].sort((a,b)=>(b.known-a.known)||a.sc-b.sc).filter(r=>!gv.w.includes(r.w.n));
+    for(const n of gv.w){const r=rows.find(x=>x.w.n===n);if(!r)continue;if(!co.has(n)){const b=bo.shift();if(!b)break;seq.forEach((w,i)=>{if(w===b.w)seq[i]=r.w});r.g=r.g||'weak';chosen.splice(chosen.indexOf(b),1,r)}tg.push(n)}}
   const info={L,distinct:chosen.length,weak:0,due:0,learn:0,keep:0,up:0,near:0,den};
   for(const r of chosen){info[r.g]++;if(r.lev){info.up++;if(r.near)info.near++}}
-  return {kid:kd.id,day:t,L,seq,info};
+  return {kid:kd.id,day:t,L,seq,info,giao:tg.length?tg:null};
 }
+function tuGiao(kd){try{const g=!kd.nl&&window.THIDUA&&THIDUA.giaoOf?THIDUA.giaoOf(kd.id,1):null;return g&&Array.isArray(g.w)?g:null}catch(e){return null}}
 function syncPracticeRange(kd){
   const L=knownN(kd),N=prN(kd);if($('pN'))$('pN').textContent=pracN(kd);
   PSMART=L?smartPick(kd,N):null;
@@ -1315,6 +1319,7 @@ function syncPracticeRange(kd){
   const box=$('pSmart');
   if(!PSMART){box.innerHTML='🧠 Học vài từ mới trước, rồi máy sẽ chọn từ để con luyện thêm nhé!';$('pOut').textContent='';return}
   const f=PSMART.info,c=[];
+  if(PSMART.giao)c.push(`📌 ${PSMART.giao.length} từ bố mẹ giao`);
   if(f.weak)c.push(`❗ ${f.weak} từ hay sai`);
   if(f.due)c.push(`⏰ ${f.due} từ cần ôn`);
   if(f.learn)c.push(`🌱 ${f.learn} từ chưa thuộc chắc`);
@@ -1584,7 +1589,7 @@ $('pGo').onclick=async()=>{
   if(!PSMART||PSMART.kid!==kd.id||PSMART.day!==today()||PSMART.L!==L||PSMART.seq.length!==prN(kd))PSMART=smartPick(kd,prN(kd));
   const plan=PSMART;PSMART=null;
   await Promise.race([loadSpellFilter(),new Promise(r=>setTimeout(r,2500))]);
-  await startPractice(plan.seq,$('pType').value,{src:'smart',from:1,to:L});
+  await startPractice(plan.seq,$('pType').value,Object.assign({src:'smart',from:1,to:L},plan.giao?{giao:plan.giao}:{}));
 };
 // flash in practice mode ends at home
 const _fNext=$('fNext').onclick;
@@ -1817,9 +1822,15 @@ function renderQ(){
   nlHardEar();
 }
 const PRAISE=['Giỏi quá! 🎉','Chính xác! ⭐','Tuyệt vời! 🚀','Đúng rồi! 👏'];
+/* 📝 28/12/2026: ghi từng câu của hai con cho bố mẹ xem (BANK.cau) */
+const CAU_B={new:'Từ mới',review:'Ôn tập',extra:'Ôn thêm',practice:'Luyện thêm',ls:'Luyện nghe',retry:'Làm lại câu sai',place:'Kiểm tra từ cũ',phon:'Tập phát âm'};
+function cauGhi(it,ok){try{const w=it.w,t=it.t,vi=viCase(w.vi,w),en=optWord(w.main),x=s=>{const e=document.querySelector(s);return e?(e.value!=null&&e.tagName==='INPUT'?e.value:e.textContent).trim():''},co=x('#qBody .opt.ok'),e=it.de||it.ce||it.le;
+  const q=t==='listen'||t==='see'?`Nghĩa của “${en}”${t==='listen'?' (nghe)':''}`:t==='vi2en'||t==='pic'?`“${vi}” tiếng Anh là gì?`:t==='cloze'?'Điền từ: '+((document.querySelector('#qBody .clz')||{}).textContent||'').trim().replace(/[\u00a0_]+/g,'___'):t==='wspell'?`Cách viết đúng của “${vi}”`:t==='spell'?`Nghe rồi viết từ “${vi}”`:t==='vtype'?`Gõ từ tiếng Anh: “${vi}”`:t==='dict'?(it.dm==='order'?'Nghe câu, xếp chữ: ':it.dm==='full'?'Nghe, chép cả câu: ':'Nghe câu, điền từ: ')+((e&&e.s)||''):t==='lsSent'||t==='lsSM'?`Nghe câu “${(e&&e.s)||''}”`:`Nghe “${en}”`;
+  const go=x('#spI')||x('#dI')||(t==='dict'&&S.dAns&&S.dTiles?S.dAns.map(k=>S.dTiles[k]).join(' '):''),d=co||(t==='dict'?it.dm==='gap'&&e?dictGap(w,e.s).ans:(e&&e.s)||en:en);
+  BANK.cau(kid().id,'en',CAU_B[it.ph]||'Tiếng Anh',q,x('#qBody .opt.bad')||go||(ok?d:'Không nhớ'),d,ok,S.hinted)}catch(x){}}
 function answer(ok,extra){
   if(S.answered)return;S.answered=true;
-  const it=S.items[S.i];
+  const it=S.items[S.i];cauGhi(it,ok);
   const soft=false; // 06/12/2026: không còn bài nói (trước đây máy nghe chưa ra thì không tính sai)
   const okS=it.t==='dict'?!!S.dictWordOk:ok;   /* nghe chép: lịch ôn, thuộc chắc chỉ xét từ đang học có gõ đúng không */
   statAnswer(it,okS);if(it.ph==='ls')lstatRecord(kid(),it.w,ok&&!S.hinted);
@@ -2158,7 +2169,7 @@ $('pgTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{PG={g:b.dataset
 $('pgCancel').onclick=()=>{PG.i=-1;renderPresets()};
 $('pgOk').onclick=()=>{
   const kd=kid(),x=FAMILY[PG.g][PG.i];if(!x)return;
-  if($('stPin').value.trim()!==(store.get('vocab_pin','')||'5789')){toast('Mã bố mẹ chưa đúng');return}
+  if(!maDung($('stPin').value.trim())){toast(BANK.pinLoi());return}
   if(x.week&&weekGiven(kd)){toast('Tuần này đã thưởng rồi, đủ 7 ngày mới thưởng tiếp');return}
   const n=pgStars();if(n<=0){toast('Số lượng chưa hợp lệ');return}
   let why='';
@@ -2409,6 +2420,7 @@ function savePracticeLog(partial){
   const kd=kid(),wc={};S.wrong.forEach(w=>wc[w.n]=(wc[w.n]||0)+1);
   const e={t:S.meta.start,dur:Math.round((Date.now()-S.meta.start)/1000),type:S.meta.type,src:S.meta.src,from:S.meta.from,to:S.meta.to,
     words:S.meta.words,level:S.meta.level,total:S.items.length,done:partial?done:S.items.length,score:S.score,wrong:wc};
+  if(S.meta.giao)e.giao=S.meta.giao;
   if(!partial&&S.kind==='practice'){e.clean=S.score-(S.hintOk||0);e.star=S.pracStar||0;S.pracStar=0}
   const a=store.get('vocab_practice_log_v1',{});const l=a[kd.id]||[];l.unshift(e);a[kd.id]=plogCut(l);store.set('vocab_practice_log_v1',a);
   S.meta=null;
@@ -2962,17 +2974,17 @@ function doBackup(){
     catch(e){toast(e&&e.code==='declined'?'Đã hủy tải — vẫn có thể bấm “Sao chép”':'Chưa tải được — bấm “Sao chép” và dán vào Ghi chú để giữ')}})();
 }
 function doRestore(txt){
-  if($('bkPin').value.trim()!==(store.get('vocab_pin','')||'5789')){toast('Mã bố mẹ chưa đúng');return}
+  if(!maDung($('bkPin').value.trim())){toast(BANK.pinLoi());return}
   let o;try{o=JSON.parse(txt)}catch(e){toast('Tệp sao lưu không đọc được');return}
   if(!o||o.app!=='hoc-tu-vung'||!o.data){toast('Đây không phải tệp sao lưu của ứng dụng');return}
-  BACKUP_KEYS().forEach(k=>{if(k in o.data)store.set(k,o.data[k])});
+  BACKUP_KEYS().forEach(k=>{if(k in o.data&&k!=='vocab_pin')store.set(k,o.data[k])});   /* giữ mã bố mẹ đang dùng */
   applyFixes();$('bkPin').value='';toast(`Đã khôi phục dữ liệu ngày ${String(o.at).slice(0,10)}`);renderHome();show('home');
 }
 let UNDO=-1;
 function askUndo(i){const e=starsOf(kid()).led[i];if(!e)return;UNDO=i;$('undoBox').classList.remove('hide');
   $('undoTxt').innerHTML=`Hủy dòng: <b>${esc(e.r)}</b> (${e.v>0?'+':''}${e.v} ⭐)?<br><span class="hint">Số sao của bé sẽ ${e.v>0?'giảm':'tăng'} ${Math.abs(e.v)}.</span>`;$('undoPin').focus()}
 function doUndo(){
-  if($('undoPin').value.trim()!==(store.get('vocab_pin','')||'5789')){toast('Mã bố mẹ chưa đúng');return}
+  if(!maDung($('undoPin').value.trim())){toast(BANK.pinLoi());return}
   const kd=kid(),m=starsOf(kd).led[UNDO];if(!m||!huySao(kd,m))return;
   UNDO=-1;$('undoPin').value='';$('undoBox').classList.add('hide');renderStars();renderStarTabs();toast(`Đã hủy: ${m.r}`)}
 /* hủy một dòng sao: gỡ khỏi sổ, trả lại số sao, ghi dấu đã hủy để lần gộp với kho không hiện lại */
@@ -2985,7 +2997,7 @@ function applyFixes(){if(!KIDS.length)return;if(!ORIG_VI)ORIG_VI=KIDS.map(k=>k.w
   KIDS.forEach((k,i)=>{const f=fixesOf(k);k.words.forEach((w,j)=>{w.vi=(f[w.n]&&f[w.n].vi)||ORIG_VI[i][j]})})}
 function openFix(w){$('fixBox').classList.remove('hide');$('fixWord').textContent=`${w.raw} (từ số ${w.n})`;$('fixVi').value=w.vi;$('fixBox').dataset.n=w.n;$('fixVi').focus()}
 function saveFix(){
-  if($('fixPin').value.trim()!==(store.get('vocab_pin','')||'5789')){toast('Mã bố mẹ chưa đúng');return}
+  if(!maDung($('fixPin').value.trim())){toast(BANK.pinLoi());return}
   const kd=kid(),n=+$('fixBox').dataset.n,v=$('fixVi').value.trim();if(!n)return;
   const a=store.get('vocab_fix_v1',{});const f=a[kd.id]||(a[kd.id]={});const orig=ORIG_VI?ORIG_VI[KI][n-1]:'';
   if(!v||v===orig)delete f[n];else f[n]={vi:v};store.set('vocab_fix_v1',a);applyFixes();
@@ -3438,6 +3450,7 @@ function canDecorate(kd){return canDecorate0(kd)}
 // ================= RƯƠNG BÁU & KHIÊN GIỮ CHUỖI =================
 const SHIELD_MAX=2;
 const PORTAL_PARENT=()=>!!(window.PORTAL&&PORTAL.parent);
+const maDung=v=>PORTAL_PARENT()||BANK.pinThu(v);   /* 28/12/2026: đã vào Góc bố mẹ thì không hỏi lại mã; chỗ khác hỏi qua BANK (sai nhiều lần thì khoá) */
 function chestState(kd,k){k=k||today();const r=logOf(kd).days[k]||{},pl=plogOf(kd).filter(e=>e&&e.t&&ymd(new Date(e.t))===k&&e.total>0&&e.done>=e.total);
   const nd=!!(r.newDone||r.done),nw=nd?(r.new||[]).length:0,part=!nd&&!!(r.new&&r.new.length),rv=!!(r.reviewDone||r.done), // từ mới chỉ tính khi học xong cả bước kiểm tra
     pr=pl.filter(e=>isPrac(e)&&!pracLow(e)).length,ls=pl.filter(e=>e.type==='ls').length;
@@ -3624,7 +3637,7 @@ function renderNameCard(){
 const LEARN_KEYS=['vocab_progress_v1','vocab_srs_v1','vocab_daily_v1','vocab_practice_log_v1','vocab_pstat_v1','vocab_speak_v1','vocab_prange_v1','vocab_stats_v1','vocab_stars_v1','vocab_stars_init_v1','vocab_phonics_v1','vocab_badges_v1','vocab_bstat_v1','vocab_title_v1','vocab_shield_v1'];
 function resetLearningData(){LEARN_KEYS.forEach(k=>{try{LS.removeItem(k)}catch(e){}if(window.__syncDirty)window.__syncDirty(k)})}
 $('setReset').onclick=()=>{
-  if($('setResetPin').value.trim()!==(store.get('vocab_pin','')||'5789')){toast('Mã bố mẹ chưa đúng');return}
+  if(!maDung($('setResetPin').value.trim())){toast(BANK.pinLoi());return}
   if(!$('setResetSure').checked){toast('Hãy tích ô xác nhận trước');return}
   SYNC.replace=true;setTimeout(()=>{SYNC.replace=false},20000);   // bố mẹ xóa thật: lần gửi này được đè và xóa trên kho
   resetLearningData();store.set('vocab_stars_init_v1',false);
@@ -4697,7 +4710,7 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
   if(!SAFE1){['vocab_reset_20261118','vocab_pin_v2','vocab_stars_init_v1','vocab_cfg_20261118','vocab_cfg_20261119','vocab_cfg_20261121','vocab_adj_tn240'].forEach(k=>{if(!store.get(k,false))SYNC.skip1=(SYNC.skip1||0)+1})}
   if(SAFE1&&syncMode==='empty'&&!store.get('vocab_reset_20261118',false)){resetLearningData();store.set('vocab_reset_20261118',true)}
   else if(SAFE1&&!store.get('vocab_reset_20261118',false))store.set('vocab_reset_20261118',true);   // kho đã có dữ liệu thật: không bao giờ xóa nữa
-  if(SAFE1&&!store.get('vocab_pin_v2',false)){store.set('vocab_pin','5789');store.set('vocab_pin_v2',true)} // mã bố mẹ mặc định
+  if(SAFE1&&!store.get('vocab_pin_v2',false)){if(!store.get('vocab_pin',''))store.set('vocab_pin','5789');store.set('vocab_pin_v2',true)} // mã bố mẹ mặc định
   if(SAFE1&&!store.get('vocab_stars_init_v1',false)){ // số sao chuyển từ cách thưởng trước đây
     const a=store.get('vocab_stars_v1',{});[['anhphong',90],['thanhnghi',-240]].forEach(([id,v])=>{const s=a[id]||(a[id]={bal:0,led:[]});s.bal+=v;s.led.push({t:Date.now(),v,r:'📌 Số sao chuyển từ trước khi dùng ứng dụng'})});
     store.set('vocab_stars_v1',a);store.set('vocab_stars_init_v1',true)}

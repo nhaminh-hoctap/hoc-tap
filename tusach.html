@@ -442,9 +442,11 @@ function vTest(){const q=TS.qs[TS.i],st=TS.st,b=bookOf(RD.b),TY=b.de?TYPD:b.q?TY
   if(st.done)h+=`<div class="fb ${st.pick===k?"ok":"no"}">${st.pick===k?"✓ Đúng rồi! ":"✗ Chưa đúng. "}📖 ${esc(why)}</div>${nxBtn()}`}
  if(b.de)h+=`</div></div>`;
  return h}
+/* 📝 28/12/2026: từng câu cho bố mẹ xem */
+function cauTs(q,a,d,ok){try{if(window.BANK&&BANK.cau)BANK.cau(KID,'ts',bookOf(RD.b).ten+' · '+RD.u.ten,q,a,d,ok)}catch(e){}}
 function tapSai(i){const st=TS.st,g=st.segs[i];if(st.done||!g||g.f||g.x||g.sp)return;
  if(g.err){g.f=1;st.found++;TS.ok++}else{g.x=1;st.miss++}
- const ne=TS.qs[TS.i].k;if(st.found>=ne||st.miss>=2){st.done=true;st.segs.forEach(s=>{if(s.err&&!s.f)s.m=1})}render()}
+ const ne=TS.qs[TS.i].k;if(st.found>=ne||st.miss>=2){st.done=true;st.segs.forEach(s=>{if(s.err&&!s.f)s.m=1});st.segs.forEach(s=>{if(s.err)cauTs('Tìm chỗ sai trong đoạn tóm tắt',s.f?s.t:'Chưa tìm ra',s.t+' → '+s.fix,!!s.f)})}render()}
 /* gỡ 1 câu (anh chốt 22/12): bài chỉ có 2–4 câu, lỡ sai 1 câu thì xem giải thích rồi trả lời một câu khác thay vào, mỗi lượt một lần */
 function goCau(){const q=TS.qs[TS.i];if(TS.go||TS.tot>4||q.go||q.k-(TS.ok-TS.ok0)!==1)return null;
  const L=pool(RD.u).filter(x=>x.k===1&&!TS.qs.some(z=>z.id===x.id));if(!L.length)return null;
@@ -523,9 +525,9 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  if(A==="tap")return tapSai(+el.dataset.i);
  if(A==="pl"){TS.st.pl.push(+el.dataset.k);render();return}
  if(A==="unpl"){if(!TS.st.done){TS.st.pl.splice(+el.dataset.j,1);render()}return}
- if(A==="chkx"){const st=TS.st;st.done=true;st.right=st.pl.every((k,j)=>k===j);if(st.right)TS.ok++;render();return}
- if(A==="ds"){const st=TS.st;if(st.done)return;st.pick=el.dataset.k;st.done=true;if(st.pick===TS.qs[TS.i].x[1])TS.ok++;render();return}
- if(A==="vs"){const st=TS.st;if(st.done)return;st.pick=+el.dataset.k;st.done=true;if(st.pick===TS.qs[TS.i].x[2])TS.ok++;render();return}
+ if(A==="chkx"){const st=TS.st;st.done=true;st.right=st.pl.every((k,j)=>k===j);if(st.right)TS.ok++;{const X=TS.qs[TS.i].x;cauTs('Xếp đúng thứ tự: '+X.map(t=>t).sort().join(' / '),st.pl.map((k,j)=>(j+1)+'. '+X[k]).join(' '),X.map((t,j)=>(j+1)+'. '+t).join(' '),st.right)}render();return}
+ if(A==="ds"){const st=TS.st;if(st.done)return;st.pick=el.dataset.k;st.done=true;if(st.pick===TS.qs[TS.i].x[1])TS.ok++;{const X=TS.qs[TS.i].x,N={D:'Đúng',S:'Sai',K:'Truyện không nói'};cauTs('Đúng hay sai: '+X[0],N[st.pick],N[X[1]],st.pick===X[1])}render();return}
+ if(A==="vs"){const st=TS.st;if(st.done)return;st.pick=+el.dataset.k;st.done=true;if(st.pick===TS.qs[TS.i].x[2])TS.ok++;{const X=TS.qs[TS.i].x;cauTs(X[0],X[1][st.pick],X[1][X[2]],st.pick===X[2])}render();return}
  if(A==="nextq")return nextQ();
  if(A==="retest")return startTest();
  if(A==="wpm"){S.cfg={wpm:Math.max(L1?30:100,Math.min(800,WPM()+ +el.dataset.d)),t:Date.now()};save();if(PAR&&DREF)queueSync(true);render();return}

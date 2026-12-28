@@ -433,7 +433,8 @@ function nextQ(){V.fb=null;V.inp="";V.sel=null;V.sv=[];V.box=0;V.hint=false;
  if(V.o.mode==="gate"){if(gateHet())return finish();
   if(V.i+1>=V.qs.length){let q=null;for(let z=0;z<9&&!q;z++){q=buildSet([{t:V.o.t,lv:1,gs:BG[V.o.t].d[V.o.k].g}],1,"gate")[0];if(q&&z<8&&V.qs.some(x=>cungCau(x,q)))q=null}if(!q)return finish();V.qs.push(q)}}
  if(V.i+1<V.qs.length){V.i++;render();window.scrollTo(0,0)}else finish()}
-function logQ(q,r){const d=today(),x=S.days[d]||[0,0,0];x[0]++;if(r.ok)x[1]++;S.days[d]=x;if(V.o.mode==="gate")return save();
+function logQ(q,r){try{BANK.cau(KID,'tnc',(TOPI[q.tp]||{}).ten||'Toán nâng cao',(q.fig||q.figd||q.img?'[hình] ':'')+phang(String(q.vi||''))+(q.seq?' '+q.seq.map(x=>x=='?'?'?':phang(String(x))).join('  '):'')+(q.eqs?' '+q.eqs.map(x=>phang(String(x))).join(' ; '):''),phang(String(userAns(q,r))),phang(String(rightAns(q))),r.ok)}catch(e){}
+ const d=today(),x=S.days[d]||[0,0,0];x[0]++;if(r.ok)x[1]++;S.days[d]=x;if(V.o.mode==="gate")return save();
  const sk=q.g+"|"+q.lv;if(!r.ok){const o=S.sai[sk]||{g:q.g,lv:q.lv,tp:q.tp,n:0};o.n++;o.t=Date.now();o.fx="";S.sai[sk]=o}else if(S.sai[sk]&&!S.sai[sk].fx&&V.o.mode!=="de"&&V.o.mode!=="kt"){S.sai[sk].fx=d;S.sai[sk].t=Date.now()}
  save()}
 function finish(){clearInterval(TM);let nho=0;const o=V.o,c=V.res.filter(r=>r.ok).length,n=V.qs.length,gifts=[];let msg="",kind="";

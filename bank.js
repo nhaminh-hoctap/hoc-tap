@@ -245,7 +245,8 @@
   };
   TNM.nf.f = Object.assign({}, TNM.g.f, TNM.nf.f); ['xqq', 'xa2', 'xa3', 'xa4'].forEach(function (x) { TNM.nf[x] = TNM.g[x]; });
   var TNREV = {}; Object.keys(TNM).forEach(function (s) { Object.keys(TNM[s]).forEach(function (id) { if (id !== 'f' && !/^x/.test(id)) TNREV[TNM[s][id][1]] = id; }); });
-  var listeners = [], PIN = null;
+  var listeners = [], PIN = null, PINDEF = '5789', PINBIET = false;
+  try { PIN = localStorage.getItem('portal_pin_c') || null; } catch (e) { }
   /* 🗂️ DANH MỤC CHỖ LƯU TIẾN ĐỘ (Đợt 3 tối ưu, 16/12/2026): một nơi duy nhất cho bảng thi đua (thidua.js), Theo dõi học tập và Sao lưu (index.html).
      Ứng dụng kiểu Vở Vui (lớp 1, 2, 3, 5, 7): [tên tài liệu dưới data/users/gia-dinh/, khoá lưu trên máy]. Thêm ứng dụng mới thì thêm một dòng ở đây.
      Lớp 6 kiểu riêng: tien-do/hoc-sinh (Thanh Nghị) và tien-do/<store> của bé có app 'lop6' và store riêng. */
@@ -266,6 +267,25 @@
     _restSave: function (o) { try { localStorage.setItem(REST.key, JSON.stringify(o)); } catch (e) { } },
     db: null, state: 'loading', pinSet: false,
     pin: function () { return PIN; },
+    /* 🔑 28/12/2026: mã vào Góc bố mẹ đổi được (sync/vocab_pin, máy nhớ ở portal_pin_c để mất mạng vẫn đúng mã mới). Mọi chỗ hỏi mã đều qua pinThu:
+       sai 5 lần thì khoá 1 phút, sai tiếp khoá 5, 15, 60 phút (đếm riêng từng máy, portal_pin_sai) */
+    pinDau: function () { return PINBIET && (!PIN || PIN === PINDEF); },   // còn dùng mã ban đầu
+    pinCho: function () { var s = pinSai(); return Math.max(0, (+s.den || 0) - Date.now()); },
+    pinThu: function (v, ok) {   // ok: chỗ gọi tự xét (quên mã)
+      if (B.pinCho() > 0) return false;
+      if (ok == null) ok = String(v || '') === (PIN || PINDEF);
+      if (ok) { try { localStorage.removeItem('portal_pin_sai'); } catch (e) { } return true; }
+      if (ok === false && !String(v || '')) return false;
+      var s = pinSai(); s.n = (+s.n || 0) + 1; if (s.n >= 5) s.den = Date.now() + [1, 5, 15, 60][Math.min(3, s.n - 5)] * 6e4;
+      try { localStorage.setItem('portal_pin_sai', JSON.stringify(s)); } catch (e) { }
+      if (s.n >= 5) B.log('_bm', 'adj', '🔒 Có người nhập sai mã Góc bố mẹ ' + s.n + ' lần trên một máy', { app: 'home', x: { k: '', sai: s.n } });
+      return false;
+    },
+    pinLoi: function () { var c = B.pinCho(), n = +pinSai().n || 0; return c > 0 ? 'Đã nhập sai ' + n + ' lần. Thử lại sau ' + Math.ceil(c / 6e4) + ' phút.' : 'Mã chưa đúng' + (n >= 2 && n < 5 ? ', còn ' + (5 - n) + ' lần thử' : ''); },
+    pinDat: function (v) {
+      if (!B.db) return Promise.resolve(false); v = String(v);
+      return B.db.doc('sync/vocab_pin').set({ v: JSON.stringify(v), t: Date.now(), d: 'bm' }).then(function () { pinNho(v); return true; }, function () { return false; });
+    },
     kid: function (id) { return KIDS.filter(function (k) { return k.id === id; })[0] || null; },
     /* 🚻 'm' nam, 'f' nữ, '' người lớn chưa chọn (13/12/2026) */
     gender: function (id) { var k = KIDS.filter(function (x) { return x.id === id; })[0]; if (!k) return ''; var o = GT.m[id], g = o && (o.g || o);
@@ -361,6 +381,29 @@
       var e = { id: id, ma: 'NK-' + id.toUpperCase(), t: o.t || Date.now(), dev: DEV, ty: ty, txt: String(txt || ''), v: o.v == null ? null : o.v, bal: o.bal == null ? null : o.bal, app: o.app || (window.PORTAL && PORTAL.app) || '', x: o.x || null };
       nkp[kid + '/' + id] = e; saveNkp(); setTimeout(B._flushLog, 800); return e;
     },
+    /* 📝 28/12/2026 (anh yêu cầu): "Từng câu" của hai con: mỗi câu trả lời ở mọi môn ghi một dòng [giờ, môn, bài, câu hỏi, con trả lời, đáp án, đúng 1/0, có gợi ý 1].
+       Mỗi máy mỗi ngày MỘT tài liệu tungcau/<bé>/n/<ngày>~<mã máy>, gom 25 câu hoặc 4 phút (và lúc ẩn trang) mới gửi một lần, máy giữ bản của ngày hôm nay nên không phải đọc lại.
+       Không nằm trong sao lưu chung và bản chụp hằng ngày (gatherAll); có nút sao lưu riêng ở ngăn Từng câu. */
+    CAU_KIDS: ['anhphong', 'thanhnghi'],
+    cau: function (kid, m, b, q, a, d, ok, goi) {
+      if (B.CAU_KIDS.indexOf(kid) < 0 || (window.PORTAL && PORTAL.parent)) return;
+      try {
+        var C = cauP(), t = Date.now(), k = kid + '|' + ymdC(t), x = C.d[k] || (C.d[k] = { L: [], s: 0 });
+        x.L.push([t, m, chuC(b, 90), chuC(q, 300), chuC(a, 140), chuC(d, 140), ok ? 1 : 0].concat(goi ? [1] : []));
+        if (x.L.length - x.s >= 25) B._flushCau(); else if (!cauT) cauT = setTimeout(B._flushCau, 24e4);
+        cauLuu();
+      } catch (e) { }
+    },
+    _flushCau: function () {
+      clearTimeout(cauT); cauT = 0; if (!B.db) return; var C = cauP(), nay = ymdC(Date.now());
+      Object.keys(C.d).forEach(function (k) {
+        var x = C.d[k], n = x.L.length, p = k.split('|');
+        if (n <= x.s) { if (p[1] !== nay) { delete C.d[k]; cauLuu(); } return; }
+        if (x.g === n) return; x.g = n;   // đang gửi đúng bản này
+        B.db.doc('tungcau/' + p[0] + '/n/' + p[1] + '~' + C.id).set({ k: p[0], d: p[1], dev: DEV, t: Date.now(), n: n, ok: x.L.filter(function (r) { return r[6]; }).length, j: JSON.stringify(x.L) })
+          .then(function () { x.s = Math.max(x.s, n); if (x.g === n) x.g = 0; if (p[1] !== ymdC(Date.now()) && x.s >= x.L.length) delete C.d[k]; cauLuu(); }, function () { if (x.g === n) x.g = 0; if (!cauT) cauT = setTimeout(B._flushCau, 6e4); });
+      });
+    },
     _flushLog: function () {
       if (!B.db) return;
       Object.keys(nkp).forEach(function (p) {
@@ -384,6 +427,26 @@
     }
   };
 
+  var cauC = null, cauT = 0;
+  function ymdC(t) { var d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function cauP() { if (!cauC) { try { cauC = JSON.parse(localStorage.getItem('portal_cau_v1') || 'null'); } catch (e) { } if (!cauC || !cauC.d || !cauC.id) cauC = { id: rid(), d: {} }; Object.keys(cauC.d).forEach(function (k) { delete cauC.d[k].g; }); } return cauC; }
+  function cauLuu() { try { localStorage.setItem('portal_cau_v1', JSON.stringify(cauC)); } catch (e) { } }
+  /* chữ thuần của một câu: phân số thành a/b, luỹ thừa thành ^, hình vẽ thành [hình] */
+  function chuC(h, n) {
+    if (h == null) return ''; h = String(h);
+    if (/[<&]/.test(h)) {
+      var e = new DOMParser().parseFromString('<div>' + h.replace(/<br\s*\/?>/gi, ' · ').replace(/<\/(p|div|li|tr)>/gi, ' </$1>') + '</div>', 'text/html').body;
+      e.querySelectorAll('svg,img').forEach(function (x) { x.replaceWith(' [hình] '); });
+      e.querySelectorAll('.fr,.frac').forEach(function (x) { if (x.children.length === 2) x.replaceWith(x.children[0].textContent + '/' + x.children[1].textContent); });
+      e.querySelectorAll('sup').forEach(function (x) { x.replaceWith('^' + x.textContent); });
+      h = e.textContent;
+    }
+    h = h.replace(/\s+/g, ' ').trim(); return h.length > n ? h.slice(0, n - 1) + '…' : h;
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') B._flushCau(); });
+  window.addEventListener('pagehide', function () { B._flushCau(); });
+  function pinSai() { try { return JSON.parse(localStorage.getItem('portal_pin_sai') || '{}') || {}; } catch (e) { return {}; } }
+  function pinNho(v) { PIN = v; PINBIET = true; try { localStorage.setItem('portal_pin_c', v); localStorage.setItem('vocab_pin', JSON.stringify(v)); } catch (e) { } }
   function withTimeout(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]); }
   async function readVocabDoc(snap, kidOf, key) {
     if (!snap || !snap.exists) return null;
@@ -473,8 +536,8 @@
     try { db.doc(GT.doc).onSnapshot(function (snap) { var d = snap && snap.exists ? (snap.data() || {}) : {}, ch = false;
       Object.keys(d).forEach(function (k) { var v = d[k]; if (v && (v.g === 'm' || v.g === 'f') && (!GT.m[k] || GT.m[k].g !== v.g)) { GT.m[k] = v; ch = true; } });
       if (ch) { try { localStorage.setItem(GT.key, JSON.stringify(GT.m)); } catch (e) { } B._emit(); } }); } catch (e) { }   /* 🚻 Nam/Nữ của từng người */
-    try { db.doc('sync/vocab_pin').onSnapshot(function (snap) { if (snap && snap.exists) { try { var v = JSON.parse((snap.data() || {}).v); if (v) { PIN = String(v); B.pinSet = true; } } catch (e) { } } }); } catch (e) { }
-    B._flush(); B._flushLog();
+    try { db.doc('sync/vocab_pin').onSnapshot(function (snap) { if (snap && snap.exists) { try { var v = JSON.parse((snap.data() || {}).v); if (v) { pinNho(String(v)); B.pinSet = true; } } catch (e) { } } if (!(snap && snap.metadata && snap.metadata.fromCache)) PINBIET = true; }); } catch (e) { }
+    B._flush(); B._flushLog(); B._flushCau();
     return true;
   })();
 

@@ -1796,7 +1796,7 @@ function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s)
 function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearInterval(tTimer);
   let c=0;round.qs.forEach((q,i)=>{const st=T.states[i];let ok=false,y='(chưa làm)';
     if(isAnswered(q,st)){[ok,y]=evaluate(q,st);}
-    st.answered=true;st.ok=ok;if(ok)c++;
+    st.answered=true;st.ok=ok;if(ok)c++;cauLop(q,ok,y,'Kiểm tra · ');
     round.results[i]={ok,prompt:q.prompt,yours:y,right:correctLabel(q),explain:q.explain,passage:q.passage?q.passage.title:''};});
   const n=round.qs.length,score=score10(c,n),stars=testStars(score);
   const sec=Math.min(T.limit||Infinity,Math.round((Date.now()-T.t0)/1000));
@@ -1879,6 +1879,7 @@ function startDrill(kind,mode,cfg){clearInterval(dTimer);clearTimeout(dNext);
   if(mode==='c60'||mode==='q20')dTimer=setInterval(tickDrill,250);
   go({name:'drill'});}
 function answerDrill(){const D=drill,q=D.q,ok=parseInt(D.input,10)===q.ans;
+  try{BANK.cau(window.PORTAL&&PORTAL.kid,'tn','Tính nhanh',String(q.html||'').replace('▢','…'),D.input,q.ans,ok)}catch(e){}
   D.count++;D.seg.n++;
   const rec=(o)=>{const s=o[q.key]||(o[q.key]=[0,0,'+']);if(ok)s[0]++;else s[1]++;s[2]=ok?'+':'-';};
   rec(D.sess);if(D.facts)rec(D.seg.f);

@@ -317,7 +317,7 @@ def cmd_trinhduyet(a):
         return 1
     shots = Path(a.anh)
     shots.mkdir(parents=True, exist_ok=True)
-    pin = (re.search(r"var pin='(\d+)'", read('index.html')) or [None, ''])[1]
+    pin = (re.search(r"PINDEF = '(\d+)'", read('bank.js')) or [None, ''])[1]
     httpd, base = serve()
     exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser') if Path(p).exists()), None)
     results = []
