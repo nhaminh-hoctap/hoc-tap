@@ -351,13 +351,13 @@
     has: function (kid, key) { return B.extList(kid).some(function (e) { return e.key === key; }); },
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
-      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'sau' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
+      if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'sau' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && o.src !== 'mc' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
       var fid = o.id || (o.key ? kid53(String(o.key)) : '');
       if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
       var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
       if (fid && !extSv[kid]) unsure[kid + '/' + e.id] = 1;
       cache[kid][e.id] = e; pending[kid + '/' + e.id] = e; savePending(); saveCacheNow(); B._emit(); B._flush();
-      B.log(kid, 'sao', (e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' || e.src === 'sau' ? '' : (e.src === 'tnc' || e.src === 'tusach') && !e.v ? '🪙 ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
+      if (e.k !== 'mcu') B.log(kid, 'sao', (e.src === 'mc' ? '' : e.src === 'tn' ? '🪙 Xu tính nhanh: ' : e.src === 'px' ? '🪙 ' : e.src === 'gx' ? '📖 ' : e.src === 'ls' ? '📜 Lịch sử: ' : e.src === 'vt' ? '👑 Vua tiếng Việt: ' : e.src === 'nc' || e.src === 'sau' ? '' : (e.src === 'tnc' || e.src === 'tusach') && !e.v ? '🪙 ' : e.src === 'mn' ? '🌷 Vườn ươm: ' : e.src === 'itmc' && !e.v ? '' : /^mlx\d+$/.test(e.k) ? '🪜 ' : B.fam(kid) ? (e.v > 0 ? '+' : '') + e.v + ' ⭐ ' : '📗 Ghi sổ (tính xu): ') + e.r, { v: e.v, app: e.src, x: { bank: e.id, k: e.k } });
       return e;
     },
     /* 🪙 bố mẹ cộng xu (n xu, note: lời nhắn) */
