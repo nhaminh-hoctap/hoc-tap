@@ -145,7 +145,17 @@
   /* tình trạng một thang, dùng cho mọi chỗ hiện tiến độ */
   function mocTinh(kid,t,D){D=D||mocDem(kid);var b=mocBuoc(kid,t),n=D[t].n,xong=Math.floor(n/b+1e-9),ke=xong+1,co=n-xong*b;return{t:t,x:MTH[t],b:b,n:n,xong:xong,ke:ke,co:co,con:b-co,loai:mocLoai(ke),r:D[t].r,pc:Math.min(100,Math.round(co/b*100))}}
   function mocLoi(s,kid){return 'Còn '+soV(s.con)+' '+s.x.dv+' nữa là được rương '+s.loai.t}
-  function cung(kid,t){var B=window.BANK,b=mocBuoc(kid,t);return (B&&B.activeKids?B.activeKids():[]).filter(function(k){return mocThang(k.id).indexOf(t)>=0&&(t==='doc'?mocBuoc(k.id,t)===b:true)&&B.bm(k.id)===B.bm(kid)})}
+  function cung(kid,t){var B=window.BANK;return (B&&B.activeKids?B.activeKids():[]).filter(function(k){return mocThang(k.id).indexOf(t)>=0&&B.bm(k.id)===B.bm(kid)})}
+  /* % lộ trình: 100% là đủ 10 rương theo mức của từng bé, nên lớp nào cũng so được với nhau (đọc sách mỗi lớp một mức chữ, anh chốt 28/12) */
+  function mocPt(v,kid,t){return v/(mocBuoc(kid,t)*10)*100}
+  function ptN(p){return (p>0&&p<10?Math.max(.1,Math.round(p*10)/10):Math.round(p)).toLocaleString('vi-VN')+'%'}
+  function hangL(kid,t){return cung(kid,t).map(function(k){var v=mocDem(k.id)[t].n;return{k:k,v:v,n:Math.floor(v/mocBuoc(k.id,t)+1e-9),p:mocPt(v,k.id,t)}}).sort(function(a,b){return b.p-a.p})}
+  function hangD(z,i,kid,t){return '<div class="mc-r'+(z.k.id===kid?' me':'')+'"><b>'+(i<3&&z.v?['🥇','🥈','🥉'][i]:i+1)+'</b><span>'+esc(z.k.av||'')+' '+esc(z.k.name)+(z.k.id===kid?' ('+xung(kid)[0]+')':'')+'<u><i style="width:'+Math.min(100,z.p)+'%"></i></u></span><em>'+(t==='doc'?ptN(z.p):z.n+' rương · '+soV(z.v)+' '+MTH[t].dv)+'</em></div>'}
+  /* 🏁 bảng xếp hạng theo % lộ trình: 5 bạn đầu và chính bé */
+  function mocHang(kid,t){if(mocThang(kid).indexOf(t)<0)return '';mcss();var L=hangL(kid,t),h='',me=-1;if(L.length<2)return '';L.forEach(function(z,i){if(z.k.id===kid)me=i});
+    if(!L[0].v)h='<span class="mc-d" style="display:block">Chưa ai xuất phát. '+xung(kid)[1]+' đọc xong một bài là dẫn đầu ngay!</span>';
+    else L.forEach(function(z,i){if((i<5&&z.v)||i===me)h+=hangD(z,i,kid,t)});
+    return '<button type="button" class="mc" onclick="RUONG.MOC.mo(\''+kid+'\',\''+t+'\')"><span class="mc-h"><b>🏁 Đua '+MTH[t].n.toLowerCase()+'</b><small>tính theo % lộ trình ›</small></span>'+h+'</button>'}
   function rImg(n,mo){return '<img alt="" draggable="false" src="img/ruong/r'+mocLoai(n).b+(mo?'-mo':'-dong')+'.webp">'}
   var MCSS='.mc{--mc:#7C3AED;display:block;width:100%;box-sizing:border-box;text-align:left;margin:12px 0;padding:12px 14px;border:0;border-radius:20px;background:radial-gradient(120% 160% at 100% 0,#FFF3C4,#FFFDF5 55%);box-shadow:inset 0 0 0 2px #F6D365;color:#3B2F0B;font:700 16px/1.35 Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'+
     '.mc-h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;justify-content:space-between}.mc-h b{font-size:18px;font-weight:900}.mc-h small{font-size:14.5px;font-weight:800;color:#7A5B00}'+
@@ -156,16 +166,17 @@
     '.mc-w{position:fixed;inset:0;z-index:9450;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));font-family:Nunito,system-ui,sans-serif}.mc-w>div{position:relative;background:#fff;color:#1E293B;border-radius:24px;width:100%;max-width:560px;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 16px;font-size:16px;font-weight:700;line-height:1.4}.mc-w h3{margin:0 52px 4px 0;font-size:22px;font-weight:900}.mc-w h4{margin:14px 0 6px;font-size:17px;font-weight:900}'+
     '.mc-x{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:#F1F5F9;font-size:20px;font-weight:900;color:#334155;cursor:pointer}.mc-t{display:grid;gap:5px}.mc-t div{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:14px;background:#F8FAFC}.mc-t img{width:40px;height:40px;object-fit:contain;flex:none}.mc-t span{flex:1;min-width:0}.mc-t em{font-style:normal;font-weight:900;color:#64748B;font-size:15px;text-align:right}.mc-t .x{background:#ECFDF3}.mc-t .x em{color:#15803D}.mc-t .k{background:#FFF7DB;box-shadow:inset 0 0 0 2px #F6C945}.mc-t .k em{color:#B45309}.mc-t .me{background:#FFF7DB}'+
     '.mc-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.mc.mc-s{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px 10px 10px}.mc-s>img{width:62px;height:62px;object-fit:contain;flex:none}.mc-s>span{flex:1;min-width:0}.mc-s .mc-h b{font-size:17px}.mc-s .mc-b{height:12px;margin-top:4px}'+
+    '.mc-r{display:flex;align-items:center;gap:10px;padding:5px 8px;margin-top:5px;border-radius:12px;background:#ffffffb8}.mc-r.me{background:#FFE9A8}.mc-r b{width:26px;text-align:center;font-weight:900}.mc-r span{flex:1;min-width:0;line-height:1.25}.mc-r u{display:block;height:8px;margin-top:3px;border-radius:5px;background:#F3E3AE;overflow:hidden;text-decoration:none}.mc-r u i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F59E0B,#EF4444)}.mc-r em{font-style:normal;font-weight:900;color:#B45309}'+
     '.mc-sau{margin-top:8px;min-height:46px;padding:0 18px;border:0;background:none;font:800 16px Nunito,sans-serif;color:#64748B;cursor:pointer}'+
     '@media(max-width:560px){.mc{padding:11px 10px}.mc-l{flex-wrap:wrap;row-gap:8px}.mc-o{flex:0 0 calc(20% - 2px)}.mc-o img{max-width:46px}.mc-l.g .mc-o:not(.g5){display:none}}@media(prefers-reduced-motion:reduce){.mc-o.k img{animation:none}}';
   function mcss(){if(document.getElementById('mcCss'))return;var s=document.createElement('style');s.id='mcCss';s.textContent=MCSS;(document.head||document.documentElement).appendChild(s)}
   /* thẻ tiến độ 10 rương; chạm vào xem chi tiết */
   function mocThe(kid,t){if(mocThang(kid).indexOf(t)<0)return '';mcss();var s=mocTinh(kid,t),d=Math.floor(s.xong/10)*10,h='',half=s.xong%10>=5?1:0;
     for(var i=d+1;i<=d+10;i++){var x=i<=s.xong,k=i===s.ke;h+='<span class="mc-o'+(x?' x':k?' k':'')+(mocLoai(i).chon?' v':'')+((i-d>5)===!!half?' g5':'')+'">'+rImg(i,x)+(x?'✓':i)+'</span>'}
-    var L=cung(kid,t).map(function(k){return{k:k,n:Math.floor(mocDem(k.id)[t].n/mocBuoc(k.id,t)+1e-9),v:mocDem(k.id)[t].n}}).filter(function(z){return z.v>0}).sort(function(a,b){return b.v-a.v}),f=L[0],c=choChon(kid);
+    var L=hangL(kid,t).filter(function(z){return z.v>0}),f=L[0],c=choChon(kid);
     return '<button type="button" class="mc" onclick="RUONG.MOC.mo(\''+kid+'\',\''+t+'\')"><span class="mc-h"><b>🎁 Rương '+s.x.n+'</b><small>'+(s.xong?'đã được '+s.xong+' rương':'rương đầu tiên đang chờ')+' ›</small></span><span class="mc-l g">'+h+'</span>'+
       '<span class="mc-b" style="display:block"><i style="width:'+s.pc+'%"></i></span><span class="mc-n" style="display:block">'+mocLoi(s,kid)+(s.b>1?' <em>('+soV(s.co)+'/'+soV(s.b)+')</em>':'')+'</span>'+
-      (f&&L.length>1?'<span class="mc-d" style="display:block">🏁 '+(f.k.id===kid?xung(kid)[1]+' đang dẫn đầu, cố giữ nhé!':esc(f.k.name)+' đang dẫn đầu với '+(f.n?f.n+' rương':soV(f.v)+' '+s.x.dv)+', đuổi theo nào!')+'</span>':'')+
+      (t!=='doc'&&f&&L.length>1?'<span class="mc-d" style="display:block">🏁 '+(f.k.id===kid?xung(kid)[1]+' đang dẫn đầu, cố giữ nhé!':esc(f.k.name)+' đang dẫn đầu với '+(f.n?f.n+' rương':soV(f.v)+' '+s.x.dv)+', đuổi theo nào!')+'</span>':'')+
       (c?'<span class="mc-c">👑 '+c+' rương tự chọn đang chờ ở Nuôi thú</span>':'')+'</button>'}
   /* hai thanh nhỏ ở trang của bé; chạm vào xem chi tiết */
   function mocNho(kid){var L=mocThang(kid);if(!L.length)return '';mcss();var D=mocDem(kid),c=choChon(kid),tong=0;L.forEach(function(t){tong+=mocTinh(kid,t,D).xong});
@@ -182,11 +193,11 @@
   function mocDoc(kid,t){var s=mocTinh(kid,t);return s.x.n+'. '+xung(kid)[1]+' đã được '+s.xong+' rương. '+mocLoi(s,kid)+'.'}
   function mocMo(kid,t){mcss();var s=mocTinh(kid,t),d=Math.floor(s.xong/10)*10,h='',B=window.BANK,x=xung(kid);
     for(var i=d+1;i<=d+10;i++){var L=mocLoai(i),z=i<=s.xong,k=i===s.ke;h+='<div class="'+(z?'x':k?'k':'')+'">'+rImg(i,z)+'<span>Mốc '+i+' · <b style="color:'+(L.b===4?'#B45309':L.b===3?'#7E22CE':'#1D4ED8')+'">'+L.t+'</b>'+(L.p?'<br><small>'+L.p+'% ra '+RAR[L.b-1]+'</small>':'')+'</span><em>'+(z?'✓ '+(s.r[i]?new Date(s.r[i]).getDate()+'/'+(new Date(s.r[i]).getMonth()+1):'đã đạt'):soV(i*s.b)+' '+s.x.dv)+'</em></div>'}
-    var R=cung(kid,t).map(function(k){var n=mocDem(k.id)[t].n;return{k:k,v:n,n:Math.floor(n/mocBuoc(k.id,t)+1e-9)}}).sort(function(a,b){return b.v-a.v});
+    var R=hangL(kid,t);
     var w=document.createElement('div');w.className='mc-w';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
     w.innerHTML='<div><button class="mc-x" type="button" aria-label="Đóng">✕</button><h3>'+s.x.e+' Rương '+s.x.n+'</h3><div>'+(s.b>1?'Cứ '+s.x.lam+' thêm '+soV(s.b)+' '+s.x.dv+' là được một rương. ':'Cứ đạt kiểm tra thêm một chuyên đề (đúng từ 8/10) là được một rương. ')+mocLoi(s,kid)+'.</div><div class="mc-b" style="margin-top:8px"><i style="width:'+s.pc+'%"></i></div>'+
       '<h4>Mốc '+(d+1)+' đến '+(d+10)+'</h4><div class="mc-t">'+h+'</div><div style="margin-top:8px;font-size:15px;color:#475569">Hết mốc '+(d+10)+' lại có vòng mới. Mỗi bài chỉ tính một lần. 3 món Huyền thoại giống nhau rèn được một món Thần thánh.</div>'+
-      (R.length>1?'<h4>🏁 Cùng đua</h4><div class="mc-t">'+R.map(function(z,i){return '<div class="'+(z.k.id===kid?'me':'')+'"><b>'+(i<3&&z.v?['🥇','🥈','🥉'][i]:i+1)+'</b><span>'+esc(z.k.name)+(z.k.id===kid?' ('+x[0]+')':'')+'</span><em>'+z.n+' rương · '+soV(z.v)+' '+s.x.dv+'</em></div>'}).join('')+'</div>':'')+'</div>';
+      (R.length>1?'<h4>🏁 Cùng đua'+(t==='doc'?' theo % lộ trình':'')+'</h4>'+(t==='doc'?'<div style="font-size:15px;color:#475569;margin-bottom:4px">Đủ 10 rương là 100%. Mỗi bạn có mức chữ riêng hợp với lớp mình, nên ai chăm hơn thì đi được xa hơn.</div>':'')+R.map(function(z,i){return hangD(z,i,kid,t)}).join(''):'')+'</div>';
     document.body.appendChild(w);var close=function(){w.remove();document.removeEventListener('keydown',ky)},ky=function(e){if(e.key==='Escape')close()};document.addEventListener('keydown',ky);w.onclick=function(e){if(e.target===w||e.target.closest('.mc-x'))close()};try{w.querySelector('.mc-x').focus({preventScroll:true})}catch(e){}readMn(kid,mocDoc(kid,t))}
 
   /* ---------- món đã mở ở màn khác (mỗi máy): Nuôi thú bỏ qua khi trao, không mở lại lần nữa ---------- */
@@ -294,5 +305,5 @@
   function watch(getKid){GET=getKid;var B=window.BANK;if(B&&B.onChange)B.onChange(function(){poke()});document.addEventListener('visibilitychange',function(){if(!document.hidden)poke()});poke(2500)}
 
   window.RUONG = { DROP: DROP, NAMES: NAMES, RAR: RAR, RCOL: RCOL, hash: hash, rollItem: rollItem, itName: itName, drops: drops, title: title, show: show, showXu: showXu, unseen: unseen, peek: peek, watch: watch, poke: poke,
-    nhanDo: nhanDo, soMon: soMon, hnOf: hnOf, ttId: ttId, MOC: { FROM: MOC_FROM, TH: MTH, thang: mocThang, buoc: mocBuoc, loai: mocLoai, dem: mocDem, tinh: mocTinh, nhan: mocNhan, ghi: mocGhi, loi: mocLoi, doc: mocDoc, the: mocThe, mo: mocMo, nho: mocNho, bang: mocBang, con: mocCon, choChon: choChon } };
+    nhanDo: nhanDo, soMon: soMon, hnOf: hnOf, ttId: ttId, MOC: { FROM: MOC_FROM, TH: MTH, thang: mocThang, buoc: mocBuoc, loai: mocLoai, dem: mocDem, tinh: mocTinh, nhan: mocNhan, ghi: mocGhi, loi: mocLoi, doc: mocDoc, the: mocThe, hang: mocHang, mo: mocMo, nho: mocNho, bang: mocBang, con: mocCon, choChon: choChon } };
 })();
