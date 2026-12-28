@@ -1749,12 +1749,12 @@ const TEN=[["Thomasina Tittlemouse","Tô-ma-xi-na Tít-tồ-mao"],["Tittlemouse"
 const TCL=TC.reduce((a,b)=>a.concat(b.tr.map(t=>Object.assign({bo:b.id},t))),[]),TCI={};TCL.forEach(t=>TCI[t.id]=t);
 const TC_PASS=3;   /* mốc đã nghe (truyện cũ đúng 3/5 vẫn tính là đã nghe) */
 const TC_OK=4;   /* 14/12/2026 bố mẹ chọn: từ nay đúng từ 4/5 câu mới qua truyện (có xu, điểm ngày), và phải nghe hết truyện mới trả lời câu hỏi */
-const tcImg=id=>"img/sam/tc/"+id+".webp";
+const tcImg=id=>"img/sam/tc/"+id+".webp?v=2";
 /* 13/12/2026: mỗi truyện có 4 tranh theo đoạn img/sam/tc/<id>-1..4.webp (đoạn kể 1–2, 3–4, 5–6, 7). TCS = các truyện đã có tranh đoạn */
 const TCS=new Set(Array.from({length:90},(_,i)=>"tc"+(i+1)));
 const TCP=[[0,1],[2,3],[4,5],[6]],TCD={1:5,2:3,3:0,6:4,7:3,9:3,11:2,12:0,13:5,15:2,17:0,19:0,20:4,21:2,24:1,25:[2,2,[3,4]],27:2,31:3,33:2,35:2,39:1,40:1,41:2,42:1,43:2,45:2,46:[0,1,[2,3]],47:2,48:1,49:0,51:2,52:1,54:3,55:2,57:3,58:0,59:2,61:0,63:2,67:2,68:1,70:1,71:2,72:0,74:3,77:2,79:2,82:[6,4,[1,2]],83:2,84:[3,3]};   /* câu 2 “tranh nào kể đoạn này”: chọn câu kể (thứ tự từ 0, tranh thứ mấy, hai tranh sai) không nói trước đáp án câu 3–5 */
 const tsImg=(id,c,lz)=>`<img class="${c}" src="${tranhSrc(id)}" alt="" loading="${lz?"lazy":"eager"}" decoding="async">`,tsAt=(b,i)=>{const k=(b.im||[]).findIndex((_,j)=>Math.floor(j*b.ke.length/b.im.length)===i);return k<0?"":tsImg(b.im[k],"tsimg",k)};   /* tranh Tủ sách chia đều theo các đoạn */
-const tcSc=(id,k)=>`img/sam/tc/${id}-${k}.webp`;
+const tcSc=(id,k)=>`img/sam/tc/${id}-${k}.webp?v=2`;
 /* ---------- Trạng thái và lưu ---------- */
 const KEY="mamnon-v1-"+KID;
 const DEF=()=>({v:1,upd:0,d:{},L:{},N:{},W:{},wi:0,kp:{},m:{},tc:{},tcd:{},H:{},K:{},R:{},Ra:{},TT:{},TM:{},TTs:{},TMs:{}});   /* H: hình đã nhận đúng; K: ngày bắt đầu thuộc; R, Ra: ngày nhớ lại được, ngày hỏi gần nhất chưa nhớ (26/12/2026) */
@@ -2262,7 +2262,7 @@ function introHtml(){
   const b=V.les,isTc=s==="tc";const said=[b.t+"."].concat(b.ke,isTc?["Bài học: "+b.bh]:[]).map(docTen);SB.push(said);
   if(isTc)tcGate(said.join(" ").split(/\s+/).length);
   return `<div class="pagehead"><button class="icon-btn" data-act="back" aria-label="Quay lại">←</button><h2>${esc(b.t)}</h2><button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="Nghe kể">🔊</button></div>
-    <div class="card story">${isTc?(TCS.has(b.id)||b.im?"":`<div class="em">${b.em}</div>`):KPIMG.has(b.id)?`<img class="kpimg" src="img/sam/kp/${b.id}.webp" alt="" decoding="async">`:`<div class="em">${b.em}</div>`}${isTc&&TCS.has(b.id)?TCP.map((g,k)=>`<img class="tcsc" src="${tcSc(b.id,k+1)}" alt="" loading="${k?"lazy":"eager"}" decoding="async">`+g.filter(i=>b.ke[i]).map(i=>`<p>${esc(b.ke[i])}</p>`).join("")).join(""):b.ke.map((p,i)=>tsAt(b,i)+`<p>${esc(p)}</p>`).join("")}${isTc?`<div class="bh">💡 Bài học: ${esc(b.bh)}</div>`:""}</div>
+    <div class="card story">${isTc?(TCS.has(b.id)||b.im?"":`<div class="em">${b.em}</div>`):KPIMG.has(b.id)?`<img class="kpimg" src="img/sam/kp/${b.id}.webp?v=2" alt="" decoding="async">`:`<div class="em">${b.em}</div>`}${isTc&&TCS.has(b.id)?TCP.map((g,k)=>`<img class="tcsc" src="${tcSc(b.id,k+1)}" alt="" loading="${k?"lazy":"eager"}" decoding="async">`+g.filter(i=>b.ke[i]).map(i=>`<p>${esc(b.ke[i])}</p>`).join("")).join(""):b.ke.map((p,i)=>tsAt(b,i)+`<p>${esc(p)}</p>`).join("")}${isTc?`<div class="bh">💡 Bài học: ${esc(b.bh)}</div>`:""}</div>
     <div style="text-align:center;margin-top:14px"><p class="mu">Con nghe cô kể xong thì trả lời câu hỏi nhé!</p><button class="big-btn g${isTc?" tcwait":""}" data-act="go" id="mnGo">▶ Trả lời câu hỏi</button></div>`}
 function quizHtml(){
   const Q=V.q,q=Q.qs[Q.i];
