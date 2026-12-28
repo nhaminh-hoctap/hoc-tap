@@ -123,7 +123,7 @@
     ].map(function (x) { return { id: 'db_' + x[0], g: 'db', t: x[1], e: x[2], n: x[3], d: x[4], v: Math.min(x[5], x[6]), goal: x[6], ok: x[5] >= x[6] }; });
   }
   /* 🏅 huy hiệu mới cho mọi tính năng học (anh chốt 26/12/2026): mã 'hm_…', xu theo hạng như huy chương môn học, đạt sẵn lúc mở thì không xu;
-     không sao, không cộng điểm danh hiệu, không tính vào số huy hiệu mở phông nền (x: 1). Mốc nào cũng phải có đủ bài thật để đạt: thêm, bớt bài thì chạy cong-cu/huy-hieu/soat.js.
+     không sao; có cộng điểm danh hiệu và tính vào số huy hiệu mở phông nền (anh chốt 28/12/2026; x: 1 = không xét danh hiệu đặc biệt). Mốc nào cũng phải có đủ bài thật để đạt: thêm, bớt bài thì chạy cong-cu/huy-hieu/soat.js.
      c = số liệu tiếng Anh (bctx trong tuvung.html), h = LINHAN.giaTri(kid).hh (Toán nâng cao, Tủ sách, mầm non, người lớn; gộp máy và kho), n = {tr: số mảng Học nâng cao, c1: số bài đọc C1 từ 85%} */
   function so(kid, f) { var s = {}, n = 0; try { BANK.extList(kid).forEach(function (e) { if (!e || e.void) return; var k = f(e, String(e.key || '')); if (k && !s[k]) { s[k] = 1; n++; } }); } catch (x) { } return n; }
   function key(rx) { return function (e, k) { return rx.test(k) && k; }; }
