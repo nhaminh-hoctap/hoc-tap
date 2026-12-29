@@ -377,7 +377,7 @@ button.bmR{touch-action:manipulation}.bmR .av{font-size:26px;line-height:1}.bmR 
 #pKid>.hero{grid-column:1;grid-row:2/4;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 14px;padding:14px;align-items:center}
 #pKid>#pGiao{grid-column:2;grid-row:2}#pKid>#pMission{grid-column:2;grid-row:3}#pKid>#pMission>:first-child{margin-top:0}
 #pKid .hinfo{display:contents}#pKid .hero .av{width:104px;height:104px;grid-row:3}#pKid .hiS{grid-column:1/-1;margin:0;font-size:16px}#pKid #pHi{grid-column:1/-1;min-width:0;margin-bottom:6px}#pKid #pPetLine{grid-row:3;grid-column:2;min-width:0}
-#pKid #pBig3,#pKid .petsay,#pKid .wd2{grid-column:1/-1;max-width:none;width:100%}#pKid .petsay{grid-row:4;margin:10px 0 4px}#pKid .b3:not(.b4)+.wd2>*{flex-direction:column;text-align:center;gap:2px;padding:8px 4px}
+#pKid #pBig3,#pKid .petsay,#pKid .wd2{grid-column:1/-1;max-width:none;width:100%}#pKid .petsay{grid-row:4;margin:10px 0 4px}#pKid .b3:not(.b4)+.wd2>*,#pKid .wd2.w3>*{flex-direction:column;justify-content:center;text-align:center;gap:2px;padding:8px 4px}
 #pKid .petsay:before{left:43px;top:-9px;margin:0;border:9px solid transparent;border-top:0;border-bottom-color:#fff}
 #pKid .b3.b4{grid-template-columns:1fr 1fr}#pKid .b3{margin-top:8px}
 #pKid>#pLtH{grid-column:2;grid-row:4}#pKid>#pTiles{grid-column:2;grid-row:5}#pKid>#pMoc+h2{grid-column:1;grid-row:4}#pKid>#pMini{grid-column:1;grid-row:5;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
@@ -430,15 +430,15 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=371"></script>
-<script src="giongdoc.js?v=371"></script>
-<script src="bank.js?v=371"></script>
-<script src="thidua.js?v=371"></script>
-<script src="monhoc.js?v=371"></script>
-<script src="chat.js?v=371"></script>
-<script src="ruong.js?v=371"></script>
-<script src="linhan.js?v=371"></script>
-<script src="manhinh.js?v=371"></script>
+<script src="claude-shim.js?v=372"></script>
+<script src="giongdoc.js?v=372"></script>
+<script src="bank.js?v=372"></script>
+<script src="thidua.js?v=372"></script>
+<script src="monhoc.js?v=372"></script>
+<script src="chat.js?v=372"></script>
+<script src="ruong.js?v=372"></script>
+<script src="linhan.js?v=372"></script>
+<script src="manhinh.js?v=372"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1144,7 +1144,7 @@ function nbTxt(id){var m=BANK.xuMul?BANK.xuMul(id):1,N=BANK.newKid&&BANK.newKid(
   var a=f.split('-').map(Number),n=new Date(),d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a[0],a[1]-1,a[2]))/864e5),left=(m>=2?N.x2:N.x2+N.x15)-d;
   return '🌱 bài đua tuần xu ×'+(m>=2?'2':'1,5')+' · còn '+left+' ngày'}
 /* ---------- 📖 Số từ đã học, thuộc chắc (24/12/2026) ----------
-   Đếm y như màn Học tiếng Anh (tuvung.html: learnedAll, sMaster): đã học = mốc vocab_progress_v1 cộng từ học trước nằm sau mốc (từ Toán, từ SGK; 0354), thuộc chắc = từ có mức nhớ b>=3.
+   Đếm y như màn Học tiếng Anh (tuvung.html: learnedAll, sMaster): đã học = mốc vocab_progress_v1 cộng từ học trước nằm sau mốc (từ Toán, từ SGK; 0354), thuộc chắc = từ có mức nhớ b>=3, nhớ lâu = b>=5 (l, 29/12/2026; như tuDien ở linhan.js).
    Sam, Soo: như mamnon.html (từ đã gặp; đúng ở 3 ngày khác nhau). Lấy bản trên máy gộp với bản trên kho; mỗi bé đọc kho 5 phút một lần (~5 lượt đọc),
    giữa hai lần dùng số đã tính, lưu ở máy (portal_words_v2: h đã học, c thuộc chắc, q tổng lượt trả lời, t lúc đọc kho).
    🧑 Người lớn (anh yêu cầu 24/12/2026): thêm d = từ 💎 Hiểu sâu, k = từ biết sẵn (cờ k0: bài kiểm tra, Lọc nhanh). Đã học = từ học trong app, cộng từ biết sẵn đã ôn tới thuộc chắc,
@@ -1158,7 +1158,7 @@ var WDC={},WDL={},WDB={};
 function wdMerge(o,n,mn){var r=Object.assign({},o);Object.keys(n||{}).forEach(function(w){var a=r[w],b=n[w];if(!b||typeof b!=='object')return;if(!a||typeof a!=='object'){r[w]=b;return}
   if(mn){r[w]={n:Math.max(+a.n||0,+b.n||0),dd:Math.max(+a.dd||0,+b.dd||0)};return}
   var xa=+a.x||0,xb=+b.x||0;r[w]=xb>xa?b:xa>xb?a:(String(b.r||'')+String(b.d||''))>=(String(a.r||'')+String(a.d||''))?b:a});return r}
-function wdNum(p,s,mn){var K=Object.keys(s||{}),o={h:mn?K.length:+p||0,c:0,q:0};K.forEach(function(w){var x=s[w]||{};o.q+=+(mn?x.n:x.x)||0;if(!mn&&+w>(+p||0)&&!x.k0)o.h++;if(mn?(+x.dd||0)>=3:x.b>=3&&!x.k0)o.c++});return o}
+function wdNum(p,s,mn){var K=Object.keys(s||{}),o={h:mn?K.length:+p||0,c:0,q:0,l:0};K.forEach(function(w){var x=s[w]||{};o.q+=+(mn?x.n:x.x)||0;if(!mn&&+w>(+p||0)&&!x.k0)o.h++;if(mn?(+x.dd||0)>=3:x.b>=3&&!x.k0)o.c++;if(!mn&&x.b>=5&&!x.k0)o.l++});return o}
 function wdLocal(k){   /* chỉ tính lại khi dữ liệu trên máy đổi */
   var key=k.mn?'mamnon-v1-'+k.id:'vocab_srs_v1',raw=null;try{raw=sessionStorage.getItem('ls~'+key)||localStorage.getItem(key)}catch(e){}
   var L=WDL[k.id];if(!L||L.raw!==raw){var v=null;try{v=JSON.parse(raw||'null')}catch(e){}L=WDL[k.id]={raw:raw,s:(v&&(k.mn?v.W:v[k.id]))||{}}}
@@ -1167,12 +1167,13 @@ function wdOf(id){var k=kidById(id),L=wdLocal(k),C=WDC[id],S=(lsGet('portal_word
   if(k.nl){var ln=(lsGet('vocab_nl_v1')||{})[id];if(C)return wdNl(wdMerge(C.s,L.s),ln,C.nl);
     var m=wdNl(L.s,ln);return S&&S.q>m.q?Object.assign({},S,{d:Math.max(S.d||0,m.d)}):m.q||S?m:null}
   if(C)return wdNum(Math.max(L.p,C.p),wdMerge(C.s,L.s,k.mn),k.mn);
-  var n=wdNum(L.p,L.s,k.mn);return S&&(S.q>n.q||S.h>n.h)?{h:Math.max(S.h,n.h),c:S.c,q:S.q}:n.q||n.h||S?n:null}
-function wdPaint(){var el=$('pWords'),k=CUR&&kidById(CUR);if(!el||!k)return;el.classList.remove('hide');el.classList.toggle('w3',!!k.nl);
+  var n=wdNum(L.p,L.s,k.mn);return S&&(S.q>n.q||S.h>n.h)?{h:Math.max(S.h,n.h),c:S.c,q:S.q,l:S.l||0}:n.q||n.h||S?n:null}
+function wdPaint(){var el=$('pWords'),k=CUR&&kidById(CUR);if(!el||!k)return;el.classList.remove('hide');el.classList.toggle('w3',!k.mn);
   var n=wdOf(CUR),f=function(x){return n?x.toLocaleString('vi-VN'):'…'},t=k.mn?'button type="button"':'div',h=n?n.h:0,c=n?n.c:0;
   el.innerHTML='<'+t+'><span class="e">📖</span><span><b>'+f(h)+'</b><small>từ đã học</small></span></'+t.split(' ')[0]+'><'+t+' class="ok"><span class="e">✅</span><span><b>'+f(c)+'</b><small>từ thuộc chắc</small></span></'+t.split(' ')[0]+'>';
   if(k.nl){var ks=el.querySelector('small');if(n&&n.k)ks.insertAdjacentHTML('afterend','<i>biết sẵn '+f(n.k)+'</i>');
     el.insertAdjacentHTML('beforeend','<div class="dp"><span class="e">💎</span><span><b>'+f(n?n.d:0)+'</b><small>từ hiểu sâu</small></span></div>')}
+  else if(!k.mn)el.insertAdjacentHTML('beforeend','<div class="dp"><span class="e">🧠</span><span><b>'+f(n?n.l||0:0)+'</b><small>từ nhớ lâu</small><i>qua 5 lần ôn</i></span></div>');
   if(k.mn&&n){el.children[0].onclick=function(){mnSay('Con đã học '+h+' từ tiếng Anh.',true)};el.children[1].onclick=function(){mnSay(c?'Con đã thuộc chắc '+c+' từ tiếng Anh. Giỏi quá!':'Con học thêm vài ngày nữa là có từ thuộc chắc nhé!',true)}}}
 async function wdDoc(path){var sn=await BANK.db.doc(path).get();if(!sn.exists)return null;var x=sn.data()||{},s=x.json||x.v;   /* lỗi mạng thì báo lỗi, không trả về rỗng (getJSON) để khỏi hiện nhầm số 0 */
   if(x.c){s='';for(var i=0;i<x.c;i++){var p=await BANK.db.doc(path+'~'+i).get();s+=(p.data()||{}).p||''}}return s==null?null:JSON.parse(s)}

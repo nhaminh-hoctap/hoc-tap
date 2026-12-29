@@ -589,7 +589,7 @@ body.in-portal.parent #bkSave{display:none}
   <div class="card">
     <div class="tabs" id="tabs"></div>
     <div class="stat">
-      <span class="pill" id="sStreak"></span><span class="pill" id="sMaster" title="Từ đã ôn đúng ít nhất 3 lần ở các mốc 1, 3, 7 ngày"></span>
+      <span class="pill" id="sStreak"></span><span class="pill" id="sMaster" title="Thuộc chắc: ôn đúng ít nhất 3 lần ở các mốc 1, 3, 7 ngày, lớp 1–3 đúng cả nghe và nghĩa, lớp 5–7 tự gõ đúng một lần. Nhớ lâu: qua 5 lần ôn cách xa dần"></span>
       <div class="lpbar"><div class="t" id="sLearned"></div><div class="b"><i id="sBar"></i></div></div>
       <div><div class="hint" style="margin:0 0 2px">7 ngày qua</div><div class="dots" id="sDots"></div></div>
       <span class="pill" id="sWeek"></span><button class="pill pbtn" id="sReport">📊 Báo cáo tuần</button><button class="pill pbtn" id="sBadge"></button>
@@ -1193,7 +1193,7 @@ function renderHome(){setTimeout(amPreKid,1500);
   $('sStreak').textContent=streakTxt(kd);
   renderChest(kd);if(!PORTAL_PARENT())loadLeague().then(()=>{if(kid()!==kd)return;applyShields(kd);$('sStreak').textContent=streakTxt(kd)});
   $('sLearned').textContent=kd.nl?`Đã biết và đã học ${Object.keys(srsOf(kd)).length.toLocaleString('vi-VN')}/${N.toLocaleString('vi-VN')} từ`:`Đã học ${LA}/${N} từ`;try{renderNlCard(kd);renderNl2(kd)}catch(e){console.warn(e)}
-  $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3&&(kd.nl||!s.k0)).length} từ`+(kd.nl?` · 💎 Hiểu sâu ${sdDeepN(kd)} từ`:'')+(focOn(kd)?' · 🏅 Tuần thi ITMC: ôn từ Toán ITMC đến hết 19/12':'');$('sBar').style.width=(LA/N*100).toFixed(1)+'%';
+  $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3&&(kd.nl||!s.k0)).length} từ`+(kd.nl?` · 💎 Hiểu sâu ${sdDeepN(kd)} từ`:` · 🧠 Nhớ lâu ${Object.values(srsOf(kd)).filter(s=>s.b>=5&&!s.k0).length} từ`)+(focOn(kd)?' · 🏅 Tuần thi ITMC: ôn từ Toán ITMC đến hết 19/12':'');$('sBar').style.width=(LA/N*100).toFixed(1)+'%';
   const days=logOf(kd).days,shu=shUsed(kd);let dots='';for(let i=6;i>=0;i--){const dd=addDays(today(),-i),r=days[dd];dots+=`<i class="${dayDone(r)?'on':shu[dd]?'sh':(r&&(r.newDone||r.reviewDone))?'half':''}" title="${dd}${shu[dd]?' · khiên giữ chuỗi':''}"></i>`}$('sDots').innerHTML=dots;
 
   // new words part
@@ -1234,7 +1234,7 @@ function renderHome(){setTimeout(amPreKid,1500);
   $('plGo').textContent=`🧭 Kiểm tra từ cũ (${un} từ chưa xếp)`;$('plGo').onclick=startPlacement}
   renderJourney();renderPhonCard();checkBadges(kd);renderBadgePill();
   renderLsCard();renderStarPill();
-  {const pl=plogOf(kd).filter(e=>isPrac(e));$('pLast').textContent='Nghe → nghĩa · Nghĩa → từ · Viết đúng'+(kd.nl?' · Nghe rồi viết · Nhìn nghĩa gõ từ':'')+(czOn(kd)?' · Điền từ':'')+(pl.length?` · lần trước ${pl[0].score}/${pl[0].done}`:'')+` · hôm nay đã làm ${pracDoneToday(kd)} bài · `+(pracStarLeft(kd)?`còn ${pracStarLeft(kd)}/${STAR.pracPerDay} lượt nhận sao (cần đúng từ ${Math.ceil(prN(kd)*0.9)}/${prN(kd)} câu)`:`đã nhận đủ sao ${STAR.pracPerDay} bài`);$('pLast').textContent=nfTxt(kd,$('pLast').textContent);}
+  {const pl=plogOf(kd).filter(e=>isPrac(e));$('pLast').textContent='Nghe → nghĩa · Nghĩa → từ · Viết đúng'+(kd.nl?' · Nghe rồi viết · Nhìn nghĩa gõ từ':kd.young?'':' · Nhìn nghĩa gõ từ')+(czOn(kd)?' · Điền từ':'')+(pl.length?` · lần trước ${pl[0].score}/${pl[0].done}`:'')+` · hôm nay đã làm ${pracDoneToday(kd)} bài · `+(pracStarLeft(kd)?`còn ${pracStarLeft(kd)}/${STAR.pracPerDay} lượt nhận sao (cần đúng từ ${Math.ceil(prN(kd)*0.9)}/${prN(kd)} câu)`:`đã nhận đủ sao ${STAR.pracPerDay} bài`);$('pLast').textContent=nfTxt(kd,$('pLast').textContent);}
   // practice defaults
   syncPracticeRange(kd);
   {const r=prOf(kd),b=$('pResume');b.classList.toggle('hide',!r);
@@ -1264,7 +1264,7 @@ function smartPick(kd,N){
     const err=p&&p.s?p.w/p.s:0,lastP=ago(p&&p.d),last=Math.min(lastP,ago(s&&s.r),ago(s&&s.pt));
     const due=!!(s&&s.d<=t&&s.pt!==t);
     /* mục 11: từ "chắc chắn" của trẻ cấp 2: mức nhớ từ 2, chưa quên lần nào, chưa sai lần nào trong luyện thêm, đã trả lời đúng từ 5 lần */
-    const solid=c2&&!!s&&!s.rq&&!((s.l||0)>0)&&s.b>=2&&!(p&&p.w>0)&&((s.x||0)+((p&&p.s)||0))>=5;
+    const solid=c2&&!!s&&!s.rq&&!((s.l||0)>0)&&s.b>=2&&!(p&&p.w>0)&&((s.x||0)+((p&&p.s)||0))>=5&&!tyWait(kd,s);
     const known=!!(s&&s.b>=3&&!s.rq&&s.d>t)||(solid&&!due);   // đã thuộc chắc, chưa đến hạn ôn
     const weak=!solid&&(err>=0.25||!!(s&&((s.l||0)>0&&s.b<3||s.rq))||!!(k&&(k.lb||0)>(k.lo||0)));
     let sc;
@@ -1428,6 +1428,7 @@ $('fNext').onclick=()=>{
 function reviewType(b,kd,w){
   const say=canSay(),clz=w&&sentOf(w);
   const P=(...a)=>pick(a.filter(Boolean));
+  if(w&&!kd.nl&&b>=1){const s=srsOf(kd)[w.n],nd=srsNeed(kd,s);if(nd)return nd;if(tyWait(kd,s))return P('listen','vi2en')}   /* 29/12/2026: hỏi đúng dạng từ còn thiếu để lên thuộc chắc */
   // 06/12/2026: thêm các dạng nghe (nghe chọn từ, phân biệt từ gần âm, chọn cách viết đúng, điền chữ, nghe câu)
   if(b<=0) return kd.young?P('listen','vi2en','lsPick'):P('listen','vi2en','lsPick');
   if(b===1) return kd.young?P('vi2en','listen','lsNear'):P('vi2en','listen','lsNear',clz&&'cloze');
@@ -1466,19 +1467,24 @@ function canLevel(s,t){if(!s)return true;if(s.pt===t)return false;if(s.rq||s.d<=
   const I=ivOf(kid()),last=s.r||addDays(s.d,-I[s.b]||0);return dayDiff(last,t)>=Math.ceil(I[s.b]/2)}
 /* 🧑 23/12/2026 (đánh giá chương trình): người lớn phải nhìn nghĩa gõ đúng từ ít nhất một lần (ty) thì từ mới lên mức thuộc chắc;
    mới chọn đúng đáp án thì giữ mức 2, ba ngày sau gặp lại (Luyện thêm đưa dạng gõ từ cho đúng các từ này trước). Từ đã thuộc chắc từ trước (m) giữ nguyên */
-const tyWait=(kd,s)=>!!(kd.nl&&s&&s.b===2&&!s.ty&&!s.m&&!s.k0);
-function creditFromPractice(w,ok,hinted,typed){
+/* 29/12/2026 (anh chốt): các bé cũng phải chắc hơn mới lên thuộc chắc. Lớp 5–7: nhìn nghĩa gõ đúng từ ít nhất một lần (ty) như người lớn; lớp 1–3: đúng cả hai chiều,
+   nghe ra nghĩa (ng, dạng listen) và nhìn nghĩa chọn từ (nv, dạng vi2en), không tính câu dùng gợi ý. srsNeed: dạng câu từ này đang thiếu, để Luyện thêm và bài ôn hỏi đúng dạng đó.
+   Từ các bé còn chờ thì Luyện thêm giữ nguyên hạn ôn (không dời), hôm sau được hỏi lại. Từ đã thuộc chắc từ trước (m) giữ nguyên */
+const tyWait=(kd,s)=>!!(!kd.mn&&s&&s.b===2&&!s.m&&!s.k0&&(kd.young?!(s.ng&&s.nv):!s.ty));
+const srsNeed=(kd,s)=>kd.nl||kd.mn||!s||s.m||s.k0?null:kd.young?(s.ng&&!s.nv?'vi2en':s.nv&&!s.ng?'listen':null):tyWait(kd,s)?'vtype':null;
+function srsMark(kd,s,ok,hinted,typed,qt){if(!ok||hinted)return false;const f=typed?'ty':!kd.young?'':qt==='listen'?'ng':qt==='vi2en'?'nv':'';if(!f||s[f])return false;s[f]=1;return true}
+function creditFromPractice(w,ok,hinted,typed,qt){
   const kd=kid(),INTERVALS=ivOf(kd),srs=srsOf(kd),t=today();let s=srs[w.n];
-  if(s&&ok&&!hinted&&typed)s.ty=1;
-  if(s&&s.pt===t)return;
+  const mk=!!s&&srsMark(kd,s,ok,hinted,typed,qt);
+  if(s&&s.pt===t){if(mk)srsSave(kd,srs);return}
   if(!s){
-    if(ok&&!hinted){s={b:2,d:addDays(t,INTERVALS[2]),x:1,r:t,pr:1};S.credited=(S.credited||0)+1} // từ cũ còn nhớ sau thời gian dài → mức 2 (như Kiểm tra từ cũ)
+    if(ok&&!hinted){s={b:2,d:addDays(t,INTERVALS[2]),x:1,r:t,pr:1};srsMark(kd,s,ok,hinted,typed,qt);S.credited=(S.credited||0)+1} // từ cũ còn nhớ sau thời gian dài → mức 2 (như Kiểm tra từ cũ)
     else if(!ok)s={b:0,d:'9999-12-31',x:1,l:1,rq:1,pr:1};
     else return;
   } else if(ok&&!hinted){
     const last=s.r||addDays(s.d,-INTERVALS[s.b]||0);
     if(s.rq||s.d<=t||dayDiff(last,t)>=Math.ceil(INTERVALS[s.b]/2)){
-      if(tyWait(kd,s)){delete s.rq;s.d=addDays(t,3);s.r=t}
+      if(tyWait(kd,s)){delete s.rq;if(kd.nl){s.d=addDays(t,3);s.r=t}}
       else{delete s.rq;s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=addDays(t,INTERVALS[s.b]);s.r=t;S.credited=(S.credited||0)+1}}
   } else if(!ok){
     if(!s.rq){s.b=Math.max(0,s.b-1);if(s.d>addDays(t,1))s.d=addDays(t,1)}s.l=(s.l||0)+1;delete s.k0;
@@ -1486,9 +1492,9 @@ function creditFromPractice(w,ok,hinted,typed){
   s.pt=t;s.x=(s.x||0)+1;srs[w.n]=s;
   if(s.b>=3&&!s.m){s.m=1;s.ma=t;S.newMast=(S.newMast||0)+1;srsSave(kd,srs);masteryReward(kd,w)}else srsSave(kd,srs);
 }
-function srsAnswer(w,ok,hinted,typed){
+function srsAnswer(w,ok,hinted,typed,qt){
   if(S.seen.has(w.n))return;S.seen.add(w.n);
-  const kd=kid(),INTERVALS=ivOf(kd),srs=srsOf(kd),t=today(),s=srs[w.n]||{b:0,d:t};delete s.rq;delete s.pr;if(ok&&!hinted&&typed)s.ty=1;
+  const kd=kid(),INTERVALS=ivOf(kd),srs=srsOf(kd),t=today(),s=srs[w.n]||{b:0,d:t};delete s.rq;delete s.pr;srsMark(kd,s,ok,hinted,typed,qt);
   if(ok&&hinted){s.d=addDays(t,1)} // đúng nhờ gợi ý: giữ mức, ôn lại sớm
   else if(ok&&tyWait(kd,s)){s.d=addDays(t,3);s.r=t}
   else if(ok){s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=addDays(t,INTERVALS[s.b]);s.r=t}else{s.b=s.b>=3?1:0;s.d=addDays(t,1);s.l=(s.l||0)+1;delete s.k0} // từ đã nhớ lâu mà quên: lùi về mức 1, không về 0
@@ -1568,8 +1574,11 @@ async function startPractice(ws,type,meta){
      phần còn lại chia đều nghe → nghĩa, nghĩa → từ; từ hỏi lần 2 thì khác dạng lần đầu */
   let bag=null;
   /* 17/12/2026 anh chốt: cấp 2 = 15 chọn cách viết đúng, 15 nghe → nghĩa, 15 nghĩa → từ, 5 điền từ; người lớn = 5 chọn cách viết đúng, 5 nghe rồi viết lại, 5 điền từ, 10–15 nhìn nghĩa gõ từ, còn lại chia đôi nghe / nghĩa (22/12/2026) */
-  if(type==='mix'){const N=seq.length,CZ=czOn(kd),SPN=Math.round(N*(kd.nl?0.1:CZ?0.3:kd.young?0.2:0.4)),   /* 16/12/2026 anh chốt: lớp 1–3 = 10 câu chính tả, 20 nghe → nghĩa, 20 nghĩa → từ */spOK={},spUsed=new Set();bag=new Array(N).fill(null);
-    shuffle(seq.map((w,i)=>i)).forEach(i=>{const w=seq[i];if(spUsed.size>=SPN||spUsed.has(w.n))return;if(spOK[w.n]===undefined)spOK[w.n]=!!spellWrong(w.main);if(spOK[w.n]){bag[i]='wspell';spUsed.add(w.n)}});
+  if(type==='mix'){const N=seq.length,CZ=czOn(kd),SPN=Math.round(N*(kd.nl?0.1:CZ?0.3:kd.young?0.2:0.4)),   /* 16/12/2026 anh chốt: lớp 1–3 = 10 câu chính tả, 20 nghe → nghĩa, 20 nghĩa → từ */spOK={},spUsed=new Set(),sK=srsOf(kd),need=w=>srsNeed(kd,sK[w.n]);bag=new Array(N).fill(null);let nTy=0;
+    /* 29/12/2026: lớp 5–7 có tới 5/50 câu nhìn nghĩa gõ từ, cho từ sắp thuộc chắc chưa gõ đúng lần nào (thay bớt câu nghĩa → từ; không có từ chờ thì như cũ) */
+    if(!kd.nl&&!kd.young){const td=today(),m=Math.max(1,Math.round(N*.1)),used=new Set();shuffle(seq.map((w,i)=>i)).filter(i=>need(seq[i])==='vtype').sort((a,b)=>canLevel(sK[seq[b].n],td)-canLevel(sK[seq[a].n],td)).forEach(i=>{if(nTy<m&&!used.has(seq[i].n)){bag[i]='vtype';used.add(seq[i].n);nTy++}})}
+    const spO=shuffle(seq.map((w,i)=>i));if(kd.young)spO.sort((a,b)=>{const f=i=>need(seq[i])||tyWait(kd,sK[seq[i].n])?1:0;return f(a)-f(b)});   /* lớp 1–3: từ còn thiếu một chiều để dành cho câu nghe / nghĩa */
+    spO.forEach(i=>{const w=seq[i];if(bag[i]||spUsed.size>=SPN||spUsed.has(w.n))return;if(spOK[w.n]===undefined)spOK[w.n]=!!spellWrong(w.main);if(spOK[w.n]){bag[i]='wspell';spUsed.add(w.n)}});
     if(spUsed.size<SPN){let c=spUsed.size;shuffle(seq.map((w,i)=>i)).forEach(i=>{if(c<SPN&&!bag[i]&&spOK[seq[i].n]){bag[i]='wspell';c++}})} // ít từ (bé mới học): một từ có thể ra dạng này 2 lần
     {const take=(n,t,ok)=>{const used=new Set(spUsed);let c=0;for(const i of shuffle(seq.map((w,i)=>i))){if(c>=n)break;if(bag[i]||used.has(seq[i].n)||!ok(seq[i],i))continue;bag[i]=t;used.add(seq[i].n);c++}};
      const seenAt=CZ?vdSeenAt(seq):null;   /* mục 11: chỉ chọn từ còn câu ví dụ chưa hiện trước vị trí đó */
@@ -1578,12 +1587,14 @@ async function startPractice(ws,type,meta){
        const srs=srsOf(kd),bl=w=>(srs[w.n]||{}).b||0,lp=plogOf(kd).find(e=>isPrac(e)&&e.total>0&&e.done>=e.total),n=Math.round(N*(lp&&lp.score<.9*lp.total?.2:.3));
        take(n,'vtype',w=>tyWait(kd,srs[w.n]));const c0=bag.filter(t=>t==='vtype').length;if(c0<n)take(n-c0,'vtype',w=>bl(w)>=2);const c=bag.filter(t=>t==='vtype').length,m=Math.round(N*(n>N*.25?.2:.1));if(c<m)take(m-c,'vtype',w=>bl(w)===1);
        take(Math.round(N*0.1),'spell',()=>true)}}
-    const restI=seq.map((w,i)=>i).filter(i=>!bag[i]),half=Math.floor((restI.length+(Math.random()<.5?1:0))/2),rt=shuffle(restI.map((_,k)=>k<half?'listen':'vi2en'));
+    const restI=seq.map((w,i)=>i).filter(i=>!bag[i]),half=Math.floor((restI.length+nTy+(Math.random()<.5?1:0))/2),rt=shuffle(restI.map((_,k)=>k<half?'listen':'vi2en'));
     restI.forEach((i,k)=>bag[i]=rt[k]);
     const at={};seq.forEach((w,i)=>(at[w.n]=at[w.n]||[]).push(i));
     const clash=(i,t)=>at[seq[i].n].some(k=>k!==i&&bag[k]===t);
     seq.forEach((w,i)=>{const t=bag[i];if((t!=='listen'&&t!=='vi2en')||!clash(i,t))return;const o=t==='listen'?'vi2en':'listen';
       const j=bag.findIndex((x,k)=>x===o&&k!==i&&!clash(k,t)&&seq[k].n!==w.n);if(j>=0){bag[j]=t;bag[i]=o}else bag[i]=o});
+    if(kd.young)seq.forEach((w,i)=>{const d=need(w),t=bag[i];if(!d||t===d||(t!=='listen'&&t!=='vi2en')||clash(i,d))return;   /* lớp 1–3: đổi chỗ để từ được hỏi đúng chiều còn thiếu, số câu mỗi dạng giữ nguyên */
+      const j=bag.findIndex((x,k)=>x===d&&need(seq[k])!==d&&!clash(k,t));if(j>=0){bag[j]=t;bag[i]=d}});
     }
   const dms=shuffle(['order','order','gap','gap','gap']);let di=0;   /* người lớn: câu nghe = 3 điền từ + 2 xếp chữ */
   startSession('practice',seq.map((w,i)=>{const t=bag?bag[i]:type;return t==='dict'?{w,t,dm:dms[di++%5],ph:'practice'}:{w,t,ph:'practice'}}));
@@ -1815,7 +1826,7 @@ function renderQ(){
         if(ok&&v!==A&&dictN(g.ans[0]+I.value)!==A)$('fbText').insertAdjacentHTML('beforeend',`<div class="why">👍 Gần đúng, viết đúng là <b>${esc(g.ans)}</b></div>`)}}
     setTimeout(()=>{speak(e.s,{btn:a});if(I)try{I.focus({preventScroll:true})}catch(x){}},250)}
   if(t==='spell'||t==='vtype'){$('spF').onsubmit=e=>{e.preventDefault();if(S.answered)return;const v=norm($('spI').value);if(!v){toast('Bé gõ từ trước nhé');return}
-    $('spI').disabled=true;const nl=kid().nl,sy=nl&&t==='vtype'&&![w.main,...w.alts].some(x=>enUS(x)===enUS(v))?vtSame(w,v):null,ok=!!sy||[w.main,...w.alts].some(x=>norm(x)===v||nl&&enUS(x)===enUS(v));S.syn=!!sy;answer(ok,`Đáp án: ${esc(optWord(w.main))}${t==='vtype'?' = '+esc(viCase(w.vi,w)):''}`);
+    $('spI').disabled=true;const ty=t==='vtype',nl=kid().nl||ty,vP=x=>norm(x).normalize('NFD').replace(/[\u0300-\u036f…']/g,'').trim(),sy=ty&&![w.main,...w.alts].some(x=>enUS(x)===enUS(v)||vP(x)===vP(v))?vtSame(w,v):null,ok=!!sy||[w.main,...w.alts].some(x=>norm(x)===v||nl&&enUS(x)===enUS(v)||ty&&vP(x)===vP(v));S.syn=!!sy;answer(ok,`Đáp án: ${esc(optWord(w.main))}${t==='vtype'?' = '+esc(viCase(w.vi,w)):''}`);
     if(sy)$('fbText').insertAdjacentHTML('beforeend',`<div class="why">👍 <b>${esc(optWord(sy.main))}</b> cũng có nghĩa này. Từ đang học là <b>${esc(optWord(w.main))}</b>.</div>`);if(t==='vtype'&&it.ph!=='practice')speak(w.main);
     if(!ok){const raw=$('spI').value,tg=[w.main,...w.alts].reduce((a,x)=>lev(norm(raw),norm(x))<lev(norm(raw),norm(a))?x:a,w.main);typoShow(raw,optWord(tg))}};setTimeout(()=>{const i=$('spI');if(i)i.focus()},250)}
   if(t==='say'){$('qMic').onclick=()=>listenFor(w,{onBlocked:()=>{if(!S.answered)renderQ()},mic:$('qMic'),heard:$('qHeard'),onOk:()=>answer(true),
@@ -1839,9 +1850,9 @@ function answer(ok,extra){
   const okS=it.t==='dict'?!!S.dictWordOk:ok;   /* nghe chép: lịch ôn, thuộc chắc chỉ xét từ đang học có gõ đúng không */
   statAnswer(it,okS);if(it.ph==='ls')lstatRecord(kid(),it.w,ok&&!S.hinted);
   if(it.ph==='place')placeRecord(it.w,ok&&!S.hinted);
-  if(it.ph==='review'&&!soft&&it.t!=='dict')srsAnswer(it.w,ok,S.hinted||S.syn,it.t==='vtype');
+  if(it.ph==='review'&&!soft&&it.t!=='dict')srsAnswer(it.w,ok,S.hinted||S.syn,it.t==='vtype',it.t);
   if(it.ph==='practice')pstatRecord(kid(),it.w,okS);
-  if((it.ph==='practice'||it.ph==='ls'||it.ph==='extra')&&!soft)creditFromPractice(it.w,okS,S.hinted||S.syn,it.t==='vtype'); // Luyện thêm và Luyện nghe đều tính vào thuộc chắc
+  if((it.ph==='practice'||it.ph==='ls'||it.ph==='extra')&&!soft)creditFromPractice(it.w,okS,S.hinted||S.syn,it.t==='vtype',it.t); // Luyện thêm và Luyện nghe đều tính vào thuộc chắc
   if(ok&&S.hinted)S.hintOk=(S.hintOk||0)+1;
   if(ok)S.score++;else if(soft&&it.ph!=='ls'){}else{S.wrong.push(it.w);if(it.t!=='dict'&&it.ph!=='retry'&&it.ph!=='practice'&&it.ph!=='place'&&it.ph!=='phon')S.items.push({w:it.w,t:it.ph==='ls'?'lsPick':(it.t==='listen'?'vi2en':'listen'),ph:'retry'})}
   $('qTag').textContent=qTagTxt();qRw();
@@ -2568,7 +2579,7 @@ function mergeKidVal(k,o,n){ // o: bản cũ hơn, n: bản mới hơn (cùng m�
   if(k==='vocab_srs_v1'){ // lịch ôn: từng từ lấy bản đã trả lời nhiều lần hơn (x), bằng nhau thì lấy bản ôn gần hơn; giữ dấu đã thưởng thuộc chắc
     const r=Object.assign({},o);Object.keys(n).forEach(w=>{const a=o[w],b=n[w];if(!a||typeof a!=='object'){r[w]=b;return}if(!b||typeof b!=='object')return;
       const xa=+a.x||0,xb=+b.x||0,k0=z=>!!z.k0&&!z.kt,c=Object.assign({},k0(a)!==k0(b)&&!(a.k0&&b.k0)?(k0(a)?b:a):xb>xa?b:xa>xb?a:(String(b.r||'')+String(b.d||''))>=(String(a.r||'')+String(a.d||''))?b:a);
-      if(a.ty||b.ty)c.ty=1;if(a.m||b.m){c.m=1;c.ma=[a.ma,b.ma].filter(Boolean).sort()[0]||c.ma}r[w]=c});return r}
+      ['ty','ng','nv'].forEach(f=>{if(a[f]||b[f])c[f]=1});if(a.m||b.m){c.m=1;c.ma=[a.ma,b.ma].filter(Boolean).sort()[0]||c.ma}r[w]=c});return r}
   if(k==='vocab_nl_v1'){ /* 17/12/2026: người lớn học trên 2 máy cùng lúc không đè nhau: bài đã làm (ngữ pháp, nghe hiểu, nâng cao) lấy lần làm nhiều/điểm cao hơn, Học từ sâu lấy số lần đúng lớn hơn; phần khác theo bản mới hơn */
     const r=Object.assign({},o,n);
     ['gd','hd','nc','dd'].forEach(f=>{const A=o[f]||{},B=n[f]||{};if(!o[f]&&!n[f])return;const m=Object.assign({},A);Object.keys(B).forEach(id=>{const a=A[id],b=B[id];
