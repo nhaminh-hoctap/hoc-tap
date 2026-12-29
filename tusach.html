@@ -3,7 +3,7 @@
 <!-- 📚 Tủ sách (Anh Phong lớp 2, Thanh Nghị lớp 6) · anh chốt 19/12/2026, thay ITMC của hai bạn cùng Toán nâng cao.
      Đọc từng chương của một quyển truyện lớn, hũ sao đầy dần; đọc xong làm kiểm tra đọc hiểu.
      Luật thưởng (anh chốt 27/12/2026): Phong 1 sao / 150 chữ, 1 câu hỏi / 100 chữ; Nghị 1 sao / 300 chữ, 1 câu hỏi / 200 chữ (làm tròn lên);
-     đúng từ 80% thì nhận hũ sao đọc và thêm một phần sao bằng hũ đó (hũ nhân đôi, không theo số câu đúng), kèm xu gấp đôi tổng số sao đó; dưới 80% làm lại câu khác.
+     đúng từ 80% thì nhận hũ sao đọc và thêm một phần sao bằng hũ đó (hũ nhân đôi, không theo số câu đúng), kèm xu gấp đôi tổng số sao đó; dưới 80% làm lại câu khác. Bài ít câu: xem canDung, goCau.
      Bạn chỉ có xu: xu bằng hai con cùng kệ (gấp đôi số sao của phần đó), 1 câu hỏi / 120 chữ (kệ nhỏ), / 250 chữ (kệ lớn). Hưng (lớp 1): 3 xu mỗi câu đúng.
      Bạn học cùng (anh chọn 23/12/2026): Mun, Su đọc kệ của Phong; Pi, Zin, Khôi đọc kệ của Nghị; chỉ nhận xu của câu đúng, không có sao.
      Dạng câu (anh chốt 22:00): Phong: tìm chỗ sai, xếp thứ tự, Đúng/Sai/Truyện không nói. Nghị: tìm chỗ sai, xếp thứ tự, Vì sao.
@@ -280,7 +280,9 @@ if(L1)BOOKS.splice(0,BOOKS.length,
  {id:"ae",ten:"Ngụ ngôn Aesop",tg:"Aesop (dịch đủ)",e:"🐢",c:"#5c940d",hd:"Truyện",q:1,wps:25},
  {id:"pt",ten:"Thỏ Peter và các bạn",tg:"Beatrix Potter (dịch đủ)",e:"🐰",c:"#1971c2",hd:"Phần",q:1,wps:25},
  ...(Date.now()>=new Date(2027,0,18)?BOOKS.filter(b=>b.id==="dd"):[]));   /* đồng dao dài hơn: học kì 2 mới mở */
-const WPS=NGHI?300:150,PW=L1?45:NGHI?300:130,WPM0={hung:70,moon:250,su:250,bi:350}[KID]||(NGHI?400:200),PASS=.8;
+const WPS=NGHI?300:150,PW=L1?45:NGHI?300:130,WPM0={hung:70,moon:250,su:250,bi:350}[KID]||(NGHI?400:200),PASS=.8,
+ /* số câu cần đúng (anh chốt 29/12/2026): bài 1–2 câu đúng hết, 3–5 câu được sai 1, từ 6 câu cần 80% */
+ canDung=n=>n<3?n:Math.min(n-1,Math.ceil(n*PASS));
 /* "Đọc hiểu kiểu đề thi" soạn cho Ngữ văn 6: Pi (lớp 5) chưa cần, Khôi (lớp 7) vẫn luyện được */
 /* Lá cờ, Thơ hay cũng nặng với lớp 5: Pi chưa đọc */
 if(KID==="bi")["dh","lc","tho"].forEach(id=>BOOKS.splice(BOOKS.findIndex(b=>b.id===id),1));else if(NGHI)BOOKS.splice(BOOKS.findIndex(b=>b.id==="oz"),1);   /* Oz: Pi đọc chung với lớp 2, lớp 3 */
@@ -418,7 +420,7 @@ function vSach(){const b=bookOf(V.b),d=DATA[b.id],g=GT[b.id];let h=top(esc(b.ten
  let L=`<div class="box">${bia(b,1)}<h2 style="font-size:25px;margin-top:10px">${esc(b.ten)}</h2><div class="mu">${esc(b.tg)}</div>${g?`<p class="tsg">${esc(g[1])}</p>`:""}
   <div class="mu" style="margin-top:8px">${g?LOAI[g[0]].join(" ")+" · ":""}${d.units.length} ${b.hd.toLowerCase()} · ${W.toLocaleString("vi-VN")} chữ</div><div class="tienbar"><i style="width:${Math.round(n/d.units.length*100)}%"></i></div><div class="mu">Đã nhận <b style="color:#c2410c">${thg(gv,gx)}</b> / tới ${thg(mv,mv)}</div></div>`;
  if(cu){const m=maxRw(cu),r=rdOf(b.id,cu);L+=`<button class="big" data-act="read" data-u="${cu.id}">${r?`▶ Đọc tiếp ${b.hd.toLowerCase()} ${cu.i+1} · trang ${r.pg+1}/${r.P}`:`▶ Đọc ${b.hd.toLowerCase()} ${cu.i+1} · tới ${thg(m.v,m.xu)}`}</button>${n||r?"":'<button class="big w" data-act="docthu">👀 Đọc thử một trang</button>'}
-  <div class="note">${SAO?WPS+" chữ = 1⭐, đạt câu hỏi thì sao nhân đôi và có xu gấp đôi số sao":L1?"Mỗi câu đúng "+XC+"🪙":WPS+" chữ = "+XC+"🪙"} · đúng từ 80% mới mở hũ</div>`}
+  <div class="note">${SAO?WPS+" chữ = 1⭐, đạt câu hỏi thì sao nhân đôi và có xu gấp đôi số sao":L1?"Mỗi câu đúng "+XC+"🪙":WPS+" chữ = "+XC+"🪙"} · đúng từ 80% (bài 3–4 câu được sai 1) mới mở hũ</div>`}
  else L+=`<div class="box" style="text-align:center"><div style="font-size:44px">🏅</div><b>${C} đã đọc hết quyển này!</b></div><button class="big" data-act="shelf">📚 Chọn quyển khác</button>`;
  return h+`<div class="wide"><div>${L}</div><div>${mucLuc(b,d,cu)}</div></div>`}
 function mucLuc(b,d,cu){let R=`<div class="sec">Các ${b.hd.toLowerCase()}</div><div class="chs">`;
@@ -457,7 +459,7 @@ const TRANH=new Set("ae-bia ae01 ae02 ae03 ae04 ae05 ae06 ae07 ae08 ae09 ae10 ae
 function vRead(){const b=bookOf(RD.b),u=RD.u,P=pages(u),pg=P[RD.pg],last=RD.pg===P.length-1;
  const prev=u.i>0?DATA[RD.b].units[u.i-1]:null;
  let h=`<div class="rdw">`+top(`${esc(b.ten)} · ${esc(u.ten)}`,"home",`<button class="aa" data-act="fs" aria-label="Cỡ chữ">Aa</button>`);
- const j=jarN();h+=`<div class="jar">🫙 ${HU} ${SAO?j:j*XC}/${trongHu(u.st)}<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở${SAO?", nhân đôi":""} khi đúng ${Math.ceil(nQ(b,u)*PASS)}${b.de?"/"+b.de:""} câu</span></div>`;
+ const j=jarN();h+=`<div class="jar">🫙 ${HU} ${SAO?j:j*XC}/${trongHu(u.st)}<span class="bar"><i style="width:${Math.round(j/u.st*100)}%"></i></span><span class="mu" style="font-size:13px">mở${SAO?", nhân đôi":""} khi đúng ${canDung(nQ(b,u))}${b.de?"/"+b.de:""} câu</span></div>`;
  if(RD.pg===0&&NHAC_BAI.has(b.id)){if(u.nhac)h+=`<div class="recap">💡 Nên biết trước khi đọc: ${esc(u.nhac)}</div>`}
  else if(RD.pg===0&&prev&&prev.nhac)h+=`<div class="recap">📌 ${b.hd} trước: ${esc(prev.nhac)}</div>`;
  if(RD.pg===0&&TRANH.has(u.id))h+=`<div class="tranh${b.id==="pt"?" nho":""}"><img src="${tranhSrc(u.id)}"${b.id==="pt"?"":` width="640" height="${b.id==="oz"?356:424}"`} alt="Tranh minh hoạ: ${esc(u.ten)}" decoding="async" onerror="this.parentNode.remove()"></div>`;
@@ -558,7 +560,7 @@ function vTest(){const q=TS.qs[TS.i],st=TS.st,b=bookOf(RD.b),TY=b.de?TYPD:b.q?TY
  const from=TS.qs.slice(0,TS.i).reduce((s,x)=>s+(x.go?0:x.k),0)+1,to=from+q.k-1;
  let h=top(q.go?"🔁 Câu gỡ":`Câu hỏi ${from}${q.k>1?"–"+to:""}/${TS.tot}`,"close",b.de?`<button class="aa dhb" data-act="xbai" aria-label="Xem lại bài đọc" style="padding:0 12px">📖 Bài đọc</button>`:`<span class="rw">${L1?"+"+XC+"🪙/câu":thg(RD.u.st*2,RD.u.st*XC)}</span>`);
  if(b.de)h+=`<div class="dhv">${bai(RD.u)}<div>`;
- h+=`<div class="qh">✓ ${TS.ok} đúng<span class="bar"><i style="width:${Math.round(TS.ok/Math.ceil(TS.tot*PASS)*100)}%"></i></span>cần ${Math.ceil(TS.tot*PASS)}</div>`+loa(st.done&&q.t!=="xep"?"Nghe giải thích":"Nghe đọc câu hỏi");
+ h+=`<div class="qh">✓ ${TS.ok} đúng<span class="bar"><i style="width:${Math.round(TS.ok/canDung(TS.tot)*100)}%"></i></span>cần ${canDung(TS.tot)}</div>`+loa(st.done&&q.t!=="xep"?"Nghe giải thích":"Nghe đọc câu hỏi");
  if(q.t==="sai"){const ne=q.k;
   h+=`<div class="q"><span class="tag">${TYPN.sai} · ${ne} chỗ sai</span><br>Đoạn tóm tắt dưới đây có ${ne} chỗ sai so với truyện. ${C} chạm vào từng chỗ sai. Mỗi chỗ tìm đúng được 1 câu.</div>`;
   h+=`<div class="sum">${st.segs.map((g,i)=>{if(g.sp)return esc(g.t);const cls=g.f?"f":g.x?"x":g.m?"m":"";const fix=g.f?`<span class="fix">✓ Đúng rồi! Truyện viết: ${esc(g.fix)}</span>`:g.m?`<span class="fix miss">➜ Chỗ sai này: truyện viết “${esc(g.fix)}”</span>`:g.x?`<span class="fix no">✗ Chỗ này đúng với truyện</span>`:"";return `<span class="c ${cls}" data-act="tap" data-i="${i}">${esc(g.t)}</span>${fix}`}).join("")}</div>`;
@@ -584,14 +586,15 @@ function cauTs(q,a,d,ok){try{if(window.BANK&&BANK.cau)BANK.cau(KID,'ts',bookOf(R
 function tapSai(i){const st=TS.st,g=st.segs[i];if(st.done||!g||g.f||g.x||g.sp)return;
  if(g.err){g.f=1;st.found++;TS.ok++}else{g.x=1;st.miss++}
  const ne=TS.qs[TS.i].k;if(st.found>=ne||st.miss>=2){st.done=true;st.segs.forEach(s=>{if(s.err&&!s.f)s.m=1});st.segs.forEach(s=>{if(s.err)cauTs('Tìm chỗ sai trong đoạn tóm tắt',s.f?s.t:'Chưa tìm ra',s.t+' → '+s.fix,!!s.f)})}render()}
-/* gỡ 1 câu (anh chốt 22/12): bài chỉ có 2–4 câu, lỡ sai 1 câu thì xem giải thích rồi trả lời một câu khác thay vào, mỗi lượt một lần */
-function goCau(){const q=TS.qs[TS.i];if(TS.go||TS.tot>4||q.go||q.k-(TS.ok-TS.ok0)!==1)return null;
+/* gỡ 1 câu (anh chốt 22/12, sửa 29/12/2026): bài có đến 5 câu, làm hết bài mà chỉ sai 1 câu thì được trả lời một câu khác thay vào; bài 3–5 câu lúc đó đã đạt nên gỡ hay không là tùy bé */
+function goCau(){if(TS.go||TS.tot>5||TS.i<TS.qs.length-1||TS.tot-TS.ok!==1)return null;
  const L=pool(RD.u).concat(tuCau(RD.u)).filter(x=>x.k===1&&!TS.qs.some(z=>z.id===x.id));if(!L.length)return null;
  const U=new Set(ust(RD.b,RD.u.id).used||[]),R=x=>(U.has(x.id)?2:0)+(x.t==="xep"?1:0);return shuffle(L).sort((a,b)=>R(a)-R(b))[0]}
-const nxBtn=()=>goCau()?`<button class="big" data-act="nextq">🔁 Gỡ lại 1 câu ▶</button>`:`<button class="big g" data-act="nextq">Câu tiếp ▶</button>`;
+const daDat=()=>TS.ok>=canDung(TS.tot);
+const nxBtn=()=>goCau()?`${daDat()?`<div class="fb ok">🎉 ${C} đã đạt rồi! Còn 1 câu sai, ${c_} gỡ luôn nhé?</div>`:""}<button class="big" data-act="nextq">🔁 Gỡ lại 1 câu ▶</button>${daDat()?`<button class="big w" data-act="kq">Xem kết quả</button>`:""}`:`<button class="big g" data-act="nextq">Câu tiếp ▶</button>`;
 function nextQ(){const g=goCau();if(g){TS.go=1;TS.qs.splice(TS.i+1,0,Object.assign({},g,{go:1}))}TS.i++;if(TS.i>=TS.qs.length)return finishTest();prepQ();render();window.scrollTo(0,0)}
 function finishTest(){const u=RD.u,b=RD.b,key=uk(b,u.id),x=Object.assign({ok:"",best:0,n:0,tr:0,rt:0,used:[]},S.u[key]||{});
- const pass=TS.ok>=Math.ceil(TS.tot*PASS);x.tr=(x.tr||0)+1;x.best=Math.max(x.best||0,TS.ok);x.n=TS.tot;x.w=u.w;   /* số chữ của phần: Ấn Cú Thần cộng các phần đã đạt (linhan.js) */
+ const pass=TS.ok>=canDung(TS.tot);x.tr=(x.tr||0)+1;x.best=Math.max(x.best||0,TS.ok);x.n=TS.tot;x.w=u.w;   /* số chữ của phần: Ấn Cú Thần cộng các phần đã đạt (linhan.js) */
  x.rt=Math.max(x.rt||0,Math.round(RD.rt));
  {const id=TS.qs.map(q=>q.id);x.used=[...(x.used||[]).filter(k=>!id.includes(k)),...id].slice(-60)}   /* câu gặp gần nhất ở cuối */;
  const bk=bookOf(b),v=SAO?u.st*2:0,xu=XC*(L1?TS.ok:u.st);let res={pass,v,xu,first:false};
@@ -600,7 +603,7 @@ function finishTest(){const u=RD.u,b=RD.b,key=uk(b,u.id),x=Object.assign({ok:"",
  if(BK&&BK.log&&!PAR){try{BK.log(KID,"hoc",`📚 Tủ sách: ${bk.ten} · ${u.ten} ${TS.ok}/${TS.tot}`,{app:"tusach"})}catch(e){}}
  if(pass&&res.first&&BK&&BK.celebrate){try{BK.celebrate()}catch(e){}}
  V={v:"res",res};render();window.scrollTo(0,0)}
-function vRes(){const r=V.res,u=RD.u,b=bookOf(RD.b),d=DATA[RD.b],need=Math.ceil(TS.tot*PASS);
+function vRes(){const r=V.res,u=RD.u,b=bookOf(RD.b),d=DATA[RD.b],need=canDung(TS.tot);
  let h=top(`${esc(u.ten)} · Kết quả`,"home");
  if(r.pass){const nx=curUnit(RD.b,d);
   h+=`<div class="res"><div class="e">🫙✨</div><h2>${r.first?"Mở "+HU.toLowerCase()+"!":"Giỏi lắm!"} Đúng ${TS.ok}/${TS.tot} câu</h2>`;
@@ -611,7 +614,7 @@ function vRes(){const r=V.res,u=RD.u,b=bookOf(RD.b),d=DATA[RD.b],need=Math.ceil(
   if(nx){const m=maxRw(nx);h+=`<button class="big" data-act="read" data-u="${nx.id}">▶ Đọc tiếp ${b.hd.toLowerCase()} ${nx.i+1} · tới ${thg(m.v,m.xu)}</button>`}
   h+=`<button class="big w" data-act="home">← Về tủ sách</button>`}
  else{h+=`<div class="res"><div class="e">🫙🔒</div><h2>Còn ${need-TS.ok} câu nữa là mở hũ!</h2><div class="sc">${TS.ok}/${TS.tot}</div>
-  <p class="fb" style="background:#fff9db;color:#8a5a00;border:2px solid #ffe066">Hũ vẫn giữ nguyên ${trongHu(u.st)} chờ ${c_}. Cần đúng ${need}/${TS.tot} câu (80%).</p><p class="mu">${ust(RD.b,u.id).ok?`${C} đọc lại ${b.hd.toLowerCase()} rồi làm đề mới (câu hỏi khác) nhé.`:`${C} đọc lại ${b.hd.toLowerCase()} thật kĩ, đọc hết thì đề mới (câu hỏi khác) sẽ mở.`}</p></div>
+  <p class="fb" style="background:#fff9db;color:#8a5a00;border:2px solid #ffe066">Hũ vẫn giữ nguyên ${trongHu(u.st)} chờ ${c_}. Cần đúng ${need}/${TS.tot} câu.</p><p class="mu">${ust(RD.b,u.id).ok?`${C} đọc lại ${b.hd.toLowerCase()} rồi làm đề mới (câu hỏi khác) nhé.`:`${C} đọc lại ${b.hd.toLowerCase()} thật kĩ, đọc hết thì đề mới (câu hỏi khác) sẽ mở.`}</p></div>
   <button class="big" data-act="read" data-u="${u.id}">📖 Đọc lại ${b.hd.toLowerCase()} này</button>${ust(RD.b,u.id).ok?`<button class="big w" data-act="retest">📝 Làm đề mới</button>`:`<button class="big w" data-act="home">← Về tủ sách</button>`}`}   /* 26/12/2026 anh chốt: chưa đạt thì đọc lại hết bài mới được làm lại câu hỏi (trước đây làm lại ngay nên bé đoán đáp án); phần đã nhận thưởng thì vẫn làm lại tự do */
  return h}
 function vBookDone(){const b=bookOf(RD.b),d=DATA[RD.b];const W=d.units.reduce((s,u)=>s+u.w,0);
@@ -624,7 +627,7 @@ function vBookDone(){const b=bookOf(RD.b),d=DATA[RD.b];const W=d.units.reduce((s
   <button class="big" data-act="shelf">📚 Chọn quyển tiếp theo</button>`}
 
 /* ----- Góc bố mẹ: tiến độ + chỉnh ngưỡng đọc lướt ----- */
-function vParent(){const b=bookOf(S.cur),d=DATA[b.id];let h=`<div class="box"><b>📚 Tủ sách của ${esc(kidName())}</b><div class="mu">Bé đọc từng ${b.hd.toLowerCase()}, rồi trả lời ${b.q?"vài câu ngắn":"câu hỏi đọc hiểu"}; đúng từ 80% mới nhận thưởng.</div></div>`;
+function vParent(){const b=bookOf(S.cur),d=DATA[b.id];let h=`<div class="box"><b>📚 Tủ sách của ${esc(kidName())}</b><div class="mu">Bé đọc từng ${b.hd.toLowerCase()}, rồi trả lời ${b.q?"vài câu ngắn":"câu hỏi đọc hiểu"}; đúng từ 80% mới nhận thưởng (bài 1–2 câu phải đúng hết, 3–5 câu được sai 1 câu). Bài đến 5 câu mà chỉ sai 1 câu thì được gỡ bằng một câu khác.</div></div>`;
  h+=`<div class="box"><b>⚙️ Nhắc đọc quá nhanh</b><div class="step"><span>Nhắc khi đọc nhanh hơn</span><span class="ct"><button data-act="wpm" data-d="-20">−</button><b>${WPM()} chữ/phút</b><button data-act="wpm" data-d="20">+</button></span></div><div class="mu" style="font-size:14px">Mặc định ${WPM0}. Trang đọc nhanh hơn mức này thì chưa tính vào ${HU.toLowerCase()}.</div></div>`;
  if(d){h+=`<div class="box"><b>${esc(b.ten)}</b><table class="tbl"><tr><th>${b.hd}</th><th>Kết quả</th><th>Tốc độ</th></tr>`;
   d.units.forEach(u=>{const x=ust(b.id,u.id);if(!x.tr)return;const L=S.log.filter(e=>e.b===b.id&&e.u===u.id&&e.rt>0),sp=L.length?Math.round(u.w/(L[L.length-1].rt/60)):0;
@@ -642,7 +645,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  if(A==="loa")return docTo();if(A!=="tkin")im();
  if(A==="exit")return goHome();
  if(A==="home"){V={v:V.v==="sach"&&V.tu==="shelf"?"shelf":"home"};render();window.scrollTo(0,0);return}
- if(A==="close"){if(confirmLeave())return;V={v:"home"};render();return}
+ if(A==="close"){if(V.v==="test"&&TS.qs[TS.i].go&&daDat())return finishTest();if(confirmLeave())return;V={v:"home"};render();return}
  if(A==="shelf"){V={v:"shelf"};render();window.scrollTo(0,0);return}
  if(A==="loc"){LOC=el.dataset.k;const x=($(".locs")||{}).scrollLeft||0;render();$(".locs").scrollLeft=x;return}
  if(A==="doigy"){GY++;const y=scrollY;render();window.scrollTo(0,y);return}
@@ -670,6 +673,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  if(A==="ds"){const st=TS.st;if(st.done)return;st.pick=el.dataset.k;st.done=true;if(st.pick===TS.qs[TS.i].x[1])TS.ok++;{const X=TS.qs[TS.i].x,N={D:'Đúng',S:'Sai',K:'Truyện không nói'};cauTs('Đúng hay sai: '+X[0],N[st.pick],N[X[1]],st.pick===X[1])}render();return}
  if(A==="vs"){const st=TS.st;if(st.done)return;st.pick=+el.dataset.k;st.done=true;if(st.pick===TS.qs[TS.i].x[2])TS.ok++;{const X=TS.qs[TS.i].x;cauTs(X[0],X[1][st.pick],X[1][X[2]],st.pick===X[2])}render();return}
  if(A==="nextq")return nextQ();
+ if(A==="kq")return finishTest();
  if(A==="retest")return startTest();
  if(A==="wpm"){S.cfg={wpm:Math.max(L1?30:100,Math.min(800,WPM()+ +el.dataset.d)),t:Date.now()};save();if(PAR&&DREF)queueSync(true);render();return}
 });
