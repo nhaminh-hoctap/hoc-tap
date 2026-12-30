@@ -178,6 +178,7 @@
   function tuan() { var k = ymd(), dn = function (x) { return Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) / 864e5; };
     return Math.floor((dn(k) - dn(LICH.t1)) / 7) + 1 - LICH.nghi.filter(function (m) { return m <= k; }).length; }
   function thi(s) { var w = tuan(); return LICH[s === 'toan' ? 'toan' : 'tv'].indexOf(new Date().getDay()) < 0 ? -1 : LICH.thi.findIndex(function (x) { return w >= x[0] && w <= x[1]; }); }
+  function muaThi() { var w = tuan(); return LICH.thi.findIndex(function (x) { return w >= x[0] && w <= x[1]; }); }   /* 30/12/2026: đang trong mấy tuần sắp thi (0–3), không thì -1 */
   function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   /* 16/12/2026 (Đợt 2): dòng thưởng có key (lần đầu, mốc, rương...) dùng mã cố định suy từ key, nên hai máy cùng ghi một phần thưởng
      trước khi kịp đồng bộ chỉ thành MỘT dòng (trước đây mỗi máy một mã ngẫu nhiên, có thể nhận đôi) */
@@ -254,7 +255,7 @@
   var PROG6 = KIDS.filter(function (k) { return k.app === 'lop6' && k.store; }).map(function (k) { return k.store; });
   var B = {
     PROG: PROG, PROG6: PROG6,
-    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ML: ML, LICH: LICH, tuan: tuan, thi: thi, TNC: TNC, TN: TN, VT: VT, vtWeek: vtWeek, ymd: ymd, stepStars: stepStars,
+    KIDS: KIDS, SRC: SRC, RULES: RULES, ITMC: ITMC, ML: ML, LICH: LICH, tuan: tuan, thi: thi, muaThi: muaThi, TNC: TNC, TN: TN, VT: VT, vtWeek: vtWeek, ymd: ymd, stepStars: stepStars,
     REST: REST,
     /* 😴 danh sách bạn đang nghỉ (đã tính, lưu ở máy); chưa tính lần nào thì theo trạng thái đã lưu + init */
     restInfo: function () { var o = null; try { o = JSON.parse(localStorage.getItem(REST.key) || 'null'); } catch (e) { }

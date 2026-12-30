@@ -232,7 +232,7 @@
     (D.rounds || []).forEach(function (r) { if (r[4] < 10) return; var p = r[3] / r[4]; if (r[6] == null) { if (p >= 0.9 - 1e-9) of(r[2]).cu = 1; } else if (r[6] === 2 && p === 1) of(r[2]).m2 = 1; else if (r[6] === 'k' && p < M.pass - 1e-9) of(r[2]).kt = 1; });
     tatT = Date.now(); return (TAT = m);
   }
-  function tat(id) { var x = tatMap()[id] || {}; return x.cu ? 1 : x.m2 || has(key(id, 2) + 'f') ? 2 : 0; }
+  function tat(id) { var x = tatMap()[id] || {}; return x.cu || has(gKey(id) + '|n') ? 1 : x.m2 || has(key(id, 2) + 'f') ? 2 : 0; }
   /* 📖 21/12/2026: lần đầu phải xem hết bài giảng và trả lời đúng 2 câu hỏi nhanh mới mở Mức 1 (bài đã qua Mức 1 thì thôi) */
   function hasLect(id) { try { return typeof lectureFor === 'function' && !!lectureFor(id); } catch (e) { return false; } }
   function gKey(id) { return 'gx|' + id; }
@@ -366,7 +366,7 @@
       if (out.length && c >= M.de2[0] && add(k + '|p', M.de2[1], '🏁 ' + nm + ' rất giỏi (' + c + '/' + n + ')', src)) out.push(['Đúng từ ' + M.de2[0] + ' câu', M.de2[1]]);
       return out;
     }
-    if (!ok || r.mpre) return out;
+    if (!ok || r.mpre || r.on) return out;
     var x = xuOf(r.lv), nm2 = LV_NAME[r.lv];
     if (add(key(id, r.lv), x, '🪜 ' + lbl(t) + ' · ' + nm2 + ' (' + c + '/' + n + ')', src)) {
       out.push([r.lv === 'k' ? 'Kiểm tra bài đạt · con đã thuộc bài' : 'Qua ' + nm2 + ' lần đầu', x]);
@@ -385,8 +385,63 @@
     return '<div class="bank-box off">' + (note ? '<div class="bb-l">' + note + '</div>' : '') + cupLine() + '</div>';
   }
 
+  /* ---------- ⏩ thử nhanh bài chưa mở, 📌 bài sai ở đề (anh chốt 30/12/2026) ----------
+     Mấy tuần sắp thi (BANK.muaThi), bài lớp đã dạy tuần trước mà con chưa mở ở đây: làm thử 10 câu (như Kiểm tra bài, không xu), đúng từ 8 thì vào thẳng Kiểm tra bài (dòng sổ 'gx|<bài>|n');
+     chưa đủ thì học bài giảng rồi làm từng mức, không thử lại ('gx|<bài>|x').
+     Đề từ 20 câu ghi tối đa 3 bài sai nhiều nhất vào dòng sổ 'ml|yeu|<môn>|<ngày>|<bài,bài>' (không xu); trong 14 ngày các bài ấy vào Bài hôm nay tới khi có một lượt từ 10 câu đúng từ 80%.
+     Bài đã thuộc thì ôn bằng lượt 'd' (như đề chặng) nên vẫn tính xong bài hôm nay như mọi bài. */
+  var YEU_D = 14, YEU_N = 3;
+  function mua() { var p = BANK.muaThi ? BANK.muaThi() : -1; return typeof PERIODS !== 'undefined' && PERIODS[p] ? p : -1; }
+  function daDay(s) {   /* bài trong phạm vi thi mà lớp đã dạy từ tuần trước trở về */
+    var p = mua(); if (p < 0) return []; var A = PERIODS.flatMap(function (q, i) { return perItems(s, i); }).filter(isLesson), up = A.slice(0, denTuan(s, A)), W = weekIds(s); return kyIds(s, p).filter(function (id) { return up.indexOf(id) >= 0 && W.indexOf(id) < 0; });
+  }
+  function nhanhOk(id) { return on() && isLesson(id) && !seenG(id) && !has(gKey(id) + '|x') && daDay(REG[id].subj).indexOf(id) >= 0; }
+  function trongL(s) {   /* bài chưa mở (tính lúc đầu ngày để cả ngày không đổi) */
+    var L = daDay(s); if (!L.length) return L; var t0 = dayStart(), m = {}, D = {}; try { D = viewDoc(); } catch (e) { }
+    Object.keys((D.base && D.base.topics) || {}).forEach(function (id) { m[id] = 1; }); (D.rounds || []).forEach(function (r) { if (r[0] < t0) m[r[2]] = 1; });
+    ext().forEach(function (e) { var x = /^gx\|((?:tÔ?|w)\d+)(\|n)?$/.exec(e.key || ''); if (x && !e.void && e.t < t0) m[x[1]] = 1; });
+    return L.filter(function (id) { return !m[id] && hasLect(id); });
+  }
+  function yeuL(s, nay) {   /* bài sai ở đề còn phải ôn, đề mới nhất trước; nay: tính cả các lượt hôm nay */
+    var t0 = dayStart(), t9 = nay ? Infinity : t0, src = s === 'toan' ? 'toan' : 'tv', L = [], rs = rounds();
+    ext().filter(function (e) { return !e.void && String(e.key || '').indexOf('ml|yeu|' + src + '|') === 0 && e.t > t0 - YEU_D * 864e5 && (nay || e.t < t0 || kyLam(s) === 1); }).sort(function (a, b) { return b.t - a.t; }).forEach(function (e) {
+      e.key.split('|')[4].split(',').forEach(function (id) { if (REG[id] && L.indexOf(id) < 0 && !rs.some(function (r) { return r[2] === id && r[0] > e.t && r[0] < t9 && r[4] >= 10 && r[3] >= ML().pass * r[4] - 1e-9; })) L.push(id); }); });
+    return L;
+  }
+  function yeuGhi(T) {   /* chấm xong đề: bài sai nhiều câu nhất trước, bằng nhau thì bài chưa thuộc, bài các lượt gần đây điểm thấp trước */
+    var m = {}, A = PERIODS.flatMap(function (q, i) { return perItems(T.subj, i); }).filter(isLesson), up = A.slice(0, denTuan(T.subj, A)); if (round.qs.length < 20) return [];
+    round.qs.forEach(function (q, i) { if (up.indexOf(q.tid) < 0) return; var x = m[q.tid] || (m[q.tid] = [0, 0]); x[1]++; if (!round.results[i].ok) x[0]++; });
+    var rs = rounds(), gan = function (id) { var R = rs.filter(function (r) { return r[2] === id && r[4] >= 5; }).slice(-3); return R.length ? R.reduce(function (a, r) { return a + r[3] / r[4]; }, 0) / R.length : 0; };
+    var L = Object.keys(m).filter(function (id) { return m[id][0]; }).sort(function (a, b) { return m[b][0] - m[a][0] || m[b][0] / m[b][1] - m[a][0] / m[a][1] || thuoc(a) - thuoc(b) || gan(a) - gan(b); }).slice(0, YEU_N), src = T.subj === 'toan' ? 'toan' : 'tv';
+    if (L.length) try { BANK.add(KID2, { v: 0, r: '📌 Bài cần ôn sau đề ' + T.label + ': ' + L.map(function (id) { return ngan(id) + ' (sai ' + m[id][0] + '/' + m[id][1] + ' câu)'; }).join(', '), src: src, k: 'mlx0', key: 'ml|yeu|' + src + '|' + BANK.ymd() + '|' + L.join(',') }); } catch (e) { }
+    return L;
+  }
+  function startNhanh(id) {
+    var qs = build(id, 'k'); if (!qs.length) return;
+    round = { id: id, topic: Object.assign({}, REG[id], { title: REG[id].title + ' · Thử nhanh 10 câu' }), qs: qs, i: 0, results: [], state: freshState(qs[0]), nhanh: 1 };
+    go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
+  }
+  function nhanhXong() {
+    var r = round, n = r.qs.length, c = r.results.filter(function (x) { return x && x.ok; }).length, ok = c >= ML().pass * n - 1e-9;
+    try { BANK.add(KID2, { v: 0, r: '⏩ Thử nhanh ' + lbl(REG[r.id]) + ': đúng ' + c + '/' + n + (ok ? ', vào thẳng Kiểm tra bài' : ', học bài giảng trước'), src: 'gx', k: 'gx', key: gKey(r.id) + (ok ? '|n' : '|x') }); } catch (e) { }
+    r.summary = { c: c, n: n, s: 0, ok: ok }; go({ name: 'result' }); if (ok) confetti();
+  }
+  function startOn(id) {
+    var qs = build(id, 'k'); if (!qs.length) return;
+    round = { id: id, topic: Object.assign({}, REG[id], { title: REG[id].title + ' · Ôn lại 10 câu' }), qs: qs, i: 0, results: [], state: freshState(qs[0]), lv: 'd', on: 1 };
+    go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
+  }
+  function rvHTML(wrong) { return wrong.length ? '<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>' + wrong.map(function (x) { return '<div class="rv"><div class="rq">' + x.prompt + '</div><div class="ra">Con trả lời: ' + esc(x.yours || '—') + ' · Đáp án: <b>' + esc(x.right) + '</b></div><div class="rx">' + (x.explain || '') + '</div></div>'; }).join('') + '</div>' : ''; }
+  function renderNhanhXong() {   /* kết quả lượt thử nhanh và lượt ôn bài sai ở đề */
+    TAT = null; var r = round, c = r.summary.c, n = r.summary.n, id = r.id, ok = c >= ML().pass * n - 1e-9, g = '<button class="btn' + (ok || r.on ? '' : ' primary') + '" data-act="mucgiang" data-t="' + id + '">📖 ' + (r.on ? 'Xem lại' : 'Vào') + ' bài giảng</button>'; $app.className = 'app s-' + r.topic.subj;
+    $app.innerHTML = '<section class="result"><p class="qtopic">' + subjName(r.topic.subj) + ' · ' + esc(lbl(REG[id])) + '</p><h1>' + (r.on ? (ok ? '📌 Con đã sửa được bài này!' : 'Con ôn thêm một lượt nhé!') : ok ? '⏩ Con nắm bài rồi!' : 'Mình học bài này nhé!') + '</h1>' +
+      '<div class="res-top"><div style="width:140px;height:140px">' + mascot(ok ? 'happy' : 'think') + '</div><div class="score" aria-label="Đúng ' + c + ' trên ' + n + ' câu">' + c + '<small>/ ' + n + ' câu</small></div></div>' +
+      '<div class="bank-box off"><div class="bb-l">' + (r.on ? (ok ? 'Bài này ở đề thi thử con còn sai, nay con làm được rồi. Lần thi tới con sẽ chắc hơn.' : 'Con xem lại các câu sai và bài giảng rồi làm lại. Đúng từ 8 câu là xong.') : ok ? 'Con làm tiếp <b>Kiểm tra bài</b> 10 câu nữa là thuộc bài.' : 'Con xem bài giảng rồi làm từng mức. Các câu vừa rồi con sẽ làm được thôi.') + '</div>' + (r.on ? cupLine() : '') + '</div>' +
+      '<div class="actions">' + (r.on ? (ok ? '' : '<button class="btn primary" data-act="mucon" data-t="' + id + '">Làm lại 10 câu</button>' + g) : ok ? '<button class="btn primary" data-act="mucgo" data-t="' + id + '" data-l="k">Vào Kiểm tra bài ▶</button>' : g) + '<button class="btn' + (r.on && ok ? ' primary' : '') + '" data-act="home">Trang chủ</button></div>' + rvHTML(r.results.filter(function (x) { return x && !x.ok; })) + '</section>';
+  }
+
   /* ---------- giao diện ---------- */
-  var CSS = '.mh-sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.mh-sum .pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:18px;box-shadow:0 1px 0 rgba(0,0,0,.06)}' +
+  var CSS = '.mh-nh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:#FFF9DB;border:2px solid #FFD43B}.mh-nh p{margin:0;flex:1 1 260px;font-size:18px;line-height:1.45}.mh-nh .btn{min-height:54px;flex:0 1 auto}.yeu-n{margin:0 0 10px;font-size:18px;line-height:1.45}.yeu-k{margin-top:12px}.yeu-k summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.mh-sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.mh-sum .pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:18px;box-shadow:0 1px 0 rgba(0,0,0,.06)}' +
     '.mh-sum .pill.ok{background:#D3F9D8;color:#1B5E20}.mh-lad{display:grid;gap:12px;margin:0 0 16px}' +
     '.mh-r{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:3px solid #E9ECEF;border-radius:20px;padding:14px 16px;min-height:76px;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}' +
     '.mh-r .ic{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:24px;background:#F1F3F5}' +
@@ -415,7 +470,7 @@
     return lv === 'k' ? '+' + M.kt + ' 🪙 · ✓ thuộc' : '+' + M.lv[lv - 1] + ' 🪙 <small style="display:block;font-size:13px;opacity:.75">10/10 thêm +' + M.full + '</small>';
   }
   function renderHub() {
-    TAT = null; css(); var id = view.t, t = REG[id], L = levels(id), lect = lectureFor(id), M = ML(), th = thuoc(id), tt = th ? 0 : tat(id), xem = passed(id, 1) || tt === 1;
+    TAT = null; css(); var id = view.t, t = REG[id], L = levels(id), lect = lectureFor(id), M = ML(), th = thuoc(id), tt = th ? 0 : tat(id), xem = passed(id, 1) || tt === 1, nh = nhanhOk(id), y = yeuL(t.subj, 1).indexOf(id) >= 0;
     $app.className = 'app s-' + t.subj;
     var title = (t.b ? 'Bài ' + t.b + '. ' : t.tuan ? 'Tuần ' + t.tuan + '. ' : '') + (t.title.replace(/^Tuần \d+ · /, '') || '');
     var rungs = L.map(function (lv) {
@@ -425,8 +480,10 @@
     var soon = L.length < 4 ? '<p class="mh-soon">Mức ' + [2, 3].filter(function (x) { return L.indexOf(x) < 0; }).join(', ') + ' của bài này đang soạn, con làm Mức 1 rồi Kiểm tra bài nhé.</p>' : '';
     $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">' + UI.back + '</button><h1 style="font-size:26px">' + esc(title) + '</h1></div>' +
       '<div class="mh-sum"><span class="pill">🪙 Bài này: ' + got(id) + ' / ' + lessonMax(id) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (nhoLau(id) ? '🧠 Con nhớ lâu bài này' : th ? '✓ Con đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
-      (lect ? '<div class="actions" style="justify-content:flex-start;margin:0 0 14px"><button class="btn' + (xem ? '' : ' primary') + '" data-act="mucgiang" data-t="' + id + '">📖 ' + (xem ? 'Xem lại bài giảng' : 'Học bài giảng trước') + '</button></div>' : '') +
-      (tt ? '<p class="mh-tat">⏩ ' + (tt === 1 ? 'Bài này con đã làm tốt từ trước. Con vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 con đúng hết. Con thử <b>Kiểm tra bài</b> luôn được nhé!') + '</p>' : '') +
+      (nh ? '<section class="mh-nh"><p><b>⏩ Bài này ở lớp con đã học.</b> Con làm thử 10 câu: đúng từ ' + Math.round(M.pass * 10) + ' câu thì vào thẳng Kiểm tra bài. Chưa đủ thì mình học bài giảng, không sao cả!</p><button class="btn primary" data-act="mucnh" data-t="' + id + '">▶ Thử nhanh 10 câu</button></section>' : '') +
+      (y ? '<section class="mh-nh"><p><b>📌 Ở đề thi thử con còn sai bài này.</b> ' + (th ? 'Con xem lại bài giảng rồi làm 10 câu ôn, đúng từ ' + Math.round(M.pass * 10) + ' câu là xong.' : nh ? '' : 'Con xem lại bài giảng rồi làm tiếp mức đang mở nhé.') + '</p>' + (th ? '<button class="btn primary" data-act="mucon" data-t="' + id + '">▶ Ôn lại 10 câu</button>' : '') + '</section>' : '') +
+      (lect ? '<div class="actions" style="justify-content:flex-start;margin:0 0 14px"><button class="btn' + (xem || nh ? '' : ' primary') + '" data-act="mucgiang" data-t="' + id + '">📖 ' + (xem ? 'Xem lại bài giảng' : 'Học bài giảng trước') + '</button></div>' : '') +
+      (tt ? '<p class="mh-tat">⏩ ' + (tt === 1 ? (has(gKey(id) + '|n') ? 'Con làm thử 10 câu rất tốt.' : 'Bài này con đã làm tốt từ trước.') + ' Con vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 con đúng hết. Con thử <b>Kiểm tra bài</b> luôn được nhé!') + '</p>' : '') +
       '<div class="mh-lad">' + rungs + '</div>' + soon +
       '<p class="mh-note">Mỗi mức 10 câu, đúng từ ' + Math.round(M.pass * 10) + ' câu là qua và mở mức tiếp theo. Xu chỉ có ở lần đầu qua mỗi mức; làm lại để luyện thêm thì không có xu. Thuộc 3 bài thì mở một đề chặng 20 câu.</p>';
   }
@@ -458,12 +515,20 @@
   var SUG = {};
   function denTuan(s, all) {   /* số bài đã học tới hết tuần này; tuần chỉ ôn tập (18, 27, 35) thì tính tới bài gần nhất trước đó (22/12/2026: trước đây lấy cả năm nên gợi ý bài tuần 34) */
     var W = weekIds(s).filter(isLesson), wk = schoolWeek(); if (W.length) return Math.max.apply(null, W.map(function (id) { return all.indexOf(id); })) + 1;
-    return wk ? all.filter(function (id) { return (REG[id].tuan || 0) <= wk; }).length : all.length;
+    var T = {}; UNITS.forEach(function (u) { (u.weeks || []).forEach(function (w) { T[w.id] = w.tuan; }); });   /* 30/12/2026: số tuần nằm ở UNITS, REG không có nên trước đây tuần ôn vẫn lấy cả năm */
+    return wk ? all.filter(function (id) { return (T[id] || 0) <= wk; }).length : all.length;
   }
   function sugCalc(s) {
     var th = thBefore(s), all = PERIODS.flatMap(function (p, i) { return perItems(s, i); }).filter(function (id) { return REG[id] && isLesson(id); }), W = weekIds(s).filter(isLesson);
     var last = denTuan(s, all) - 1, up = all.slice(0, last + 1), no = function (id) { return !th[id]; }, r;
+    /* 30/12/2026: mấy tuần sắp thi, bài chưa mở đi trước (còn nhiều quá thì cách ngày), rồi bài sai ở đề xen kẽ với bài tuần này */
+    var T0 = trongL(s), Y = yeuL(s), le = new Date().getDate() % 2, mt = mua() >= 0;
+    if (T0.length > 6) T0.reverse();   /* còn nhiều thì bài mới học gần đây trước */
+    if (T0.length && (T0.length <= 6 || le)) return [T0[0], 'Bài con chưa mở, sắp thi rồi'];
+    if (Y.length && mt && le) return [Y[0], 'Đề thi thử con còn sai bài này'];
     if ((r = W.find(no))) return [r, 'Bài tuần này trên lớp'];
+    if (T0.length) return [T0[0], 'Bài con chưa mở, sắp thi rồi'];
+    if (Y.length) return [Y[0], 'Đề thi thử con còn sai bài này'];
     if ((r = up.slice().reverse().find(no))) return [r, 'Bài cũ chưa thuộc'];
     var nb = Object.keys(th).filter(function (id) { return REG[id] && REG[id].subj === s; }).length, k = Math.floor(nb / 3), src = s === 'toan' ? 'toan' : 'tv', t0 = dayStart(), m = monday(new Date()).getTime(), used = 0;
     ext().forEach(function (e) { var kk = String(e.key || ''); if (kk.indexOf('ml|de|' + src + '|') === 0 && !/\|p$/.test(kk) && !e.void && e.t >= m && e.t < t0) used++; });
@@ -474,7 +539,7 @@
   }
   function sugGet(s) {
     var p = kyP(s), kd = (s === 'toan' ? 't' : 'w') + 'ky'; if (p >= 0 && PERIODS[p] && kyLam(s) !== 1) { REG[kd].title = 'Đề thi thử ' + PERIODS[p].short.toLowerCase() + ' · 30 câu'; return [kd, 'Sắp thi, con làm thử cho quen']; }
-    var k = s + '|' + BANK.ymd(); if (!SUG[k]) SUG[k] = sugCalc(s); return SUG[k]; }
+    var k = s + '|' + BANK.ymd() + '|' + kyLam(s); if (!SUG[k]) SUG[k] = sugCalc(s); return SUG[k]; }
   function sugDone(s) {   /* xong bài hôm nay: lượt từ 10 câu, đúng từ 80%, ở bài chưa thuộc (lúc đầu ngày) hoặc đề */
     if (kyLam(s) === 2) return true;
     var td = BANK.ymd(), th = thBefore(s), rs = []; try { rs = viewDoc().rounds || []; } catch (e) { }
@@ -596,7 +661,7 @@
       '<div class="res-top"><div style="width:140px;height:140px">' + mascot('happy') + '</div><div class="score" aria-label="Đúng ' + c + ' trên ' + n + ' câu">' + c + '<small>/ ' + n + ' câu</small></div></div>' +
       '<div class="bank-box"><div class="bb-big">🪙 +' + r.summary.xu.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div><div class="bb-l">' + (wrong.length ? 'Câu nào sai, hôm sau con gặp lại bài đó nhé.' : 'Con nhớ bài cũ rất tốt!') + '</div>' + (r.summary.nho.length ? '<div class="bb-l">🧠 Con <b>nhớ lâu</b> thêm: ' + r.summary.nho.map(function (id) { return esc(lbl(REG[id])); }).join('; ') + '</div>' : '') + '</div>' +
       '<div class="actions"><button class="btn primary" data-act="' + (isKy(to) || isDe(to) ? 'start' : 'learn') + '" data-t="' + to + '">▶ Vào ' + (isKy(to) || isDe(to) ? 'làm đề' : 'bài') + ' Toán</button><button class="btn" data-act="home">Trang chủ</button></div>' +
-      (wrong.length ? '<div class="review"><h2 style="font-size:26px;font-weight:800">Xem lại câu chưa đúng</h2>' + wrong.map(function (x) { return '<div class="rv"><div class="rq">' + x.prompt + '</div><div class="ra">Con trả lời: ' + esc(x.yours || '—') + ' · Đáp án: <b>' + esc(x.right) + '</b></div><div class="rx">' + (x.explain || '') + '</div></div>'; }).join('') + '</div>' : '') + '</section>';
+      rvHTML(wrong) + '</section>';
   }
   function renderMucResult() {
     TAT = null; var r = round, S = r.summary, c = S.c, n = S.n, t = r.topic, M = ML(), id = r.id; $app.className = 'app s-' + t.subj;
@@ -668,6 +733,8 @@
     if (a === 'mucde') { startDe(b.dataset.t); return; }
     if (a === 'mucky') { startKy(b.dataset.t); return; }
     if (a === 'muckd') { startKd(b.dataset.t); return; }
+    if (a === 'mucnh') { startNhanh(b.dataset.t); return; }
+    if (a === 'mucon') { startOn(b.dataset.t); return; }
     if (a === 'mucgate') { startGate(b.dataset.t); return; }
     if (a === 'mucgiang') { go({ name: 'learn', t: b.dataset.t, g: 1 }); return; }
     var st = round && round.state; if (!st || st.answered || view.name !== 'quiz') return; var q = curQ();
@@ -703,13 +770,13 @@
     W.suggestId = function (s) { if (!on()) return o.suggestId(s); try { return sugGet(s)[0]; } catch (e) { console.warn(e); return o.suggestId(s); } };
     W.sugWhy = function (s, id) { if (!on()) return o.sugWhy(s, id); var g = sugGet(s); return g[0] === id ? g[1] : o.sugWhy(s, id); };
     W.tcDone = function (s) { if (!on()) return o.tcDone(s); try { return sugDone(s); } catch (e) { return o.tcDone(s); } };
-    W.finishRound = function () { if (round && round.kd) return kdXong(); if (round && round.gate) return gateDone(); return o.finishRound.apply(this, arguments); };
+    W.finishRound = function () { if (round && round.kd) return kdXong(); if (round && round.gate) return gateDone(); if (round && round.nhanh) return nhanhXong(); return o.finishRound.apply(this, arguments); };
     W.renderLearn = function () { if (kdLed(view.t) && kdNeed()) return renderKd(); if (on() && isKy(view.t)) return renderKy(); if (on() && isLesson(view.t) && !view.g) return renderHub(); if (on() && isLesson(view.t) && view.g) { var r0 = o.renderLearn(); lectGate(); return r0; } return o.renderLearn(); };
     W.learnBack = function () { if (isKy(view.t)) return { name: 'home' }; if (on() && view.g && isLesson(view.t)) return { name: 'learn', t: view.t }; return o.learnBack(); };
-    W.startTopic = function (id) { if (kdLed(id) && kdNeed()) return go({ name: 'learn', t: id }); if (on() && isLesson(id) && !seenG(id)) return go({ name: 'learn', t: id, g: 1 }); if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); if (on() && isKy(id)) return go({ name: 'learn', t: id }); return o.startTopic(id); };
-    W.backTarget = function () { if (round && round.test && round.test.ky) return { name: 'home' }; if (on() && round && !round.test && round.lv) { if (round.de) return { name: round.topic.subj === 'toan' ? 'toan' : 'tv' }; return { name: 'learn', t: round.id }; } return o.backTarget(); };
-    W.renderResult = function () { if (round && round.kd) return renderKdXong(); if (round && round.summary && round.summary.xu) return renderMucResult(); return o.renderResult(); };
-    W.todayCards = function (nm) { var h = o.todayCards(nm); if (!on()) return h; return h.replace(/data-act="start" data-t="((tÔ?|w)\d+)">[^<]*/g, function (m, id) { if (!seenG(id)) return 'data-act="mucgiang" data-t="' + id + '">📖 Xem bài giảng trước'; return 'data-act="learn" data-t="' + id + '">▶ Vào bài · ' + (thuoc(id) ? '✓ đã thuộc' : esc(LV_NAME[nextLv(id)].split(' · ')[0])); }).replace(/data-act="learn" data-t="((t|w)\d+)">/g, function (m, id) { return seenG(id) ? m : 'data-act="mucgiang" data-t="' + id + '">'; })
+    W.startTopic = function (id) { if (kdLed(id) && kdNeed()) return go({ name: 'learn', t: id }); if (nhanhOk(id) || on() && isLesson(id) && thuoc(id) && yeuL(REG[id].subj).indexOf(id) >= 0) return go({ name: 'learn', t: id }); if (on() && isLesson(id) && !seenG(id)) return go({ name: 'learn', t: id, g: 1 }); if (on() && isLesson(id)) return startLv(id, nextLv(id)); if (on() && isDe(id)) return startDe(id); if (on() && isKy(id)) return go({ name: 'learn', t: id }); return o.startTopic(id); };
+    W.backTarget = function () { if (round && round.test && round.test.ky) return { name: 'home' }; if (on() && round && !round.test && (round.lv || round.nhanh)) { if (round.de) return { name: round.topic.subj === 'toan' ? 'toan' : 'tv' }; return { name: 'learn', t: round.id }; } return o.backTarget(); };
+    W.renderResult = function () { if (round && round.kd) return renderKdXong(); if (round && (round.nhanh || round.on)) return renderNhanhXong(); if (round && round.summary && round.summary.xu) return renderMucResult(); return o.renderResult(); };
+    W.todayCards = function (nm) { var h = o.todayCards(nm); if (!on()) return h; return h.replace(/data-act="start" data-t="((tÔ?|w)\d+)">[^<]*/g, function (m, id) { if (nhanhOk(id)) return 'data-act="learn" data-t="' + id + '">⏩ Thử nhanh 10 câu'; if (!seenG(id)) return 'data-act="mucgiang" data-t="' + id + '">📖 Xem bài giảng trước'; return 'data-act="learn" data-t="' + id + '">▶ Vào bài · ' + (thuoc(id) ? '✓ đã thuộc' : esc(LV_NAME[nextLv(id)].split(' · ')[0])); }).replace(/data-act="learn" data-t="((t|w)\d+)">([^<]*)/g, function (m, id, _, tx) { return nhanhOk(id) ? 'data-act="learn" data-t="' + id + '">⏩ Thử nhanh 10 câu' : seenG(id) ? m : 'data-act="mucgiang" data-t="' + id + '">' + tx; })
       .replace(/data-act="start" data-t="((?:t|w)d[cz][^"]*)">[^<]*/g, 'data-act="start" data-t="$1">🏁 Làm đề 20 câu')
       .replace(/(<div class="tc-st"[^>]*>)(?:(?!<\/div>)[^])*(<\/div><button class="tc-go" data-act="start" data-t="(t|w)ky">)[^<]*/g, function (m, a, b, x) { return a + '<small style="margin-left:0">Trộn các bài đã học, làm trong ' + kyMin() + ' phút. Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.</small>' + b + (kyLam(x === 't' ? 'toan' : 'tv') === 2 ? '📝 Làm thêm một đề' : '📝 Làm đề 30 câu'); })
       .replace(/(<section class="tc toan[^>]*>(?:(?!<button)[^])*)(<button class="tc-go")/, function (m, a, b) { return a + (kdNeed() ? '<div class="tc-kd">🔥 Khởi động ' + KD_N + ' câu cũ trước · <b>+' + KD_XU + ' 🪙</b></div>' : '') + b; }); };
@@ -730,6 +797,6 @@
   }
   /* trang gọi sau khi chấm xong một lượt / bài kiểm tra; trả về danh sách xu đã ghi (rỗng nếu luật cũ) */
   function finish(r, c, n) { if (!on()) return null; var xu = r.lv ? award(r, c, n) : []; return xu; }
-  function finishTest(T, c, n) { if (!on()) return null; return testAward(T, c, n); }
-  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild, kyBuild: kyBuild, tat: tat, sug: sugGet, kdPick: kdPick };
+  function finishTest(T, c, n) { if (!on()) return null; round.yeu = yeuGhi(T); return testAward(T, c, n); }
+  window.MUC = { init: init, on: on, finish: finish, finishTest: finishTest, levels: levels, passed: passed, thuoc: thuoc, deList: deList, deUsed: deUsed, build: build, deBuild: deBuild, kyBuild: kyBuild, tat: tat, sug: sugGet, kdPick: kdPick, yeu: yeuL, trong: trongL };
 })();
