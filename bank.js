@@ -185,6 +185,19 @@
   function kid53(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 'k' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
 
   var CACHE_KEY = 'bank_ext_cache_v1';
+  /* 31/12/2026: bộ nhớ của trình duyệt có hạn (iPad, iPhone khoảng 2,6 triệu chữ; nhà mình đã dùng hơn nửa, mỗi ngày thêm). Đầy thì bài vừa làm không ghi được vào máy, tắt trang lúc mất mạng là mất.
+     Nay đầy thì bỏ các bản chép chỉ để hiện nhanh (kho vẫn giữ đủ, lần sau tải lại) rồi ghi tiếp. */
+  try {
+    var ghiGoc = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      try { return ghiGoc.call(this, k, v); } catch (e) {
+        if (this !== window.localStorage) throw e;
+        var bo = [CACHE_KEY, 'thu_hien_v1'];
+        for (var i = 0; i < bo.length; i++) if (bo[i] !== k && this.getItem(bo[i]) != null) { this.removeItem(bo[i]); try { return ghiGoc.call(this, k, v); } catch (e2) { } }
+        throw e;
+      }
+    };
+  } catch (e) { }
   var cache = {};   // id -> dòng sao (Toán/TV/Văn), mỗi bé một ngăn
   KIDS.forEach(function (k) { cache[k.id] = {}; });
   var pending = {}, unsure = {};                  // id -> dòng chưa lên kho; unsure: dòng cần hỏi máy chủ trước khi ghi (25/12/2026)
