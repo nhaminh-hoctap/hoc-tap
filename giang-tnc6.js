@@ -496,7 +496,7 @@ const TIP={/* 31/12/2026: "dạng|mức" = gợi ý riêng cho mức đó */
 "n6_doan|3":"Vẽ hình, coi đoạn ngắn nhất là 1 phần. Mỗi lần lấy trung điểm thì độ dài còn một nửa.",
 "n6_xs|3":"Quy mọi thứ về số lần. Số lần nào không đổi khi tung thêm hoặc gộp lại?",
 "t6_prob|3":"Coi cả túi là các phần bằng nhau, xem loại bi nào giữ nguyên. Có chữ “hoặc” thì đừng đếm trùng.",
-"t6_count|3":"Một hình chữ nhật cần mấy đường dọc, mấy đường ngang? Đếm số cách chọn từng loại rồi nhân.",
+"t6_count|3":"Chọn từng bước rồi nhân số cách. Nếu đổi thứ tự mà vẫn như cũ thì xem mỗi kết quả bị đếm mấy lần.",
 "t6_group|2":"Tìm số đội hoặc số người trước. Xe thì nhớ trừ chỗ của người lái, còn dư vẫn cần thêm xe.",
 "t6_group|3":"Tích bằng nhau: tách ra thừa số nguyên tố rồi chia đôi. Xe vừa đủ chỗ: thử lần lượt số xe loại lớn.",
 "n6_cd|3":"Đuổi nhau: mỗi giờ gần lại bao nhiêu? Trên sông: xuôi thì cộng, ngược thì trừ vận tốc dòng nước.",
