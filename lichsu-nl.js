@@ -29,7 +29,7 @@ p05b1:{
 p05b2:{
 0:"Thế kỉ XIII, đế quốc **Mông Cổ** (từ năm 1271 lập ra nhà Nguyên) đã chiếm nhiều nước ở châu Á và châu Âu. Quân **Mông – Nguyên** ba lần đánh Đại Việt vào các năm **1258, 1285 và 1287 – 1288**. Cả ba lần, quân dân nhà Trần đều **đánh thắng**.",
 1:"Đầu năm 1285, trước nguy cơ giặc tràn sang lần thứ hai, Thượng hoàng Trần Thánh Tông mời các **bô lão** trong nước về **điện Diên Hồng** hỏi nên hoà hay nên đánh; tất cả đồng thanh: **“Đánh!”**. Hội nghị Diên Hồng cho thấy triều đình cần sự đồng lòng của dân trước một quyết định hệ trọng.",
-2:"**Trần Quốc Toản** khi ấy 16 tuổi, vì còn nhỏ nên không được dự bàn việc nước, phẫn uất đến mức bóp nát quả cam vua ban. Về nhà, ông tập hợp gia nô và người thân, sắm vũ khí, thêu lên cờ sáu chữ **“Phá cường địch, báo hoàng ân”** (phá giặc mạnh, báo ơn vua) rồi ra trận.",
+2:"Trước đó, tại hội nghị **Bình Than** năm 1282, **Trần Quốc Toản** 16 tuổi, vì còn nhỏ nên không được dự bàn việc nước, phẫn uất đến mức bóp nát quả cam vua ban. Về nhà, ông tập hợp gia nô và người thân, sắm vũ khí, thêu lên cờ sáu chữ **“Phá cường địch, báo hoàng ân”** (phá giặc mạnh, báo ơn vua) rồi ra trận.",
 3:"Kị binh Mông Cổ thiện chiến và cơ động, người ta nói “vó ngựa Mông Cổ đi đến đâu, cỏ không mọc được đến đó”. Nhưng ở Đại Việt, họ gặp một địa hình nhiều sông ngòi, một đối phương biết rút lui để bảo toàn lực lượng và một dân tộc **rất kiên cường**. Cả ba lần, họ đều phải rút chạy."},
 p07b1:{
 0:"Từ năm 1407, nước ta chịu ách đô hộ của nhà Minh: thuế khoá, lao dịch nặng nề, sách vở và phong tục bị huỷ hoại. Năm **1418**, **Lê Lợi** dựng cờ khởi nghĩa ở vùng rừng núi **Lam Sơn** (Thanh Hoá), xưng là **Bình Định Vương**.",
