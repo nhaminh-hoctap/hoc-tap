@@ -795,7 +795,7 @@
     '.lg-more{font-weight:700;color:#2563EB;font-size:14px;margin-left:auto}.lg-c[open] .lg-more{display:none}.lg-mini h3{margin-bottom:2px}' +
     '.pet-line{margin-top:8px}.pet-line>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:40px}.pet-line>summary::-webkit-details-marker{display:none}' +
     '.pl-n{font-weight:800;font-size:16px}.pl-n small{font-weight:600;opacity:.85}.pl-bar{flex:1;min-width:120px;max-width:260px;height:10px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}.pl-bar i{display:block;height:100%;background:#FDE047;border-radius:99px}' +
-    '.pl-aw{flex-basis:100%;font-size:15px;font-weight:800}.pl-aw b{color:#FDE047;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.3)}.pl-aw i{font-style:normal;opacity:.55}.pl-x{font-size:13.5px;opacity:.95}.pl-how{margin-top:8px;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6}' +
+    '.pl-aw{flex-basis:100%;font-size:15px;font-weight:800}.pl-aw b{color:#FDE047;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.3)}.pl-aw i{font-style:normal;opacity:.55}.pl-aw u{text-decoration:none}.pl-x{font-size:13.5px;opacity:.95}.pl-how{margin-top:8px;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6}' +
     '.lg-meta{font-size:15px!important}.lg-today span{font-size:14.5px!important}.lg-self{margin-top:8px;font-size:15px;background:#ECFDF5;border-radius:12px;padding:7px 12px;color:#14532D}' +
     '.pl-x{font-size:15px!important;background:rgba(0,0,0,.22);border-radius:99px;padding:3px 10px}.pl-n{font-size:17px!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}' +
     '.ms{padding:16px 18px}.ms-h{display:flex;align-items:center;gap:14px}.ms-ht{flex:1;min-width:0}.ms-ht h3{margin:0 0 2px;font-size:21px}.ms-sub{font-size:16px;color:#334155}' +
@@ -846,7 +846,7 @@
   function awLine(kid, p) {
     if (p.i < p.n - 1) return ''; var o = tcOf(kid) || {}, g = (+o.base || 0) + (+o.grow || 0), aw = awOf(g), nx = AWK.base;
     for (var i = 0; i <= aw && i < 5; i++) nx += AWK.need[i];
-    return '<span class="pl-aw">✨ Thức tỉnh <b>' + '★'.repeat(aw) + '<i>' + '☆'.repeat(5 - aw) + '</i></b> ' + aw + '/5' + (aw < 5 ? ' · còn ' + Math.max(0, nx - g) + ' điểm lên ★' + (aw + 1) : ' · tối đa 👑') + '</span>';
+    return '<span class="pl-aw">✨ Thức tỉnh <b>' + '★'.repeat(aw) + '<i>' + '☆'.repeat(5 - aw) + '</i></b> <u>' + aw + '/5 · </u>' + (aw < 5 ? '<span style="white-space:nowrap">còn ' + Math.max(0, nx - g) + ' điểm lên ★' + (aw + 1) + '</span>' : 'tối đa 👑') + '</span>';
   }
   function petLine(kid) {
     var p = D && pet(kid); if (!p) return ''; css();
@@ -1190,7 +1190,7 @@
     '.lb-it{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 8px;padding:9px 12px;border:3px solid transparent;border-radius:16px;background:#fff;color:#1E293B;font:800 16px Nunito,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}' +
     '.lb-it.ok{background:rgba(255,255,255,.86);color:#14632F}.lb-it.nx{border-color:#FCD34D;box-shadow:0 0 0 3px rgba(252,211,77,.45)}.lb-it.y{background:#FFF9DB}.lb-it.y.ok{background:rgba(255,249,219,.75)}.lb-it.lock{opacity:.85}' +
     '.lb-p{font-size:22px;flex:none}.lb-t{flex:1;min-width:0;line-height:1.25}.lb-t small{display:block;font-size:13px;color:#475569;font-weight:700}.lb-t i{font-style:normal;color:#B45309}' +
-    '.lb-c{flex:none;background:#FFF3BF;color:#B45309;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:900;white-space:nowrap}.lb-c.g{background:#D3F9D8;color:#1B6B30}@media(min-width:720px){.lb-en .lb-it{flex-wrap:wrap;align-content:center;gap:4px 10px}.lb-en .lb-t{flex:1 1 140px}}' +
+    '.lb-c{flex:none;background:#FFF3BF;color:#B45309;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:900;white-space:nowrap}.lb-c.g{background:#D3F9D8;color:#1B6B30}@media(min-width:720px){.lb-en .lb-it{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 10px}.lb-en :is(.lb-p,.lb-t){align-self:start}.lb-en .lb-c{grid-column:2;justify-self:start;align-self:end}}.lb-hd small{display:block;text-wrap-style:balance}' +
     '.lb-go{display:block;width:100%;text-align:center;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#FFF3A3,#FFD43B);color:#7A4A00;font:900 18px Nunito,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(146,64,14,.35)}.lb-go:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(146,64,14,.35)}.lb-go.lt{background:rgba(255,255,255,.9);color:#1C5FD4}.lb-tv .lb-go.lt{color:#C2255C}' +
     '#pTiles.gon,#pMini.gon{display:flex;gap:10px;flex-wrap:nowrap}#pTiles.gon>*,#pMini.gon>*{flex:1 1 0;min-width:0;max-width:240px}#pMini.gon>*{max-width:none}#pTiles.gon .ln4{grid-column:auto;min-height:88px;padding:10px 4px;gap:2px}#pTiles.gon .ln4 .ic{font-size:32px}#pTiles.gon .ln4 .t{font-size:15px;line-height:1.15}#pTiles.gon .ln4 .s{display:none}' +
     '#pMini.gon{margin-top:10px}#pMini.gon button{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:88px;padding:10px 4px}#pMini.gon .mi{font-size:30px}#pMini.gon b{font-size:15px;line-height:1.15}#pMini.gon small{display:none}' +
@@ -1202,7 +1202,8 @@
     '.nu .lb-it{border-radius:20px}.nu .lb-it.nx{border-color:#F9A8D4;box-shadow:0 0 0 3px rgba(249,168,212,.5)}.nu .lb-c{background:#FCE7F3;color:#BE185D}.nu .lb-c.g{background:#D3F9D8;color:#1B6B30}.nu .lb-t i{color:#BE185D}' +
     '.nu .lb-go{background:linear-gradient(180deg,#FFE4F1,#F9A8D4);color:#831843;box-shadow:0 4px 0 rgba(190,24,93,.3)}.nu .lb-go.lt{background:rgba(255,255,255,.9);color:#BE185D}' +
     '.nu .lb-cup{color:#BE185D}.nu .lb-bar{background:#FCE7F3;border-color:#F9A8D4}.nu .lb-bar i{background:linear-gradient(90deg,#F9A8D4,#EC4899)}.nu .lb-sum{background:linear-gradient(135deg,#FFF1F7,#F5EDFF);border:2px dashed #F9A8D4}' +
-    '@media(max-width:400px){.lb-it{font-size:15px}.lb-c{font-size:12.5px;padding:3px 7px}}';
+    /* 30/12/2026: điện thoại, nhãn thưởng xuống dưới tên việc, thẳng cột với tên (trước nằm cạnh, ép tên thành 2–3 dòng so le) */
+    '@media(max-width:520px){.lb-it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:3px 10px;padding:8px 12px}.lb-c{grid-column:2;justify-self:start}.lb-p{text-align:center}}@media(max-width:400px){.lb-it{font-size:15.5px}.lb-c{font-size:12.5px;padding:2px 9px}}';
   function missionSpeech(kid) {
     var L = tasks(kid).filter(function (x) { return !x.bonus && x.n < x.of; });
     var nm = nameOf(kid);
