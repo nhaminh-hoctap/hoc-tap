@@ -379,6 +379,8 @@ button.nt-tip{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) a
 .nt-dlg{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .nt-dlg>div{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .nt-dlg>div>.nt-btn{margin:14px auto 0;min-width:180px}
+/* 31/12/2026: bảng dài hơn màn (Cách chơi, Quà 100 cấp…): hàng nút bám đáy bảng, khỏi phải kéo hết mới thấy nút đóng */
+:where(.nt-dlg>div>.row2){position:sticky;bottom:0;z-index:2;padding-bottom:10px;margin-bottom:-10px;background:#fff;box-shadow:0 -6px 6px #fff,0 22px 0 #fff}
 @media (max-width:520px){
   .nt-dlg>div{padding:16px 14px;border-radius:20px}
   .nt-q{font-size:17px}.nt-q .w{font-size:28px;margin:2px 0}.nt-q #ntQSay{min-height:44px;padding:4px 16px;font-size:16px;margin:0 auto}
@@ -2914,7 +2916,7 @@ function pdDraw(){var cv=$('pdCv');if(!cv||!PD)return;var g=cv.getContext('2d'),
   if(G.boss&&G.boss.hp>0&&G.boss.y>-1){var B=G.boss,bw=W-u*1.2;g.fillStyle='rgba(15,23,42,.6)';pdCap(g,u*.6,u*.3,bw,u*.42);g.fillStyle=B.hp<B.hp0*.5?'#F97316':'#EF4444';pdCap(g,u*.6,u*.3,bw*Math.max(.02,B.hp/B.hp0),u*.42);if(B.kh>0){g.fillStyle='#3B82F6';pdCap(g,u*.6,u*.3,bw*Math.max(.02,B.kh/B.kh0),u*.16)}
     g.fillStyle='#fff';g.font='900 '+Math.round(u*.32)+'px system-ui';g.fillText((G.L.boss===2?'👑 ':'💀 ')+B.bn,W/2,u*.52)}
   if(PD.red>0){g.fillStyle='rgba(239,68,68,'+(PD.red*.8)+')';g.fillRect(0,0,W,H)}
-  if(PD.bn){var a=Math.min(1,PD.bn.a*4,(PD.bn.d-PD.bn.a)*3);g.globalAlpha=Math.max(0,a);g.fillStyle='rgba(15,23,42,.6)';g.fillRect(0,H*.36,W,u*1.3);g.fillStyle='#fff';g.font='900 '+Math.round(u*.55)+'px system-ui';g.fillText(PD.bn.t,W/2,H*.36+u*.65);g.globalAlpha=1}
+  if(PD.bn){var a=Math.min(1,PD.bn.a*4,(PD.bn.d-PD.bn.a)*3);g.globalAlpha=Math.max(0,a);g.fillStyle='rgba(15,23,42,.6)';g.fillRect(0,H*.36,W,u*1.3);g.fillStyle='#fff';g.font='900 '+Math.round(u*.55)+'px system-ui';var bw=g.measureText(PD.bn.t).width;if(bw>W*.92)g.font='900 '+Math.floor(u*.55*W*.92/bw)+'px system-ui';g.fillText(PD.bn.t,W/2,H*.36+u*.65);g.globalAlpha=1}
   if(PD.pause&&!G.over&&!PD.ask){g.fillStyle='rgba(15,23,42,.35)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 '+Math.round(u*.7)+'px system-ui';g.fillText('⏸ Đang dừng',W/2,H/2)}}
 function pdCap(g,x,y,w,h){if(!(w>0&&h>0))return;var r=Math.min(h/2,w/2);g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);g.lineTo(x+r,y+h);g.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);g.closePath();g.fill()}
 function pdStar(g,x,y,r,c,c2,a){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();for(var i=0;i<10;i++){var q=i%2?r*.45:r,an=i*Math.PI/5;g[i?'lineTo':'moveTo'](Math.cos(an)*q,Math.sin(an)*q)}g.closePath();g.fill();g.fillStyle=c2;g.beginPath();g.arc(0,0,r*.3,0,7);g.fill();g.restore()}
