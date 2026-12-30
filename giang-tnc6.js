@@ -452,6 +452,47 @@ L.logic={mo:"Bài toán đố kể một câu chuyện. Bí quyết là tìm ra 
  +thu("Còn 6 viên sỏi, mỗi lượt bốc 1 đến 3 viên, ai bốc viên cuối thì <b>thua</b>. Em nên bốc mấy viên?",["1","2","3"],"Để lại 1 viên thì bạn thua. Bù cho đủ 4 nên để lại 5 viên cũng vậy.")
  +nho("Trả ngược từng bước thì đảo phép tính: bớt thành thêm, chia đôi thành gấp đôi.")};
 
+L.chinhphuong={mo:"Bốn dạng hay gặp nhất trong đề học sinh giỏi lớp 6. Dạng nào cũng quay về một việc em đã biết: phân tích ra thừa số và tìm ước.",d:[
+{t:"Số chính phương",g:["n6_cp"],k:"đề có chữ “số chính phương”, “bình phương của một số”.",
+ y:P("Số chính phương là số bằng một số tự nhiên nhân với chính nó: 0, 1, 4, 9, 16, 25… Phân tích ra thừa số nguyên tố thì <b>mọi số mũ đều chẵn</b>, vì mỗi thừa số luôn có đôi.")
+  +choi("60 = 2 · 2 · 3 · 5. Bấm để nhân thêm thừa số sao cho thừa số nào cũng có đôi.",{s:()=>({c:{2:2,3:1,5:1}}),
+   ve:s=>`<div class="ro" style="text-align:center;font-weight:800;font-size:1.1em;line-height:1.9">${[2,3,5].map(p=>`${Array(s.c[p]).fill(p).join(" · ")}`).join(" &nbsp;|&nbsp; ")}</div><div class="r">${[2,3,5].map(p=>`<button type="button" data-ch="${p}">Nhân thêm ${p}</button>`).join("")}</div>`,
+   bam:(s,x)=>{s.c[x]++},xem:s=>{const n=2**s.c[2]*3**s.c[3]*5**s.c[5],L=[2,3,5].filter(p=>s.c[p]%2);return `Đang có ${n}. `+(L.length?`Số ${L.join(", ")} còn lẻ đôi`:n===900?"":"Thừa số nào cũng có đôi, nhưng em đã nhân thừa. Làm lại để tìm số nhỏ nhất nhé!")},dung:s=>s.c[2]===2&&s.c[3]===2&&s.c[5]===2},"60 · 3 · 5 = 900 = 30². Số nhỏ nhất cần nhân là 3 · 5 = 15."),
+ v:vd("Phải nhân 72 với số nhỏ nhất nào để được số chính phương?",["72 = 2³ · 3².","Số mũ của 2 đang lẻ, số mũ của 3 đã chẵn.","Nhân thêm một số 2: 144 = 12². Số cần tìm là <b>2</b>."])
+  +vd("Có bao nhiêu số chính phương từ 50 đến 200?",["Số đầu tiên: 8² = 64, vì 7² = 49 chưa tới 50.","Số cuối cùng: 14² = 196, vì 15² = 225 đã quá.","Từ 8 đến 14 có 14 − 8 + 1 = <b>7</b> số."]),
+ u:thu("Phải chia 180 cho số nhỏ nhất nào để được số chính phương?",["5","3","20"],"180 = 2² · 3² · 5. Chỉ có 5 lẻ đôi. 180 : 5 = 36 = 6²."),
+ l:"Thấy số tận cùng là 1, 4, 5, 6, 9 đã kết luận là số chính phương. Số 14 tận cùng là 4 mà không phải.",
+ m:"Số chính phương không bao giờ tận cùng là 2, 3, 7, 8. Gặp các số đó thì loại ngay."},
+{t:"Tìm số nguyên khi biết tích",g:["n6_tich"],k:"đề cho (x − 2) · (y + 1) = 7 hoặc x · y + 3x + 2y = 5 và nói x, y là số nguyên.",
+ y:P("Tích hai số nguyên bằng 7 thì mỗi thừa số là một <b>ước của 7</b>. Ước có cả số âm: 1, 7, −1, −7. Kẻ bảng ra là không sót.")
+  +bang([["x − 2","1","7","−1","−7"],["y + 1","7","1","−7","−1"],["x","3","9","1","−5"],["y","6","0","−8","−2"]])
+  +haiRo("(x − 3) phải là ước của 5. Bấm để đưa mọi giá trị x hợp lệ xuống dưới.",[["−2",-2],["0",0],["2",2],["3",3],["4",4],["5",5],["8",8]],{a:"Chưa chọn",b:"x − 3 là ước của 5",xem:(A,B)=>B.length?`x − 3 = ${B.map(x=>so(x-3)).join("; ")}`:"",dung:(A,B)=>B.length===4&&[-2,2,4,8].every(x=>B.includes(x))},"x − 3 là 1, −1, 5, −5 nên x là 4, 2, 8, −2. Bốn ước cho bốn giá trị."),
+ v:vd("Tìm các số nguyên x, y biết x · y + 3x + 2y = 1.",["Muốn thành tích thì nhóm x lại: x · (y + 3) + 2y = 1.","2y thiếu 6 mới thành 2 · (y + 3). Thêm 6 vào cả hai vế: x · (y + 3) + 2 · (y + 3) = 7.","Vậy (x + 2) · (y + 3) = 7. x + 2 là 1, 7, −1 hoặc −7.","x là −1, 5, −3 hoặc −9. Có <b>4</b> cặp."]),
+ u:thu("Có bao nhiêu cặp số nguyên (x; y) mà (x − 1) · (y + 4) = 6?",["8","4","6"],"6 có 4 ước dương và 4 ước âm. Mỗi ước cho một cặp."),
+ l:"Chỉ lấy ước dương nên mất một nửa số nghiệm. Đề nói “số nguyên” thì phải tính cả ước âm.",
+ m:"Số cần thêm vào hai vế là tích hai hệ số. Có 3x và 2y thì thêm 3 · 2 = 6."},
+{t:"Phân số là số nguyên, phân số tối giản",g:["n6_tg"],k:"tìm n để (n + 5)/(n + 2) là số nguyên; phân số tối giản; phân số bằng 3/7 và có tổng tử, mẫu…",
+ y:P("Cả tử và mẫu đều có n thì khó xét. Hãy <b>tách tử số</b> thành mẫu số và phần thừa: n + 5 = (n + 2) + 3. Phân số bằng 1 + 3/(n + 2). Bây giờ chỉ còn xét ước của 3.")
+  +truot("Kéo n để (n + 5)/(n + 2) là số nguyên. Tìm số n lớn nhất.",{min:-8,max:6,dau:-8,ve:v=>v===-2?to("n = −2: mẫu bằng 0, không được"):to(`n = ${so(v)}: tử ${so(v+5)}, mẫu ${so(v+2)}`),xem:v=>v===-2?"":(v+5)%(v+2)===0?`${so(v+5)} chia hết cho ${so(v+2)}, được số nguyên ${so((v+5)/(v+2)+0)}${v===1?"":". Còn số n nào lớn hơn không?"}`:`${so(v+5)} không chia hết cho ${so(v+2)}`,dung:v=>v===1},"n + 2 phải là ước của 3: 1, 3, −1, −3. Vậy n là −1, 1, −3, −5. Số lớn nhất là 1."),
+ v:vd("Có bao nhiêu số nguyên n để (n + 9)/(n + 4) là số nguyên?",["Tách tử: n + 9 = (n + 4) + 5.","Phân số bằng 1 + 5/(n + 4), nên n + 4 là ước của 5.","5 có các ước 1, 5, −1, −5. Có <b>4</b> số n."])
+  +vd("Một phân số bằng 3/7, tổng của tử và mẫu là 60. Tìm phân số đó.",["3/7 tối giản nên tử là 3 phần, mẫu là 7 phần như thế.","Tất cả 10 phần là 60, mỗi phần 6.","Phân số là <b>18/42</b>."]),
+ u:thu("Tìm số nguyên n nhỏ nhất để 6/(n − 1) là số nguyên.",["−5","−6","2"],"n − 1 là ước nhỏ nhất của 6, tức là −6. n = −6 + 1 = −5."),
+ l:"Rút gọn chữ n ở tử với chữ n ở mẫu. Chỉ được rút gọn thừa số, không được rút gọn số hạng."},
+{t:"Tìm dòng sai trong bài làm",g:["n6_tb"],k:"đề cho bài làm của một bạn, hỏi dòng nào sai đầu tiên.",
+ y:P("Em làm người chấm bài. Đừng nhìn đáp số trước. Che các dòng dưới lại, <b>tự làm dòng 1 từ đề bài</b>, rồi so. Đúng thì mới mở dòng 2 và làm tiếp từ dòng 1.")
+  +choi("Bấm vào dòng sai đầu tiên. Đề: tính 50 − (20 − 8) + 3.",{s:()=>({x:-1}),ve:s=>["= 50 − 20 − 8 + 3","= 30 − 8 + 3","= 25"].map((d,i)=>`<div class="r"><button type="button" class="${s.x===i?"on":""}" data-ch="${i}">Dòng ${i+1}: ${d}</button></div>`).join(""),bam:(s,x)=>{s.x=+x},xem:s=>s.x>0?"Từ dòng trên xuống dòng này thì đúng. Hãy so dòng 1 với đề bài.":"",dung:s=>s.x===0},"Trước ngoặc là dấu trừ, bỏ ngoặc phải đổi dấu: 50 − 20 + 8 + 3 = 41. Các dòng sau tính đúng nhưng bắt đầu từ chỗ sai."),
+ v:vd("Lan làm: (x − 2)² = 25. Dòng 1: x − 2 = 5. Dòng 2: x = 7. Dòng nào sai?",["Số nào bình phương lên bằng 25? Có 5 và cả −5.","<b>Dòng 1</b> sai vì thiếu x − 2 = −5.","Làm đúng thì x = 7 hoặc x = −3."])
+  +vd("Tính tổng 5 + 8 + 11 + … + 50. Nam viết: số số hạng là (50 − 5) : 3 = 15. Sai ở đâu?",["(50 − 5) : 3 = 15 là số bước nhảy.","Số số hạng nhiều hơn số bước nhảy 1, là <b>16</b>."]),
+ u:thu("Hà tính 2³ · 2⁴. Dòng 1: = 2¹². Dòng 2: = 4096. Dòng nào sai đầu tiên?",["Dòng 1","Dòng 2","Không dòng nào sai"],"Nhân hai lũy thừa cùng cơ số thì cộng số mũ: 2⁷ = 128."),
+ l:"Thấy đáp số sai thì chọn dòng cuối. Dòng cuối có thể tính đúng từ một dòng đã sai ở trên.",
+ m:"Bốn chỗ hay sai nhất: bỏ ngoặc quên đổi dấu, quên trường hợp số âm, quên cộng 1 khi đếm, và phần trăm lần hai tính trên giá cũ."}],
+ nho:"Số chính phương: số mũ chẵn. Tích hai số nguyên: xét ước, cả ước âm. Phân số: tách tử. Chấm bài: tự làm từng dòng.",
+ hs:P("Đề học sinh giỏi giấu dạng quen dưới một lớp áo khác. Việc của em là <b>đưa nó về tích</b>, vì có tích thì có ước để liệt kê.")
+ +vd("Tìm số tự nhiên n để n² + 7 là số chính phương.",["Gọi n² + 7 = m². Vậy m² − n² = 7.","Vẽ hình vuông cạnh m, cắt bỏ hình vuông cạnh n, phần còn lại ghép được hình chữ nhật cạnh m − n và m + n. Vậy (m − n) · (m + n) = 7.","7 chỉ bằng 1 · 7, nên m − n = 1, m + n = 7. Suy ra m = 4, n = <b>3</b>. Thử lại: 9 + 7 = 16."])
+ +vd("Số 72 có bao nhiêu ước là số chính phương?",["72 = 2³ · 3². Ước chính phương thì số mũ phải chẵn.","Số mũ của 2 chọn 0 hoặc 2: 2 cách. Số mũ của 3 chọn 0 hoặc 2: 2 cách.","2 · 2 = <b>4</b> ước: 1, 4, 9, 36."])
+ +thu("Tổng 1 + 2 + 3 + … + 9 + 100 có phải số chính phương không?",["Không","Có","Không biết được"],"1 + 2 + … + 9 = 45, tổng là 145. Mà 12² = 144 và 13² = 169 nên 145 nằm giữa, không phải.")
+ +nho("Muốn chứng tỏ một số không phải số chính phương: xem chữ số tận cùng, hoặc kẹp nó giữa hai số chính phương liền nhau.")};
+
 const TIP={/* 31/12/2026: "dạng|mức" = gợi ý riêng cho mức đó */
 "n6_dg|2":"Vẽ hình ra. Trung điểm chia đoạn thẳng thành hai phần bằng nhau. MN gồm những phần nào?",
 "n6_dg|3":"Vẽ hình và ghi số đo. Điểm có thể nằm ở mấy phía? Đoạn nào bị tính hai lần?",
@@ -518,6 +559,7 @@ n6_ps:"Vẽ thanh chia ô, tìm giá trị của 1 ô trước.",t6_fadd:"Cắt 
 n6_pt:"Tưởng tượng cả món chia thành 100 ô. Phần trăm của số nào?",t6_dec:"Viết thẳng dấu phẩy, thiếu thì thêm số 0 vào cuối.",t6_pct:"Tính 10% trước cho dễ. Đọc kĩ phần trăm tính trên số nào.",t6_int:"Tính lãi từng năm một. Nhập gốc thì năm sau tính trên số tiền mới.",
 n6_dg:"Hỏi trung điểm: đoạn thẳng được chia thành hai phần bằng nhau. Đếm đoạn thẳng: mỗi đoạn là một cặp điểm, nhớ đừng đếm hai lần.",n6_goc:"Mỗi khoảng giữa hai số trên đồng hồ là 30°. Kim giờ cũng nhích dần.",n6_doan:"Vẽ đoạn thẳng ra và ghi số đo lên hình.",n6_dem:"Đếm theo cặp rồi chia đôi, vì mỗi cặp bị đếm hai lần.",
 n6_dir:"Nghĩ đến lúc xui nhất mà vẫn chưa được, rồi thêm 1.",n6_xs:"Số lần xảy ra trên tổng số lần thử, nhớ rút gọn.",t6_prob:"Bên dưới là tất cả trường hợp, bên trên là trường hợp mình muốn.",t6_count:"Chọn từng bước rồi nhân. Bắt tay thì chia đôi.",t6_group:"Còn dư vẫn cần thêm một xe. Tích bằng nhau thì tách thành số nguyên tố.",
-n6_cd:"Mỗi giờ khoảng cách ngắn đi bao nhiêu?",n6_tuoi:"Phần hơn không bao giờ đổi. Vẽ ô ra.",t6_age:"Phần hơn không đổi. Nhớ mỗi người đều thêm tuổi.",t6_logic:"Gà thỏ: cho thỏ giơ hai chân trước lên. Xếp hàng: bạn ấy bị đếm hai lần.",t6_cal:"Chia số ngày cho 7, chỉ đi tiếp phần dư.",t6_game:"Nghĩ ngược từ cuối: để lại bao nhiêu viên thì bạn chắc chắn thua?",t6_league:"Đếm số trận trước. Mỗi trận hòa làm tổng điểm hụt 1."};
+n6_cd:"Mỗi giờ khoảng cách ngắn đi bao nhiêu?",n6_tuoi:"Phần hơn không bao giờ đổi. Vẽ ô ra.",t6_age:"Phần hơn không đổi. Nhớ mỗi người đều thêm tuổi.",t6_logic:"Gà thỏ: cho thỏ giơ hai chân trước lên. Xếp hàng: bạn ấy bị đếm hai lần.",t6_cal:"Chia số ngày cho 7, chỉ đi tiếp phần dư.",t6_game:"Nghĩ ngược từ cuối: để lại bao nhiêu viên thì bạn chắc chắn thua?",t6_league:"Đếm số trận trước. Mỗi trận hòa làm tổng điểm hụt 1.",
+n6_cp:"Bình phương của số nào gần nhất? Thử số liền trước và liền sau.","n6_cp|2":"Phân tích ra thừa số nguyên tố, xem số mũ nào đang lẻ.","n6_cp|3":"Đưa về tích hoặc xét số mũ: số chính phương thì mọi số mũ đều chẵn.",n6_tich:"Mỗi thừa số là một ước. Nhớ cả ước âm.","n6_tich|3":"Thêm cùng một số vào hai vế để nhóm được thành tích hai ngoặc.",n6_tg:"Mẫu số phải là ước của tử số.","n6_tg|3":"Tách tử số thành mẫu số và phần thừa, hoặc viết ra vài giá trị n đầu tiên.",n6_tb:"Che các dòng dưới, tự làm lại từng dòng từ dòng ngay trên nó."};
 window.GIANG_TNC={L,TIP};
 })();

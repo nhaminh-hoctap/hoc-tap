@@ -222,7 +222,7 @@ const vongXong=()=>TOP.every(t=>thuoc(t.id));
    dưới 100 câu thì chưa đủ để biết, theo thứ tự thường. Chuyên đề đang học dở luôn được học tiếp trước. */
 /* 31/12/2026 (anh chọn): LV.dau = các chuyên đề học trước hết; chuyên đề vượt chương trình đang học (hk2, "học trước") xếp sau cùng */
 const DAU=LV.dau||[],bac=t=>{const i=DAU.indexOf(t.id);return i>=0?i-DAU.length:t.hk2?1:0};
-const ORD=()=>{const y=S.yeu&&Object.keys(S.yeu).length;return TOP.slice().sort((a,b)=>bac(a)-bac(b)||(y?S.yeu[a.id]-S.yeu[b.id]:0)||a.i-b.i)};
+const ORD=()=>{const y=S.yeu&&Object.keys(S.yeu).length;return TOP.slice().sort((a,b)=>bac(a)-bac(b)||(y?(S.yeu[a.id]??101)-(S.yeu[b.id]??101):0)||a.i-b.i)};
 const dangHoc=t=>[1,2,3].some(l=>lvSt(t.id,l).n)||!!S.seen[t.id]||BG[t.id].d.some((d,i)=>S.dg[t.id+"|"+i]);
 function curTopic(){const L=ORD().filter(t=>!thuoc(t.id));return L.find(t=>[1,2,3].some(l=>lvSt(t.id,l).n)||S.seen[t.id])||L.find(t=>DAU.includes(t.id))||L.find(dangHoc)||L[0]||TOP[0]}
 async function docYeu(){if(S.yeu||!KID||PAR||!(await dbInit()))return;
