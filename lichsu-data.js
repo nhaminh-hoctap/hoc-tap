@@ -1000,7 +1000,7 @@ periods: [
     hoi: [
       { lv: 1, q: 'Ai sáng lập Đảng Cộng sản Việt Nam?', o: ['Nguyễn Ái Quốc', 'Phan Bội Châu', 'Phan Châu Trinh', 'Hoàng Hoa Thám'], g: 'Ngày 3 – 2 – 1930, Nguyễn Ái Quốc (Bác Hồ) thành lập Đảng Cộng sản Việt Nam.' },
       { lv: 1, q: 'Năm 1941, Bác Hồ về nước sống ở đâu?', o: ['Hang Pác Bó (Cao Bằng)', 'Phủ Chủ tịch (Hà Nội)', 'Kinh thành Huế', 'Bến Nhà Rồng'], g: 'Bác sống và làm việc ở hang Pác Bó, Cao Bằng.' },
-      { lv: 1, q: 'Anh Kim Đồng là đội trưởng đầu tiên của đội nào?', o: ['Đội Nhi đồng cứu quốc', 'Đội Thanh niên xung phong', 'Đội Hoàng Sa', 'Đội quân tóc dài'], g: 'Kim Đồng là đội trưởng Đội Nhi đồng cứu quốc.' },
+      { lv: 1, q: 'Anh Kim Đồng là đội trưởng đầu tiên của đội nào?', o: ['Đội Nhi đồng cứu quốc', 'Đội Thanh niên xung phong', 'Đội Hoàng Sa', 'Đội quân tóc dài'], g: 'Đội Nhi đồng cứu quốc là tổ chức đi trước của Đội Thiếu niên Tiền phong Hồ Chí Minh ngày nay.' },
       { lv: 2, q: 'Bác Hồ đặt tên dòng suối ở Pác Bó là gì?', o: ['Suối Lê-nin', 'Suối Vàng', 'Suối Tiên', 'Suối Mơ'], g: 'Suối Lê-nin và núi Các Mác ở Pác Bó.' },
       { lv: 2, q: 'Đội Việt Nam Tuyên truyền Giải phóng quân lúc thành lập có bao nhiêu chiến sĩ?', o: ['34', '18', '100', '1.000'], g: '34 chiến sĩ, do Võ Nguyên Giáp chỉ huy.' },
       { lv: 2, q: 'Ngày 22 – 12 hằng năm là ngày gì?', o: ['Ngày Quân đội nhân dân', 'Ngày Nhà giáo Việt Nam', 'Ngày Quốc tế Lao động', 'Ngày Quốc khánh'], g: 'Kỉ niệm ngày thành lập Đội VN Tuyên truyền Giải phóng quân năm 1944.' },
@@ -1066,7 +1066,7 @@ periods: [
     hoi: [
       { lv: 1, q: 'Lời kêu gọi Toàn quốc kháng chiến kêu gọi nhân dân làm gì?', o: ['Đứng lên đánh giặc Pháp', 'Đứng lên đánh giặc Mỹ', 'Nộp thóc cho quân Pháp', 'Chạy sang nước khác sống'], g: 'Ngày 19 – 12 – 1946, Bác Hồ kêu gọi cả nước đứng lên đánh thực dân Pháp.' },
       { lv: 1, q: '“Thà hi sinh tất cả, chứ nhất định không chịu…” gì?', o: ['Mất nước', 'Xa nhà', 'Đói khổ', 'Mất mùa'], g: '“…chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ.”' },
-      { lv: 2, q: 'Quân dân Hà Nội chiến đấu giữ chân địch bao lâu?', o: ['60 ngày đêm', 'Đúng 3 ngày', 'Gần 10 năm', 'Một tuần lễ'], g: 'Hơn 60 ngày đêm, cho các cơ quan rút lên Việt Bắc.' },
+      { lv: 2, q: 'Quân dân Hà Nội chiến đấu giữ chân địch bao lâu?', o: ['60 ngày đêm', 'Đúng 3 ngày', 'Gần 10 năm', 'Một tuần lễ'], g: 'Suốt 60 ngày đêm, để các cơ quan rút lên Việt Bắc.' },
       { lv: 2, q: 'Căn cứ kháng chiến chống Pháp chủ yếu ở đâu?', o: ['Chiến khu Việt Bắc', 'Đồng bằng sông Cửu Long', 'Côn Đảo', 'Phú Quốc'], g: 'Việt Bắc (Cao Bằng, Bắc Kạn, Tuyên Quang, Thái Nguyên…; Bắc Kạn nay thuộc tỉnh Thái Nguyên).' },
       { lv: 2, q: 'Phong trào giúp mọi người dân biết đọc, biết viết gọi là gì?', o: ['Phong trào Bình dân học vụ', 'Phong trào Đông du', 'Phong trào Duy tân', 'Phong trào Cần vương'], g: 'Bình dân học vụ chống nạn mù chữ.' },
       { lv: 3, q: 'Đường lối kháng chiến chống Pháp là gì?', o: ['Toàn dân, toàn diện, trường kì, tự lực', 'Đánh nhanh, thắng nhanh trong một tuần lễ', 'Nhờ quân đội nước ngoài đánh giúp', 'Chỉ đánh bằng quân đội chính quy'], g: 'Kháng chiến lâu dài, dựa vào sức mình là chính.' },
@@ -1158,7 +1158,7 @@ periods: [
       { lv: 2, t: 'Trận **“Điện Biên Phủ trên không”** diễn ra từ **18 đến 29 – 12 – 1972**. Quân dân miền Bắc bắn rơi **81 máy bay** Mỹ, trong đó có **34 máy bay B52**. Thất bại này buộc Mỹ phải quay lại bàn đàm phán và kí Hiệp định Pa-ri ngày **27 – 1 – 1973**.' },
       { lv: 3, t: 'Ý nghĩa: thắng lợi kết thúc **21 năm** kháng chiến chống Mỹ và **30 năm** chiến tranh giải phóng dân tộc (1945 – 1975), **hoàn thành thống nhất đất nước**, mở ra kỉ nguyên độc lập, thống nhất, đi lên chủ nghĩa xã hội. Đây là một trong những thắng lợi vĩ đại nhất của dân tộc.' },
       { lv: 3, t: 'Nguyên nhân thắng lợi: sự lãnh đạo của Đảng; truyền thống yêu nước, **đoàn kết** của nhân dân hai miền; hậu phương miền Bắc vững mạnh; sự ủng hộ của bạn bè quốc tế. Năm **1976**, Quốc hội nước Việt Nam thống nhất đặt tên nước là **Cộng hoà xã hội chủ nghĩa Việt Nam**, Sài Gòn đổi tên là **Thành phố Hồ Chí Minh**.' },
-      { lv: 3, t: 'Theo Hiệp định Pa-ri, Mỹ cam kết **tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ** của Việt Nam, rút hết quân Mỹ trong 60 ngày. Mỹ rút quân là điều kiện để ta tiến tới “**đánh cho Ngụy nhào**” – hoàn thành giải phóng miền Nam, như lời Bác Hồ dặn: “Đánh cho Mỹ cút, đánh cho Ngụy nhào”.' }
+      { lv: 3, t: 'Theo Hiệp định Pa-ri, Mỹ cam kết **tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ** của Việt Nam, rút hết quân Mỹ trong 60 ngày. Mỹ rút quân là điều kiện để ta tiến tới “**đánh cho Nguỵ nhào**” – hoàn thành giải phóng miền Nam, như lời Bác Hồ dặn: “Đánh cho Mỹ cút, đánh cho Nguỵ nhào”.' }
     ],
     nho: [['12 – 1972: “Điện Biên Phủ trên không”; 1973: Hiệp định Pa-ri, Mỹ rút quân.', 1], ['30 – 4 – 1975: xe tăng húc đổ cổng Dinh Độc Lập, đất nước thống nhất.', 1], ['Xe tăng 390 húc đổ cổng Dinh Độc Lập; Bùi Quang Thận cắm cờ.', 1], ['Chiến dịch Tây Nguyên, Huế – Đà Nẵng, Hồ Chí Minh (26 – 4 đến 30 – 4).', 2], ['Điện Biên Phủ trên không: 18 – 29 – 12 – 1972, bắn rơi 81 máy bay.', 2], ['Năm 1976: tên nước Cộng hoà xã hội chủ nghĩa Việt Nam; Sài Gòn thành Thành phố Hồ Chí Minh.', 3]],
     hoi: [
@@ -1167,7 +1167,7 @@ periods: [
       { lv: 1, q: 'Chiến thắng 12 ngày đêm năm 1972 ở Hà Nội được gọi là gì?', o: ['Điện Biên Phủ trên không', 'Bạch Đằng trên bầu trời', 'Chi Lăng trên mặt biển', 'Đống Đa giữa mùa đông'], g: 'Quân dân miền Bắc bắn rơi nhiều máy bay B52.' },
       { lv: 2, q: 'Chiến dịch giải phóng Sài Gòn năm 1975 mang tên gì?', o: ['Chiến dịch Hồ Chí Minh', 'Chiến dịch Điện Biên Phủ', 'Chiến dịch Biên giới', 'Chiến dịch Việt Bắc'], g: 'Chiến dịch mang tên Bác Hồ kính yêu.' },
       { lv: 2, q: 'Hiệp định nào buộc Mỹ rút quân khỏi Việt Nam năm 1973?', o: ['Hiệp định Pa-ri', 'Hiệp định Giơ-ne-vơ', 'Hiệp ước 1884', 'Hiệp định Sơ bộ'], g: 'Hiệp định Pa-ri kí ngày 27 – 1 – 1973.' },
-      { lv: 2, q: 'Chiến dịch Tây Nguyên năm 1975 mở màn bằng trận đánh ở đâu?', o: ['Buôn Ma Thuột', 'Thành phố Đà Lạt', 'Pleiku', 'Kon Tum'], g: 'Trận then chốt Buôn Ma Thuột (10 – 3 – 1975).' },
+      { lv: 2, q: 'Chiến dịch Tây Nguyên năm 1975 mở màn bằng trận đánh ở đâu?', o: ['Buôn Ma Thuột', 'Thành phố Đà Lạt', 'Plây-ku', 'Kon Tum'], g: 'Trận then chốt Buôn Ma Thuột (10 – 3 – 1975).' },
       { lv: 3, q: 'Thắng lợi năm 1975 kết thúc bao nhiêu năm chiến tranh giải phóng dân tộc?', o: ['30 năm', '100 năm', '10 năm', '9 năm'], g: '30 năm, trong đó 21 năm chống Mỹ.' },
       { lv: 3, q: 'Năm 1976, tên nước ta được đặt là gì?', o: ['Cộng hoà xã hội chủ nghĩa Việt Nam', 'Cộng hoà Dân chủ Nhân dân Việt Nam', 'Việt Nam Dân chủ Cộng hoà', 'Đại Nam'], g: 'Quốc hội khoá VI đặt tên nước như ngày nay.' },
       { lv: 3, q: 'Phi đội Quyết thắng đã ném bom sân bay nào?', o: ['Tân Sơn Nhất', 'Sân bay Nội Bài', 'Sân bay Cam Ranh', 'Đà Nẵng'], g: 'Ngày 28 – 4 – 1975, làm tê liệt sân bay Tân Sơn Nhất.' },
@@ -1176,7 +1176,7 @@ periods: [
       { lv: 2, q: 'Trong trận Điện Biên Phủ trên không, ta bắn rơi bao nhiêu máy bay B52?', o: ['34 chiếc', '3 chiếc', '300 chiếc', '1 chiếc'], g: 'Tổng cộng 81 máy bay, trong đó 34 máy bay B52.' },
       { lv: 2, q: 'Hiệp định Pa-ri được kí ngày nào?', o: ['27 – 1 – 1973', '30 – 4 – 1975', '7 – 5 – 1954', '2 – 9 – 1945'], g: 'Hiệp định Pa-ri buộc Mỹ rút quân khỏi Việt Nam.' },
       { lv: 3, q: 'Theo Hiệp định Pa-ri, Mỹ phải rút quân trong bao lâu?', o: ['60 ngày', '10 năm', '1 ngày', 'Không phải rút'], g: 'Mỹ rút hết quân trong 60 ngày sau khi kí hiệp định.' },
-      { lv: 3, q: 'Lời dặn “Đánh cho Mỹ cút, đánh cho Ngụy nhào” là của ai?', o: ['Bác Hồ', 'Vua Quang Trung', 'Trần Hưng Đạo', 'Lý Thường Kiệt'], g: 'Hiệp định Pa-ri là bước “Mỹ cút”, năm 1975 là “Ngụy nhào”.' }
+      { lv: 3, q: 'Lời dặn “Đánh cho Mỹ cút, đánh cho Nguỵ nhào” là của ai?', o: ['Bác Hồ', 'Vua Quang Trung', 'Trần Hưng Đạo', 'Lý Thường Kiệt'], g: 'Hiệp định Pa-ri là bước “Mỹ cút”, năm 1975 là “Nguỵ nhào”.' }
     ] }
   ] },
 
@@ -1220,17 +1220,17 @@ periods: [
       { lv: 1, t: 'Ngoài khơi xa có những **nhà giàn DK1** đứng giữa biển, nơi các chú bộ đội hải quân sống và làm nhiệm vụ quanh năm. Ở quần đảo Trường Sa có trường học, chùa, trạm khí tượng, đèn biển và cả những vườn rau xanh do các chú tự trồng.' },
       { lv: 2, t: 'Việt Nam tham gia **Liên hợp quốc** (từ 1977), gia nhập **Tổ chức Thương mại Thế giới WTO** (2007), cử bộ đội tham gia **giữ gìn hoà bình** của Liên hợp quốc ở châu Phi. Vị thế, uy tín của Việt Nam ngày càng được nâng cao.' },
       { lv: 2, t: 'Năm **2010**, cả nước kỉ niệm **1.000 năm Thăng Long – Hà Nội** (1010 – 2010). Nhiều di sản của Việt Nam được UNESCO công nhận: Vịnh Hạ Long, Cố đô Huế, Phố cổ Hội An, Thánh địa Mỹ Sơn, Hoàng thành Thăng Long, Thành nhà Hồ, Tràng An…' },
-      { lv: 2, t: 'Việt Nam hai lần là **Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc** (2008 – 2009 và 2020 – 2021), hai lần đăng cai Hội nghị cấp cao **APEC** (2006 và 2017 ở Đà Nẵng). Điều đó cho thấy Việt Nam là một thành viên **tích cực, có trách nhiệm** của cộng đồng quốc tế.' },
+      { lv: 2, t: 'Việt Nam hai lần là **Uỷ viên không thường trực Hội đồng Bảo an Liên hợp quốc** (2008 – 2009 và 2020 – 2021), hai lần đăng cai Hội nghị cấp cao **APEC** (2006 và 2017 ở Đà Nẵng). Điều đó cho thấy Việt Nam là một thành viên **tích cực, có trách nhiệm** của cộng đồng quốc tế.' },
       { lv: 3, t: 'Việt Nam giải quyết tranh chấp trên biển bằng **biện pháp hoà bình**, dựa trên luật pháp quốc tế, đặc biệt là **Công ước của Liên hợp quốc về Luật Biển năm 1982** (UNCLOS), đồng thời phát triển kinh tế biển gắn với bảo vệ chủ quyền. Các bằng chứng lịch sử từ đội Hoàng Sa thời chúa Nguyễn đến nay khẳng định chủ quyền liên tục của Việt Nam.' },
       { lv: 3, t: 'Bài học xuyên suốt hơn 4.000 năm lịch sử: **đoàn kết toàn dân**, lấy **dân làm gốc**, kiên quyết giữ độc lập, chủ quyền, nhưng luôn **yêu chuộng hoà bình**. Thế hệ trẻ hôm nay tiếp nối truyền thống ấy bằng việc học tập, rèn luyện để xây dựng đất nước giàu mạnh.' },
       { lv: 3, t: 'Chủ quyền biển đảo từng phải đổi bằng máu: năm **1974**, quần đảo Hoàng Sa bị nước ngoài dùng vũ lực chiếm đóng trái phép; năm **1988**, **64 chiến sĩ** hải quân hi sinh khi bảo vệ đảo **Gạc Ma** (Trường Sa), tạo thành “vòng tròn bất tử”. Việt Nam luôn khẳng định chủ quyền và kiên trì đấu tranh bằng biện pháp hoà bình.' }
     ],
     nho: [['Năm 1995, Việt Nam gia nhập ASEAN.', 1], ['Hoàng Sa và Trường Sa là của Việt Nam.', 1], ['Nhà giàn DK1 và bộ đội hải quân canh giữ biển đảo.', 1], ['Việt Nam vào WTO năm 2007; năm 2010 kỉ niệm 1.000 năm Thăng Long.', 2], ['Giải quyết tranh chấp biển bằng hoà bình, theo Công ước Luật Biển 1982.', 3], ['Năm 1988, 64 chiến sĩ hi sinh bảo vệ Gạc Ma.', 3]],
     hoi: [
-      { lv: 1, q: 'Hai quần đảo của Việt Nam trên biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Hạ Long và Cát Bà', 'Phú Quốc và Côn Đảo', 'Lý Sơn và Cô Tô'], g: 'Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hoà).' },
+      { lv: 1, q: 'Hai quần đảo của Việt Nam trên Biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Hạ Long và Cát Bà', 'Phú Quốc và Côn Đảo', 'Lý Sơn và Cô Tô'], g: 'Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hoà).' },
       { lv: 1, q: 'Năm 1995, Việt Nam gia nhập tổ chức nào ở Đông Nam Á?', o: ['ASEAN', 'Liên minh châu Âu (EU)', 'Tổ chức Thương mại Thế giới (WTO)', 'Liên hợp quốc'], g: 'ASEAN: Hiệp hội các quốc gia Đông Nam Á.' },
       { lv: 1, q: 'Lá cờ ASEAN có hình gì?', o: ['Bó lúa', 'Ngôi sao năm cánh', 'Con rồng', 'Cây dừa'], g: 'Bó lúa tượng trưng cho tình đoàn kết các nước ASEAN.' },
-      { lv: 2, q: 'Việt Nam gia nhập Tổ chức Thương mại Thế giới (WTO) năm nào?', o: ['2007', '1975', '1986', '1995'], g: 'Năm 2007.' },
+      { lv: 2, q: 'Việt Nam gia nhập Tổ chức Thương mại Thế giới (WTO) năm nào?', o: ['2007', '1975', '1986', '1995'], g: 'Việt Nam vào WTO năm 2007; năm 1995 là năm gia nhập ASEAN.' },
       { lv: 2, q: 'Năm 2010, cả nước kỉ niệm sự kiện gì?', o: ['1.000 năm Thăng Long – Hà Nội', '100 năm ngày sinh của Bác Hồ', 'Thành lập khối ASEAN', 'Chiến thắng Bạch Đằng năm 938'], g: 'Đại lễ 1.000 năm Thăng Long – Hà Nội (1010 – 2010).' },
       { lv: 2, q: 'Di sản nào của Việt Nam được UNESCO công nhận?', o: ['Vịnh Hạ Long', 'Hồ Hoàn Kiếm', 'Chợ Bến Thành', 'Núi Bà Đen'], g: 'Vịnh Hạ Long là Di sản thiên nhiên thế giới.' },
       { lv: 3, q: 'Văn bản quốc tế nào giúp Việt Nam bảo vệ quyền lợi ở Biển Đông?', o: ['Công ước UNCLOS 1982', 'Hiệp định Giơ-ne-vơ 1954', 'Hiệp định Pa-ri 1973', 'Hiệp ước Pa-tơ-nốt 1884'], g: 'UNCLOS 1982 là Công ước của Liên hợp quốc về Luật Biển.' },
@@ -1239,7 +1239,7 @@ periods: [
       { lv: 1, q: 'Các chú bộ đội nào ngày đêm canh giữ biển đảo?', o: ['Bộ đội hải quân', 'Bộ đội tăng thiết giáp', 'Bộ đội pháo binh', 'Bộ đội công binh'], g: 'Bộ đội hải quân sống và làm nhiệm vụ trên đảo, nhà giàn.' },
       { lv: 1, q: 'Nhà giàn DK1 ở đâu?', o: ['Giữa biển khơi', 'Trên núi cao', 'Trong rừng sâu', 'Bên bờ sông Hồng'], g: 'Nhà giàn DK1 đứng giữa biển, là cột mốc chủ quyền.' },
       { lv: 2, q: 'Năm 2017, Việt Nam đăng cai Hội nghị APEC ở thành phố nào?', o: ['Đà Nẵng', 'Hà Nội', 'Cần Thơ', 'Hạ Long'], g: 'Việt Nam đăng cai APEC năm 2006 (Hà Nội) và 2017 (Đà Nẵng).' },
-      { lv: 2, q: 'Việt Nam mấy lần là Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc?', o: ['Hai lần', 'Chưa lần nào', 'Mười lần', 'Năm lần'], g: '2008 – 2009 và 2020 – 2021.' },
+      { lv: 2, q: 'Việt Nam mấy lần là Uỷ viên không thường trực Hội đồng Bảo an Liên hợp quốc?', o: ['Hai lần', 'Chưa lần nào', 'Mười lần', 'Năm lần'], g: '2008 – 2009 và 2020 – 2021.' },
       { lv: 3, q: 'Năm 1988, các chiến sĩ hải quân hi sinh khi bảo vệ đảo nào?', o: ['Gạc Ma', 'Phú Quốc', 'Côn Đảo', 'Cát Bà'], g: '64 chiến sĩ hi sinh, tạo thành “vòng tròn bất tử”.' }
     ] }
   ] }
