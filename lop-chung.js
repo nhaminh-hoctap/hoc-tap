@@ -327,7 +327,14 @@ function startTopic(id){const qs=buildRound(id,P.settings.n||10);if(!qs.length)r
   round={id,topic:REG[id],qs,i:0,results:[],state:freshState(qs[0])};go({name:'quiz'});if(P.settings.autoRead)setTimeout(speakCurrent,300);}
 function freshState(q){return {answered:false,num:'',sel:[],pick:null,links:{},lsel:null,placed:{},isel:null,on:[],gaps:[],tray:[],h:12,m:0};}
 function renderPassage(p){const body=p.html?p.html:p.text.split('\n').map(x=>`<p>${esc(x)}</p>`).join('');
-  return `<section class="passage" aria-label="Bài đọc"><div class="passage-h"><div><div class="theme">${esc(p.theme)}</div><h3>${esc(p.title)}</h3></div><button class="icon-btn speak" data-act="speak-passage" aria-label="Nghe đọc bài">${UI.speaker}</button></div>${body}</section>`;}
+  setTimeout(psXem,0);
+  return `<section class="passage" aria-label="Bài đọc"><div class="passage-h"><div><div class="theme">${esc(p.theme)}</div><h3>${esc(p.title)}</h3></div><button class="icon-btn speak" data-act="speak-passage" aria-label="Nghe đọc bài">${UI.speaker}</button></div>${body}<i class="ps-het"></i><div class="ps-them" aria-hidden="true"><span>⌄ Kéo lên để đọc tiếp</span></div></section>`;}
+/* 📜 31/12/2026: bài đọc bị co trên điện thoại thì hiện dòng nhắc còn chữ ở dưới; đọc tới cuối thì ẩn. Vẽ lại câu hỏi (chọn đáp án) vẫn giữ chỗ đang đọc */
+let psCuon=0,psKey='';
+function psXem(){const s=document.querySelector('.has-passage .passage');if(!s||s.dataset.ps||!window.IntersectionObserver)return;s.dataset.ps=1;
+  const q=curQ(),k=q&&q.passage?q.passage.title:'';if(k!==psKey){psKey=k;psCuon=0;}if(psCuon)s.scrollTop=psCuon;s.addEventListener('scroll',()=>{psCuon=s.scrollTop},{passive:true});
+  new IntersectionObserver(m=>{s.classList.toggle('con-nua',!m[m.length-1].isIntersecting)},{root:s,rootMargin:'0px 0px 12px 0px'}).observe(s.querySelector('.ps-het'));}
+{const c=document.createElement('style');c.textContent='.ps-het{display:block;height:1px}.ps-them{position:sticky;bottom:0;height:0;display:none;pointer-events:none}.con-nua>.ps-them{display:block}.ps-them span{position:absolute;left:-12px;right:-12px;bottom:-20px;padding:24px 0 14px;text-align:center;font:700 15px/1.3 Nunito,sans-serif;color:#9A3412;background:linear-gradient(rgba(255,251,234,0),#FFFBEA 55%)}';document.head.appendChild(c);}
 function cauHinh(v){if(!v)return'';const m=/aria-label="([^"]+)"/.exec(v),t=m?m[1]:String(v).replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();return t&&t.length<=90?' ['+t+']':' [hình]'}   /* phần hình của câu, rút thành chữ */
 function cauLop(q,ok,yours,bai){try{const t=REG[q.tid]||round.topic||{};BANK.cau(window.PORTAL&&PORTAL.kid,t.subj==='tv'?'tv':'toan',(bai||'')+(t.b?'Bài '+t.b+'. ':'')+(t.title||''),(q.passage?'(Bài đọc: '+q.passage.title+') ':'')+q.prompt+cauHinh(q.visual),yours,correctLabel(q),ok)}catch(e){}}   /* 📝 28/12/2026: từng câu cho bố mẹ xem */
 function settle(ok,yours){const q=curQ(),st=round.state;st.answered=true;st.ok=ok;cauLop(q,ok,yours);round.results[round.i]={ok,prompt:q.prompt,yours,right:correctLabel(q),explain:q.explain,passage:q.passage?q.passage.title:''};chime(ok);render();}
