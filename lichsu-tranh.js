@@ -40,7 +40,7 @@ p03b1: { t: 'Cậu bé Đinh Bộ Lĩnh cùng các bạn lấy bông lau làm c�
 p03b2: { t: 'Thái hậu Dương Vân Nga khoác áo long bào cho Lê Hoàn.', khung: 'bac', noi: [
   ['Hoa Lư', 'Ninh Bình', 'kinh đô, nơi Lê Hoàn lên ngôi vua', 1, 20.285, 105.907],
   ['Sông Bạch Đằng', 'Hải Phòng, Quảng Ninh', 'quân ta đóng cọc chặn thuyền giặc', 2, 20.92, 106.78],
-  ['Chi Lăng', 'Lạng Sơn', 'quân ta đánh úp, giết tướng giặc Hầu Nhân Bảo', 2, 21.583, 106.533]] },
+  ['Chi Lăng', 'Lạng Sơn', 'cửa ải trên đường quân bộ nhà Tống kéo sang', 2, 21.583, 106.533]] },
 p04b1: { t: 'Thuyền vua đến dưới thành Đại La thì thấy rồng vàng bay lên.', khung: 'bac', noi: [
   ['Hoa Lư', 'Ninh Bình', 'kinh đô cũ, bốn bề là núi', 1, 20.285, 105.907],
   ['Thăng Long', 'Hà Nội', 'kinh đô mới, trước đó tên là Đại La', 1, 21.035, 105.84],
@@ -99,7 +99,7 @@ p09b1: { t: 'Phố cảng Hội An tấp nập thuyền buôn bên Chùa Cầu.'
   ['Phố Hiến', 'Hưng Yên', 'phố cảng của Đàng Ngoài', 2, 20.66, 106.064]] },
 p09b2: { t: 'Người dân Lý Sơn tiễn đội Hoàng Sa ra khơi.', noi: [
   ['Đảo Lý Sơn', 'Quảng Ngãi', 'quê của những người lính Hoàng Sa', 1, 15.372, 109.119],
-  ['Quần đảo Hoàng Sa', 'Đà Nẵng', 'đội Hoàng Sa ra đo đạc, khai thác mỗi năm', 1, 16.5, 112.0],
+  ['Quần đảo Hoàng Sa', 'Đà Nẵng', 'đội Hoàng Sa ra khai thác, trông coi mỗi năm', 1, 16.5, 112.0],
   ['Quần đảo Trường Sa', 'Khánh Hoà', 'chúa Nguyễn cũng cho người ra khai thác', 1, 9.9, 113.9],
   ['Cà Mau', '', 'đất nước mở rộng đến tận đây', 1, 8.95, 105.05],
   ['Gia Định', 'nay là Thành phố Hồ Chí Minh', 'Nguyễn Hữu Cảnh lập phủ năm 1698', 2, 10.78, 106.69],
