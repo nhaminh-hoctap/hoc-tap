@@ -3779,12 +3779,13 @@ const NL_GCEFR=['A1','A2','B1','B2','C1'];
 const NL_TOTAL=120,NL_STAGE=20,NL_PART=60,NL_SHORT=80,NL_HEAR=[2,3,3,2,3,3];   /* bài đang làm dở của bản 200 câu (không có st.v2) vẫn chạy tiếp như cũ */
 let NL_GRAM=[];   // [[bậc 1–5, chủ điểm, câu, [đúng, sai, sai, sai]]]
 function nlAll(){return store.get(NL_KEY,{})}
-function nlOf(kd){return nlAll()[kd.id]||{}}
+const NL_UB=new WeakMap();
+function nlOf(kd){return storeRO(NL_KEY)[kd.id]||{}}   /* 31/12/2026: srsOf gọi hàm này hàng chục lần mỗi câu, mỗi lần đọc lại cả sổ người lớn: máy yếu mở bài chậm gần một giây */
 function nlSet(kd,fn){const a=nlAll(),o=a[kd.id]||{};fn(o);a[kd.id]=o;store.set(NL_KEY,a);return o}
 function nlNeed(kd){kd=kd||kid();return !!(kd&&kd.nl&&!nlOf(kd).res&&!PORTAL_PARENT())}
 /* 22/12/2026: nhóm từ bị bài kiểm tra ghi nhầm là đã biết thì gỡ dấu: ub = {nhóm: lúc gỡ, w<số từ>: lúc gỡ}, dấu k0 đặt trước lúc đó coi như chưa có
    (không xoá trong kho dữ liệu, nên máy khác gửi bản cũ lên cũng không hiện lại) */
-function nlUnmark(kd,s){const ub=nlOf(kd).ub;if(!ub)return;for(const n in s){const x=s[n],w=x&&x.k0&&kd.words[n-1];if(w&&(+x.kt||0)<Math.max(+ub[w.b]||0,+ub['w'+n]||0))delete s[n]}}
+function nlUnmark(kd,s){const ub=nlOf(kd).ub;if(!ub||NL_UB.get(s)===ub)return;NL_UB.set(s,ub);for(const n in s){const x=s[n],w=x&&x.k0&&kd.words[n-1];if(w&&(+x.kt||0)<Math.max(+ub[w.b]||0,+ub['w'+n]||0))delete s[n]}}
 /* đánh dấu một từ là đã biết (đã trả lời đúng một câu): không học lại, không vào bài ôn */
 function nlKnow(kd,w){const srs=srsOf(kd),t=today();srs[w.n]={b:2,d:addDays(t,7+Math.floor(Math.random()*54)),x:1,r:t,pr:1,k0:1,kt:Date.now()};srsSave(kd,srs)}
 /* 22/12/2026: máy mới mà mạng chậm: chưa chắc đã nhận đủ dữ liệu trên kho thì chờ, không mở bài kiểm tra đầu vào
