@@ -53,7 +53,7 @@
               });
             }
           });
-        }).catch(function (e) { console.error('Đăng nhập Firebase lỗi', e); window.__fbError = e && (e.code || e.message); resolve(null); });
+        }).catch(function (e) { console.error('Đăng nhập Firebase lỗi', e); window.__fbError = e && (e.code || e.message); ready = null; resolve(null); });   /* 31/12/2026: mạng chập chờn lúc mở thì lần gửi sau đăng nhập lại (trước đây cả buổi học không gửi được bài, phải mở lại trang) */
       } catch (e) { console.error(e); window.__fbError = String(e); resolve(null); }
     });
     return ready;

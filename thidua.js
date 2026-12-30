@@ -384,7 +384,8 @@
       /* 🛠️ 14/12/2026: chưa thấy kết quả tuần thì hỏi lại thẳng máy chủ trước khi ghi — máy khác đã chốt thì dùng kết quả đó, không ghi đè */
       if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; thieu = true; } } catch (e) { return; } }   /* 27/12/2026: không hỏi được máy chủ thì không chốt, lần mở sau xét lại */
       if (!doc) {
-        if (D !== D0 || thieu || (today() < addD(wk, 9) && thieuTuan(addD(wk, -7))) || Object.keys(D.lg).some(function (w) { return w > wk; }) || KIDS.filter(famOf).some(function (k) { return !Object.keys(D.vd[k] || {}).length; })) return;   /* 27/12/2026: máy đọc thiếu (bảng tuần cũ có trên máy chủ mà lần đọc không thấy, điểm tuần trước tính lại hụt quá nửa (chờ đến hết thứ Ba), tuần sau đã chốt, hoặc chưa thấy ngày học nào của con) thì không chốt */
+        if (D !== D0 || thieu || (today() < addD(wk, 9) && thieuTuan(addD(wk, -7))) || KIDS.filter(famOf).some(function (k) { return !Object.keys(D.vd[k] || {}).length; })) return;   /* 27/12/2026: máy đọc thiếu (bảng tuần cũ có trên máy chủ mà lần đọc không thấy, điểm tuần trước tính lại hụt quá nửa (chờ đến hết thứ Ba), hoặc chưa thấy ngày học nào của con) thì không chốt */
+        if (Object.keys(D.lg).some(function (w) { return w > wk; })) continue;   /* tuần sau đã chốt mà tuần này trống: không chốt lại tuần cũ, nhưng vẫn xét tiếp các tuần sau (31/12/2026: trước đây dừng hẳn, từ đó về sau không tuần nào được chốt nữa) */
         var gt = BANK.gioThat ? await BANK.gioThat() : null; if (gt && dayOf(gt) < addD(wk, 7) || D !== D0) return;   /* 31/12/2026: máy này chạy nhanh giờ, tuần thật ra chưa hết → không chốt */
         var s = {}; KIDS.forEach(function (k) { s[k] = weekPts(k, wk); });
         /* cúp và sao "làm tốt" là luật riêng của nhà mình: chỉ so giữa các con trong nhà; xu xếp hạng tính cho cả 6 bạn (xpParts) */
@@ -411,11 +412,11 @@
     }
   }
   function cupsOf(kid) { return Object.keys(D.lg).filter(function (w) { return (D.lg[w].win || []).indexOf(kid) >= 0; }).length; }
-  /* khiên: nhận vào thứ Hai sau tuần đạt ≥75 điểm, giữ tối đa 2; dùng khi lỡ một ngày */
+  /* khiên: nhận vào thứ Hai sau tuần đạt ≥75 điểm, giữ tối đa 2; dùng khi lỡ một ngày. 31/12/2026: ngày đã dùng khiên mà sau đó bài học lúc mất mạng về tới thì trả lại khiên */
   function shieldHave(kid) {
     var ev = [];
     Object.keys(D.lg).forEach(function (w) { if ((D.lg[w].sh || []).indexOf(kid) >= 0) ev.push([addD(w, 7), 0]); });
-    var used = (D.sh[kid] && D.sh[kid].used) || {}; Object.keys(used).forEach(function (d) { ev.push([String(used[d]).length === 10 ? used[d] : d, 1]); });
+    var used = (D.sh[kid] && D.sh[kid].used) || {}; Object.keys(used).forEach(function (d) { if (!dayDone((D.vd[kid] || {})[d])) ev.push([String(used[d]).length === 10 ? used[d] : d, 1]); });
     ev.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]; });
     var h = 0; ev.forEach(function (e) { h = e[1] ? Math.max(0, h - 1) : Math.min(SHIELD_MAX, h + 1); }); return h;
   }
