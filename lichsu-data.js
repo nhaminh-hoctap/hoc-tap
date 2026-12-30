@@ -41,7 +41,7 @@ periods: [
       { lv: 1, q: 'Nhà nước đầu tiên của người Việt tên là gì?', o: ['Văn Lang', 'Đại Việt', 'Vạn Xuân', 'Đại Cồ Việt'], g: 'Các Vua Hùng lập ra nước Văn Lang, nhà nước đầu tiên của người Việt.' },
       { lv: 1, q: 'Người đứng đầu nước Văn Lang được gọi là gì?', o: ['Hùng Vương', 'An Dương Vương', 'Lý Nam Đế', 'Trưng Vương'], g: 'Các vua của nước Văn Lang gọi là Hùng Vương.' },
       { lv: 1, q: 'Theo truyền thuyết Con Rồng cháu Tiên, Âu Cơ sinh ra gì?', o: ['Một bọc trăm trứng', 'Một quả bầu', 'Một bọc năm mươi trứng', 'Một con rồng vàng'], g: 'Âu Cơ sinh ra bọc trăm trứng, nở thành trăm người con. Vì vậy người Việt gọi nhau là đồng bào.' },
-      { lv: 1, q: 'Lễ Giỗ Tổ mùng 10 tháng 3 âm lịch để tưởng nhớ ai?', o: ['Các Vua Hùng', 'Hai Bà Trưng', 'Thánh Gióng', 'An Dương Vương'], g: 'Ngày Giỗ Tổ (10 tháng 3 âm lịch), cả nước tưởng nhớ các vua Hùng đã có công dựng nước.' },
+      { lv: 1, q: 'Lễ Giỗ Tổ mùng 10 tháng 3 âm lịch để tưởng nhớ ai?', o: ['Các Vua Hùng', 'Hai Bà Trưng', 'Thánh Gióng', 'An Dương Vương'], g: 'Ngày Giỗ Tổ (10 tháng 3 âm lịch), cả nước tưởng nhớ các Vua Hùng đã có công dựng nước.' },
       { lv: 2, q: 'Kinh đô của nước Văn Lang ở đâu?', o: ['Phong Châu (Phú Thọ)', 'Cổ Loa (Hà Nội)', 'Hoa Lư (Ninh Bình)', 'Phú Xuân (Huế)'], g: 'Kinh đô Văn Lang là Phong Châu, nay thuộc tỉnh Phú Thọ.' },
       { lv: 2, q: 'Đồ vật nổi tiếng nhất của văn hoá Đông Sơn là gì?', o: ['Trống đồng', 'Bình gốm hoa lam', 'Tiền đồng lỗ vuông', 'Tượng Phật bằng gỗ'], g: 'Trống đồng Đông Sơn là niềm tự hào của người Việt cổ.' },
       { lv: 2, q: 'Nước Văn Lang được chia thành bao nhiêu bộ?', o: ['15 bộ', '18 bộ', '10 bộ', '30 bộ'], g: 'Văn Lang có 15 bộ. Con số 18 là số đời Hùng Vương theo truyền thuyết.' },
@@ -78,7 +78,7 @@ periods: [
       { lv: 2, q: 'Phong tục nào có từ thời Văn Lang?', o: ['Nhuộm răng đen', 'Đốt pháo đêm giao thừa', 'Thi cử chọn người làm quan', 'Viết câu đối đỏ ngày Tết'], g: 'Nhuộm răng, ăn trầu, làm bánh chưng là phong tục từ thời Văn Lang.' },
       { lv: 3, q: 'Hình khắc trên mặt trống đồng Đông Sơn cho ta biết điều gì?', o: ['Cuộc sống của người Việt cổ', 'Các trận đánh với quân Tần', 'Bộ luật của nước Văn Lang', 'Chữ viết của người Việt cổ'], g: 'Trên trống đồng có cảnh giã gạo, nhà sàn, thuyền, chim Lạc… như bức tranh đời sống.' },
       { lv: 3, q: 'Người Việt cổ thờ cúng những ai?', o: ['Tổ tiên và các thần tự nhiên', 'Đức Phật và các vị Bồ Tát trong chùa', 'Khổng Tử và các học trò', 'Các vua nhà Tần, nhà Hán'], g: 'Họ thờ cúng tổ tiên, thần Mặt Trời, thần sông, thần núi.' },
-      { lv: 1, q: 'Người Văn Lang dùng con vật nào để cày ruộng?', o: ['Trâu, bò', 'Voi, ngựa', 'Dê, cừu', 'Chó, mèo'], g: 'Lưỡi cày đồng và hình ảnh trên trống đồng cho thấy họ dùng trâu bò kéo cày.' },
+      { lv: 1, q: 'Người Văn Lang dùng con vật nào để cày ruộng?', o: ['Trâu, bò', 'Voi, ngựa', 'Dê, cừu', 'Chó, mèo'], g: 'Những lưỡi cày đồng tìm được cho thấy họ dùng trâu bò kéo cày.' },
       { lv: 1, q: 'Trong ngày lễ hội, người Văn Lang làm gì?', o: ['Hát múa, đua thuyền', 'Bắn pháo hoa trên hồ', 'Rước đèn ông sao', 'Xem múa lân, đốt pháo'], g: 'Lễ hội có đánh trống đồng, hát múa, đua thuyền.' },
       { lv: 2, q: 'Vì sao người Văn Lang có tục xăm mình?', o: ['Để tránh thuồng luồng dưới nước', 'Để giữ ấm trong mùa đông giá rét', 'Để biết ai là quan, ai là dân', 'Để mừng những năm được mùa'], g: 'Người xưa tin xăm mình giúp tránh bị thuồng luồng làm hại.' },
       { lv: 2, q: 'Tinh thần nào của người Việt hình thành từ việc cùng nhau đắp đê, đánh giặc?', o: ['Tinh thần cộng đồng, đoàn kết', 'Tinh thần ai lo phận nấy', 'Tinh thần thích chinh phục nước khác', 'Tinh thần ham buôn bán, làm giàu'], g: 'Cùng làm thuỷ lợi, đánh giặc tạo nên tinh thần đoàn kết, “tối lửa tắt đèn có nhau”.' },
@@ -90,10 +90,10 @@ periods: [
       { lv: 1, t: 'Cuối thời Hùng Vương, giặc **Tần** từ phương Bắc sang xâm lược. **Thục Phán** lãnh đạo nhân dân đánh thắng giặc. Năm **208 TCN**, Thục Phán lên làm vua, gọi là **An Dương Vương**, lập ra nước **Âu Lạc**.' },
       { lv: 1, t: 'An Dương Vương xây **thành Cổ Loa** (Đông Anh, Hà Nội) có hình xoáy trôn ốc. Theo truyền thuyết, thần **Kim Quy** (rùa vàng) giúp vua xây thành và cho vua một chiếc móng để làm **nỏ thần** bắn một phát ra nhiều mũi tên.' },
       { lv: 1, t: '**Nỏ** là một loại cung bắn tên có báng cầm, bắn xa và mạnh. Người Âu Lạc rất giỏi làm nỏ và mũi tên đồng. Nhờ có nỏ tốt và thành Cổ Loa vững chắc, quân Âu Lạc đã nhiều lần **đánh lui quân Triệu Đà**.' },
-      { lv: 2, t: 'Truyện **Mỵ Châu – Trọng Thuỷ** kể: Triệu Đà đánh không thắng nên cho con trai Trọng Thuỷ cưới Mỵ Châu, con gái An Dương Vương. Trọng Thuỷ lấy cắp nỏ thần. Triệu Đà đem quân sang đánh, An Dương Vương chủ quan nên thua. Năm **179 TCN**, Âu Lạc rơi vào tay Triệu Đà.' },
+      { lv: 2, t: 'Truyện **Mị Châu – Trọng Thuỷ** kể: Triệu Đà đánh không thắng nên cho con trai Trọng Thuỷ cưới Mị Châu, con gái An Dương Vương. Trọng Thuỷ lấy cắp nỏ thần. Triệu Đà đem quân sang đánh, An Dương Vương chủ quan nên thua. Năm **179 TCN**, Âu Lạc rơi vào tay Triệu Đà.' },
       { lv: 2, t: 'Câu chuyện để lại bài học: phải luôn **cảnh giác** với kẻ thù và không được chủ quan. Ngày nay, ở Cổ Loa vẫn còn đền thờ An Dương Vương và dấu vết các vòng thành.' },
       { lv: 2, t: 'Cuộc kháng chiến chống quân Tần kéo dài nhiều năm. Người Âu Việt và Lạc Việt **rút vào rừng**, ban ngày ẩn nấp, ban đêm ra đánh. Thục Phán được bầu làm thủ lĩnh. Cuối cùng quân ta đại phá quân Tần, giết tướng giặc Đồ Thư. Sau thắng lợi, Thục Phán hợp nhất người **Âu Việt** và **Lạc Việt** thành nước Âu Lạc.' },
-      { lv: 2, t: 'Truyện kể: khi thua trận, An Dương Vương đặt Mỵ Châu ngồi sau ngựa chạy về phương Nam. Mỵ Châu rắc **lông ngỗng** dọc đường để Trọng Thuỷ đuổi theo. Đến bờ biển, thần Kim Quy hiện lên bảo “Kẻ ngồi sau ngựa chính là giặc đó!”. Truyện nhắc nhở chúng ta không được đặt **tình riêng lên trên việc nước**.' },
+      { lv: 2, t: 'Truyện kể: khi thua trận, An Dương Vương đặt Mị Châu ngồi sau ngựa chạy về phương Nam. Mị Châu rắc **lông ngỗng** dọc đường để Trọng Thuỷ đuổi theo. Đến bờ biển, thần Kim Quy hiện lên bảo “Kẻ ngồi sau ngựa chính là giặc đó!”. Truyện nhắc nhở chúng ta không được đặt **tình riêng lên trên việc nước**.' },
       { lv: 3, t: 'Thành Cổ Loa có **ba vòng thành** đắp bằng đất, bên ngoài có hào nước nối với sông Hoàng Giang, vừa là kinh đô vừa là căn cứ quân sự vững chắc. Khảo cổ học tìm thấy ở Cổ Loa **hàng vạn mũi tên đồng**, cho thấy người Âu Lạc có kĩ thuật làm vũ khí rất giỏi.' },
       { lv: 3, t: 'So với Văn Lang, nhà nước Âu Lạc **có bước tiến**: lãnh thổ mở rộng, quân đội mạnh hơn, có thành luỹ kiên cố. Kháng chiến chống Tần thắng lợi là bằng chứng sớm cho tinh thần đánh giặc giữ nước của dân tộc.' },
       { lv: 3, t: 'Tên nước **Âu Lạc** ghép từ tên hai nhóm người Âu Việt và Lạc Việt, cho thấy sự **đoàn kết các cộng đồng** để giữ nước. Kinh đô dời từ Phong Châu (vùng trung du) về Cổ Loa (đồng bằng), gần sông Hồng, thuận lợi cả về giao thông, kinh tế lẫn phòng thủ.' }
@@ -104,7 +104,7 @@ periods: [
       { lv: 1, q: 'Thành Cổ Loa có hình dạng gì?', o: ['Xoáy trôn ốc', 'Hình tròn một vòng', 'Hình vuông có bốn cửa', 'Hình chữ nhật dài'], g: 'Thành Cổ Loa có các vòng thành uốn lượn như xoáy trôn ốc.' },
       { lv: 1, q: 'Theo truyền thuyết, ai giúp An Dương Vương làm nỏ thần?', o: ['Thần Rùa Vàng', 'Thánh Gióng', 'Thần núi Sơn Tinh', 'Chử Đồng Tử'], g: 'Thần Kim Quy cho vua chiếc móng để làm lẫy nỏ thần.' },
       { lv: 2, q: 'Nước Âu Lạc ra đời năm nào?', o: ['208 TCN', '938', '1010', '179 TCN'], g: 'Năm 208 TCN Âu Lạc ra đời; năm 179 TCN Âu Lạc bị Triệu Đà chiếm.' },
-      { lv: 2, q: 'Ai lấy cắp nỏ thần trong truyền thuyết?', o: ['Trọng Thuỷ', 'Mỵ Châu', 'Lạc Long Quân', 'Thục Phán'], g: 'Trọng Thuỷ, con Triệu Đà, đánh tráo lấy cắp nỏ thần.' },
+      { lv: 2, q: 'Ai lấy cắp nỏ thần trong truyền thuyết?', o: ['Trọng Thuỷ', 'Mị Châu', 'Lạc Long Quân', 'Thục Phán'], g: 'Trọng Thuỷ, con Triệu Đà, đánh tráo lấy cắp nỏ thần.' },
       { lv: 2, q: 'Bài học từ việc mất nước Âu Lạc là gì?', o: ['Phải luôn cảnh giác với kẻ thù', 'Chỉ cần có vũ khí tốt là đủ', 'Nên kết thân với giặc để giữ hoà bình', 'Xây thành thật cao là không lo mất nước'], g: 'An Dương Vương chủ quan, mất cảnh giác nên mất nước.' },
       { lv: 3, q: 'Trước khi lập Âu Lạc, Thục Phán đã lãnh đạo nhân dân đánh thắng quân nào?', o: ['Quân Tần', 'Quân Nam Hán', 'Quân Tống', 'Quân Minh'], g: 'Cuối thế kỉ III TCN, quân Tần xâm lược; người Việt tôn Thục Phán làm tướng và đánh thắng.' },
       { lv: 3, q: 'Ở Cổ Loa, các nhà khảo cổ tìm thấy hàng vạn hiện vật nào?', o: ['Mũi tên đồng', 'Đồng tiền vàng', 'Thẻ tre viết chữ', 'Tượng Phật bằng đồng'], g: 'Hàng vạn mũi tên đồng cho thấy kĩ thuật làm vũ khí của người Âu Lạc.' },
@@ -112,7 +112,7 @@ periods: [
       { lv: 1, q: 'Người Âu Lạc rất giỏi làm loại vũ khí nào?', o: ['Nỏ bắn tên đồng', 'Súng thần công', 'Gươm bằng thép', 'Cọc gỗ bịt sắt'], g: 'Nỏ và mũi tên đồng giúp quân Âu Lạc đánh lui quân Triệu Đà nhiều lần.' },
       { lv: 1, q: 'Thành Cổ Loa ngày nay thuộc thành phố nào?', o: ['Hà Nội', 'Bắc Ninh', 'Phú Thọ', 'Hải Phòng'], g: 'Thành Cổ Loa ở Đông Anh, Hà Nội.' },
       { lv: 2, q: 'Nước Âu Lạc là sự hợp nhất của những nhóm người nào?', o: ['Âu Việt và Lạc Việt', 'Lạc Việt và người Hán', 'Âu Việt và người Chăm', 'Người Chăm và người Khơ-me'], g: 'Âu Lạc = Âu Việt + Lạc Việt.' },
-      { lv: 2, q: 'Trong truyện, Mỵ Châu rắc gì dọc đường chạy trốn?', o: ['Lông ngỗng', 'Lông gà', 'Hạt thóc', 'Cánh hoa sen'], g: 'Mỵ Châu rắc lông ngỗng để Trọng Thuỷ tìm theo, vô tình chỉ đường cho giặc.' },
+      { lv: 2, q: 'Trong truyện, Mị Châu rắc gì dọc đường chạy trốn?', o: ['Lông ngỗng', 'Lông gà', 'Hạt thóc', 'Cánh hoa sen'], g: 'Mị Châu rắc lông ngỗng để Trọng Thuỷ tìm theo, vô tình chỉ đường cho giặc.' },
       { lv: 3, q: 'Người Việt cổ đã đánh quân Tần bằng cách nào?', o: ['Ngày ẩn nấp trong rừng rồi đêm ra đánh', 'Đắp thành Cổ Loa để cố thủ', 'Đem quân sang đánh thẳng đất Tần', 'Dùng thuyền chặn đánh ngoài biển'], g: 'Cách đánh lâu dài, bất ngờ đã làm quân Tần kiệt sức và thua to.' },
       { lv: 3, q: 'Vì sao An Dương Vương dời kinh đô về Cổ Loa?', o: ['Gần sông lớn, đi lại và phòng thủ đều tiện', 'Phong Châu bị một trận lũ lớn cuốn trôi hết', 'Nhà Tần bắt ông phải dời xuống gần biển', 'Cổ Loa ở trên núi cao, quân giặc khó tìm thấy'], g: 'Cổ Loa ở đồng bằng, gần sông Hồng, thuận lợi cả kinh tế và quân sự.' }
     ] }
@@ -156,7 +156,7 @@ periods: [
     ] },
   { id: 'p02b2', ten: 'Hai Bà Trưng và Bà Triệu', ic: '🐘', mo: 'Những nữ anh hùng cưỡi voi đánh giặc',
     doan: [
-      { lv: 1, t: 'Năm **40**, ở Mê Linh (Hà Nội), hai chị em **Trưng Trắc, Trưng Nhị** giỏi võ nghệ đã phất cờ khởi nghĩa đánh quân nhà Hán. Chồng bà Trưng Trắc là Thi Sách bị Thái thú Tô Định giết hại, hai Bà quyết “đền nợ nước, trả thù nhà”.' },
+      { lv: 1, t: 'Năm **40**, hai chị em **Trưng Trắc, Trưng Nhị** quê ở Mê Linh (Hà Nội), giỏi võ nghệ, đã phất cờ khởi nghĩa ở **Hát Môn** đánh quân nhà Hán. Chồng bà Trưng Trắc là Thi Sách bị Thái thú Tô Định giết hại, hai Bà quyết “đền nợ nước, trả thù nhà”.' },
       { lv: 1, t: 'Nhân dân khắp nơi theo hai Bà. Quân giặc thua chạy. Trưng Trắc được tôn làm vua, gọi là **Trưng Vương**. Đất nước được độc lập hơn ba năm.' },
       { lv: 1, t: 'Năm **248**, ở Thanh Hoá, **Bà Triệu** (Triệu Thị Trinh) cưỡi voi ra trận đánh quân Ngô. Bà nói: “Tôi muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ, chém cá kình ở biển Đông… chứ không chịu khom lưng làm tì thiếp cho người!”' },
       { lv: 2, t: 'Nghĩa quân Hai Bà Trưng làm chủ Mê Linh, tiến xuống Cổ Loa, đánh chiếm **Luy Lâu** (Bắc Ninh), trung tâm của chính quyền đô hộ. Tô Định phải cắt tóc, cạo râu, trốn về nước. Năm 42, nhà Hán sai Mã Viện sang đàn áp; năm 43, Hai Bà hi sinh anh dũng.' },
@@ -164,13 +164,13 @@ periods: [
       { lv: 2, t: 'Bà Triệu cùng anh là Triệu Quốc Đạt lập căn cứ ở **núi Nưa** (Thanh Hoá). Nghĩa quân đánh thắng nhiều trận, làm quân Ngô khiếp sợ. Bà hi sinh khi mới **23 tuổi**. Ngày nay có đền thờ Bà Triệu ở Hậu Lộc, Thanh Hoá, và nhiều con đường mang tên Bà.' },
       { lv: 3, t: 'Ý nghĩa: khởi nghĩa Hai Bà Trưng là **cuộc khởi nghĩa lớn đầu tiên** thời Bắc thuộc, chứng tỏ tinh thần bất khuất của nhân dân ta và **vai trò to lớn của phụ nữ Việt Nam**. Hiện nay có đền thờ Hai Bà ở Hát Môn, Mê Linh, Đồng Nhân (Hà Nội).' },
       { lv: 3, t: 'Khởi nghĩa Bà Triệu tuy bị nhà Ngô đàn áp nhưng làm cho giặc khiếp sợ: “Hoành qua đương hổ dị, đối diện Bà vương nan” (múa giáo đánh hổ dễ, đối mặt Bà vương khó). Hai cuộc khởi nghĩa nối tiếp truyền thống “giặc đến nhà, đàn bà cũng đánh”.' },
-      { lv: 3, t: 'Sau khi giành độc lập, Trưng Vương **đóng đô ở Mê Linh**, phong chức cho những người có công, **xá thuế hai năm** cho dân. Đây là chính quyền độc lập đầu tiên sau 220 năm bị đô hộ. Dù chỉ tồn tại ba năm, nó chứng tỏ người Việt hoàn toàn có thể **tự cai quản đất nước**.' }
+      { lv: 3, t: 'Sau khi giành độc lập, Trưng Vương **đóng đô ở Mê Linh**, phong chức cho những người có công, **xá thuế hai năm** cho dân. Đây là chính quyền độc lập đầu tiên sau gần 220 năm bị đô hộ. Dù chỉ tồn tại ba năm, nó chứng tỏ người Việt hoàn toàn có thể **tự cai quản đất nước**.' }
     ],
-    nho: [['Năm 40, Hai Bà Trưng khởi nghĩa ở Mê Linh, Trưng Trắc làm vua.', 1], ['Năm 248, Bà Triệu khởi nghĩa ở Thanh Hoá, cưỡi voi ra trận.', 1], ['Khởi nghĩa Hai Bà Trưng đánh chiếm Luy Lâu, Tô Định trốn về nước.', 2], ['Đi theo Hai Bà Trưng có nhiều nữ tướng như Lê Chân, Thánh Thiên.', 2], ['Đây là cuộc khởi nghĩa lớn đầu tiên thời Bắc thuộc, đề cao vai trò phụ nữ.', 3], ['Trưng Vương xá thuế hai năm cho dân.', 3]],
+    nho: [['Năm 40, Hai Bà Trưng khởi nghĩa ở Hát Môn, Trưng Trắc làm vua, đóng đô ở Mê Linh.', 1], ['Năm 248, Bà Triệu khởi nghĩa ở Thanh Hoá, cưỡi voi ra trận.', 1], ['Khởi nghĩa Hai Bà Trưng đánh chiếm Luy Lâu, Tô Định trốn về nước.', 2], ['Đi theo Hai Bà Trưng có nhiều nữ tướng như Lê Chân, Thánh Thiên.', 2], ['Đây là cuộc khởi nghĩa lớn đầu tiên thời Bắc thuộc, đề cao vai trò phụ nữ.', 3], ['Trưng Vương xá thuế hai năm cho dân.', 3]],
     hoi: [
       { lv: 1, q: 'Hai Bà Trưng khởi nghĩa để làm gì?', o: ['Đánh giặc để giành lại đất nước', 'Xin nhà Hán phong làm quan', 'Sang đánh chiếm nước Chăm-pa', 'Xây một kinh đô mới thật đẹp'], g: 'Năm 40, Hai Bà Trưng phất cờ khởi nghĩa đánh đuổi quân xâm lược, giành lại đất nước.' },
       { lv: 1, q: 'Bà Triệu thường cưỡi con vật gì ra trận?', o: ['Voi', 'Ngựa trắng', 'Hổ', 'Trâu'], g: 'Bà Triệu cưỡi voi, mặc áo giáp vàng ra trận.' },
-      { lv: 1, q: 'Sau khởi nghĩa Mê Linh đánh đuổi quân Hán, vị vua lên ngôi được gọi là gì?', o: ['Trưng Vương', 'Hùng Vương', 'Lý Nam Đế', 'An Dương Vương'], g: 'Trưng Trắc được tôn làm vua, gọi là Trưng Vương.' },
+      { lv: 1, q: 'Sau khi quân Hán bị đánh đuổi vào năm 40, vị vua lên ngôi được gọi là gì?', o: ['Trưng Vương', 'Hùng Vương', 'Lý Nam Đế', 'An Dương Vương'], g: 'Trưng Trắc được tôn làm vua, gọi là Trưng Vương.' },
       { lv: 2, q: 'Hai Bà Trưng khởi nghĩa chống quân nào?', o: ['Quân Hán', 'Quân Ngô', 'Quân Minh', 'Quân Pháp'], g: 'Hai Bà Trưng đánh quân nhà Hán; Bà Triệu đánh quân nhà Ngô.' },
       { lv: 2, q: 'Khởi nghĩa Bà Triệu nổ ra ở đâu?', o: ['Thanh Hoá', 'Mê Linh (Hà Nội)', 'Nghệ An', 'Ninh Bình'], g: 'Bà Triệu khởi nghĩa năm 248 ở vùng núi Nưa, Thanh Hoá.' },
       { lv: 2, q: 'Thái thú nhà Hán phải trốn về nước khi Hai Bà Trưng khởi nghĩa là ai?', o: ['Tô Định', 'Mã Viện', 'Triệu Đà', 'Hoằng Tháo'], g: 'Tô Định cắt tóc, cạo râu trốn về nước. Mã Viện là tướng sau đó sang đàn áp.' },
@@ -224,7 +224,7 @@ periods: [
       { lv: 2, t: 'Để chuẩn bị, Ngô Quyền cho người đi khắp các rừng **đẵn gỗ lim, gỗ sến**, vót nhọn, bịt sắt rồi chở đến cửa sông Bạch Đằng. Cọc được đóng thành nhiều hàng ở chỗ hiểm yếu. Ông còn cho **quân mai phục** trong các nhánh sông và hai bên bờ, chờ thời cơ.' },
       { lv: 3, t: 'Nghệ thuật quân sự của Ngô Quyền: **chủ động** đón đánh giặc, **lợi dụng thuỷ triều** và địa hình cửa sông, bố trí **trận địa cọc ngầm** kết hợp mai phục hai bên bờ. Cách đánh này về sau được nhà Trần dùng lại trong trận Bạch Đằng năm 1288.' },
       { lv: 3, t: 'Năm 939, Ngô Quyền **xưng vương**, đóng đô ở **Cổ Loa**, đặt lại triều đình, quy định lễ nghi, trang phục. Nhà sử học Lê Văn Hưu hết lời ca ngợi chiến công của ông; sau này Phan Bội Châu tôn ông là **vị tổ trung hưng** của dân tộc.' },
-      { lv: 3, t: 'Ngô Quyền biết rất rõ **chế độ thuỷ triều** ở cửa sông: nước lên thì cao, nước rút thì xuống rất nhanh, chỉ cách nhau vài giờ. Ông chọn đúng lúc nước đang lên để nhử thuyền giặc vào sâu, và đánh mạnh khi nước bắt đầu rút. Thuyền chiến lớn của Nam Hán nặng nề, lúc ấy vừa không tiến được, vừa không lùi kịp, mắc kẹt trên bãi cọc.' }
+      { lv: 3, t: 'Ngô Quyền biết rất rõ **chế độ thuỷ triều** ở cửa sông: mỗi ngày nước dâng lên cao rồi lại rút, lúc rút thì chảy rất nhanh. Ông chọn đúng lúc nước đang lên để nhử thuyền giặc vào sâu, và đánh mạnh khi nước bắt đầu rút. Thuyền chiến lớn của Nam Hán nặng nề, lúc ấy vừa không tiến được, vừa không lùi kịp, mắc kẹt trên bãi cọc.' }
     ],
     nho: [['Năm 938, Ngô Quyền đánh tan quân Nam Hán trên sông Bạch Đằng.', 1], ['Ngô Quyền dùng cọc gỗ đầu bịt sắt và lợi dụng thuỷ triều.', 1], ['Chiến thắng này chấm dứt hơn 1.000 năm Bắc thuộc.', 2], ['Ngô Quyền quê ở Đường Lâm (Sơn Tây, Hà Nội).', 2], ['Năm 939, Ngô Quyền xưng vương, đóng đô ở Cổ Loa.', 3]],
     hoi: [
@@ -255,7 +255,7 @@ periods: [
     doan: [
       { lv: 1, t: 'Hồi nhỏ, **Đinh Bộ Lĩnh** chăn trâu ở Hoa Lư (Ninh Bình). Cậu thường cùng bạn bè lấy **bông lau làm cờ**, chia phe đánh trận giả và luôn được các bạn tôn làm chỉ huy.' },
       { lv: 1, t: 'Sau khi Ngô Quyền mất, đất nước bị chia cắt, các thủ lĩnh tranh giành nhau, gọi là **loạn 12 sứ quân**. Đinh Bộ Lĩnh tập hợp lực lượng, được nhân dân ủng hộ, đánh đâu thắng đó và **thống nhất đất nước** năm 967.' },
-      { lv: 2, t: 'Năm **968**, Đinh Bộ Lĩnh lên ngôi hoàng đế (**Đinh Tiên Hoàng**), đặt tên nước là **Đại Cồ Việt** (nước Việt lớn), đóng đô ở **Hoa Lư** (Ninh Bình). Ông được nhân dân tôn là **Vạn Thắng Vương**.' },
+      { lv: 2, t: 'Năm **968**, Đinh Bộ Lĩnh lên ngôi hoàng đế (**Đinh Tiên Hoàng**), đặt tên nước là **Đại Cồ Việt** (nước Việt lớn), đóng đô ở **Hoa Lư** (Ninh Bình). Trước đó, nhờ đánh đâu thắng đó, ông đã được tôn là **Vạn Thắng Vương**.' },
       { lv: 2, t: '**12 sứ quân** là 12 thủ lĩnh cát cứ, mỗi người chiếm giữ một vùng, xây thành luỹ riêng, đánh nhau liên miên. Nhân dân khổ sở vì chiến tranh, ruộng đồng bỏ hoang. Đinh Bộ Lĩnh liên kết với sứ quân Trần Lãm, rồi lần lượt **thu phục hoặc đánh bại** các sứ quân khác.' },
       { lv: 2, t: '**Hoa Lư** có núi đá vôi bao quanh như bức tường thành, sông ngòi chằng chịt, rất dễ phòng thủ. Ngày nay ở Hoa Lư (Ninh Bình) vẫn còn **đền thờ vua Đinh và vua Lê**, nằm trong quần thể danh thắng Tràng An được UNESCO công nhận.' },
       { lv: 3, t: 'Đinh Tiên Hoàng đặt niên hiệu Thái Bình, xây dựng cung điện, cho đúc tiền, đặt luật pháp nghiêm khắc (đặt vạc dầu, chuồng hổ ở sân triều để răn kẻ phạm tội). Ông xưng **Hoàng đế** để khẳng định nước ta **ngang hàng** với phương Bắc.' },
@@ -277,7 +277,7 @@ periods: [
       { lv: 1, q: 'Kinh đô Hoa Lư ở tỉnh nào ngày nay?', o: ['Ninh Bình', 'Hà Nội', 'Thanh Hoá', 'Phú Thọ'], g: 'Hoa Lư thuộc tỉnh Ninh Bình.' },
       { lv: 2, q: '12 sứ quân là gì?', o: ['12 thủ lĩnh cát cứ đánh nhau', '12 vị vua nối tiếp nhau', '12 vị tướng của Ngô Quyền', '12 tỉnh của nước ta'], g: 'Mỗi sứ quân chiếm một vùng, đánh nhau liên miên.' },
       { lv: 3, q: 'Vì sao nhà Đinh chọn Hoa Lư làm kinh đô?', o: ['Có núi và sông bao quanh, dễ phòng thủ', 'Đất rộng, bằng phẳng, tiện cho buôn bán', 'Ở gần biên giới phía Bắc để tiện đánh giặc', 'Đó là kinh đô cũ của Ngô Quyền'], g: 'Hoa Lư hiểm trở, hợp để phòng thủ khi đất nước mới thống nhất.' },
-      { lv: 3, q: 'Năm 979, vua kế vị nhà Đinh là Đinh Toàn bao nhiêu tuổi?', o: ['6 tuổi', '20 tuổi', '40 tuổi', '15 tuổi'], g: 'Vua còn nhỏ, triều đình rối ren, quân Tống lăm le xâm lược.' }
+      { lv: 3, q: 'Năm 979, vua kế vị nhà Đinh là Đinh Toàn bao nhiêu tuổi?', o: ['6 tuổi', '10 tuổi', '12 tuổi', '15 tuổi'], g: 'Vua còn nhỏ, triều đình rối ren, quân Tống lăm le xâm lược.' }
     ] },
   { id: 'p03b2', ten: 'Lê Hoàn đánh tan quân Tống năm 981', ic: '🐉', mo: 'Vị vua được cả triều đình tin tưởng chọn',
     doan: [
@@ -319,7 +319,7 @@ periods: [
     doan: [
       { lv: 1, t: 'Năm **1009**, **Lý Công Uẩn** lên làm vua, tức **Lý Thái Tổ**, lập ra nhà Lý. Năm **1010**, vua dời đô từ Hoa Lư ra thành **Đại La** và đặt tên mới là **Thăng Long**, nghĩa là **rồng bay lên**.' },
       { lv: 1, t: 'Tương truyền, khi thuyền vua đến dưới thành Đại La thì thấy **rồng vàng bay lên**. Thăng Long chính là **Hà Nội** ngày nay. Năm 2010, Hà Nội tổ chức kỉ niệm 1.000 năm Thăng Long.' },
-      { lv: 1, t: 'Hãy tưởng tượng: hơn 1.000 năm trước, đoàn thuyền của vua theo sông xuôi về phía thành Đại La. Vua đứng trên mũi thuyền, thấy **rồng vàng bay lên** giữa trời. Vua mừng lắm, cho đó là điềm lành, liền đặt tên kinh đô mới là **Thăng Long**. Từ đó, Thăng Long – Hà Nội trở thành **trái tim** của cả nước.' },
+      { lv: 1, t: 'Hãy tưởng tượng: hơn 1.000 năm trước, đoàn thuyền của vua theo sông đi về phía thành Đại La. Vua đứng trên mũi thuyền, thấy **rồng vàng bay lên** giữa trời. Vua mừng lắm, cho đó là điềm lành, liền đặt tên kinh đô mới là **Thăng Long**. Từ đó, Thăng Long – Hà Nội trở thành **trái tim** của cả nước.' },
       { lv: 2, t: 'Vua viết **Chiếu dời đô**, nói rằng Đại La ở giữa đất nước, đất rộng mà bằng phẳng, cao mà thoáng, dân cư không khổ vì ngập lụt, muôn vật tươi tốt. Đó là nơi **thắng địa**, xứng đáng làm kinh đô **muôn đời**.' },
       { lv: 2, t: 'Lý Công Uẩn quê ở Cổ Pháp (Từ Sơn, Bắc Ninh), từng theo học nhà sư Vạn Hạnh, làm quan đến chức Điện tiền chỉ huy sứ thời Tiền Lê. Ông được ca ngợi là người khoan dung, nhân hậu.' },
       { lv: 2, t: 'Ở Thăng Long, nhà Lý xây **Hoàng thành** với nhiều cung điện, chia thành khu vua ở và làm việc, bên ngoài là khu dân cư với các phố phường buôn bán. Ngày nay, khu di tích **Hoàng thành Thăng Long** (Hà Nội) được UNESCO công nhận là di sản văn hoá thế giới năm 2010.' },
@@ -342,7 +342,7 @@ periods: [
       { lv: 1, q: 'Trước khi dời ra Thăng Long, kinh đô nước ta ở đâu?', o: ['Hoa Lư', 'Huế', 'Sài Gòn', 'Cổ Loa'], g: 'Thời Đinh, Tiền Lê, kinh đô ở Hoa Lư (Ninh Bình).' },
       { lv: 2, q: 'Di sản nào ở Hà Nội ghi dấu kinh thành thời Lý?', o: ['Hoàng thành Thăng Long', 'Quần thể di tích Cố đô Huế', 'Phố cổ Hội An', 'Thành nhà Hồ'], g: 'Hoàng thành Thăng Long là di sản văn hoá thế giới.' },
       { lv: 2, q: 'Năm 2010, Hà Nội kỉ niệm bao nhiêu năm Thăng Long?', o: ['1.000 năm', '500 năm', '100 năm', '2.000 năm'], g: 'Từ năm 1010 đến năm 2010 là tròn 1.000 năm.' },
-      { lv: 3, q: 'Hiện vật khảo cổ thời Lý ở Hoàng thành thường được trang trí hình gì?', o: ['Rồng, phượng', 'Súng, tàu chiến', 'Nhà sàn, trống đồng', 'Gà, lợn'], g: 'Gạch ngói, đồ gốm thời Lý trang trí rồng, phượng tinh tế.' }
+      { lv: 3, q: 'Hiện vật khảo cổ thời Lý ở Hoàng thành thường được trang trí hình gì?', o: ['Rồng, phượng', 'Cung tên, thuyền chiến', 'Nhà sàn, trống đồng', 'Gà, lợn'], g: 'Gạch ngói, đồ gốm thời Lý trang trí rồng, phượng tinh tế.' }
     ] },
   { id: 'p04b2', ten: 'Văn Miếu và đất nước thời Lý', ic: '📚', mo: 'Trường đại học đầu tiên và người phụ nữ giúp vua trị nước',
     doan: [
@@ -365,7 +365,7 @@ periods: [
       { lv: 2, q: 'Nguyên phi Ỷ Lan trước khi vào cung làm nghề gì?', o: ['Cô gái hái dâu', 'Người đánh cá', 'Thầy thuốc', 'Thợ rèn'], g: 'Ỷ Lan là cô gái hái dâu ở làng Thổ Lỗi.' },
       { lv: 2, q: 'Đạo nào phát triển mạnh nhất thời Lý?', o: ['Đạo Phật', 'Đạo Thiên Chúa', 'Đạo Hồi', 'Không có tôn giáo'], g: 'Thời Lý đạo Phật thịnh đạt, nhiều vua theo đạo Phật.' },
       { lv: 3, q: 'Bộ luật thành văn đầu tiên của nước ta là bộ luật nào?', o: ['Hình thư (1042)', 'Quốc triều hình luật', 'Hoàng Việt luật lệ', 'Hiến pháp 1946'], g: 'Hình thư được nhà Lý ban hành năm 1042.' },
-      { lv: 3, q: 'Nhà Lý đắp đê nào dọc sông Hồng?', o: ['Đê Cơ Xá', 'Đê Quai Vạc', 'Đê biển Tiền Hải', 'Đê Yên Phụ'], g: 'Năm 1108, nhà Lý đắp đê Cơ Xá bảo vệ kinh thành.' },
+      { lv: 3, q: 'Nhà Lý đắp đê nào dọc sông Hồng?', o: ['Đê Cơ Xá', 'Đê Quai Vạc', 'Đê biển Tiền Hải', 'Đê Như Nguyệt'], g: 'Năm 1108, nhà Lý đắp đê Cơ Xá bảo vệ kinh thành.' },
       { lv: 3, q: 'Cảng buôn bán nổi tiếng thời Lý là cảng nào?', o: ['Vân Đồn', 'Hội An', 'Sài Gòn', 'Hải Phòng'], g: 'Vân Đồn (Quảng Ninh) là nơi buôn bán với thuyền buôn nước ngoài.' },
       { lv: 1, q: 'Văn Miếu – Quốc Tử Giám ngày nay ở thành phố nào?', o: ['Hà Nội', 'Huế', 'Hội An', 'Hải Phòng'], g: 'Văn Miếu – Quốc Tử Giám nằm ở trung tâm Hà Nội.' },
       { lv: 1, q: 'Những tấm bia tiến sĩ ở Văn Miếu được đặt trên lưng con vật gì?', o: ['Rùa đá', 'Voi đá', 'Hổ đá', 'Ngựa đá'], g: 'Bia tiến sĩ đặt trên lưng rùa đá, tượng trưng cho sự trường tồn.' },
@@ -379,7 +379,7 @@ periods: [
       { lv: 1, t: 'Năm **1077**, quân ta chặn giặc ở **phòng tuyến sông Như Nguyệt** (sông Cầu, Bắc Ninh). Đêm đêm, trong đền bên sông vang lên bài thơ **Nam quốc sơn hà**: “Sông núi nước Nam vua Nam ở…”. Quân sĩ hăng hái xông lên, quân Tống thua to.' },
       { lv: 1, t: 'Lý Thường Kiệt là một vị tướng **lớn tuổi mà vẫn rất giỏi**: khi chỉ huy kháng chiến chống Tống, ông đã gần 60 tuổi. Ông thương lính như con, nghĩ ra nhiều mưu kế hay nên quân sĩ ai cũng nể phục.' },
       { lv: 2, t: 'Năm **1076**, quân Tống do **Quách Quỳ** chỉ huy kéo sang. Chúng tấn công nhiều lần nhưng không vượt được phòng tuyến. Mùa xuân 1077, Lý Thường Kiệt cho quân đánh thẳng vào doanh trại giặc, quân Tống chết quá nửa.' },
-      { lv: 2, t: 'Đúng lúc giặc đang khốn đốn, Lý Thường Kiệt **chủ động giảng hoà** để quân Tống rút về nước, tránh cho hai nước thêm đổ máu. Kháng chiến thắng lợi, nền độc lập được bảo vệ vững chắc. Trong kháng chiến còn có công lớn của Nguyên phi Ỷ Lan và Thái uý Lý Đạo Thành.' },
+      { lv: 2, t: 'Đúng lúc giặc đang khốn đốn, Lý Thường Kiệt **chủ động giảng hoà** để quân Tống rút về nước, tránh cho hai nước thêm đổ máu. Kháng chiến thắng lợi, nền độc lập được bảo vệ vững chắc. Ở kinh thành, Thái hậu Ỷ Lan (trước là Nguyên phi) và Thái sư Lý Đạo Thành cũng góp công lớn.' },
       { lv: 2, t: '**Phòng tuyến sông Như Nguyệt** dài gần 100 cây số, bờ sông được đắp cao như bức tường, trên có hàng rào tre dày đặc. Quân Tống nhiều lần đóng bè vượt sông nhưng đều bị đánh bật trở lại. Giặc vừa thiếu lương thực vừa bị bệnh tật vì khí hậu khắc nghiệt, chết rất nhiều.' },
       { lv: 3, t: '**Nam quốc sơn hà** được coi là **bản tuyên ngôn độc lập đầu tiên** của nước ta: khẳng định nước Nam có chủ quyền, có vua riêng, đã được “sách trời” định rõ, kẻ nào xâm phạm sẽ chuốc lấy thất bại.' },
       { lv: 3, t: 'Nghệ thuật quân sự của Lý Thường Kiệt: **“tiên phát chế nhân”** (đánh trước để giành thế chủ động), xây **phòng tuyến** vững chắc, kết hợp đánh với **giảng hoà** khéo léo. Việc kết thúc chiến tranh bằng giảng hoà thể hiện tinh thần **nhân đạo, yêu chuộng hoà bình** của dân tộc.' },
@@ -395,7 +395,7 @@ periods: [
       { lv: 2, q: 'Khi quân Tống đã thua to, Lý Thường Kiệt đã làm gì?', o: ['Chủ động giảng hoà cho giặc rút về', 'Đuổi đánh sang tận kinh đô Tống', 'Bắt hết giặc làm tù binh', 'Rút quân bỏ phòng tuyến'], g: 'Ông giảng hoà để kết thúc chiến tranh, tránh đổ máu thêm.' },
       { lv: 3, q: 'Vì sao Nam quốc sơn hà được coi là bản tuyên ngôn độc lập đầu tiên?', o: ['Vì khẳng định nước Nam có chủ quyền', 'Vì được viết bằng chữ quốc ngữ dễ đọc', 'Vì được đọc ở Quảng trường Ba Đình', 'Vì do vua nhà Tống viết gửi sang nước ta'], g: 'Bài thơ khẳng định chủ quyền và ý chí bảo vệ độc lập.' },
       { lv: 3, q: '“Tiên phát chế nhân” nghĩa là gì?', o: ['Đánh trước để giành thế chủ động', 'Chờ giặc đến rồi mới đánh', 'Đánh giặc bằng thơ ca', 'Rút lui để bảo toàn lực lượng'], g: 'Ra tay trước để chế ngự đối phương.' },
-      { lv: 3, q: 'Việc giảng hoà năm 1077 thể hiện điều gì?', o: ['Mong muốn hai nước được yên ổn', 'Sức yếu kém của quân đội nhà Lý', 'Ý muốn làm chư hầu của nhà Lý', 'Nỗi sợ giặc của Lý Thường Kiệt'], g: 'Giảng hoà khi đang thắng là cách kết thúc chiến tranh khôn khéo, nhân đạo.' },
+      { lv: 3, q: 'Việc giảng hoà năm 1077 thể hiện điều gì?', o: ['Mong muốn hai nước được yên ổn', 'Sức yếu kém của quân đội nhà Lý', 'Ý muốn làm chư hầu cho nhà Tống', 'Nỗi sợ giặc của Lý Thường Kiệt'], g: 'Giảng hoà khi đang thắng là cách kết thúc chiến tranh khôn khéo, nhân đạo.' },
       { lv: 1, q: 'Khi chỉ huy chống Tống, Lý Thường Kiệt khoảng bao nhiêu tuổi?', o: ['Gần 60 tuổi', 'Khoảng 15 tuổi', 'Khoảng 20 tuổi', 'Hơn 100 tuổi'], g: 'Ông đã gần 60 tuổi nhưng vẫn rất mưu trí, dũng cảm.' },
       { lv: 1, q: 'Bài thơ Nam quốc sơn hà bắt đầu bằng câu nào?', o: ['Sông núi nước Nam vua Nam ở', 'Ngày xửa ngày xưa', 'Bầu ơi thương lấy bí cùng', 'Công cha như núi Thái Sơn'], g: '“Sông núi nước Nam vua Nam ở” khẳng định chủ quyền nước ta.' },
       { lv: 2, q: 'Vì sao quân Tống chết rất nhiều bên sông Như Nguyệt?', o: ['Vì thua trận lại gặp bệnh tật', 'Vì nước lũ lớn cuốn trôi cả đội quân', 'Vì phải đánh nhau với quân Kim', 'Vì gặp một trận động đất lớn'], g: 'Không vượt được phòng tuyến, giặc thiếu ăn và ốm đau vì khí hậu.' },
@@ -444,7 +444,7 @@ periods: [
     doan: [
       { lv: 1, t: 'Quân **Mông Cổ** (sau gọi là **Mông – Nguyên**) rất mạnh, đã chiếm nhiều nước ở châu Á và châu Âu. Thời nhà Trần, chúng **ba lần** sang xâm lược nước ta vào các năm **1258, 1285 và 1287 – 1288**. Cả ba lần, quân dân nhà Trần đều **đánh thắng**!' },
       { lv: 1, t: 'Năm 1285, Thượng hoàng mời các **bô lão** (người già) cả nước về **điện Diên Hồng** hỏi: nên hoà hay nên đánh? Tất cả đồng thanh hô: **“Đánh!”**. Cả nước đồng lòng đánh giặc.' },
-      { lv: 1, t: 'Cậu bé **Trần Quốc Toản** 16 tuổi không được dự họp bàn việc nước, tức giận bóp nát quả cam vua ban. Cậu về tập hợp người, may lá cờ thêu sáu chữ vàng **“Phá cường địch, báo hoàng ân”** rồi xông pha đánh giặc.' },
+      { lv: 1, t: 'Trước đó, năm 1282, vua họp các vương hầu ở **Bình Than** để bàn kế đánh giặc. Cậu bé **Trần Quốc Toản** 16 tuổi không được vào họp, tức giận bóp nát quả cam vua ban. Cậu về tập hợp người, may lá cờ thêu sáu chữ vàng **“Phá cường địch, báo hoàng ân”** rồi xông pha đánh giặc.' },
       { lv: 1, t: 'Quân Mông Cổ cưỡi ngựa rất giỏi, đánh đâu thắng đó, người ta nói “vó ngựa Mông Cổ đi đến đâu, cỏ không mọc được đến đó”. Vậy mà khi sang nước ta, chúng gặp một dân tộc nhỏ nhưng **rất kiên cường**, nên cả ba lần đều thua chạy.' },
       { lv: 2, t: 'Năm 1258, khi giặc Mông Cổ đến, vua hỏi Thái sư **Trần Thủ Độ**, ông đáp: **“Đầu thần chưa rơi xuống đất, xin bệ hạ đừng lo”**. Các tướng giỏi như **Trần Quốc Tuấn, Trần Quang Khải, Trần Nhật Duật, Trần Khánh Dư** cùng những người tài như **Yết Kiêu** (bơi lặn giỏi), **Dã Tượng** (chỉ huy voi) góp công lớn.' },
       { lv: 2, t: 'Quân ta thắng nhiều trận lớn ở **Đông Bộ Đầu, Chương Dương, Hàm Tử, Tây Kết, Vạn Kiếp**… Mỗi khi giặc mạnh, nhà Trần thực hiện **“vườn không nhà trống”**: rút khỏi kinh thành, cất giấu lương thực để giặc đói, rồi mới phản công.' },
@@ -475,7 +475,7 @@ periods: [
     ] },
   { id: 'p05b3', ten: 'Trần Hưng Đạo và Bạch Đằng 1288', ic: '⚓', mo: 'Lần thứ hai cọc gỗ trên sông Bạch Đằng nhấn chìm giặc',
     doan: [
-      { lv: 1, t: '**Trần Quốc Tuấn** được phong là **Hưng Đạo Vương**, nên nhân dân gọi ông là **Trần Hưng Đạo**. Ông là vị tướng tài giỏi nhất thời Trần, chỉ huy cả ba cuộc kháng chiến.' },
+      { lv: 1, t: '**Trần Quốc Tuấn** được phong là **Hưng Đạo Vương**, nên nhân dân gọi ông là **Trần Hưng Đạo**. Ông là vị tướng tài giỏi nhất thời Trần. Ông cầm quân đánh giặc cả ba lần, và là **tổng chỉ huy** ở lần thứ hai, lần thứ ba.' },
       { lv: 1, t: 'Năm **1288**, quân Nguyên thua phải rút về theo sông **Bạch Đằng**. Giống như Ngô Quyền năm xưa, Trần Hưng Đạo cho **đóng cọc** dưới lòng sông. Nước rút, thuyền giặc mắc cọc, vỡ và đắm rất nhiều. Tướng giặc **Ô Mã Nhi** bị bắt sống!' },
       { lv: 1, t: 'Trần Hưng Đạo **đặt việc nước lên trên việc nhà**. Ông và Trần Quang Khải trước kia có chuyện không vui, nhưng khi giặc đến, ông chủ động mời Trần Quang Khải đến chơi, tự tay **tắm nước thơm** cho ông ấy. Từ đó hai người hoà thuận, cùng nhau đánh giặc.' },
       { lv: 2, t: 'Khi thuỷ triều lên, quân ta đưa thuyền ra khiêu chiến rồi giả thua bỏ chạy, nhử giặc vào bãi cọc đúng lúc nước rút nhanh. Quân mai phục hai bên bờ đổ ra tấn công. Thuyền giặc vỡ, **làm tắc cả một khúc sông**. Chiến thắng Bạch Đằng 1288 kết thúc hoàn toàn cuộc kháng chiến.' },
@@ -485,7 +485,7 @@ periods: [
       { lv: 3, t: 'Thắng lợi ba lần chống Mông – Nguyên góp phần **làm tan vỡ giấc mộng xâm lược** của đế quốc Mông – Nguyên ở phía nam, để lại bài học: lấy **dân làm gốc**, đoàn kết toàn dân, vận dụng sáng tạo cách đánh của ông cha (trận địa cọc của Ngô Quyền).' },
       { lv: 3, t: 'Trần Hưng Đạo dạy tướng sĩ: “Giặc cậy đông, ta lấy ít địch nhiều; giặc dùng trường trận (dàn quân dài), ta dùng đoản binh (quân gọn, cơ động)”. Ông còn chủ trương đánh vào **đường tiếp tế lương thực** của giặc, vì một đạo quân lớn ở xa nhà mà thiếu lương thì sẽ tự rối loạn.' }
     ],
-    nho: [['Trần Quốc Tuấn (Trần Hưng Đạo) chỉ huy ba lần đánh giặc Mông – Nguyên.', 1], ['Năm 1288, chiến thắng Bạch Đằng, bắt sống tướng giặc Ô Mã Nhi.', 1], ['Trần Hưng Đạo đặt việc nước lên trên thù nhà, hoà giải với Trần Quang Khải.', 1], ['Nhân dân tôn ông là Đức Thánh Trần, thờ ở đền Kiếp Bạc.', 2], ['Lời dặn: “khoan thư sức dân… là thượng sách giữ nước”.', 3]],
+    nho: [['Trần Quốc Tuấn (Trần Hưng Đạo) cầm quân cả ba lần đánh giặc Mông – Nguyên, là tổng chỉ huy lần thứ hai và thứ ba.', 1], ['Năm 1288, chiến thắng Bạch Đằng, bắt sống tướng giặc Ô Mã Nhi.', 1], ['Trần Hưng Đạo đặt việc nước lên trên thù nhà, hoà giải với Trần Quang Khải.', 1], ['Nhân dân tôn ông là Đức Thánh Trần, thờ ở đền Kiếp Bạc.', 2], ['Lời dặn: “khoan thư sức dân… là thượng sách giữ nước”.', 3]],
     hoi: [
       { lv: 1, q: 'Trần Quốc Tuấn còn được gọi là gì?', o: ['Trần Hưng Đạo', 'Trần Thủ Độ', 'Trần Quang Khải', 'Trần Khánh Dư'], g: 'Ông được phong Hưng Đạo Vương nên gọi là Trần Hưng Đạo.' },
       { lv: 1, q: 'Trên sông Bạch Đằng, quân dân nhà Trần đánh tan quân xâm lược nào?', o: ['Quân Nguyên', 'Quân Pháp', 'Quân Mỹ', 'Quân Xiêm'], g: 'Năm 1288, Trần Hưng Đạo cho đóng cọc trên sông Bạch Đằng, đánh tan quân Mông – Nguyên.' },
@@ -495,13 +495,13 @@ periods: [
       { lv: 2, q: 'Trần Hưng Đạo học cách đánh trên sông Bạch Đằng từ ai?', o: ['Ngô Quyền', 'Lê Lợi', 'Quang Trung', 'Thánh Gióng'], g: 'Ngô Quyền đã dùng trận địa cọc năm 938.' },
       { lv: 3, q: 'Câu “khoan thư sức dân để làm kế sâu rễ bền gốc” khuyên điều gì?', o: ['Chăm lo cho dân để đất nước vững mạnh', 'Bắt dân làm việc nhiều hơn để giàu có', 'Tăng thuế để có tiền nuôi quân đánh giặc', 'Trồng nhiều cây cho đất nước xanh'], g: 'Dân là gốc của nước; nước vững khi dân được yên ổn.' },
       { lv: 3, q: 'Trần Hưng Đạo để lại bộ sách quân sự nào?', o: ['Binh thư yếu lược', 'Đại Việt sử kí', 'Hồng Đức quốc âm thi tập', 'Lĩnh Nam chích quái'], g: 'Binh thư yếu lược là sách về cách đánh giặc.' },
-      { lv: 3, q: 'Trong trận Bạch Đằng 1288, vì sao thuyền giặc mắc cọc?', o: ['Bị nhử vào sâu đúng lúc nước rút', 'Mặt sông đóng băng, thuyền không đi được', 'Thuyền lạc đường vào một nhánh sông nhỏ', 'Trời tối, giặc không nhìn thấy bờ'], g: 'Quân ta tính đúng giờ thuỷ triều, nhử giặc vào trận địa cọc.' },
+      { lv: 3, q: 'Trong trận Bạch Đằng 1288, vì sao thuyền giặc mắc cọc?', o: ['Bị nhử vào sâu đúng lúc nước rút', 'Sông cạn vì hạn hán, thuyền bị mắc bùn', 'Thuyền lạc đường vào một nhánh sông nhỏ', 'Trời tối, giặc không nhìn thấy bờ'], g: 'Quân ta tính đúng giờ thuỷ triều, nhử giặc vào trận địa cọc.' },
       { lv: 1, q: 'Trần Hưng Đạo đã làm gì để hoà giải với Trần Quang Khải?', o: ['Tự tay tắm nước thơm cho ông ấy', 'Tặng ông ấy một con voi', 'Mời ông ấy thi đấu võ', 'Không nói chuyện với ông ấy'], g: 'Việc nước lớn hơn chuyện riêng, hai ông hoà thuận cùng đánh giặc.' },
-      { lv: 1, q: 'Trần Hưng Đạo chỉ huy mấy cuộc kháng chiến chống Mông – Nguyên?', o: ['Cả ba cuộc', 'Một cuộc', 'Không cuộc nào', 'Năm cuộc'], g: 'Ông chỉ huy cả ba cuộc kháng chiến của nhà Trần.' },
+      { lv: 1, q: 'Trần Hưng Đạo cầm quân đánh giặc Mông – Nguyên mấy lần?', o: ['Cả ba lần', 'Chỉ một lần', 'Không lần nào', 'Năm lần'], g: 'Ông ra trận cả ba lần, và là tổng chỉ huy ở lần thứ hai, lần thứ ba.' },
       { lv: 2, q: 'Năm 1288, ngoài thất bại trên sông Bạch Đằng, quân bộ của Thoát Hoan ra sao?', o: ['Bị chặn đánh tan tác ở Lạng Sơn', 'Rút về nước an toàn, không mất ai', 'Quay lại chiếm được Thăng Long', 'Ở lại nước ta làm ruộng'], g: 'Cả quân thuỷ và quân bộ của giặc đều thất bại.' },
       { lv: 2, q: 'Đền Kiếp Bạc thờ ai?', o: ['Trần Hưng Đạo', 'Lý Thường Kiệt', 'Ngô Quyền', 'Lê Lợi'], g: 'Đền Kiếp Bạc (Chí Linh, Hải Dương; nay thuộc TP Hải Phòng) thờ Đức Thánh Trần.' },
       { lv: 3, q: 'Vì sao Trần Hưng Đạo chủ trương đánh vào đường tiếp tế lương thực của giặc?', o: ['Đạo quân lớn ở xa nhà sẽ đói rồi tự rối loạn', 'Để lấy lương về chia cho tướng sĩ giàu lên', 'Vì giặc không có vũ khí', 'Vì quân ta không biết đánh trên bộ'], g: 'Thiếu lương, giặc mất sức chiến đấu và phải rút lui.' },
-      { lv: 3, q: '“Đoản binh” trong cách đánh của Trần Hưng Đạo là gì?', o: ['Quân gọn nhẹ dễ cơ động', 'Quân cầm vũ khí ngắn', 'Quân chỉ toàn trẻ em', 'Quân đánh trong thời gian ngắn'], g: 'Đoản binh linh hoạt, đánh nhanh rút nhanh, thắng trường trận của giặc.' }
+      { lv: 3, q: '“Đoản binh” trong cách đánh của Trần Hưng Đạo là gì?', o: ['Quân gọn nhẹ dễ cơ động', 'Quân chỉ đánh dưới nước', 'Quân mới tuyển, chưa tập luyện', 'Quân chuyên giữ thành luỹ'], g: 'Đoản binh linh hoạt, đánh nhanh rút nhanh, thắng trường trận của giặc.' }
     ] }
   ] },
 
@@ -526,7 +526,7 @@ periods: [
       { lv: 1, q: 'Hồ Quý Ly đặt tên nước là gì?', o: ['Đại Ngu', 'Đại Việt', 'Đại Cồ Việt', 'Đại Nam'], g: 'Đại Ngu nghĩa là mong đất nước yên vui, hoà bình.' },
       { lv: 1, q: 'Thành nhà Hồ được xây bằng gì?', o: ['Những khối đá lớn', 'Gỗ lim và tre già', 'Đất sét nung đỏ', 'Xi măng và sắt thép'], g: 'Thành được xây bằng đá, có khối nặng hơn 10 tấn.' },
       { lv: 1, q: 'Thành nhà Hồ nằm ở tỉnh nào?', o: ['Thanh Hoá', 'Hà Nội', 'Huế', 'Cà Mau'], g: 'Thành Tây Đô (thành nhà Hồ) ở Vĩnh Lộc, Thanh Hoá.' },
-      { lv: 2, q: 'Hồ Quý Ly là người đầu tiên ở nước ta phát hành gì?', o: ['Tiền giấy', 'Tem thư', 'Báo in', 'Điện thoại'], g: 'Tiền giấy thời Hồ gọi là “Thông bảo hội sao”.' },
+      { lv: 2, q: 'Hồ Quý Ly là người đầu tiên ở nước ta phát hành gì?', o: ['Tiền giấy', 'Tem thư', 'Báo in', 'Tiền vàng'], g: 'Tiền giấy thời Hồ gọi là “Thông bảo hội sao”.' },
       { lv: 2, q: 'Nhà Hồ được thành lập năm nào?', o: ['1400', '1226', '1428', '1527'], g: 'Năm 1400 Hồ Quý Ly lên ngôi.' },
       { lv: 2, q: 'Hồ Quý Ly đề cao loại chữ nào của người Việt?', o: ['Chữ Nôm', 'Chữ quốc ngữ', 'Chữ Phạn', 'Chữ Latinh'], g: 'Ông đề cao chữ Nôm, tự dịch sách sang chữ Nôm.' },
       { lv: 3, q: 'Vì sao cải cách của Hồ Quý Ly chưa thành công trọn vẹn?', o: ['Vì vội vàng nên chưa hợp lòng dân', 'Vì chỉ lo sửa đổi việc thi cử', 'Vì vua Trần lên ngôi trở lại', 'Vì nhà Tống đem quân sang đánh'], g: 'Cải cách có tiến bộ nhưng chưa giải quyết khó khăn của dân, chưa tạo đoàn kết.' },
@@ -607,7 +607,7 @@ periods: [
       { lv: 1, t: 'Sau 10 năm chiến đấu gian khổ (**1418 – 1427**), khởi nghĩa Lam Sơn **thắng lợi hoàn toàn**. Năm **1428**, Lê Lợi lên ngôi vua, lập ra **nhà Lê** (sử gọi là **Lê sơ** hay Hậu Lê), đặt lại tên nước là **Đại Việt**.' },
       { lv: 1, t: 'Truyền thuyết **Hồ Gươm**: Lê Lợi được Long Quân cho mượn **gươm thần** để đánh giặc. Khi đất nước hoà bình, vua đi thuyền trên hồ Lục Thuỷ, Rùa Vàng nổi lên đòi lại gươm. Từ đó hồ có tên là **Hồ Hoàn Kiếm** (trả gươm).' },
       { lv: 2, t: 'Thắng lợi ở **Chi Lăng – Xương Giang** làm hơn 10 vạn quân cứu viện tan rã. Vương Thông ở thành Đông Quan phải xin hàng. Lê Lợi cấp thuyền, lương thực cho quân Minh **về nước an toàn**, thể hiện lòng nhân đạo.' },
-      { lv: 2, t: 'Sau trận Chi Lăng, quân cứu viện của giặc tiếp tục bị đánh ở **Cần Trạm, Phố Cát** rồi bị vây diệt hoàn toàn ở **Xương Giang** (Bắc Giang; nay thuộc tỉnh Bắc Ninh). Đạo quân của Mộc Thạnh ở Vân Nam nghe tin cũng hoảng sợ rút chạy. Quân Minh ở Đông Quan hết hi vọng, phải xin hàng.' },
+      { lv: 2, t: 'Sau trận Chi Lăng, quân cứu viện của giặc tiếp tục bị đánh ở **Cần Trạm, Phố Cát** rồi bị vây diệt hoàn toàn ở **Xương Giang** (Bắc Giang; nay thuộc tỉnh Bắc Ninh). Đạo quân của Mộc Thạnh kéo từ Vân Nam sang nghe tin cũng hoảng sợ rút chạy. Quân Minh ở Đông Quan hết hi vọng, phải xin hàng.' },
       { lv: 2, t: 'Tháng 12 năm 1427, Vương Thông cùng các tướng Minh phải dự **Hội thề Đông Quan**, cam kết rút hết quân về nước. Nghĩa quân giữ lời hứa, cho họ về an toàn. Nguyễn Trãi viết: “Mở đường hiếu sinh”, để hai nước mãi mãi thôi chiến tranh.' },
       { lv: 3, t: 'Nguyễn Trãi viết **Bình Ngô đại cáo** (1428) tuyên bố với cả nước: “Như nước Đại Việt ta từ trước, vốn xưng nền văn hiến đã lâu…”. Đây được coi là **bản tuyên ngôn độc lập thứ hai**, khẳng định nước ta có **văn hiến, lãnh thổ, phong tục, lịch sử riêng**.' },
       { lv: 3, t: 'Nguyên nhân thắng lợi: nhân dân **đoàn kết**, đông đảo tham gia; lãnh đạo tài giỏi (Lê Lợi, Nguyễn Trãi); cách đánh đúng: dựa vào núi rừng, **lấy ít địch nhiều, lấy yếu chống mạnh**, kết hợp quân sự với **“tâm công”** (đánh vào lòng người).' },
@@ -624,7 +624,7 @@ periods: [
       { lv: 3, q: 'Tác phẩm nào được coi là bản tuyên ngôn độc lập thứ hai?', o: ['Bình Ngô đại cáo', 'Nam quốc sơn hà', 'Hịch tướng sĩ', 'Tuyên ngôn Độc lập 1945'], g: 'Bình Ngô đại cáo do Nguyễn Trãi viết năm 1428.' },
       { lv: 3, q: 'Câu “Như nước Đại Việt ta từ trước, vốn xưng nền văn hiến đã lâu” trong tác phẩm nào?', o: ['Bình Ngô đại cáo', 'Chiếu dời đô', 'Nam quốc sơn hà', 'Đại Việt sử kí'], g: 'Mở đầu phần khẳng định độc lập của Bình Ngô đại cáo.' },
       { lv: 3, q: '“Tâm công” trong khởi nghĩa Lam Sơn là gì?', o: ['Đánh vào lòng người', 'Đánh bằng đội voi chiến', 'Đánh úp vào ban đêm', 'Đóng cọc trên lòng sông'], g: 'Nguyễn Trãi viết thư dụ hàng, làm giặc mất tinh thần.' },
-      { lv: 1, q: 'Theo truyền thuyết, con vật nào đòi lại gươm thần của vua Lê Lợi?', o: ['Rùa vàng', 'Rồng xanh', 'Cá chép', 'Hạc trắng'], g: 'Rùa vàng nổi lên đòi gươm ở hồ Lục Thuỷ, nay là Hồ Hoàn Kiếm.' },
+      { lv: 1, q: 'Theo truyền thuyết, con vật nào đòi lại gươm thần của vua Lê Lợi?', o: ['Rùa Vàng', 'Rồng xanh', 'Cá chép', 'Hạc trắng'], g: 'Rùa Vàng nổi lên đòi gươm ở hồ Lục Thuỷ, nay là Hồ Hoàn Kiếm.' },
       { lv: 1, q: 'Hồ Hoàn Kiếm ở thành phố nào?', o: ['Hà Nội', 'Đà Lạt', 'Huế', 'Hải Phòng'], g: 'Hồ Hoàn Kiếm (Hồ Gươm) ở trung tâm Hà Nội.' },
       { lv: 2, q: 'Đạo quân cứu viện của giặc bị tiêu diệt hoàn toàn ở đâu?', o: ['Xương Giang', 'Bạch Đằng', 'Rạch Gầm', 'Như Nguyệt'], g: 'Sau Chi Lăng, giặc bị vây diệt ở Xương Giang (Bắc Giang; nay thuộc tỉnh Bắc Ninh).' },
       { lv: 2, q: 'Hội thề Đông Quan năm 1427 có nội dung chính là gì?', o: ['Quân Minh cam kết rút hết về nước', 'Quân Minh ở lại cai trị', 'Hai bên cùng đánh Chăm-pa', 'Lê Lợi xin làm quan nhà Minh'], g: 'Quân Minh xin hàng và rút về nước an toàn.' },
@@ -642,7 +642,7 @@ periods: [
       { lv: 3, t: 'Thời Lê sơ, **Nho giáo** trở thành tư tưởng chính thống; giáo dục khoa cử rất phát triển. Văn học có Nguyễn Trãi, hội **Tao Đàn** của Lê Thánh Tông; sử học có **Đại Việt sử kí toàn thư** của **Ngô Sĩ Liên**. Lãnh thổ được mở rộng vào phía nam đến vùng Quảng Nam.' },
       { lv: 3, t: 'Về kinh tế, nhà Lê sơ thực hiện **phép quân điền**: ruộng đất công của làng được chia lại cho mọi người, kể cả người già, trẻ mồ côi, cứ 6 năm chia lại một lần. Nhà nước lập **đồn điền** để khai hoang, đặt quan Khuyến nông sứ, Hà đê sứ. Nhờ vậy nông nghiệp phục hồi và phát triển sau chiến tranh.' }
     ],
-    nho: [['Vua Lê Thánh Tông (1460 – 1497): đất nước thịnh trị.', 1], ['Văn Miếu còn 82 tấm bia Tiến sĩ.', 1], ['Lê Thánh Tông lập hội Tao Đàn.', 1], ['Luật Hồng Đức, bản đồ Hồng Đức; “một thước núi, một tấc sông… lẽ nào lại vứt bỏ”.', 2], ['Luật Hồng Đức bảo vệ quyền lợi phụ nữ; chia nước thành 13 đạo.', 3], ['Phép quân điền: chia ruộng công cho mọi người trong làng.', 3]],
+    nho: [['Vua Lê Thánh Tông (1460 – 1497): đất nước thịnh trị.', 1], ['Văn Miếu còn 82 tấm bia Tiến sĩ.', 1], ['Lê Thánh Tông lập hội Tao Đàn.', 1], ['Luật Hồng Đức, bản đồ Hồng Đức; “một thước núi, một tấc sông… lẽ nào lại nên vứt bỏ”.', 2], ['Luật Hồng Đức bảo vệ quyền lợi phụ nữ; chia nước thành 13 đạo.', 3], ['Phép quân điền: chia ruộng công cho mọi người trong làng.', 3]],
     hoi: [
       { lv: 1, q: 'Vị vua giỏi nhất thời Lê sơ là ai?', o: ['Lê Thánh Tông', 'Lê Nhân Tông', 'Lê Uy Mục', 'Lê Tương Dực'], g: 'Lê Thánh Tông trị vì 1460 – 1497, đất nước thịnh trị.' },
       { lv: 1, q: 'Bia Tiến sĩ ở Văn Miếu được đặt trên lưng con vật gì?', o: ['Rùa đá', 'Voi đá', 'Sư tử đá', 'Ngựa đá'], g: 'Các tấm bia được đặt trên lưng rùa đá.' },
@@ -693,7 +693,7 @@ periods: [
       { lv: 1, q: 'Gốm nổi tiếng thời Mạc được bán sang nhiều nước là gốm gì?', o: ['Gốm Chu Đậu', 'Gốm Biên Hoà', 'Gốm Bàu Trúc', 'Gốm Lái Thiêu'], g: 'Gốm Chu Đậu (Hải Dương; nay thuộc TP Hải Phòng) men trắng vẽ lam rất đẹp.' },
       { lv: 1, q: 'Thời Nam – Bắc triều, cuộc sống của nhân dân thế nào?', o: ['Rất khổ vì chiến tranh', 'Rất sung sướng', 'Không có gì thay đổi', 'Được miễn mọi loại thuế'], g: 'Hai bên đánh nhau nhiều năm, nhân dân rất khổ.' },
       { lv: 2, q: 'Nguyễn Bỉnh Khiêm dạy học ở đâu?', o: ['Am Bạch Vân', 'Quốc Tử Giám', 'Chùa Một Cột', 'Thành Cổ Loa'], g: 'Ông về quê dựng am Bạch Vân dạy học, có nhiều học trò giỏi.' },
-      { lv: 3, q: 'Nhà Mạc tổ chức khoảng bao nhiêu khoa thi ở Thăng Long?', o: ['22 khoa', '2 khoa', '100 khoa', 'Không tổ chức khoa nào'], g: 'Nhà Mạc tổ chức 22 khoa thi, lấy đỗ hơn 480 tiến sĩ.' },
+      { lv: 3, q: 'Nhà Mạc tổ chức khoảng bao nhiêu khoa thi ở Thăng Long?', o: ['22 khoa', '5 khoa', '12 khoa', '45 khoa'], g: 'Nhà Mạc tổ chức 22 khoa thi, lấy đỗ hơn 480 tiến sĩ.' },
       { lv: 3, q: 'Họ Mạc giữ vùng Cao Bằng đến năm nào?', o: ['1677', '1592', '1802', '1527'], g: 'Sau 1592, họ Mạc còn giữ Cao Bằng đến 1677.' },
       { lv: 1, q: 'Nhà Mạc đóng đô ở đâu?', o: ['Thăng Long', 'Huế', 'Hoa Lư', 'Gia Định'], g: 'Nhà Mạc (Bắc triều) ở Thăng Long, Nam triều ở Thanh Hoá.' },
       { lv: 1, q: 'Gốm là đồ vật được làm từ gì?', o: ['Đất sét', 'Sắt thép', 'Nhựa', 'Giấy'], g: 'Gốm làm từ đất sét nặn rồi nung. Thời Mạc có gốm Chu Đậu nổi tiếng.' },
@@ -747,7 +747,7 @@ periods: [
   { id: 'p09b2', ten: 'Mở đất phương Nam, giữ biển đảo', ic: '🏝️', mo: 'Gia Định, Hà Tiên và đội Hoàng Sa',
     doan: [
       { lv: 1, t: 'Các chúa Nguyễn khuyến khích nhân dân **khai hoang, lập làng** ở vùng đất phía Nam. Nhờ vậy, đất nước mở rộng đến tận **Cà Mau**, đồng bằng sông Cửu Long trở nên trù phú.' },
-      { lv: 1, t: 'Chúa Nguyễn lập **đội Hoàng Sa**, mỗi năm ra quần đảo **Hoàng Sa** và **Trường Sa** để đo đạc, khai thác sản vật. Đó là bằng chứng các đảo này **là của Việt Nam** từ rất lâu.' },
+      { lv: 1, t: 'Chúa Nguyễn lập **đội Hoàng Sa**, mỗi năm ra quần đảo **Hoàng Sa** để đo đạc, khai thác sản vật. Về sau, chúa lập thêm **đội Bắc Hải** ra quần đảo **Trường Sa**. Đó là bằng chứng các đảo này **là của Việt Nam** từ rất lâu.' },
       { lv: 1, t: 'Mỗi chuyến ra Hoàng Sa, đội viên phải mang theo **lương thực đủ 6 tháng**, đi bằng những chiếc thuyền câu nhỏ, vượt sóng to gió lớn. Nhiều người đã **không trở về**. Ngày nay, đảo Lý Sơn vẫn tổ chức lễ **Khao lề thế lính Hoàng Sa** để tưởng nhớ họ.' },
       { lv: 2, t: 'Năm **1698**, **Nguyễn Hữu Cảnh** vào Nam kinh lược, lập **phủ Gia Định** (vùng Sài Gòn – Thành phố Hồ Chí Minh ngày nay). Vùng **Hà Tiên** do **Mạc Cửu** khai phá rồi xin theo chúa Nguyễn.' },
       { lv: 2, t: 'Đội Hoàng Sa gồm **70 người** lấy từ xã An Vĩnh (đảo **Lý Sơn**, Quảng Ngãi). Mỗi năm, tháng Giêng họ ra đi, tháng Tám trở về. Sau này còn có **đội Bắc Hải** ra Trường Sa.' },
@@ -756,16 +756,16 @@ periods: [
       { lv: 3, t: 'Việc tổ chức đội Hoàng Sa, Bắc Hải hằng năm, được ghi trong sách “Phủ biên tạp lục” của **Lê Quý Đôn**, là **bằng chứng lịch sử và pháp lí** khẳng định chủ quyền liên tục của Việt Nam với hai quần đảo. Lễ **Khao lề thế lính Hoàng Sa** ở Lý Sơn vẫn được tổ chức đến ngày nay.' },
       { lv: 3, t: 'Nguyễn Hữu Cảnh lấy đất Đồng Nai lập **phủ Gia Định**, đặt **dinh Trấn Biên** (Biên Hoà) và **dinh Phiên Trấn** (Sài Gòn), lập sổ đinh, sổ điền, đặt quan cai trị. Đây là bước xác lập **chủ quyền** của chính quyền Việt trên vùng đất mới một cách chính thức, có tổ chức hành chính.' }
     ],
-    nho: [['Chúa Nguyễn mở đất phương Nam đến tận Cà Mau.', 1], ['Đội Hoàng Sa ra quản lí quần đảo Hoàng Sa, Trường Sa.', 1], ['Đội Hoàng Sa mang lương thực đủ 6 tháng, đi thuyền nhỏ ra đảo.', 1], ['Năm 1698, Nguyễn Hữu Cảnh lập phủ Gia Định.', 2], ['Hoạt động đội Hoàng Sa, Bắc Hải là bằng chứng chủ quyền của Việt Nam.', 3]],
+    nho: [['Chúa Nguyễn mở đất phương Nam đến tận Cà Mau.', 1], ['Đội Hoàng Sa ra quần đảo Hoàng Sa, đội Bắc Hải ra quần đảo Trường Sa.', 1], ['Đội Hoàng Sa mang lương thực đủ 6 tháng, đi thuyền nhỏ ra đảo.', 1], ['Năm 1698, Nguyễn Hữu Cảnh lập phủ Gia Định.', 2], ['Hoạt động đội Hoàng Sa, Bắc Hải là bằng chứng chủ quyền của Việt Nam.', 3]],
     hoi: [
       { lv: 1, q: 'Đội nào được chúa Nguyễn lập ra để trông coi các đảo ở Biển Đông?', o: ['Đội Hoàng Sa', 'Đội Cờ Đen', 'Đội Thủ thành', 'Đội Thăng Long'], g: 'Đội Hoàng Sa hằng năm ra đảo đo đạc, khai thác sản vật.' },
-      { lv: 1, q: 'Hai quần đảo của Việt Nam ở biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Phú Quốc và Côn Đảo', 'Cát Bà và Lý Sơn', 'Bạch Long Vĩ và Cô Tô'], g: 'Hoàng Sa và Trường Sa là của Việt Nam.' },
+      { lv: 1, q: 'Hai quần đảo xa bờ của Việt Nam ở Biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Phú Quốc và Côn Đảo', 'Cát Bà và Lý Sơn', 'Bạch Long Vĩ và Cô Tô'], g: 'Hoàng Sa và Trường Sa là của Việt Nam.' },
       { lv: 2, q: 'Năm 1698, ai lập phủ Gia Định?', o: ['Nguyễn Hữu Cảnh', 'Mạc Cửu', 'Nguyễn Hoàng', 'Lê Văn Duyệt'], g: 'Nguyễn Hữu Cảnh lập phủ Gia Định, vùng Sài Gòn ngày nay.' },
       { lv: 2, q: 'Đội Hoàng Sa lấy người từ đảo nào?', o: ['Đảo Lý Sơn', 'Đảo Phú Quốc', 'Côn Đảo', 'Đảo Cát Bà'], g: 'Người xã An Vĩnh, đảo Lý Sơn.' },
       { lv: 2, q: 'Ai đã khai phá vùng Hà Tiên?', o: ['Mạc Cửu', 'Mạc Đăng Dung', 'Nguyễn Hữu Cảnh', 'Trịnh Kiểm'], g: 'Mạc Cửu khai phá Hà Tiên rồi xin theo chúa Nguyễn.' },
-      { lv: 3, q: 'Vì sao hoạt động của đội Hoàng Sa rất quan trọng ngày nay?', o: ['Vì là bằng chứng chủ quyền của nước ta', 'Vì họ đã tìm được nhiều kho vàng dưới biển', 'Vì họ đánh thắng hải quân Pháp', 'Vì họ đóng được tàu ngầm đầu tiên'], g: 'Sử sách ghi chép hoạt động hằng năm, khẳng định chủ quyền.' },
+      { lv: 3, q: 'Vì sao hoạt động của đội Hoàng Sa rất quan trọng ngày nay?', o: ['Vì là bằng chứng chủ quyền của nước ta', 'Vì họ đã tìm được nhiều kho vàng dưới biển', 'Vì họ đánh thắng hải quân Pháp', 'Vì họ đã mở đường buôn bán với Nhật Bản'], g: 'Sử sách ghi chép hoạt động hằng năm, khẳng định chủ quyền.' },
       { lv: 3, q: 'Sách “Phủ biên tạp lục” ghi chép về đội Hoàng Sa là của ai?', o: ['Lê Quý Đôn', 'Nguyễn Trãi', 'Ngô Sĩ Liên', 'Phan Huy Chú'], g: 'Lê Quý Đôn viết năm 1776.' },
-      { lv: 3, q: 'Đội nào được lập thêm để ra quần đảo Trường Sa?', o: ['Đội Bắc Hải', 'Đội Thủy binh', 'Đội Nam Hải', 'Đội Bạch Đằng'], g: 'Đội Bắc Hải hoạt động ở vùng Trường Sa và các đảo phía nam.' },
+      { lv: 3, q: 'Đội nào được lập thêm để ra quần đảo Trường Sa?', o: ['Đội Bắc Hải', 'Đội Thuỷ binh', 'Đội Nam Hải', 'Đội Bạch Đằng'], g: 'Đội Bắc Hải hoạt động ở vùng Trường Sa và các đảo phía nam.' },
       { lv: 1, q: 'Đội Hoàng Sa mang theo lương thực đủ dùng trong bao lâu?', o: ['6 tháng', '1 ngày', '1 tuần', '10 năm'], g: 'Họ ra đi tháng Giêng, tháng Tám mới trở về.' },
       { lv: 1, q: 'Lễ Khao lề thế lính Hoàng Sa được tổ chức ở đâu?', o: ['Đảo Lý Sơn', 'Đảo Phú Quốc', 'Đảo Cát Bà', 'Côn Đảo'], g: 'Lễ tưởng nhớ những người lính Hoàng Sa ra đi không trở về.' },
       { lv: 1, q: 'Đất nước được mở rộng về phía Nam đến tận đâu?', o: ['Cà Mau', 'Huế', 'Đà Nẵng', 'Nha Trang'], g: 'Nhờ khai hoang, lập làng, đất nước mở rộng đến Cà Mau.' },
@@ -778,12 +778,12 @@ periods: [
 /* ========== 10. TÂY SƠN ========== */
 { id: 'p10', ten: 'Tây Sơn – Quang Trung', nam: '1771 – 1802', ic: '🐎', c1: '#9a2a0a', c2: '#e07b22',
   tom: 'Ba anh em Tây Sơn lật đổ các chúa, đánh tan quân Xiêm và 29 vạn quân Thanh; vua Quang Trung – người anh hùng áo vải.',
-  moc: [['1771', 'Khởi nghĩa Tây Sơn bùng nổ ở Bình Định (nay thuộc Gia Lai)', 1], ['1785', 'Chiến thắng Rạch Gầm – Xoài Mút, đánh tan quân Xiêm', 1], ['1786', 'Lật đổ chúa Trịnh', 2], ['1788', 'Nguyễn Huệ lên ngôi Hoàng đế Quang Trung', 1], ['1789', 'Đại phá quân Thanh, Ngọc Hồi – Đống Đa (Tết Kỷ Dậu)', 1], ['1792', 'Vua Quang Trung mất', 3]],
+  moc: [['1771', 'Khởi nghĩa Tây Sơn bùng nổ ở Bình Định (nay thuộc Gia Lai)', 1], ['1785', 'Chiến thắng Rạch Gầm – Xoài Mút, đánh tan quân Xiêm', 1], ['1786', 'Lật đổ chúa Trịnh', 2], ['1788', 'Nguyễn Huệ lên ngôi Hoàng đế Quang Trung', 1], ['1789', 'Đại phá quân Thanh, Ngọc Hồi – Đống Đa (Tết Kỉ Dậu)', 1], ['1792', 'Vua Quang Trung mất', 3]],
   bai: [
   { id: 'p10b1', ten: 'Ba anh em Tây Sơn và trận Rạch Gầm – Xoài Mút', ic: '🚣', mo: 'Từ ấp Tây Sơn đến dòng sông Tiền',
     doan: [
       { lv: 1, t: 'Năm **1771**, ở ấp **Tây Sơn** (Bình Định; nay thuộc tỉnh Gia Lai), ba anh em **Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Lữ** dựng cờ khởi nghĩa. Họ “lấy của nhà giàu chia cho dân nghèo” nên được nhân dân theo rất đông.' },
-      { lv: 1, t: 'Năm **1785**, quân **Xiêm** (Thái Lan ngày nay) kéo sang xâm lược. **Nguyễn Huệ** bày trận mai phục trên **sông Tiền**, đoạn từ **Rạch Gầm đến Xoài Mút** (Tiền Giang; nay thuộc tỉnh Đồng Tháp). Chỉ trong một ngày, **gần 4 vạn quân Xiêm** bị tiêu diệt.' },
+      { lv: 1, t: 'Quân **Xiêm** (Thái Lan ngày nay) kéo sang xâm lược. Đầu năm **1785**, **Nguyễn Huệ** bày trận mai phục trên **sông Tiền**, đoạn từ **Rạch Gầm đến Xoài Mút** (Tiền Giang; nay thuộc tỉnh Đồng Tháp). Chỉ trong một ngày, **gần 4 vạn quân Xiêm** bị tiêu diệt.' },
       { lv: 1, t: 'Khi khởi nghĩa, **Nguyễn Huệ mới 18 tuổi**. Ông thông minh, mắt sáng, tiếng nói vang như chuông, rất giỏi võ. Nghĩa quân Tây Sơn còn có nữ tướng **Bùi Thị Xuân** giỏi võ nghệ, nổi tiếng với tài **luyện voi chiến**.' },
       { lv: 2, t: 'Nghĩa quân Tây Sơn lần lượt đánh đổ **chính quyền chúa Nguyễn** ở Đàng Trong. Năm **1786**, Nguyễn Huệ kéo quân ra Bắc với khẩu hiệu “phù Lê diệt Trịnh”, **lật đổ chúa Trịnh**, xoá bỏ ranh giới sông Gianh, bước đầu thống nhất đất nước.' },
       { lv: 2, t: 'Trận Rạch Gầm – Xoài Mút (19 – 1 – 1785): Nguyễn Huệ cho quân **mai phục** trên bờ, trên các cù lao giữa sông; khi đoàn thuyền giặc lọt vào trận địa thì bất ngờ tấn công từ nhiều phía. Đây là **một trong những trận thuỷ chiến lớn nhất** lịch sử nước ta.' },
@@ -803,18 +803,18 @@ periods: [
       { lv: 3, q: 'Nguyên nhân sâu xa của phong trào Tây Sơn là gì?', o: ['Chính quyền mục nát còn dân đói khổ', 'Quân Pháp kéo sang xâm lược nước ta', 'Nhà Thanh đem quân chiếm Thăng Long', 'Động đất lớn xảy ra ở Bình Định'], g: 'Quan lại tham nhũng, thuế nặng, quyền thần Trương Phúc Loan chuyên quyền.' },
       { lv: 3, q: 'Nghệ thuật quân sự nổi bật ở trận Rạch Gầm – Xoài Mút là gì?', o: ['Mai phục bí mật rồi đánh nhanh thắng nhanh', 'Xây thành đá thật cao để chặn thuyền giặc', 'Đóng cọc gỗ bịt sắt dưới lòng sông', 'Kéo pháo lên núi rồi bắn xuống sông'], g: 'Nguyễn Huệ mai phục trên bờ, cù lao, tấn công bất ngờ.' },
       { lv: 3, q: 'Việc lật đổ chúa Trịnh năm 1786 có ý nghĩa gì?', o: ['Xoá ranh giới sông Gianh để nối liền đất nước', 'Chia đất nước thành ba phần cho ba anh em', 'Mở đầu thời kì Bắc thuộc lần thứ hai', 'Mở đường cho quân Thanh vào nước ta'], g: 'Sau hơn 100 năm chia cắt, ranh giới sông Gianh bị xoá bỏ.' },
-      { lv: 1, q: 'Khi khởi nghĩa, Nguyễn Huệ bao nhiêu tuổi?', o: ['18 tuổi', '50 tuổi', '8 tuổi', '70 tuổi'], g: 'Nguyễn Huệ còn rất trẻ nhưng đã tài giỏi hơn người.' },
+      { lv: 1, q: 'Khi khởi nghĩa, Nguyễn Huệ bao nhiêu tuổi?', o: ['18 tuổi', '28 tuổi', '12 tuổi', '38 tuổi'], g: 'Nguyễn Huệ còn rất trẻ nhưng đã tài giỏi hơn người.' },
       { lv: 1, q: 'Nữ tướng Tây Sơn nổi tiếng với tài luyện voi chiến là ai?', o: ['Bùi Thị Xuân', 'Lê Chân', 'Ỷ Lan', 'Võ Thị Sáu'], g: 'Bùi Thị Xuân là nữ tướng dũng cảm của Tây Sơn.' },
       { lv: 2, q: 'Năm 1778, Nguyễn Nhạc lên ngôi đóng đô ở đâu?', o: ['Thành Hoàng Đế', 'Thành Thăng Long', 'Thành Gia Định', 'Thành Phú Xuân'], g: 'Thành Hoàng Đế ở Bình Định (nay thuộc tỉnh Gia Lai) là kinh đô của Nguyễn Nhạc.' },
       { lv: 3, q: 'Vì sao quân Xiêm kéo sang nước ta năm 1784?', o: ['Vì Nguyễn Ánh sang cầu cứu', 'Vì Nguyễn Huệ mời sang', 'Vì vua Lê mời sang', 'Vì đi buôn bán'], g: 'Nguyễn Ánh thua trận nên sang cầu cứu vua Xiêm.' },
       { lv: 3, q: 'Số quân Xiêm sang xâm lược năm 1784 khoảng bao nhiêu?', o: ['Khoảng 5 vạn quân', 'Khoảng 29 vạn quân', 'Khoảng 5 nghìn quân', 'Khoảng 50 vạn quân'], g: 'Khoảng 5 vạn quân thuỷ, bộ; gần 4 vạn bị diệt ở Rạch Gầm – Xoài Mút.' }
     ] },
-  { id: 'p10b2', ten: 'Quang Trung đại phá quân Thanh', ic: '🌸', mo: 'Thần tốc ra Bắc, đón Tết Kỷ Dậu ở Thăng Long',
+  { id: 'p10b2', ten: 'Quang Trung đại phá quân Thanh', ic: '🌸', mo: 'Thần tốc ra Bắc, đón Tết Kỉ Dậu ở Thăng Long',
     doan: [
       { lv: 1, t: 'Vua Lê Chiêu Thống cầu cứu nhà Thanh. Cuối năm 1788, **29 vạn quân Thanh** kéo sang xâm lược, chiếm Thăng Long. Nghe tin, Nguyễn Huệ lên ngôi Hoàng đế ở Phú Xuân (Huế), lấy niên hiệu **Quang Trung**, rồi **thần tốc** kéo quân ra Bắc.' },
-      { lv: 1, t: 'Đêm **30 Tết Kỷ Dậu (1789)**, quân Tây Sơn bắt đầu tấn công. Mùng 5 Tết, vua Quang Trung đánh tan quân Thanh ở **Ngọc Hồi – Đống Đa**. Trưa mùng 5 Tết, vua cùng đoàn quân chiến thắng tiến vào **Thăng Long**, áo bào đen sạm khói súng.' },
+      { lv: 1, t: 'Đêm **30 Tết Kỉ Dậu (1789)**, quân Tây Sơn bắt đầu tấn công. Mùng 5 Tết, vua Quang Trung đánh tan quân Thanh ở **Ngọc Hồi – Đống Đa**. Trưa mùng 5 Tết, vua cùng đoàn quân chiến thắng tiến vào **Thăng Long**, áo bào đen sạm khói súng.' },
       { lv: 1, t: 'Ngày nay, ngày **mùng 5 Tết**, nhân dân tổ chức **lễ hội Gò Đống Đa** (Hà Nội) để nhớ chiến công của vua Quang Trung. Tương truyền, sau chiến thắng, vua sai người mang **cành đào** Thăng Long về tặng công chúa Ngọc Hân ở Phú Xuân.' },
-      { lv: 1, t: 'Ở trận **Ngọc Hồi**, quân Tây Sơn ghép những tấm ván lại, bên ngoài quấn **rơm tẩm nước** làm lá chắn, cứ 20 người khiêng một tấm, tiến lên. Đạn và tên giặc bắn ra đều bị lá chắn ướt cản lại. Vua Quang Trung cưỡi **voi** đi đầu chỉ huy. Quân Thanh thua tan tác.' },
+      { lv: 1, t: 'Ở trận **Ngọc Hồi**, quân Tây Sơn ghép những tấm ván lại, bên ngoài quấn **rơm tẩm nước** làm lá chắn, cứ 10 người khiêng một tấm, 20 người cầm vũ khí theo sau, cùng tiến lên. Đạn và tên giặc bắn ra đều bị lá chắn ướt cản lại. Vua Quang Trung cưỡi **voi** đốc thúc quân sĩ. Quân Thanh thua tan tác.' },
       { lv: 2, t: 'Trên đường ra Bắc, vua Quang Trung cho quân nghỉ, mở tiệc ăn Tết sớm, hẹn **mùng 7 Tết** vào Thăng Long ăn mừng. Quân ta đi nhanh như gió nhờ cách **ba người khiêng võng thay nhau**. Kết quả, quân ta **vào Thăng Long sớm hơn 2 ngày**.' },
       { lv: 2, t: 'Tướng giặc **Sầm Nghi Đống** thắt cổ tự tử ở Đống Đa; Tôn Sĩ Nghị sợ hãi, không kịp mặc áo giáp, chạy trốn về nước. Lời dụ tướng sĩ của vua Quang Trung: **“Đánh cho để dài tóc, đánh cho để đen răng, đánh cho nó chích luân bất phản, đánh cho nó phiến giáp bất hoàn…”**' },
       { lv: 2, t: 'Trên đường ra Bắc, vua Quang Trung dừng ở **Nghệ An** tuyển thêm quân, có tất cả khoảng **10 vạn** quân và hàng trăm voi chiến. Trong lúc vua đánh Ngọc Hồi, **Đô đốc Long** chỉ huy một cánh quân bất ngờ đánh đồn **Khương Thượng** (Đống Đa), khiến quân Thanh rối loạn.' },
@@ -822,12 +822,12 @@ periods: [
       { lv: 3, t: 'Công lao của phong trào Tây Sơn và Quang Trung: **lật đổ chính quyền phong kiến** Nguyễn, Trịnh, Lê, **xoá bỏ chia cắt**, đặt nền tảng thống nhất đất nước; **đánh tan quân Xiêm, quân Thanh**, bảo vệ độc lập. Quang Trung được tôn vinh là **người anh hùng áo vải**, nhà quân sự thiên tài.' },
       { lv: 3, t: 'Thắng trận nhưng vua Quang Trung vẫn **chủ động giảng hoà** với nhà Thanh để đất nước có hoà bình xây dựng. Vua lập **viện Sùng chính**, giao cho La Sơn Phu Tử **Nguyễn Thiếp** dịch sách chữ Hán ra chữ Nôm, và dự định xây **Phượng Hoàng Trung Đô** ở Nghệ An làm kinh đô mới.' }
     ],
-    nho: [['Nguyễn Huệ lên ngôi Hoàng đế Quang Trung năm 1788.', 1], ['Tết Kỷ Dậu 1789, đại phá 29 vạn quân Thanh ở Ngọc Hồi – Đống Đa.', 1], ['Mùng 5 Tết: lễ hội Gò Đống Đa.', 1], ['Ở Ngọc Hồi, quân Tây Sơn dùng ván quấn rơm ướt làm lá chắn.', 1], ['Hành quân thần tốc, vào Thăng Long sớm hơn hẹn 2 ngày.', 2], ['Đô đốc Long đánh đồn Khương Thượng (Đống Đa).', 2], ['Chiếu khuyến nông, đề cao chữ Nôm; người anh hùng áo vải.', 3]],
+    nho: [['Nguyễn Huệ lên ngôi Hoàng đế Quang Trung năm 1788.', 1], ['Tết Kỉ Dậu 1789, đại phá 29 vạn quân Thanh ở Ngọc Hồi – Đống Đa.', 1], ['Mùng 5 Tết: lễ hội Gò Đống Đa.', 1], ['Ở Ngọc Hồi, quân Tây Sơn dùng ván quấn rơm ướt làm lá chắn.', 1], ['Hành quân thần tốc, vào Thăng Long sớm hơn hẹn 2 ngày.', 2], ['Đô đốc Long đánh đồn Khương Thượng (Đống Đa).', 2], ['Chiếu khuyến nông, đề cao chữ Nôm; người anh hùng áo vải.', 3]],
     hoi: [
       { lv: 1, q: 'Nguyễn Huệ lên ngôi lấy niên hiệu là gì?', o: ['Quang Trung', 'Gia Long', 'Minh Mạng', 'Lê Thái Tổ'], g: 'Năm 1788 Nguyễn Huệ lên ngôi Hoàng đế Quang Trung.' },
-      { lv: 1, q: 'Vua Quang Trung đánh tan quân Thanh vào dịp nào?', o: ['Tết Nguyên đán', 'Tết Trung thu', 'Tết Đoan Ngọ', 'Tết Thanh minh'], g: 'Mùng 5 Tết Kỷ Dậu 1789.' },
+      { lv: 1, q: 'Vua Quang Trung đánh tan quân Thanh vào dịp nào?', o: ['Tết Nguyên đán', 'Tết Trung thu', 'Tết Đoan Ngọ', 'Tết Thanh minh'], g: 'Mùng 5 Tết Kỉ Dậu 1789.' },
       { lv: 1, q: 'Lễ hội Gò Đống Đa nhớ chiến thắng của ai?', o: ['Vua Quang Trung', 'Hai Bà Trưng', 'Vua Hùng', 'Lý Thường Kiệt'], g: 'Lễ hội Gò Đống Đa (mùng 5 Tết) nhớ chiến thắng của vua Quang Trung đánh tan quân Thanh.' },
-      { lv: 2, q: 'Quân Thanh sang xâm lược nước ta có bao nhiêu quân?', o: ['29 vạn', '2 vạn', '500 người', '1 triệu'], g: 'Khoảng 29 vạn quân do Tôn Sĩ Nghị chỉ huy.' },
+      { lv: 2, q: 'Quân Thanh sang xâm lược nước ta có bao nhiêu quân?', o: ['29 vạn', '5 vạn', '10 vạn', '50 vạn'], g: 'Khoảng 29 vạn quân do Tôn Sĩ Nghị chỉ huy.' },
       { lv: 2, q: 'Vua Quang Trung hẹn tướng sĩ ngày nào vào Thăng Long ăn mừng?', o: ['Mùng 7 Tết', 'Mùng 1 Tết', 'Rằm tháng Giêng', 'Mùng 10 Tết'], g: 'Hẹn mùng 7 nhưng mùng 5 đã vào Thăng Long.' },
       { lv: 2, q: 'Ai đã cầu cứu nhà Thanh đem quân sang nước ta?', o: ['Vua Lê Chiêu Thống', 'Chúa Trịnh Sâm', 'Nguyễn Nhạc', 'Nguyễn Hữu Chỉnh'], g: 'Lê Chiêu Thống “cõng rắn cắn gà nhà”.' },
       { lv: 3, q: 'Văn bản vua Quang Trung ban để kêu gọi dân về quê làm ruộng là gì?', o: ['Chiếu khuyến nông', 'Chiếu dời đô', 'Chiếu Cần vương', 'Hịch tướng sĩ'], g: 'Chiếu khuyến nông giúp phục hồi sản xuất sau chiến tranh.' },
@@ -835,7 +835,7 @@ periods: [
       { lv: 3, q: 'Vua Quang Trung đề cao loại chữ nào trong văn bản nhà nước?', o: ['Chữ Nôm', 'Chữ Hán', 'Chữ Pháp', 'Chữ Phạn'], g: 'Thời Quang Trung, chữ Nôm được dùng trong chiếu chỉ, thi cử.' },
       { lv: 3, q: 'Tướng nhà Thanh nào thua ở đồn Khương Thượng phải thắt cổ tự tử?', o: ['Sầm Nghi Đống', 'Tôn Sĩ Nghị', 'Liễu Thăng', 'Quách Quỳ'], g: 'Sầm Nghi Đống; Tôn Sĩ Nghị thì bỏ chạy về nước.' },
       { lv: 1, q: 'Ở trận Ngọc Hồi, quân Tây Sơn dùng gì làm lá chắn?', o: ['Ván gỗ quấn rơm ướt', 'Khiên đúc bằng vàng', 'Lá chuối, lá dừa', 'Thùng gỗ rỗng ruột'], g: 'Lá chắn rơm ướt cản đạn, tên của giặc.' },
-      { lv: 1, q: 'Vua Quang Trung cưỡi con vật gì chỉ huy trận Ngọc Hồi?', o: ['Voi', 'Ngựa trắng', 'Lạc đà', 'Trâu'], g: 'Vua cưỡi voi đi đầu, khích lệ quân sĩ.' },
+      { lv: 1, q: 'Vua Quang Trung cưỡi con vật gì chỉ huy trận Ngọc Hồi?', o: ['Voi', 'Ngựa trắng', 'Lạc đà', 'Trâu'], g: 'Vua cưỡi voi ra trận, đốc thúc quân sĩ xông lên.' },
       { lv: 2, q: 'Trên đường ra Bắc, vua Quang Trung tuyển thêm quân ở đâu?', o: ['Nghệ An', 'Lạng Sơn', 'Cà Mau', 'Cao Bằng'], g: 'Vua tuyển quân ở Nghệ An, có khoảng 10 vạn quân.' },
       { lv: 2, q: 'Ai chỉ huy cánh quân đánh đồn Khương Thượng (Đống Đa)?', o: ['Đô đốc Long', 'Trần Quốc Toản', 'Lê Lai', 'Nguyễn Hữu Cảnh'], g: 'Cánh quân của Đô đốc Long đánh bất ngờ ở Đống Đa.' },
       { lv: 3, q: 'Vua Quang Trung giao cho Nguyễn Thiếp việc gì?', o: ['Dịch sách chữ Hán ra chữ Nôm', 'Chỉ huy quân thuỷ đánh quân Xiêm', 'Đi sứ sang nước Pháp xa xôi', 'Trông coi kho lương của quân đội'], g: 'Viện Sùng chính do La Sơn Phu Tử Nguyễn Thiếp đứng đầu.' },
@@ -943,7 +943,7 @@ periods: [
       { lv: 3, q: 'Vì sao các khởi nghĩa cuối thế kỉ XIX thất bại?', o: ['Thiếu đường lối đúng mà giặc lại mạnh hơn', 'Nhân dân không ai muốn tham gia', 'Quân ta quá đông nên khó chỉ huy', 'Nghĩa quân chỉ biết đánh ở trên biển'], g: 'Các khởi nghĩa diễn ra lẻ tẻ, chưa có đường lối cứu nước đúng đắn.' },
       { lv: 3, q: 'Khởi nghĩa Hương Khê kéo dài trong khoảng thời gian nào?', o: ['1885 – 1896', '1858 – 1862', '1930 – 1931', '1418 – 1427'], g: 'Hơn 10 năm, kết thúc sau khi Phan Đình Phùng hi sinh (1895).' },
       { lv: 1, q: 'Hoàng Hoa Thám được nhân dân gọi là gì?', o: ['Hùm thiêng Yên Thế', 'Rồng xanh Yên Thế', 'Đại bàng Yên Thế', 'Voi trắng Yên Thế'], g: 'Ông đánh giặc giỏi, thoắt ẩn thoắt hiện như hổ.' },
-      { lv: 1, q: 'Khi ra Chiếu Cần vương, vua Hàm Nghi bao nhiêu tuổi?', o: ['13 tuổi', '40 tuổi', '60 tuổi', '5 tuổi'], g: 'Vua Hàm Nghi còn rất nhỏ nhưng đã đứng về phía nhân dân đánh Pháp.' },
+      { lv: 1, q: 'Khi ra Chiếu Cần vương, vua Hàm Nghi bao nhiêu tuổi?', o: ['13 tuổi', '30 tuổi', '20 tuổi', '7 tuổi'], g: 'Vua Hàm Nghi còn rất nhỏ nhưng đã đứng về phía nhân dân đánh Pháp.' },
       { lv: 1, q: 'Ai đã cùng vua Hàm Nghi rời kinh thành Huế lên vùng núi?', o: ['Tôn Thất Thuyết', 'Trương Định', 'Nguyễn Tri Phương', 'Hoàng Diệu'], g: 'Tôn Thất Thuyết là quan đại thần chủ trương đánh Pháp.' },
       { lv: 2, q: 'Khởi nghĩa Ba Đình nổ ra ở tỉnh nào?', o: ['Thanh Hoá', 'Hưng Yên', 'Hà Tĩnh', 'Bắc Giang'], g: 'Ba Đình (Thanh Hoá), Bãi Sậy (Hưng Yên), Hương Khê (Hà Tĩnh).' },
       { lv: 2, q: 'Vua Hàm Nghi được đưa lên căn cứ nào?', o: ['Tân Sở (Quảng Trị)', 'Pác Bó (Cao Bằng)', 'Lam Sơn (Thanh Hoá)', 'Hoa Lư (Ninh Bình)'], g: 'Căn cứ Tân Sở ở miền núi Quảng Trị.' },
@@ -966,7 +966,7 @@ periods: [
       { lv: 1, q: 'Nguyễn Tất Thành sau này được nhân dân gọi thân thương là gì?', o: ['Bác Hồ', 'Ông Gióng', 'Đức Thánh Trần', 'Vua Hùng'], g: 'Nguyễn Tất Thành – Nguyễn Ái Quốc – Hồ Chí Minh.' },
       { lv: 2, q: 'Phong trào Đông du đưa thanh niên sang nước nào học tập?', o: ['Nước Nhật', 'Nước Pháp', 'Nước Mỹ', 'Nước Anh'], g: 'Phan Bội Châu đưa thanh niên sang Nhật Bản.' },
       { lv: 2, q: 'Trường học yêu nước dạy miễn phí ở Hà Nội đầu thế kỉ XX tên là gì?', o: ['Đông Kinh nghĩa thục', 'Quốc Tử Giám Thăng Long', 'Trường Bưởi', 'Trường Quốc học'], g: 'Đông Kinh nghĩa thục mở năm 1907.' },
-      { lv: 2, q: 'Năm 1919, Nguyễn Tất Thành lấy tên là gì?', o: ['Nguyễn Ái Quốc', 'Hồ Chí Minh', 'Văn Ba', 'Lý Thụy'], g: 'Nguyễn Ái Quốc nghĩa là người yêu nước.' },
+      { lv: 2, q: 'Năm 1919, Nguyễn Tất Thành lấy tên là gì?', o: ['Nguyễn Ái Quốc', 'Hồ Chí Minh', 'Văn Ba', 'Lý Thuỵ'], g: 'Nguyễn Ái Quốc nghĩa là người yêu nước.' },
       { lv: 3, q: 'Nhờ đọc tài liệu nào mà Nguyễn Ái Quốc tìm ra con đường cứu nước năm 1920?', o: ['Luận cương của Lê-nin', 'Bình Ngô đại cáo', 'Tuyên ngôn Độc lập của Mỹ', 'Hịch tướng sĩ'], g: 'Luận cương về vấn đề dân tộc và thuộc địa của Lê-nin.' },
       { lv: 3, q: 'Phan Châu Trinh chủ trương cứu nước theo cách nào?', o: ['Cải cách và nâng cao dân trí', 'Dùng vũ khí bạo động ngay lập tức', 'Nhờ Nhật Bản đem quân đánh Pháp', 'Đầu hàng và làm quan cho Pháp'], g: 'Ông chủ trương “khai dân trí, chấn dân khí, hậu dân sinh”.' },
       { lv: 3, q: 'Năm 1925, Nguyễn Ái Quốc lập tổ chức nào?', o: ['Hội Việt Nam Cách mạng Thanh niên', 'Đội Việt Nam Tuyên truyền Giải phóng quân', 'Việt Nam Quốc dân đảng', 'Hội Duy tân'], g: 'Hội Việt Nam Cách mạng Thanh niên đào tạo cán bộ cách mạng.' },
@@ -991,7 +991,7 @@ periods: [
       { lv: 1, t: '**Kim Đồng** (Nông Văn Dền) là người dân tộc Nùng ở Cao Bằng, đội trưởng đầu tiên của **Đội Nhi đồng cứu quốc**. Anh dũng cảm làm giao liên, đánh lạc hướng giặc để cứu cán bộ và hi sinh khi mới **14 tuổi**.' },
       { lv: 1, t: 'Ở Pác Bó, Bác Hồ ăn **cháo bẹ, rau măng**, ngủ trong hang lạnh, làm việc trên một **bàn đá** bên bờ suối. Bác vẫn vui vẻ làm thơ: “Cháo bẹ rau măng vẫn sẵn sàng, bàn đá chông chênh dịch sử Đảng”. Ngày nay, Pác Bó là khu di tích để mọi người đến thăm.' },
       { lv: 2, t: 'Năm 1941, Bác Hồ chủ trì Hội nghị Trung ương Đảng, thành lập **Mặt trận Việt Minh** để đoàn kết mọi người dân Việt Nam đánh Pháp, đuổi Nhật. Ngày **22 – 12 – 1944**, **Võ Nguyên Giáp** thành lập **Đội Việt Nam Tuyên truyền Giải phóng quân** gồm **34 chiến sĩ**, tiền thân của Quân đội nhân dân Việt Nam.' },
-      { lv: 2, t: 'Ngay sau khi Đảng ra đời, nhân dân **Nghệ An, Hà Tĩnh** đứng lên đấu tranh mạnh mẽ (1930 – 1931), lập ra chính quyền của nhân dân ở nhiều làng, gọi là **Xô viết Nghệ – Tĩnh**. Ngày **12 – 9 – 1930**, hàng nghìn nông dân Hưng Nguyên biểu tình bị máy bay Pháp ném bom; ngày này nay là ngày truyền thống của tỉnh Nghệ An.' },
+      { lv: 2, t: 'Ngay sau khi Đảng ra đời, nhân dân **Nghệ An, Hà Tĩnh** đứng lên đấu tranh mạnh mẽ (1930 – 1931), lập ra chính quyền của nhân dân ở nhiều làng, gọi là **Xô viết Nghệ – Tĩnh**. Ngày **12 – 9 – 1930**, hàng nghìn nông dân Hưng Nguyên biểu tình bị máy bay Pháp ném bom; ngày này trở thành ngày kỉ niệm **Xô viết Nghệ – Tĩnh**.' },
       { lv: 3, t: 'Đội Việt Nam Tuyên truyền Giải phóng quân ra quân thắng ngay hai trận **Phay Khắt, Nà Ngần**. Ngày 22 – 12 trở thành **Ngày thành lập Quân đội nhân dân Việt Nam**. Năm 1940, Nhật vào Đông Dương; nhân dân ta chịu cảnh “một cổ hai tròng”, nạn đói năm 1945 làm khoảng **2 triệu người chết**.' },
       { lv: 3, t: 'Sau khi Đảng ra đời đã có các phong trào **Xô viết Nghệ – Tĩnh** (1930 – 1931), phong trào dân chủ (1936 – 1939)… như những cuộc **tập dượt** chuẩn bị lực lượng cho cuộc Tổng khởi nghĩa.' },
       { lv: 3, t: 'Ngày **9 – 3 – 1945**, Nhật **đảo chính** lật đổ Pháp ở Đông Dương. Đảng ra chỉ thị “Nhật – Pháp bắn nhau và hành động của chúng ta”, phát động **cao trào kháng Nhật cứu nước**, kêu gọi **phá kho thóc của Nhật** để cứu đói. Lực lượng cách mạng lớn mạnh nhanh chóng, khu giải phóng Việt Bắc được thành lập.' }
@@ -1000,7 +1000,7 @@ periods: [
     hoi: [
       { lv: 1, q: 'Ai sáng lập Đảng Cộng sản Việt Nam?', o: ['Nguyễn Ái Quốc', 'Phan Bội Châu', 'Phan Châu Trinh', 'Hoàng Hoa Thám'], g: 'Ngày 3 – 2 – 1930, Nguyễn Ái Quốc (Bác Hồ) thành lập Đảng Cộng sản Việt Nam.' },
       { lv: 1, q: 'Năm 1941, Bác Hồ về nước sống ở đâu?', o: ['Hang Pác Bó (Cao Bằng)', 'Phủ Chủ tịch (Hà Nội)', 'Kinh thành Huế', 'Bến Nhà Rồng'], g: 'Bác sống và làm việc ở hang Pác Bó, Cao Bằng.' },
-      { lv: 1, q: 'Anh Kim Đồng là đội trưởng đầu tiên của đội nào?', o: ['Đội Nhi đồng cứu quốc', 'Đội Thanh niên xung phong', 'Đội Hoàng Sa', 'Đội Thiếu niên Tiền phong'], g: 'Kim Đồng là đội trưởng Đội Nhi đồng cứu quốc.' },
+      { lv: 1, q: 'Anh Kim Đồng là đội trưởng đầu tiên của đội nào?', o: ['Đội Nhi đồng cứu quốc', 'Đội Thanh niên xung phong', 'Đội Hoàng Sa', 'Đội quân tóc dài'], g: 'Đội Nhi đồng cứu quốc là tổ chức đi trước của Đội Thiếu niên Tiền phong Hồ Chí Minh ngày nay.' },
       { lv: 2, q: 'Bác Hồ đặt tên dòng suối ở Pác Bó là gì?', o: ['Suối Lê-nin', 'Suối Vàng', 'Suối Tiên', 'Suối Mơ'], g: 'Suối Lê-nin và núi Các Mác ở Pác Bó.' },
       { lv: 2, q: 'Đội Việt Nam Tuyên truyền Giải phóng quân lúc thành lập có bao nhiêu chiến sĩ?', o: ['34', '18', '100', '1.000'], g: '34 chiến sĩ, do Võ Nguyên Giáp chỉ huy.' },
       { lv: 2, q: 'Ngày 22 – 12 hằng năm là ngày gì?', o: ['Ngày Quân đội nhân dân', 'Ngày Nhà giáo Việt Nam', 'Ngày Quốc tế Lao động', 'Ngày Quốc khánh'], g: 'Kỉ niệm ngày thành lập Đội VN Tuyên truyền Giải phóng quân năm 1944.' },
@@ -1008,7 +1008,7 @@ periods: [
       { lv: 3, q: 'Hai trận thắng đầu tiên của Đội VN Tuyên truyền Giải phóng quân là gì?', o: ['Phay Khắt, Nà Ngần', 'Điện Biên Phủ, Him Lam', 'Chi Lăng, Xương Giang', 'Ấp Bắc, Vạn Tường'], g: 'Hai trận đánh ngày 25 và 26 – 12 – 1944.' },
       { lv: 3, q: 'Nạn đói năm 1945 làm khoảng bao nhiêu người chết?', o: ['Khoảng 2 triệu người', 'Khoảng 2.000 người', 'Khoảng 2 vạn người', 'Khoảng 10 triệu người'], g: 'Do Pháp, Nhật bóc lột, khoảng 2 triệu đồng bào chết đói.' },
       { lv: 1, q: 'Ở Pác Bó, Bác Hồ ăn gì?', o: ['Cháo bẹ, rau măng', 'Bánh ngọt, sữa', 'Cơm gà, thịt bò', 'Phở bò'], g: 'Cuộc sống gian khổ nhưng Bác vẫn vui vẻ, lạc quan.' },
-      { lv: 1, q: 'Anh Kim Đồng hi sinh khi bao nhiêu tuổi?', o: ['14 tuổi', '30 tuổi', '8 tuổi', '50 tuổi'], g: 'Anh hi sinh khi mới 14 tuổi.' },
+      { lv: 1, q: 'Anh Kim Đồng hi sinh khi bao nhiêu tuổi?', o: ['14 tuổi', '10 tuổi', '18 tuổi', '20 tuổi'], g: 'Anh hi sinh khi mới 14 tuổi.' },
       { lv: 2, q: 'Phong trào cách mạng lớn năm 1930 – 1931 ở nước ta tên là gì?', o: ['Xô viết Nghệ – Tĩnh', 'Cần vương chống Pháp', 'Đông du sang Nhật', 'Duy tân ở Trung Kì'], g: 'Nhân dân lập ra chính quyền của mình ở nhiều làng.' },
       { lv: 2, q: 'Câu thơ “Cháo bẹ rau măng vẫn sẵn sàng” là của ai?', o: ['Bác Hồ', 'Nguyễn Du', 'Tố Hữu', 'Hồ Xuân Hương'], g: 'Bác viết khi sống ở Pác Bó.' },
       { lv: 3, q: 'Ngày 9 – 3 – 1945 đã xảy ra sự kiện gì?', o: ['Nhật đảo chính lật đổ Pháp', 'Bác Hồ đọc Tuyên ngôn Độc lập', 'Đảng ra đời', 'Pháp đầu hàng Việt Nam'], g: 'Sau đó Đảng phát động cao trào kháng Nhật cứu nước.' },
@@ -1056,7 +1056,7 @@ periods: [
       { lv: 1, t: 'Cả nước đứng lên đánh giặc: “Ai có súng dùng súng, ai có gươm dùng gươm, không có gươm thì dùng cuốc, thuổng, gậy gộc”. Nhân dân vừa đánh giặc vừa sản xuất, phong trào **“Bình dân học vụ”** giúp mọi người biết chữ.' },
       { lv: 1, t: '**20 giờ** tối 19 – 12 – 1946, đèn điện Hà Nội vụt tắt, **pháo đài Láng** nổ súng: đó là hiệu lệnh cuộc kháng chiến bắt đầu. Tự vệ Thủ đô đánh giặc ở từng ngôi nhà, từng góc phố, nhiều chiến sĩ trẻ ôm bom ba càng lao vào xe tăng địch.' },
       { lv: 2, t: 'Ở Hà Nội, quân dân chiến đấu giữ chân địch suốt **60 ngày đêm** để các cơ quan rút lên **chiến khu Việt Bắc** an toàn. Năm **1947**, ta đánh bại cuộc tấn công lên Việt Bắc của Pháp. Năm **1950**, chiến thắng **Biên giới**, mở đường liên lạc với quốc tế.' },
-      { lv: 2, t: 'Thu – đông **1947**, Pháp cho quân nhảy dù xuống **Bắc Kạn** (nay thuộc tỉnh Thái Nguyên) hòng bắt Bác Hồ và các cơ quan đầu não. Quân dân ta đánh địch trên **sông Lô**, **đường số 4**, bẻ gãy cuộc tấn công. Câu hát “Sông Lô, sóng ngầu…” ra đời từ đó.' },
+      { lv: 2, t: 'Thu – đông **1947**, Pháp cho quân nhảy dù xuống **Bắc Kạn** (nay thuộc tỉnh Thái Nguyên) hòng bắt Bác Hồ và các cơ quan đầu não. Quân dân ta đánh địch trên **sông Lô**, **đường số 4**, bẻ gãy cuộc tấn công. Nhạc sĩ Văn Cao viết bài **Trường ca Sông Lô** ca ngợi chiến thắng này.' },
       { lv: 2, t: 'Trong **chiến dịch Biên giới** thu – đông 1950, **Bác Hồ trực tiếp ra mặt trận**, đứng quan sát trận đánh **Đông Khê**. Chiến thắng này khai thông biên giới Việt – Trung, ta **giành thế chủ động** trên chiến trường chính Bắc Bộ.' },
       { lv: 3, t: 'Đường lối kháng chiến: **toàn dân, toàn diện, trường kì, tự lực cánh sinh**. Dù lực lượng ta lúc đầu yếu hơn nhiều, nhờ đánh lâu dài, vừa đánh vừa xây dựng lực lượng, ta dần chuyển từ thế phòng ngự sang **tiến công**.' },
       { lv: 3, t: 'Nhiều tấm gương anh hùng: **La Văn Cầu** nhờ đồng đội chặt cánh tay bị thương để tiếp tục đánh bộc phá (Đông Khê, 1950); **Trần Văn Ơn**, các chiến sĩ “cảm tử quân” Thủ đô… Phong trào **thi đua ái quốc** lan rộng khắp nước.' },
@@ -1066,7 +1066,7 @@ periods: [
     hoi: [
       { lv: 1, q: 'Lời kêu gọi Toàn quốc kháng chiến kêu gọi nhân dân làm gì?', o: ['Đứng lên đánh giặc Pháp', 'Đứng lên đánh giặc Mỹ', 'Nộp thóc cho quân Pháp', 'Chạy sang nước khác sống'], g: 'Ngày 19 – 12 – 1946, Bác Hồ kêu gọi cả nước đứng lên đánh thực dân Pháp.' },
       { lv: 1, q: '“Thà hi sinh tất cả, chứ nhất định không chịu…” gì?', o: ['Mất nước', 'Xa nhà', 'Đói khổ', 'Mất mùa'], g: '“…chứ nhất định không chịu mất nước, nhất định không chịu làm nô lệ.”' },
-      { lv: 2, q: 'Quân dân Hà Nội chiến đấu giữ chân địch bao lâu?', o: ['60 ngày đêm', 'Đúng 3 ngày', 'Gần 10 năm', 'Một tuần lễ'], g: 'Hơn 60 ngày đêm, cho các cơ quan rút lên Việt Bắc.' },
+      { lv: 2, q: 'Quân dân Hà Nội chiến đấu giữ chân địch bao lâu?', o: ['60 ngày đêm', 'Đúng 3 ngày', 'Gần 10 năm', 'Một tuần lễ'], g: 'Suốt 60 ngày đêm, để các cơ quan rút lên Việt Bắc.' },
       { lv: 2, q: 'Căn cứ kháng chiến chống Pháp chủ yếu ở đâu?', o: ['Chiến khu Việt Bắc', 'Đồng bằng sông Cửu Long', 'Côn Đảo', 'Phú Quốc'], g: 'Việt Bắc (Cao Bằng, Bắc Kạn, Tuyên Quang, Thái Nguyên…; Bắc Kạn nay thuộc tỉnh Thái Nguyên).' },
       { lv: 2, q: 'Phong trào giúp mọi người dân biết đọc, biết viết gọi là gì?', o: ['Phong trào Bình dân học vụ', 'Phong trào Đông du', 'Phong trào Duy tân', 'Phong trào Cần vương'], g: 'Bình dân học vụ chống nạn mù chữ.' },
       { lv: 3, q: 'Đường lối kháng chiến chống Pháp là gì?', o: ['Toàn dân, toàn diện, trường kì, tự lực', 'Đánh nhanh, thắng nhanh trong một tuần lễ', 'Nhờ quân đội nước ngoài đánh giúp', 'Chỉ đánh bằng quân đội chính quy'], g: 'Kháng chiến lâu dài, dựa vào sức mình là chính.' },
@@ -1091,7 +1091,7 @@ periods: [
       { lv: 2, t: 'Phục vụ chiến dịch có hơn **26 vạn dân công**, hơn **2 vạn xe đạp thồ**, mỗi chiếc chở được hàng trăm cân gạo, vượt đèo dốc ra mặt trận. Người Pháp không ngờ những chiếc xe đạp nhỏ bé lại góp phần làm nên chiến thắng lớn như thế.' },
       { lv: 3, t: 'Ban đầu ta định “đánh nhanh, thắng nhanh”, nhưng Đại tướng Võ Nguyên Giáp quyết định chuyển sang **“đánh chắc, tiến chắc”**, cho kéo pháo ra, chuẩn bị lại. Đây là quyết định **khó khăn nhất** trong đời cầm quân của ông và là chìa khoá của chiến thắng.' },
       { lv: 3, t: 'Chiến thắng Điện Biên Phủ buộc Pháp kí **Hiệp định Giơ-ne-vơ** (21 – 7 – 1954), công nhận độc lập, chủ quyền của Việt Nam, Lào, Cam-pu-chia; **miền Bắc hoàn toàn giải phóng**. Chiến thắng cổ vũ các dân tộc thuộc địa trên thế giới đứng lên đấu tranh. Tố Hữu viết: “Chín năm làm một Điện Biên, nên vành hoa đỏ, nên thiên sử vàng”.' },
-      { lv: 3, t: 'Theo Hiệp định Giơ-ne-vơ, nước ta **tạm thời** chia làm hai miền ở **vĩ tuyến 17**, hẹn hai năm sau (tháng 7 – 1956) **tổng tuyển cử** thống nhất đất nước. Nhưng Mỹ và chính quyền Sài Gòn phá hoại, không tổ chức tổng tuyển cử, khiến đất nước bị chia cắt thêm 21 năm.' }
+      { lv: 3, t: 'Theo Hiệp định Giơ-ne-vơ, nước ta **tạm thời** chia làm hai miền ở **vĩ tuyến 17**, hẹn hai năm sau (tháng 7 – 1956) **tổng tuyển cử** thống nhất đất nước. Nhưng Mỹ và chính quyền Sài Gòn phá hoại, không tổ chức tổng tuyển cử, khiến đất nước bị chia cắt suốt 21 năm (1954 – 1975).' }
     ],
     nho: [['Chiến dịch Điện Biên Phủ từ 13 – 3 đến 7 – 5 – 1954, chỉ huy: Đại tướng Võ Nguyên Giáp.', 1], ['Tô Vĩnh Diện chèn pháo; Phan Đình Giót lấp lỗ châu mai.', 1], ['Chiều 7 – 5 – 1954, bắt sống tướng Đờ Ca-xtơ-ri.', 1], ['Điện Biên Phủ: 56 ngày đêm (13 – 3 đến 7 – 5 – 1954).', 1], ['3 đợt: Him Lam – đồi A1 – Mường Thanh; dân công xe đạp thồ.', 2], ['Hơn 26 vạn dân công, hơn 2 vạn xe đạp thồ phục vụ chiến dịch.', 2], ['“Đánh chắc, tiến chắc”; Hiệp định Giơ-ne-vơ 21 – 7 – 1954.', 3]],
     hoi: [
@@ -1109,7 +1109,7 @@ periods: [
       { lv: 2, q: 'Ở đồi A1, bộ đội ta đặt khối bộc phá nặng khoảng bao nhiêu?', o: ['Gần 1 tấn', 'Gần 10 ki-lô-gam', '100 tấn', 'Gần 50 tấn'], g: 'Khối bộc phá gần 1 tấn nổ tung đêm 6 – 5 – 1954.' },
       { lv: 2, q: 'Có khoảng bao nhiêu dân công phục vụ chiến dịch Điện Biên Phủ?', o: ['Hơn 26 vạn', 'Khoảng 100 người', 'Khoảng 1.000 người', 'Hơn 10 triệu'], g: 'Hơn 26 vạn dân công và hơn 2 vạn xe đạp thồ.' },
       { lv: 3, q: 'Theo Hiệp định Giơ-ne-vơ, nước ta tạm chia hai miền ở đâu?', o: ['Vĩ tuyến 17', 'Sông Gianh', 'Đèo Hải Vân', 'Sông Hồng'], g: 'Vĩ tuyến 17, dọc sông Bến Hải (Quảng Trị).' },
-      { lv: 3, q: 'Theo Hiệp định Giơ-ne-vơ, tổng tuyển cử thống nhất đất nước dự kiến vào khi nào?', o: ['Tháng 7 – 1956', 'Tháng 4 – 1975', 'Tháng 9 – 1945', 'Tháng 12 – 1946'], g: 'Mỹ và chính quyền Sài Gòn phá hoại nên tổng tuyển cử không diễn ra.' }
+      { lv: 3, q: 'Theo Hiệp định Giơ-ne-vơ, tổng tuyển cử thống nhất đất nước dự kiến vào khi nào?', o: ['Tháng 7 – 1956', 'Tháng 4 – 1975', 'Tháng 12 – 1960', 'Tháng 1 – 1973'], g: 'Mỹ và chính quyền Sài Gòn phá hoại nên tổng tuyển cử không diễn ra.' }
     ] }
   ] },
 
@@ -1158,7 +1158,7 @@ periods: [
       { lv: 2, t: 'Trận **“Điện Biên Phủ trên không”** diễn ra từ **18 đến 29 – 12 – 1972**. Quân dân miền Bắc bắn rơi **81 máy bay** Mỹ, trong đó có **34 máy bay B52**. Thất bại này buộc Mỹ phải quay lại bàn đàm phán và kí Hiệp định Pa-ri ngày **27 – 1 – 1973**.' },
       { lv: 3, t: 'Ý nghĩa: thắng lợi kết thúc **21 năm** kháng chiến chống Mỹ và **30 năm** chiến tranh giải phóng dân tộc (1945 – 1975), **hoàn thành thống nhất đất nước**, mở ra kỉ nguyên độc lập, thống nhất, đi lên chủ nghĩa xã hội. Đây là một trong những thắng lợi vĩ đại nhất của dân tộc.' },
       { lv: 3, t: 'Nguyên nhân thắng lợi: sự lãnh đạo của Đảng; truyền thống yêu nước, **đoàn kết** của nhân dân hai miền; hậu phương miền Bắc vững mạnh; sự ủng hộ của bạn bè quốc tế. Năm **1976**, Quốc hội nước Việt Nam thống nhất đặt tên nước là **Cộng hoà xã hội chủ nghĩa Việt Nam**, Sài Gòn đổi tên là **Thành phố Hồ Chí Minh**.' },
-      { lv: 3, t: 'Theo Hiệp định Pa-ri, Mỹ cam kết **tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ** của Việt Nam, rút hết quân Mỹ trong 60 ngày. Mỹ rút quân là điều kiện để ta tiến tới “**đánh cho Ngụy nhào**” – hoàn thành giải phóng miền Nam, như lời Bác Hồ dặn: “Đánh cho Mỹ cút, đánh cho Ngụy nhào”.' }
+      { lv: 3, t: 'Theo Hiệp định Pa-ri, Mỹ cam kết **tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ** của Việt Nam, rút hết quân Mỹ trong 60 ngày. Mỹ rút quân là điều kiện để ta tiến tới “**đánh cho Nguỵ nhào**” – hoàn thành giải phóng miền Nam, như lời Bác Hồ dặn: “Đánh cho Mỹ cút, đánh cho Nguỵ nhào”.' }
     ],
     nho: [['12 – 1972: “Điện Biên Phủ trên không”; 1973: Hiệp định Pa-ri, Mỹ rút quân.', 1], ['30 – 4 – 1975: xe tăng húc đổ cổng Dinh Độc Lập, đất nước thống nhất.', 1], ['Xe tăng 390 húc đổ cổng Dinh Độc Lập; Bùi Quang Thận cắm cờ.', 1], ['Chiến dịch Tây Nguyên, Huế – Đà Nẵng, Hồ Chí Minh (26 – 4 đến 30 – 4).', 2], ['Điện Biên Phủ trên không: 18 – 29 – 12 – 1972, bắn rơi 81 máy bay.', 2], ['Năm 1976: tên nước Cộng hoà xã hội chủ nghĩa Việt Nam; Sài Gòn thành Thành phố Hồ Chí Minh.', 3]],
     hoi: [
@@ -1167,7 +1167,7 @@ periods: [
       { lv: 1, q: 'Chiến thắng 12 ngày đêm năm 1972 ở Hà Nội được gọi là gì?', o: ['Điện Biên Phủ trên không', 'Bạch Đằng trên bầu trời', 'Chi Lăng trên mặt biển', 'Đống Đa giữa mùa đông'], g: 'Quân dân miền Bắc bắn rơi nhiều máy bay B52.' },
       { lv: 2, q: 'Chiến dịch giải phóng Sài Gòn năm 1975 mang tên gì?', o: ['Chiến dịch Hồ Chí Minh', 'Chiến dịch Điện Biên Phủ', 'Chiến dịch Biên giới', 'Chiến dịch Việt Bắc'], g: 'Chiến dịch mang tên Bác Hồ kính yêu.' },
       { lv: 2, q: 'Hiệp định nào buộc Mỹ rút quân khỏi Việt Nam năm 1973?', o: ['Hiệp định Pa-ri', 'Hiệp định Giơ-ne-vơ', 'Hiệp ước 1884', 'Hiệp định Sơ bộ'], g: 'Hiệp định Pa-ri kí ngày 27 – 1 – 1973.' },
-      { lv: 2, q: 'Chiến dịch Tây Nguyên năm 1975 mở màn bằng trận đánh ở đâu?', o: ['Buôn Ma Thuột', 'Thành phố Đà Lạt', 'Pleiku', 'Kon Tum'], g: 'Trận then chốt Buôn Ma Thuột (10 – 3 – 1975).' },
+      { lv: 2, q: 'Chiến dịch Tây Nguyên năm 1975 mở màn bằng trận đánh ở đâu?', o: ['Buôn Ma Thuột', 'Thành phố Đà Lạt', 'Plây-ku', 'Kon Tum'], g: 'Trận then chốt Buôn Ma Thuột (10 – 3 – 1975).' },
       { lv: 3, q: 'Thắng lợi năm 1975 kết thúc bao nhiêu năm chiến tranh giải phóng dân tộc?', o: ['30 năm', '100 năm', '10 năm', '9 năm'], g: '30 năm, trong đó 21 năm chống Mỹ.' },
       { lv: 3, q: 'Năm 1976, tên nước ta được đặt là gì?', o: ['Cộng hoà xã hội chủ nghĩa Việt Nam', 'Cộng hoà Dân chủ Nhân dân Việt Nam', 'Việt Nam Dân chủ Cộng hoà', 'Đại Nam'], g: 'Quốc hội khoá VI đặt tên nước như ngày nay.' },
       { lv: 3, q: 'Phi đội Quyết thắng đã ném bom sân bay nào?', o: ['Tân Sơn Nhất', 'Sân bay Nội Bài', 'Sân bay Cam Ranh', 'Đà Nẵng'], g: 'Ngày 28 – 4 – 1975, làm tê liệt sân bay Tân Sơn Nhất.' },
@@ -1176,7 +1176,7 @@ periods: [
       { lv: 2, q: 'Trong trận Điện Biên Phủ trên không, ta bắn rơi bao nhiêu máy bay B52?', o: ['34 chiếc', '3 chiếc', '300 chiếc', '1 chiếc'], g: 'Tổng cộng 81 máy bay, trong đó 34 máy bay B52.' },
       { lv: 2, q: 'Hiệp định Pa-ri được kí ngày nào?', o: ['27 – 1 – 1973', '30 – 4 – 1975', '7 – 5 – 1954', '2 – 9 – 1945'], g: 'Hiệp định Pa-ri buộc Mỹ rút quân khỏi Việt Nam.' },
       { lv: 3, q: 'Theo Hiệp định Pa-ri, Mỹ phải rút quân trong bao lâu?', o: ['60 ngày', '10 năm', '1 ngày', 'Không phải rút'], g: 'Mỹ rút hết quân trong 60 ngày sau khi kí hiệp định.' },
-      { lv: 3, q: 'Lời dặn “Đánh cho Mỹ cút, đánh cho Ngụy nhào” là của ai?', o: ['Bác Hồ', 'Vua Quang Trung', 'Trần Hưng Đạo', 'Lý Thường Kiệt'], g: 'Hiệp định Pa-ri là bước “Mỹ cút”, năm 1975 là “Ngụy nhào”.' }
+      { lv: 3, q: 'Lời dặn “Đánh cho Mỹ cút, đánh cho Nguỵ nhào” là của ai?', o: ['Bác Hồ', 'Vua Quang Trung', 'Trần Hưng Đạo', 'Lý Thường Kiệt'], g: 'Hiệp định Pa-ri là bước “Mỹ cút”, năm 1975 là “Nguỵ nhào”.' }
     ] }
   ] },
 
@@ -1220,17 +1220,17 @@ periods: [
       { lv: 1, t: 'Ngoài khơi xa có những **nhà giàn DK1** đứng giữa biển, nơi các chú bộ đội hải quân sống và làm nhiệm vụ quanh năm. Ở quần đảo Trường Sa có trường học, chùa, trạm khí tượng, đèn biển và cả những vườn rau xanh do các chú tự trồng.' },
       { lv: 2, t: 'Việt Nam tham gia **Liên hợp quốc** (từ 1977), gia nhập **Tổ chức Thương mại Thế giới WTO** (2007), cử bộ đội tham gia **giữ gìn hoà bình** của Liên hợp quốc ở châu Phi. Vị thế, uy tín của Việt Nam ngày càng được nâng cao.' },
       { lv: 2, t: 'Năm **2010**, cả nước kỉ niệm **1.000 năm Thăng Long – Hà Nội** (1010 – 2010). Nhiều di sản của Việt Nam được UNESCO công nhận: Vịnh Hạ Long, Cố đô Huế, Phố cổ Hội An, Thánh địa Mỹ Sơn, Hoàng thành Thăng Long, Thành nhà Hồ, Tràng An…' },
-      { lv: 2, t: 'Việt Nam hai lần là **Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc** (2008 – 2009 và 2020 – 2021), hai lần đăng cai Hội nghị cấp cao **APEC** (2006 và 2017 ở Đà Nẵng). Điều đó cho thấy Việt Nam là một thành viên **tích cực, có trách nhiệm** của cộng đồng quốc tế.' },
+      { lv: 2, t: 'Việt Nam hai lần là **Uỷ viên không thường trực Hội đồng Bảo an Liên hợp quốc** (2008 – 2009 và 2020 – 2021), hai lần đăng cai Hội nghị cấp cao **APEC** (2006 và 2017 ở Đà Nẵng). Điều đó cho thấy Việt Nam là một thành viên **tích cực, có trách nhiệm** của cộng đồng quốc tế.' },
       { lv: 3, t: 'Việt Nam giải quyết tranh chấp trên biển bằng **biện pháp hoà bình**, dựa trên luật pháp quốc tế, đặc biệt là **Công ước của Liên hợp quốc về Luật Biển năm 1982** (UNCLOS), đồng thời phát triển kinh tế biển gắn với bảo vệ chủ quyền. Các bằng chứng lịch sử từ đội Hoàng Sa thời chúa Nguyễn đến nay khẳng định chủ quyền liên tục của Việt Nam.' },
       { lv: 3, t: 'Bài học xuyên suốt hơn 4.000 năm lịch sử: **đoàn kết toàn dân**, lấy **dân làm gốc**, kiên quyết giữ độc lập, chủ quyền, nhưng luôn **yêu chuộng hoà bình**. Thế hệ trẻ hôm nay tiếp nối truyền thống ấy bằng việc học tập, rèn luyện để xây dựng đất nước giàu mạnh.' },
       { lv: 3, t: 'Chủ quyền biển đảo từng phải đổi bằng máu: năm **1974**, quần đảo Hoàng Sa bị nước ngoài dùng vũ lực chiếm đóng trái phép; năm **1988**, **64 chiến sĩ** hải quân hi sinh khi bảo vệ đảo **Gạc Ma** (Trường Sa), tạo thành “vòng tròn bất tử”. Việt Nam luôn khẳng định chủ quyền và kiên trì đấu tranh bằng biện pháp hoà bình.' }
     ],
     nho: [['Năm 1995, Việt Nam gia nhập ASEAN.', 1], ['Hoàng Sa và Trường Sa là của Việt Nam.', 1], ['Nhà giàn DK1 và bộ đội hải quân canh giữ biển đảo.', 1], ['Việt Nam vào WTO năm 2007; năm 2010 kỉ niệm 1.000 năm Thăng Long.', 2], ['Giải quyết tranh chấp biển bằng hoà bình, theo Công ước Luật Biển 1982.', 3], ['Năm 1988, 64 chiến sĩ hi sinh bảo vệ Gạc Ma.', 3]],
     hoi: [
-      { lv: 1, q: 'Hai quần đảo của Việt Nam trên biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Hạ Long và Cát Bà', 'Phú Quốc và Côn Đảo', 'Lý Sơn và Cô Tô'], g: 'Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hoà).' },
+      { lv: 1, q: 'Hai quần đảo của Việt Nam trên Biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Hạ Long và Cát Bà', 'Phú Quốc và Côn Đảo', 'Lý Sơn và Cô Tô'], g: 'Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hoà).' },
       { lv: 1, q: 'Năm 1995, Việt Nam gia nhập tổ chức nào ở Đông Nam Á?', o: ['ASEAN', 'Liên minh châu Âu (EU)', 'Tổ chức Thương mại Thế giới (WTO)', 'Liên hợp quốc'], g: 'ASEAN: Hiệp hội các quốc gia Đông Nam Á.' },
       { lv: 1, q: 'Lá cờ ASEAN có hình gì?', o: ['Bó lúa', 'Ngôi sao năm cánh', 'Con rồng', 'Cây dừa'], g: 'Bó lúa tượng trưng cho tình đoàn kết các nước ASEAN.' },
-      { lv: 2, q: 'Việt Nam gia nhập Tổ chức Thương mại Thế giới (WTO) năm nào?', o: ['2007', '1975', '1986', '1995'], g: 'Năm 2007.' },
+      { lv: 2, q: 'Việt Nam gia nhập Tổ chức Thương mại Thế giới (WTO) năm nào?', o: ['2007', '1975', '1986', '1995'], g: 'Việt Nam vào WTO năm 2007; năm 1995 là năm gia nhập ASEAN.' },
       { lv: 2, q: 'Năm 2010, cả nước kỉ niệm sự kiện gì?', o: ['1.000 năm Thăng Long – Hà Nội', '100 năm ngày sinh của Bác Hồ', 'Thành lập khối ASEAN', 'Chiến thắng Bạch Đằng năm 938'], g: 'Đại lễ 1.000 năm Thăng Long – Hà Nội (1010 – 2010).' },
       { lv: 2, q: 'Di sản nào của Việt Nam được UNESCO công nhận?', o: ['Vịnh Hạ Long', 'Hồ Hoàn Kiếm', 'Chợ Bến Thành', 'Núi Bà Đen'], g: 'Vịnh Hạ Long là Di sản thiên nhiên thế giới.' },
       { lv: 3, q: 'Văn bản quốc tế nào giúp Việt Nam bảo vệ quyền lợi ở Biển Đông?', o: ['Công ước UNCLOS 1982', 'Hiệp định Giơ-ne-vơ 1954', 'Hiệp định Pa-ri 1973', 'Hiệp ước Pa-tơ-nốt 1884'], g: 'UNCLOS 1982 là Công ước của Liên hợp quốc về Luật Biển.' },
@@ -1239,7 +1239,7 @@ periods: [
       { lv: 1, q: 'Các chú bộ đội nào ngày đêm canh giữ biển đảo?', o: ['Bộ đội hải quân', 'Bộ đội tăng thiết giáp', 'Bộ đội pháo binh', 'Bộ đội công binh'], g: 'Bộ đội hải quân sống và làm nhiệm vụ trên đảo, nhà giàn.' },
       { lv: 1, q: 'Nhà giàn DK1 ở đâu?', o: ['Giữa biển khơi', 'Trên núi cao', 'Trong rừng sâu', 'Bên bờ sông Hồng'], g: 'Nhà giàn DK1 đứng giữa biển, là cột mốc chủ quyền.' },
       { lv: 2, q: 'Năm 2017, Việt Nam đăng cai Hội nghị APEC ở thành phố nào?', o: ['Đà Nẵng', 'Hà Nội', 'Cần Thơ', 'Hạ Long'], g: 'Việt Nam đăng cai APEC năm 2006 (Hà Nội) và 2017 (Đà Nẵng).' },
-      { lv: 2, q: 'Việt Nam mấy lần là Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc?', o: ['Hai lần', 'Chưa lần nào', 'Mười lần', 'Năm lần'], g: '2008 – 2009 và 2020 – 2021.' },
+      { lv: 2, q: 'Việt Nam mấy lần là Uỷ viên không thường trực Hội đồng Bảo an Liên hợp quốc?', o: ['Hai lần', 'Chưa lần nào', 'Mười lần', 'Năm lần'], g: '2008 – 2009 và 2020 – 2021.' },
       { lv: 3, q: 'Năm 1988, các chiến sĩ hải quân hi sinh khi bảo vệ đảo nào?', o: ['Gạc Ma', 'Phú Quốc', 'Côn Đảo', 'Cát Bà'], g: '64 chiến sĩ hi sinh, tạo thành “vòng tròn bất tử”.' }
     ] }
   ] }
