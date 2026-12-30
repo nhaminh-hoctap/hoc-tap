@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #ffa94d;outline-offset:2px}
 .cur h2{font-size:24px}.cur .mu{font-size:14.5px}
 .mu{color:var(--ink2);font-weight:700}
 .tienbar{height:10px;background:#f1e7d8;border-radius:6px;overflow:hidden;margin:8px 0 4px}.tienbar i{display:block;height:100%;background:linear-gradient(90deg,#ff922b,#e8590c)}
-.today{background:#ebfbee;border:2px solid #b2f2bb;color:#237032;border-radius:14px;padding:8px 12px;font-weight:800;font-size:15px;margin-bottom:10px}
+.today{background:#ebfbee;border:2px solid #b2f2bb;color:#237032;border-radius:14px;padding:8px 12px;font-weight:800;font-size:15px;margin-bottom:10px}.chu{display:flex;gap:10px;align-items:center;font-size:17px;line-height:1.35}.chu .ic{font-size:30px;flex:none;width:38px;text-align:center}.chu b{font-size:26px;color:#c2410c}.chu small{display:block;font-size:14.5px;font-weight:700}
 .sec{font:800 19px "Baloo 2",Nunito,system-ui,sans-serif;margin:10px 2px 8px}
 .chs{display:flex;flex-direction:column;gap:8px}
 .ch{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 2px 0 rgba(0,0,0,.06);text-align:left;width:100%;min-height:62px}
@@ -181,6 +181,7 @@ const BOOKS=NGHI?[
  {id:"ans",ten:"Truyện Andersen chọn lọc",tg:"Hans Christian Andersen (dịch đủ)",e:"🦢",c:"#1c7ed6",hd:"Phần",q:1,moi:"2026-12-28"},
  {id:"pin",ten:"Pinocchio, chú bé người gỗ",tg:"Carlo Collodi (dịch đủ từ tiếng Ý)",e:"🪵",c:"#d9480f",hd:"Phần",q:1,moi:"2026-12-28"},
  {id:"voi",ten:"Vì sao voi có vòi dài",tg:"Rudyard Kipling (dịch đủ)",e:"🐘",c:"#5f3dc4",hd:"Phần",q:1,moi:"2026-12-28"},
+ {id:"klx",ten:"Chuyện các loài khủng long",tg:"24 loài, 24 chuyện có thật",e:"🦕",c:"#0b7285",hd:"Truyện",q:1,moi:"2026-12-31"},
  {id:"ta",ten:"Tả cho hay",tg:"Đoạn văn mẫu và giỏ từ",e:"🖍️",c:"#d6336c",hd:"Bài",q:1},
  {id:"tme",ten:"Tìm mẹ",tg:"Nguyễn Huy Tưởng (nguyên văn)",e:"🦅",c:"#c92a2a",hd:"Phần",q:1},
  {id:"po",ten:"Gấu Pooh",tg:"A. A. Milne (dịch đủ)",e:"🍯",c:"#e67700",hd:"Phần",q:1},
@@ -258,8 +259,9 @@ const GT={lc:["ls","Trần Quốc Toản bị coi là trẻ con, không được
  dao:["pl","Tấm bản đồ kho báu, con tàu Hispaniola và Silver một chân: cậu Jim giữa bọn cướp biển."],
  atd:["pl","Cô bé mồ côi hay tưởng tượng đến nhà Chái Xanh, nơi người ta đang đợi một cậu con trai."],
  kgd:["pl","Cậu bé Rémi theo gánh xiếc rong của cụ Vitalis đi khắp nước Pháp, tìm lại mẹ và gia đình."],
+ klx:["kh","Con có bốn cánh, con thổi kèn, con ngủ quên trong tro núi lửa. Có con do một cậu bé bảy tuổi tìm ra!"],
  que1:["dt","Cánh đồng, dòng sông, quê nội, quê ngoại."]};
-const SO={"ae":[44,4659],"an":[15,3962],"ans":[84,18701],"atd":[196,116547],"bcl":[41,4267],"bt1":[15,1136],"cho1":[12,609],"ck":[32,12880],"cuo":[184,95737],"cv1":[15,821],"dao":[132,74416],"dd":[14,3194],"dh":[10,3645],"dve":[12,1014],"dvl":[16,2794],"gl":[3,3232],"gri":[69,16021],"hp":[50,15854],"ht":[9,5483],"kgd":[372,190825],"kh":[16,6389],"klg":[12,2741],"kv":[149,89351],"lc":[31,23763],"lh1":[12,598],"mua1":[12,589],"ncu":[14,1226],"nd":[117,73308],"ngh":[10,1733],"nhg":[10,4941],"nv1":[15,852],"ohe":[23,13028],"oz":[124,36626],"pin":[149,40902],"pm":[10,3634],"po":[79,23599],"pp":[170,53752],"pt":[67,8798],"qs":[8,3037],"que1":[15,1169],"rgx":[38,25422],"shm":[79,46996],"snu":[28,2508],"st":[15,5515],"ta":[10,1860],"tcd":[12,1874],"tg":[64,37230],"tho":[13,5352],"tin":[8,3377],"tk1":[15,1079],"tme":[22,6359],"tn1":[15,846],"tng":[8,2982],"tnh":[17,4041],"tnv":[12,2127],"tt":[11,4186],"tx1":[15,1162],"vi":[15,3955],"vn":[12,2062],"voi":[71,17092],"vqt":[7,4534],"vtr":[9,4728],"xco":[10,868]};
+const SO={"ae":[44,4659],"an":[15,3962],"ans":[84,18701],"atd":[196,116547],"bcl":[41,4267],"bt1":[15,1136],"cho1":[12,609],"ck":[32,12880],"cuo":[184,95737],"cv1":[15,821],"dao":[132,74416],"dd":[14,3194],"dh":[10,3645],"dve":[12,1014],"dvl":[16,2794],"gl":[3,3232],"gri":[69,16021],"hp":[50,15854],"ht":[9,5483],"kgd":[372,190825],"kh":[16,6389],"klg":[12,2741],"klx":[24,5339],"kv":[149,89351],"lc":[31,23763],"lh1":[12,598],"mua1":[12,589],"ncu":[14,1226],"nd":[117,73308],"ngh":[10,1733],"nhg":[10,4941],"nv1":[15,852],"ohe":[23,13028],"oz":[124,36626],"pin":[149,40902],"pm":[10,3634],"po":[79,23599],"pp":[170,53752],"pt":[67,8798],"qs":[8,3037],"que1":[15,1169],"rgx":[38,25422],"shm":[79,46996],"snu":[28,2508],"st":[15,5515],"ta":[10,1860],"tcd":[12,1874],"tg":[64,37230],"tho":[13,5352],"tin":[8,3377],"tk1":[15,1079],"tme":[22,6359],"tn1":[15,846],"tng":[8,2982],"tnh":[17,4041],"tnv":[12,2127],"tt":[11,4186],"tx1":[15,1162],"vi":[15,3955],"vn":[12,2062],"voi":[71,17092],"vqt":[7,4534],"vtr":[9,4728],"xco":[10,868]};
 const L1=KID==="hung";   /* lớp 1 mới biết đọc: sách nhỏ riêng (wps 25: khoảng 25 chữ một câu hỏi), trang ngắn, có nút loa đọc giúp */
 if(L1)BOOKS.splice(0,BOOKS.length,
  {id:"cv1",ten:"Con vật quanh em",tg:"Tập đọc lớp 1",e:"🐥",c:"#e67700",hd:"Bài",q:1,wps:25},
@@ -378,6 +380,13 @@ const laMoi=b=>b.moi&&Date.now()-new Date(b.moi+"T00:00:00")<45*864e5&&!daDoc(b)
 function bia(b,to){const id=TRANH.has(b.id+"-bia")?b.id+"-bia":BIA1[b.id],n=daDoc(b),x=n>=tong(b);
  return `<span class="bia" style="background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12)),${b.c}">${id?`<img src="${tranhSrc(id)}" alt="" decoding="async"${to?"":' loading="lazy"'} onerror="this.remove()">`:`<span class="e">${b.e}</span>`}${x?'<em class="x">✓ Xong</em>':laMoi(b)?"<em>Mới</em>":""}</span>`}
 const thanh=b=>{const n=daDoc(b);return n&&n<tong(b)?`<span class="tienbar" style="display:block"><i style="width:${Math.max(3,Math.round(n/tong(b)*100))}%"></i></span>`:""};
+/* 📖 số chữ đọc trong ngày (30/12/2026, anh yêu cầu): số lớn = các phần đã đạt câu hỏi, khớp Góc bố mẹ (tsChu); dòng nhỏ = chữ ở các trang vừa đọc kĩ hôm nay mà phần đó chưa đạt */
+function chuNay(){const d=today(),L=S.log.filter(e=>e.d===d&&e.ok);let cho=0;const D=(S.dd||{})[d]||{};
+ for(const k in D){const u=S.u[k]||{};if(u.ok)continue;const w=((S.rd||{})[k]||{}).w||u.w||0;cho+=w*Math.min(1,D[k].n/(D[k].P||1))}
+ return {L,w:L.reduce((s,e)=>s+(+e.w||0),0),cho:cho&&Math.max(10,Math.round(cho/10)*10)}}
+const so=n=>n.toLocaleString("vi-VN");
+function oChu(){const x=chuNay(),L=x.L;
+ return `<div class="today chu"><span class="ic">📖</span><div>${L.length?`Hôm nay ${c_} đã đọc được <b>${so(x.w)}</b> chữ`:x.cho?`Hôm nay ${c_} đang đọc khoảng <b>${so(x.cho)}</b> chữ`:`Hôm nay ${c_} chưa đọc chữ nào. Mở sách ra nhé!`}${L.length?`<small>✅ Xong ${L.length} bài · +${thg(L.reduce((s,e)=>s+(e.v||0),0),L.reduce((s,e)=>s+(e.xu||0),0))}</small>`:""}${x.cho?`<small>⏳ ${L.length?`Thêm khoảng ${so(x.cho)} chữ đang chờ: đọc`:"Đọc"} hết bài, đạt câu hỏi là được cộng vào</small>`:""}</div></div>`}
 /* ✨ 3 quyển gợi ý mỗi ngày: một quyển đang đọc dở, một quyển mới, một quyển đúng thể loại bé đọc nhiều nhất; thiếu thì lấy quyển khác. GY tăng khi bé bấm đổi */
 let GY=0;
 function goiY(){const cur=S.cur,L=BOOKS.filter(b=>b.id!==cur&&!b.soon&&daDoc(b)<tong(b)),out=[],D=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+GY*7;
@@ -389,8 +398,7 @@ function goiY(){const cur=S.cur,L=BOOKS.filter(b=>b.id!==cur&&!b.soon&&daDoc(b)<
  return out}
 function vHome(){if(PAR)return vHomeP();const b=bookOf(S.cur),d=DATA[b.id],n=daDoc(b),T=tong(b);
  let h=top(`📚 Tủ sách của ${esc(kidName()||(NGHI?"Thanh Nghị":"Anh Phong"))}`,"exit");
- const tdy=S.log.filter(e=>e.d===today()&&e.ok);
- if(tdy.length)h+=`<div class="today">✅ Hôm nay ${c_} đã đọc xong ${tdy.length} bài · +${thg(tdy.reduce((s,e)=>s+(e.v||0),0),tdy.reduce((s,e)=>s+(e.xu||0),0))}</div>`;
+ h+=oChu();
  const cu=d?curUnit(b.id,d):null,r=cu&&rdOf(b.id,cu),m=cu&&maxRw(cu),nut=!d?"":cu?`<button class="big" data-act="read" data-u="${cu.id}">${r?`▶ Đọc tiếp · trang ${r.pg+1}/${r.P}`:`▶ ${n?"Đọc tiếp":"Bắt đầu đọc"} · tới ${thg(m.v,m.xu)}`}</button>`:`<button class="big" data-act="shelf">📚 Chọn quyển khác</button>`;
  const hep=innerWidth<=700;
  h+=`<div class="hc"><button data-act="sach" data-b="${b.id}" aria-label="${esc(b.ten)}">${bia(b,1)}</button><div><span class="dg">${n?"ĐANG ĐỌC":"SẮP ĐỌC"}</span><h2>${esc(b.ten)}</h2>${d?`<div class="mu">${cu?`${b.hd} ${cu.i+1} · ${esc(cu.ten)} · ${cu.w.toLocaleString("vi-VN")} chữ`:`🏅 ${C} đã đọc hết quyển này!`}</div>`:'<div class="mu">Đang mở sách…</div>'}
@@ -596,7 +604,7 @@ function vRes(){const r=V.res,u=RD.u,b=bookOf(RD.b),d=DATA[RD.b],need=canDung(TS
   h+=`<div class="res"><div class="e">🫙✨</div><h2>${r.first?"Mở "+HU.toLowerCase()+"!":"Giỏi lắm!"} Đúng ${TS.ok}/${TS.tot} câu</h2>`;
   if(r.first)h+=`<table class="tbl"><tr><th>Phần</th><th style="text-align:right">Thưởng</th></tr>${SAO?`<tr><td>📖 Đọc ${u.w.toLocaleString("vi")} chữ (${u.st} × ${WPS})</td><td style="text-align:right">+${u.st}⭐</td></tr>`:""}<tr><td>${b.de?`✅ Làm đề đúng ${TS.ok}/${TS.tot} câu`:`✅ Đúng ${TS.ok}/${TS.tot} câu${SAO?" (hũ nhân đôi)":""}`}</td><td style="text-align:right">${SAO?"+"+u.st+"⭐ ":""}+${r.xu}🪙</td></tr></table><div class="tot">${SAO?`<div>${r.v}⭐<small>Tổng sao</small></div>`:""}<div>${r.xu}🪙<small>Tổng xu</small></div></div>`;
   else h+=`<p class="mu">${b.hd} này ${c_} đã nhận thưởng trước rồi, đọc lại để nhớ lâu hơn nhé.</p>`;
-  h+=`</div>`;if(r.first)h+=mcThe();
+  h+=`</div>`;if(r.first)h+=oChu()+mcThe();
   if(bookDone(RD.b,d)&&r.first)return h+vBookDone();
   if(nx){const m=maxRw(nx);h+=`<button class="big" data-act="read" data-u="${nx.id}">▶ Đọc tiếp ${b.hd.toLowerCase()} ${nx.i+1} · tới ${thg(m.v,m.xu)}</button>`}
   h+=`<button class="big w" data-act="home">← Về tủ sách</button>`}
