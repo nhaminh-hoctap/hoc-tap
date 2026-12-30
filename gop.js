@@ -183,7 +183,7 @@ function applyDrills(base,list){const facts=clone((base&&base.facts)||{}),best=c
     for(k in b){var x=b[k],y=r[k];if(!y){r[k]=x;continue}var o=Object.assign({},(x.at||0)>(y.at||0)?x:y),gx=x.g,gy=y.g;
       var g=gx&&gy?(((gx.v||0)>(gy.v||0)||((gx.v||0)===(gy.v||0)&&(gx.at||0)>(gy.at||0)))?gx:gy):(gx||gy);if(g)o.g=g;else delete o.g;r[k]=o}return r}
   function trim6(X){if(X.mistakes.length>100)X.mistakes=X.mistakes.slice(-100);if(X.tests.length>600)X.tests=X.tests.slice(-600);
-    var dk=Object.keys(X.days).sort();if(dk.length>200)dk.slice(0,dk.length-200).forEach(function(k){delete X.days[k]});
+    var dk=Object.keys(X.days).sort();if(dk.length>800)dk.slice(0,dk.length-800).forEach(function(k){delete X.days[k]});
     var fx=Object.keys(X.fixed);if(fx.length>300)fx.sort(function(a,b){return X.fixed[a]-X.fixed[b]}).slice(0,fx.length-300).forEach(function(k){delete X.fixed[k]});return X}
   function merge6(A,B){A=norm6(A);B=norm6(B);var C={v:2,items:{},lessons:{},days:{},tests:[],mistakes:[],fixed:{},writings:{},devs:{}};
     var newer=(A.updatedAt||0)>=(B.updatedAt||0)?A:B;C.updatedAt=Math.max(A.updatedAt||0,B.updatedAt||0);C.last=newer.last||null;
@@ -207,12 +207,15 @@ Object.assign(G,{mergeDoc,merge6});
    Số đếm (điểm lớn, xu đã tiêu, xu thắng, trận, thức ăn, mảnh rèn, cấp rèn, lượt chơi…) cộng phần tăng/giảm của cả hai bên;
    thời điểm lấy mới nhất; tên, phông, đồ đang đeo… bên nào đổi thì lấy bên đó; danh sách gộp không trùng. ---------- */
 var MG_MAX={rv:1,ux:1,us:1,rkSh:1,t:1,fAt:1,hAt:1,dropT:1,seen:1,aws:1,hap:1,full:1,bsc:1,ba:1,laf:1},MG_MINE={lc:1,pity:1,xu0:1,sp:1,name:1,rs1121:1},MG_POS={n:1,s:1,shard:1};
+/* 31/12/2026: hai máy cùng ghi một việc (cùng trao một rương, cùng đạt sao một cửa) thì lấy số lớn hơn, không cộng. mg: sổ các lần đã trao mảnh rèn {mã thưởng: số mảnh}, ruong.js ghi */
+var MG_LON={mg:1,dropDay:1,bu:1,tds:1,pds:1,rkGot:1,g5:1};
 function sameO(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function isO(x){return !!x&&typeof x==='object'&&!Array.isArray(x)}
 function merge3(b,m,t){if(sameO(m,b))return t;if(sameO(t,b))return m;
   if(!isO(m)||!isO(t))return m;b=isO(b)?b:{};var o={},ks={};[b,m,t].forEach(function(z){Object.keys(z).forEach(function(k){ks[k]=1})});
   Object.keys(ks).forEach(function(k){var bv=b[k],mv=m[k],tv=t[k];
     if(k==='gw'){o[k]=Object.assign({},mv);Object.keys(tv||{}).forEach(function(d){o[k][d]=Math.max(+o[k][d]||0,+tv[d]||0)});return}   // dấu lần gửi của từng máy
+    if(MG_LON[k]&&isO(mv)&&isO(tv)){o[k]=lonNhat(bv,mv,tv);return}
     if(sameO(mv,bv)){if(tv!==undefined)o[k]=tv;return}
     if(sameO(tv,bv)){if(mv!==undefined)o[k]=mv;return}
     if(typeof mv==='number'&&typeof tv==='number'){if(MG_MAX[k])o[k]=Math.max(mv,tv);else if(MG_MINE[k])o[k]=mv;else{var v=tv+mv-(typeof bv==='number'?bv:0);o[k]=MG_POS[k]?Math.max(0,v):v}return}
@@ -227,7 +230,15 @@ G.thuGoc=(kid,r)=>{const b=(ls('thu_base_v1')||{})[kid]||null,g=((ls('thu_gui_v1
   const a=ls('thu_base_v1')||{};a[kid]=J(g.js);ghiLs('thu_base_v1',a);return a[kid]};
 G.thuDau=(kid,S,dev)=>{const w=Math.max(Date.now(),(+(S.gw||{})[dev]||0)+1);S.gw=Object.assign({},S.gw);S.gw[dev]=w;S.rv=(+S.rv||0)+1;const js=JSON.stringify(S),a=ls('thu_gui_v1')||{};a[kid]=[{d:dev,w,js}].concat(a[kid]||[]).slice(0,3);ghiLs('thu_gui_v1',a);return js};   /* giữ 3 bản: trang tải lại khi lần gửi trước còn trên đường */
 G.thuCu=(r,b)=>((+r.adj||0)-(+b.adj||0))||((+r.rv||0)-(+b.rv||0));   /* >0: r mới hơn b (bố mẹ chỉnh hay khôi phục thì adj cao hơn) */
-G.merge3=(b,m,t)=>sameO(m,t)?t:merge3(b,m,t);
+/* khoá bên nào vừa bỏ (sổ cắt bớt dòng cũ) thì bỏ luôn */
+function lonNhat(b,m,t){var o={};b=isO(b)?b:{};Object.keys(t).concat(Object.keys(m)).forEach(function(k){if(o[k]!==undefined||(b[k]!==undefined&&(m[k]===undefined||t[k]===undefined)))return;
+  o[k]=isO(m[k])&&isO(t[k])?lonNhat(b[k],m[k],t[k]):typeof m[k]==='number'&&typeof t[k]==='number'?Math.max(m[k],t[k]):m[k]!==undefined?m[k]:t[k]});return o}
+/* 31/12/2026: hai máy cùng mở Nuôi thú khi có rương chờ thì cùng trao một phần mảnh rèn; gộp lại chỉ tính một lần (trước đây cộng đôi) */
+function manhTrung(b,m,t,o){if(!isO(o)||typeof o.shard!=='number')return o;b=isO(b)?b:{};var x=0,bg=b.mg||{},mg=m.mg||{},tg=t.mg||{};
+  Object.keys(mg).forEach(function(k){if(tg[k]&&!bg[k])x+=Math.min(mg[k],tg[k])});
+  var h=Math.max(7,+b.rkSh||0),r=Math.min(+m.rkSh||0,+t.rkSh||0);if(r>h)x+=(r-h)*2;   /* thưởng lên cấp danh hiệu: 2 mảnh một cấp (rankShards, nuoithu.html) */
+  if(x)o.shard=Math.max(0,o.shard-x);return o}
+G.merge3=(b,m,t)=>sameO(m,t)?t:sameO(m,b)||sameO(t,b)?merge3(b,m,t):manhTrung(b,m,t,merge3(b,m,t));
 
 /* ===== 2. Đọc, gộp, ghi trong một lần chốt ===== */
 let nha=null;

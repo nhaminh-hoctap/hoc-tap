@@ -233,7 +233,7 @@ function rankWeek(w){const L=[];Object.keys(BOARD||{}).forEach(k=>{const s=BOARD
   L.sort((a,b)=>(b.r>=VT.minR)-(a.r>=VT.minR)||b.p-a.p||b.r-a.r);
   L.forEach(x=>{if(x.r<VT.minR||!x.p){x.rk=0;return}const better={};L.forEach(y=>{if(y.r>=VT.minR&&y.p>x.p)better[y.p]=1});x.rk=Object.keys(better).length+1});
   return L}
-function payWeeks(){if(!BK||PAR||!BOARD_OK||!EXT)return;const cur=monday(today());
+async function payWeeks(){if(!BK||PAR||!BOARD_OK||!EXT)return;const gt=BK.gioThat?await BK.gioThat():null,cur=monday(gt&&ymd(gt)<today()?ymd(gt):today());   /* 31/12/2026: máy chạy nhanh giờ thì tính theo giờ thật, không trả thưởng tuần chưa hết */
   for(let w=addD(cur,-28);w<cur;w=addD(w,7)){if(w<VT.from)continue;
     rankWeek(w).forEach(x=>{if(!x.rk||x.rk>VT.rank.length)return;const key="vt|w|"+w,lb="Bảng vàng tuần "+dm(w)+", hạng "+x.rk;
       give(x.id,key,VT.rank[x.rk-1],lb);

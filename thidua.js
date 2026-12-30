@@ -384,6 +384,7 @@
       if (!doc) { try { var ex = await db.doc('league/' + wk).get({ source: 'server' }); if (ex && ex.exists && ex.data() && ex.data().wk) { doc = ex.data(); var tmp = {}; tmp[wk] = doc; fixLg(tmp); delete doc.fixW; D.lg[wk] = doc; thieu = true; } } catch (e) { return; } }   /* 27/12/2026: không hỏi được máy chủ thì không chốt, lần mở sau xét lại */
       if (!doc) {
         if (D !== D0 || thieu || (today() < addD(wk, 9) && thieuTuan(addD(wk, -7))) || Object.keys(D.lg).some(function (w) { return w > wk; }) || KIDS.filter(famOf).some(function (k) { return !Object.keys(D.vd[k] || {}).length; })) return;   /* 27/12/2026: máy đọc thiếu (bảng tuần cũ có trên máy chủ mà lần đọc không thấy, điểm tuần trước tính lại hụt quá nửa (chờ đến hết thứ Ba), tuần sau đã chốt, hoặc chưa thấy ngày học nào của con) thì không chốt */
+        var gt = BANK.gioThat ? await BANK.gioThat() : null; if (gt && dayOf(gt) < addD(wk, 7) || D !== D0) return;   /* 31/12/2026: máy này chạy nhanh giờ, tuần thật ra chưa hết → không chốt */
         var s = {}; KIDS.forEach(function (k) { s[k] = weekPts(k, wk); });
         /* cúp và sao "làm tốt" là luật riêng của nhà mình: chỉ so giữa các con trong nhà; xu xếp hạng tính cho cả 6 bạn (xpParts) */
         var FK = KIDS.filter(famOf), top = Math.max.apply(null, FK.map(function (k) { return s[k] || 0; }));

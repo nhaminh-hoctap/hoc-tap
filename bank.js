@@ -374,6 +374,8 @@
       return true;
     },
     dev: DEV,
+    /* ⏰ 31/12/2026: giờ thật (ms) theo máy chủ của trang, null nếu không hỏi được. Hỏi trước khi chốt tuần: một máy chạy nhanh giờ từng có thể chốt bảng tuần khi tuần chưa hết, cả nhà mất xu hạng */
+    gioThat: function () { return withTimeout(fetch('sw.js', { method: 'HEAD', cache: 'no-store' }).then(function (r) { return Date.parse(r.headers.get('date')) || null; }).catch(function () { return null; }), 8000); },
     /* ghi một dòng nhật ký: ty = loại (sao, huy, doi, tut, chan, mo, gui, loi, adj, mua, an, tienhoa, do, dau, chup…), txt = nội dung,
        o = {v: số thay đổi, bal: số sau thay đổi, app, x: dữ liệu kèm, id: mã cố định (để nhiều máy ghi cùng một việc chỉ thành một dòng)} */
     log: function (kid, ty, txt, o) {
