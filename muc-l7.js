@@ -452,7 +452,7 @@
   function b6_voTi() {
     var A = ['√2', '√3', '√5', '√7', '√8', '√10', '√15', 'π', '−√6', '√50', '0,1010010001…'], B = ['√16', '√0,25', '−√9', '0,(3)', '1,41', '√(4/9)', '√100', '3,14', '−2,(15)', '√1,44', '22/7'], a = lay(A, 3), c = lay(B, 3);
     var gt = { '√16': '√16 = 4', '√0,25': '√0,25 = 0,5', '−√9': '−√9 = −3', '√(4/9)': '√(4/9) = 2/3', '√100': '√100 = 10', '√1,44': '√1,44 = 1,2', '0,(3)': '0,(3) = 1/3' }, g = c.filter(function (x) { return gt[x]; }).map(function (x) { return gt[x]; });
-    return nhieu('Số nào là <b>số vô tỉ</b>?', a, c, 'Số vô tỉ viết được dưới dạng số thập phân vô hạn <b>không</b> tuần hoàn. Căn bậc hai của số không chính phương là số vô tỉ.' + (g.length ? ' Còn ' + g.join('; ') + ' là số hữu tỉ.' : ' Các số còn lại đều viết được thành phân số.'));
+    return nhieu('Số nào là <b>số vô tỉ</b>?', a, c, 'Số vô tỉ viết được dưới dạng số thập phân vô hạn <b>không</b> tuần hoàn. Căn bậc hai của số tự nhiên không chính phương là số vô tỉ.' + (g.length ? ' Còn ' + g.join('; ') + ' là số hữu tỉ.' : ' Các số còn lại đều viết được thành phân số.'));
   }
   function b6_tinh() {
     var p = rnd(2, 12), q = rnd(2, 12), a = rnd(2, 5), c = rnd(2, 5), r = a * p - c * q; if (p === q) return b6_tinh();
