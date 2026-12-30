@@ -264,11 +264,13 @@ G.chua=(k,u)=>!!u&&dau()[k]!==u;
 const nhoGui=async(mon,kid,S)=>{const M=NHO[mon],h=await G.nha();if(!h)throw loiMang();const u=S.upd,p='data/users/'+h.uid+'/'+M.p+kid;
   await G.tx(h.db,async t=>{const s=await t.get(p),d=s.exists?s.data()||{}:{},R=J(d.json),P=R?M.gop(S,R):S;if(R&&G.same(P,R))return;t.set(p,{upd:P.upd,json:JSON.stringify(P),t:Date.now()})});G.da(M.k+kid,u)};
 /* hen(1) = gửi ngay; ve() = bấm 🏠: gửi nốt phần chưa gửi */
-G.may=(mon,kid,lay,ms)=>{let T=null,ban=null,nua=false;const K=NHO[mon].k+kid,con=()=>!!kid&&G.chua(K,lay().upd);
+/* 31/12/2026: một máy mở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): khac = phần thẻ kia vừa lưu; mỗi lần lưu, gửi thì gộp thêm phần đó, không đè mất */
+G.may=(mon,kid,lay0,ms)=>{let T=null,ban=null,nua=false,khac=null;const K=NHO[mon].k+kid,lay=()=>khac?NHO[mon].gop(khac,lay0()):lay0(),con=()=>!!kid&&G.chua(K,lay().upd);
+  if(kid)window.addEventListener('storage',e=>{const r=e.key===K&&J(e.newValue);if(r)khac=khac?NHO[mon].gop(khac,r):r});
   const gui=()=>{clearTimeout(T);T=null;if(ban){nua=true;return ban}
     ban=nhoGui(mon,kid,lay()).then(()=>true,()=>false).then(ok=>{ban=null;const n=nua;nua=false;if(ok&&n&&con())return gui();if(!ok&&!T)T=setTimeout(gui,20000)});return ban};
   window.addEventListener('online',()=>{if(con())gui()});
-  return {hen:n=>{if(!kid)return;clearTimeout(T);T=setTimeout(gui,n?200:ms||1500)},ve:()=>ban||con()?gui():Promise.resolve()}};
+  return {hen:n=>{if(!kid)return;if(khac)try{localStorage.setItem(K,JSON.stringify(lay()))}catch(e){}clearTimeout(T);T=setTimeout(gui,n?200:ms||1500)},ve:()=>ban||con()?gui():Promise.resolve()}};
 
 /* ===== Từ vựng: gửi một sổ (một loại dữ liệu của một bé), trả về bản trên kho sau khi gộp ===== */
 const PHAN=60000;

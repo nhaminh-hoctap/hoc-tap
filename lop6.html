@@ -3745,6 +3745,8 @@ function touchDev(maxAge) {
   return false;
 }
 function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } }
+/* 31/12/2026: một máy mở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): thẻ kia vừa lưu thì gộp vào, lần lưu sau không đè mất */
+window.addEventListener('storage', function (e) { if (e.key === LS_KEY && e.newValue) try { S = merge(S, fixState(JSON.parse(e.newValue))); } catch (x) { } });
 function save(skipRemote) {
   S.updatedAt = Date.now();
   touchDev(10 * 60000);

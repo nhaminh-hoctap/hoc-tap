@@ -2668,6 +2668,9 @@ const LH=(()=>{try{const o=JSON.parse(localStorage.getItem(LH_KEY)||'null');retu
 const LH_ON=!!LH;const lh=LH||{};let lhT=0;
 function setLH(id,str){lh[id]=strHash(str);clearTimeout(lhT);lhT=setTimeout(()=>{try{localStorage.setItem(LH_KEY,JSON.stringify(lh))}catch(e){}},300)}
 const SYNC={parts:{},db:null,dev:Math.random().toString(36).slice(2,10),dirty:new Set(),timer:null,busy:false,last:{},known:new Set(),state:'local'};
+/* 31/12/2026: một máy mở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): thẻ kia vừa lưu thì gộp vào bản đang giữ, lần lưu sau không đè mất */
+window.addEventListener('storage',e=>{const k=e.key;if(!SYNC_KEYS.includes(k)||!e.newValue)return;if(!MERGE_KEYS.has(k)){LS.m.delete(k);return}
+  try{const a=JSON.parse(LS.getItem(k)||'null')||{},b=JSON.parse(e.newValue)||{};Object.keys(b).forEach(x=>{a[x]=a[x]==null?b[x]:mergeKidVal(k,a[x],b[x])});LS.m.set(k,JSON.stringify(a))}catch(x){}});
 function isKidKeyed(v){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length>0&&Object.keys(v).every(k=>KID_IDS.includes(k))}
 function setSyncBadge(state,msg){SYNC.state=state;const b=$('syncBadge');if(!b)return;
   b.textContent=state==='ok'?'☁️ Đã đồng bộ':state==='saving'?'☁️ Đang lưu…':state==='loading'?'☁️ Đang tải dữ liệu…':state==='off'?'💾 Chỉ lưu trên máy này':'⚠️ Chưa đồng bộ';
