@@ -597,7 +597,7 @@ function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
   Z.ans=oi;if(oi===q.a)Z.ok++;else (Z.rec=Z.rec||[]).push({q,oi});render();   // 17/12/2026: ghi câu sai để xem lại ở màn kết quả
   const f=document.querySelector(".fb");if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);return}finishQuiz()}
-function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false,rec:Z.rec||[]};
+function finishQuiz(){if(window.PORTAL&&PORTAL.giuXong)PORTAL.giuXong();const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false,rec:Z.rec||[]};
   let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
   else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);const wk=rvWk(x),mon=rvMon(x);r.pass=Z.ok>=Math.min(wk||mon?RV_PASS:LES_PASS,n);if(wk||mon){r.rv=1;x.ra=Date.now();if(r.pass){if(mon)x.rp=x.ra;if(wk){(x.rl=x.rl||[]).push(x.ra);r.wk=wkN()}}}if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}else if(!x.ok)rdSet(b,Math.floor(rdNeed(b)/2))}
   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
@@ -706,7 +706,8 @@ boot();
 /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
 const ddQ=(Z,f)=>Object.assign({},Z,{L:Z.L.map(z=>Object.assign({},z,{q:f(z.q)})),rec:(Z.rec||[]).map(r=>Object.assign({},r,{q:f(r.q)}))});   // câu bài học trỏ ngược về bài (q.b): lưu mã bài
 if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>V.view==="quiz"&&V.quiz?{q:ddQ(V.quiz,q=>q.b?Object.assign({},q,{b:null,bi:q.b.id}):q),pid:V.pid,bid:V.bid,cid:V.cid}:null,
-  o=>{if(!D)return false;o.q=ddQ(o.q,q=>q.bi?Object.assign({},q,{b:LES[q.bi]}):q);V.quiz=o.q;go({view:"quiz",busy:true,pid:o.pid,bid:o.bid,cid:o.cid});if(o.q.kind==="dk"&&o.q.ans!=null)nextQ()});
+  o=>{if(!D)return false;o.q=ddQ(o.q,q=>q.bi?Object.assign({},q,{b:LES[q.bi]}):q);V.quiz=o.q;go({view:"quiz",busy:true,pid:o.pid,bid:o.bid,cid:o.cid});if(o.q.kind==="dk"&&o.q.ans!=null)nextQ()},
+  o=>{const Z=o.q,x=Z.kind==="les"?LES[Z.id]:Z.kind==="per"?PER.find(p=>p.id===Z.id):dkOf(Z.id);return {ten:(Z.kind==="les"?"Câu hỏi · ":Z.kind==="per"?"Thử thách · ":"Đại khảo · ")+(x&&(x.ten||x.t)||""),i:Z.i+(Z.ans!=null?1:0),n:Z.L.length}});
 window.LS_APP={S:()=>S,V,payAll,LS_RW,lsEarned};   // để thử nghiệm
 })();
 </script>

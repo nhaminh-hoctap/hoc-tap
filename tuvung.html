@@ -1475,12 +1475,21 @@ const upGap=(kd,s)=>{const I=ivOf(kd);return !kd.nl&&s.b===4?I[4]:Math.ceil(I[s.
 const tyWait=(kd,s)=>!!(!kd.mn&&s&&s.b===2&&!s.m&&!s.k0&&(kd.young?!(s.ng&&s.nv):!s.ty));
 const srsNeed=(kd,s)=>kd.nl||kd.mn||!s||s.m||s.k0?null:kd.young?(s.ng&&!s.nv?'vi2en':s.nv&&!s.ng?'listen':null):tyWait(kd,s)?'vtype':null;
 function srsMark(kd,s,ok,hinted,typed,qt){if(!ok||hinted)return false;const f=typed?'ty':!kd.young?'':qt==='listen'?'ng':qt==='vi2en'?'nv':'';if(!f||s[f])return false;s[f]=1;return true}
+/* 📅 30/12/2026 (anh duyệt): dàn đều từ đến hạn. Hẹn ôn từ 7 ngày trở lên thì xê dịch vài ngày, chọn ngày đang ít từ nhất;
+   từ từng quên từ 2 lần chỉ hẹn sớm hơn, không muộn hơn; mức 30 ngày của các bé không hẹn sớm (Nhớ lâu cần đủ 30 ngày) */
+function henOn(kd,srs,w,t,n){
+  const k=n<7?0:n<14?1:n<30?2:n<60?3:n<120?5:8;if(!k)return addDays(t,n);
+  const s=srs[w.n]||{},du=!kd.nl&&n===30,lo=du?0:-k,hi=(s.l||0)>=2?0:k,D=[],c={};
+  for(let i=lo;i<=hi;i++){const d=addDays(t,n+i);D.push([d,Math.abs(i)]);c[d]=0}
+  if(D.length<2)return addDays(t,n);
+  for(const i in srs){const x=srs[i];if(x&&+i!==w.n&&x.d in c)c[x.d]++}
+  return D.sort((a,b)=>c[a[0]]-c[b[0]]||a[1]-b[1])[0][0]}
 function creditFromPractice(w,ok,hinted,typed,qt){
   const kd=kid(),INTERVALS=ivOf(kd),srs=srsOf(kd),t=today();let s=srs[w.n];
   const mk=!!s&&srsMark(kd,s,ok,hinted,typed,qt);
   if(s&&s.pt===t){if(mk)srsSave(kd,srs);return}
   if(!s){
-    if(ok&&!hinted){s={b:2,d:addDays(t,INTERVALS[2]),x:1,r:t,pr:1};srsMark(kd,s,ok,hinted,typed,qt);S.credited=(S.credited||0)+1} // từ cũ còn nhớ sau thời gian dài → mức 2 (như Kiểm tra từ cũ)
+    if(ok&&!hinted){s={b:2,d:henOn(kd,srs,w,t,INTERVALS[2]),x:1,r:t,pr:1};srsMark(kd,s,ok,hinted,typed,qt);S.credited=(S.credited||0)+1} // từ cũ còn nhớ sau thời gian dài → mức 2 (như Kiểm tra từ cũ)
     else if(!ok)s={b:0,d:'9999-12-31',x:1,l:1,rq:1,pr:1};
     else return;
   } else if(ok&&!hinted){
@@ -1488,7 +1497,7 @@ function creditFromPractice(w,ok,hinted,typed,qt){
     if(!kd.nl&&s.b===4&&!s.rq&&dayDiff(last,t)<INTERVALS[4]){if(s.d<=t)s.d=addDays(last,INTERVALS[4])}
     else if(s.rq||s.d<=t||dayDiff(last,t)>=upGap(kd,s)){
       if(tyWait(kd,s)){delete s.rq;if(kd.nl){s.d=addDays(t,3);s.r=t}}
-      else{delete s.rq;s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=addDays(t,INTERVALS[s.b]);s.r=t;S.credited=(S.credited||0)+1}}
+      else{delete s.rq;s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=henOn(kd,srs,w,t,INTERVALS[s.b]);s.r=t;S.credited=(S.credited||0)+1}}
   } else if(!ok){
     if(!s.rq){if(!kd.nl&&s.b===5)s.r=t;s.b=Math.max(0,s.b-1);if(s.d>addDays(t,1))s.d=addDays(t,1)}s.l=(s.l||0)+1;delete s.k0;
   }
@@ -1500,7 +1509,7 @@ function srsAnswer(w,ok,hinted,typed,qt){
   const kd=kid(),INTERVALS=ivOf(kd),srs=srsOf(kd),t=today(),s=srs[w.n]||{b:0,d:t};delete s.rq;delete s.pr;srsMark(kd,s,ok,hinted,typed,qt);
   if(ok&&hinted){s.d=addDays(t,1)} // đúng nhờ gợi ý: giữ mức, ôn lại sớm
   else if(ok&&tyWait(kd,s)){s.d=addDays(t,3);s.r=t}
-  else if(ok){s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=addDays(t,INTERVALS[s.b]);s.r=t}else{s.b=s.b>=3?1:0;s.d=addDays(t,1);s.l=(s.l||0)+1;delete s.k0} // từ đã nhớ lâu mà quên: lùi về mức 1, không về 0
+  else if(ok){s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=henOn(kd,srs,w,t,INTERVALS[s.b]);s.r=t}else{s.b=s.b>=3?1:0;s.d=addDays(t,1);s.l=(s.l||0)+1;delete s.k0} // từ đã nhớ lâu mà quên: lùi về mức 1, không về 0
   s.x=(s.x||0)+1;
   if(s.b>=3&&!s.m){s.m=1;s.ma=today();srsSave(kd,Object.assign(srs,{[w.n]:s}));masteryReward(kd,w)}
   srs[w.n]=s;srsSave(kd,srs);
@@ -1952,10 +1961,14 @@ if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>{
     const w=n=>n?kd.words[n-1]:n;DD_F.forEach(f=>S[f]=o[f]);S.items=o.items.map(x=>Object.assign({},x,{w:w(x.w)}));S.wrong=o.wrong.map(w);S.newWords=o.newWords.map(w);S.seen=o.seen instanceof Set?o.seen:new Set();
     S.t0+=ms;S.lockUntil=0;S.resumeOff=false;S.spOpts=null;S.answered=false;
     const c=$('quizCard').classList;c.toggle('pink',o.kind==='phon');c.toggle('blue',o.kind==='review'||o.kind==='extra');c.toggle('purple',o.kind==='ls');c.toggle('teal',o.kind==='practice');
-    ctReady(S.items.map(x=>x.w));show('quiz');if(o.a)next();else renderQ()});
+    /* mở lại bài nghe giữ từ lần trước: bỏ dòng làm dở trong lịch sử, làm xong ghi lại cả bài */
+    if(o.kind==='ls'&&o.meta){const a=store.get('vocab_practice_log_v1',{}),l=a[kd.id]||[],l2=l.filter(e=>!(e.t===o.meta.start&&e.done<e.total));if(l2.length!==l.length){a[kd.id]=l2;store.set('vocab_practice_log_v1',a)}}
+    ctReady(S.items.map(x=>x.w));show('quiz');if(o.a)next();else renderQ()},
+  o=>o.kind==='ls'&&o.meta?{ten:'Luyện nghe',i:o.i+(o.a?1:0),n:o.items.length}:null);
 
 // ================= RESULT =================
 function finishSession(){
+  if(window.PORTAL&&PORTAL.giuXong)PORTAL.giuXong();
   stopListening();if(S.kind==='place'){statTime();finishPlacement();return}if(S.kind==='phon'){finishPhon();return}
   statTime();const kd=kid();
   if(S.kind==='practice')prSet(kd,null); // làm xong cả bài: không còn bài dở

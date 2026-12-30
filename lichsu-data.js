@@ -890,7 +890,7 @@ periods: [
 /* ========== 12. PHÁP XÂM LƯỢC VÀ PHONG TRÀO YÊU NƯỚC ========== */
 { id: 'p12', ten: 'Chống Pháp xâm lược', nam: '1858 – 1930', ic: '🔫', c1: '#2d3f6b', c2: '#6b84c2',
   tom: 'Thực dân Pháp xâm lược; nhân dân ta kiên cường chống Pháp, từ Trương Định, phong trào Cần vương đến Phan Bội Châu, Phan Châu Trinh và Nguyễn Tất Thành ra đi tìm đường cứu nước.',
-  moc: [['1858', 'Pháp nổ súng tấn công Đà Nẵng', 1], ['1862', 'Trương Định không tuân lệnh bãi binh, ở lại đánh Pháp', 2], ['1884', 'Pháp đặt ách đô hộ cả nước ta', 2], ['1885', 'Vua Hàm Nghi ra Chiếu Cần vương', 1], ['1885 – 1896', 'Khởi nghĩa Hương Khê của Phan Đình Phùng', 2], ['1905 – 1908', 'Phong trào Đông du, Duy tân', 3], ['5 – 6 – 1911', 'Nguyễn Tất Thành ra đi tìm đường cứu nước', 1]],
+  moc: [['1858', 'Pháp nổ súng tấn công Đà Nẵng', 1], ['1862', 'Trương Định không tuân lệnh bãi binh, ở lại đánh Pháp', 2], ['1884', 'Pháp đặt ách đô hộ cả nước ta', 2], ['1885', 'Vua Hàm Nghi ra Chiếu Cần vương', 1], ['1885 – 1896', 'Khởi nghĩa Hương Khê của Phan Đình Phùng', 2], ['1905 – 1909', 'Phong trào Đông du, Duy tân', 3], ['5 – 6 – 1911', 'Nguyễn Tất Thành ra đi tìm đường cứu nước', 1]],
   bai: [
   { id: 'p12b1', ten: 'Thực dân Pháp xâm lược', ic: '⚓', mo: 'Tiếng súng ở Đà Nẵng và những tấm gương bất khuất',
     doan: [
