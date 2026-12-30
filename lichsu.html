@@ -261,7 +261,7 @@ const LVN=["","🌱 Nhà thám hiểm nhí","🔎 Nhà khám phá","📜 Nhà s�
 const LV=lvOfGrade(gradeOf(KID));
 const SMALL=gradeOf(KID)<=3;   // bé nhỏ (lớp 1–3: Hưng, Anh Phong, Mun): câu dễ hơn hẳn các anh chị cấp 2, không hỏi năm/ngày tháng ở câu mức 2–3, không bao giờ có câu mức 3
 const kidName=()=>{const k=kidInfo(KID);return k?k.name:""};
-const NL=!!(kidInfo(KID)||{}).nl;   // người lớn: lời kể và câu hỏi "vì sao" riêng (lichsu-nl.js), ôn lại bài sau một tháng
+const NL=!!(kidInfo(KID)||{}).nl;   // người lớn: lời kể và câu hỏi "vì sao" riêng (lichsu-nl.js), ôn lại bài mỗi tuần
 
 /* ---------- Dữ liệu bài ---------- */
 let D=null,PER=[],LES={};
@@ -276,10 +276,13 @@ const qsOf=(b,lv)=>(b.hoi||[]).filter(q=>(q.lv||1)<=lv&&!(SMALL&&(q.lv||1)>1&&ha
 const KEY="lichsu-v1-"+(KID||"khach");
 const DEF=()=>({v:1,upd:0,b:{},p:{},dk:{},last:""});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
+/* 🔯 29/12/2026: bậc ấn Trống Đồng đã đạt theo cách tính cũ (Vàng/16, Đại khảo/5, bài ôn/37 chia đều), chốt một lần vào la0 để không ai tụt bậc; linhan.js suCu đọc */
+function laCu(z){if(z.la0!=null)return +z.la0||0;const c=(o,f)=>Object.keys(o||{}).filter(k=>o[k]&&f(o[k])).length,d=(Math.min(1,c(z.p,x=>+x.tier>=3)/16)+Math.min(1,c(z.dk,x=>+x.lvl>=1)/5)+Math.min(1,c(z.b,x=>+x.rp>0)/37))/3*100+1e-6;return [6,15,30,50,75,100].filter(m=>d>=m).length}
+S.la0=laCu(S);
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 let DREF=null,wT=null,writing=false,pend=false;
-function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.upd,b.upd);n.last=(a.upd||0)>=(b.upd||0)?a.last:b.last;
-  [a,b].forEach(z=>{for(const k in z.b||{}){const x=n.b[k],y=z.b[k];n.b[k]=x?{ok:mx(x.ok,y.ok),at:Math.min(x.at||9e15,y.at||9e15),best:mx(x.best,y.best)}:Object.assign({},y);if(x)["ra","rp"].forEach(f=>{const m=mx(x[f],y[f]);if(m)n.b[k][f]=m})}   /* ra, rp: lần ôn lại sau một tháng */
+function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.upd,b.upd);n.last=(a.upd||0)>=(b.upd||0)?a.last:b.last;n.la0=mx(laCu(a),laCu(b));
+  [a,b].forEach(z=>{for(const k in z.b||{}){const x=n.b[k],y=z.b[k];n.b[k]=x?{ok:mx(x.ok,y.ok),at:Math.min(x.at||9e15,y.at||9e15),best:mx(x.best,y.best)}:Object.assign({},y);if(x)["ra","rp"].forEach(f=>{const m=mx(x[f],y[f]);if(m)n.b[k][f]=m});if(x&&(x.rl||y.rl))n.b[k].rl=[...new Set((x.rl||[]).concat(y.rl||[]))].sort((p,q)=>p-q)}   /* ra: lần ôn gần nhất, rp: ôn đạt sau một tháng, rl: các lần ôn được tính vào tuần */
     for(const k in z.p||{}){const x=n.p[k],y=z.p[k];if(!x){n.p[k]=JSON.parse(JSON.stringify(y));continue}
       x.best=mx(x.best,y.best);x.tier=mx(x.tier,y.tier);x.n=mx(x.n,y.n);x.gold=x.gold&&y.gold?Math.min(x.gold,y.gold):(x.gold||y.gold||0);x.day=x.day||{};for(const d in y.day||{})x.day[d]=mx(x.day[d],y.day[d])}});
   [a,b].forEach(z=>{for(const k in z.dk||{}){const x=n.dk[k],y=z.dk[k];if(!x){n.dk[k]=JSON.parse(JSON.stringify(y));continue}
@@ -404,11 +407,13 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
     const nb=cp&&unlocked(cp)?cp.bai.find(x=>!lesDone(x)):null;
     return `<section class="hn"><div class="hn-k">Hôm nay · ${cp?"giai đoạn "+(PER.indexOf(cp)+1)+"/"+PER.length:"đã đi hết hành trình"}</div><div class="hn-t">${cp?esc(cp.ten):"🎉 Con đã đi hết hành trình!"}</div>${nb?`<div class="hn-s">Bài tiếp theo: ${esc(nb.ten||"")}</div>`:cp?`<div class="hn-s">Làm thử thách để lấy huy chương nhé</div>`:""}
     <button class="hn-go" data-act="cont">${cp?"▶ Học tiếp":"🏅 Xem phòng huy chương"}</button></section>`})()}
-  ${(()=>{const L=rvDue(),nh=rvDone(),nx=rvNext(),so=nl?` · đã nhớ lâu ${nh}/${tot} bài`:"";
-    /* 26/12/2026 (anh góp ý chưa thấy phần ôn ở đâu): chưa tới ngày cũng hiện thẻ, nói rõ bài nào, ngày nào */
-    if(!L.length)return nl?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng${so}</div><div class="hn-s">${nx?`Bài học xong một tháng thì quay lại đây hỏi ${NL?"bạn":"con"} ${LES_N} câu. Sớm nhất là bài <b>${esc(nx.b.ten)}</b>, ngày <b>${dm(nx.t)}</b>.`:nh>=nl?`${NL?"Bạn":"Con"} đã ôn đạt hết các bài đã học rồi!`:"Vài hôm nữa mình hỏi lại những bài chưa đạt nhé!"}</div></section>`:"";
-    return L.length?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng · ${L.length} bài đang chờ${so}</div><div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Bài này học hơn một tháng trước. Trả lời lại ${LES_N} câu xem còn nhớ không nhé!</div>
-    <button class="hn-go" data-act="lq" data-b="${L[0].id}">✏️ Ôn lại ${LES_N} câu</button></section>`:""})()}
+  ${(()=>{/* 🔁 Ôn mỗi tuần (anh chốt 29/12/2026): thẻ luôn hiện khi đã học bài, nói rõ tuần này còn mấy bài */
+    if(!nl)return "";const me=NL?"bạn":"con",Me=NL?"Bạn":"Con",w=wkN(),L=rvDue(),nx=rvNext(),ds=wkDone(),them=w>=WK_N?rvMore():null;
+    const k=`<div class="hn-k">🔁 Ôn mỗi tuần · tuần này ${Math.min(w,WK_N)}/${WK_N} bài${ds?` · đã ôn đều ${ds} tuần`:""}</div>`;
+    if(w>=WK_N)return `<section class="hn rv">${k}<div class="hn-t">🎉 Tuần này ${me} ôn đủ rồi!</div><div class="hn-s">Ấn Trống Đồng đã được cộng điểm. Thứ Hai, ngày <b>${dm(wkStart(wkOf(Date.now())+1))}</b>, mình ôn tiếp nhé.</div>${them?`<button class="btn ghost" style="margin-top:10px" data-act="lq" data-b="${them.id}">Ôn thêm nếu thích: ${esc(them.ten)}</button>`:""}</section>`;
+    if(!L.length)return `<section class="hn rv">${k}<div class="hn-s">${nx?`Bài sớm nhất tới lượt ôn là <b>${esc(nx.b.ten)}</b>, ngày <b>${dm(nx.t)}</b>. `:""}${nl<tot?`${Me} học thêm bài mới để tuần nào cũng có bài ôn nhé!`:""}</div></section>`;
+    return `<section class="hn rv">${k}<div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Trả lời lại ${LES_N} câu, đúng ${RV_PASS} câu là đạt. Mỗi tuần ôn đạt ${WK_N} bài, ấn Trống Đồng của thú đầy thêm!</div>
+    <button class="hn-go" data-act="lq" data-b="${L[0].id}">✏️ Ôn lại ${LES_N} câu</button></section>`})()}
   <div class="quick">
    <button data-act="hall"><span class="i">🏅</span><span><b>Phòng huy chương</b><small>${nTier(1)} huy chương · ${isLegend()?"đã có Huyền thoại!":"Huyền thoại đang chờ"}</small></span></button>
    <button data-act="rules"><span class="i">🎁</span><span><b>Phần thưởng đặc biệt</b><small>Xu và rương đồ cho thú · đã nhận ${e.ch} rương</small></span></button>
@@ -438,7 +443,7 @@ function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();con
   <div class="phead" style="--c1:${p.c1||"#7a1610"};--c2:${p.c2||"#c0782a"}"><div class="row"><span class="big">${p.ic}</span><span style="flex:1"></span>${spk([p.ten+". "+p.nam+".",intro],"Nghe")}</div><h2>${esc(p.ten)}</h2><div class="yr">${esc(p.nam)}</div><p>${esc(intro)}</p></div>
   ${(p.moc||[]).filter(m=>(m[2]||1)<=LV).length?`<div class="tl" aria-label="Các mốc thời gian">${p.moc.filter(m=>(m[2]||1)<=LV).map(m=>`<div><b>${esc(m[0])}</b>${esc(m[1])}</div>`).join("")}</div>`:""}
   ${lk?`<div class="card" style="margin-top:12px">🔒 Con hoàn thành giai đoạn <b>${esc(PER[p.i-1].ten)}</b> (từ huy chương Đồng) để mở giai đoạn này nhé! Bài học vẫn xem trước được.</div>`:""}
-  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?rvTag(S.b[b.id]):"Chưa học"}</span></button>`}).join("")}</div>
+  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?rvTag(b):"Chưa học"}</span></button>`}).join("")}</div>
   <div class="chal"><h3>⚔️ Thử thách giai đoạn</h3>
    <p style="margin:6px 0">${co?`${nQ()} câu hỏi về cả giai đoạn. Đúng từ ${LS_RW.pct[1]}% được huy chương Đồng, ${LS_RW.pct[2]}% Bạc, ${LS_RW.pct[3]}% Vàng.`:`Học xong ${p.bai.length} bài ở trên (mỗi bài trả lời đúng từ ${LES_PASS}/${LES_N} câu hỏi nhanh) để mở thử thách.`}</p>
    <div class="medals3">${[1,2,3].map(k=>`<div class="${t>=k?"got":"no"}"><span class="m">${MED[k]}</span><b>${MEDN[k]}</b><br>🪙 +${LS_RW.tier[k]-LS_RW.tier[k-1]}${k===3?"<br>🔩 +"+LS_RW.goldShard+" mảnh rèn":""}</div>`).join("")}</div>
@@ -507,14 +512,22 @@ function shuffle(a,seed){a=a.slice();let s=seed||0;const r=seed?()=>(s=s*16807%2
 function pickQs(pool,n){const ex=shuffle(pool.filter(q=>(q.lv||1)===LV)),lo=shuffle(pool.filter(q=>(q.lv||1)<LV));let L=ex.slice(0,Math.ceil(n*(SMALL&&LV>1?0.4:0.6)));   /* lớp 3: chỉ 40% câu mức 2, còn lại câu mức 1 */L=L.concat(lo.slice(0,n-L.length));if(L.length<n)L=L.concat(ex.slice(L.length).filter(q=>L.indexOf(q)<0).slice(0,n-L.length));return shuffle(L).map(q=>{const ord=shuffle(q.o.map((_,i)=>i));return{q,ord}})}
 /* Người lớn: mỗi bài 2 trong 5 câu hỏi về nguyên nhân, ý nghĩa */
 function nlPick(pool,n){const w=pickQs(pool.filter(q=>q.vs),2),h=w.map(z=>z.q);return shuffle(w.concat(pickQs(pool.filter(q=>h.indexOf(q)<0),n-w.length)))}
-/* 🔁 Ôn lại sau một tháng (người lớn từ 0322; các bé từ 26/12/2026, anh chọn bù chương trình trước khi mở Linh Ấn): bài học xong từ 30 ngày trước, trả lời lại 5 câu,
-   đúng từ RV_PASS câu thì thôi; chưa đạt thì 3 ngày sau nhắc lại. Không có xu. */
-const RV_D=864e5,RV_PASS=4,rvOn=x=>!!(x&&x.ok&&!x.rp&&x.at&&Date.now()-x.at>=30*RV_D);
-const dm=t=>{const d=new Date(t);return d.getDate()+"/"+(d.getMonth()+1)},rvDone=()=>Object.keys(S.b).filter(k=>LES[k]&&S.b[k].rp).length;
-/* ngày tới lượt ôn của một bài: 30 ngày sau khi học xong, lần trước chưa đạt thì 3 ngày sau lần đó */
-const rvAt=x=>Math.max(x.at+30*RV_D,(x.ra||0)+3*RV_D),rvTag=x=>!x||!x.at?"✓ Đã học":x.rp?"💎 Nhớ lâu":rvAt(x)<=Date.now()?"🔁 Tới lúc ôn":"✓ Đã học · ôn "+dm(rvAt(x));
-function rvNext(){let r=null;for(const k in S.b){const x=S.b[k];if(!LES[k]||!x.ok||!x.at||x.rp)continue;const t=rvAt(x);if(t>Date.now()&&(!r||t<r.t))r={b:LES[k],t}}return r}
-const rvDue=()=>Object.keys(S.b).filter(k=>LES[k]&&rvOn(S.b[k])&&!(Date.now()-(S.b[k].ra||0)<3*RV_D)).sort((a,b)=>S.b[a].at-S.b[b].at).map(k=>LES[k]);
+/* 🔁 Ôn mỗi tuần (anh chốt 29/12/2026, thay thẻ ôn một lần sau một tháng): mỗi tuần (từ thứ Hai, giờ Việt Nam) ôn đạt WK_N bài cũ khác nhau thì ấn Trống Đồng được cộng điểm; linhan.js đọc cùng luật (tuanSu, lanSu, lichOn), đổi thì sửa cả hai.
+   Bài cũ = học xong hoặc ôn lần trước cách đây từ 14 ngày; bài lâu chưa ôn nhất lên trước nên bài đã ôn sẽ quay lại. Đúng từ RV_PASS câu là đạt, chưa đạt thì 3 ngày sau nhắc lại. Không có xu.
+   Mỗi bài: rl = các lần ôn được tính vào tuần (tuần đủ rồi thì ôn thêm không ghi, để dành bài cho tuần sau), rp = lần ôn đạt đầu tiên sau 30 ngày (huy hiệu, 💎). */
+const RV_D=864e5,RV_PASS=4,WK_N=2,RV_GAP=14;
+const wkOf=t=>Math.floor(((t+252e5)/RV_D+3)/7),wkStart=w=>(w*7-3)*RV_D-252e5;
+const rvLan=x=>{const r=x.rl||[];return x.rp&&(!r.length||x.rp<Math.min(...r))?r.concat(x.rp):r};
+const wkMap=()=>{const o={};for(const k in S.b)if(LES[k])new Set(rvLan(S.b[k]).map(wkOf)).forEach(w=>o[w]=(o[w]||0)+1);return o};
+const wkN=()=>wkMap()[wkOf(Date.now())]||0,wkDone=()=>Object.values(wkMap()).filter(n=>n>=WK_N).length;
+const rvLast=x=>Math.max(x.at||0,...(x.rl||[])),rvTw=x=>rvLan(x).some(t=>wkOf(t)===wkOf(Date.now()));
+/* lượt này có được tính vào tuần không; có phải lần ôn đầu sau một tháng không */
+const rvWk=x=>!!(x&&x.ok&&x.at)&&wkN()<WK_N&&!rvTw(x)&&Date.now()-rvLast(x)>=RV_GAP*RV_D,rvMon=x=>!!(x&&x.ok&&x.at&&!x.rp)&&Date.now()-x.at>=30*RV_D,rvOn=x=>rvWk(x)||rvMon(x);
+const dm=t=>{const d=new Date(t);return d.getDate()+"/"+(d.getMonth()+1)};
+const rvCho=x=>Date.now()-(x.ra||0)<3*RV_D,rvSort=L=>L.sort((a,b)=>rvLast(S.b[a])-rvLast(S.b[b])).map(k=>LES[k]);
+const rvDue=()=>rvSort(Object.keys(S.b).filter(k=>LES[k]&&rvWk(S.b[k])&&!rvCho(S.b[k]))),rvMore=()=>rvSort(Object.keys(S.b).filter(k=>LES[k]&&rvMon(S.b[k])&&!rvCho(S.b[k])))[0]||null;
+function rvNext(){let r=null;for(const k in S.b){const x=S.b[k];if(!LES[k]||!x.ok||!x.at||rvTw(x))continue;const t=Math.max(rvLast(x)+RV_GAP*RV_D,(x.ra||0)+3*RV_D);if(t>Date.now()&&(!r||t<r.t))r={b:LES[k],t}}return r}
+const rvTag=b=>rvDue().slice(0,WK_N-wkN()).includes(b)?"🔁 Ôn tuần này":S.b[b.id].rp?"💎 Nhớ lâu":"✓ Đã học";
 function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
   if(!pool.length){toast("Bài này chưa có câu hỏi");return}
   V.quiz={kind,id,L:NL&&kind==="les"?nlPick(pool,n):pickQs(pool,n),i:0,ok:0,ans:null,rec:[]};if(kind==="per"){const x=S.p[id]||(S.p[id]={best:0,tier:0,n:0,day:{}});x.day=x.day||{};x.day[today()]=(+x.day[today()]||0)+1;x.n=(+x.n||0)+1;save()}
@@ -586,7 +599,7 @@ function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
 function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);return}finishQuiz()}
 function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false,rec:Z.rec||[]};
   let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
-  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(rvOn(x)?RV_PASS:LES_PASS,n);if(rvOn(x)){r.rv=1;x.ra=Date.now();if(r.pass)x.rp=x.ra}if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}else if(!x.ok)rdSet(b,Math.floor(rdNeed(b)/2))}
+  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);const wk=rvWk(x),mon=rvMon(x);r.pass=Z.ok>=Math.min(wk||mon?RV_PASS:LES_PASS,n);if(wk||mon){r.rv=1;x.ra=Date.now();if(r.pass){if(mon)x.rp=x.ra;if(wk){(x.rl=x.rl||[]).push(x.ra);r.wk=wkN()}}}if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}else if(!x.ok)rdSet(b,Math.floor(rdNeed(b)/2))}
   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
   save();r.gain=payAll();if(again&&r.lvl>=2&&!dkOf(r.id).fin&&LS_RW.dk.chang.lai){r.again=1;const c=dkOf(r.id),g=give("ls|dk|"+c.id+"|lai|"+today()+"|"+S.dk[c.id].n,LS_RW.dk.chang.lai,null,"Đại khảo chặng "+c.ten+" · làm lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}
   else if(again&&r.lvl>=2&&dkOf(r.id).fin&&LS_RW.dk.final.lai){r.again=1;const F=LS_RW.dk.final,nl=laiCount(),g=give("ls|dk|f|lai|"+today()+"|"+S.dk.f.n,nl<F.laiN?F.lai:F.lai2,null,"Đại khảo 4.000 năm · lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}V.quiz=null;V.res=r;go({view:"res",busy:false});
@@ -608,7 +621,7 @@ function resView(){const r=V.res;if(!r)return homeView();
      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" data-act="dk" data-c="${c.id}">Về Đại khảo</button><button class="btn ghost" data-act="back" data-to="home">Hành trình</button></div></div>`}
   if(r.kind==="les"){const b=LES[r.id],p=b.p,nx=p.bai[b.i+1],rv=r.rv?rvDue()[0]:null;
     return `<div class="card res"><span class="bigm">${r.pass?"🎉":"📖"}</span><h2>${r.pass?(r.rv?"Nhớ bài rất chắc!":"Con đã học xong bài!"):"Cố lên một chút nữa!"}</h2><div class="sc">${r.ok}/${r.n}</div>
-     <p>${r.pass?(r.first?"Bài <b>"+esc(b.ten)+"</b> đã được đánh dấu xong.":"Con ôn lại bài rất tốt!"):r.rv?"Con cần đúng từ "+RV_PASS+"/"+LES_N+" câu. Con đọc lại bài rồi thử lại nhé, sắp nhớ hết rồi!":"Con cần đúng từ "+LES_PASS+"/"+LES_N+" câu. Đọc lại bài rồi thử lại nhé, con làm được mà!"}</p>
+     <p>${r.pass?(r.first?"Bài <b>"+esc(b.ten)+"</b> đã được đánh dấu xong.":"Con ôn lại bài rất tốt!"+(r.wk?` Tuần này con đã ôn <b>${r.wk}/${WK_N}</b> bài. `+(r.wk>=WK_N?"Đủ rồi, ấn Trống Đồng được cộng điểm!":"Thêm một bài nữa là ấn Trống Đồng được cộng điểm!"):"")):r.rv?"Con cần đúng từ "+RV_PASS+"/"+LES_N+" câu. Con đọc lại bài rồi thử lại nhé, sắp nhớ hết rồi!":"Con cần đúng từ "+LES_PASS+"/"+LES_N+" câu. Đọc lại bài rồi thử lại nhé, con làm được mà!"}</p>
      ${xuLine(r,lesDone(b)?"bài này con đã nhận xu rồi, ôn lại giúp con nhớ lâu hơn":"đúng từ "+LES_PASS+"/"+LES_N+" câu để nhận 🪙 +"+LS_RW.lesson)}
      <div class="gain">${gainRest(r.gain)}</div>
      <div class="row" style="justify-content:center">${r.pass?(r.rv?(rv?`<button class="btn" data-act="lq" data-b="${rv.id}">🔁 Ôn tiếp: ${esc(rv.ten)} ➜</button>`:`<button class="btn" data-act="back" data-to="home">Hành trình</button>`):nx?`<button class="btn" data-act="les" data-b="${nx.id}">Bài tiếp: ${esc(nx.ten)} ➜</button>`:`<button class="btn gold" data-act="per" data-p="${p.id}">⚔️ Đến Thử thách giai đoạn</button>`):`<button class="btn" data-act="les" data-b="${b.id}">📖 Đọc lại bài</button>${rdLeft(b)?"":`<button class="btn ghost" data-act="lq" data-b="${b.id}">Thử lại</button>`}`}
