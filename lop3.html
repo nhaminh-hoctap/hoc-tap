@@ -1222,7 +1222,7 @@ function g3_roman(){const n=rnd(1,20),t=rnd(0,1);
   if(t===0)return Q_number({prompt:`Số La Mã <b style="font-family:serif;font-size:1.3em">${roman(n)}</b> là số mấy?`,answer:n,explain:`I = 1, V = 5, X = 10. Các chữ số viết liền nhau thì cộng lại (II = 2, XV = 15); riêng I đứng ngay bên trái V hoặc X thì bớt đi 1 (IV = 4, IX = 9). ${roman(n)} = ${n}.`,key:'rm0'+n});
   const opts=shuffle(uniq([n,n+1,n-1,n+5,n-5,n===4?6:n].filter(x=>x>=1&&x<=20)).slice(0,4));if(!opts.includes(n))opts[0]=n;
   return Q_choice({prompt:`Số <b>${n}</b> viết bằng chữ số La Mã là:`,options:shuffle(opts).map(roman),answer:-1,correctText:roman(n),layout:'sym',explain:`${n} viết là ${roman(n)}.`,key:'rm1'+n});}
-function g3_roundN(big){const n=pickN(big),L=String(n).length;const opt=L===5?[[1000,'nghìn'],[10000,'chục nghìn']]:[[10,'chục'],[100,'trăm']];const [p,nm]=pick(opt);const r=Math.round(n/p)*p;const d=Math.floor(n/(p/10))%10;
+function g3_roundN(big){const n=pickN(big),L=String(n).length;const opt=L===5?[[1000,'nghìn'],[10000,'chục nghìn']]:[[10,'chục'],[100,'trăm']];const [p,nm]=pick(opt);if(n%p===0)return g3_roundN(big);const r=Math.round(n/p)*p;const d=Math.floor(n/(p/10))%10;
   return Q_number({prompt:`Làm tròn số <b>${N5(n)}</b> đến hàng <b>${nm}</b>:`,answer:r,explain:`Nhìn chữ số ngay sau hàng ${nm} là ${d}: ${d<5?'bé hơn 5 thì làm tròn xuống':'từ 5 trở lên thì làm tròn lên'}. Vậy ${N5(n)} làm tròn thành <b>${N5(r)}</b>.`,key:'rn'+n+p});}
 /* chu vi, diện tích */
 function rectSVG(a,b,lab,grid){const u=Math.min(34,260/Math.max(a,b));const W=a*u,Hh=b*u;let s=`<svg viewBox="-40 -30 ${W+80} ${Hh+70}" class="svg-mid" role="img" aria-label="Hình chữ nhật">`;
