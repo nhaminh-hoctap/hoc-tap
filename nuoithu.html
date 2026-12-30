@@ -3165,11 +3165,14 @@ function bsQuit(go){if(!BS)return false;clearTimeout(BS.T);var b=BS;
 $('ntBSBtn').onclick=function(){snd('tap');renderBS();show('ntBS')};
 
 /* đang trong trận mà lỡ chạm 🏠 hay vuốt quay lại: tạm dừng trận để trang hỏi con trước (index.html midTask) */
-window.__midTask=function(){var hoi=!document.querySelector('.nt-dlg');
-  if(TD&&TD.used&&!TD.G.over){if(hoi)tdPauseDlg();return true}
-  if(PD&&!PD.G.over){if(hoi)pdPauseDlg();return true}
-  if(BS&&!$('ntBS').classList.contains('hide')){if(hoi)bsQuit(function(){renderBS()});return true}
-  return false};
+var MTT=0;
+window.__midTask=function(){var h=document.querySelector('.nt-dlg'),g=TD&&TD.used&&!TD.G.over?TD:PD&&!PD.G.over?PD:BS&&!$('ntBS').classList.contains('hide')?BS:null;if(!g)return false;
+  if(h||MTT)return true;   /* đang có bảng của trò chơi thì trận đã dừng sẵn */
+  var td=g===TD,pd=g===PD;if(td||pd){g.pause=true;if(pd)g.drag=null;td?tdHud():pdHud()}else clearTimeout(g.T);
+  /* bảng hỏi của trang (#pLeave) đóng lại mà vẫn ở đây: chơi tiếp luôn, không hỏi thêm lần nữa */
+  MTT=setInterval(function(){if($('pLeave'))return;clearInterval(MTT);MTT=0;
+    if(td&&TD===g){g.pause=false;tdHud()}else if(pd&&PD===g){g.pause=false;pdHud()}else if(BS===g){g.wt=0;if(g.nx){clearTimeout(g.T);g.T=setTimeout(g.nx,300)}else bsLater(300)}},200);
+  return true};
 
 /* ---------- nối nút ---------- */
 $('ntEatN').onclick=function(){eat('n')};
