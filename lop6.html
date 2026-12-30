@@ -1870,13 +1870,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=378"></script>
-<script src="muc-l6.js?v=378"></script>
-<script src="muc-l6b.js?v=378"></script>
-<script src="muc-l6c.js?v=378"></script>
-<script src="giang.js?v=378"></script>
-<script src="giang-l6.js?v=378"></script>
-<script src="giang-v6.js?v=378"></script>
+<script src="hinh.js?v=379"></script>
+<script src="muc-l6.js?v=379"></script>
+<script src="muc-l6b.js?v=379"></script>
+<script src="muc-l6c.js?v=379"></script>
+<script src="giang.js?v=379"></script>
+<script src="giang-l6.js?v=379"></script>
+<script src="giang-v6.js?v=379"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -4694,7 +4694,7 @@ function doNext() {
   if (ss.hold > Date.now()) return;
   if (!ss.checked && ss.qs[ss.i].t !== 'c') return;   /* 17/12/2026: chưa trả lời thì chưa sang câu sau */
   if (ss.i < ss.qs.length - 1) { ss.i++; ss.checked = false; ss.flip = false; renderSession(); window.scrollTo(0, 0); }
-  else { ss.finished = true; ss.t1 = Date.now(); afterFinish(); renderSession(); window.scrollTo(0, 0); }
+  else { s6Xong(); ss.finished = true; ss.t1 = Date.now(); afterFinish(); renderSession(); window.scrollTo(0, 0); }
 }
 var KID6 = (window.PORTAL && PORTAL.kid) || 'thanhnghi';
 function afterFinish() {
@@ -4765,7 +4765,7 @@ function finishTest() {
   ss.qs.forEach(function (q, i) { var ok = check(q, ss.ans[i]); ss.ok[i] = ok; if (ok) c++; record(q, ok, { given: ss.ans[i] }); });
   var n = ss.qs.length;
   S.tests.push({ id: DEV + '-' + Date.now(), at: Date.now(), subj: ss.meta.subj, label: ss.meta.label, n: n, c: c, sec: Math.round((Date.now() - ss.t0) / 1000) });
-  ss.finished = true; ss.t1 = Date.now();
+  s6Xong(); ss.finished = true; ss.t1 = Date.now();
   afterFinish();
   renderSession(); window.scrollTo(0, 0);
 }
@@ -4979,7 +4979,7 @@ function bind() {
     var href = a.getAttribute('href');
     if (session && session.active && !session.finished && session.ans.some(function (x) { return x != null && x !== ''; })) {
       e.preventDefault();
-      confirmBox(session.kind === 'test' ? 'Em đang làm bài kiểm tra. Rời đi thì bài sẽ không được chấm. Vẫn rời đi?' : 'Em đang làm dở. Các câu đã làm vẫn được lưu. Rời đi?', 'Rời đi', function () { session.active = false; session = null; clearInterval(tick); if (href === (location.hash || '#home')) route(); else location.hash = href; });
+      confirmBox(session.kind === 'test' ? 'Em đang làm bài kiểm tra. Rời đi thì bài chưa được chấm, lần sau bấm Làm tiếp là làm nốt. Rời đi?' : 'Em đang làm dở. Các câu đã làm vẫn được lưu, lần sau bấm Làm tiếp là làm nốt. Rời đi?', 'Rời đi', function () { session.active = false; session = null; clearInterval(tick); if (href === (location.hash || '#home')) route(); else location.hash = href; });
       return;
     }
     if (href === (location.hash || '#home')) { e.preventDefault(); session = null; route(); }
@@ -5200,7 +5200,7 @@ var ACTIONS = {
     }
     confirmBox(left ? 'Em còn ' + left + ' câu chưa làm. Vẫn nộp bài?' : 'Em chắc chắn muốn nộp bài?', 'Nộp bài', finishTest);
   },
-  quit: function () { confirmBox('Dừng phiên này? Các câu đã làm vẫn được lưu' + (session.kind === 'test' ? ', riêng bài kiểm tra sẽ không được chấm.' : '.'), 'Dừng', function () { session.active = false; var s = session.meta.lid; session = null; location.hash = s ? '#bai-' + s : '#home'; render(); }); },
+  quit: function () { confirmBox('Dừng phiên này? Các câu đã làm vẫn được lưu, lần sau bấm Làm tiếp là làm nốt' + (session.kind === 'test' ? ' rồi nộp để chấm.' : '.'), 'Dừng', function () { session.active = false; var s = session.meta.lid; session = null; location.hash = s ? '#bai-' + s : '#home'; render(); }); },
   home: function () { session = null; },
   sflip: function () { session.flip = !session.flip; renderSession(); },
   cok: function () { var q = session.qs[session.i]; session.ans[session.i] = true; session.ok[session.i] = true; record(q, true); save(); doNext(); },
@@ -5280,7 +5280,9 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
 if (window.PORTAL && PORTAL.giuBai) PORTAL.giuBai(function () { return session && session.active && !session.finished ? { v: view, s: session } : null; },
-  function (o, ms) { if (!root) return false; view = o.v; session = o.s; ['t0', 'deadline', 'qAt'].forEach(function (k) { if (session[k]) session[k] += ms; }); renderSession(); });
+  function (o, ms) { if (!root) return false; view = o.v; session = o.s; ['t0', 'deadline', 'qAt'].forEach(function (k) { if (session[k]) session[k] += ms; }); renderSession(); },
+  function (o) { var s = o.s, i = s.kind === 'test' ? s.qs.filter(function (_, k) { var a = s.ans[k]; return a != null && a !== ''; }).length : s.i + (s.checked ? 1 : 0); return { ten: s.meta.label || { practice: 'Luyện tập', review: 'Ôn tập đến hạn', mistakes: 'Sửa lỗi sai', test: 'Bài kiểm tra' }[s.kind] || 'Bài làm dở', i: i, n: s.qs.length }; });
+function s6Xong() { if (window.PORTAL && PORTAL.giuXong) PORTAL.giuXong(); }
 window.__APP = { S: function () { return S; }, sess: function () { return session; }, next: function () { doNext(); }, makeQ: makeQ, check: check, LESSON: LESSON, ORDER: ORDER, skillIds: skillIds };
 })();
 

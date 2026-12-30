@@ -441,15 +441,15 @@ body{text-wrap-style:pretty}:is(h1,h2,h3,button,summary,small){text-wrap-style:b
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=378"></script>
-<script src="giongdoc.js?v=378"></script>
-<script src="bank.js?v=378"></script>
-<script src="thidua.js?v=378"></script>
-<script src="monhoc.js?v=378"></script>
-<script src="chat.js?v=378"></script>
-<script src="ruong.js?v=378"></script>
-<script src="linhan.js?v=378"></script>
-<script src="manhinh.js?v=378"></script>
+<script src="claude-shim.js?v=379"></script>
+<script src="giongdoc.js?v=379"></script>
+<script src="bank.js?v=379"></script>
+<script src="thidua.js?v=379"></script>
+<script src="monhoc.js?v=379"></script>
+<script src="chat.js?v=379"></script>
+<script src="ruong.js?v=379"></script>
+<script src="linhan.js?v=379"></script>
+<script src="manhinh.js?v=379"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -657,23 +657,43 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
    Mỗi ứng dụng khai P.giuBai(lấy, đặt): lấy() trả về phần bài đang làm (chỉ dữ liệu, null khi không làm bài), đặt(o, ms) dựng lại (ms = thời gian trang bị đóng, để dời giờ; trả false = chưa sẵn sàng, thử lại).
    Chỉ lưu trên máy này, giữ 30 phút. Bấm 🏠 hay làm xong thì bỏ. Mở lại 2 lần liền mà không làm thêm câu nào thì thôi, phòng khi chính bài đó làm treo trang. */
 var DDK='portal_dd_v1',DD_MS=30*6e4,DDS='',DDN=0,DDO=null;
-P.giuBai=function(lay,dat){P._dl=lay;P._dd=dat};
+P.giuBai=function(lay,dat,ten){P._dl=lay;P._dd=dat;P._dt=ten||null;P._dx=0};
+/* ⏯ 30/12/2026 (anh duyệt): bấm Dừng hay 🏠 giữa bài thì cất lượt đang làm lại trên máy này, 24 giờ; mở lại môn có dải "Bài đang dở · ▶ Làm tiếp".
+   Môn khai thêm P.giuBai(…, ten): ten(o) trả {ten, i: số câu đã làm, n} hoặc null (không cần giữ). Làm xong lượt thì gọi P.giuXong(). Mỗi môn giữ một lượt dở mới nhất. */
+var GK='portal_giu_v1',G_MS=864e5;
+function gAll(){var a=lsGet(GK)||{};for(var k in a)if(!(Date.now()-(+a[k].t||0)<G_MS))delete a[k];return a}
+function gSet(k,v){var a=gAll();if(v)a[k]=v;else delete a[k];if(Object.keys(a).length)lsSet(GK,a);else try{localStorage.removeItem(GK);sessionStorage.removeItem('ls~'+GK)}catch(e){}}
+function gKey(){return P.kid+'|'+P.app}
+function gX(s){try{return P._dt?P._dt(ddDoc(s)):null}catch(e){return null}}
+function gCat(s){if(!s||!P._dt||P._dx||P.parent||!P.kid||!P.app||s.length>3e5)return;var x=gX(s);if(x&&x.i>0&&x.i<=x.n)gSet(gKey(),{t:Date.now(),d:s,x:x})}
+P.giuXong=function(){P._dx=1};
+function gDai(){var b=$('pGiu'),o=null;if(!P._dt||P.parent||!P.app||DDO||DDS||!P._scr||document.documentElement.classList.contains('pmount')||!(o=gAll()[gKey()])){if(b)b.remove();return}
+  if(b&&b._t===o.t)return;if(b)b.remove();var bar=$('pbar');if(!bar)return;b=document.createElement('div');b.id='pGiu';b._t=o.t;b.setAttribute('role','region');b.setAttribute('aria-label','Bài đang làm dở');
+  b.innerHTML='<div class="pg-t"><b>⏯ Bài đang dở</b><span>'+esc(o.x.ten)+' · đã làm '+o.x.i+'/'+o.x.n+' câu</span></div><button type="button" class="pg-go">▶ Làm tiếp</button><button type="button" class="pg-x" aria-label="Bỏ bài đang dở">✕</button>';
+  b.onclick=function(e){var q=e.target.closest('button');if(!q)return;if(q.className==='pg-x'){gSet(gKey(),null);b.remove();return}gMo(o,0)};
+  bar.parentNode.insertBefore(b,bar.nextSibling)}
+function gMo(o,l){var r;P._dx=0;try{r=P._dd(ddDoc(o.d),Math.max(0,Date.now()-o.t))}catch(e){P._dErr=String(e&&e.message||e);r=null;gSet(gKey(),null);gDai();ddToast('Bài cũ không mở lại được, mình làm bài mới nhé!');return}
+  if(r===false){if(l<40)setTimeout(function(){gMo(o,l+1)},100);return}
+  gSet(gKey(),null);DDS=ddStr();DDN=0;gDai();ddToast();window.scrollTo(0,0)}
 function ddDrop(){DDS='';try{localStorage.removeItem(DDK)}catch(e){}try{sessionStorage.removeItem('ls~'+DDK)}catch(e){}}
-function ddStop(){P._dl=null;ddDrop()}
+function ddDoc(s){return JSON.parse(s,function(k,v){return v&&v.$set?new Set(v.$set):v})}
+function ddStop(){if(P._dl&&!DDO&&P._dt)gCat(ddStr()||DDS);P._dl=P._dt=null;ddDrop();gDai()}
 function ddStr(){try{var o=P._dl();return o?JSON.stringify(o,function(k,v){if(typeof v==='function')throw new Error('hàm ở '+k);return v instanceof Set?{$set:Array.from(v)}:v}):''}catch(e){P._dErr=String(e&&e.message||e);return ''}}
 function ddSave(hide){if(!P._dl||DDO||P.parent||!P.app)return;var s;
   s=ddStr();
-  if(!s){if(DDS)ddDrop();return}
+  if(!s){if(DDS){gCat(DDS);ddDrop()}P._dx=0;gDai();return}
+  if(!DDS)setTimeout(gDai,0);
   if(s!==DDS){if(DDS)DDN=0;DDS=s}else if(!hide)return;
-  lsSet(DDK,{kid:P.kid,app:P.app,mode:P.mode,t:Date.now(),n:DDN,d:s})}
+  lsSet(DDK,{kid:P.kid,app:P.app,mode:P.mode,t:Date.now(),n:DDN,d:s,x:s.length>3e5?null:gX(s)})}
 function ddRead(){var o=lsGet(DDK);if(!o)return null;
+  if(o.x&&o.x.i>0&&(o.n||0)<2&&Date.now()-(+o.t||0)>=DD_MS)gSet(o.kid+'|'+o.app,{t:o.t,d:o.d,x:o.x});   /* máy tự đóng trang quá 30 phút: cất thành bài đang dở */
   if(!(o.d&&APPS[o.app]&&kidById(o.kid)&&Date.now()-(+o.t||0)<DD_MS&&(o.n||0)<2&&kidOk(o.kid))||(BANK.resting&&BANK.resting(o.kid))){ddDrop();return null}return o}
 function ddOpen(o){DDO=o;DDN=(o.n||0)+1;lsSet(DDK,Object.assign({},o,{n:DDN}));document.documentElement.classList.add('pdd');
   var st=history.state;if(!st||st.p!=='app'){pushNav({p:'kid',kid:o.kid});pushNav({p:'app',app:o.app})}
   mount(o.app,o.kid,o.mode);var t0=Date.now(),end=function(ok){clearInterval(iv);DDO=null;document.documentElement.classList.remove('pdd');if(ok){DDS=ddStr();ddToast()}else ddDrop()};
   var iv=setInterval(function(){if(Date.now()-t0>12000)return end(false);if(!P._scr||!P._dd||document.documentElement.classList.contains('pmount'))return;
-    try{var r=P._dd(JSON.parse(o.d,function(k,v){return v&&v.$set?new Set(v.$set):v}),Math.max(0,Date.now()-o.t));if(r!==false)end(true)}catch(e){P._dErr=String(e&&e.message||e);try{P.home()}catch(x){}end(false)}},80)}
-function ddToast(){var d=document.createElement('div');d.id='pDd';d.setAttribute('role','status');d.textContent='💪 Làm tiếp bài đang dở nhé!';
+    try{var r=P._dd(ddDoc(o.d),Math.max(0,Date.now()-o.t));if(r!==false)end(true)}catch(e){P._dErr=String(e&&e.message||e);try{P.home()}catch(x){}end(false)}},80)}
+function ddToast(tx){var d=document.createElement('div');d.id='pDd';d.setAttribute('role','status');d.textContent=tx||'💪 Làm tiếp bài đang dở nhé!';
   d.style.cssText='position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147481000;background:#15803D;color:#fff;font:800 17px/1.3 Nunito,system-ui,sans-serif;padding:12px 20px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;width:max-content;max-width:90vw;text-align:center';
   document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 document.addEventListener('click',function(){setTimeout(ddSave,80)},true);document.addEventListener('keyup',function(){setTimeout(ddSave,80)},true);
@@ -825,7 +845,8 @@ var HN_CSS='.hn{background:#fff;color:#1F2937;border-radius:22px;padding:14px 16
   '.hn-ft{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px}'+
   '.hn-ft>button,.hn-ft>a{border:0;background:rgba(255,255,255,.85);color:#475569;font:800 15.5px/1.2 Nunito,system-ui,sans-serif;border-radius:999px;padding:11px 18px;min-height:46px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.06);text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}'+
   '@media (max-width:520px){.hn-t{font-size:20px}.hn-go{font-size:19px;min-height:56px}}';
-var BAR_CSS='html.pmount body>*:not(#pbar):not(#bmNav),html.pdd body>*:not(#pbar):not(#bmNav){visibility:hidden!important}html.pmount body::after,html.pdd body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#4F5D73;animation:ldIn .25s .6s both}@keyframes ldIn{from{opacity:0}}'+
+var BAR_CSS='#pGiu{display:flex;align-items:center;gap:10px;margin:10px auto 4px;width:min(720px,calc(100% - 24px));box-sizing:border-box;background:#ECFDF5;border:2px solid #86EFAC;border-radius:18px;padding:10px 12px;color:#14532D;font-family:Nunito,system-ui,sans-serif;line-height:1.3}#pGiu .pg-t{flex:1;min-width:0}#pGiu .pg-t b{display:block;font-size:17px}#pGiu .pg-t span{display:block;font-size:15px;font-weight:700;color:#166534;overflow-wrap:anywhere}#pGiu button{font-family:inherit;touch-action:manipulation;cursor:pointer;flex:none}#pGiu .pg-go{min-height:48px;border:0;border-radius:14px;background:#15803D;color:#fff;font-size:17px;font-weight:800;padding:0 16px;box-shadow:0 3px 0 #14532D}#pGiu .pg-x{width:44px;min-height:48px;border:0;background:none;color:#166534;font-size:20px;font-weight:800}@media (max-width:480px){#pGiu{flex-wrap:wrap}#pGiu .pg-t{flex:1 1 100%}#pGiu .pg-go{flex:1}}@media print{#pGiu{display:none}}'+
+  'html.pmount body>*:not(#pbar):not(#bmNav),html.pdd body>*:not(#pbar):not(#bmNav){visibility:hidden!important}html.pmount body::after,html.pdd body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#4F5D73;animation:ldIn .25s .6s both}@keyframes ldIn{from{opacity:0}}'+
   '#pbar{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:12px;min-height:68px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));'+
   'background:rgba(255,255,255,.98);border-bottom:3px solid var(--pbk,#CBD5E1);box-shadow:0 2px 12px rgba(15,23,42,.07);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.2;box-sizing:border-box}'+
   '#pbar *{box-sizing:border-box}#pbar .pb-back{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 18px 0 14px;border-radius:15px;border:2px solid #1E293B;background:#1E293B;color:#fff;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #0F172A;flex:none;font-family:inherit;touch-action:manipulation}'+
@@ -926,7 +947,7 @@ function askLeave(go){if($('pLeave'))return;if(!midTask()){go();return}
   var mn=!!(P.kid&&BANK.mn&&BANK.mn(P.kid)),d=document.createElement('div');d.id='pLeave';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
   d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
   var bs='display:block;width:100%;min-height:58px;border-radius:18px;font:800 19px/1.25 inherit;font-family:inherit;margin-top:10px;cursor:pointer;touch-action:manipulation;';
-  d.innerHTML='<div style="background:#fff;color:#1E293B;border-radius:24px;padding:22px 20px;width:min(420px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)"><div style="font-size:46px;line-height:1">✋</div><h2 style="margin:8px 0 6px;font-size:23px;color:#1E293B">Con đang làm dở bài này</h2><p style="margin:0 0 8px;font-size:17px;line-height:1.45;color:#475569">Về trang chính bây giờ thì phần đang làm dở có thể phải làm lại từ đầu.</p>'+
+  d.innerHTML='<div style="background:#fff;color:#1E293B;border-radius:24px;padding:22px 20px;width:min(420px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)"><div style="font-size:46px;line-height:1">✋</div><h2 style="margin:8px 0 6px;font-size:23px;color:#1E293B">Con đang làm dở bài này</h2><p style="margin:0 0 8px;font-size:17px;line-height:1.45;color:#475569">'+(P._dt?'Phần đã làm được giữ trên máy này. Lần sau vào lại, bấm <b>Làm tiếp</b> là học nốt.':'Về trang chính bây giờ thì phần đang làm dở có thể phải làm lại từ đầu.')+'</p>'+
     '<button type="button" data-l="0" style="'+bs+'border:0;background:#15803D;color:#fff;box-shadow:0 4px 0 #14532D">▶ Làm tiếp</button><button type="button" data-l="1" style="'+bs+'border:2px solid #CBD5E1;background:#fff;color:#334155">🏠 Về trang chính</button></div>';
   function close(){d.remove();document.removeEventListener('keydown',key,true)}
   function key(e){if(e.key==='Escape')close();if(e.key==='Escape'||(e.key==='Enter'&&!d.contains(document.activeElement))){e.preventDefault();e.stopPropagation()}}
