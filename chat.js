@@ -99,15 +99,18 @@ function sayIt(x){x=String(x).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'');if(wi
   try{var v=(speechSynthesis.getVoices()||[]).filter(function(z){return /^vi(-|_|$)/i.test(z.lang)})[0];if(!v)return;var u=new SpeechSynthesisUtterance(x);u.voice=v;u.lang=v.lang;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- gửi ---------- */
-async function send(x){x=clean(x);if(!x||SENDING||!KID)return;var lk=sendLock();if(lk){toast(lk[0]);return}
+async function send(x){x=clean(x);if(!x||!KID)return;if(SENDING){toast('⏳ Câu trước đang gửi, con chờ một chút nhé.');return}var lk=sendLock();if(lk){toast(lk[0]);return}
   var b=bad(x);if(b){toast(b,3500);return}
   if(!DB){toast('Chưa kết nối mạng, con thử lại sau nhé.');return}
-  SENDING=true;var me=KID,t=Date.now(),id=t+'_'+me,f=VIEW,n=used()+1,m,path;
+  SENDING=true;var xong=false,me=KID,t=Date.now(),id=t+'_'+me,f=VIEW,n=used()+1,m,path;
   if(f==='g'){m={k:me,x:x,t:t,ty:'tin'};path=grpCol(me)+'/'+id;GM.push(Object.assign({id:id},m))}
   else{m={k:me,to:f,x:x,t:t,ty:'rg'};path='sanchoi/rg/'+pairOf(me,f)+'/'+id;(PM[f]=PM[f]||[]).push(Object.assign({id:id},m))}
   DEM={d:today(),n:n};var a=lsGet('gc_dem_v1',{});a[me]=DEM;lsSet('gc_dem_v1',a);
   var inp=$('gcIn');if(inp)inp.value='';renderPanel();
-  try{await DB.doc(path).set(m);if(f!=='g')await DB.doc('sanchoi/hop/'+f+'/'+me).set({t:t,ts:(PM[f]||[]).filter(function(z){return z.k===me&&!z.an}).map(function(z){return +z.t}).sort(function(p,q){return p-q}).slice(-20)});await DB.doc('sanchoi/demc_'+me).set(DEM)}catch(e){toast('Gửi chưa được, mạng yếu. Con thử lại nhé.')}
+  try{await DB.doc(path).set(m);xong=true;if(f!=='g')await DB.doc('sanchoi/hop/'+f+'/'+me).set({t:t,ts:(PM[f]||[]).filter(function(z){return z.k===me&&!z.an}).map(function(z){return +z.t}).sort(function(p,q){return p-q}).slice(-20)});await DB.doc('sanchoi/demc_'+me).set(DEM)}catch(e){if(!xong){   /* 31/12/2026: tin chưa gửi được thì trả lại lượt, trả chữ về ô viết, khỏi viết lại */
+    if(f==='g')GM=GM.filter(function(z){return z.id!==id});else PM[f]=(PM[f]||[]).filter(function(z){return z.id!==id});
+    a=lsGet('gc_dem_v1',{});if(a[me]&&a[me].d===DEM.d&&a[me].n===n){a[me].n=n-1;lsSet('gc_dem_v1',a)}if(KID===me&&DEM.n===n)DEM={d:DEM.d,n:n-1};
+    SENDING=false;if(KID===me){renderPanel();var i2=$('gcIn');if(i2&&!i2.value&&VIEW===f)i2.value=x}toast('Gửi chưa được, mạng yếu. Con thử lại nhé.');return}}
   SENDING=false;try{var bk=B();if(bk&&bk.log)bk.log(me,'chat',f==='g'?'💬 Nhóm chat: '+x:'💬 Riêng với '+nm(f)+': '+x,{app:'sanchoi'})}catch(e){}}
 
 /* ---------- 🎤 nói để chuyển thành chữ ---------- */
