@@ -197,8 +197,16 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
    :`Lần đồng bộ gần nhất: ${ago(sync.last)}.${n?` Còn ${n} kết quả chưa gửi lên, app sẽ tự gửi khi có mạng.`:''}`;
   return `<p class="muted" style="margin:0 0 10px">${status}</p>${devs.length?`<div class="devs">${devs.map(([id,d])=>`<div class="dev${id===S.dev?' me':''}">${icon(/iPad|bảng/.test(d.label)?'tablet':/iPhone|thoại/.test(d.label)?'phone':'laptop')}<div><b>${esc(d.label||'Máy khác')}${id===S.dev?' · máy này':''}</b><span>Dùng gần nhất: ${ago(d.seen)}</span></div></div>`).join('')}</div>`:''}`;}
 function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
-function toSpeech(html){const d=document.createElement('div');d.innerHTML=String(html).replace(/<br\s*\/?>/g,'. ');let s=d.textContent||'';
-  s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\s−\s/g,' trừ ').replace(/\s\+\s/g,' cộng ').replace(/\s×\s/g,' nhân ').replace(/(mấy|\))\s:\s(?=\d|mấy|\()/g,'$1 chia ').replace(/(\d)\s:\s(?=mấy|\()/g,'$1 chia ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+function toSpeech(html){const d=document.createElement('div');d.innerHTML=String(html).replace(/<br\s*\/?>/g,'. ');
+  /* phân số đọc "3 phần 4", hỗn số "2 và 1 phần 3" (trước đọc dính thành "34"), như giang.js */
+  d.querySelectorAll('.frac').forEach(e=>{const t=e.previousSibling;e.replaceWith((t&&/\d$/.test(t.textContent)?' và ':'')+[...e.children].map(x=>x.textContent.trim()).join(' phần '))});
+  d.querySelectorAll('sup').forEach(e=>e.replaceWith(' mũ '+e.textContent.trim()));
+  let s=d.textContent||'';
+  /* đơn vị viết tắt (giang.js), dấu so sánh, số âm: đọc thành lời */
+  s=(window.GI&&GI.dv?GI.dv(s):s).replace(/\s*°C/g,' độ C').replace(/°/g,' độ').replace(/▢/g,' ô trống ')
+    .replace(/≤/g,' bé hơn hoặc bằng ').replace(/≥/g,' lớn hơn hoặc bằng ').replace(/</g,' bé hơn ').replace(/>/g,' lớn hơn ').replace(/(^|[\s(|])−(?=[\d(a-z])(?!\s)/g,'$1âm ').replace(/([\d)a-z])\s·\s(?=[\d(âa-z…])/g,'$1 nhân ').replace(/ ?(hoặc|,) =/g,'$1 bằng').replace(/hoặc −/g,'hoặc trừ')
+    .replace(/\|([^|]{1,20})\|/g,' giá trị tuyệt đối của $1 ').replace(/−?√/g,x=>(x[1]?' âm':'')+' căn ').replace(/⊥/g,' vuông góc với ').replace(/\s\/\/\s/g,' song song với ').replace(/÷/g,' chia ').replace(/▲/g,' tam giác ').replace(/■/g,' hình vuông ');
+  s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\s−\s/g,' trừ ').replace(/\s\+\s/g,' cộng ').replace(/\s×\s/g,' nhân ').replace(/(mấy|\))\s:\s(?=\d|mấy|\()/g,'$1 chia ').replace(/(\d)\s:\s(?=mấy|\()/g,'$1 chia ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét').replace(/ +(?=[,.:;)])/g,'');
   return s.replace(/\s+/g,' ').trim();}
 function speak(text){if(!text)return;
   // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
