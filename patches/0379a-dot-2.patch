@@ -1,0 +1,648 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index c372081..85f14c3 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 30/12/2026 | 0379 | 🔁 **Đợt 2 sau rà soát 30/12 (anh chọn)**: từ hẹn ôn xa (từ 7 ngày) được **dàn đều ngày** cho đỡ dồn (`henOn` tuvung.html; không đổi mức, không đổi số 20). ⏯ **Bài đang dở giữ 24 giờ trên máy**: thoát ra vẫn có dải "Làm tiếp" ở trang của con và trong môn, mỗi môn một lượt (`portal_giu_v1`, `PORTAL.giuBai`, `giuXong`). Sửa khoảng 60 câu viết, 92 bài đọc người lớn, mốc Đông Du 1905–1909. 🧠 Toán nâng cao: thêm cách hỏi cho 6 dạng ít câu (đếm tam giác, chữ nhật, hình vuông kì diệu, dây thắt nút, diện tích ô, đường đi). 📚 13 quyển Tủ sách: viết lại 218 đáp án nhiễu để đáp án đúng không còn hay dài nhất. Không đổi sao, xu. |
+ | 30/12/2026 | 0378 | 🎯 **Ôn thi học kì 1 đúng chỗ còn yếu (anh chọn đợt 1 sau rà soát 30/12)**: mấy tuần sắp thi, bài lớp đã dạy mà con chưa mở thì làm **thử nhanh 10 câu**, đúng từ 8 vào thẳng Kiểm tra bài, chưa đủ thì học bài giảng; các bài này lên Bài hôm nay trước. Làm xong đề từ 20 câu, trang kết quả chỉ ra tối đa **3 bài sai nhiều nhất**, những ngày sau tự vào Bài hôm nay tới khi làm lại đúng từ 80% (tối đa 14 ngày). Nộp đề khi trung bình dưới 15 giây một câu thì được mời **xem lại một lượt**, vẫn nộp được. Lớp 6: còn trên 30 câu quá hạn thì mỗi ngày **dọn 2 lượt × 15 câu**, bài yếu nhất trước. Sửa thêm: tuần ôn 18, 27, 35 môn Tiếng Việt gợi ý nhầm bài tuần 34 (`denTuan`). Không đổi sao, xu, cúp (`muc.js`, `lop6.html`, `lop-chung.js`, `BANK.muaThi`). |
+ | 30/12/2026 | 0377 | 🔯 **Tăng chỉ số Linh Ấn mức A, cộng dần theo từng điểm** (Đọc Chiêu, Nhìn Thấu, May Mắn, phần cộng của Đại Ấn giữ nguyên). 🏰✈️ **Thủ thành và Phi đội thêm cửa 21–30**, lực chiến đề nghị 10.400 → 34.000, quái có khiên, trùm nổi giận; rương Huyền thoại cửa 25, Huyền thoại tự chọn cửa 30. ✍️ **Bài viết người lớn**: nhận câu đảo vị trí cụm nơi chốn, thời gian, đổi hai vế câu và từ đồng nghĩa (`so`, `doi`, `SYN` nl-them.js); câu khác mẫu không còn báo như sai. 🎧 **Từ phát âm giống hệt nhau** (tail/tale) không cùng nằm trong đáp án một câu (`HOM`, `dongAm` tuvung.html). |
+diff --git a/index.html b/index.html
+index 1d79c2d..0615230 100644
+--- a/index.html
++++ b/index.html
+@@ -431,13 +431,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=378"></script>
+-<script src="giongdoc.js?v=378"></script>
+-<script src="bank.js?v=378"></script>
+-<script src="thidua.js?v=378"></script>
+-<script src="monhoc.js?v=378"></script>
+-<script src="chat.js?v=378"></script>
+-<script src="ruong.js?v=378"></script>
+-<script src="linhan.js?v=378"></script>
+-<script src="manhinh.js?v=378"></script>
++<script src="claude-shim.js?v=379"></script>
++<script src="giongdoc.js?v=379"></script>
++<script src="bank.js?v=379"></script>
++<script src="thidua.js?v=379"></script>
++<script src="monhoc.js?v=379"></script>
++<script src="chat.js?v=379"></script>
++<script src="ruong.js?v=379"></script>
++<script src="linhan.js?v=379"></script>
++<script src="manhinh.js?v=379"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -647,14 +647,34 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
+    Chỉ lưu trên máy này, giữ 30 phút. Bấm 🏠 hay làm xong thì bỏ. Mở lại 2 lần liền mà không làm thêm câu nào thì thôi, phòng khi chính bài đó làm treo trang. */
+ var DDK='portal_dd_v1',DD_MS=30*6e4,DDS='',DDN=0,DDO=null;
+-P.giuBai=function(lay,dat){P._dl=lay;P._dd=dat};
++P.giuBai=function(lay,dat,ten){P._dl=lay;P._dd=dat;P._dt=ten||null;P._dx=0};
++/* ⏯ 30/12/2026 (anh duyệt): bấm Dừng hay 🏠 giữa bài thì cất lượt đang làm lại trên máy này, 24 giờ; mở lại môn có dải "Bài đang dở · ▶ Làm tiếp".
++   Môn khai thêm P.giuBai(…, ten): ten(o) trả {ten, i: số câu đã làm, n} hoặc null (không cần giữ). Làm xong lượt thì gọi P.giuXong(). Mỗi môn giữ một lượt dở mới nhất. */
++var GK='portal_giu_v1',G_MS=864e5;
++function gAll(){var a=lsGet(GK)||{};for(var k in a)if(!(Date.now()-(+a[k].t||0)<G_MS))delete a[k];return a}
++function gSet(k,v){var a=gAll();if(v)a[k]=v;else delete a[k];if(Object.keys(a).length)lsSet(GK,a);else try{localStorage.removeItem(GK);sessionStorage.removeItem('ls~'+GK)}catch(e){}}
++function gKey(){return P.kid+'|'+P.app}
++function gX(s){try{return P._dt?P._dt(ddDoc(s)):null}catch(e){return null}}
++function gCat(s){if(!s||!P._dt||P._dx||P.parent||!P.kid||!P.app||s.length>3e5)return;var x=gX(s);if(x&&x.i>0&&x.i<=x.n)gSet(gKey(),{t:Date.now(),d:s,x:x})}
++P.giuXong=function(){P._dx=1};
++function gDai(){var b=$('pGiu'),o=null;if(!P._dt||P.parent||!P.app||DDO||DDS||!P._scr||document.documentElement.classList.contains('pmount')||!(o=gAll()[gKey()])){if(b)b.remove();return}
++  if(b&&b._t===o.t)return;if(b)b.remove();var bar=$('pbar');if(!bar)return;b=document.createElement('div');b.id='pGiu';b._t=o.t;b.setAttribute('role','region');b.setAttribute('aria-label','Bài đang làm dở');
++  b.innerHTML='<div class="pg-t"><b>⏯ Bài đang dở</b><span>'+esc(o.x.ten)+' · đã làm '+o.x.i+'/'+o.x.n+' câu</span></div><button type="button" class="pg-go">▶ Làm tiếp</button><button type="button" class="pg-x" aria-label="Bỏ bài đang dở">✕</button>';
++  b.onclick=function(e){var q=e.target.closest('button');if(!q)return;if(q.className==='pg-x'){gSet(gKey(),null);b.remove();return}gMo(o,0)};
++  bar.parentNode.insertBefore(b,bar.nextSibling)}
++function gMo(o,l){var r;P._dx=0;try{r=P._dd(ddDoc(o.d),Math.max(0,Date.now()-o.t))}catch(e){P._dErr=String(e&&e.message||e);r=null;gSet(gKey(),null);gDai();ddToast('Bài cũ không mở lại được, mình làm bài mới nhé!');return}
++  if(r===false){if(l<40)setTimeout(function(){gMo(o,l+1)},100);return}
++  gSet(gKey(),null);DDS=ddStr();DDN=0;gDai();ddToast();window.scrollTo(0,0)}
+ function ddDrop(){DDS='';try{localStorage.removeItem(DDK)}catch(e){}try{sessionStorage.removeItem('ls~'+DDK)}catch(e){}}
+-function ddStop(){P._dl=null;ddDrop()}
++function ddDoc(s){return JSON.parse(s,function(k,v){return v&&v.$set?new Set(v.$set):v})}
++function ddStop(){if(P._dl&&!DDO&&P._dt)gCat(ddStr()||DDS);P._dl=P._dt=null;ddDrop();gDai()}
+ function ddStr(){try{var o=P._dl();return o?JSON.stringify(o,function(k,v){if(typeof v==='function')throw new Error('hàm ở '+k);return v instanceof Set?{$set:Array.from(v)}:v}):''}catch(e){P._dErr=String(e&&e.message||e);return ''}}
+ function ddSave(hide){if(!P._dl||DDO||P.parent||!P.app)return;var s;
+   s=ddStr();
+-  if(!s){if(DDS)ddDrop();return}
++  if(!s){if(DDS){gCat(DDS);ddDrop()}P._dx=0;gDai();return}
++  if(!DDS)setTimeout(gDai,0);
+   if(s!==DDS){if(DDS)DDN=0;DDS=s}else if(!hide)return;
+-  lsSet(DDK,{kid:P.kid,app:P.app,mode:P.mode,t:Date.now(),n:DDN,d:s})}
++  lsSet(DDK,{kid:P.kid,app:P.app,mode:P.mode,t:Date.now(),n:DDN,d:s,x:s.length>3e5?null:gX(s)})}
+ function ddRead(){var o=lsGet(DDK);if(!o)return null;
++  if(o.x&&o.x.i>0&&(o.n||0)<2&&Date.now()-(+o.t||0)>=DD_MS)gSet(o.kid+'|'+o.app,{t:o.t,d:o.d,x:o.x});   /* máy tự đóng trang quá 30 phút: cất thành bài đang dở */
+   if(!(o.d&&APPS[o.app]&&kidById(o.kid)&&Date.now()-(+o.t||0)<DD_MS&&(o.n||0)<2&&kidOk(o.kid))||(BANK.resting&&BANK.resting(o.kid))){ddDrop();return null}return o}
+ function ddOpen(o){DDO=o;DDN=(o.n||0)+1;lsSet(DDK,Object.assign({},o,{n:DDN}));document.documentElement.classList.add('pdd');
+@@ -662,6 +682,6 @@ function ddOpen(o){DDO=o;DDN=(o.n||0)+1;lsSet(DDK,Object.assign({},o,{n:DDN}));d
+   mount(o.app,o.kid,o.mode);var t0=Date.now(),end=function(ok){clearInterval(iv);DDO=null;document.documentElement.classList.remove('pdd');if(ok){DDS=ddStr();ddToast()}else ddDrop()};
+   var iv=setInterval(function(){if(Date.now()-t0>12000)return end(false);if(!P._scr||!P._dd||document.documentElement.classList.contains('pmount'))return;
+-    try{var r=P._dd(JSON.parse(o.d,function(k,v){return v&&v.$set?new Set(v.$set):v}),Math.max(0,Date.now()-o.t));if(r!==false)end(true)}catch(e){P._dErr=String(e&&e.message||e);try{P.home()}catch(x){}end(false)}},80)}
+-function ddToast(){var d=document.createElement('div');d.id='pDd';d.setAttribute('role','status');d.textContent='💪 Làm tiếp bài đang dở nhé!';
++    try{var r=P._dd(ddDoc(o.d),Math.max(0,Date.now()-o.t));if(r!==false)end(true)}catch(e){P._dErr=String(e&&e.message||e);try{P.home()}catch(x){}end(false)}},80)}
++function ddToast(tx){var d=document.createElement('div');d.id='pDd';d.setAttribute('role','status');d.textContent=tx||'💪 Làm tiếp bài đang dở nhé!';
+   d.style.cssText='position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147481000;background:#15803D;color:#fff;font:800 17px/1.3 Nunito,system-ui,sans-serif;padding:12px 20px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;width:max-content;max-width:90vw;text-align:center';
+   document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+@@ -815,5 +835,6 @@ var HN_CSS='.hn{background:#fff;color:#1F2937;border-radius:22px;padding:14px 16
+   '.hn-ft>button,.hn-ft>a{border:0;background:rgba(255,255,255,.85);color:#475569;font:800 15.5px/1.2 Nunito,system-ui,sans-serif;border-radius:999px;padding:11px 18px;min-height:46px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.06);text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}'+
+   '@media (max-width:520px){.hn-t{font-size:20px}.hn-go{font-size:19px;min-height:56px}}';
+-var BAR_CSS='html.pmount body>*:not(#pbar):not(#bmNav),html.pdd body>*:not(#pbar):not(#bmNav){visibility:hidden!important}html.pmount body::after,html.pdd body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#4F5D73;animation:ldIn .25s .6s both}@keyframes ldIn{from{opacity:0}}'+
++var BAR_CSS='#pGiu{display:flex;align-items:center;gap:10px;margin:10px auto 4px;width:min(720px,calc(100% - 24px));box-sizing:border-box;background:#ECFDF5;border:2px solid #86EFAC;border-radius:18px;padding:10px 12px;color:#14532D;font-family:Nunito,system-ui,sans-serif;line-height:1.3}#pGiu .pg-t{flex:1;min-width:0}#pGiu .pg-t b{display:block;font-size:17px}#pGiu .pg-t span{display:block;font-size:15px;font-weight:700;color:#166534;overflow-wrap:anywhere}#pGiu button{font-family:inherit;touch-action:manipulation;cursor:pointer;flex:none}#pGiu .pg-go{min-height:48px;border:0;border-radius:14px;background:#15803D;color:#fff;font-size:17px;font-weight:800;padding:0 16px;box-shadow:0 3px 0 #14532D}#pGiu .pg-x{width:44px;min-height:48px;border:0;background:none;color:#166534;font-size:20px;font-weight:800}@media (max-width:480px){#pGiu{flex-wrap:wrap}#pGiu .pg-t{flex:1 1 100%}#pGiu .pg-go{flex:1}}@media print{#pGiu{display:none}}'+
++  'html.pmount body>*:not(#pbar):not(#bmNav),html.pdd body>*:not(#pbar):not(#bmNav){visibility:hidden!important}html.pmount body::after,html.pdd body::after{content:"Đang mở…";position:fixed;top:45%;left:0;right:0;text-align:center;font:700 18px system-ui,-apple-system,sans-serif;color:#4F5D73;animation:ldIn .25s .6s both}@keyframes ldIn{from{opacity:0}}'+
+   '#pbar{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:12px;min-height:68px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));'+
+   'background:rgba(255,255,255,.98);border-bottom:3px solid var(--pbk,#CBD5E1);box-shadow:0 2px 12px rgba(15,23,42,.07);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E293B;line-height:1.2;box-sizing:border-box}'+
+@@ -909,5 +930,5 @@ function askLeave(go){if($('pLeave'))return;if(!midTask()){go();return}
+   d.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+   var bs='display:block;width:100%;min-height:58px;border-radius:18px;font:800 19px/1.25 inherit;font-family:inherit;margin-top:10px;cursor:pointer;touch-action:manipulation;';
+-  d.innerHTML='<div style="background:#fff;color:#1E293B;border-radius:24px;padding:22px 20px;width:min(420px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)"><div style="font-size:46px;line-height:1">✋</div><h2 style="margin:8px 0 6px;font-size:23px;color:#1E293B">Con đang làm dở bài này</h2><p style="margin:0 0 8px;font-size:17px;line-height:1.45;color:#475569">Về trang chính bây giờ thì phần đang làm dở có thể phải làm lại từ đầu.</p>'+
++  d.innerHTML='<div style="background:#fff;color:#1E293B;border-radius:24px;padding:22px 20px;width:min(420px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)"><div style="font-size:46px;line-height:1">✋</div><h2 style="margin:8px 0 6px;font-size:23px;color:#1E293B">Con đang làm dở bài này</h2><p style="margin:0 0 8px;font-size:17px;line-height:1.45;color:#475569">'+(P._dt?'Phần đã làm được giữ trên máy này. Lần sau vào lại, bấm <b>Làm tiếp</b> là học nốt.':'Về trang chính bây giờ thì phần đang làm dở có thể phải làm lại từ đầu.')+'</p>'+
+     '<button type="button" data-l="0" style="'+bs+'border:0;background:#15803D;color:#fff;box-shadow:0 4px 0 #14532D">▶ Làm tiếp</button><button type="button" data-l="1" style="'+bs+'border:2px solid #CBD5E1;background:#fff;color:#334155">🏠 Về trang chính</button></div>';
+   function close(){d.remove();document.removeEventListener('keydown',key,true)}
+diff --git a/lichsu-data.js b/lichsu-data.js
+index 4ad7888..f989463 100644
+--- a/lichsu-data.js
++++ b/lichsu-data.js
+@@ -891,5 +891,5 @@ periods: [
+ { id: 'p12', ten: 'Chống Pháp xâm lược', nam: '1858 – 1930', ic: '🔫', c1: '#2d3f6b', c2: '#6b84c2',
+   tom: 'Thực dân Pháp xâm lược; nhân dân ta kiên cường chống Pháp, từ Trương Định, phong trào Cần vương đến Phan Bội Châu, Phan Châu Trinh và Nguyễn Tất Thành ra đi tìm đường cứu nước.',
+-  moc: [['1858', 'Pháp nổ súng tấn công Đà Nẵng', 1], ['1862', 'Trương Định không tuân lệnh bãi binh, ở lại đánh Pháp', 2], ['1884', 'Pháp đặt ách đô hộ cả nước ta', 2], ['1885', 'Vua Hàm Nghi ra Chiếu Cần vương', 1], ['1885 – 1896', 'Khởi nghĩa Hương Khê của Phan Đình Phùng', 2], ['1905 – 1908', 'Phong trào Đông du, Duy tân', 3], ['5 – 6 – 1911', 'Nguyễn Tất Thành ra đi tìm đường cứu nước', 1]],
++  moc: [['1858', 'Pháp nổ súng tấn công Đà Nẵng', 1], ['1862', 'Trương Định không tuân lệnh bãi binh, ở lại đánh Pháp', 2], ['1884', 'Pháp đặt ách đô hộ cả nước ta', 2], ['1885', 'Vua Hàm Nghi ra Chiếu Cần vương', 1], ['1885 – 1896', 'Khởi nghĩa Hương Khê của Phan Đình Phùng', 2], ['1905 – 1909', 'Phong trào Đông du, Duy tân', 3], ['5 – 6 – 1911', 'Nguyễn Tất Thành ra đi tìm đường cứu nước', 1]],
+   bai: [
+   { id: 'p12b1', ten: 'Thực dân Pháp xâm lược', ic: '⚓', mo: 'Tiếng súng ở Đà Nẵng và những tấm gương bất khuất',
+diff --git a/lichsu.html b/lichsu.html
+index 5b9d124..b0f2096 100644
+--- a/lichsu.html
++++ b/lichsu.html
+@@ -598,5 +598,5 @@ function answer(oi){const Z=V.quiz;if(!Z||Z.ans!=null)return;const q=Z.L[Z.i].q;
+   const f=document.querySelector(".fb");if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
+ function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();window.scrollTo(0,0);return}finishQuiz()}
+-function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false,rec:Z.rec||[]};
++function finishQuiz(){if(window.PORTAL&&PORTAL.giuXong)PORTAL.giuXong();const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false,rec:Z.rec||[]};
+   let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
+   else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);const wk=rvWk(x),mon=rvMon(x);r.pass=Z.ok>=Math.min(wk||mon?RV_PASS:LES_PASS,n);if(wk||mon){r.rv=1;x.ra=Date.now();if(r.pass){if(mon)x.rp=x.ra;if(wk){(x.rl=x.rl||[]).push(x.ra);r.wk=wkN()}}}if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}else if(!x.ok)rdSet(b,Math.floor(rdNeed(b)/2))}
+@@ -707,5 +707,6 @@ boot();
+ const ddQ=(Z,f)=>Object.assign({},Z,{L:Z.L.map(z=>Object.assign({},z,{q:f(z.q)})),rec:(Z.rec||[]).map(r=>Object.assign({},r,{q:f(r.q)}))});   // câu bài học trỏ ngược về bài (q.b): lưu mã bài
+ if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>V.view==="quiz"&&V.quiz?{q:ddQ(V.quiz,q=>q.b?Object.assign({},q,{b:null,bi:q.b.id}):q),pid:V.pid,bid:V.bid,cid:V.cid}:null,
+-  o=>{if(!D)return false;o.q=ddQ(o.q,q=>q.bi?Object.assign({},q,{b:LES[q.bi]}):q);V.quiz=o.q;go({view:"quiz",busy:true,pid:o.pid,bid:o.bid,cid:o.cid});if(o.q.kind==="dk"&&o.q.ans!=null)nextQ()});
++  o=>{if(!D)return false;o.q=ddQ(o.q,q=>q.bi?Object.assign({},q,{b:LES[q.bi]}):q);V.quiz=o.q;go({view:"quiz",busy:true,pid:o.pid,bid:o.bid,cid:o.cid});if(o.q.kind==="dk"&&o.q.ans!=null)nextQ()},
++  o=>{const Z=o.q,x=Z.kind==="les"?LES[Z.id]:Z.kind==="per"?PER.find(p=>p.id===Z.id):dkOf(Z.id);return {ten:(Z.kind==="les"?"Câu hỏi · ":Z.kind==="per"?"Thử thách · ":"Đại khảo · ")+(x&&(x.ten||x.t)||""),i:Z.i+(Z.ans!=null?1:0),n:Z.L.length}});
+ window.LS_APP={S:()=>S,V,payAll,LS_RW,lsEarned};   // để thử nghiệm
+ })();
+diff --git a/lop-chung.js b/lop-chung.js
+index c84bbb0..e3b39b4 100644
+--- a/lop-chung.js
++++ b/lop-chung.js
+@@ -320,5 +320,7 @@ const ddQs=(L,f)=>L.map(q=>q&&q.finish?Object.assign({},q,{finish:f(q.finish)}):
+ if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>{if(view.name!=='quiz'||!round||round.summary)return null;const r=Object.assign({},round,{topic:null,qs:ddQs(round.qs,f=>f(['\u0001','\u0002']))});if(r.test)r.state=null;return {r,s:round.topic.subj,ti:round.topic.title}},
+   (o,ms)=>{const r=o.r,T=r.test;r.qs=ddQs(r.qs,ddFin);r.topic=Object.assign({},REG[r.id],{subj:o.s,title:o.ti});if(T){r.state=T.states[r.i];T.t0+=ms;if(T.limit){T.deadline+=ms;clearInterval(tTimer);tTimer=setInterval(tickTest,1000)}}
+-    round=r;modal=null;go({name:'quiz'})});
++    round=r;modal=null;go({name:'quiz'})},
++  o=>{const r=o.r,T=r.test;return T&&T.done?null:{ten:o.ti||'Bài làm dở',i:T?T.states.filter((x,i)=>x&&isAnswered(r.qs[i],x)).length:r.results.filter(Boolean).length,n:r.qs.length}});
++const lcXong=()=>{if(window.PORTAL&&PORTAL.giuXong)PORTAL.giuXong()};
+ function startTopic(id){const qs=buildRound(id,P.settings.n||10);if(!qs.length)return;
+   round={id,topic:REG[id],qs,i:0,results:[],state:freshState(qs[0])};go({name:'quiz'});if(P.settings.autoRead)setTimeout(speakCurrent,300);}
+@@ -450,8 +452,8 @@ function dotsVisual(n,b){return `<div class="grps">${Array.from({length:b},(_,g)
+ function openGate(){const a=rnd(6,9),b=rnd(6,9);modal={kind:'gate',a,b,err:''};renderModal();setTimeout(()=>{const i=document.getElementById('gateIn');if(i)i.focus();},30);}
+ function renderModal(){let el=document.getElementById('ovl');if(el)el.remove();if(!modal)return;let inner='';
+-  if(modal.kind==='exit')inner=`<h2>Dừng lượt học?</h2><p>Kết quả lượt này sẽ không được tính sao.</p><div class="actions"><button class="btn" data-act="m-close">Học tiếp</button><button class="btn primary" data-act="m-exit">Dừng lại</button></div>`;
++  if(modal.kind==='exit')inner=`<h2>Dừng lượt học?</h2><p>Phần đã làm được giữ trên máy này. Lần sau vào lại, bấm <b>Làm tiếp</b> là học nốt.</p><div class="actions"><button class="btn" data-act="m-close">Học tiếp</button><button class="btn primary" data-act="m-exit">Dừng lại</button></div>`;
+   else if(modal.kind==='gate')inner=`<h2>Dành cho bố mẹ</h2><p>Nhập kết quả phép tính để vào Góc phụ huynh:</p><form class="gate" data-form="gate"><span class="eq">${modal.a} ${TIMES} ${modal.b} =</span><input id="gateIn" inputmode="numeric" autocomplete="off" aria-label="Kết quả"></form><p class="err">${modal.err}</p><div class="actions"><button class="btn" data-act="m-close">Hủy</button><button class="btn primary" data-act="gate-ok">Vào</button></div>`;
+   else if(modal.kind==='dexit')inner=`<h2>Dừng bài luyện?</h2><p>Lượt này sẽ không được tính sao và kỉ lục. Các phép em đã làm vẫn được ghi lại.</p><div class="actions"><button class="btn" data-act="m-close">Làm tiếp</button><button class="btn primary" data-act="dstop-ok">Dừng lại</button></div>`;
+-  else if(modal.kind==='texit')inner=`<h2>Dừng bài kiểm tra?</h2><p>Bài làm sẽ không được chấm điểm.</p><div class="actions"><button class="btn" data-act="m-close">Làm tiếp</button><button class="btn primary" data-act="m-exit">Dừng lại</button></div>`;
++  else if(modal.kind==='texit')inner=`<h2>Dừng bài kiểm tra?</h2><p>Bài chưa được chấm. Phần đã làm giữ trên máy này, lần sau bấm Làm tiếp là làm nốt.</p><div class="actions"><button class="btn" data-act="m-close">Làm tiếp</button><button class="btn primary" data-act="m-exit">Dừng lại</button></div>`;
+   else if(modal.kind==='tsubmit'){const T=round.test;const miss=round.qs.map((q,i)=>isAnswered(q,T.states[i])?0:i+1).filter(Boolean);const tb=(Date.now()-T.t0)/1000/round.qs.length,voi=tb<15&&round.qs.length>=10,C=window.LC_GOI_CON?'Con':'Em';   /* 30/12/2026: làm dưới 15 giây một câu thì mời xem lại; vẫn nộp được, không phạt */
+     inner=voi?`<h2>🔍 ${C} xem lại một lượt nhé?</h2><p>${C} làm rất nhanh, trung bình ${Math.max(1,Math.round(tb))} giây một câu.${miss.length?` Còn <b>${miss.length} câu</b> chưa làm: câu ${miss.join(', ')}.`:''} Thời gian còn nhiều, ${C.toLowerCase()} đọc lại từng câu, tính lại câu khó rồi nộp sẽ được điểm cao hơn.</p><div class="actions"><button class="btn primary" data-act="m-close" data-dau="1">Xem lại từ câu 1</button><button class="btn" data-act="tsubmit-ok">Nộp luôn</button></div>`:`<h2>Nộp bài nhé?</h2><p>${miss.length?`${window.LC_GOI_CON?'Con':'Em'} còn <b>${miss.length} câu</b> chưa làm: câu ${miss.join(', ')}.`:`${window.LC_GOI_CON?'Con đã làm hết '+round.qs.length+' câu. Con':'Em đã làm hết '+round.qs.length+' câu. Em'} có muốn xem lại trước khi nộp không?`}</p><div class="actions"><button class="btn" data-act="m-close">${miss.length?'Làm tiếp':'Xem lại'}</button><button class="btn primary" data-act="tsubmit-ok">Nộp bài</button></div>`;}
+diff --git a/lop1.html b/lop1.html
+index ec0d7fd..eca21bf 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -677,8 +677,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=378"></script>
+-<script src="giang.js?v=378"></script>
+-<script src="hinh.js?v=378"></script>
+-<script src="giang-l1.js?v=378"></script>
++<script src="lop-chung.js?v=379"></script>
++<script src="giang.js?v=379"></script>
++<script src="hinh.js?v=379"></script>
++<script src="giang-l1.js?v=379"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -991,5 +991,5 @@ function g1_wp(k){const t=k===0?0:rnd(0,1),e=pick(['🐥','🐟','🎈','🌸'])
+   const a=rnd(3,10),b=rnd(1,a-1),di={'🐥':'chạy đi mất','🐟':'bơi đi mất','🎈':'bay mất','🌸':'bé hái đi'}[e];return Q_number({prompt:`Có ${a} ${EMN[e]}, ${di} ${b}. Còn lại bao nhiêu ${EMN[e]}?`,visual:`<div style="font-size:clamp(26px,9vw,40px);line-height:1.3;text-align:center;max-width:100%">${lap(e,a-b)}<span style="opacity:.25">${lap(e,b)}</span></div>`,answer:a-b,explain:`Phép tính: ${a} ${MINUS} ${b} = <b>${a-b}</b>.`,key:'wp1'+a+b+e});}
+ function g1_tableMatch(){const pairs=[],used=new Set();let g=0;while(pairs.length<4&&g++<200){const plus=Math.random()<0.5;let e,r;if(plus){const a=rnd(0,9),b=rnd(0,10-a);e=`${a} + ${b}`;r=a+b;}else{const a=rnd(1,10),b=rnd(0,a);e=`${a} ${MINUS} ${b}`;r=a-b;}if(used.has(r))continue;used.add(r);pairs.push([e,String(r)]);}
+-  return Q_match({prompt:'Nối phép tính với kết quả đúng:',pairs,big:true,explain:pairs.map(p=>`${p[0]} = ${p[1]}`).join(' · '),key:'tm1'+pairs.map(p=>p[0]).join()});}
++  return Q_match({prompt:'Nối phép tính với kết quả đúng:',pairs,big:true,explain:pairs.map(p=>`${p[0]} = ${p[1]}`).join('; '),key:'tm1'+pairs.map(p=>p[0]).join()});}
+ /* hình khối, vị trí */
+ const SOL1=[['🎲','Con xúc xắc','lp'],['🧊','Viên đá lạnh','lp'],['🎁','Hộp quà vuông','lp'],['📦','Thùng các-tông dài','hcn'],['🧱','Viên gạch','hcn'],['🧃','Hộp nước quả','hcn'],['🍫','Thanh sô-cô-la','hcn'],['📚','Quyển từ điển','hcn'],['🗄️','Tủ đựng hồ sơ','hcn']];
+@@ -1289,7 +1289,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=378"></script>
+-<script src="muc-h.js?v=378"></script>
+-<script src="muc-l1.js?v=378"></script>
++<script src="muc.js?v=379"></script>
++<script src="muc-h.js?v=379"></script>
++<script src="muc-l1.js?v=379"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1570,5 +1570,5 @@ function evaluate(q=curQ(),st=round.state){
+ function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
+ function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+-function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
++function finishRound(){lcXong();const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s,round.lv);
+   round.earned=[];round.bankNote='';
+@@ -1600,5 +1600,5 @@ function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s)
+   const extra={'Giữa kì 1':'nội dung nửa đầu học kì 1','Học kì 1':'nội dung cả học kì 1','Giữa kì 2':'nội dung nửa đầu học kì 2','Học kì 2':'nội dung cả học kì 2','Cả năm':'nội dung cả năm học'}[lab];
+   return `<b>${esc(lab)}</b>${extra?` – ${extra}`:''}: ${esc(what)}.`;}
+-function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearInterval(tTimer);
++function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;lcXong();clearInterval(tTimer);
+   let c=0;round.qs.forEach((q,i)=>{const st=T.states[i];let ok=false,y='(chưa làm)';
+     if(isAnswered(q,st)){[ok,y]=evaluate(q,st);}
+diff --git a/lop2.html b/lop2.html
+index 05e9507..9d72409 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -661,8 +661,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=378"></script>
+-<script src="giang.js?v=378"></script>
+-<script src="giang-l2.js?v=378"></script>
+-<script src="giang-tv2.js?v=378"></script>
++<script src="lop-chung.js?v=379"></script>
++<script src="giang.js?v=379"></script>
++<script src="giang-l2.js?v=379"></script>
++<script src="giang-tv2.js?v=379"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1495,11 +1495,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=378"></script>
+-<script src="muc-l2.js?v=378"></script>
+-<script src="muc-l2b.js?v=378"></script>
+-<script src="muc-h.js?v=378"></script>
+-<script src="muc-l2c.js?v=378"></script>
+-<script src="muc-tv.js?v=378"></script>
+-<script src="muc-tv2.js?v=378"></script>
++<script src="muc.js?v=379"></script>
++<script src="muc-l2.js?v=379"></script>
++<script src="muc-l2b.js?v=379"></script>
++<script src="muc-h.js?v=379"></script>
++<script src="muc-l2c.js?v=379"></script>
++<script src="muc-tv.js?v=379"></script>
++<script src="muc-tv2.js?v=379"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1764,5 +1764,5 @@ function evaluate(q=curQ(),st=round.state){
+ function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
+ function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return q.answer+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+-function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
++function finishRound(){lcXong();const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s,round.lv);
+   round.earned=[];round.bankNote='';
+@@ -1794,5 +1794,5 @@ function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s)
+   const extra={'Giữa kì 1':'nội dung nửa đầu học kì 1','Học kì 1':'nội dung cả học kì 1','Giữa kì 2':'nội dung nửa đầu học kì 2','Học kì 2':'nội dung cả học kì 2','Cả năm':'nội dung cả năm học'}[lab];
+   return `<b>${esc(lab)}</b>${extra?` – ${extra}`:''}: ${esc(what)}.`;}
+-function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearInterval(tTimer);
++function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;lcXong();clearInterval(tTimer);
+   let c=0;round.qs.forEach((q,i)=>{const st=T.states[i];let ok=false,y='(chưa làm)';
+     if(isAnswered(q,st)){[ok,y]=evaluate(q,st);}
+diff --git a/lop3.html b/lop3.html
+index e80c9a4..faef4be 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -668,10 +668,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=378"></script>
+-<script src="giang.js?v=378"></script>
+-<script src="hinh.js?v=378"></script>
+-<script src="giang-l3.js?v=378"></script>
+-<script src="giang-tv2.js?v=378"></script>
+-<script src="giang-tv3.js?v=378"></script>
++<script src="lop-chung.js?v=379"></script>
++<script src="giang.js?v=379"></script>
++<script src="hinh.js?v=379"></script>
++<script src="giang-l3.js?v=379"></script>
++<script src="giang-tv2.js?v=379"></script>
++<script src="giang-tv3.js?v=379"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1585,10 +1585,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=378"></script>
+-<script src="muc-l3.js?v=378"></script>
+-<script src="muc-h.js?v=378"></script>
+-<script src="muc-l3b.js?v=378"></script>
+-<script src="muc-tv.js?v=378"></script>
+-<script src="muc-tv3.js?v=378"></script>
++<script src="muc.js?v=379"></script>
++<script src="muc-l3.js?v=379"></script>
++<script src="muc-h.js?v=379"></script>
++<script src="muc-l3b.js?v=379"></script>
++<script src="muc-tv.js?v=379"></script>
++<script src="muc-tv3.js?v=379"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1867,5 +1867,5 @@ function evaluate(q=curQ(),st=round.state){
+ function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
+ function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+-function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
++function finishRound(){lcXong();const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s,round.lv);
+   round.earned=[];round.bankNote='';
+@@ -1897,5 +1897,5 @@ function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s)
+   const extra={'Giữa kì 1':'nội dung nửa đầu học kì 1','Học kì 1':'nội dung cả học kì 1','Giữa kì 2':'nội dung nửa đầu học kì 2','Học kì 2':'nội dung cả học kì 2','Cả năm':'nội dung cả năm học'}[lab];
+   return `<b>${esc(lab)}</b>${extra?` – ${extra}`:''}: ${esc(what)}.`;}
+-function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearInterval(tTimer);
++function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;lcXong();clearInterval(tTimer);
+   let c=0;round.qs.forEach((q,i)=>{const st=T.states[i];let ok=false,y='(chưa làm)';
+     if(isAnswered(q,st)){[ok,y]=evaluate(q,st);}
+diff --git a/lop5.html b/lop5.html
+index ef25a02..9e72f91 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -675,8 +675,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=378"></script>
+-<script src="giang.js?v=378"></script>
+-<script src="hinh.js?v=378"></script>
+-<script src="giang-l5.js?v=378"></script>
++<script src="lop-chung.js?v=379"></script>
++<script src="giang.js?v=379"></script>
++<script src="hinh.js?v=379"></script>
++<script src="giang-l5.js?v=379"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1178,7 +1178,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=378"></script>
+-<script src="muc-h.js?v=378"></script>
+-<script src="muc-l5.js?v=378"></script>
++<script src="muc.js?v=379"></script>
++<script src="muc-h.js?v=379"></script>
++<script src="muc-l5.js?v=379"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1460,5 +1460,5 @@ function evaluate(q=curQ(),st=round.state){
+ function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
+ function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+-function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
++function finishRound(){lcXong();const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s,round.lv);
+   round.earned=[];round.bankNote='';
+@@ -1490,5 +1490,5 @@ function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s)
+   const extra={'Giữa kì 1':'nội dung nửa đầu học kì 1','Học kì 1':'nội dung cả học kì 1','Giữa kì 2':'nội dung nửa đầu học kì 2','Học kì 2':'nội dung cả học kì 2','Cả năm':'nội dung cả năm học'}[lab];
+   return `<b>${esc(lab)}</b>${extra?` – ${extra}`:''}: ${esc(what)}.`;}
+-function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearInterval(tTimer);
++function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;lcXong();clearInterval(tTimer);
+   let c=0;round.qs.forEach((q,i)=>{const st=T.states[i];let ok=false,y='(chưa làm)';
+     if(isAnswered(q,st)){[ok,y]=evaluate(q,st);}
+diff --git a/lop6.html b/lop6.html
+index 9e93b94..1cbaea8 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1871,11 +1871,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=378"></script>
+-<script src="muc-l6.js?v=378"></script>
+-<script src="muc-l6b.js?v=378"></script>
+-<script src="muc-l6c.js?v=378"></script>
+-<script src="giang.js?v=378"></script>
+-<script src="giang-l6.js?v=378"></script>
+-<script src="giang-v6.js?v=378"></script>
++<script src="hinh.js?v=379"></script>
++<script src="muc-l6.js?v=379"></script>
++<script src="muc-l6b.js?v=379"></script>
++<script src="muc-l6c.js?v=379"></script>
++<script src="giang.js?v=379"></script>
++<script src="giang-l6.js?v=379"></script>
++<script src="giang-v6.js?v=379"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+@@ -4695,5 +4695,5 @@ function doNext() {
+   if (!ss.checked && ss.qs[ss.i].t !== 'c') return;   /* 17/12/2026: chưa trả lời thì chưa sang câu sau */
+   if (ss.i < ss.qs.length - 1) { ss.i++; ss.checked = false; ss.flip = false; renderSession(); window.scrollTo(0, 0); }
+-  else { ss.finished = true; ss.t1 = Date.now(); afterFinish(); renderSession(); window.scrollTo(0, 0); }
++  else { s6Xong(); ss.finished = true; ss.t1 = Date.now(); afterFinish(); renderSession(); window.scrollTo(0, 0); }
+ }
+ var KID6 = (window.PORTAL && PORTAL.kid) || 'thanhnghi';
+@@ -4766,5 +4766,5 @@ function finishTest() {
+   var n = ss.qs.length;
+   S.tests.push({ id: DEV + '-' + Date.now(), at: Date.now(), subj: ss.meta.subj, label: ss.meta.label, n: n, c: c, sec: Math.round((Date.now() - ss.t0) / 1000) });
+-  ss.finished = true; ss.t1 = Date.now();
++  s6Xong(); ss.finished = true; ss.t1 = Date.now();
+   afterFinish();
+   renderSession(); window.scrollTo(0, 0);
+@@ -4980,5 +4980,5 @@ function bind() {
+     if (session && session.active && !session.finished && session.ans.some(function (x) { return x != null && x !== ''; })) {
+       e.preventDefault();
+-      confirmBox(session.kind === 'test' ? 'Em đang làm bài kiểm tra. Rời đi thì bài sẽ không được chấm. Vẫn rời đi?' : 'Em đang làm dở. Các câu đã làm vẫn được lưu. Rời đi?', 'Rời đi', function () { session.active = false; session = null; clearInterval(tick); if (href === (location.hash || '#home')) route(); else location.hash = href; });
++      confirmBox(session.kind === 'test' ? 'Em đang làm bài kiểm tra. Rời đi thì bài chưa được chấm, lần sau bấm Làm tiếp là làm nốt. Rời đi?' : 'Em đang làm dở. Các câu đã làm vẫn được lưu, lần sau bấm Làm tiếp là làm nốt. Rời đi?', 'Rời đi', function () { session.active = false; session = null; clearInterval(tick); if (href === (location.hash || '#home')) route(); else location.hash = href; });
+       return;
+     }
+@@ -5201,5 +5201,5 @@ var ACTIONS = {
+     confirmBox(left ? 'Em còn ' + left + ' câu chưa làm. Vẫn nộp bài?' : 'Em chắc chắn muốn nộp bài?', 'Nộp bài', finishTest);
+   },
+-  quit: function () { confirmBox('Dừng phiên này? Các câu đã làm vẫn được lưu' + (session.kind === 'test' ? ', riêng bài kiểm tra sẽ không được chấm.' : '.'), 'Dừng', function () { session.active = false; var s = session.meta.lid; session = null; location.hash = s ? '#bai-' + s : '#home'; render(); }); },
++  quit: function () { confirmBox('Dừng phiên này? Các câu đã làm vẫn được lưu, lần sau bấm Làm tiếp là làm nốt' + (session.kind === 'test' ? ' rồi nộp để chấm.' : '.'), 'Dừng', function () { session.active = false; var s = session.meta.lid; session = null; location.hash = s ? '#bai-' + s : '#home'; render(); }); },
+   home: function () { session = null; },
+   sflip: function () { session.flip = !session.flip; renderSession(); },
+@@ -5281,5 +5281,7 @@ document.addEventListener('DOMContentLoaded', function () {
+ /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
+ if (window.PORTAL && PORTAL.giuBai) PORTAL.giuBai(function () { return session && session.active && !session.finished ? { v: view, s: session } : null; },
+-  function (o, ms) { if (!root) return false; view = o.v; session = o.s; ['t0', 'deadline', 'qAt'].forEach(function (k) { if (session[k]) session[k] += ms; }); renderSession(); });
++  function (o, ms) { if (!root) return false; view = o.v; session = o.s; ['t0', 'deadline', 'qAt'].forEach(function (k) { if (session[k]) session[k] += ms; }); renderSession(); },
++  function (o) { var s = o.s, i = s.kind === 'test' ? s.qs.filter(function (_, k) { var a = s.ans[k]; return a != null && a !== ''; }).length : s.i + (s.checked ? 1 : 0); return { ten: s.meta.label || { practice: 'Luyện tập', review: 'Ôn tập đến hạn', mistakes: 'Sửa lỗi sai', test: 'Bài kiểm tra' }[s.kind] || 'Bài làm dở', i: i, n: s.qs.length }; });
++function s6Xong() { if (window.PORTAL && PORTAL.giuXong) PORTAL.giuXong(); }
+ window.__APP = { S: function () { return S; }, sess: function () { return session; }, next: function () { doNext(); }, makeQ: makeQ, check: check, LESSON: LESSON, ORDER: ORDER, skillIds: skillIds };
+ })();
+diff --git a/lop7.html b/lop7.html
+index 3238f64..49ff717 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -678,9 +678,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=378"></script>
+-<script src="giang.js?v=378"></script>
+-<script src="hinh.js?v=378"></script>
+-<script src="giang-l7.js?v=378"></script>
+-<script src="giang-v7.js?v=378"></script>
++<script src="lop-chung.js?v=379"></script>
++<script src="giang.js?v=379"></script>
++<script src="hinh.js?v=379"></script>
++<script src="giang-l7.js?v=379"></script>
++<script src="giang-v7.js?v=379"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1296,8 +1296,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=378"></script>
+-<script src="muc-h.js?v=378"></script>
+-<script src="muc-l7.js?v=378"></script>
+-<script src="muc-v7.js?v=378"></script>
++<script src="muc.js?v=379"></script>
++<script src="muc-h.js?v=379"></script>
++<script src="muc-l7.js?v=379"></script>
++<script src="muc-v7.js?v=379"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+@@ -1589,5 +1589,5 @@ function evaluate(q=curQ(),st=round.state){
+ function optLabel(q,i){if(q.options[i]===undefined)return '(chưa làm)';if(!q.optHtml)return q.options[i];const d=document.createElement('div');d.innerHTML=String(q.options[i]).replace(/<br\s*\/?>/gi,' ');d.querySelectorAll('svg').forEach(x=>x.remove());const t=(d.textContent||'').replace(/\s+/g,' ').trim(),a=Array.from(t.replace(/\s/g,''));if(a.length>3&&a.every(c=>c===a[0]))return a.length+' '+a[0];return t||('hình thứ '+(i+1));}
+ function correctLabel(q){if(q.type==='choice')return optLabel(q,q.answer);if(q.type==='number')return vnNum(q.answer)+(q.unit?' '+q.unit:'');if(q.type==='order')return q.finish(q.accepts[0]);if(q.type==='pay')return q.target+' đồng';if(q.type==='clockset')return tl(q.h,q.m);return 'xem giải thích';}
+-function finishRound(){const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
++function finishRound(){lcXong();const c=round.results.filter(r=>r&&r.ok).length,n=round.qs.length,s=starsFor(c,n),id=round.id;
+   addRound(id,c,n,s,round.lv);
+   round.earned=[];round.bankNote='';
+@@ -1619,5 +1619,5 @@ function testScopeDesc(s,sel){const lab=scopeLabel(s,sel);const it=scopeItems(s)
+   const extra={'Giữa kì 1':'nội dung nửa đầu học kì 1','Học kì 1':'nội dung cả học kì 1','Giữa kì 2':'nội dung nửa đầu học kì 2','Học kì 2':'nội dung cả học kì 2','Cả năm':'nội dung cả năm học'}[lab];
+   return `<b>${esc(lab)}</b>${extra?` – ${extra}`:''}: ${esc(what)}.`;}
+-function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;clearInterval(tTimer);
++function submitTest(auto){const T=round&&round.test;if(!T||T.done)return;lcXong();clearInterval(tTimer);
+   let c=0;round.qs.forEach((q,i)=>{const st=T.states[i];let ok=false,y='(chưa làm)';
+     if(isAnswered(q,st)){[ok,y]=evaluate(q,st);}
+diff --git a/sw.js b/sw.js
+index 583c6e8..ab5fdd7 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v378';
++const V = 'hoc-tap-v379';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=378', 'giongdoc.js?v=378', 'bank.js?v=378', 'thidua.js?v=378', 'monhoc.js?v=378', 'chat.js?v=378', 'ruong.js?v=378', 'linhan.js?v=378', 'manhinh.js?v=378', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=378', 'muc.js?v=378', 'muc-l2.js?v=378', 'muc-l3.js?v=378','muc-l6.js?v=378', 'giang.js?v=378', 'giang-l2.js?v=378', 'giang-tv2.js?v=378', 'giang-l3.js?v=378', 'giang-tv3.js?v=378', 'giang-l6.js?v=378', 'giang-v6.js?v=378', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=379', 'giongdoc.js?v=379', 'bank.js?v=379', 'thidua.js?v=379', 'monhoc.js?v=379', 'chat.js?v=379', 'ruong.js?v=379', 'linhan.js?v=379', 'manhinh.js?v=379', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=379', 'muc.js?v=379', 'muc-l2.js?v=379', 'muc-l3.js?v=379','muc-l6.js?v=379', 'giang.js?v=379', 'giang-l2.js?v=379', 'giang-tv2.js?v=379', 'giang-l3.js?v=379', 'giang-tv3.js?v=379', 'giang-l6.js?v=379', 'giang-v6.js?v=379', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/tnc-goc.js b/tnc-goc.js
+index a39c9da..e7cee68 100644
+--- a/tnc-goc.js
++++ b/tnc-goc.js
+@@ -268,10 +268,24 @@ def("g_square","G","Chu vi hình vuông, ghép hình vuông","Squares",(r,lv)=>{
+ 
+ def("g_fan","G","Đếm hình tam giác","Counting triangles",(r,lv)=>{
+- const n=lv==1?r.int(2,3):lv==2?r.int(3,4):r.int(3,4),mid=lv==3,one=n*(n+1)/2,ans=mid?one*2:one;
+- return{figd:{k:"fan",n,mid},en:"How many triangles are there in the figure?",vi:"Hình vẽ có bao nhiêu hình tam giác?",ans,dis:[ans-1,ans+1,mid?one:n,n*2+1].filter(x=>x!=ans&&x>0),sol:[`Đáy được chia thành ${n} đoạn nhỏ. Mỗi tam giác ứng với một cách chọn đoạn liền nhau trên đáy.`,`Số tam giác: ${Array.from({length:n},(_,i)=>n-i).join(" + ")} = ${one}.`,...(mid?[`Có thêm một đường ngang cắt các cạnh: phía trên đường ngang cũng có ${one} tam giác. Tổng: ${one} + ${one} = ${ans}.`]:[])]}},"Đếm có thứ tự: tam giác 1 phần, 2 phần ghép, 3 phần ghép… rồi cộng lại.");
++ /* 30/12/2026: thêm cách hỏi (tam giác gồm mấy mảnh, chứa mảnh số mấy, kẻ thêm đoạn từ đỉnh); đỉnh lệch trái, phải cho hình đỡ giống nhau */
++ const mid=lv==3,n=lv==1?r.int(2,4):lv==2?r.int(3,5):r.int(2,4),one=n*(n+1)/2,ax=r.pick([100,160,220]),kd=r.int(0,mid?1:3),SO=Array.from({length:n},(_,i)=>n-i).join(" + ");
++ if(kd==1&&!mid){const k=n>2?r.int(2,n-1):2,ans=n-k+1;return{figd:{k:"fan",n,ax,so:1},en:`How many triangles in the figure are made of exactly ${k} numbered pieces?`,vi:`Tam giác lớn được chia thành ${n} mảnh, đánh số như hình. Có bao nhiêu hình tam giác ghép từ đúng ${k} mảnh?`,ans,dis:[ans+1,n,k,ans+2,one].filter(x=>x!=ans),sol:[`Ghép ${k} mảnh liền nhau thì được một tam giác.`,`Các cách ghép: ${Array.from({length:ans},(_,i)=>Array.from({length:k},(_,j)=>i+j+1).join(" với ")).join("; ")}.`,`Có ${ans} hình.`]}}
++ if(kd==2&&!mid){const m=r.int(1,n),ans=m*(n-m+1),H=[];for(let i=1;i<=m;i++)for(let j=m;j<=n;j++)H.push(i==j?`riêng mảnh ${i}`:`mảnh ${i} đến ${j}`);return{figd:{k:"fan",n,ax,so:1},en:`How many triangles in the figure contain piece ${m}?`,vi:`Tam giác lớn được chia thành ${n} mảnh, đánh số như hình. Có bao nhiêu hình tam giác chứa mảnh số ${m}?`,ans,dis:[ans-1,ans+1,n,one].filter(x=>x!=ans&&x>0),sol:[`Kể lần lượt các tam giác có mảnh ${m}: ${H.join("; ")}.`,`Có ${ans} hình.`]}}
++ if(kd==3){const m=n-1;return{en:`From one vertex of a triangle, ${m} line segment${m>1?"s are":" is"} drawn to the opposite side. How many triangles are there in total?`,vi:`Vẽ một hình tam giác. Từ một đỉnh, kẻ ${m} đoạn thẳng xuống cạnh đối diện. Hình vẽ có tất cả bao nhiêu hình tam giác?`,ans:one,dis:[n,one-1,one+1,m].filter(x=>x!=one&&x>0),sol:[`Kẻ ${m} đoạn thì tam giác lớn chia thành ${n} mảnh.`,`Đếm hình 1 mảnh, rồi hình ghép nhiều mảnh: ${SO} = ${one}.`]}}
++ if(mid&&kd==1){const ans=one;return{figd:{k:"fan",n,ax,mid},en:"How many triangles in the figure have their base on the bottom side?",vi:"Hình vẽ có bao nhiêu hình tam giác có một cạnh nằm trên đáy của tam giác lớn?",ans,dis:[one*2,n,ans+1,ans-1].filter(x=>x!=ans&&x>0),sol:[`Đáy được chia thành ${n} đoạn nhỏ. Chỉ đếm tam giác đi từ đỉnh xuống tới đáy, không đếm tam giác dừng ở đường ngang.`,`Số tam giác: ${SO} = ${ans}.`]}}
++ const ans=mid?one*2:one;
++ return{figd:{k:"fan",n,ax,mid},en:"How many triangles are there in the figure?",vi:"Hình vẽ có bao nhiêu hình tam giác?",ans,dis:[ans-1,ans+1,mid?one:n,n*2+1].filter(x=>x!=ans&&x>0),sol:[`Đáy được chia thành ${n} đoạn nhỏ. Mỗi tam giác ứng với một cách chọn đoạn liền nhau trên đáy.`,`Số tam giác: ${SO} = ${one}.`,...(mid?[`Có thêm một đường ngang cắt các cạnh: phía trên đường ngang cũng có ${one} tam giác. Tổng: ${one} + ${one} = ${ans}.`]:[])]}},"Đếm có thứ tự: tam giác 1 phần, 2 phần ghép, 3 phần ghép… rồi cộng lại.");
+ 
+ def("g_rects","G","Đếm hình chữ nhật","Counting rectangles",(r,lv)=>{
+- if(lv<3){const n=lv==1?r.int(3,4):r.int(4,5),ans=n*(n+1)/2;return{figd:{k:"strip",n,rows:1},en:"How many rectangles are there in the figure? (Squares count as rectangles.)",vi:"Hình vẽ có bao nhiêu hình chữ nhật? (Hình vuông cũng là hình chữ nhật.)",ans,dis:[n,ans-1,ans+1,n*2].filter(x=>x!=ans),sol:[`Đếm theo độ dài: ${Array.from({length:n},(_,i)=>`hình ${i+1} ô: ${n-i}`).join("; ")}.`,`${Array.from({length:n},(_,i)=>n-i).join(" + ")} = ${ans}.`]}}
+- const n=r.int(2,3),ans=3*n*(n+1)/2;return{figd:{k:"strip",n,rows:2},en:"How many rectangles are there in the figure? (Squares count as rectangles.)",vi:"Hình vẽ có bao nhiêu hình chữ nhật? (Hình vuông cũng là hình chữ nhật.)",ans,dis:[ans-3,n*(n+1),ans+2,2*n].filter(x=>x!=ans),sol:[`Mỗi hàng có ${n*(n+1)/2} hình (đếm như một dải). Hai hàng: ${n*(n+1)}.`,`Hình cao 2 ô (ghép cả hai hàng): thêm ${n*(n+1)/2}.`,`Tổng: ${n*(n+1)} + ${n*(n+1)/2} = ${ans}.`]}},"Đếm hình 1 ô, rồi 2 ô ghép, 3 ô ghép… không bỏ sót hình lớn nhất.");
++ /* 30/12/2026: thêm cách hỏi (gồm đúng mấy ô, chứa ô tô màu, đếm hình vuông) */
++ const VU="(Hình vuông cũng là hình chữ nhật.)",EV="(Squares count as rectangles.)";
++ if(lv<3){const n=lv==1?r.int(3,5):r.int(4,6),one=n*(n+1)/2,kd=r.int(0,2);
++  if(kd==1){const k=r.int(2,n-1),ans=n-k+1;return{figd:{k:"strip",n,rows:1},en:`How many rectangles in the figure are made of exactly ${k} squares?`,vi:`Dải hình có ${n} ô vuông bằng nhau. Có bao nhiêu hình chữ nhật ghép từ đúng ${k} ô?`,ans,dis:[ans+1,ans-1,n,k].filter(x=>x!=ans&&x>0),sol:[`Đánh số các ô từ trái sang phải: 1, 2, …, ${n}.`,`Hình ${k} ô bắt đầu từ ô 1${ans>1?`, rồi từ ô 2, … đến ô ${ans}`.replace("ô 2, … đến ô 2","ô 2"):""}. Có ${ans} hình.`]}}
++  if(kd==2){const m=r.int(1,n),ans=m*(n-m+1);return{figd:{k:"strip",n,rows:1,to:m-1},en:`How many rectangles in the figure contain the shaded square? ${EV}`,vi:`Dải hình có ${n} ô vuông, ô thứ ${m} từ trái sang được tô màu. Có bao nhiêu hình chữ nhật chứa ô tô màu? ${VU}`,ans,dis:[ans-1,ans+1,n,one].filter(x=>x!=ans&&x>0),sol:[`Hình phải bắt đầu từ ô ${m} hoặc một ô bên trái nó: ${m} cách chọn ô đầu.`,`Hình phải kết thúc ở ô ${m} hoặc một ô bên phải nó: ${n-m+1} cách chọn ô cuối.`,`${m} × ${n-m+1} = ${ans} hình.`]}}
++  const ans=one;return{figd:{k:"strip",n,rows:1},en:`How many rectangles are there in the figure? ${EV}`,vi:`Hình vẽ có bao nhiêu hình chữ nhật? ${VU}`,ans,dis:[n,ans-1,ans+1,n*2].filter(x=>x!=ans),sol:[`Đếm theo độ dài: ${Array.from({length:n},(_,i)=>`hình ${i+1} ô: ${n-i}`).join("; ")}.`,`${Array.from({length:n},(_,i)=>n-i).join(" + ")} = ${ans}.`]}}
++ const kd=r.int(0,2),n=kd?r.int(2,5):r.int(2,4),one=n*(n+1)/2;
++ if(kd==1){const ans=3*n-1;return{figd:{k:"strip",n,rows:2},en:"How many squares of all sizes are there in the figure?",vi:`Hình vẽ gồm 2 hàng, mỗi hàng ${n} ô vuông. Có tất cả bao nhiêu hình vuông, cả nhỏ và to?`,ans,dis:[2*n,ans+1,ans-1,3*one].filter(x=>x!=ans),sol:[`Hình vuông 1 ô: 2 hàng, mỗi hàng ${n} ô: ${2*n} hình.`,`Hình vuông 4 ô (2 hàng, 2 cột liền nhau): ${n-1} hình.`,`Tổng: ${2*n} + ${n-1} = ${ans}.`]}}
++ if(kd==2){const ans=one;return{figd:{k:"strip",n,rows:2},en:`How many rectangles in the figure are 2 squares high?`,vi:`Hình vẽ gồm 2 hàng, mỗi hàng ${n} ô vuông. Có bao nhiêu hình chữ nhật cao đúng 2 ô? ${VU}`,ans,dis:[n,ans+1,ans-1,2*one].filter(x=>x!=ans&&x>0),sol:[`Hình cao 2 ô là ghép cả hai hàng, nên chỉ cần chọn các cột liền nhau.`,`Có ${n} cột: ${Array.from({length:n},(_,i)=>n-i).join(" + ")} = ${ans} hình.`]}}
++ const ans=3*one;return{figd:{k:"strip",n,rows:2},en:`How many rectangles are there in the figure? ${EV}`,vi:`Hình vẽ có bao nhiêu hình chữ nhật? ${VU}`,ans,dis:[ans-3,n*(n+1),ans+2,2*n].filter(x=>x!=ans),sol:[`Mỗi hàng có ${one} hình (đếm như một dải). Hai hàng: ${n*(n+1)}.`,`Hình cao 2 ô (ghép cả hai hàng): thêm ${one}.`,`Tổng: ${n*(n+1)} + ${one} = ${ans}.`]}},"Đếm hình 1 ô, rồi 2 ô ghép, 3 ô ghép… không bỏ sót hình lớn nhất.");
+ 
+ def("g_dir","G","Hướng và góc vuông","Directions and turning",(r,lv)=>{
+@@ -357,7 +371,12 @@ def("c_cards","C","Tìm số trên tấm thẻ khi biết tổng","Finding missi
+ def("c_magic","C","Hình vuông kì diệu 3 × 3","Magic squares",(r,lv)=>{
+  const B=[[2,7,6],[9,5,1],[4,3,8]],rot=r.int(0,3),flip=r.ch(.5);let g=B.map(x=>x.slice());for(let k=0;k<rot;k++)g=g[0].map((_,j)=>g.map(row=>row[j]).reverse());if(flip)g=g.map(x=>x.reverse());
+- const add=lv==1?0:lv==2?r.int(2,6):r.int(7,12),G2=g.map(row=>row.map(v=>v+add));const S=3*(5+add);
+- const cells=[[0,0],[0,1],[1,1],[2,1]],ask=[2,0];const show=G2.map((row,i)=>row.map((v,j)=>(i==ask[0]&&j==ask[1])?"x":cells.some(c=>c[0]==i&&c[1]==j)?String(v):""));
+- return{figd:{k:"mgrid",g:show},en:`When the square is completed, the sum of the numbers in any row, column, or diagonal will be the same. What is the value of x?`,vi:`Khi điền đủ bảng, tổng các số trên mỗi hàng, mỗi cột, mỗi đường chéo đều bằng nhau. Tìm x.`,ans:G2[2][0],dis:[G2[2][0]+1,G2[2][0]-1,G2[2][2],G2[0][2],5+add],sol:[`Số ở giữa là ${G2[1][1]}, nên tổng mỗi hàng là ${G2[1][1]} × 3 = ${S}.`,`Cột giữa: ${G2[0][1]} + ${G2[1][1]} + ${G2[2][1]} = ${S} (đúng).`,`Đường chéo qua x: ${G2[0][2]} + ${G2[1][1]} + x = ${S}. Ô ${G2[0][2]} tìm từ hàng 1: ${S} − ${G2[0][0]} − ${G2[0][1]} = ${G2[0][2]}.`,`x = ${S} − ${G2[0][2]} − ${G2[1][1]} = ${G2[2][0]}.`]}},"Hình vuông 3 × 3: tổng mỗi hàng = số ở giữa × 3. Điền dần các ô chỉ còn thiếu một số.");
++ const add=lv==1?r.int(0,2):lv==2?r.int(2,8):r.int(7,20),G2=g.map(row=>row.map(v=>v+add)),S=3*(5+add);
++ const bang=(cells,ask)=>G2.map((row,i)=>row.map((v,j)=>(ask&&i==ask[0]&&j==ask[1])?"x":cells.some(c=>c[0]==i&&c[1]==j)?String(v):"")),MO="Điền đủ bảng thì tổng các số trên mỗi hàng, mỗi cột, mỗi đường chéo đều bằng nhau.",ME="When the square is completed, the sum of the numbers in any row, column, or diagonal will be the same.";
++ /* 30/12/2026: thêm hai cách hỏi (tổng mỗi hàng, một ô còn thiếu khi đã biết tổng) */
++ const kd=r.int(0,2);
++ if(kd==1)return{figd:{k:"mgrid",g:bang([[0,0],[1,1],[2,2],[0,1]])},en:`${ME} What is the sum of each row?`,vi:`${MO} Tổng mỗi hàng là bao nhiêu?`,ans:S,dis:[S+3,S-3,G2[0][0]+G2[0][1]+G2[1][1],2*(5+add)],sol:[`Đường chéo đã đủ ba số: ${G2[0][0]}, ${G2[1][1]}, ${G2[2][2]}.`,`${G2[0][0]} + ${G2[1][1]} + ${G2[2][2]} = ${S}. Hàng nào cũng có tổng ${S}.`]};
++ if(kd==2){const h=r.pick([0,2]),j=r.int(0,2),b=[0,1,2].filter(x=>x!=j),ans=G2[h][j],hai=lv==3?[[2-h,j],[1,j]]:b.map(x=>[h,x]);
++  return{figd:{k:"mgrid",g:bang([[1,1],...hai],[h,j])},en:`${ME} Each sum is ${S}. What is the value of x?`,vi:`${MO} Tổng đó là ${S}. Tìm x.`,ans,dis:[ans+1,ans-1,ans+2,5+add,S-ans].filter(x=>x!=ans&&x>=0),sol:[`Tìm hàng hoặc cột có x mà đã biết hai số: ${lv==3?"cột":"hàng"} có ${hai.map(c=>G2[c[0]][c[1]]).join(" và ")}.`,`x = ${S} − ${hai.map(c=>G2[c[0]][c[1]]).join(" − ")} = ${ans}.`]}}
++ return{figd:{k:"mgrid",g:bang([[0,0],[0,1],[1,1],[2,1]],[2,0])},en:`${ME} What is the value of x?`,vi:`Khi điền đủ bảng, tổng các số trên mỗi hàng, mỗi cột, mỗi đường chéo đều bằng nhau. Tìm x.`,ans:G2[2][0],dis:[G2[2][0]+1,G2[2][0]-1,G2[2][2],G2[0][2],5+add],sol:[`Số ở giữa là ${G2[1][1]}, nên tổng mỗi hàng là ${G2[1][1]} × 3 = ${S}.`,`Cột giữa: ${G2[0][1]} + ${G2[1][1]} + ${G2[2][1]} = ${S} (đúng).`,`Đường chéo qua x: ${G2[0][2]} + ${G2[1][1]} + x = ${S}. Ô ${G2[0][2]} tìm từ hàng 1: ${S} − ${G2[0][0]} − ${G2[0][1]} = ${G2[0][2]}.`,`x = ${S} − ${G2[0][2]} − ${G2[1][1]} = ${G2[2][0]}.`]}},"Hình vuông 3 × 3: tổng mỗi hàng = số ở giữa × 3. Điền dần các ô chỉ còn thiếu một số.");
+ def("p_sticks","P","Quy luật que tính, que diêm","Matchstick patterns",(r,lv)=>{
+  const house=lv>=2&&r.ch(.5),a=house?6:r.int(3,6),k=house?5:r.int(2,5),n=lv==1?4:lv==2?5:r.int(7,10),ans=a+(n-1)*k;
+@@ -399,17 +418,31 @@ def("w_score","W","Tính điểm bài thi có trừ điểm","Exam score with pe
+  return{en:`An exam has ${n} questions. Each correct answer gets ${p} points, each blank gets 0 points${m?`, and ${m} point is deducted for each incorrect answer`:", and each incorrect answer gets 0 points"}. A student has ${c} correct, ${w} incorrect and ${b} blank answers. What is the student's score?`,vi:`Bài thi có ${n} câu. Mỗi câu đúng được ${p} điểm, để trống 0 điểm${m?`, mỗi câu sai bị trừ ${m} điểm`:", câu sai 0 điểm"}. Một bạn đúng ${c} câu, sai ${w} câu, để trống ${b} câu. Bạn đó được bao nhiêu điểm?`,ans,dis:[c*p,c*p+w*m,ans+p,ans-1,ans+1].filter(x=>x>=0&&x!=ans),sol:[`Câu đúng: ${c} × ${p} = ${c*p} điểm.`,m?`Câu sai: trừ ${w} × ${m} = ${w*m} điểm.`:`Câu sai và câu trống: 0 điểm.`,m?`Tổng: ${c*p} − ${w*m} = ${ans}.`:`Tổng: ${ans} điểm.`]}},"Cộng điểm câu đúng, trừ điểm câu sai; câu để trống không được cũng không mất.");
+ def("g_area","G","Diện tích đếm ô vuông có đơn vị","Area by counting squares",(r,lv)=>{
+- const C=lv==1?2:3,R=2,k=lv==1?2:r.pick([2,3,4,5]),cells=[];for(let i=0;i<R*C;i++)cells.push(r.ch(.55)?1:0);let s=cells.reduce((a,b)=>a+b,0);if(s<2||s==R*C)return G.g_area.f(r,lv);
+- const un=lv==3;const ans=un?(R*C-s)*k:s*k;
+- return{figd:{k:"area",R,C,cells},en:`Each small square represents ${k} square units. What is the ${un?"unshaded":"shaded"} area in square units?`,vi:`Mỗi ô vuông nhỏ có diện tích ${k} đơn vị vuông. Phần ${un?"không tô màu":"tô màu"} có diện tích bao nhiêu đơn vị vuông?`,ans,dis:[un?R*C-s:s,s*k+k,ans-k,R*C*k,un?s*k:(R*C-s)*k].filter(x=>x>0&&x!=ans),sol:[`Đếm ô ${un?"không tô":"tô màu"}: ${un?R*C-s:s} ô.`,`Mỗi ô là ${k} đơn vị vuông: ${un?R*C-s:s} × ${k} = ${ans}. (Bẫy: chỉ đếm ô mà quên nhân ${k}.)`]}},"Đếm ô rồi nhân với diện tích của một ô.");
++ const C=lv==1?r.int(2,4):3,R=2,k=lv==1?r.pick([1,2,2]):r.pick([2,3,4,5]),cells=[];for(let i=0;i<R*C;i++)cells.push(r.ch(.55)?1:0);let s=cells.reduce((a,b)=>a+b,0);if(s<2||s==R*C)return G.g_area.f(r,lv);
++ const N=R*C,kd=lv==3?r.int(0,2):lv==1?r.int(0,2):r.int(0,1),D=`Mỗi ô vuông nhỏ có diện tích ${k} đơn vị vuông.`,E=`Each small square represents ${k} square unit${k>1?"s":""}.`,fd={k:"area",R,C,cells};
++ /* 30/12/2026: thêm phần không tô ở mức 1, 2; tô nhiều hơn không tô bao nhiêu; cả hình */
++ if(lv==1&&kd==2){const ans=N*k;return{figd:fd,en:`${E} What is the area of the whole figure in square units?`,vi:`${D} Cả hình (phần tô và không tô) có diện tích bao nhiêu đơn vị vuông?`,ans,dis:[k>1?N:N-1,s*k,ans+k,ans-k].filter(x=>x>0&&x!=ans),sol:[`Cả hình có ${N} ô.`,`Mỗi ô là ${k} đơn vị vuông: ${N} × ${k} = ${ans}.`]}}
++ if(lv==3&&kd==2&&s*2!=N){const u=N-s,h=Math.abs(s-u),ans=h*k,to=s>u;return{figd:fd,en:`${E} How much ${to?"larger":"smaller"} is the shaded area than the unshaded area, in square units?`,vi:`${D} Phần tô màu có diện tích ${to?"lớn":"bé"} hơn phần không tô màu bao nhiêu đơn vị vuông?`,ans,dis:[h,s*k,u*k,ans+k].filter(x=>x>0&&x!=ans),sol:[`Tô màu ${s} ô, không tô ${u} ô, hơn kém nhau ${h} ô.`,`${h} × ${k} = ${ans} đơn vị vuông.`]}}
++ const un=lv==3?kd!=0:kd==1;const ans=un?(N-s)*k:s*k;
++ return{figd:fd,en:`${E} What is the ${un?"unshaded":"shaded"} area in square units?`,vi:`${D} Phần ${un?"không tô màu":"tô màu"} có diện tích bao nhiêu đơn vị vuông?`,ans,dis:[un?N-s:s,s*k+k,ans-k,N*k,un?s*k:(N-s)*k,ans+1].filter(x=>x>0&&x!=ans),sol:[`Đếm ô ${un?"không tô":"tô màu"}: ${un?N-s:s} ô.`,`Mỗi ô là ${k} đơn vị vuông: ${un?N-s:s} × ${k} = ${ans}.${k>1?` (Bẫy: chỉ đếm ô mà quên nhân ${k}.)`:""}`]}},"Đếm ô rồi nhân với diện tích của một ô.");
+ def("g_rope","G","Đo độ dài sợi dây có nút thắt","Ropes with knots",(r,lv)=>{
+  const kn=[0,1,2].map(()=>r.int(lv==3?1:0,lv==1?2:lv==2?3:5));if(new Set(kn).size<3)return G.g_rope.f(r,lv);const L=["A","B","C"],ord=[0,1,2].sort((a,b)=>kn[a]-kn[b]);
++ const kd=r.int(0,3),NUT=`Nút thắt “ăn” bớt dây: sợi càng nhiều nút thì dây thật càng dài.`,DEM=`Số nút: A có ${kn[0]}, B có ${kn[1]}, C có ${kn[2]}.`;
++ /* 30/12/2026: thêm cách hỏi (sợi dài nhất, ngắn nhất, xếp từ dài đến ngắn, biết mỗi nút tốn mấy xăng-ti-mét) */
++ if(kd==1){const max=r.ch(.5),i=ord[max?2:0];return{nonum:true,figd:{k:"ropes",kn},en:`The three ropes look the same length on the ruler, but some ropes have knots. Which rope is really the ${max?"longest":"shortest"}?`,vi:`Ba sợi dây A, B, C trông dài bằng nhau trên thước, nhưng có sợi bị thắt nút. Tháo hết nút ra thì sợi nào ${max?"dài":"ngắn"} nhất?`,ans:`Sợi ${L[i]}`,dis:[...L.filter((_,x)=>x!=i).map(x=>`Sợi ${x}`),"Ba sợi dài bằng nhau"],sol:[NUT,DEM,`${max?"Nhiều":"Ít"} nút nhất là sợi ${L[i]}, nên sợi ${L[i]} ${max?"dài":"ngắn"} nhất.`]}}
++ if(kd==2){const i=r.pick([0,1,2].filter(x=>kn[x]>0)),m=lv==1?r.int(1,2):lv==2?r.int(2,4):r.int(3,5),ans=12+kn[i]*m,Ta=Array(kn[i]).fill(m).join(" + ");return{u:"cm",figd:{k:"ropes",kn},en:`On the ruler each rope measures 12 cm. Every knot uses up ${m} cm of rope. How long is rope ${L[i]} really?`,vi:`Đo trên thước, sợi nào cũng dài 12 cm. Mỗi nút thắt tốn ${m} cm dây. Tháo hết nút ra thì sợi ${L[i]} dài bao nhiêu xăng-ti-mét?`,ans,dis:[12+m,12-kn[i]*m,12+kn[i],ans+m,ans-1].filter(x=>x>0&&x!=ans),sol:[`Sợi ${L[i]} có ${kn[i]} nút, mỗi nút tốn ${m} cm.`,`12 + ${Ta} = ${ans} cm.`]}}
++ const nguoc=kd==3;if(nguoc)ord.reverse();
+  const ans=ord.map(i=>L[i]).join(", "),all=[];const P=(a)=>{if(a.length==3){all.push(a.map(i=>L[i]).join(", "));return}for(let i=0;i<3;i++)if(!a.includes(i))P([...a,i])};P([]);
+- return{nonum:true,figd:{k:"ropes",kn},en:`The three ropes look the same length on the ruler, but some ropes have knots. Their real lengths are T, M and C, respectively. Which is the correct order of their real lengths from the shortest to the longest?`,vi:`Ba sợi dây A, B, C trông dài bằng nhau trên thước, nhưng có sợi bị thắt nút. Tháo hết nút ra rồi xếp ba sợi từ ngắn nhất đến dài nhất.`,ans,dis:r.shuffle(all.filter(x=>x!=ans)),sol:[`Nút thắt “ăn” bớt dây: sợi càng nhiều nút thì dây thật càng dài.`,`Số nút: A có ${kn[0]}, B có ${kn[1]}, C có ${kn[2]}.`,`Ít nút → ngắn nhất: ${ans}.`]}},"Ba dây dài bằng nhau trên thước: dây nào nhiều nút thắt hơn thì thật ra dài hơn.");
++ return{nonum:true,figd:{k:"ropes",kn},en:`The three ropes look the same length on the ruler, but some ropes have knots. Their real lengths are T, M and C, respectively. Which is the correct order of their real lengths from the ${nguoc?"longest to the shortest":"shortest to the longest"}?`,vi:`Ba sợi dây A, B, C trông dài bằng nhau trên thước, nhưng có sợi bị thắt nút. Tháo hết nút ra rồi xếp ba sợi từ ${nguoc?"dài nhất đến ngắn nhất":"ngắn nhất đến dài nhất"}.`,ans,dis:r.shuffle(all.filter(x=>x!=ans)),sol:[NUT,DEM,`Xếp từ ${nguoc?"nhiều nút đến ít nút":"ít nút đến nhiều nút"}: ${ans}.`]}},"Ba dây dài bằng nhau trên thước: dây nào nhiều nút thắt hơn thì thật ra dài hơn.");
+ def("g_lshape","G","Chu vi hình chữ L","Perimeter of an L shape",(r,lv)=>{
+  const lo=lv==3?9:3,hi=lv==1?5:lv==2?8:20,x=r.int(lo,hi),y=r.int(lo,hi),w=Math.max(x,y),h=Math.min(x,y),ans=2*(w+h);/* đáy không ngắn hơn cạnh trái cho khớp hình */
+  return{figd:{k:"lshape",w,h},en:`An ant crawls along the edges of the shape from A all the way around and back to A. The bottom edge CB is ${w} cm and the left edge AC is ${h} cm. All corners are right angles. How far does it crawl?`,vi:`Con kiến bò dọc các cạnh của hình chữ L một vòng từ A rồi về A. Cạnh đáy CB dài ${w} cm, cạnh trái AC dài ${h} cm, mọi góc đều vuông. Con kiến bò bao nhiêu xăng-ti-mét?`,ans,u:"cm",dis:[w+h,ans+2,ans-2,w*h,ans+w],sol:[`Các cạnh nằm ngang phía trên cộng lại bằng cạnh đáy CB = ${w} cm.`,`Các cạnh đứng bên phải cộng lại bằng cạnh trái AC = ${h} cm.`,`Chu vi = ${w} + ${w} + ${h} + ${h} = ${ans} cm (như hình chữ nhật ${w} × ${h}).`]}},"Hình chữ L có các góc vuông: “đẩy” các cạnh ra ngoài thành hình chữ nhật, chu vi không đổi.");
+ def("g_paths","G","Đếm đường đi trên lưới ô vuông","Counting paths on a grid",(r,lv)=>{
+- const C=lv==1?2:lv==2?3:r.pick([3,4]),R=lv==1?1:lv==3&&C==3?3:2,f=n=>n<2?1:n*f(n-1),ans=f(R+C)/(f(R)*f(C));
+- return{figd:{k:"pgrid",R,C},en:`Start at the upper-left corner of the grid and finish at the lower-right corner. Move only right or down along grid lines. How many different paths are possible?`,vi:`Đi từ góc trên bên trái đến góc dưới bên phải của lưới, chỉ đi sang phải hoặc xuống dưới theo đường kẻ. Có bao nhiêu đường đi khác nhau?`,ans,dis:[ans-1,ans+1,ans+2,R*C,ans-2].filter(x=>x>0&&x!=ans),sol:[`Ghi số đường đi đến từng điểm: các điểm ở hàng trên cùng và cột trái đều có 1 đường.`,`Mỗi điểm khác = số ở bên trái + số ở phía trên.`,`Điền dần đến góc dưới bên phải được ${ans}.`]}},"Ghi số đường đến từng điểm: bằng tổng của điểm bên trái và điểm phía trên.");
++ const f=n=>n<2?1:n*f(n-1),way=(a,b)=>f(a+b)/(f(a)*f(b)),[R,C]=r.pick(lv==1?[[1,2],[1,3],[1,4],[2,1],[2,2]]:lv==2?[[2,2],[2,3],[1,5],[3,2]]:[[3,3],[2,4],[2,3],[4,2]]),ans=way(R,C),kd=r.int(0,2);
++ const DI="chỉ đi sang phải hoặc xuống dưới theo đường kẻ",VE="Đi từ góc trên bên trái đến góc dưới bên phải của lưới";
++ /* 30/12/2026: thêm cách hỏi (đi qua mấy cạnh ô, phải qua điểm M) */
++ if(kd==1){const n=R+C;return{figd:{k:"pgrid",R,C},en:`Start at the upper-left corner and finish at the lower-right corner, moving only right or down along grid lines. How many unit sides long is each path?`,vi:`${VE}, ${DI}. Mỗi đường đi dài bằng mấy cạnh ô vuông?`,ans:n,dis:[n+1,n-1,R*C,n+2,2*n].filter(x=>x!=n&&x>0),sol:[`Đường nào cũng phải sang phải ${C} cạnh và xuống dưới ${R} cạnh.`,`${C} + ${R} = ${n} cạnh ô vuông.`]}}
++ if(kd==2&&R*C>2){const P=[];for(let i=0;i<=R;i++)for(let j=0;j<=C;j++)if(i+j>0&&i+j<R+C&&(i+j>1||R+C-i-j>1))P.push([i,j]);const [i,j]=r.pick(P),a=way(i,j),b=way(R-i,C-j),x=a*b;
++  return{figd:{k:"pgrid",R,C,m:[i,j]},en:`Move from the upper-left corner to the lower-right corner, only right or down along grid lines, and pass through point M. How many paths are possible?`,vi:`${VE}, ${DI} và phải đi qua điểm M. Có bao nhiêu đường đi khác nhau?`,ans:x,dis:[a+b,x+1,x-1,ans,x+2].filter(v=>v!=x&&v>0),sol:[`Từ điểm đầu đến M có ${a} đường.`,`Từ M đến điểm cuối có ${b} đường.`,`Mỗi đường đến M đi tiếp được ${b} cách: ${a} × ${b} = ${x}.`]}}
++ return{figd:{k:"pgrid",R,C},en:`Start at the upper-left corner of the grid and finish at the lower-right corner. Move only right or down along grid lines. How many different paths are possible?`,vi:`${VE}, ${DI}. Có bao nhiêu đường đi khác nhau?`,ans,dis:[ans-1,ans+1,ans+2,R*C,ans-2].filter(x=>x>0&&x!=ans),sol:[`Ghi số đường đi đến từng điểm: các điểm ở hàng trên cùng và cột trái đều có 1 đường.`,`Mỗi điểm khác = số ở bên trái + số ở phía trên.`,`Điền dần đến góc dưới bên phải được ${ans}.`]}},"Ghi số đường đến từng điểm: bằng tổng của điểm bên trái và điểm phía trên.");
+ def("l_fit","L","Chọn theo điều kiện (loại trừ)","Fitting the clues",(r,lv)=>{
+  const S=[["stars","hình ngôi sao"],["hearts","hình trái tim"],["moons","hình mặt trăng"],["circles","hình tròn"],["squares","hình vuông"]];const sh=r.shuffle(S),no=sh.slice(0,lv),ok=sh.slice(no.length,no.length+2);
+@@ -831,5 +864,5 @@ function FIG(q){const f=q.figd||q.fig;if(!f)return "";const k=typeof f=="string"
+  case "ropes":{let s="";const N=["A","B","C"];f.kn.forEach((k,i)=>{const y=22+i*34;s+=T(14,y,N[i],"","middle")+L(30,y,270,y);for(let j=0;j<k;j++){const cx=150+(j-(k-1)/2)*34;s+=`<circle cx="${cx}" cy="${y-8}" r="9" class="ln"/>`}});s+=L(30,118,270,118,"thin");for(let j=0;j<=12;j++)s+=L(30+j*20,118,30+j*20,j%2?124:128,"thin");s+=T(30,136,"0","sm")+T(270,136,"12 cm","sm");return sv("0 0 290 144",s,320)}
+  case "lshape":{const W=220,H=160,a=[20,14],c=[20,14+H],b=[20+W,14+H],d=[20+W*.5,14+H*.45],p=`M${a}L${d[0]},${a[1]}L${d[0]},${d[1]}L${b[0]},${d[1]}L${b}L${c}Z`;return sv(`0 0 ${W+60} ${H+40}`,`<path d="${p}" class="ln fa"/>`+T(10,a[1],"A")+T(10,c[1]+6,"C")+T(b[0]+12,b[1]+6,"B")+T(d[0]+12,d[1]-10,"D"),300)}
+- case "pgrid":{const z=56;let s="";for(let i=0;i<f.R;i++)for(let j=0;j<f.C;j++)s+=`<rect x="${14+j*z}" y="${14+i*z}" width="${z}" height="${z}" class="ln"/>`;s+=`<circle cx="14" cy="14" r="6" class="pt"/><circle cx="${14+f.C*z}" cy="${14+f.R*z}" r="6" class="pt"/>`;return sv(`0 0 ${f.C*z+28} ${f.R*z+28}`,s,Math.min(300,f.C*z+28))}
++ case "pgrid":{const z=56;let s="";for(let i=0;i<f.R;i++)for(let j=0;j<f.C;j++)s+=`<rect x="${14+j*z}" y="${14+i*z}" width="${z}" height="${z}" class="ln"/>`;s+=`<circle cx="14" cy="14" r="6" class="pt"/><circle cx="${14+f.C*z}" cy="${14+f.R*z}" r="6" class="pt"/>`;if(f.m){const x=14+f.m[1]*z,y=14+f.m[0]*z;s+=`<circle cx="${x}" cy="${y}" r="13" class="ln" style="fill:#FDE68A;stroke:#1c2147"/><text x="${x}" y="${y}" class="tx sm" style="fill:#1c2147" text-anchor="middle" dominant-baseline="central">M</text>`}return sv(`0 0 ${f.C*z+28} ${f.R*z+28}`,s,Math.min(300,f.C*z+28))}
+  case "rect3":return figRect("","3 cm",2);
+  case "rect10":return figRect("","10 cm",1.5);
+@@ -856,6 +889,6 @@ function FIG(q){const f=q.figd||q.fig;if(!f)return "";const k=typeof f=="string"
+  case "lettersq":{const box=(x,y,v,inner)=>{const pos=[[x+16,y+18],[x+86,y+18],[x+16,y+84],[x+86,y+84]];return `<rect x="${x}" y="${y}" width="102" height="102" rx="6" class="ln"/>`+v.map((t,i)=>T(pos[i][0],pos[i][1],t,i==inner?(t=="?"?"lg ac":"lg"):"")).join("")};
+   return sv("0 0 240 240",box(10,10,[6,4,4,"N"],3)+box(128,10,[4,1,"L",7],2)+box(10,128,[5,"U",6,10],1)+box(128,128,["?",10,6,10],0),260)}
+- case "fan":{const n=f.n,A=[160,15];let s=`<path d="M160 15L20 200L300 200Z" class="ln"/>`;for(let i=1;i<n;i++){const x=20+i*280/n;s+=L(160,15,x.toFixed(1),200)}if(f.mid)s+=L(80.5,120,239.5,120);return sv("0 0 320 212",s,320)}
+- case "strip":{const n=f.n,R=f.rows||1;let s="";for(let i=0;i<R;i++)for(let j=0;j<n;j++)s+=`<rect x="${10+j*54}" y="${10+i*54}" width="54" height="54" class="ln"/>`;return sv(`0 0 ${n*54+20} ${R*54+20}`,s,Math.min(360,n*70))}
++ case "fan":{const n=f.n,X=f.ax||160;let s=`<path d="M${X} 15L20 200L300 200Z" class="ln"/>`;for(let i=1;i<n;i++)s+=L(X,15,(20+i*280/n).toFixed(1),200);if(f.mid){const t=105/185;s+=L((X+(20-X)*t).toFixed(1),120,(X+(300-X)*t).toFixed(1),120)}if(f.so)for(let i=0;i<n;i++)s+=T((X+(20+(i+.5)*280/n-X)*.84).toFixed(1),172,i+1,"lg");return sv("0 0 320 212",s,320)}
++ case "strip":{const n=f.n,R=f.rows||1;let s="";for(let i=0;i<R;i++)for(let j=0;j<n;j++)s+=`<rect x="${10+j*54}" y="${10+i*54}" width="54" height="54" class="ln"${f.to===i*n+j?' style="fill:#9CA3AF"':""}/>`;return sv(`0 0 ${n*54+20} ${R*54+20}`,s,Math.min(360,n*70))}
+  }return ""}
+ const symH=s=>String(s).replace(/■/g,'<span class="sy1">■</span>').replace(/▲/g,'<span class="sy2">▲</span>').replace(/●/g,'<span class="sy3">●</span>');
+diff --git a/toannc.html b/toannc.html
+index 172c4b8..789faff 100644
+--- a/toannc.html
++++ b/toannc.html
+@@ -440,5 +440,5 @@ function logQ(q,r){try{BANK.cau(KID,'tnc',(TOPI[q.tp]||{}).ten||'Toán nâng cao
+  const sk=q.g+"|"+q.lv;if(!r.ok){const o=S.sai[sk]||{g:q.g,lv:q.lv,tp:q.tp,n:0};o.n++;o.t=Date.now();o.fx="";S.sai[sk]=o}else if(S.sai[sk]&&!S.sai[sk].fx&&V.o.mode!=="de"&&V.o.mode!=="kt"){S.sai[sk].fx=d;S.sai[sk].t=Date.now()}
+  save()}
+-function finish(){clearInterval(TM);let nho=0;const o=V.o,c=V.res.filter(r=>r.ok).length,n=V.qs.length,gifts=[];let msg="",kind="";
++function finish(){if(PT&&PT.giuXong)PT.giuXong();clearInterval(TM);let nho=0;const o=V.o,c=V.res.filter(r=>r.ok).length,n=V.qs.length,gifts=[];let msg="",kind="";
+  if(o.mode==="gate"){const id=o.t,ok=c>=2;let kq="gno";
+   if(ok){S.dg[id+"|"+o.k]=today();kq="gdg";if(dgTiep(id)<0){kq="gok";S.seen[id]=today();if(BK&&BK.add&&!PAR){try{BK.add(KID,{v:0,src:"gx",k:"gx",key:"gx|tnc-"+id,r:"Đã xem bài giảng: "+TOPI[id].ten})}catch(e){}}}}else S.gf[id+"|"+o.k]=1;
+@@ -496,5 +496,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
+  if(a==="exit"){if(PT&&PT.home)PT.home();return}
+  if(a==="home"){clearInterval(TM);go("home");return}
+- if(a==="quit"){if(V.res&&V.res.length&&!confirm("Thoát bây giờ thì lượt này không được tính. "+C+" chắc chắn thoát?"))return;clearInterval(TM);go("home");return}
++ if(a==="quit"){if(V.res&&V.res.length&&!confirm(PT&&PT.giuXong&&V.o.mode!=="gate"?"Dừng ở đây nhé? Câu đã làm được giữ trên máy này, lần sau "+C.toLowerCase()+" bấm Làm tiếp là học nốt.":"Thoát bây giờ thì lượt này không được tính. "+C+" chắc chắn thoát?"))return;clearInterval(TM);go("home");return}
+  if(a==="topic")return go("topic",{t:v});
+  if(a==="bai")return go("bai",{t:v,back:V,k:b.dataset.g?dangOf(v,b.dataset.g):b.dataset.k!=null?b.dataset.k:null});
+@@ -526,5 +526,5 @@ if(window.PORTAL&&PORTAL.cho)PORTAL.cho();   /* 🎬 giữ màn chuyển tới k
+ render();initSync().then(()=>{flushPend();return docYeu()}).then(()=>{HNCHO=false;if(V.v==="home")render();if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted()});if(BK&&BK.onChange){BK.onChange(flushPend);BK.onChange(()=>{if(V.v==="home")render()},150)}
+ /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
+-if(PT&&PT.giuBai)PT.giuBai(()=>V.v==="quiz"?V:null,(o,ms)=>{V=o;V.t0+=ms;if(V.o.mode==="de"){clearInterval(TM);TM=setInterval(()=>{const e=$("#tmr");if(e)e.textContent=tmTxt()},1000)}render()});
++if(PT&&PT.giuBai)PT.giuBai(()=>V.v==="quiz"?V:null,(o,ms)=>{V=o;V.t0+=ms;if(V.o.mode==="de"){clearInterval(TM);TM=setInterval(()=>{const e=$("#tmr");if(e)e.textContent=tmTxt()},1000)}render()},o=>{const m=o.o.mode,t=TOPI[o.o.t];return m==="gate"?null:{ten:m==="luot"?t.ten+" · "+LVN[o.o.lv]:m==="kt"?"Kiểm tra: "+t.ten:m==="de"?(o.o.ch?"Đề chặng "+o.o.ch:"Đề tổng hợp"):"Ôn câu sai",i:(o.res||[]).filter(Boolean).length,n:o.qs.length}});
+ window.TNC_DBG={S:()=>S,V:()=>V,mkQ,buildSet,checkGo,TOP};
+ };
+diff --git a/tuvung.html b/tuvung.html
+index e122812..04e7e25 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -1476,4 +1476,13 @@ const tyWait=(kd,s)=>!!(!kd.mn&&s&&s.b===2&&!s.m&&!s.k0&&(kd.young?!(s.ng&&s.nv)
+ const srsNeed=(kd,s)=>kd.nl||kd.mn||!s||s.m||s.k0?null:kd.young?(s.ng&&!s.nv?'vi2en':s.nv&&!s.ng?'listen':null):tyWait(kd,s)?'vtype':null;
+ function srsMark(kd,s,ok,hinted,typed,qt){if(!ok||hinted)return false;const f=typed?'ty':!kd.young?'':qt==='listen'?'ng':qt==='vi2en'?'nv':'';if(!f||s[f])return false;s[f]=1;return true}
++/* 📅 30/12/2026 (anh duyệt): dàn đều từ đến hạn. Hẹn ôn từ 7 ngày trở lên thì xê dịch vài ngày, chọn ngày đang ít từ nhất;
++   từ từng quên từ 2 lần chỉ hẹn sớm hơn, không muộn hơn; mức 30 ngày của các bé không hẹn sớm (Nhớ lâu cần đủ 30 ngày) */
++function henOn(kd,srs,w,t,n){
++  const k=n<7?0:n<14?1:n<30?2:n<60?3:n<120?5:8;if(!k)return addDays(t,n);
++  const s=srs[w.n]||{},du=!kd.nl&&n===30,lo=du?0:-k,hi=(s.l||0)>=2?0:k,D=[],c={};
++  for(let i=lo;i<=hi;i++){const d=addDays(t,n+i);D.push([d,Math.abs(i)]);c[d]=0}
++  if(D.length<2)return addDays(t,n);
++  for(const i in srs){const x=srs[i];if(x&&+i!==w.n&&x.d in c)c[x.d]++}
++  return D.sort((a,b)=>c[a[0]]-c[b[0]]||a[1]-b[1])[0][0]}
+ function creditFromPractice(w,ok,hinted,typed,qt){
+   const kd=kid(),INTERVALS=ivOf(kd),srs=srsOf(kd),t=today();let s=srs[w.n];
+@@ -1481,5 +1490,5 @@ function creditFromPractice(w,ok,hinted,typed,qt){
+   if(s&&s.pt===t){if(mk)srsSave(kd,srs);return}
+   if(!s){
+-    if(ok&&!hinted){s={b:2,d:addDays(t,INTERVALS[2]),x:1,r:t,pr:1};srsMark(kd,s,ok,hinted,typed,qt);S.credited=(S.credited||0)+1} // từ cũ còn nhớ sau thời gian dài → mức 2 (như Kiểm tra từ cũ)
++    if(ok&&!hinted){s={b:2,d:henOn(kd,srs,w,t,INTERVALS[2]),x:1,r:t,pr:1};srsMark(kd,s,ok,hinted,typed,qt);S.credited=(S.credited||0)+1} // từ cũ còn nhớ sau thời gian dài → mức 2 (như Kiểm tra từ cũ)
+     else if(!ok)s={b:0,d:'9999-12-31',x:1,l:1,rq:1,pr:1};
+     else return;
+@@ -1489,5 +1498,5 @@ function creditFromPractice(w,ok,hinted,typed,qt){
+     else if(s.rq||s.d<=t||dayDiff(last,t)>=upGap(kd,s)){
+       if(tyWait(kd,s)){delete s.rq;if(kd.nl){s.d=addDays(t,3);s.r=t}}
+-      else{delete s.rq;s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=addDays(t,INTERVALS[s.b]);s.r=t;S.credited=(S.credited||0)+1}}
++      else{delete s.rq;s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=henOn(kd,srs,w,t,INTERVALS[s.b]);s.r=t;S.credited=(S.credited||0)+1}}
+   } else if(!ok){
+     if(!s.rq){if(!kd.nl&&s.b===5)s.r=t;s.b=Math.max(0,s.b-1);if(s.d>addDays(t,1))s.d=addDays(t,1)}s.l=(s.l||0)+1;delete s.k0;
+@@ -1501,5 +1510,5 @@ function srsAnswer(w,ok,hinted,typed,qt){
+   if(ok&&hinted){s.d=addDays(t,1)} // đúng nhờ gợi ý: giữ mức, ôn lại sớm
+   else if(ok&&tyWait(kd,s)){s.d=addDays(t,3);s.r=t}
+-  else if(ok){s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=addDays(t,INTERVALS[s.b]);s.r=t}else{s.b=s.b>=3?1:0;s.d=addDays(t,1);s.l=(s.l||0)+1;delete s.k0} // từ đã nhớ lâu mà quên: lùi về mức 1, không về 0
++  else if(ok){s.b=Math.min(s.b+1,INTERVALS.length-1);s.d=henOn(kd,srs,w,t,INTERVALS[s.b]);s.r=t}else{s.b=s.b>=3?1:0;s.d=addDays(t,1);s.l=(s.l||0)+1;delete s.k0} // từ đã nhớ lâu mà quên: lùi về mức 1, không về 0
+   s.x=(s.x||0)+1;
+   if(s.b>=3&&!s.m){s.m=1;s.ma=today();srsSave(kd,Object.assign(srs,{[w.n]:s}));masteryReward(kd,w)}
+@@ -1953,8 +1962,12 @@ if(window.PORTAL&&PORTAL.giuBai)PORTAL.giuBai(()=>{
+     S.t0+=ms;S.lockUntil=0;S.resumeOff=false;S.spOpts=null;S.answered=false;
+     const c=$('quizCard').classList;c.toggle('pink',o.kind==='phon');c.toggle('blue',o.kind==='review'||o.kind==='extra');c.toggle('purple',o.kind==='ls');c.toggle('teal',o.kind==='practice');
+-    ctReady(S.items.map(x=>x.w));show('quiz');if(o.a)next();else renderQ()});
++    /* mở lại bài nghe giữ từ lần trước: bỏ dòng làm dở trong lịch sử, làm xong ghi lại cả bài */
++    if(o.kind==='ls'&&o.meta){const a=store.get('vocab_practice_log_v1',{}),l=a[kd.id]||[],l2=l.filter(e=>!(e.t===o.meta.start&&e.done<e.total));if(l2.length!==l.length){a[kd.id]=l2;store.set('vocab_practice_log_v1',a)}}
++    ctReady(S.items.map(x=>x.w));show('quiz');if(o.a)next();else renderQ()},
++  o=>o.kind==='ls'&&o.meta?{ten:'Luyện nghe',i:o.i+(o.a?1:0),n:o.items.length}:null);
+ 
+ // ================= RESULT =================
+ function finishSession(){
++  if(window.PORTAL&&PORTAL.giuXong)PORTAL.giuXong();
+   stopListening();if(S.kind==='place'){statTime();finishPlacement();return}if(S.kind==='phon'){finishPhon();return}
+   statTime();const kd=kid();
