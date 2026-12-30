@@ -679,8 +679,8 @@
       var b = $app.querySelector('[data-act="mucgate"]'); if (!b || !document.body.contains(b)) { clearInterval(gT); return; }
       var r = b.getBoundingClientRect(); if (r.top < (window.innerHeight || 800) && r.bottom > 0) bottom = true;
       var left = need - Math.floor((Date.now() - t0) / 1000), con = window.GI ? GI.conBuoc(wrap) : 0, ok = bottom && left <= 0 && !con;   /* 22/12/2026: bài giảng làm từng bước (giang.js) phải mở hết các bước */
-      if (b.disabled !== !ok) b.disabled = !ok;
-      var tx = ok ? '✅ Con đọc xong, trả lời 2 câu hỏi' : bottom && con ? '👆 Con bấm mở hết các bước ở trên nhé' : bottom ? '⏳ Con đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài giảng';
+      var mo = bottom && con > 0; if (b.disabled !== !(ok || mo)) b.disabled = !(ok || mo);
+      var tx = ok ? '✅ Con đọc xong, trả lời 2 câu hỏi' : mo ? '👆 Còn bước chưa mở, bấm để xem' : bottom ? '⏳ Con đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài giảng';
       if (b.textContent !== tx) b.textContent = tx;
     }
     clearInterval(gT); gT = setInterval(upd, 500); upd();
@@ -707,7 +707,10 @@
     go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
   }
   /* đề của môn này đang làm dở (index.html giữ ở portal_giu_v1): nút chính là làm tiếp, kẻo bấm Bắt đầu là mất các câu đã làm */
-  function kyDo(s) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app], d = JSON.parse(o.d); return Date.now() - o.t < 864e5 && d.s === s && d.r.test.ky ? o.x : null; } catch (e) { return null; } }
+  function kyDo(s) { return giuDo(function (d) { return d.s === s && d.r.test.ky; }); }
+  function giuDo(f) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app]; return Date.now() - o.t < 864e5 && f(JSON.parse(o.d)) ? o.x : null; } catch (e) { return null; } }
+  /* bấm lại đúng mức (hay lượt thử nhanh) đang làm dở thì làm tiếp, không ra lượt mới; muốn làm mới thì bấm ✕ ở dải "Bài đang dở" */
+  function mucDo(id, lv) { var b = document.querySelector('#pGiu .pg-go'); if (!b || !giuDo(function (d) { return d.r.id === id && (lv ? d.r.lv === lv : d.r.nhanh); })) return false; b.click(); return true; }
   function kyTiep(n) { var b = document.querySelector('#pGiu .pg-go'); if (b) b.click(); else if (kyDo(view.t === 'tky' ? 'toan' : 'tv') && n < 60) setTimeout(function () { kyTiep(n + 1); }, 40); else renderKy(); }
   /* trang giới thiệu trước khi tính giờ (nút Bài hôm nay ở trang của con bấm thẳng vào đây) */
   function renderKy() {
@@ -870,15 +873,15 @@
   }
   function onClick(e) {
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
-    if (a === 'mucgo') { var lv = b.dataset.l; startLv(b.dataset.t, lv === 'k' ? 'k' : +lv); return; }
+    if (a === 'mucgo') { var lv = b.dataset.l; lv = lv === 'k' ? 'k' : +lv; if (!mucDo(b.dataset.t, lv)) startLv(b.dataset.t, lv); return; }
     if (a === 'mucde') { startDe(b.dataset.t); return; }
     if (a === 'mucky') { startKy(b.dataset.t); return; }
     if (a === 'muckyt') { kyTiep(0); return; }
     if (a === 'muckd') { startKd(b.dataset.t); return; }
-    if (a === 'mucnh') { startNhanh(b.dataset.t); return; }
+    if (a === 'mucnh') { if (!mucDo(b.dataset.t)) startNhanh(b.dataset.t); return; }
     if (a === 'mucon') { startOn(b.dataset.t); return; }
     if (a === 'mucva') { startVa(b.dataset.s); return; }
-    if (a === 'mucgate') { startGate(b.dataset.t); return; }
+    if (a === 'mucgate') { var cb = $app.querySelector('.g-wrap .gi-b.an'); if (cb) cb.closest('.gi-vd').scrollIntoView({ block: 'center', behavior: 'smooth' }); else startGate(b.dataset.t); return; }   /* còn bước chưa mở thì đưa con tới đúng chỗ đó */
     if (a === 'mucgiang') { go({ name: 'learn', t: b.dataset.t, g: 1 }); return; }
     var st = round && round.state; if (!st || st.answered || view.name !== 'quiz') return; var q = curQ();
     if (a === 'sbox' && q.type === 'steps') { st.sc = +b.dataset.i; render(); return; }
