@@ -12,7 +12,7 @@
   'use strict';
   var APP = '', LV_NAME = { 1: 'Mức 1 · Hiểu bài', 2: 'Mức 2 · Vận dụng', 3: 'Mức 3 · Thử thách', k: 'Kiểm tra bài' };
   var LV_SUB = { 1: 'Câu cơ bản, làm quen với bài', 2: 'Dùng điều đã học vào bài toán, câu văn mới', 3: 'Câu khó hơn, nghĩ nhiều bước', k: '10 câu trộn các mức · đạt là thuộc bài' };
-  var LV_IC = { 1: '1', 2: '2', 3: '3', k: '✓' };
+  var LV_IC = { 1: '1', 2: '2', 3: '3', k: '📝' };
   function ML() { return window.BANK && BANK.ML; }
   function on() { var M = ML(); return !!(M && APP && M.apps.indexOf(APP) >= 0 && BANK.ymd() >= M.from); }
   function isLesson(id) { return /^(tÔ?|w)\d+$/.test(String(id || '')) && !!REG[id]; }
@@ -706,14 +706,17 @@
     round = { id: id, topic: REG[id], qs: qs, i: 0, results: [], state: freshState(qs[0]), lv: 'd', de: de };
     go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
   }
+  /* đề của môn này đang làm dở (index.html giữ ở portal_giu_v1): nút chính là làm tiếp, kẻo bấm Bắt đầu là mất các câu đã làm */
+  function kyDo(s) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app], d = JSON.parse(o.d); return Date.now() - o.t < 864e5 && d.s === s && d.r.test.ky ? o.x : null; } catch (e) { return null; } }
+  function kyTiep(n) { var b = document.querySelector('#pGiu .pg-go'); if (b) b.click(); else if (kyDo(view.t === 'tky' ? 'toan' : 'tv') && n < 60) setTimeout(function () { kyTiep(n + 1); }, 40); else renderKy(); }
   /* trang giới thiệu trước khi tính giờ (nút Bài hôm nay ở trang của con bấm thẳng vào đây) */
   function renderKy() {
-    css(); var id = view.t, s = id === 'tky' ? 'toan' : 'tv', p = kyP(s); if (p < 0) p = curPerIdx();
+    css(); var id = view.t, s = id === 'tky' ? 'toan' : 'tv', p = kyP(s), d; if (p < 0) p = curPerIdx();
     $app.className = 'app s-' + s;
     $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">' + UI.back + '</button><h1 style="font-size:26px">📝 Đề thi thử ' + PERIODS[p].short.toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1></div>' +
       '<section class="ky-gt"><div class="ky-h">' + mascot('happy') + '<p><b>' + subjName(s) + ' · ' + KY_N + ' câu · ' + kyMin() + ' phút</b>' + (s === 'toan' ? 'Trộn các bài con đã học trong học kì.' : lop7() ? 'Đọc hiểu trước, rồi đến kiến thức các bài đã học.' : 'Đọc hiểu trước, rồi đến chính tả, từ và câu.') + '</p></div>' +
       '<ul><li>✏️ Con lấy sẵn bút và giấy nháp.</li><li>👉 Câu nào khó thì bỏ qua, làm câu khác trước, cuối giờ quay lại.</li><li>🔍 Làm xong, con xem lại một lượt rồi mới nộp bài.</li><li>' + (xongNay(s) ? '✅ Con xong bài hôm nay rồi. Làm thêm một đề để quen tay nhé.' : '🎯 Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.') + '</li></ul>' +
-      '<button class="btn primary ky-go" data-act="mucky" data-t="' + id + '">▶ Bắt đầu tính giờ</button><button class="btn" data-act="' + (s === 'toan' ? 'toan' : 'tv') + '">Hôm nay con học bài khác</button></section>';
+      ((d = kyDo(s)) ? '<button class="btn primary ky-go" data-act="muckyt">▶ Làm tiếp đề đang dở (' + d.i + '/' + d.n + ')</button><button class="btn" data-act="mucky" data-t="' + id + '">Bỏ đề đó, làm đề mới</button>' : '<button class="btn primary ky-go" data-act="mucky" data-t="' + id + '">▶ Bắt đầu tính giờ</button>') + '<button class="btn" data-act="' + (s === 'toan' ? 'toan' : 'tv') + '">Hôm nay con học bài khác</button></section>';
   }
   function startKy(id) {
     var s = id === 'tky' ? 'toan' : 'tv', p = kyP(s); if (p < 0) p = curPerIdx(); var qs = kyBuild(s, p); if (!qs.length) return;
@@ -870,6 +873,7 @@
     if (a === 'mucgo') { var lv = b.dataset.l; startLv(b.dataset.t, lv === 'k' ? 'k' : +lv); return; }
     if (a === 'mucde') { startDe(b.dataset.t); return; }
     if (a === 'mucky') { startKy(b.dataset.t); return; }
+    if (a === 'muckyt') { kyTiep(0); return; }
     if (a === 'muckd') { startKd(b.dataset.t); return; }
     if (a === 'mucnh') { startNhanh(b.dataset.t); return; }
     if (a === 'mucon') { startOn(b.dataset.t); return; }
