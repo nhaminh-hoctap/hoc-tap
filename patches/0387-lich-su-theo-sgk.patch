@@ -1,0 +1,621 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 3c13cd6..04afbc3 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 30/12/2026 | 0387 | 📚 **So Lịch sử với SGK lớp 5, 6, 7, 8** (75 chỗ Duet ghi cần so): sửa theo sách khởi nghĩa Phùng Hưng 766 – 779, xung đột Nam – Bắc triều 1533 – 1592, 15 vạn viện binh Minh, Khúc Thừa Dụ chiếm thành Đại La, Đại Ngu là niềm vui lớn, Hậu Trần đến 1414, Quốc Tử Giám lúc đầu cho con em quý tộc, Hầu Nhân Bảo tử trận (bỏ chi tiết Chi Lăng), khoảng 208 TCN, đội Hoàng Sa thời chúa Nguyễn khai thác, trông coi biển đảo. Vua tiếng Việt: 5 câu dễ có hai đáp án. Chỉ đổi nội dung. |
+ | 30/12/2026 | 0386 | **Phiên âm và lưu ý khi học từ tiếng Anh** (anh yêu cầu). Thẻ từ mới của mọi người có phiên âm Anh-Anh như SGK, dòng "Khi đọc" (âm câm, âm khó, âm cuối, nhấn âm nào, nối âm trong cụm, chỗ giọng máy kiểu Mỹ đọc khác) và dòng "Lưu ý" (nghĩa dễ nhầm; lớp 1–3 viết đơn giản). Ôn tập, Luyện thêm, Luyện nghe: trả lời xong mới hiện phiên âm để đọc theo, không hiện trước vì lộ đáp án; bài nghe hiểu của người lớn làm xong có danh sách tối đa 8 từ khó trong lời bài kèm phiên âm, nghĩa, loa. Trẻ: `pa.json` (4.223 từ); người lớn: hai cột mới của `nl-the.json` (5.608 từ, cụm). Thêm từ thì chạy lại cong-cu/phien-am/dung.py. |
+ | 30/12/2026 | 0385 | 📚 **Soát nội dung đợt Duet 30/12 (anh giao)**: Tủ sách sửa 909 câu hỏi (≈3.950 câu thêm vào sách cũ + câu hỏi 17 quyển mới; đáp án sai, hai đáp án đúng, thẻ xếp nhiều cách, đáp án dài dễ đoán), sửa thêm 4 chỗ trong truyện (khẩu Tom Dài, khoẻ, dấu cách); Vua tiếng Việt sửa 145 câu (hai đáp án đúng, câu xếp chữ ra hai từ, nguồn gốc, chính tả; câu xếp câu nhận thêm cách xếp đúng); Lịch sử sửa 230 chỗ (Kim Đồng, đội Hoàng Sa và Bắc Hải, Hai Bà Trưng dựng cờ ở Hát Môn, Trần Hưng Đạo tổng chỉ huy lần 2 và 3…). Chỉ đổi nội dung, không đổi sao xu. |
+diff --git a/index.html b/index.html
+index b580586..4fb7b28 100644
+--- a/index.html
++++ b/index.html
+@@ -442,14 +442,14 @@ body{text-wrap-style:pretty}:is(h1,h2,h3,button,summary,small){text-wrap-style:b
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=386"></script>
+-<script src="giongdoc.js?v=386"></script>
+-<script src="gop.js?v=386"></script>
+-<script src="bank.js?v=386"></script>
+-<script src="thidua.js?v=386"></script>
+-<script src="monhoc.js?v=386"></script>
+-<script src="chat.js?v=386"></script>
+-<script src="ruong.js?v=386"></script>
+-<script src="linhan.js?v=386"></script>
+-<script src="manhinh.js?v=386"></script>
++<script src="claude-shim.js?v=387"></script>
++<script src="giongdoc.js?v=387"></script>
++<script src="gop.js?v=387"></script>
++<script src="bank.js?v=387"></script>
++<script src="thidua.js?v=387"></script>
++<script src="monhoc.js?v=387"></script>
++<script src="chat.js?v=387"></script>
++<script src="ruong.js?v=387"></script>
++<script src="linhan.js?v=387"></script>
++<script src="manhinh.js?v=387"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lichsu-data.js b/lichsu-data.js
+index 6b7aa9d..94a69ae 100644
+--- a/lichsu-data.js
++++ b/lichsu-data.js
+@@ -21,5 +21,5 @@ periods: [
+ { id: 'p01', ten: 'Văn Lang – Âu Lạc', nam: 'Khoảng thế kỉ VII TCN – năm 179 TCN', ic: '🥁', c1: '#7c4a12', c2: '#c98a2b',
+   tom: 'Những nhà nước đầu tiên của người Việt: các Vua Hùng dựng nước Văn Lang, An Dương Vương lập nước Âu Lạc.',
+-  moc: [['Rất xa xưa', 'Người nguyên thuỷ sống trong hang động, săn bắt, hái lượm', 3], ['Thế kỉ VII TCN', 'Nhà nước Văn Lang ra đời, kinh đô Phong Châu', 1], ['208 TCN', 'An Dương Vương lập nước Âu Lạc, kinh đô Cổ Loa', 1], ['179 TCN', 'Triệu Đà chiếm Âu Lạc', 2]],
++  moc: [['Rất xa xưa', 'Người nguyên thuỷ sống trong hang động, săn bắt, hái lượm', 3], ['Thế kỉ VII TCN', 'Nhà nước Văn Lang ra đời, kinh đô Phong Châu', 1], ['Khoảng 208 TCN', 'An Dương Vương lập nước Âu Lạc, kinh đô Cổ Loa', 1], ['179 TCN', 'Triệu Đà chiếm Âu Lạc', 2]],
+   bai: [
+   { id: 'p01b1', ten: 'Các Vua Hùng dựng nước Văn Lang', ic: '👑', mo: 'Con Rồng cháu Tiên và nhà nước đầu tiên',
+@@ -60,5 +60,5 @@ periods: [
+       { lv: 1, t: 'Người Văn Lang chủ yếu **trồng lúa nước**. Họ còn trồng khoai, đỗ, cây ăn quả, trồng dâu nuôi tằm và dệt vải. Họ biết **đúc đồng** làm lưỡi cày, rìu, giáo và đồ trang sức.' },
+       { lv: 1, t: 'Người Văn Lang ở **nhà sàn** để tránh thú dữ và ẩm thấp. Họ thích **nhuộm răng đen, ăn trầu**, làm bánh chưng, bánh giầy. Trong lễ hội, mọi người đánh trống đồng, đua thuyền rất vui.' },
+-      { lv: 1, t: 'Một ngày của người Văn Lang: sáng sớm, người lớn ra đồng cấy lúa, dắt trâu cày ruộng; trẻ con chăn trâu, bắt cá. Phụ nữ dệt vải, nấu cơm trong nồi đất. Họ ăn **cơm, rau, cá, thịt**, uống nước chè xanh. Ngày lễ, cả làng tụ họp đánh trống đồng, hát múa.' },
++      { lv: 1, t: 'Một ngày của người Văn Lang: sáng sớm, người lớn ra đồng cấy lúa, dắt trâu cày ruộng; trẻ con chăn trâu, bắt cá. Phụ nữ dệt vải, nấu cơm trong nồi đất. Họ ăn **cơm, rau, cá, thịt**. Ngày lễ, cả làng tụ họp đánh trống đồng, hát múa.' },
+       { lv: 2, t: 'Truyền thuyết **Sơn Tinh, Thuỷ Tinh** kể chuyện Sơn Tinh bốc đồi, dời núi chặn nước lũ của Thuỷ Tinh. Câu chuyện cho thấy người Văn Lang luôn phải **chống lũ lụt** để bảo vệ ruộng đồng.' },
+       { lv: 2, t: 'Họ còn biết làm đồ gốm, đan lát, đóng thuyền. Truyện **Bánh chưng, bánh giầy** về Lang Liêu cho thấy người Việt quý trọng hạt gạo và biết ơn trời đất, tổ tiên.' },
+@@ -88,5 +88,5 @@ periods: [
+   { id: 'p01b3', ten: 'An Dương Vương và nước Âu Lạc', ic: '🏹', mo: 'Thành Cổ Loa, nỏ thần và bài học cảnh giác',
+     doan: [
+-      { lv: 1, t: 'Cuối thời Hùng Vương, giặc **Tần** từ phương Bắc sang xâm lược. **Thục Phán** lãnh đạo nhân dân đánh thắng giặc. Năm **208 TCN**, Thục Phán lên làm vua, gọi là **An Dương Vương**, lập ra nước **Âu Lạc**.' },
++      { lv: 1, t: 'Cuối thời Hùng Vương, giặc **Tần** từ phương Bắc sang xâm lược. **Thục Phán** lãnh đạo nhân dân đánh thắng giặc. Khoảng năm **208 TCN**, Thục Phán lên làm vua, gọi là **An Dương Vương**, lập ra nước **Âu Lạc**.' },
+       { lv: 1, t: 'An Dương Vương xây **thành Cổ Loa** (Đông Anh, Hà Nội) có hình xoáy trôn ốc. Theo truyền thuyết, thần **Kim Quy** (rùa vàng) giúp vua xây thành và cho vua một chiếc móng để làm **nỏ thần** bắn một phát ra nhiều mũi tên.' },
+       { lv: 1, t: '**Nỏ** là một loại cung bắn tên có báng cầm, bắn xa và mạnh. Người Âu Lạc rất giỏi làm nỏ và mũi tên đồng. Nhờ có nỏ tốt và thành Cổ Loa vững chắc, quân Âu Lạc đã nhiều lần **đánh lui quân Triệu Đà**.' },
+@@ -99,10 +99,10 @@ periods: [
+       { lv: 3, t: 'Tên nước **Âu Lạc** ghép từ tên hai nhóm người Âu Việt và Lạc Việt, cho thấy sự **đoàn kết các cộng đồng** để giữ nước. Kinh đô dời từ Phong Châu (vùng trung du) về Cổ Loa (đồng bằng), gần sông Hồng, thuận lợi cả về giao thông, kinh tế lẫn phòng thủ.' }
+     ],
+-    nho: [['Năm 208 TCN, An Dương Vương lập nước Âu Lạc.', 1], ['Kinh đô Âu Lạc là Cổ Loa, thành hình xoáy trôn ốc.', 1], ['Năm 179 TCN, Triệu Đà chiếm Âu Lạc; bài học: phải cảnh giác.', 2], ['Âu Lạc là sự hợp nhất của người Âu Việt và Lạc Việt.', 2], ['Cổ Loa có ba vòng thành và hào nước, hàng vạn mũi tên đồng.', 3]],
++    nho: [['Khoảng năm 208 TCN, An Dương Vương lập nước Âu Lạc.', 1], ['Kinh đô Âu Lạc là Cổ Loa, thành hình xoáy trôn ốc.', 1], ['Năm 179 TCN, Triệu Đà chiếm Âu Lạc; bài học: phải cảnh giác.', 2], ['Âu Lạc là sự hợp nhất của người Âu Việt và Lạc Việt.', 2], ['Cổ Loa có ba vòng thành và hào nước, hàng vạn mũi tên đồng.', 3]],
+     hoi: [
+       { lv: 1, q: 'Ai đã lập ra nước Âu Lạc?', o: ['An Dương Vương', 'Các Vua Hùng', 'Đinh Tiên Hoàng', 'Lý Thái Tổ'], g: 'Thục Phán lên ngôi, xưng là An Dương Vương, lập nước Âu Lạc.' },
+       { lv: 1, q: 'Thành Cổ Loa có hình dạng gì?', o: ['Xoáy trôn ốc', 'Hình tròn một vòng', 'Hình vuông có bốn cửa', 'Hình chữ nhật dài'], g: 'Thành Cổ Loa có các vòng thành uốn lượn như xoáy trôn ốc.' },
+       { lv: 1, q: 'Theo truyền thuyết, ai giúp An Dương Vương làm nỏ thần?', o: ['Thần Rùa Vàng', 'Thánh Gióng', 'Thần núi Sơn Tinh', 'Chử Đồng Tử'], g: 'Thần Kim Quy cho vua chiếc móng để làm lẫy nỏ thần.' },
+-      { lv: 2, q: 'Nước Âu Lạc ra đời năm nào?', o: ['208 TCN', '938', '1010', '179 TCN'], g: 'Năm 208 TCN Âu Lạc ra đời; năm 179 TCN Âu Lạc bị Triệu Đà chiếm.' },
++      { lv: 2, q: 'Nước Âu Lạc ra đời khoảng năm nào?', o: ['208 TCN', '938', '1010', '179 TCN'], g: 'Khoảng năm 208 TCN Âu Lạc ra đời; năm 179 TCN Âu Lạc bị Triệu Đà chiếm.' },
+       { lv: 2, q: 'Ai lấy cắp nỏ thần trong truyền thuyết?', o: ['Trọng Thuỷ', 'Mị Châu', 'Lạc Long Quân', 'Thục Phán'], g: 'Trọng Thuỷ, con Triệu Đà, đánh tráo lấy cắp nỏ thần.' },
+       { lv: 2, q: 'Bài học từ việc mất nước Âu Lạc là gì?', o: ['Phải luôn cảnh giác với kẻ thù', 'Chỉ cần có vũ khí tốt là đủ', 'Nên kết thân với giặc để giữ hoà bình', 'Xây thành thật cao là không lo mất nước'], g: 'An Dương Vương chủ quan, mất cảnh giác nên mất nước.' },
+@@ -122,5 +122,5 @@ periods: [
+ { id: 'p02', ten: 'Hơn 1.000 năm Bắc thuộc', nam: '179 TCN – năm 938', ic: '⚔️', c1: '#5b2a86', c2: '#b0567e',
+   tom: 'Phong kiến phương Bắc đô hộ nước ta hơn một nghìn năm, nhưng nhân dân ta liên tục đứng lên giành độc lập, giữ gìn tiếng nói và phong tục.',
+-  moc: [['40 – 43', 'Khởi nghĩa Hai Bà Trưng', 1], ['248', 'Khởi nghĩa Bà Triệu', 1], ['542 – 544', 'Lý Bí khởi nghĩa, lập nước Vạn Xuân', 2], ['713 – 722', 'Khởi nghĩa Mai Thúc Loan', 3], ['Khoảng 776 – 791', 'Khởi nghĩa Phùng Hưng', 3], ['905', 'Khúc Thừa Dụ giành quyền tự chủ', 2], ['938', 'Chiến thắng Bạch Đằng của Ngô Quyền', 1]],
++  moc: [['40 – 43', 'Khởi nghĩa Hai Bà Trưng', 1], ['248', 'Khởi nghĩa Bà Triệu', 1], ['542 – 544', 'Lý Bí khởi nghĩa, lập nước Vạn Xuân', 2], ['713 – 722', 'Khởi nghĩa Mai Thúc Loan', 3], ['766 – 779', 'Khởi nghĩa Phùng Hưng', 3], ['905', 'Khúc Thừa Dụ giành quyền tự chủ', 2], ['938', 'Chiến thắng Bạch Đằng của Ngô Quyền', 1]],
+   bai: [
+   { id: 'p02b1', ten: 'Thời Bắc thuộc: đất nước bị đô hộ', ic: '⛓️', mo: 'Vì sao gọi là thời Bắc thuộc?',
+@@ -191,6 +191,6 @@ periods: [
+       { lv: 1, t: 'Triệu Quang Phục đánh giặc ở **đầm Dạ Trạch** lầy lội, lau sậy um tùm. Ban ngày quân ta ẩn trong đầm, ban đêm chèo thuyền nhỏ ra đánh. Giặc không biết đâu mà lần. Nhân dân gọi ông là **Dạ Trạch Vương**.' },
+       { lv: 2, t: 'Lý Nam Đế lập triều đình có hai ban **Văn, Võ**, xây **chùa Khai Quốc** (nay là chùa Trấn Quốc, Hà Nội). Sau đó, **Triệu Quang Phục** lập căn cứ ở **đầm Dạ Trạch** (Hưng Yên) tiếp tục đánh giặc, giành lại độc lập. Nước Vạn Xuân tồn tại đến năm 602.' },
+-      { lv: 2, t: 'Năm **713**, **Mai Thúc Loan** khởi nghĩa ở Nghệ An, được gọi là Mai Hắc Đế. Khoảng năm **776**, **Phùng Hưng** khởi nghĩa ở Đường Lâm (Sơn Tây, Hà Nội). Nhân dân biết ơn gọi ông là **Bố Cái Đại Vương**, nghĩa là vị vua cha mẹ của dân.' },
+-      { lv: 2, t: 'Năm **905**, **Khúc Thừa Dụ** nhân lúc nhà Đường suy yếu, đánh chiếm thành Tống Bình (Hà Nội), tự xưng Tiết độ sứ, giành **quyền tự chủ** cho người Việt.' },
++      { lv: 2, t: 'Năm **713**, **Mai Thúc Loan** khởi nghĩa ở Nghệ An, được gọi là Mai Hắc Đế. Cuối **thế kỉ VIII** (khoảng 766 – 779), **Phùng Hưng** khởi nghĩa ở Đường Lâm (Sơn Tây, Hà Nội). Nhân dân biết ơn gọi ông là **Bố Cái Đại Vương**, nghĩa là vị vua cha mẹ của dân.' },
++      { lv: 2, t: 'Năm **905**, **Khúc Thừa Dụ** nhân lúc nhà Đường suy yếu, đánh chiếm thành Đại La (còn gọi là Tống Bình, Hà Nội ngày nay), tự xưng Tiết độ sứ, giành **quyền tự chủ** cho người Việt.' },
+       { lv: 3, t: 'Việc Lý Bí đặt quốc hiệu **Vạn Xuân**, xưng **Đế** ngang hàng với hoàng đế phương Bắc, khẳng định **ý thức độc lập** và sự trưởng thành của dân tộc. Khúc Thừa Dụ và con là Khúc Hạo tiến hành cải cách: giảm thuế, tha lực dịch, làm sổ hộ khẩu… để xây dựng chính quyền tự chủ.' },
+       { lv: 3, t: 'Năm 931, **Dương Đình Nghệ** đánh tan quân Nam Hán, giữ quyền tự chủ. Các cuộc đấu tranh liên tục cho thấy nhân dân ta **không bao giờ chịu khuất phục**, chuẩn bị cho chiến thắng quyết định năm 938.' },
+@@ -202,5 +202,5 @@ periods: [
+       { lv: 1, q: 'Sau khi lên ngôi, Lý Bí được gọi là gì?', o: ['Lý Nam Đế', 'Lý Thái Tổ', 'Lý Thánh Tông', 'Lý Nhân Tông'], g: 'Lý Bí xưng là Lý Nam Đế năm 544.' },
+       { lv: 2, q: 'Nhân dân gọi Phùng Hưng là gì?', o: ['Bố Cái Đại Vương', 'Mai Hắc Đế', 'Trưng Vương', 'Bình Định Vương'], g: 'Bố Cái Đại Vương nghĩa là vị vua như cha mẹ của dân.' },
+-      { lv: 2, q: 'Năm 905, ai giành được quyền tự chủ cho người Việt?', o: ['Khúc Thừa Dụ', 'Lý Bí', 'Ngô Quyền', 'Đinh Bộ Lĩnh'], g: 'Khúc Thừa Dụ chiếm thành Tống Bình, tự xưng Tiết độ sứ.' },
++      { lv: 2, q: 'Năm 905, ai giành được quyền tự chủ cho người Việt?', o: ['Khúc Thừa Dụ', 'Lý Bí', 'Ngô Quyền', 'Đinh Bộ Lĩnh'], g: 'Khúc Thừa Dụ chiếm thành Đại La, tự xưng Tiết độ sứ.' },
+       { lv: 2, q: 'Triệu Quang Phục lập căn cứ đánh giặc ở đâu?', o: ['Đầm Dạ Trạch', 'Núi Tản Viên', 'Thành Cổ Loa', 'Ải Chi Lăng'], g: 'Triệu Quang Phục đánh giặc ở đầm Dạ Trạch (Hưng Yên).' },
+       { lv: 2, q: 'Mai Thúc Loan khởi nghĩa ở vùng nào?', o: ['Nghệ An', 'Cao Bằng', 'Hà Tiên', 'Lạng Sơn'], g: 'Mai Thúc Loan khởi nghĩa năm 713 ở Nghệ An.' },
+@@ -285,7 +285,7 @@ periods: [
+       { lv: 1, t: 'Các quan và thái hậu **Dương Vân Nga** đã trao áo long bào, tôn **Lê Hoàn** lên làm vua để lãnh đạo đánh giặc. Năm **981**, Lê Hoàn chỉ huy quân dân **đánh tan quân Tống**.' },
+       { lv: 1, t: 'Lê Hoàn là một vị tướng giỏi, giữ chức **Thập đạo tướng quân** (chỉ huy quân đội cả nước) thời nhà Đinh. Ông dũng cảm, mưu trí và được quân sĩ tin yêu, vì thế mọi người tin ông sẽ đánh thắng giặc.' },
+-      { lv: 2, t: 'Quân Tống theo hai đường thuỷ và bộ tiến vào nước ta. Lê Hoàn cho quân **đóng cọc** chặn giặc trên sông **Bạch Đằng**, đánh thắng nhiều trận lớn ở Lục Đầu, Chi Lăng. Tướng giặc Hầu Nhân Bảo bị giết, quân Tống thua to, phải rút về nước.' },
++      { lv: 2, t: 'Quân Tống theo hai đường thuỷ và bộ tiến vào nước ta. Lê Hoàn cho quân **đóng cọc** chặn giặc trên sông **Bạch Đằng**, đánh thắng nhiều trận lớn ở Đại La, Lục Đầu Giang, Tây Kết. Tướng giặc Hầu Nhân Bảo tử trận, quân Tống thua to, phải rút về nước.' },
+       { lv: 2, t: 'Lê Hoàn lập ra **nhà Tiền Lê**. Ông chăm lo sản xuất: hằng năm làm **lễ cày ruộng tịch điền** để khuyến khích nông dân, cho đào kênh, sông để thuận tiện đi lại.' },
+-      { lv: 2, t: 'Năm 981, quân Tống do Hầu Nhân Bảo chỉ huy chia hai đường: quân thuỷ theo sông Bạch Đằng, quân bộ theo đường Lạng Sơn. Lê Hoàn **trá hàng** để lừa Hầu Nhân Bảo, rồi bất ngờ đánh úp, giết tướng giặc ở Chi Lăng. Quân bộ hoảng sợ rút chạy, quân thuỷ cũng phải lui về.' },
++      { lv: 2, t: 'Năm 981, quân Tống do Hầu Nhân Bảo chỉ huy chia hai đường: quân thuỷ theo sông Bạch Đằng, quân bộ theo đường Lạng Sơn. Lê Hoàn **trá hàng** để lừa Hầu Nhân Bảo, rồi bất ngờ đánh úp, giết tướng giặc. Quân bộ hoảng sợ rút chạy, quân thuỷ cũng phải lui về.' },
+       { lv: 3, t: 'Việc Dương Vân Nga trao áo long bào cho Lê Hoàn cho thấy người xưa đặt **lợi ích đất nước lên trên lợi ích dòng họ**. Kháng chiến chống Tống năm 981 thắng lợi đã **bảo vệ nền độc lập**, làm cho nhà Tống không dám dòm ngó nước ta trong mấy chục năm.' },
+       { lv: 3, t: 'Thời Tiền Lê, Lê Hoàn còn đánh bại Chăm-pa ở phía nam, củng cố bộ máy nhà nước. Năm 1005 Lê Hoàn mất, vua Lê Long Đĩnh tàn bạo, lòng dân oán giận; năm 1009 triều thần tôn **Lý Công Uẩn** lên ngôi, mở ra nhà Lý.' },
+@@ -350,7 +350,7 @@ periods: [
+       { lv: 1, t: 'Thời Lý, **đạo Phật** rất phát triển. Nhà vua cho xây nhiều chùa đẹp như **chùa Một Cột** (Diên Hựu) ở Hà Nội, hình như bông sen nở trên mặt nước.' },
+       { lv: 1, t: 'Vào Văn Miếu – Quốc Tử Giám ngày nay, con sẽ thấy **82 tấm bia tiến sĩ** đặt trên lưng rùa đá, do các triều vua về sau cho dựng. Mỗi tấm bia khắc tên những người đỗ tiến sĩ ngày xưa. Người Việt từ xưa đã rất **quý trọng việc học** và người tài.' },
+-      { lv: 2, t: 'Năm **1075**, nhà Lý mở **khoa thi đầu tiên** để chọn người tài làm quan. Nhà vua chăm lo nông nghiệp: đắp **đê Cơ Xá** dọc sông Hồng, cấm giết trâu bò để bảo vệ sức kéo.' },
++      { lv: 2, t: 'Năm **1075**, nhà Lý mở **khoa thi đầu tiên** để chọn người tài làm quan. Nhà vua chăm lo nông nghiệp: đắp **đê Cơ Xá** dọc sông Hồng, cấm giết trâu bò để bảo vệ sức kéo, cho lính thay nhau về làm ruộng (**“ngụ binh ư nông”**).' },
+       { lv: 2, t: '**Nguyên phi Ỷ Lan** vốn là cô gái hái dâu ở làng Thổ Lỗi, được vua Lý Thánh Tông đưa vào cung. Bà thông minh, ham học, từng thay vua trông coi việc nước khi vua đi đánh giặc, được dân yêu quý.' },
+-      { lv: 2, t: 'Lúc đầu, Quốc Tử Giám là nơi học của **con vua và con các quan**; về sau mở rộng cho cả con em nhà thường dân học giỏi. Học trò học chữ Hán, đọc sách của đạo Nho, làm văn, làm thơ để đi thi làm quan, giúp vua trị nước.' },
++      { lv: 2, t: 'Lúc đầu, Quốc Tử Giám là nơi học của **con em quý tộc**; về sau mở rộng cho con quan lại và những người học giỏi trong dân. Học trò học chữ Hán, đọc sách của đạo Nho, làm văn, làm thơ để đi thi làm quan, giúp vua trị nước.' },
+       { lv: 3, t: 'Bộ máy nhà nước thời Lý được hoàn thiện từ trung ương đến địa phương. Năm **1042**, nhà Lý ban hành **bộ luật Hình thư**, bộ luật thành văn đầu tiên của nước ta. Thiền sư **Từ Đạo Hạnh** góp phần xây dựng Phật giáo mang bản sắc dân tộc.' },
+       { lv: 3, t: 'Kinh tế phát triển: nông nghiệp được mùa nhiều năm, thủ công nghiệp có gốm, dệt; buôn bán có cảng **Vân Đồn** (Quảng Ninh). Nghệ thuật thời Lý nổi bật với hình **rồng thời Lý** mềm mại, uốn lượn.' },
+@@ -370,5 +370,5 @@ periods: [
+       { lv: 1, q: 'Văn Miếu – Quốc Tử Giám ngày nay ở thành phố nào?', o: ['Hà Nội', 'Huế', 'Hội An', 'Hải Phòng'], g: 'Văn Miếu – Quốc Tử Giám nằm ở trung tâm Hà Nội.' },
+       { lv: 1, q: 'Những tấm bia tiến sĩ ở Văn Miếu được đặt trên lưng con vật gì?', o: ['Rùa đá', 'Voi đá', 'Hổ đá', 'Ngựa đá'], g: 'Bia tiến sĩ đặt trên lưng rùa đá, tượng trưng cho sự trường tồn.' },
+-      { lv: 2, q: 'Lúc đầu, ai được học ở Quốc Tử Giám?', o: ['Con vua và con các quan', 'Tất cả trẻ em trong nước', 'Chỉ các nhà sư', 'Người nước ngoài'], g: 'Về sau mới mở rộng cho con em thường dân học giỏi.' },
++      { lv: 2, q: 'Lúc đầu, ai được học ở Quốc Tử Giám?', o: ['Con em quý tộc', 'Tất cả trẻ em trong nước', 'Chỉ các nhà sư', 'Người nước ngoài'], g: 'Về sau mới mở rộng cho con quan lại và người học giỏi trong dân.' },
+       { lv: 3, q: 'Thời Lý, những tôn giáo nào cùng tồn tại hoà hợp?', o: ['Phật, Nho, Đạo', 'Thiên Chúa, Hồi giáo', 'Chỉ có đạo Phật', 'Không có tôn giáo nào'], g: '“Tam giáo đồng nguyên”: Phật, Nho, Đạo cùng phát triển.' },
+       { lv: 3, q: 'Nhà sư nào có công giúp Lý Công Uẩn lên ngôi?', o: ['Vạn Hạnh', 'Huyền Quang', 'Từ Đạo Hạnh', 'Pháp Loa'], g: 'Thiền sư Vạn Hạnh là thầy dạy và người ủng hộ Lý Công Uẩn.' }
+@@ -419,5 +419,5 @@ periods: [
+       { lv: 2, t: 'Nhà Trần khuyến khích **khai hoang**: đắp đê lấn biển, mở rộng đồng ruộng ở ven biển Thái Bình, Nam Định (nay thuộc tỉnh Hưng Yên, tỉnh Ninh Bình). Các vương hầu, quý tộc được lập **điền trang, thái ấp** và chiêu mộ người nghèo đến khai phá. Nhiều nghề thủ công phát triển như dệt lụa, làm gốm men ngọc, đúc đồng.' },
+       { lv: 2, t: 'Chữ Nôm được dùng rộng rãi hơn. Tương truyền ông **Hàn Thuyên** là người đầu tiên làm thơ bằng chữ Nôm. Nhà Trần còn lập **Quốc sử viện** để chuyên viết sử, ghi lại những việc lớn của đất nước.' },
+-      { lv: 3, t: 'Quân đội theo chính sách **“ngụ binh ư nông”**: lúc bình thường lính về quê làm ruộng, khi có giặc thì gọi ra chiến đấu. Nhà Trần chủ trương quân lính **cốt tinh nhuệ, không cốt đông**. Văn hoá phát triển: **chữ Nôm** được dùng sáng tác văn thơ, Thiền phái **Trúc Lâm Yên Tử** do vua Trần Nhân Tông sáng lập.' },
++      { lv: 3, t: 'Nhà Trần tiếp tục chính sách **“ngụ binh ư nông”** có từ thời Lý: lúc bình thường lính về quê làm ruộng, khi có giặc thì gọi ra chiến đấu. Nhà Trần chủ trương quân lính **cốt tinh nhuệ, không cốt đông**. Văn hoá phát triển: **chữ Nôm** được dùng sáng tác văn thơ, Thiền phái **Trúc Lâm Yên Tử** do vua Trần Nhân Tông sáng lập.' },
+       { lv: 3, t: 'Chu Văn An dâng **“Thất trảm sớ”** xin chém bảy tên quan nịnh thần, vua không nghe, ông từ quan về Chí Linh dạy học. Sau khi mất, ông được thờ ở Văn Miếu, được tôn là **“Vạn thế sư biểu”**. Năm 1272, **Lê Văn Hưu** hoàn thành bộ **Đại Việt sử kí**, bộ sử đầu tiên của nước ta.' },
+       { lv: 3, t: 'Kinh thành **Thăng Long thời Trần** được chia thành **61 phường**, có chợ, phố buôn bán sầm uất. Ở các cửa biển như **Vân Đồn**, thuyền buôn nước ngoài ra vào trao đổi hàng hoá. Đời sống kinh tế phát triển là nền tảng để nhà Trần có đủ sức đánh thắng quân Mông – Nguyên.' }
+@@ -449,5 +449,5 @@ periods: [
+       { lv: 2, t: 'Năm 1258, khi giặc Mông Cổ đến, vua hỏi Thái sư **Trần Thủ Độ**, ông đáp: **“Đầu thần chưa rơi xuống đất, xin bệ hạ đừng lo”**. Các tướng giỏi như **Trần Quốc Tuấn, Trần Quang Khải, Trần Nhật Duật, Trần Khánh Dư** cùng những người tài như **Yết Kiêu** (bơi lặn giỏi), **Dã Tượng** (chỉ huy voi) góp công lớn.' },
+       { lv: 2, t: 'Quân ta thắng nhiều trận lớn ở **Đông Bộ Đầu, Chương Dương, Hàm Tử, Tây Kết, Vạn Kiếp**… Mỗi khi giặc mạnh, nhà Trần thực hiện **“vườn không nhà trống”**: rút khỏi kinh thành, cất giấu lương thực để giặc đói, rồi mới phản công.' },
+-      { lv: 2, t: 'Năm 1285, quân Nguyên do **Thoát Hoan** chỉ huy tràn sang. Sau những trận thắng ở **Hàm Tử, Chương Dương, Tây Kết**, quân ta giải phóng Thăng Long. Tướng giặc Toa Đô bị chém; Thoát Hoan phải **chui vào ống đồng** cho quân lính khiêng chạy về nước. Trần Quang Khải làm thơ: “Chương Dương cướp giáo giặc, Hàm Tử bắt quân thù”.' },
++      { lv: 2, t: 'Năm 1285, quân Nguyên do **Thoát Hoan** chỉ huy tràn sang. Sau những trận thắng ở **Hàm Tử, Chương Dương, Tây Kết**, quân ta giải phóng Thăng Long. Tướng giặc Toa Đô bị chém; tướng ta là **Trần Bình Trọng** bị bắt đã thà chết không hàng: “Ta thà làm ma nước Nam chứ không thèm làm vương đất Bắc”; Thoát Hoan phải **chui vào ống đồng** cho quân lính khiêng chạy về nước. Trần Quang Khải làm thơ: “Chương Dương cướp giáo giặc, Hàm Tử bắt quân thù”.' },
+       { lv: 2, t: 'Trong lần thứ ba (1287 – 1288), giặc mang theo đoàn thuyền chở **lương thực** rất lớn. Tướng **Trần Khánh Dư** đánh tan đoàn thuyền lương ở **Vân Đồn**. Không có lương ăn, quân Nguyên ở Thăng Long đói khổ, phải tính đường rút về.' },
+       { lv: 3, t: 'Trước lần thứ hai, **Trần Quốc Tuấn** viết **“Hịch tướng sĩ”** khích lệ tinh thần, có câu: “Ta thường tới bữa quên ăn, nửa đêm vỗ gối… dẫu cho trăm thân này phơi ngoài nội cỏ, nghìn xác này gói trong da ngựa, ta cũng vui lòng”. Quân sĩ thích lên tay hai chữ **“Sát Thát”** (giết giặc Nguyên).' },
+@@ -513,5 +513,5 @@ periods: [
+   { id: 'p06b1', ten: 'Hồ Quý Ly và nước Đại Ngu', ic: '🪨', mo: 'Thành đá vững chắc và những cải cách táo bạo',
+     doan: [
+-      { lv: 1, t: 'Cuối thời Trần, vua quan ăn chơi, đất nước suy yếu. Năm **1400**, **Hồ Quý Ly** lên ngôi, lập ra **nhà Hồ**, đặt tên nước là **Đại Ngu**, nghĩa là mong muốn đất nước **yên vui, hoà bình**.' },
++      { lv: 1, t: 'Cuối thời Trần, vua quan ăn chơi, đất nước suy yếu. Năm **1400**, **Hồ Quý Ly** lên ngôi, lập ra **nhà Hồ**, đặt tên nước là **Đại Ngu**, nghĩa là **niềm vui lớn**, mong đất nước yên vui.' },
+       { lv: 1, t: 'Hồ Quý Ly cho xây **thành Tây Đô** (còn gọi là **thành nhà Hồ**) ở Thanh Hoá bằng những **khối đá lớn**, có khối nặng hơn 10 tấn. Ngày nay thành nhà Hồ là **Di sản văn hoá thế giới**.' },
+       { lv: 1, t: 'Hồ Quý Ly vốn là một **đại thần** (quan to) của nhà Trần. Ông thông minh, có nhiều ý tưởng mới nhưng cũng rất cứng rắn. Thấy nhà Trần suy yếu, ông dần nắm hết quyền hành rồi lên làm vua.' },
+@@ -524,5 +524,5 @@ periods: [
+     nho: [['Năm 1400, Hồ Quý Ly lập nhà Hồ, đặt tên nước Đại Ngu.', 1], ['Thành nhà Hồ (Thanh Hoá) xây bằng đá, là Di sản văn hoá thế giới.', 1], ['Hồ Quý Ly phát hành tiền giấy, đề cao chữ Nôm, hạn chế ruộng đất quý tộc.', 2], ['Tiền giấy nhà Hồ gọi là Thông bảo hội sao.', 2], ['Cải cách tiến bộ nhưng vội vàng, chưa hợp lòng dân.', 3]],
+     hoi: [
+-      { lv: 1, q: 'Hồ Quý Ly đặt tên nước là gì?', o: ['Đại Ngu', 'Đại Việt', 'Đại Cồ Việt', 'Đại Nam'], g: 'Đại Ngu nghĩa là mong đất nước yên vui, hoà bình.' },
++      { lv: 1, q: 'Hồ Quý Ly đặt tên nước là gì?', o: ['Đại Ngu', 'Đại Việt', 'Đại Cồ Việt', 'Đại Nam'], g: 'Đại Ngu nghĩa là niềm vui lớn.' },
+       { lv: 1, q: 'Thành nhà Hồ được xây bằng gì?', o: ['Những khối đá lớn', 'Gỗ lim và tre già', 'Đất sét nung đỏ', 'Xi măng và sắt thép'], g: 'Thành được xây bằng đá, có khối nặng hơn 10 tấn.' },
+       { lv: 1, q: 'Thành nhà Hồ nằm ở tỉnh nào?', o: ['Thanh Hoá', 'Hà Nội', 'Huế', 'Cà Mau'], g: 'Thành Tây Đô (thành nhà Hồ) ở Vĩnh Lộc, Thanh Hoá.' },
+@@ -534,5 +534,5 @@ periods: [
+       { lv: 3, q: 'Chính sách “hạn điền, hạn nô” của Hồ Quý Ly nhằm mục đích gì?', o: ['Giảm bớt ruộng đất, nô tì của quý tộc', 'Chia thêm ruộng đất, nô tì cho quý tộc', 'Cấm nông dân làm ruộng, nuôi trâu bò', 'Bán ruộng đất cho thương nhân nước ngoài'], g: 'Hạn chế thế lực quý tộc Trần, tăng nguồn thu cho nhà nước.' },
+       { lv: 1, q: 'Trước khi làm vua, Hồ Quý Ly là ai?', o: ['Một quan lớn của nhà Trần', 'Một nhà sư ở Yên Tử', 'Một tướng của giặc Minh', 'Một người chăn trâu'], g: 'Hồ Quý Ly là quan to của nhà Trần, dần nắm hết quyền hành.' },
+-      { lv: 1, q: 'Tên nước Đại Ngu có nghĩa là gì?', o: ['Đất nước yên vui', 'Đất nước rất rộng lớn', 'Đất nước nhiều sông ngòi', 'Đất nước ngu ngốc'], g: '“Ngu” ở đây nghĩa là yên vui, hoà bình.' },
++      { lv: 1, q: 'Tên nước Đại Ngu có nghĩa là gì?', o: ['Niềm vui lớn', 'Đất nước rất rộng lớn', 'Đất nước nhiều sông ngòi', 'Đất nước ngu ngốc'], g: '“Ngu” ở đây nghĩa là vui, yên vui.' },
+       { lv: 2, q: 'Tiền giấy của nhà Hồ có tên là gì?', o: ['Thông bảo hội sao', 'Thái Bình hưng bảo', 'Cảnh Hưng thông bảo', 'Đồng bạc Đông Dương'], g: 'Thông bảo hội sao là tiền giấy đầu tiên ở nước ta.' },
+       { lv: 2, q: 'Vì sao chợ búa có lúc đóng cửa khi nhà Hồ phát hành tiền giấy?', o: ['Vì dân chưa tin, không muốn dùng', 'Vì hàng hoá trong nước đã hết sạch', 'Vì giặc Minh cấm họp chợ', 'Vì trời mưa to suốt nhiều tháng'], g: 'Cải cách vội vàng, chưa hợp với thói quen của dân.' },
+@@ -547,5 +547,5 @@ periods: [
+       { lv: 2, t: 'Quân Minh do **Trương Phụ** và **Mộc Thạnh** chỉ huy, kéo sang hơn 20 vạn quân. Sau khi chiếm nước ta, chúng đổi tên thành **quận Giao Chỉ**, đặt quan cai trị như thời Bắc thuộc. Hồ Nguyên Trừng bị bắt sang Trung Quốc, vì giỏi chế tạo **súng thần cơ** nên được nhà Minh bắt làm việc chế súng.' },
+       { lv: 3, t: 'Nguyên nhân thất bại: nhà Hồ **không đoàn kết được toàn dân**, chủ yếu dựa vào thành luỹ và quân đội để phòng thủ, không phát động được cả nước cùng đánh giặc. Bài học lớn: **lòng dân** mới là thành trì vững chắc nhất.' },
+-      { lv: 3, t: 'Sau khi nhà Hồ thất bại, con cháu nhà Trần dựng các cuộc khởi nghĩa (nhà Hậu Trần với Trần Ngỗi, Trần Quý Khoáng, 1407 – 1413) nhưng đều bị dập tắt. Phải đến khởi nghĩa Lam Sơn, đất nước mới được giải phóng.' },
++      { lv: 3, t: 'Sau khi nhà Hồ thất bại, con cháu nhà Trần dựng các cuộc khởi nghĩa (nhà Hậu Trần với Trần Ngỗi, Trần Quý Khoáng, 1407 – 1414) nhưng đều bị dập tắt. Phải đến khởi nghĩa Lam Sơn, đất nước mới được giải phóng.' },
+       { lv: 3, t: 'Nhà Minh thực hiện chính sách **đồng hoá** rất thâm độc: thu hết sách vở quý của nước ta đem về Kim Lăng (Trung Quốc), bắt dân đổi phong tục theo người Minh, như cấm cắt tóc ngắn, bắt phụ nữ mặc áo ngắn quần dài. Đây là lí do Bình Ngô đại cáo viết: “Nướng dân đen trên ngọn lửa hung tàn, vùi con đỏ xuống dưới hầm tai vạ”.' }
+     ],
+@@ -558,5 +558,5 @@ periods: [
+       { lv: 3, q: 'Nguyên nhân chính khiến nhà Hồ thất bại là gì?', o: ['Không đoàn kết được toàn dân', 'Không có thành luỹ để chống giặc', 'Không có quân đội, tướng lĩnh', 'Không có súng và vũ khí tốt'], g: 'Nhà Hồ có thành vững, quân đông nhưng không được lòng dân.' },
+       { lv: 3, q: 'Bài học rút ra từ thất bại của nhà Hồ là gì?', o: ['Phải được lòng dân thì mới giữ được nước', 'Chỉ cần xây thành thật cao là giữ được nước', 'Không cần quân đội vẫn giữ được nước', 'Nên nhờ nước ngoài sang giữ nước giúp'], g: 'Muốn giữ nước phải được lòng dân, đoàn kết toàn dân.' },
+-      { lv: 3, q: 'Sau năm 1407, ai đã dựng khởi nghĩa xưng là nhà Hậu Trần?', o: ['Trần Ngỗi, Trần Quý Khoáng', 'Trần Hưng Đạo, Trần Quang Khải', 'Lê Lợi, Nguyễn Trãi', 'Nguyễn Nhạc, Nguyễn Huệ'], g: 'Nhà Hậu Trần chống Minh từ 1407 đến 1413 nhưng thất bại.' },
++      { lv: 3, q: 'Sau năm 1407, ai đã dựng khởi nghĩa xưng là nhà Hậu Trần?', o: ['Trần Ngỗi, Trần Quý Khoáng', 'Trần Hưng Đạo, Trần Quang Khải', 'Lê Lợi, Nguyễn Trãi', 'Nguyễn Nhạc, Nguyễn Huệ'], g: 'Nhà Hậu Trần chống Minh từ 1407 đến 1414 nhưng thất bại.' },
+       { lv: 1, q: 'Vì sao nhà Hồ thua quân Minh?', o: ['Vì không được lòng dân', 'Vì trời mưa to suốt cả năm', 'Vì chưa xây được thành luỹ', 'Vì quân ta không có vũ khí'], g: 'Nhà Hồ chỉ dựa vào thành luỹ, không được nhân dân ủng hộ nên thua giặc Minh.' },
+       { lv: 1, q: 'Quân Minh đối xử với dân ta như thế nào?', o: ['Rất tàn bạo', 'Rất tốt bụng', 'Giúp dân làm ruộng', 'Mở trường dạy chữ Việt'], g: 'Quân Minh giết hại dân lành, cướp của, đốt sách.' },
+@@ -581,5 +581,5 @@ periods: [
+       { lv: 2, t: '**Nguyễn Trãi** dâng Lê Lợi bản **Bình Ngô sách** (kế sách đánh giặc Minh), chủ trương **đánh vào lòng người**. Ông còn viết nhiều thư dụ quân Minh ra hàng.' },
+       { lv: 2, t: 'Truyền thuyết kể: Nguyễn Trãi lấy **mỡ** viết lên lá cây tám chữ “Lê Lợi vi quân, Nguyễn Trãi vi thần” (Lê Lợi làm vua, Nguyễn Trãi làm tôi). **Kiến** ăn mỡ, đục lá thành chữ. Dân chúng thấy vậy tin rằng trời giúp Lê Lợi, kéo nhau theo nghĩa quân.' },
+-      { lv: 3, t: 'Năm **1416**, Lê Lợi cùng 18 người tổ chức **Hội thề Lũng Nhai**, nguyện đồng lòng đánh giặc. Lê Lợi nói: “Ta cất quân đánh giặc không phải có lòng ham phú quý, mà chính vì muốn để ngàn năm về sau người đời biết ta không chịu làm tôi tớ cho bọn giặc tàn ngược”.' },
++      { lv: 3, t: 'Năm **1416**, Lê Lợi cùng 18 người tổ chức **Hội thề Lũng Nhai**, nguyện đồng lòng đánh giặc. Khi dựng cờ khởi nghĩa, Lê Lợi khẳng định: “Ta cất quân đánh giặc không phải có lòng ham phú quý, mà chính vì muốn để ngàn năm về sau người đời biết ta không chịu làm tôi tớ cho bọn giặc tàn ngược”.' },
+       { lv: 3, t: 'Năm **1424**, theo kế của tướng **Nguyễn Chích**, nghĩa quân rời miền núi Thanh Hoá vào **Nghệ An**, nơi đất rộng người đông, từ đó lực lượng lớn mạnh, giải phóng dần từ Thanh Hoá đến Thuận Hoá, rồi tiến ra Bắc.' },
+       { lv: 3, t: 'Năm **1426**, nghĩa quân thắng lớn ở **Tốt Động – Chúc Động** (Chương Mỹ, Hà Nội), tiêu diệt hàng vạn quân Minh. Tướng giặc **Vương Thông** phải chạy vào cố thủ trong thành Đông Quan (Thăng Long). Từ đây, nghĩa quân Lam Sơn chuyển sang thế **tiến công**, vây hãm các thành của giặc.' }
+@@ -607,5 +607,5 @@ periods: [
+       { lv: 1, t: 'Sau 10 năm chiến đấu gian khổ (**1418 – 1427**), khởi nghĩa Lam Sơn **thắng lợi hoàn toàn**. Năm **1428**, Lê Lợi lên ngôi vua, lập ra **nhà Lê** (sử gọi là **Lê sơ** hay Hậu Lê), đặt lại tên nước là **Đại Việt**.' },
+       { lv: 1, t: 'Truyền thuyết **Hồ Gươm**: Lê Lợi được Long Quân cho mượn **gươm thần** để đánh giặc. Khi đất nước hoà bình, vua đi thuyền trên hồ Lục Thuỷ, Rùa Vàng nổi lên đòi lại gươm. Từ đó hồ có tên là **Hồ Hoàn Kiếm** (trả gươm).' },
+-      { lv: 2, t: 'Thắng lợi ở **Chi Lăng – Xương Giang** làm hơn 10 vạn quân cứu viện tan rã. Vương Thông ở thành Đông Quan phải xin hàng. Lê Lợi cấp thuyền, lương thực cho quân Minh **về nước an toàn**, thể hiện lòng nhân đạo.' },
++      { lv: 2, t: 'Thắng lợi ở **Chi Lăng – Xương Giang** làm 15 vạn quân cứu viện tan rã. Vương Thông ở thành Đông Quan phải xin hàng. Lê Lợi cấp thuyền, lương thực cho quân Minh **về nước an toàn**, thể hiện lòng nhân đạo.' },
+       { lv: 2, t: 'Sau trận Chi Lăng, quân cứu viện của giặc tiếp tục bị đánh ở **Cần Trạm, Phố Cát** rồi bị vây diệt hoàn toàn ở **Xương Giang** (Bắc Giang; nay thuộc tỉnh Bắc Ninh). Đạo quân của Mộc Thạnh kéo từ Vân Nam sang nghe tin cũng hoảng sợ rút chạy. Quân Minh ở Đông Quan hết hi vọng, phải xin hàng.' },
+       { lv: 2, t: 'Tháng 12 năm 1427, Vương Thông cùng các tướng Minh phải dự **Hội thề Đông Quan**, cam kết rút hết quân về nước. Nghĩa quân giữ lời hứa, cho họ về an toàn. Nguyễn Trãi viết: “Mở đường hiếu sinh”, để hai nước mãi mãi thôi chiến tranh.' },
+@@ -666,5 +666,5 @@ periods: [
+ { id: 'p08', ten: 'Nhà Mạc', nam: '1527 – 1592', ic: '⚖️', c1: '#3e5a2a', c2: '#8aa04a',
+   tom: 'Mạc Đăng Dung lập nhà Mạc; kinh tế, giáo dục có bước phát triển, nhưng đất nước bị chia cắt thành Nam triều và Bắc triều.',
+-  moc: [['1527', 'Mạc Đăng Dung lập nhà Mạc', 1], ['1533', 'Nguyễn Kim lập Nam triều (nhà Lê) ở Thanh Hoá', 2], ['1545 – 1592', 'Chiến tranh Nam – Bắc triều', 2], ['1592', 'Nhà Mạc mất Thăng Long, rút lên Cao Bằng', 3]],
++  moc: [['1527', 'Mạc Đăng Dung lập nhà Mạc', 1], ['1533', 'Nguyễn Kim lập Nam triều (nhà Lê) ở Thanh Hoá', 2], ['1533 – 1592', 'Chiến tranh Nam – Bắc triều', 2], ['1592', 'Nhà Mạc mất Thăng Long, rút lên Cao Bằng', 3]],
+   bai: [
+   { id: 'p08b1', ten: 'Nhà Mạc và Nam – Bắc triều', ic: '🌗', mo: 'Một triều đại nhiều tranh cãi',
+@@ -675,10 +675,10 @@ periods: [
+       { lv: 1, t: '**Gốm Chu Đậu** (Hải Dương; nay thuộc TP Hải Phòng) thời Mạc rất đẹp, vẽ hoa lá, chim muông màu xanh lam trên nền trắng. Gốm được chở bằng thuyền đi bán sang Nhật Bản và nhiều nước Đông Nam Á. Ngày nay nhiều bình gốm Chu Đậu còn được trưng bày ở bảo tàng nước ngoài.' },
+       { lv: 2, t: 'Thời Mạc, **kinh tế** phát triển khá tốt: buôn bán, nghề thủ công (gốm Chu Đậu, gốm Bát Tràng) phát đạt. Nhà Mạc vẫn **tổ chức thi cử đều đặn** và chọn được nhiều người tài như **Nguyễn Bỉnh Khiêm** (Trạng Trình).' },
+-      { lv: 2, t: 'Năm **1533**, **Nguyễn Kim** tôn một người dòng dõi nhà Lê lên ngôi, lập **Nam triều**. Chiến tranh Nam – Bắc triều kéo dài từ **1545 đến 1592**, khi Nam triều chiếm lại Thăng Long. Con cháu nhà Mạc rút lên **Cao Bằng**.' },
++      { lv: 2, t: 'Năm **1533**, **Nguyễn Kim** tôn một người dòng dõi nhà Lê lên ngôi, lập **Nam triều**. Chiến tranh Nam – Bắc triều kéo dài khoảng 60 năm (**1533 – 1592**), khi Nam triều chiếm lại Thăng Long. Con cháu nhà Mạc rút lên **Cao Bằng**.' },
+       { lv: 2, t: '**Nguyễn Bỉnh Khiêm** đỗ Trạng nguyên năm 1535, làm quan nhà Mạc ít năm rồi về quê (Vĩnh Bảo, Hải Phòng) dựng **am Bạch Vân** dạy học. Học trò của ông có nhiều người nổi tiếng như **Phùng Khắc Khoan**. Ông đỗ Trạng nguyên và được phong tước Trình Quốc công nên người đời gọi là **Trạng Trình**; ông nổi tiếng hiểu biết sâu rộng.' },
+       { lv: 3, t: 'Đánh giá nhà Mạc: nhà Mạc có công **ổn định đất nước** một thời gian và phát triển kinh tế, văn hoá; nhưng việc **cắt đất, chịu thần phục nhà Minh** để tránh chiến tranh bị nhiều người phê phán. Các cuộc chiến tranh Nam – Bắc triều gây **tổn thất lớn** cho dân tộc.' },
+       { lv: 3, t: 'Nhà Mạc rất coi trọng khoa cử: trong khoảng 65 năm ở Thăng Long đã tổ chức **22 khoa thi**, lấy đỗ hơn **480 tiến sĩ**, kể cả trong thời kì chiến tranh. Sau năm 1592, họ Mạc còn giữ vùng **Cao Bằng** đến năm 1677 mới chấm dứt hẳn.' }
+     ],
+-    nho: [['Năm 1527, Mạc Đăng Dung lập nhà Mạc.', 1], ['Đất nước chia thành Bắc triều (Mạc) và Nam triều (Lê).', 1], ['Gốm Chu Đậu thời Mạc được bán sang nhiều nước.', 1], ['Thời Mạc kinh tế, thi cử phát triển; có Nguyễn Bỉnh Khiêm.', 2], ['Nguyễn Bỉnh Khiêm dạy học ở am Bạch Vân, được gọi là Trạng Trình.', 2], ['Chiến tranh Nam – Bắc triều 1545 – 1592 gây nhiều tổn thất.', 3]],
++    nho: [['Năm 1527, Mạc Đăng Dung lập nhà Mạc.', 1], ['Đất nước chia thành Bắc triều (Mạc) và Nam triều (Lê).', 1], ['Gốm Chu Đậu thời Mạc được bán sang nhiều nước.', 1], ['Thời Mạc kinh tế, thi cử phát triển; có Nguyễn Bỉnh Khiêm.', 2], ['Nguyễn Bỉnh Khiêm dạy học ở am Bạch Vân, được gọi là Trạng Trình.', 2], ['Chiến tranh Nam – Bắc triều 1533 – 1592 gây nhiều tổn thất.', 3]],
+     hoi: [
+       { lv: 1, q: 'Năm 1527, họ nào lập triều đại mới thay nhà Lê sơ?', o: ['Họ Mạc', 'Họ Trần', 'Họ Lý', 'Họ Hồ'], g: 'Mạc Đăng Dung lập ra nhà Mạc năm 1527.' },
+@@ -689,5 +689,5 @@ periods: [
+       { lv: 3, q: 'Năm 1592, con cháu nhà Mạc rút lên đâu?', o: ['Cao Bằng', 'Hà Tiên', 'Phú Xuân', 'Lạng Sơn'], g: 'Họ giữ vùng Cao Bằng thêm nhiều năm nữa.' },
+       { lv: 3, q: 'Điều nào là mặt tích cực của nhà Mạc?', o: ['Mở khoa thi đều đặn', 'Không để xảy ra chiến tranh', 'Đánh bại quân Minh xâm lược', 'Thống nhất cả nước lâu dài'], g: 'Thời Mạc buôn bán, thủ công phát triển, thi cử đều đặn.' },
+-      { lv: 3, q: 'Chiến tranh Nam – Bắc triều kéo dài trong khoảng thời gian nào?', o: ['1545 – 1592', '1627 – 1672', '1418 – 1427', '1945 – 1954'], g: 'Gần 50 năm chiến tranh. 1627 – 1672 là chiến tranh Trịnh – Nguyễn.' },
++      { lv: 3, q: 'Chiến tranh Nam – Bắc triều kéo dài trong khoảng thời gian nào?', o: ['1533 – 1592', '1627 – 1672', '1418 – 1427', '1945 – 1954'], g: 'Khoảng 60 năm chiến tranh. 1627 – 1672 là chiến tranh Trịnh – Nguyễn.' },
+       { lv: 1, q: 'Mạc Đăng Dung xuất thân làm nghề gì?', o: ['Đánh cá', 'Làm thầy giáo', 'Buôn bán vải', 'Làm thợ mộc'], g: 'Ông xuất thân dân chài, thi đỗ đô lực sĩ rồi làm quan võ.' },
+       { lv: 1, q: 'Gốm nổi tiếng thời Mạc được bán sang nhiều nước là gốm gì?', o: ['Gốm Chu Đậu', 'Gốm Biên Hoà', 'Gốm Bàu Trúc', 'Gốm Lái Thiêu'], g: 'Gốm Chu Đậu (Hải Dương; nay thuộc TP Hải Phòng) men trắng vẽ lam rất đẹp.' },
+@@ -735,5 +735,5 @@ periods: [
+       { lv: 2, q: 'Ai mở đầu cơ nghiệp các chúa Nguyễn năm 1558?', o: ['Nguyễn Hoàng', 'Nguyễn Ánh', 'Nguyễn Huệ', 'Nguyễn Kim'], g: 'Nguyễn Hoàng vào trấn thủ Thuận Hoá năm 1558.' },
+       { lv: 3, q: 'Thể chế “vua Lê – chúa Trịnh” có đặc điểm gì?', o: ['Vua giữ ngôi, chúa nắm thực quyền', 'Chúa lên làm vua, vua xuống làm quan', 'Vua và chúa cùng làm vua một lúc', 'Không có ai đứng ra cai trị'], g: 'Phủ chúa nắm quyền, vua Lê chỉ còn hư vị.' },
+-      { lv: 3, q: 'Chiến tranh Trịnh – Nguyễn diễn ra trong khoảng thời gian nào?', o: ['1627 – 1672', '1545 – 1592', '1771 – 1802', '1858 – 1884'], g: 'Bảy lần giao tranh trong khoảng 45 năm.' },
++      { lv: 3, q: 'Chiến tranh Trịnh – Nguyễn diễn ra trong khoảng thời gian nào?', o: ['1627 – 1672', '1533 – 1592', '1771 – 1802', '1858 – 1884'], g: 'Bảy lần giao tranh trong khoảng 45 năm.' },
+       { lv: 3, q: 'Chữ Quốc ngữ bắt đầu hình thành vào thời kì nào?', o: ['Thế kỉ XVII', 'Thời Văn Lang', 'Thời nhà Lý', 'Sau năm 1945'], g: 'Từ điển Việt – Bồ – La in năm 1651 là mốc quan trọng.' },
+       { lv: 1, q: 'Luỹ Thầy được xây để làm gì?', o: ['Để chặn quân Trịnh', 'Để làm đường ra biển', 'Để chống lũ lụt', 'Để chặn quân Xiêm'], g: 'Luỹ Thầy ở Quảng Bình (nay thuộc tỉnh Quảng Trị) giúp chúa Nguyễn chặn quân Trịnh.' },
+@@ -748,5 +748,5 @@ periods: [
+     doan: [
+       { lv: 1, t: 'Các chúa Nguyễn khuyến khích nhân dân **khai hoang, lập làng** ở vùng đất phía Nam. Nhờ vậy, đất nước mở rộng đến tận **Cà Mau**, đồng bằng sông Cửu Long trở nên trù phú.' },
+-      { lv: 1, t: 'Chúa Nguyễn lập **đội Hoàng Sa**, mỗi năm ra quần đảo **Hoàng Sa** để đo đạc, khai thác sản vật. Về sau, chúa lập thêm **đội Bắc Hải** ra quần đảo **Trường Sa**. Đó là bằng chứng các đảo này **là của Việt Nam** từ rất lâu.' },
++      { lv: 1, t: 'Chúa Nguyễn lập **đội Hoàng Sa**, mỗi năm ra quần đảo **Hoàng Sa** để khai thác sản vật, trông coi biển đảo. Về sau, chúa lập thêm **đội Bắc Hải** ra quần đảo **Trường Sa**. Đó là bằng chứng các đảo này **là của Việt Nam** từ rất lâu.' },
+       { lv: 1, t: 'Mỗi chuyến ra Hoàng Sa, đội viên phải mang theo **lương thực đủ 6 tháng**, đi bằng những chiếc thuyền câu nhỏ, vượt sóng to gió lớn. Nhiều người đã **không trở về**. Ngày nay, đảo Lý Sơn vẫn tổ chức lễ **Khao lề thế lính Hoàng Sa** để tưởng nhớ họ.' },
+       { lv: 2, t: 'Năm **1698**, **Nguyễn Hữu Cảnh** vào Nam kinh lược, lập **phủ Gia Định** (vùng Sài Gòn – Thành phố Hồ Chí Minh ngày nay). Vùng **Hà Tiên** do **Mạc Cửu** khai phá rồi xin theo chúa Nguyễn.' },
+@@ -759,5 +759,5 @@ periods: [
+     nho: [['Chúa Nguyễn mở đất phương Nam đến tận Cà Mau.', 1], ['Đội Hoàng Sa ra quần đảo Hoàng Sa, đội Bắc Hải ra quần đảo Trường Sa.', 1], ['Đội Hoàng Sa mang lương thực đủ 6 tháng, đi thuyền nhỏ ra đảo.', 1], ['Năm 1698, Nguyễn Hữu Cảnh lập phủ Gia Định.', 2], ['Hoạt động đội Hoàng Sa, Bắc Hải là bằng chứng chủ quyền của Việt Nam.', 3]],
+     hoi: [
+-      { lv: 1, q: 'Đội nào được chúa Nguyễn lập ra để trông coi các đảo ở Biển Đông?', o: ['Đội Hoàng Sa', 'Đội Cờ Đen', 'Đội Thủ thành', 'Đội Thăng Long'], g: 'Đội Hoàng Sa hằng năm ra đảo đo đạc, khai thác sản vật.' },
++      { lv: 1, q: 'Đội nào được chúa Nguyễn lập ra để trông coi các đảo ở Biển Đông?', o: ['Đội Hoàng Sa', 'Đội Cờ Đen', 'Đội Thủ thành', 'Đội Thăng Long'], g: 'Đội Hoàng Sa hằng năm ra đảo khai thác sản vật, trông coi biển đảo.' },
+       { lv: 1, q: 'Hai quần đảo xa bờ của Việt Nam ở Biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Phú Quốc và Côn Đảo', 'Cát Bà và Lý Sơn', 'Bạch Long Vĩ và Cô Tô'], g: 'Hoàng Sa và Trường Sa là của Việt Nam.' },
+       { lv: 2, q: 'Năm 1698, ai lập phủ Gia Định?', o: ['Nguyễn Hữu Cảnh', 'Mạc Cửu', 'Nguyễn Hoàng', 'Lê Văn Duyệt'], g: 'Nguyễn Hữu Cảnh lập phủ Gia Định, vùng Sài Gòn ngày nay.' },
+@@ -786,5 +786,5 @@ periods: [
+       { lv: 1, t: 'Quân **Xiêm** (Thái Lan ngày nay) kéo sang xâm lược. Đầu năm **1785**, **Nguyễn Huệ** bày trận mai phục trên **sông Tiền**, đoạn từ **Rạch Gầm đến Xoài Mút** (Tiền Giang; nay thuộc tỉnh Đồng Tháp). Chỉ trong một ngày, **gần 4 vạn quân Xiêm** bị tiêu diệt.' },
+       { lv: 1, t: 'Khi khởi nghĩa, **Nguyễn Huệ mới 18 tuổi**. Ông thông minh, mắt sáng, tiếng nói vang như chuông, rất giỏi võ. Nghĩa quân Tây Sơn còn có nữ tướng **Bùi Thị Xuân** giỏi võ nghệ, nổi tiếng với tài **luyện voi chiến**.' },
+-      { lv: 2, t: 'Nghĩa quân Tây Sơn lần lượt đánh đổ **chính quyền chúa Nguyễn** ở Đàng Trong. Năm **1786**, Nguyễn Huệ kéo quân ra Bắc với khẩu hiệu “phù Lê diệt Trịnh”, **lật đổ chúa Trịnh**, xoá bỏ ranh giới sông Gianh, bước đầu thống nhất đất nước.' },
++      { lv: 2, t: 'Nghĩa quân Tây Sơn đánh đổ **chính quyền chúa Nguyễn** ở Đàng Trong năm **1777**. Năm **1786**, Nguyễn Huệ kéo quân ra Bắc với khẩu hiệu “phù Lê diệt Trịnh”, **lật đổ chúa Trịnh**, xoá bỏ ranh giới sông Gianh, bước đầu thống nhất đất nước.' },
+       { lv: 2, t: 'Trận Rạch Gầm – Xoài Mút (19 – 1 – 1785): Nguyễn Huệ cho quân **mai phục** trên bờ, trên các cù lao giữa sông; khi đoàn thuyền giặc lọt vào trận địa thì bất ngờ tấn công từ nhiều phía. Đây là **một trong những trận thuỷ chiến lớn nhất** lịch sử nước ta.' },
+       { lv: 2, t: 'Năm **1778**, Nguyễn Nhạc lên ngôi Hoàng đế, đóng đô ở thành Hoàng Đế (Bình Định; nay thuộc tỉnh Gia Lai). Nguyễn Huệ được giao chỉ huy quân đội, nhiều lần đánh vào Gia Định, đánh tan quân của chúa Nguyễn. Chúa Nguyễn là **Nguyễn Ánh** phải chạy trốn.' },
+@@ -816,5 +816,5 @@ periods: [
+       { lv: 1, t: 'Ngày nay, ngày **mùng 5 Tết**, nhân dân tổ chức **lễ hội Gò Đống Đa** (Hà Nội) để nhớ chiến công của vua Quang Trung. Tương truyền, sau chiến thắng, vua sai người mang **cành đào** Thăng Long về tặng công chúa Ngọc Hân ở Phú Xuân.' },
+       { lv: 1, t: 'Ở trận **Ngọc Hồi**, quân Tây Sơn ghép những tấm ván lại, bên ngoài quấn **rơm tẩm nước** làm lá chắn, cứ 10 người khiêng một tấm, 20 người cầm vũ khí theo sau, cùng tiến lên. Đạn và tên giặc bắn ra đều bị lá chắn ướt cản lại. Vua Quang Trung cưỡi **voi** đốc thúc quân sĩ. Quân Thanh thua tan tác.' },
+-      { lv: 2, t: 'Trên đường ra Bắc, vua Quang Trung cho quân nghỉ, mở tiệc ăn Tết sớm, hẹn **mùng 7 Tết** vào Thăng Long ăn mừng. Quân ta đi nhanh như gió nhờ cách **ba người khiêng võng thay nhau**. Kết quả, quân ta **vào Thăng Long sớm hơn 2 ngày**.' },
++      { lv: 2, t: 'Trên đường ra Bắc, vua Quang Trung cho quân nghỉ, mở tiệc ăn Tết sớm, hẹn **mùng 7 Tết** vào Thăng Long ăn mừng. Tương truyền, quân ta đi nhanh như gió nhờ cách **ba người khiêng võng thay nhau**. Kết quả, quân ta **vào Thăng Long sớm hơn 2 ngày**.' },
+       { lv: 2, t: 'Tướng giặc **Sầm Nghi Đống** thắt cổ tự tử ở Đống Đa; Tôn Sĩ Nghị sợ hãi, không kịp mặc áo giáp, chạy trốn về nước. Lời dụ tướng sĩ của vua Quang Trung: **“Đánh cho để dài tóc, đánh cho để đen răng, đánh cho nó chích luân bất phản, đánh cho nó phiến giáp bất hoàn…”**' },
+       { lv: 2, t: 'Trên đường ra Bắc, vua Quang Trung dừng ở **Nghệ An** tuyển thêm quân, có tất cả khoảng **10 vạn** quân và hàng trăm voi chiến. Trong lúc vua đánh Ngọc Hồi, **Đô đốc Long** chỉ huy một cánh quân bất ngờ đánh đồn **Khương Thượng** (Đống Đa), khiến quân Thanh rối loạn.' },
+@@ -1082,5 +1082,5 @@ periods: [
+   { id: 'p14b2', ten: 'Chiến thắng Điện Biên Phủ', ic: '🚩', mo: '56 ngày đêm khoét núi, ngủ hầm',
+     doan: [
+-      { lv: 1, t: 'Thực dân Pháp xây ở **Điện Biên Phủ** (Tây Bắc) một **tập đoàn cứ điểm** rất mạnh, coi là “pháo đài không thể công phá”. Bộ đội ta do **Đại tướng Võ Nguyên Giáp** chỉ huy mở chiến dịch từ **13 – 3** đến **7 – 5 – 1954**.' },
++      { lv: 1, t: 'Thực dân Pháp xây ở **Điện Biên Phủ** (Tây Bắc) một **tập đoàn cứ điểm** rất mạnh, coi là “pháo đài bất khả xâm phạm” (không ai đánh nổi). Bộ đội ta do **Đại tướng Võ Nguyên Giáp** chỉ huy mở chiến dịch từ **13 – 3** đến **7 – 5 – 1954**.' },
+       { lv: 1, t: 'Bộ đội ta **kéo pháo** qua núi cao, vực sâu vào trận địa. Anh **Tô Vĩnh Diện** lấy thân mình chèn pháo để khẩu pháo không lao xuống vực. Anh **Phan Đình Giót** lấy thân mình **lấp lỗ châu mai** cho đồng đội xông lên.' },
+       { lv: 1, t: 'Chiều **7 – 5 – 1954**, quân ta bắt sống tướng **Đờ Ca-xtơ-ri**, lá cờ “Quyết chiến, quyết thắng” tung bay trên nóc hầm chỉ huy của địch. Chiến thắng Điện Biên Phủ **“lừng lẫy năm châu, chấn động địa cầu”**.' },
+@@ -1223,5 +1223,5 @@ periods: [
+       { lv: 2, t: 'Việt Nam hai lần là **Uỷ viên không thường trực Hội đồng Bảo an Liên hợp quốc** (2008 – 2009 và 2020 – 2021), hai lần đăng cai Hội nghị cấp cao **APEC** (2006 và 2017 ở Đà Nẵng). Điều đó cho thấy Việt Nam là một thành viên **tích cực, có trách nhiệm** của cộng đồng quốc tế.' },
+       { lv: 3, t: 'Việt Nam giải quyết tranh chấp trên biển bằng **biện pháp hoà bình**, dựa trên luật pháp quốc tế, đặc biệt là **Công ước của Liên hợp quốc về Luật Biển năm 1982** (UNCLOS), đồng thời phát triển kinh tế biển gắn với bảo vệ chủ quyền. Các bằng chứng lịch sử từ đội Hoàng Sa thời chúa Nguyễn đến nay khẳng định chủ quyền liên tục của Việt Nam.' },
+-      { lv: 3, t: 'Bài học xuyên suốt hơn 4.000 năm lịch sử: **đoàn kết toàn dân**, lấy **dân làm gốc**, kiên quyết giữ độc lập, chủ quyền, nhưng luôn **yêu chuộng hoà bình**. Thế hệ trẻ hôm nay tiếp nối truyền thống ấy bằng việc học tập, rèn luyện để xây dựng đất nước giàu mạnh.' },
++      { lv: 3, t: 'Bài học xuyên suốt mấy nghìn năm lịch sử: **đoàn kết toàn dân**, lấy **dân làm gốc**, kiên quyết giữ độc lập, chủ quyền, nhưng luôn **yêu chuộng hoà bình**. Thế hệ trẻ hôm nay tiếp nối truyền thống ấy bằng việc học tập, rèn luyện để xây dựng đất nước giàu mạnh.' },
+       { lv: 3, t: 'Chủ quyền biển đảo từng phải đổi bằng máu: năm **1974**, quần đảo Hoàng Sa bị nước ngoài dùng vũ lực chiếm đóng trái phép; năm **1988**, **64 chiến sĩ** hải quân hi sinh khi bảo vệ đảo **Gạc Ma** (Trường Sa), tạo thành “vòng tròn bất tử”. Việt Nam luôn khẳng định chủ quyền và kiên trì đấu tranh bằng biện pháp hoà bình.' }
+     ],
+diff --git a/lichsu-dk.js b/lichsu-dk.js
+index 05f4b88..a368219 100644
+--- a/lichsu-dk.js
++++ b/lichsu-dk.js
+@@ -50,6 +50,6 @@ c1: [
+ { lv: 3, q: 'Chiến thắng Bạch Đằng của Ngô Quyền diễn ra năm nào?', o: ['Năm 938', 'Năm 981', 'Năm 1288', 'Năm 1077'], g: '938: Ngô Quyền; 981: Lê Hoàn đánh Tống; 1077: Như Nguyệt; 1288: Bạch Đằng thời Trần.' },
+ { lv: 3, q: 'Năm 968 gắn với sự kiện nào?', o: ['Đinh Bộ Lĩnh lên ngôi hoàng đế', 'Lý Công Uẩn dời đô ra Thăng Long', 'Lê Hoàn đánh tan quân Tống', 'Ngô Quyền xưng vương'], g: 'Năm 968 Đinh Tiên Hoàng lên ngôi, đóng đô ở Hoa Lư.' },
+-{ lv: 3, q: 'Lê Hoàn đánh tan quân Tống xâm lược vào năm nào?', o: ['Năm 981', 'Năm 938', 'Năm 1009', 'Năm 1075'], g: 'Năm 981, trận Chi Lăng – Bạch Đằng đánh bại quân Tống.' },
+-{ lv: 3, q: 'Năm 905, Khúc Thừa Dụ làm gì?', o: ['Xưng Tiết độ sứ, giành tự chủ', 'Đánh tan quân Nam Hán ở Đại La', 'Lập nước Vạn Xuân, lên làm vua', 'Dẹp yên loạn 12 sứ quân'], g: 'Khúc Thừa Dụ nhân nhà Đường suy yếu, chiếm Tống Bình, tự xưng Tiết độ sứ.' },
++{ lv: 3, q: 'Lê Hoàn đánh tan quân Tống xâm lược vào năm nào?', o: ['Năm 981', 'Năm 938', 'Năm 1009', 'Năm 1075'], g: 'Năm 981, Lê Hoàn đánh bại quân Tống ở Bạch Đằng, Lục Đầu Giang.' },
++{ lv: 3, q: 'Năm 905, Khúc Thừa Dụ làm gì?', o: ['Xưng Tiết độ sứ, giành tự chủ', 'Đánh tan quân Nam Hán ở Đại La', 'Lập nước Vạn Xuân, lên làm vua', 'Dẹp yên loạn 12 sứ quân'], g: 'Khúc Thừa Dụ nhân nhà Đường suy yếu, chiếm thành Đại La, tự xưng Tiết độ sứ.' },
+ { lv: 3, q: 'Năm 179 TCN gắn với sự kiện nào?', o: ['Triệu Đà chiếm được nước Âu Lạc', 'An Dương Vương lập ra nước Âu Lạc', 'Hai Bà Trưng dựng cờ khởi nghĩa', 'Ngô Quyền giành lại độc lập'], g: 'Năm 179 TCN Âu Lạc rơi vào tay Triệu Đà, mở đầu hơn 1.000 năm Bắc thuộc.' },
+ { lv: 3, q: 'Từ năm 179 TCN đến năm 938, thời kì Bắc thuộc kéo dài khoảng bao lâu?', o: ['Hơn 1.000 năm', 'Khoảng 100 năm', 'Khoảng 500 năm', 'Hơn 2.000 năm'], g: '179 + 938 = 1.117 năm: hơn một nghìn năm.' },
+@@ -97,9 +97,9 @@ c1: [
+ { lv: 2, q: 'Lý Bí đặt tên nước là Vạn Xuân với mong muốn gì?', o: ['Đất nước bền vững muôn đời', 'Đất nước có nhiều mùa xuân lạnh', 'Có thật nhiều hoa', 'Làm bạn với nước Lương'], g: 'Vạn Xuân nghĩa là mười nghìn mùa xuân, mong đất nước trường tồn.' },
+ { lv: 2, q: 'Triệu Quang Phục đánh quân Lương ở căn cứ nào nổi tiếng?', o: ['Đầm Dạ Trạch', 'Thành Cổ Loa', 'Núi Ba Vì', 'Hang Pác Bó'], g: 'Triệu Quang Phục dựa vào đầm lầy Dạ Trạch (Hưng Yên) đánh du kích.' },
+-{ lv: 2, q: 'Khúc Thừa Dụ giành quyền tự chủ bằng cách nào?', o: ['Chiếm thành Tống Bình rồi xưng Tiết độ sứ', 'Đánh một trận lớn trên sông Bạch Đằng', 'Lập nước Vạn Xuân rồi xưng hoàng đế', 'Viết thư xin vua phương Bắc trao quyền'], g: 'Nhân nhà Đường suy yếu, Khúc Thừa Dụ chiếm Tống Bình, tự cai quản đất nước.' },
++{ lv: 2, q: 'Khúc Thừa Dụ giành quyền tự chủ bằng cách nào?', o: ['Chiếm thành Đại La rồi xưng Tiết độ sứ', 'Đánh một trận lớn trên sông Bạch Đằng', 'Lập nước Vạn Xuân rồi xưng hoàng đế', 'Viết thư xin vua phương Bắc trao quyền'], g: 'Nhân nhà Đường suy yếu, Khúc Thừa Dụ chiếm thành Đại La, tự cai quản đất nước.' },
+ { lv: 2, q: 'Ai đã giết Dương Đình Nghệ, khiến Ngô Quyền đem quân đánh?', o: ['Kiều Công Tiễn', 'Khúc Hạo', 'Lưu Hoằng Tháo', 'Đỗ Cảnh Thạc'], g: 'Kiều Công Tiễn giết Dương Đình Nghệ rồi cầu cứu Nam Hán; Ngô Quyền diệt Kiều Công Tiễn.' },
+ { lv: 2, q: 'Tướng chỉ huy quân Nam Hán bị giết trong trận Bạch Đằng của Ngô Quyền là ai?', o: ['Lưu Hoằng Tháo', 'Hầu Nhân Bảo', 'Thoát Hoan', 'Sầm Nghi Đống'], g: 'Hoằng Tháo tử trận. Hầu Nhân Bảo là tướng Tống bị Lê Hoàn giết.' },
+ { lv: 2, q: 'Đinh Tiên Hoàng làm gì để giữ yên đất nước?', o: ['Đặt luật lệ thật nghiêm', 'Bỏ hết quân đội cho dân đỡ phải đi lính', 'Chia đất nước cho các sứ quân cai quản', 'Dời đô trở lại Cổ Loa'], g: 'Nhà Đinh đặt phép nước nghiêm, chia quân đội thành đạo, xây Hoa Lư hiểm trở.' },
+-{ lv: 2, q: 'Tướng chỉ huy quân Tống bị Lê Hoàn giết ở Chi Lăng là ai?', o: ['Hầu Nhân Bảo', 'Lưu Hoằng Tháo', 'Liễu Thăng', 'Mã Viện'], g: 'Hầu Nhân Bảo bị giết ở Chi Lăng. Liễu Thăng là tướng Minh bị nghĩa quân Lam Sơn giết, sau này.' },
++{ lv: 2, q: 'Tướng chỉ huy quân Tống tử trận trong kháng chiến năm 981 là ai?', o: ['Hầu Nhân Bảo', 'Lưu Hoằng Tháo', 'Liễu Thăng', 'Mã Viện'], g: 'Hầu Nhân Bảo tử trận năm 981. Liễu Thăng là tướng Minh bị nghĩa quân Lam Sơn giết, sau này.' },
+ { lv: 2, q: 'Câu nào nói ĐÚNG về đời sống của người Văn Lang?', o: ['Biết đúc đồng làm công cụ', 'Biết làm giấy và in sách khắc gỗ', 'Biết dùng súng thần công', 'Biết làm đồng hồ nước'], g: 'Người Văn Lang trồng lúa nước, đúc đồ đồng, ở nhà sàn.' },
+ { lv: 2, q: 'Vì sao người Việt vẫn giữ được bản sắc sau hơn nghìn năm Bắc thuộc?', o: ['Làng xã giữ gìn tiếng nói và phong tục', 'Quan đô hộ cấm dân học chữ Hán', 'Người Việt giữ được vua và quân đội riêng', 'Không ai nói chuyện với người Hán'], g: 'Làng Việt là nơi giữ gìn tiếng nói, phong tục, thờ cúng tổ tiên.' },
+@@ -109,7 +109,7 @@ c1: [
+ /* ---- thêm 12/12/2026 · mức 3 ---- */
+ { lv: 3, q: 'Năm 40 gắn với sự kiện nào?', o: ['Khởi nghĩa Hai Bà Trưng', 'Khởi nghĩa Bà Triệu', 'Khởi nghĩa Lý Bí', 'Chiến thắng Bạch Đằng'], g: 'Năm 40 Hai Bà Trưng khởi nghĩa; năm 248 Bà Triệu; năm 542 Lý Bí.' },
+-{ lv: 3, q: 'Khởi nghĩa Lý Bí bùng nổ năm nào?', o: ['Năm 542', 'Năm 248', 'Năm 722', 'Năm 776'], g: 'Năm 542 Lý Bí khởi nghĩa, năm 544 lập nước Vạn Xuân.' },
+-{ lv: 3, q: 'Năm 713 gắn với cuộc khởi nghĩa nào?', o: ['Mai Thúc Loan', 'Phùng Hưng', 'Lý Bí', 'Bà Triệu'], g: 'Mai Thúc Loan khởi nghĩa năm 713 (bị đàn áp năm 722); Phùng Hưng khoảng năm 776.' },
+-{ lv: 3, q: 'Phùng Hưng khởi nghĩa vào khoảng năm nào?', o: ['Năm 776', 'Năm 722', 'Năm 905', 'Năm 938'], g: 'Khoảng năm 776 Phùng Hưng khởi nghĩa chống nhà Đường.' },
++{ lv: 3, q: 'Khởi nghĩa Lý Bí bùng nổ năm nào?', o: ['Năm 542', 'Năm 248', 'Năm 722', 'Năm 766'], g: 'Năm 542 Lý Bí khởi nghĩa, năm 544 lập nước Vạn Xuân.' },
++{ lv: 3, q: 'Năm 713 gắn với cuộc khởi nghĩa nào?', o: ['Mai Thúc Loan', 'Phùng Hưng', 'Lý Bí', 'Bà Triệu'], g: 'Mai Thúc Loan khởi nghĩa năm 713 (bị đàn áp năm 722); Phùng Hưng khởi nghĩa cuối thế kỉ VIII.' },
++{ lv: 3, q: 'Phùng Hưng khởi nghĩa vào khoảng thời gian nào?', o: ['Cuối thế kỉ VIII', 'Giữa thế kỉ VI', 'Đầu thế kỉ X', 'Giữa thế kỉ III'], g: 'Cuối thế kỉ VIII (766 – 779), Phùng Hưng khởi nghĩa chống nhà Đường.' },
+ { lv: 3, q: 'Năm 931 gắn với sự kiện nào?', o: ['Dương Đình Nghệ đuổi quân Nam Hán', 'Ngô Quyền thắng trận trên sông Bạch Đằng', 'Khúc Thừa Dụ giành quyền tự chủ', 'Đinh Bộ Lĩnh lên ngôi hoàng đế'], g: 'Năm 931 Dương Đình Nghệ đánh tan quân Nam Hán lần thứ nhất.' },
+ { lv: 3, q: 'Ngô Quyền xưng vương, đóng đô ở Cổ Loa năm nào?', o: ['Năm 939', 'Năm 938', 'Năm 968', 'Năm 1010'], g: 'Thắng Bạch Đằng năm 938, năm 939 Ngô Quyền xưng vương.' },
+@@ -126,5 +126,5 @@ c1: [
+ { lv: 3, q: 'Câu nào SAI về Đinh Bộ Lĩnh?', o: ['Đặt tên nước là Đại Việt', 'Dẹp yên loạn 12 sứ quân', 'Lên ngôi hoàng đế năm 968', 'Đóng đô ở Hoa Lư'], g: 'Nhà Đinh đặt tên nước Đại Cồ Việt; tên Đại Việt có từ năm 1054 thời Lý.' },
+ { lv: 3, q: 'Câu nào SAI về Lê Hoàn?', o: ['Đánh tan quân Nam Hán năm 938', 'Lập nhà Tiền Lê', 'Đánh thắng quân Tống năm 981', 'Hiệu là Lê Đại Hành'], g: 'Năm 938 là chiến thắng của Ngô Quyền trước quân Nam Hán.' },
+-{ lv: 3, q: 'Thứ tự đúng các cuộc khởi nghĩa thời Bắc thuộc:', o: ['Mai Thúc Loan → Phùng Hưng → Khúc Thừa Dụ → Dương Đình Nghệ', 'Phùng Hưng → Mai Thúc Loan → Dương Đình Nghệ → Khúc Thừa Dụ', 'Khúc Thừa Dụ → Mai Thúc Loan → Phùng Hưng → Dương Đình Nghệ', 'Dương Đình Nghệ → Khúc Thừa Dụ → Phùng Hưng → Mai Thúc Loan'], g: '713 → khoảng 776 → 905 → 931.' },
++{ lv: 3, q: 'Thứ tự đúng các cuộc khởi nghĩa thời Bắc thuộc:', o: ['Mai Thúc Loan → Phùng Hưng → Khúc Thừa Dụ → Dương Đình Nghệ', 'Phùng Hưng → Mai Thúc Loan → Dương Đình Nghệ → Khúc Thừa Dụ', 'Khúc Thừa Dụ → Mai Thúc Loan → Phùng Hưng → Dương Đình Nghệ', 'Dương Đình Nghệ → Khúc Thừa Dụ → Phùng Hưng → Mai Thúc Loan'], g: '713 → 766 → 905 → 931.' },
+ { lv: 3, q: 'Thứ tự đúng các sự kiện:', o: ['Ngô Quyền xưng vương → Đinh Bộ Lĩnh lên ngôi → Lê Hoàn lên ngôi → nhà Lý thành lập', 'Đinh Bộ Lĩnh lên ngôi → Ngô Quyền xưng vương → nhà Lý thành lập → Lê Hoàn lên ngôi', 'Lê Hoàn lên ngôi → Đinh Bộ Lĩnh lên ngôi → Ngô Quyền xưng vương → nhà Lý thành lập', 'Ngô Quyền xưng vương → Lê Hoàn lên ngôi → Đinh Bộ Lĩnh lên ngôi → nhà Lý thành lập'], g: '939 → 968 → 980 → 1009.' },
+ { lv: 3, q: 'Vì sao nói chiến thắng năm 981 của Lê Hoàn khẳng định nền độc lập?', o: ['Cho thấy ta đủ sức tự giữ nước mình', 'Từ đó nước ta không bao giờ còn giặc nữa', 'Nhà Tống phong vương cho Lê Hoàn trước trận', 'Ngay sau đó vua dời đô ra Thăng Long'], g: 'Thắng Tống năm 981 giữ vững nền độc lập mới giành từ năm 938.' },
+@@ -190,5 +190,5 @@ c2: [
+ { lv: 2, q: 'Vì sao Lý Công Uẩn chọn Đại La (Thăng Long) làm kinh đô?', o: ['Ở giữa đất nước, đất rộng, bằng phẳng', 'Có nhiều núi đá hiểm trở, dễ phòng thủ', 'Gần biên giới phía Bắc, dễ đánh giặc', 'Là quê hương của vua'], g: 'Hoa Lư hiểm trở nhưng chật hẹp. Đại La là nơi “trung tâm trời đất”, thuận lợi phát triển.' },
+ { lv: 2, q: 'Cách đánh của Lý Thường Kiệt năm 1075 có gì đặc biệt?', o: ['“Tiến công trước để tự vệ”', 'Chờ giặc vào đến kinh thành rồi mới đánh', 'Cầu hoà ngay từ đầu', 'Dùng nỏ thần bắn giặc'], g: 'Đánh trước vào châu Ung, châu Khâm, châu Liêm để phá thế chuẩn bị của giặc.' },
+-{ lv: 2, q: 'Nhà Trần có câu “Vua tôi đồng lòng, anh em hoà mục”. Điều đó giúp gì?', o: ['Cả nước đoàn kết để thắng giặc mạnh', 'Dời được kinh đô ra Thăng Long', 'Mở rộng đất đai ra tận biển lớn', 'In được nhiều tiền giấy'], g: 'Sức mạnh đoàn kết là nguyên nhân quan trọng nhất của chiến thắng.' },
++{ lv: 2, q: 'Nhà Trần có câu “Vua tôi đồng lòng, anh em hoà thuận”. Điều đó giúp gì?', o: ['Cả nước đoàn kết để thắng giặc mạnh', 'Dời được kinh đô ra Thăng Long', 'Mở rộng đất đai ra tận biển lớn', 'In được nhiều tiền giấy'], g: 'Sức mạnh đoàn kết là nguyên nhân quan trọng nhất của chiến thắng.' },
+ { lv: 2, q: 'Vì sao cải cách của Hồ Quý Ly không cứu được đất nước?', o: ['Không được lòng dân ủng hộ', 'Nước ta không có một thành luỹ nào', 'Quân Minh không hề sang đánh', 'Nhà Hồ không có quân đội'], g: 'Nhà Hồ có thành đá vững chắc nhưng “không sợ đánh, chỉ sợ lòng dân không theo”.' },
+ { lv: 2, q: 'Nghĩa quân Lam Sơn dùng cách nào để thắng giặc giữ thành Đông Quan?', o: ['Vây thành rồi chặn đánh viện binh', 'Đắp đê ngăn sông cho nước ngập thành', 'Dùng voi phá cổng ngay ngày đầu', 'Cắm cọc trên sông Bạch Đằng'], g: 'Diệt viện binh Liễu Thăng, Mộc Thạnh khiến quân Minh trong thành phải xin hàng.' },
+@@ -205,5 +205,5 @@ c2: [
+ { lv: 3, q: 'Năm 1288 gắn với sự kiện nào?', o: ['Chiến thắng Bạch Đằng của nhà Trần', 'Chiến thắng Bạch Đằng của Ngô Quyền', 'Lê Lợi lên ngôi', 'Nhà Hồ thành lập'], g: 'Có hai trận Bạch Đằng: 938 (Ngô Quyền) và 1288 (Trần Hưng Đạo).' },
+ { lv: 3, q: 'Nhà Trần được thành lập năm nào?', o: ['Năm 1226', 'Năm 1010', 'Năm 1400', 'Năm 1428'], g: '1226: Lý Chiêu Hoàng nhường ngôi cho Trần Cảnh.' },
+-{ lv: 3, q: 'Hồ Quý Ly lập ra nhà Hồ năm nào, đặt tên nước là gì?', o: ['Năm 1400, nước Đại Ngu', 'Năm 1400, nước Đại Việt', 'Năm 1407, nước Đại Nam', 'Năm 1428, nước Đại Ngu'], g: 'Năm 1400, tên nước Đại Ngu (“Ngu” nghĩa là yên vui).' },
++{ lv: 3, q: 'Hồ Quý Ly lập ra nhà Hồ năm nào, đặt tên nước là gì?', o: ['Năm 1400, nước Đại Ngu', 'Năm 1400, nước Đại Việt', 'Năm 1407, nước Đại Nam', 'Năm 1428, nước Đại Ngu'], g: 'Năm 1400, tên nước Đại Ngu (nghĩa là niềm vui lớn).' },
+ { lv: 3, q: 'Khởi nghĩa Lam Sơn kéo dài trong khoảng thời gian nào?', o: ['1418 – 1427', '1407 – 1418', '1427 – 1442', '1258 – 1288'], g: 'Lê Lợi dựng cờ năm 1418, thắng lợi năm 1427, lên ngôi năm 1428.' },
+ { lv: 3, q: 'Năm 1428 gắn với sự kiện nào?', o: ['Lê Lợi lên ngôi lập nhà Lê sơ', 'Hội thề Đông Quan', 'Nhà Hồ thất bại', 'Khởi nghĩa Lam Sơn bùng nổ'], g: '1427: Hội thề Đông Quan; 1428: Lê Lợi lên ngôi, Nguyễn Trãi viết Bình Ngô đại cáo.' },
+@@ -227,5 +227,5 @@ c2: [
+ { lv: 1, q: 'Nhân dân lập đền Kiếp Bạc thờ vị tướng đánh thắng quân Nguyên và tôn ông là gì?', o: ['Đức Thánh Trần', 'Bố Cái Đại Vương', 'Bình Tây Đại nguyên soái', 'Thánh Gióng'], g: 'Trần Hưng Đạo được dân tôn là Đức Thánh Trần.' },
+ { lv: 1, q: 'Nhà Trần rất chú trọng việc gì để chống lụt?', o: ['Đắp đê', 'Xây thành đá', 'Trồng rừng thông', 'Đào giếng'], g: 'Nhà Trần đắp đê “quai vạc” dọc các sông lớn.' },
+-{ lv: 1, q: 'Hồ Quý Ly đổi tên nước ta là gì?', o: ['Đại Ngu', 'Đại Việt', 'Đại Nam', 'Vạn Xuân'], g: 'Nhà Hồ đặt tên nước là Đại Ngu (nghĩa là mong đất nước yên vui).' },
++{ lv: 1, q: 'Hồ Quý Ly đổi tên nước ta là gì?', o: ['Đại Ngu', 'Đại Việt', 'Đại Nam', 'Vạn Xuân'], g: 'Nhà Hồ đặt tên nước là Đại Ngu (nghĩa là niềm vui lớn).' },
+ { lv: 1, q: 'Lê Lợi dựng cờ khởi nghĩa ở đâu?', o: ['Lam Sơn (Thanh Hoá)', 'Tây Sơn (Bình Định)', 'Hoa Lư (Ninh Bình)', 'Mê Linh'], g: 'Khởi nghĩa Lam Sơn bắt đầu ở núi rừng Lam Sơn, Thanh Hoá.' },
+ { lv: 1, q: 'Khởi nghĩa Lam Sơn đánh đuổi quân xâm lược nào?', o: ['Quân Minh', 'Quân Nguyên', 'Quân Thanh', 'Quân Tống'], g: 'Lê Lợi đánh quân Minh. Quân Thanh do Quang Trung đánh, sau này.' },
+@@ -391,5 +391,5 @@ c3: [
+ { lv: 1, q: 'Nguyễn Tất Thành làm công việc gì trên tàu khi ra đi?', o: ['Phụ bếp', 'Thuyền trưởng', 'Hành khách hạng sang', 'Bác sĩ'], g: 'Bác làm phụ bếp, vừa làm vừa đi qua nhiều nước.' },
+ { lv: 1, q: 'Quê của Bác Hồ ở tỉnh nào?', o: ['Nghệ An', 'Thanh Hoá', 'Hà Tĩnh', 'Bình Định'], g: 'Bác quê ở làng Kim Liên (làng Sen), Nam Đàn, Nghệ An.' },
+-{ lv: 1, q: 'Nhà Nguyễn cử đội nào ra trông coi các đảo ở Biển Đông?', o: ['Đội Hoàng Sa', 'Đội quân Cờ Đen', 'Đội Thanh niên xung phong', 'Đội quân tóc dài'], g: 'Từ thời chúa Nguyễn đến nhà Nguyễn, đội Hoàng Sa ra đảo đo đạc, cắm mốc. Đội Bắc Hải là đội khác, lập sau để ra Trường Sa.' },
++{ lv: 1, q: 'Nhà Nguyễn cử đội nào ra trông coi các đảo ở Biển Đông?', o: ['Đội Hoàng Sa', 'Đội quân Cờ Đen', 'Đội Thanh niên xung phong', 'Đội quân tóc dài'], g: 'Đội Hoàng Sa có từ thời chúa Nguyễn; đến nhà Nguyễn, đội còn ra đảo đo đạc, cắm mốc. Đội Bắc Hải là đội khác, lập sau để ra Trường Sa.' },
+ { lv: 1, q: 'Vua Quang Trung đóng đô ở đâu?', o: ['Phú Xuân', 'Thăng Long', 'Hoa Lư', 'Gia Định'], g: 'Quang Trung đóng đô ở Phú Xuân, sau nhà Nguyễn cũng đóng đô ở Huế.' },
+ { lv: 1, q: 'Vua Hàm Nghi lúc ra chiếu Cần vương còn rất trẻ, khoảng bao nhiêu tuổi?', o: ['Khoảng 13 tuổi', 'Khoảng 30 tuổi', 'Khoảng 20 tuổi', 'Khoảng 7 tuổi'], g: 'Vua Hàm Nghi mới khoảng 13 tuổi khi rời kinh thành chống Pháp.' },
+@@ -546,5 +546,5 @@ c4: [
+ { lv: 1, q: 'Nhà máy thuỷ điện lớn được xây trên sông Đà sau chiến tranh là nhà máy nào?', o: ['Thuỷ điện Hoà Bình', 'Thuỷ điện Trị An', 'Thuỷ điện Thác Bà', 'Thuỷ điện I-a-ly'], g: 'Thuỷ điện Hoà Bình từng là công trình lớn nhất Đông Nam Á.' },
+ { lv: 1, q: 'Sau năm 1975, đoàn tàu chạy suốt từ Hà Nội vào Thành phố Hồ Chí Minh có tên là gì?', o: ['Tàu Thống Nhất', 'Tàu không số', 'Tàu Bạch Đằng', 'Tàu Nhà Rồng'], g: 'Năm 1976 đường sắt Bắc – Nam nối lại, tàu Thống Nhất chạy suốt hai miền.' },
+-{ lv: 1, q: 'Đặc khu Trường Sa (trước đây là huyện đảo) thuộc tỉnh nào?', o: ['Khánh Hoà', 'Đà Nẵng', 'Quảng Ninh', 'Kiên Giang'], g: 'Trường Sa thuộc Khánh Hoà; Hoàng Sa thuộc Đà Nẵng.' },
++{ lv: 1, q: 'Đặc khu Trường Sa (trước đây là huyện đảo) thuộc tỉnh nào?', o: ['Khánh Hoà', 'Đà Nẵng', 'Quảng Ninh', 'An Giang'], g: 'Trường Sa thuộc Khánh Hoà; Hoàng Sa thuộc Đà Nẵng.' },
+ { lv: 1, q: 'Đặc khu Hoàng Sa (trước đây là huyện đảo) thuộc thành phố nào?', o: ['Đà Nẵng', 'Khánh Hoà', 'Hải Phòng', 'Cần Thơ'], g: 'Hoàng Sa thuộc thành phố Đà Nẵng.' },
+ { lv: 1, q: 'Thời Đổi mới, nước ta từ thiếu gạo đã trở thành gì?', o: ['Nước xuất khẩu nhiều gạo', 'Nước phải mua nhiều gạo', 'Nước ngừng trồng lúa', 'Nước chuyển sang trồng mì'], g: 'Sau Đổi mới, Việt Nam xuất khẩu gạo đứng hàng đầu thế giới.' },
+@@ -632,5 +632,5 @@ f: [
+ { lv: 1, q: 'Những nữ anh hùng nào đã cưỡi voi ra trận đánh giặc?', o: ['Hai Bà Trưng và Bà Triệu', 'Âu Cơ và Mị Châu', 'Hồ Xuân Hương và Đoàn Thị Điểm', 'Lý Chiêu Hoàng và Dương Vân Nga'], g: 'Hai Bà Trưng và Bà Triệu đều cưỡi voi ra trận.' },
+ { lv: 1, q: 'Kinh đô nào được nhiều triều đại chọn nhất, nay là Thủ đô?', o: ['Thăng Long', 'Phong Châu', 'Cổ Loa', 'Hoa Lư'], g: 'Nhà Lý, nhà Trần, nhà Lê, nhà Mạc đều đóng đô ở Thăng Long, nay là Hà Nội.' },
+-{ lv: 1, q: 'Ải Chi Lăng (Lạng Sơn) chứng kiến những chiến thắng nào?', o: ['Đánh quân Tống và quân Minh', 'Đánh quân Nam Hán và quân Xiêm', 'Đánh quân Pháp', 'Đánh quân Mỹ'], g: 'Hầu Nhân Bảo và Liễu Thăng đều bị giết ở Chi Lăng.' },
++{ lv: 1, q: 'Ải Chi Lăng (Lạng Sơn) ghi dấu chiến thắng lớn nào?', o: ['Đánh tan quân Minh', 'Đánh tan quân Nam Hán', 'Đánh quân Pháp', 'Đánh quân Mỹ'], g: 'Năm 1427, tướng Minh là Liễu Thăng tử trận ở ải Chi Lăng.' },
+ { lv: 1, q: 'Vị anh hùng nào đánh thắng quân xâm lược từ phương Bắc?', o: ['Quang Trung', 'Phan Đình Phùng', 'Trương Định', 'Nguyễn Trung Trực'], g: 'Quang Trung đánh tan quân Thanh từ phương Bắc. Trương Định, Nguyễn Trung Trực đánh Pháp.' },
+ { lv: 1, q: 'Trong các người sau, ai sống SỚM nhất?', o: ['Hai Bà Trưng', 'Lý Thường Kiệt', 'Lê Lợi', 'Quang Trung'], g: 'Hai Bà Trưng (thời Bắc thuộc) → Lý Thường Kiệt (Lý) → Lê Lợi (Lê sơ) → Quang Trung (Tây Sơn).' },
+diff --git a/lichsu-nl.js b/lichsu-nl.js
+index d023836..81657b8 100644
+--- a/lichsu-nl.js
++++ b/lichsu-nl.js
+@@ -66,5 +66,5 @@ p02b2:[
+ ["Chính quyền của Trưng Vương chỉ tồn tại ba năm nhưng có ý nghĩa gì?",["Chứng tỏ người Việt tự cai quản được đất nước","Chấm dứt hoàn toàn thời kì Bắc thuộc trên đất nước ta","Mở rộng lãnh thổ xuống phương Nam","Đặt nền móng cho khoa cử Nho học"],"Đây là chính quyền độc lập đầu tiên sau hơn 200 năm bị đô hộ."]],
+ p02b3:[
+-["Thời cơ nào giúp Khúc Thừa Dụ giành quyền tự chủ năm 905?",["Nhà Đường suy yếu","Nhà Hán sụp đổ","Nhà Nam Hán cầu hoà","Nhà Lương rút hết quân"],"Nhân lúc nhà Đường suy yếu, ông chiếm thành Tống Bình, tự xưng Tiết độ sứ: thực quyền từ đó thuộc về người Việt."],
++["Thời cơ nào giúp Khúc Thừa Dụ giành quyền tự chủ năm 905?",["Nhà Đường suy yếu","Nhà Hán sụp đổ","Nhà Nam Hán cầu hoà","Nhà Lương rút hết quân"],"Nhân lúc nhà Đường suy yếu, ông chiếm thành Đại La, tự xưng Tiết độ sứ: thực quyền từ đó thuộc về người Việt."],
+ ["Khúc Hạo giảm thuế, tha lực dịch, lập sổ hộ khẩu nhằm mục đích gì?",["Xây dựng chính quyền tự chủ vững chắc","Chuẩn bị của cải cống nạp nhà Đường","Khuyến khích người Hán sang định cư","Tuyển thêm quân để đi đánh chiếm nơi khác"],"Giảm gánh nặng cho dân và nắm rõ số dân là cách để chính quyền mới đứng vững."]],
+ p02b4:[
+@@ -108,5 +108,5 @@ p07b1:[
+ ["Kế của Nguyễn Chích đưa quân vào Nghệ An năm 1424 có lợi gì?",["Nơi đất rộng người đông để lớn mạnh","Gần biển để nhận viện trợ","Tránh được mùa lũ ở Thanh Hoá","Nơi ấy chưa hề có quân Minh đóng giữ"],"Từ Nghệ An, nghĩa quân giải phóng dần từ Thanh Hoá đến Thuận Hoá rồi tiến ra Bắc."],
+ ["Truyền thuyết lá cây có chữ “Lê Lợi vi quân” phản ánh điều gì?",["Nghĩa quân coi trọng việc thu phục lòng dân","Người thời ấy chưa ai biết đọc, biết viết chữ","Lê Lợi đã lên ngôi vua từ trước khởi nghĩa","Kiến là con vật được thờ ở vùng Lam Sơn"],"Dân tin trời giúp Lê Lợi nên kéo nhau theo nghĩa quân; đó cũng là một cách “đánh vào lòng người”."],
+-["Lời Lê Lợi ở Hội thề Lũng Nhai cho thấy ông khởi nghĩa vì điều gì?",["Không chịu làm tôi tớ cho giặc","Giành lại ngôi cho nhà Trần","Giữ gia sản của dòng họ ở Lam Sơn","Trả thù cho nhà Hồ"],"Ông nói không vì “ham phú quý” mà vì không chịu làm tôi tớ cho giặc tàn ngược."]],
++["Lời Lê Lợi khi dựng cờ khởi nghĩa cho thấy ông khởi nghĩa vì điều gì?",["Không chịu làm tôi tớ cho giặc","Giành lại ngôi cho nhà Trần","Giữ gia sản của dòng họ ở Lam Sơn","Trả thù cho nhà Hồ"],"Ông nói không vì “ham phú quý” mà vì không chịu làm tôi tớ cho giặc tàn ngược."]],
+ p07b2:[
+ ["Vì sao Lê Lợi cấp thuyền, lương thực cho quân Minh về nước?",["Vì nhân đạo và mong dứt hẳn chiến tranh","Vì quân ta không còn sức đánh tiếp","Vì nhà Minh trả nhiều vàng bạc","Vì viện binh của giặc sắp kéo sang tới nơi"],"“Mở đường hiếu sinh” vừa thể hiện lòng nhân, vừa để hai nước lâu dài không gây chiến."],
+diff --git a/lichsu-tranh.js b/lichsu-tranh.js
+index 1481a80..04036fb 100644
+--- a/lichsu-tranh.js
++++ b/lichsu-tranh.js
+@@ -41,5 +41,5 @@ p03b2: { t: 'Thái hậu Dương Vân Nga khoác áo long bào cho Lê Hoàn.',
+   ['Hoa Lư', 'Ninh Bình', 'kinh đô, nơi Lê Hoàn lên ngôi vua', 1, 20.285, 105.907],
+   ['Sông Bạch Đằng', 'Hải Phòng, Quảng Ninh', 'quân ta đóng cọc chặn thuyền giặc', 2, 20.92, 106.78],
+-  ['Chi Lăng', 'Lạng Sơn', 'quân ta đánh úp, giết tướng giặc Hầu Nhân Bảo', 2, 21.583, 106.533]] },
++  ['Chi Lăng', 'Lạng Sơn', 'cửa ải trên đường quân bộ nhà Tống kéo sang', 2, 21.583, 106.533]] },
+ p04b1: { t: 'Thuyền vua đến dưới thành Đại La thì thấy rồng vàng bay lên.', khung: 'bac', noi: [
+   ['Hoa Lư', 'Ninh Bình', 'kinh đô cũ, bốn bề là núi', 1, 20.285, 105.907],
+@@ -100,5 +100,5 @@ p09b1: { t: 'Phố cảng Hội An tấp nập thuyền buôn bên Chùa Cầu.'
+ p09b2: { t: 'Người dân Lý Sơn tiễn đội Hoàng Sa ra khơi.', noi: [
+   ['Đảo Lý Sơn', 'Quảng Ngãi', 'quê của những người lính Hoàng Sa', 1, 15.372, 109.119],
+-  ['Quần đảo Hoàng Sa', 'Đà Nẵng', 'đội Hoàng Sa ra đo đạc, khai thác mỗi năm', 1, 16.5, 112.0],
++  ['Quần đảo Hoàng Sa', 'Đà Nẵng', 'đội Hoàng Sa ra khai thác, trông coi mỗi năm', 1, 16.5, 112.0],
+   ['Quần đảo Trường Sa', 'Khánh Hoà', 'chúa Nguyễn cũng cho người ra khai thác', 1, 9.9, 113.9],
+   ['Cà Mau', '', 'đất nước mở rộng đến tận đây', 1, 8.95, 105.05],
+diff --git a/lop1.html b/lop1.html
+index a49a253..9911115 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -680,8 +680,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=386"></script>
+-<script src="giang.js?v=386"></script>
+-<script src="hinh.js?v=386"></script>
+-<script src="giang-l1.js?v=386"></script>
++<script src="lop-chung.js?v=387"></script>
++<script src="giang.js?v=387"></script>
++<script src="hinh.js?v=387"></script>
++<script src="giang-l1.js?v=387"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1292,7 +1292,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=386"></script>
+-<script src="muc-h.js?v=386"></script>
+-<script src="muc-l1.js?v=386"></script>
++<script src="muc.js?v=387"></script>
++<script src="muc-h.js?v=387"></script>
++<script src="muc-l1.js?v=387"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop2.html b/lop2.html
+index 056eebe..3d7d7f2 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -664,8 +664,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=386"></script>
+-<script src="giang.js?v=386"></script>
+-<script src="giang-l2.js?v=386"></script>
+-<script src="giang-tv2.js?v=386"></script>
++<script src="lop-chung.js?v=387"></script>
++<script src="giang.js?v=387"></script>
++<script src="giang-l2.js?v=387"></script>
++<script src="giang-tv2.js?v=387"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1498,11 +1498,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=386"></script>
+-<script src="muc-l2.js?v=386"></script>
+-<script src="muc-l2b.js?v=386"></script>
+-<script src="muc-h.js?v=386"></script>
+-<script src="muc-l2c.js?v=386"></script>
+-<script src="muc-tv.js?v=386"></script>
+-<script src="muc-tv2.js?v=386"></script>
++<script src="muc.js?v=387"></script>
++<script src="muc-l2.js?v=387"></script>
++<script src="muc-l2b.js?v=387"></script>
++<script src="muc-h.js?v=387"></script>
++<script src="muc-l2c.js?v=387"></script>
++<script src="muc-tv.js?v=387"></script>
++<script src="muc-tv2.js?v=387"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index f08f043..39c9b1c 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -671,10 +671,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=386"></script>
+-<script src="giang.js?v=386"></script>
+-<script src="hinh.js?v=386"></script>
+-<script src="giang-l3.js?v=386"></script>
+-<script src="giang-tv2.js?v=386"></script>
+-<script src="giang-tv3.js?v=386"></script>
++<script src="lop-chung.js?v=387"></script>
++<script src="giang.js?v=387"></script>
++<script src="hinh.js?v=387"></script>
++<script src="giang-l3.js?v=387"></script>
++<script src="giang-tv2.js?v=387"></script>
++<script src="giang-tv3.js?v=387"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1588,10 +1588,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=386"></script>
+-<script src="muc-l3.js?v=386"></script>
+-<script src="muc-h.js?v=386"></script>
+-<script src="muc-l3b.js?v=386"></script>
+-<script src="muc-tv.js?v=386"></script>
+-<script src="muc-tv3.js?v=386"></script>
++<script src="muc.js?v=387"></script>
++<script src="muc-l3.js?v=387"></script>
++<script src="muc-h.js?v=387"></script>
++<script src="muc-l3b.js?v=387"></script>
++<script src="muc-tv.js?v=387"></script>
++<script src="muc-tv3.js?v=387"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index a61287e..ac41601 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -678,8 +678,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=386"></script>
+-<script src="giang.js?v=386"></script>
+-<script src="hinh.js?v=386"></script>
+-<script src="giang-l5.js?v=386"></script>
++<script src="lop-chung.js?v=387"></script>
++<script src="giang.js?v=387"></script>
++<script src="hinh.js?v=387"></script>
++<script src="giang-l5.js?v=387"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1181,7 +1181,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=386"></script>
+-<script src="muc-h.js?v=386"></script>
+-<script src="muc-l5.js?v=386"></script>
++<script src="muc.js?v=387"></script>
++<script src="muc-h.js?v=387"></script>
++<script src="muc-l5.js?v=387"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop6.html b/lop6.html
+index 7e88c82..ab12f2c 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1872,11 +1872,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=386"></script>
+-<script src="muc-l6.js?v=386"></script>
+-<script src="muc-l6b.js?v=386"></script>
+-<script src="muc-l6c.js?v=386"></script>
+-<script src="giang.js?v=386"></script>
+-<script src="giang-l6.js?v=386"></script>
+-<script src="giang-v6.js?v=386"></script>
++<script src="hinh.js?v=387"></script>
++<script src="muc-l6.js?v=387"></script>
++<script src="muc-l6b.js?v=387"></script>
++<script src="muc-l6c.js?v=387"></script>
++<script src="giang.js?v=387"></script>
++<script src="giang-l6.js?v=387"></script>
++<script src="giang-v6.js?v=387"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 1b89837..c24b6e8 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -681,9 +681,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=386"></script>
+-<script src="giang.js?v=386"></script>
+-<script src="hinh.js?v=386"></script>
+-<script src="giang-l7.js?v=386"></script>
+-<script src="giang-v7.js?v=386"></script>
++<script src="lop-chung.js?v=387"></script>
++<script src="giang.js?v=387"></script>
++<script src="hinh.js?v=387"></script>
++<script src="giang-l7.js?v=387"></script>
++<script src="giang-v7.js?v=387"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1299,8 +1299,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=386"></script>
+-<script src="muc-h.js?v=386"></script>
+-<script src="muc-l7.js?v=386"></script>
+-<script src="muc-v7.js?v=386"></script>
++<script src="muc.js?v=387"></script>
++<script src="muc-h.js?v=387"></script>
++<script src="muc-l7.js?v=387"></script>
++<script src="muc-v7.js?v=387"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/sw.js b/sw.js
+index d10c5d6..a1a4ff4 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v386';
++const V = 'hoc-tap-v387';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=386', 'giongdoc.js?v=386', 'gop.js?v=386', 'bank.js?v=386', 'thidua.js?v=386', 'monhoc.js?v=386', 'chat.js?v=386', 'ruong.js?v=386', 'linhan.js?v=386', 'manhinh.js?v=386', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=386', 'muc.js?v=386', 'muc-l2.js?v=386', 'muc-l3.js?v=386','muc-l6.js?v=386', 'giang.js?v=386', 'giang-l2.js?v=386', 'giang-tv2.js?v=386', 'giang-l3.js?v=386', 'giang-tv3.js?v=386', 'giang-l6.js?v=386', 'giang-v6.js?v=386', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=387', 'giongdoc.js?v=387', 'gop.js?v=387', 'bank.js?v=387', 'thidua.js?v=387', 'monhoc.js?v=387', 'chat.js?v=387', 'ruong.js?v=387', 'linhan.js?v=387', 'manhinh.js?v=387', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=387', 'muc.js?v=387', 'muc-l2.js?v=387', 'muc-l3.js?v=387','muc-l6.js?v=387', 'giang.js?v=387', 'giang-l2.js?v=387', 'giang-tv2.js?v=387', 'giang-l3.js?v=387', 'giang-tv3.js?v=387', 'giang-l6.js?v=387', 'giang-v6.js?v=387', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
+diff --git a/vuatv-data.js b/vuatv-data.js
+index 49c6c20..cf30b2d 100644
+--- a/vuatv-data.js
++++ b/vuatv-data.js
+@@ -1942,8 +1942,8 @@ window.VT_DATA={v:1,L:{
+ "p|Cơn ___ nhẹ. Bà xách ___ rau.|gió – giỏ|giỏ – gió|gió – gió|giỏ – giỏ|\"Gió\" dấu sắc là gió thổi. \"Giỏ\" dấu hỏi là đồ để đựng.",
+ "p|Em làm ___ bút. Con ___ bay ban đêm.|rơi – dơi|dơi – rơi|rơi – rơi|dơi – dơi|\"Rơi\" viết r là từ trên xuống. \"Dơi\" viết d là con vật bay đêm.",
+-"p|Bố ___ lạc. Tay chú ___ rộng.|rang – giang|giang – rang|rang – rang|giang – giang|\"Rang\" viết r là làm chín trong chảo. \"Giang\" viết gi là mở rộng tay.",
++"p|Bố ___ lạc. Tay chú ___ rộng.|rang – dang|dang – rang|rang – rang|dang – dang|\"Rang\" viết r là làm chín trong chảo. \"Dang\" viết d là mở rộng tay.",
+ "p|Em bé ___ búp bê. Chị em ___ xuân.|ru – du|du – ru|ru – ru|du – du|\"Ru\" viết r là hát cho ngủ. \"Du\" viết d là đi chơi: du xuân, du lịch.",
+ "p|Em đọc ___, bạn cũng mượn ___.|truyện – truyện|chuyện – chuyện|truyện – chuyện|chuyện – truyện|\"Truyện\" viết tr là tác phẩm viết ra, đọc được. \"Chuyện\" viết ch là điều kể lại.",
+-"p|Hai bạn trò ___. Bà kể ___ ngày xưa.|chuyện – chuyện|truyện – truyện|chuyện – truyện|truyện – chuyện|\"Chuyện\" viết ch là điều nói ra, kể ra. \"Truyện\" viết tr là bản viết.",
++"p|Hai bạn trò ___. Em kể ___ ở lớp cho mẹ nghe.|chuyện – chuyện|truyện – truyện|chuyện – truyện|truyện – chuyện|\"Chuyện\" viết ch là điều nói ra, kể ra. \"Truyện\" viết tr là bản viết.",
+ "p|Em ___ cách giải, bạn cũng ___ theo.|nghĩ – nghĩ|nghỉ – nghỉ|nghĩ – nghỉ|nghỉ – nghĩ|\"Nghĩ\" dấu ngã là dùng đầu óc. \"Nghỉ\" dấu hỏi là ngừng làm việc.",
+ "p|Lớp em ___ trật tự và ___ vệ sinh.|giữ – giữ|dữ – dữ|giữ – dữ|dữ – giữ|\"Giữ\" viết gi là làm cho còn mãi. \"Dữ\" viết d là hung dữ.",
+@@ -2845,5 +2845,5 @@ window.VT_DATA={v:1,L:{
+ "c|Mưa lũ gây ___ nặng nề.|thiệt hại|thiệc hại|thiệt hạy|thịt hại|\"Thiệt\" có vần iêt, cuối là t. \"Hại\" viết i ngắn.",
+ "c|Bạn Nam ___ bài toán rất nhanh.|giải|dải|giãi|rải|\"Giải\" viết gi, dấu hỏi là tìm ra lời đáp. \"Dải\" viết d là dải lụa. \"Rải\" là rải thóc.",
+-"c|Con sông như một ___ lụa mềm.|dải|giải|rải|dãi|\"Dải\" viết d là vật dài, hẹp: dải lụa. \"Giải\" viết gi là giải toán.",
++"c|Con sông như một ___ lụa mềm.|dải|dãy|rải|dãi|\"Dải\" viết d là vật dài, hẹp: dải lụa. \"Giải\" viết gi là giải toán.",
+ "c|Anh công nhân ___ nhựa đường.|rải|dải|giải|rãi|\"Rải\" viết r là làm cho phủ đều ra. \"Giải\" viết gi là giải toán.",
+ "c|Tấm gương vượt khó của bạn thật đáng ___.|khâm phục|khâm phụt|khăm phục|khâm phuộc|\"Khâm\" có vần âm. \"Phục\" cuối là c. Nghĩa là rất kính trọng.",
+@@ -3995,10 +3995,10 @@ window.VT_DATA={v:1,L:{
+ "f|Dự án ___úc tiến khá nhanh.|x|s|tr|ch|\"Xúc tiến\" viết x, nghĩa là làm cho nhanh hơn. \"Súc\" viết s là súc vật.",
+ "f|Bài viết ___úc tích, dễ hiểu.|s|x|tr|ch|\"Súc tích\" viết s, \"súc\" là chứa. Nghĩa là ngắn mà nhiều ý.",
+-"f|Tính anh ta khá ___ốc nổi.|x|s|tr|ch|\"Xốc nổi\" viết x, nghĩa là hăng hái mà thiếu suy nghĩ.",
++"f|Anh ấy là người ___ốc vác, việc nặng mấy cũng làm.|x|s|tr|ch|\"Xốc vác\" viết x, nghĩa là có sức làm được nhiều việc nặng.",
+ "f|Tin ấy khiến mọi người ___ững sờ.|s|x|tr|ch|\"Sững sờ\" là từ láy, hai tiếng cùng viết s.",
+ "f|Ngôi đền ___iêu vẹo sau trận bão.|x|s|tr|ch|\"Xiêu\" viết x là nghiêng lệch. \"Siêu\" viết s là vượt lên trên.",
+ "f|Bà cụ sống ___ung dị giữa phố phường.|d|gi|r|v|\"Dung dị\" có hai tiếng cùng viết d, nghĩa là giản dị, bình thường.",
+ "f|Món ăn này ___ân dã mà ngon.|d|gi|r|v|\"Dân dã\" có hai tiếng cùng viết d, nghĩa là mộc mạc, gần dân.",
+-"f|Lời ___èm pha khiến họ xa nhau.|gi|d|r|v|\"Gièm pha\" viết gi, nghĩa là nói xấu để chia rẽ.",
++"f|Lời ___èm pha khiến họ xa nhau.|gi|nh|r|v|\"Gièm pha\" viết gi, nghĩa là nói xấu để chia rẽ.",
+ "f|Anh ta hay ___ở trò dối trá.|gi|d|r|v|\"Giở trò\" viết gi là đem ra làm. \"Dở\" viết d là kém, chưa xong.",
+ "f|Công việc đang ___ở dang.|d|gi|r|v|\"Dở dang\" có hai tiếng cùng viết d, nghĩa là chưa xong.",
