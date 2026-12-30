@@ -169,7 +169,7 @@ p15b1:[
 ["Vì sao Mỹ nhiều lần thay đổi chiến lược chiến tranh ở Việt Nam?",["Vì các chiến lược trước lần lượt bị đánh bại","Vì muốn rút hết quân về nước ngay từ đầu","Vì Liên hợp quốc yêu cầu phải thay đổi","Vì chính quyền Sài Gòn không cần Mỹ giúp nữa"],"Từ “Chiến tranh đặc biệt”, “Chiến tranh cục bộ” đến “Việt Nam hoá chiến tranh”, chiến lược nào cũng thất bại."],
 ["Vì sao cầu Hiền Lương trở thành một biểu tượng?",["Nằm ở ranh giới chia cắt hai miền","Là cây cầu dài và đẹp nhất nước khi đó","Do bộ đội xây chỉ trong một đêm","Là nơi kí Hiệp định Giơ-ne-vơ"],"Cầu bắc qua sông Bến Hải ở vĩ tuyến 17, gợi nỗi đau chia cắt và khát vọng thống nhất."]],
 p15b2:[
-["Vì sao Hiệp định Pa-ri năm 1973 là bước ngoặt?",["Mỹ phải rút hết quân về nước","Chính quyền Sài Gòn tự giải tán","Hai miền tổng tuyển cử ngay","Chiến tranh chấm dứt hoàn toàn"],"“Đánh cho Mỹ cút” xong là điều kiện để tiến tới “đánh cho Ngụy nhào”."],
+["Vì sao Hiệp định Pa-ri năm 1973 là bước ngoặt?",["Mỹ phải rút hết quân về nước","Chính quyền Sài Gòn tự giải tán","Hai miền tổng tuyển cử ngay","Chiến tranh chấm dứt hoàn toàn"],"“Đánh cho Mỹ cút” xong là điều kiện để tiến tới “đánh cho Nguỵ nhào”."],
 ["Nguyên nhân thắng lợi của cuộc kháng chiến chống Mỹ là gì?",["Có lãnh đạo đúng cùng hậu phương vững","Vũ khí hiện đại và đông quân hơn hẳn đối phương","Đối phương tự rút lui từ sớm","Liên hợp quốc đưa quân sang giúp"],"Cùng với đó là truyền thống yêu nước và sự ủng hộ của bạn bè quốc tế."],
 ["Đại thắng mùa xuân 1975 có ý nghĩa gì?",["Thống nhất đất nước sau 30 năm chiến tranh","Mở đầu công cuộc Đổi mới kinh tế đất nước","Lật đổ chế độ phong kiến tồn tại lâu đời","Đưa nước ta gia nhập khối ASEAN"],"Từ năm 1945 đến 1975, đất nước trải qua 30 năm chiến tranh giải phóng."]],
 p16b1:[
