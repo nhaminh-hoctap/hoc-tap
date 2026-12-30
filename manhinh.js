@@ -72,7 +72,7 @@ LOP.mh-g2 .st-keys~.hint{display:none}
 LOP.mh-g2 .sortpool .chip svg,LOP.mh-g2 .bin .chip svg{max-height:52px;width:auto}
 LOP.mh-g2 .sortpool~.bins{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:3}
 LOP.mh-g2:has(.tnav) .sortpool~.bins{bottom:calc(72px + env(safe-area-inset-bottom))}LOP.mh-g2 .sortpool~.actions-row{position:static}
-LOP.mh-g2 .bin{flex-direction:row;flex-wrap:wrap;align-items:center;min-height:50px}LOP.mh-g2 .bin h3{flex:none}LOP.mh-g2 .bin .inner{flex:1 1 60px}
+LOP.mh-g2 .bin{flex-direction:row;flex-wrap:wrap;align-items:center;min-height:50px}LOP.mh-g2 .bin h3{flex:none}LOP.mh-g2 .bin .inner{flex:1 1 min(100%,170px)}
 LOP.mh-g2 .fb .mascot{display:none}LOP.mh-g2 .fb h3{font-size:22px}
 @media (max-width:720px){LOP.mh-g2 .answers.grid:not(:has(.opt>*)){grid-template-columns:1fr 1fr}LOP.mh-g2 .answers.grid.mh-dai{grid-template-columns:1fr}}
 /* màn thấp mà rộng (máy tính xách tay, iPad ngang, điện thoại ngang): đề, hình bên trái; chỗ trả lời bên phải */

@@ -144,6 +144,9 @@ const lien=s=>{const het=i=>{let n=0;const r=/<\/?span/g;r.lastIndex=i;for(let m
   o+=s.slice(i,l)+'<span style="white-space:nowrap">'+s.slice(l,r)+"</span>";i=r}};
 
 /* ---------- Khối bài giảng ---------- */
+/* đơn vị viết tắt sau số đọc thành lời: giọng máy đọc "16 m" thành "mười sáu mờ" */
+const DV={"km/h":"ki-lô-mét trên giờ","m/s":"mét trên giây",km:"ki-lô-mét",hm:"héc-tô-mét",dam:"đề-ca-mét",dm:"đề-xi-mét",cm:"xăng-ti-mét",mm:"mi-li-mét",m:"mét",ml:"mi-li-lít",l:"lít",kg:"ki-lô-gam",g:"gam",ha:"héc-ta"},
+ dv=s=>s.replace(/(\d|mấy|\?|…)\s+(km\/h|m\/s|km|hm|dam|dm|cm|mm|ml|kg|ha|m|l|g)([²³]?)(?![\p{L}\p{N}\/])/gu,(m,n,u,k)=>n+" "+DV[u]+(k==="²"?" vuông":k?" khối":"")).replace(/(^|[^\p{L}])(km|dm|cm|mm|m)([²³])/gu,(m,a,u,k)=>a+DV[u]+(k==="²"?" vuông":" khối"));
 const vd=(de,buoc,h)=>`<div class="gi-vd"><div class="t">✍️ Cùng làm từng bước</div><div class="gi-de">${de}</div>${h||""}${buoc.map((b,i)=>`<div class="gi-b an"><i>${i+1}</i><span>${b}</span></div>`).join("")}<button type="button" class="gi-nut" data-gi="buoc">Nghĩ thử rồi xem bước 1 ▶</button></div>`;
 /* thu(câu hỏi, [đáp án đúng, sai, sai…], lời giải) – vị trí đáp án đúng đổi theo độ dài câu để không luôn ở đầu */
 const thu=(q,L,g,h)=>{const n=L.length,k=q.length%n,o=L.map((x,i)=>L[(i+n-k)%n]);return `<div class="gi-thu"><div class="t">🙋 Thử một câu</div><div class="h">${q}</div>${h||""}<div class="gi-lc${L.some(x=>x.replace(/<[^>]*>/g,"").length>11)?" dai":""}">${o.map(x=>`<button type="button" data-gi="${x===L[0]?"dung":"sai"}">${x}</button>`).join("")}</div><div class="gi-kq d gi-an">🎉 Đúng rồi! ${g}</div><div class="gi-kq s gi-an">Chưa đúng. Xem lại hình và các bước ở trên rồi chọn lại nhé!</div></div>`};
@@ -183,6 +186,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 window.GI={choi,xepThu,truot,haiRo,oBam,css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,toan,vd,thu,nho,loi,khi,meo,MAU,
  /* còn bước nào chưa mở trong khung không */
  conBuoc:r=>(r||document).querySelectorAll(".gi-vd .gi-b.an").length,
+ dv,
  /* chữ để đọc to: bỏ hình, nút, các câu báo đúng sai; o = 1: đọc cả các lựa chọn của câu thử (lớp 1) */
  chu:(h,o)=>{const d=document.createElement("div");d.innerHTML=h;d.querySelectorAll("svg").forEach(e=>e.remove());
   if(o)d.querySelectorAll(".gi-lc").forEach(e=>{const p=document.createElement("p");p.textContent=[...e.children].map(b=>b.textContent.trim()).filter(Boolean).map(t=>/[.!?…]$/.test(t)?t:t+" .").join(" ");e.replaceWith(p)});
@@ -191,6 +195,6 @@ window.GI={choi,xepThu,truot,haiRo,oBam,css,svg,txt,hinh,que,tia,doan,cham,nhom,
   d.querySelectorAll("button,.gi-chv,.gi-chx,.gi-kq,.gi-dat,.gi-khoa,.gi-chuoi i,.gi-chuoi span,.gi-b>i,.gi-vd>.t,.gi-thu>.t,.gi-choi>.t,.l1-gh,.l1-k").forEach(e=>e.remove());
   /* 23/12/2026: ngắt giữa các đoạn, bỏ số thứ tự bước (trước đây đọc dính "nhớ 1.2Chục") và đọc dấu phép tính thành chữ */
   d.querySelectorAll("p,small,li,td,th,.g-sp>b:first-child,.gi-tho,.gi-de,.gi-b,.h,.gi-nho,.gi-loi,.gi-khi,.gi-meo>b:first-child,.gi-chuoi>div,.l1-o>b,.l1-thu>span,.l1-ngh>div").forEach(e=>{if(e.textContent.trim())e.append(/[.!?:;,…]\s*$/.test(e.textContent)?" ":". ")});
-  return d.textContent.replace(/(dấu|phép)\s([+=:×])/gi,(m,a,k)=>a+{"+":" cộng","=":" bằng",":":" chia","×":" nhân"}[k]).replace(/([\p{N})?°])\s:\s(?=[\d(?−])/gu,"$1 chia ").replace(/([\p{N})?])\s·\s(?=[\d(?−])/gu,"$1 nhân ").replace(/(^|[\s(,:;=])−(?=\d)/g,"$1âm ").replace(/−/g," trừ ").replace(/\s\+\s/g," cộng ").replace(/×/g," nhân ").replace(/([^m])([⁰¹²³⁴-⁹]+)/g,(m,a,k)=>a+" mũ "+[...k].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")).replace(/(ngày\s)?(\d{1,3})\/(\d{1,3})(?![\d/])/g,(m,a,b,c)=>a?m:b+" phần "+c).replace(/\s=\s/g," bằng ").replace(/≤/g," bé hơn hoặc bằng ").replace(/≥/g," lớn hơn hoặc bằng ").replace(/</g," bé hơn ").replace(/>/g," lớn hơn ").replace(/[ \u00a0]+/g," ")}};
+  return dv(d.textContent).replace(/(dấu|phép)\s([+=:×])/gi,(m,a,k)=>a+{"+":" cộng","=":" bằng",":":" chia","×":" nhân"}[k]).replace(/([\p{N})?°])\s:\s(?=[\d(?−])/gu,"$1 chia ").replace(/([\p{N})?])\s·\s(?=[\d(?−])/gu,"$1 nhân ").replace(/(^|[\s(,:;=])−(?=\d)/g,"$1âm ").replace(/−/g," trừ ").replace(/\s\+\s/g," cộng ").replace(/×/g," nhân ").replace(/([^m])([⁰¹²³⁴-⁹]+)/g,(m,a,k)=>a+" mũ "+[...k].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")).replace(/(ngày\s)?(\d{1,3})\/(\d{1,3})(?![\d/])/g,(m,a,b,c)=>a?m:b+" phần "+c).replace(/\s=\s/g," bằng ").replace(/≤/g," bé hơn hoặc bằng ").replace(/≥/g," lớn hơn hoặc bằng ").replace(/</g," bé hơn ").replace(/>/g," lớn hơn ").replace(/[ \u00a0]+/g," ")}};
 css();
 })();
