@@ -117,7 +117,7 @@ html[data-f=lop6].mh-g1 .opts{gap:7px}html[data-f=lop6].mh-g1 .opt{padding:7px 1
 html[data-f=lop6].mh-g1 .fb{margin-top:8px;padding:8px 12px}
 html[data-f=lop6].mh-g1 .qtext svg{max-height:30dvh}
 html[data-f=lop6].mh-bai .page{padding-top:10px;padding-bottom:6px;min-height:0}html[data-f=lop6].mh-bai .btnrow{flex-wrap:nowrap;align-items:center;gap:8px;margin-top:6px}html[data-f=lop6].mh-bai .btnrow .btn{white-space:nowrap}html[data-f=lop6].mh-bai .btnrow p{width:auto!important;margin:0!important}
-@media (max-width:480px){html[data-f=lop6].mh-bai .btnrow .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;padding:6px;font-size:15.5px}}
+@media (max-width:480px){html[data-f=lop6].mh-bai .btnrow .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;padding:6px;font-size:15.5px}html[data-f=lop6].mh-bai .btnrow:has(>p) .btn{flex:0 0 auto;white-space:nowrap;padding:6px 14px}}
 html[data-f=lop6].mh-g2 .page{padding-top:4px}html[data-f=lop6].mh-g2 .sess>p.small{display:none}html[data-f=lop6].mh-g2 .opt{min-height:44px;padding:4px 10px;font-size:16px;line-height:1.35}html[data-f=lop6].mh-g2 .btnrow{padding-top:4px}html[data-f=lop6].mh-g2 .qtext{font-size:17px;margin:2px 0 5px}
 @media (min-width:640px) and (orientation:landscape){html[data-f=lop6].mh-g2 .opts:not(.tu){grid-template-columns:1fr 1fr}}
 @media (min-width:900px) and (max-height:800px){html[data-f=lop6].mh-g1 .opts:not(.tu){grid-template-columns:1fr 1fr}}
@@ -177,11 +177,18 @@ html[data-f=tuvung].mh-g1 #quizCard:has(#fb.ok,#fb.bad) :is(.hintb,.qrw){display
 @media (min-width:1500px) and (min-height:800px){html:is([data-f=lop1],[data-f=lop2],[data-f=lop3],[data-f=lop5],[data-f=lop7],[data-f=toannc],[data-f=tusach],[data-f=lichsu],[data-f=vuatv]) #app,html[data-f=tuvung] .wrap{zoom:1.2}
  html:is([data-f=toannc],[data-f=tusach],[data-f=lichsu],[data-f=vuatv]) #app,html[data-f=tuvung] .wrap{max-width:1060px}}
 /* bài giảng nhiều bước: nút Bước tiếp luôn trong tầm tay */
-.gi-vd [data-gi=buoc]{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:3}
+.gi-vd:has(.gi-b:not(.an)) [data-gi=buoc]{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:3}
 /* ===== mỗi màn một nút quay lại: thanh trên đã có ⬅ thì ẩn nút trùng trong trang (nút ✕ Thoát khi đang làm bài vẫn giữ) ===== */
 body:has(#pbar.has-back) #app>.back,html[data-f=tuvung] body:has(#pbar.has-back) .nl-card>.nl-link#nlHome{display:none}
 html:is([data-f=toannc],[data-f=tusach]) body:has(#pbar.has-back) #app .top .bk:not([data-act=quit]){visibility:hidden}
 @media (max-width:480px){html[data-f=lichsu] .les{flex-wrap:wrap;gap:6px 12px}html[data-f=lichsu] .les>span:not(.ic,.ck){flex:1 1 60%;min-width:0}html[data-f=lichsu] .les .ck{margin-left:64px}html[data-f=toannc] #app .top .bk:not([data-act=quit]),html[data-f=tusach] #app .top .bk:not([data-act=quit]){display:none}}
+/* ===== 30/12/2026: chữ và nút thẳng hàng (mọi môn) ===== */
+/* tên, nút, dòng chú thích dài hơn một dòng: chia đều các dòng, không để rơi một chữ xuống cuối */
+body{text-wrap-style:pretty}:is(h1,h2,h3,h4,b,button,summary,small,.btn,.big,.go,.t,.s,.sb,.sub){text-wrap-style:balance}
+@media (min-width:640px){LOP .tools:has(>:nth-child(4)) .btn{font-size:16px;white-space:nowrap;padding-left:6px;padding-right:6px}}
+LOP .tools:not(:has(>:nth-child(3))){grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}LOP .foot:not(:has(p)){background:none;border:0;box-shadow:none}
+/* danh sách "Học tiếp nhé" trên điện thoại: nhãn xuống dưới tên bài (trước nằm cạnh, ép tên thành 5–6 dòng) */
+@media (max-width:520px){.nx-item{display:grid!important;grid-template-columns:22px minmax(0,1fr);gap:5px 10px!important}.nx-item .nx-tag{grid-column:2;justify-self:start}.nx-item .nx-t{grid-column:2}.nx-item .nx-go{grid-row:1/3;align-self:center}}
 /* ===== thanh trên cùng thấp lại khi làm bài trên màn thấp ===== */
 @media (max-height:800px){html.mh-g1 #pbar{min-height:52px;padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px}html.mh-g1 #pbar .pb-back,html.mh-g1 #pbar .pb-home{height:44px}}
 `.replace(/LOP/g,LOP);

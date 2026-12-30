@@ -261,9 +261,9 @@ const TC_CSS=`.tc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;margi
 .tc .tc-chip{align-self:flex-start;background:rgba(0,0,0,.22);border-radius:12px;padding:3px 11px;font-size:13px;font-weight:800;letter-spacing:.3px}
 .tc h3{margin:8px 58px 2px 0;font-size:25px;line-height:1.18;font-weight:800;overflow-wrap:anywhere}
 .tc .tc-sub{font-size:15px;font-weight:600}
-.tc .tc-st{margin:8px 0 12px;display:flex;align-items:center;gap:4px;min-height:30px}
+.tc .tc-st{margin:auto 0 12px;padding-top:8px;display:flex;align-items:center;gap:4px;min-height:30px}
 .tc .tc-st svg{width:28px;height:28px}.tc .tc-st small{font-size:14px;font-weight:700;margin-left:6px}
-.tc .tc-go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;font:inherit;font-size:21px;font-weight:800;box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+.tc .tc-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;font:inherit;font-size:21px;font-weight:800;box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation}
 .tc .tc-go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .tc .tc-other{margin-top:10px;align-self:center;background:none;border:0;color:#fff;font:inherit;font-size:16px;font-weight:800;text-decoration:underline;padding:8px 14px;min-height:44px;cursor:pointer;touch-action:manipulation}
 .tc.done{filter:saturate(.85)}

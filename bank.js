@@ -549,7 +549,7 @@
   B.title = function (kid) { return TT[kid] || null; };
   B.setTitle = function (kid, v) { TT[kid] = v; try { localStorage.setItem(TKEY, JSON.stringify(TT)); } catch (e) { } };
   var NP_CSS = '.np{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;line-height:1.15;white-space:nowrap;position:relative;vertical-align:middle;color:#1E293B;background:rgba(255,255,255,.95);border:2px solid #E2E8F0;font-size:15px;max-width:100%;box-sizing:border-box}' +
-    '.np>.npT{font-size:1.15em;line-height:1;display:inline;width:auto;margin:0;padding:0;border:0}.np>.npN{display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}.np .npN>small{display:block;font-size:.62em;font-weight:700;opacity:.8;letter-spacing:.02em;white-space:nowrap;margin:0}' +
+    '.np>.npT{font-size:1.15em;line-height:1;display:inline;width:auto;margin:0;padding:0;border:0}.np>.npN{display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}.np .npN>small{display:block;font-size:max(.62em,11.5px);font-weight:700;opacity:.8;letter-spacing:.02em;white-space:nowrap;margin:0}' +
     '.np .npN>b{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis}.np .npB{letter-spacing:1px;font-size:.95em}' +
     '.np.L{font-size:22px;padding:6px 16px 6px 12px;border-width:3px}.np.L .npT{font-size:1.25em}.np.S{font-size:13.5px;padding:2px 9px}.np.S .npN>small{display:none}' +
     '.np.f2{border-color:#E7C29A}' +
