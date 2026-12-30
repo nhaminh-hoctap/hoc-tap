@@ -663,10 +663,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=390"></script>
-<script src="giang.js?v=390"></script>
-<script src="giang-l2.js?v=390"></script>
-<script src="giang-tv2.js?v=390"></script>
+<script src="lop-chung.js?v=391"></script>
+<script src="giang.js?v=391"></script>
+<script src="giang-l2.js?v=391"></script>
+<script src="giang-tv2.js?v=391"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -947,7 +947,7 @@ function g_m3_unit(){const kg=Math.random()<0.5;const it=pick(kg?KG_ITEMS:L_ITEM
   return Q_choice({prompt:`Chọn đơn vị thích hợp: <b>${it} ${BLE}</b>`,options:['ki-lô-gam (kg)','lít (l)','xăng-ti-mét (cm)'],answer:kg?0:1,explain:(kg?'Muốn biết vật nặng hay nhẹ, ta dùng đơn vị ki-lô-gam (kg).':'Muốn đo lượng nước, dầu, sữa… ta dùng đơn vị lít (l).')+' Xăng-ti-mét (cm) dùng để đo độ dài.',key:'un'+it});}
 function g_unitCalc(u){const plus=Math.random()<0.5,easy=u==='kg'||u==='l';let a,b;do{if(plus){a=rnd(5,60);b=rnd(3,35);}else{a=rnd(15,90);b=rnd(3,a-2);}}while(easy&&(plus?a%10+b%10>=10&&(a>9||b>9):a%10<b%10&&(a>18||b>9)));const r=plus?a+b:a-b;const nm={kg:'ki-lô-gam',l:'lít',cm:'xăng-ti-mét',dm:'đề-xi-mét',m:'mét',km:'ki-lô-mét'}[u];
   return Q_number({prompt:`Tính: <b>${a} ${u} ${plus?'+':MINUS} ${b} ${u} = ?</b>`,answer:r,unit:u,explain:`Tính như với số: ${a} ${plus?'+':MINUS} ${b} = ${r}, rồi viết thêm đơn vị: ${r} ${u}.`,key:'uc'+a+u+plus+b,speak:`${a} ${nm} ${plus?'cộng':'trừ'} ${b} ${nm} bằng mấy?`});}
-function g_m3_scale(){const obj=pick([['🎃','Quả bí'],['🍉','Quả dưa hấu'],['🍍','Quả dứa'],['🧺','Giỏ cam']]);const w=pick([[1,1],[2,1],[2,2],[5,1],[5,2],[2,1,1],[5,2,1],[5,5],[2,2,1]]);const tot=w.reduce((x,y)=>x+y,0);
+function g_m3_scale(){const obj=pick([['🎃','Quả bí'],['🍉','Quả dưa hấu'],['📦','Thùng hàng'],['🧺','Giỏ cam']]);const w=pick([[1,1],[2,1],[2,2],[5,1],[5,2],[2,1,1],[5,2,1],[5,5],[2,2,1]]);const tot=w.reduce((x,y)=>x+y,0);
   return Q_number({prompt:`Cân thăng bằng. ${obj[1]} nặng bao nhiêu ki-lô-gam?`,visual:scaleSVG(obj[0],w),answer:tot,unit:'kg',explain:`Hai bên cân thăng bằng nên ${obj[1].toLowerCase()} nặng bằng các quả cân: ${w.map(x=>x+' kg').join(' + ')} = ${tot} kg.`,key:'sc'+obj[1]+w.join()});}
 function g_m3_cmp(){const o=sample([['quả bưởi',1,3],['quả dưa hấu',3,6],['quả bí',2,7],['túi gạo',2,10],['con gà',1,4]],2);const a=rnd(o[0][1],o[0][2]);let b;do{b=rnd(o[1][1],o[1][2]);}while(b===a);
   if(Math.random()<0.5)return Q_choice({prompt:`${cap(o[0][0])} nặng <b>${a} kg</b>, ${o[1][0]} nặng <b>${b} kg</b>. Vật nào nặng hơn?`,options:[cap(o[0][0]),cap(o[1][0]),'Hai vật nặng bằng nhau'],answer:a>b?0:1,explain:`${Math.max(a,b)} kg nặng hơn ${Math.min(a,b)} kg nên ${a>b?o[0][0]:o[1][0]} nặng hơn.`,key:'kcmp'+o[0][0]+a+b});
@@ -1053,7 +1053,7 @@ function g_m8_pick(){const order=shuffle(['cau','tru','lp','hcn']);const tg=pick
   return Q_choice({prompt:`Hình nào là <b>${SOLID[tg].toLowerCase()}</b>?`,options:order.map(k=>solidSVG(k,104)),answer:order.indexOf(tg),optHtml:true,layout:'pics',explain:tg==='cau'?'Khối cầu tròn đều mọi phía, giống quả bóng.':'Khối trụ có hai mặt đáy là hình tròn, giống lon đồ hộp.',key:'sp'+tg+order.join('')});}
 function g_m8_obj(){const o=pick(OBJ_SOLID.filter(x=>x[1]==='cau'||x[1]==='tru'));return Q_choice({prompt:`<span class="emo">${o[2]}</span> <b>${o[0]}</b> có dạng khối gì?`,options:['Khối cầu','Khối trụ','Khối lập phương','Khối hộp chữ nhật'],answer:o[1]==='cau'?0:1,explain:`${o[0]} có dạng ${SOLID[o[1]].toLowerCase()}.`,key:'so'+o[0]});}
 function g_solidSort(){const its=[...sample(OBJ_SOLID.filter(x=>x[1]==='cau'),3),...sample(OBJ_SOLID.filter(x=>x[1]==='tru'),3)];
-  return Q_sort({prompt:'Xếp các đồ vật vào đúng nhóm:',bins:['Khối cầu','Khối trụ'],items:its.map(o=>[`<span class="emo">${o[2]}</span> ${o[0]}`,o[1]==='cau'?0:1]),itemHtml:true,explain:`Khối cầu: ${its.filter(o=>o[1]==='cau').map(o=>o[0].toLowerCase()).join(', ')}. Khối trụ: ${its.filter(o=>o[1]==='tru').map(o=>o[0].toLowerCase()).join(', ')}.`,key:'ss'+its.map(o=>o[0]).join()});}
+  return Q_sort({prompt:'Xếp các đồ vật vào đúng nhóm:',bins:['Khối cầu','Khối trụ'],items:its.map(o=>[`<span class="emo">${o[2]}</span> ${o[0]}`,o[1]==='cau'?0:1]),itemHtml:true,explain:`Khối cầu: ${its.filter(o=>o[1]==='cau').map(o=>o[0][0].toLowerCase()+o[0].slice(1)).join(', ')}. Khối trụ: ${its.filter(o=>o[1]==='tru').map(o=>o[0].toLowerCase()).join(', ')}.`,key:'ss'+its.map(o=>o[0]).join()});}
 function g_m8_count(){const tg=pick(['cau','tru']);const n=rnd(2,5);const list=shuffle([...Array(n).fill(tg),...Array.from({length:rnd(3,4)},()=>pick(['lp','hcn',tg==='cau'?'tru':'cau']))]);const cnt=list.filter(x=>x===tg).length;
   return Q_number({prompt:`Có bao nhiêu <b>${SOLID[tg].toLowerCase()}</b>?`,visual:`<div class="groups" role="img" aria-label="Các hình khối">${list.map(k=>solidSVG(k,80)).join('')}</div>`,answer:cnt,unit:'khối',explain:`Đếm các ${SOLID[tg].toLowerCase()}: có ${cnt} khối.`,key:'sc'+list.join('')});}
 /* Bài 48–54 */
@@ -1111,7 +1111,7 @@ function g_m10_money(){const kind=rnd(0,3);
   const it=pick(['một chiếc bút chì','một cục tẩy','một gói kẹo','một cái nhãn vở']);const price=100*rnd(2,9);
   return Q_number({prompt:`Em mua ${it} giá <b>${price} đồng</b> và đưa cô bán hàng tờ <b>1000 đồng</b>. Cô trả lại em bao nhiêu tiền?`,answer:1000-price,unit:'đồng',explain:solve('Số tiền cô trả lại em là:',`1000 ${MINUS} ${price} = ${1000-price}`,'đồng',`${1000-price} đồng`),key:'mc'+it+price});}
 function g_pay(){const target=100*rnd(3,10);const parts=[];let r=target;for(const b of [500,200,100])while(r>=b){parts.push(b);r-=b;}
-  return Q_pay({prompt:`Chạm vào các tờ tiền để lấy ra đúng <b>${target} đồng</b>.`,target,bills:[100,200,500],explain:`Có nhiều cách. Ví dụ: ${parts.join(' + ')} = ${target} đồng.`,key:'py'+target});}
+  return Q_pay({prompt:`Chạm vào các tờ tiền để lấy ra đúng <b>${target} đồng</b>.`,target,bills:[100,200,500],explain:`Có nhiều cách. Ví dụ: ${parts.length>1?parts.join(' + ')+' = '+target:'1 tờ '+target} đồng.`,key:'py'+target});}
 function g_m10_wp(){const a=rnd(2,9),b=rnd(2,9);const T=pick([
   {f:`Từ nhà Lan đến trường dài ${a} km, từ trường đến nhà bà dài ${b} km. Hỏi từ nhà Lan qua trường đến nhà bà dài bao nhiêu ki-lô-mét?`,r:a+b,lead:'Quãng đường từ nhà Lan đến nhà bà dài là:',ex:`${a} + ${b} = ${a+b}`,u:'km',d:`${a+b} km`},
   {f:`Sợi dây dài ${a+b} dm. Bố cắt đi ${a} dm. Hỏi sợi dây còn lại dài bao nhiêu đề-xi-mét?`,r:b,lead:'Sợi dây còn lại dài là:',ex:`${a+b} ${MINUS} ${a} = ${b}`,u:'dm',d:`${b} dm`}]);
@@ -1343,7 +1343,7 @@ function g_endSort(marks){const items=marks.map((m,i)=>[pick(ENDS.filter(e=>e[1]
 const COMMA_G=[[['Trong vườn có','hoa hồng','hoa cúc','và','hoa lan'],[1]],[['Bút chì','thước kẻ','cục tẩy','là đồ dùng học tập của em'],[0,1]],[['Mẹ mua','cam','xoài','và','chuối'],[1]],[['Các bạn','nhảy dây','đá cầu','chơi bi'],[1,2]],[['Em thích','màu đỏ','màu vàng','và','màu xanh'],[1]],[['Lớp em có','bạn An','bạn Bình','và','bạn Chi'],[1]],[['Ông','bà','bố','mẹ đều rất yêu em'],[0,1,2]],[['Trên bàn có','sách','vở','bút','và','thước kẻ'],[1,2]],[['Chú mèo nhà em','lông trắng','mắt xanh','đuôi dài'],[1,2]],[['Bé','đánh răng','rửa mặt','và','ăn sáng'],[1]],[['Mẹ mua','bút chì','cục tẩy','và','thước kẻ cho em'],[1]],[['Vườn nhà em có','cây cam','cây bưởi','cây ổi'],[1,2]],[['Bạn Hoa','bạn Lan','bạn Mai đều thích vẽ'],[0,1]],[['Em quét nhà','rửa bát','tưới cây giúp mẹ'],[0,1]],[['Hoa hồng','hoa cúc','hoa lan đều nở rộ'],[0,1]]];
 function g_comma(){const c=pick(COMMA_G);const txt=c[0].map((t,i)=>t+(c[1].includes(i)?',':'')).join(' ')+'.';
   return Q_gaps({prompt:'Chạm vào chỗ cần đặt <b>dấu phẩy</b>:',tokens:c[0],commas:c[1],explain:`Viết đúng: “${txt}” Dấu phẩy ngăn cách các từ cùng chỉ sự vật, hoạt động hoặc đặc điểm.`,key:'cg'+c[0].join()});}
-const ORD=[[['em','là','học sinh','lớp 2'],[['em','là','học sinh','lớp 2']]],[['ông','em','đang','đọc báo'],[['ông','em','đang','đọc báo']]],[['các bạn','chơi','đá cầu','trên sân trường'],[['các bạn','chơi','đá cầu','trên sân trường'],['trên sân trường','các bạn','chơi','đá cầu'],['các bạn','trên sân trường','chơi','đá cầu']]],[['con mèo','nhà em','rất','lười'],[['con mèo','nhà em','rất','lười']]],[['mùa xuân','hoa đào','nở','rực rỡ'],[['mùa xuân','hoa đào','nở','rực rỡ'],['hoa đào','mùa xuân','nở','rực rỡ']]],[['bố','dạy em','đi xe đạp'],[['bố','dạy em','đi xe đạp']]],[['chim','hót','líu lo','trên cành cây'],[['chim','hót','líu lo','trên cành cây'],['trên cành cây','chim','hót','líu lo'],['chim','trên cành cây','hót','líu lo'],['chim','líu lo','hót','trên cành cây'],['trên cành cây','chim','líu lo','hót']]],[['Hà Nội','là','thủ đô','của nước ta'],[['Hà Nội','là','thủ đô','của nước ta'],['thủ đô','của nước ta','là','Hà Nội']]],[['bà','kể chuyện','cho em','nghe'],[['bà','kể chuyện','cho em','nghe']]],[['em','giúp','mẹ','quét nhà'],[['em','giúp','mẹ','quét nhà'],['mẹ','giúp','em','quét nhà'],['em','quét nhà','giúp','mẹ'],['mẹ','quét nhà','giúp','em']]],[['bầu trời','hôm nay','rất','trong xanh'],[['bầu trời','hôm nay','rất','trong xanh'],['hôm nay','bầu trời','rất','trong xanh'],['bầu trời','rất','trong xanh','hôm nay']]],[['mẹ','đang','nấu cơm','trong bếp'],[['mẹ','đang','nấu cơm','trong bếp'],['trong bếp','mẹ','đang','nấu cơm'],['mẹ','đang','trong bếp','nấu cơm'],['mẹ','trong bếp','đang','nấu cơm']]],[['bạn Lan','là','học sinh','chăm chỉ'],[['bạn Lan','là','học sinh','chăm chỉ']]],[['những bông hoa','trong vườn','nở','rực rỡ'],[['những bông hoa','trong vườn','nở','rực rỡ'],['trong vườn','những bông hoa','nở','rực rỡ'],['những bông hoa','nở','rực rỡ','trong vườn']]],[['chú chó','vẫy đuôi','mừng','em về'],[['chú chó','vẫy đuôi','mừng','em về'],['em về','chú chó','vẫy đuôi','mừng'],['chú chó','mừng','em về','vẫy đuôi']]],[['cô giáo','dạy chúng em','hát'],[['cô giáo','dạy chúng em','hát']]]];
+const ORD=[[['em','là','học sinh','lớp 2'],[['em','là','học sinh','lớp 2']]],[['ông','em','đang','đọc báo'],[['ông','em','đang','đọc báo']]],[['các bạn','chơi','đá cầu','trên sân trường'],[['các bạn','chơi','đá cầu','trên sân trường'],['trên sân trường','các bạn','chơi','đá cầu'],['các bạn','trên sân trường','chơi','đá cầu']]],[['con mèo','nhà em','rất','lười'],[['con mèo','nhà em','rất','lười']]],[['mùa xuân','hoa đào','nở','rực rỡ'],[['mùa xuân','hoa đào','nở','rực rỡ'],['hoa đào','mùa xuân','nở','rực rỡ']]],[['bố','dạy em','đi xe đạp'],[['bố','dạy em','đi xe đạp']]],[['chim','hót','líu lo','trên cành cây'],[['chim','hót','líu lo','trên cành cây'],['trên cành cây','chim','hót','líu lo'],['chim','trên cành cây','hót','líu lo'],['chim','líu lo','hót','trên cành cây'],['trên cành cây','chim','líu lo','hót']]],[['Hà Nội','là','thủ đô','của nước ta'],[['Hà Nội','là','thủ đô','của nước ta'],['thủ đô','của nước ta','là','Hà Nội']]],[['bà','kể chuyện','cho em','nghe'],[['bà','kể chuyện','cho em','nghe']]],[['em','giúp','mẹ','quét nhà'],[['em','giúp','mẹ','quét nhà'],['mẹ','giúp','em','quét nhà'],['em','quét nhà','giúp','mẹ'],['mẹ','quét nhà','giúp','em']]],[['bầu trời','hôm nay','rất','trong xanh'],[['bầu trời','hôm nay','rất','trong xanh'],['hôm nay','bầu trời','rất','trong xanh'],['bầu trời','rất','trong xanh','hôm nay']]],[['mẹ','đang','nấu cơm','trong bếp'],[['mẹ','đang','nấu cơm','trong bếp'],['trong bếp','mẹ','đang','nấu cơm'],['mẹ','đang','trong bếp','nấu cơm'],['mẹ','trong bếp','đang','nấu cơm']]],[['bạn Lan','là','học sinh','chăm chỉ'],[['bạn Lan','là','học sinh','chăm chỉ'],['học sinh','chăm chỉ','là','bạn Lan']]],[['những bông hoa','trong vườn','nở','rực rỡ'],[['những bông hoa','trong vườn','nở','rực rỡ'],['trong vườn','những bông hoa','nở','rực rỡ'],['những bông hoa','nở','rực rỡ','trong vườn'],['trong vườn','nở','rực rỡ','những bông hoa']]],[['chú chó','vẫy đuôi','mừng','em về'],[['chú chó','vẫy đuôi','mừng','em về'],['em về','chú chó','vẫy đuôi','mừng'],['chú chó','mừng','em về','vẫy đuôi']]],[['cô giáo','dạy chúng em','hát'],[['cô giáo','dạy chúng em','hát']]]];
 const TRANG_NGU=['mùa xuân','trên sân trường','trên cành cây','hôm nay','trong bếp','trong vườn','em về'];/* trạng ngữ đứng đầu câu thì thêm dấu phẩy */
 const toSentence=a=>cap((a.length>1&&TRANG_NGU.includes(a[0])?[a[0]+','].concat(a.slice(1)):a).join(' '))+'.';
 function g_order(){const s=pick(ORD);return Q_order({prompt:'Sắp xếp các từ ngữ thành câu đúng:',tokens:s[0],accepts:s[1],finish:toSentence,explain:`Câu đúng: “${toSentence(s[1][0])}”`+(s[1].length>1?` (hoặc “${toSentence(s[1][1])}”)`:''),key:'or'+s[0].join()});}
@@ -1497,13 +1497,13 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=390"></script>
-<script src="muc-l2.js?v=390"></script>
-<script src="muc-l2b.js?v=390"></script>
-<script src="muc-h.js?v=390"></script>
-<script src="muc-l2c.js?v=390"></script>
-<script src="muc-tv.js?v=390"></script>
-<script src="muc-tv2.js?v=390"></script>
+<script src="muc.js?v=391"></script>
+<script src="muc-l2.js?v=391"></script>
+<script src="muc-l2b.js?v=391"></script>
+<script src="muc-h.js?v=391"></script>
+<script src="muc-l2c.js?v=391"></script>
+<script src="muc-tv.js?v=391"></script>
+<script src="muc-tv2.js?v=391"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};

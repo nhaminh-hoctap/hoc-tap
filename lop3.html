@@ -670,12 +670,12 @@ details.pers-all[open]>summary{margin-bottom:14px}
 <div class="clouds" id="clouds"></div>
 <div class="scenery" id="scenery"></div>
 <main class="app" id="app"></main>
-<script src="lop-chung.js?v=390"></script>
-<script src="giang.js?v=390"></script>
-<script src="hinh.js?v=390"></script>
-<script src="giang-l3.js?v=390"></script>
-<script src="giang-tv2.js?v=390"></script>
-<script src="giang-tv3.js?v=390"></script>
+<script src="lop-chung.js?v=391"></script>
+<script src="giang.js?v=391"></script>
+<script src="hinh.js?v=391"></script>
+<script src="giang-l3.js?v=391"></script>
+<script src="giang-tv2.js?v=391"></script>
+<script src="giang-tv3.js?v=391"></script>
 <script id="engine">
 /* ================= TIỆN ÍCH ================= */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1222,7 +1222,7 @@ function g3_roman(){const n=rnd(1,20),t=rnd(0,1);
   if(t===0)return Q_number({prompt:`Số La Mã <b style="font-family:serif;font-size:1.3em">${roman(n)}</b> là số mấy?`,answer:n,explain:`I = 1, V = 5, X = 10. Các chữ số viết liền nhau thì cộng lại (II = 2, XV = 15); riêng I đứng ngay bên trái V hoặc X thì bớt đi 1 (IV = 4, IX = 9). ${roman(n)} = ${n}.`,key:'rm0'+n});
   const opts=shuffle(uniq([n,n+1,n-1,n+5,n-5,n===4?6:n].filter(x=>x>=1&&x<=20)).slice(0,4));if(!opts.includes(n))opts[0]=n;
   return Q_choice({prompt:`Số <b>${n}</b> viết bằng chữ số La Mã là:`,options:shuffle(opts).map(roman),answer:-1,correctText:roman(n),layout:'sym',explain:`${n} viết là ${roman(n)}.`,key:'rm1'+n});}
-function g3_roundN(big){const n=pickN(big),L=String(n).length;const opt=L===5?[[1000,'nghìn'],[10000,'chục nghìn']]:[[10,'chục'],[100,'trăm']];const [p,nm]=pick(opt);const r=Math.round(n/p)*p;const d=Math.floor(n/(p/10))%10;
+function g3_roundN(big){const n=pickN(big),L=String(n).length;const opt=L===5?[[1000,'nghìn'],[10000,'chục nghìn']]:[[10,'chục'],[100,'trăm']];const [p,nm]=pick(opt);if(n%p===0)return g3_roundN(big);const r=Math.round(n/p)*p;const d=Math.floor(n/(p/10))%10;
   return Q_number({prompt:`Làm tròn số <b>${N5(n)}</b> đến hàng <b>${nm}</b>:`,answer:r,explain:`Nhìn chữ số ngay sau hàng ${nm} là ${d}: ${d<5?'bé hơn 5 thì làm tròn xuống':'từ 5 trở lên thì làm tròn lên'}. Vậy ${N5(n)} làm tròn thành <b>${N5(r)}</b>.`,key:'rn'+n+p});}
 /* chu vi, diện tích */
 function rectSVG(a,b,lab,grid){const u=Math.min(34,260/Math.max(a,b));const W=a*u,Hh=b*u;let s=`<svg viewBox="-40 -30 ${W+80} ${Hh+70}" class="svg-mid" role="img" aria-label="Hình chữ nhật">`;
@@ -1278,7 +1278,7 @@ function g3_table(){const D=pick(DATA3);const v=uniq(Array.from({length:8},()=>r
 const L=(b,title,gens)=>({id:'t'+b,b,title,gens});
 const CHAPTERS=[
  {no:1,hk:1,title:'Ôn tập và bổ sung',icon:'n100',col:'blue',lessons:[
-  L(1,'Ôn tập các số đến 1 000',[g_m9_read,g_m9_write,g_m9_place,g_m9_cmp,g_m9_sort,g3_round,g3_round]),
+  L(1,'Ôn tập các số đến 1 000',[g_m9_read,g_m9_write,g_m9_place,g_m9_cmp,g_m9_sort,g_m9_cmp,g_m9_sort]),
   L(2,'Ôn tập phép cộng, phép trừ trong phạm vi 1 000',[()=>g_add1000([0,1,2]),()=>g_add1000([1,2]),()=>g_sub1000([0,1,2]),()=>g_sub1000([1,2]),()=>g_tableMatch('m100')]),
   L(3,'Tìm thành phần trong phép cộng, phép trừ',[g3_findAddSub,g3_findAddSub,g3_findAddSub]),
   L(4,'Ôn tập bảng nhân 2; 5, bảng chia 2; 5',[()=>g_mul([2,5]),()=>g_div([2,5]),()=>g_tableMatch(pick(['x2','x5',':2',':5'])),()=>g3_tableWp([2,5])]),
@@ -1587,12 +1587,12 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
 
 
 </script>
-<script src="muc.js?v=390"></script>
-<script src="muc-l3.js?v=390"></script>
-<script src="muc-h.js?v=390"></script>
-<script src="muc-l3b.js?v=390"></script>
-<script src="muc-tv.js?v=390"></script>
-<script src="muc-tv3.js?v=390"></script>
+<script src="muc.js?v=391"></script>
+<script src="muc-l3.js?v=391"></script>
+<script src="muc-h.js?v=391"></script>
+<script src="muc-l3b.js?v=391"></script>
+<script src="muc-tv.js?v=391"></script>
+<script src="muc-tv3.js?v=391"></script>
 <script>
 /* ================= HÌNH MINH HỌA ================= */
 const COL={blue:['#4DABF7','#E3F2FF'],orange:['#FF922B','#FFF0E0'],teal:['#22B8CF','#DDF8FB'],purple:['#9775FA','#F1ECFF'],green:['#51CF66','#E4F8E8'],red:['#FF6B6B','#FFE6E6'],yellow:['#FCC419','#FFF6D1'],pink:['#F06595','#FFE7F0']};

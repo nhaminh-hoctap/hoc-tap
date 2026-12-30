@@ -81,7 +81,7 @@
       var dk=S.dropK||(S.dropK=[]),ch=false;
       E.forEach(function(e){if(e.t<S.dropT||(e.t===S.dropT&&dk.indexOf(e.key)>=0))return;if(e.t>S.dropT){S.dropT=e.t;dk.length=0}dk.push(e.key);ch=true;var seed=KID+'|'+e.key,id=null;
         if(e.cup)id=quayMM(seed,DROP.cupMin);
-        else{var day=new Date(e.t).toISOString().slice(0,10);if((dd[day]||0)>=DROP.perDay)return;S.pity=(+S.pity||0)+1;
+        else{var dt=new Date(e.t),day=dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());/* 31/12/2026: ngày theo giờ máy, trước đây theo giờ quốc tế nên 7 giờ sáng mới sang ngày mới */if((dd[day]||0)>=DROP.perDay)return;S.pity=(+S.pity||0)+1;
           if(hash(seed)<DROP.rate||S.pity>=DROP.pity){id=buffItem(quayMM(seed),seed);dd[day]=(dd[day]||0)+1;S.pity=0}}
         if(id)got.push(giveItem(id,e.cup))});
       Object.keys(dd).sort().slice(0,-14).forEach(function(k){delete dd[k]});

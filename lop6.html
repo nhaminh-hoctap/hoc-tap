@@ -1874,13 +1874,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=390"></script>
-<script src="muc-l6.js?v=390"></script>
-<script src="muc-l6b.js?v=390"></script>
-<script src="muc-l6c.js?v=390"></script>
-<script src="giang.js?v=390"></script>
-<script src="giang-l6.js?v=390"></script>
-<script src="giang-v6.js?v=390"></script>
+<script src="hinh.js?v=391"></script>
+<script src="muc-l6.js?v=391"></script>
+<script src="muc-l6b.js?v=391"></script>
+<script src="muc-l6c.js?v=391"></script>
+<script src="giang.js?v=391"></script>
+<script src="giang-l6.js?v=391"></script>
+<script src="giang-v6.js?v=391"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -2856,7 +2856,7 @@ function genTuTu(kinds) {
   var pool = TUTU.filter(function (x) { return kinds.indexOf(x[0]) >= 0; });
   var it = pick(pool);
   var opts = ['So sánh', 'Nhân hoá', 'Ẩn dụ', 'Hoán dụ'];
-  return { t: 'm', q: 'Câu sau sử dụng biện pháp tu từ nào?<blockquote>' + it[1] + '</blockquote>', o: opts, a: opts.indexOf(TUTU_NAME[it[0]]), k: 1, e: TUTU_NAME[it[0]] + ': ' + it[2] + '.' };
+  return { t: 'm', q: 'Biện pháp tu từ <b>nổi bật nhất</b> trong câu sau là gì?<blockquote>' + it[1] + '</blockquote>', o: opts, a: opts.indexOf(TUTU_NAME[it[0]]), k: 1, e: TUTU_NAME[it[0]] + ': ' + it[2] + '.' };
 }
 var CUM = [
   ['dt', 'những ngôi sao lấp lánh', 'ngôi sao'], ['dt', 'một em bé đáng thương', 'em bé'], ['dt', 'tất cả các ngọn nến', 'ngọn nến'], ['dt', 'ba quyển sách mới', 'quyển sách'], ['dt', 'hai chiếc áo bông cũ', 'chiếc áo bông'], ['dt', 'những cánh đồng lúa chín', 'cánh đồng'],
@@ -3003,7 +3003,7 @@ C.push({ title: 'Bài 2. Gõ cửa trái tim', vol: 1, sgk: 'tập một, trang 
   cards: [['Ẩn dụ', 'Gọi tên sự vật này bằng tên sự vật khác có nét tương đồng'], ['Điệp ngữ', 'Lặp lại từ ngữ để nhấn mạnh, tạo nhịp điệu']],
   qs: [
     ['m', 'Ẩn dụ dựa trên quan hệ nào giữa các sự vật?', ['Tương đồng (giống nhau)', 'Gần gũi (tương cận)', 'Đối lập', 'Không có quan hệ'], 0, 'Hoán dụ mới dựa trên quan hệ tương cận.'],
-    ['m', 'Câu nào có sử dụng điệp ngữ?', ['Em yêu sân trường, em yêu thầy cô, em yêu bạn bè.', 'Trời hôm nay trong xanh, nắng vàng, gió nhẹ thổi.', 'Mẹ em đi chợ mua rau, mua cá về nấu cơm chiều.', 'Con mèo mướp nằm ngủ ngon lành trên chiếc ghế gỗ.'], 0, 'Lặp lại “em yêu” để nhấn mạnh tình cảm.'],
+    ['m', 'Câu nào có sử dụng điệp ngữ?', ['Em yêu sân trường, em yêu thầy cô, em yêu bạn bè.', 'Trời hôm nay trong xanh, nắng vàng, gió nhẹ thổi.', 'Mẹ em đi chợ mua rau và cá về nấu cơm chiều.', 'Con mèo mướp nằm ngủ ngon lành trên chiếc ghế gỗ.'], 0, 'Lặp lại “em yêu” để nhấn mạnh tình cảm.'],
     ['t', '“Mặt trăng như cái đĩa bạc” là câu dùng biện pháp ẩn dụ.', false, 'Đây là so sánh vì có đủ hai vế và từ “như”.'],
     ['m', 'Từ nào đồng nghĩa với “trụi trần”?', ['trơ trụi', 'trần gian', 'trụ cột', 'trơn tru'], 0, '']
   ],
@@ -4176,11 +4176,14 @@ var ML6SUG = {};
 var KY6 = ['Giữa kì 1', 'Học kì 1', 'Giữa kì 2', 'Học kì 2'];
 function ml6KyP(s) { return mlOn6() && BANK.thi ? BANK.thi(s === 'van' ? 'tv' : 'toan') : -1; }
 function ml6KyLam(s) { var td = BANK.ymd(), x = 0; S.tests.forEach(function (t) { if (t.subj === s && t.n >= 30 && BANK.ymd(t.at) === td) x = Math.max(x, t.c >= BANK.ML.pass * t.n - 1e-9 ? 2 : 1); }); return x; }   /* 0 chưa làm, 1 chưa đạt, 2 đạt */
+/* đề của môn này đang làm dở (index.html giữ ở portal_giu_v1): nút chính là làm tiếp, kẻo bấm Bắt đầu là mất các câu đã làm */
+function ky6Do(s) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app], m = JSON.parse(o.d).s; return Date.now() - o.t < 864e5 && m.kind === 'test' && m.meta.subj === s && m.qs.length >= 30 ? o.x : null; } catch (e) { return null; } }
+function ky6Tiep(s, n) { var b = document.querySelector('#pGiu .pg-go'); if (b) b.click(); else if (ky6Do(s) && n < 60) setTimeout(function () { ky6Tiep(s, n + 1); }, 40); else ml6KyVao(s); }
 function ml6KyVao(s) {   /* trang giới thiệu trước khi tính giờ (nút ở trang của em bấm thẳng vào đây) */
   if (s === 'toan' && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; }
-  var p = ml6KyP(s); if (p < 0) p = weekNo() <= 18 ? 1 : 3;
+  var p = ml6KyP(s), d; if (p < 0) p = weekNo() <= 18 ? 1 : 3;
   root.innerHTML = shell(s, '<h1>📝 Đề thi thử ' + KY6[p].toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1><div class="kdbox"><p><b>' + (s === 'toan' ? 'Toán' : 'Ngữ văn') + ' · 30 câu · 45 phút</b><br>Trộn các bài em đã học trong học kì, từ dễ đến khó.</p><ul class="ky6"><li>✏️ Chuẩn bị bút và giấy nháp.</li><li>👉 Câu khó thì bỏ qua, làm câu chắc ăn trước, cuối giờ quay lại.</li><li>🔍 Làm xong, xem lại một lượt rồi mới nộp.</li><li>' + (doneToday(s) ? '✅ Em xong bài hôm nay rồi. Làm thêm một đề để quen tay nhé.' : '🎯 Đúng từ ' + BANK.ML.ky[0] + ' câu là xong bài hôm nay.') + '</li></ul>' +
-    '<button class="btn" data-act="mucky2" data-s="' + s + '">▶ Bắt đầu tính giờ</button></div><p style="text-align:center"><a href="#' + s + '" style="display:inline-block;padding:12px 16px">Hôm nay em học bài khác</a></p>');
+    ((d = ky6Do(s)) ? '<button class="btn" data-act="muckyt" data-s="' + s + '">▶ Làm tiếp đề đang dở (' + d.i + '/' + d.n + ')</button> <button class="btn ghost" style="margin-top:10px" data-act="mucky2" data-s="' + s + '">Bỏ đề đó, làm đề mới</button>' : '<button class="btn" data-act="mucky2" data-s="' + s + '">▶ Bắt đầu tính giờ</button>') + '</div><p style="text-align:center"><a href="#' + s + '" style="display:inline-block;padding:12px 16px">Hôm nay em học bài khác</a></p>');
   bind(); window.scrollTo(0, 0);
 }
 function ml6KyLs(s, p) {   /* các bài lớp đã dạy tới tuần này của học kì có giai đoạn thi p */
@@ -5252,6 +5255,7 @@ var ACTIONS = {
   mucde: function (b) { if (/^toan/.test(b.dataset.de) && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; } ml6DeStart(b.dataset.de); },
   mucky: function (b) { ml6KyVao(b.dataset.s); },   /* 📝 22/12/2026 */
   mucky2: function (b) { ml6KyStart(b.dataset.s); },
+  muckyt: function (b) { ky6Tiep(b.dataset.s, 0); },
   kdgo: function (b) { kdStart(b.dataset.lid); },
   va6: function (b) { ml6VaStart(b.dataset.s); },   /* 🔧 30/12/2026 */
   don: function () { donStart(); },   /* 🧹 30/12/2026 */

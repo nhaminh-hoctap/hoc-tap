@@ -739,7 +739,7 @@ html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on
 @media (orientation:landscape) and (max-height:560px){html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) .bs-pl{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto auto auto auto auto 1fr;column-gap:10px}html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) .bs-pl>*{grid-column:2}html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) .bs-pl>.bs-ar{grid-column:1;grid-row:1/-1;margin:0}html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) .bs-row{grid-template-columns:1fr}.bs-top #bsRd{display:none}html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) .bs-bn b{font-size:16px}html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) .bs-bn span{white-space:nowrap;font-size:14px}html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) .bs-log{max-height:none}}
 /* màn chọn cửa trên điện thoại: tên thú một hàng, sao và lượt hàng dưới */
 @media (max-width:560px){.td-me{flex-wrap:wrap;row-gap:6px}.td-me .td-mn{flex:1 1 60%}.td-me .td-ms{flex:1 1 100%;justify-content:space-between;border-top:2px dashed var(--line);padding-top:6px}}
-@media (max-width:440px){.pd-ch{font-size:15px;padding:4px 8px}.pd-sd .nt-btn{padding:4px 10px;font-size:15px}}
+@media (max-width:440px){.pd-ch{font-size:15px;padding:4px 8px}.pd-sd .nt-btn{padding:4px 10px;font-size:15px}#pdPause{min-width:44px;flex:none}}
 </style>
 </head>
 <body>
@@ -3122,7 +3122,7 @@ function bsDo(ult,auto){var G=BS.G,k=KIND[BS.sp]||KIND.quai,ev=bsAct(G,ult);if(!
 function bsFloat(who,txt,c,big){var fx=$('bsFx');if(!fx)return;var e=document.createElement('span');e.className='bs-dmg'+(big?' big':'');e.textContent=txt;e.style.color=c;
   e.style.left=(who==='b'?55+Math.random()*25:12+Math.random()*16)+'%';e.style.top=(who==='b'?18+Math.random()*25:52+Math.random()*16)+'%';fx.appendChild(e);setTimeout(function(){e.remove()},1100)}
 function bsShake(id){var e=$(id);if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
-function bsBanner(t,s){var fx=$('bsFx');if(!fx)return;var e=document.createElement('div');e.className='bs-bnr';e.textContent=t;fx.appendChild(e);setTimeout(function(){e.remove()},s*1000/(BS&&BS.spd||1))}
+function bsBanner(t,s){var fx=$('bsFx');if(!fx)return;fx.querySelectorAll('.bs-bnr').forEach(function(x){x.remove()});var e=document.createElement('div');e.className='bs-bnr';e.textContent=t;fx.appendChild(e);setTimeout(function(){e.remove()},s*1000/(BS&&BS.spd||1))}
 /* chờ sang thanh máu sau: giữ trong BS.T để Dừng giữa chừng không chạy hai lần */
 function bsGoOn(f,ms){var id=BS.id;BS.nx=function(){if(BS&&BS.id===id){BS.nx=null;f()}};clearTimeout(BS.T);BS.T=setTimeout(BS.nx,ms/(BS.spd||1))}
 function bsBarEnd(){var G=BS.G,k=G.k;

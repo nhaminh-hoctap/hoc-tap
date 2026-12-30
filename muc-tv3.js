@@ -394,7 +394,7 @@
     ['câu kể', '.', 'rừng cây|giúp|đất|không bị|nước cuốn trôi', ''],
     ['câu cảm', '!', 'bữa cơm|mẹ nấu|ngon|biết bao', '1023 2301'],
     ['câu hỏi', '?', 'vì sao|chim én|bay về|phương nam|khi trời rét', '4,0123 10234 04123 4,1023'],
-    ['câu khiến', '!', 'các bạn|hãy|giữ gìn|sách vở|cẩn thận', '01243 01423 1234,0']
+    ['câu khiến', '!', 'các bạn|hãy|giữ gìn|sách vở|cẩn thận', '01243 01423 1234,0 1423,0 1243,0']
   ];
   var TEN_CAU = { 'câu kể': 'Câu kể dùng để kể, tả, giới thiệu, cuối câu có dấu chấm.', 'câu hỏi': 'Câu hỏi có dấu chấm hỏi ở cuối.', 'câu khiến': 'Câu khiến dùng để nêu yêu cầu, đề nghị, khuyên bảo.', 'câu cảm': 'Câu cảm bộc lộ cảm xúc, thường có các từ: ôi, quá, làm sao, biết bao.' };
   var tuiCau = [];
