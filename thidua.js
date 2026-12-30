@@ -1133,7 +1133,7 @@
     var sg = null; try { sg = JSON.parse(localStorage.getItem('tc_sug_' + kid) || 'null'); } catch (e) { }
     var blk = function (cls, ic, name, key, x) {
       var ok = x.n >= x.of, g = sg && sg[key], j = ' data-j="' + esc(JSON.stringify({ sel: app === 'lop6' ? (key === 'toan' ? '.tc6.toan .go' : '.tc6.van .go') : key === 'toan' ? '.tc.toan .tc-go' : '.tc:not(.toan) .tc-go', click: 1 })) + '"';
-      var t = g && g.t ? esc(g.t) + (g.s ? '<small>' + esc(g.s) + '</small>' : '') : 'Bài tuần này trên lớp<small>Bấm để vào học</small>', R5 = subRule(kid);
+      var t = g && g.t ? esc(g.t) + (ok || g.s ? '<small>' + (ok ? 'Con làm xong hôm nay rồi, giỏi lắm!' : esc(g.s)) + '</small>' : '') : 'Bài tuần này trên lớp<small>Bấm để vào học</small>', R5 = subRule(kid);
       return '<section class="lb ' + cls + '"><div class="lb-hd"><span class="lb-e">' + ic + '</span><div><b>' + name + '</b><small>' + R5.day + '</small></div><span class="lb-ct">' + (ok ? '✓' : '0/1') + '</span></div>' +
         '<div class="lb-its">' + lbRow({ ok: ok, nx: !ok && !nx, ic: key === 'toan' ? '📐' : '📖', t: t, c: R5.rw, cok: ok, app: app, j: j }) + '</div>' +
         '<button class="ms-it lb-go' + (ok ? ' lt' : '') + '" type="button" data-app="' + app + '"' + j + '>' + (ok ? '▶ Học thêm bài' : '▶ Học bài ' + name) + '</button></section>';
@@ -1174,7 +1174,7 @@
     var both = '+' + M.sub[2] + ' 🏆 +' + XU.sub + ' 🪙';
     var blk = function (cls, ic, name, key, other, extra) {
       var ok = !!tv[key === 'toan' ? 't' : 'v'], g = sg && sg[key], j = ' data-j="' + esc(JSON.stringify({ sel: app === 'lop6' ? (key === 'toan' ? '.tc6.toan .go' : '.tc6.van .go') : key === 'toan' ? '.tc.toan .tc-go' : '.tc:not(.toan) .tc-go', click: 1 })) + '"';
-      var t = g && g.t ? esc(g.t) + (g.s ? '<small>' + esc(g.s) + '</small>' : '') : 'Bài tuần này trên lớp<small>Vào xem bài hôm nay</small>';
+      var t = g && g.t ? esc(g.t) + (ok || g.s ? '<small>' + (ok ? 'Con làm xong hôm nay rồi, giỏi lắm!' : esc(g.s)) + '</small>' : '') : 'Bài tuần này trên lớp<small>Vào xem bài hôm nay</small>';
       return '<section class="lb ' + cls + '"><div class="lb-hd"><span class="lb-e">' + ic + '</span><div><b>' + name + '</b><small>Xong cả Toán + ' + (v === 'Ngữ văn' ? 'Văn' : 'TV') + ': ' + both + '</small></div><span class="lb-ct">' + (ok ? '✓' : '0/1') + '</span></div>' +
         '<div class="lb-its">' + lbRow({ ok: ok, nx: !ok && !nxt, ic: key === 'toan' ? '📐' : '📖', t: t, c: '+' + M.sub[2] + ' 🏆 cùng ' + other, cok: p.sub > 0, app: app, j: j }) + (extra || '') + '</div>' +
         '<button class="ms-it lb-go' + (ok ? ' lt' : '') + '" type="button" data-app="' + app + '"' + j + '>' + (ok ? '▶ Học thêm bài' : '▶ Học bài ' + (key === 'toan' ? 'Toán' : name)) + '</button></section>';

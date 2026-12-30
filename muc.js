@@ -384,7 +384,8 @@
   function xongNay(s) { try { return sugDone(s); } catch (e) { return false; } }
   function cupLine() { var R = window.THIDUA && THIDUA.subRule ? THIDUA.subRule(KID2) : null, s = monNay(); return R && R.on ? '<div class="bb-l">' + (on() && xongNay(s) ? '✅ <b>Con xong bài ' + tenMon(s) + ' hôm nay</b> · ' + R.rw : '🏆 ' + R.day) + '</div>' : ''; }
   /* 31/12/2026: nút đi tiếp ở màn kết quả. Chưa xong bài hôm nay của môn thì tới bài đó, xong rồi thì sang môn kia, xong cả hai thì về trang của con */
-  function tiepNut(s) {
+  function tiepNut(s) { try { tcSave(true); } catch (e) { }   /* trang của con ghi đúng bài kế tiếp */
+   
     var k = xongNay(s) ? (s === 'toan' ? 'tv' : 'toan') : s, g; if (k !== s && (xongNay(k) || (typeof HAS_TV !== 'undefined' && !HAS_TV))) return '<button class="btn primary" data-act="home">🏠 Về trang của con</button>';
     try { g = sugGet(k)[0]; } catch (e) { } if (!g) return '<button class="btn primary" data-act="home">🏠 Về trang của con</button>';
     return '<button class="btn primary" data-act="' + (isLesson(g) && (seenG(g) || nhanhOk(g)) ? 'learn' : 'start') + '" data-t="' + g + '">▶ ' + (k !== s ? 'Sang bài ' : 'Vào bài ') + tenMon(k) + ' hôm nay</button>';
@@ -710,7 +711,7 @@
     $app.className = 'app s-' + s;
     $app.innerHTML = '<div class="pagehead"><button class="icon-btn" data-act="back-learn" aria-label="Quay lại">' + UI.back + '</button><h1 style="font-size:26px">📝 Đề thi thử ' + PERIODS[p].short.toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1></div>' +
       '<section class="ky-gt"><div class="ky-h">' + mascot('happy') + '<p><b>' + subjName(s) + ' · ' + KY_N + ' câu · ' + kyMin() + ' phút</b>' + (s === 'toan' ? 'Trộn các bài con đã học trong học kì.' : lop7() ? 'Đọc hiểu trước, rồi đến kiến thức các bài đã học.' : 'Đọc hiểu trước, rồi đến chính tả, từ và câu.') + '</p></div>' +
-      '<ul><li>✏️ Con lấy sẵn bút và giấy nháp.</li><li>👉 Câu nào khó thì bỏ qua, làm câu khác trước, cuối giờ quay lại.</li><li>🔍 Làm xong, con xem lại một lượt rồi mới nộp bài.</li><li>🎯 Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.</li></ul>' +
+      '<ul><li>✏️ Con lấy sẵn bút và giấy nháp.</li><li>👉 Câu nào khó thì bỏ qua, làm câu khác trước, cuối giờ quay lại.</li><li>🔍 Làm xong, con xem lại một lượt rồi mới nộp bài.</li><li>' + (xongNay(s) ? '✅ Con xong bài hôm nay rồi. Làm thêm một đề để quen tay nhé.' : '🎯 Đúng từ ' + ML().ky[0] + ' câu là xong bài hôm nay.') + '</li></ul>' +
       '<button class="btn primary ky-go" data-act="mucky" data-t="' + id + '">▶ Bắt đầu tính giờ</button><button class="btn" data-act="' + (s === 'toan' ? 'toan' : 'tv') + '">Hôm nay con học bài khác</button></section>';
   }
   function startKy(id) {
