@@ -2613,7 +2613,7 @@
   }
   function b37_doc() {
     var t = pick([[9, 40, 41], [11, 60, 61], [13, 84, 85], [20, 99, 101]]), k = 1, w = rnd(8, 12) * 10, a = t[0], c = t[1], d = t[2], s = a * c / 2;
-    return buoch('Bục dốc cho xe lăn là hình lăng trụ đứng, đáy là tam giác vuông có hai cạnh góc vuông ' + a + ' cm, ' + c + ' cm, cạnh huyền ' + d + ' cm; bục rộng ' + w + ' cm (chiều cao lăng trụ).', ['Diện tích mặt bên tam giác: ' + b(s) + ' cm²', 'Thể tích bê tông: ' + b(s * w / 1000) + ' dm³', 'Diện tích mặt dốc cần lát chống trượt: ' + b(d * w) + ' cm²'], 'Mặt tam giác: ' + a + ' · ' + c + ' : 2 = ' + vn(s) + ' (cm²). Thể tích: ' + vn(s) + ' · ' + w + ' = ' + vn(s * w) + ' cm³ = ' + vn(s * w / 1000) + ' dm³. Mặt dốc là hình chữ nhật ' + d + ' cm × ' + w + ' cm: ' + vn(d * w) + ' cm².', { comma: 1 });
+    return buoch('Bục dốc cho xe lăn là hình lăng trụ đứng, đáy là tam giác vuông có hai cạnh góc vuông ' + a + ' cm, ' + c + ' cm, cạnh huyền ' + d + ' cm; bục rộng ' + w + ' cm (chiều cao lăng trụ).', ['Diện tích đáy (hình tam giác): ' + b(s) + ' cm²', 'Thể tích bê tông: ' + b(s * w / 1000) + ' dm³', 'Diện tích mặt dốc cần lát chống trượt: ' + b(d * w) + ' cm²'], 'Mặt tam giác: ' + a + ' · ' + c + ' : 2 = ' + vn(s) + ' (cm²). Thể tích: ' + vn(s) + ' · ' + w + ' = ' + vn(s * w) + ' cm³ = ' + vn(s * w / 1000) + ' dm³. Mặt dốc là hình chữ nhật ' + d + ' cm × ' + w + ' cm: ' + vn(d * w) + ' cm².', { comma: 1 });
   }
   function b37_mang() {
     var c = rnd(2, 5), a = c + rnd(1, 4), d = rnd(2, 4), h = rnd(10, 30), s = (a + c) * d / 2; if (!Number.isInteger(s)) return b37_mang();

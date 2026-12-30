@@ -254,7 +254,7 @@
   D.t1 = { 2: [sTach(1000), sGhep(1000), sLien(1000), sDay(1000), sSo(1000), sXep(1000), sDien(1000), sDocSai(1000)], 3: [sLap(1000), sBiAn(1000), sBaSo(1000), sDem(1000), sTron(1000), sTong(1000), sChuSo(1000)] };
   function ctTach(mx) { return function () {   /* cộng từng hàng rồi gộp lại */
     var x = trong(mx)('+'), a = tach(x[0]), b = tach(x[1]), n = Math.max(a.length, b.length), T = { 0: 'Đơn vị', 1: 'Chục', 2: 'Trăm', 3: 'Nghìn', 4: 'Chục nghìn' }, L = [], G = []; while (a.length < n) a.unshift(0); while (b.length < n) b.unshift(0);
-    a.forEach(function (c, i) { var h = Math.pow(10, n - 1 - i); if (!c || !b[i]) { if (c || b[i]) G.push((c + b[i]) * h); return; } L.push(T[n - 1 - i] + ': ' + S(c * h) + ' + ' + S(b[i] * h) + ' = {' + (c + b[i]) * h + '}'); G.push((c + b[i]) * h); }); if (L.length < 2 || G.length > 4) return ctTach(mx)();
+    a.forEach(function (c, i) { var h = Math.pow(10, n - 1 - i); if (!c && !b[i]) return; L.push(T[n - 1 - i] + ': ' + S(c * h) + ' + ' + S(b[i] * h) + ' = {' + (c + b[i]) * h + '}'); G.push((c + b[i]) * h); }); if (L.length < 2 || G.length > 4) return ctTach(mx)();
     return buoc('Tính ' + S(x[0]) + ' + ' + S(x[1]) + ' bằng cách cộng từng hàng rồi gộp lại:', L.concat([S(x[0]) + ' + ' + S(x[1]) + ' = {' + (x[0] + x[1]) + '}']), G.map(S).join(' + ') + ' = ' + S(x[0] + x[1]) + '.'); }; }
   D.t2 = { 2: [B.giai('+−', trong(1000)), ctTach(1000), ctThieu(1000), ctSai(1000), ctSo(1000), ctChuoi(1000), B.dapSo('+−', trong(1000), 1), B.loiGiai('+−', trong(1000)), ctNhieu(1000)], 3: [ctNghi(1000), ctThieu2(1000), ctDoi(1000), Q2pm('m'), B.choSai('+−', trong(1000)), B.dapSo('+−', trong(1000), 1), m2_cuc] };
   /* số lớn nhất, bé nhất rồi cộng, trừ */
