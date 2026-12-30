@@ -194,7 +194,7 @@ periods: [
       { lv: 2, t: 'Năm **905**, **Khúc Thừa Dụ** nhân lúc nhà Đường suy yếu, đánh chiếm thành Đại La (còn gọi là Tống Bình, Hà Nội ngày nay), tự xưng Tiết độ sứ, giành **quyền tự chủ** cho người Việt.' },
       { lv: 3, t: 'Việc Lý Bí đặt quốc hiệu **Vạn Xuân**, xưng **Đế** ngang hàng với hoàng đế phương Bắc, khẳng định **ý thức độc lập** và sự trưởng thành của dân tộc. Khúc Thừa Dụ và con là Khúc Hạo tiến hành cải cách: giảm thuế, tha lực dịch, làm sổ hộ khẩu… để xây dựng chính quyền tự chủ.' },
       { lv: 3, t: 'Năm 931, **Dương Đình Nghệ** đánh tan quân Nam Hán, giữ quyền tự chủ. Các cuộc đấu tranh liên tục cho thấy nhân dân ta **không bao giờ chịu khuất phục**, chuẩn bị cho chiến thắng quyết định năm 938.' },
-      { lv: 3, t: 'Mai Thúc Loan quê ở Nghệ An, thuở nhỏ nhà nghèo, phải đi làm thuê, nước da đen nên gọi là **Mai Hắc Đế** (vua đen). Ông kêu gọi những người phu phải gánh **vải** (quả vải) đi cống nạp nổi dậy, xây thành **Vạn An**, liên kết với các nước láng giềng, làm chủ cả vùng đất rộng lớn trong nhiều năm.' }
+      { lv: 3, t: 'Mai Thúc Loan quê gốc ở Hà Tĩnh, lớn lên ở Nghệ An, thuở nhỏ nhà nghèo, phải đi làm thuê, nước da đen nên gọi là **Mai Hắc Đế** (vua đen). Ông kêu gọi những người phu phải gánh **vải** (quả vải) đi cống nạp nổi dậy, xây thành **Vạn An**, liên kết với các nước láng giềng, làm chủ cả vùng đất rộng lớn trong nhiều năm.' }
     ],
     nho: [['Năm 544, Lý Bí lên ngôi (Lý Nam Đế), đặt tên nước Vạn Xuân.', 1], ['Triệu Quang Phục đánh giặc ở đầm Dạ Trạch, được gọi là Dạ Trạch Vương.', 1], ['Phùng Hưng được nhân dân gọi là Bố Cái Đại Vương.', 2], ['Năm 905, Khúc Thừa Dụ giành quyền tự chủ.', 2], ['Xưng Đế, đặt quốc hiệu riêng là khẳng định ý thức độc lập.', 3]],
     hoi: [
@@ -703,7 +703,7 @@ periods: [
       { lv: 2, q: 'Gốm Chu Đậu được bán sang những nước nào?', o: ['Nhật Bản và Đông Nam Á', 'Châu Mỹ và châu Úc', 'Chỉ bán ở trong làng', 'Không bán đi đâu cả'], g: 'Gốm Chu Đậu được chở bằng thuyền đi bán khắp nơi.' },
       { lv: 2, q: 'Năm 1592, Nam triều chiếm lại kinh thành nào?', o: ['Thăng Long', 'Phú Xuân', 'Gia Định', 'Cao Bằng'], g: 'Năm 1592, Nam triều chiếm lại Thăng Long, nhà Mạc rút lên Cao Bằng.' },
       { lv: 3, q: 'Vì sao nhà Mạc bị nhiều người phê phán?', o: ['Chịu cắt đất cho nhà Minh', 'Không tổ chức khoa thi nào cả', 'Để kinh tế suy sụp hoàn toàn', 'Đem quân đánh thắng nhà Minh'], g: 'Việc cắt đất, thần phục nhà Minh bị coi là không giữ được thể diện quốc gia.' },
-      { lv: 3, q: 'Nguyễn Kim lập Nam triều bằng cách nào?', o: ['Đưa con cháu nhà Lê lên làm vua', 'Tự xưng hoàng đế ở Thăng Long', 'Mời quân Minh sang lập vua mới', 'Cưới con gái của vua Mạc'], g: 'Năm 1533, Nguyễn Kim tôn người dòng dõi nhà Lê lên ngôi ở Thanh Hoá.' }
+      { lv: 3, q: 'Nguyễn Kim lập Nam triều bằng cách nào?', o: ['Đưa con cháu nhà Lê lên làm vua', 'Tự xưng hoàng đế ở Thăng Long', 'Mời quân Minh sang lập vua mới', 'Cưới con gái của vua Mạc'], g: 'Năm 1533, Nguyễn Kim tôn người dòng dõi nhà Lê lên ngôi, lập ra Nam triều.' }
     ] }
   ] },
 
@@ -1086,7 +1086,7 @@ periods: [
       { lv: 1, t: 'Chiều **7 – 5 – 1954**, quân ta bắt sống tướng **Đờ Ca-xtơ-ri**, lá cờ “Quyết chiến, quyết thắng” tung bay trên nóc hầm chỉ huy của địch. Chiến thắng Điện Biên Phủ **“lừng lẫy năm châu, chấn động địa cầu”**.' },
       { lv: 1, t: 'Chiến dịch kéo dài **56 ngày đêm**. Bộ đội ta “**khoét núi, ngủ hầm, mưa dầm, cơm vắt**”, đào hàng trăm cây số chiến hào bao vây địch, càng ngày càng siết chặt vòng vây. Dù rất gian khổ, ai cũng quyết tâm chiến thắng.' },
       { lv: 2, t: 'Chiến dịch chia làm **3 đợt**: đợt 1 tiêu diệt cứ điểm **Him Lam** và phân khu Bắc; đợt 2 đánh các cứ điểm phía đông phân khu Trung tâm (đồi **A1**…); đợt 3 tổng công kích vào **Mường Thanh**. Hàng vạn dân công dùng **xe đạp thồ**, gánh gồng chở lương thực ra mặt trận.' },
-      { lv: 2, t: 'Trước đó, trong trận Mường Pồn (12 – 12 – 1953), anh **Bế Văn Đàn**, người dân tộc Tày, lấy thân mình làm giá súng để đồng đội tiêu diệt địch. Năm 1955, các anh được truy tặng danh hiệu Anh hùng Lực lượng vũ trang nhân dân.' },
+      { lv: 2, t: 'Trước đó, trong trận Mường Pồn (12 – 12 – 1953), anh **Bế Văn Đàn**, người dân tộc Tày, lấy thân mình làm giá súng để đồng đội tiêu diệt địch. Năm 1955, anh được truy tặng danh hiệu Anh hùng Lực lượng vũ trang nhân dân.' },
       { lv: 2, t: '**Đồi A1** là nơi chiến đấu ác liệt nhất. Bộ đội ta đào đường hầm sâu vào lòng đồi, đặt một khối **bộc phá gần 1 tấn**. Đêm 6 – 5 – 1954, khối bộc phá nổ tung, quân ta xông lên chiếm đồi A1. Ngày hôm sau, quân Pháp ở Điện Biên Phủ đầu hàng.' },
       { lv: 2, t: 'Phục vụ chiến dịch có hơn **26 vạn dân công**, hơn **2 vạn xe đạp thồ**, mỗi chiếc chở được hàng trăm cân gạo, vượt đèo dốc ra mặt trận. Người Pháp không ngờ những chiếc xe đạp nhỏ bé lại góp phần làm nên chiến thắng lớn như thế.' },
       { lv: 3, t: 'Ban đầu ta định “đánh nhanh, thắng nhanh”, nhưng Đại tướng Võ Nguyên Giáp quyết định chuyển sang **“đánh chắc, tiến chắc”**, cho kéo pháo ra, chuẩn bị lại. Đây là quyết định **khó khăn nhất** trong đời cầm quân của ông và là chìa khoá của chiến thắng.' },
