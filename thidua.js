@@ -331,6 +331,9 @@
     if (cupN5(kid, k)) { p.rv = 0; p.pr = 0; p.g90 = 0; p.acc = Math.min(2, g) * 2; p.p3 = g >= 3 ? 2 : 0; p.t = p.nw + p.ng + p.nh + p.acc + p.ls + p.p3; }
     return p;
   }
+  /* 🛠️ 30/12/2026 bố mẹ chốt: ngày 29/12 Thanh Nghị học lúc máy mất mạng, bài không ghi đủ → tính ngày đó đủ 15 cúp.
+     Đặt đúng 15 chứ không cộng thêm: máy mất mạng gửi bài lên sau cũng không bị tính hai lần. Chỉ cúp, không đổi xu hay sao */
+  var CUP_BU = { thanhnghi: ['2026-12-29'] };
   function dayPts(kid, k) { return nho('d' + kid + (k || ''), function () { return dayPts0(kid, k); }); }
   function dayPts0(kid, k) {
     if (isMN(kid)) return mnPts(kid, k);
@@ -351,6 +354,7 @@
     if (cup5(kid, k) && !na) { var G5 = prGood(kid, k), tv5 = subTV(kid, k);
       p.en = r && (r.newDone || r.done) ? 4 : 0; p.acc = Math.min(2, G5.g) * 2; p.prPct = G5.pct; p.ls = ch.ls >= 1 ? 3 : 0; p.toan = tv5.t ? 2 : 0; p.tv = tv5.v ? 2 : 0;
       p.pr = 0; p.p3 = 0; p.sub = p.toan + p.tv; p.more = 0; p.chest = 0; p.t = p.en + p.acc + p.ls + p.toan + p.tv; }
+    if ((CUP_BU[kid] || []).indexOf(k) >= 0 && cup5(kid, k) && !na) { p.en = 4; p.acc = 4; p.ls = 3; p.toan = 2; p.tv = 2; p.sub = 4; p.t = 15; }
     return p;
   }
   function weekPts(kid, wk) {
