@@ -479,7 +479,7 @@ details.howto .i{border-radius:99px;background:#F1F5F9;padding:5px 12px;font-siz
 .tc6 .ch{align-self:flex-start;background:rgba(0,0,0,.22);border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px;letter-spacing:.3px}
 .tc6 h3{margin:2px 0 0;font-size:22px;line-height:1.25;color:#fff}.tc6 .sb{font-size:15px;opacity:.95}
 .tc6 .go{display:block;margin-top:auto;text-align:center;min-height:52px;line-height:52px;border-radius:16px;background:#fff;color:#1F2937;font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.2);touch-action:manipulation}
-.tn6{display:block;width:100%;margin:4px 0 8px;min-height:52px;border:2px solid #FCD34D;border-radius:16px;background:#FFF9DB;color:#7A4A00;font:800 17px inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}.tn6 small{font-weight:600;color:#92400E}
+.tn6{display:block;width:100%;margin:4px 0 8px;min-height:52px;border:2px solid #FCD34D;border-radius:16px;background:#FFF9DB;color:#7A4A00;font-size:17px;font-weight:800;font-family:inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}.tn6 small{font-weight:600;color:#92400E}
 .tc6 .go.phu{min-height:46px;line-height:46px;font-size:16px;font-weight:800;background:rgba(255,255,255,.88);box-shadow:none}
 .tc6 .other{display:block;text-align:center;color:#fff;font-weight:800;text-decoration:underline;padding:10px 6px;min-height:44px;touch-action:manipulation}
 </style>
@@ -1874,13 +1874,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=391"></script>
-<script src="muc-l6.js?v=391"></script>
-<script src="muc-l6b.js?v=391"></script>
-<script src="muc-l6c.js?v=391"></script>
-<script src="giang.js?v=391"></script>
-<script src="giang-l6.js?v=391"></script>
-<script src="giang-v6.js?v=391"></script>
+<script src="hinh.js?v=392"></script>
+<script src="muc-l6.js?v=392"></script>
+<script src="muc-l6b.js?v=392"></script>
+<script src="muc-l6c.js?v=392"></script>
+<script src="giang.js?v=392"></script>
+<script src="giang-l6.js?v=392"></script>
+<script src="giang-v6.js?v=392"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -3745,6 +3745,8 @@ function touchDev(maxAge) {
   return false;
 }
 function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { } }
+/* 31/12/2026: một máy mở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): thẻ kia vừa lưu thì gộp vào, lần lưu sau không đè mất */
+window.addEventListener('storage', function (e) { if (e.key === LS_KEY && e.newValue) try { S = merge(S, fixState(JSON.parse(e.newValue))); } catch (x) { } });
 function save(skipRemote) {
   S.updatedAt = Date.now();
   touchDev(10 * 60000);
@@ -4177,7 +4179,10 @@ var KY6 = ['Giữa kì 1', 'Học kì 1', 'Giữa kì 2', 'Học kì 2'];
 function ml6KyP(s) { return mlOn6() && BANK.thi ? BANK.thi(s === 'van' ? 'tv' : 'toan') : -1; }
 function ml6KyLam(s) { var td = BANK.ymd(), x = 0; S.tests.forEach(function (t) { if (t.subj === s && t.n >= 30 && BANK.ymd(t.at) === td) x = Math.max(x, t.c >= BANK.ML.pass * t.n - 1e-9 ? 2 : 1); }); return x; }   /* 0 chưa làm, 1 chưa đạt, 2 đạt */
 /* đề của môn này đang làm dở (index.html giữ ở portal_giu_v1): nút chính là làm tiếp, kẻo bấm Bắt đầu là mất các câu đã làm */
-function ky6Do(s) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app], m = JSON.parse(o.d).s; return Date.now() - o.t < 864e5 && m.kind === 'test' && m.meta.subj === s && m.qs.length >= 30 ? o.x : null; } catch (e) { return null; } }
+function ky6Do(s) { return giu6(function (m) { return m.kind === 'test' && m.meta.subj === s && m.qs.length >= 30; }); }
+function giu6(f) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app]; return Date.now() - o.t < 864e5 && f(JSON.parse(o.d).s) ? o.x : null; } catch (e) { return null; } }
+/* bấm lại đúng mức (hay lượt thử nhanh) đang làm dở thì làm tiếp, không ra lượt mới; muốn làm mới thì bấm ✕ ở dải "Bài đang dở" */
+function muc6Do(lid, lv) { var b = document.querySelector('#pGiu .pg-go'); if (!b || !giu6(function (m) { return m.kind === 'practice' && m.meta.lid === lid && !m.meta.on && (lv ? m.meta.lv === lv : m.meta.nh); })) return false; b.click(); return true; }
 function ky6Tiep(s, n) { var b = document.querySelector('#pGiu .pg-go'); if (b) b.click(); else if (ky6Do(s) && n < 60) setTimeout(function () { ky6Tiep(s, n + 1); }, 40); else ml6KyVao(s); }
 function ml6KyVao(s) {   /* trang giới thiệu trước khi tính giờ (nút ở trang của em bấm thẳng vào đây) */
   if (s === 'toan' && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; }
@@ -5097,8 +5102,8 @@ setInterval(function () {   /* nút "đọc xong": cần đã kéo tới nút v�
   var r = b.getBoundingClientRect(); if (r.top < (window.innerHeight || 800) && r.bottom > 0) b.dataset.bot = '1';
   var con = GI.conBuoc(document.querySelector('.giang'));   /* 22/12/2026: bài giảng làm từng bước phải mở hết các bước */
   var left = +b.dataset.need - Math.floor((Date.now() - +b.dataset.t0) / 1000), ok = !!b.dataset.bot && left <= 0 && !con;
-  if (b.disabled !== !ok) b.disabled = !ok;
-  var tx = ok ? '✅ Em đọc xong, trả lời 2 câu hỏi' : b.dataset.bot && con ? '👆 Em bấm mở hết các bước ở trên nhé' : b.dataset.bot ? '⏳ Đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài';
+  var mo = !!b.dataset.bot && con > 0; if (b.disabled !== !(ok || mo)) b.disabled = !(ok || mo);
+  var tx = ok ? '✅ Em đọc xong, trả lời 2 câu hỏi' : mo ? '👆 Còn bước chưa mở, bấm để xem' : b.dataset.bot ? '⏳ Đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài';
   if (b.textContent !== tx) b.textContent = tx;
 }, 500);
 function ml6Next(lid) { var L = ml6Lv(lid); if (!ml6Thuoc(lid) && ml6Tat(lid) && !ml6Has('gx|' + lid + '|kx')) return 'k'; for (var i = 0; i < L.length; i++) if (!ml6Pass(lid, L[i])) return L[i]; return 'k'; }
@@ -5249,9 +5254,9 @@ function tiep6(ss, phu) {
 }
 var ACTIONS = {
   regiang: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; session = null; view = { name: 'lesson', lid: L.id, tab: L.giang ? 'giang' : 'ghinho', gfail: b.dataset.f }; render(); window.scrollTo(0, 0); },
-  gate6: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; var qs = buildPractice(L, 10), nh = qs.filter(function (q) { return /^[mti]$/.test(q.t) && !(q.a && q.a.s); });   /* 24/12/2026: hai câu nhanh chỉ lấy câu chọn, đúng sai, điền một số */
+  gate6: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; var cb = document.querySelector('.giang .gi-b.an'); if (cb) { cb.closest('.gi-vd').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } var qs = buildPractice(L, 10), nh = qs.filter(function (q) { return /^[mti]$/.test(q.t) && !(q.a && q.a.s); });   /* 24/12/2026: hai câu nhanh chỉ lấy câu chọn, đúng sai, điền một số */
     startSession('practice', (nh.length > 1 ? nh : qs).slice(0, 2), { lid: L.id, subj: L.subj, label: lname(L) + ' · 2 câu hỏi nhanh', gate: true }); },   /* 📖 21/12/2026 */
-  mucgo: function (b) { var lv = b.dataset.l; ml6Start(b.dataset.lid || view.lid || (session && session.meta.lid), lv === 'k' ? 'k' : +lv); },   /* 🪜 21/12/2026 */
+  mucgo: function (b) { var lv = b.dataset.l === 'k' ? 'k' : +b.dataset.l, id = b.dataset.lid || view.lid || (session && session.meta.lid); if (!muc6Do(id, lv)) ml6Start(id, lv); },   /* 🪜 21/12/2026 */
   mucde: function (b) { if (/^toan/.test(b.dataset.de) && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; } ml6DeStart(b.dataset.de); },
   mucky: function (b) { ml6KyVao(b.dataset.s); },   /* 📝 22/12/2026 */
   mucky2: function (b) { ml6KyStart(b.dataset.s); },
@@ -5259,7 +5264,7 @@ var ACTIONS = {
   kdgo: function (b) { kdStart(b.dataset.lid); },
   va6: function (b) { ml6VaStart(b.dataset.s); },   /* 🔧 30/12/2026 */
   don: function () { donStart(); },   /* 🧹 30/12/2026 */
-  nhanh6: function (b) { ml6Nhanh(b.dataset.lid); },   /* ⏩ 📌 30/12/2026 */
+  nhanh6: function (b) { if (!muc6Do(b.dataset.lid)) ml6Nhanh(b.dataset.lid); },   /* ⏩ 📌 30/12/2026 */
   on6: function (b) { ml6Nhanh(b.dataset.lid, 1); },
   review: function (b) { startReview(b.dataset.subj); },
   practice: function () { var L = LESSON[view.lid]; startSession('practice', buildPractice(L, 10), { lid: L.id, subj: L.subj, label: lname(L) }); },

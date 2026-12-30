@@ -970,6 +970,12 @@ var SPD={dino:'Hiền lành, khỏe mạnh',dragon:'Bay lượn, phun lửa',pho
 /* ---------- lưu trữ: thu-cung/<bé> trên kho + bản trên máy ---------- */
 function blank(){return{sp:'',t:0,full:60,fAt:Date.now(),hap:60,hAt:Date.now(),xu0:null,base:0,grow:0,xuSpent:0,inv:{n:0,s:0},sbuy:{},pat:{},play:{},deco:{bg:''},bag:{},eqp:{},col:{},shard:0,fw:{w:0,l:0,sw:0,sl:0},xuWin:0}}
 var S=Object.assign(blank(),lsGet('thu_cung_v1',{})[KID]||{}),BADGES=null,saveT=0;
+/* 31/12/2026: một máy mở Nuôi thú ở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): thẻ kia vừa lưu thì cộng phần thay đổi của cả hai (trước đây thẻ lưu sau đè mất điểm lớn, đồ của thẻ kia). LSJ: bản trên máy mà thẻ này biết */
+var LSJ=lsJ();
+function lsJ(){var c=lsGet('thu_cung_v1',{})[KID];return c?JSON.stringify(c):null}
+function ghiMay(){var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a);LSJ=lsJ()}
+function gopThe(){var j=lsJ();if(!j||!LSJ||j===LSJ)return false;var b=JSON.parse(LSJ),c=JSON.parse(j),M=same(S,b)?c:GOP.merge3(b,S,c);if(M!==c)padjFix(b,S,c,M);S=Object.assign(blank(),M);LSJ=j;return true}
+window.addEventListener('storage',function(e){if(e.key==='thu_cung_v1'&&gopThe())veLai()});
 function fixFood(){if(S.inv&&S.inv.s>0){S.inv.n=(+S.inv.n||0)+3*S.inv.s;S.inv.s=0;return true}return false}  // bỏ món đặc biệt: 1 món = 3 phần ăn
 if(fixFood())save();
 /* chống máy cũ đè bản mới (lỗi 23/11/2026: máy web còn bản cũ, mở rương tuần là lưu đè, thú lùi giai đoạn):
@@ -985,8 +991,8 @@ function nk(ty,txt){try{var g=growth(),p=T&&T.SPECIES?petAt(g):null;
   if(window.BANK&&BANK.log)BANK.log(KID,ty,txt,{app:'nuoithu',x:{g:g,gd:p?p.i+1:0,lv:lvOf(g),xu:xuNow(),td:prog(S)%100000}})}catch(e){}}
 function pdesc(o){o=o||{};var g=(+o.base||0)+(+o.grow||0);return g+' điểm lớn (Lv '+lvOf(g)+'), xu đã tiêu '+(+o.xuSpent||0)+', tiến độ '+(prog(o)%100000)+(o.adj?', bố mẹ đã chỉnh':'')}
 var REM=false;
-function adopt(r){S=Object.assign(blank(),r);fixFood();bsFix(S);var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a)}
-function save(lazy){S.t=Date.now();var lc=myLc();if(lc)S.lc=lc;var a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a);if(window.PORTAL&&PORTAL.bar)PORTAL.bar();
+function adopt(r){S=Object.assign(blank(),r);fixFood();bsFix(S);ghiMay()}
+function save(lazy){gopThe();S.t=Date.now();var lc=myLc();if(lc)S.lc=lc;ghiMay();if(window.PORTAL&&PORTAL.bar)PORTAL.bar();
   /* 16/12/2026 (giảm lượt ghi): đồng hồ giờ chơi thêm (mỗi 15 giây) chỉ lưu trên máy, 2 phút mới gửi lên kho một lần (trước: mỗi 15 giây 1 lượt đọc + 1 lượt ghi) */
   if(lazy){if(!saveLz)saveLz=setTimeout(function(){saveLz=0;push()},120000);return}
   clearTimeout(saveT);saveT=setTimeout(push,600)}
@@ -998,18 +1004,18 @@ function push(){if(PUSHING){PUSH_AGAIN=true;return PUSHING}   // sửa 0064: m�
   PUSHING=push1().catch(function(){}).then(function(){PUSHING=null;if(PUSH_AGAIN){PUSH_AGAIN=false;return push()}});return PUSHING}
 async function push1(){if(!REM||!B||!B.db)return;
   /* 31/12/2026: đọc, gộp, ghi trong một lần chốt (gop.js); mất mạng hay chỉ có bản cũ trong bộ nhớ máy thì chưa gửi, thử lại sau */
-  try{var js=await GOP.tx(B.db,async function(t){var sn=await t.get('thu-cung/'+KID),x=sn.exists?sn.data()||{}:{},r=typeof x.json==='string'?JSON.parse(x.json):null,bs=baseGet(r);
+  try{var js=await GOP.tx(B.db,async function(t){var sn=await t.get('thu-cung/'+KID),x=sn.exists?sn.data()||{}:{},r=typeof x.json==='string'?JSON.parse(x.json):null,bs=(gopThe(),baseGet(r));
     if(r&&bs&&!same(r,bs)){   // sửa 0064: máy khác đã gửi bản mới từ lần đồng bộ trước của máy này → cộng phần thay đổi của cả hai (trước đây một bên bị bỏ)
       if(same(r,S)){baseSet(r);return}
       var M=merge3(bs,S,r);padjFix(bs,S,r,M);nk('gop','🔀 Gộp với bản máy khác vừa gửi: trên mạng '+pdesc(r)+' · máy này '+pdesc(S)+' → '+pdesc(M));adopt(M);baseSet(r);veLai()}
     else if(r&&!bs&&prog(r)>prog(S)){nk('chan','⛔ Chặn lưu đè: bản trên máy này ('+pdesc(S)+') cũ hơn bản trên mạng ('+pdesc(r)+') → lấy bản trên mạng');adopt(r);baseSet(r);veLai();return}
     else if(r&&bs&&same(S,r))return;
-    var js=LASTJS=GOP.thuDau(KID,S,B.dev),a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a);t.set('thu-cung/'+KID,{json:js,t:S.t});return js});
+    var js=LASTJS=GOP.thuDau(KID,S,B.dev);ghiMay();t.set('thu-cung/'+KID,{json:js,t:S.t});return js});
     if(js)baseSet(JSON.parse(js))}catch(e){clearTimeout(saveT);saveT=setTimeout(push,20000)}}
   /* sửa (kiểm thử 30 ngày, 02/12/2026): hai máy cùng mở Nuôi thú của một bé (iPad + điện thoại) trước đây mỗi máy tự đếm lượt riêng → chơi gấp đôi lượt Thủ thành, đấu, tiêu quá số xu.
      Nay nghe bản trên mạng: máy kia vừa gửi thì gộp ngay vào máy này (bản của chính máy này gửi thì bỏ qua). */
   var LASTJS=null,LIVE=false;
-  function liveSync(){if(LIVE||!B||!B.db)return;LIVE=true;try{B.db.doc('thu-cung/'+KID).onSnapshot(function(sn){try{if(!sn||!sn.exists||(sn.metadata&&(sn.metadata.hasPendingWrites||sn.metadata.fromCache)))return;var x=sn.data()||{};if(typeof x.json!=='string'||x.json===LASTJS)return;var r=JSON.parse(x.json),bs=baseGet(r);if(!bs||same(r,bs)||GOP.thuCu(r,bs)<0)return;if(same(r,S)){baseSet(r);return}if(PUSHING){setTimeout(function(){push()},800);return}var M=same(S,bs)?r:merge3(bs,S,r);if(M!==r)padjFix(bs,S,r,M);adopt(M);baseSet(r);nk('gop','🔀 Máy khác vừa gửi bản mới, gộp ngay: '+pdesc(S));if(!same(S,r))save();if(TD||BT)return;var h=$('ntHome');if(h&&!h.classList.contains('hide'))render();else if(window.PORTAL&&PORTAL.bar)PORTAL.bar()}catch(e){}})}catch(e){}}
+  function liveSync(){if(LIVE||!B||!B.db)return;LIVE=true;try{B.db.doc('thu-cung/'+KID).onSnapshot(function(sn){try{if(!sn||!sn.exists||(sn.metadata&&(sn.metadata.hasPendingWrites||sn.metadata.fromCache)))return;var x=sn.data()||{};if(typeof x.json!=='string'||x.json===LASTJS)return;var r=JSON.parse(x.json),bs=(gopThe(),baseGet(r));if(!bs||same(r,bs)||GOP.thuCu(r,bs)<0)return;if(same(r,S)){baseSet(r);return}if(PUSHING){setTimeout(function(){push()},800);return}var M=same(S,bs)?r:merge3(bs,S,r);if(M!==r)padjFix(bs,S,r,M);adopt(M);baseSet(r);nk('gop','🔀 Máy khác vừa gửi bản mới, gộp ngay: '+pdesc(S));if(!same(S,r))save();if(TD||BT)return;var h=$('ntHome');if(h&&!h.classList.contains('hide'))render();else if(window.PORTAL&&PORTAL.bar)PORTAL.bar()}catch(e){}})}catch(e){}}
 /* gộp ba bên (sửa 0064, kiểm thử 60 ngày): bs = bản trên mạng lần đồng bộ trước của máy này, m = bản trên máy, t = bản trên mạng bây giờ. Mã ở gop.js để trang chính cũng gửi bù được (31/12/2026) */
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 var merge3=GOP.merge3;
@@ -1030,7 +1036,7 @@ async function loadRemote(){
   if(!B)return;await B.ready;if(!B.db)return;
   try{var sa=await B.db.doc('thu-cung/_admin').get();if(sa.exists){var xa=sa.data()||{};ADM=typeof xa.json==='string'?JSON.parse(xa.json):{};lsSet('thu_admin_v1',ADM)}}catch(e){}
   try{var sn=await B.db.doc('thu-cung/'+KID).get();var r=null;if(sn.exists){var x=sn.data()||{};r=typeof x.json==='string'?JSON.parse(x.json):null}
-    var stale=!!(sn.metadata&&sn.metadata.fromCache),bs=baseGet(r);
+    var stale=!!(sn.metadata&&sn.metadata.fromCache),bs=(gopThe(),baseGet(r));
     if(r&&stale&&bs&&GOP.thuCu(r,bs)<1)r=null;   /* 31/12/2026: mất mạng, bản lưu tạm không mới hơn bản đã gộp lần trước thì bỏ qua; mới hơn thì gộp và lấy làm mốc luôn (trước đây lấy bản đó mà mốc vẫn cũ: lần gửi sau cộng điểm lớn, xu đã tiêu hai lần) */
     var pr=prog(r),pl=prog(S);REM=true;
     var loc='bản trên máy: '+(S.sp?pdesc(S):'chưa có')+' · bản trên mạng: '+(r?pdesc(r):'chưa có');
@@ -3159,11 +3165,14 @@ function bsQuit(go){if(!BS)return false;clearTimeout(BS.T);var b=BS;
 $('ntBSBtn').onclick=function(){snd('tap');renderBS();show('ntBS')};
 
 /* đang trong trận mà lỡ chạm 🏠 hay vuốt quay lại: tạm dừng trận để trang hỏi con trước (index.html midTask) */
-window.__midTask=function(){var hoi=!document.querySelector('.nt-dlg');
-  if(TD&&TD.used&&!TD.G.over){if(hoi)tdPauseDlg();return true}
-  if(PD&&!PD.G.over){if(hoi)pdPauseDlg();return true}
-  if(BS&&!$('ntBS').classList.contains('hide')){if(hoi)bsQuit(function(){renderBS()});return true}
-  return false};
+var MTT=0;
+window.__midTask=function(){var h=document.querySelector('.nt-dlg'),g=TD&&TD.used&&!TD.G.over?TD:PD&&!PD.G.over?PD:BS&&!$('ntBS').classList.contains('hide')?BS:null;if(!g)return false;
+  if(h||MTT)return true;   /* đang có bảng của trò chơi thì trận đã dừng sẵn */
+  var td=g===TD,pd=g===PD;if(td||pd){g.pause=true;if(pd)g.drag=null;td?tdHud():pdHud()}else clearTimeout(g.T);
+  /* bảng hỏi của trang (#pLeave) đóng lại mà vẫn ở đây: chơi tiếp luôn, không hỏi thêm lần nữa */
+  MTT=setInterval(function(){if($('pLeave'))return;clearInterval(MTT);MTT=0;
+    if(td&&TD===g){g.pause=false;tdHud()}else if(pd&&PD===g){g.pause=false;pdHud()}else if(BS===g){g.wt=0;if(g.nx){clearTimeout(g.T);g.T=setTimeout(g.nx,300)}else bsLater(300)}},200);
+  return true};
 
 /* ---------- nối nút ---------- */
 $('ntEatN').onclick=function(){eat('n')};
@@ -3175,7 +3184,7 @@ $('ntG1Go').onclick=startG1;$('ntG2Go').onclick=startG2;$('ntG3Go').onclick=star
 document.querySelectorAll('#nt [data-back]').forEach(function(b){b.onclick=function(){if(!$('ntBS').classList.contains('hide')){if(!bsQuit(function(){renderBS()}))render();return}if(!$('ntPD').classList.contains('hide')){var inP=!$('pdPlay').classList.contains('hide'),gp=inP?function(){renderPD()}:render;if(!pdQuit(gp))gp();return}if(!$('ntTD').classList.contains('hide')){var inG=!$('tdPlay').classList.contains('hide'),go=inG?function(){renderTD()}:render;if(!tdQuit(go))go();return}if(!$('ntBattle').classList.contains('hide')){stopBattle();renderArena();show('ntArena');return}var inGame=['ntG1','ntG2','ntG3','ntG4','ntG5'].some(function(x){return !$(x).classList.contains('hide')});stopGames();if(inGame){renderGames();show('ntGames')}else render()}});
 
 (async function(){
-  if(T&&T.load){try{await T.load()}catch(e){}}
+  if(T&&T.load){try{await T.load(false,true);if(!missionDone())await T.load(true)}catch(e){}}
   await loadRemote();liveSync();REM=true;parAdj();   // từ đây mới gửi lên mạng (mỗi lần gửi vẫn so tiến độ với bản trên mạng trước)
   migrate();
   render();

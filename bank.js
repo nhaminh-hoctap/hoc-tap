@@ -511,8 +511,8 @@
   function startExt(db, kid) {
     var col = db.collection('bankx/' + kid + '/e');
     /* 31/12/2026: bản tóm tắt chỉ đổi khoảng 10 ngày một lần → đã hỏi máy chủ trong 6 giờ qua thì lấy bản lưu trong máy (trước đây mỗi lần về trang chính tải lại cả 16 bản) */
-    var ref = db.doc('bankx/' + kid), sv = function () { return withTimeout(ref.get(), 8000).then(function (s) { if (s && s.exists && !(s.metadata && s.metadata.fromCache)) archAt(kid, 1); return s; }); };
-    (Date.now() - archAt(kid) < 216e5 ? withTimeout(ref.get({ source: 'cache' }), 3000).then(function (s) { return s && s.exists && archOk(readArch(s.data())) ? s : sv(); }, sv) : sv()).then(function (s) {
+    var ref = db.doc('bankx/' + kid), sv = function () { return withTimeout(ref.get(), 8000).then(function (s) { if (s && !(s.metadata && s.metadata.fromCache)) archAt(kid, 1); return s; }); };
+    (Date.now() - archAt(kid) < 216e5 ? withTimeout(ref.get({ source: 'cache' }), 3000).then(function (s) { return s && (!s.exists || archOk(readArch(s.data()))) ? s : sv(); }, sv) : sv()).then(function (s) {
       try { var a = s && s.exists ? readArch(s.data()) : null; if (archOk(a)) { ARCH[kid] = a; return a.u; }   /* mốc nằm ở tương lai là do máy sai giờ ghi: bỏ, đọc đủ rồi dựng lại */ } catch (e) { }
       ARCH[kid] = null; return 0;
     }, function () { ARCH[kid] = null; return 0; }).then(function (u) {

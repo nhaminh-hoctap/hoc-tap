@@ -679,8 +679,8 @@
       var b = $app.querySelector('[data-act="mucgate"]'); if (!b || !document.body.contains(b)) { clearInterval(gT); return; }
       var r = b.getBoundingClientRect(); if (r.top < (window.innerHeight || 800) && r.bottom > 0) bottom = true;
       var left = need - Math.floor((Date.now() - t0) / 1000), con = window.GI ? GI.conBuoc(wrap) : 0, ok = bottom && left <= 0 && !con;   /* 22/12/2026: bài giảng làm từng bước (giang.js) phải mở hết các bước */
-      if (b.disabled !== !ok) b.disabled = !ok;
-      var tx = ok ? '✅ Con đọc xong, trả lời 2 câu hỏi' : bottom && con ? '👆 Con bấm mở hết các bước ở trên nhé' : bottom ? '⏳ Con đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài giảng';
+      var mo = bottom && con > 0; if (b.disabled !== !(ok || mo)) b.disabled = !(ok || mo);
+      var tx = ok ? '✅ Con đọc xong, trả lời 2 câu hỏi' : mo ? '👆 Còn bước chưa mở, bấm để xem' : bottom ? '⏳ Con đọc kĩ thêm ' + left + ' giây nữa nhé' : '⬇️ Kéo xuống đọc hết bài giảng';
       if (b.textContent !== tx) b.textContent = tx;
     }
     clearInterval(gT); gT = setInterval(upd, 500); upd();
@@ -707,7 +707,10 @@
     go({ name: 'quiz' }); if (P.settings.autoRead) setTimeout(speakCurrent, 300);
   }
   /* đề của môn này đang làm dở (index.html giữ ở portal_giu_v1): nút chính là làm tiếp, kẻo bấm Bắt đầu là mất các câu đã làm */
-  function kyDo(s) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app], d = JSON.parse(o.d); return Date.now() - o.t < 864e5 && d.s === s && d.r.test.ky ? o.x : null; } catch (e) { return null; } }
+  function kyDo(s) { return giuDo(function (d) { return d.s === s && d.r.test.ky; }); }
+  function giuDo(f) { try { var o = JSON.parse(localStorage.getItem('portal_giu_v1'))[PORTAL.kid + '|' + PORTAL.app]; return Date.now() - o.t < 864e5 && f(JSON.parse(o.d)) ? o.x : null; } catch (e) { return null; } }
+  /* bấm lại đúng mức (hay lượt thử nhanh) đang làm dở thì làm tiếp, không ra lượt mới; muốn làm mới thì bấm ✕ ở dải "Bài đang dở" */
+  function mucDo(id, lv) { var b = document.querySelector('#pGiu .pg-go'); if (!b || !giuDo(function (d) { return d.r.id === id && (lv ? d.r.lv === lv : d.r.nhanh); })) return false; b.click(); return true; }
   function kyTiep(n) { var b = document.querySelector('#pGiu .pg-go'); if (b) b.click(); else if (kyDo(view.t === 'tky' ? 'toan' : 'tv') && n < 60) setTimeout(function () { kyTiep(n + 1); }, 40); else renderKy(); }
   /* trang giới thiệu trước khi tính giờ (nút Bài hôm nay ở trang của con bấm thẳng vào đây) */
   function renderKy() {
@@ -857,7 +860,7 @@
   function dungNoi(q) { return q.left.map(function (_, i) { return q.perm.indexOf(i); }); }
   function chuO(q, x) { x = String(x); if (q.html) { if (/<(svg|img)/i.test(x)) return ''; x = x.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ''); } return x.replace(/\s+/g, ' ').trim(); }
   function capTxt(q, lk) { var out = [], ok = q.left.every(function (l, i) { var a = chuO(q, l), b = lk[i] == null ? '…' : chuO(q, q.right[lk[i]]); if (!a || !b) return false; out.push(a.replace(/\.$/, '') + ' nối với ' + b.replace(/\.$/, '')); return true; }); return ok && out.join('; ').length < 260 ? out.join('; ') : ''; }
-  function nhomTxt(q, pl) { if (q.itemHtml && q.items.some(function (it) { return /<(svg|img)/i.test(it.t); })) return ''; var L = q.bins.map(function (b, k) { return b + ': ' + (q.items.filter(function (it, i) { return pl[i] === k; }).map(function (it) { return String(it.t).replace(/<[^>]*>/g, '').trim().replace(/\.$/, ''); }).join(', ') || 'chưa có'); }).join('; '); return L.length < 260 ? L : ''; }
+  function nhomTxt(q, pl, max) { if (q.itemHtml && q.items.some(function (it) { return /<(svg|img)/i.test(it.t); })) return ''; var L = q.bins.map(function (b, k) { return b + ': ' + (q.items.filter(function (it, i) { return pl[i] === k; }).map(function (it) { return String(it.t).replace(/<span class="fd">/g, '/').replace(/<[^>]*>/g, '').trim().replace(/\.$/, ''); }).join(', ') || 'chưa có'); }).join('; '); return L.length < (max || 260) ? L : ''; }
   function noiDung(q, st) {   /* hai cột xếp lại cho mỗi hàng là một cặp đúng, cùng màu; ô trái ghi ✓ hay ✗ theo cách con vừa nối */
     var D = dungNoi(q), o = function (x, i, cls, dau) { return '<button class="btn mbtn' + (q.big ? ' bigl' : '') + ' linked' + cls + '" disabled style="--lc:' + LINKC[i % 5] + ';--lcs:' + LINKS[i % 5] + ';opacity:1"><span class="tagc md">' + dau + '</span>' + (q.html ? x : esc(x)) + '</button>'; }, sai = 0;
     var h = q.left.map(function (l, i) { var ok = st.links[i] === D[i]; if (!ok) sai++; return o(l, i, ok ? ' correct' : ' wrong', ok ? '✓' : '✗') + o(q.right[D[i]], i, '', ''); }).join('');
@@ -870,15 +873,15 @@
   }
   function onClick(e) {
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
-    if (a === 'mucgo') { var lv = b.dataset.l; startLv(b.dataset.t, lv === 'k' ? 'k' : +lv); return; }
+    if (a === 'mucgo') { var lv = b.dataset.l; lv = lv === 'k' ? 'k' : +lv; if (!mucDo(b.dataset.t, lv)) startLv(b.dataset.t, lv); return; }
     if (a === 'mucde') { startDe(b.dataset.t); return; }
     if (a === 'mucky') { startKy(b.dataset.t); return; }
     if (a === 'muckyt') { kyTiep(0); return; }
     if (a === 'muckd') { startKd(b.dataset.t); return; }
-    if (a === 'mucnh') { startNhanh(b.dataset.t); return; }
+    if (a === 'mucnh') { if (!mucDo(b.dataset.t)) startNhanh(b.dataset.t); return; }
     if (a === 'mucon') { startOn(b.dataset.t); return; }
     if (a === 'mucva') { startVa(b.dataset.s); return; }
-    if (a === 'mucgate') { startGate(b.dataset.t); return; }
+    if (a === 'mucgate') { var cb = $app.querySelector('.g-wrap .gi-b.an'); if (cb) cb.closest('.gi-vd').scrollIntoView({ block: 'center', behavior: 'smooth' }); else startGate(b.dataset.t); return; }   /* còn bước chưa mở thì đưa con tới đúng chỗ đó */
     if (a === 'mucgiang') { go({ name: 'learn', t: b.dataset.t, g: 1 }); return; }
     var st = round && round.state; if (!st || st.answered || view.name !== 'quiz') return; var q = curQ();
     if (a === 'sbox' && q.type === 'steps') { st.sc = +b.dataset.i; render(); return; }
@@ -944,8 +947,8 @@
     W.evaluate = function (q, st) { q = q || curQ(); st = st || round.state;
       if (q.type === 'steps') { var A = stKhop(q, st.sb), sb = st.sb || []; return [A.every(function (x, i) { return stGon(sb[i], q) === stGon(x, q); }), sb.join(' · ')]; }
       if (q.type === 'tap') { var a = (st.on || []).slice().sort(function (x, y) { return x - y; }).join(), b2 = q.correct.slice().sort(function (x, y) { return x - y; }).join(); return [a === b2, tapChu(q, (st.on || []).slice().sort(function (x, y) { return x - y; })) || '(chưa chọn)']; }
-      var kq = o.evaluate(q, st); if (q.type === 'match') kq[1] = capTxt(q, st.links || {}) || kq[1]; if (q.type === 'sort') kq[1] = nhomTxt(q, st.placed || {}) || kq[1]; return kq; };
-    W.correctLabel = function (q) { var x; if (q.type === 'match' && (x = capTxt(q, dungNoi(q)))) return x; if (q.type === 'sort' && (x = nhomTxt(q, q.items.map(function (it) { return it.b; })))) return x; if (q.type === 'multi' && !q.inline && (x = q.correct.map(function (i) { return optLabel(q, i); })).every(function (t) { return !/^hình thứ/.test(t); })) return x.join(', '); if (q.type === 'steps') return stAns(q).join(' · '); if (q.type === 'tap') return tapChu(q, q.correct); return o.correctLabel(q); };
+      var kq = o.evaluate(q, st); if (q.type === 'match') kq[1] = capTxt(q, st.links || {}) || kq[1]; if (q.type === 'sort') kq[1] = nhomTxt(q, st.placed || {}) || (kq[0] ? 'xếp đúng hết' : q.items.filter(function (it, i) { return (st.placed || {})[i] !== it.b; }).length + ' thẻ chưa đúng nhóm'); return kq; };
+    W.correctLabel = function (q) { var x; if (q.type === 'match' && (x = capTxt(q, dungNoi(q)))) return x; if (q.type === 'sort' && (x = nhomTxt(q, q.items.map(function (it) { return it.b; }), 800))) return x; if (q.type === 'multi' && !q.inline && (x = q.correct.map(function (i) { return optLabel(q, i); })).every(function (t) { return !/^hình thứ/.test(t); })) return x.join(', '); if (q.type === 'steps') return stAns(q).join(' · '); if (q.type === 'tap') return tapChu(q, q.correct); return o.correctLabel(q); };
     /* 31/12/2026: xem lại đề, nút chính đi thẳng tới câu sai kế tiếp (trước phải bấm qua đủ 30 câu); câu đúng thì chạm số ở bảng dưới */
     if (o.renderQuiz) W.renderQuiz = function () { o.renderQuiz(); if (!round || !round.test || !round.test.done) return; var b = $app.querySelector('.tnav [data-act="tnextq"]'), j = round.results.findIndex(function (r, i) { return i > round.i && r && !r.ok; }); if (!b || !round.results.some(function (r) { return r && !r.ok; })) return;
       if (j > 0) { b.dataset.act = 'tgo'; b.dataset.i = j; b.textContent = 'Câu sai tiếp ▶'; b.disabled = false; } else { b.dataset.act = 'tresult'; b.textContent = '✅ Xem xong'; b.disabled = false; var v = $app.querySelector('.tnav .btn:not(.primary)[data-act="tresult"]'); if (v) v.remove(); } };

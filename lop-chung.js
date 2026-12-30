@@ -134,6 +134,9 @@ function derive(){const M=viewDoc();const b=applyRounds(clone(M.base),M.rounds);
   (M.rounds||[]).forEach(r=>addD(r[0],r[4],r[3]));(M.tests||[]).forEach(r=>addD(r[0],r[3],r[4]));(M.drills||[]).forEach(r=>addD(r[0],r[6]||r[5],r[5]));
   return p;}
 function saveS(){lsSet(LS2,S);}
+/* 31/12/2026: một máy mở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): lượt thẻ kia làm mà chưa gửi thì nhận vào đây, lần lưu sau không đè mất */
+window.addEventListener('storage',e=>{if(e.key!==LS2||!e.newValue)return;let L=null;try{L=JSON.parse(e.newValue).L}catch(x){}if(!L)return;let n=0;
+  ['rounds','tests','drills'].forEach(k=>{const h=new Set(S.L[k].map(r=>r[0]+'|'+r[1]));(L[k]||[]).forEach(r=>{if(!h.has(r[0]+'|'+r[1])){S.L[k].push(r);n++}})});if(n){P=derive();scheduleFlush(1200)}});
 function commit(){P=derive();saveS();renderSyncChip();scheduleFlush(250);}
 function lcKn(){try{return window.MUC&&MUC.on()&&MUC.knTom?MUC.knTom():''}catch(e){return ''}}   /* 30/12/2026: điểm từng kỹ năng Tiếng Việt của lượt (muc.js knTom) */
 function addRound(id,c,n,s,lv){const r=[uts(),S.dev,id,c,n,lv==='v'?0:s];if(lv!=null){r.push(lv);const k=lcKn();if(k)r.push(k);}S.L.rounds.push(r);commit();}   /* 21/12/2026: lv = mức của lượt (muc.js: 1, 2, 3, 'k' kiểm tra bài, 'd' đề chặng) */
@@ -197,8 +200,16 @@ function syncDetailHTML(){const devs=S.D&&S.D.devs?Object.entries(S.D.devs).sort
    :`Lần đồng bộ gần nhất: ${ago(sync.last)}.${n?` Còn ${n} kết quả chưa gửi lên, app sẽ tự gửi khi có mạng.`:''}`;
   return `<p class="muted" style="margin:0 0 10px">${status}</p>${devs.length?`<div class="devs">${devs.map(([id,d])=>`<div class="dev${id===S.dev?' me':''}">${icon(/iPad|bảng/.test(d.label)?'tablet':/iPhone|thoại/.test(d.label)?'phone':'laptop')}<div><b>${esc(d.label||'Máy khác')}${id===S.dev?' · máy này':''}</b><span>Dùng gần nhất: ${ago(d.seen)}</span></div></div>`).join('')}</div>`:''}`;}
 function loadVoices(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null;}catch(e){viVoice=null;}document.body.classList.toggle('has-voice',!!(viVoice||claudeTts||window.GIONG));}
-function toSpeech(html){const d=document.createElement('div');d.innerHTML=String(html).replace(/<br\s*\/?>/g,'. ');let s=d.textContent||'';
-  s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\s−\s/g,' trừ ').replace(/\s\+\s/g,' cộng ').replace(/\s×\s/g,' nhân ').replace(/(mấy|\))\s:\s(?=\d|mấy|\()/g,'$1 chia ').replace(/(\d)\s:\s(?=mấy|\()/g,'$1 chia ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét');
+function toSpeech(html){const d=document.createElement('div');d.innerHTML=String(html).replace(/<br\s*\/?>/g,'. ');
+  /* phân số đọc "3 phần 4", hỗn số "2 và 1 phần 3" (trước đọc dính thành "34"), như giang.js */
+  d.querySelectorAll('.frac').forEach(e=>{const t=e.previousSibling;e.replaceWith((t&&/\d$/.test(t.textContent)?' và ':'')+[...e.children].map(x=>x.textContent.trim()).join(' phần '))});
+  d.querySelectorAll('sup').forEach(e=>e.replaceWith(' mũ '+e.textContent.trim()));
+  let s=d.textContent||'';
+  /* đơn vị viết tắt (giang.js), dấu so sánh, số âm: đọc thành lời */
+  s=(window.GI&&GI.dv?GI.dv(s):s).replace(/\s*°C/g,' độ C').replace(/°/g,' độ').replace(/▢/g,' ô trống ')
+    .replace(/≤/g,' bé hơn hoặc bằng ').replace(/≥/g,' lớn hơn hoặc bằng ').replace(/</g,' bé hơn ').replace(/>/g,' lớn hơn ').replace(/(^|[\s(|])−(?=[\d(a-z])(?!\s)/g,'$1âm ').replace(/([\d)a-z])\s·\s(?=[\d(âa-z…])/g,'$1 nhân ').replace(/ ?(hoặc|,) =/g,'$1 bằng').replace(/hoặc −/g,'hoặc trừ')
+    .replace(/\|([^|]{1,20})\|/g,' giá trị tuyệt đối của $1 ').replace(/−?√/g,x=>(x[1]?' âm':'')+' căn ').replace(/⊥/g,' vuông góc với ').replace(/\s\/\/\s/g,' song song với ').replace(/÷/g,' chia ').replace(/▲/g,' tam giác ').replace(/■/g,' hình vuông ');
+  s=s.replace(/(\d)\s*\+\s*(?=\d|\?)/g,'$1 cộng ').replace(/(\d)\s*−\s*(?=\d|\?)/g,'$1 trừ ').replace(/(\d)\s*×\s*(?=\d|\?)/g,'$1 nhân ').replace(/(\d)\s*:\s*(?=\d|\?)/g,'$1 chia ').replace(/=\s*\?/g,' bằng mấy').replace(/\s=\s/g,' bằng ').replace(/\s−\s/g,' trừ ').replace(/\s\+\s/g,' cộng ').replace(/\s×\s/g,' nhân ').replace(/(mấy|\))\s:\s(?=\d|mấy|\()/g,'$1 chia ').replace(/(\d)\s:\s(?=mấy|\()/g,'$1 chia ').replace(/\bkg\b/g,'ki-lô-gam').replace(/\bdm\b/g,'đề-xi-mét').replace(/\bcm\b/g,'xăng-ti-mét').replace(/\bkm\b/g,'ki-lô-mét').replace(/ +(?=[,.:;)])/g,'');
   return s.replace(/\s+/g,' ').trim();}
 function speak(text){if(!text)return;
   // giọng đọc chung cho mọi máy (giongdoc.js, bản 0120): đúng giọng tiếng Việt, máy thiếu giọng thì đọc qua mạng
@@ -459,7 +470,7 @@ function renderSpeed(){$app.className='app s-toan';const c=spCfg;
 function dotsVisual(n,b){return `<div class="grps">${Array.from({length:b},(_,g)=>`<span class="grp" style="--cols:${n<=5?n:Math.ceil(n/2)}">${'<i></i>'.repeat(n)}</span>`).join('')}</div>`;}
 function openGate(){const a=rnd(6,9),b=rnd(6,9);modal={kind:'gate',a,b,err:''};renderModal();setTimeout(()=>{const i=document.getElementById('gateIn');if(i)i.focus();},30);}
 function renderModal(){let el=document.getElementById('ovl');if(el)el.remove();if(!modal)return;let inner='';
-  if(modal.kind==='exit')inner=`<h2>Dừng lượt học?</h2><p>Phần đã làm được giữ trên máy này. Lần sau vào lại, bấm <b>Làm tiếp</b> là học nốt.</p><div class="actions"><button class="btn" data-act="m-close">Học tiếp</button><button class="btn primary" data-act="m-exit">Dừng lại</button></div>`;
+  if(modal.kind==='exit')inner=`<h2>Dừng lượt học?</h2><p>Phần đã làm được giữ trên máy này. Lần sau vào lại, bấm <b>Làm tiếp</b> là học nốt.</p><div class="actions"><button class="btn" data-act="m-exit">Dừng lại</button><button class="btn primary" data-act="m-close">▶ Học tiếp</button></div>`;
   else if(modal.kind==='gate')inner=`<h2>Dành cho bố mẹ</h2><p>Nhập kết quả phép tính để vào Góc phụ huynh:</p><form class="gate" data-form="gate"><span class="eq">${modal.a} ${TIMES} ${modal.b} =</span><input id="gateIn" inputmode="numeric" autocomplete="off" aria-label="Kết quả"></form><p class="err">${modal.err}</p><div class="actions"><button class="btn" data-act="m-close">Hủy</button><button class="btn primary" data-act="gate-ok">Vào</button></div>`;
   else if(modal.kind==='dexit')inner=`<h2>Dừng bài luyện?</h2><p>Lượt này sẽ không được tính sao và kỉ lục. Các phép em đã làm vẫn được ghi lại.</p><div class="actions"><button class="btn" data-act="m-close">Làm tiếp</button><button class="btn primary" data-act="dstop-ok">Dừng lại</button></div>`;
   else if(modal.kind==='texit')inner=`<h2>Dừng bài kiểm tra?</h2><p>Bài chưa được chấm. Phần đã làm giữ trên máy này, lần sau bấm Làm tiếp là làm nốt.</p><div class="actions"><button class="btn" data-act="m-close">Làm tiếp</button><button class="btn primary" data-act="m-exit">Dừng lại</button></div>`;
