@@ -2267,22 +2267,25 @@ function endHtml(){
   const Q=V.q,N=Q.qs.length,isOn=Q.st==="on",c=Q.res.filter(Boolean).length,ok=c>=passOf(Q),first=Q.first;
   const x=S.d[today()]||{},n4=ORDER.filter(s=>x[s]).length;
   const msg=ok?(isOn?(first?`Con ôn bài giỏi quá! +${MNX.on} xu`:"Con ôn lại giỏi lắm!"):first?`Con qua ${ST[Q.st].t}! +${stXu(Q.st,today())} xu`:"Con chơi lại giỏi lắm!"):(isOn?`Con cần đúng ${ON_PASS} câu. Mình ôn lại nhé, con sẽ làm được!`:passOf(Q)>PASS?`Con cần đúng ${passOf(Q)} câu. Mình làm lại nhé, con sẽ làm được!`:"Gần được rồi! Mình làm lại nhé, con sẽ làm được!");
-  SB.push([`Con đúng ${c} trên ${N} câu.`,msg.replace(/\+(\d+) xu/,"thêm $1 xu")+(ok&&n4===4&&first&&!isOn?" Con đã qua đủ 4 trạm, vào mở rương báu nào!":"")].concat(ok&&/^(so|chu)$/.test(Q.st)?[mcLoi("buoi")]:[]));
+  /* 31/12/2026: qua trạm rồi thì có nút đi luôn trạm kế tiếp, đủ 4 trạm thì nút mở rương, khỏi quay ra tìm */
+  const nx=!ok?null:n4===4?(x.ch?(x.on||isOn?null:["st","on"]):["chest",""]):["st",ORDER.find(s=>!x[s])],nxT=nx&&(nx[0]==="chest"?"🎁 Mở rương báu":"▶ "+ST[nx[1]].ic+" "+ST[nx[1]].t);
+  SB.push([`Con đúng ${c} trên ${N} câu.`,msg.replace(/\+(\d+) xu/,"thêm $1 xu")+(ok&&n4===4&&first&&!isOn?" Con đã qua đủ 4 trạm, vào mở rương báu nào!":nx&&nx[0]==="st"?" Con chạm nút màu xanh để đi tiếp "+ST[nx[1]].t+" nhé.":"")].concat(ok&&/^(so|chu)$/.test(Q.st)?[mcLoi("buoi")]:[]));
   return `<div class="card end"><div class="em">${ok?(c===N?"🏆":"🌟"):"💪"}</div><h2>${ok?(c===N?"Đúng hết! Tuyệt vời!":"Giỏi quá!"):"Cố lên nào!"}</h2>
    <p>Con đúng <b>${c}/${N}</b> câu</p><p>${esc(msg)}</p>${ok&&n4===4&&first&&!isOn?"<p>🎁 Con đã qua đủ 4 trạm, mở rương báu thôi!</p>":""}
    ${ok&&/^(so|chu)$/.test(Q.st)?mcThe("buoi"):""}
    <div style="margin-top:14px"><button class="spk" data-act="say" data-i="${SB.length-1}" style="display:inline-grid;vertical-align:middle" aria-label="Nghe">🔊</button>
-   ${ok?"":`<button class="big-btn" data-act="retry">🔁 Làm lại</button>`}<button class="big-btn ${ok?"g":"w"}" data-act="home">🏡 Về vườn ươm</button></div></div>`}
+   ${ok?"":`<button class="big-btn" data-act="retry">🔁 Làm lại</button>`}${nx?`<button class="big-btn g" data-act="${nx[0]}" data-st="${nx[1]}">${nxT}</button>`:""}<button class="big-btn ${ok&&!nx?"g":"w"}" data-act="home">🏡 Về vườn ươm</button></div></div>`}
 function tcEndHtml(){
   const Q=V.q,c=Q.res.filter(Boolean).length,ok=c>=TC_OK,got=Q.got||[],xu=got.reduce((s,g)=>s+g.x,0),capped=ok&&!got.some(g=>/^truyện /.test(g.w))&&!BK.has(KID,`mn|tc|${V.les.id}`);
   const lines=got.map(g=>(g.ch?"🎁 Con được ":g.md?["","🥉","🥈","🥇"][g.md]+" Con được ":"🪙 Con được ")+g.w+(g.x?` (+${g.x} xu)`:""));
   const msg=ok?(c===5?"Đúng hết! Con nghe truyện giỏi quá!":"Con nghe truyện giỏi lắm!"):"Con cần đúng 4 câu. Mình nghe lại truyện thật kỹ rồi trả lời nhé!";
   const nt=capped?"Hôm nay con đã được đủ xu của 3 truyện. Xu của truyện này để dành, mai con vào là nhận nhé!":"";
-  SB.push([`Con đúng ${c} trên 5 câu.`,msg].concat(lines.map(l=>l.replace(/^\S+ /,"").replace(/\(\+(\d+) xu\)/,"thêm $1 xu")),nt?[nt]:[],ok?[mcLoi("truyen")]:[]));
+  const nx=ok&&tcPaidToday()<2?tcNext():null;   /* nhiệm vụ hôm nay 2 truyện: còn thiếu thì có nút nghe luôn truyện kế tiếp */
+  SB.push([`Con đúng ${c} trên 5 câu.`,msg].concat(nx?["Con chạm nút màu xanh để nghe thêm một truyện nữa nhé."]:[],lines.map(l=>l.replace(/^\S+ /,"").replace(/\(\+(\d+) xu\)/,"thêm $1 xu")),nt?[nt]:[],ok?[mcLoi("truyen")]:[]));
   return `<div class="card end"><div class="em">${ok?(c===5?"🏆":"🌟"):"💪"}</div><h2>${ok?"Giỏi quá!":"Cố lên nào!"}</h2>
    <p>Con đúng <b>${c}/5</b> câu</p><p>${esc(msg)}</p>${lines.map(l=>`<p>${esc(l)}</p>`).join("")}${nt?`<p class="mu">${esc(nt)}</p>`:""}${ok?mcThe("truyen"):""}
    <div style="margin-top:14px"><button class="spk" data-act="say" data-i="${SB.length-1}" style="display:inline-grid;vertical-align:middle" aria-label="Nghe">🔊</button>
-   ${ok?"":`<button class="big-btn" data-act="retry">🔁 Nghe lại</button>`}<button class="big-btn ${ok?"g":"w"}" data-act="tcbo" data-b="${V.bo}">📚 Về bộ truyện</button></div></div>`}
+   ${ok?"":`<button class="big-btn" data-act="retry">🔁 Nghe lại</button>`}${nx?`<button class="big-btn g" data-act="tcgo" data-id="${nx.id}">▶ Nghe thêm truyện</button>`:""}<button class="big-btn ${ok&&!nx?"g":"w"}" data-act="tcbo" data-b="${V.bo}">📚 Về bộ truyện</button></div></div>`}
 function tclHtml(){
   const nx=tcNext(),pd=Math.min(tcPaidToday(),TCX.day);
   SB.push(["Truyện cổ tích của bé.",`Con đã nghe ${tcDone()} truyện.`,pd<TCX.day?`Hôm nay con nghe thêm ${TCX.day-pd} truyện nữa là được thêm xu.`:"Hôm nay con đã được đủ xu rồi, con vẫn nghe truyện được nhé.",(pd<2?`Nhiệm vụ hôm nay là nghe 2 truyện, con đã nghe ${pd} truyện.`:"Con đã xong nhiệm vụ nghe 2 truyện hôm nay."),mcLoi("truyen"),"Con chạm vào một bộ truyện để nghe nhé."]);
@@ -2299,7 +2302,7 @@ function tcbHtml(){
    ${b.tr.map(x=>{const v=S.tc[x.id]||0;return `<button class="tcs" data-act="tcgo" data-id="${x.id}">${TCS.has(x.id)?`<img src="${tcImg(x.id)}" alt="" loading="lazy" decoding="async">`:x.im?tsImg(x.im[0],"",1):`<span class="em0">${x.em}</span>`}<span><b>${esc(x.t)}</b><small>${v>=TC_PASS?"Đúng "+v+"/5 câu"+(v<5?" · nghe lại để đúng hết nhé":" · tuyệt vời!"):"Chưa nghe"}</small></span><span class="ok">${v>=5?"🌟":v>=TC_PASS?"✅":"▶"}</span></button>`}).join("")}`}
 /* 📚 phải nghe hết truyện: nút trả lời mở sau khoảng thời gian cô đọc hết truyện (~3,5 tiếng mỗi giây), có đếm ngược */
 function tcGate(nw){V.tcUn=Date.now()+Math.max(20,Math.round(nw/3.5))*1000;setTimeout(()=>{clearInterval(V.tcI);const tick=()=>{const b=$("#mnGo");if(!b||V.view!=="intro"){clearInterval(V.tcI);return}const l=Math.ceil((V.tcUn-Date.now())/1000);if(l<=0){b.classList.remove("tcwait");b.textContent="▶ Trả lời câu hỏi";clearInterval(V.tcI)}else b.textContent=`🎧 Nghe hết truyện đã nhé (${l} giây)`};tick();V.tcI=setInterval(tick,1000)},0)}
-function tcStart(id){const x=TCI[id];if(!x)return;SB.length=0;V.st="tc";V.les=x;V.bo=x.bo;V.view="intro";render()}
+function tcStart(id){const x=TCI[id];if(!x)return;SB.length=0;V.st="tc";V.les=x;V.bo=x.bo;if(doTiep())return;V.view="intro";render()}
 /* câu nhớ hình: cho bé nhìn vài giây rồi cất đi mới hỏi */
 function memQ(){const Q=V.q,q=Q&&Q.qs[Q.i];if(!q||!q.mem||q.seen||V.view!=="quiz")return false;say("Con nhìn thật kĩ và nhớ nhé.");setTimeout(()=>{if(V.q!==Q||V.view!=="quiz"||Q.qs[Q.i]!==q||q.seen)return;q.seen=1;$("#app").innerHTML=quizHtml();sayQ()},q.ms+900);return true}
 function sayQ(){const Q=V.q;if(!Q)return;const q=Q.qs[Q.i];if(q.mem&&!q.seen)return;say(q.h,$("#app [data-act=sayq]"))}
@@ -2310,11 +2313,16 @@ function startStation(s,les){
   SB.length=0;V.st=s;
   if(s==="en"){V.view="intro";render();return}
   if(s==="kt"){ktStart();return}
-  if(s==="kp"){V.les=curTopic().bai.find(b=>b.id===les)||curLesson();V.view="intro";render();return}
+  if(s==="kp"){V.les=curTopic().bai.find(b=>b.id===les)||curLesson();if(doTiep())return;V.view="intro";render();return}
   beginQuiz();
 }
 function genOn(){const a=shuf(genSo()).slice(0,4),b=shuf(genChu().slice(1)).slice(0,4),c=shuf(genEn()).slice(0,4);return shuf(a.concat(b,c)).slice(0,ON_N).map((q,i,L)=>q.cmp?qNhieu(i,L.length):q)}   /* câu so sánh tạo lại theo chỗ đứng trong bài ôn (đầu bài chênh nhiều, cuối bài mới gần nhau) */
-function beginQuiz(){const s=V.st;const qs=s==="on"?genOn():s==="nho"?genNho():s==="so"?genSo():s==="chu"?genChu():s==="en"?genEn():genKp(V.les);   /* tc: cùng dạng câu chạm hình như Khám phá */
+/* 💾 31/12/2026: bé lỡ bấm ✕ hay 🏠 giữa bài thì vào lại trạm đó (trong ngày) là làm tiếp từ câu đang dở, không phải làm lại từ đầu. Mỗi trạm giữ một bài, chỉ ở máy này */
+const DO_K="mn_do_"+KID,doMa=()=>V.st+(V.les&&(V.st==="kp"||V.st==="tc")?"."+V.les.id:"");
+function doDoc(){try{const o=JSON.parse(localStorage.getItem(DO_K)||"null");return o&&o.d===today()?o:{d:today()}}catch(e){return {d:today()}}}
+function doGhi(ma,q){try{const o=doDoc();if(q)o[ma]=q;else if(o[ma])delete o[ma];else return;localStorage.setItem(DO_K,JSON.stringify(o))}catch(e){}}
+function doTiep(){const s=V.st;if(!/^(so|chu|en|kp|tc|on)$/.test(s))return false;const q=doDoc()[doMa()];if(!q||!q.qs||!q.qs[q.i])return false;q.tried=q.tried||false;q.lock=false;V.q=q;V.view="quiz";render();return true}
+function beginQuiz(moi){const s=V.st;if(!moi&&doTiep())return;const qs=s==="on"?genOn():s==="nho"?genNho():s==="so"?genSo():s==="chu"?genChu():s==="en"?genEn():genKp(V.les);   /* tc: cùng dạng câu chạm hình như Khám phá */
   if(!qs.length){V.view="home";render();return}
   V.q={st:s,qs,i:0,res:[],tried:false,lock:false,first:!(S.d[today()]||{})[s]};V.view="quiz";render()}
 function answer(j){
@@ -2325,6 +2333,7 @@ function answer(j){
       try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}   /* số, chữ, từ vừa đúng giữ ngay trên máy; lên kho khi xong bài */
     if(q.nho){if(good)S.R[q.nho]=today();else S.Ra[q.nho]=today();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
     const ch=pick(CHEER);$("#cheer").textContent="🎉 "+ch;say(q.after?[ch].concat(q.after):[ch]);
+    Q.ma=doMa();doGhi(Q.ma,Object.assign({},Q,{i:Math.min(Q.i+1,Q.qs.length-1),tried:false,lock:false}));
     setTimeout(()=>{Q.i++;Q.tried=false;Q.lock=false;if(Q.i>=Q.qs.length){if(V.q===Q)finish()}else{if(V.q!==Q||V.view!=="quiz")return;   /* 14/12/2026: bé bấm ✕ thoát trong lúc chờ câu sau → không vẽ câu sau nữa (trước đây báo lỗi) */
       const A=$("#app");A.innerHTML=quizHtml();setTimeout(()=>memQ()||sayQ(),150)}},q.after?2300:1300)}
   else{btn.classList.add("bad");Q.tried=true;const r=pick(RETRY);$("#cheer").textContent="🤔 "+r;$("#cheer").style.color="#B45309";say(r)}}
@@ -2333,6 +2342,7 @@ function mcGhi(t,ma,r){try{RUONG.MOC.ghi(KID,t,ma,r)}catch(e){}}
 function mcThe(t){try{return RUONG.MOC.the(KID,t)}catch(e){return ""}}
 function mcLoi(t){try{return RUONG.MOC.the(KID,t)?RUONG.MOC.doc(KID,t):""}catch(e){return ""}}
 function finish(){
+  if(V.q.ma)doGhi(V.q.ma,null);
   const Q=V.q,c=Q.res.filter(Boolean).length,t=today(),d=dayOf(t);
   if(Q.st==="tc"){const id=V.les.id;if(c>=TC_OK){if((S.tc[id]||0)<TC_PASS)mcGhi("truyen",id,"📖 Nghe hết truyện "+V.les.t);if(c>(S.tc[id]||0))S.tc[id]=c;confetti()}save();Q.got=tcPay();payAll();V.view="end";render();setTimeout(()=>{const b=$("#app .end .spk");if(b)b.click()},300);
     try{window.THIDUA&&THIDUA.load&&THIDUA.load()}catch(e){}return}
@@ -2368,7 +2378,7 @@ document.addEventListener("click",e=>{
   if(a==="go"){if(V.st==="tc"&&V.view==="intro"&&Date.now()<V.tcUn){say("Con nghe cô kể hết truyện đã nhé, rồi mình trả lời câu hỏi.");return}beginQuiz();return}
   if(a==="sayo"){const q=V.q&&V.q.qs[V.q.i],o=q&&q.o[+el.dataset.o];if(o&&o.t)say(o.t,el);return}   /* 20/12/2026 bố mẹ: loa ở từng đáp án Truyện cổ tích/Khám phá để bé nghe trước khi chọn */
   if(a==="ans"){answer(+el.dataset.o);return}
-  if(a==="retry"){if(V.st==="kp"||V.st==="tc")V.view="intro",render();else beginQuiz();return}
+  if(a==="retry"){if(V.st==="kp"||V.st==="tc")V.view="intro",render();else beginQuiz(1);return}
   if(a==="back"&&(V.view==="tcl"||V.view==="tcb"||V.st==="tc"&&V.view!=="home")){SB.length=0;V.q=null;V.view=V.view==="tcl"?(TCM?"tcl":"home"):V.view==="tcb"?"tcl":"tcb";render();return}   /* 📚 lùi từng bước: truyện → bộ → danh sách → vườn ươm */
   if(a==="back"||a==="home"){V.q=null;V.view=TCM?"tcl":"home";render();return}
   if(a==="chest"){openChest();return}

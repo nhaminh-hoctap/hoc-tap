@@ -4179,7 +4179,7 @@ function ml6KyLam(s) { var td = BANK.ymd(), x = 0; S.tests.forEach(function (t) 
 function ml6KyVao(s) {   /* trang giới thiệu trước khi tính giờ (nút ở trang của em bấm thẳng vào đây) */
   if (s === 'toan' && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; }
   var p = ml6KyP(s); if (p < 0) p = weekNo() <= 18 ? 1 : 3;
-  root.innerHTML = shell(s, '<h1>📝 Đề thi thử ' + KY6[p].toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1><div class="kdbox"><p><b>' + (s === 'toan' ? 'Toán' : 'Ngữ văn') + ' · 30 câu · 45 phút</b><br>Trộn các bài em đã học trong học kì, từ dễ đến khó.</p><ul class="ky6"><li>✏️ Chuẩn bị bút và giấy nháp.</li><li>👉 Câu khó thì bỏ qua, làm câu chắc ăn trước, cuối giờ quay lại.</li><li>🔍 Làm xong, xem lại một lượt rồi mới nộp.</li><li>🎯 Đúng từ ' + BANK.ML.ky[0] + ' câu là xong bài hôm nay.</li></ul>' +
+  root.innerHTML = shell(s, '<h1>📝 Đề thi thử ' + KY6[p].toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1><div class="kdbox"><p><b>' + (s === 'toan' ? 'Toán' : 'Ngữ văn') + ' · 30 câu · 45 phút</b><br>Trộn các bài em đã học trong học kì, từ dễ đến khó.</p><ul class="ky6"><li>✏️ Chuẩn bị bút và giấy nháp.</li><li>👉 Câu khó thì bỏ qua, làm câu chắc ăn trước, cuối giờ quay lại.</li><li>🔍 Làm xong, xem lại một lượt rồi mới nộp.</li><li>' + (doneToday(s) ? '✅ Em xong bài hôm nay rồi. Làm thêm một đề để quen tay nhé.' : '🎯 Đúng từ ' + BANK.ML.ky[0] + ' câu là xong bài hôm nay.') + '</li></ul>' +
     '<button class="btn" data-act="mucky2" data-s="' + s + '">▶ Bắt đầu tính giờ</button></div><p style="text-align:center"><a href="#' + s + '" style="display:inline-block;padding:12px 16px">Hôm nay em học bài khác</a></p>');
   bind(); window.scrollTo(0, 0);
 }
@@ -4762,6 +4762,7 @@ function afterFinish() {
   xongMon(ss, d);
   save();
   awardSession(ss);
+  try { todayCards6(); } catch (e) { }   /* 31/12/2026: trang của em ghi đúng bài kế tiếp ngay khi quay về (tc_sug) */
 }
 /* 🏆 22/12/2026: xong bài hôm nay của một môn tính theo LƯỢT như lớp 2, 3: một lượt từ 10 câu đúng từ 80% ở bài chưa thuộc, đề chặng 20 câu hoặc đề 30 câu → d.ok.t / d.ok.v.
    (Cộng dồn d.l cả ngày thì làm lại tới khi đạt vẫn không được tính, đề trộn nhiều bài thì không bài nào đủ 10 câu.) thidua.js subTV và doneToday đọc cả hai cách. */
@@ -5126,15 +5127,15 @@ function ml6Build(lid, lv) {
 function ml6Start(lid, lv) { var L = LESSON[lid]; startSession('practice', ml6Build(lid, lv), { lid: lid, subj: L.subj, label: lname(L) + ' · ' + ML6_NAME[lv], lv: lv, mpre: ml6Pass(lid, lv), th: ml6Thuoc(lid) }); }
 function ml6Nhanh(lid, on) { var L = LESSON[lid]; startSession('practice', ml6Build(lid, 'k'), on ? { lid: lid, subj: L.subj, label: lname(L) + ' · Ôn lại 10 câu', lv: 'k', mpre: true, th: true, on: 1 } : { lid: lid, subj: L.subj, label: lname(L) + ' · Thử nhanh 10 câu', nh: 1 }); }
 function ml6Ladder(L) {
-  var lid = L.id, th = ml6Thuoc(lid), M = BANK.ML, Lv = ml6Lv(lid), tt = th ? 0 : ml6Tat(lid);
+  var lid = L.id, th = ml6Thuoc(lid), M = BANK.ML, Lv = ml6Lv(lid), tt = th ? 0 : ml6Tat(lid), ye = ml6Yeu(L.subj, 1).indexOf(lid) >= 0;
   var r = Lv.map(function (lv) {
     var p = ml6Pass(lid, lv), o = ml6Open(lid, lv), xt = p ? '✓ Đã qua' : !o ? (lv === 1 ? '🔒 Đọc bài giảng trước' : '🔒 Qua mức trên để mở') : '+' + ml6Xu(lv) + ' 🪙' + (lv === 'k' ? ' · ✓ thuộc' : ' <small>10/10 thêm +' + M.full + '</small>');
     return '<button class="ml6r' + (p ? ' done' : o ? ' open' : ' lock') + '" data-act="mucgo" data-l="' + lv + '"' + (o ? '' : ' disabled') + '><span class="ic">' + (p ? '✓' : lv === 'k' ? '📝' : lv) + '</span><span class="tx"><b>' + ML6_NAME[lv] + '</b><small>' + ML6_SUB[lv] + (p ? ' · làm lại để luyện thêm' : '') + '</small></span><span class="xu">' + xt + '</span></button>';
   }).join('');
   return '<section class="ml6"><div class="ml6h"><span class="pill">🪙 Bài này: ' + ml6Got(lid) + ' / ' + ml6Max(lid) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (ml6Has(ml6Key(lid, 'n')) ? '🧠 Em nhớ lâu bài này' : th ? '✓ Em đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
     (ml6NhOk(lid) ? '<div class="ml6t"><b>⏩ Bài này ở lớp em đã học.</b> Em làm thử 10 câu: đúng từ 80% thì vào thẳng Kiểm tra bài. Chưa đủ thì học bài giảng, không sao cả!<br><button class="btn" style="margin-top:10px" data-act="nhanh6" data-lid="' + lid + '">▶ Thử nhanh 10 câu</button></div>' : '') +
-    (ml6Yeu(L.subj, 1).indexOf(lid) >= 0 ? '<div class="ml6t"><b>📌 Ở đề thi thử em còn sai bài này.</b> ' + (th ? 'Em xem lại bài giảng rồi làm 10 câu ôn, đúng từ 80% là xong.<br><button class="btn" style="margin-top:10px" data-act="on6" data-lid="' + lid + '">▶ Ôn lại 10 câu</button>' : ml6NhOk(lid) ? '' : 'Em xem lại bài giảng rồi làm tiếp mức đang mở nhé.') + '</div>' : '') +
-    (tt ? '<p class="ml6t">⏩ ' + (tt === 1 ? (ml6Has('gx|' + lid + '|n') ? 'Em làm thử 10 câu rất tốt.' : 'Bài này em đã làm tốt từ trước.') + ' Em vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 em đúng hết. Em thử <b>Kiểm tra bài</b> luôn được nhé!') + '<br><button class="btn" style="margin-top:10px" data-act="mucgo" data-l="k">▶ Vào Kiểm tra bài</button></p>' : '') + r +
+    (ye ? '<div class="ml6t"><b>📌 Ở đề thi thử em còn sai bài này.</b> ' + (th ? 'Em xem lại bài giảng rồi làm 10 câu ôn, đúng từ 80% là xong.<br><button class="btn" style="margin-top:10px" data-act="on6" data-lid="' + lid + '">▶ Ôn lại 10 câu</button>' : ml6NhOk(lid) ? '' : tt ? 'Em đọc lại bài giảng ở dưới rồi vào Kiểm tra bài nhé.<br><button class="btn" style="margin-top:10px" data-act="mucgo" data-l="k">▶ Vào Kiểm tra bài</button>' : 'Em xem lại bài giảng rồi làm tiếp mức đang mở nhé.') + '</div>' : '') +
+    (tt && !ye ? '<p class="ml6t">⏩ ' + (tt === 1 ? (ml6Has('gx|' + lid + '|n') ? 'Em làm thử 10 câu rất tốt.' : 'Bài này em đã làm tốt từ trước.') + ' Em vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 em đúng hết. Em thử <b>Kiểm tra bài</b> luôn được nhé!') + '<br><button class="btn" style="margin-top:10px" data-act="mucgo" data-l="k">▶ Vào Kiểm tra bài</button></p>' : '') + r +
     (Lv.length < 4 ? '<p class="small muted" style="margin:4px 2px 0">Bài này có Mức ' + Lv.slice(0, -1).join(', ') + '. Qua hết thì làm Kiểm tra bài nhé.</p>' : '') +
     '<p class="small muted" style="margin:6px 2px 0">Mỗi lượt đúng từ 80% là qua và mở mức tiếp theo. Xu chỉ có ở lần đầu qua mỗi mức. Đọc Bài giảng, Ghi nhớ bên dưới trước khi làm nhé.</p></section>';
 }
