@@ -244,7 +244,7 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   /* vì sao con được rương này */
   function why(x,kid){var c=x.cup,B=window.BANK,m,mc=/^mc\|(\w+)\|(\d+)$/.exec(c||'');
-    var s=mc&&MTH[mc[1]]?'Con đã '+MTH[mc[1]].lam+' đủ '+soV(mocBuoc(kid,mc[1])*mc[2])+' '+MTH[mc[1]].dv+'. Giỏi quá!':c==='td'?'Lần đầu con đạt 3 sao ở cửa 5, 10, 15 hoặc 20 của Thủ thành.':c==='pd'?'Lần đầu con đạt 3 sao ở cửa 5, 10, 15 hoặc 20 của Phi đội thú.':c==='tdb'?'Con hạ được trùm trong Thủ thành, trùm rơi rương.':c==='pdb'?'Con hạ được trùm trên trời trong Phi đội thú.':
+    var s=mc&&MTH[mc[1]]?'Con đã '+MTH[mc[1]].lam+' đủ '+soV(mocBuoc(kid,mc[1])*mc[2])+' '+MTH[mc[1]].dv+'. Giỏi quá!':c==='td'?'Lần đầu con đạt 3 sao ở cửa có rương của Thủ thành.':c==='pd'?'Lần đầu con đạt 3 sao ở cửa có rương của Phi đội thú.':c==='tdb'?'Con hạ được trùm trong Thủ thành, trùm rơi rương.':c==='pdb'?'Con hạ được trùm trên trời trong Phi đội thú.':
       c==='bs'?'Cứ qua 5 cấp Săn boss con được một rương.':c==='ls'?'Con học Lịch sử Việt Nam chăm và giỏi.':c==='vt'?'Con có tên trên Bảng vàng Vua tiếng Việt của tuần.':c==='tc'?'Con nghe đủ 10 truyện cổ tích và trả lời giỏi.':
       c==='g'?'Bố mẹ tặng con vì con cố gắng.':c==='wc'?((B&&B.newKid&&(B.newKid(kid)||{}).back)?'Quà mừng con quay lại học.':'Quà chào mừng bạn mới vào Góc học tập.'):(m=/^r(\d+)$/.exec(c||''))?'Con đứng hạng '+m[1]+' đấu trường tuần.':
       c?'Con giành cúp vô địch tuần.':'Con làm bài tốt, được sao nên may mắn trúng rương.';

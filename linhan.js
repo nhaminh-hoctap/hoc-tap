@@ -8,7 +8,7 @@
   'use strict';
   if (window.LINHAN) return;
   var T = ['Đồng', 'Bạc', 'Vàng', 'Kim cương', 'Huyền thoại', 'Thần thoại'], TC = ['#D98B4A', '#C3CEDF', '#FFC53D', '#5FD4F4', '#B06BFF', '#FF7A6B'];
-  var MD = [6, 15, 30, 50, 75, 100], PA = [1, 1, 2, 3, 4, 5], PH = [1, 2, 3, 4, 5, 7], PD = [2, 3, 5, 7, 10, 14], PS = [1, 2, 3, 4, 6, 8], NE = [1, 1, 2, 3, 4, 5], C = [2, 3, 5, 8, 11, 15], U = [4, 7, 12, 18, 26, 35], MM = [10, 13, 16, 19, 22, 25];
+  var MD = [6, 15, 30, 50, 75, 100], PA = [2, 3, 5, 7, 9, 12], PH = [3, 5, 7, 9, 12, 16], PD = [5, 8, 12, 17, 23, 30], PS = [3, 5, 7, 10, 14, 18], NE = [1, 2, 3, 4, 5, 6], C = [4, 7, 11, 16, 22, 30], U = [8, 14, 22, 32, 45, 60], MM = [10, 13, 16, 19, 22, 25];
   var DA = ['Cử Nhân', 'Thám Hoa', 'Bảng Nhãn', 'Trạng Nguyên', 'Lưỡng Quốc Trạng Nguyên', 'Văn Khúc Tinh Quân'], G3 = ['Học rộng', 'Hiểu sâu', 'Nhớ lâu'];
   var ST = { s: 'Tốc', a: 'Công', h: 'Máu', c: 'Bạo kích', d: 'Thủ', u: 'Tuyệt chiêu' };
   /* số bài của từng lớp: [Toán, Tiếng Việt / Ngữ văn, bài có Kiểm tra bài của TV / Văn, chuyên đề Toán nâng cao] */
@@ -275,16 +275,22 @@
   /* bậc từng ấn: lấy bậc cao hơn giữa số liệu hôm nay và bậc đã lưu (không tụt) */
   function bac(kid, la, v) { return set(kid).map(function (x) { return Math.max(+((la || {})[x.h] || {}).ba || 0, ((v || {}).cu || {})[x.h] || 0, v && v[x.h] ? bacCua(mocAn(x), diem(x, v[x.h])) : 0); }); }
   function dai(L) { return L.length ? Math.min.apply(null, L) : 0; }
-  /* chỉ số thú được cộng từ các bậc đã lưu: {h, a, d, s: %, c: điểm bạo kích, u: % tuyệt chiêu, mm: may mắn %, dai, L} */
+  /* mức của từng ấn, 0–6, có phần lẻ (30/12/2026: mỗi điểm học cộng ngay một chút, đúng mốc thì bằng đúng số của bậc). Lưu ở S.la[ấn].laf, không tụt */
+  function muc(kid, la, v) { var L = bac(kid, la, v); return set(kid).map(function (x, i) {
+    var l = L[i], m = mocAn(x), d = v && v[x.h] ? diem(x, v[x.h]) : 0, t = l ? m[l - 1] : 0, f = +((la || {})[x.h] || {}).laf || 0; if (l > 5) return 6;
+    if (d > t) f = Math.max(f, l + Math.floor(100 * (d - t) / (m[l] - t)) / 100); return Math.max(l, Math.min(l + .99, f)); }); }
+  function noi(B, f) { var l = Math.floor(f), a = l ? B[l - 1] : 0; return l > 5 ? B[5] : Math.round(10 * (a + (B[l] - a) * (f - l))) / 10; }
+  /* chỉ số thú được cộng từ các mức đã lưu: {h, a, d, s: %, c: điểm bạo kích, u: % tuyệt chiêu, mm: may mắn %, dai, L} */
   function bonus(kid, la) {
-    if (!la) return null; var S = set(kid), L = bac(kid, la), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, dg: 0, u: 0, dy: 0, dc: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
-    S.forEach(function (x, i) { if (L[i]) { o[x.s] += x.v[L[i] - 1]; if (x.s === 's') o.dg += NE[L[i] - 1]; if (x.k) o[x.k] += TK[x.k].v[L[i] - 1]; } }); return L.some(Boolean) ? o : null;
+    if (!la) return null; var S = set(kid), L = bac(kid, la), F = muc(kid, la), D = dai(L), o = { h: D, a: D, d: D, s: D, c: 0, dg: 0, u: 0, dy: 0, dc: 0, mm: D ? MM[D - 1] : 0, dai: D, L: L };
+    S.forEach(function (x, i) { if (F[i]) { o[x.s] += noi(x.v, F[i]); if (x.s === 's') o.dg += noi(NE, F[i]); if (x.k) o[x.k] += L[i] ? TK[x.k].v[L[i] - 1] : 0; } }); return F.some(Boolean) ? o : null;
   }
-  /* ghi bậc mới vào S.la; trả về danh sách ấn vừa lên bậc [{an, tu, den}] và Đại Ấn {tu, den} */
+  /* ghi bậc và mức mới vào S.la; chỉ nhích mức thì up rỗng; trả về danh sách ấn vừa lên bậc [{an, tu, den}] và Đại Ấn {tu, den} */
   function capNhat(kid, S, v) {
-    var A = set(kid), la = S.la || {}, L0 = bac(kid, la), L1 = bac(kid, la, v), up = [];
+    var A = set(kid), la = S.la || {}, L0 = bac(kid, la), L1 = bac(kid, la, v), F0 = muc(kid, la), F1 = muc(kid, la, v), up = [], tang = 0;
     A.forEach(function (x, i) { if (L1[i] > L0[i]) { (la[x.h] || (la[x.h] = {})).ba = L1[i]; up.push({ an: x, tu: L0[i], den: L1[i] }); } });
-    if (!up.length) return null; S.la = la;
+    A.forEach(function (x, i) { if (F1[i] > F0[i]) { (la[x.h] || (la[x.h] = {})).laf = F1[i]; tang = 1; } });
+    if (!up.length && !tang) return null; S.la = la;
     return { up: up, dai: dai(L1) > dai(L0) ? { tu: dai(L0), den: dai(L1) } : null };
   }
   /* 🍀 May Mắn khi mở rương: món quay ra lên một bậc hiếm (tỉ lệ = May Mắn của Đại Ấn). Quay theo mã rương nên mở ở máy nào cũng ra như nhau. */
@@ -292,9 +298,10 @@
 
   /* ---------- hình và bảng ---------- */
   function pic(h, l) { return 'img/an/' + h + Math.max(1, l) + '.webp'; }
-  function so2(s, n) { return ST[s].toLowerCase() + ' +' + n + '%' + (s === 's' ? ', né +' + NE[PS.indexOf(n)] + '%' : ''); }
+  function le(n) { return String(n).replace('.', ','); }
+  function so2(s, n, ne) { return ST[s].toLowerCase() + ' +' + le(n) + '%' + (s === 's' ? ', né +' + le(ne) + '%' : ''); }
   function tk2(a, j) { return a.k ? TK[a.k].e + ' ' + TK[a.k].n + ' ' + TK[a.k].v[j] + '%' : ''; }
-  function so3(a, j) { return so2(a.s, a.v[j]) + (a.k ? ', ' + tk2(a, j) : ''); }
+  function so3(a, j) { return so2(a.s, a.v[j], NE[j]) + (a.k ? ', ' + tk2(a, j) : ''); }
   var CSS = '.la{background:radial-gradient(110% 120% at 50% 35%,#4B2AA0,#1D0F45 75%);border-radius:22px;color:#fff;padding:14px;margin:14px 0;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:8px 26px;align-items:center}' +
     '.la-h{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:800 21px/1.2 "Baloo 2",Nunito,sans-serif}.la-h small{font:800 15px Nunito,sans-serif;color:#FFD56B}' +
     '.la-fl{position:relative;width:100%;max-width:430px;margin:4px auto 0;aspect-ratio:1/.99}.la-fl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
@@ -329,7 +336,7 @@
   function hex(cx, cy, r) { return Q6.map(function (a) { var t = Math.PI / 3 * a - Math.PI / 2; return (cx + r * Math.cos(t)).toFixed(2) + ',' + (cy + r * Math.sin(t)).toFixed(2); }).join(' '); }
   /* env: {kid, la, v (giaTri), lon: người lớn, open(app), say(text)} */
   function xem(env) {
-    var A = set(env.kid), L = bac(env.kid, env.la, env.v), z = { A: A, L: L, D: dai(L) };
+    var A = set(env.kid), L = bac(env.kid, env.la, env.v), z = { A: A, L: L, D: dai(L), F: muc(env.kid, env.la, env.v) };
     z.val = function (i, j) { return ((env.v || {})[A[i].h] || [0, 0, 0])[j]; };
     z.mot = function (i) { return A[i].g.length < 2; };
     z.p = A.map(function (a) { return diem(a, (env.v || {})[a.h]); });
@@ -338,27 +345,27 @@
     z.con = function (i) { var l = L[i]; if (l > 5) return 'Đã lên bậc cao nhất!'; var c = mocAn(A[i])[l] - z.p[i]; return 'Còn ' + (z.mot(i) ? so(Math.max(1, c)) + ' chữ' : Math.max(1, Math.ceil(c)) + ' điểm') + ' nữa ' + (l ? 'lên ' : 'sáng ') + T[l]; };
     z.gan = Q6.filter(function (i) { return L[i] < 6; }).sort(function (a, b) { return z.pct[b] - z.pct[a]; })[0];
     return z; }
-  /* chỉ số cộng thêm ghi ngay dưới tên ấn (anh yêu cầu 26/12/2026): ấn sáng ghi số đang cộng, ấn chưa sáng ghi mờ số sẽ có khi lên Đồng */
-  function l1(l) { return Math.max(0, l - 1); }
+  /* chỉ số cộng thêm ghi ngay dưới tên ấn (anh yêu cầu 26/12/2026): số đang cộng, nhích dần theo điểm; chưa có điểm nào thì ghi mờ số sẽ có khi lên Đồng */
   function so1c(a, j) { return ST[a.s] + ' +' + a.v[j] + '%'; }
+  function dang(a, f) { return ST[a.s] + ' +' + le(f ? noi(a.v, f) : a.v[0]) + '%'; }
   function cs(t, l) { return '<small' + (l ? '' : ' class="mo"') + '>' + t + '</small>'; }
   function thanh(p) { return '<span class="la-nb"><i style="width:' + Math.max(3, p) + '%"></i></span>'; }
   /* các chỉ số ấn đang cộng cho thú, dùng ở màn Linh Ấn và dòng nhắc trong Túi đồ */
   function tong(kid, la) { var o = bonus(kid, la), c = []; if (!o) return c;
-    [['h', 'Máu'], ['a', 'Công'], ['d', 'Thủ'], ['s', 'Tốc'], ['c', 'Bạo kích'], ['dg', 'Né'], ['u', 'Tuyệt chiêu']].forEach(function (x) { if (o[x[0]]) c.push(x[1] + ' +' + o[x[0]] + '%'); });
+    [['h', 'Máu'], ['a', 'Công'], ['d', 'Thủ'], ['s', 'Tốc'], ['c', 'Bạo kích'], ['dg', 'Né'], ['u', 'Tuyệt chiêu']].forEach(function (x) { if (o[x[0]]) c.push(x[1] + ' +' + le(Math.round(10 * o[x[0]]) / 10) + '%'); });
     ['dy', 'dc'].forEach(function (k) { if (o[k]) c.push(TK[k].e + ' ' + TK[k].n + ' ' + o[k] + '%'); }); if (o.mm) c.push('🍀 May Mắn ' + o.mm + '%'); return c; }
   function hoa(z) {
     var s = ''; X.map(function (x, q) { return [x, ASP * 50 + Y0[q] * H]; }).concat([[50, ASP * 50]]).forEach(function (p) { s += '<polygon points="' + hex(p[0], p[1], H / 2) + '" fill="#2B1766" stroke="#C99A3C" stroke-width=".7"/>'; });
     var h = '<div class="la-fl"><svg viewBox="0 0 100 ' + ASP * 100 + '" aria-hidden="true">' + s + '</svg>';
     Q6.forEach(function (q) { var i = ORD[q], l = z.L[i]; h += '<button class="la-x' + (l ? '' : ' off') + (i === z.gan ? ' near' : '') + '" style="left:' + X[q] + '%;top:' + py(Y0[q]) + '%" data-an="' + i + '" aria-label="Ấn ' + z.A[i].n + ', ' + (l ? 'bậc ' + T[l - 1] : 'chưa sáng') + '"><img src="' + pic(z.A[i].h, l) + '" alt=""></button>'; });
     h += '<button class="la-x' + (z.D ? '' : ' off') + '" style="left:50%;top:50%" data-dai="1" aria-label="Đại Ấn"><img src="' + pic('dai', z.D) + '" alt=""></button>';
-    Q6.forEach(function (q) { var i = ORD[q]; h += '<div class="la-n" style="left:' + X[q] + '%;top:' + py(Y0[q]) + '%"><b>' + z.A[i].n + cs(so1c(z.A[i], l1(z.L[i])), z.L[i]) + '</b></div>'; });
+    Q6.forEach(function (q) { var i = ORD[q]; h += '<div class="la-n" style="left:' + X[q] + '%;top:' + py(Y0[q]) + '%"><b>' + z.A[i].n + cs(dang(z.A[i], z.F[i]), z.F[i]) + '</b></div>'; });
     return h + '<div class="la-n" style="left:50%;top:50%"><b>' + (z.D ? DA[z.D - 1].split(' ').slice(-2).join(' ') : 'Đại Ấn') + cs(z.D ? '🍀 ' + MM[z.D - 1] + '%' : 'đang ngủ', z.D) + '</b></div></div>';
   }
   /* màn Linh Ấn (phần riêng trong Nuôi thú): bông hoa bảy ô và danh sách sáu môn, mỗi môn một thanh */
   function the(env, box) {
     css(); var z = xem(env), n = z.L.filter(Boolean).length, c = tong(env.kid, env.la);
-    box.innerHTML = '<div class="la"><div class="la-h"><span>' + n + '/6 ấn đã sáng</span><small>' + (z.D ? 'Đại Ấn ' + DA[z.D - 1] : 'Đủ 6 ấn sáng, Đại Ấn thức dậy') + '</small></div>' + hoa(z) + '<div class="la-sd"><p class="la-lg">' + (env.lon ? 'Bạn' : 'Con') + ' học môn nào, ấn của môn đó đầy dần rồi lên bậc, thú sẽ mạnh thêm.</p><div class="la-ls">' +
+    box.innerHTML = '<div class="la"><div class="la-h"><span>' + n + '/6 ấn đã sáng</span><small>' + (z.D ? 'Đại Ấn ' + DA[z.D - 1] : 'Đủ 6 ấn sáng, Đại Ấn thức dậy') + '</small></div>' + hoa(z) + '<div class="la-sd"><p class="la-lg">' + (env.lon ? 'Bạn' : 'Con') + ' học môn nào, ấn của môn đó đầy dần và thú mạnh thêm từng chút một. Ấn lên bậc thì mạnh hơn nữa.</p><div class="la-ls">' +
       z.A.map(function (a, i) { var l = z.L[i]; return '<button class="la-b' + (i === z.gan ? ' gan' : '') + '" data-an="' + i + '"><img class="' + (l ? '' : 'off') + '" src="' + pic(a.h, l) + '" alt=""><span><b>' + a.m + '<em>' + (l ? T[l - 1] : '') + '</em></b>' + thanh(z.pct[i]) + '<small>' + (i === z.gan ? 'Gần nhất: ' + z.con(i).replace('Còn', 'còn') : z.con(i)) + '</small></span></button>'; }).join('') + '</div></div>' +
       (c.length ? '<div class="la-tg">Linh Ấn đang cộng cho thú: ' + c.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</div>' : '') + '</div>';
     box.onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b.dataset.dai) bangDai(env); else if (b.dataset.an) bang(env, +b.dataset.an); };
@@ -381,7 +388,7 @@
       return '<div class="la-r' + (xong ? ' ok' : '') + '"><h4><span>' + (j + 1) + '. ' + (g1.n ? g1.n + ', ' + g1.w + ' điểm' : G3[j]) + '</span><span>' + (xong ? '✓ ' : '') + so(v) + '/' + so(g1.Y) + ' ' + g1.dv + '</span></h4><div class="la-br"><i style="width:' + Math.max(2, Math.min(100, 100 * v / g1.Y)) + '%"></i></div><small>' + g1.cach + '</small>' +
         (r && !xong ? '<div class="la-hen">' + (r[3] ? henSu(r, me) : r[2] ? r[0] ? '🔁 ' + r[0] + ' bài cũ đang chờ, ' + r[2] + ' sẽ tự hỏi ' + (env.lon ? 'bạn' : 'con') + '.' : '📅 Từ ' + d.getDate() + '/' + (d.getMonth() + 1) + ', ' + r[2] + ' bắt đầu hỏi lại bài cũ.' : r[0] ? '🔁 Đang có ' + r[0] + ' bài chờ ôn, vào làm ngay nhé!' : '📅 Bài sớm nhất tới ngày ôn: ' + d.getDate() + '/' + (d.getMonth() + 1)) + '</div>' : '') + '</div>'; };
     var k = z.con(i) + (l < 6 ? ': ' + so3(a, l) : ''), p = z.p[i];
-    var w = mo('<div class="la-tp"><img class="' + (l ? '' : 'off') + '" src="' + pic(a.h, l) + '" alt=""><div><h3>Ấn ' + a.n + '</h3><p>' + a.m + (l ? ' · Bậc ' + T[l - 1] + ', ' + so3(a, l - 1) : ' · Chưa sáng') + '</p></div></div><div class="la-bd"><div class="la-to">' + k + '<div class="la-br"><i style="width:' + Math.max(2, z.pct[i]) + '%"></i></div>' + (l > 5 ? '' : mot ? so(p) + '/' + so(a.g[0].m[l]) + ' chữ' : Math.floor(p) + '/' + MD[l] + ' điểm') + '</div>' +
+    var w = mo('<div class="la-tp"><img class="' + (l ? '' : 'off') + '" src="' + pic(a.h, l) + '" alt=""><div><h3>Ấn ' + a.n + '</h3><p>' + a.m + (l ? ' · Bậc ' + T[l - 1] : ' · Chưa sáng') + (z.F[i] ? '<br>Đang cộng ' + so2(a.s, noi(a.v, z.F[i]), noi(NE, z.F[i])) + (l && a.k ? ', ' + tk2(a, l - 1) : '') : '') + '</p></div></div><div class="la-bd"><div class="la-to">' + k + '<div class="la-br"><i style="width:' + Math.max(2, z.pct[i]) + '%"></i></div>' + (l > 5 ? '' : mot ? so(p) + '/' + so(a.g[0].m[l]) + ' chữ' : Math.floor(p) + '/' + MD[l] + ' điểm') + '</div>' +
       '<div class="la-bai"></div><button class="la-go" data-go="1">' + a.go + '</button>' +
       (mot ? '<p class="la-ct">' + a.g[0].cach + '</p>' : '<p class="la-ct">Ba việc cùng làm ấn đầy lên, ' + (a.g[2].w ? 'ôn đều mỗi tuần được nhiều điểm nhất:' : me + ' làm việc nào trước cũng được:') + '</p>' + a.g.map(viec).join('')) +
       (a.k ? '<div class="la-mm tk">' + TK[a.k].e + ' <b>' + TK[a.k].n + '</b>: ' + TK[a.k].t + '</div>' : '') +
