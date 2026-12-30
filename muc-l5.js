@@ -2676,7 +2676,7 @@ sáng tác|đ|d|bài thơ, bản nhạc, bức tranh
 cơn giận|d|đ|giận dỗi, trách móc, la mắng
 bay lượn|đ|t|cao vút, bao la, mênh mông`);
   var TL_LOAI = [['danh từ chỉ người', 'thợ mỏ, bác sĩ, hàng xóm, du khách, cô thủ thư'], ['danh từ chỉ đồ vật', 'cái cuốc, chiếc đèn, quyển lịch, bộ bàn ghế'], ['danh từ chỉ hiện tượng tự nhiên', 'sấm chớp, cầu vồng, động đất, sương mù'], ['danh từ chỉ thời gian', 'buổi trưa, mùa thu, thế kỉ, tuần lễ'],
-    ['động từ chỉ hoạt động', 'gieo hạt, khiêng bàn, chẻ củi, ném bóng'], ['động từ chỉ trạng thái', 'lo sợ, nhớ nhung, giận dỗi, yêu mến'], ['tính từ chỉ màu sắc', 'đỏ thắm, tím biếc, vàng hoe, trắng ngà'], ['tính từ chỉ hình dáng', 'cao vút, tròn xoe, mảnh mai, cong cong'], ['tính từ chỉ phẩm chất của người', 'thật thà, khiêm tốn, dũng cảm, nhân hậu']];
+    ['động từ chỉ hoạt động', 'gieo trồng, khiêng vác, nô đùa, nhảy múa'], ['động từ chỉ trạng thái', 'lo sợ, nhớ nhung, giận dỗi, yêu mến'], ['tính từ chỉ màu sắc', 'đỏ thắm, tím biếc, vàng hoe, trắng ngà'], ['tính từ chỉ hình dáng', 'cao vút, tròn xoe, mảnh mai, cong cong'], ['tính từ chỉ phẩm chất của người', 'thật thà, khiêm tốn, dũng cảm, nhân hậu']];
   var TL_TAO = [['niềm', ['vui', 'tự hào', 'tin yêu', 'hi vọng']], ['nỗi', ['buồn', 'nhớ', 'lo', 'vất vả']], ['sự', ['im lặng', 'hi sinh', 'chăm chỉ', 'giúp đỡ']], ['cuộc', ['thi', 'họp', 'dạo chơi', 'thám hiểm']], ['cái', ['đẹp', 'xấu', 'ác', 'hay']]];
   var rTL = tui(TL_CAU), rTL2 = tui(TL_CAU), rLac = tui(TL_LAC), rHai = tui(TL_HAI);
   function tlGiai(s) { return ['d', 'đ', 't'].map(function (g) { var L = tuNhan(s, g).map(nho1ten); return L.length ? cl(TL_TEN[g]) + ': ' + ke(L) : ''; }).filter(Boolean).join('. ') + '.'; }
@@ -2722,11 +2722,11 @@ Quyển từ điển nằm trên giá cao. Em phải bắc ghế mới lấy đ�
 Chị em thích đọc truyện cổ tích. Em cũng *vậy*.|vậy|thích đọc truyện cổ tích|chị em; truyện cổ tích
 Ông ngoại dậy từ năm giờ sáng. Bà ngoại cũng *thế*.|thế|dậy từ năm giờ sáng|ông ngoại; năm giờ sáng
 Minh nói dối mẹ rồi thấy rất ân hận. Cậu tự hứa sẽ không bao giờ làm *thế* nữa.|thế|nói dối mẹ|thấy rất ân hận; cậu tự hứa
-Lớp em nhặt rác trên bãi biển. Việc *đó* làm ai cũng vui.|đó|nhặt rác trên bãi biển|làm ai cũng vui; trên bãi biển
-Hà tập đàn mỗi ngày một giờ. Nhờ *vậy*, tiếng đàn của Hà ngày càng hay.|vậy|tập đàn mỗi ngày một giờ|tiếng đàn của Hà; ngày càng hay
+Lớp em nhặt rác trên bãi biển. Việc *đó* làm ai cũng vui.|đó|nhặt rác trên bãi biển|lớp em trên bãi biển; làm ai cũng vui
+Hà tập đàn mỗi ngày một giờ. Nhờ *vậy*, tiếng đàn của Hà ngày càng hay.|vậy|tập đàn mỗi ngày một giờ|tiếng đàn của Hà ngày càng hay; tiếng đàn
 Lan rất chăm tưới cây. Hoa cũng *thế*.|thế|rất chăm tưới cây|Lan; cây
-Trời đang nắng bỗng đổ mưa to. *Điều đó* làm đoàn tham quan bất ngờ.|Điều đó|trời đang nắng bỗng đổ mưa to|đoàn tham quan; bất ngờ
-Nam nhường ghế cho cụ già trên xe buýt. Ai cũng khen việc làm *đó*.|đó|nhường ghế cho cụ già|trên xe buýt; ai cũng khen
+Trời đang nắng bỗng đổ mưa to. *Điều đó* làm đoàn tham quan bất ngờ.|Điều đó|trời đang nắng bỗng đổ mưa to|làm đoàn tham quan bất ngờ; đoàn tham quan
+Nam nhường ghế cho cụ già trên xe buýt. Ai cũng khen việc làm *đó*.|đó|nhường ghế cho cụ già|ai cũng khen việc làm; trên xe buýt
 Tuấn xin lỗi bạn trước cả lớp. Làm được *như thế* là rất dũng cảm.|như thế|xin lỗi bạn trước cả lớp|rất dũng cảm; cả lớp
 Mẹ em làm nghề may, dì em cũng *vậy*.|vậy|làm nghề may|mẹ em; dì em`);
   function dtHTML(s) { return s.replace(/\*([^*]+)\*/, '<b>$1</b>'); }
@@ -2860,7 +2860,7 @@ Chân yếu/a tay mềm/a.|không có sức khoẻ để làm việc nặng
     'Em yêu Tổ_quốc/a, yêu từng tấc đất của non_sông/a.', 'Cả lớp phấn_khởi/a, gương mặt ai cũng hớn_hở/a.', 'Ngõ nhỏ yên_tĩnh/a, về đêm càng tĩnh_lặng/a.', 'Hôm trước Nam giúp_đỡ/a bạn, hôm nay bạn lại hỗ_trợ/a Nam.', 'Có nơi gọi là bố/a, có nơi gọi là ba/a, có nơi lại gọi là tía/a.', 'Bà bảo đi xe_lửa/a, còn em quen gọi là tàu_hoả/a.',
     'Trưa nay trời oi_bức/a, căn phòng nhỏ càng nóng_nực/a.', 'Thầy giảng bài thong_thả/a, giọng thầy từ_tốn/a và ấm.', 'Muốn giỏi phải kiên_trì/a, nhẫn_nại/a luyện tập mỗi ngày.', 'Chợ hoa ngày Tết tấp_nập/a, phố xá nhộn_nhịp/a từ sáng sớm.', 'Người lính cứu hoả dũng_cảm/a, đồng đội của anh cũng gan_dạ/a.'];
   var DN_VUNG = [['quả', 'trái'], ['lợn', 'heo'], ['bố', 'ba'], ['hoa', 'bông'], ['thìa', 'muỗng'], ['ô', 'dù'], ['ngô', 'bắp'], ['lạc', 'đậu phộng'], ['dứa', 'khóm'], ['bát', 'chén'], ['cốc', 'ly'], ['tất', 'vớ'], ['sắn', 'khoai mì'], ['na', 'mãng cầu']];
-  var DN_MUC = [['se lạnh', 'lạnh', 'rét', 'rét cắt da cắt thịt'], ['hơi ấm', 'ấm', 'nóng', 'nóng bỏng'], ['mưa lất phất', 'mưa nặng hạt', 'mưa như trút nước'], ['thì thầm', 'nói', 'gọi to', 'hét toáng'], ['đi thong thả', 'rảo bước', 'chạy', 'lao vun vút'], ['trăng trắng', 'trắng', 'trắng xoá'], ['đo đỏ', 'đỏ', 'đỏ rực'], ['hơi buồn', 'buồn', 'đau khổ'], ['mỉm cười', 'cười khúc khích', 'cười vang', 'cười nghiêng ngả'], ['nhỏ xíu', 'vừa', 'to', 'khổng lồ'], ['gió hiu hiu', 'gió thổi mạnh', 'gió giật ầm ầm'], ['hơi đói', 'đói', 'đói cồn cào', 'đói lả']];
+  var DN_MUC = [['se lạnh', 'lạnh', 'rét', 'rét cắt da cắt thịt'], ['hơi ấm', 'ấm', 'nóng', 'nóng bỏng'], ['mưa lất phất', 'mưa nặng hạt', 'mưa như trút nước'], ['thì thầm', 'nói', 'gọi to', 'hét toáng'], ['đi thong thả', 'rảo bước', 'chạy', 'lao vun vút'], ['trăng trắng', 'trắng', 'trắng xoá'], ['đo đỏ', 'đỏ', 'đỏ rực'], ['hơi buồn', 'buồn', 'đau khổ'], ['mỉm cười', 'cười khúc khích', 'cười vang', 'cười nghiêng ngả'], ['hơi to', 'to', 'khổng lồ'], ['gió hiu hiu', 'gió thổi mạnh', 'gió giật ầm ầm'], ['hơi đói', 'đói', 'đói cồn cào', 'đói lả']];
   var rDNc = tui(DN_CAU), rDNl = tui(DN_LAC), rDNd = tui(DN_DIEN), rDNt = tui(DN_TN), rDNm = tui(DN_MUC); function dnTr(a, c) { c = c.toLowerCase().split(' '); return a.toLowerCase().split(' ').some(function (w) { return c.indexOf(w) >= 0; }); } function dnDau(g, k) { var r = null; g.some(function (h) { var T = g.filter(function (w) { return w !== h && !dnTr(w, h); }); if (T.length >= k) r = [h].concat(T); return r; }); return r; } function dnL(k) { return DN_NHOM.map(function (g) { return dnDau(g, k); }).filter(Boolean); }   /* từ đứng đầu và ít nhất k từ đồng nghĩa không trùng tiếng nào */
   function dn_noi() { var L = lay(dnL(1), 4).map(function (g) { g = dnDau(shuffle(g), 1); return [g[0], pick(g.slice(1))]; }); return noi('Nối các cặp <b>từ đồng nghĩa</b>:', L, L.map(function (x) { return ke(x); }).join('; ') + ' là các cặp từ có nghĩa giống nhau hoặc gần giống nhau.'); }
   function dn_nhom() { var G = lay(dnL(2), 3), I = []; G.forEach(function (g, i) { lay(g.slice(1), 2).forEach(function (w) { I.push([w, i]); }); }); return nhom('Xếp mỗi từ vào nhóm đồng nghĩa với từ đã cho:', G.map(function (g) { return cl(g[0]); }), I, G.map(function (g) { return ke(g); }).join('<br>') + '.'); }
@@ -3050,11 +3050,11 @@ cũng|3|nhấn mạnh quyết tâm vượt qua mọi khó khăn|Yêu nhau mấy 
 Em ___ ông bà, ___ cha mẹ, ___ cả ngôi nhà nhỏ của mình.|yêu|mời; hỏi
 Đi xa, em ___ cánh đồng, ___ dòng sông, ___ cả mùi rơm mới.|nhớ|ngắm; tắm
 Ông dạy em ___ hạt thóc, ___ cái cày, ___ giọt mồ hôi.|quý|gieo; lau
-Chúng em ___ nhau học, ___ nhau chơi, ___ nhau tiến bộ.|giúp|đố; tặng
+Chúng em ___ nhau học bài, ___ nhau trực nhật, ___ nhau tiến bộ.|giúp|đố; tặng
 Quê em ___ sông, ___ núi, ___ những cánh đồng thẳng cánh cò bay.|có|trồng; xây
 Phiên chợ ___ tiếng nói, ___ tiếng cười, ___ sắc màu.|đầy|nghe; bán
 Trên sân, ___ nhảy dây, ___ đá cầu, ___ ngồi đọc sách.|người|bóng; chim
-Mưa ___ cho cây tươi, ___ cho đất ấm, ___ cho lòng người vui.|rơi|chiếu; thổi
+Mưa ___ cho cây tươi, ___ cho đất ẩm, ___ cho lòng người vui.|rơi|chiếu; thổi
 Bà ___ vườn rau, ___ đàn gà, ___ cả những khóm hoa.|chăm|tưới; nuôi
 Em ___ một ngày nắng, ___ một cánh diều, ___ cả bầu trời xanh.|vẽ|thả; gấp`);
   var DP_LOI = ['Con mèo của em là con mèo đẹp, em yêu con mèo vì con mèo ngoan.', 'Hôm qua em đi chợ với mẹ, đi chợ với mẹ rất vui vì được đi chợ với mẹ.', 'Quyển truyện này hay nên em thích đọc quyển truyện này vì quyển truyện này hay.', 'Bạn Nam học giỏi, bạn Nam là bạn của em nên em quý bạn Nam.', 'Cái áo của em màu đỏ, cái áo em mặc là cái áo mẹ mua.', 'Nhà em có cây cam, cây cam nhà em là cây cam ông trồng.', 'Bạn Hoa cho em mượn bút nên em cảm ơn bạn Hoa vì bạn Hoa cho em mượn bút.'];
@@ -3074,7 +3074,7 @@ Em ___ một ngày nắng, ___ một cánh diều, ___ cả bầu trời xanh.|v
   function dp_loi() { var A = lay(DP_CAU, 3).map(sach), B = lay(DP_LOI, 2); return nhom('Câu nào dùng điệp từ để nhấn mạnh, câu nào chỉ là lỗi lặp từ?', ['Dùng điệp từ hay', 'Lỗi lặp từ'], A.map(function (x) { return [x, 0]; }).concat(B.map(function (x) { return [x, 1]; })), 'Điệp từ đặt đều đặn, mỗi lần lặp thêm một ý mới, câu văn có nhịp. Lỗi lặp từ làm câu dài dòng mà không thêm ý, nên thay bằng đại từ hoặc bỏ bớt.'); }
   function dp_tac() { var co = {}, L = shuffle(DP_THO).filter(function (x) { return co[x.w] ? 0 : (co[x.w] = 1); }).slice(0, 3); return noi('Điệp từ trong mỗi câu ca dao, tục ngữ có tác dụng gì?', L.map(function (x) { return [x.h, cl(x.t)]; }), L.map(function (x) { return 'Lặp từ “' + x.w + '” ' + x.t; }).join('; ') + '.', { html: true }); }
   function dp_tao() { var x = rDPv(); return chon('Viết lại câu sau để có <b>điệp từ</b>, cách nào hay nhất?' + eg(x[0]), x[1], x[2], 'Điệp từ lặp lại đều đặn, mỗi lần gắn với một ý mới: “' + x[1] + '”', { l: 'list' }); }
-  function dp_xep() { var L = ['Đậu nành là anh dưa chuột,', 'Dưa chuột là ruột dưa gang,', 'Dưa gang cùng họ dưa hấu,', 'Dưa hấu là cậu lúa ngô,', 'Lúa ngô là cô đậu nành.'], k = rnd(3, 5); L = L.slice(0, k); return xep('Bài đồng dao này lặp từ ngữ nối đuôi nhau: cuối dòng trước là đầu dòng sau. Con xếp tiếp nhé!' + eg('<i>Lúa ngô là cô đậu nành,</i>'), L, 'Từ ngữ cuối dòng trước được lặp lại ở đầu dòng sau, nhờ vậy bài đồng dao vui tai, dễ thuộc.', { doan: 1, finish: function (a) { return a.join('<br>'); } }); }
+  function dp_xep() { var L = ['Đậu nành là anh dưa chuột,', 'Dưa chuột là ruột dưa gang,', 'Dưa gang cùng hàng dưa hấu,', 'Dưa hấu là cậu lúa ngô,', 'Lúa ngô là cô đậu nành.'], k = rnd(3, 5); L = L.slice(0, k); return xep('Bài đồng dao này lặp từ ngữ nối đuôi nhau: cuối dòng trước là đầu dòng sau. Con xếp tiếp nhé!' + eg('<i>Lúa ngô là cô đậu nành,</i>'), L, 'Từ ngữ cuối dòng trước được lặp lại ở đầu dòng sau, nhờ vậy bài đồng dao vui tai, dễ thuộc.', { doan: 1, finish: function (a) { return a.join('<br>'); } }); }
   function dp_cham2() { var x = pick(DP_CAU), y; do { y = pick(DP_CAU); } while (y === x || tuNhan(y, 'a')[0].toLowerCase() === tuNhan(x, 'a')[0].toLowerCase()); return noi('Nối mỗi câu với điệp từ, điệp ngữ trong câu ấy:', lay(uniq([x, y].concat(lay(DP_CAU, 5))), 4).map(function (s) { return [sach(s), nho1(tuNhan(s, 'a')[0])]; }), 'Điệp từ, điệp ngữ là từ ngữ được nhắc lại nhiều lần có dụng ý.'); }
   TVC.dp = { 2: [dp_cham, dp_tho, dp_dem, dp_dien, dp_cham2], 3: [dp_loi, dp_tac, dp_tao, dp_xep, dp_cham] };
 
@@ -3443,7 +3443,7 @@ Ban ngày phải giúp mẹ, Đĩnh Chi chỉ có buổi tối để đọc sác
 Năm 1304, Mạc Đĩnh Chi thi đỗ Trạng nguyên. Về sau, ông làm quan rất thanh liêm, hai lần đi sứ phương Bắc và được nể phục vì tài ứng đối. Người đời còn kể mãi chuyện ngọn đèn đom đóm của cậu bé nghèo ham học.`, {
     c: [['Vì sao Mạc Đĩnh Chi phải học vào buổi tối?', 'Vì ban ngày cậu phải giúp mẹ kiếm sống', ['Vì buổi tối thầy đồ mới mở lớp dạy', 'Vì cậu thích đi bắt đom đóm ban đêm'], 'Ban ngày cậu đốn củi giúp mẹ nên chỉ có buổi tối để đọc sách.'], ['Câu chuyện ca ngợi điều gì ở Mạc Đĩnh Chi?', 'Tinh thần ham học, vượt khó', ['Tài đốn củi nhanh và giỏi', 'Lòng yêu thương các loài vật'], 'Nhà nghèo, không có đèn, cậu vẫn tìm cách học bằng ánh sáng đom đóm.'], ['Nhờ đâu cậu được thầy đồ cho vào học?', 'Nhờ sáng dạ, chăm nghe giảng', ['Nhờ mang củi đến biếu thầy', 'Nhờ mẹ đến xin thầy nhiều lần'], 'Thầy đồ thấy cậu bé đứng ngoài cửa mà sáng dạ nên cho vào học.']],
     ds: [['Mẹ con Mạc Đĩnh Chi sống bằng nghề đốn củi.', 1], ['Cậu dùng ánh sáng đom đóm để đọc sách.', 1], ['Hôm không có đom đóm, cậu nghỉ học.', 0], ['Mạc Đĩnh Chi đỗ Trạng nguyên năm 1304.', 1], ['Sau này, ông làm nghề buôn bán.', 0]],
-    tt: ['Đứng ngoài cửa nghe thầy giảng.', 'Được thầy đồ cho vào học.', 'Đọc sách bằng ánh sáng đom đóm.', 'Thi đỗ Trạng nguyên.'], n: [['đom đóm trong vỏ trứng', 'thay cho đèn dầu'], ['lá khô', 'đốt lên để học'], ['gánh củi', 'nghề của hai mẹ con'], ['đi sứ', 'việc của ông khi làm quan']] });
+    tt: ['Đứng ngoài cửa nghe thầy giảng.', 'Được thầy đồ cho vào học.', 'Đọc sách bằng ánh sáng đom đóm.', 'Thi đỗ Trạng nguyên.'], n: [['đom đóm trong vỏ trứng', 'thay cho đèn dầu'], ['lá khô', 'đốt lên để học'], ['đốn củi', 'nghề của hai mẹ con'], ['đi sứ', 'việc của ông khi làm quan']] });
   B5('u3', 'Làm sao để nhớ lâu?', `
 Bạn vừa học thuộc mười từ mới, nhưng sáng hôm sau chỉ còn nhớ vài từ? Đừng buồn, trí nhớ của ai cũng vậy. Điều mới học rất dễ quên nếu không được nhắc lại.
 Cách thứ nhất là ôn nhiều lần, mỗi lần một ít. Học hôm nay, ngày mai ôn lại, ba ngày sau ôn thêm, rồi một tuần sau xem lại lần nữa. Mỗi lần ôn chỉ cần năm, mười phút.
