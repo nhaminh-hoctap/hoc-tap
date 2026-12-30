@@ -2177,10 +2177,7 @@ function starsOf(kd){const o=ownStars(kd);const B=window.BANK;if(!B)return o;
   return {bal:(+o.bal||0)+B.extSum(kd.id),led:ext.length?[...o.led,...ext].sort((a,b)=>b.t-a.t):o.led,paidB:o.paidB,paidM:o.paidM}}
 /* 25/12/2026 (tổng kiểm tra sao, xu): xu tính lại từ sổ và nhật ký luyện nên không được bỏ bớt dòng cũ (trước đây giữ 500 dòng sổ, 300 bài luyện: đầy thì xu tự tụt).
    Sổ quá LED_MAX dòng: gấp các dòng cũ không dùng tính xu thành tổng cv (mốc ct), số sao giữ nguyên */
-const LED_MAX=3000,LED_K=Date.parse('2026-12-17T00:00:00+07:00'),ledKeep=e=>e.t<LED_K||/^🏆 Thuộc chắc/.test(String(e.r)),ledSum=a=>(a||[]).reduce((x,e)=>x+(+e.v||0),0);
-function ledCut(s){if(s.led.length<=LED_MAX)return s;const ct=s.led[LED_MAX].t,d=s.led.filter(e=>e.t<=ct&&!ledKeep(e));s.led=s.led.filter(e=>e.t>ct||ledKeep(e));s.cv=(+s.cv||0)+ledSum(d);s.ct=Math.max(+s.ct||0,ct);return s}
-/* nhật ký luyện: giữ đủ 300 bài gần nhất, bài cũ hơn bỏ phần từ sai cho nhẹ */
-const plogCut=l=>l.slice(0,6000).map((e,i)=>{if(i<300||!e.wrong)return e;const r=Object.assign({},e);delete r.wrong;return r});
+const {ledCut,plogCut,strHash,mRec,mergeKidVal,TV_GOP:MERGE_KEYS}=GOP;   /* 31/12/2026: phép gộp chuyển sang gop.js, trang chính dùng chung để gửi bù */
 function addStars(kd,v,reason,k,m){if(!v)return 0;const a=store.get('vocab_stars_v1',{});const s=a[kd.id]||(a[kd.id]={bal:0,led:[]});
   s.bal=s.bal+v;s.led.unshift({t:Date.now(),v,r:reason,k:k||'auto',m:m||0});ledCut(s);store.set('vocab_stars_v1',a);
   try{if(window.BANK&&BANK.log)BANK.log(kd.id,'sao',(BANK.fam&&!BANK.fam(kd.id)?'📗 Ghi sổ (tính xu): ':(v>0?'+':'')+v+' ⭐ ')+reason,{v,bal:BANK.fam&&!BANK.fam(kd.id)?null:s.bal,app:'tuvung'})}catch(e){}   // nhật ký toàn diện
@@ -2653,7 +2650,6 @@ const KID_IDS=(window.BANK&&BANK.KIDS?BANK.KIDS.map(k=>k.id):['anhphong','thanhn
 // Dấu của bản đã đồng bộ gần nhất cho từng tài liệu: bản trên máy khác dấu này = có thay đổi chưa kịp gửi
 // (tắt ứng dụng, mất mạng…) -> giữ bản trên máy và gửi lên, không để bản cũ trên kho đè mất sao / tiến độ.
 const LH_KEY='vocab_sync_lh';
-const strHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)+':'+t.length};
 const LH=(()=>{try{const o=JSON.parse(localStorage.getItem(LH_KEY)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}})();
 const LH_ON=!!LH;const lh=LH||{};let lhT=0;
 function setLH(id,str){lh[id]=strHash(str);clearTimeout(lhT);lhT=setTimeout(()=>{try{localStorage.setItem(LH_KEY,JSON.stringify(lh))}catch(e){}},300)}
@@ -2679,56 +2675,6 @@ const KID_KEY_SET=new Set(['vocab_enrich_v1','vocab_progress_v1','vocab_srs_v1',
    Các dữ liệu "sổ ghi" dưới đây chỉ được gộp: mỗi lần gửi lên đều đọc bản trên kho rồi gộp với bản trên máy; nhận từ kho cũng gộp.
    Muốn xóa thật (bố mẹ bấm Xóa dữ liệu học) thì đặt SYNC.replace = true trong lần gửi đó. */
 const canonJ=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);   // so sánh không phụ thuộc thứ tự khóa
-const MERGE_KEYS=new Set(['vocab_daily_v1','vocab_practice_log_v1','vocab_stars_v1','vocab_badges_v1','vocab_bstat_v1','vocab_title_v1',
-  'vocab_srs_v1','vocab_progress_v1','vocab_pstat_v1','vocab_speak_v1','vocab_nl_v1']);   // sửa 0062 (kiểm thử 4 tuần): lịch ôn, số từ đã học, thống kê luyện/nói cũng gộp, hai máy học cùng ngày không đè nhau
-function mRec(o,n){ // gộp một bản ghi: số lấy lớn hơn, đúng/sai lấy "có", mảng lấy dài hơn, đối tượng gộp sâu
-  if(o==null)return n;if(n==null)return o;
-  if(Array.isArray(o)||Array.isArray(n))return (Array.isArray(n)?n:[]).length>=(Array.isArray(o)?o:[]).length?n:o;
-  if(typeof o==='object'&&typeof n==='object'){const r=Object.assign({},o);Object.keys(n).forEach(k=>{r[k]=mRec(o[k],n[k])});return r}
-  if(typeof o==='number'&&typeof n==='number')return Math.max(o,n);
-  if(typeof o==='boolean'||typeof n==='boolean')return !!(o||n);
-  return n}
-const ONE_LINE=/^(📌 Số sao chuyển|🏆 Thuộc chắc \d+ từ|🎁 Rương báu ngày|📌 Bố mẹ điều chỉnh số sao)/;
-/* 25/12/2026: từ 26/12 các dòng mỗi ngày (mỗi tuần) một lần chỉ giữ một, hai máy cùng ghi thì lấy dòng ghi trước */
-const ONE_DAY=/^(📘 Học xong từ mới hôm nay|📘 Học thêm từ mới|🔁 Hoàn thành ôn tập hôm nay|🔥 Chuỗi \d+ ngày)/,ONE_WEEK=/^🎯 Đạt mục tiêu tuần/,ONE_FROM=Date.parse('2026-12-26T00:00:00+07:00');
-function ledKey(e){const r=String(e.r);if(ONE_LINE.test(r))return 'r|'+r.replace(/\s*\(.*$/,'');
-  if(e.t>=ONE_FROM){const d=ymd(new Date(e.t));if(ONE_DAY.test(r))return 'r|'+d+'|'+r;if(ONE_WEEK.test(r))return 'r|'+weekStart(d)+'|'+r}return e.t+'|'+e.r+'|'+e.v}
-function mergeKidVal(k,o,n){ // o: bản cũ hơn, n: bản mới hơn (cùng một bé)
-  if(k==='vocab_progress_v1'&&o!=null&&n!=null)return Math.max(+o||0,+n||0);   // số từ đã học: lấy số lớn hơn
-  if(o==null||typeof o!=='object')return n;if(n==null||typeof n!=='object')return o;
-  if(k==='vocab_daily_v1'){const r=Object.assign({},o,n);if((+o.perAt||0)>(+n.perAt||0)){r.per=o.per;r.perAt=o.perAt}   // sửa 0064: số từ mới mỗi ngày lấy theo lần bố mẹ đổi gần nhất (trước đây máy bé đang học dở gửi lên đè mất số bố mẹ vừa đổi)
-    r.days=Object.assign({},o.days||{});Object.keys(n.days||{}).forEach(d=>{r.days[d]=mRec((o.days||{})[d],n.days[d])});if(o.wk||n.wk){r.wk=Object.assign({},o.wk,n.wk);Object.keys(o.wk||{}).forEach(w=>{r.wk[w]=Math.max(+o.wk[w]||1,+r.wk[w]||1)})}return r}   /* wk: dấu đã thưởng mục tiêu tuần, gộp cả hai máy */
-  if(k==='vocab_practice_log_v1'&&Array.isArray(o)&&Array.isArray(n)){const m=new Map();[...o,...n].forEach(e=>{if(!e||e.t==null)return;const id=e.t+'|'+(e.type||'')+'|'+(e.src||''),p=m.get(id);if(!p||(+e.done||0)>=(+p.done||0))m.set(id,e)});/* 28/12/2026: cùng một bài thì giữ dòng làm được nhiều câu hơn (trước đây làm dở rồi làm tiếp cho xong, dòng làm dở trên kho đè mất dòng đã xong) */const V=window.THIDUA&&THIDUA.vaLt,L=[...m.values()].sort((a,b)=>b.t-a.t);return plogCut(V?V(L):L)}
-  if(k==='vocab_stars_v1'){const del=new Set([...(o.del||[]),...(n.del||[])]),m=new Map();
-    [...(o.led||[])].concat(n.led||[]).forEach(e=>{if(!e)return;const key=ledKey(e);if(del.has(e.t+'|'+e.r+'|'+e.v))return;const p=m.get(key);if(!p||(key.startsWith('r|')?e.t<p.t:true))m.set(key,e)});
-    const c=(+o.ct||0)>(+n.ct||0)?o:n,ct=+c.ct||0,r=Object.assign({},o,n,{led:[...m.values()].filter(e=>e.t>ct||ledKeep(e)).sort((a,b)=>b.t-a.t)});
-    if(ct){r.cv=+c.cv||0;r.ct=ct}ledCut(r);r.bal=ledSum(r.led)+(+r.cv||0);if(del.size)r.del=[...del].slice(-300);['paidM','paidB'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});return r}
-  if(k==='vocab_srs_v1'){ // lịch ôn: từng từ lấy bản đã trả lời nhiều lần hơn (x), bằng nhau thì lấy bản ôn gần hơn; giữ dấu đã thưởng thuộc chắc
-    const r=Object.assign({},o);Object.keys(n).forEach(w=>{const a=o[w],b=n[w];if(!a||typeof a!=='object'){r[w]=b;return}if(!b||typeof b!=='object')return;
-      const xa=+a.x||0,xb=+b.x||0,k0=z=>!!z.k0&&!z.kt,c=Object.assign({},k0(a)!==k0(b)&&!(a.k0&&b.k0)?(k0(a)?b:a):xb>xa?b:xa>xb?a:(String(b.r||'')+String(b.d||''))>=(String(a.r||'')+String(a.d||''))?b:a);
-      ['ty','ng','nv'].forEach(f=>{if(a[f]||b[f])c[f]=1});if(a.m||b.m){c.m=1;c.ma=[a.ma,b.ma].filter(Boolean).sort()[0]||c.ma}r[w]=c});return r}
-  if(k==='vocab_nl_v1'){ /* 17/12/2026: người lớn học trên 2 máy cùng lúc không đè nhau: bài đã làm (ngữ pháp, nghe hiểu, nâng cao) lấy lần làm nhiều/điểm cao hơn, Học từ sâu lấy số lần đúng lớn hơn; phần khác theo bản mới hơn */
-    const r=Object.assign({},o,n);
-    ['gd','hd','nc','dd'].forEach(f=>{const A=o[f]||{},B=n[f]||{};if(!o[f]&&!n[f])return;const m=Object.assign({},A);Object.keys(B).forEach(id=>{const a=A[id],b=B[id];
-      m[id]=!a||typeof a!=='object'?b:!b||typeof b!=='object'?a:Object.assign({},a,b,{n:Math.max(+a.n||0,+b.n||0),b:Math.max(+a.b||0,+b.b||0),d:String(a.d||'')>String(b.d||'')?a.d:b.d})});r[f]=m});
-    if(o.sd||n.sd){const A=o.sd||{},B=n.sd||{},m=Object.assign({},A);Object.keys(B).forEach(w=>{const a=Array.isArray(A[w])?A[w]:[],b=Array.isArray(B[w])?B[w]:[];m[w]=[0,1,2,3].map(i=>Math.max(+a[i]||0,+b[i]||0))});r.sd=m}
-    if(o.no||n.no)r.no=Object.assign({},o.no||{},n.no||{});
-    ['rv','sc'].forEach(f=>{if(!o[f]&&!n[f])return;const m=Object.assign({},o[f]||{});Object.keys(n[f]||{}).forEach(k=>{const a=m[k],b=n[f][k];if(!a||(+b[2]||0)>=(+a[2]||0))m[k]=b});r[f]=m});   /* 23/12/2026: lịch ôn trộn, sổ câu sai: lần ghi gần nhất của từng câu */
-    if(o.lg&&n.lg){const m=new Map();o.lg.concat(n.lg).forEach(e=>m.set(e.t,e));r.lg=[...m.values()].sort((a,b)=>b.t-a.t).slice(0,80)}
-    if(o.mt&&n.mt){const m=new Map();o.mt.concat(n.mt).forEach(e=>{const a=m.get(e.m);if(!a||(+e.at||0)<(+a.at||0))m.set(e.m,e)});r.mt=[...m.values()].sort((a,b)=>a.m<b.m?-1:1)}   /* kiểm tra cuối tháng: mỗi tháng một kết quả, lấy lần làm trước */
-    if(o.ot&&n.ot&&o.ot.d>n.ot.d)r.ot=o.ot;if(o.wt&&n.wt&&o.wt.d>n.wt.d)r.wt=o.wt;
-    if(o.otn||n.otn)r.otn=Math.max(+o.otn||0,+n.otn||0);
-    if(o.wr||n.wr){const m=Object.assign({},o.wr||{});Object.keys(n.wr||{}).forEach(k=>{const a=m[k],b=n.wr[k];if(!a||(+b[3]||0)>=(+a[3]||0))m[k]=b});r.wr=m}if(o.wn||n.wn)r.wn=Math.max(+o.wn||0,+n.wn||0);if((+o.wlt||0)>(+n.wlt||0)){r.wl=o.wl;r.wlt=o.wlt}
-    ['sdn','sdp'].forEach(f=>{if(o[f]!=null||n[f]!=null)r[f]=Math.max(+o[f]||0,+n[f]||0)});
-    if((+o.hlt||0)>(+n.hlt||0)){r.hl=o.hl;r.hs=o.hs;r.hlt=o.hlt}if((+o.dlt||0)>(+n.dlt||0)){r.dl=o.dl;r.ds=o.ds;r.dlt=o.dlt}   /* bậc nghe, bậc đọc theo lần tự chọn gần nhất */
-    if(o.st&&n.st&&(+o.st.at||0)>(+n.st.at||0))r.st=o.st;
-    /* 22/12/2026: máy mới lỡ làm lại bài kiểm tra đầu vào khi chưa nhận đủ dữ liệu: giữ kết quả có trước; chỉ lần kiểm tra lại đúng hạn (cách ít nhất 30 ngày) mới thay */
-    {const a=o.res,b=n.res;if(a&&b&&a.at!==b.at){const [x,y]=(+a.at||0)<(+b.at||0)?[o,n]:[n,o],k=y.res.at-x.res.at>=29*864e5?y:x;r.res=k.res;r.goal=k.goal||r.goal;r.lv=k.lv||r.lv}
-      if(r.res&&r.st&&(+r.st.at||0)<(+r.res.at||0)+29*864e5)delete r.st;
-      if(o.hist&&n.hist){const z=new Set();r.hist=o.hist.concat(n.hist).filter(h=>{const q=h.d+'|'+h.est;return !z.has(q)&&!!z.add(q)}).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0)}
-      if(o.ub||n.ub){r.ub=Object.assign({},o.ub||{});Object.keys(n.ub||{}).forEach(b=>r.ub[b]=Math.max(+r.ub[b]||0,+n.ub[b]||0))}}
-    return r}
-  return mRec(o,n)}
 const CHUNK=60000; // ký tự mỗi phần (kho giới hạn 256 KiB/tài liệu)
 async function writeDoc(id,str){
   const t=Date.now(),d=SYNC.dev;
@@ -2749,13 +2695,6 @@ async function readDoc(id,data,partsMap,strict){ // ghép lại nội dung (kể
 }
 async function freshGet(r){let x=await r.get();if(x&&x.metadata&&x.metadata.fromCache){try{x=await r.get({source:'server'})}catch(e){}}return x}   // sửa 0066: đọc ra bản cũ trong máy thì đọc lại thẳng từ mạng một lần
 function notStale(sn){if(sn&&sn.metadata&&sn.metadata.fromCache){const e=new Error('chỉ có bản cũ trong bộ nhớ máy');e.code='stale';throw e}return sn}   // sửa 0064: mạng chập chờn thì Firestore trả bản cũ trong bộ nhớ máy — gộp với bản cũ rồi gửi sẽ đè mất phần máy khác vừa gửi
-async function mergeWithCloud(k,id,str){ // đọc bản trên kho, gộp với bản trên máy (bản máy mới hơn), cập nhật lại máy
-  const sn=notStale(await freshGet(SYNC.db.doc('sync/'+id)));if(!sn.exists)return str;const cv=await readDoc(id,sn.data()||{},null,true);
-  if(typeof cv!=='string')notStale({metadata:{fromCache:true}});   // sửa 0064: có tài liệu trên kho mà chưa ghép đọc được → chưa gửi (trước đây gửi bản máy, đè mất bản kho)
-  if(cv===str)return str;
-  let a,b;try{a=JSON.parse(cv);b=JSON.parse(str)}catch(e){notStale({metadata:{fromCache:true}})}
-  const out=JSON.stringify(mergeKidVal(k,a,b));if(out!==str){const kid=id.slice(id.indexOf('.')+1);try{const cur=JSON.parse(LS.getItem(k)||'{}')||{};cur[kid]=JSON.parse(out);LS.setItem(k,JSON.stringify(cur))}catch(e){}}
-  return out}
 /* Chặn dữ liệu tụt (bố mẹ yêu cầu 23/11/2026): với tiến độ học (số từ đã học, lịch ôn, thống kê…), nếu bản trên máy sắp gửi
    nhỏ hơn hẳn bản trên kho (dưới 80%) thì KHÔNG gửi, lấy bản kho về máy và ghi dòng đỏ vào Nhật ký toàn diện. */
 function sizeOf(v){return typeof v==='number'?v:Array.isArray(v)?v.length:v&&typeof v==='object'?Object.keys(v).length:0}
@@ -2782,8 +2721,9 @@ async function syncFlush(){
         if(!SYNC.replace&&lh[id]&&strHash(str0)===lh[id])continue;   // sửa 0062: phần này (thường là của bé khác) không đổi trên máy này từ lần đồng bộ trước -> không gửi, tránh bản cũ đè bản mới
         setSyncBadge('saving');
         jobs.push((async()=>{let str=str0;
-        try{if(MERGE_KEYS.has(k)&&!SYNC.replace)str=await mergeWithCloud(k,id,str0);
-          else if(KID_KEY_SET.has(k)&&!SYNC.replace){str=await guardShrink(k,id,str0);if(str==null)return}}
+        try{if(MERGE_KEYS.has(k)&&!SYNC.replace){   /* 31/12/2026: đọc, gộp, ghi trong một lần chốt (gop.js); bản gộp đưa về máy không đè phần bé vừa làm thêm trong lúc gửi */
+            const r=await GOP.tvGui(SYNC.db,k,id,str0,SYNC.dev);if(r.n)SYNC.parts[id]=r.n;GOP.tvVe(LS,k,id.slice(id.indexOf('.')+1),str0,r.out);SYNC.last[id]=r.out;SYNC.known.add(id);setLH(id,r.out);return}
+          if(KID_KEY_SET.has(k)&&!SYNC.replace){str=await guardShrink(k,id,str0);if(str==null)return}}
         catch(e){err=e;SYNC.dirty.add(k);return}   // sửa 0064: chưa đọc được bản mới nhất trên kho (mất mạng, mạng chập chờn) → chưa gửi, để lần sau gộp đúng rồi gửi (trước đây gửi luôn bản chưa gộp, đè mất phần máy khác)
         try{
           await writeDoc(id,str);SYNC.last[id]=str;SYNC.known.add(id);setLH(id,str)}
@@ -3763,7 +3703,7 @@ function renderNameCard(){
   if(!can)return;
   box.onclick=e=>{const b=e.target.closest('.npc');if(!b)return;
     if(b.classList.contains('lock')){toast('🔒 '+(b.dataset.tip||'Chưa mở'),3200);return}
-    const a=store.get('vocab_title_v1',{}),d=a[kd.id]||(a[kd.id]={}),s=d.sel=Object.assign({},d.sel);
+    const a=store.get('vocab_title_v1',{}),d=a[kd.id]||(a[kd.id]={}),s=d.sel=Object.assign({},d.sel);d.selAt=Date.now();
     if(b.dataset.t!=null){if(b.dataset.t)s.t=b.dataset.t;else delete s.t}
     else if(b.dataset.f!=null){const f=/^x/.test(b.dataset.f)?b.dataset.f:+b.dataset.f;if(f)s.f=f;else delete s.f}
     else if(b.dataset.b!=null){const id=b.dataset.b;

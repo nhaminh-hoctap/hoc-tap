@@ -441,15 +441,16 @@ body{text-wrap-style:pretty}:is(h1,h2,h3,button,summary,small){text-wrap-style:b
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=383"></script>
-<script src="giongdoc.js?v=383"></script>
-<script src="bank.js?v=383"></script>
-<script src="thidua.js?v=383"></script>
-<script src="monhoc.js?v=383"></script>
-<script src="chat.js?v=383"></script>
-<script src="ruong.js?v=383"></script>
-<script src="linhan.js?v=383"></script>
-<script src="manhinh.js?v=383"></script>
+<script src="claude-shim.js?v=384"></script>
+<script src="giongdoc.js?v=384"></script>
+<script src="gop.js?v=384"></script>
+<script src="bank.js?v=384"></script>
+<script src="thidua.js?v=384"></script>
+<script src="monhoc.js?v=384"></script>
+<script src="chat.js?v=384"></script>
+<script src="ruong.js?v=384"></script>
+<script src="linhan.js?v=384"></script>
+<script src="manhinh.js?v=384"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -646,6 +647,7 @@ var P=window.PORTAL={kid:null,app:null,mode:null,
   /* mở thẳng một ứng dụng khác (từ khung chat: nút vào học tiếng Anh): gửi nốt dữ liệu của ứng dụng đang mở rồi mới chuyển */
   open:function(app,mode,jump){ddStop();var f=null;try{f=window.__beforeHome&&window.__beforeHome()}catch(e){}window.__beforeHome=null;var done=false,go=function(){if(done)return;done=true;pushNav({p:'app',app:app});mount(app,P.kid,mode,jump)};
     manMo(app,mode,P.kid,jump);if(f&&f.then){f.then(go,go);setTimeout(go,3000)}else go()},
+  tep:function(a){return APPS[a]?APPS[a].file:''},   // tệp của môn (gop.js hỏi để không gửi bù phần của môn đang mở)
   mounted:function(){P._mo=1;clearTimeout(P._mt);requestAnimationFrame(function(){document.documentElement.classList.remove('pmount')})}, // ứng dụng con báo đã hiện đúng màn
   homeBtnHtml:function(style){if(document.getElementById('pbar'))return ''; // đã có thanh trên cùng chung
     var h='<button type="button" class="portal-home" onclick="PORTAL.home()" title="Về trang chính" style="'+(style||'')+'">🏠</button>';
@@ -1819,13 +1821,20 @@ async function autoSnap(){try{await BANK.ready;var db=BANK.db;if(!db)return;var 
   var out=await gatherAll(db,false);if(out.cached)return;   // sửa 0064: mạng chập chờn, dữ liệu đọc được có thể thiếu → không lưu bản chụp hôm nay trên máy này (máy khác / lần mở sau sẽ chụp)
   var txt=JSON.stringify(out,function(k,v){return v&&typeof v==='object'&&typeof v.toDate==='function'?v.toDate().toISOString():v}),c=Math.ceil(txt.length/SNAP_CHUNK);
   for(var i=0;i<c;i++)await db.doc('chup/'+day+'~'+i).set({p:txt.slice(i*SNAP_CHUNK,(i+1)*SNAP_CHUNK)});
-  await db.doc('chup/'+day).set({c:c,t:Date.now(),dev:BANK.dev,n:out.count,size:txt.length});lsSet('chup_day',day);
+  var ds={};try{ds=await doiSoat(db,out)}catch(e){console.error(e)}
+  await db.doc('chup/'+day).set(Object.assign({c:c,t:Date.now(),dev:BANK.dev,n:out.count,size:txt.length},ds));lsSet('chup_day',day);
   for(var dd=15;dd<=45;dd++){var old=new Date();old.setDate(old.getDate()-dd);var od=ymdL(old);   // xóa bản cũ hơn 14 ngày (sửa 0067: xét cả các ngày cũ hơn — ngày nào chưa xóa được, vd. hôm đó mạng chập chờn, thì nay xóa bù)
     try{var oh=await db.doc('chup/'+od).get();if(oh.exists){var oc=+(oh.data()||{}).c||0;for(var j=0;j<oc;j++)await db.doc('chup/'+od+'~'+j).delete();await db.doc('chup/'+od).delete()}}catch(e){}}
   renderSnapInfo()}catch(e){console.error(e)}}
+/* 🔎 31/12/2026 (anh chọn): đối soát sổ thật mỗi ngày, so bản chụp hôm nay với bản chụp gần nhất (gop.js mục 5).
+   Lệch thì ghi nhật ký loại "tut": hiện ở "Cần anh xử lý" trong Góc bố mẹ và nút Xem nhật ký của bạn đó. */
+async function doiSoat(db,out){var N=GOP.soTom(out.docs,Date.parse(out.at)),T=null,d,i;
+  for(i=1;i<=7&&!T;i++){d=new Date();d.setDate(d.getDate()-i);var h=await db.doc('chup/'+ymdL(d)).get();if(h.exists&&(h.data()||{}).so)T=JSON.parse(h.data().so)}
+  var L=T?GOP.soLech(T,N):[];L.forEach(function(x){if(BANK.kid(x[0]))BANK.log(x[0],'tut','🔎 Đối soát hằng ngày: '+x[1],{app:'tong'})});
+  return {so:JSON.stringify(GOP.soGon(N)),lech:T?L.length:-1}}
 async function renderSnapInfo(){var e=$('pSnapInfo');if(!e)return;try{await BANK.ready;var db=BANK.db;if(!db){e.textContent='';return}
   for(var i=0;i<3;i++){var d=new Date();d.setDate(d.getDate()-i);var day=ymdL(d),h=await db.doc('chup/'+day).get();
-    if(h.exists&&(h.data()||{}).c){var x=h.data(),t=new Date(+x.t);e.innerHTML='📸 Bản chụp tự động mỗi ngày (giữ 14 ngày) · mới nhất: '+t.getDate()+'/'+(t.getMonth()+1)+' lúc '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' ('+x.n+' mục)';return}}
+    if(h.exists&&(h.data()||{}).c){var x=h.data(),t=new Date(+x.t);e.innerHTML='📸 Bản chụp tự động mỗi ngày (giữ 14 ngày) · mới nhất: '+t.getDate()+'/'+(t.getMonth()+1)+' lúc '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' ('+x.n+' mục)'+(x.lech>=0?'<br>🔎 Đối soát sổ với ngày trước: '+(x.lech?'⚠️ '+x.lech+' chỗ lệch, xem ở ngăn Hôm nay':'✅ khớp hết'):'');return}}
   e.innerHTML='📸 Bản chụp tự động: chưa có bản nào (sẽ tự chụp khi mở trang)'}catch(x){}}
 setTimeout(autoSnap,20000);
 async function doBackup(){var btn=$('pBkBtn');if(!btn||btn.disabled)return;btn.disabled=true;var old=btn.textContent;btn.textContent='⏳ Đang gom dữ liệu…';
@@ -1858,77 +1867,13 @@ async function doBackup(){var btn=$('pBkBtn');if(!btn||btn.disabled)return;btn.d
   function stable(x){if(x===null||typeof x!=='object')return JSON.stringify(x);if(Array.isArray(x))return '['+x.map(stable).join(',')+']';return '{'+Object.keys(x).sort().filter(function(k){return x[k]!==undefined}).map(function(k){return JSON.stringify(k)+':'+stable(x[k])}).join(',')+'}'}
   function same(a,b){return stable(a)===stable(b)}
   function TS(k,v){return v&&typeof v==='object'&&typeof v.toDate==='function'?v.toDate().toISOString():v}
-  /* --- lớp 1/2/3/5/7: chép nguyên mergeDoc, applyRounds, applyDrills của lop-chung.js (sửa ở đó thì chép lại đây) --- */
-  var emptyL=function(){return {rounds:[],tests:[],drills:[],pref:{},resetAt:0}};
-function applyRounds(b,rs){b=b||{topics:{},totalStars:0,rounds:0,history:[]};b.topics=b.topics||{};b.history=b.history||[];
-  for(const r of rs){const [ts,,id,c,n,s]=r;const st=b.topics[id]||{plays:0,best:0,correct:0,total:0,last:0,bp:-1,bp15:-1};const o3=st.best>=3?1:-1,p0=st.bp??o3,p1=st.bp15??o3,rr=n?c/n:0;
-    b.topics[id]={plays:st.plays+1,best:Math.max(st.best||0,s),correct:(st.correct||0)+c,total:(st.total||0)+n,last:Math.max(st.last||0,ts),bp:n>=10?Math.max(p0,rr):p0,bp15:n>=15?Math.max(p1,rr):p1};
-    b.totalStars=(b.totalStars||0)+s;b.rounds=(b.rounds||0)+1;b.history.push({t:ts,id,c,n,s});}
-  b.history=b.history.sort((x,y)=>y.t-x.t).slice(0,40);return b;}
-function mergeDoc(R,L,dv){R=R&&typeof R==='object'?R:{};L=L||emptyL();
-  const resetAt=Math.max(+R.resetAt||0,+L.resetAt||0);
-  let base=R.base&&(+R.base.at||0)>resetAt?R.base:null,folded=+R.foldedUpTo||0;
-  const seen=new Set(),rounds=[];
-  for(const r of [...(Array.isArray(R.rounds)?R.rounds:[]),...(L.rounds||[])]){if(!Array.isArray(r)||r.length<6)continue;const k=r[0]+'|'+r[1];if(seen.has(k))continue;seen.add(k);if(r[0]<=resetAt||r[0]<=folded)continue;rounds.push(r);}
-  rounds.sort((a,b)=>a[0]-b[0]);
-  const rp=R.pref||{},lp=L.pref||{};const pref={name:rp.name||'',nameAt:+rp.nameAt||0,settings:rp.settings||null,setAt:+rp.setAt||0};
-  if((+lp.nameAt||0)>pref.nameAt){pref.name=lp.name||'';pref.nameAt=+lp.nameAt;}
-  if((+lp.setAt||0)>pref.setAt){pref.settings=lp.settings;pref.setAt=+lp.setAt;}
-  let devs={...(R.devs||{})};if(dv){const o=devs[dv.id];devs[dv.id]={label:dv.label,first:(o&&o.first)||dv.seen,seen:dv.seen};}
-  const dk=Object.keys(devs);if(dk.length>12)devs=Object.fromEntries(dk.sort((a,b)=>(devs[b].seen||0)-(devs[a].seen||0)).slice(0,12).map(k=>[k,devs[k]]));
-  if(rounds.length>4500){const old=rounds.splice(0,rounds.length-4200);base=applyRounds(clone(base),old);folded=old[old.length-1][0];base.at=Math.max(+base.at||0,folded);}
-  let tf=+R.testsFoldedUpTo||0;const tseen=new Set(),tests=[];
-  for(const r of [...(Array.isArray(R.tests)?R.tests:[]),...(L.tests||[])]){if(!Array.isArray(r)||r.length<6)continue;const k=r[0]+'|'+r[1];if(tseen.has(k))continue;tseen.add(k);if(r[0]<=resetAt||r[0]<=tf)continue;tests.push(r);}
-  tests.sort((a,b)=>a[0]-b[0]);
-  if(tests.length>1500){const old=tests.splice(0,tests.length-1400);base=base?clone(base):{topics:{},totalStars:0,rounds:0,history:[]};base.testStars=(+base.testStars||0)+old.reduce((a,r)=>a+(+r[5]||0),0);tf=old[old.length-1][0];base.at=Math.max(+base.at||0,tf);}
-  let df=+R.drillsFoldedUpTo||0;const dseen=new Set(),drills=[];
-  for(const r of [...(Array.isArray(R.drills)?R.drills:[]),...(L.drills||[])]){if(!Array.isArray(r)||r.length<10)continue;const k=r[0]+'|'+r[1];if(dseen.has(k))continue;dseen.add(k);if(r[0]<=resetAt||r[0]<=df)continue;drills.push(r);}
-  drills.sort((a,b)=>a[0]-b[0]);
-  if(drills.length>120){const old=drills.splice(0,drills.length-80);base=base?clone(base):{topics:{},totalStars:0,rounds:0,history:[]};const ag=applyDrills(base,old);base.facts=ag.facts;base.dbest=ag.best;base.drillStars=ag.stars;base.fmiss=ag.miss;df=old[old.length-1][0];base.at=Math.max(+base.at||0,df);}
-  return {v:4,base,rounds,foldedUpTo:folded,tests,testsFoldedUpTo:tf,drills,drillsFoldedUpTo:df,pref,resetAt,devs};}
-function applyDrills(base,list){const facts=clone((base&&base.facts)||{}),best=clone((base&&base.dbest)||{}),miss=clone((base&&base.fmiss)||{});let stars=+(base&&base.drillStars)||0;
-  for(const r of list){const [,,kind,cfg,mode,c,n,ms,sm,fs,st]=r;stars+=+st||0;const k=`${kind}|${cfg}|${mode}`;
-    if(mode==='c60')best[k]=Math.max(best[k]||0,+c||0);else if(mode==='q20'&&+c>=Math.ceil((+n||20)*0.9))best[k]=best[k]?Math.min(best[k],+ms):+ms;
-    best['streak|'+kind]=Math.max(best['streak|'+kind]||0,+sm||0);
-    if(fs)String(fs).split(';').forEach(e=>{const m=/^(.+)=(\d+)\.(\d+)([+-])$/.exec(e);if(!m)return;const key=m[1],rr=+m[2],w=+m[3];let lv=facts[key]??0;if(w>0){lv=Math.max(0,lv-2*w);miss[key]=(miss[key]||0)+w;}if(m[4]==='+')lv=Math.min(5,lv+Math.min(rr,2));facts[key]=lv;});}
-  return {facts,best,stars,miss};}
+  var mergeDoc=GOP.mergeDoc,mergeMn=GOP.NHO.mamnon.gop;   /* 31/12/2026: phép gộp nằm ở gop.js */
   function mergeLop(f,c){if(!f)return c;if(!c)return f;
     var ok=function(X){return !!(X.base&&(+X.base.at||0)>(+X.resetAt||0))};
     var X=ok(c)&&(!ok(f)||(+c.foldedUpTo||0)>=(+f.foldedUpTo||0))?c:ok(f)?f:c,Y=X===c?f:c;   // bản có phần đã gom (base) tiến xa hơn làm gốc
     var R=clone(X);R.resetAt=Math.min(+f.resetAt||0,+c.resetAt||0);R.devs=Object.assign({},Y.devs||{},X.devs||{});
     return mergeDoc(R,{rounds:Y.rounds||[],tests:Y.tests||[],drills:Y.drills||[],pref:Y.pref||{},resetAt:0},null)}
-  /* --- lớp 6: chép merge của lop6.html (gộp như hai máy gộp nhau) --- */
-  function norm6(o){o=clone(o)||{};['items','lessons','days','fixed','writings','devs'].forEach(function(k){if(!o[k]||typeof o[k]!=='object')o[k]={}});['tests','mistakes'].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[]});return o}
-  function mergeMap(a,b,better){var r={},k;for(k in a)r[k]=a[k];for(k in b)if(!(k in r)||better(b[k],r[k]))r[k]=b[k];return r}
-  function byAt(x,y){return (x.at||0)-(y.at||0)}
-  function mergeWrit(a,b){var r={},k;a=a||{};b=b||{};for(k in a)r[k]=a[k];
-    for(k in b){var x=b[k],y=r[k];if(!y){r[k]=x;continue}var o=Object.assign({},(x.at||0)>(y.at||0)?x:y),gx=x.g,gy=y.g;
-      var g=gx&&gy?(((gx.v||0)>(gy.v||0)||((gx.v||0)===(gy.v||0)&&(gx.at||0)>(gy.at||0)))?gx:gy):(gx||gy);if(g)o.g=g;else delete o.g;r[k]=o}return r}
-  function trim6(X){if(X.mistakes.length>100)X.mistakes=X.mistakes.slice(-100);if(X.tests.length>600)X.tests=X.tests.slice(-600);
-    var dk=Object.keys(X.days).sort();if(dk.length>200)dk.slice(0,dk.length-200).forEach(function(k){delete X.days[k]});
-    var fx=Object.keys(X.fixed);if(fx.length>300)fx.sort(function(a,b){return X.fixed[a]-X.fixed[b]}).slice(0,fx.length-300).forEach(function(k){delete X.fixed[k]});return X}
-  function merge6(A,B){A=norm6(A);B=norm6(B);var C={v:2,items:{},lessons:{},days:{},tests:[],mistakes:[],fixed:{},writings:{},devs:{}};
-    var newer=(A.updatedAt||0)>=(B.updatedAt||0)?A:B;C.updatedAt=Math.max(A.updatedAt||0,B.updatedAt||0);C.last=newer.last||null;
-    var cf=(A.cfgAt||0)>=(B.cfgAt||0)?A:B;C.name=cf.name;C.cfg=cf.cfg;C.cfgAt=cf.cfgAt||0;
-    C.items=mergeMap(A.items,B.items,function(x,y){return (x.u||0)>(y.u||0)||((x.u||0)===(y.u||0)&&(x.n||0)>(y.n||0))});
-    C.lessons=mergeMap(A.lessons,B.lessons,function(x,y){return (x.u||0)>(y.u||0)||((x.u||0)===(y.u||0)&&(x.h||'').length>(y.h||'').length)});
-    var days={},k;for(k in A.days)days[k]=1;for(k in B.days)days[k]=1;
-    for(k in days)C.days[k]=mergeMap(A.days[k]||{},B.days[k]||{},function(x,y){return (x.q||0)>(y.q||0)||((x.q||0)===(y.q||0)&&(x.s||0)>(y.s||0))});
-    var seen={};C.tests=A.tests.concat(B.tests).filter(function(t){if(seen[t.id])return false;seen[t.id]=1;return true}).sort(byAt);
-    C.fixed=mergeMap(A.fixed,B.fixed,function(x,y){return x>y});
-    var toMap=function(arr){var m={};arr.forEach(function(x){m[x.sid]=x});return m};
-    var ms=mergeMap(toMap(A.mistakes),toMap(B.mistakes),function(x,y){return (x.at||0)>(y.at||0)});
-    C.mistakes=Object.keys(ms).map(function(s){return ms[s]}).filter(function(m){return !(C.fixed[m.sid]>=m.at)}).sort(byAt);
-    C.writings=mergeWrit(A.writings,B.writings);C.devs=mergeMap(A.devs,B.devs,function(x,y){return (x.s||0)>(y.s||0)});
-    var ea=+A.epoch||0,eb=+B.epoch||0;C.epoch=ea===eb?ea:Math.max(ea,eb)+1;   // hai bản khác epoch (đã xoá tiến độ sau lúc sao lưu): gộp rồi tăng epoch để máy khác nhận bản gộp
-    return trim6(C)}
-  /* --- mầm non: chép mergeS của mamnon.html --- */
-  function mergeMn(a,b){a=a||{};b=b||{};var n={v:1,upd:0,d:{},L:{},N:{},W:{},wi:0,kp:{},m:{},tc:{},tcd:{},H:{},K:{},R:{},Ra:{},TT:{},TM:{},TTs:{},TMs:{}},mx=function(x,y){return Math.max(+x||0,+y||0)};n.upd=mx(a.upd,b.upd);n.wi=mx(a.wi,b.wi);
-    var p=(+a.perAt||0)>=(+b.perAt||0)?a:b,q=p===a?b:a,w=p.per?p:q;if(w.per){n.per=w.per;n.perAt=+w.perAt||0}
-    [a,b].forEach(function(z){var d,k;for(d in z.d||{}){var x=n.d[d]||(n.d[d]={}),y=z.d[d];for(k in y)x[k]=k==='w'?(x.w||y.w):mx(x[k],y[k])}
-      ['L','N','kp','m','tc','tcd','H','TT','TM','TTs','TMs'].forEach(function(f){for(var k in z[f]||{})n[f][k]=mx(n[f][k],z[f][k])});for(k in z.K||{})n.K[k]=n.K[k]&&n.K[k]<z.K[k]?n.K[k]:z.K[k];['R','Ra'].forEach(function(f){for(var k in z[f]||{})n[f][k]=(n[f][k]||'')>z[f][k]?n[f][k]:z[f][k]});
-      for(k in z.W||{}){var x2=n.W[k],y2=z.W[k];if(!x2){n.W[k]=Object.assign({},y2);continue}x2.n=mx(x2.n,y2.n);x2.dd=mx(x2.dd,y2.dd);x2.s=x2.s&&y2.s?(x2.s<y2.s?x2.s:y2.s):(x2.s||y2.s);x2.ld=(x2.ld||'')>(y2.ld||'')?x2.ld:y2.ld}});
-    return n}
+  var merge6=GOP.merge6;
   function prog(o){o=o||{};var f=o.fw||{};return (+o.base||0)+(+o.grow||0)+(+o.xuSpent||0)+(+o.xuWin||0)+(+f.w||0)+(+f.l||0)+(+o.adj||0)*100000}   // như nuoithu.html
   /* --- chỗ lưu từng phần --- */
   function monPath(k){if(k.mn)return k.store?'data/users/gia-dinh/'+k.store:null;if(k.app==='lop6')return 'tien-do/'+(k.store||'hoc-sinh');var p=BANK.PROG[k.store||k.app];return p?'data/users/gia-dinh/'+p[0]:null}

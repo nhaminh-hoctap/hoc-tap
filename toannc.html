@@ -173,26 +173,11 @@ const LVN=["","Cơ bản","Nâng cao","Học sinh giỏi"],LVE=["","🌱","🚀"
 
 /* ---------- Trạng thái, lưu, đồng bộ (giống vuatv.html: localStorage + Firestore data/users/<id>/tnc-<bé>, hai máy thì gộp) ---------- */
 const KEY="tnc-v1-"+(KID||"khach");
+const mergeS=GOP.NHO.toannc.gop;   /* phép gộp hai máy: gop.js */
 const DEF=()=>({v:1,upd:0,vong:1,tp:{},kt:{},seen:{},gf:{},dg:{},yeu:null,hn:null,sai:{},log:[],days:{},pend:[],nho:{},nhoA:{}});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
-function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?y:!y?x:(x<y?x:y);n.upd=mx(a.upd,b.upd);n.vong=mx(a.vong,b.vong)||1;
- [a,b].forEach(z=>{
-  for(const k in z.tp||{}){const x=n.tp[k]||(n.tp[k]={}),y=z.tp[k];for(const l in y){const p=x[l]||(x[l]={b:0,n:0,ok:""}),q=y[l];p.b=mx(p.b,q.b);p.n=mx(p.n,q.n);p.ok=mn(p.ok,q.ok)}}
-  for(const k in z.kt||{}){const x=n.kt[k]||(n.kt[k]={b:0,n:0,ok:""}),q=z.kt[k];x.b=mx(x.b,q.b);x.n=mx(x.n,q.n);x.ok=mn(x.ok,q.ok)}
-  for(const k in z.seen||{})n.seen[k]=mn(n.seen[k],z.seen[k]);
-  for(const k in z.gf||{})n.gf[k]=1;
-  for(const k in z.nho||{})n.nho[k]=mn(n.nho[k],z.nho[k]);
-  for(const k in z.nhoA||{}){const x=n.nhoA[k]||"",y=z.nhoA[k];n.nhoA[k]=x>y?x:y}
-  for(const k in z.dg||{})n.dg[k]=mn(n.dg[k],z.dg[k]);
-  if(z.yeu&&!n.yeu)n.yeu=z.yeu;
-  if(z.hn&&z.hn.d&&(!n.hn||z.hn.d>n.hn.d||(z.hn.d===n.hn.d&&(z.hn.at||0)<(n.hn.at||0))))n.hn=Object.assign({},z.hn);
-  for(const k in z.sai||{}){const x=n.sai[k],y=z.sai[k];if(!x||(y.t||0)>(x.t||0))n.sai[k]=Object.assign({},y)}
-  for(const d in z.days||{}){const x=n.days[d]||[0,0,0],y=z.days[d];n.days[d]=[mx(x[0],y[0]),mx(x[1],y[1]),mx(x[2],y[2])]}
-  (z.pend||[]).forEach(p=>{if(!n.pend.some(q=>q.key===p.key))n.pend.push(p)})});
- const seen={};n.log=[...(a.log||[]),...(b.log||[])].filter(e=>e&&e.id&&!seen[e.id]&&(seen[e.id]=1)).sort((x,y)=>x.t-y.t).slice(-300);
- return n}
-let DREF=null,DB=null,UID=null,wT=null,writing=false,pend=false,RM=null,SV=null,RCK=0;
+let DB=null,UID=null;
 async function dbInit(){if(DB)return true;try{const CL=window.claude;if(!CL||!CL.use)return false;const [db,user]=await Promise.all([CL.use("db"),CL.use("user")]);if(!db||!user)return false;const id=await user.id();if(!id)return false;DB=db;UID=id;return true}catch(e){return false}}
 async function getServer(ref){let snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),10000))]);
  if(snap&&snap.metadata&&snap.metadata.fromCache){try{snap=await ref.get({source:"server"})}catch(e){}}return snap}
@@ -201,14 +186,11 @@ async function initSync(){try{if(!KID||!(await dbInit()))return;
  let R=null;try{const d=snap&&snap.exists?snap.data():null;R=d&&d.json?JSON.parse(d.json):null}catch(e){}
  if(PAR){if(R){S=mergeS(S,R);render()}return}
  if(snap&&snap.metadata&&snap.metadata.fromCache)return;
- DREF=ref;RCK=Date.now();SV=R?R.upd:null;
- if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&V.v==="home")render();if(JSON.stringify(R)!==JSON.stringify(S))queueSync(true)}
+ if(R){const before=JSON.stringify(S);S=mergeS(S,R);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(JSON.stringify(S)!==before&&V.v==="home")render();if(!GOP.same(R,S)){queueSync(true)}else GOP.da(KEY,S.upd)}
  else if(S.upd)queueSync(true)}catch(e){}}
-function queueSync(now){if(!DREF)return;clearTimeout(wT);wT=setTimeout(doWrite,now?200:1500)}
-async function doWrite(){wT=null;if(!DREF)return;if(writing){pend=true;return}writing=true;try{
- if(Date.now()-RCK>20000){RCK=Date.now();try{const sn=await Promise.race([DREF.get({source:"server"}),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),8000))]);const d=sn&&sn.exists?sn.data():null,R=(d&&d.json?JSON.parse(d.json):null);if(R&&R.upd!==SV)RM=R}catch(e){}}
- const P=RM?mergeS(S,RM):S;await DREF.set({upd:P.upd,json:JSON.stringify(P),t:Date.now()});SV=P.upd}catch(e){}writing=false;if(pend){pend=false;return doWrite()}}
-window.__beforeHome=function(){clearInterval(TM);const c=wT;clearTimeout(wT);return DREF&&(c||S.upd!==SV)?doWrite():Promise.resolve()};   /* 26/12/2026: không có gì mới thì về ngay, khỏi chờ mạng */
+/* 31/12/2026: lưu lên kho qua gop.js: đọc, gộp, ghi trong một lần chốt; mất mạng thì không ghi, tự thử lại (trước đây hai máy cùng học hoặc học lúc mất mạng có thể đè mất bài của nhau) */
+const GUI=GOP.may("toannc",!PAR&&KID,()=>S,1500);function queueSync(now){GUI.hen(now)}
+window.__beforeHome=function(){clearInterval(TM);return GUI.ve()};
 
 /* ---------- Thưởng (anh chốt 19/12/2026; số ở bank.js BANK.TNC) ----------
    Dòng sổ src 'tnc', v = sao, k 'tncx<xu>' (thidua.js đếm xu), key không trùng nên hai máy không trả hai lần:

@@ -153,10 +153,10 @@ async function flush(){if(!sync.ref||sync.busy||!hasPending())return;
     try{const a=await sync.ref.acquire({holder:S.dev,ttlMs:6000});if(a&&a.acquired!==false)leased=true;if(a&&a.acquired===false){retry=a.expiresAt?Math.max(400,Date.parse(a.expiresAt)-Date.now()):1500;}}
     catch(e){if(e&&(e.code==='unavailable'||e.code==='resource_exhausted'||e.code==='revoked'))throw e;}
     if(!retry){
-      let snap=await sync.ref.get();if(snap.metadata&&snap.metadata.fromCache){try{snap=await sync.ref.get({source:'server'})}catch(e){}}   /* sửa 0066: đọc lại thẳng từ mạng một lần */
-      if(snap.metadata&&snap.metadata.fromCache){const e=new Error('chỉ có bản cũ trong bộ nhớ máy');e.code='unavailable';throw e;}let R=snap.exists?clone(decDoc(snap.data())):null;   /* sửa 0064 (kiểm thử 60 ngày): mạng chập chờn thì bản đọc được có thể là bản cũ trong bộ nhớ máy — gộp với bản cũ rồi gửi sẽ xóa mất lượt máy khác vừa gửi, nên chờ đọc được bản trên mạng rồi mới gửi */if(!R||R.v!==4)R=await migrateBase();
-      const N=mergeDoc(R,sent,(LS_OK||sent.rounds.length||sent.tests.length||(sent.drills||[]).length)?{id:S.dev,label:devLabel(),seen:Date.now()}:null);
-      await sync.ref.set(encDoc(N));
+      /* 31/12/2026: đọc, gộp, ghi trong một lần chốt (gop.js): hai máy gửi cùng lúc không đè nhau; mất mạng thì chưa gửi, chờ đọc được bản trên mạng (sửa 0064) */
+      const N=await GOP.tx(null,async t=>{const snap=await t.get(sync.ref);let R=snap.exists?clone(decDoc(snap.data())):null;if(!R||R.v!==4)R=await migrateBase();
+        const N=mergeDoc(R,sent,(LS_OK||sent.rounds.length||sent.tests.length||(sent.drills||[]).length)?{id:S.dev,label:devLabel(),seen:Date.now()}:null);
+        t.set(sync.ref,encDoc(N));return N});
       if(leased)sync.ref.acquire({holder:S.dev,ttlMs:1000}).catch(()=>{});
       const ids=new Set(sent.rounds.map(r=>r[0]+'|'+r[1]));S.L.rounds=S.L.rounds.filter(r=>!ids.has(r[0]+'|'+r[1]));
       const tids=new Set((sent.tests||[]).map(r=>r[0]+'|'+r[1]));S.L.tests=S.L.tests.filter(r=>!tids.has(r[0]+'|'+r[1]));
