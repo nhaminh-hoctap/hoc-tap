@@ -564,7 +564,7 @@ body.in-portal.parent #bkSave{display:none}
 .nl-hb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.nl-hb button{border:0;border-radius:12px;background:#fff;padding:10px 14px;font-size:16px;font-weight:700;color:#0F766E;min-height:46px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .nl-hb button[disabled]{color:#94A3B8;cursor:default}
 .btn.know{background:#DCFCE7;color:#166534;box-shadow:0 4px 0 #86EFAC}.vi.fcv{color:#4F5D73;font-style:italic;font-size:1.25rem}
-#flash .fipa{color:#475569;font-size:1.1rem;margin-top:-4px}#flash .fipa .ipa{font-family:'Segoe UI','Noto Sans',Arial,sans-serif}#flash .fcol{font-size:1.05rem;line-height:1.45;padding:2px 6px}#flash.fq #fCol{display:none}
+#flash .fipa{color:#475569;font-size:1.1rem;margin-top:-4px}#flash .fipa .ipa{font-family:'Segoe UI','Noto Sans',Arial,sans-serif}#flash .fcol{font-size:1.05rem;line-height:1.45;padding:2px 6px}#flash.fq #fCol,#flash.fq #fCum{display:none}#flash .fcum{max-width:560px;margin:8px auto;padding:10px 14px;border-radius:14px;background:#F0F9FF;color:#0F172A;text-align:left;font-size:1.05rem;line-height:1.55}
 #flash .row.fl3{flex-wrap:nowrap;gap:8px}#flash .fl3 .btn{padding:12px 8px;font-size:1.05rem;white-space:nowrap}#flash .fl3 #fPrev{flex:none;width:52px}#flash .fl3 #fKnow,#flash .fl3 #fNext{flex:1}@media(max-width:420px){#flash .fl3 #fPrev{display:none}}
 #flash.fq #fVi,#flash.fq #fFix,#flash.fq #fHeard,#flash.fq #fEmo,#flash.fq #fNum{display:none}#fQ .nl-a{min-height:54px;padding:10px}#fQ .nl-ans{gap:10px;margin-top:8px}@media(max-width:560px){#fQ .nl-ans{grid-template-columns:1fr 1fr}}
 .nlnote{font-size:16px;line-height:1.45;color:#475569;background:#F8FAFC;border-radius:14px;padding:8px 12px}.nlnote:empty{display:none}.nlnote>div+div{margin-top:8px}
@@ -723,7 +723,7 @@ body.in-portal.parent #bkSave{display:none}
       <div class="hint" id="fNum"></div>
       <div class="emo" id="fEmo"></div>
       <div class="word" id="fWord"></div><div class="fipa hide" id="fIpa"></div>
-      <div class="vi" id="fVi"></div><button class="fixb" id="fFix" title="Bố mẹ sửa nghĩa">✏️ sửa nghĩa</button>
+      <div class="vi" id="fVi"></div><div class="fcum hide" id="fCum"></div><button class="fixb" id="fFix" title="Bố mẹ sửa nghĩa">✏️ sửa nghĩa</button>
       <div class="confirm hide" id="fixBox" style="text-align:left"><div>Sửa nghĩa tiếng Việt: <b id="fixWord"></b></div>
         <input id="fixVi" style="width:100%;margin-top:6px;font-family:inherit;font-size:1rem;padding:6px 10px;border-radius:10px;border:2px solid var(--line)">
         <div class="row" style="margin-top:6px"><input type="password" id="fixPin" inputmode="numeric" maxlength="6" placeholder="Mã bố mẹ" style="width:130px;font-family:inherit;font-size:1rem;padding:6px 10px;border-radius:10px;border:2px solid var(--line)">
@@ -884,7 +884,7 @@ function buildKids(raw){const LST={};raw.forEach(k=>{if(k.list)LST[k.id]=k});raw
     if(b.words==='nl'){if(NLW)KIDS.push({id:b.id,name:b.name,note:b.grade,young:false,nl:true,nw:b.nw||10,words:NLW});return}   /* 🧑 người lớn */
     if(LST[b.words]){const g=parseInt(String(b.grade||'').replace(/\D/g,''))||1;KIDS.push({id:b.id,name:b.name,note:b.grade,young:g<=3,c1:!b.mn&&g<=5,mn:!!b.mn,nw:b.nw||0,ctl:null,words:fromList(LST[b.words])});return}   /* 📚 danh sách riêng (Pi lớp 5, Khôi lớp 7) */
     const src=KIDS.find(k=>k.id===(b.words||'anhphong'));if(!src)return;
-    const g=parseInt(String(b.grade||'').replace(/\D/g,''))||1;KIDS.push({id:b.id,name:b.name,note:b.grade,young:g<=3,c1:!b.mn&&g<=5,mn:!!b.mn,nw:b.nw||0,ctl:src.ctl||src.id,words:b.easyFirst?easyOrder(src.words):src.words})})}
+    const g=parseInt(String(b.grade||'').replace(/\D/g,''))||1;KIDS.push({id:b.id,name:b.name,note:b.grade,young:g<=3,c1:!b.mn&&g<=5,mn:!!b.mn,nw:b.nw||0,ctl:src.ctl||src.id,words:b.easyFirst?easyOrder(src.words):src.words})});cmGan()}
 /* từ dễ lên trước (bạn lớp 1): từ một tiếng, ngắn, có hình minh hoạ trước; cụm từ dài để sau. Giữ thứ tự gốc trong cùng mức */
 const EASY_N=3084;   /* 27/12/2026: từ nối thêm sau vị trí này luôn đứng cuối, để số thứ tự (lịch ôn) của Hưng không bị lệch */
 function easyOrder(ws){const sc=w=>{const m=w.main||w.raw||'';return (/[\s-]/.test(m)?6:0)+Math.max(0,m.length-3)*0.8+(EMOJI[String(m).toLowerCase()]?0:2.5);};
@@ -978,6 +978,7 @@ const SGK_PRI={anhphong:{from:'2026-12-21',w:["pasta", "popcorn", "pizza", "kite
 const SGK_ONLY=new Set(['moon','su','thanhnghi','zin']),_sgkN={};
 function priN(kd){const G=SGK_PRI[kd.id],gOn=!!G&&today()>=G.from,ck=kd.id+(gOn?':g':'');if(_priN[ck])return _priN[ck];const P=PRI_W[kd.id],out=[];
   if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});if(LE_PRI[kd.id])LE_PRI[kd.id].w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)});if(gOn)G.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n)&&!kd.words[n-1].hide)out.push(n)});_sgkN[kd.id]=out.length;(PRI_TOP[kd.id]||[]).forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)});(UWN[kd.id]||[]).forEach(x=>{const n=uwStem(ix,x);if(n&&!out.includes(n))out.push(n)});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
+  (kd.cm||[]).forEach(w=>{if(!out.includes(w.n))out.push(w.n)});   /* 🔗 cụm từ học trước vẫn tính là từ đã học */
   return _priN[ck]=out}
 function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.filter(w=>w.n>L&&srs[w.n]);/* 🧑 người lớn: từ đã biết (bài kiểm tra / Lọc nhanh) và từ đã học sau mốc */return priN(kd).filter(n=>n>L&&srs[n]).map(n=>kd.words[n-1]).filter(Boolean)}
 function knownW(kd){if(kd.nl){const srs=srsOf(kd);return kd.words.filter(w=>srs[w.n]&&!srs[w.n].k0)}const srs=srsOf(kd);return kd.words.slice(0,learned(kd)).concat(aheadW(kd)).filter(w=>!w.hide&&!(srs[w.n]&&srs[w.n].k0))/* ⚡ k0: từ đã vượt */}   /* 🧑 người lớn (anh chốt 14/12/2026): chỉ từ đã học thật trong app, bỏ từ biết sẵn (k0) đoán qua bài test */
@@ -987,12 +988,63 @@ function lrnN(kd){const srs=srsOf(kd);let c=0;if(!kd.nl){const L=learned(kd);for
    kể cả hôm còn nhiều từ đến hạn ôn. Từ đã học trước vẫn được tính là đã học và vẫn ôn đúng lịch (priN giữ nguyên). */
 const PRI_OFF={anhphong:'2026-12-22'};
 const priOff=kd=>!!PRI_OFF[kd.id]&&today()>=PRI_OFF[kd.id];
-function nextNew(kd,per){if(kd.nl&&NLRAW&&NLRAW.packs)return nlNextNew(kd,per);const L=learned(kd),srs=srsOf(kd),P=PRI_W[kd.id],out=[];
+function nextNew0(kd,per){if(kd.nl&&NLRAW&&NLRAW.packs)return nlNextNew(kd,per);const L=learned(kd),srs=srsOf(kd),P=PRI_W[kd.id],out=[];
   const le=LE_PRI[kd.id];if(le&&today()>=le.from){const q=new Set(le.w.map(norm)),by={};kd.words.forEach(w=>{const k=norm(w.main);if(q.has(k)&&!by[k])by[k]=w});for(const x of le.w){if(out.length>=per)break;const w=by[norm(x)];if(w&&w.n>L&&!srs[w.n]&&!w.hide)out.push(w)}}
   if(P&&!priOff(kd)&&today()<=P.until&&today()>=(P.from||''))for(const n of SGK_ONLY.has(kd.id)?priN(kd).slice(0,_sgkN[kd.id]||0):priN(kd)){if(out.length>=per)break;if(n>L&&!srs[n])out.push(kd.words[n-1])}
   const pr=new Set(priN(kd));
   for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if(w.hide||srs[w.n]&&(pr.has(w.n)||kd.nl||srs[w.n].k0))continue;if(!out.includes(w))out.push(w)}
   return out}
+function nextNew(kd,per){const a=nextNew0(kd,per),c=cmDue(kd);if(!c||!a.length||a.includes(c))return a;if(a.length>=per)a.pop();a.push(c);return a}   /* 🔗 cụm từ thay chỗ một từ mới */
+/* ===== 🔗 CỤM TỪ (anh chốt 30/12/2026) =====
+   cum.json: tre / nl = [cụm, nghĩa, mức, [từ chính cần thuộc trước], nghĩa từng từ, nghĩa dễ hiểu nhầm, [[câu, nghĩa câu]…], 1 = nghĩa thứ hai]. Nguồn và cách thêm: cong-cu/cum-tu.
+   Cụm là từ bình thường trong words.json / words-nl.json (lịch ôn, sao, xu như từ); chỉ khác thẻ học, đáp án nhiễu và lúc được đưa vào:
+   - thay chỗ một từ mới, không tăng số từ mỗi ngày: Phong và lớp 5 trở lên 3 cụm/tuần (thứ Hai, Tư, Sáu), lớp 1–3 khác 2 cụm/tuần (thứ Ba, Sáu), lỡ thì học bù trong tuần; người lớn mỗi ngày 1 cụm;
+   - các bé phải có từ 300 từ thuộc chắc; từ chính trong cụm phải thuộc chắc (người lớn: tính cả từ biết sẵn, từ dễ so với bậc);
+   - mức 1 → mức 2 (sau 10 cụm mức 1) → mức 3 (lớp 5 trở lên, hoặc đã học 1.000 từ); còn trên 80 từ đến hạn ôn thì tạm dừng. */
+let CUM=null;
+const CM_FROM={anhphong:'2027-01-06'},CM_SOLID=300,CM_DUE=80;   /* Phong: sau khi xong từ Giáng sinh, Tết */
+const CM_SYN=[['clean up','tidy up'],['look after','take care of'],['carry on','keep on','go on'],['wait for','hold on'],['at last','in the end'],['look out','be careful'],['wake up','get up'],['figure out','find out','work out','come up with'],['calm down','slow down','take it easy'],['all right','no problem','of course'],['well done','good luck'],['clean up','put away'],['once in a while','once in a blue moon'],['rely on','count on','depend on'],['deal with','cope with','see to','sort out'],['because of','as a result'],['prior to','in advance'],['get over','get through','go through'],['show up','turn up'],['put off','call off'],['get in touch','keep in touch'],['give up','give in'],['get rid of','throw away','phase out'],['look up to','look forward to'],['with regard to','in terms of','in light of']];
+function cmGan(){if(!CUM)return;const mk=(t,nl)=>({m:t[0],vi:t[1],lv:t[2],need:t[3],lit:t[4],trap:t[5],s:t[6].map(x=>({s:x[0],v:x[1]})),one:!nl&&!!t[8],nd2:!!t[7]});
+  const T=(CUM.tre||[]).map(t=>mk(t)),A=(CUM.nl||[]).map(t=>mk(t,1)),two=new Set(T.filter(c=>c.nd2).map(c=>c.m));T.forEach(c=>c.one=two.has(c.m));
+  KIDS.forEach(kd=>{if(kd.mn)return;const by={};kd.words.forEach(w=>{const k=norm(w.main);(by[k]=by[k]||[]).push(w)});kd.cm=[];
+    (kd.nl?A:T).forEach(c=>{const L=by[norm(c.m)];if(!L)return;const w=c.nd2?L.find(x=>x.vi===c.vi):L[0];if(!w||w.hide)return;w.cm=c;kd.cm.push(w)})})}
+const cmIx={};
+function cmIndex(kd){if(cmIx[kd.id]&&cmIx[kd.id].w===kd.words)return cmIx[kd.id].m;const m={};kd.words.forEach(w=>{if(w.cm)return;[w.main,...w.alts].forEach(x=>{const k=norm(x);(m[k]=m[k]||[]).push(w.n)})});cmIx[kd.id]={w:kd.words,m};return m}
+function cmSolid(s){return !!s&&(s.b>=3||!!s.k0)}
+const cmGr=kd=>parseInt(String(kd.note||'').replace(/\D/g,''))||1;
+/* cụm đến lượt hôm nay, hoặc null */
+function cmDue(kd){if(!kd||!kd.cm||!kd.cm.length)return null;const t=today();if(CM_FROM[kd.id]&&t<CM_FROM[kd.id])return null;
+  const srs=srsOf(kd),days=logOf(kd).days,W=n=>kd.words[n-1],cmOf=d=>((days[d]||{}).new||[]).map(W).filter(w=>w&&w.cm);
+  if(!kd.nl){const wd=(new Date().getDay()+6)%7+1,pl=kd.id==='anhphong'||cmGr(kd)>=5?[1,3,5]:[2,5];let n=0;for(let i=0;i<wd;i++)n+=cmOf(addDays(t,-i)).length;
+    if(n>=pl.filter(x=>x<=wd).length)return null;
+    let k=0;for(const i in srs)if(srs[i].b>=3&&!srs[i].k0)k++;if(k<CM_SOLID)return null}
+  if(dueCount(kd)>CM_DUE)return null;
+  const ix=cmIndex(kd),L=learned(kd),ez=kd.nl?nlEzy(kd):null,ok=x=>(ix[x]||[]).some(n=>cmSolid(srs[n])||ez&&(n<=L||ez(n)));
+  const first=c=>kd.cm.find(w=>w.cm.m===c.m&&!w.cm.nd2);
+  let R=kd.cm.filter(w=>!srs[w.n]&&(kd.nl||w.n>L)&&w.cm.need.every(ok)&&(!w.cm.nd2||cmSolid(srs[(first(w.cm)||{}).n])));if(!R.length)return null;
+  let key;if(kd.nl){const u={A1:1,A2:2,B1:3,B2:4,C1:5,C2:5}[(nlOf(kd).res||{}).voc]||2;key=w=>Math.abs(w.cm.lv-u)*10}
+  else{if(cmGr(kd)<5&&learnedAll(kd)<1000)R=R.filter(w=>w.cm.lv<3);const n1=kd.cm.filter(w=>srs[w.n]&&w.cm.lv===1).length;key=w=>w.cm.lv===1&&n1>=10?20:w.cm.lv*10}
+  /* hai cụm cùng gốc (look for, look after) không học liền nhau kẻo lẫn */
+  const ls=[];for(let i=1;i<=7&&ls.length<2;i++)ls.push(...cmOf(addDays(t,-i)));const near=new Set(ls.slice(0,2).map(w=>norm(w.main).split(' ')[0]));
+  return R.map((w,i)=>[key(w)+(near.has(norm(w.main).split(' ')[0])?25:0),i,w]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])[0]||null}
+/* thẻ cụm từ: nghĩa từng từ, chỗ dễ hiểu nhầm, cụm cùng gốc đã học */
+function cmCard(w){const c=w.cm,kd=kid(),srs=srsOf(kd),r=norm(w.main).split(' ')[0],sib=kd.cm.filter(x=>x!==w&&srs[x.n]&&norm(x.main).split(' ')[0]===r).slice(-3),l=[];
+  if(c.lit)l.push(`<div>🧩 <b>Từng từ:</b> ${esc(c.lit)}</div>`);
+  if(c.trap)l.push(`<div>⚠️ <b>Đừng hiểu nhầm là:</b> ${esc(c.trap)}</div>`);
+  if(c.nd2){const f=kd.cm.find(x=>x.cm.m===c.m&&x!==w);if(f)l.push(`<div>➕ <b>Nghĩa thứ hai.</b> Nghĩa đã học: ${esc(viCase(f.vi,f))}</div>`)}
+  if(sib.length&&!c.nd2)l.push(`<div>🌱 <b>Cùng gốc đã học:</b> ${sib.map(x=>`<b lang="en">${esc(optWord(x.main))}</b> = ${esc(viCase(x.vi,x))}`).join(' · ')}</div>`);
+  return l.join('')}
+/* đáp án nhiễu của cụm: nghĩa dịch từng chữ (câu hỏi nghĩa), cụm cùng gốc, rồi cụm khác; không lấy cụm gần nghĩa */
+function cmDis(w,k,t){const kd=kid(),en=t==='vi2en'||t==='cloze'||t==='pic',m=norm(w.main),p=m.split(' '),out=[],srs=srsOf(kd),used=new Set([m]),nk=new Set(viNearKey(w.vi));
+  CM_SYN.forEach(g=>{if(g.includes(m))g.forEach(x=>used.add(x))});
+  const add=x=>{const y=norm(x.main),v=viNearKey(x.vi);if(out.length>=k||used.has(y)||v.some(z=>nk.has(z)))return;used.add(y);v.forEach(z=>nk.add(z));out.push(x)};
+  if(!en&&w.cm.trap)out.push({n:-w.n,main:'',raw:'',alts:[],vi:w.cm.trap});
+  const o=shuffle(kd.cm.filter(x=>x!==w)),q=x=>norm(x.main).split(' ');
+  o.filter(x=>q(x)[0]===p[0]).slice(0,2).forEach(add);if(en)o.filter(x=>p.length===2&&q(x).length===2&&q(x)[1]===p[1]).slice(0,1).forEach(add);
+  o.filter(x=>srs[x.n]).forEach(add);o.filter(x=>x.cm.lv<=w.cm.lv).forEach(add);
+  if(out.length<k)distractors(w,k).forEach(add);return out}
+/* câu gõ: chỉ gõ chữ cuối của cụm (give ___) */
+function cmGap(w){const a=optWord(w.main).split(' ');return {pre:a.slice(0,-1).join(' '),g:a[a.length-1]}}
 /* sau khi học: dời mốc "đã học đến" qua các từ vừa học và các từ ITMC đã học trước (liền nhau) */
 function advLearned(kd,ns){const s=new Set(ns),pr=new Set(priN(kd)),srs=srsOf(kd),L0=learned(kd);let L=L0;
   const LE=kd.nl?nlCN(kd):kd.words.length;while(L<LE){const n=kd.words[L].n;if(s.has(n)||kd.words[L].hide||(srs[n]&&(pr.has(n)||kd.nl||srs[n].k0)))L++;else break}
@@ -1024,7 +1076,8 @@ function enrichSave(kd,o){const a=store.get('vocab_enrich_v1',{});a[kd.id]=o;sto
 const PIC_V=2,PIC_IMG={"papaya": "sam/papaya", "eraser": "sam/eraser", "rubber": "sam/eraser", "towel": "sam/towel", "toothpaste": "sam/toothpaste", "pillow": "sam/pillow", "desk": "sam/desk", "table": "sam/table", "fan": "sam/fan", "swing": "sam/swing", "blocks": "sam/blocks", "doll": "sam/doll", "bottle": "sam/bottle", "refrigerator": "sam/fridge", "twenty": "tu/twenty", "thirty": "tu/thirty", "forty": "tu/forty", "fifty": "tu/fifty", "sixty": "tu/sixty", "seventy": "tu/seventy", "eighty": "tu/eighty", "ninety": "tu/ninety", "apricot": "tu/apricot", "cheetah": "tu/cheetah", "clam": "tu/clam", "dragonfly": "sam/dragonfly", "durian": "tu/durian", "goldfish": "tu/goldfish", "guava": "tu/guava", "hen": "tu/hen", "jackfruit": "tu/jackfruit", "kitten": "tu/kitten", "lamb": "tu/lamb", "lychee": "tu/lychee", "persimmon": "tu/persimmon", "plum": "tu/plum", "puppy": "tu/puppy", "seahorse": "tu/seahorse", "stork": "sam/stork", "tamarind": "tu/tamarind", "ao dai": "tu/ao-dai", "behind": "tu/behind", "belt": "tu/belt", "big": "tu/big", "board marker": "tu/board-marker", "board": "tu/board", "bracelet": "tu/bracelet", "button": "tu/button", "carpet": "tu/carpet", "cauliflower": "tu/cauliflower", "cave": "tu/cave", "chewing gum": "tu/chewing-gum", "cotton": "sam/cotton", "cupboard": "tu/cupboard", "curtain": "tu/curtain", "dirt": "tu/dirt", "dirty": "tu/dirt", "dragon fruit": "tu/dragon-fruit", "dust": "tu/dust", "earthquake": "tu/earthquake", "fat": "tu/fat", "plump": "tu/fat", "feed": "tu/feed", "fence": "sam/fence", "fish sauce": "tu/fish-sauce", "fishing boat": "tu/fishing-boat", "floor": "sam/floor", "fried rice": "tu/fried-rice", "front": "tu/front", "gate": "tu/gate", "glue": "sam/glue", "jelly": "tu/jelly", "jump rope": "tu/jump-rope", "kettle": "tu/kettle", "long": "tu/long", "marker": "tu/marker", "mat": "tu/mat", "mud": "tu/mud", "necklace": "tu/necklace", "oil": "tu/oil", "on": "tu/on", "orchid": "tu/orchid", "pagoda": "tu/pagoda", "palace": "tu/palace", "perfume": "tu/perfume", "pond": "tu/pond", "puppet": "tu/puppet", "raincoat": "sam/raincoat", "raspberry": "tu/raspberry", "remote control": "tu/remote-control", "rug": "tu/rug", "salmon": "tu/salmon", "sandals": "tu/sandals", "sauce": "tu/sauce", "shelf": "tu/shelf", "sink": "tu/sink", "skinny": "tu/skinny", "skirt": "tu/skirt", "slippers": "sam/slippers", "slow": "tu/slow", "small": "tu/small", "spring roll": "sam/spring-roll", "stable": "tu/stable", "stair": "tu/stairs", "stairs": "tu/stairs", "stamp": "sam/stamp", "sugar": "tu/sugar", "sweater": "tu/sweater", "tail": "sam/tail", "vinegar": "tu/vinegar", "wallet": "tu/wallet", "washing machine": "sam/washing-machine", "waterfall": "tu/waterfall", "whole": "tu/whole", "zip": "tu/zip", "air conditioner": "sam/air-conditioner", "ankle": "tu/ankle", "back": "tu/back", "bean sprout": "tu/bean-sprout", "belly": "tu/belly", "blender": "tu/blender", "blink": "tu/blink", "calf": "tu/calf", "captain": "tu/captain", "chalk": "sam/chalk", "cheek": "tu/cheek", "chest": "tu/chest", "chin": "tu/chin", "chubby": "tu/chubby", "dishwasher": "tu/dishwasher", "drawer": "tu/drawer", "earring": "sam/earring", "earrings": "sam/earring", "elbow": "tu/elbow", "eyebrow": "tu/eyebrow", "eyelash": "tu/eyelash", "forehead": "tu/forehead", "freckled": "tu/freckled", "full": "tu/full", "grill": "tu/grill", "street food": "tu/grill", "hair dryer": "tu/hair-dryer", "hanger": "tu/hanger", "heel": "tu/heel", "hop": "tu/hop", "iron": "tu/iron", "king": "tu/king", "knee": "tu/knee", "kumquat": "tu/kumquat", "little finger": "tu/little-finger", "look after": "tu/look-after", "microwave": "sam/microwave", "middle finger": "tu/middle-finger", "mop": "tu/mop", "moustache": "tu/moustache", "neck": "tu/neck", "nurse": "tu/nurse", "ostrich": "tu/ostrich", "oven": "tu/oven", "passion fruit": "tu/passion-fruit", "pencil case": "tu/pencil-case", "pomegranate": "tu/pomegranate", "pomelo": "tu/pomelo", "ponytail": "tu/ponytail", "pull": "tu/pull", "queen": "tu/queen", "ring finger": "tu/ring-finger", "sharpener": "tu/sharpener", "shoulder": "tu/shoulder", "skin": "tu/skin", "skip": "tu/skip", "starfish": "tu/starfish", "starfruit": "sam/star-fruit", "stomach": "tu/stomach", "stove": "tu/stove", "swallow": "tu/swallow", "thigh": "tu/thigh", "toe": "tu/toe", "toenail": "tu/toenail", "tofu": "sam/tofu", "vacuum cleaner": "tu/vacuum-cleaner", "waitress": "tu/waitress", "wardrobe": "tu/wardrobe", "wrist": "tu/wrist", "yogurt": "sam/yogurt", "see-saw": "tu/see-saw", "santa claus": "tu/santa-claus", "reindeer": "tu/reindeer", "christmas tree": "tu/christmas-tree", "snowman": "tu/snowman", "snowflake": "tu/snowflake", "sleigh": "tu/sleigh", "stocking": "tu/stocking", "angel": "tu/angel", "elf": "tu/elf", "wreath": "tu/wreath", "gingerbread man": "tu/gingerbread-man", "candy cane": "tu/candy-cane", "carol": "tu/carol", "chimney": "sam/chimney", "red envelope": "tu/red-envelope", "peach blossom": "tu/peach-blossom", "apricot blossom": "tu/apricot-blossom", "lion dance": "tu/lion-dance", "sticky rice cake": "tu/sticky-rice-cake", "sticky rice": "tu/sticky-rice", "five fruit tray": "tu/five-fruit-tray", "candied fruit": "tu/candied-fruit", "new year's eve": "tu/new-years-eve", "flower market": "tu/flower-market", "clean the house": "tu/clean-the-house", "visit grandparents": "tu/visit-grandparents", "wrap": "tu/wrap", "kumquat tree": "tu/kumquat"},PIC_KID={"anhphong:table": "", "thanhnghi:calf": "tu/calf-leg", "thanhnghi:swallow": ""},
   PIC_BAD=new Set(["air conditioner", "ankle", "ao dai", "apricot", "back", "bean sprout", "behind", "belly", "belt", "big", "blender", "blink", "blocks", "board", "board marker", "bottle", "bracelet", "button", "calf", "captain", "carpet", "cauliflower", "cave", "chalk", "cheek", "cheetah", "chest", "chewing gum", "chin", "chubby", "clam", "cotton", "cupboard", "curtain", "desk", "dirt", "dirty", "dishwasher", "doll", "dragon fruit", "dragonfly", "drawer", "durian", "dust", "earring", "earrings", "earthquake", "eighty", "elbow", "eraser", "eyebrow", "eyelash", "fan", "fat", "feed", "fence", "fifty", "fish sauce", "fishing boat", "floor", "forehead", "forty", "freckled", "fried rice", "front", "full", "gate", "glue", "goldfish", "grill", "guava", "hair dryer", "hanger", "heel", "hen", "hop", "iron", "jackfruit", "jelly", "jump rope", "kettle", "king", "kitten", "knee", "kumquat", "lamb", "little finger", "long", "look after", "lychee", "marker", "mat", "microwave", "middle finger", "mop", "moustache", "mud", "neck", "necklace", "ninety", "nurse", "oil", "on", "orchid", "ostrich", "oven", "pagoda", "palace", "papaya", "passion fruit", "pencil case", "perfume", "persimmon", "pillow", "plum", "plump", "pomegranate", "pomelo", "pond", "ponytail", "pull", "puppet", "puppy", "queen", "raincoat", "raspberry", "refrigerator", "remote control", "ring finger", "rubber", "rug", "salmon", "sandals", "sauce", "seahorse", "see-saw", "seventy", "sharpener", "shelf", "shoulder", "sink", "sixty", "skin", "skinny", "skip", "skirt", "slippers", "slow", "small", "spring roll", "stable", "stair", "stairs", "stamp", "starfish", "starfruit", "stomach", "stork", "stove", "street food", "sugar", "swallow", "sweater", "swing", "table", "tail", "tamarind", "thigh", "thirty", "toe", "toenail", "tofu", "toothpaste", "towel", "twenty", "vacuum cleaner", "vinegar", "waitress", "wallet", "wardrobe", "washing machine", "waterfall", "whole", "wrist", "yogurt", "zip"]);
 function picSrc(w){const k=norm(w.main),kd=kid(),kk=kd&&(kd.id+':'+k);const p=kk&&kk in PIC_KID?PIC_KID[kk]:PIC_IMG[k];return p?`img/${p}.webp?v=${PIC_V}`:''}
-function emojiOf(w){const ps=picSrc(w);if(ps)return 'img:'+ps;if(PIC_BAD.has(norm(w.main)))return '';const e=enrichOf(kid())[w.n];return (e&&e.e)||EMOJI[norm(w.main)]||''}
+function emojiOf(w){const ps=picSrc(w);if(ps)return 'img:'+ps;if(PIC_BAD.has(norm(w.main)))return '';if(w.cm&&(/^cởi/.test(w.vi)||/^đón/.test(w.vi)))return '';   /* 🔗 hình 🛫 🫴 chỉ hợp nghĩa kia của take off, pick up */
+  const e=enrichOf(kid())[w.n];return (e&&e.e)||EMOJI[norm(w.main)]||''}
 function emoH(w,c){const e=emojiOf(w);return e.startsWith('img:')?`<img class="pimg${c?' '+c:''}" src="${e.slice(4)}" alt="" draggable="false">`:e}
 // Hình chỉ dùng cho câu "nhìn hình chọn từ" khi hình đó là duy nhất trong danh sách của bé (tránh 1 hình nhiều từ)
 const _picCnt={};
@@ -1044,6 +1097,9 @@ function sentOf0(w){const kd=kid(),e=enrichOf(kd)[w.n];if(e&&e.s)return e;
    từ nhiều nghĩa có nhiều câu). Từ đã có câu của người lớn thì dùng đúng câu đó (thống nhất), chỉ soạn mới khi chưa có hoặc sai nghĩa. */
 let CAUVD=null,CAUVD_P=null;function cauvdLoad(){if(!CAUVD_P)CAUVD_P=fetch('cau-vd.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{CAUVD=d&&d.c||null}).catch(()=>{CAUVD_P=null})}
 function sentsBase(w){const kd=kid();if(!w||!kd)return [];
+  if(w.cm){const a=w.cm.s;if(w.cm.one)return a;const b=sentsBase0(w,kd),z=new Set(a.map(e=>e.s.toLowerCase()));return a.concat(b.filter(e=>!z.has(e.s.toLowerCase())))}   /* 🔗 cụm từ */
+  return sentsBase0(w,kd)}
+function sentsBase0(w,kd){
   if(kd.nl){if(!NLCAU)nlcauLoad();const c=NLCAU&&w.n>0&&NLCAU[w.n];if(c)return [{s:c[0],v:c[1]}]}
   else{if(!CAUVD)cauvdLoad();const c=CAUVD&&CAUVD[String(w.raw||w.main).trim()+'||'+w.vi];if(c&&c.length)return c.map(x=>({s:x[0],v:x[1]}))}
   const e=sentOf0(w);return e&&e.s?[e]:[]}
@@ -1058,7 +1114,7 @@ function ctLoad(f){if(!CTHEM_P[f])CTHEM_P[f]=fetch(f,{cache:'no-cache'}).then(r=
 function ctOf(kd,w){if(!w||!(w.n>0)||kd.mn)return [];const c=ctFile(kd,w);if(!c.f)return [];if(!(c.f in CTHEM)){ctLoad(c.f);return []}const a=CTHEM[c.f][c.i];return a?a.map(x=>({s:x[0],v:x[1]})):[]}
 function ctReady(ws,ms){const kd=kid();if(!kd||kd.mn)return Promise.resolve();const fs=[...new Set((ws||[]).filter(w=>w&&w.n>0).map(w=>ctFile(kd,w).f).filter(Boolean))];
   return Promise.race([Promise.all(fs.map(ctLoad)),new Promise(r=>setTimeout(r,ms||2500))])}
-function sentsOf(w){const kd=kid(),a=sentsBase(w);if(!w||!kd)return a;const x=ctOf(kd,w);
+function sentsOf(w){const kd=kid(),a=sentsBase(w);if(!w||!kd||(w.cm&&w.cm.one))return a;const x=ctOf(kd,w);
   const z=new Set(a.map(e=>e.s.trim().toLowerCase())),r=x.length?a.concat(x.filter(e=>{const k=e.s.trim().toLowerCase();if(z.has(k))return false;z.add(k);return true})):a;
   if(kd.young&&!kd.nl&&!kd.mn&&r.length>1){const sh=r.filter(e=>shortSent(e.s,w));if(sh.length)return sh}return r}
 /* 📖 18/12/2026 anh chọn (rà soát tiếng Anh, việc 5): bạn lớp 1–3 chỉ gặp câu ví dụ ngắn (tối đa 7 chữ), thì hiện tại; câu dài, câu quá khứ để cho lớp lớn.
@@ -1085,7 +1141,7 @@ function lsAlt(w,full){const kd=kid();if(!kd||!kd.nl||!w)return null;if(!S.lsU)S
    VD_1NGHIA: nghĩa có dấu ngăn nhưng các câu cùng một nghĩa. */
 const VD_1NGHIA=new Set(['interested','frustrated','stomach','chief','grand','spot','host','paint']);
 function vdNhieuNghia(w){const v=String(w.vi||'');return !VD_1NGHIA.has(String(w.main).toLowerCase())&&(/[;\/:]| - /.test(v)||v.replace(/\([^)]*\)/g,'').includes(','))}
-function vdShow(w){const kd=kid(),b=sentsBase(w);if(kd&&!kd.nl&&b.length>1&&vdNhieuNghia(w))return b;const e=vdPick(w);return e?[e]:[]}
+function vdShow(w){const kd=kid(),b=sentsBase(w);if(kd&&!kd.nl&&!w.cm&&b.length>1&&vdNhieuNghia(w))return b;const e=vdPick(w);return e?[e]:[]}
 let NLCAU_P=null;function nlcauLoad(){if(!NLCAU_P)NLCAU_P=fetch('nl-cau.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{NLCAU=d&&d.c||null}).catch(()=>{NLCAU_P=null})}
 /* ✍️ Câu nghe (chỉ người lớn). 14/12/2026 anh thấy nghe rồi gõ lại cả câu quá khó → đổi thành 2 cách dễ hơn (vẫn kiểu 'dict', it.dm):
    'gap' điền từ còn thiếu: câu hiện sẵn, từ đang học bị che (chữ cái đầu + gạch), chỉ gõ 1 từ; 'order' xếp chữ thành câu: chạm từng chữ theo thứ tự.
@@ -1205,8 +1261,8 @@ function renderHome(){setTimeout(amPreKid,1500);
     $('nBody').innerHTML=`<div class="done">✓ Hôm nay đã học xong ${np.count} từ mới</div><div class="sub">Ngày mai các từ này sẽ có trong phần Ôn tập.</div>`;
     $('nGo').textContent=L>=N?'🏆 Đã học hết danh sách':'✓ Đủ từ mới hôm nay, hẹn con ngày mai!';$('nGo').disabled=true;$('nGo').onclick=null; // bố mẹ chốt 19/11: mỗi ngày học đúng số từ quy định, bỏ “Học thêm”
   } else if(np.words.length){
-    const a=np.words[0].n,b=np.words[np.words.length-1].n;
-    $('nBody').innerHTML=`<div class="num">${np.words.length} từ</div><div class="sub">Từ số ${a}${b>a?'–'+b:''} · nghe, đọc theo, rồi làm bài kiểm tra nhanh</div>`+(np.light?`<div class="sub">⚖️ Hôm nay giảm còn ${np.words.length} từ vì đang có nhiều từ chờ ôn — ôn xong sẽ học lại ${per} từ/ngày</div>`:'');
+    const wo=np.words.filter(w=>!w.cm),nc=np.words.length-wo.length,a=wo.length?wo[0].n:0,b=wo.length?wo[wo.length-1].n:0;
+    $('nBody').innerHTML=`<div class="num">${np.words.length} từ</div><div class="sub">${a?`Từ số ${a}${b>a?'–'+b:''}`:''}${nc?`${a?' và ':''}${nc} cụm từ 🔗`:''} · nghe, đọc theo, rồi làm bài kiểm tra nhanh</div>`+(np.light?`<div class="sub">⚖️ Hôm nay giảm còn ${np.words.length} từ vì đang có nhiều từ chờ ôn — ôn xong sẽ học lại ${per} từ/ngày</div>`:'');
     $('nGo').textContent=(recToday(kd).new||[]).length?'▶ Học tiếp':'▶ Bắt đầu học';$('nGo').disabled=false;$('nGo').onclick=()=>startNew(false);
   } else {$('nBody').innerHTML=`<div class="done">🏆 Bé đã học hết ${N} từ!</div>`;$('nGo').textContent='Xong';$('nGo').disabled=true}
   /* bố mẹ chốt 23/11/2026: chỉ bố mẹ đổi số từ mới mỗi ngày (bé tự chọn ít hơn thì nhiệm vụ, rương báu, Nuôi thú bị khóa) */
@@ -1368,7 +1424,8 @@ function renderFlashExtra(){
   const w=S.newWords[S.fi];if(!w)return;
   flThe(w);
   $('fEmo').innerHTML=emoH(w,'f');
-  const e=kid().young?null:vdPick(w);$('fSent').classList.toggle('hide',!e);
+  {const h=w.cm&&!flCover(w)?cmCard(w):'';$('fCum').innerHTML=h;$('fCum').classList.toggle('hide',!h)}   /* 🔗 cụm từ */
+  const e=kid().young&&!w.cm?null:vdPick(w);$('fSent').classList.toggle('hide',!e);
   if(e){$('fSentEn').innerHTML=esc(e.s).replace(new RegExp('\\b('+w.main.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*)','i'),'<mark>$1</mark>');$('fSentVi').textContent=flCover(w)?'':e.v||''}
 }
 /* 🧑 22/12/2026: thẻ từ mới của người lớn che nghĩa trước để tự đoán (bấm nút là hiện nghĩa); từ nào biết rồi thì bấm Đã biết,
@@ -1377,7 +1434,7 @@ const flCover=w=>!!(w&&kid()&&kid().nl&&S.fSeen&&!S.fSeen.has(w.n));
 function flKnow(){const kd=kid(),w=S.newWords[S.fi],q=$('fQ');if(!flCover(w))return;q.classList.remove('hide');$('fRow').classList.add('hide');$('flash').classList.add('fq');
   nlCheck(w,q,ok=>{if(S.newWords[S.fi]!==w||$('flash').classList.contains('hide'))return;
     if(!ok){S.fSeen.add(w.n);renderFlash();toast('Từ này để lại học kỹ nhé');return}
-    nlKnow(kd,w);const have=new Set(S.newWords.map(x=>x.n)),pk=w.n>nlCN(kd),c=nextNew(kd,S.newWords.length+6).filter(x=>!have.has(x.n)),nx=c.find(x=>(x.n>nlCN(kd))===pk)||c[0];
+    nlKnow(kd,w);const have=new Set(S.newWords.map(x=>x.n)),pk=w.n>nlCN(kd),c=nextNew(kd,S.newWords.length+6).filter(x=>!have.has(x.n)),nx=(w.cm?c.find(x=>x.cm):c.find(x=>!x.cm&&(x.n>nlCN(kd))===pk))||c[0];
     updRec(kd,r=>{const i=(r.new||[]).indexOf(w.n);if(i>=0){if(nx)r.new[i]=nx.n;else r.new.splice(i,1)}});   // buổi học mở lại giữa chừng: danh sách hôm nay đổi theo
     if(nx){S.newWords[S.fi]=nx;ctReady([nx]).then(()=>{if(S.newWords[S.fi]===nx)renderFlashExtra()});toast(`👍 Bỏ qua “${optWord(w.main)}”, thay bằng từ khác`)}else S.newWords.splice(S.fi,1);
     advLearned(kd,[]);
@@ -1387,7 +1444,7 @@ $('fKnow').onclick=flKnow;
 function renderFlash(){
   const w=S.newWords[S.fi],cv=flCover(w);$('fQ').classList.add('hide');$('fQ').innerHTML='';$('flash').classList.remove('fq');$('fRow').classList.remove('hide');$('fRow').classList.toggle('fl3',cv);$('fKnow').classList.toggle('hide',!cv);
   $('fBar').style.width=((S.fi+1)/S.newWords.length*100)+'%';$('fTag').textContent=`${S.fi+1}/${S.newWords.length}`;
-  $('fixBox').classList.add('hide');  $('fNum').textContent='Từ số '+w.n;$('fWord').textContent=w.raw;$('fVi').textContent=cv?'Bạn đoán nghĩa là gì?':w.vi;$('fVi').classList.toggle('fcv',cv);
+  $('fixBox').classList.add('hide');  $('fNum').textContent=w.cm?'🔗 Cụm từ: cả cụm có một nghĩa':'Từ số '+w.n;$('fWord').textContent=w.raw;$('fVi').textContent=cv?'Bạn đoán nghĩa là gì?':w.vi;$('fVi').classList.toggle('fcv',cv);
   renderFlashExtra();
   $('fHeard').textContent='Nghe 2–3 lần, vừa nghe vừa nhìn chữ cho quen tai nhé! 👂';$('fMic').classList.add('hide'); // bố mẹ chốt 06/12/2026: bỏ mọi bài nói, chỉ luyện nghe
   $('fNext').textContent=cv?'👀 Xem nghĩa':S.fi<S.newWords.length-1?'Tiếp ➡':'Kiểm tra ✓';
@@ -1413,13 +1470,13 @@ $('fNext').onclick=()=>{
     // Bé lớp 1–3: 3 lượt — nghe → chọn hình/nghĩa, nghĩa → từ, nghe → chọn đúng từ (mỗi câu chọn 3 đáp án)
     shuffle(S.newWords).forEach(w=>items.push({w,t:'listen',ph:'new'}));
     shuffle(S.newWords).forEach(w=>items.push({w,t:'vi2en',ph:'new'}));
-    shuffle(S.newWords).forEach(w=>items.push({w,t:'lsPick',ph:'new'}));
+    shuffle(S.newWords).forEach(w=>items.push({w,t:w.cm?'cloze':'lsPick',ph:'new'}));   /* 🔗 cụm từ: điền vào câu */
   } else {
     // Bé lớp 5–7: nghe → nghĩa, nghĩa → từ, nghe câu tìm từ (chưa có câu thì phân biệt từ gần âm), nghe → viết
     shuffle(S.newWords).forEach(w=>items.push({w,t:'listen',ph:'new'}));
     shuffle(S.newWords).forEach(w=>items.push({w,t:'vi2en',ph:'new'}));
-    shuffle(S.newWords).forEach(w=>items.push({w,t:sentOf(w)?'lsSent':'lsNear',ph:'new'}));
-    shuffle(S.newWords).forEach(w=>items.push({w,t:'spell',ph:'new'}));
+    shuffle(S.newWords).forEach(w=>items.push({w,t:w.cm?'cloze':sentOf(w)?'lsSent':'lsNear',ph:'new'}));
+    shuffle(S.newWords).forEach(w=>items.push({w,t:w.cm?'vtype':'spell',ph:'new'}));
   }
   // một vài câu tự đọc to (khoảng 1/8 số câu) khi máy nghe được giọng nói
   // bố mẹ chốt 21/11: bỏ câu tự đọc to khỏi Từ mới, Ôn tập, Luyện thêm — 06/12/2026 bỏ hẳn bài nói, phần nghe riêng là Luyện nghe
@@ -1432,6 +1489,7 @@ function reviewType(b,kd,w){
   const say=canSay(),clz=w&&sentOf(w);
   const P=(...a)=>pick(a.filter(Boolean));
   if(w&&!kd.nl&&b>=1){const s=srsOf(kd)[w.n],nd=srsNeed(kd,s);if(nd)return nd;if(tyWait(kd,s))return P('listen','vi2en')}   /* 29/12/2026: hỏi đúng dạng từ còn thiếu để lên thuộc chắc */
+  if(w&&w.cm&&b>=1&&clz&&Math.random()<.4)return 'cloze';   /* 🔗 cụm từ: chọn cụm đúng giữa các cụm cùng gốc */
   // 06/12/2026: thêm các dạng nghe (nghe chọn từ, phân biệt từ gần âm, chọn cách viết đúng, điền chữ, nghe câu)
   if(b<=0) return kd.young?P('listen','vi2en','lsPick'):P('listen','vi2en','lsPick');
   if(b===1) return kd.young?P('vi2en','listen','lsNear'):P('vi2en','listen','lsNear',clz&&'cloze');
@@ -1789,13 +1847,13 @@ function renderQ(){
       <div class="opts sp">${S.spOpts.o.map((o,k)=>`<button class="opt" data-s="${k}" lang="en">${esc(optWord(o))}</button>`).join('')}</div>`;
   else if(t==='pic') h=`<div class="emo" style="font-size:4.6rem;margin:4px 0">${emoH(w,'b')}</div>`;
   else if(t==='cloze'&&it.ph==='practice'){const e={s:it.cs},m=e.s.match(clozeRe(w)),k=m.index+m[1].length;
-    h=`<div class="clz" lang="en">${esc(e.s.slice(0,k))}<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>${esc(e.s.slice(k+m[2].length))}</div>`}
+    h=`<div class="clz" lang="en">${esc(e.s.slice(0,k))}<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>${esc(e.s.slice(k+m[2].length))}</div>${w.cm?`<div class="hint">Cụm cần điền nghĩa là “${esc(viDe(w))}”</div>`:''}`}
   else if(t==='cloze'){const e=it.ce||(it.ce=clozeSent(w,new Set([(vdPick(w)||{}).s]),true)||sentOf(w));const blank=esc(e.s).replace(new RegExp('\\b'+w.main.replace(/[…?!.]+$/,'').trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\w*)','gi'),'<u>&nbsp;</u>$1');
     h=`<div class="clz">${blank}</div><div class="hint">${esc(e.v||'')}</div>`}
   else if(t==='spell') h=`<div style="margin:6px 0">${spk}</div><div class="hint">${esc(viDe(w))} · ${w.main.length} ký tự · bắt đầu bằng “${esc(optWord(w.main)[0])}”</div>
       <form class="typebox" id="spF"><input id="spI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ ở đây…"><button class="btn" type="submit">Kiểm tra</button></form>`;
-  else if(t==='vtype') h=`<div class="vi" style="font-size:1.6rem;margin:8px 0">${esc(viDe(w))}</div><div class="hint">${esc(optWord(w.main).split(/\s+/).map(x=>x.replace(/[a-z]/gi,'_ ').trim()).join('   '))} · ${optWord(w.main).replace(/[^a-z]/gi,'').length} chữ cái</div>
-      <form class="typebox" id="spF"><input id="spI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Gõ từ tiếng Anh…"><button class="btn" type="submit">Kiểm tra</button></form>`;
+  else if(t==='vtype') h=`<div class="vi" style="font-size:1.6rem;margin:8px 0">${esc(viDe(w))}</div>${w.cm?`<div class="clz" lang="en">${esc(cmGap(w).pre)} <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u></div><div class="hint">Gõ chữ còn thiếu · ${cmGap(w).g.length} chữ cái</div>`:`<div class="hint">${esc(optWord(w.main).split(/\s+/).map(x=>x.replace(/[a-z]/gi,'_ ').trim()).join('   '))} · ${optWord(w.main).replace(/[^a-z]/gi,'').length} chữ cái</div>`}
+      <form class="typebox" id="spF"><input id="spI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${w.cm?'Gõ chữ còn thiếu…':'Gõ từ tiếng Anh…'}"><button class="btn" type="submit">Kiểm tra</button></form>`;
   else if(t==='say') h=`<div class="word">${esc(w.raw)}</div><div class="hint" style="font-size:1rem">${esc(w.vi)}</div>
       <div style="margin-top:8px"><button class="spk s" id="qSpk">🔊</button> <button class="mic" id="qMic">🎤</button></div>
       <div class="heard" id="qHeard"></div><button class="skip" id="qSkip">Bỏ qua</button>`;
@@ -1810,7 +1868,7 @@ function renderQ(){
       <div class="typebox"><button class="btn" id="dOk" disabled>Kiểm tra</button></div>`}}
   const OPT=['listen','see','vi2en','pic','cloze'].includes(t);
   if(OPT){
-    const easy=it.e3||kid().young&&it.ph==='new';const opts=shuffle([w,...distractors(w,easy?2:3,t==='pic'||t==='listen')]);const en=(t==='vi2en'||t==='pic'||t==='cloze');
+    const easy=it.e3||kid().young&&it.ph==='new';const opts=shuffle([w,...(w.cm?cmDis(w,easy?2:3,t):distractors(w,easy?2:3,t==='pic'||t==='listen'))]);const en=(t==='vi2en'||t==='pic'||t==='cloze');
     const ec={};if(t==='listen')opts.forEach(o=>{const e=emojiOf(o);if(e)ec[e]=(ec[e]||0)+1});   /* mục 13: hình trùng nhau thì không hiện hình ở các phương án đó */
     h+=`<div class="opts${easy?' three':''}">${opts.map(o=>`<button class="opt" data-n="${o.n}">${t==='listen'&&emojiOf(o)&&ec[emojiOf(o)]===1?`<span class="oem">${emoH(o)}</span> `:''}${esc(en?optWord(o.raw):viCase(o.vi,o))}</button>`).join('')}</div>`;
   }
@@ -1831,7 +1889,7 @@ function renderQ(){
   if($('qHint')&&t!=='wspell')$('qHint').onclick=()=>{if(S.answered)return;S.hinted=true;$('qHint').disabled=true;
     if(t==='dict'&&it.dm==='order'){S.dAns=S.dTiles.map((_,k)=>k).slice(0,Math.min(3,S.dTiles.length-1));S.dBank=shuffle(S.dTiles.map((_,k)=>k).filter(k=>!S.dAns.includes(k)));dictDraw();return}
     if(t==='dict'){$('dF').insertAdjacentHTML('beforebegin',`<div class="hint">💡 ${it.dm==='full'?esc(dictTiles((it.de||sentOf(w)).s).slice(0,3).join(' '))+' …':esc((it.de||sentOf(w)).v||'')}</div>`);$('dI').focus();return}
-    if(t==='vtype'){const i=$('spI');i.value=optWord(w.main).slice(0,1);i.focus();return}
+    if(t==='vtype'){const i=$('spI');i.value=(w.cm?cmGap(w).g:optWord(w.main)).slice(0,1);i.focus();return}
     if(t==='spell'){const i=$('spI');const k=Math.min(w.main.length,Math.max(2,Math.ceil(w.main.length/3)));i.value=w.main.slice(0,k);i.focus();return}
     shuffle([...document.querySelectorAll('#qBody .opt')].filter(b=>+b.dataset.n!==w.n)).slice(0,document.querySelectorAll('#qBody .opt').length>3?2:1).forEach(b=>{b.disabled=true;b.style.opacity=.25});
     if(t==='vi2en'||t==='pic'||t==='cloze')speak(w.main.slice(0,1)); };
@@ -1849,9 +1907,9 @@ function renderQ(){
         if(ok&&v!==A&&dictN(g.ans[0]+I.value)!==A)$('fbText').insertAdjacentHTML('beforeend',`<div class="why">👍 Gần đúng, viết đúng là <b>${esc(g.ans)}</b></div>`)}}
     setTimeout(()=>{speak(e.s,{btn:a});if(I)try{I.focus({preventScroll:true})}catch(x){}},250)}
   if(t==='spell'||t==='vtype'){$('spF').onsubmit=e=>{e.preventDefault();if(S.answered)return;const v=norm($('spI').value);if(!v){toast('Bé gõ từ trước nhé');return}
-    $('spI').disabled=true;const ty=t==='vtype',nl=kid().nl||ty,vP=x=>norm(x).normalize('NFD').replace(/[\u0300-\u036f…']/g,'').trim(),sy=ty&&![w.main,...w.alts].some(x=>enUS(x)===enUS(v)||vP(x)===vP(v))?vtSame(w,v):null,ok=!!sy||[w.main,...w.alts].some(x=>norm(x)===v||nl&&enUS(x)===enUS(v)||ty&&vP(x)===vP(v));S.syn=!!sy;answer(ok,`Đáp án: ${esc(optWord(w.main))}${t==='vtype'?' = '+esc(viCase(w.vi,w)):''}`);
+    $('spI').disabled=true;const ty=t==='vtype',nl=kid().nl||ty,vP=x=>norm(x).normalize('NFD').replace(/[\u0300-\u036f…']/g,'').trim(),sy=ty&&!w.cm&&![w.main,...w.alts].some(x=>enUS(x)===enUS(v)||vP(x)===vP(v))?vtSame(w,v):null,ok=!!sy||ty&&!!w.cm&&vP(cmGap(w).g)===vP(v)||[w.main,...w.alts].some(x=>norm(x)===v||nl&&enUS(x)===enUS(v)||ty&&vP(x)===vP(v));S.syn=!!sy;answer(ok,`Đáp án: ${esc(optWord(w.main))}${t==='vtype'?' = '+esc(viCase(w.vi,w)):''}`);
     if(sy)$('fbText').insertAdjacentHTML('beforeend',`<div class="why">👍 <b>${esc(optWord(sy.main))}</b> cũng có nghĩa này. Từ đang học là <b>${esc(optWord(w.main))}</b>.</div>`);if(t==='vtype'&&it.ph!=='practice')speak(w.main);
-    if(!ok){const raw=$('spI').value,tg=[w.main,...w.alts].reduce((a,x)=>lev(norm(raw),norm(x))<lev(norm(raw),norm(a))?x:a,w.main);typoShow(raw,optWord(tg))}};setTimeout(()=>{const i=$('spI');if(i)i.focus()},250)}
+    if(!ok){const raw=$('spI').value,tg=[w.main,...w.alts].reduce((a,x)=>lev(norm(raw),norm(x))<lev(norm(raw),norm(a))?x:a,w.main);typoShow(raw,w.cm&&ty&&!/\s/.test(raw.trim())?cmGap(w).g:optWord(tg))}};setTimeout(()=>{const i=$('spI');if(i)i.focus()},250)}
   if(t==='say'){$('qMic').onclick=()=>listenFor(w,{onBlocked:()=>{if(!S.answered)renderQ()},mic:$('qMic'),heard:$('qHeard'),onOk:()=>answer(true),
       onFail:txt=>{S.sayTries++;if(S.sayTries>=3)answer(false,txt?`Máy nghe thành “${esc(txt)}”. Đọc là: ${esc(w.main)}`:`Đọc là: ${esc(w.main)}`);
         else $('qHeard').textContent=txt?`Máy nghe thành “${txt}” — nghe mẫu rồi thử lại (${S.sayTries}/3)`:'Máy chưa nghe rõ, đọc to hơn nhé'}});
@@ -4015,7 +4073,7 @@ function nlhLoad(){if(NLH)return Promise.resolve(NLH);if(!NLH_P)NLH_P=fetch('nl-
 function nlGoal(kd){return nlOf(kd).goal||'gt'}
 function nlCN(kd){return (NLRAW&&NLRAW.cuts&&NLRAW.cuts[NLRAW.cuts.length-1])||kd.words.length}   // số từ kho chung (3.434)
 function nlPack(kd){const P=NLRAW&&NLRAW.packs;return (P&&P[nlGoal(kd)])||[]}
-function nlTotal(kd){const c=nlCN(kd);return c+nlPack(kd).filter(n=>n>c).length}   // gói Công việc có cả từ của kho chung: không đếm hai lần
+function nlTotal(kd){const c=nlCN(kd);const p=new Set(nlPack(kd).filter(n=>n>c));(kd.cm||[]).forEach(w=>{if(w.n>c)p.add(w.n)});return c+p.size}   // gói Công việc có cả từ của kho chung: không đếm hai lần
 const NL_PACK_SHARE=0.3;   // phần từ mới lấy từ gói theo mục tiêu
 /* 27/12/2026 anh chốt: bớt từ quá dễ so với bậc từ vựng của mỗi người (ez trong words-nl.json: 1 = A1, 2 = A2).
    Bậc A2, B1: từ A1 là dễ; bậc B2 trở lên: từ A1 và A2 là dễ. Mỗi lượt nhiều nhất 1 từ dễ của kho chung và 1 từ dễ của gói; hết từ vừa sức mới lấy thêm từ dễ. */
@@ -4741,7 +4799,8 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
 
 // ================= INIT =================
 (async function(){
-  try{const nlF=window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')?fetch('words-nl.json',{cache:'no-cache'}).catch(()=>null):null,r=await fetch('words.json',{cache:'no-cache'});const raw=await r.json();   /* 27/12/2026: tải hai danh sách cùng lúc cho nhanh */
+  const cmF=fetch('cum.json',{cache:'no-cache'}).catch(()=>null);   /* 🔗 cụm từ */
+  try{const nlF=window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')?fetch('words-nl.json',{cache:'no-cache'}).catch(()=>null):null,r=await fetch('words.json',{cache:'no-cache'});const raw=await r.json();try{CUM=await (await cmF).json()}catch(e){CUM=null}   /* 27/12/2026: tải hai danh sách cùng lúc cho nhanh */
     if(window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')){try{NLRAW=await (await nlF).json()}catch(e){NLRAW=null}   /* 🧑 người lớn */
       try{const P=window.PORTAL;if(!P||!P.kid||P.parent||(BANK.nl&&BANK.nl(P.kid))){nlcauLoad();nlnhLoad()}}catch(e){nlcauLoad();nlnhLoad()}}
     buildKids(raw);if(KIDS.some(k=>!k.nl))cauvdLoad()}
