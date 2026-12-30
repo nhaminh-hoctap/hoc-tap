@@ -2422,8 +2422,8 @@ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let 
 function soundAlike(w,k=3){const key=norm(w.main),seen=new Set([key]),c=[];
   const kd=kid(),L=kd.nl?kd.words.length:learned(kd);(L>=40?kd.words.slice(0,Math.max(L,w.n)):kd.words).forEach(x=>{const kx=norm(x.main);if(seen.has(kx)||kx.split(' ').length!==key.split(' ').length||dongAm(x.main,w.main)||disBan&&disBan(x))return;seen.add(kx);
     c.push([lev(key,kx)+(kx[0]===key[0]?0:0.5)+Math.abs(kx.length-key.length)*0.3,x])});
-  c.sort((a,b)=>a[0]-b[0]);if(!kd.nl)return shuffle(c.slice(0,7).map(x=>x[1])).slice(0,k);
-  const K=hocRoi(kd),q=shuffle(c.filter(x=>K.has(x[1].n)).slice(0,7)).slice(0,Math.max(1,k-1)).map(x=>x[1]);   /* 🧑 30/12/2026: phần lớn là từ đã học, để không đoán theo từ quen */
+  c.sort((a,b)=>a[0]-b[0]);
+  const K=hocRoi(kd),q=shuffle(c.filter(x=>K.has(x[1].n)).slice(0,7)).slice(0,kd.nl?Math.max(1,k-1):1).map(x=>x[1]);   /* 30/12/2026: có từ đã học để không đoán theo từ quen: người lớn phần lớn, các bé một từ */
   return shuffle(q.concat(shuffle(c.slice(0,7).map(x=>x[1]).filter(x=>!q.includes(x))).slice(0,k-q.length)))}
 // từ viết sai chính tả nhưng đọc lên nghe na ná (để bé chọn cách viết đúng)
 let _wordSet=null;
