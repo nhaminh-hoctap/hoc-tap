@@ -89,7 +89,7 @@ def("n2_cho","W","Cho để bằng nhau, cho rồi hơn kém","Giving",(r,lv)=>{
   sol:[`${a} cho ${x}: ${a} bớt ${x}, ${b} thêm ${x}.`,`Để bằng nhau thì lúc đầu ${a} phải hơn ${b}: ${x} + ${x} = ${2*x} ${vat}.`],steps:[[`${a} bớt đi: `,x," "+vat],[`${b} thêm vào: `,x," "+vat],["Lúc đầu "+a+" hơn "+b+": ",2*x," "+vat]]}}
  const x=r.int(3,9),z=2*r.int(1,x-1);const H=2*x-z;if(H<=0)return G.n2_cho.f(r,2);
  return{vi:`Lúc đầu ${a} có nhiều hơn ${b} ${H} ${vat}. Sau khi ${a} cho ${b} một số ${vat} thì ${b} lại nhiều hơn ${a} ${z} ${vat}. Hỏi ${a} đã cho ${b} bao nhiêu ${vat}?`,ans:x,u:vat,
-  sol:[`Cho để bằng nhau: ${H} : 2 = ${H/2} ${vat}... nhưng còn phải cho thêm để ${b} hơn ${z}.`,`Từ lúc bằng nhau, muốn ${b} hơn ${z} thì cho thêm ${z} : 2 = ${z/2} ${vat}.`,`Tổng số đã cho: ${H/2} + ${z/2} = ${x} ${vat}.`],
+  sol:[`Cho để hai bạn bằng nhau trước: ${H} : 2 = ${H/2} ${vat}.`,`Từ lúc bằng nhau, muốn ${b} hơn ${z} thì cho thêm ${z} : 2 = ${z/2} ${vat}.`,`Tổng số đã cho: ${H/2} + ${z/2} = ${x} ${vat}.`],
   steps:[["Cho để bằng nhau: ",H/2," "+vat],[`Cho thêm để ${b} hơn ${z}: `,z/2," "+vat],["Tổng số đã cho: ",x," "+vat]]}},
  "Cho đi 1 thì khoảng cách giữa hai bạn thay đổi 2 (người cho bớt 1, người nhận thêm 1).");
 def("n2_hon","W","Nhiều hơn, ít hơn qua nhiều bước","More or less",(r,lv)=>{
@@ -132,19 +132,20 @@ def("n2_tron","C","Tính nhanh bằng cách thêm bớt cho tròn","Round number
  return{vi:`Tính nhanh: ${L.join(" + ")}`,ans:s,sol:[`Các số đều gần ${base}: ${L.map(x=>x>base?`${base} + ${x-base}`:x<base?`${base} − ${base-x}`:base).join("; ")}.`,`${k} lần ${base} là ${k*base}. Phần thừa: ${tg(du)}. Phần thiếu: ${tg(th)}.`,`${k*base} + ${du.reduce((x,y)=>x+y,0)} − ${th.reduce((x,y)=>x+y,0)} = ${s}.`]}},
  "Số gần tròn chục, tròn trăm (19, 99, 199…): thêm cho tròn rồi bớt lại đúng phần đã thêm.");
 const T=[
-{id:"cauto",ic:"🔢",ten:"Cấu tạo số, so sánh, chẵn lẻ",mo:"Trăm, chục, đơn vị · lập số · số chẵn lẻ · đếm chữ số",gens:["n_place","n_value","n_order","n_form","n_digitsum","n_cmpdigit","n_oddeven","n_tensones","n_between","n_digitcount","n_special","n_plus8","n_hasdigit","n_reverse","n_missdig"]},
+{id:"cauto",hk2:1,ic:"🔢",ten:"Cấu tạo số, so sánh, chẵn lẻ",mo:"Trăm, chục, đơn vị · lập số · số chẵn lẻ · đếm chữ số",gens:["n_place","n_value","n_order","n_form","n_digitsum","n_cmpdigit","n_oddeven","n_tensones","n_between","n_digitcount","n_special","n_plus8","n_hasdigit","n_reverse","n_missdig"]},
 {id:"tinhnhanh",ic:"⚡",ten:"Tính nhanh, tính nhẩm",mo:"Gom tròn chục, tròn trăm · thêm bớt cho tròn · tổng dãy",gens:["c_comp","c_pair","c_chain","c_consec","c_sumchange","c_diffchange","n2_tron"]},
 {id:"timso",ic:"🧩",ten:"Tìm số chưa biết, điền dấu, ô số kì diệu",mo:"Tìm số trong ô trống · tính ngược · điền dấu · ô vuông kì diệu",gens:["c_missing","c_backward","c_sumdiff","c_shapes","c_cards","c_magic","c_sumdiff2","n2_dau"]},
 {id:"quyluat",ic:"🔁",ten:"Dãy số và quy luật",mo:"Dãy cộng trừ đều · dãy lặp lại · que diêm, dãy hình",gens:["p_arith","p_mult","p_letters","p_cycle","p_sticks","p_cyclecount","p_cyclecount2"]},
 {id:"honkem",ic:"⚖️",ten:"Nhiều hơn, ít hơn, cho và bớt",mo:"Hơn kém · cho để bằng nhau · mỗi tuần thêm bao giờ bằng",gens:["w_chain","w_give","w_remove","w_catch","w_give2","w_ratio","n2_cho","n2_hon"]},
 {id:"tuoi",ic:"🎂",ten:"Bài toán về tuổi",mo:"Hiệu số tuổi không đổi · tổng tuổi tăng theo năm",gens:["w_age","n2_tuoi","n2_tuoi2"]},
 {id:"thoigian",ic:"⏰",ten:"Thời gian: giờ, ngày, tuần, lịch",mo:"Xem đồng hồ · khoảng thời gian · thứ trong tuần · tờ lịch",gens:["w_dur","w_clock","w_cal","w_cal2","w_clock2"]},
-{id:"doluong",ic:"📏",ten:"Đo lường và tiền Việt Nam",mo:"m, dm, cm · kg, lít · trả tiền, tiền thừa",gens:["w_units","w_money","w_steps","g_rope","n2_tien","n2_do"]},
-{id:"nhanchia",ic:"✖️",ten:"Phép nhân, phép chia, chia nhóm",mo:"Bảng 2, 5 · chia đều · đếm chân con vật · đổi vỏ chai",gens:["m_groups","m_legs","m_pack","m_exchange","m_share","w_trips"]},
-{id:"khoangcach",ic:"🪚",ten:"Toán khoảng cách",mo:"Trồng cây · cưa gỗ · leo cầu thang · đồng hồ điểm chuông",gens:["n2_cay","n2_cua","n2_tang","m_interval","g_cuts","w_updown"]},
+{id:"doluong",hk2:1,ic:"📏",ten:"Đo lường và tiền Việt Nam",mo:"m, dm, cm · kg, lít · trả tiền, tiền thừa",gens:["w_units","w_money","w_steps","g_rope","n2_tien","n2_do"]},
+{id:"nhanchia",hk2:1,ic:"✖️",ten:"Phép nhân, phép chia, chia nhóm",mo:"Bảng 2, 5 · chia đều · đếm chân con vật · đổi vỏ chai",gens:["m_groups","m_legs","m_pack","m_exchange","m_share","w_trips"]},
+{id:"khoangcach",hk2:1,ic:"🪚",ten:"Toán khoảng cách",mo:"Trồng cây · cưa gỗ · leo cầu thang · đồng hồ điểm chuông",gens:["n2_cay","n2_cua","n2_tang","m_interval","g_cuts","w_updown"]},
 {id:"hinhhoc",ic:"📐",ten:"Hình học: đếm hình, đường gấp khúc, lưới ô",mo:"Đếm hình tam giác, chữ nhật · chu vi · đường đi trên lưới",gens:["g_rect","g_square","g_fan","g_rects","g_dir","g_area","g_lshape","g_paths","g_sqgrid","n2_gk"],gl:{1:["n2_gk","g_fan","g_rects","g_dir","g_paths","g_sqgrid"]}/* 22/12/2026: chu vi, diện tích để từ mức Nâng cao (lớp 3 mới học) */},
 {id:"logic",ic:"🕵️",ten:"Suy luận logic",mo:"Xếp thứ tự · ai ở đâu · chắc chắn, có thể · bốc ít nhất",gens:["l_order","l_row","l_colors","l_fit","l_order2","l_pick","l_seats","l_sure","w_score"]},
 {id:"demdulieu",ic:"📊",ten:"Đếm, tổ hợp và dữ liệu",mo:"Lập số từ thẻ · bắt tay · số cách chọn · biểu đồ tranh",gens:["l_count","l_games","l_count2","l_tiles","l_league","l_race","l_coins","w_picto","w_award"]}
 ];
-window.TNC_LV={grade:2,TOPICS:T};
+/* 31/12/2026 (anh chọn): dau = học trước hết; hk2 = "học trước", phần lớp 2 học ở kì 2 hoặc lớp 3 (số có ba chữ số, mét, nhân chia), xếp sau cùng */
+window.TNC_LV={grade:2,TOPICS:T,dau:["logic","honkem","quyluat"]};
 })();

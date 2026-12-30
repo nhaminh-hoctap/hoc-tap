@@ -379,6 +379,8 @@ button.nt-tip{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) a
 .nt-dlg{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .nt-dlg>div{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .nt-dlg>div>.nt-btn{margin:14px auto 0;min-width:180px}
+/* 31/12/2026: bảng dài hơn màn (Cách chơi, Quà 100 cấp…): hàng nút bám đáy bảng, khỏi phải kéo hết mới thấy nút đóng */
+:where(.nt-dlg>div>.row2){position:sticky;bottom:0;z-index:2;padding-bottom:10px;margin-bottom:-10px;background:#fff;box-shadow:0 -6px 6px #fff,0 22px 0 #fff}
 @media (max-width:520px){
   .nt-dlg>div{padding:16px 14px;border-radius:20px}
   .nt-q{font-size:17px}.nt-q .w{font-size:28px;margin:2px 0}.nt-q #ntQSay{min-height:44px;padding:4px 16px;font-size:16px;margin:0 auto}
@@ -551,7 +553,7 @@ button.nt-tip{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) a
 .td-bar .nt-btn{min-height:58px}
 @media (max-width:820px){.td-dt{flex-direction:column;align-items:stretch}.td-dr{width:auto}}
 @media (max-width:700px){.td-rg{grid-template-columns:1fr}.td-ms{font-size:17px;gap:10px}.td-tt{display:none}.td-ch{font-size:17px;padding:5px 10px}}
-.td-ch{white-space:nowrap}@media (max-width:440px){.td-hud{gap:5px}.td-hud .td-ch{font-size:15px;padding:4px 8px}.td-hud .nt-btn{padding:4px 8px;min-width:0;font-size:15px}}
+.td-ch{white-space:nowrap}@media (max-width:440px){.td-hud{gap:5px}.td-hud .td-ch{font-size:15px;padding:4px 8px}.td-hud .nt-btn{padding:4px 8px;min-width:44px;flex:none;font-size:15px}}
 .td-pop1{text-align:left;max-width:560px;margin:0 auto}.td-pop1 .td-gf{margin-top:8px}
 .td-qd{margin-top:10px}.td-qd summary{cursor:pointer;font-weight:800;padding:10px 12px;border-radius:12px;background:#F1F5F9;list-style:none}.td-qd[open] summary{margin-bottom:6px}
 @media (max-width:760px){.td-in{grid-template-columns:1fr}.td-hp img.pic{width:96px!important;height:96px!important}.td-bar .nt-btn{font-size:16px}}
@@ -713,7 +715,7 @@ html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on
 html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) #tdPlay:not(.ngang)>:is(.td-hud,.td-bar){width:100%;max-width:1000px;margin:0 auto}
 #tdPlay>.td-tip{position:static;transform:none;max-width:640px;width:100%;margin:0 auto;font-size:15px;line-height:1.35;padding:7px 12px;flex:none;min-height:36px}
 #tdPlay>.td-tip:not(.on){visibility:hidden}
-#tdPlay.day{position:relative}#tdPlay.day>.td-tip{position:absolute;top:0;left:66px;width:auto;max-width:calc(100% - 400px);z-index:6}
+#tdPlay.day{position:relative}#tdPlay.day>.td-tip{position:absolute;top:0;left:calc(max(0px,(100% - 1000px)/2) + 66px);width:auto;max-width:calc(min(100%,1000px) - 400px);z-index:6}
 html:has(#nt>:is(#ntG1,#ntG2,#ntG3,#ntG4,#ntG5,#ntBattle,#ntTD.td-on,#ntPD.pd-on,#ntBS.bs-on):not(.hide)) #tdPlay.ngang{display:grid;grid-template-columns:132px auto 128px;grid-template-rows:auto 1fr;justify-content:center;column-gap:8px;row-gap:6px}
 #tdPlay.ngang .td-hud{grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;gap:6px}#tdPlay.ngang .td-hud>*{text-align:center;justify-content:center}#tdPlay.ngang .td-tt{display:none}#tdPlay.ngang .td-ch{font-size:16px;padding:4px 8px}#tdPlay.ngang .td-ps{order:-1;min-height:46px}
 #tdPlay.ngang .td-wrap{grid-column:2;grid-row:1/3;align-self:center}
@@ -989,6 +991,9 @@ function save(lazy){S.t=Date.now();var lc=myLc();if(lc)S.lc=lc;var a=lsGet('thu_
   if(lazy){if(!saveLz)saveLz=setTimeout(function(){saveLz=0;push()},120000);return}
   clearTimeout(saveT);saveT=setTimeout(push,600)}
 var saveLz=0,PUSHING=null,PUSH_AGAIN=false;
+/* 31/12/2026: vừa gộp với bản máy khác thì chỉ vẽ lại chuồng khi đang ở chuồng; đang chơi, đang mở túi đồ thì không kéo con về chuồng (trước đây mất luôn trận đang chơi) */
+function oChuong(){return ['ntLock','ntChoose','ntHome'].some(function(x){var e=$(x);return e&&!e.classList.contains('hide')})}
+function veLai(){try{if(oChuong())render();else if(window.PORTAL&&PORTAL.bar)PORTAL.bar()}catch(e){}}
 function push(){if(PUSHING){PUSH_AGAIN=true;return PUSHING}   // sửa 0064: mỗi lúc chỉ gửi một lần (gửi chồng nhau thì phần gộp bị tính hai lần)
   PUSHING=push1().catch(function(){}).then(function(){PUSHING=null;if(PUSH_AGAIN){PUSH_AGAIN=false;return push()}});return PUSHING}
 async function push1(){if(!REM||!B||!B.db)return;
@@ -996,8 +1001,8 @@ async function push1(){if(!REM||!B||!B.db)return;
   try{var js=await GOP.tx(B.db,async function(t){var sn=await t.get('thu-cung/'+KID),x=sn.exists?sn.data()||{}:{},r=typeof x.json==='string'?JSON.parse(x.json):null,bs=baseGet(r);
     if(r&&bs&&!same(r,bs)){   // sửa 0064: máy khác đã gửi bản mới từ lần đồng bộ trước của máy này → cộng phần thay đổi của cả hai (trước đây một bên bị bỏ)
       if(same(r,S)){baseSet(r);return}
-      var M=merge3(bs,S,r);padjFix(bs,S,r,M);nk('gop','🔀 Gộp với bản máy khác vừa gửi: trên mạng '+pdesc(r)+' · máy này '+pdesc(S)+' → '+pdesc(M));adopt(M);baseSet(r);try{render()}catch(e){}}
-    else if(r&&!bs&&prog(r)>prog(S)){nk('chan','⛔ Chặn lưu đè: bản trên máy này ('+pdesc(S)+') cũ hơn bản trên mạng ('+pdesc(r)+') → lấy bản trên mạng');adopt(r);baseSet(r);try{render()}catch(e){}return}
+      var M=merge3(bs,S,r);padjFix(bs,S,r,M);nk('gop','🔀 Gộp với bản máy khác vừa gửi: trên mạng '+pdesc(r)+' · máy này '+pdesc(S)+' → '+pdesc(M));adopt(M);baseSet(r);veLai()}
+    else if(r&&!bs&&prog(r)>prog(S)){nk('chan','⛔ Chặn lưu đè: bản trên máy này ('+pdesc(S)+') cũ hơn bản trên mạng ('+pdesc(r)+') → lấy bản trên mạng');adopt(r);baseSet(r);veLai();return}
     else if(r&&bs&&same(S,r))return;
     var js=LASTJS=GOP.thuDau(KID,S,B.dev),a=lsGet('thu_cung_v1',{});a[KID]=S;lsSet('thu_cung_v1',a);t.set('thu-cung/'+KID,{json:js,t:S.t});return js});
     if(js)baseSet(JSON.parse(js))}catch(e){clearTimeout(saveT);saveT=setTimeout(push,20000)}}
@@ -1179,7 +1184,7 @@ function eat(kind){var have=S.inv[kind]||0;if(have<=0)return;
   var before=pet().i;S.inv[kind]=have-1;var lv0=lvOf(growth());S.grow+=CFG.growN;setHap(hapNow()+CFG.hapN);nk('an','Cho ăn +'+CFG.growN+' điểm lớn'+(lvOf(growth())>lv0?' → lên Lv '+lvOf(growth()):''));save();   // sửa 0062: tính ngay khi bấm (trước đây trừ sau 0,7 giây nên bấm nhanh được ăn quá số phần đã mua)
   var sc=$('ntScene'),e=document.createElement('span');e.className='nt-fly';e.textContent=kind==='s'?'🍰':'🍖';e.style.left='8%';e.style.top='82%';sc.appendChild(e);
   var pp=petPos();requestAnimationFrame(function(){e.style.left=(pp[0]-4)+'%';e.style.top=pp[1]+'%';e.style.transform='scale(.4)';e.style.opacity='.2'});
-  setTimeout(function(){e.remove();fx('🌱',2);say('Măm măm, ngon quá! +'+CFG.growN+' 🌱');jump();snd('eat');render()},720)}
+  setTimeout(function(){e.remove();if(!$('ntHome'))return;fx('🌱',2);say('Măm măm, ngon quá! +'+CFG.growN+' 🌱');jump();snd('eat');if(oChuong())render()},720)}
 function foodPrice(){var p=pet();return p&&p.i>=CFG.fromN7?CFG.priceN7:CFG.priceN}
 function buyXu(k){k='n';var price=foodPrice();
   if(xuNow()<price){dlg('Con chưa đủ xu. Học bài để có thêm xu nhé! 💪',[['Đồng ý',null,'ok']]);return}
@@ -1266,7 +1271,7 @@ function renderDeco(){
 
 /* ---------- trò chơi ---------- */
 /* bố mẹ chốt 02/12/2026: chỉ cần xong 4 việc tiếng Anh hôm nay (5 từ mới, ôn, 2 luyện thêm, 1 luyện nghe) là vào được Nuôi thú, chơi và đấu; Toán / Tiếng Việt không bắt buộc */
-function enTasks(){return (T&&T.tasks?T.tasks(KID):[]).filter(function(x){return !x.bonus&&(x.app==='tuvung'||x.en)})}
+function enTasks(){return T&&T.viecMo?T.viecMo(KID):[]}   // bé: các việc tiếng Anh; người lớn: từ mới, ngữ pháp, nghe hiểu (anh chốt 16/12)
 function enDone(){var t=enTasks();return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function missionDone(){return enDone()}
 function playsUsed(){var p=S.play[today()]||{},n=0;for(var k in p)if(k!=='fight'&&k!=='td'&&k!=='xt'&&k!=='vsx'&&k!=='tdsh'&&k!=='tddr'&&k!=='pd'&&k!=='bs')n+=+p[k]||0;return n}  // lượt đấu thú, thủ thành tính riêng
@@ -1281,7 +1286,7 @@ function sibOk(){return ADM.sib!==false}
 function energy(){return Math.max(0,fightCap()-((S.play[today()]||{}).fight||0))}
 /* Hết ⚡ năng lượng và hết lượt trò chơi: chỉ ở thêm ADM.xtMin phút (mặc định 15), rồi Nuôi thú đóng đến hôm sau (bố mẹ chốt 21/11/2026 tối) */
 function xtMax(){return (ADM.xtMin!=null?+ADM.xtMin:15)*60}
-function allUsed(){return energy()<=0&&playsUsed()>=CFG.playPerDay&&tdUsed()>=TDC.perDay&&!TD}   // đang giữ thành dở thì chưa tính giờ
+function allUsed(){return energy()<=0&&playsUsed()>=CFG.playPerDay&&tdUsed()>=TDC.perDay&&!TD&&!PD&&!BS&&!BT}   // đang giữ thành, bay, săn boss, đấu dở thì chưa tính giờ
 function xtUsed(){return +((S.play[today()]||{}).xt||0)}
 function xtLeft(){return Math.max(0,xtMax()-xtUsed())}
 function xtLockShow(){if(document.getElementById('ntXtLock'))return;stopBattle&&stopBattle();var m=document.createElement('div');m.id='ntXtLock';m.className='nt-xtlock';
@@ -1658,7 +1663,7 @@ function rankShards(){try{var r=Math.min(12,rank()),had=Math.max(7,+S.rkSh||0);i
   nk('do','🔩 Lên cấp danh hiệu '+r+': +'+n+' mảnh rèn');dlgLater('<div class="big">🔩</div>Con đã lên <b>cấp danh hiệu '+r+'</b>!<br>Thưởng <b>+'+n+' mảnh rèn</b> để rèn đồ cho thú.',[['Tuyệt quá!',null,'ok']])}catch(e){}}
 /* 👑 rương tự chọn món: hiện bảng 20 món (4 loại đồ × 5 lối) ở độ hiếm r khi không còn bảng nào đang mở; chưa chọn thì lần sau vào Nuôi thú hiện lại */
 var LSCH=0;
-function lsChoose(e,r){if(LSCH)return;LSCH=1;(function wait(){if(document.querySelector('.nt-dlg')){setTimeout(wait,500);return}
+function lsChoose(e,r){if(LSCH)return;LSCH=1;(function wait(){if(!$('ntHome')){LSCH=0;return}if(document.querySelector('.nt-dlg')||(TD&&!TD.G.over)||(PD&&!PD.G.over)||BS||BT){setTimeout(wait,500);return}
   var o=bagOf(S),w=document.createElement('div');w.className='nt-dlg nt-pick';
   var mc=/^mc\|(\w+)\|(\d+)$/.exec(e.key||''),c30=/^c30\|(td|pd)$/.exec(e.key||''),con=NL_ME?'bạn':'con',Con=NL_ME?'Bạn':'Con';
   w.innerHTML='<div><div class="big">👑</div><b>Rương '+RAR[r-1]+(mc?' tự chọn: '+RUONG.MOC.TH[mc[1]].n+' mốc '+mc[2]:c30?' tự chọn: 3 sao cửa 30 '+(c30[1]==='td'?'Thủ thành':'Phi đội thú'):' của Lịch sử')+'!</b><div class="mu">'+Con+' được <b>tự chọn một món</b> mình thích. Chạm vào món để chọn nhé!'+(r===4?'<br>🔥 3 món giống nhau thì rèn được một món Thần thánh.':'')+'</div>'+
@@ -1719,7 +1724,7 @@ function loDien(k){var w=LOW;if(!w)return;var L=LOI.filter(function(l){return l.
     q.innerHTML='<div class="tt-mon"><div class="v"></div><div class="h"></div><div class="s"></div>'+itImg(k.id)+'</div><div class="tt-ten">'+esc((RUONG.NAMES[g0]||[])[LOI.indexOf(L)]||itName(k.id))+'</div><div class="tt-bac">✨ THẦN THÁNH · '+L.e+' '+L.n+'</div><div class="tt-ss">'+
       Object.keys(m).map(function(z){return '<div><em>'+STN[z].replace(/^% /,'')+'</em><span>'+so(k.cu,z)+' → <b>'+so(m,z)+'</b></span></div>'}).join('')+(k.xu||k.sh||k.du?'<div class="xu">Trả lại '+(k.xu?'<b>'+k.xu+' 🪙</b> ':'')+(k.sh+k.du?'<b>'+(k.sh+k.du)+' 🔩</b>':'')+(k.u?', cường hoá lại từ +0 nhé!':'')+'</div>':'')+'</div>'+
       '<div class="tt-nut">'+(on?'':'<button class="tt-bt" data-a="deo">🛡️ Đeo ngay</button>')+(c?'<button class="tt-bt'+(on?'':' w')+'" data-a="cuong">🔨 Cường hoá ngay</button>':'')+'<button class="tt-bt w" data-a="tui">🎒 Cất vào túi</button></div>';
-    q.querySelectorAll('[data-a]').forEach(function(z){z.onclick=function(){var a=z.dataset.a;if(a==='deo'){o.eqp[g0]=k.id;save();snd('buy')}w._dong();if(a==='cuong')itemDlg(k.id)}});
+    q.querySelectorAll('[data-a]').forEach(function(z){z.onclick=function(){var a=z.dataset.a;if(a==='deo'){bagOf(S).eqp[g0]=k.id;save();snd('buy')}w._dong();if(a==='cuong')itemDlg(k.id)}});
     snd('level');ttNoi('Con rèn được đồ Thần thánh: '+itName(k.id).replace(' Thần thánh','')+'! Giỏi quá!')}}
 var DLSRC=0;   // nguồn ghi vào nhật ký nhặt đồ: 'b' rương được bố mẹ buff, 'g' rương bố mẹ tặng (con không thấy khác)
 function giveItem(id,cup,key){var z=RUONG.nhanDo(S,id,cup,key),dup=z.dup,r=itParse(id).r,mcu=/^mc\|(\w+)\|(\d+)$/.exec(cup||'');
@@ -1786,7 +1791,7 @@ function upPaid(id){var o=bagOf(S),u=+o.bag[id]||0,r=itParse(id).r,lg=(S.upLog||
   return{xu:x,sh:sh,bx:Math.ceil(x*UPREF),bs:Math.ceil(sh*UPREF)}}
 function upDown(id){var o=bagOf(S),u=+o.bag[id]||0;if(!u)return;var p=upPaid(id);
   dlg('<div class="big">⬇️</div>Hạ <b>'+esc(itName(id))+' +'+u+'</b> về <b>+0</b>?<br>Con được hoàn lại <b>'+p.bx+' 🪙</b>'+(p.bs?' và <b>'+p.bs+' 🔩 mảnh rèn</b>':'')+' (90% số đã rèn).<div class="mu" style="margin-top:6px">Món đồ vẫn ở trong túi, chỉ hết phần sức mạnh đã rèn. Dùng xu, mảnh này rèn món tốt hơn nhé!</div>',
-    [['Thôi',null],['⬇️ Hạ về +0',function(){var q=upPaid(id);S.xuSpent=(+S.xuSpent||0)-q.bx;o.shard+=q.bs;o.bag[id]=0;if(S.upLog)delete S.upLog[id];if(S.kp)delete S.kp[id];save();snd('buy');renderGear();
+    [['Thôi',null],['⬇️ Hạ về +0',function(){o=bagOf(S);if(!+o.bag[id]){renderGear();return}var q=upPaid(id);S.xuSpent=(+S.xuSpent||0)-q.bx;o.shard+=q.bs;o.bag[id]=0;if(S.upLog)delete S.upLog[id];if(S.kp)delete S.kp[id];save();snd('buy');renderGear();
       nk('do','⬇️ Hạ '+itName(id)+' +'+u+' về +0: hoàn '+q.bx+' xu, '+q.bs+' mảnh rèn');celebrate('⬇️','Đã hạ về +0, hoàn lại <b>'+q.bx+' 🪙</b>'+(q.bs?' + <b>'+q.bs+' 🔩</b>':'')+'!')},'ok']])}
 /* phần Khắc phép trong bảng của món */
 function khacH(id,u){var q=(S.kp||{})[id]||{};return '<div class="nt-kp"><b>✨ Khắc phép</b>'+KHAC.moc.map(function(m){var i=kpInfo(q['k'+m]);
@@ -1794,7 +1799,7 @@ function khacH(id,u){var q=(S.kp||{})[id]||{};return '<div class="nt-kp"><b>✨ 
 function khacDlg(id,m){var o=bagOf(S),g=itParse(id).g,all=S.kp||(S.kp={}),q=all[id]||{},cu=q['k'+m],kia=q['k'+(m===5?10:5)],gia=cu?KHAC.doi:0;
   dlg('<b style="font-size:22px">✨ '+(cu?'Đổi phép':'Chọn phép')+'</b><div class="mu">'+esc(itName(id))+' · '+(gia?'đổi phép tốn '+gia+' 🔩, con đang có '+o.shard+' 🔩':'lần đầu miễn phí')+'</div><div class="nt-kp">'+KHAC[g].map(function(i){var dis=i.k===cu||i.k===kia;
     return '<button class="k" data-pk="'+i.k+'"'+(dis?' disabled':'')+'>'+i.e+' <b>'+i.n+'</b><small>'+i.t+'</small>'+(dis?'<i>'+(i.k===cu?'Đang dùng':'Đã khắc')+'</i>':'')+'</button>'}).join('')+'</div>',[['Quay lại',function(){itemDlg(id)}]]);
-  document.querySelectorAll('.nt-dlg [data-pk]').forEach(function(b){b.onclick=function(){if(o.shard<gia){snd('bad');b.querySelector('small').textContent='Con cần '+gia+' mảnh rèn để đổi phép nhé!';return}
+  document.querySelectorAll('.nt-dlg [data-pk]').forEach(function(b){b.onclick=function(){o=bagOf(S);all=S.kp||(S.kp={});if(o.shard<gia){snd('bad');b.querySelector('small').textContent='Con cần '+gia+' mảnh rèn để đổi phép nhé!';return}
     var w=b.closest('.nt-dlg');if(w)w.remove();o.shard-=gia;(all[id]||(all[id]={}))['k'+m]=b.dataset.pk;var i=kpInfo(b.dataset.pk);nk('do','✨ Khắc phép '+i.n+' lên '+itName(id)+(gia?' (−'+gia+' mảnh)':''));save();snd('level');renderGear();celebrate(i.e,'<b>'+i.n+'</b><br>'+i.t)}})}
 /* bảng của một món (30/12/2026 xếp lại cho thẳng hàng): đầu bảng hình + tên, bảng chỉ số so từng cột, nút dính ở đáy; con số, giá, luật giữ nguyên */
 function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]===id,c=upCost(id),L=LOI.filter(function(l){return l.k===x.l})[0],b=myBase(),xu=xuNow();
@@ -1813,8 +1818,9 @@ function itemDlg(id){var o=bagOf(S),x=itParse(id),u=+o.bag[id]||0,on=o.eqp[x.g]=
     '<div class="ig"><b>'+L.e+' Đủ 4 món '+L.n+' '+RAR[x.r-1]+'</b>'+setLine(L,x.r).replace(/^\S+ /,'')+'</div>'+khacH(id,u)+
     (x.r>=3?'<div class="ig nho">'+(x.r===5?'✨ Rèn từ 3 món Huyền thoại giống nhau, không rương nào có.<br>':'')+'📈 Công, thủ, máu, tốc của món này lớn dần theo thú của '+(NL_ME?'bạn':'con')+'.</div>':'')+'</div>';
   var btns=[],chinh=(on?0:1)+(c?1:0),pri=chinh===1?' pri mot':' pri',gia=function(q,n,co){return '<span class="'+(co<n?'thieu':'')+'">'+n+' '+q+'</span>'};
-  if(!on)btns.push(['🛡️ Đeo vào',function(){o.eqp[x.g]=id;save();snd('buy');renderGear()},(c?'deo':'ok')+pri]);
-  if(c)btns.push(['🔨 Rèn lên +'+c.to+'<small class="nc">'+gia('🪙',c.xu,xu)+(c.sh?gia('🔩',c.sh,o.shard):'')+'</small>',function(){if(xuNow()<c.xu||o.shard<c.sh){dlg('Con chưa đủ '+(xuNow()<c.xu?'xu':'mảnh rèn')+'. Học bài để có thêm nhé! 💪',[['Đồng ý',null,'ok']]);return}
+  if(!on)btns.push(['🛡️ Đeo vào',function(){o=bagOf(S);if(o.bag[id]!=null){o.eqp[x.g]=id;save()}snd('buy');renderGear()},(c?'deo':'ok')+pri]);
+  if(c)btns.push(['🔨 Rèn lên +'+c.to+'<small class="nc">'+gia('🪙',c.xu,xu)+(c.sh?gia('🔩',c.sh,o.shard):'')+'</small>',function(){o=bagOf(S);if(o.bag[id]==null||(+o.bag[id]||0)!==u){renderGear();if(o.bag[id]!=null)itemDlg(id);return}   // máy khác vừa rèn, hạ món này: mở lại bảng cho đúng giá
+    if(xuNow()<c.xu||o.shard<c.sh){dlg('Con chưa đủ '+(xuNow()<c.xu?'xu':'mảnh rèn')+'. Học bài để có thêm nhé! 💪',[['Đồng ý',null,'ok']]);return}
     S.xuSpent+=c.xu;o.shard-=c.sh;o.bag[id]=c.to;var lg=(S.upLog||(S.upLog={}));(lg[id]||(lg[id]={}))['k'+c.to]={ux:c.xu,us:c.sh};save();snd('level');renderGear();celebrate('🔨','<b>'+esc(itName(id))+' +'+c.to+'</b> mạnh hơn rồi! 💪')},(xu>=c.xu&&o.shard>=c.sh?'ok':'chua')+pri]);
   if(x.r===4){var hn=RUONG.soMon(o,id);btns.push(['🔥 Thần thánh<small class="nc">'+(hn>=3?'đủ 3 món, rèn ngay!':'có '+hn+'/3 món')+'</small>',function(){moLo(id)},'phu'+(hn>=3?' sang':'')])}
   if(u){var hp=upPaid(id);btns.push(['⬇️ Hạ về +0<small class="nc">hoàn '+hp.bx+' 🪙'+(hp.bs?' '+hp.bs+' 🔩':'')+'</small>',function(){upDown(id)},'phu'])}
@@ -1952,7 +1958,7 @@ function mmFind(){if(!fightsLeft()||mmCur())return;var L=mmList(),pick=L[Math.fl
   var w=document.createElement('div');w.className='nt-dlg nt-mmroll';var C=L.map(mmFighter).filter(Boolean),i=0;
   w.innerHTML='<div><div class="mu">🎲 Game đang chọn đối thủ cho con…</div><div class="big mmim">'+PIC(C[0].pic)+'</div><b class="mmnm">'+esc(C[0].name)+'</b></div>';document.body.appendChild(w);snd('flip');
   var t=setInterval(function(){i++;var c=C[i%C.length];w.querySelector('.mmim').innerHTML=PIC(c.pic);w.querySelector('.mmnm').textContent=c.name;snd('tap')},160);
-  setTimeout(function(){clearInterval(t);w.remove();snd('level');renderArena()},1500)}
+  setTimeout(function(){clearInterval(t);w.remove();if(!$('ntArena'))return;snd('level');renderArena()},1500)}
 
 /* ---------- trận đấu (đánh theo lượt; thú bên kia do máy điều khiển) ---------- */
 var BT=null;
@@ -2554,7 +2560,10 @@ var MMUP=false;
 var TDDR={3:[1,2],5:[1,2],8:[1,3],10:[2,3],13:[2,3],15:[2,4],18:[2,4],20:[3,4],23:[3,4],25:[3,4],28:[3,4],30:[3,4]};   // độ hiếm đồ trùm rơi ở từng cửa
 /* 👑 cửa 30 lần đầu 3 sao: tự chọn một món Huyền thoại (anh chốt 30/12/2026). Chưa chọn xong mà thoát thì lần sau vào Nuôi thú hỏi lại; lsGot ghi khi con chọn xong */
 function cua30(){[['c30|td',S.tds],['c30|pd',S.pds]].forEach(function(x){if(x[1]&&+x[1][30]>=3&&!(S.lsGot||{})[x[0]])lsChoose({key:x[0]},4)})}
-function tdEnd(){if(!TD)return;var G=TD.G,L=G.L,win=G.over>0,k=tdStars(G),old=tdStarOf(L.id),xu=0,box=$('tdPop');box.classList.add('hide');
+/* rương hiện sau bảng kết quả 0,9 giây: trong lúc đó các nút của bảng chưa bấm được, kẻo rương hiện đè lên trận mới */
+function choRuong(m,items,sau){var h=m.querySelector('.row2');if(items.length&&h)h.style.pointerEvents='none';
+  setTimeout(function(){if(h)h.style.pointerEvents='';if(items.length)showChests(items,sau);else if(sau)sau()},900)}
+function tdEnd(){if(!TD||TD.kq)return;TD.kq=true;var G=TD.G,L=G.L,win=G.over>0,k=tdStars(G),old=tdStarOf(L.id),xu=0,box=$('tdPop');box.classList.add('hide');
   if(!TD.used){TD.used=true;usePlay('td')}
   for(var i=old;i<k;i++)xu+=TDC.starXu[i];if(old>=3&&k>=3)xu=TDC.replayXu||0;if(k>old)tdSt()[L.id]=k;
   var r=S.tdr||(S.tdr={w:0,l:0,xu:0});if(win)r.w=(+r.w||0)+1;else r.l=(+r.l||0)+1;if(win&&G.lives>=TDC.lives){r.p=(+r.p||0)+1;(r.pg||(r.pg={}))[L.id]=1}r.xu=(+r.xu||0)+xu;
@@ -2574,11 +2583,12 @@ function tdEnd(){if(!TD)return;var G=TD.G,L=G.L,win=G.over>0,k=tdStars(G),old=td
     (win&&nx&&tdOpen(nx.id)&&!tdWhy()?'<button class="nt-btn ok" data-a="next" style="background:#15803D;color:#fff;border-color:#16A34A">▶ Cửa '+nx.id+'</button>':'')+
     (!tdWhy()?'<button class="nt-btn" data-a="again">🔁 Chơi lại (còn '+tdLeft()+')</button>':'')+'<button class="nt-btn" data-a="map">🗺️ Bản đồ</button></div>';
   $('tdWrap').appendChild(m);tdBtn();
-  if(items.length)setTimeout(function(){showChests(items,cua30)},900);else setTimeout(cua30,900);
+  choRuong(m,items,cua30);
   m.querySelectorAll('button').forEach(function(b){b.onclick=function(){m.remove();TD=null;var a=b.dataset.a;if(a==='next'){TDSEL=nx.id;renderTD();tdStart()}else if(a==='again'){renderTD();tdStart()}else renderTD();show('ntTD')}})}
 function tdStop(){TD=null}
 /* rời trận giữa chừng (đã bắt đầu đợt 1): hỏi lại vì lượt đã tính */
-function tdQuit(go){if(TD&&TD.used&&!TD.G.over){TD.pause=true;dlg('<div class="big">🏳️</div>Con muốn bỏ trận này à? Lượt này <b>đã tính</b> và sẽ không có sao.',[['Chơi tiếp',function(){if(TD)TD.pause=false}],['Bỏ trận',function(){var G=TD.G;nk('thanh','🏰 Thủ thành cửa '+G.L.id+': bỏ giữa trận (đợt '+G.wave+'/'+G.waves+')');TD=null;go()},'ok']]);return true}TD=null;return false}
+function tdQuit(go){if(TD&&TD.G.over&&!TD.kq){TD.done=true;tdEnd();return true}   // trận vừa xong, bảng kết quả chưa kịp hiện: hiện ngay để không mất sao
+  if(TD&&TD.used&&!TD.G.over){TD.pause=true;dlg('<div class="big">🏳️</div>Con muốn bỏ trận này à? Lượt này <b>đã tính</b> và sẽ không có sao.',[['Chơi tiếp',function(){if(TD)TD.pause=false}],['Bỏ trận',function(){var G=TD.G;nk('thanh','🏰 Thủ thành cửa '+G.L.id+': bỏ giữa trận (đợt '+G.wave+'/'+G.waves+')');TD=null;go()},'ok']]);return true}TD=null;return false}
 $('ntTDBtn').onclick=function(){snd('tap');renderTD();show('ntTD')};
 window.addEventListener('resize',function(){if(TD&&$('tdCv'))tdSize()});
 /* ===== ✈️ Phi đội thú (bản thử 10/12/2026, anh chọn A "bay cuộn dọc"): thú bay lên trời tự bắn, bé kéo ngón tay để né đạn; 20 cửa, 4 vùng trời, mỗi cửa 3 sao như Thủ thành ===== */
@@ -2801,7 +2811,7 @@ function pdStart(){document.querySelectorAll('#pdWrap .pd-end').forEach(function
   usePlay('pd');nk('thanh','✈️ Phi đội thú: vào cửa '+L.id+' ('+L.n+')');pdBtn();
   PD.pet=srcOf(p.e);
   $('pdIntro').classList.add('hide');$('pdPlay').classList.remove('hide');$('ntPD').classList.add('pd-on');$('pdTT').textContent='Cửa '+L.id+' · '+L.n;
-  var wr=$('pdWrap');wr.onpointerdown=pdDown;wr.onpointermove=pdMove;wr.onpointerup=wr.onpointercancel=function(){if(PD)PD.drag=null};
+  var wr=$('pdWrap');wr.onpointerdown=pdDown;wr.onpointermove=pdMove;wr.onpointerup=wr.onpointercancel=function(ev){if(PD&&PD.drag&&PD.drag.id===ev.pointerId)PD.drag=null};
   $('pdPause').onclick=pdPauseDlg;$('pdUlt').onclick=pdUltAsk;
   window.scrollTo(0,0);pdSize();pdHud();snd('tap');var id=PD.id;requestAnimationFrame(function f(ts){if(!PD||PD.id!==id)return;if(!document.getElementById('pdCv')){PD=null;return}try{pdFrame(ts)}catch(e){}requestAnimationFrame(f)});
   pdBanner(pdTotal()?'Cửa '+L.id+' · '+L.n:'👆 Kéo ngón tay để bay, né đạn nhé!',2.6)}
@@ -2813,8 +2823,8 @@ function pdSize(){var cv=$('pdCv');if(!cv||!PD)return;var pl=$('pdPlay'),land=wi
   if(!(W>0&&H>0)&&PD.u>0)return;   /* 13/12/2026: khung trò chơi đang ẩn (xoay máy, chuyển màn) thì giữ cỡ cũ, tránh cỡ âm làm lỗi vẽ "arc bán kính âm" */
   var dpr=Math.min(2,window.devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);PD.u=W/PDC.W;PD.dpr=dpr;PD.W=W;PD.H=H}
 /* kéo tương đối: thú di chuyển theo độ dời của ngón tay, ngón tay không che thú */
-function pdDown(ev){if(!PD||PD.pause||PD.G.over)return;if(ev.target.closest('.pd-end'))return;ev.preventDefault();var G=PD.G;PD.drag={x:ev.clientX,y:ev.clientY,px:G.tx,py:G.ty};try{$('pdWrap').setPointerCapture(ev.pointerId)}catch(e){}}
-function pdMove(ev){if(!PD||!PD.drag||PD.pause)return;ev.preventDefault();var G=PD.G,d=PD.drag,k=1.15/PD.u;G.tx=Math.max(.45,Math.min(PDC.W-.45,d.px+(ev.clientX-d.x)*k));G.ty=Math.max(2,Math.min(PDC.H-.6,d.py+(ev.clientY-d.y)*k));
+function pdDown(ev){if(!PD||PD.pause||PD.G.over)return;if(ev.target.closest('.pd-end'))return;ev.preventDefault();if(PD.drag&&!ev.isPrimary)return;var G=PD.G;PD.drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,px:G.tx,py:G.ty};try{$('pdWrap').setPointerCapture(ev.pointerId)}catch(e){}}
+function pdMove(ev){if(!PD||!PD.drag||PD.pause||PD.drag.id!==ev.pointerId)return;ev.preventDefault();var G=PD.G,d=PD.drag,k=1.15/PD.u;G.tx=Math.max(.45,Math.min(PDC.W-.45,d.px+(ev.clientX-d.x)*k));G.ty=Math.max(2,Math.min(PDC.H-.6,d.py+(ev.clientY-d.y)*k));
   if(G.tx!==d.px+(ev.clientX-d.x)*k||G.ty!==d.py+(ev.clientY-d.y)*k){d.x=ev.clientX;d.y=ev.clientY;d.px=G.tx;d.py=G.ty}}
 function pdKey(ev){if(!PD||PD.G.over||PD.pause||$('ntPD').classList.contains('hide'))return;var G=PD.G,m={ArrowLeft:[-.8,0],ArrowRight:[.8,0],ArrowUp:[0,-.8],ArrowDown:[0,.8]}[ev.key];if(!m)return;ev.preventDefault();
   G.tx=Math.max(.45,Math.min(PDC.W-.45,G.px+m[0]));G.ty=Math.max(2,Math.min(PDC.H-.6,G.py+m[1]))}
@@ -2906,7 +2916,7 @@ function pdDraw(){var cv=$('pdCv');if(!cv||!PD)return;var g=cv.getContext('2d'),
   if(G.boss&&G.boss.hp>0&&G.boss.y>-1){var B=G.boss,bw=W-u*1.2;g.fillStyle='rgba(15,23,42,.6)';pdCap(g,u*.6,u*.3,bw,u*.42);g.fillStyle=B.hp<B.hp0*.5?'#F97316':'#EF4444';pdCap(g,u*.6,u*.3,bw*Math.max(.02,B.hp/B.hp0),u*.42);if(B.kh>0){g.fillStyle='#3B82F6';pdCap(g,u*.6,u*.3,bw*Math.max(.02,B.kh/B.kh0),u*.16)}
     g.fillStyle='#fff';g.font='900 '+Math.round(u*.32)+'px system-ui';g.fillText((G.L.boss===2?'👑 ':'💀 ')+B.bn,W/2,u*.52)}
   if(PD.red>0){g.fillStyle='rgba(239,68,68,'+(PD.red*.8)+')';g.fillRect(0,0,W,H)}
-  if(PD.bn){var a=Math.min(1,PD.bn.a*4,(PD.bn.d-PD.bn.a)*3);g.globalAlpha=Math.max(0,a);g.fillStyle='rgba(15,23,42,.6)';g.fillRect(0,H*.36,W,u*1.3);g.fillStyle='#fff';g.font='900 '+Math.round(u*.55)+'px system-ui';g.fillText(PD.bn.t,W/2,H*.36+u*.65);g.globalAlpha=1}
+  if(PD.bn){var a=Math.min(1,PD.bn.a*4,(PD.bn.d-PD.bn.a)*3);g.globalAlpha=Math.max(0,a);g.fillStyle='rgba(15,23,42,.6)';g.fillRect(0,H*.36,W,u*1.3);g.fillStyle='#fff';g.font='900 '+Math.round(u*.55)+'px system-ui';var bw=g.measureText(PD.bn.t).width;if(bw>W*.92)g.font='900 '+Math.floor(u*.55*W*.92/bw)+'px system-ui';g.fillText(PD.bn.t,W/2,H*.36+u*.65);g.globalAlpha=1}
   if(PD.pause&&!G.over&&!PD.ask){g.fillStyle='rgba(15,23,42,.35)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 '+Math.round(u*.7)+'px system-ui';g.fillText('⏸ Đang dừng',W/2,H/2)}}
 function pdCap(g,x,y,w,h){if(!(w>0&&h>0))return;var r=Math.min(h/2,w/2);g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);g.lineTo(x+r,y+h);g.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);g.closePath();g.fill()}
 function pdStar(g,x,y,r,c,c2,a){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();for(var i=0;i<10;i++){var q=i%2?r*.45:r,an=i*Math.PI/5;g[i?'lineTo':'moveTo'](Math.cos(an)*q,Math.sin(an)*q)}g.closePath();g.fill();g.fillStyle=c2;g.beginPath();g.arc(0,0,r*.3,0,7);g.fill();g.restore()}
@@ -2940,10 +2950,11 @@ function pdEnd(){if(!PD)return;var G=PD.G,L=G.L,win=G.over>0,k=pdStars(G),old=pd
     (win&&nx&&!pdWhy()?'<button class="nt-btn ok" data-a="next" style="background:#15803D;color:#fff;border-color:#16A34A">✈️ Cửa '+nx.id+'</button>':'')+
     (!pdWhy()?'<button class="nt-btn" data-a="again">🔁 Chơi lại (còn '+pdLeft()+')</button>':'')+'<button class="nt-btn" data-a="map">🗺️ Bản đồ</button></div>';
   $('pdWrap').appendChild(m);pdBtn();
-  if(items.length)setTimeout(function(){showChests(items,cua30)},900);else setTimeout(cua30,900);
+  choRuong(m,items,cua30);
   m.querySelectorAll('button').forEach(function(b){b.onclick=function(){m.remove();PD=null;var a=b.dataset.a;if(a==='next'){PDSEL=nx.id;renderPD();pdStart()}else if(a==='again'){renderPD();pdStart()}else renderPD();show('ntPD')}})}
 /* rời trận giữa chừng: lượt đã tính */
-function pdQuit(go){if(PD&&!PD.G.over){PD.pause=true;dlg('<div class="big">🏳️</div>Con muốn bỏ trận này à? Lượt này <b>đã tính</b> và sẽ không có sao.',[['Bay tiếp',function(){if(PD)PD.pause=false}],['Bỏ trận',function(){var G=PD.G;nk('thanh','✈️ Phi đội thú cửa '+G.L.id+': bỏ giữa trận (chặng '+(G.seg+1)+'/'+G.segs.length+')');PD=null;go()},'ok']]);return true}PD=null;return false}
+function pdQuit(go){if(PD&&PD.G.over&&!PD.done){PD.done=true;pdEnd();return true}   // như Thủ thành: chuyến vừa xong thì ghi kết quả trước
+  if(PD&&!PD.G.over){PD.pause=true;dlg('<div class="big">🏳️</div>Con muốn bỏ trận này à? Lượt này <b>đã tính</b> và sẽ không có sao.',[['Bay tiếp',function(){if(PD)PD.pause=false}],['Bỏ trận',function(){var G=PD.G;nk('thanh','✈️ Phi đội thú cửa '+G.L.id+': bỏ giữa trận (chặng '+(G.seg+1)+'/'+G.segs.length+')');PD=null;go()},'ok']]);return true}PD=null;return false}
 $('ntPDBtn').onclick=function(){snd('tap');renderPD();show('ntPD')};
 window.addEventListener('resize',function(){if(PD&&$('pdCv'))pdSize()});
 
@@ -3139,13 +3150,20 @@ function bsEnd(why){if(!BS)return;var b=BS,G=b.G,k=G.k,n=b.lv.length;clearTimeou
   ($('ntBS')||document.body).appendChild(m);
   var said=why==='all'?'Con đã chinh phục cả 100 cấp boss!':n?'Con qua '+n+' cấp mới, được '+b.xu+' xu'+(b.items.length?' và '+b.items.length+' rương':'')+'!':'Boss cấp '+k+' còn mạnh quá. Cố lên nhé!';bsSay(said);
   var items=b.items.slice();BS=null;
-  if(items.length)setTimeout(function(){showChests(items)},900);
+  choRuong(m,items);
   m.querySelectorAll('button').forEach(function(x){x.onclick=function(){var a=x.dataset.a;if(a==='say'){bsSay(said,1);return}m.remove();renderBS();show('ntBS');if(a==='again'&&!bsWhy())bsStart()}})}
 /* rời trận giữa chừng: lượt đã tính, các cấp đã qua vẫn giữ */
 function bsQuit(go){if(!BS)return false;clearTimeout(BS.T);var b=BS;
   dlg('<div class="big">🏳️</div>Con muốn dừng lượt này à? Lượt này <b>đã tính</b>. Các cấp đã qua vẫn được giữ, cấp '+Math.min(BSC.max,bsDone()+1)+' lượt sau đánh lại.',
-    [['Đánh tiếp',function(){if(BS!==b)return;if(b.nx){clearTimeout(b.T);b.T=setTimeout(b.nx,300)}else bsLater(300)}],['Dừng',function(){if(BS!==b)return;nk('thanh','👹 Săn boss: dừng giữa lượt ở cấp '+Math.min(BSC.max,bsDone()+1)+(b.lv.length?' (đã qua '+b.lv.length+' cấp)':''));var it=b.items.slice();BS=null;save();go();if(it.length)setTimeout(function(){showChests(it)},500)},'ok']]);return true}
+    [['Đánh tiếp',function(){if(BS!==b)return;b.wt=0;if(b.nx){clearTimeout(b.T);b.T=setTimeout(b.nx,300)}else bsLater(300)}],['Dừng',function(){if(BS!==b)return;nk('thanh','👹 Săn boss: dừng giữa lượt ở cấp '+Math.min(BSC.max,bsDone()+1)+(b.lv.length?' (đã qua '+b.lv.length+' cấp)':''));var it=b.items.slice();BS=null;save();go();if(it.length)setTimeout(function(){showChests(it)},500)},'ok']]);return true}
 $('ntBSBtn').onclick=function(){snd('tap');renderBS();show('ntBS')};
+
+/* đang trong trận mà lỡ chạm 🏠 hay vuốt quay lại: tạm dừng trận để trang hỏi con trước (index.html midTask) */
+window.__midTask=function(){var hoi=!document.querySelector('.nt-dlg');
+  if(TD&&TD.used&&!TD.G.over){if(hoi)tdPauseDlg();return true}
+  if(PD&&!PD.G.over){if(hoi)pdPauseDlg();return true}
+  if(BS&&!$('ntBS').classList.contains('hide')){if(hoi)bsQuit(function(){renderBS()});return true}
+  return false};
 
 /* ---------- nối nút ---------- */
 $('ntEatN').onclick=function(){eat('n')};

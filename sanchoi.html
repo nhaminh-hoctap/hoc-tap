@@ -73,12 +73,13 @@ function ask(t,ok){var w=document.createElement('div');w.className='qc-dlg';w.in
   w.onclick=function(e){var b=e.target.closest('[data-a]');if(!b)return;w.remove();if(b.dataset.a==='1')ok()}}
 var DB=null,CFG={},DEM={},MO={},TAB='be',PAIRS=[],PAIR='',L=[],UN=null,COL='';
 function colOf(){return TAB==='be'?'sanchoi/nhom_be/m':PAIR?'sanchoi/rg/'+PAIR:''}
-async function saveCfg(){try{await DB.doc('sanchoi/cfg_chat').set({on:CFG.on!==false,khoa:CFG.khoa||{},msg:CFG.msg||'',t:Date.now()});toast('✅ Đã lưu')}catch(e){toast('Chưa lưu được, kiểm tra mạng.')}}
+/* 31/12/2026: đọc bản mới nhất trên kho rồi mới đổi đúng một mục (giống cdSua ở index.html): máy khác vừa khoá bạn khác, hay lúc mở trang đọc hỏng, thì không bị đè mất */
+async function saveCfg(sua){try{var s=await DB.doc('sanchoi/cfg_chat').get({source:'server'}),x=s&&s.exists?s.data()||{}:{};x.khoa=x.khoa||{};sua(x);await DB.doc('sanchoi/cfg_chat').set({on:x.on!==false,khoa:x.khoa,msg:x.msg||'',t:Date.now()});CFG=x;toast('✅ Đã lưu');return true}catch(e){toast('Chưa lưu được, kiểm tra mạng.');return false}}
 function renderSet(){var s=$('qcSet'),on=CFG.on!==false,kh=CFG.khoa||{},td=ymd();
   s.innerHTML='<div class="qc-row"><span>Trò chuyện của cả nhà</span><button class="qc-sw'+(on?'':' off')+'" data-sw="_all">'+(on?'🟢 Đang mở':'🔴 Tạm đóng')+'</button></div>'+
     KIDS().map(function(k){var off=!!kh[k.id],d=DEM[k.id],n=d&&d.d===td?+d.n||0:0,m=MO[k.id],onl=m&&m.t&&Date.now()-m.t<150000;
       return '<div class="qc-row"><span>'+esc(k.av||'')+' '+esc(k.name)+' <small>· hôm nay '+n+'/10 câu'+(onl?' · 🟢 đang mở app':'')+'</small></span><button class="qc-sw'+(off?' off':'')+'" data-sw="'+esc(k.id)+'">'+(off?'🔴 Đang khóa':'🟢 Được nhắn')+'</button></div>'}).join('');
-  s.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=function(){var k=b.dataset.sw;if(k==='_all')CFG.on=!(CFG.on!==false);else{CFG.khoa=CFG.khoa||{};if(CFG.khoa[k])delete CFG.khoa[k];else CFG.khoa[k]=1}saveCfg();if(P.bmGhi)P.bmGhi(k==='_all'?'':k,'Trò chuyện: '+(k==='_all'?(CFG.on?'mở cho cả nhà':'tạm đóng cả nhà'):CFG.khoa[k]?'khoá':'được nhắn'));renderSet()}})}
+  s.querySelectorAll('[data-sw]').forEach(function(b){b.onclick=async function(){var k=b.dataset.sw,mo=b.classList.contains('off');b.disabled=true;var ok=await saveCfg(function(x){if(k==='_all')x.on=mo;else if(mo)delete x.khoa[k];else x.khoa[k]=1});if(ok&&P.bmGhi)P.bmGhi(k==='_all'?'':k,'Trò chuyện: '+(k==='_all'?(mo?'mở cho cả nhà':'tạm đóng cả nhà'):mo?'được nhắn':'khoá'));renderSet()}})}
 function pairName(p){return p.split('-').map(function(x){return kid(x).name}).join(' ↔ ')}
 function renderPairs(){var box=$('qcPairs');if(TAB!=='rg'){box.innerHTML='';return}
   box.innerHTML=PAIRS.length?PAIRS.map(function(p){return '<button data-p="'+esc(p)+'" class="'+(p===PAIR?'on':'')+'">💬 '+esc(pairName(p))+'</button>'}).join(''):'<span class="qc-mu">Chưa có bạn nào chat riêng.</span>';
@@ -99,13 +100,13 @@ async function loadPairs(){var S={};await Promise.all(KIDS().map(async function(
   PAIRS=Object.keys(S).sort();renderPairs()}
 document.querySelectorAll('.qc-tabs [data-t]').forEach(function(b){b.onclick=function(){TAB=b.dataset.t;document.querySelectorAll('.qc-tabs [data-t]').forEach(function(x){x.classList.toggle('on',x===b)});renderPairs();listen();if(TAB==='rg')loadPairs()}});
 $('qcPGo').onclick=async function(){var x=String($('qcPIn').value||'').trim().slice(0,200);if(!x||!DB)return;var t=Date.now();$('qcPIn').value='';
-  try{await DB.doc('sanchoi/nhom_be/m/'+t+'__pm').set({k:'_pm',x:x,t:t,ty:'tin'});toast('✅ Đã gửi')}catch(e){toast('Chưa gửi được.')}};
+  try{await DB.doc('sanchoi/nhom_be/m/'+t+'__pm').set({k:'_pm',x:x,t:t,ty:'tin'});toast('✅ Đã gửi')}catch(e){if(!$('qcPIn').value)$('qcPIn').value=x;toast('Chưa gửi được, bố mẹ bấm Gửi lại nhé.')}};
 window.__beforeHome=function(){if(UN){try{UN()}catch(e){}UN=null}return Promise.resolve()};
 (async function(){
   if(B&&B.ready)await B.ready;DB=B&&B.db;
   if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted();
   if(!DB){$('qcSet').innerHTML='<div class="qc-empty">📶 Chưa kết nối mạng.</div>';return}
-  try{var s=await DB.doc('sanchoi/cfg_chat').get();CFG=s&&s.exists?s.data()||{}:{}}catch(e){}
+  try{var s=await DB.doc('sanchoi/cfg_chat').get();CFG=s&&s.exists?s.data()||{}:{}}catch(e){$('qcSet').innerHTML='<div class="qc-empty">📶 Chưa đọc được cài đặt. Bố mẹ kiểm tra mạng rồi mở lại trang này nhé.</div>';listen();return}
   try{var qs=await DB.collection('sanchoi/mo/k').get();qs.docs.forEach(function(x){MO[x.id]=x.data()||{}})}catch(e){}
   await Promise.all(KIDS().map(async function(k){try{var d=await DB.doc('sanchoi/demc_'+k.id).get();if(d&&d.exists)DEM[k.id]=d.data()||{}}catch(e){}}));
   renderSet();listen();

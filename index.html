@@ -441,16 +441,16 @@ body{text-wrap-style:pretty}:is(h1,h2,h3,button,summary,small){text-wrap-style:b
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=389"></script>
-<script src="giongdoc.js?v=389"></script>
-<script src="gop.js?v=389"></script>
-<script src="bank.js?v=389"></script>
-<script src="thidua.js?v=389"></script>
-<script src="monhoc.js?v=389"></script>
-<script src="chat.js?v=389"></script>
-<script src="ruong.js?v=389"></script>
-<script src="linhan.js?v=389"></script>
-<script src="manhinh.js?v=389"></script>
+<script src="claude-shim.js?v=390"></script>
+<script src="giongdoc.js?v=390"></script>
+<script src="gop.js?v=390"></script>
+<script src="bank.js?v=390"></script>
+<script src="thidua.js?v=390"></script>
+<script src="monhoc.js?v=390"></script>
+<script src="chat.js?v=390"></script>
+<script src="ruong.js?v=390"></script>
+<script src="linhan.js?v=390"></script>
+<script src="manhinh.js?v=390"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -896,7 +896,7 @@ function barTitle(){var m=P.mode,a=P.app;
 /* 🪙 (đồng xu) không có trên Windows 10 và iPad đời cũ (hiện ô vuông): thay mọi chữ 🪙 trên trang bằng hình đồng xu 3D */
 (function(){var SRC='img/fe/1fa99.webp',C='🪙',SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|OPTION|INPUT)$/;
   function css(){if(document.getElementById('xuIcCss'))return;var st=document.createElement('style');st.id='xuIcCss';st.textContent='img.xu-ic{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;margin:0 .04em;object-fit:contain}xu-n{white-space:nowrap}';(document.head||document.documentElement).appendChild(st)}
-  function swap(t){var p=t.parentNode;if(!p||SKIP.test(p.nodeName)||t.nodeValue.indexOf(C)<0)return;var parts=t.nodeValue.split(C),f=document.createDocumentFragment();
+  function dung(t){var p=t.parentNode;if(!p||SKIP.test(p.nodeName)||t.nodeValue.indexOf(C)<0)return null;var parts=t.nodeValue.split(C),f=document.createDocumentFragment();
     parts.forEach(function(x,i){if(i){var im=document.createElement('img');im.src=SRC;im.alt='xu';im.className='xu-ic';im.draggable=false;
       /* 22/12/2026: số đứng trước đồng xu đi liền với đồng xu, không để đồng xu rơi một mình xuống dòng dưới */
       var pv=f.lastChild,m=pv&&pv.nodeType===3&&/[^\s]*\d[^\s]*\s?$/.exec(pv.nodeValue);
@@ -904,11 +904,15 @@ function barTitle(){var m=P.mode,a=P.app;
         /* 30/12/2026: đồng xu đứng trước số ("🪙 100 xu") cũng đi liền với số */
         var sx=/^\s?[+−-]?\d[\d.,]*(\sxu)?/.exec(x);if(sx){var v=document.createElement('xu-n');v.appendChild(im);v.appendChild(document.createTextNode(sx[0]));f.appendChild(v);x=x.slice(sx[0].length)}else f.appendChild(im)}}if(x)f.appendChild(document.createTextNode(x))});
     /* 30/12/2026: nút xếp hàng ngang (flex) coi mỗi mẩu chữ, mỗi đồng xu là một cột riêng → chữ tự xuống dòng so le ("▶ Bắt đầu đọc · tới" | "24" | 🪙); gói cả dòng chữ lại thành một khối như trước khi thay hình */
-    if(f.childNodes.length>1&&/flex|grid/.test(getComputedStyle(p).display)){var g=document.createElement('span');g.className='xu-f';g.appendChild(f);f=g}
-    p.replaceChild(f,t)}
-  function fix(root){if(!root)return;if(root.nodeType===3){swap(root);return}if(root.nodeType!==1||SKIP.test(root.nodeName))return;
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),L=[],n;while((n=w.nextNode()))if(n.nodeValue.indexOf(C)>=0)L.push(n);L.forEach(swap)}
-  css();try{new MutationObserver(function(ms){css();ms.forEach(function(m){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+    return f}
+  function tim(root,L){if(!root)return;if(root.nodeType===3){if(root.nodeValue.indexOf(C)>=0)L.push(root);return}if(root.nodeType!==1||SKIP.test(root.nodeName))return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;while((n=w.nextNode()))if(n.nodeValue.indexOf(C)>=0)L.push(n)}
+  /* 31/12/2026: hỏi kiểu xếp của mọi chỗ TRƯỚC, thay hình SAU; xen kẽ từng đồng xu thì máy phải tính lại kiểu cả trang mỗi đồng */
+  function thay(L){if(!L.length)return;L=L.filter(function(t,i){return L.indexOf(t)===i});
+    var F=L.map(dung),X=L.map(function(t,i){return !!F[i]&&F[i].childNodes.length>1&&/flex|grid/.test(getComputedStyle(t.parentNode).display)});
+    L.forEach(function(t,i){var f=F[i],g;if(!f)return;if(X[i]){g=document.createElement('span');g.className='xu-f';g.appendChild(f);f=g}t.parentNode.replaceChild(f,t)})}
+  function fix(root){var L=[];tim(root,L);thay(L)}
+  css();try{new MutationObserver(function(ms){css();var L=[];ms.forEach(function(m){if(m.type==='characterData')tim(m.target,L);else m.addedNodes.forEach(function(x){tim(x,L)})});thay(L)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
   if(document.body)fix(document.body);else document.addEventListener('DOMContentLoaded',function(){fix(document.body)});
 })();
 P.bar=function(){try{renderBar()}catch(e){}};   /* Nuôi thú gọi khi xu thay đổi */
@@ -944,6 +948,7 @@ function midTask(){if(P.parent)return false;var f=(APPS[P.app]||{}).file;
   if(f==='vuatv.html')return !!q1('#app [data-act="back"]');
   if(f==='lop6.html')return !!q1('[data-act="quit"]');
   if(f==='itmc.html')return !!(window.__midTask&&window.__midTask());
+  if(f==='nuoithu.html')return !!(window.__midTask&&window.__midTask());   /* đang Thủ thành, Phi đội, Săn boss, đấu thú: hỏi trước khi rời, không mất lượt oan */
   return !!(q1('#app .quizbar [data-act="exit"]')||q1('#app [data-act="dexit"]'))}
 function askLeave(go){if($('pLeave'))return;if(!midTask()){go();return}
   var mn=!!(P.kid&&BANK.mn&&BANK.mn(P.kid)),d=document.createElement('div');d.id='pLeave';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
@@ -1076,8 +1081,8 @@ function homeBoards(){var box=$('pLeagueW');if(!box)return;var T=window.THIDUA,o
   vtHomeLoad()}
 (function(){var b=$('pVtNew');if(b)b.onclick=function(){HB.open.vt=true;homeBoards();var d=document.querySelector('#pLeagueW details[data-hb="vt"]');if(d&&d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'start'})}})();
 /* 🟰 khung tên trong thẻ trang chủ: đo cỡ thật rồi co lại cho vừa ô (không bóp chữ xuống dòng), mọi thẻ cao bằng nhau (13/12/2026) */
-function whoFit(){var g=$('pWhoGrid');if(!g)return;g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;
-  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2,tf='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'');if(n._tf!==tf){n._tf=tf;n.style.transform=tf}})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
+function whoFit(){var g=$('pWhoGrid');if(!g)return;var G=[];/* 31/12/2026: đo hết rồi mới ghi */g.querySelectorAll('.whoBtn .nm').forEach(function(s){var n=s.querySelector('.np');if(!n)return;
+  var sw=s.clientWidth-4,sh=s.clientHeight-4,w=n.offsetWidth,h=n.offsetHeight;if(!w||!h||sw<=0)return;var k=Math.min(1,sw/w,sh/h),dx=(s.clientWidth-w)/2,tf='translateX('+dx.toFixed(1)+'px)'+(k<1?' scale('+k.toFixed(3)+')':'');if(n._tf!==tf)G.push([n,tf])});G.forEach(function(x){x[0]._tf=x[1];x[0].style.transform=x[1]})}   /* 14/12/2026: khung tên rộng hơn ô (máy tính chia 4 ô) thì vẫn nằm giữa khi thu nhỏ */
 (function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(whoFit,120)});try{document.fonts&&document.fonts.ready.then(whoFit)}catch(e){}})();
 /* 😴 CÁC BẠN ĐANG NGHỈ NGƠI (bố mẹ chọn phương án A 12/12/2026; luật ở bank.js REST, tính ở thidua.js restCalc).
    Màn chính: một dòng nhỏ, bấm mở danh sách; bé bấm "Con học lại!" → nhập mật khẩu như thường → hiện lại trên màn chính, Đấu trường, Sân chơi. */
@@ -1448,7 +1453,7 @@ function qlTim(){var i=$('qTim'),q=boDau(i.value).trim(),box=$('qKq');$('qThan')
 function openHow(fromPop){if(!CUR)return;if(!fromPop)pushNav({p:'how',kid:CUR});show('pHow');renderHow();window.scrollTo(0,0)}
 function renderHow(){var T=window.THIDUA;$('pHowBody').innerHTML=T?T.howHtml(CUR):''}
 /* 🏅 ô Luyện thi ITMC: đếm ngược tới ngày thi vòng Quốc gia */
-function enDoneHome(k){var T=window.THIDUA,t=(T&&T.tasks?T.tasks(k):[]).filter(function(x){return !x.bonus&&(x.app==='tuvung'||x.en)});return !!t.length&&t.every(function(x){return x.n>=x.of})}
+function enDoneHome(k){var T=window.THIDUA,t=T&&T.viecMo?T.viecMo(k):[];return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function go(app){
   // mở thẳng ứng dụng trong trang (nhanh hơn tải lại); về trang chính thì tải lại trang cho sạch
   pushNav({p:'app',app:app});

@@ -428,6 +428,9 @@ hr.dash{border:0;border-top:1px dashed var(--grid-strong);margin:18px 0}
 
 .ansin input{max-width:460px}
 .page:has(.stickybar) .btnrow:last-child{margin-bottom:0}
+/* 31/12/2026: khi làm bài, khung cao đúng bằng nội dung. Trước đây khung luôn cao hơn màn 69px (vì thanh trên) nên manhinh.js tưởng thiếu chỗ, thu chữ và nút nhỏ lại cả khi màn còn trống */
+html.mh-bai .app,html.mh-bai .page{min-height:0}
+@media (min-width:700px){.sess .ansin{justify-content:center}.sess:has(.keypad) .btnrow{justify-content:center}.sess:has(.keypad) .btnrow .btn{min-width:420px}.sess .ansin .hint{text-align:center}.sess .keypad{margin-left:auto;margin-right:auto}}
 
 .giang{display:flex;flex-direction:column;gap:14px}
 .gsec{background:#fff;border:1.5px solid var(--grid-strong);border-radius:16px;padding:14px 16px}
@@ -1871,13 +1874,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=389"></script>
-<script src="muc-l6.js?v=389"></script>
-<script src="muc-l6b.js?v=389"></script>
-<script src="muc-l6c.js?v=389"></script>
-<script src="giang.js?v=389"></script>
-<script src="giang-l6.js?v=389"></script>
-<script src="giang-v6.js?v=389"></script>
+<script src="hinh.js?v=390"></script>
+<script src="muc-l6.js?v=390"></script>
+<script src="muc-l6b.js?v=390"></script>
+<script src="muc-l6c.js?v=390"></script>
+<script src="giang.js?v=390"></script>
+<script src="giang-l6.js?v=390"></script>
+<script src="giang-v6.js?v=390"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -3702,7 +3705,7 @@ function byAt(x, y) { return (x.at || 0) - (y.at || 0); }
 function trimState(X) {
   if (X.mistakes.length > 100) X.mistakes = X.mistakes.slice(-100);
   if (X.tests.length > 600) X.tests = X.tests.slice(-600);
-  var dk = Object.keys(X.days).sort(); if (dk.length > 200) dk.slice(0, dk.length - 200).forEach(function (k) { delete X.days[k]; });
+  var dk = Object.keys(X.days).sort(); if (dk.length > 800) dk.slice(0, dk.length - 800).forEach(function (k) { delete X.days[k]; });
   var fx = Object.keys(X.fixed); if (fx.length > 300) fx.sort(function (a, b) { return X.fixed[a] - X.fixed[b]; }).slice(0, fx.length - 300).forEach(function (k) { delete X.fixed[k]; });
   return X;
 }
@@ -4176,7 +4179,7 @@ function ml6KyLam(s) { var td = BANK.ymd(), x = 0; S.tests.forEach(function (t) 
 function ml6KyVao(s) {   /* trang giới thiệu trước khi tính giờ (nút ở trang của em bấm thẳng vào đây) */
   if (s === 'toan' && kdNeed()) { root.innerHTML = shell('toan', kdHtml(null)); bind(); window.scrollTo(0, 0); return; }
   var p = ml6KyP(s); if (p < 0) p = weekNo() <= 18 ? 1 : 3;
-  root.innerHTML = shell(s, '<h1>📝 Đề thi thử ' + KY6[p].toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1><div class="kdbox"><p><b>' + (s === 'toan' ? 'Toán' : 'Ngữ văn') + ' · 30 câu · 45 phút</b><br>Trộn các bài em đã học trong học kì, từ dễ đến khó.</p><ul class="ky6"><li>✏️ Chuẩn bị bút và giấy nháp.</li><li>👉 Câu khó thì bỏ qua, làm câu chắc ăn trước, cuối giờ quay lại.</li><li>🔍 Làm xong, xem lại một lượt rồi mới nộp.</li><li>🎯 Đúng từ ' + BANK.ML.ky[0] + ' câu là xong bài hôm nay.</li></ul>' +
+  root.innerHTML = shell(s, '<h1>📝 Đề thi thử ' + KY6[p].toLowerCase().replace(/ (\d)/, '&nbsp;$1') + '</h1><div class="kdbox"><p><b>' + (s === 'toan' ? 'Toán' : 'Ngữ văn') + ' · 30 câu · 45 phút</b><br>Trộn các bài em đã học trong học kì, từ dễ đến khó.</p><ul class="ky6"><li>✏️ Chuẩn bị bút và giấy nháp.</li><li>👉 Câu khó thì bỏ qua, làm câu chắc ăn trước, cuối giờ quay lại.</li><li>🔍 Làm xong, xem lại một lượt rồi mới nộp.</li><li>' + (doneToday(s) ? '✅ Em xong bài hôm nay rồi. Làm thêm một đề để quen tay nhé.' : '🎯 Đúng từ ' + BANK.ML.ky[0] + ' câu là xong bài hôm nay.') + '</li></ul>' +
     '<button class="btn" data-act="mucky2" data-s="' + s + '">▶ Bắt đầu tính giờ</button></div><p style="text-align:center"><a href="#' + s + '" style="display:inline-block;padding:12px 16px">Hôm nay em học bài khác</a></p>');
   bind(); window.scrollTo(0, 0);
 }
@@ -4759,6 +4762,7 @@ function afterFinish() {
   xongMon(ss, d);
   save();
   awardSession(ss);
+  try { todayCards6(); } catch (e) { }   /* 31/12/2026: trang của em ghi đúng bài kế tiếp ngay khi quay về (tc_sug) */
 }
 /* 🏆 22/12/2026: xong bài hôm nay của một môn tính theo LƯỢT như lớp 2, 3: một lượt từ 10 câu đúng từ 80% ở bài chưa thuộc, đề chặng 20 câu hoặc đề 30 câu → d.ok.t / d.ok.v.
    (Cộng dồn d.l cả ngày thì làm lại tới khi đạt vẫn không được tính, đề trộn nhiều bài thì không bài nào đủ 10 câu.) thidua.js subTV và doneToday đọc cả hai cách. */
@@ -4844,23 +4848,26 @@ function resultHtml() {
       return '<div class="ex"><div class="q">Câu ' + (x.i + 1) + '. ' + x.q.q + '</div><div class="a" style="margin-top:6px">Em trả lời: ' + givenText(x.q, ss.ans[x.i]) + '<br>Đáp án đúng: <b>' + ansText(x.q) + '</b>' + (x.q.e ? '<div class="small" style="margin-top:4px">' + x.q.e + '</div>' : '') + '</div></div>';
     }).join('');
   }
-  h += '<div class="btnrow">' + ml6VaNoi(ss);
+  var va6n = ml6VaNoi(ss), ti6 = '';
+  h += '<div class="btnrow">' + va6n;
   var nx6 = mlOn6() && ss.meta.lv && ss.meta.lv !== 'k' && ((ss.xu || []).length || (ss.meta.lv === 2 && n && c === n)) ? ml6Next(ss.meta.lid) : null;   /* 🪜 qua mức → nút lên mức sau; Mức 2 đúng hết thì lên thẳng Kiểm tra bài */
   if (ss.meta.kd) h += ss.meta.kdLid ? '<a class="btn" href="#bai-' + ss.meta.kdLid + '" data-act="home">▶ Vào bài Toán</a>' : '<a class="btn" href="#home" data-act="home">▶ Học tiếp</a>';
   else if (ss.meta.nh) h += ss.nhOk ? '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="k">Vào Kiểm tra bài ▶</button>' : '<button class="btn" data-act="regiang" data-lid="' + ss.meta.lid + '">📖 Vào bài giảng</button>';
   else if (ss.meta.don) h += donNay() < DON_L && dueList().length ? '<button class="btn" data-act="don">🧹 Dọn lượt ' + (donNay() + 1) + '</button>' : '';
   else if (ss.meta.on) h += (n && c >= BANK.ML.pass * n - 1e-9 ? '' : '<button class="btn" data-act="on6" data-lid="' + ss.meta.lid + '">Ôn lại 10 câu nữa</button>') + '<a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>';
   else if (ss.meta.gate) h += ss.gateOk ? '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="1">▶ Vào Mức 1</button><a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>' : '<button class="btn" data-act="regiang" data-lid="' + ss.meta.lid + '" data-f="' + c + '/' + n + '">📖 Đọc lại bài giảng</button>';
-  else if (nx6 && !ml6Pass(ss.meta.lid, nx6)) h += '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="' + nx6 + '">Lên ' + ML6_NAME[nx6] + ' ▶</button>' + (ss.meta.lv === 2 && nx6 === 'k' && ml6Lv(ss.meta.lid).indexOf(3) > 0 && !ml6Pass(ss.meta.lid, 3) ? '<button class="btn ghost" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="3">Làm Mức 3 trước</button>' : '') + '<a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>';
-  else if (ss.meta.de) h += '<a class="btn" href="#' + ss.meta.subj + '">Về môn học</a>';
-  else if (ss.kind === 'practice' && ss.meta.lid) h += '<button class="btn" data-act="again">' + (ss.meta.lv ? 'Làm lại mức này' : 'Luyện thêm 10 câu') + '</button><a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>';
+  else if (nx6 && !ml6Pass(ss.meta.lid, nx6) && !ml6Thuoc(ss.meta.lid)) h += '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="' + nx6 + '">Lên ' + ML6_NAME[nx6] + ' ▶</button>' + (ss.meta.lv === 2 && nx6 === 'k' && ml6Lv(ss.meta.lid).indexOf(3) > 0 && !ml6Pass(ss.meta.lid, 3) ? '<button class="btn ghost" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="3">Làm Mức 3 trước</button>' : '') + '<a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>';
+  else if ((ti6 = tiep6(ss, !!va6n)) && ss.kind !== 'practice') h += ti6 + (ss.kind === 'test' ? '<a class="btn ghost" href="#kiemtra">Làm đề khác</a>' : '');
+  else if (ss.meta.de) h += ti6 + '<a class="btn' + (ti6 ? ' ghost' : '') + '" href="#' + ss.meta.subj + '">Về môn học</a>';
+  else if (ss.kind === 'practice' && ss.meta.lid) h += ti6 + '<button class="btn' + (ti6 || va6n ? ' ghost' : '') + '" data-act="again">' + (ss.meta.lv ? 'Làm lại mức này' : 'Luyện thêm 10 câu') + '</button><a class="btn ghost" href="#bai-' + ss.meta.lid + '">Về bài học</a>';
   else if (ss.kind === 'test') h += '<a class="btn" href="#kiemtra">Làm đề khác</a>';
-  if (mlOn6() && ss.meta.lid && !ss.meta.mpre && (ss.xu || []).length && (ss.meta.lv === 2 || ss.meta.lv === 'k' && ml6Lv(ss.meta.lid).indexOf(2) < 0) && meoMo6(LESSON[ss.meta.lid])) h += '<a class="btn" href="#bai-' + ss.meta.lid + '">⚡ Đã mở mẹo làm nhanh: xem ở cuối bài giảng</a>';
+  if (!ti6 && (nx6 || ss.meta.on)) h += ti6 = tiep6(ss, nx6 || va6n || c < BANK.ML.pass * n - 1e-9);
+  if (mlOn6() && ss.meta.lid && !ss.meta.mpre && (ss.xu || []).length && (ss.meta.lv === 2 || ss.meta.lv === 'k' && ml6Lv(ss.meta.lid).indexOf(2) < 0) && meoMo6(LESSON[ss.meta.lid])) h += '<a class="btn ghost" href="#bai-' + ss.meta.lid + '">⚡ Đã mở mẹo làm nhanh: xem ở cuối bài giảng</a>';
   if (mlOn6() && ss.meta.lv && ss.meta.lid && !ss.meta.mpre && !(ss.xu || []).length) h += '<a class="btn ghost" href="#bai-' + ss.meta.lid + '">📖 Xem lại bài giảng</a>';
   if (ss.meta.lv && donBat() && donNay() < DON_L) h += '<button class="btn ghost" data-act="don">🧹 Dọn ' + DON_N + ' câu cũ</button>';
   if (wrong.length && ss.kind !== 'test' && !ss.meta.gate && !ss.meta.nh) h += '<button class="btn ghost" data-act="redo-wrong">Làm lại câu sai</button>';
   h += '<a class="btn ghost" href="#home" data-act="home">Về trang Hôm nay</a>';
-  if (window.PORTAL && PORTAL.app && PORTAL.home) h += '<button class="btn ghost" data-act="behome">🏠 Trang chủ</button>';   // 17/12/2026 (mục 23): về trang chính của con
+  if (window.PORTAL && PORTAL.app && PORTAL.home && ti6.indexOf('behome') < 0) h += '<button class="btn ghost" data-act="behome">🏠 Trang chủ</button>';   // 17/12/2026 (mục 23): về trang chính của con
   h += '</div>';
   return h;
 }
@@ -5120,15 +5127,15 @@ function ml6Build(lid, lv) {
 function ml6Start(lid, lv) { var L = LESSON[lid]; startSession('practice', ml6Build(lid, lv), { lid: lid, subj: L.subj, label: lname(L) + ' · ' + ML6_NAME[lv], lv: lv, mpre: ml6Pass(lid, lv), th: ml6Thuoc(lid) }); }
 function ml6Nhanh(lid, on) { var L = LESSON[lid]; startSession('practice', ml6Build(lid, 'k'), on ? { lid: lid, subj: L.subj, label: lname(L) + ' · Ôn lại 10 câu', lv: 'k', mpre: true, th: true, on: 1 } : { lid: lid, subj: L.subj, label: lname(L) + ' · Thử nhanh 10 câu', nh: 1 }); }
 function ml6Ladder(L) {
-  var lid = L.id, th = ml6Thuoc(lid), M = BANK.ML, Lv = ml6Lv(lid), tt = th ? 0 : ml6Tat(lid);
+  var lid = L.id, th = ml6Thuoc(lid), M = BANK.ML, Lv = ml6Lv(lid), tt = th ? 0 : ml6Tat(lid), ye = ml6Yeu(L.subj, 1).indexOf(lid) >= 0;
   var r = Lv.map(function (lv) {
     var p = ml6Pass(lid, lv), o = ml6Open(lid, lv), xt = p ? '✓ Đã qua' : !o ? (lv === 1 ? '🔒 Đọc bài giảng trước' : '🔒 Qua mức trên để mở') : '+' + ml6Xu(lv) + ' 🪙' + (lv === 'k' ? ' · ✓ thuộc' : ' <small>10/10 thêm +' + M.full + '</small>');
-    return '<button class="ml6r' + (p ? ' done' : o ? ' open' : ' lock') + '" data-act="mucgo" data-l="' + lv + '"' + (o ? '' : ' disabled') + '><span class="ic">' + (p ? '✓' : lv === 'k' ? '✓' : lv) + '</span><span class="tx"><b>' + ML6_NAME[lv] + '</b><small>' + ML6_SUB[lv] + (p ? ' · làm lại để luyện thêm' : '') + '</small></span><span class="xu">' + xt + '</span></button>';
+    return '<button class="ml6r' + (p ? ' done' : o ? ' open' : ' lock') + '" data-act="mucgo" data-l="' + lv + '"' + (o ? '' : ' disabled') + '><span class="ic">' + (p ? '✓' : lv === 'k' ? '📝' : lv) + '</span><span class="tx"><b>' + ML6_NAME[lv] + '</b><small>' + ML6_SUB[lv] + (p ? ' · làm lại để luyện thêm' : '') + '</small></span><span class="xu">' + xt + '</span></button>';
   }).join('');
   return '<section class="ml6"><div class="ml6h"><span class="pill">🪙 Bài này: ' + ml6Got(lid) + ' / ' + ml6Max(lid) + ' xu</span><span class="pill' + (th ? ' ok' : '') + '">' + (ml6Has(ml6Key(lid, 'n')) ? '🧠 Em nhớ lâu bài này' : th ? '✓ Em đã thuộc bài' : '📌 Chưa thuộc bài') + '</span></div>' +
     (ml6NhOk(lid) ? '<div class="ml6t"><b>⏩ Bài này ở lớp em đã học.</b> Em làm thử 10 câu: đúng từ 80% thì vào thẳng Kiểm tra bài. Chưa đủ thì học bài giảng, không sao cả!<br><button class="btn" style="margin-top:10px" data-act="nhanh6" data-lid="' + lid + '">▶ Thử nhanh 10 câu</button></div>' : '') +
-    (ml6Yeu(L.subj, 1).indexOf(lid) >= 0 ? '<div class="ml6t"><b>📌 Ở đề thi thử em còn sai bài này.</b> ' + (th ? 'Em xem lại bài giảng rồi làm 10 câu ôn, đúng từ 80% là xong.<br><button class="btn" style="margin-top:10px" data-act="on6" data-lid="' + lid + '">▶ Ôn lại 10 câu</button>' : ml6NhOk(lid) ? '' : 'Em xem lại bài giảng rồi làm tiếp mức đang mở nhé.') + '</div>' : '') +
-    (tt ? '<p class="ml6t">⏩ ' + (tt === 1 ? (ml6Has('gx|' + lid + '|n') ? 'Em làm thử 10 câu rất tốt.' : 'Bài này em đã làm tốt từ trước.') + ' Em vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 em đúng hết. Em thử <b>Kiểm tra bài</b> luôn được nhé!') + '</p>' : '') + r +
+    (ye ? '<div class="ml6t"><b>📌 Ở đề thi thử em còn sai bài này.</b> ' + (th ? 'Em xem lại bài giảng rồi làm 10 câu ôn, đúng từ 80% là xong.<br><button class="btn" style="margin-top:10px" data-act="on6" data-lid="' + lid + '">▶ Ôn lại 10 câu</button>' : ml6NhOk(lid) ? '' : tt ? 'Em đọc lại bài giảng ở dưới rồi vào Kiểm tra bài nhé.<br><button class="btn" style="margin-top:10px" data-act="mucgo" data-l="k">▶ Vào Kiểm tra bài</button>' : 'Em xem lại bài giảng rồi làm tiếp mức đang mở nhé.') + '</div>' : '') +
+    (tt && !ye ? '<p class="ml6t">⏩ ' + (tt === 1 ? (ml6Has('gx|' + lid + '|n') ? 'Em làm thử 10 câu rất tốt.' : 'Bài này em đã làm tốt từ trước.') + ' Em vào thẳng <b>Kiểm tra bài</b> được rồi!' : 'Mức 2 em đúng hết. Em thử <b>Kiểm tra bài</b> luôn được nhé!') + '<br><button class="btn" style="margin-top:10px" data-act="mucgo" data-l="k">▶ Vào Kiểm tra bài</button></p>' : '') + r +
     (Lv.length < 4 ? '<p class="small muted" style="margin:4px 2px 0">Bài này có Mức ' + Lv.slice(0, -1).join(', ') + '. Qua hết thì làm Kiểm tra bài nhé.</p>' : '') +
     '<p class="small muted" style="margin:6px 2px 0">Mỗi lượt đúng từ 80% là qua và mở mức tiếp theo. Xu chỉ có ở lần đầu qua mỗi mức. Đọc Bài giảng, Ghi nhớ bên dưới trước khi làm nhé.</p></section>';
 }
@@ -5221,11 +5228,21 @@ function ml6Award(ss, c, n) {
   return out;
 }
 function ml6Box(ss) {
-  var R5 = window.THIDUA && THIDUA.subRule ? THIDUA.subRule(KID6) : null, RL = R5 && R5.on && !ss.meta.kd ? '<div class="small">🏆 ' + R5.day + '</div>' : '', X = ss.xu || [], M = BANK.ML, m = ss.meta;
+  var R5 = window.THIDUA && THIDUA.subRule ? THIDUA.subRule(KID6) : null, xg = (ss.meta.subj === 'toan' || ss.meta.subj === 'van') && doneToday(ss.meta.subj), RL = R5 && R5.on && !ss.meta.kd ? '<div class="small">' + (xg ? '✅ <b>Em xong bài ' + TEN6(ss.meta.subj) + ' hôm nay</b> · ' + R5.rw : '🏆 ' + R5.day) + '</div>' : '', X = ss.xu || [], M = BANK.ML, m = ss.meta;
   if (X.length) return '<div class="starbox"><div class="big">🪙 +' + X.reduce(function (a, e) { return a + e[1]; }, 0) + ' xu</div>' + X.map(function (e) { return '<div class="small">' + esc(e[0]) + ' <b>+' + e[1] + '</b></div>'; }).join('') + (ss.nho && ss.nho.length ? '<div class="small">🧠 Em <b>nhớ lâu</b> thêm: ' + ss.nho.map(function (l) { return esc(lname(LESSON[l])); }).join('; ') + '</div>' : '') + RL + '<div class="small muted">Vào 🐾 Nuôi thú để cho thú ăn, rèn đồ nhé.</div></div>';
   var note = ss.kind === 'test' ? 'Bài kiểm tra 30 câu: lần đầu đúng từ ' + M.ky[0] + ' câu được +' + M.ky[1] + ' 🪙.' : m.de ? (ss.deCap ? ml6DeTxt(m.subj === 'van' ? 'van' : 'toan') + '.' : 'Cần đúng từ ' + M.de[0] + '/20 câu để nhận +' + M.de[1] + ' 🪙.') :
     m.on ? 'Em ôn lại bài sai ở đề thi thử. Đúng từ 80% là xong bài này.' : m.lv ? (m.mpre ? 'Mức này em đã qua rồi. Làm lại để luyện thêm, không có xu nhé.' : 'Cần đúng từ 80% để qua mức và nhận +' + ml6Xu(m.lv) + ' 🪙. Thử lại nhé!') : 'Phần này để luyện thêm, không có xu. Xu có ở các mức của từng bài.';
+  var g6 = ss.kind === 'test' && !xg && ml6Sug(m.subj); if (g6 && g6.L) note += '<br>Đề này chưa đủ ' + M.ky[0] + ' câu đúng. Em học <b>' + esc(lname(g6.L)) + '</b>, đúng từ 8/10 câu là xong bài ' + TEN6(m.subj) + ' hôm nay.';
   return '<div class="starbox off"><div class="small">' + note + '</div>' + RL + '</div>';
+}
+/* 31/12/2026: màn kết quả chỉ luôn việc kế tiếp trong ngày: bài hôm nay của môn này (đề chưa đủ câu đúng), môn còn lại, hoặc về trang của em */
+function TEN6(s) { return s === 'van' ? 'Ngữ văn' : 'Toán'; }
+function tiep6(ss, phu) {
+  var m = ss.meta, s = m.subj, c = phu ? 'btn ghost' : 'btn'; if (!mlOn6() || (s !== 'toan' && s !== 'van') || m.kd || m.gate || m.nh) return '';
+  var o = doneToday(s) ? (s === 'toan' ? 'van' : 'toan') : ss.kind === 'test' ? s : ''; if (!o) return '';
+  if (doneToday(o)) return window.PORTAL && PORTAL.app && PORTAL.home ? '<button class="' + c + '" data-act="behome">🏠 Xong hai môn rồi, về trang của em</button>' : '';
+  var g = ml6Sug(o), t = (o === s ? '▶ Vào bài ' : '▶ Sang bài ') + TEN6(o) + ' hôm nay'; if (!g) return '';
+  return g.L ? '<a class="' + c + '" href="#bai-' + g.L.id + '">' + t + '</a>' : g.ky ? '<button class="' + c + '" data-act="mucky" data-s="' + o + '">' + t + '</button>' : '<button class="' + c + '" data-act="mucde" data-de="' + g.de + '">' + t + '</button>';
 }
 var ACTIONS = {
   regiang: function (b) { var L = LESSON[b.dataset.lid]; if (!L) return; session = null; view = { name: 'lesson', lid: L.id, tab: L.giang ? 'giang' : 'ghinho', gfail: b.dataset.f }; render(); window.scrollTo(0, 0); },

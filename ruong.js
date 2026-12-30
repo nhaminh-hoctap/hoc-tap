@@ -19,6 +19,8 @@
   function itParse(id){var p=String(id).split('_');return{g:p[0],l:p[1],r:+p[2]}}
   function itName(id){var x=itParse(id);return (NAMES[x.g]||[])[LK.indexOf(x.l)]+(x.r>1?' '+RAR[x.r-1]:'')}
   function bagOf(o){if(!o.bag)o.bag={};if(!o.eqp)o.eqp={};if(!o.col)o.col={};if(o.shard==null)o.shard=0;return o}
+  /* cộng mảnh rèn của một phần thưởng, ghi mã vào o.mg để hai máy cùng trao thì gộp lại chỉ tính một lần (gop.js manhTrung, 31/12/2026); giữ 80 mã gần nhất */
+  function themManh(o,key,n){bagOf(o).shard+=n;var g=o.mg||(o.mg={});g[key]=(+g[key]||0)+n;Object.keys(g).slice(0,-80).forEach(function(k){delete g[k]})}
   function rollItem(seed,minR,maxR){var u=hash(seed+'r')*100,acc=0,r=1;for(var i=0;i<4;i++){acc+=DROP.rar[i];if(u<acc){r=i+1;break}}if(minR&&r<minR)r=minR;if(maxR&&r>maxR)r=maxR;
     return itId(GK[Math.floor(hash(seed+'g')*4)],LK[Math.floor(hash(seed+'l')*5)],r)}
   function pad(n){return n<10?'0'+n:''+n}
@@ -54,7 +56,7 @@
     function welcomeDrop(){var N=B&&B.newKid&&B.newKid(KID),f=N&&B.nkStart?B.nkStart(KID):null;if(!N||!N.chest||S.wcGot||!f||today()<f)return null;S.wcGot=Date.now();
       var it=giveItem(quayMM(KID+'|welcome',N.chest[0],N.chest[1]),'wc');return it}
     function rankDrops(){var got=[];try{var wc=welcomeDrop();if(wc)got.push(wc);var L=T&&T.rankChests?T.rankChests(KID):[],rg=S.rkGot||(S.rkGot={});
-      L.forEach(function(x){if(rg[x.wk]||x.r>10)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,it=giveItem(rkRoll(seed,x.wk,x.r),'r'+x.r),sh=rkNew(x.wk)&&x.r===1?3:DROP.rkShard;bagOf(S).shard+=sh;it.bsh=sh;got.push(it)});
+      L.forEach(function(x){if(rg[x.wk]||x.r>10)return;rg[x.wk]=x.r;var seed=KID+'|rk'+x.wk,it=giveItem(rkRoll(seed,x.wk,x.r),'r'+x.r),sh=rkNew(x.wk)&&x.r===1?3:DROP.rkShard;themManh(S,'rk'+x.wk,sh);it.bsh=sh;got.push(it)});
       if(got.length)save()}catch(e){}rankShards();return got}
     /* 📜 rương Lịch sử Việt Nam (lichsu.html): dòng BANK src 'ls', k 'lsr<thấp nhất><cao nhất>' (0 = không chặn trên); mỗi key mở một lần (S.lsGot) */
     /* 👑 rương Bảng vàng Vua tiếng Việt (vuatv.html, anh chốt 15/12/2026): dòng BANK src 'vt', k 'vtk<hạng>' (độ hiếm như rương hạng đua tuần mới), k 'vts<số>' mảnh rèn */
@@ -65,13 +67,13 @@
         gt[e.key]=1;var ms=KID+'|'+e.key,mr=hash(ms+'q')*100<mt.p?mt.b:mt.a;got.push(giveItem(quayMM(ms,mr,mr),'mc|'+mq[1]+'|'+mq[2]));return}
       if(e&&e.src==='mn'&&e.key&&!gt[e.key]){var q=/^mnr(\d)(\d)$/.exec(e.k||'');if(q){gt[e.key]=1;got.push(giveItem(quayMM(KID+'|'+e.key,+q[1],+q[2]),'tc'))}return}   /* 📚 rương Truyện cổ tích của Sam (mamnon.html, 13/12/2026) */
       if(e&&e.src==='px'&&e.key&&!gt[e.key]){var pr=/^pxr(\d)(\d)$/.exec(e.k||'');if(pr){gt[e.key]=1;got.push(giveItem(quayMM(KID+'|'+e.key,+pr[1],+pr[2]),'g'))}return}   // 🎁 rương bố mẹ thưởng (k 'pxr<thấp nhất><cao nhất>', 14/12/2026)
-      if(e&&e.src==='vt'&&e.key&&!gt[e.key]){var vk=/^vtk(\d+)$/.exec(e.k||''),vs=/^vts(\d+)$/.exec(e.k||'');if(vk){gt[e.key]=1;got.push(giveItem(vtRoll(KID+'|'+e.key,+vk[1]),'vt'))}else if(vs){gt[e.key]=1;vsh+=+vs[1]}return}   // 👑 Bảng vàng Vua tiếng Việt
+      if(e&&e.src==='vt'&&e.key&&!gt[e.key]){var vk=/^vtk(\d+)$/.exec(e.k||''),vs=/^vts(\d+)$/.exec(e.k||'');if(vk){gt[e.key]=1;got.push(giveItem(vtRoll(KID+'|'+e.key,+vk[1]),'vt'))}else if(vs){gt[e.key]=1;vsh+=+vs[1];themManh(S,e.key,+vs[1])}return}   // 👑 Bảng vàng Vua tiếng Việt
       if(!e||e.src!=='ls'||!e.key||gt[e.key])return;
-      var s=/^lsm(\d+)$/.exec(e.k||'');if(s){gt[e.key]=1;sh+=+s[1];return}   // 🔩 mảnh rèn khi đạt huy chương Vàng (bố mẹ đổi 07/12/2026)
+      var s=/^lsm(\d+)$/.exec(e.k||'');if(s){gt[e.key]=1;sh+=+s[1];themManh(S,e.key,+s[1]);return}   // 🔩 mảnh rèn khi đạt huy chương Vàng (bố mẹ đổi 07/12/2026)
       var c=/^lsc(\d)$/.exec(e.k||'');if(c){lsChoose(e,+c[1]);return}   // 👑 rương tự chọn món (Đại khảo 4.000 năm lần đầu đạt 95%, bố mẹ chốt 08/12/2026): đánh dấu nhận khi con chọn xong
       var m=/^lsr(\d)(\d)$/.exec(e.k||'');if(!m)return;gt[e.key]=1;got.push(giveItem(quayMM(KID+'|'+e.key,+m[1],+m[2]),'ls'))});
-      if(sh){bagOf(S).shard+=sh;nk('do','🔩 Lịch sử: huy chương Vàng +'+sh+' mảnh rèn');dlgLater('<div class="big">🔩</div>Con đạt <b>huy chương Vàng Lịch sử</b>!<br>Thưởng <b>+'+sh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
-      if(vsh){bagOf(S).shard+=vsh;nk('do','🔩 Bảng vàng Vua tiếng Việt hạng 1: +'+vsh+' mảnh rèn');dlgLater('<div class="big">🔩</div>'+(NL_ME?'Bạn':'Con')+' đứng <b>hạng 1 Bảng vàng Vua tiếng Việt</b>!<br>Thưởng <b>+'+vsh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
+      if(sh){nk('do','🔩 Lịch sử: huy chương Vàng +'+sh+' mảnh rèn');dlgLater('<div class="big">🔩</div>Con đạt <b>huy chương Vàng Lịch sử</b>!<br>Thưởng <b>+'+sh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
+      if(vsh){nk('do','🔩 Bảng vàng Vua tiếng Việt hạng 1: +'+vsh+' mảnh rèn');dlgLater('<div class="big">🔩</div>'+(NL_ME?'Bạn':'Con')+' đứng <b>hạng 1 Bảng vàng Vua tiếng Việt</b>!<br>Thưởng <b>+'+vsh+' mảnh rèn</b> để cường hoá đồ cho thú.',[['Tuyệt quá!',null,'ok']])}
       if(got.length||sh||vsh)save()}catch(e){}return got}
     function checkDrops(){bagOf(S);if(!S.sp)return[];var E=learnEvents();
       if(S.dropT==null){S.dropT=E.length?E[E.length-1].t:Date.now();S.dropK=E.filter(function(e){return e.t===S.dropT}).map(function(e){return e.key});S.pity=0;S.dropDay={};save();return rankDrops().concat(lsDrops(),giftDrops())}   // lần đầu mở: chỉ tính các bài từ nay về sau
@@ -113,7 +115,7 @@
   var MTH={toan:{n:'Toán nâng cao',e:'🧠',dv:'chuyên đề',lam:'đạt kiểm tra',app:'toannc',c:'#7C3AED'},doc:{n:'Đọc sách',e:'📚',dv:'chữ',lam:'đọc',app:'tusach',c:'#C2410C'},
     buoi:{n:'Chữ và Số nâng cao',e:'🔤',dv:'buổi',lam:'học',app:'mamnon',c:'#0369A1'},truyen:{n:'Truyện cổ tích',e:'📖',dv:'truyện',lam:'nghe hết',app:'truyen',c:'#BE185D'},
     nc:{n:'Học nâng cao',e:'🚀',dv:'bài',lam:'đạt',app:'nangcao',c:'#0F766E'},sau:{n:'Học từ sâu',e:'💎',dv:'từ',lam:'hiểu sâu',app:'tusau',c:'#1D4ED8'}};
-  function soV(n){return (+n||0).toLocaleString('vi-VN')}
+  var SOV=null;function soV(n){try{SOV=SOV||new Intl.NumberFormat('vi-VN');return SOV.format(+n||0)}catch(e){return String(+n||0)}}
   function mocBuoc(kid,th){return th==='toan'?1:th==='doc'?(kid==='hung'?1500:/^(thanhnghi|zin|bi|khoi)$/.test(kid)?10000:6000):th==='buoi'?20:th==='truyen'?15:th==='nc'?20:50}
   function mocThang(kid){var B=window.BANK,k=B&&B.kid&&B.kid(kid);return !k?[]:k.mn?['buoi','truyen']:k.nl?['nc','sau']:['toan','doc']}
   /* loại rương của mốc n: a, b là bậc thấp, cao; p là % ra bậc cao */
@@ -294,7 +296,7 @@
   function ttId(id){var p=itParse(id);return itId(p.g,p.l,5)}
   function nhanDo(o,id,cup,key){bagOf(o);var p=itParse(id),r=p.r,had=o.bag[id]!=null,out={id:id,cup:cup||0,dup:had,sh:0};o.col[id]=1;
     if(r===4){if(o.bag[ttId(id)]!=null&&!had)out.dup=true;else{hnOf(o,id)[String(key||(cup||'x')+'@'+Date.now())]='co';out.dup=false;if(had)out.co=soMon(o,id)}}
-    if(out.dup){out.sh=DROP.dupShard[r-1];o.shard+=out.sh}
+    if(out.dup){out.sh=DROP.dupShard[r-1];if(key)themManh(o,'d|'+key,out.sh);else o.shard+=out.sh}
     else if(!had){o.bag[id]=0;if(!o.eqp[p.g])o.eqp[p.g]=id}
     return out}
   function busy(){return [].some.call(document.querySelectorAll('.rg-ov,.nt-dlg,[role="dialog"]'),function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'})}   // cửa sổ khác đang mở (báo sao, chat…) thì chờ

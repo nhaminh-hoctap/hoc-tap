@@ -16,7 +16,8 @@ const dsum=n=>String(n).split("").reduce((s,d)=>s+ +d,0);
 
 /* ---------- Tập hợp, số tự nhiên ---------- */
 def("n6_tap","N","Số phần tử của tập hợp","Sets",(r,lv)=>{
- if(lv==1){if(r.ch(.5)){const a=r.int(3,40),b=a+r.int(8,40);return{vi:`Cho tập hợp A = {x ∈ ℕ | ${a} ≤ x < ${b}}. Tập hợp A có bao nhiêu phần tử?`,ans:b-a,sol:[`A gồm các số ${a}, ${a+1}, …, ${b-1} (không lấy ${b} vì x < ${b}).`,`Số phần tử: ${b-1} − ${a} + 1 = ${b-a}.`]}}
+ if(lv==1){if(r.ch(.35)){const k=r.pick([3,4,5,10]),n=r.int(6,15),a=k*r.int(1,6),b=a+k*(n-1);/* 31/12/2026: câu bắc cầu sang mức Nâng cao */return{vi:`Tập hợp C gồm các số tự nhiên chia hết cho ${k}, từ ${a} đến ${b}. C có bao nhiêu phần tử?`,ans:n,sol:[`Các số đó là ${a}, ${a+k}, ${a+2*k}, …, ${b}: cách đều ${k} đơn vị.`,`Số phần tử: (${b} − ${a}) : ${k} + 1 = ${n}.`]}}
+  if(r.ch(.5)){const a=r.int(3,40),b=a+r.int(8,40);return{vi:`Cho tập hợp A = {x ∈ ℕ | ${a} ≤ x < ${b}}. Tập hợp A có bao nhiêu phần tử?`,ans:b-a,sol:[`A gồm các số ${a}, ${a+1}, …, ${b-1} (không lấy ${b} vì x < ${b}).`,`Số phần tử: ${b-1} − ${a} + 1 = ${b-a}.`]}}
   const a=2*r.int(2,20),b=a+2*r.int(6,30);return{vi:`Tập hợp B gồm các số tự nhiên chẵn từ ${a} đến ${b}. B có bao nhiêu phần tử?`,ans:(b-a)/2+1,sol:[`Các số chẵn liền nhau cách nhau 2 đơn vị.`,`Số phần tử: (${b} − ${a}) : 2 + 1 = ${(b-a)/2+1}.`]}}
  if(lv==2){const k=r.pick([3,4,6,7,8,9,11,12,13]),dg=r.pick([2,3]);const lo=dg==2?10:100,hi=dg==2?99:999;const f=Math.ceil(lo/k)*k,l=Math.floor(hi/k)*k,n=(l-f)/k+1;
   return{vi:`Tập hợp C gồm các số tự nhiên có ${dg} chữ số và chia hết cho ${k}. C có bao nhiêu phần tử?`,ans:n,sol:[`Số nhỏ nhất có ${dg} chữ số chia hết cho ${k}: ${f}. Số lớn nhất: ${l}.`,`Các số cách đều ${k} đơn vị nên có (${l} − ${f}) : ${k} + 1 = ${n} số.`],steps:[["Số nhỏ nhất: ",f,""],["Số lớn nhất: ",l,""],["Số phần tử: ",n,""]]}}
@@ -56,7 +57,7 @@ def("n6_bt","A","Thứ tự thực hiện phép tính","Order of operations",(r,
  if(lv==2){const a=r.int(2,9),b=r.int(1,9),c=r.int(2,9),d=r.int(2,9);const s=(a+b)*(a+b);if(s-c*d<0)return G.n6_bt.f(r,lv);const v=s-c*d;
   return{vi:`Tính: (${a} + ${b})² − ${c} × ${d}`,ans:v,sol:[`Trong ngoặc trước: ${a} + ${b} = ${a+b}.`,`Lũy thừa: ${a+b}² = ${s}. Nhân: ${c} × ${d} = ${c*d}.`,`${s} − ${c*d} = ${v}.`],steps:[["Trong ngoặc: ",a+b,""],["Bình phương: ",s,""],["Kết quả: ",v,""]]}}
  const c=r.int(2,6),d=r.int(1,c-1),q=(c-d)*(c-d),e=r.pick([2,3,4,5]),b=q+e*r.int(2,9),inner=b-q;if(inner%e)return G.n6_bt.f(r,lv);const a=inner/e+r.int(5,80),v=a-inner/e;
- return{vi:`Tính: ${a} − [${b} − (${c} − ${d})²] : ${e}`,ans:v,sol:[`Ngoặc tròn trước: ${c} − ${d} = ${c-d}; ${c-d}² = ${q}.`,`Ngoặc vuông: ${b} − ${q} = ${inner}.`,`Chia: ${inner} : ${e} = ${inner/e}. Cuối cùng ${a} − ${inner/e} = ${v}.`],steps:[["( ) ² = ",q,""],["[ ] = ",inner,""],["Kết quả: ",v,""]]}},
+ return{vi:`Tính: ${a} − [${b} − (${c} − ${d})²] : ${e}`,ans:v,sol:[`Ngoặc tròn trước: ${c} − ${d} = ${c-d}; ${c-d}² = ${q}.`,`Ngoặc vuông: ${b} − ${q} = ${inner}.`,`Chia: ${inner} : ${e} = ${inner/e}. Cuối cùng ${a} − ${inner/e} = ${v}.`],steps:[[`(${c} − ${d})² = `,q,""],["Cả ngoặc vuông bằng: ",inner,""],["Kết quả: ",v,""]]}},
  "Thứ tự: ngoặc tròn ( ) → ngoặc vuông [ ] → ngoặc nhọn { }. Không ngoặc: lũy thừa → nhân, chia → cộng, trừ (từ trái sang phải).");
 
 /* ---------- Tính nhanh ---------- */
@@ -107,7 +108,7 @@ def("n6_ch","N","Dấu hiệu chia hết cho 2, 3, 5, 9","Divisibility",(r,lv)=>
 def("n6_uc","N","Bài toán ƯCLN, BCNN","GCD and LCM problems",(r,lv)=>{
  if(lv==1){const g=r.int(2,15),a=g*r.int(2,9),b=g*r.int(2,9);if(a==b)return G.n6_uc.f(r,lv);const G2=gcd(a,b),L=lcm(a,b);return r.ch(.5)?{vi:`Tìm ƯCLN(${a}, ${b}).`,ans:G2,sol:[`Phân tích ra thừa số nguyên tố, lấy thừa số CHUNG với số mũ NHỎ nhất.`,`ƯCLN(${a}, ${b}) = ${G2}.`]}:{vi:`Tìm BCNN(${a}, ${b}).`,ans:L,sol:[`Lấy TẤT CẢ thừa số nguyên tố với số mũ LỚN nhất.`,`BCNN(${a}, ${b}) = ${L}. (Kiểm tra: ${L} : ${a} = ${L/a}, ${L} : ${b} = ${L/b}.)`]}}
  if(lv==2){const g=r.int(4,18),p=r.int(2,7),q=r.int(2,7);if(gcd(p,q)!=1||p==q)return G.n6_uc.f(r,lv);const a=g*p,b=g*q;
-  if(r.ch(.5))return{vi:`Cô có ${a} quyển vở và ${b} chiếc bút, muốn chia đều thành các phần quà như nhau (mỗi phần có cả vở và bút). Chia được nhiều nhất bao nhiêu phần?`,ans:g,sol:[`Số phần quà phải là ước chung của ${a} và ${b}; nhiều nhất là ƯCLN.`,`ƯCLN(${a}, ${b}) = ${g}. Chia được ${g} phần (mỗi phần ${p} vở, ${q} bút).`],steps:[["ƯCLN = ",g,""],["Mỗi phần có số vở: ",p,""]]};
+  if(r.ch(.5))return{vi:`Cô có ${a} quyển vở và ${b} chiếc bút, muốn chia đều thành các phần quà như nhau (mỗi phần có cả vở và bút). Chia được nhiều nhất bao nhiêu phần?`,ans:g,sol:[`Số phần quà phải là ước chung của ${a} và ${b}; nhiều nhất là ƯCLN.`,`ƯCLN(${a}, ${b}) = ${g}. Chia được ${g} phần (mỗi phần ${p} vở, ${q} bút).`],steps:[[`ƯCLN(${a}, ${b}) = `,g,""],["Số phần quà nhiều nhất: ",g," phần"]]};
   const x=r.int(6,15),y=x+r.int(2,10),L=lcm(x,y);return{vi:`Hai xe buýt cùng xuất phát lúc 6 giờ sáng. Xe thứ nhất cứ ${x} phút quay lại bến một lần, xe thứ hai ${y} phút. Sau ít nhất bao nhiêu phút hai xe lại cùng ở bến?`,ans:L,sol:[`Thời gian cần tìm là bội chung nhỏ nhất của ${x} và ${y}.`,`BCNN(${x}, ${y}) = ${L} phút.`]}}
  const S=r.pick([[2,3,4],[3,4,5],[2,3,5],[4,5,6],[3,4,6],[2,5,6]]),L=S.reduce(lcm),k=r.int(Math.ceil(100/L),Math.floor(500/L)),lo=k*L,hi=(k+1)*L,thua=r.int(1,Math.min(...S)-1);const ans=lo+thua;
  return{vi:`Số học sinh khối 6 của một trường trong khoảng từ ${lo} đến ${hi-1}. Khi xếp hàng ${S.join(", hàng ")} đều thừa ${thua} bạn. Khối 6 có bao nhiêu học sinh?`,ans,sol:[`Bớt ${thua} bạn thì số học sinh chia hết cho ${S.join(", ")}, tức là bội của BCNN(${S.join(", ")}) = ${L}.`,`Bội của ${L} trong khoảng từ ${lo-thua} đến ${hi-1-thua}: ${lo}.`,`Số học sinh: ${lo} + ${thua} = ${ans}.`],steps:[["BCNN = ",L,""],["Bội chung phù hợp: ",lo,""],["Số học sinh: ",ans,""]]}},
@@ -154,7 +155,7 @@ def("n6_dx","G","Hình có trục đối xứng, tâm đối xứng","Symmetry",
 def("n6_ps","F","Phân số của một số, tìm một số, bài toán phần còn lại","Fractions problems",(r,lv)=>{
  if(lv==1){if(r.ch(.5)){const m=r.pick([2,3,4,5,6,7,8]),k=r.int(1,m-1),N=m*r.int(3,24);if(gcd(k,m)!=1||N<24||N>48||3*k<m||3*k>2*m)return G.n6_ps.f(r,lv);return{vi:`Lớp có ${N} học sinh, trong đó ${k}/${m} số học sinh là nữ. Lớp có bao nhiêu học sinh nữ?`,ans:N*k/m,sol:[`Tìm ${k}/${m} của ${N}: ${N} × ${k}/${m} = ${N} : ${m} × ${k} = ${N*k/m}.`]}}
   const g=r.int(2,9),p=r.int(1,9),q=r.int(p+1,12);if(gcd(p,q)!=1)return G.n6_ps.f(r,lv);return{vi:`Rút gọn phân số ${p*g}/${q*g} về phân số tối giản.`,ans:fr(p,q),sol:[`ƯCLN(${p*g}, ${q*g}) = ${g}.`,`Chia cả tử và mẫu cho ${g}: ${p}/${q}.`]}}
- if(lv==2){const m=r.pick([3,4,5,7,8]),k=r.int(1,m-1);if(gcd(k,m)!=1)return G.n6_ps.f(r,lv);const N=m*r.int(4,30),X=N*k/m;return{vi:`${k}/${m} quãng đường dài ${X} km. Cả quãng đường dài bao nhiêu ki-lô-mét?`,ans:N,sol:[`Tìm một số biết ${k}/${m} của nó là ${X}: lấy ${X} : ${k}/${m} = ${X} × ${m}/${k}.`,`= ${X} : ${k} × ${m} = ${N} km.`],steps:[["1/"+m+" quãng đường: ",X/k," km"],["Cả quãng đường: ",N," km"]]}}
+ if(lv==2){const m=r.pick([3,4,5,7,8]),k=r.int(1,m-1);if(gcd(k,m)!=1)return G.n6_ps.f(r,lv);const N=m*r.int(4,30),X=N*k/m;return{vi:`${k}/${m} quãng đường dài ${X} km. Cả quãng đường dài bao nhiêu ki-lô-mét?`,ans:N,sol:[k===1?`1/${m} quãng đường là ${X} km thì cả quãng đường gấp ${m} lần.`:`Tìm một số biết ${k}/${m} của nó là ${X}: lấy ${X} : ${k}/${m} = ${X} × ${m}/${k}.`,k===1?`= ${X} × ${m} = ${N} km.`:`= ${X} : ${k} × ${m} = ${N} km.`],steps:[["1/"+m+" quãng đường: ",X/k," km"],["Cả quãng đường: ",N," km"]]}}
  const a=r.pick([[1,3],[1,4],[2,5],[1,5],[3,8],[1,2]]),b=r.pick([[1,2],[1,3],[2,5],[1,4],[3,5]]);
  const rem1=[a[1]-a[0],a[1]],rem2=[rem1[0]*(b[1]-b[0]),rem1[1]*b[1]];const d=gcd(rem2[0],rem2[1]);const R=[rem2[0]/d,rem2[1]/d];const N=R[1]*r.int(2,Math.max(2,Math.floor(200/R[1])));const X=N*R[0]/R[1];
  const d1=N*a[0]/a[1],c1=N-d1,d2=c1*b[0]/b[1];if(d1%1||d2%1||N<60)return G.n6_ps.f(r,lv);
@@ -275,6 +276,7 @@ def("n6_tc3","P","Dùng chữ số tận cùng để tìm số dư, xét chia h�
  "Chia cho 2, 5, 10: chỉ cần biết chữ số tận cùng.");
 def("n6_tap2","N","Biểu đồ Ven: số phần tử chung, riêng","Venn diagrams",(r,lv)=>{
  const c=r.int(3,12),a=r.int(4,18),b=r.int(4,18),o=r.int(1,8);if(lv==1&&a+b+c>45||lv==2&&(a+b+c+o<25||a+b+c+o>45))return G.n6_tap2.f(r,lv);const A=a+c,B=b+c;
+ if(lv==1&&r.ch(.5)){const da=r.ch(.5),X=da?A:B,ten=da?["bóng đá","cầu lông"]:["cầu lông","bóng đá"];return{vi:`Lớp 6A có ${A} bạn thích bóng đá, ${B} bạn thích cầu lông, trong đó ${c} bạn thích cả hai môn. Có bao nhiêu bạn chỉ thích ${ten[0]}, không thích ${ten[1]}?`,ans:X-c,sol:[`${X} bạn thích ${ten[0]} gồm cả ${c} bạn thích hai môn.`,`Chỉ thích ${ten[0]}: ${X} − ${c} = ${X-c} bạn.`]}}   /* 31/12/2026: câu bắc cầu */
  if(lv==1)return{vi:`Lớp 6A có ${A} bạn thích bóng đá, ${B} bạn thích cầu lông, trong đó ${c} bạn thích cả hai môn. Có bao nhiêu bạn thích ít nhất một trong hai môn?`,ans:a+b+c,sol:[`Cộng ${A} + ${B} thì ${c} bạn thích cả hai bị tính 2 lần.`,`${A} + ${B} − ${c} = ${a+b+c} bạn.`]};
  if(lv==2)return{vi:`Lớp có ${a+b+c+o} học sinh: ${A} bạn thích Toán, ${B} bạn thích Văn, ${o} bạn không thích môn nào trong hai môn. Có bao nhiêu bạn thích cả hai môn?`,ans:c,sol:[`Số bạn thích ít nhất một môn: ${a+b+c+o} − ${o} = ${a+b+c}.`,`Số bạn thích cả hai: ${A} + ${B} − ${a+b+c} = ${c}.`],steps:[["Thích ít nhất một môn: ",a+b+c,""],["Thích cả hai: ",c,""]]};
  const N=r.pick([100,120,150,200,300]),p=r.pick([[2,3],[2,5],[3,5],[3,4],[4,5]]),L=lcm(p[0],p[1]);const x=Math.floor(N/p[0]),y=Math.floor(N/p[1]),z=Math.floor(N/L);
@@ -322,10 +324,10 @@ const T=[
 {id:"nguyento",ic:"🧱",ten:"Số nguyên tố, ƯCLN, BCNN",mo:"Số nguyên tố · ước, số ước · bài toán chia đều, xếp hàng",gens:["n6_uc","t6_prime","t6_gcd","t6_divs","n6_uc2"]},
 {id:"songuyen",ic:"🌡️",ten:"Số nguyên",mo:"Nhiệt độ, độ cao · cộng trừ số nguyên · tổng dãy đan dấu · tìm x",gens:["n6_sn","n6_sn2","n6_sn3","n6_sn4","n6_sn5"]},
 {id:"hinhphang",ic:"🔷",ten:"Hình phẳng, đối xứng",mo:"Hình thoi, bình hành, thang cân · lối đi trong vườn · trục và tâm đối xứng",gens:["n6_hp","n6_dx","t6_sq","t6_tri"]},
-{id:"phanso",ic:"🍕",ten:"Phân số (học trước)",mo:"Rút gọn, so sánh · phân số của một số · tìm một số · phần còn lại",gens:["n6_ps","t6_fadd","t6_fcmp","n6_ps2","n6_ps3"]},
-{id:"thapphan",ic:"💯",ten:"Số thập phân, phần trăm (học trước)",mo:"Tính với số thập phân · tỉ số phần trăm · giảm giá · tăng rồi giảm",gens:["n6_pt","t6_dec","t6_pct","t6_int"]},
-{id:"diemgoc",ic:"📐",ten:"Điểm, đoạn thẳng, góc (học trước)",mo:"Đếm đoạn thẳng · trung điểm · đếm góc · góc giữa hai kim đồng hồ",gens:["n6_dg","n6_goc","n6_doan","n6_dem"]},
-{id:"xacsuat",ic:"🎲",ten:"Xác suất, Dirichlet (học trước)",mo:"Xác suất thực nghiệm · chắc chắn có · đếm số cách · chia nhóm",gens:["n6_dir","n6_xs","t6_prob","t6_count","t6_group"]},
+{id:"phanso",hk2:1,ic:"🍕",ten:"Phân số (học trước)",mo:"Rút gọn, so sánh · phân số của một số · tìm một số · phần còn lại",gens:["n6_ps","t6_fadd","t6_fcmp","n6_ps2","n6_ps3"]},
+{id:"thapphan",hk2:1,ic:"💯",ten:"Số thập phân, phần trăm (học trước)",mo:"Tính với số thập phân · tỉ số phần trăm · giảm giá · tăng rồi giảm",gens:["n6_pt","t6_dec","t6_pct","t6_int"]},
+{id:"diemgoc",hk2:1,ic:"📐",ten:"Điểm, đoạn thẳng, góc (học trước)",mo:"Đếm đoạn thẳng · trung điểm · đếm góc · góc giữa hai kim đồng hồ",gens:["n6_dg","n6_goc","n6_doan","n6_dem"]},
+{id:"xacsuat",hk2:1,ic:"🎲",ten:"Xác suất, Dirichlet (học trước)",mo:"Xác suất thực nghiệm · chắc chắn có · đếm số cách · chia nhóm",gens:["n6_dir","n6_xs","t6_prob","t6_count","t6_group"]},
 {id:"logic",ic:"🧠",ten:"Logic, tuổi, chuyển động",mo:"Bài toán tuổi · gặp nhau, đuổi kịp · lịch · suy luận · trò chơi",gens:["n6_cd","n6_tuoi","t6_age","t6_logic","t6_cal","t6_game","t6_league"]}
 ];
 window.TNC_LV={grade:6,TOPICS:T};

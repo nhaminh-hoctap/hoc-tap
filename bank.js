@@ -185,6 +185,19 @@
   function kid53(str) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 'k' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
 
   var CACHE_KEY = 'bank_ext_cache_v1';
+  /* 31/12/2026: bộ nhớ của trình duyệt có hạn (iPad, iPhone khoảng 2,6 triệu chữ; nhà mình đã dùng hơn nửa, mỗi ngày thêm). Đầy thì bài vừa làm không ghi được vào máy, tắt trang lúc mất mạng là mất.
+     Nay đầy thì bỏ các bản chép chỉ để hiện nhanh (kho vẫn giữ đủ, lần sau tải lại) rồi ghi tiếp. */
+  try {
+    var ghiGoc = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      try { return ghiGoc.call(this, k, v); } catch (e) {
+        if (this !== window.localStorage) throw e;
+        var bo = [CACHE_KEY, 'thu_hien_v1'];
+        for (var i = 0; i < bo.length; i++) if (bo[i] !== k && this.getItem(bo[i]) != null) { this.removeItem(bo[i]); try { return ghiGoc.call(this, k, v); } catch (e2) { } }
+        throw e;
+      }
+    };
+  } catch (e) { }
   var cache = {};   // id -> dòng sao (Toán/TV/Văn), mỗi bé một ngăn
   KIDS.forEach(function (k) { cache[k.id] = {}; });
   var pending = {}, unsure = {};                  // id -> dòng chưa lên kho; unsure: dòng cần hỏi máy chủ trước khi ghi (25/12/2026)
@@ -197,6 +210,7 @@
   /* 14/12/2026 (rà soát lần 4): gom các lần lưu bản sao kho sao — lúc mở trang mỗi bạn báo 2–3 lần, trước đây mỗi lần chép lại cả bản (~100 KB) */
   Object.keys(pending).forEach(function (p) { var kid = p.split('/')[0], e = pending[p]; if (cache[kid]) cache[kid][e.id] = e; });
   var cacheT = 0;
+  var xV = 0, xL = {};
   function saveCacheNow() { clearTimeout(cacheT); cacheT = 0; try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) { } }
   function saveCache() { if (!cacheT) cacheT = setTimeout(saveCacheNow, 600); }
   try { window.addEventListener('pagehide', function () { if (cacheT) saveCacheNow(); }); } catch (e) { }
@@ -324,11 +338,12 @@
     itmcStar: function (kid, t) { t = t || ymd(); var e = ITMC.starEnds && ITMC.starEnds[kid]; return B.itmcOn(kid, t) && B.fam(kid) && ITMC.stars.indexOf(kid) >= 0 && (!e || t <= e); },
     /* gom (26/12/2026): báo dồn dập lúc mở (mỗi bạn vài lần) thì màn chỉ vẽ lại một lần sau <gom> ms */
     onChange: function (f, gom) { var h = 0; listeners.push(gom ? function () { if (!h) h = setTimeout(function () { h = 0; f(); }, gom); } : f); },
-    _emit: function () { listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); },
+    _emit: function () { xV++; listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); },
     /* các dòng sao Toán/TV/Văn còn hiệu lực, mới nhất trước */
     extList: function (kid) {
-      var m = cache[kid] || {};
-      return Object.keys(m).map(function (k) { return m[k]; }).filter(function (e) { return e && !e.void; }).sort(function (a, b) { return b.t - a.t; });
+      var m = cache[kid] || {}, x = xL[kid];   /* 31/12/2026: một lần vẽ trang hỏi sổ này hàng chục lần, sổ chưa đổi (_emit) thì dùng lại bản đã xếp */
+      if (!x || x.m !== m || x.v !== xV) x = xL[kid] = { m: m, v: xV, a: Object.keys(m).map(function (k) { return m[k]; }).filter(function (e) { return e && !e.void; }).sort(function (a, b) { return b.t - a.t; }) };
+      return x.a.slice();
     },
     extSum: function (kid) { return B.extList(kid).reduce(function (s, e) { return s + (+e.v || 0); }, 0); },
     vocabBal: function (kid) { return vocab[kid] ? (+vocab[kid].bal || 0) : null; },
@@ -353,6 +368,8 @@
     /* ghi một dòng sao: {v, r, src, k, key?} */
     add: function (kid, o) {
       if (!o || (!o.v && o.src !== 'tn' && o.src !== 'ls' && o.src !== 'vt' && o.src !== 'nc' && o.src !== 'sau' && o.src !== 'mn' && !(o.src === 'itmc' && /^ix\d+$/.test(o.k || '')) && o.src !== 'px' && o.src !== 'gx' && o.src !== 'tnc' && o.src !== 'tusach' && o.src !== 'mc' && !/^mlx\d+$/.test(o.k || '')) || !cache[kid]) return null;   /* gx: đã xem bài giảng (21/12/2026), không sao không xu */
+      /* 31/12/2026: thưởng máy tự trao theo mốc (Bảng vàng, mốc ván, Lịch sử, rương mốc) mà bố mẹ đã huỷ thì không tự ghi lại; bài làm lại (vd. Đại khảo làm lại) vẫn ghi như trước */
+      if (o.key && /^(vt\|[wm]\||mc\||ls\|(b|m|nb|v|ht|dk)(\||$))/.test(o.key) && !/\|lai\|/.test(o.key)) { var ck = cache[kid]; if (Object.keys(ck).some(function (i) { return ck[i] && ck[i].void && ck[i].key === o.key; })) return null; }
       var fid = o.id || (o.key ? kid53(String(o.key)) : '');
       if (fid && !o.id && cache[kid][fid]) { if (!cache[kid][fid].void) return null; fid = ''; }   // đã có dòng này rồi; dòng cũ đã huỷ thì ghi dòng mới như trước
       var e = { id: fid || rid(), t: Date.now(), v: Math.round(o.v), r: String(o.r || ''), src: o.src || 'home', k: o.k || 'x', key: o.key || '', day: ymd() };
@@ -374,6 +391,11 @@
       return true;
     },
     dev: DEV,
+    /* ⏰ 31/12/2026: giờ thật (ms) theo máy chủ của trang, null nếu không hỏi được. Hỏi trước khi chốt tuần: một máy chạy nhanh giờ từng có thể chốt bảng tuần khi tuần chưa hết, cả nhà mất xu hạng */
+    gioThat: function () {   /* hỏi được rồi thì nhớ độ lệch 10 phút */
+      if (gioL && Math.abs(Date.now() - gioL.t) < 6e5) return Promise.resolve(Date.now() + gioL.d);
+      return withTimeout(fetch('sw.js', { method: 'HEAD', cache: 'no-store' }).then(function (r) { var g = Date.parse(r.headers.get('date')); if (!g) return null; gioL = { t: Date.now(), d: g - Date.now() }; return g; }).catch(function () { return null; }), 8000);
+    },
     /* ghi một dòng nhật ký: ty = loại (sao, huy, doi, tut, chan, mo, gui, loi, adj, mua, an, tienhoa, do, dau, chup…), txt = nội dung,
        o = {v: số thay đổi, bal: số sau thay đổi, app, x: dữ liệu kèm, id: mã cố định (để nhiều máy ghi cùng một việc chỉ thành một dòng)} */
     log: function (kid, ty, txt, o) {
@@ -448,6 +470,7 @@
   window.addEventListener('pagehide', function () { B._flushCau(); });
   function pinSai() { try { return JSON.parse(localStorage.getItem('portal_pin_sai') || '{}') || {}; } catch (e) { return {}; } }
   function pinNho(v) { PIN = v; PINBIET = true; try { localStorage.setItem('portal_pin_c', v); localStorage.setItem('vocab_pin', JSON.stringify(v)); } catch (e) { } }
+  var gioL = null;
   function withTimeout(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]); }
   async function readVocabDoc(snap, kidOf, key) {
     if (!snap || !snap.exists) return null;
@@ -483,10 +506,14 @@
     var arr = JSON.parse(d.a); if (!Array.isArray(arr) || arr.length !== d.n) return null;
     var m = {}; arr.forEach(function (x) { if (x && x.id) m[x.id] = x; }); return { u: d.upTo, m: m };
   }
+  function archOk(a) { return !!a && a.u <= Date.now(); }
+  function archAt(kid, ghi) { try { var o = JSON.parse(localStorage.getItem('bk_arch_at_v1') || '{}') || {}; if (ghi) { o[kid] = Date.now(); localStorage.setItem('bk_arch_at_v1', JSON.stringify(o)); } return +o[kid] || 0; } catch (e) { return 0; } }
   function startExt(db, kid) {
     var col = db.collection('bankx/' + kid + '/e');
-    withTimeout(db.doc('bankx/' + kid).get(), 8000).then(function (s) {
-      try { var a = s && s.exists ? readArch(s.data()) : null; if (a) { ARCH[kid] = a; return a.u; } } catch (e) { }
+    /* 31/12/2026: bản tóm tắt chỉ đổi khoảng 10 ngày một lần → đã hỏi máy chủ trong 6 giờ qua thì lấy bản lưu trong máy (trước đây mỗi lần về trang chính tải lại cả 16 bản) */
+    var ref = db.doc('bankx/' + kid), sv = function () { return withTimeout(ref.get(), 8000).then(function (s) { if (s && s.exists && !(s.metadata && s.metadata.fromCache)) archAt(kid, 1); return s; }); };
+    (Date.now() - archAt(kid) < 216e5 ? withTimeout(ref.get({ source: 'cache' }), 3000).then(function (s) { return s && s.exists && archOk(readArch(s.data())) ? s : sv(); }, sv) : sv()).then(function (s) {
+      try { var a = s && s.exists ? readArch(s.data()) : null; if (archOk(a)) { ARCH[kid] = a; return a.u; }   /* mốc nằm ở tương lai là do máy sai giờ ghi: bỏ, đọc đủ rồi dựng lại */ } catch (e) { }
       ARCH[kid] = null; return 0;
     }, function () { ARCH[kid] = null; return 0; }).then(function (u) {
       (u ? col.where('t', '>=', u) : col).onSnapshot(function (snap) {
@@ -499,11 +526,11 @@
   function buildArch(db, kid, u) {
     var tk = 'bk_arch_try_v1', tr = {}; try { tr = JSON.parse(localStorage.getItem(tk) || '{}') || {}; } catch (e) { tr = {}; }
     if (tr[kid] === ymd()) return; tr[kid] = ymd(); try { localStorage.setItem(tk, JSON.stringify(tr)); } catch (e) { }   // mỗi máy mỗi bạn tối đa 1 lần/ngày
-    db.collection('bankx/' + kid + '/e').get({ source: 'server' }).then(function (snap) {
+    var gio = Date.now(); B.gioThat().then(function (g) { if (g) gio = Math.min(g, gio); return db.collection('bankx/' + kid + '/e').get({ source: 'server' }); }).then(function (snap) {   /* 31/12/2026: theo giờ thật. Máy chạy nhanh giờ từng đặt mốc vào tương lai, sao xu mới của mọi máy bị ẩn tới ngày đó */
       var rows = snap.docs.map(function (d) { return d.data(); }).filter(function (x) { return x && x.id && +x.t > 0; });
       if (!rows.length) return;
       var maxT = Math.max.apply(null, rows.map(function (x) { return +x.t; }));
-      var d0 = new Date(Math.min(Date.now(), maxT) - ARCH_KEEP); d0.setHours(0, 0, 0, 0); var U = d0.getTime();   // theo giờ dòng mới nhất trên máy chủ, máy lệch giờ không làm mốc vượt quá
+      var d0 = new Date(Math.min(gio, maxT) - ARCH_KEEP); d0.setHours(0, 0, 0, 0); var U = d0.getTime();   // theo giờ dòng mới nhất trên máy chủ, máy lệch giờ không làm mốc vượt quá
       if (u && U <= u) return;
       var arr = rows.filter(function (x) { return +x.t < U; }).sort(function (a, b) { return a.t - b.t || (a.id < b.id ? -1 : 1); });
       if (arr.length < 20) return;

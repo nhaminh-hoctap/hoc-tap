@@ -233,7 +233,7 @@ function rankWeek(w){const L=[];Object.keys(BOARD||{}).forEach(k=>{const s=BOARD
   L.sort((a,b)=>(b.r>=VT.minR)-(a.r>=VT.minR)||b.p-a.p||b.r-a.r);
   L.forEach(x=>{if(x.r<VT.minR||!x.p){x.rk=0;return}const better={};L.forEach(y=>{if(y.r>=VT.minR&&y.p>x.p)better[y.p]=1});x.rk=Object.keys(better).length+1});
   return L}
-function payWeeks(){if(!BK||PAR||!BOARD_OK||!EXT)return;const cur=monday(today());
+async function payWeeks(){if(!BK||PAR||!BOARD_OK||!EXT)return;const gt=BK.gioThat?await BK.gioThat():null,cur=monday(gt&&ymd(gt)<today()?ymd(gt):today());   /* 31/12/2026: máy chạy nhanh giờ thì tính theo giờ thật, không trả thưởng tuần chưa hết */
   for(let w=addD(cur,-28);w<cur;w=addD(w,7)){if(w<VT.from)continue;
     rankWeek(w).forEach(x=>{if(!x.rk||x.rk>VT.rank.length)return;const key="vt|w|"+w,lb="Bảng vàng tuần "+dm(w)+", hạng "+x.rk;
       give(x.id,key,VT.rank[x.rk-1],lb);
@@ -345,7 +345,7 @@ function sForm(q){/* so theo từ, bỏ dấu câu dính ở ô: xếp đúng th
 function finishQ(ok,timeout){const q=G.qs[G.i];if(q.done)return;q.done=true;clearInterval(TM);
   const used=Date.now()-G.t0,left=Math.max(0,G.lim-used);let pts=0;
   if(ok){pts=10+(q.hint?0:Math.round(5*left/G.lim));if(q.crown)pts*=2}
-  if(!MN)try{const P=q.pick&&q.pick.length?q.pick.map(i=>q.pool[i].t).join(q.k==="s"?" ":""):"",ch=q.chose==null?"":q.toks?q.toks[q.chose]:(q.o||[])[q.chose];BK.cau(KID,"vt","Vua tiếng Việt · mức "+LV,(q.h||(q.k==="s"?"Xếp thành câu":q.k==="x"?"Xếp chữ thành từ":"Từ nào viết đúng?")).replace(TONEQ,"$1")+(q.pool?": "+q.pool.map(x=>x.t).join(" / "):""),timeout?"(hết giờ)":String(ch||P),corText(q),ok,q.hint)}catch(e){}
+  if(!MN)try{const P=q.pick&&q.pick.length?q.pick.map(i=>q.pool[i].t).join(q.k==="s"?" ":""):"",ch=q.chose==null?"":q.toks?q.toks[q.chose]:(q.opts||q.o||[])[q.chose];BK.cau(KID,"vt","Vua tiếng Việt · mức "+LV,(q.h||(q.k==="s"?"Xếp thành câu":q.k==="x"?"Xếp chữ thành từ":"Từ nào viết đúng?")).replace(TONEQ,"$1")+(q.pool?": "+q.pool.map(x=>x.t).join(" / "):""),timeout?"(hết giờ)":String(ch||P),corText(q),ok,q.hint)}catch(e){}
   G.score+=pts;G.res.push({q,ok:!!ok,hint:q.hint,pts,timeout:!!timeout});if(!MN)S.seen[q.id]=today();
   beep(!!ok);G.fb={ok:!!ok,timeout:!!timeout,pts,at:Date.now()};render();
   if(MN){speak(ok?["Đúng rồi! Con giỏi quá!"]:["Chưa đúng rồi. "+nhiAnsSay(q)])}
