@@ -672,7 +672,7 @@ P.giuXong=function(){P._dx=1};
 function gDai(){var b=$('pGiu'),o=null;if(!P._dt||P.parent||!P.app||DDO||DDS||!P._scr||document.documentElement.classList.contains('pmount')||!(o=gAll()[gKey()])){if(b)b.remove();return}
   if(b&&b._t===o.t)return;if(b)b.remove();var bar=$('pbar');if(!bar)return;b=document.createElement('div');b.id='pGiu';b._t=o.t;b.setAttribute('role','region');b.setAttribute('aria-label','Bài đang làm dở');
   b.innerHTML='<div class="pg-t"><b>⏯ Bài đang dở</b><span>'+esc(o.x.ten)+' · đã làm '+o.x.i+'/'+o.x.n+' câu</span></div><button type="button" class="pg-go">▶ Làm tiếp</button><button type="button" class="pg-x" aria-label="Bỏ bài đang dở">✕</button>';
-  b.onclick=function(e){var q=e.target.closest('button');if(!q)return;if(q.className==='pg-x'){gSet(gKey(),null);b.remove();return}gMo(o,0)};
+  b.onclick=function(e){var q=e.target.closest('button');if(!q)return;if(q.className==='pg-x'){if(o.x.i>2&&!q._h){q._h=1;q.textContent='Bỏ bài này?';q.style.cssText='width:auto;padding:0 12px;font-size:16px;color:#B91C1C';setTimeout(function(){q._h=0;q.textContent='✕';q.style.cssText=''},4000);return}gSet(gKey(),null);b.remove();return}   /* chạm nhầm ✕ không mất bài: phải bấm lần hai */gMo(o,0)};
   bar.parentNode.insertBefore(b,bar.nextSibling)}
 function gMo(o,l){var r;P._dx=0;try{r=P._dd(ddDoc(o.d),Math.max(0,Date.now()-o.t))}catch(e){P._dErr=String(e&&e.message||e);r=null;gSet(gKey(),null);gDai();ddToast('Bài cũ không mở lại được, mình làm bài mới nhé!');return}
   if(r===false){if(l<40)setTimeout(function(){gMo(o,l+1)},100);return}
