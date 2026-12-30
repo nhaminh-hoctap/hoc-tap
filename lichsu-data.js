@@ -747,7 +747,7 @@ periods: [
   { id: 'p09b2', ten: 'Mở đất phương Nam, giữ biển đảo', ic: '🏝️', mo: 'Gia Định, Hà Tiên và đội Hoàng Sa',
     doan: [
       { lv: 1, t: 'Các chúa Nguyễn khuyến khích nhân dân **khai hoang, lập làng** ở vùng đất phía Nam. Nhờ vậy, đất nước mở rộng đến tận **Cà Mau**, đồng bằng sông Cửu Long trở nên trù phú.' },
-      { lv: 1, t: 'Chúa Nguyễn lập **đội Hoàng Sa**, mỗi năm ra quần đảo **Hoàng Sa** và **Trường Sa** để đo đạc, khai thác sản vật. Đó là bằng chứng các đảo này **là của Việt Nam** từ rất lâu.' },
+      { lv: 1, t: 'Chúa Nguyễn lập **đội Hoàng Sa**, mỗi năm ra quần đảo **Hoàng Sa** để đo đạc, khai thác sản vật. Về sau, chúa lập thêm **đội Bắc Hải** ra quần đảo **Trường Sa**. Đó là bằng chứng các đảo này **là của Việt Nam** từ rất lâu.' },
       { lv: 1, t: 'Mỗi chuyến ra Hoàng Sa, đội viên phải mang theo **lương thực đủ 6 tháng**, đi bằng những chiếc thuyền câu nhỏ, vượt sóng to gió lớn. Nhiều người đã **không trở về**. Ngày nay, đảo Lý Sơn vẫn tổ chức lễ **Khao lề thế lính Hoàng Sa** để tưởng nhớ họ.' },
       { lv: 2, t: 'Năm **1698**, **Nguyễn Hữu Cảnh** vào Nam kinh lược, lập **phủ Gia Định** (vùng Sài Gòn – Thành phố Hồ Chí Minh ngày nay). Vùng **Hà Tiên** do **Mạc Cửu** khai phá rồi xin theo chúa Nguyễn.' },
       { lv: 2, t: 'Đội Hoàng Sa gồm **70 người** lấy từ xã An Vĩnh (đảo **Lý Sơn**, Quảng Ngãi). Mỗi năm, tháng Giêng họ ra đi, tháng Tám trở về. Sau này còn có **đội Bắc Hải** ra Trường Sa.' },
@@ -756,10 +756,10 @@ periods: [
       { lv: 3, t: 'Việc tổ chức đội Hoàng Sa, Bắc Hải hằng năm, được ghi trong sách “Phủ biên tạp lục” của **Lê Quý Đôn**, là **bằng chứng lịch sử và pháp lí** khẳng định chủ quyền liên tục của Việt Nam với hai quần đảo. Lễ **Khao lề thế lính Hoàng Sa** ở Lý Sơn vẫn được tổ chức đến ngày nay.' },
       { lv: 3, t: 'Nguyễn Hữu Cảnh lấy đất Đồng Nai lập **phủ Gia Định**, đặt **dinh Trấn Biên** (Biên Hoà) và **dinh Phiên Trấn** (Sài Gòn), lập sổ đinh, sổ điền, đặt quan cai trị. Đây là bước xác lập **chủ quyền** của chính quyền Việt trên vùng đất mới một cách chính thức, có tổ chức hành chính.' }
     ],
-    nho: [['Chúa Nguyễn mở đất phương Nam đến tận Cà Mau.', 1], ['Đội Hoàng Sa ra quản lí quần đảo Hoàng Sa, Trường Sa.', 1], ['Đội Hoàng Sa mang lương thực đủ 6 tháng, đi thuyền nhỏ ra đảo.', 1], ['Năm 1698, Nguyễn Hữu Cảnh lập phủ Gia Định.', 2], ['Hoạt động đội Hoàng Sa, Bắc Hải là bằng chứng chủ quyền của Việt Nam.', 3]],
+    nho: [['Chúa Nguyễn mở đất phương Nam đến tận Cà Mau.', 1], ['Đội Hoàng Sa ra quần đảo Hoàng Sa, đội Bắc Hải ra quần đảo Trường Sa.', 1], ['Đội Hoàng Sa mang lương thực đủ 6 tháng, đi thuyền nhỏ ra đảo.', 1], ['Năm 1698, Nguyễn Hữu Cảnh lập phủ Gia Định.', 2], ['Hoạt động đội Hoàng Sa, Bắc Hải là bằng chứng chủ quyền của Việt Nam.', 3]],
     hoi: [
       { lv: 1, q: 'Đội nào được chúa Nguyễn lập ra để trông coi các đảo ở Biển Đông?', o: ['Đội Hoàng Sa', 'Đội Cờ Đen', 'Đội Thủ thành', 'Đội Thăng Long'], g: 'Đội Hoàng Sa hằng năm ra đảo đo đạc, khai thác sản vật.' },
-      { lv: 1, q: 'Hai quần đảo của Việt Nam ở biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Phú Quốc và Côn Đảo', 'Cát Bà và Lý Sơn', 'Bạch Long Vĩ và Cô Tô'], g: 'Hoàng Sa và Trường Sa là của Việt Nam.' },
+      { lv: 1, q: 'Hai quần đảo xa bờ của Việt Nam ở Biển Đông là gì?', o: ['Hoàng Sa và Trường Sa', 'Phú Quốc và Côn Đảo', 'Cát Bà và Lý Sơn', 'Bạch Long Vĩ và Cô Tô'], g: 'Hoàng Sa và Trường Sa là của Việt Nam.' },
       { lv: 2, q: 'Năm 1698, ai lập phủ Gia Định?', o: ['Nguyễn Hữu Cảnh', 'Mạc Cửu', 'Nguyễn Hoàng', 'Lê Văn Duyệt'], g: 'Nguyễn Hữu Cảnh lập phủ Gia Định, vùng Sài Gòn ngày nay.' },
       { lv: 2, q: 'Đội Hoàng Sa lấy người từ đảo nào?', o: ['Đảo Lý Sơn', 'Đảo Phú Quốc', 'Côn Đảo', 'Đảo Cát Bà'], g: 'Người xã An Vĩnh, đảo Lý Sơn.' },
       { lv: 2, q: 'Ai đã khai phá vùng Hà Tiên?', o: ['Mạc Cửu', 'Mạc Đăng Dung', 'Nguyễn Hữu Cảnh', 'Trịnh Kiểm'], g: 'Mạc Cửu khai phá Hà Tiên rồi xin theo chúa Nguyễn.' },
@@ -783,7 +783,7 @@ periods: [
   { id: 'p10b1', ten: 'Ba anh em Tây Sơn và trận Rạch Gầm – Xoài Mút', ic: '🚣', mo: 'Từ ấp Tây Sơn đến dòng sông Tiền',
     doan: [
       { lv: 1, t: 'Năm **1771**, ở ấp **Tây Sơn** (Bình Định; nay thuộc tỉnh Gia Lai), ba anh em **Nguyễn Nhạc, Nguyễn Huệ, Nguyễn Lữ** dựng cờ khởi nghĩa. Họ “lấy của nhà giàu chia cho dân nghèo” nên được nhân dân theo rất đông.' },
-      { lv: 1, t: 'Năm **1785**, quân **Xiêm** (Thái Lan ngày nay) kéo sang xâm lược. **Nguyễn Huệ** bày trận mai phục trên **sông Tiền**, đoạn từ **Rạch Gầm đến Xoài Mút** (Tiền Giang; nay thuộc tỉnh Đồng Tháp). Chỉ trong một ngày, **gần 4 vạn quân Xiêm** bị tiêu diệt.' },
+      { lv: 1, t: 'Quân **Xiêm** (Thái Lan ngày nay) kéo sang xâm lược. Đầu năm **1785**, **Nguyễn Huệ** bày trận mai phục trên **sông Tiền**, đoạn từ **Rạch Gầm đến Xoài Mút** (Tiền Giang; nay thuộc tỉnh Đồng Tháp). Chỉ trong một ngày, **gần 4 vạn quân Xiêm** bị tiêu diệt.' },
       { lv: 1, t: 'Khi khởi nghĩa, **Nguyễn Huệ mới 18 tuổi**. Ông thông minh, mắt sáng, tiếng nói vang như chuông, rất giỏi võ. Nghĩa quân Tây Sơn còn có nữ tướng **Bùi Thị Xuân** giỏi võ nghệ, nổi tiếng với tài **luyện voi chiến**.' },
       { lv: 2, t: 'Nghĩa quân Tây Sơn lần lượt đánh đổ **chính quyền chúa Nguyễn** ở Đàng Trong. Năm **1786**, Nguyễn Huệ kéo quân ra Bắc với khẩu hiệu “phù Lê diệt Trịnh”, **lật đổ chúa Trịnh**, xoá bỏ ranh giới sông Gianh, bước đầu thống nhất đất nước.' },
       { lv: 2, t: 'Trận Rạch Gầm – Xoài Mút (19 – 1 – 1785): Nguyễn Huệ cho quân **mai phục** trên bờ, trên các cù lao giữa sông; khi đoàn thuyền giặc lọt vào trận địa thì bất ngờ tấn công từ nhiều phía. Đây là **một trong những trận thuỷ chiến lớn nhất** lịch sử nước ta.' },
@@ -814,7 +814,7 @@ periods: [
       { lv: 1, t: 'Vua Lê Chiêu Thống cầu cứu nhà Thanh. Cuối năm 1788, **29 vạn quân Thanh** kéo sang xâm lược, chiếm Thăng Long. Nghe tin, Nguyễn Huệ lên ngôi Hoàng đế ở Phú Xuân (Huế), lấy niên hiệu **Quang Trung**, rồi **thần tốc** kéo quân ra Bắc.' },
       { lv: 1, t: 'Đêm **30 Tết Kỷ Dậu (1789)**, quân Tây Sơn bắt đầu tấn công. Mùng 5 Tết, vua Quang Trung đánh tan quân Thanh ở **Ngọc Hồi – Đống Đa**. Trưa mùng 5 Tết, vua cùng đoàn quân chiến thắng tiến vào **Thăng Long**, áo bào đen sạm khói súng.' },
       { lv: 1, t: 'Ngày nay, ngày **mùng 5 Tết**, nhân dân tổ chức **lễ hội Gò Đống Đa** (Hà Nội) để nhớ chiến công của vua Quang Trung. Tương truyền, sau chiến thắng, vua sai người mang **cành đào** Thăng Long về tặng công chúa Ngọc Hân ở Phú Xuân.' },
-      { lv: 1, t: 'Ở trận **Ngọc Hồi**, quân Tây Sơn ghép những tấm ván lại, bên ngoài quấn **rơm tẩm nước** làm lá chắn, cứ 20 người khiêng một tấm, tiến lên. Đạn và tên giặc bắn ra đều bị lá chắn ướt cản lại. Vua Quang Trung cưỡi **voi** đi đầu chỉ huy. Quân Thanh thua tan tác.' },
+      { lv: 1, t: 'Ở trận **Ngọc Hồi**, quân Tây Sơn ghép những tấm ván lại, bên ngoài quấn **rơm tẩm nước** làm lá chắn, cứ 10 người khiêng một tấm, 20 người cầm vũ khí theo sau, cùng tiến lên. Đạn và tên giặc bắn ra đều bị lá chắn ướt cản lại. Vua Quang Trung cưỡi **voi** đốc thúc quân sĩ. Quân Thanh thua tan tác.' },
       { lv: 2, t: 'Trên đường ra Bắc, vua Quang Trung cho quân nghỉ, mở tiệc ăn Tết sớm, hẹn **mùng 7 Tết** vào Thăng Long ăn mừng. Quân ta đi nhanh như gió nhờ cách **ba người khiêng võng thay nhau**. Kết quả, quân ta **vào Thăng Long sớm hơn 2 ngày**.' },
       { lv: 2, t: 'Tướng giặc **Sầm Nghi Đống** thắt cổ tự tử ở Đống Đa; Tôn Sĩ Nghị sợ hãi, không kịp mặc áo giáp, chạy trốn về nước. Lời dụ tướng sĩ của vua Quang Trung: **“Đánh cho để dài tóc, đánh cho để đen răng, đánh cho nó chích luân bất phản, đánh cho nó phiến giáp bất hoàn…”**' },
       { lv: 2, t: 'Trên đường ra Bắc, vua Quang Trung dừng ở **Nghệ An** tuyển thêm quân, có tất cả khoảng **10 vạn** quân và hàng trăm voi chiến. Trong lúc vua đánh Ngọc Hồi, **Đô đốc Long** chỉ huy một cánh quân bất ngờ đánh đồn **Khương Thượng** (Đống Đa), khiến quân Thanh rối loạn.' },
@@ -835,7 +835,7 @@ periods: [
       { lv: 3, q: 'Vua Quang Trung đề cao loại chữ nào trong văn bản nhà nước?', o: ['Chữ Nôm', 'Chữ Hán', 'Chữ Pháp', 'Chữ Phạn'], g: 'Thời Quang Trung, chữ Nôm được dùng trong chiếu chỉ, thi cử.' },
       { lv: 3, q: 'Tướng nhà Thanh nào thua ở đồn Khương Thượng phải thắt cổ tự tử?', o: ['Sầm Nghi Đống', 'Tôn Sĩ Nghị', 'Liễu Thăng', 'Quách Quỳ'], g: 'Sầm Nghi Đống; Tôn Sĩ Nghị thì bỏ chạy về nước.' },
       { lv: 1, q: 'Ở trận Ngọc Hồi, quân Tây Sơn dùng gì làm lá chắn?', o: ['Ván gỗ quấn rơm ướt', 'Khiên đúc bằng vàng', 'Lá chuối, lá dừa', 'Thùng gỗ rỗng ruột'], g: 'Lá chắn rơm ướt cản đạn, tên của giặc.' },
-      { lv: 1, q: 'Vua Quang Trung cưỡi con vật gì chỉ huy trận Ngọc Hồi?', o: ['Voi', 'Ngựa trắng', 'Lạc đà', 'Trâu'], g: 'Vua cưỡi voi đi đầu, khích lệ quân sĩ.' },
+      { lv: 1, q: 'Vua Quang Trung cưỡi con vật gì chỉ huy trận Ngọc Hồi?', o: ['Voi', 'Ngựa trắng', 'Lạc đà', 'Trâu'], g: 'Vua cưỡi voi ra trận, đốc thúc quân sĩ xông lên.' },
       { lv: 2, q: 'Trên đường ra Bắc, vua Quang Trung tuyển thêm quân ở đâu?', o: ['Nghệ An', 'Lạng Sơn', 'Cà Mau', 'Cao Bằng'], g: 'Vua tuyển quân ở Nghệ An, có khoảng 10 vạn quân.' },
       { lv: 2, q: 'Ai chỉ huy cánh quân đánh đồn Khương Thượng (Đống Đa)?', o: ['Đô đốc Long', 'Trần Quốc Toản', 'Lê Lai', 'Nguyễn Hữu Cảnh'], g: 'Cánh quân của Đô đốc Long đánh bất ngờ ở Đống Đa.' },
       { lv: 3, q: 'Vua Quang Trung giao cho Nguyễn Thiếp việc gì?', o: ['Dịch sách chữ Hán ra chữ Nôm', 'Chỉ huy quân thuỷ đánh quân Xiêm', 'Đi sứ sang nước Pháp xa xôi', 'Trông coi kho lương của quân đội'], g: 'Viện Sùng chính do La Sơn Phu Tử Nguyễn Thiếp đứng đầu.' },
