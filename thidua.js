@@ -781,6 +781,7 @@
     '.lg-hist{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.lg-hist td,.lg-hist th{border-top:1px solid #F1F5F9;padding:6px 4px;text-align:left}' +
     '.pet{display:flex;gap:14px;align-items:center}.pet-scene{position:relative;width:118px;height:118px;flex:none;border-radius:24px;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 -10px 20px rgba(0,0,0,.08)}' +
     '.pet-e{line-height:1;animation:petBob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}.pet-a{position:absolute;font-size:24px;animation:petTw 2s ease-in-out infinite}' +
+    '.pet-scene .pet-e{display:block;text-align:center;width:90%;height:90%;animation-name:petBob2}.pet-scene .pet-e img{display:block;width:100%!important;height:100%!important}@keyframes petBob2{0%,100%{transform:translateY(1%)}50%{transform:translateY(-4%)}}' +
     '.pet-a.a1{top:6px;right:8px}.pet-a.a2{bottom:6px;left:8px;animation-delay:1s}.pet-scene.top{box-shadow:0 0 0 3px #FBBF24,0 0 18px rgba(251,191,36,.8)}' +
     '.pet-info{flex:1;min-width:0}.pet-lv{font-size:13px;color:#4F5D73;font-weight:700}.pet-nm{font-size:20px;font-weight:800;margin:2px 0 6px}' +
     '.pet-bar{height:14px;border-radius:99px;background:#F1F5F9;overflow:hidden}.pet-bar i{display:block;height:100%;background:linear-gradient(90deg,#FDE047,#F59E0B);border-radius:99px}' +
@@ -1774,7 +1775,7 @@
 })();
 /* ✨ Thức tỉnh trên ảnh đại diện thú (trang của bé): viền sáng theo sao (02/12/2026) */
 (function () { try { var st = document.createElement('style'); st.textContent =
-  '.pet-scene.paw{position:relative}.pet-scene .pet-aw{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:15px;font-weight:900;letter-spacing:1px;white-space:nowrap;padding:1px 8px;border-radius:99px;background:rgba(15,23,42,.55);color:#FDE68A;line-height:1.3}' +
+  '.pet-scene.paw{position:relative;overflow:visible}.pet-scene .pet-aw{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:12px;font-weight:900;letter-spacing:1px;white-space:nowrap;padding:0 7px;border-radius:99px;background:#1E1B4B;color:#FDE68A;line-height:1.3}' +
   '.pet-scene.paw1{box-shadow:0 0 0 4px #E2E8F0,0 0 18px 4px #fff!important}.pet-scene.paw2{box-shadow:0 0 0 4px #7DD3FC,0 0 18px 4px #38BDF8!important}.pet-scene.paw3{box-shadow:0 0 0 4px #C084FC,0 0 20px 5px #A855F7!important}' +
   '.pet-scene.paw4{box-shadow:0 0 0 4px #FDE047,0 0 22px 6px #F59E0B!important}.pet-scene.paw5{box-shadow:0 0 0 4px #fff,0 0 0 7px #F0ABFC,0 0 26px 8px #818CF8!important;animation:pawHue 4s linear infinite}' +
   '@keyframes pawHue{50%{box-shadow:0 0 0 4px #fff,0 0 0 7px #67E8F9,0 0 26px 8px #F472B6}}@media (prefers-reduced-motion:reduce){.pet-scene.paw5{animation:none}}';
