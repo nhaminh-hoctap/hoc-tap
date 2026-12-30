@@ -2096,7 +2096,7 @@
   /* ---------- Bài 43. Thực hành và trải nghiệm sử dụng máy tính cầm tay ---------- */
   function b43_diCho() {
     var L = lay([['kg gạo', 18.5], ['kg cam', 32.5], ['kg thịt', 145], ['chai dầu ăn', 47.5], ['hộp sữa', 34.8], ['kg đường', 24.6]], 2), a = rnd(2, 5), c = rnd(2, 4), x = r2(a * L[0][1]), y = r2(c * L[1][1]);
-    return buoc('Dùng máy tính cầm tay. Mẹ mua ' + a + ' ' + L[0][0] + ', giá ' + n(L[0][1]) + ' nghìn đồng một ' + L[0][0].split(' ')[0] + '; ' + c + ' ' + L[1][0] + ', giá ' + n(L[1][1]) + ' nghìn đồng một ' + L[1][0].split(' ')[0] + '.', [cl(L[0][0].replace('kg ', '')) + ': ' + b(x) + ' nghìn đồng', cl(L[1][0].replace('kg ', '')) + ': ' + b(y) + ' nghìn đồng', 'Tất cả: ' + b(x + y) + ' nghìn đồng'], n(L[0][1]) + ' × ' + a + ' = ' + n(x) + '; ' + n(L[1][1]) + ' × ' + c + ' = ' + n(y) + '; ' + n(x) + ' + ' + n(y) + ' = ' + n(r2(x + y)) + ' (nghìn đồng).', { comma: 1 });
+    return buoc('Dùng máy tính cầm tay. Mẹ mua ' + a + ' ' + L[0][0] + ', giá ' + n(L[0][1]) + ' nghìn đồng một ' + L[0][0].split(' ')[0] + '; ' + c + ' ' + L[1][0] + ', giá ' + n(L[1][1]) + ' nghìn đồng một ' + L[1][0].split(' ')[0] + '.', ['Tiền ' + L[0][0].replace(/^\S+ /, '') + ': ' + b(x) + ' nghìn đồng', 'Tiền ' + L[1][0].replace(/^\S+ /, '') + ': ' + b(y) + ' nghìn đồng', 'Tất cả: ' + b(x + y) + ' nghìn đồng'], n(L[0][1]) + ' × ' + a + ' = ' + n(x) + '; ' + n(L[1][1]) + ' × ' + c + ' = ' + n(y) + '; ' + n(x) + ' + ' + n(y) + ' = ' + n(r2(x + y)) + ' (nghìn đồng).', { comma: 1 });
   }
   function b43_vat() {
     var g = pick([125, 180, 240, 360, 450]), x = r2(g * 0.08);
@@ -3481,7 +3481,7 @@ Một hôm, chúng tôi thấy bác không chỉ quét dọn. Bác cuốc góc �
 Vậy mà lạ thay, từ ngày hoa nở, chẳng ai nỡ vứt rác vào đó nữa. Có bạn còn mang thêm mấy cây cúc dại đến trồng. Cô bán nước gần đó chiều nào cũng tưới hộ. Đến mùa hè, góc đường xấu xí ngày nào đã rực rỡ như một tấm thảm. Tôi hiểu ra: đôi khi, muốn người ta giữ gìn cái đẹp, trước hết phải có ai đó trồng nó xuống.`, {
     c: [['Vì sao mọi người không vứt rác vào góc đường nữa?', 'Vì thấy hoa đẹp, ai cũng muốn giữ gìn', ['Vì sợ bác Lành mắng và phạt tiền', 'Vì đường đã có thêm thùng rác mới'], 'Từ ngày hoa nở, “chẳng ai nỡ vứt rác vào đó nữa”.'], ['Bác Lành là người thế nào?', 'Kiên trì, yêu cái đẹp', ['Nóng tính, hay trách móc', 'Ít nói, ngại gặp người lạ'], 'Bác vẫn trồng và chăm hoa dù có người không tin.'], ['Bài học của câu chuyện là gì?', 'Muốn có cái đẹp, hãy bắt tay làm trước', ['Muốn đường sạch, hãy chờ người đến quét', 'Muốn trồng hoa, hãy chọn nơi đất thật tốt'], 'Câu cuối: “trước hết phải có ai đó trồng nó xuống”.']],
     ds: [['Lúc đầu, góc đường đầy rác.', 1], ['Ai cũng tin việc trồng hoa sẽ thành công.', 0], ['Cô bán nước tưới hoa giúp bác Lành.', 1], ['Bác Lành trồng hoa mười giờ.', 1], ['Đến mùa hè, góc đường lại thành bãi rác.', 0]],
-    tt: ['Góc đường đầy rác.', 'Bác Lành cuốc đất, trồng hoa.', 'Có người lắc đầu không tin.', 'Mọi người cùng chăm hoa.'], n: [['bác Lành', 'cuốc đất, trồng hoa'], ['cô bán nước', 'tưới hoa giúp'], ['có bạn học sinh', 'mang thêm cây cúc dại'], ['người đi qua', 'lắc đầu không tin']] });
+    tt: ['Góc đường đầy rác.', 'Bác Lành cuốc đất, trồng hoa.', 'Có người lắc đầu không tin.', 'Mọi người cùng chăm hoa.'], n: [['bác Lành', 'cuốc đất, trồng hoa'], ['cô bán nước', 'tưới hoa giúp'], ['một bạn học sinh', 'mang thêm cây cúc dại'], ['người đi qua', 'lắc đầu không tin']] });
   B5('u5', 'Bữa cơm ngày mưa', `
 Chiều thứ Sáu, mưa như trút nước. Đường ngập, mẹ gọi điện về: “Mẹ kẹt ở cơ quan, chắc khuya mới về được.” Trong bếp chỉ còn mấy quả trứng, nắm rau muống và nửa bát lạc.
 Tôi lớn nhất nhà nên xắn tay áo làm bếp trưởng. Em Bống nhặt rau, cu Tít giã lạc. Tôi vo gạo, cắm cơm rồi rán trứng. Trứng hơi cháy một góc, rau luộc quá tay nên ngả màu vàng, nhưng mùi cơm chín thơm lừng cả căn bếp nhỏ.
@@ -4264,7 +4264,7 @@ Em thích đọc truyện ___ anh em thích chơi cờ.|còn|của, để
 Chúng em về nhà sớm ___ trời sắp mưa.|vì|của, hoặc
 Chuông reo ___ cả lớp vào chỗ ngồi.|và|của, hay
 Gà gáy sáng ___ bà nhóm bếp nấu cơm.|rồi|của, hay
-Tớ nấu cơm ___ cậu rửa rau?|hay|vì, của`);
+Hôm nay, tớ rửa bát ___ cậu rửa bát?|hay|vì, của`);
   var m1_n1Dien = dienChon('Điền <b>kết từ</b> nào để nối hai vế của câu ghép?', N1D);
   M1.n1 = [n1Chon(['p', 'k']), m1_n1Dien, m1_cgTiep, m1_cgChon];
   var N2D = dongs(`
@@ -4281,7 +4281,7 @@ Bố ___ về đến cổng, cún con ___ chạy ra mừng.|vừa – đã|càng
 Con ___ luyện viết, chữ ___ đẹp.|càng – càng|đâu – đấy, nào – ấy
 Ông bảo ___, cháu nghe ___.|sao – vậy|càng – càng, vừa – đã
 Nước dâng ___, đê đắp cao ___.|bao nhiêu – bấy nhiêu|vừa – đã, càng – càng
-Cây ___, quả ___.|nào – ấy|càng – càng, vừa – đã`);
+Bạn ___ ngoan, bạn ___ được khen.|nào – ấy|đâu – đấy, bao nhiêu – bấy nhiêu`);
   function m1_n2Dien() { var x = m1_n2Rut(), h = x[1].split(' – '), i = 0; return chon('Cặp từ nào điền được vào hai chỗ trống?' + eg(trong(x[0])), x[1], x[2].split(', '), 'Câu đúng: ' + x[0].replace(/___/g, function () { return '<b>' + h[i++] + '</b>'; }) + ' “' + cl(h[0]) + '” và “' + h[1] + '” là cặp từ hô ứng nối hai vế câu ghép.', { l: 'list', k: x[0] }); }
   var m1_n2Rut = tui(N2D);
   function m1_n2Cap() { var A = lay(KTC, 2).map(function (x) { return [pick(x[0]), x[1]]; }), C = lay(HUC, 2); return noi('Nối hai nửa để được <b>cặp từ dùng để nối hai vế câu ghép</b>:', A.concat(C), 'Cặp kết từ: ' + A.map(function (x) { return '<b>' + (x[0] + ' ' + x[1]).replace('… …', '…') + '</b>'; }).join(', ') + '. Cặp từ hô ứng: ' + C.map(function (x) { return '<b>' + (x[0] + ' ' + x[1]).replace('… …', '…') + '</b>'; }).join(', ') + '.'); }
