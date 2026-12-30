@@ -41,7 +41,7 @@ periods: [
       { lv: 1, q: 'Nhà nước đầu tiên của người Việt tên là gì?', o: ['Văn Lang', 'Đại Việt', 'Vạn Xuân', 'Đại Cồ Việt'], g: 'Các Vua Hùng lập ra nước Văn Lang, nhà nước đầu tiên của người Việt.' },
       { lv: 1, q: 'Người đứng đầu nước Văn Lang được gọi là gì?', o: ['Hùng Vương', 'An Dương Vương', 'Lý Nam Đế', 'Trưng Vương'], g: 'Các vua của nước Văn Lang gọi là Hùng Vương.' },
       { lv: 1, q: 'Theo truyền thuyết Con Rồng cháu Tiên, Âu Cơ sinh ra gì?', o: ['Một bọc trăm trứng', 'Một quả bầu', 'Một bọc năm mươi trứng', 'Một con rồng vàng'], g: 'Âu Cơ sinh ra bọc trăm trứng, nở thành trăm người con. Vì vậy người Việt gọi nhau là đồng bào.' },
-      { lv: 1, q: 'Lễ Giỗ Tổ mùng 10 tháng 3 âm lịch để tưởng nhớ ai?', o: ['Các Vua Hùng', 'Hai Bà Trưng', 'Thánh Gióng', 'An Dương Vương'], g: 'Ngày Giỗ Tổ (10 tháng 3 âm lịch), cả nước tưởng nhớ các vua Hùng đã có công dựng nước.' },
+      { lv: 1, q: 'Lễ Giỗ Tổ mùng 10 tháng 3 âm lịch để tưởng nhớ ai?', o: ['Các Vua Hùng', 'Hai Bà Trưng', 'Thánh Gióng', 'An Dương Vương'], g: 'Ngày Giỗ Tổ (10 tháng 3 âm lịch), cả nước tưởng nhớ các Vua Hùng đã có công dựng nước.' },
       { lv: 2, q: 'Kinh đô của nước Văn Lang ở đâu?', o: ['Phong Châu (Phú Thọ)', 'Cổ Loa (Hà Nội)', 'Hoa Lư (Ninh Bình)', 'Phú Xuân (Huế)'], g: 'Kinh đô Văn Lang là Phong Châu, nay thuộc tỉnh Phú Thọ.' },
       { lv: 2, q: 'Đồ vật nổi tiếng nhất của văn hoá Đông Sơn là gì?', o: ['Trống đồng', 'Bình gốm hoa lam', 'Tiền đồng lỗ vuông', 'Tượng Phật bằng gỗ'], g: 'Trống đồng Đông Sơn là niềm tự hào của người Việt cổ.' },
       { lv: 2, q: 'Nước Văn Lang được chia thành bao nhiêu bộ?', o: ['15 bộ', '18 bộ', '10 bộ', '30 bộ'], g: 'Văn Lang có 15 bộ. Con số 18 là số đời Hùng Vương theo truyền thuyết.' },
@@ -90,10 +90,10 @@ periods: [
       { lv: 1, t: 'Cuối thời Hùng Vương, giặc **Tần** từ phương Bắc sang xâm lược. **Thục Phán** lãnh đạo nhân dân đánh thắng giặc. Năm **208 TCN**, Thục Phán lên làm vua, gọi là **An Dương Vương**, lập ra nước **Âu Lạc**.' },
       { lv: 1, t: 'An Dương Vương xây **thành Cổ Loa** (Đông Anh, Hà Nội) có hình xoáy trôn ốc. Theo truyền thuyết, thần **Kim Quy** (rùa vàng) giúp vua xây thành và cho vua một chiếc móng để làm **nỏ thần** bắn một phát ra nhiều mũi tên.' },
       { lv: 1, t: '**Nỏ** là một loại cung bắn tên có báng cầm, bắn xa và mạnh. Người Âu Lạc rất giỏi làm nỏ và mũi tên đồng. Nhờ có nỏ tốt và thành Cổ Loa vững chắc, quân Âu Lạc đã nhiều lần **đánh lui quân Triệu Đà**.' },
-      { lv: 2, t: 'Truyện **Mỵ Châu – Trọng Thuỷ** kể: Triệu Đà đánh không thắng nên cho con trai Trọng Thuỷ cưới Mỵ Châu, con gái An Dương Vương. Trọng Thuỷ lấy cắp nỏ thần. Triệu Đà đem quân sang đánh, An Dương Vương chủ quan nên thua. Năm **179 TCN**, Âu Lạc rơi vào tay Triệu Đà.' },
+      { lv: 2, t: 'Truyện **Mị Châu – Trọng Thuỷ** kể: Triệu Đà đánh không thắng nên cho con trai Trọng Thuỷ cưới Mị Châu, con gái An Dương Vương. Trọng Thuỷ lấy cắp nỏ thần. Triệu Đà đem quân sang đánh, An Dương Vương chủ quan nên thua. Năm **179 TCN**, Âu Lạc rơi vào tay Triệu Đà.' },
       { lv: 2, t: 'Câu chuyện để lại bài học: phải luôn **cảnh giác** với kẻ thù và không được chủ quan. Ngày nay, ở Cổ Loa vẫn còn đền thờ An Dương Vương và dấu vết các vòng thành.' },
       { lv: 2, t: 'Cuộc kháng chiến chống quân Tần kéo dài nhiều năm. Người Âu Việt và Lạc Việt **rút vào rừng**, ban ngày ẩn nấp, ban đêm ra đánh. Thục Phán được bầu làm thủ lĩnh. Cuối cùng quân ta đại phá quân Tần, giết tướng giặc Đồ Thư. Sau thắng lợi, Thục Phán hợp nhất người **Âu Việt** và **Lạc Việt** thành nước Âu Lạc.' },
-      { lv: 2, t: 'Truyện kể: khi thua trận, An Dương Vương đặt Mỵ Châu ngồi sau ngựa chạy về phương Nam. Mỵ Châu rắc **lông ngỗng** dọc đường để Trọng Thuỷ đuổi theo. Đến bờ biển, thần Kim Quy hiện lên bảo “Kẻ ngồi sau ngựa chính là giặc đó!”. Truyện nhắc nhở chúng ta không được đặt **tình riêng lên trên việc nước**.' },
+      { lv: 2, t: 'Truyện kể: khi thua trận, An Dương Vương đặt Mị Châu ngồi sau ngựa chạy về phương Nam. Mị Châu rắc **lông ngỗng** dọc đường để Trọng Thuỷ đuổi theo. Đến bờ biển, thần Kim Quy hiện lên bảo “Kẻ ngồi sau ngựa chính là giặc đó!”. Truyện nhắc nhở chúng ta không được đặt **tình riêng lên trên việc nước**.' },
       { lv: 3, t: 'Thành Cổ Loa có **ba vòng thành** đắp bằng đất, bên ngoài có hào nước nối với sông Hoàng Giang, vừa là kinh đô vừa là căn cứ quân sự vững chắc. Khảo cổ học tìm thấy ở Cổ Loa **hàng vạn mũi tên đồng**, cho thấy người Âu Lạc có kĩ thuật làm vũ khí rất giỏi.' },
       { lv: 3, t: 'So với Văn Lang, nhà nước Âu Lạc **có bước tiến**: lãnh thổ mở rộng, quân đội mạnh hơn, có thành luỹ kiên cố. Kháng chiến chống Tần thắng lợi là bằng chứng sớm cho tinh thần đánh giặc giữ nước của dân tộc.' },
       { lv: 3, t: 'Tên nước **Âu Lạc** ghép từ tên hai nhóm người Âu Việt và Lạc Việt, cho thấy sự **đoàn kết các cộng đồng** để giữ nước. Kinh đô dời từ Phong Châu (vùng trung du) về Cổ Loa (đồng bằng), gần sông Hồng, thuận lợi cả về giao thông, kinh tế lẫn phòng thủ.' }
@@ -104,7 +104,7 @@ periods: [
       { lv: 1, q: 'Thành Cổ Loa có hình dạng gì?', o: ['Xoáy trôn ốc', 'Hình tròn một vòng', 'Hình vuông có bốn cửa', 'Hình chữ nhật dài'], g: 'Thành Cổ Loa có các vòng thành uốn lượn như xoáy trôn ốc.' },
       { lv: 1, q: 'Theo truyền thuyết, ai giúp An Dương Vương làm nỏ thần?', o: ['Thần Rùa Vàng', 'Thánh Gióng', 'Thần núi Sơn Tinh', 'Chử Đồng Tử'], g: 'Thần Kim Quy cho vua chiếc móng để làm lẫy nỏ thần.' },
       { lv: 2, q: 'Nước Âu Lạc ra đời năm nào?', o: ['208 TCN', '938', '1010', '179 TCN'], g: 'Năm 208 TCN Âu Lạc ra đời; năm 179 TCN Âu Lạc bị Triệu Đà chiếm.' },
-      { lv: 2, q: 'Ai lấy cắp nỏ thần trong truyền thuyết?', o: ['Trọng Thuỷ', 'Mỵ Châu', 'Lạc Long Quân', 'Thục Phán'], g: 'Trọng Thuỷ, con Triệu Đà, đánh tráo lấy cắp nỏ thần.' },
+      { lv: 2, q: 'Ai lấy cắp nỏ thần trong truyền thuyết?', o: ['Trọng Thuỷ', 'Mị Châu', 'Lạc Long Quân', 'Thục Phán'], g: 'Trọng Thuỷ, con Triệu Đà, đánh tráo lấy cắp nỏ thần.' },
       { lv: 2, q: 'Bài học từ việc mất nước Âu Lạc là gì?', o: ['Phải luôn cảnh giác với kẻ thù', 'Chỉ cần có vũ khí tốt là đủ', 'Nên kết thân với giặc để giữ hoà bình', 'Xây thành thật cao là không lo mất nước'], g: 'An Dương Vương chủ quan, mất cảnh giác nên mất nước.' },
       { lv: 3, q: 'Trước khi lập Âu Lạc, Thục Phán đã lãnh đạo nhân dân đánh thắng quân nào?', o: ['Quân Tần', 'Quân Nam Hán', 'Quân Tống', 'Quân Minh'], g: 'Cuối thế kỉ III TCN, quân Tần xâm lược; người Việt tôn Thục Phán làm tướng và đánh thắng.' },
       { lv: 3, q: 'Ở Cổ Loa, các nhà khảo cổ tìm thấy hàng vạn hiện vật nào?', o: ['Mũi tên đồng', 'Đồng tiền vàng', 'Thẻ tre viết chữ', 'Tượng Phật bằng đồng'], g: 'Hàng vạn mũi tên đồng cho thấy kĩ thuật làm vũ khí của người Âu Lạc.' },
@@ -112,7 +112,7 @@ periods: [
       { lv: 1, q: 'Người Âu Lạc rất giỏi làm loại vũ khí nào?', o: ['Nỏ bắn tên đồng', 'Súng thần công', 'Gươm bằng thép', 'Cọc gỗ bịt sắt'], g: 'Nỏ và mũi tên đồng giúp quân Âu Lạc đánh lui quân Triệu Đà nhiều lần.' },
       { lv: 1, q: 'Thành Cổ Loa ngày nay thuộc thành phố nào?', o: ['Hà Nội', 'Bắc Ninh', 'Phú Thọ', 'Hải Phòng'], g: 'Thành Cổ Loa ở Đông Anh, Hà Nội.' },
       { lv: 2, q: 'Nước Âu Lạc là sự hợp nhất của những nhóm người nào?', o: ['Âu Việt và Lạc Việt', 'Lạc Việt và người Hán', 'Âu Việt và người Chăm', 'Người Chăm và người Khơ-me'], g: 'Âu Lạc = Âu Việt + Lạc Việt.' },
-      { lv: 2, q: 'Trong truyện, Mỵ Châu rắc gì dọc đường chạy trốn?', o: ['Lông ngỗng', 'Lông gà', 'Hạt thóc', 'Cánh hoa sen'], g: 'Mỵ Châu rắc lông ngỗng để Trọng Thuỷ tìm theo, vô tình chỉ đường cho giặc.' },
+      { lv: 2, q: 'Trong truyện, Mị Châu rắc gì dọc đường chạy trốn?', o: ['Lông ngỗng', 'Lông gà', 'Hạt thóc', 'Cánh hoa sen'], g: 'Mị Châu rắc lông ngỗng để Trọng Thuỷ tìm theo, vô tình chỉ đường cho giặc.' },
       { lv: 3, q: 'Người Việt cổ đã đánh quân Tần bằng cách nào?', o: ['Ngày ẩn nấp trong rừng rồi đêm ra đánh', 'Đắp thành Cổ Loa để cố thủ', 'Đem quân sang đánh thẳng đất Tần', 'Dùng thuyền chặn đánh ngoài biển'], g: 'Cách đánh lâu dài, bất ngờ đã làm quân Tần kiệt sức và thua to.' },
       { lv: 3, q: 'Vì sao An Dương Vương dời kinh đô về Cổ Loa?', o: ['Gần sông lớn, đi lại và phòng thủ đều tiện', 'Phong Châu bị một trận lũ lớn cuốn trôi hết', 'Nhà Tần bắt ông phải dời xuống gần biển', 'Cổ Loa ở trên núi cao, quân giặc khó tìm thấy'], g: 'Cổ Loa ở đồng bằng, gần sông Hồng, thuận lợi cả kinh tế và quân sự.' }
     ] }
@@ -164,7 +164,7 @@ periods: [
       { lv: 2, t: 'Bà Triệu cùng anh là Triệu Quốc Đạt lập căn cứ ở **núi Nưa** (Thanh Hoá). Nghĩa quân đánh thắng nhiều trận, làm quân Ngô khiếp sợ. Bà hi sinh khi mới **23 tuổi**. Ngày nay có đền thờ Bà Triệu ở Hậu Lộc, Thanh Hoá, và nhiều con đường mang tên Bà.' },
       { lv: 3, t: 'Ý nghĩa: khởi nghĩa Hai Bà Trưng là **cuộc khởi nghĩa lớn đầu tiên** thời Bắc thuộc, chứng tỏ tinh thần bất khuất của nhân dân ta và **vai trò to lớn của phụ nữ Việt Nam**. Hiện nay có đền thờ Hai Bà ở Hát Môn, Mê Linh, Đồng Nhân (Hà Nội).' },
       { lv: 3, t: 'Khởi nghĩa Bà Triệu tuy bị nhà Ngô đàn áp nhưng làm cho giặc khiếp sợ: “Hoành qua đương hổ dị, đối diện Bà vương nan” (múa giáo đánh hổ dễ, đối mặt Bà vương khó). Hai cuộc khởi nghĩa nối tiếp truyền thống “giặc đến nhà, đàn bà cũng đánh”.' },
-      { lv: 3, t: 'Sau khi giành độc lập, Trưng Vương **đóng đô ở Mê Linh**, phong chức cho những người có công, **xá thuế hai năm** cho dân. Đây là chính quyền độc lập đầu tiên sau 220 năm bị đô hộ. Dù chỉ tồn tại ba năm, nó chứng tỏ người Việt hoàn toàn có thể **tự cai quản đất nước**.' }
+      { lv: 3, t: 'Sau khi giành độc lập, Trưng Vương **đóng đô ở Mê Linh**, phong chức cho những người có công, **xá thuế hai năm** cho dân. Đây là chính quyền độc lập đầu tiên sau gần 220 năm bị đô hộ. Dù chỉ tồn tại ba năm, nó chứng tỏ người Việt hoàn toàn có thể **tự cai quản đất nước**.' }
     ],
     nho: [['Năm 40, Hai Bà Trưng khởi nghĩa ở Hát Môn, Trưng Trắc làm vua, đóng đô ở Mê Linh.', 1], ['Năm 248, Bà Triệu khởi nghĩa ở Thanh Hoá, cưỡi voi ra trận.', 1], ['Khởi nghĩa Hai Bà Trưng đánh chiếm Luy Lâu, Tô Định trốn về nước.', 2], ['Đi theo Hai Bà Trưng có nhiều nữ tướng như Lê Chân, Thánh Thiên.', 2], ['Đây là cuộc khởi nghĩa lớn đầu tiên thời Bắc thuộc, đề cao vai trò phụ nữ.', 3], ['Trưng Vương xá thuế hai năm cho dân.', 3]],
     hoi: [
@@ -255,7 +255,7 @@ periods: [
     doan: [
       { lv: 1, t: 'Hồi nhỏ, **Đinh Bộ Lĩnh** chăn trâu ở Hoa Lư (Ninh Bình). Cậu thường cùng bạn bè lấy **bông lau làm cờ**, chia phe đánh trận giả và luôn được các bạn tôn làm chỉ huy.' },
       { lv: 1, t: 'Sau khi Ngô Quyền mất, đất nước bị chia cắt, các thủ lĩnh tranh giành nhau, gọi là **loạn 12 sứ quân**. Đinh Bộ Lĩnh tập hợp lực lượng, được nhân dân ủng hộ, đánh đâu thắng đó và **thống nhất đất nước** năm 967.' },
-      { lv: 2, t: 'Năm **968**, Đinh Bộ Lĩnh lên ngôi hoàng đế (**Đinh Tiên Hoàng**), đặt tên nước là **Đại Cồ Việt** (nước Việt lớn), đóng đô ở **Hoa Lư** (Ninh Bình). Ông được nhân dân tôn là **Vạn Thắng Vương**.' },
+      { lv: 2, t: 'Năm **968**, Đinh Bộ Lĩnh lên ngôi hoàng đế (**Đinh Tiên Hoàng**), đặt tên nước là **Đại Cồ Việt** (nước Việt lớn), đóng đô ở **Hoa Lư** (Ninh Bình). Trước đó, nhờ đánh đâu thắng đó, ông đã được tôn là **Vạn Thắng Vương**.' },
       { lv: 2, t: '**12 sứ quân** là 12 thủ lĩnh cát cứ, mỗi người chiếm giữ một vùng, xây thành luỹ riêng, đánh nhau liên miên. Nhân dân khổ sở vì chiến tranh, ruộng đồng bỏ hoang. Đinh Bộ Lĩnh liên kết với sứ quân Trần Lãm, rồi lần lượt **thu phục hoặc đánh bại** các sứ quân khác.' },
       { lv: 2, t: '**Hoa Lư** có núi đá vôi bao quanh như bức tường thành, sông ngòi chằng chịt, rất dễ phòng thủ. Ngày nay ở Hoa Lư (Ninh Bình) vẫn còn **đền thờ vua Đinh và vua Lê**, nằm trong quần thể danh thắng Tràng An được UNESCO công nhận.' },
       { lv: 3, t: 'Đinh Tiên Hoàng đặt niên hiệu Thái Bình, xây dựng cung điện, cho đúc tiền, đặt luật pháp nghiêm khắc (đặt vạc dầu, chuồng hổ ở sân triều để răn kẻ phạm tội). Ông xưng **Hoàng đế** để khẳng định nước ta **ngang hàng** với phương Bắc.' },
@@ -277,7 +277,7 @@ periods: [
       { lv: 1, q: 'Kinh đô Hoa Lư ở tỉnh nào ngày nay?', o: ['Ninh Bình', 'Hà Nội', 'Thanh Hoá', 'Phú Thọ'], g: 'Hoa Lư thuộc tỉnh Ninh Bình.' },
       { lv: 2, q: '12 sứ quân là gì?', o: ['12 thủ lĩnh cát cứ đánh nhau', '12 vị vua nối tiếp nhau', '12 vị tướng của Ngô Quyền', '12 tỉnh của nước ta'], g: 'Mỗi sứ quân chiếm một vùng, đánh nhau liên miên.' },
       { lv: 3, q: 'Vì sao nhà Đinh chọn Hoa Lư làm kinh đô?', o: ['Có núi và sông bao quanh, dễ phòng thủ', 'Đất rộng, bằng phẳng, tiện cho buôn bán', 'Ở gần biên giới phía Bắc để tiện đánh giặc', 'Đó là kinh đô cũ của Ngô Quyền'], g: 'Hoa Lư hiểm trở, hợp để phòng thủ khi đất nước mới thống nhất.' },
-      { lv: 3, q: 'Năm 979, vua kế vị nhà Đinh là Đinh Toàn bao nhiêu tuổi?', o: ['6 tuổi', '20 tuổi', '40 tuổi', '15 tuổi'], g: 'Vua còn nhỏ, triều đình rối ren, quân Tống lăm le xâm lược.' }
+      { lv: 3, q: 'Năm 979, vua kế vị nhà Đinh là Đinh Toàn bao nhiêu tuổi?', o: ['6 tuổi', '10 tuổi', '12 tuổi', '15 tuổi'], g: 'Vua còn nhỏ, triều đình rối ren, quân Tống lăm le xâm lược.' }
     ] },
   { id: 'p03b2', ten: 'Lê Hoàn đánh tan quân Tống năm 981', ic: '🐉', mo: 'Vị vua được cả triều đình tin tưởng chọn',
     doan: [
