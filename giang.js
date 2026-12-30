@@ -31,6 +31,18 @@ const CSS=`
 .gi-kq{margin-top:10px;font-weight:700;border-radius:12px;padding:8px 12px;background:#fff}
 .gi-kq.d{background:#e6fcf5;color:#1f6b30}.gi-kq.s{background:#fff0f0;color:#a12626}
 .gi-an{display:none}
+.gi-choi{background:#f3f0ff;border:2px solid #d0bfff;border-radius:18px;padding:12px 14px;margin:14px 0;text-align:left}
+.gi-choi>.t{font-weight:800;color:#6741d9;font-size:.9em;margin-bottom:2px}
+.gi-choi>.h{font-weight:800}
+.gi-chv{margin-top:8px}.gi-chv .r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.gi-chv .ro{border:2px dashed #b197fc;border-radius:14px;background:#fff;padding:6px;min-height:66px}
+.gi-chv .ro>small{display:block;font-weight:800;color:#5d6390;text-align:center}
+.gi-chv button{min-width:48px;min-height:48px;border:3px solid #d0bfff;border-radius:14px;background:#fff;color:inherit;font:800 18px Nunito,"Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;padding:4px 10px}
+.gi-chv button.on{background:#fff3bf;border-color:#fab005}
+.gi-chv .lu{display:grid;gap:4px;justify-content:center;margin:8px 0}.gi-chv .lu>button{padding:0;border-radius:8px}
+.gi-chx{text-align:center;font-weight:800;color:#5f3dc4;min-height:1.6em;margin-top:6px}
+.gi-choi input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:#6741d9;touch-action:pan-y}
+.gi-chl{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#e5dbff;color:#5f3dc4;font:800 16px Nunito,"Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .gi-nho{background:#e6fcf5;border-left:6px solid #2b8a3e;border-radius:0 14px 14px 0;padding:10px 14px;font-weight:800;margin:14px 0}
 .gi-loi{background:#fff1f2;border-left:6px solid #e03131;border-radius:0 14px 14px 0;padding:10px 14px;margin:14px 0;font-weight:600}
 .gi-khi{background:#eef4ff;border-radius:14px;padding:9px 13px;margin:8px 0;font-weight:700}
@@ -141,7 +153,34 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  if(a==="buoc"){const v=b.closest(".gi-vd"),L=[...v.querySelectorAll(".gi-b.an")];if(!L.length)return;L[0].classList.remove("an");const con=L.length-1;if(con)b.textContent="Bước tiếp ▶";else b.remove();v.dispatchEvent(new CustomEvent("gi-mo",{bubbles:true}));return}
  if(a==="dung"||a==="sai"){const t=b.closest(".gi-thu"),K=t.querySelectorAll(".gi-kq");if(t.dataset.x)return;b.classList.add(a==="dung"?"d":"s");K[0].classList.toggle("gi-an",a!=="dung");K[1].classList.toggle("gi-an",a==="dung");if(a==="dung"){t.dataset.x=1}else b.disabled=true}});
 
-window.GI={css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,toan,vd,thu,nho,loi,khi,meo,MAU,
+/* ---------- Tự tay làm (31/12/2026) ----------
+   choi(câu mời, {s:()=>trạng thái đầu, ve:s=>HTML có nút data-ch="…", bam:(s,x)=>{đổi s}, dung:s=>đúng chưa, xem:s=>dòng chữ báo, truot:{min,max,buoc,dau}}, lời khen)
+   Có truot thì s.v là số của thanh trượt. Không chấm, không thưởng, không bắt buộc. Bốn kiểu làm sẵn: xepThu, truot, haiRo, oBam. */
+const CH=[];
+const choi=(q,o,g)=>{const i=CH.push({o,s:null})-1,s=o.s?o.s():{};if(o.truot)s.v=o.truot.dau;
+ return `<div class="gi-choi" data-chi="${i}"><div class="t">🖐️ Tự tay làm thử</div><div class="h">${q}</div>${o.truot?`<input type="range" min="${o.truot.min}" max="${o.truot.max}" step="${o.truot.buoc||1}" value="${o.truot.dau}" aria-label="Kéo thanh trượt">`:""}<div class="gi-chv">${o.ve(s)}</div><div class="gi-chx" aria-live="polite">${o.xem?o.xem(s):""}</div><div class="gi-kq d gi-an">🎉 ${g}</div><button type="button" class="gi-chl" data-gi="chl">↺ Làm lại từ đầu</button></div>`};
+const chMo=(e,moi)=>{const c=CH[+e.dataset.chi];if(!c)return null;if(moi||!e.dataset.k){c.s=c.o.s?c.o.s():{};if(c.o.truot)c.s.v=c.o.truot.dau;e.dataset.k=1}return c};
+const chVe=(e,c,xet)=>{e.querySelector(".gi-chv").innerHTML=c.o.ve(c.s);e.querySelector(".gi-chx").innerHTML=c.o.xem?c.o.xem(c.s):"";const d=xet&&c.o.dung(c.s);e.querySelector(".gi-kq").classList.toggle("gi-an",!d);if(d)e.dataset.x=1;else delete e.dataset.x};
+/* bấm lần lượt để xếp theo thứ tự: L là các mục theo thứ tự ĐÚNG, dau là thứ tự bày ra */
+const xepThu=(q,L,g,o)=>{o=o||{};const n=L.length,D=o.dau||L.map((x,i)=>(i*2+1)%(n%2?n:n+1)).filter(i=>i<n);return choi(q,{s:()=>({x:[]}),
+ ve:s=>`<div class="r ro">${s.x.length?s.x.map(i=>`<button type="button" class="on" data-ch="${i}">${L[i]}</button>`).join(o.noi?`<b style="align-self:center">${o.noi}</b>`:""):`<small>${o.moi||"Bấm từng ô bên dưới để xếp vào đây"}</small>`}</div><div class="r">${D.filter(i=>!s.x.includes(i)).map(i=>`<button type="button" data-ch="${i}">${L[i]}</button>`).join("")}</div>`,
+ bam:(s,x)=>{x=+x;s.x.includes(x)?s.x.splice(s.x.indexOf(x),1):s.x.push(x)},dung:s=>s.x.length===n&&s.x.every((x,i)=>L[x]===L[i]),xem:s=>s.x.length<n?"":s.x.every((x,i)=>L[x]===L[i])?"":"Chưa đúng thứ tự. Bấm vào ô để lấy ra rồi xếp lại nhé!"},g)};
+/* kéo thanh trượt, hình đổi theo: ve(v), xem(v), dung(v) */
+const truot=(q,o,g)=>choi(q,{truot:{min:o.min,max:o.max,buoc:o.buoc,dau:o.dau},ve:s=>o.ve(s.v),xem:s=>o.xem?o.xem(s.v):"",dung:s=>o.dung(s.v)},g);
+/* chia hai nhóm: I là [chữ, giá trị]; bấm để chuyển nhóm; xem(A,B), dung(A,B) nhận hai mảng giá trị */
+const haiRo=(q,I,o,g)=>choi(q,{s:()=>({n:I.map(()=>0)}),
+ ve:s=>[0,1].map(k=>`<div class="ro" style="margin:8px 0"><small>${k?o.b||"Nhóm 2":o.a||"Nhóm 1"}</small><div class="r" style="margin:4px 0">${I.map((x,i)=>s.n[i]===k?`<button type="button" class="${k?"on":""}" data-ch="${i}">${x[0]}</button>`:"").join("")}</div></div>`).join(""),
+ bam:(s,x)=>{s.n[x]^=1},xem:s=>o.xem?o.xem(...[0,1].map(k=>I.filter((x,i)=>s.n[i]===k).map(x=>x[1]))):"",dung:s=>o.dung(...[0,1].map(k=>I.filter((x,i)=>s.n[i]===k).map(x=>x[1])))},g);
+/* lưới ô bấm để tô: R là các hàng, "x" tô sẵn, "#" ô khoá đã tô, "_" không có ô; xem(số ô tô, T), dung(số ô tô, T) với T[hàng][cột] là đúng/sai */
+const oBam=(q,R,o,g)=>{const T0=()=>R.map(r=>r.split("").map(c=>c==="x"||c==="#")),dem=T=>T.reduce((a,r)=>a+r.filter(Boolean).length,0),w=Math.max(...R.map(r=>r.length));return choi(q,{s:()=>({T:T0()}),
+ ve:s=>`<div class="lu" style="grid-template-columns:repeat(${w},minmax(0,48px))">${R.map((r,i)=>r.split("").map((c,j)=>c==="_"?"<span></span>":`<button type="button" aria-label="Ô hàng ${i+1} cột ${j+1}" style="min-width:0${s.T[i][j]?";background:"+(c==="#"?"#4c8dff":"#ffd43b"):""}" ${c==="#"?"disabled":`data-ch="${i},${j}"`}>${o.chu?o.chu(i,j,s.T[i][j]):""}</button>`).join("")).join("")}</div>`,
+ bam:(s,x)=>{const[i,j]=x.split(",");s.T[i][j]=!s.T[i][j]},xem:s=>o.xem?o.xem(dem(s.T),s.T):"",dung:s=>o.dung(dem(s.T),s.T)},g)};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ch],[data-gi=chl]"),k=b&&b.closest(".gi-choi");if(!k)return;
+ if(b.dataset.gi){const c=chMo(k,1),r=k.querySelector("input[type=range]");if(r)r.value=c.o.truot.dau;return chVe(k,c)}
+ if(k.dataset.x)return;const c=chMo(k);c.o.bam(c.s,b.dataset.ch);chVe(k,c,1)});
+["input","change"].forEach(t=>document.addEventListener(t,e=>{const k=e.target.type==="range"&&e.target.closest(".gi-choi");if(!k)return;const c=chMo(k);c.s.v=+e.target.value;chVe(k,c,t==="change")}));
+
+window.GI={choi,xepThu,truot,haiRo,oBam,css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,hang,chuoi,tho,ps,toan,vd,thu,nho,loi,khi,meo,MAU,
  /* còn bước nào chưa mở trong khung không */
  conBuoc:r=>(r||document).querySelectorAll(".gi-vd .gi-b.an").length,
  /* chữ để đọc to: bỏ hình, nút, các câu báo đúng sai; o = 1: đọc cả các lựa chọn của câu thử (lớp 1) */
@@ -149,7 +188,7 @@ window.GI={css,svg,txt,hinh,que,tia,doan,cham,nhom,gio,thanh,dat,bang,cay,luoi,h
   if(o)d.querySelectorAll(".gi-lc").forEach(e=>{const p=document.createElement("p");p.textContent=[...e.children].map(b=>b.textContent.trim()).filter(Boolean).map(t=>/[.!?…]$/.test(t)?t:t+" .").join(" ");e.replaceWith(p)});
   d.querySelectorAll(".gi-ps").forEach(e=>{const t=e.previousSibling;e.replaceWith((t&&/\d$/.test(t.textContent)?" và ":"")+[...e.children].map(x=>x.textContent.trim()).join(" phần "))});   /* phân số, hỗn số */
   d.querySelectorAll("[data-doc]").forEach(e=>{const p=document.createElement("p");p.textContent=e.dataset.doc;e.replaceWith(p)});   /* ô chạm để nghe (lớp 1) */
-  d.querySelectorAll("button,.gi-kq,.gi-dat,.gi-khoa,.gi-chuoi i,.gi-chuoi span,.gi-b>i,.gi-vd>.t,.gi-thu>.t,.l1-gh,.l1-k").forEach(e=>e.remove());
+  d.querySelectorAll("button,.gi-chv,.gi-chx,.gi-kq,.gi-dat,.gi-khoa,.gi-chuoi i,.gi-chuoi span,.gi-b>i,.gi-vd>.t,.gi-thu>.t,.gi-choi>.t,.l1-gh,.l1-k").forEach(e=>e.remove());
   /* 23/12/2026: ngắt giữa các đoạn, bỏ số thứ tự bước (trước đây đọc dính "nhớ 1.2Chục") và đọc dấu phép tính thành chữ */
   d.querySelectorAll("p,small,li,td,th,.g-sp>b:first-child,.gi-tho,.gi-de,.gi-b,.h,.gi-nho,.gi-loi,.gi-khi,.gi-meo>b:first-child,.gi-chuoi>div,.l1-o>b,.l1-thu>span,.l1-ngh>div").forEach(e=>{if(e.textContent.trim())e.append(/[.!?:;,…]\s*$/.test(e.textContent)?" ":". ")});
   return d.textContent.replace(/(dấu|phép)\s([+=:×])/gi,(m,a,k)=>a+{"+":" cộng","=":" bằng",":":" chia","×":" nhân"}[k]).replace(/([\p{N})?°])\s:\s(?=[\d(?−])/gu,"$1 chia ").replace(/([\p{N})?])\s·\s(?=[\d(?−])/gu,"$1 nhân ").replace(/(^|[\s(,:;=])−(?=\d)/g,"$1âm ").replace(/−/g," trừ ").replace(/\s\+\s/g," cộng ").replace(/×/g," nhân ").replace(/([^m])([⁰¹²³⁴-⁹]+)/g,(m,a,k)=>a+" mũ "+[...k].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")).replace(/(ngày\s)?(\d{1,3})\/(\d{1,3})(?![\d/])/g,(m,a,b,c)=>a?m:b+" phần "+c).replace(/\s=\s/g," bằng ").replace(/≤/g," bé hơn hoặc bằng ").replace(/≥/g," lớn hơn hoặc bằng ").replace(/</g," bé hơn ").replace(/>/g," lớn hơn ").replace(/[ \u00a0]+/g," ")}};
