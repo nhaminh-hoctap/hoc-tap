@@ -1,0 +1,480 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index 7db5634..279d748 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 29/12/2026 | 0375 | 🔯 **Ấn Trống Đồng gắn với ôn Lịch sử đều mỗi tuần (anh chốt 29/12)**: 100 điểm chia lại: ôn đều 60 (mỗi tuần ôn đạt 2 bài cũ được 1,5 điểm, đủ 40 tuần), huy chương Vàng 20, Đại khảo 20. Thẻ đầu màn Lịch sử thành 🔁 Ôn mỗi tuần; bài cũ là bài học hoặc ôn cách đây từ 14 ngày, bài lâu chưa ôn lên trước, bài đã ôn sẽ quay lại. Bậc đã đạt giữ nguyên (`la0`). Lần ôn lưu ở `S.b[bài].rl`, `rp` giữ cho huy hiệu. Luật ở lichsu.html và linhan.js, đổi thì sửa cả hai. |
+ | 29/12/2026 | 0374 | 📚 **Tủ sách: bài ít câu hỏi dễ đạt hơn (anh chốt 29/12)**: bài 3, 4, 5 câu được sai 1 câu là vẫn đạt (2/3, 3/4, 4/5); bài 1–2 câu phải đúng hết; từ 6 câu giữ 80%. Bài đến 5 câu mà làm hết chỉ sai 1 câu thì được gỡ bằng một câu khác (bài 2 câu gỡ đúng mới đạt; bài 3–5 câu gỡ thêm tùy bé, gỡ sai vẫn đạt). Trước đây 80% làm tròn lên nên 3/4 không đạt. Hàm `canDung`, `goCau` trong tusach.html. Không đổi số sao, xu. |
+ | 29/12/2026 | 0373 | 🧠 **Bài tập giúp nhớ lâu hơn (anh duyệt 29/12)**: Luyện thêm hỏi từ đã thuộc chắc đang đến hạn bằng câu khó hơn: lớp 5–7 thêm tới 5/50 câu nhìn nghĩa gõ từ (Pi 3/30), lớp 1–3 tới 3/30 câu nghe rồi điền chữ còn thiếu, thay câu nghe → nghĩa. Nhớ lâu phải đủ 30 ngày từ lần ôn đúng trước (trước đây Luyện thêm cho tính từ ngày 15), quên thì tính lại; từ đã đạt giữ nguyên. Luyện nghe của các bé dành 4/10 từ cho từ cũ thuộc chắc, ưu tiên từ đến hạn và chưa nghe lần nào. Số câu, sao, xu, mốc cúp không đổi; người lớn không đổi. |
+diff --git a/index.html b/index.html
+index e614651..6a8d4df 100644
+--- a/index.html
++++ b/index.html
+@@ -431,13 +431,13 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=374"></script>
+-<script src="giongdoc.js?v=374"></script>
+-<script src="bank.js?v=374"></script>
+-<script src="thidua.js?v=374"></script>
+-<script src="monhoc.js?v=374"></script>
+-<script src="chat.js?v=374"></script>
+-<script src="ruong.js?v=374"></script>
+-<script src="linhan.js?v=374"></script>
+-<script src="manhinh.js?v=374"></script>
++<script src="claude-shim.js?v=375"></script>
++<script src="giongdoc.js?v=375"></script>
++<script src="bank.js?v=375"></script>
++<script src="thidua.js?v=375"></script>
++<script src="monhoc.js?v=375"></script>
++<script src="chat.js?v=375"></script>
++<script src="ruong.js?v=375"></script>
++<script src="linhan.js?v=375"></script>
++<script src="manhinh.js?v=375"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+diff --git a/lichsu.html b/lichsu.html
+index 18facbd..5b9d124 100644
+--- a/lichsu.html
++++ b/lichsu.html
+@@ -262,5 +262,5 @@ const LV=lvOfGrade(gradeOf(KID));
+ const SMALL=gradeOf(KID)<=3;   // bé nhỏ (lớp 1–3: Hưng, Anh Phong, Mun): câu dễ hơn hẳn các anh chị cấp 2, không hỏi năm/ngày tháng ở câu mức 2–3, không bao giờ có câu mức 3
+ const kidName=()=>{const k=kidInfo(KID);return k?k.name:""};
+-const NL=!!(kidInfo(KID)||{}).nl;   // người lớn: lời kể và câu hỏi "vì sao" riêng (lichsu-nl.js), ôn lại bài sau một tháng
++const NL=!!(kidInfo(KID)||{}).nl;   // người lớn: lời kể và câu hỏi "vì sao" riêng (lichsu-nl.js), ôn lại bài mỗi tuần
+ 
+ /* ---------- Dữ liệu bài ---------- */
+@@ -277,8 +277,11 @@ const KEY="lichsu-v1-"+(KID||"khach");
+ const DEF=()=>({v:1,upd:0,b:{},p:{},dk:{},last:""});
+ let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
++/* 🔯 29/12/2026: bậc ấn Trống Đồng đã đạt theo cách tính cũ (Vàng/16, Đại khảo/5, bài ôn/37 chia đều), chốt một lần vào la0 để không ai tụt bậc; linhan.js suCu đọc */
++function laCu(z){if(z.la0!=null)return +z.la0||0;const c=(o,f)=>Object.keys(o||{}).filter(k=>o[k]&&f(o[k])).length,d=(Math.min(1,c(z.p,x=>+x.tier>=3)/16)+Math.min(1,c(z.dk,x=>+x.lvl>=1)/5)+Math.min(1,c(z.b,x=>+x.rp>0)/37))/3*100+1e-6;return [6,15,30,50,75,100].filter(m=>d>=m).length}
++S.la0=laCu(S);
+ function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
+ let DREF=null,wT=null,writing=false,pend=false;
+-function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.upd,b.upd);n.last=(a.upd||0)>=(b.upd||0)?a.last:b.last;
+-  [a,b].forEach(z=>{for(const k in z.b||{}){const x=n.b[k],y=z.b[k];n.b[k]=x?{ok:mx(x.ok,y.ok),at:Math.min(x.at||9e15,y.at||9e15),best:mx(x.best,y.best)}:Object.assign({},y);if(x)["ra","rp"].forEach(f=>{const m=mx(x[f],y[f]);if(m)n.b[k][f]=m})}   /* ra, rp: lần ôn lại sau một tháng */
++function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0);n.upd=mx(a.upd,b.upd);n.last=(a.upd||0)>=(b.upd||0)?a.last:b.last;n.la0=mx(laCu(a),laCu(b));
++  [a,b].forEach(z=>{for(const k in z.b||{}){const x=n.b[k],y=z.b[k];n.b[k]=x?{ok:mx(x.ok,y.ok),at:Math.min(x.at||9e15,y.at||9e15),best:mx(x.best,y.best)}:Object.assign({},y);if(x)["ra","rp"].forEach(f=>{const m=mx(x[f],y[f]);if(m)n.b[k][f]=m});if(x&&(x.rl||y.rl))n.b[k].rl=[...new Set((x.rl||[]).concat(y.rl||[]))].sort((p,q)=>p-q)}   /* ra: lần ôn gần nhất, rp: ôn đạt sau một tháng, rl: các lần ôn được tính vào tuần */
+     for(const k in z.p||{}){const x=n.p[k],y=z.p[k];if(!x){n.p[k]=JSON.parse(JSON.stringify(y));continue}
+       x.best=mx(x.best,y.best);x.tier=mx(x.tier,y.tier);x.n=mx(x.n,y.n);x.gold=x.gold&&y.gold?Math.min(x.gold,y.gold):(x.gold||y.gold||0);x.day=x.day||{};for(const d in y.day||{})x.day[d]=mx(x.day[d],y.day[d])}});
+@@ -405,9 +408,11 @@ function homeView(){const nl=nLes(),tot=PER.reduce((s,p)=>s+p.bai.length,0),e=BK
+     return `<section class="hn"><div class="hn-k">Hôm nay · ${cp?"giai đoạn "+(PER.indexOf(cp)+1)+"/"+PER.length:"đã đi hết hành trình"}</div><div class="hn-t">${cp?esc(cp.ten):"🎉 Con đã đi hết hành trình!"}</div>${nb?`<div class="hn-s">Bài tiếp theo: ${esc(nb.ten||"")}</div>`:cp?`<div class="hn-s">Làm thử thách để lấy huy chương nhé</div>`:""}
+     <button class="hn-go" data-act="cont">${cp?"▶ Học tiếp":"🏅 Xem phòng huy chương"}</button></section>`})()}
+-  ${(()=>{const L=rvDue(),nh=rvDone(),nx=rvNext(),so=nl?` · đã nhớ lâu ${nh}/${tot} bài`:"";
+-    /* 26/12/2026 (anh góp ý chưa thấy phần ôn ở đâu): chưa tới ngày cũng hiện thẻ, nói rõ bài nào, ngày nào */
+-    if(!L.length)return nl?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng${so}</div><div class="hn-s">${nx?`Bài học xong một tháng thì quay lại đây hỏi ${NL?"bạn":"con"} ${LES_N} câu. Sớm nhất là bài <b>${esc(nx.b.ten)}</b>, ngày <b>${dm(nx.t)}</b>.`:nh>=nl?`${NL?"Bạn":"Con"} đã ôn đạt hết các bài đã học rồi!`:"Vài hôm nữa mình hỏi lại những bài chưa đạt nhé!"}</div></section>`:"";
+-    return L.length?`<section class="hn rv"><div class="hn-k">🔁 Ôn lại sau một tháng · ${L.length} bài đang chờ${so}</div><div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Bài này học hơn một tháng trước. Trả lời lại ${LES_N} câu xem còn nhớ không nhé!</div>
+-    <button class="hn-go" data-act="lq" data-b="${L[0].id}">✏️ Ôn lại ${LES_N} câu</button></section>`:""})()}
++  ${(()=>{/* 🔁 Ôn mỗi tuần (anh chốt 29/12/2026): thẻ luôn hiện khi đã học bài, nói rõ tuần này còn mấy bài */
++    if(!nl)return "";const me=NL?"bạn":"con",Me=NL?"Bạn":"Con",w=wkN(),L=rvDue(),nx=rvNext(),ds=wkDone(),them=w>=WK_N?rvMore():null;
++    const k=`<div class="hn-k">🔁 Ôn mỗi tuần · tuần này ${Math.min(w,WK_N)}/${WK_N} bài${ds?` · đã ôn đều ${ds} tuần`:""}</div>`;
++    if(w>=WK_N)return `<section class="hn rv">${k}<div class="hn-t">🎉 Tuần này ${me} ôn đủ rồi!</div><div class="hn-s">Ấn Trống Đồng đã được cộng điểm. Thứ Hai, ngày <b>${dm(wkStart(wkOf(Date.now())+1))}</b>, mình ôn tiếp nhé.</div>${them?`<button class="btn ghost" style="margin-top:10px" data-act="lq" data-b="${them.id}">Ôn thêm nếu thích: ${esc(them.ten)}</button>`:""}</section>`;
++    if(!L.length)return `<section class="hn rv">${k}<div class="hn-s">${nx?`Bài sớm nhất tới lượt ôn là <b>${esc(nx.b.ten)}</b>, ngày <b>${dm(nx.t)}</b>. `:""}${nl<tot?`${Me} học thêm bài mới để tuần nào cũng có bài ôn nhé!`:""}</div></section>`;
++    return `<section class="hn rv">${k}<div class="hn-t">${esc(L[0].ten)}</div><div class="hn-s">Trả lời lại ${LES_N} câu, đúng ${RV_PASS} câu là đạt. Mỗi tuần ôn đạt ${WK_N} bài, ấn Trống Đồng của thú đầy thêm!</div>
++    <button class="hn-go" data-act="lq" data-b="${L[0].id}">✏️ Ôn lại ${LES_N} câu</button></section>`})()}
+   <div class="quick">
+    <button data-act="hall"><span class="i">🏅</span><span><b>Phòng huy chương</b><small>${nTier(1)} huy chương · ${isLegend()?"đã có Huyền thoại!":"Huyền thoại đang chờ"}</small></span></button>
+@@ -439,5 +444,5 @@ function perView(){const p=PER.find(x=>x.id===V.pid);if(!p)return homeView();con
+   ${(p.moc||[]).filter(m=>(m[2]||1)<=LV).length?`<div class="tl" aria-label="Các mốc thời gian">${p.moc.filter(m=>(m[2]||1)<=LV).map(m=>`<div><b>${esc(m[0])}</b>${esc(m[1])}</div>`).join("")}</div>`:""}
+   ${lk?`<div class="card" style="margin-top:12px">🔒 Con hoàn thành giai đoạn <b>${esc(PER[p.i-1].ten)}</b> (từ huy chương Đồng) để mở giai đoạn này nhé! Bài học vẫn xem trước được.</div>`:""}
+-  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?rvTag(S.b[b.id]):"Chưa học"}</span></button>`}).join("")}</div>
++  <div class="lessons">${p.bai.map(b=>{const d=lesDone(b);return `<button class="les" data-act="les" data-b="${b.id}"><span class="ic">${b.ic||"📖"}</span><span><b>Bài ${b.i+1}. ${esc(b.ten)}</b><small>${esc(b.mo||"")}</small></span><span class="ck${d?" ok":""}">${d?rvTag(b):"Chưa học"}</span></button>`}).join("")}</div>
+   <div class="chal"><h3>⚔️ Thử thách giai đoạn</h3>
+    <p style="margin:6px 0">${co?`${nQ()} câu hỏi về cả giai đoạn. Đúng từ ${LS_RW.pct[1]}% được huy chương Đồng, ${LS_RW.pct[2]}% Bạc, ${LS_RW.pct[3]}% Vàng.`:`Học xong ${p.bai.length} bài ở trên (mỗi bài trả lời đúng từ ${LES_PASS}/${LES_N} câu hỏi nhanh) để mở thử thách.`}</p>
+@@ -508,12 +513,20 @@ function pickQs(pool,n){const ex=shuffle(pool.filter(q=>(q.lv||1)===LV)),lo=shuf
+ /* Người lớn: mỗi bài 2 trong 5 câu hỏi về nguyên nhân, ý nghĩa */
+ function nlPick(pool,n){const w=pickQs(pool.filter(q=>q.vs),2),h=w.map(z=>z.q);return shuffle(w.concat(pickQs(pool.filter(q=>h.indexOf(q)<0),n-w.length)))}
+-/* 🔁 Ôn lại sau một tháng (người lớn từ 0322; các bé từ 26/12/2026, anh chọn bù chương trình trước khi mở Linh Ấn): bài học xong từ 30 ngày trước, trả lời lại 5 câu,
+-   đúng từ RV_PASS câu thì thôi; chưa đạt thì 3 ngày sau nhắc lại. Không có xu. */
+-const RV_D=864e5,RV_PASS=4,rvOn=x=>!!(x&&x.ok&&!x.rp&&x.at&&Date.now()-x.at>=30*RV_D);
+-const dm=t=>{const d=new Date(t);return d.getDate()+"/"+(d.getMonth()+1)},rvDone=()=>Object.keys(S.b).filter(k=>LES[k]&&S.b[k].rp).length;
+-/* ngày tới lượt ôn của một bài: 30 ngày sau khi học xong, lần trước chưa đạt thì 3 ngày sau lần đó */
+-const rvAt=x=>Math.max(x.at+30*RV_D,(x.ra||0)+3*RV_D),rvTag=x=>!x||!x.at?"✓ Đã học":x.rp?"💎 Nhớ lâu":rvAt(x)<=Date.now()?"🔁 Tới lúc ôn":"✓ Đã học · ôn "+dm(rvAt(x));
+-function rvNext(){let r=null;for(const k in S.b){const x=S.b[k];if(!LES[k]||!x.ok||!x.at||x.rp)continue;const t=rvAt(x);if(t>Date.now()&&(!r||t<r.t))r={b:LES[k],t}}return r}
+-const rvDue=()=>Object.keys(S.b).filter(k=>LES[k]&&rvOn(S.b[k])&&!(Date.now()-(S.b[k].ra||0)<3*RV_D)).sort((a,b)=>S.b[a].at-S.b[b].at).map(k=>LES[k]);
++/* 🔁 Ôn mỗi tuần (anh chốt 29/12/2026, thay thẻ ôn một lần sau một tháng): mỗi tuần (từ thứ Hai, giờ Việt Nam) ôn đạt WK_N bài cũ khác nhau thì ấn Trống Đồng được cộng điểm; linhan.js đọc cùng luật (tuanSu, lanSu, lichOn), đổi thì sửa cả hai.
++   Bài cũ = học xong hoặc ôn lần trước cách đây từ 14 ngày; bài lâu chưa ôn nhất lên trước nên bài đã ôn sẽ quay lại. Đúng từ RV_PASS câu là đạt, chưa đạt thì 3 ngày sau nhắc lại. Không có xu.
++   Mỗi bài: rl = các lần ôn được tính vào tuần (tuần đủ rồi thì ôn thêm không ghi, để dành bài cho tuần sau), rp = lần ôn đạt đầu tiên sau 30 ngày (huy hiệu, 💎). */
++const RV_D=864e5,RV_PASS=4,WK_N=2,RV_GAP=14;
++const wkOf=t=>Math.floor(((t+252e5)/RV_D+3)/7),wkStart=w=>(w*7-3)*RV_D-252e5;
++const rvLan=x=>{const r=x.rl||[];return x.rp&&(!r.length||x.rp<Math.min(...r))?r.concat(x.rp):r};
++const wkMap=()=>{const o={};for(const k in S.b)if(LES[k])new Set(rvLan(S.b[k]).map(wkOf)).forEach(w=>o[w]=(o[w]||0)+1);return o};
++const wkN=()=>wkMap()[wkOf(Date.now())]||0,wkDone=()=>Object.values(wkMap()).filter(n=>n>=WK_N).length;
++const rvLast=x=>Math.max(x.at||0,...(x.rl||[])),rvTw=x=>rvLan(x).some(t=>wkOf(t)===wkOf(Date.now()));
++/* lượt này có được tính vào tuần không; có phải lần ôn đầu sau một tháng không */
++const rvWk=x=>!!(x&&x.ok&&x.at)&&wkN()<WK_N&&!rvTw(x)&&Date.now()-rvLast(x)>=RV_GAP*RV_D,rvMon=x=>!!(x&&x.ok&&x.at&&!x.rp)&&Date.now()-x.at>=30*RV_D,rvOn=x=>rvWk(x)||rvMon(x);
++const dm=t=>{const d=new Date(t);return d.getDate()+"/"+(d.getMonth()+1)};
++const rvCho=x=>Date.now()-(x.ra||0)<3*RV_D,rvSort=L=>L.sort((a,b)=>rvLast(S.b[a])-rvLast(S.b[b])).map(k=>LES[k]);
++const rvDue=()=>rvSort(Object.keys(S.b).filter(k=>LES[k]&&rvWk(S.b[k])&&!rvCho(S.b[k]))),rvMore=()=>rvSort(Object.keys(S.b).filter(k=>LES[k]&&rvMon(S.b[k])&&!rvCho(S.b[k])))[0]||null;
++function rvNext(){let r=null;for(const k in S.b){const x=S.b[k];if(!LES[k]||!x.ok||!x.at||rvTw(x))continue;const t=Math.max(rvLast(x)+RV_GAP*RV_D,(x.ra||0)+3*RV_D);if(t>Date.now()&&(!r||t<r.t))r={b:LES[k],t}}return r}
++const rvTag=b=>rvDue().slice(0,WK_N-wkN()).includes(b)?"🔁 Ôn tuần này":S.b[b.id].rp?"💎 Nhớ lâu":"✓ Đã học";
+ function startQuiz(kind,id){let pool,n;if(kind==="les"){pool=qsOf(LES[id],LV);n=LES_N}else{const p=PER.find(x=>x.id===id);pool=[];p.bai.forEach(b=>pool=pool.concat(qsOf(b,LV)));n=Math.min(nQ(),pool.length)}
+   if(!pool.length){toast("Bài này chưa có câu hỏi");return}
+@@ -587,5 +600,5 @@ function nextQ(){const Z=V.quiz;Z.i++;Z.ans=null;if(Z.i<Z.L.length){render();win
+ function finishQuiz(){const Z=V.quiz,n=Z.L.length,pct=Math.round(Z.ok/n*100);let r={kind:Z.kind,id:Z.id,ok:Z.ok,n,pct,gain:[],up:0,pass:false,rec:Z.rec||[]};
+   let again=0;if(Z.kind==="dk"){const c=dkOf(Z.id),x=S.dk[c.id];again=(x.lvl||0)>=2;const l=pct>=LS_RW.dk.top?2:pct>=LS_RW.dk.pass?1:0;x.best=Math.max(x.best||0,pct);r.lvl=l;if(l>(x.lvl||0)){r.up=l;r.from=x.lvl||0;x.lvl=l}r.pass=l>=1}
+-  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);r.pass=Z.ok>=Math.min(rvOn(x)?RV_PASS:LES_PASS,n);if(rvOn(x)){r.rv=1;x.ra=Date.now();if(r.pass)x.rp=x.ra}if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}else if(!x.ok)rdSet(b,Math.floor(rdNeed(b)/2))}
++  else if(Z.kind==="les"){const b=LES[Z.id],x=S.b[b.id]||(S.b[b.id]={ok:0,at:0,best:0});x.best=Math.max(x.best||0,Z.ok);const wk=rvWk(x),mon=rvMon(x);r.pass=Z.ok>=Math.min(wk||mon?RV_PASS:LES_PASS,n);if(wk||mon){r.rv=1;x.ra=Date.now();if(r.pass){if(mon)x.rp=x.ra;if(wk){(x.rl=x.rl||[]).push(x.ra);r.wk=wkN()}}}if(r.pass&&!x.ok){x.ok=1;x.at=Date.now();r.first=true}else if(!x.ok)rdSet(b,Math.floor(rdNeed(b)/2))}
+   else{const p=PER.find(x=>x.id===Z.id),x=S.p[p.id];const t=pct>=LS_RW.pct[3]?3:pct>=LS_RW.pct[2]?2:pct>=LS_RW.pct[1]?1:0;x.best=Math.max(x.best||0,pct);if(t>(x.tier||0)){r.up=t;r.from=x.tier||0;x.tier=t;if(t===3&&!x.gold)x.gold=Date.now()}r.pass=t>=1;r.tier=t}
+   save();r.gain=payAll();if(again&&r.lvl>=2&&!dkOf(r.id).fin&&LS_RW.dk.chang.lai){r.again=1;const c=dkOf(r.id),g=give("ls|dk|"+c.id+"|lai|"+today()+"|"+S.dk[c.id].n,LS_RW.dk.chang.lai,null,"Đại khảo chặng "+c.ten+" · làm lại Xuất sắc");if(g)r.gain=r.gain.concat(g)}
+@@ -609,5 +622,5 @@ function resView(){const r=V.res;if(!r)return homeView();
+   if(r.kind==="les"){const b=LES[r.id],p=b.p,nx=p.bai[b.i+1],rv=r.rv?rvDue()[0]:null;
+     return `<div class="card res"><span class="bigm">${r.pass?"🎉":"📖"}</span><h2>${r.pass?(r.rv?"Nhớ bài rất chắc!":"Con đã học xong bài!"):"Cố lên một chút nữa!"}</h2><div class="sc">${r.ok}/${r.n}</div>
+-     <p>${r.pass?(r.first?"Bài <b>"+esc(b.ten)+"</b> đã được đánh dấu xong.":"Con ôn lại bài rất tốt!"):r.rv?"Con cần đúng từ "+RV_PASS+"/"+LES_N+" câu. Con đọc lại bài rồi thử lại nhé, sắp nhớ hết rồi!":"Con cần đúng từ "+LES_PASS+"/"+LES_N+" câu. Đọc lại bài rồi thử lại nhé, con làm được mà!"}</p>
++     <p>${r.pass?(r.first?"Bài <b>"+esc(b.ten)+"</b> đã được đánh dấu xong.":"Con ôn lại bài rất tốt!"+(r.wk?` Tuần này con đã ôn <b>${r.wk}/${WK_N}</b> bài. `+(r.wk>=WK_N?"Đủ rồi, ấn Trống Đồng được cộng điểm!":"Thêm một bài nữa là ấn Trống Đồng được cộng điểm!"):"")):r.rv?"Con cần đúng từ "+RV_PASS+"/"+LES_N+" câu. Con đọc lại bài rồi thử lại nhé, sắp nhớ hết rồi!":"Con cần đúng từ "+LES_PASS+"/"+LES_N+" câu. Đọc lại bài rồi thử lại nhé, con làm được mà!"}</p>
+      ${xuLine(r,lesDone(b)?"bài này con đã nhận xu rồi, ôn lại giúp con nhớ lâu hơn":"đúng từ "+LES_PASS+"/"+LES_N+" câu để nhận 🪙 +"+LS_RW.lesson)}
+      <div class="gain">${gainRest(r.gain)}</div>
+diff --git a/linhan.js b/linhan.js
+index 01d4b9e..95b1eae 100644
+--- a/linhan.js
++++ b/linhan.js
+@@ -1,5 +1,5 @@
+ /* 🔯 LINH ẤN (anh chốt 26/12/2026): ấn học tập cộng chỉ số cho thú, tồn tại riêng ngoài 4 món đồ. Dùng trong nuoithu.html (Túi đồ, chỉ số) và ruong.js (May Mắn khi mở rương).
+    - Mỗi người có 6 ấn, mỗi ấn gắn một chương trình học và một chỉ số. Mỗi ấn MỘT thanh 0–100 điểm (26/12/2026, thay cách "ba viên ngọc cùng bậc"): ba việc Học rộng, Hiểu sâu, Nhớ lâu cùng cộng vào,
+-     mỗi việc tối đa một phần ba, tính theo mục tiêu cả năm. Riêng ấn Cú Thần (Tủ sách) tính thẳng số chữ đã đọc đạt, mốc theo từng lớp ở CHU.
++     mỗi việc tối đa một phần ba, tính theo mục tiêu cả năm. Ấn Trống Đồng (Lịch sử) chia 20 / 20 / 60, 60 điểm là ôn đều mỗi tuần (anh chốt 29/12/2026). Riêng ấn Cú Thần (Tủ sách) tính thẳng số chữ đã đọc đạt, mốc theo từng lớp ở CHU.
+    - 6 bậc = 6, 15, 30, 50, 75, 100 điểm; mục tiêu năm = 240 ngày học đủ, tỉ lệ như nhau cho mọi lứa tuổi. Không xu, không sao, không tụt bậc.
+    - Đại Ấn = ấn thấp nhất trong 6 ấn: +1…+6% máu, công, thủ, tốc và chỉ số MAY MẮN 10/13/16/19/22/25% (đòn đánh gấp rưỡi, đòn bị đánh chỉ mất nửa máu, rương lên một bậc hiếm).
+@@ -22,4 +22,6 @@
+   /* một việc của ấn: cách làm, mục tiêu cả năm, tên đơn vị */
+   function g(cach, Y, dv) { return { cach: cach, Y: Y, dv: dv }; }
++  /* việc có tên và số điểm riêng (ấn Trống Đồng) */
++  function gd(n, w, cach, Y, dv) { return { n: n, w: w, cach: cach, Y: Y, dv: dv }; }
+ 
+   /* ---------- 6 ấn của từng nhóm ---------- */
+@@ -28,7 +30,7 @@
+     dc: { n: 'Đọc Chiêu', e: '📖', v: [4, 8, 12, 18, 24, 30], t: 'Đối thủ tung tuyệt chiêu, thú có thể tự đỡ hoàn hảo mà không cần bấm Thủ thế. Gặp đòn mạnh của boss cũng vậy.' } };
+   function lichSu() { return { h: 'su', n: 'Trống Đồng', m: 'Lịch sử Việt Nam', s: 'u', v: U, app: 'lichsu', go: '🏯 Đi học Lịch sử', g: [
+-    g('Học hết các bài rồi làm bài thử thách của giai đoạn.', 16, 'giai đoạn huy chương Vàng'),
+-    g('Có bốn Đại khảo chặng, rồi Đại khảo 4.000 năm. Đúng từ 8 phần 10 là đạt.', 5, 'Đại khảo đã đạt'),
+-    g('Ở thẻ 🔁 Ôn lại sau một tháng, đầu màn Lịch sử. Mỗi bài 5 câu, đúng 4 câu là đạt.', 37, 'bài ôn đạt sau một tháng')] }; }
++    gd('Học rộng', 20, 'Học hết các bài rồi làm bài thử thách của giai đoạn.', 16, 'giai đoạn huy chương Vàng'),
++    gd('Hiểu sâu', 20, 'Có bốn Đại khảo chặng, rồi Đại khảo 4.000 năm. Đúng từ 8 phần 10 là đạt.', 5, 'Đại khảo đã đạt'),
++    gd('Ôn đều mỗi tuần', 60, 'Ở thẻ 🔁 Ôn mỗi tuần, đầu màn Lịch sử. Mỗi tuần ôn đạt 2 bài cũ, mỗi bài 5 câu, đúng 4 câu là đạt. Mỗi tuần chỉ tính một lần, tuần nào ôn tuần đó nhé.', 40, 'tuần đã ôn đủ')] }; }
+   /* Nhớ lâu của Toán, TV / Văn, Toán nâng cao (anh đồng ý 27/12/2026): tự có khi học bình thường, không thêm bài. Mỗi bài cũ còn nhớ sau 30 ngày (Khởi động, hoặc Bài hôm nay của Toán nâng cao) tính 1,
+      mỗi đề chặng đạt cũng tính 1. Mục tiêu 9 phần 10 số bài: chỉ cần học và Khởi động đều cả năm là đủ. */
+@@ -117,5 +119,21 @@
+   /* từ thuộc chắc, từ còn nhớ lâu (qua 5 lần ôn cách xa dần); bé: từ đã biết sẵn lúc kiểm tra đầu vào (k0) không tính; người lớn: phải có lần tự gõ đúng (m) */
+   function tuDien(X, nl) { var ok = function (s) { return nl ? s.m : !s.k0 && (s.m || +s.b >= 3); }; return { thuoc: dem(X.srs, ok), nho: dem(X.srs, function (s) { return ok(s) && +s.b >= 5; }) }; }
+-  function lichSuV(D) { D = D || {}; return [dem(D.p, function (x) { return +x.tier >= 3; }), dem(D.dk, function (x) { return +x.lvl >= 1; }), dem(D.b, function (x) { return +x.rp > 0; })]; }
++  /* Ôn Lịch sử đều mỗi tuần (anh chốt 29/12/2026). Luật ở lichsu.html (mục 🔁 Ôn mỗi tuần), đổi thì sửa cả hai nơi: tuần nào ôn đạt từ 2 bài khác nhau thì tính 1 tuần, tuần từ thứ Hai theo giờ Việt Nam.
++     Mỗi bài: rl = các lần ôn được tính, rp = lần ôn đạt sau một tháng (huy hiệu; trước 29/12 chưa có rl nên cũng tính vào tuần). */
++  var NG = 864e5;
++  function tuanSu(t) { return Math.floor(((t + 252e5) / NG + 3) / 7); }
++  function lanSu(x) { var r = (x && x.rl) || []; return x && x.rp && (!r.length || x.rp < Math.min.apply(null, r)) ? r.concat(x.rp) : r; }
++  function demTuan(D) { var o = {}; vals((D || {}).b).forEach(function (x) { var c = {}; lanSu(x).forEach(function (t) { c[tuanSu(t)] = 1; }); Object.keys(c).forEach(function (w) { o[w] = (o[w] || 0) + 1; }); }); return o; }
++  function lichSuV(D) { D = D || {}; return [dem(D.p, function (x) { return +x.tier >= 3; }), dem(D.dk, function (x) { return +x.lvl >= 1; }), dem(demTuan(D), function (n) { return n >= 2; })]; }
++  function suOn(D) { return dem((D || {}).b, function (x) { return +x.rp > 0; }); }
++  /* bậc đã đạt theo cách tính trước 29/12 (ba việc 16, 5, 37 chia đều): giữ nguyên, không tụt. lichsu.html chốt vào la0; bản lưu chưa có la0 là chưa mở lại từ lúc đổi, tính tại chỗ */
++  function suCu(D) { if (!D) return 0; if (D.la0 != null) return +D.la0 || 0; var v = lichSuV(D); return bacCua(MD, (Math.min(1, v[0] / 16) + Math.min(1, v[1] / 5) + Math.min(1, suOn(D) / 37)) / 3 * 100 + 1e-6); }
++  /* việc ôn tuần này: [số bài chờ, ngày tới lượt sớm nhất, 0, {n: số bài đã ôn tuần này, w: tuần, u: lúc lưu, ds: bài nên ôn trước}] */
++  function lichOn(D) {
++    var now = Date.now(), w = tuanSu(now), n = demTuan(D)[w] || 0, L = [], ke = 0;
++    Object.keys(D.b || {}).forEach(function (i) { var x = D.b[i]; if (!x || !x.ok || !x.at || lanSu(x).some(function (t) { return tuanSu(t) === w; })) return;
++      var c = Math.max.apply(null, [x.at].concat(x.rl || [])), t = Math.max(c + 14 * NG, (x.ra || 0) + 3 * NG); if (t <= now) L.push([c, i]); else if (!ke || t < ke) ke = t; });
++    return [L.length, ke, 0, { n: n, w: w, u: +D.upd || 0, ds: L.sort(function (a, b) { return a[0] - b[0]; }).slice(0, 3).map(function (x) { return x[1]; }) }];
++  }
+   /* lịch của viên Nhớ lâu có chờ ngày: {<ấn>: [số bài đang chờ ôn, ngày sớm nhất sắp tới (ms)]} */
+   function lich(k, X) {
+@@ -123,5 +141,5 @@
+     var ng = function (s) { var p = String(s).split('-'); return +new Date(+p[0], p[1] - 1, +p[2]); };
+     if (k.mn) { var M = X.mn || {}, H = { w: 'en', n: 'xh', h: 'xh', l: 'cv', v: 'hd', x: 'hd', k: 'kp', c: 'ct' }; Object.keys(M.K || {}).forEach(function (i) { var h = H[i.charAt(0)]; if (h && !(M.R || {})[i]) them(h, Math.max(ng(M.K[i]) + 30 * D, (M.Ra || {})[i] ? ng(M.Ra[i]) + 3 * D : 0)); }); return o; }
+-    vals((X.su || {}).b).forEach(function (x) { if (x && x.ok && x.at && !x.rp) them('su', Math.max(x.at + 30 * D, (x.ra || 0) + 3 * D)); });
++    if (X.su) o.su = lichOn(X.su);
+     var A = X.tnc || {}, C = {}; Object.keys(A.kt || {}).forEach(function (i) { var t = i.split('|').pop(), x = A.kt[i]; if (x && typeof x.ok === 'string' && !(A.nho || {})[t]) C[t] = Math.max(C[t] || 0, ng(x.ok) + 30 * D); }); Object.keys(C).forEach(function (t) { them('tnc', C[t]); }); if (o.tnc) o.tnc[2] = 'Bài hôm nay';
+     return o;
+@@ -141,5 +159,5 @@
+       return o;
+     }
+-    w = tuDien(X, k.nl); o.su = lichSuV(X.su);
++    w = tuDien(X, k.nl); o.su = lichSuV(X.su); o.cu = { su: suCu(X.su) };
+     if (k.nl) {
+       var N = X.nl || {}, qua = function (x) { return +x.b >= 70; }, gioi = function (x) { return +x.b >= 90; }, th = function (i) { return dem(N.mt, function (e) { var r = (e.r || [])[i]; return r && r[1] > 0 && r[0] / r[1] >= .8; }); };
+@@ -148,5 +166,5 @@
+       o.np = [dem(N.gd, qua), dem(N.gd, gioi), th(1)]; o.nghe = [dem(N.hd, qua), dem(N.hd, gioi), th(2)]; o.doc = [dem(N.dd, qua), dem(N.dd, gioi), th(3)];
+       o.viet = [dat('w'), dat('e'), dem(wr, function (p) { return p[1] >= 95; })];
+-      o.hh = { doc: o.doc[0], docG: o.doc[1], docP: dem(N.dd, function (x) { return +x.b >= 100; }), cau: o.viet[0], thu: o.viet[1], chuan: o.viet[2], nc: dem(N.nc, qua), ncG: dem(N.nc, gioi), suOn: o.su[2],
++      o.hh = { doc: o.doc[0], docG: o.doc[1], docP: dem(N.dd, function (x) { return +x.b >= 100; }), cau: o.viet[0], thu: o.viet[1], chuan: o.viet[2], nc: dem(N.nc, qua), ncG: dem(N.nc, gioi), suOn: suOn(X.su),
+         on: Math.max(+N.otn || 0, N.ot ? 1 : 0), kt: dem(N.mt, function (e) { var a = 0, b = 0; (e.r || []).forEach(function (r) { if (r) { a += +r[0] || 0; b += +r[1] || 0; } }); return b > 0 && a / b >= .8 - 1e-9; }) };
+       return o;
+@@ -158,5 +176,5 @@
+     var B = (X.sach || {}).u || {}, W = {}; ((X.sach || {}).log || []).forEach(function (e) { if (e && +e.w) W[e.b + '|' + e.u] = +e.w; });
+     o.sach = [Object.keys(B).reduce(function (t, i) { return t + (B[i] && B[i].ok ? +B[i].w || W[i] || TB[k.app] || 690 : 0); }, 0)];
+-    o.hh = { phan: dem(B, function (x) { return x.ok; }), dung: dem(B, function (x) { return x.ok && +x.n > 0 && +x.best >= +x.n; }), chu: o.sach[0], cd: o.tnc[0], tnNho: Object.keys(A.nho || {}).length, hsg: o.tnc[1], muoi: Object.keys(A.tp || {}).reduce(function (t, i) { return t + dem(A.tp[i], function (x) { return +x.b >= 10; }); }, 0), suOn: o.su[2] };
++    o.hh = { phan: dem(B, function (x) { return x.ok; }), dung: dem(B, function (x) { return x.ok && +x.n > 0 && +x.best >= +x.n; }), chu: o.sach[0], cd: o.tnc[0], tnNho: Object.keys(A.nho || {}).length, hsg: o.tnc[1], muoi: Object.keys(A.tp || {}).reduce(function (t, i) { return t + dem(A.tp[i], function (x) { return +x.b >= 10; }); }, 0), suOn: suOn(X.su) };
+     return o;
+   }
+@@ -178,5 +196,5 @@
+       if (x.c) { var t = ''; for (var i = 0; i < x.c; i++) { var p = await db.doc(path + '~' + i).get(); t += (p.exists ? (p.data() || {}).p : '') || ''; } return JSON.parse(t); } return null; } catch (e) { DOCLOI = 1; return null; }
+   }
+-  var CK = 'linhan_v3', TTL = 90 * 6e4;   /* bản trên kho: mỗi máy đọc lại nhiều nhất 90 phút một lần (7 tài liệu), giữ số đếm trên máy */
++  var CK = 'linhan_v4', TTL = 90 * 6e4;   /* bản trên kho: mỗi máy đọc lại nhiều nhất 90 phút một lần (7 tài liệu), giữ số đếm trên máy */
+   async function taiKho(kid) {
+     var c = (lsGet(CK) || {})[kid]; if (c && Date.now() - c.t < TTL) return false;
+@@ -192,5 +210,7 @@
+     var a = tinh(kid, local(kid)), c = ((lsGet(CK) || {})[kid] || {}).v || {}, k = kidOf(kid), o = {}; if (!k.mn && !k.nl) Object.assign(a, monLop(kid));
+     set(kid).forEach(function (x) { var p = a[x.h] || [], q = c[x.h] || []; o[x.h] = [0, 1, 2].map(function (i) { return Math.max(+p[i] || 0, +q[i] || 0); }); });
+-    var X = local(kid); o.li = Object.assign({}, ((lsGet(CK) || {})[kid] || {}).li, X.mn || X.su || X.tnc ? lich(k, X) : null, a.li);
++    if (a.cu || c.cu) o.cu = { su: Math.max((a.cu || {}).su || 0, (c.cu || {}).su || 0) };
++    var X = local(kid), l0 = ((lsGet(CK) || {})[kid] || {}).li || {}; o.li = Object.assign({}, l0, X.mn || X.su || X.tnc ? lich(k, X) : null, a.li);
++    if (l0.su && o.li.su[3].u < l0.su[3].u) o.li.su = l0.su;   /* máy khác vừa ôn: lấy bản mới hơn */
+     var d0 = daHoc(k, X), d1 = ((lsGet(CK) || {})[kid] || {}).da || {}; Object.keys(d1).forEach(function (i) { d0[i] = Math.max(d0[i] || 0, d1[i]); });
+     var h1 = a.hh || {}, h2 = c.hh || {}; o.hh = {}; Object.keys(Object.assign({}, h1, h2)).forEach(function (i) { o.hh[i] = Math.max(+h1[i] || 0, +h2[i] || 0); });
+@@ -200,7 +220,7 @@
+   /* bài đã học tới đâu, để gợi ý bài kế: {'<loại>:<mã bài>': mức}; máy và kho thì lấy mức cao hơn */
+   function daHoc(k, X) {
+-    var o = {}, E = function (p, x, f) { Object.keys(x || {}).forEach(function (i) { var v = x[i] && f(x[i], i); if (v) o[p + ':' + i.split('|').slice(p === 's' ? 0 : -1).join('|')] = Math.max(o[p + ':' + i] || 0, +v || 0); }); }, S = X.su || {}, N = X.nl || {}, A = X.tnc || {}, now = Date.now(), D = 864e5;
++    var o = {}, E = function (p, x, f) { Object.keys(x || {}).forEach(function (i) { var v = x[i] && f(x[i], i); if (v) o[p + ':' + i.split('|').slice(p === 's' ? 0 : -1).join('|')] = Math.max(o[p + ':' + i] || 0, +v || 0); }); }, S = X.su || {}, N = X.nl || {}, A = X.tnc || {};
+     if (k.mn) { var M = X.mn || {}; E('c', M.tc, Number); E('k', M.kp, Number); return o; }
+-    E('b', S.b, function (x) { return x.rp ? 3 : !x.ok ? 0 : x.at && Math.max(x.at + 30 * D, (x.ra || 0) + 3 * D) <= now ? 2 : 1; }); E('p', S.p, function (x) { return x.tier; }); E('d', S.dk, function (x) { return x.lvl; });
++    E('b', S.b, function (x) { return x.ok ? 1 : 0; }); E('p', S.p, function (x) { return x.tier; }); E('d', S.dk, function (x) { return x.lvl; });
+     if (k.nl) { E('g', N.gd, function (x) { return x.b || 1; }); E('h', N.hd, function (x) { return x.b || 1; }); E('r', N.dd, function (x) { return x.b || 1; }); var r = N.res || {}, t = Math.ceil((r.top || 2) / 2), n = +r.est;
+       o.gl = r.gl || 1; o['m:' + (N.goal || 'gt')] = 1; o.hl = N.hl || (r.hv != null ? Math.max(1, r.hv) : Math.max(1, Math.min(5, t) - 1)); o.dl = N.dl || (n ? n < 1000 ? 1 : n < 1800 ? 2 : n < 3000 ? 3 : n < 4300 ? 4 : 5 : Math.max(1, Math.min(5, t))); return o; }
+@@ -216,5 +236,5 @@
+     var k = kidOf(kid), da = v.da || {}, D = window.LABAI, h = a.h, o = [], me = k.nl ? 'bạn' : 'con', act = function (x) { return { act: x }; };
+     if (h === 'su') { var bai = function (b, s) { return nut(b[1], s, 'lichsu', act({ act: 'les', b: b[0] })); }, ke = D.su.filter(function (p) { return p[2].some(function (b) { return !da['b:' + b[0]]; }); });
+-      if (j === 2) { D.su.forEach(function (p) { p[2].forEach(function (b) { if (da['b:' + b[0]] === 2) o.push(nut(b[1], 'Ôn lại 5 câu', 'lichsu', act({ act: 'lq', b: b[0] }))); }); }); return o; }
++      if (j === 2) { var on = ((v.li || {}).su || [])[3], n2 = on && on.w === tuanSu(Date.now()) ? on.n : 0; if (on && n2 < 2) on.ds.slice(0, 2 - n2).forEach(function (i) { D.su.forEach(function (p) { p[2].forEach(function (b) { if (b[0] === i) o.push(nut('Ôn: ' + b[1], 'Bài ôn tuần này, 5 câu', 'lichsu', act({ act: 'lq', b: i }))); }); }); }); return o; }
+       if (j === 1) { var c = D.dk.filter(function (c) { return !(da['d:' + c[0]] >= 1); })[0]; if (!c) return o; var P = D.su.slice(c[2], c[3] + 1).filter(function (p) { return !(da['p:' + p[0]] >= 1); });
+         if (c[0] === 'f' || !P.length) return [nut('Đại khảo ' + c[1], 'Đã đủ sức thi', 'lichsu', act({ act: 'dk', c: c[0] }))];
+@@ -251,8 +271,8 @@
+   function bacCua(m, v) { var r = 0; while (r < 6 && v >= m[r]) r++; return r; }
+   /* điểm của một ấn, 0–100 (ấn một thanh: số chữ) */
+-  function diem(a, v) { v = v || []; if (a.g.length < 2) return +v[0] || 0; return a.g.reduce(function (t, g1, i) { return t + Math.min(1, (+v[i] || 0) / g1.Y); }, 0) / a.g.length * 100 + 1e-6; }
++  function diem(a, v) { v = v || []; if (a.g.length < 2) return +v[0] || 0; return a.g.reduce(function (t, g1, i) { return t + Math.min(1, (+v[i] || 0) / g1.Y) * (g1.w || 100 / a.g.length); }, 0) + 1e-6; }
+   function mocAn(a) { return a.g.length < 2 ? a.g[0].m : MD; }
+   /* bậc từng ấn: lấy bậc cao hơn giữa số liệu hôm nay và bậc đã lưu (không tụt) */
+-  function bac(kid, la, v) { return set(kid).map(function (x) { return Math.max(+((la || {})[x.h] || {}).ba || 0, v && v[x.h] ? bacCua(mocAn(x), diem(x, v[x.h])) : 0); }); }
++  function bac(kid, la, v) { return set(kid).map(function (x) { return Math.max(+((la || {})[x.h] || {}).ba || 0, ((v || {}).cu || {})[x.h] || 0, v && v[x.h] ? bacCua(mocAn(x), diem(x, v[x.h])) : 0); }); }
+   function dai(L) { return L.length ? Math.min.apply(null, L) : 0; }
+   /* chỉ số thú được cộng từ các bậc đã lưu: {h, a, d, s: %, c: điểm bạo kích, u: % tuyệt chiêu, mm: may mắn %, dai, L} */
+@@ -351,19 +371,23 @@
+     if (env.tuDoc && env.say) env.say(loi); return w;
+   }
++  function henSu(r, me) {
++    var n = r[3].w === tuanSu(Date.now()) ? r[3].n : 0, d = new Date(r[1]);
++    return n > 1 ? '✅ Tuần này ' + me + ' ôn đủ rồi, thứ Hai tuần sau ôn tiếp nhé!' : '🔁 Tuần này đã ôn ' + n + '/2 bài' + (r[0] ? ', vào ôn ngay nhé!' : r[1] ? '. Bài sớm nhất tới lượt ôn: ' + d.getDate() + '/' + (d.getMonth() + 1) : '. Học bài mới trước, hai tuần sau sẽ có bài để ôn.');
++  }
+   /* bảng một ấn: một thanh lớn, bài nên làm ngay, rồi ba việc cộng vào thanh (ấn Cú Thần chỉ có số chữ) */
+   function bang(env, i) {
+     var z = xem(env), a = z.A[i], l = z.L[i], mot = z.mot(i), me = env.lon ? 'bạn' : 'con';
+     var viec = function (g1, j) { var v = z.val(i, j), r = j === 2 && ((env.v || {}).li || {})[a.h], d = r && new Date(r[1]), xong = v >= g1.Y;
+-      return '<div class="la-r' + (xong ? ' ok' : '') + '"><h4><span>' + (j + 1) + '. ' + G3[j] + '</span><span>' + (xong ? '✓ ' : '') + so(v) + '/' + so(g1.Y) + ' ' + g1.dv + '</span></h4><div class="la-br"><i style="width:' + Math.max(2, Math.min(100, 100 * v / g1.Y)) + '%"></i></div><small>' + g1.cach + '</small>' +
+-        (r && !xong ? '<div class="la-hen">' + (r[2] ? r[0] ? '🔁 ' + r[0] + ' bài cũ đang chờ, ' + r[2] + ' sẽ tự hỏi ' + (env.lon ? 'bạn' : 'con') + '.' : '📅 Từ ' + d.getDate() + '/' + (d.getMonth() + 1) + ', ' + r[2] + ' bắt đầu hỏi lại bài cũ.' : r[0] ? '🔁 Đang có ' + r[0] + ' bài chờ ôn, vào làm ngay nhé!' : '📅 Bài sớm nhất tới ngày ôn: ' + d.getDate() + '/' + (d.getMonth() + 1)) + '</div>' : '') + '</div>'; };
++      return '<div class="la-r' + (xong ? ' ok' : '') + '"><h4><span>' + (j + 1) + '. ' + (g1.n ? g1.n + ', ' + g1.w + ' điểm' : G3[j]) + '</span><span>' + (xong ? '✓ ' : '') + so(v) + '/' + so(g1.Y) + ' ' + g1.dv + '</span></h4><div class="la-br"><i style="width:' + Math.max(2, Math.min(100, 100 * v / g1.Y)) + '%"></i></div><small>' + g1.cach + '</small>' +
++        (r && !xong ? '<div class="la-hen">' + (r[3] ? henSu(r, me) : r[2] ? r[0] ? '🔁 ' + r[0] + ' bài cũ đang chờ, ' + r[2] + ' sẽ tự hỏi ' + (env.lon ? 'bạn' : 'con') + '.' : '📅 Từ ' + d.getDate() + '/' + (d.getMonth() + 1) + ', ' + r[2] + ' bắt đầu hỏi lại bài cũ.' : r[0] ? '🔁 Đang có ' + r[0] + ' bài chờ ôn, vào làm ngay nhé!' : '📅 Bài sớm nhất tới ngày ôn: ' + d.getDate() + '/' + (d.getMonth() + 1)) + '</div>' : '') + '</div>'; };
+     var k = z.con(i) + (l < 6 ? ': ' + so3(a, l) : ''), p = z.p[i];
+     var w = mo('<div class="la-tp"><img class="' + (l ? '' : 'off') + '" src="' + pic(a.h, l) + '" alt=""><div><h3>Ấn ' + a.n + '</h3><p>' + a.m + (l ? ' · Bậc ' + T[l - 1] + ', ' + so3(a, l - 1) : ' · Chưa sáng') + '</p></div></div><div class="la-bd"><div class="la-to">' + k + '<div class="la-br"><i style="width:' + Math.max(2, z.pct[i]) + '%"></i></div>' + (l > 5 ? '' : mot ? so(p) + '/' + so(a.g[0].m[l]) + ' chữ' : Math.floor(p) + '/' + MD[l] + ' điểm') + '</div>' +
+       '<div class="la-bai"></div><button class="la-go" data-go="1">' + a.go + '</button>' +
+-      (mot ? '<p class="la-ct">' + a.g[0].cach + '</p>' : '<p class="la-ct">Ba việc cùng làm ấn đầy lên, ' + me + ' làm việc nào trước cũng được:</p>' + a.g.map(viec).join('')) +
++      (mot ? '<p class="la-ct">' + a.g[0].cach + '</p>' : '<p class="la-ct">Ba việc cùng làm ấn đầy lên, ' + (a.g[2].w ? 'ôn đều mỗi tuần được nhiều điểm nhất:' : me + ' làm việc nào trước cũng được:') + '</p>' + a.g.map(viec).join('')) +
+       (a.k ? '<div class="la-mm tk">' + TK[a.k].e + ' <b>' + TK[a.k].n + '</b>: ' + TK[a.k].t + '</div>' : '') +
+       '<details><summary>Xem sáu bậc của ấn</summary><div class="la-ev">' + T.map(function (x, j) { return '<div class="' + (j === l ? 'now' : '') + '"><img src="' + pic(a.h, j + 1) + '" alt="" loading="lazy"><span>' + x + '<br>' + (mot ? so(a.g[0].m[j]) + ' chữ' : MD[j] + ' điểm') + '<br>' + so1c(a, j) + (a.k ? '<br>' + TK[a.k].e + ' ' + TK[a.k].v[j] + '%' : '') + '</span></div>'; }).join('') + '</div></details></div>', env,
+       'Ấn ' + a.n + ', môn ' + a.m + '. ' + k.replace(/%/g, ' phần trăm').replace(/👁️|📖/g, '') + '.', a.app);
+     /* bài nên làm ngay: mỗi việc một bài, chưa đủ ba thì lấy thêm bài kế của việc đầu */
+-    w.bai = []; if (l < 6) taiBai().then(function () { var thay = {}, DS = a.g.map(function (g1, j) { try { return !mot && z.val(i, j) >= g1.Y ? [] : goiY(env.kid, a, j, env.v || {}); } catch (e) { console.error(e); return []; } });
++    w.bai = []; if (l < 6) taiBai().then(function () { var thay = {}, DS = a.g.map(function (g1, j) { try { return !mot && z.val(i, j) >= g1.Y ? [] : goiY(env.kid, a, j, env.v || {}); } catch (e) { console.error(e); return []; } }); if (a.h === 'su') DS.unshift(DS.pop());   /* Lịch sử: bài ôn tuần này lên đầu */
+       for (var q = 0; q < 3; q++) DS.forEach(function (L) { var x = L[q], c = x && JSON.stringify([x.t, x.j]); if (x && !thay[c] && w.bai.length < 3) { thay[c] = 1; w.bai.push(x); } });
+       if (w.bai.length) w.querySelector('.la-bai').innerHTML = '<p>' + (env.lon ? 'Bạn' : 'Con') + ' nên làm ngay</p>' + w.bai.map(function (x, q) { return '<button data-bai="' + q + '"><span>' + x.t.replace(/</g, '&lt;') + '<small>' + x.s + '</small></span></button>'; }).join(''); }).catch(function () { });
+diff --git a/lop1.html b/lop1.html
+index 4980dfc..71a0500 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -677,8 +677,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=374"></script>
+-<script src="giang.js?v=374"></script>
+-<script src="hinh.js?v=374"></script>
+-<script src="giang-l1.js?v=374"></script>
++<script src="lop-chung.js?v=375"></script>
++<script src="giang.js?v=375"></script>
++<script src="hinh.js?v=375"></script>
++<script src="giang-l1.js?v=375"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1289,7 +1289,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=374"></script>
+-<script src="muc-h.js?v=374"></script>
+-<script src="muc-l1.js?v=374"></script>
++<script src="muc.js?v=375"></script>
++<script src="muc-h.js?v=375"></script>
++<script src="muc-l1.js?v=375"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop2.html b/lop2.html
+index fef8295..6c8781c 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -661,8 +661,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=374"></script>
+-<script src="giang.js?v=374"></script>
+-<script src="giang-l2.js?v=374"></script>
+-<script src="giang-tv2.js?v=374"></script>
++<script src="lop-chung.js?v=375"></script>
++<script src="giang.js?v=375"></script>
++<script src="giang-l2.js?v=375"></script>
++<script src="giang-tv2.js?v=375"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1495,11 +1495,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=374"></script>
+-<script src="muc-l2.js?v=374"></script>
+-<script src="muc-l2b.js?v=374"></script>
+-<script src="muc-h.js?v=374"></script>
+-<script src="muc-l2c.js?v=374"></script>
+-<script src="muc-tv.js?v=374"></script>
+-<script src="muc-tv2.js?v=374"></script>
++<script src="muc.js?v=375"></script>
++<script src="muc-l2.js?v=375"></script>
++<script src="muc-l2b.js?v=375"></script>
++<script src="muc-h.js?v=375"></script>
++<script src="muc-l2c.js?v=375"></script>
++<script src="muc-tv.js?v=375"></script>
++<script src="muc-tv2.js?v=375"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index 2748980..d36b69e 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -668,10 +668,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=374"></script>
+-<script src="giang.js?v=374"></script>
+-<script src="hinh.js?v=374"></script>
+-<script src="giang-l3.js?v=374"></script>
+-<script src="giang-tv2.js?v=374"></script>
+-<script src="giang-tv3.js?v=374"></script>
++<script src="lop-chung.js?v=375"></script>
++<script src="giang.js?v=375"></script>
++<script src="hinh.js?v=375"></script>
++<script src="giang-l3.js?v=375"></script>
++<script src="giang-tv2.js?v=375"></script>
++<script src="giang-tv3.js?v=375"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1585,10 +1585,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=374"></script>
+-<script src="muc-l3.js?v=374"></script>
+-<script src="muc-h.js?v=374"></script>
+-<script src="muc-l3b.js?v=374"></script>
+-<script src="muc-tv.js?v=374"></script>
+-<script src="muc-tv3.js?v=374"></script>
++<script src="muc.js?v=375"></script>
++<script src="muc-l3.js?v=375"></script>
++<script src="muc-h.js?v=375"></script>
++<script src="muc-l3b.js?v=375"></script>
++<script src="muc-tv.js?v=375"></script>
++<script src="muc-tv3.js?v=375"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index f3af033..b81ffb2 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -675,8 +675,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=374"></script>
+-<script src="giang.js?v=374"></script>
+-<script src="hinh.js?v=374"></script>
+-<script src="giang-l5.js?v=374"></script>
++<script src="lop-chung.js?v=375"></script>
++<script src="giang.js?v=375"></script>
++<script src="hinh.js?v=375"></script>
++<script src="giang-l5.js?v=375"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1178,7 +1178,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=374"></script>
+-<script src="muc-h.js?v=374"></script>
+-<script src="muc-l5.js?v=374"></script>
++<script src="muc.js?v=375"></script>
++<script src="muc-h.js?v=375"></script>
++<script src="muc-l5.js?v=375"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop6.html b/lop6.html
+index 79c8287..8a9cc9d 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1871,11 +1871,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=374"></script>
+-<script src="muc-l6.js?v=374"></script>
+-<script src="muc-l6b.js?v=374"></script>
+-<script src="muc-l6c.js?v=374"></script>
+-<script src="giang.js?v=374"></script>
+-<script src="giang-l6.js?v=374"></script>
+-<script src="giang-v6.js?v=374"></script>
++<script src="hinh.js?v=375"></script>
++<script src="muc-l6.js?v=375"></script>
++<script src="muc-l6b.js?v=375"></script>
++<script src="muc-l6c.js?v=375"></script>
++<script src="giang.js?v=375"></script>
++<script src="giang-l6.js?v=375"></script>
++<script src="giang-v6.js?v=375"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 0341989..6957ecc 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -678,9 +678,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=374"></script>
+-<script src="giang.js?v=374"></script>
+-<script src="hinh.js?v=374"></script>
+-<script src="giang-l7.js?v=374"></script>
+-<script src="giang-v7.js?v=374"></script>
++<script src="lop-chung.js?v=375"></script>
++<script src="giang.js?v=375"></script>
++<script src="hinh.js?v=375"></script>
++<script src="giang-l7.js?v=375"></script>
++<script src="giang-v7.js?v=375"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1296,8 +1296,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=374"></script>
+-<script src="muc-h.js?v=374"></script>
+-<script src="muc-l7.js?v=374"></script>
+-<script src="muc-v7.js?v=374"></script>
++<script src="muc.js?v=375"></script>
++<script src="muc-h.js?v=375"></script>
++<script src="muc-l7.js?v=375"></script>
++<script src="muc-v7.js?v=375"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/sw.js b/sw.js
+index ae3524f..40ebcbd 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v374';
++const V = 'hoc-tap-v375';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=374', 'giongdoc.js?v=374', 'bank.js?v=374', 'thidua.js?v=374', 'monhoc.js?v=374', 'chat.js?v=374', 'ruong.js?v=374', 'linhan.js?v=374', 'manhinh.js?v=374', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=374', 'muc.js?v=374', 'muc-l2.js?v=374', 'muc-l3.js?v=374','muc-l6.js?v=374', 'giang.js?v=374', 'giang-l2.js?v=374', 'giang-tv2.js?v=374', 'giang-l3.js?v=374', 'giang-tv3.js?v=374', 'giang-l6.js?v=374', 'giang-v6.js?v=374', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=375', 'giongdoc.js?v=375', 'bank.js?v=375', 'thidua.js?v=375', 'monhoc.js?v=375', 'chat.js?v=375', 'ruong.js?v=375', 'linhan.js?v=375', 'manhinh.js?v=375', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=375', 'muc.js?v=375', 'muc-l2.js?v=375', 'muc-l3.js?v=375','muc-l6.js?v=375', 'giang.js?v=375', 'giang-l2.js?v=375', 'giang-tv2.js?v=375', 'giang-l3.js?v=375', 'giang-tv3.js?v=375', 'giang-l6.js?v=375', 'giang-v6.js?v=375', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ self.addEventListener('install', e => {
