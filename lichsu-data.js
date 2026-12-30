@@ -319,7 +319,7 @@ periods: [
     doan: [
       { lv: 1, t: 'Năm **1009**, **Lý Công Uẩn** lên làm vua, tức **Lý Thái Tổ**, lập ra nhà Lý. Năm **1010**, vua dời đô từ Hoa Lư ra thành **Đại La** và đặt tên mới là **Thăng Long**, nghĩa là **rồng bay lên**.' },
       { lv: 1, t: 'Tương truyền, khi thuyền vua đến dưới thành Đại La thì thấy **rồng vàng bay lên**. Thăng Long chính là **Hà Nội** ngày nay. Năm 2010, Hà Nội tổ chức kỉ niệm 1.000 năm Thăng Long.' },
-      { lv: 1, t: 'Hãy tưởng tượng: hơn 1.000 năm trước, đoàn thuyền của vua theo sông xuôi về phía thành Đại La. Vua đứng trên mũi thuyền, thấy **rồng vàng bay lên** giữa trời. Vua mừng lắm, cho đó là điềm lành, liền đặt tên kinh đô mới là **Thăng Long**. Từ đó, Thăng Long – Hà Nội trở thành **trái tim** của cả nước.' },
+      { lv: 1, t: 'Hãy tưởng tượng: hơn 1.000 năm trước, đoàn thuyền của vua theo sông đi về phía thành Đại La. Vua đứng trên mũi thuyền, thấy **rồng vàng bay lên** giữa trời. Vua mừng lắm, cho đó là điềm lành, liền đặt tên kinh đô mới là **Thăng Long**. Từ đó, Thăng Long – Hà Nội trở thành **trái tim** của cả nước.' },
       { lv: 2, t: 'Vua viết **Chiếu dời đô**, nói rằng Đại La ở giữa đất nước, đất rộng mà bằng phẳng, cao mà thoáng, dân cư không khổ vì ngập lụt, muôn vật tươi tốt. Đó là nơi **thắng địa**, xứng đáng làm kinh đô **muôn đời**.' },
       { lv: 2, t: 'Lý Công Uẩn quê ở Cổ Pháp (Từ Sơn, Bắc Ninh), từng theo học nhà sư Vạn Hạnh, làm quan đến chức Điện tiền chỉ huy sứ thời Tiền Lê. Ông được ca ngợi là người khoan dung, nhân hậu.' },
       { lv: 2, t: 'Ở Thăng Long, nhà Lý xây **Hoàng thành** với nhiều cung điện, chia thành khu vua ở và làm việc, bên ngoài là khu dân cư với các phố phường buôn bán. Ngày nay, khu di tích **Hoàng thành Thăng Long** (Hà Nội) được UNESCO công nhận là di sản văn hoá thế giới năm 2010.' },
@@ -342,7 +342,7 @@ periods: [
       { lv: 1, q: 'Trước khi dời ra Thăng Long, kinh đô nước ta ở đâu?', o: ['Hoa Lư', 'Huế', 'Sài Gòn', 'Cổ Loa'], g: 'Thời Đinh, Tiền Lê, kinh đô ở Hoa Lư (Ninh Bình).' },
       { lv: 2, q: 'Di sản nào ở Hà Nội ghi dấu kinh thành thời Lý?', o: ['Hoàng thành Thăng Long', 'Quần thể di tích Cố đô Huế', 'Phố cổ Hội An', 'Thành nhà Hồ'], g: 'Hoàng thành Thăng Long là di sản văn hoá thế giới.' },
       { lv: 2, q: 'Năm 2010, Hà Nội kỉ niệm bao nhiêu năm Thăng Long?', o: ['1.000 năm', '500 năm', '100 năm', '2.000 năm'], g: 'Từ năm 1010 đến năm 2010 là tròn 1.000 năm.' },
-      { lv: 3, q: 'Hiện vật khảo cổ thời Lý ở Hoàng thành thường được trang trí hình gì?', o: ['Rồng, phượng', 'Súng, tàu chiến', 'Nhà sàn, trống đồng', 'Gà, lợn'], g: 'Gạch ngói, đồ gốm thời Lý trang trí rồng, phượng tinh tế.' }
+      { lv: 3, q: 'Hiện vật khảo cổ thời Lý ở Hoàng thành thường được trang trí hình gì?', o: ['Rồng, phượng', 'Cung tên, thuyền chiến', 'Nhà sàn, trống đồng', 'Gà, lợn'], g: 'Gạch ngói, đồ gốm thời Lý trang trí rồng, phượng tinh tế.' }
     ] },
   { id: 'p04b2', ten: 'Văn Miếu và đất nước thời Lý', ic: '📚', mo: 'Trường đại học đầu tiên và người phụ nữ giúp vua trị nước',
     doan: [
@@ -495,7 +495,7 @@ periods: [
       { lv: 2, q: 'Trần Hưng Đạo học cách đánh trên sông Bạch Đằng từ ai?', o: ['Ngô Quyền', 'Lê Lợi', 'Quang Trung', 'Thánh Gióng'], g: 'Ngô Quyền đã dùng trận địa cọc năm 938.' },
       { lv: 3, q: 'Câu “khoan thư sức dân để làm kế sâu rễ bền gốc” khuyên điều gì?', o: ['Chăm lo cho dân để đất nước vững mạnh', 'Bắt dân làm việc nhiều hơn để giàu có', 'Tăng thuế để có tiền nuôi quân đánh giặc', 'Trồng nhiều cây cho đất nước xanh'], g: 'Dân là gốc của nước; nước vững khi dân được yên ổn.' },
       { lv: 3, q: 'Trần Hưng Đạo để lại bộ sách quân sự nào?', o: ['Binh thư yếu lược', 'Đại Việt sử kí', 'Hồng Đức quốc âm thi tập', 'Lĩnh Nam chích quái'], g: 'Binh thư yếu lược là sách về cách đánh giặc.' },
-      { lv: 3, q: 'Trong trận Bạch Đằng 1288, vì sao thuyền giặc mắc cọc?', o: ['Bị nhử vào sâu đúng lúc nước rút', 'Mặt sông đóng băng, thuyền không đi được', 'Thuyền lạc đường vào một nhánh sông nhỏ', 'Trời tối, giặc không nhìn thấy bờ'], g: 'Quân ta tính đúng giờ thuỷ triều, nhử giặc vào trận địa cọc.' },
+      { lv: 3, q: 'Trong trận Bạch Đằng 1288, vì sao thuyền giặc mắc cọc?', o: ['Bị nhử vào sâu đúng lúc nước rút', 'Sông cạn vì hạn hán, thuyền bị mắc bùn', 'Thuyền lạc đường vào một nhánh sông nhỏ', 'Trời tối, giặc không nhìn thấy bờ'], g: 'Quân ta tính đúng giờ thuỷ triều, nhử giặc vào trận địa cọc.' },
       { lv: 1, q: 'Trần Hưng Đạo đã làm gì để hoà giải với Trần Quang Khải?', o: ['Tự tay tắm nước thơm cho ông ấy', 'Tặng ông ấy một con voi', 'Mời ông ấy thi đấu võ', 'Không nói chuyện với ông ấy'], g: 'Việc nước lớn hơn chuyện riêng, hai ông hoà thuận cùng đánh giặc.' },
       { lv: 1, q: 'Trần Hưng Đạo cầm quân đánh giặc Mông – Nguyên mấy lần?', o: ['Cả ba lần', 'Chỉ một lần', 'Không lần nào', 'Năm lần'], g: 'Ông ra trận cả ba lần, và là tổng chỉ huy ở lần thứ hai, lần thứ ba.' },
       { lv: 2, q: 'Năm 1288, ngoài thất bại trên sông Bạch Đằng, quân bộ của Thoát Hoan ra sao?', o: ['Bị chặn đánh tan tác ở Lạng Sơn', 'Rút về nước an toàn, không mất ai', 'Quay lại chiếm được Thăng Long', 'Ở lại nước ta làm ruộng'], g: 'Cả quân thuỷ và quân bộ của giặc đều thất bại.' },
@@ -526,7 +526,7 @@ periods: [
       { lv: 1, q: 'Hồ Quý Ly đặt tên nước là gì?', o: ['Đại Ngu', 'Đại Việt', 'Đại Cồ Việt', 'Đại Nam'], g: 'Đại Ngu nghĩa là mong đất nước yên vui, hoà bình.' },
       { lv: 1, q: 'Thành nhà Hồ được xây bằng gì?', o: ['Những khối đá lớn', 'Gỗ lim và tre già', 'Đất sét nung đỏ', 'Xi măng và sắt thép'], g: 'Thành được xây bằng đá, có khối nặng hơn 10 tấn.' },
       { lv: 1, q: 'Thành nhà Hồ nằm ở tỉnh nào?', o: ['Thanh Hoá', 'Hà Nội', 'Huế', 'Cà Mau'], g: 'Thành Tây Đô (thành nhà Hồ) ở Vĩnh Lộc, Thanh Hoá.' },
-      { lv: 2, q: 'Hồ Quý Ly là người đầu tiên ở nước ta phát hành gì?', o: ['Tiền giấy', 'Tem thư', 'Báo in', 'Điện thoại'], g: 'Tiền giấy thời Hồ gọi là “Thông bảo hội sao”.' },
+      { lv: 2, q: 'Hồ Quý Ly là người đầu tiên ở nước ta phát hành gì?', o: ['Tiền giấy', 'Tem thư', 'Báo in', 'Tiền vàng'], g: 'Tiền giấy thời Hồ gọi là “Thông bảo hội sao”.' },
       { lv: 2, q: 'Nhà Hồ được thành lập năm nào?', o: ['1400', '1226', '1428', '1527'], g: 'Năm 1400 Hồ Quý Ly lên ngôi.' },
       { lv: 2, q: 'Hồ Quý Ly đề cao loại chữ nào của người Việt?', o: ['Chữ Nôm', 'Chữ quốc ngữ', 'Chữ Phạn', 'Chữ Latinh'], g: 'Ông đề cao chữ Nôm, tự dịch sách sang chữ Nôm.' },
       { lv: 3, q: 'Vì sao cải cách của Hồ Quý Ly chưa thành công trọn vẹn?', o: ['Vì vội vàng nên chưa hợp lòng dân', 'Vì chỉ lo sửa đổi việc thi cử', 'Vì vua Trần lên ngôi trở lại', 'Vì nhà Tống đem quân sang đánh'], g: 'Cải cách có tiến bộ nhưng chưa giải quyết khó khăn của dân, chưa tạo đoàn kết.' },
@@ -607,7 +607,7 @@ periods: [
       { lv: 1, t: 'Sau 10 năm chiến đấu gian khổ (**1418 – 1427**), khởi nghĩa Lam Sơn **thắng lợi hoàn toàn**. Năm **1428**, Lê Lợi lên ngôi vua, lập ra **nhà Lê** (sử gọi là **Lê sơ** hay Hậu Lê), đặt lại tên nước là **Đại Việt**.' },
       { lv: 1, t: 'Truyền thuyết **Hồ Gươm**: Lê Lợi được Long Quân cho mượn **gươm thần** để đánh giặc. Khi đất nước hoà bình, vua đi thuyền trên hồ Lục Thuỷ, Rùa Vàng nổi lên đòi lại gươm. Từ đó hồ có tên là **Hồ Hoàn Kiếm** (trả gươm).' },
       { lv: 2, t: 'Thắng lợi ở **Chi Lăng – Xương Giang** làm hơn 10 vạn quân cứu viện tan rã. Vương Thông ở thành Đông Quan phải xin hàng. Lê Lợi cấp thuyền, lương thực cho quân Minh **về nước an toàn**, thể hiện lòng nhân đạo.' },
-      { lv: 2, t: 'Sau trận Chi Lăng, quân cứu viện của giặc tiếp tục bị đánh ở **Cần Trạm, Phố Cát** rồi bị vây diệt hoàn toàn ở **Xương Giang** (Bắc Giang; nay thuộc tỉnh Bắc Ninh). Đạo quân của Mộc Thạnh ở Vân Nam nghe tin cũng hoảng sợ rút chạy. Quân Minh ở Đông Quan hết hi vọng, phải xin hàng.' },
+      { lv: 2, t: 'Sau trận Chi Lăng, quân cứu viện của giặc tiếp tục bị đánh ở **Cần Trạm, Phố Cát** rồi bị vây diệt hoàn toàn ở **Xương Giang** (Bắc Giang; nay thuộc tỉnh Bắc Ninh). Đạo quân của Mộc Thạnh kéo từ Vân Nam sang nghe tin cũng hoảng sợ rút chạy. Quân Minh ở Đông Quan hết hi vọng, phải xin hàng.' },
       { lv: 2, t: 'Tháng 12 năm 1427, Vương Thông cùng các tướng Minh phải dự **Hội thề Đông Quan**, cam kết rút hết quân về nước. Nghĩa quân giữ lời hứa, cho họ về an toàn. Nguyễn Trãi viết: “Mở đường hiếu sinh”, để hai nước mãi mãi thôi chiến tranh.' },
       { lv: 3, t: 'Nguyễn Trãi viết **Bình Ngô đại cáo** (1428) tuyên bố với cả nước: “Như nước Đại Việt ta từ trước, vốn xưng nền văn hiến đã lâu…”. Đây được coi là **bản tuyên ngôn độc lập thứ hai**, khẳng định nước ta có **văn hiến, lãnh thổ, phong tục, lịch sử riêng**.' },
       { lv: 3, t: 'Nguyên nhân thắng lợi: nhân dân **đoàn kết**, đông đảo tham gia; lãnh đạo tài giỏi (Lê Lợi, Nguyễn Trãi); cách đánh đúng: dựa vào núi rừng, **lấy ít địch nhiều, lấy yếu chống mạnh**, kết hợp quân sự với **“tâm công”** (đánh vào lòng người).' },
@@ -624,7 +624,7 @@ periods: [
       { lv: 3, q: 'Tác phẩm nào được coi là bản tuyên ngôn độc lập thứ hai?', o: ['Bình Ngô đại cáo', 'Nam quốc sơn hà', 'Hịch tướng sĩ', 'Tuyên ngôn Độc lập 1945'], g: 'Bình Ngô đại cáo do Nguyễn Trãi viết năm 1428.' },
       { lv: 3, q: 'Câu “Như nước Đại Việt ta từ trước, vốn xưng nền văn hiến đã lâu” trong tác phẩm nào?', o: ['Bình Ngô đại cáo', 'Chiếu dời đô', 'Nam quốc sơn hà', 'Đại Việt sử kí'], g: 'Mở đầu phần khẳng định độc lập của Bình Ngô đại cáo.' },
       { lv: 3, q: '“Tâm công” trong khởi nghĩa Lam Sơn là gì?', o: ['Đánh vào lòng người', 'Đánh bằng đội voi chiến', 'Đánh úp vào ban đêm', 'Đóng cọc trên lòng sông'], g: 'Nguyễn Trãi viết thư dụ hàng, làm giặc mất tinh thần.' },
-      { lv: 1, q: 'Theo truyền thuyết, con vật nào đòi lại gươm thần của vua Lê Lợi?', o: ['Rùa vàng', 'Rồng xanh', 'Cá chép', 'Hạc trắng'], g: 'Rùa vàng nổi lên đòi gươm ở hồ Lục Thuỷ, nay là Hồ Hoàn Kiếm.' },
+      { lv: 1, q: 'Theo truyền thuyết, con vật nào đòi lại gươm thần của vua Lê Lợi?', o: ['Rùa Vàng', 'Rồng xanh', 'Cá chép', 'Hạc trắng'], g: 'Rùa Vàng nổi lên đòi gươm ở hồ Lục Thuỷ, nay là Hồ Hoàn Kiếm.' },
       { lv: 1, q: 'Hồ Hoàn Kiếm ở thành phố nào?', o: ['Hà Nội', 'Đà Lạt', 'Huế', 'Hải Phòng'], g: 'Hồ Hoàn Kiếm (Hồ Gươm) ở trung tâm Hà Nội.' },
       { lv: 2, q: 'Đạo quân cứu viện của giặc bị tiêu diệt hoàn toàn ở đâu?', o: ['Xương Giang', 'Bạch Đằng', 'Rạch Gầm', 'Như Nguyệt'], g: 'Sau Chi Lăng, giặc bị vây diệt ở Xương Giang (Bắc Giang; nay thuộc tỉnh Bắc Ninh).' },
       { lv: 2, q: 'Hội thề Đông Quan năm 1427 có nội dung chính là gì?', o: ['Quân Minh cam kết rút hết về nước', 'Quân Minh ở lại cai trị', 'Hai bên cùng đánh Chăm-pa', 'Lê Lợi xin làm quan nhà Minh'], g: 'Quân Minh xin hàng và rút về nước an toàn.' },
@@ -642,7 +642,7 @@ periods: [
       { lv: 3, t: 'Thời Lê sơ, **Nho giáo** trở thành tư tưởng chính thống; giáo dục khoa cử rất phát triển. Văn học có Nguyễn Trãi, hội **Tao Đàn** của Lê Thánh Tông; sử học có **Đại Việt sử kí toàn thư** của **Ngô Sĩ Liên**. Lãnh thổ được mở rộng vào phía nam đến vùng Quảng Nam.' },
       { lv: 3, t: 'Về kinh tế, nhà Lê sơ thực hiện **phép quân điền**: ruộng đất công của làng được chia lại cho mọi người, kể cả người già, trẻ mồ côi, cứ 6 năm chia lại một lần. Nhà nước lập **đồn điền** để khai hoang, đặt quan Khuyến nông sứ, Hà đê sứ. Nhờ vậy nông nghiệp phục hồi và phát triển sau chiến tranh.' }
     ],
-    nho: [['Vua Lê Thánh Tông (1460 – 1497): đất nước thịnh trị.', 1], ['Văn Miếu còn 82 tấm bia Tiến sĩ.', 1], ['Lê Thánh Tông lập hội Tao Đàn.', 1], ['Luật Hồng Đức, bản đồ Hồng Đức; “một thước núi, một tấc sông… lẽ nào lại vứt bỏ”.', 2], ['Luật Hồng Đức bảo vệ quyền lợi phụ nữ; chia nước thành 13 đạo.', 3], ['Phép quân điền: chia ruộng công cho mọi người trong làng.', 3]],
+    nho: [['Vua Lê Thánh Tông (1460 – 1497): đất nước thịnh trị.', 1], ['Văn Miếu còn 82 tấm bia Tiến sĩ.', 1], ['Lê Thánh Tông lập hội Tao Đàn.', 1], ['Luật Hồng Đức, bản đồ Hồng Đức; “một thước núi, một tấc sông… lẽ nào lại nên vứt bỏ”.', 2], ['Luật Hồng Đức bảo vệ quyền lợi phụ nữ; chia nước thành 13 đạo.', 3], ['Phép quân điền: chia ruộng công cho mọi người trong làng.', 3]],
     hoi: [
       { lv: 1, q: 'Vị vua giỏi nhất thời Lê sơ là ai?', o: ['Lê Thánh Tông', 'Lê Nhân Tông', 'Lê Uy Mục', 'Lê Tương Dực'], g: 'Lê Thánh Tông trị vì 1460 – 1497, đất nước thịnh trị.' },
       { lv: 1, q: 'Bia Tiến sĩ ở Văn Miếu được đặt trên lưng con vật gì?', o: ['Rùa đá', 'Voi đá', 'Sư tử đá', 'Ngựa đá'], g: 'Các tấm bia được đặt trên lưng rùa đá.' },
