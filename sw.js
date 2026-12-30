@@ -6,11 +6,27 @@
    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
 const V = 'hoc-tap-v389';
 const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
-const CORE = ['./', 'index.html', 'claude-shim.js?v=389', 'giongdoc.js?v=389', 'gop.js?v=389', 'bank.js?v=389', 'thidua.js?v=389', 'monhoc.js?v=389', 'chat.js?v=389', 'ruong.js?v=389', 'linhan.js?v=389', 'manhinh.js?v=389', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=389', 'muc.js?v=389', 'muc-l2.js?v=389', 'muc-l3.js?v=389','muc-l6.js?v=389', 'giang.js?v=389', 'giang-l2.js?v=389', 'giang-tv2.js?v=389', 'giang-l3.js?v=389', 'giang-tv3.js?v=389', 'giang-l6.js?v=389', 'giang-v6.js?v=389', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'itmc.html', 'itmc-l3.js', 'itmc-l6.js', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+const CORE = ['./', 'index.html', 'claude-shim.js?v=389', 'giongdoc.js?v=389', 'gop.js?v=389', 'bank.js?v=389', 'thidua.js?v=389', 'monhoc.js?v=389', 'chat.js?v=389', 'ruong.js?v=389', 'linhan.js?v=389', 'manhinh.js?v=389', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=389', 'muc.js?v=389', 'muc-l2.js?v=389', 'muc-l3.js?v=389','muc-l6.js?v=389', 'giang.js?v=389', 'giang-l2.js?v=389', 'giang-tv2.js?v=389', 'giang-l3.js?v=389', 'giang-tv3.js?v=389', 'giang-l6.js?v=389', 'giang-v6.js?v=389', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'cum.json', 'pa.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
 
+/* 31/12/2026: ngoài danh sách trên, tệp nào máy này đã từng mở (có trong bản lưu trước) thì bản mới cũng tải sẵn, để lần mở đầu tiên
+   sau khi cập nhật không phải chờ mạng và mất mạng vẫn mở được (trước đây kho câu lớp 1, 5, 7, mức 2, 3, danh sách cụm từ phải tải lại lúc bé bấm vào).
+   Chỉ tệp ở thư mục gốc; thư viện Firebase (địa chỉ có số phiên bản, không đổi) chép thẳng sang. */
+async function daMo(c) {
+  const ks = (await caches.keys()).filter(k => /^hoc-tap-v\d+$/.test(k) && k !== V).sort((a, b) => b.slice(9) - a.slice(9));
+  if (!ks.length) return [];
+  const cu = await caches.open(ks[0]), co = new Set(CORE.map(u => new URL(u, self.location).href)), goc = new URL('./', self.location).pathname, ra = [];
+  for (const r of await cu.keys()) {
+    const u = new URL(r.url);
+    if (u.hostname === 'www.gstatic.com') { const x = await cu.match(r); if (x) await c.put(r, x); continue; }
+    if (u.origin !== self.location.origin || !/^[\w-]+\.(html|js|json)$/.test(u.pathname.slice(goc.length)) || /^itmc/.test(u.pathname.slice(goc.length))) continue;
+    if (u.search === '?v=' + ks[0].slice(9)) u.search = '?v=' + V.slice(9);
+    if (!co.has(u.href)) ra.push(u.href);
+  }
+  return ra;
+}
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V)
-    .then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => { }))))   // 16/12/2026 (Đợt 2): 'no-cache' hỏi lại máy chủ, tệp không đổi chỉ nhận trả lời ngắn (304) thay vì tải lại trọn (trước là 'reload')
+    .then(c => daMo(c).catch(() => []).then(them => Promise.all(CORE.concat(them).map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => { })))))   // 16/12/2026 (Đợt 2): 'no-cache' hỏi lại máy chủ, tệp không đổi chỉ nhận trả lời ngắn (304) thay vì tải lại trọn (trước là 'reload')
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {

@@ -115,7 +115,7 @@
   var MTH={toan:{n:'Toán nâng cao',e:'🧠',dv:'chuyên đề',lam:'đạt kiểm tra',app:'toannc',c:'#7C3AED'},doc:{n:'Đọc sách',e:'📚',dv:'chữ',lam:'đọc',app:'tusach',c:'#C2410C'},
     buoi:{n:'Chữ và Số nâng cao',e:'🔤',dv:'buổi',lam:'học',app:'mamnon',c:'#0369A1'},truyen:{n:'Truyện cổ tích',e:'📖',dv:'truyện',lam:'nghe hết',app:'truyen',c:'#BE185D'},
     nc:{n:'Học nâng cao',e:'🚀',dv:'bài',lam:'đạt',app:'nangcao',c:'#0F766E'},sau:{n:'Học từ sâu',e:'💎',dv:'từ',lam:'hiểu sâu',app:'tusau',c:'#1D4ED8'}};
-  function soV(n){return (+n||0).toLocaleString('vi-VN')}
+  var SOV=null;function soV(n){try{SOV=SOV||new Intl.NumberFormat('vi-VN');return SOV.format(+n||0)}catch(e){return String(+n||0)}}
   function mocBuoc(kid,th){return th==='toan'?1:th==='doc'?(kid==='hung'?1500:/^(thanhnghi|zin|bi|khoi)$/.test(kid)?10000:6000):th==='buoi'?20:th==='truyen'?15:th==='nc'?20:50}
   function mocThang(kid){var B=window.BANK,k=B&&B.kid&&B.kid(kid);return !k?[]:k.mn?['buoi','truyen']:k.nl?['nc','sau']:['toan','doc']}
   /* loại rương của mốc n: a, b là bậc thấp, cao; p là % ra bậc cao */

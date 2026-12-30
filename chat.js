@@ -301,23 +301,33 @@ async function onPeek(){if(!DB||!OPEN||Date.now()-ONQ<20000)return;ONQ=Date.now(
 /* ---------- 📣 BẢN TIN TỰ ĐỘNG: máy nào đang học cũng tính cho cả nhóm; mã tin cố định nên nhiều máy cùng đăng vẫn chỉ một tin.
  ---------- */
 var STK=[3,5,7,10,14,21,30,50,75,100,150,200,365];
-async function post(col,id,o){if(!DB)return false;if(GM.some(function(m){return m.id===id}))return false;
-  try{var r=DB.doc(col+'/'+id),s=await r.get();if(s&&s.exists)return false;o=Object.assign({ty:'bt',t:Date.now()},o);await r.set(o);if(!GM.some(function(m){return m.id===id}))GM.push(Object.assign({id:id},o));return true}catch(e){return false}}
+var PD={};   /* tin máy này đã thấy có trên kho */
+async function post(col,id,o){if(!DB||PD[id])return false;if(GM.some(function(m){return m.id===id}))return false;
+  try{var r=DB.doc(col+'/'+id),s=await r.get();if(s&&s.exists){PD[id]=1;return false}o=Object.assign({ty:'bt',t:Date.now()},o);await r.set(o);if(!GM.some(function(m){return m.id===id}))GM.push(Object.assign({id:id},o));return true}catch(e){return false}}
 var NEWS_BUSY=false;
+/* 31/12/2026: nhớ mốc vừa đọc của từng bạn 30 phút (qua các lần tải lại trang); số liệu vẫn như mốc và không có tin mới thì khỏi đọc kho (trước đây mỗi lần về trang đọc lại mốc của mọi bạn) */
+var MCK='gc_mocc_v1',MCM=['gd','lv','st','wk','wM','lead'];
+function mcAll(){try{return JSON.parse(sessionStorage.getItem(MCK)||'{}')||{}}catch(e){return {}}}
+function mcNho(k,m){try{var a=mcAll();a[k]={m:m,at:Date.now()};sessionStorage.setItem(MCK,JSON.stringify(a))}catch(e){}}
+function mcCur(p,lvM,stM,wp,wk,mc){var wM=wp>=100?100:wp>=75?75:wp>=50?50:0,c={gd:p.i,lv:lvM,st:stM,wk:wk,wM:mc&&mc.wk===wk?Math.max(+mc.wM||0,wM):wM,lead:mc&&mc.wk===wk?mc.lead||0:0,t:Date.now()};
+  if(mc){if(c.gd<(+mc.gd||0))c.gd=+mc.gd;if(c.lv<(+mc.lv||0))c.lv=+mc.lv}return c}
+function mcKhac(a,b){return MCM.some(function(f){return a[f]!==b[f]})}
 async function news(){var t=T(),b=B();if(NEWS_BUSY||!DB||!KID||!t||!t.data||!t.data()||(b&&b.state!=='ok'))return;NEWS_BUSY=true;
   try{var d=today(),wk=t.monday?t.monday():d,me=KID,col=BTC,ks=((b&&b.KIDS)||[]).filter(function(k){return k.id===me||!(b.resting&&b.resting(k.id))});
     /* dẫn đầu tính riêng: Đấu trường tuần của các bé và Đấu trường bố mẹ */
     var leadOf=function(nl){var sc=ks.filter(function(k){return !b.bm(k.id)===!nl}).map(function(k){return{k:k.id,p:t.weekPts?t.weekPts(k.id):0}}).sort(function(a,b){return b.p-a.p});return sc[0]&&sc[0].p>=10&&(!sc[1]||sc[0].p>sc[1].p)?sc[0]:null},LEAD={be:leadOf(false),nl:leadOf(true)};
     var nvToday=GM.filter(function(m){return /^bt_nv_/.test(m.id)&&m.id.slice(-10)===d}).length;
     for(var i=0;i<ks.length;i++){if(KID!==me)break;var k=ks[i].id,N=ks[i].name,lead=LEAD[b.bm(k)?'nl':'be'],ref=DB.doc('sanchoi/mocc_'+k),mc=null;
-      try{var s=await ref.get();mc=s&&s.exists?s.data()||{}:null}catch(e){continue}
       var p=t.pet(k)||{i:0,xp:0,name:''},lv=Math.min(50,1+Math.floor((+p.xp||0)/30)),lvM=Math.floor(lv/5)*5,st=t.streak?t.streak(k):0,stM=0;STK.forEach(function(x){if(st>=x)stM=x});
-      var wp=t.weekPts?t.weekPts(k):0,wM=wp>=100?100:wp>=75?75:wp>=50?50:0,cur={gd:p.i,lv:lvM,st:stM,wk:wk,wM:mc&&mc.wk===wk?Math.max(+mc.wM||0,wM):wM,lead:mc&&mc.wk===wk?mc.lead||0:0,t:Date.now()};
-      if(!mc){await ref.set(cur).catch(function(){});continue}   // lần đầu: chỉ ghi mốc, không đăng lại chuyện cũ
+      var wp=t.weekPts?t.weekPts(k):0,nv='bt_nv_'+k+'_'+d,cn=mcAll()[k];
+      if(cn&&cn.m&&Date.now()-cn.at<18e5){var c0=mcCur(p,lvM,stM,wp,wk,cn.m);if(!mcKhac(c0,cn.m)&&!(lead&&lead.k===k&&!c0.lead)&&(PD[nv]||!missionDone(k)||GM.some(function(m){return m.id===nv})))continue}
+      try{var s=await ref.get();mc=s&&s.exists?s.data()||{}:null}catch(e){continue}
+      var cur=mcCur(p,lvM,stM,wp,wk,mc);
+      if(!mc){await ref.set(cur).then(function(){mcNho(k,cur)},function(){});continue}   // lần đầu: chỉ ghi mốc, không đăng lại chuyện cũ
       if(stM>(+mc.st||0))await post(col,'bt_st_'+k+'_'+stM+'_'+d,{k:k,ic:'🔥',x:N+' đã học tiếng Anh '+stM+' ngày liên tiếp! Giỏi quá!'});
       if(lead&&lead.k===k&&!cur.lead){cur.lead=1}
       if(missionDone(k)&&!GM.some(function(m){return m.id==='bt_nv_'+k+'_'+d})){if(await post(col,'bt_nv_'+k+'_'+d,{k:k,ic:'✅',x:N+' đã xong 🎯 Nhiệm vụ hôm nay'+(nvToday<3?' — bạn thứ '+(nvToday+1)+' trong nhóm!':'!')}))nvToday++}
-      if(cur.gd!==mc.gd||cur.lv!==mc.lv||cur.st!==mc.st||cur.wk!==mc.wk||cur.wM!==mc.wM||cur.lead!==mc.lead){if(cur.gd<(+mc.gd||0))cur.gd=+mc.gd;if(cur.lv<(+mc.lv||0))cur.lv=+mc.lv;await ref.set(cur).catch(function(){})}}
+      if(mcKhac(cur,mc))await ref.set(cur).then(function(){mcNho(k,cur)},function(){});else mcNho(k,mc)}
   }catch(e){console.error(e)}NEWS_BUSY=false;if(OPEN)renderPanel();else bubTick()}
 
 /* ---------- đổi người học: nghe tin của nhóm, hộp tin riêng, cài đặt bố mẹ ---------- */

@@ -197,6 +197,7 @@
   /* 14/12/2026 (rà soát lần 4): gom các lần lưu bản sao kho sao — lúc mở trang mỗi bạn báo 2–3 lần, trước đây mỗi lần chép lại cả bản (~100 KB) */
   Object.keys(pending).forEach(function (p) { var kid = p.split('/')[0], e = pending[p]; if (cache[kid]) cache[kid][e.id] = e; });
   var cacheT = 0;
+  var xV = 0, xL = {};
   function saveCacheNow() { clearTimeout(cacheT); cacheT = 0; try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) { } }
   function saveCache() { if (!cacheT) cacheT = setTimeout(saveCacheNow, 600); }
   try { window.addEventListener('pagehide', function () { if (cacheT) saveCacheNow(); }); } catch (e) { }
@@ -324,11 +325,12 @@
     itmcStar: function (kid, t) { t = t || ymd(); var e = ITMC.starEnds && ITMC.starEnds[kid]; return B.itmcOn(kid, t) && B.fam(kid) && ITMC.stars.indexOf(kid) >= 0 && (!e || t <= e); },
     /* gom (26/12/2026): báo dồn dập lúc mở (mỗi bạn vài lần) thì màn chỉ vẽ lại một lần sau <gom> ms */
     onChange: function (f, gom) { var h = 0; listeners.push(gom ? function () { if (!h) h = setTimeout(function () { h = 0; f(); }, gom); } : f); },
-    _emit: function () { listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); },
+    _emit: function () { xV++; listeners.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); },
     /* các dòng sao Toán/TV/Văn còn hiệu lực, mới nhất trước */
     extList: function (kid) {
-      var m = cache[kid] || {};
-      return Object.keys(m).map(function (k) { return m[k]; }).filter(function (e) { return e && !e.void; }).sort(function (a, b) { return b.t - a.t; });
+      var m = cache[kid] || {}, x = xL[kid];   /* 31/12/2026: một lần vẽ trang hỏi sổ này hàng chục lần, sổ chưa đổi (_emit) thì dùng lại bản đã xếp */
+      if (!x || x.m !== m || x.v !== xV) x = xL[kid] = { m: m, v: xV, a: Object.keys(m).map(function (k) { return m[k]; }).filter(function (e) { return e && !e.void; }).sort(function (a, b) { return b.t - a.t; }) };
+      return x.a.slice();
     },
     extSum: function (kid) { return B.extList(kid).reduce(function (s, e) { return s + (+e.v || 0); }, 0); },
     vocabBal: function (kid) { return vocab[kid] ? (+vocab[kid].bal || 0) : null; },
@@ -491,10 +493,14 @@
     var arr = JSON.parse(d.a); if (!Array.isArray(arr) || arr.length !== d.n) return null;
     var m = {}; arr.forEach(function (x) { if (x && x.id) m[x.id] = x; }); return { u: d.upTo, m: m };
   }
+  function archOk(a) { return !!a && a.u <= Date.now(); }
+  function archAt(kid, ghi) { try { var o = JSON.parse(localStorage.getItem('bk_arch_at_v1') || '{}') || {}; if (ghi) { o[kid] = Date.now(); localStorage.setItem('bk_arch_at_v1', JSON.stringify(o)); } return +o[kid] || 0; } catch (e) { return 0; } }
   function startExt(db, kid) {
     var col = db.collection('bankx/' + kid + '/e');
-    withTimeout(db.doc('bankx/' + kid).get(), 8000).then(function (s) {
-      try { var a = s && s.exists ? readArch(s.data()) : null; if (a && a.u <= Date.now()) { ARCH[kid] = a; return a.u; }   /* mốc nằm ở tương lai là do máy sai giờ ghi: bỏ, đọc đủ rồi dựng lại */ } catch (e) { }
+    /* 31/12/2026: bản tóm tắt chỉ đổi khoảng 10 ngày một lần → đã hỏi máy chủ trong 6 giờ qua thì lấy bản lưu trong máy (trước đây mỗi lần về trang chính tải lại cả 16 bản) */
+    var ref = db.doc('bankx/' + kid), sv = function () { return withTimeout(ref.get(), 8000).then(function (s) { if (s && s.exists && !(s.metadata && s.metadata.fromCache)) archAt(kid, 1); return s; }); };
+    (Date.now() - archAt(kid) < 216e5 ? withTimeout(ref.get({ source: 'cache' }), 3000).then(function (s) { return s && s.exists && archOk(readArch(s.data())) ? s : sv(); }, sv) : sv()).then(function (s) {
+      try { var a = s && s.exists ? readArch(s.data()) : null; if (archOk(a)) { ARCH[kid] = a; return a.u; }   /* mốc nằm ở tương lai là do máy sai giờ ghi: bỏ, đọc đủ rồi dựng lại */ } catch (e) { }
       ARCH[kid] = null; return 0;
     }, function () { ARCH[kid] = null; return 0; }).then(function (u) {
       (u ? col.where('t', '>=', u) : col).onSnapshot(function (snap) {
