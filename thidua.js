@@ -110,10 +110,10 @@
   function rawSave(R, nj, uid, lq) {
     try { var C = R.slice(0, nj); if (lq >= 0) C[lq] = C[lq] ? C[lq].docs.map(function (d) { return d.data(); }) : null; sessionStorage.setItem(TDC, JSON.stringify({ t: Date.now(), nj: nj, uid: uid, R: C })); } catch (e) { try { sessionStorage.removeItem(TDC); } catch (e2) { } }
   }
-  async function load(force) {
+  async function load(force, gan) {   /* gan (31/12/2026): vào Nuôi thú ngay sau khi trang chính vừa đọc kho thì dùng bản giữ dưới 5 phút, khỏi đọc lại ~85 tài liệu */
     if (D && !force && Date.now() - AT < 20000) return D;
     if (LOADING) return LOADING;
-    var first = !D && !force;
+    var first = (!D || gan) && !force;
     LOADING = (async function () {
       await BANK.ready; var db = BANK.db; var bad0 = RD_BAD, cached = false, lq = -1, uid = 'gia-dinh';
       var per = ['sync/vocab_daily_v1.', 'sync/vocab_practice_log_v1.', 'sync/vocab_shield_v1.', 'thu-cung/'], jobs = [];
@@ -745,13 +745,20 @@
     return o;
   }
   var SNAP_F = { xu: ['🪙', 'Xu còn lại', 1e9], xuk: ['🪙', 'Xu đã kiếm được', 30], xut: ['🛒', 'Xu đã tiêu', 0], sao: ['⭐', 'Tổng sao', 1e9], saoc: ['⭐', 'Sao đã cộng', 60], saot: ['➖', 'Sao đã trừ / đã đổi', 60], en: ['📘', 'Ngày học xong tiếng Anh', 0], lt: ['🎯', 'Bài luyện thêm / luyện nghe làm trọn', 0], cau: ['🧮', 'Câu môn lớp đã làm', 0], g: ['🌱', 'Điểm lớn của thú', 0] };
+  /* 31/12/2026: mốc vừa so của từng bạn giữ 1 giờ qua các lần tải lại trang; số liệu vẫn y như mốc và không có gì đang chờ xác nhận thì khỏi đọc lại mốc trên kho (trước đây mỗi lần tải bảng đọc đủ 16 mốc) */
+  var MOC = 'td_moc_v1';
+  function mocNho(kid, cur, last, pend) {
+    try { var o = JSON.parse(sessionStorage.getItem(MOC) || '{}') || {}; if (!last) { var x = o[kid]; return !!(x && Date.now() - x.t < 36e5 && Object.keys(cur).every(function (f) { return cur[f] == null || cur[f] === x.l[f]; })); }
+      if (Object.keys(pend).length) delete o[kid]; else o[kid] = { t: Date.now(), l: last }; sessionStorage.setItem(MOC, JSON.stringify(o)); } catch (e) { } return false;
+  }
   async function snapLog() {
     var db = BANK.db; if (!db || !D || D.partial || D.ahead || !window.BANK || !BANK.log || Date.now() - SNAP_AT < 60000) return; SNAP_AT = Date.now();   // sửa 0064: lần tải thiếu/cũ, hoặc máy này còn phần học chưa gửi lên kho (ahead) thì không so — tránh máy khác thấy "tụt" nhầm
     var day = today();
     for (var i = 0; i < KIDS.length; i++) {
-      var kid = KIDS[i], ref = db.doc('nhatky/' + kid), head = {};
+      var kid = KIDS[i], ref = db.doc('nhatky/' + kid), head = {}, cur = snapOf(kid);
+      if (mocNho(kid, cur)) continue;
       try { var sn = await ref.get(); if (sn.metadata && sn.metadata.fromCache) continue; if (sn.exists) head = sn.data() || {}; } catch (e) { continue; }
-      var cur = snapOf(kid), last = head.last || null, pend = head.pend || {}, ch = false;
+      var last = head.last || null, pend = head.pend || {}, ch = false;
       if (!last) { await ref.set({ last: cur, pend: {}, t: Date.now() }).catch(function () { }); continue; }   // lần đầu: chỉ ghi mốc
       Object.keys(SNAP_F).forEach(function (f) {
         if (cur[f] == null || last[f] == null || cur[f] === last[f]) { if (pend[f]) { delete pend[f]; ch = true; } return; }
@@ -762,7 +769,7 @@
         last[f] = cur[f]; ch = true;
       });
       Object.keys(cur).forEach(function (f) { if (last[f] == null && cur[f] != null) { last[f] = cur[f]; ch = true; } });
-      if (ch) await ref.set({ last: last, pend: pend, t: Date.now() }).catch(function () { });
+      if (ch) await ref.set({ last: last, pend: pend, t: Date.now() }).then(function () { mocNho(kid, cur, last, pend); }, function () { }); else mocNho(kid, cur, last, pend);
     }
   }
 

@@ -3184,7 +3184,7 @@ $('ntG1Go').onclick=startG1;$('ntG2Go').onclick=startG2;$('ntG3Go').onclick=star
 document.querySelectorAll('#nt [data-back]').forEach(function(b){b.onclick=function(){if(!$('ntBS').classList.contains('hide')){if(!bsQuit(function(){renderBS()}))render();return}if(!$('ntPD').classList.contains('hide')){var inP=!$('pdPlay').classList.contains('hide'),gp=inP?function(){renderPD()}:render;if(!pdQuit(gp))gp();return}if(!$('ntTD').classList.contains('hide')){var inG=!$('tdPlay').classList.contains('hide'),go=inG?function(){renderTD()}:render;if(!tdQuit(go))go();return}if(!$('ntBattle').classList.contains('hide')){stopBattle();renderArena();show('ntArena');return}var inGame=['ntG1','ntG2','ntG3','ntG4','ntG5'].some(function(x){return !$(x).classList.contains('hide')});stopGames();if(inGame){renderGames();show('ntGames')}else render()}});
 
 (async function(){
-  if(T&&T.load){try{await T.load()}catch(e){}}
+  if(T&&T.load){try{await T.load(false,true);if(!missionDone())await T.load(true)}catch(e){}}
   await loadRemote();liveSync();REM=true;parAdj();   // từ đây mới gửi lên mạng (mỗi lần gửi vẫn so tiến độ với bản trên mạng trước)
   migrate();
   render();

@@ -1053,10 +1053,12 @@ var TDR={t:0,k:''};function tdRefresh(k){var T=window.THIDUA;if(!T||!T.load)retu
 function hbMon(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return d}
 function hbYmd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function hbDm(d){return d.getDate()+'/'+(d.getMonth()+1)}
-function vtHomeLoad(){if(HB.busy||Date.now()-HB.vtT<300000)return;HB.busy=true;HB.vtT=Date.now();
+function vtHomeLoad(){if(HB.busy||Date.now()-HB.vtT<300000)return;
+  if(!HB.vt)try{var g=JSON.parse(sessionStorage.getItem('hb_vt_v1')||'null');if(g&&Date.now()-g.t<300000&&BANK.activeKids().every(function(k){return (','+g.k+',').indexOf(','+k.id+',')>=0})){HB.vt=g.o;HB.vtT=g.t;if(!P.app)homeBoards();return}}catch(e){}   /* 31/12/2026: giữ 5 phút qua các lần tải lại trang */
+  HB.busy=true;HB.vtT=Date.now();
   (async function(){try{var CL=window.claude;if(!CL||!CL.use)return;var r=await Promise.all([CL.use('db'),CL.use('user')]),db=r[0],us=r[1];if(!db||!us)return;var uid=await us.id();if(!uid)return;
-    var o={};await Promise.all(BANK.activeKids().map(async function(k){try{var sn=await db.doc('data/users/'+uid+'/vuatv-'+k.id).get();var d=sn&&sn.exists?sn.data():null;o[k.id]=d&&d.json?JSON.parse(d.json):null}catch(e){o[k.id]=null}}));
-    HB.vt=o;if(!P.app)homeBoards()}catch(e){}finally{HB.busy=false}})()}
+    var o={},ds=BANK.activeKids().map(function(k){return k.id}).join();await Promise.all(BANK.activeKids().map(async function(k){try{var sn=await db.doc('data/users/'+uid+'/vuatv-'+k.id).get();var d=sn&&sn.exists?sn.data():null;o[k.id]=d&&d.json?JSON.parse(d.json):null}catch(e){o[k.id]=null}}));
+    HB.vt=o;try{var w0=hbYmd(hbMon(new Date())),g={},loc=function(m){var r={};Object.keys(m||{}).forEach(function(d){if(d>=w0)r[d]=m[d]});return r};Object.keys(o).forEach(function(k){var s=o[k];if(s&&s.d)g[k]={d:loc(s.d),x:loc(s.x)}});sessionStorage.setItem('hb_vt_v1',JSON.stringify({t:HB.vtT,k:ds,o:g}))}catch(e){}if(!P.app)homeBoards()}catch(e){}finally{HB.busy=false}})()}
 function vtHomeRank(){var V=BANK.VT||{minR:5,rank:[]},w0=hbMon(new Date()),L=[];
   Object.keys(HB.vt||{}).forEach(function(id){var s=HB.vt[id];if(!s||!s.d)return;var x=BANK.vtWeek(s,hbYmd(w0));if(x.n)L.push({id:id,p:x.p,r:x.r,n:x.n})});
   L.sort(function(a,b){return (b.r>=V.minR)-(a.r>=V.minR)||b.p-a.p||b.r-a.r});
