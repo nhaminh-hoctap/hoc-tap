@@ -477,6 +477,7 @@ details.howto .i{border-radius:99px;background:#F1F5F9;padding:5px 12px;font-siz
 .tc6 h3{margin:2px 0 0;font-size:22px;line-height:1.25;color:#fff}.tc6 .sb{font-size:15px;opacity:.95}
 .tc6 .go{display:block;text-align:center;min-height:52px;line-height:52px;border-radius:16px;background:#fff;color:#1F2937;font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.2);touch-action:manipulation}
 .tn6{display:block;width:100%;margin:4px 0 8px;min-height:52px;border:2px solid #FCD34D;border-radius:16px;background:#FFF9DB;color:#7A4A00;font:800 17px inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}.tn6 small{font-weight:600;color:#92400E}
+.tc6 .go.phu{min-height:46px;line-height:46px;font-size:16px;font-weight:800;background:rgba(255,255,255,.88);box-shadow:none}
 .tc6 .other{display:block;text-align:center;color:#fff;font-weight:800;text-decoration:underline;padding:10px 6px;min-height:44px;touch-action:manipulation}
 </style>
 </head>
@@ -1870,13 +1871,13 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
 })(window.LOP6_PLUS);
 
 </script>
-<script src="hinh.js?v=379"></script>
-<script src="muc-l6.js?v=379"></script>
-<script src="muc-l6b.js?v=379"></script>
-<script src="muc-l6c.js?v=379"></script>
-<script src="giang.js?v=379"></script>
-<script src="giang-l6.js?v=379"></script>
-<script src="giang-v6.js?v=379"></script>
+<script src="hinh.js?v=380"></script>
+<script src="muc-l6.js?v=380"></script>
+<script src="muc-l6b.js?v=380"></script>
+<script src="muc-l6c.js?v=380"></script>
+<script src="giang.js?v=380"></script>
+<script src="giang-l6.js?v=380"></script>
+<script src="giang-v6.js?v=380"></script>
 <script>
 /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
 var DATA = {};
@@ -3918,7 +3919,7 @@ function record(q, ok, opts) {
     ls.h = (ls.h + (ok ? '1' : '0')).slice(-20); ls.t = today(); ls.u = now;
     S.lessons[q.lid] = ls;
     var d = dayRec(); d.q++; if (ok) d.c++;
-    if (!(session && session.meta && (session.meta.kd || session.meta.nh)) && (c4 ? ok4 : !was)) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; var LL = LESSON[q.lid]; if (LL) lx[2] = LL.gen.length ? 10 : Math.min(10, LL.qs.length); d.l[q.lid] = lx; }   /* x[2]: số câu một lượt của bài (bài ít câu làm hết là tính, anh chốt 15/12) */
+    if (!(session && session.meta && (session.meta.kd || session.meta.nh || session.meta.va)) && (c4 ? ok4 : !was)) { d.l = d.l || {}; var lx = d.l[q.lid] || [0, 0]; lx[0]++; if (ok) lx[1]++; var LL = LESSON[q.lid]; if (LL) lx[2] = LL.gen.length ? 10 : Math.min(10, LL.qs.length); d.l[q.lid] = lx; }   /* x[2]: số câu một lượt của bài (bài ít câu làm hết là tính, anh chốt 15/12) */
     if (!ok) addMistake(q, opts.given);
     else if (opts.fix) removeMistake(q.sid);
   }
@@ -4231,6 +4232,52 @@ function ml6KyStart(s) {
   });
   startSession('test', out.sort(function (a, b) { return a._o - b._o; }), { subj: s, label: (s === 'toan' ? 'Toán' : 'Ngữ văn') + ' · ' + KY6[p] + ' · ' + out.length + ' câu', limit: 45 * 60, ky: 1 });
 }
+/* ---------- 🔧 BÀI CHÍNH + PHẦN VÁ (anh chọn 30/12/2026, như muc.js) ----------
+   Xong bài chính (hoặc bài chính hôm nay làm hai lượt chưa đạt) thì nút thành "Phần vá · 10 câu", không xu, không tính xong bài hôm nay. Toán: 6 câu bài cũ yếu nhất + 4 câu bài yếu thứ hai
+   (đúng dưới 80% trong 20 câu gần nhất; ưu tiên bài là nền của nhiều bài sau và nền của bài chính). Ngữ văn: kỹ năng yếu nhất (đọc hiểu v?d, tiếng Việt v?t, viết v?w), lấy câu ở các bài yếu nhất của kỹ năng đó.
+   Bài chính Toán 20 câu gần nhất dưới 80% thì hôm sau lùi về một bài nền (NEN6) chưa vững, làm xong một lượt thì quay lại. Chọn một lần đầu ngày, nhớ trên máy (tc6_va_…). Đã vá: S.days[ngày][máy].va = {t, v} */
+var NEN6 = {}; 't2:1 t3:2 t4:3 t5:4 t6:5 t7:5,6 t8:5 t9:8 t10:9 t11:10 t12:11 t13:3 t14:4,13 t15:7,14 t16:5,14 t17:8,16 t19:18 t20:19 t21:18,19 t22:21 t23:11,17 t24:12,23 t25:12,14,24 t26:16,25 t27:26 t28:13,24 t29:16,28 t30:28 t31:26,29 t33:32 t34:33 t35:34 t36:33 t37:36 t39:38 t40:39 t41:40 t43:24,42'.split(' ').forEach(function (x) { var a = x.split(':'); NEN6[a[0]] = a[1].split(',').map(function (n) { return 't' + n; }); });
+function ml6Vung(id) { var h = (S.lessons[id] || {}).h || ''; return h.length < 8 ? -1 : h.split('1').length > 1 ? (h.split('1').length - 1) / h.length : 0; }
+function ml6Ghim(k, f) {
+  k = 'tc6_' + k + '_' + ((window.PORTAL && PORTAL.kid) || ''); var td = dayKey(today()), o = null; try { o = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { }
+  if (o && o.d === td) return o.v; var v = f(); try { localStorage.setItem(k, JSON.stringify({ d: td, v: v })); } catch (e) { } return v;
+}
+function ml6Lui(id) {
+  var L = S.lessons[id]; if (!L || ml6Thuoc(id) || L.h.length < 20 || ml6Vung(id) >= 0.8 - 1e-9) return null;
+  return (NEN6[id] || []).filter(function (n) { return LESSON[n] && ml6Vung(n) < 0.8 - 1e-9 && ((S.lessons[n] || {}).u || 0) < (L.u || 0); }).sort(function (a, b) { return ml6Vung(a) - ml6Vung(b); })[0] || null;
+}
+function ml6Den(s) { var A = ORDER[s].filter(function (L) { return L.qs.length || L.gen.length; }), last = -1; weekLs(s).forEach(function (L) { last = Math.max(last, A.indexOf(L)); }); return last < 0 ? A : A.slice(0, last + 1); }
+function ml6Kn(id) { return id.slice(-1); }
+var KN6 = { d: 'Đọc hiểu', t: 'Tiếng Việt', w: 'Viết' };
+function ml6VaTinh(s) {
+  var g = ml6Sug(s), chinh = g && g.L ? g.L.id : '', A = ml6Den(s).map(function (L) { return L.id; }), P0 = function (id) { return ml6Vung(id); };
+  if (s === 'van') {
+    var K = {}; A.forEach(function (id) { var h = (S.lessons[id] || {}).h || '', k = K[ml6Kn(id)] || (K[ml6Kn(id)] = { c: 0, n: 0, L: [] }); k.n += h.length; k.c += h.split('1').length - 1; if (h.length && id !== chinh) k.L.push(id); });
+    var k = Object.keys(K).filter(function (x) { return KN6[x] && K[x].n >= 10 && K[x].L.length && K[x].c < 0.85 * K[x].n; }).sort(function (a, b) { return K[a].c / K[a].n - K[b].c / K[b].n; })[0]; if (!k) return null;
+    var pc = function (id) { var h = S.lessons[id].h; return (h.split('1').length - 1) / h.length; };
+    return { ids: K[k].L.sort(function (a, b) { return pc(a) - pc(b); }).slice(0, 3), ten: KN6[k] };
+  }
+  var sau = {}, N = NEN6[chinh] || [], Y = ml6Yeu(s), hq = today() - 1; A.forEach(function (id) { (NEN6[id] || []).forEach(function (n) { sau[n] = (sau[n] || 0) + 1; }); });
+  var L = A.filter(function (id) { return id !== chinh && P0(id) >= 0 && (P0(id) < 0.8 - 1e-9 || Y.indexOf(id) >= 0); }).map(function (id) { var p = Y.indexOf(id) >= 0 ? Math.min(P0(id), 0.6) : P0(id); return [id, 0.8 - p + 0.06 * Math.min(5, sau[id] || 0) + (N.indexOf(id) >= 0 ? 0.3 : 0) - (S.lessons[id].t >= hq ? 0.25 : 0)]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2).map(function (x) { return x[0]; });
+  return L.length ? { ids: L, ten: L.map(function (id) { return lname(LESSON[id]); }).join(' và ') } : null;
+}
+function ml6Va(s) { if (!mlOn6() || PORTAL_BM() || ml6KyLam(s) || ml6KyP(s) >= 0) return null;   /* ngày làm đề 30 câu đã dài: không vá */
+  try { return ml6Ghim('va_' + s, function () { return ml6VaTinh(s); }); } catch (e) { console.warn(e); return null; } }
+function ml6VaXong(s) { var r = S.days[dayKey(today())] || {}; return Object.keys(r).some(function (dv) { return ((r[dv] || {}).va || {})[s === 'van' ? 'v' : 't']; }); }
+function ml6VaMo(s) {
+  if (doneToday(s)) return true; var g = ml6Sug(s), r = S.days[dayKey(today())] || {}; if (!g || !g.L) return false;
+  return Object.keys(r).reduce(function (a, dv) { return a + (+(((r[dv] || {}).l || {})[g.L.id] || [])[0] || 0); }, 0) >= 20;
+}
+function ml6VaStart(s) {
+  var v = ml6Va(s), qs = [], co = {}; if (!v) return; var N = v.ids.length > 2 ? [4, 3, 3] : v.ids.length > 1 ? [6, 4] : [10];
+  v.ids.forEach(function (id, i) { buildPractice(LESSON[id], N[i] + 2).filter(function (q) { return q.t !== 'c'; }).slice(0, N[i]).forEach(function (q) { qs.push(q); co[q.sid] = 1; }); });
+  v.ids.forEach(function (id) { if (qs.length < 10) buildPractice(LESSON[id], 10).forEach(function (q) { if (qs.length < 10 && q.t !== 'c' && (!co[q.sid] || q.sid.indexOf(':g') > 0)) { qs.push(q); co[q.sid] = 1; } }); });
+  startSession('review', qs, { label: '🔧 Phần vá: ' + v.ten, subj: s, va: 1 });
+}
+function ml6VaNoi(ss) {   /* kết quả bài chính: nút sang phần vá */
+  var s = ss.meta.subj; if (!mlOn6() || (s !== 'toan' && s !== 'van') || ss.meta.va || ss.meta.gate || ss.meta.nh || ss.meta.kd) return ''; var v = ml6Va(s);
+  return v && !ml6VaXong(s) && ml6VaMo(s) ? '<button class="btn" data-act="va6" data-s="' + s + '">🔧 Sang phần vá · 10 câu</button>' : '';
+}
 function ml6Sug(s) {
   var ky = ml6KyP(s); if (ky >= 0 && ml6KyLam(s) !== 1) return { ky: s, t: 'Đề thi thử ' + KY6[ky].toLowerCase() + ' · 30 câu', why: 'Sắp thi, em làm thử cho quen' };
   var key = s + dayKey(today()) + ml6KyLam(s); if (ML6SUG[key]) return ML6SUG[key];
@@ -4251,6 +4298,7 @@ function ml6Sug(s) {
   else if (Math.floor(thT.length / 3) > 0 && used < BANK.ML.deWeek) r = { de: s + '-de' + Math.floor(thT.length / 3), why: 'Đề chặng 20 câu' };
   else if ((i = A.slice(last + 1).filter(no)[0])) r = { L: i, why: 'Bài tuần sau, học trước' };
   else if (thT.length) r = { L: LESSON[thT.sort(function (a, b) { return a[1] - b[1]; })[0][0]], why: 'Ôn bài đã thuộc từ lâu' };
+  if (s === 'toan' && r && r.L) { var nn = ml6Ghim('lui', function () { return ml6Lui(r.L.id); }); if (nn && nn !== r.L.id && LESSON[nn]) r = { L: LESSON[nn], why: 'Bài nền, ôn cho chắc rồi quay lại ' + r.L.no, nen: 1 }; }
   return (ML6SUG[key] = r);
 }
 function suggestL(s) {
@@ -4269,10 +4317,12 @@ function todayCards6() {
   var out = { toan: null, tv: null }, card = function (s) {
     if (mlOn6()) { var g = ml6Sug(s), d6 = doneToday(s), nm6 = s === 'toan' ? 'Toán' : 'Ngữ văn', ic6 = s === 'toan' ? '📐' : '📖';
       if (g) { var t6 = g.ky ? g.t : g.L ? lname(g.L) : (ml6DeList(s).list.filter(function (x) { return x.id === g.de; })[0] || { title: 'Đề chặng' }).title + ' · 20 câu';
+        var v6 = ml6Va(s), vx = v6 && ml6VaXong(s), vm = v6 && !vx && ml6VaMo(s);   /* 🔧 phần vá */
         out[s === 'toan' ? 'toan' : 'tv'] = { t: t6, s: g.why + (s === 'toan' && donBat() && donNay() < DON_L ? ' · 🧹 còn ' + (DON_L - donNay()) + ' lượt dọn bài cũ' : '') };
-        return '<section class="tc6 ' + s + (d6 ? ' done' : '') + '"><span class="ch">' + (d6 ? '✅ ' : ic6 + ' ') + nm6.toUpperCase() + ' · ' + (d6 ? 'XONG HÔM NAY' : 'BÀI HÔM NAY') + '</span><h3>' + esc(t6) + '</h3>' +
+        return '<section class="tc6 ' + s + (d6 ? ' done' : '') + '"><span class="ch">' + (d6 ? '✅ ' : ic6 + ' ') + nm6.toUpperCase() + ' · ' + (d6 ? (vm ? 'XONG BÀI CHÍNH' : 'XONG HÔM NAY') : 'BÀI HÔM NAY') + '</span><h3>' + esc(t6) + '</h3>' +
           '<div class="sb">' + g.why + (g.ky ? ' · 45 phút · đúng từ 24 câu là xong bài hôm nay' : g.L ? ' · ' + (ml6NhOk(g.L.id) ? 'thử nhanh 10 câu trước' : ml6Seen(g.L.id) ? (ml6Thuoc(g.L.id) ? '✓ đã thuộc' : 'tiếp: ' + ML6_NAME[ml6Next(g.L.id) || 'k']) : 'đọc bài giảng trước') : '') + '</div>' + (s === 'toan' && kdNeed() ? '<div class="sb">🔥 Khởi động 5 câu cũ trước · <b>+' + KD_XU + ' 🪙</b></div>' : '') +
-          (g.L ? '<a class="go" href="#bai-' + g.L.id + '">' + (d6 ? '▶ Học thêm bài này' : ml6Seen(g.L.id) || ml6NhOk(g.L.id) ? '▶ Vào bài' : '📖 Đọc bài giảng') + '</a>' : g.ky ? '<button class="go" data-act="mucky" data-s="' + s + '">' + (d6 && ml6KyLam(s) === 2 ? '📝 Làm thêm một đề' : '📝 Làm đề 30 câu') + '</button>' : '<button class="go" data-act="mucde" data-de="' + g.de + '">🏁 Làm đề chặng</button>') + '<a class="other" href="#' + s + '">Chọn bài khác ›</a></section>'; } }
+          (v6 ? '<div class="sb">' + (vx ? '✅ Phần vá: em làm xong rồi' : (vm ? '🔧 Phần vá: ' : '🔧 Sau đó vá 10 câu: ') + '<b>' + esc(v6.ten) + '</b>') + '</div>' : '') + (vm ? '<button class="go" data-act="va6" data-s="' + s + '">🔧 Phần vá · 10 câu</button>' : '') +
+          (g.L ? '<a class="go' + (vm ? ' phu' : '') + '" href="#bai-' + g.L.id + '">' + (d6 ? '▶ Học thêm bài này' : ml6Seen(g.L.id) || ml6NhOk(g.L.id) ? '▶ Vào bài' : '📖 Đọc bài giảng') + '</a>' : g.ky ? '<button class="go' + (vm ? ' phu' : '') + '" data-act="mucky" data-s="' + s + '">' + (d6 && ml6KyLam(s) === 2 ? '📝 Làm thêm một đề' : '📝 Làm đề 30 câu') + '</button>' : '<button class="go' + (vm ? ' phu' : '') + '" data-act="mucde" data-de="' + g.de + '">🏁 Làm đề chặng</button>') + '<a class="other" href="#' + s + '">Chọn bài khác ›</a></section>'; } }
     var L = suggestL(s), d = doneToday(s), nm = s === 'toan' ? 'Toán' : 'Ngữ văn', ic = s === 'toan' ? '📐' : '📖';
     if (!L) return '<section class="tc6 ' + s + '"><span class="ch">' + nm.toUpperCase() + '</span><h3>🎉 Em đã thành thạo tất cả các bài!</h3><a class="other" href="#' + s + '">Chọn bài để ôn ›</a></section>';
     var wkNow = weekLs(s).indexOf(L) >= 0; var why = wkNow ? 'Bài tuần ' + weekNo() + ' trên lớp' : lessonDone(L.id) ? 'Làm lại cho điểm cao hơn' : 'Ôn bài cũ chưa đạt 8 điểm';
@@ -4586,7 +4636,7 @@ function renderSession() {
   if (ss.finished) { root.innerHTML = shell(ss.meta.subj || 'home', resultHtml()); bind(); return; }
   var q = ss.qs[ss.i];
   var isTest = ss.kind === 'test';
-  var title = { practice: 'Luyện tập', review: 'Ôn tập đến hạn', mistakes: ss.meta.kd ? '🔥 Khởi động' : 'Sửa lỗi sai', test: 'Bài kiểm tra' }[ss.kind];
+  var title = ss.meta.va ? (SUBJ[ss.meta.subj] || {}).short || '' : { practice: 'Luyện tập', review: 'Ôn tập đến hạn', mistakes: ss.meta.kd ? '🔥 Khởi động' : 'Sửa lỗi sai', test: 'Bài kiểm tra' }[ss.kind];
   var h = '<div class="crumb">' + title + (ss.meta.label ? ' · ' + esc(ss.meta.label) : '') + '</div>';
   h += '<div class="qhead"><span class="cnt">Câu ' + (ss.i + 1) + '/' + ss.qs.length + '</span><div class="prog"><i style="width:' + ((ss.i + (ss.checked ? 1 : 0)) / ss.qs.length * 100) + '%"></i></div>' + (ss.deadline ? '<span class="timer" id="timer">' + mmss((ss.deadline - Date.now()) / 1000) + '</span>' : '') + '<button class="linkbtn" data-act="quit">Dừng</button></div>';
   var L = LESSON[q.lid];
@@ -4701,6 +4751,7 @@ function afterFinish() {
   var ss = session, d = dayRec(); d.s = (d.s || 0) + 1;
   if (ss.kind === 'practice' && ss.meta.lid) { /* đã ghi từng câu */ }
   if (ss.meta.don) d.dn = (d.dn || 0) + 1;
+  if (ss.meta.va) { d.va = d.va || {}; d.va[ss.meta.subj === 'van' ? 'v' : 't'] = 1; }
   xongMon(ss, d);
   save();
   awardSession(ss);
@@ -4774,12 +4825,13 @@ function resultHtml() {
   var ss = session, n = ss.qs.filter(function (q) { return q.t !== 'c'; }).length;
   var c = ss.qs.filter(function (q, i) { return q.t !== 'c' && ss.ok[i]; }).length;
   var sc = score10(c, n || 1);
-  var title = { practice: 'Kết quả luyện tập', review: 'Kết quả ôn tập', mistakes: ss.meta.kd ? '🔥 Khởi động xong' : 'Kết quả sửa lỗi', test: 'Kết quả bài kiểm tra' }[ss.kind];
+  var title = { practice: 'Kết quả luyện tập', review: 'Kết quả ôn tập', mistakes: ss.meta.kd ? '🔥 Khởi động xong' : 'Kết quả sửa lỗi', test: 'Kết quả bài kiểm tra' }[ss.kind]; if (ss.meta.va) title = '🔧 Xong phần vá';
   var h = '<h1>' + title + '</h1>';
   if (n) h += '<div class="stamp"><div class="score">' + stampSvg() + '<span>' + vnNum(sc) + '</span></div><div class="phe">' + phe(sc) + '<small>Đúng ' + c + '/' + n + ' câu · ' + mmss((ss.t1 - ss.t0) / 1000) + ' phút</small></div></div>';
   else h += '<p>Em đã xem xong ' + ss.qs.length + ' thẻ nhớ.</p>';
   if (ss.meta.nh) h += '<div class="starbox off"><div class="small">' + (ss.nhOk ? '⏩ Em nắm bài rồi! Em làm tiếp <b>Kiểm tra bài</b> 10 câu nữa là thuộc bài.' : 'Em học bài giảng rồi làm từng mức nhé. Các câu vừa rồi em sẽ làm được thôi.') + '</div></div>';
   else if (ss.meta.don) h += '<div class="starbox off"><div class="small">🧹 Xong lượt ' + donNay() + (donNay() <= DON_L ? '/' + DON_L : '') + '. ' + (dueList().length ? 'Còn ' + dueList().length + ' câu đến hạn ôn.' : 'Em đã dọn sạch bài cũ!') + ' Câu nào sai, mai em gặp lại.</div></div>';
+  else if (ss.meta.va) h += '<div class="starbox off"><div class="small">' + (n && c >= 0.8 * n - 1e-9 ? '🔧 Em vá xong chỗ này rồi! Nền chắc thì bài sau học dễ hơn.' : '🔧 Em xem lại các câu sai ở dưới nhé. Chỗ nào chưa chắc, hôm sau trang lại chọn cho em luyện thêm.') + '</div></div>';
   else h += earnedHtml(ss);
   if (ss.yeu && ss.yeu.length) h += '<h2>📌 Bài cần học lại trước</h2><p>' + (ss.yeu.length > 1 ? 'Mấy bài này' : 'Bài này') + ' sẽ vào <b>Bài hôm nay</b> trong những ngày tới.</p>' + ss.yeu.map(function (y) { return '<a class="yeu6" href="#bai-' + y[0] + '" data-act="home"><b>' + esc(lname(LESSON[y[0]])) + '</b><span>Sai ' + y[1] + ' câu ›</span></a>'; }).join('');
   var wrong = ss.qs.map(function (q, i) { return { q: q, i: i }; }).filter(function (x) { return x.q.t !== 'c' && !ss.ok[x.i]; });
@@ -4788,7 +4840,7 @@ function resultHtml() {
       return '<div class="ex"><div class="q">Câu ' + (x.i + 1) + '. ' + x.q.q + '</div><div class="a" style="margin-top:6px">Em trả lời: ' + givenText(x.q, ss.ans[x.i]) + '<br>Đáp án đúng: <b>' + ansText(x.q) + '</b>' + (x.q.e ? '<div class="small" style="margin-top:4px">' + x.q.e + '</div>' : '') + '</div></div>';
     }).join('');
   }
-  h += '<div class="btnrow">';
+  h += '<div class="btnrow">' + ml6VaNoi(ss);
   var nx6 = mlOn6() && ss.meta.lv && ss.meta.lv !== 'k' && ((ss.xu || []).length || (ss.meta.lv === 2 && n && c === n)) ? ml6Next(ss.meta.lid) : null;   /* 🪜 qua mức → nút lên mức sau; Mức 2 đúng hết thì lên thẳng Kiểm tra bài */
   if (ss.meta.kd) h += ss.meta.kdLid ? '<a class="btn" href="#bai-' + ss.meta.kdLid + '" data-act="home">▶ Vào bài Toán</a>' : '<a class="btn" href="#home" data-act="home">▶ Học tiếp</a>';
   else if (ss.meta.nh) h += ss.nhOk ? '<button class="btn" data-act="mucgo" data-lid="' + ss.meta.lid + '" data-l="k">Vào Kiểm tra bài ▶</button>' : '<button class="btn" data-act="regiang" data-lid="' + ss.meta.lid + '">📖 Vào bài giảng</button>';
@@ -5180,6 +5232,7 @@ var ACTIONS = {
   mucky: function (b) { ml6KyVao(b.dataset.s); },   /* 📝 22/12/2026 */
   mucky2: function (b) { ml6KyStart(b.dataset.s); },
   kdgo: function (b) { kdStart(b.dataset.lid); },
+  va6: function (b) { ml6VaStart(b.dataset.s); },   /* 🔧 30/12/2026 */
   don: function () { donStart(); },   /* 🧹 30/12/2026 */
   nhanh6: function (b) { ml6Nhanh(b.dataset.lid); },   /* ⏩ 📌 30/12/2026 */
   on6: function (b) { ml6Nhanh(b.dataset.lid, 1); },

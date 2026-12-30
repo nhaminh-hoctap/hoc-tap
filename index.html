@@ -430,15 +430,15 @@ details.klg>.td-card,details.klg>div{margin:0 12px 12px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=379"></script>
-<script src="giongdoc.js?v=379"></script>
-<script src="bank.js?v=379"></script>
-<script src="thidua.js?v=379"></script>
-<script src="monhoc.js?v=379"></script>
-<script src="chat.js?v=379"></script>
-<script src="ruong.js?v=379"></script>
-<script src="linhan.js?v=379"></script>
-<script src="manhinh.js?v=379"></script>
+<script src="claude-shim.js?v=380"></script>
+<script src="giongdoc.js?v=380"></script>
+<script src="bank.js?v=380"></script>
+<script src="thidua.js?v=380"></script>
+<script src="monhoc.js?v=380"></script>
+<script src="chat.js?v=380"></script>
+<script src="ruong.js?v=380"></script>
+<script src="linhan.js?v=380"></script>
+<script src="manhinh.js?v=380"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1456,8 +1456,8 @@ async function getJSON(db,path){try{var sn=await db.doc(path).get();if(!sn.exist
   if(x.c){var s='';for(var i=0;i<x.c;i++){var p=await db.doc(path+'~'+i).get();s+=(p.exists?(p.data()||{}).p:'')||''}return JSON.parse(s)}
   return x}catch(e){return null}}
 function pct(c,n){return n?Math.round(c/n*100)+'%':'–'}
-function l3Name(id){var T=window.LESSON_TITLES||{},m=/^t(\d+)$/.exec(id);if(m)return '🧮 Toán 3 Bài '+m[1]+(T.l3t&&T.l3t[m[1]]?'. '+T.l3t[m[1]]:'');if(/^c\d+$/.test(id))return '🧮 Toán 3: cả chủ đề '+id.slice(1);m=/^w(\d+)$/.exec(id);if(m)return '📖 Tiếng Việt 3 tuần '+m[1];if(/^r?u\d/.test(id)&&T.l3u&&T.l3u[id.replace(/^r/,'')])return '📖 Tiếng Việt 3: đọc hiểu · '+T.l3u[id.replace(/^r/,'')];if(/^r?u\d|^on/.test(id))return '📖 Tiếng Việt 3: đọc hiểu, ôn tập';return '🧮 Toán 3: ôn tập'}
-function l2Name(id){var T=window.LESSON_TITLES||{},m;
+function l3Name(id){if(id==='wva')return '📖 Tiếng Việt: kỹ năng còn yếu';var T=window.LESSON_TITLES||{},m=/^t(\d+)$/.exec(id);if(m)return '🧮 Toán 3 Bài '+m[1]+(T.l3t&&T.l3t[m[1]]?'. '+T.l3t[m[1]]:'');if(/^c\d+$/.test(id))return '🧮 Toán 3: cả chủ đề '+id.slice(1);m=/^w(\d+)$/.exec(id);if(m)return '📖 Tiếng Việt 3 tuần '+m[1];if(/^r?u\d/.test(id)&&T.l3u&&T.l3u[id.replace(/^r/,'')])return '📖 Tiếng Việt 3: đọc hiểu · '+T.l3u[id.replace(/^r/,'')];if(/^r?u\d|^on/.test(id))return '📖 Tiếng Việt 3: đọc hiểu, ôn tập';return '🧮 Toán 3: ôn tập'}
+function l2Name(id){if(id==='wva')return '📖 Tiếng Việt: kỹ năng còn yếu';var T=window.LESSON_TITLES||{},m;
   if(m=/^t(\d+)$/.exec(id))return '🧮 Toán Bài '+m[1]+(T.l2t&&T.l2t[m[1]]?'. '+T.l2t[m[1]]:'');
   if(m=/^w(\d+)$/.exec(id))return '📖 TV Tuần '+m[1]+(T.l2w&&T.l2w[m[1]]?': '+T.l2w[m[1]]:'');
   if(m=/^c(\d+)$/.exec(id))return '🧮 Toán: luyện cả chủ đề '+m[1];
@@ -1561,11 +1561,11 @@ async function renderRecent(){var box=$('pRecent');if(!box)return;
       add(e.t,n+(t?': '+esc(t):'')+(part?' <span class="dở" title="Làm dở, chưa tính">dở '+e.done+'/'+e.total+' câu</span>':dMu(['đúng '+e.score+'/'+e.total,e.clean<e.score?'💡 '+(e.score-e.clean)+' câu có gợi ý, tính thưởng '+e.clean+'/'+e.total:'',dMin(e.dur)]))+(bad?'<br><span class="mu">Sai: '+bad+'</span>':''),nl?'nl':'en')});
     if(r&&r.q)add(9e15,'<span class="mu">Cả ngày '+r.q+' câu, đúng '+pct(r.ok,r.q)+(r.sec?', '+dMin(r.sec):'')+'</span>');
     return out}
-  function lxName(app,id){var g=app.slice(3),T=window.LESSON_TITLES||{},m;if(app==='lop2')return l2Name(id);if(app==='lop3')return l3Name(id);
+  function lxName(app,id){var g=app.slice(3),T=window.LESSON_TITLES||{},m;if(id==='wva')return '📖 '+(g==='7'?'Ngữ văn':'Tiếng Việt')+': kỹ năng còn yếu';if(app==='lop2')return l2Name(id);if(app==='lop3')return l3Name(id);
     if(m=/^t(\d+)$/.exec(id))return '🧮 Toán '+g+' Bài '+m[1];if(m=/^c(\d+)$/.exec(id))return '🧮 Toán '+g+': cả chủ đề '+m[1];if(m=/^w(\d+)$/.exec(id))return '📖 '+(g==='7'?'Ngữ văn':'Tiếng Việt')+' '+g+' tuần '+m[1];return (/^(r|u|on)/.test(id)?'📖 ':'🧮 ')+id}
   function l2Lines(doc,k,app){var out=[];if(!doc)return out;var by={};app=app||'lop2';var nm=function(id){return lxName(app,id)};
     (doc.rounds||[]).forEach(function(r){if(!Array.isArray(r)||ymdL(new Date(r[0]))!==k)return;var g=r[2]+'|'+(r[6]==null?'':r[6]),o=by[g]||(by[g]={id:r[2],lv:r[6],a:[],t:0});o.a.push((+r[3]||0)+'/'+(+r[4]||0));o.t=Math.max(o.t,r[0])});
-    Object.keys(by).forEach(function(g){var o=by[g],lv=o.lv;out.push({s:'mo',t:o.t,h:nm(o.id)+(lv==='k'?' · Kiểm tra bài':lv==='d'?' · Đề chặng':lv?' · Mức '+lv:'')+dMu([(o.a.length>1?o.a.length+' lượt: ':'đúng ')+o.a.join(', ')])})});
+    Object.keys(by).forEach(function(g){var o=by[g],lv=o.lv;out.push({s:'mo',t:o.t,h:nm(o.id)+(lv==='k'?' · Kiểm tra bài':lv==='d'?' · Đề chặng':lv==='v'?' · 🔧 Phần vá':lv?' · Mức '+lv:'')+dMu([(o.a.length>1?o.a.length+' lượt: ':'đúng ')+o.a.join(', ')])})});
     (doc.tests||[]).forEach(function(r){if(Array.isArray(r)&&ymdL(new Date(r[0]))===k)out.push({s:'mo',t:r[0],h:'📝 Kiểm tra '+(r[2]==='toan'?'Toán':app==='lop7'?'Ngữ văn':'Tiếng Việt')+(r[7]?' · '+esc(r[7]):'')+dMu(['đúng '+r[4]+'/'+r[3],dMin(r[6])])})});
     return out.concat(drItems(doc,k,'mo'))}
   function l6Lines(S,k){var out=[];if(!S)return out;var by={};
