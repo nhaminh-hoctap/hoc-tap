@@ -174,7 +174,7 @@ const LVN=["","Cơ bản","Nâng cao","Học sinh giỏi"],LVE=["","🌱","🚀"
 /* ---------- Trạng thái, lưu, đồng bộ (giống vuatv.html: localStorage + Firestore data/users/<id>/tnc-<bé>, hai máy thì gộp) ---------- */
 const KEY="tnc-v1-"+(KID||"khach");
 const mergeS=GOP.NHO.toannc.gop;   /* phép gộp hai máy: gop.js */
-const DEF=()=>({v:1,upd:0,vong:1,tp:{},kt:{},seen:{},gf:{},dg:{},yeu:null,hn:null,sai:{},log:[],days:{},pend:[],nho:{},nhoA:{}});
+const DEF=()=>({v:1,upd:0,vong:1,tp:{},kt:{},seen:{},gf:{},dg:{},yeu:null,hn:null,sai:{},log:[],days:{},pend:[],nho:{},nhoA:{},oc:{},dc:{}});
 let S=DEF();try{const t=JSON.parse(localStorage.getItem(KEY)||"null");if(t&&typeof t=="object")S=Object.assign(DEF(),t)}catch(e){}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}queueSync()}
 let DB=null,UID=null;
@@ -220,9 +220,11 @@ function chang(){const L=thuocList(),n=Math.floor(L.length/3),out=[];for(let i=0
 const vongXong=()=>TOP.every(t=>thuoc(t.id));
 /* 🎯 Chỗ yếu học trước (22/12/2026, anh duyệt): S.yeu = tỉ lệ đúng của từng chuyên đề trong các bài toán nâng cao đã làm trước đây (đọc một lần từ sổ ITMC cũ của bé);
    dưới 100 câu thì chưa đủ để biết, theo thứ tự thường. Chuyên đề đang học dở luôn được học tiếp trước. */
-const ORD=()=>S.yeu&&Object.keys(S.yeu).length?TOP.slice().sort((a,b)=>S.yeu[a.id]-S.yeu[b.id]||a.i-b.i):TOP;
+/* 31/12/2026 (anh chọn): LV.dau = các chuyên đề học trước hết; chuyên đề vượt chương trình đang học (hk2, "học trước") xếp sau cùng */
+const DAU=LV.dau||[],bac=t=>{const i=DAU.indexOf(t.id);return i>=0?i-DAU.length:t.hk2?1:0};
+const ORD=()=>{const y=S.yeu&&Object.keys(S.yeu).length;return TOP.slice().sort((a,b)=>bac(a)-bac(b)||(y?S.yeu[a.id]-S.yeu[b.id]:0)||a.i-b.i)};
 const dangHoc=t=>[1,2,3].some(l=>lvSt(t.id,l).n)||!!S.seen[t.id]||BG[t.id].d.some((d,i)=>S.dg[t.id+"|"+i]);
-function curTopic(){const L=ORD().filter(t=>!thuoc(t.id));return L.find(dangHoc)||L[0]||TOP[0]}
+function curTopic(){const L=ORD().filter(t=>!thuoc(t.id));return L.find(t=>[1,2,3].some(l=>lvSt(t.id,l).n)||S.seen[t.id])||L.find(t=>DAU.includes(t.id))||L.find(dangHoc)||L[0]||TOP[0]}
 async function docYeu(){if(S.yeu||!KID||PAR||!(await dbInit()))return;
  try{const sn=await getServer(DB.doc("data/users/"+UID+"/itmc-"+KID));if(sn&&sn.metadata&&sn.metadata.fromCache)return;
   const d=sn&&sn.exists?sn.data():null,ty=(d&&d.json?JSON.parse(d.json):{}).ty||{};let N=0,R=0;
@@ -235,13 +237,26 @@ let HNCHO=true;
    Đúng từ 8/10: S.nho[chuyên đề]=ngày (không sao, không xu, tính huy hiệu ở monhoc.js). S.nhoA = ngày làm lại gần nhất, đạt hay chưa. */
 const nhoCu=t=>thuoc(t)&&!S.nho[t]&&ktSt(t).ok<=addD(today(),-30);
 function nhoDen(){const m=addD(today(),-3);if(Object.values(S.nhoA).some(d=>d>m))return null;return thuocList().filter(t=>nhoCu(t.id)).sort((a,b)=>(S.nhoA[a.id]||"").localeCompare(S.nhoA[b.id]||""))[0]||null}
+/* 31/12/2026 (anh chọn): thuộc một chuyên đề thì hôm sau Bài hôm nay mời làm mức Học sinh giỏi (h:1; làm 2 lượt chưa đạt thì đi tiếp, chuyên đề cũ hơn thì cách một ngày một lần);
+   mở thêm một chặng thì một ngày ôn chặng (k "oc", 10 câu, không thưởng), ngày sau mời làm đề chặng đó. S.oc, S.dc["<vòng>|<chặng>"] = ngày đã ôn, đã làm đề */
+const hsgCho=t=>thuoc(t.id)&&!lvSt(t.id,3).ok&&lvSt(t.id,3).n<2,chK=i=>S.vong+"|"+i;
+const deDa=i=>!!S.dc[chK(i)]||(S.vong===1&&S.log.some(e=>e.n==="Đề chặng "+i));
 function hnPick(){if(S.hn&&S.hn.d===today()&&(S.hn.k==="de"||TOPI[S.hn.id]))return S.hn;
- let o;const t=vongXong()?null:curTopic(),nl=nhoDen();
- if(nl)o={k:"nho",id:nl.id};else if(t)o={k:"tp",id:t.id};else if(deLeft().left&&(chang().length||vongXong()))o={k:"de"};
+ let o;const t=vongXong()?null:curTopic(),nl=nhoDen(),TL=thuocList(),moi=TL[TL.length-1],ch=chang().pop(),chua=ch&&!deDa(ch.i),cu=TL.find(hsgCho);
+ if(nl)o={k:"nho",id:nl.id};
+ else if(t&&lvSt(t.id,2).ok)o={k:"tp",id:t.id};   /* chỉ còn bài Kiểm tra thì làm nốt */
+ else if(t&&moi&&hsgCho(moi))o={k:"tp",id:moi.id,h:1};
+ else if(t&&chua&&!S.oc[chK(ch.i)])o={k:"oc",ch:ch.i,id:ch.tp[0]};
+ else if(t&&chua&&deLeft().left)o={k:"de",ch:ch.i};
+ else if(t&&cu&&!(S.hn&&S.hn.h))o={k:"tp",id:cu.id,h:1};
+ else if(t)o={k:"tp",id:t.id};else if(deLeft().left&&(chang().length||vongXong()))o={k:"de"};
  else{const L=thuocList();o={k:"on",id:(L[0]||TOP[0]).id}}
  if(!S.yeu&&!PAR&&BK&&PT&&HNCHO)return o;   /* chưa đọc xong sổ cũ thì chưa chốt bài của ngày */
  o.d=today();o.at=Date.now();S.hn=o;save();return o}
 function nextStep(t){if(needGate(t.id))return {k:"bai"};for(let l=1;l<=2;l++)if(!lvSt(t.id,l).ok)return {k:"luot",lv:l};if(!thuoc(t.id))return {k:"kt"};if(!lvSt(t.id,3).ok)return {k:"luot",lv:3};return {k:"luot",lv:3}}
+/* 31/12/2026 (anh chọn): trước Bài hôm nay có mấy câu khởi động lấy từ câu từng sai (chưa sửa được), sai lâu nhất trước, số liệu mới, không thưởng; S.hn.kd = đã khởi động */
+function kdList(){const h=S.hn;if(!h||h.d!==today()||h.kd||!/^(tp|on)$/.test(h.k))return [];
+ return Object.values(S.sai).filter(x=>!x.fx&&G[x.g]&&TOPI[x.tp]&&ymd(x.t)!==today()).sort((a,b)=>(a.t||0)-(b.t||0)).slice(0,GR<=2?2:3)}
 const realLv=l=>S.vong>=2?Math.min(3,l+1):l;   /* vòng 2: câu khó hơn một mức */
 
 /* ---------- Dựng câu ---------- */
@@ -263,7 +278,7 @@ function fixT(s){s=String(s==null?"":s);
 const isNumStr=s=>/^−?-?\d+(\.\d+)?$/.test(String(s))||/^-?\d+\/\d+$/.test(String(s));
 const UVN={minutes:"phút",dollars:"nghìn đồng",seconds:"giây"};/* 22/12/2026: đơn vị còn tiếng Anh cạnh ô đáp án */
 function mkQ(gid,lv,seed,opt){opt=opt||{};let q;try{q=make(gid,lv,seed,"mc")}catch(e){return null}if(!q||q.ans==null)return null;
- const o={g:gid,lv,seed,tp:opt.tp,vi:fixT(q.vi),sol:(q.sol||[]).filter((x,i,A)=>A.length<2||!/[“"](?=[^”"]*[a-z]{3})[^”"À-ỹđĐ]+[”"]/i.test(x)).map(fixT),u:UVN[q.u]||q.u||"",ans:q.ans,tip:TIP[gid]||(G[gid]&&G[gid].tip?fixT(G[gid].tip):""),raw:q};
+ const o={g:gid,lv,seed,tp:opt.tp,vi:fixT(q.vi),sol:(q.sol||[]).filter((x,i,A)=>A.length<2||!/[“"](?=[^”"]*[a-z]{3})[^”"À-ỹđĐ]+[”"]/i.test(x)).map(fixT),u:UVN[q.u]||q.u||"",ans:q.ans,tip:TIP[gid+"|"+lv]||TIP[gid]||(G[gid]&&G[gid].tip?fixT(G[gid].tip):""),raw:q};
  ["seq","eqs","fig","figd","img"].forEach(k=>{if(q[k])o[k]=q[k]});
  if(opt.buoc&&q.steps&&q.steps.length){o.k="buoc";o.steps=q.steps.map(s=>({t:fixT(s[0]),a:s[1],s:fixT(s[2]||"")}));return o}
  if(!q.nonum&&(typeof q.ans==="number"||(TP&&isNumStr(q.ans)))){o.k="go";return o}
@@ -292,7 +307,7 @@ function ladder(t){const d=[1,2,3].map(l=>({l,ok:!!lvSt(t.id,l).ok,open:lvOpen(t
  return `<div class="lad">${d.map(x=>`<div class="${x.ok?"ok":ns.k==="luot"&&ns.lv===x.l?"now":""}"><b>${x.ok?"✓":thg(RWD.lv[x.l-1],0)||LVE[x.l]}</b>${LVN[x.l]}</div>`).join("")}<div class="${kt?"ok":ns.k==="kt"?"now":""}"><b>${kt?"✓":SAO?"+"+RWD.kt[0]+"⭐":"+"+RWD.kt[1]+"🪙"}</b>Kiểm tra${kt||!SAO?"":" +"+RWD.kt[1]+"🪙"}</div></div>`}
 function stepLabel(t,ns){return ns.k==="bai"?"📖 Học dạng "+(dgTiep(t.id)+1)+"/"+BG[t.id].d.length:ns.k==="kt"?"📝 Làm kiểm tra chuyên đề":"▶ Làm mức "+LVN[ns.lv]}
 function topicTile(t,cur){const ok=thuoc(t.id),m=[1,2,3].map(l=>`<i class="${lvSt(t.id,l).ok?"on":""}"></i>`).join("")+`<i class="${ok?"kt":""}"></i>`;
- return `<button class="tl${ok?" ok":""}${cur?" cur":""}" data-act="topic" data-v="${t.id}">${ok?`<span class="ck">${S.nho[t.id]?"🧠":"✅"}</span>`:""}<span class="e">${t.ic}</span><span class="n">Chuyên đề ${t.i+1}${t.hk2?" · học trước":""}</span><span class="t">${esc(t.ten)}</span><span class="m">${m}</span></button>`}
+ return `<button class="tl${ok?" ok":""}${cur?" cur":""}" data-act="topic" data-v="${t.id}">${ok?`<span class="ck">${S.nho[t.id]?"🧠":"✅"}</span>`:""}<span class="e">${t.ic}</span><span class="n">Chuyên đề ${t.i+1}${t.hk2&&!/học trước/.test(t.ten)?" · học trước":""}</span><span class="t">${esc(t.ten)}</span><span class="m">${m}</span></button>`}
 function deCard(){const ch=chang(),dl=deLeft(),L=thuocList(),need=3-(L.length%3),xong=vongXong();
  const head=`<div style="display:flex;align-items:center;gap:8px;margin:10px 0 2px;flex-wrap:wrap">${wk(dl.wk)}<b style="font:800 14px Nunito">Tuần này ${dl.wk}/${RWD.week} lần có thưởng${dl.today?" · hôm nay đã làm":""}</b></div>`;
  const lad=`<div class="lad" style="grid-template-columns:1fr 1fr"><div><b>${thg(RWD.de[1],RWD.de[2])}</b>đúng ${RWD.de[0]}–${RWD.de2[0]-1}</div><div><b>${thg(RWD.de[1]+RWD.de2[1],RWD.de[2]+RWD.de2[2])}</b>đúng ${RWD.de2[0]}–20</div></div>`;
@@ -307,7 +322,15 @@ function vHome(){const nT=thuocList().length,sai=Object.values(S.sai).filter(x=>
  const kho=TOP.reduce((s,x)=>s+[1,2,3].reduce((a,l)=>a+(lvSt(x.id,l).ok?0:RWD.lv[l-1]),0)+(thuoc(x.id)?0:RWD.kt[0]),0);
  h+=`<div class="box" style="display:flex;gap:10px;align-items:center;padding:12px 14px"><span style="font-size:30px;flex:none">🎁</span><div><b>Kho thưởng vòng ${S.vong}: còn ${SAO?kho+"⭐ và ":""}${TOP.filter(x=>!thuoc(x.id)).length*RWD.kt[1]}🪙</b><div class="mu" style="font-size:14.5px;font-weight:700">${SAO?"Mỗi mức chỉ thưởng lần đầu đạt 8/10.":"Đạt Kiểm tra của mỗi chuyên đề là được "+RWD.kt[1]+"🪙."} Làm lại để luyện thì thoải mái.</div></div></div>`;
  h+=mcThe();
- const main=hn.k==="nho"?`<div class="card gold"><span class="chip">BÀI HÔM NAY · THỬ TRÍ NHỚ</span><span class="ic">🧠</span><h3>${esc(t.ten)}</h3>${nx?`<div class="s">${S.nho[t.id]?`✅ Xong rồi! ${C} đã nhớ lâu chuyên đề này.`:"✅ Hôm nay xong rồi. Vài hôm nữa mình thử lại nhé."} Hôm nay không cần làm thêm.</div>${vongXong()?"":`<button class="go" style="background:rgba(0,0,0,.2);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${curTopic().id}">Muốn học tiếp: ${esc(curTopic().ten)}</button>`}`:`<div class="s">${C} thuộc chuyên đề này hơn một tháng rồi. Hôm nay làm lại 10 câu xem còn nhớ không nhé, chưa cần học bài mới. Đúng từ 8 câu là được dấu 🧠 Nhớ lâu.</div><button class="go" data-act="kt" data-v="${t.id}">🧠 Thử trí nhớ · 10 câu</button>`}</div>`:hn.k==="de"?`<div class="card gold"><span class="chip">BÀI HÔM NAY · ĐỀ CHẶNG</span><span class="ic">🏁</span><h3>Làm một đề 20 câu</h3><div class="s">Trộn các chuyên đề ${c_} đã thuộc. Đúng từ ${RWD.de[0]}/20 là có thưởng.</div><button class="go" data-act="delist">🏁 Vào đề chặng</button></div>`:`<div class="card gold"><span class="chip">BÀI HÔM NAY · ${hn.k==="on"?"ÔN ":""}CHUYÊN ĐỀ ${t.i+1}</span><span class="ic">${t.ic}</span><h3>${esc(t.ten)}</h3><div class="s">${esc(t.mo||"")}</div>${hn.k==="tp"&&S.yeu&&S.yeu[t.id]<65?`<div class="s">🎯 Đây là chỗ ${c_} cần luyện nhất, nên mình học trước.</div>`:""}${ladder(t)}<button class="go" data-act="next" data-v="${t.id}">${stepLabel(t,ns)}</button><button class="go" style="background:rgba(0,0,0,.22);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${t.id}">Xem chuyên đề này</button></div>`;
+ /* nút phụ trên thẻ Bài hôm nay: học tiếp chuyên đề đang dở */
+ const tiep=chu=>{const x=curTopic();return vongXong()?"":`<button class="go" style="background:rgba(0,0,0,.2);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${x.id}">${chu}: ${esc(x.ten)}</button>`};
+ const kd=kdList().length,hsgOk=hn.k==="tp"&&thuoc(t.id)&&!!lvSt(t.id,3).ok,daOn=hn.k==="oc"&&!!S.oc[chK(hn.ch)],daDe=hn.k==="de"&&hn.ch&&deDa(hn.ch);
+ const the=(nh,ic,h3,than)=>`<div class="card gold"><span class="chip">BÀI HÔM NAY · ${nh}</span><span class="ic">${ic}</span><h3>${h3}</h3>${than}</div>`;
+ const main=hn.k==="oc"?the("ÔN CHẶNG "+hn.ch,"🔁",daOn?"Ôn xong chặng "+hn.ch+"!":"Ôn lại 3 chuyên đề vừa thuộc",daOn?`<div class="s">✅ Hôm nay xong rồi. Lần học tới mình làm đề chặng ${hn.ch} nhé.</div>${deLeft().left&&!deDa(hn.ch)?`<button class="go" data-act="de" data-v="${hn.ch}">🏁 Làm đề chặng luôn · 20 câu</button>`:""}${tiep("Muốn học tiếp")}`:`<div class="s">${(chang().find(x=>x.i===hn.ch)||{tp:[]}).tp.map(x=>esc(TOPI[x].ten)).join(" · ")}. 10 câu, ưu tiên những dạng ${c_} từng làm sai, để chuẩn bị cho đề chặng.</div><button class="go" data-act="oc" data-v="${hn.ch}">🔁 Ôn chặng ${hn.ch} · 10 câu</button>${tiep("Để sau, học tiếp")}`)
+  :daDe?the("ĐỀ CHẶNG "+hn.ch,"🏁","Làm xong đề chặng "+hn.ch+"!",`<div class="s">✅ Hôm nay xong rồi, không cần làm thêm.</div>${tiep("Muốn học tiếp")}`)
+  :hn.k==="de"&&hn.ch?the("ĐỀ CHẶNG "+hn.ch,"🏁","Làm đề chặng "+hn.ch,`<div class="s">20 câu trộn 3 chuyên đề ${c_} vừa ôn. Đúng từ ${RWD.de[0]}/20 là có thưởng.</div><button class="go" data-act="de" data-v="${hn.ch}">🏁 Vào đề chặng · 20 câu</button>${tiep("Để sau, học tiếp")}`)
+  :hsgOk?the("CHUYÊN ĐỀ "+(t.i+1),t.ic,esc(t.ten),`<div class="s">🏆 ${C} đã đạt cả ba mức và bài Kiểm tra của chuyên đề này. Hôm nay xong rồi, giỏi lắm!</div>${ladder(t)}${tiep("Muốn học tiếp")}`)
+  :hn.k==="nho"?`<div class="card gold"><span class="chip">BÀI HÔM NAY · THỬ TRÍ NHỚ</span><span class="ic">🧠</span><h3>${esc(t.ten)}</h3>${nx?`<div class="s">${S.nho[t.id]?`✅ Xong rồi! ${C} đã nhớ lâu chuyên đề này.`:"✅ Hôm nay xong rồi. Vài hôm nữa mình thử lại nhé."} Hôm nay không cần làm thêm.</div>${vongXong()?"":`<button class="go" style="background:rgba(0,0,0,.2);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${curTopic().id}">Muốn học tiếp: ${esc(curTopic().ten)}</button>`}`:`<div class="s">${C} thuộc chuyên đề này hơn một tháng rồi. Hôm nay làm lại 10 câu xem còn nhớ không nhé, chưa cần học bài mới. Đúng từ 8 câu là được dấu 🧠 Nhớ lâu.</div><button class="go" data-act="kt" data-v="${t.id}">🧠 Thử trí nhớ · 10 câu</button>`}</div>`:hn.k==="de"?`<div class="card gold"><span class="chip">BÀI HÔM NAY · ĐỀ CHẶNG</span><span class="ic">🏁</span><h3>Làm một đề 20 câu</h3><div class="s">Trộn các chuyên đề ${c_} đã thuộc. Đúng từ ${RWD.de[0]}/20 là có thưởng.</div><button class="go" data-act="delist">🏁 Vào đề chặng</button></div>`:`<div class="card gold"><span class="chip">BÀI HÔM NAY · ${hn.k==="on"?"ÔN ":""}CHUYÊN ĐỀ ${t.i+1}</span><span class="ic">${t.ic}</span><h3>${esc(t.ten)}</h3><div class="s">${esc(t.mo||"")}</div>${hn.k==="tp"&&S.yeu&&S.yeu[t.id]<65?`<div class="s">🎯 Đây là chỗ ${c_} cần luyện nhất, nên mình học trước.</div>`:""}${hn.h?`<div class="s">🏆 ${C} đã thuộc chuyên đề này. Thử sức 10 câu Học sinh giỏi rồi mình sang chuyên đề mới nhé!</div>`:""}${ladder(t)}${kd?`<button class="go" data-act="kd" data-v="${t.id}">🔁 Khởi động: ${kd} câu từng sai</button><div class="s" style="text-align:center;margin-top:8px">Xong khởi động là vào: ${stepLabel(t,ns).replace(/^▶ /,"")}</div>`:`<button class="go" data-act="next" data-v="${t.id}">${stepLabel(t,ns)}</button>`}<button class="go" style="background:rgba(0,0,0,.22);color:#fff;box-shadow:none;min-height:46px;font-size:16px" data-act="topic" data-v="${t.id}">Xem chuyên đề này</button></div>`;
  h+=`<div class="wide2"><div>${main}</div><div>${deCard()}</div></div>`;
  h+=`<div class="btn3"><button data-act="all"><b>📚</b>Tất cả chuyên đề</button><button data-act="sai"><b>🔁</b>Ôn câu sai<br><span class="mu" style="font-size:12.5px">${sai?sai+" câu · để hiểu":"chưa có câu sai"}</span></button><button data-act="prog"><b>📈</b>Tiến bộ</button></div>`;
  h+=`<div class="sec">Các chuyên đề · đã thuộc ${nT}/${TOP.length}</div><div class="tiles">${TOP.map(x=>topicTile(x,x===t)).join("")}</div>`;
@@ -331,7 +354,7 @@ function vBai(id){const t=TOPI[id],b=BG[id],n=b.d.length,m=meoOf(id),gate=needGa
  if(k==="meo"){h+=`<div class="box lesson gi"><h2>⚡ Mẹo làm nhanh</h2>`;
   if(!meoMo(id))return h+`<div class="gi-khoa">🔒 ${C} làm thật vững cách bình thường trước nhé.<br>Đạt 8/10 mức Nâng cao là mở mẹo của chuyên đề này.</div></div><button class="big" data-act="dang" data-v="0">📖 Học các dạng bài</button>`;
   return h+`<p>${C} đã vững cách làm bình thường rồi. Giờ thêm vài mẹo để làm nhanh hơn. Quên mẹo thì cứ làm cách cũ, vẫn đúng.</p>${m.map(x=>GI.meo(x.t,x.m)).join("")}</div>`+(bk?`<button class="big" data-act="baiback">← Quay lại bài đang làm</button>`:`<button class="big" data-act="topic" data-v="${id}">Vào luyện ▶</button>`)}
- h+=`<div class="box lesson gi" id="bai">${gate&&!bk&&k===0?`<div class="gi-khi">📖 Mình học từng dạng một. Đọc xong một dạng, ${c_} làm đúng 2 câu là sang dạng sau. Mệt thì nghỉ, lần sau máy mở tiếp chỗ đang học.</div>`:""}${k===0&&!bk&&b.mo?`<p>${b.mo}</p><hr style="border:0;border-top:2px dashed var(--line);margin:12px 0">`:""}<h3>Dạng ${k+1}/${n}. ${d.t}</h3>${loa("bai","Nghe đọc bài")}${GI.khi(d.k)}${d.y}${d.v}${d.u}${GI.loi("<b>Dễ sai:</b> "+d.l)}${k===n-1?GI.nho("<b>Nhớ một câu:</b> "+b.nho):""}</div>`;
+ h+=`<div class="box lesson gi" id="bai">${gate&&!bk&&k===0?`<div class="gi-khi">📖 Mình học từng dạng một. Đọc xong một dạng, ${c_} làm đúng mấy câu thử là sang dạng sau. Mệt thì nghỉ, lần sau máy mở tiếp chỗ đang học.</div>`:""}${k===0&&!bk&&b.mo?`<p>${b.mo}</p><hr style="border:0;border-top:2px dashed var(--line);margin:12px 0">`:""}<h3>Dạng ${k+1}/${n}. ${d.t}</h3>${loa("bai","Nghe đọc bài")}${GI.khi(d.k)}${d.y}${d.v}${d.u}${GI.loi("<b>Dễ sai:</b> "+d.l)}${k===n-1?GI.nho("<b>Nhớ một câu:</b> "+b.nho):""}</div>`;
  if(bk)return h+`<button class="big" data-act="baiback">← Quay lại bài đang làm</button>`;
  if(gate&&!dgOk(id,k))return h+`<button class="big" id="gateBtn" data-act="gate" data-v="${id}" data-k="${k}" disabled style="opacity:.55">📖 Đọc đến cuối trang nhé…</button>`;
  if(k<n-1)return h+`<button class="big" data-act="dangtiep">Dạng ${k+2} ▶</button>`;
@@ -346,13 +369,13 @@ function gateNeed(id,k){const d=BG[id].d[k],n=((d.k+d.y+d.v+d.u+d.l).replace(/<s
 function gateTick(){clearInterval(GT);GT=null;if(V.v!=="bai"||!$("#gateBtn"))return;const id=V.t,k=V.k,need=gateNeed(id,k);V.g0=V.g0||Date.now();
  const tick=()=>{const b=$("#gateBtn");if(!b||V.v!=="bai"||V.k!==k){clearInterval(GT);return}const r=b.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)V.bot=true;
   const left=Math.max(0,Math.ceil(need-(Date.now()-V.g0)/1000)),xem=xemXong();
-  if(V.bot&&xem&&!left){b.disabled=false;b.style.opacity="";b.textContent="✏️ Làm thử 2 câu dạng này ▶";clearInterval(GT);return}
+  if(V.bot&&xem&&!left){b.disabled=false;b.style.opacity="";b.textContent="✏️ Làm thử "+gateCan({t:id,k})+" câu dạng này ▶";clearInterval(GT);return}
   b.textContent=!V.bot?"📖 Đọc đến cuối trang nhé…":!xem?"📖 Mở hết các bước ở trên nhé":"⏳ Đọc kĩ thêm "+left+" giây nữa nhé"};
  tick();GT=setInterval(tick,500)}
 function vAll(){return top("📚 Tất cả chuyên đề")+`<div class="sec">Vòng ${S.vong} · đã thuộc ${thuocList().length}/${TOP.length}</div><div class="tiles">${TOP.map(x=>topicTile(x,x===curTopic())).join("")}</div>`}
 function vDeList(){const ch=chang(),dl=deLeft(),xong=vongXong();let h=top("🏁 Đề chặng");
  h+=`<div class="hd2 violet"><b>Tuần ${dm(monday(today()))}–${dm(addD(monday(today()),6))}</b><small>Mỗi ngày 1 lần có thưởng · tối đa ${RWD.week} lần mỗi tuần</small><div style="display:flex;align-items:center;gap:8px;margin-top:10px">${wk(dl.wk)}<b style="font:800 14px Nunito">${dl.wk}/${RWD.week} lần${dl.today?" · hôm nay đã nhận":""}</b></div></div>`;
- h+=`<div class="lst">`+ch.slice().reverse().map(c=>`<button data-act="de" data-v="${c.i}"><span style="font-size:26px">🏁</span><div>Chặng ${c.i}<small>Chuyên đề ${c.tp.map(x=>TOPI[x].i+1).join(", ")} · 20 câu · khoảng 40 phút</small></div><span class="rw">▶ Làm</span></button>`).join("");
+ h+=`<div class="lst"><button data-act="oc" data-v="${ch[ch.length-1].i}"><span style="font-size:26px">🔁</span><div>Ôn chặng ${ch[ch.length-1].i} trước khi làm đề<small>10 câu, ưu tiên dạng ${c_} từng sai · không tính thưởng</small></div><span class="rw">${S.oc[chK(ch[ch.length-1].i)]?"✓ đã ôn":"▶ Làm"}</span></button>`+ch.slice().reverse().map(c=>`<button data-act="de" data-v="${c.i}"><span style="font-size:26px">🏁</span><div>Chặng ${c.i}<small>Chuyên đề ${c.tp.map(x=>TOPI[x].i+1).join(", ")} · 20 câu · khoảng 40 phút</small></div><span class="rw">▶ Làm</span></button>`).join("");
  h+=xong?`<button data-act="de" data-v="0"><span style="font-size:26px">👑</span><div>Đề tổng hợp cả vòng<small>Trộn cả ${TOP.length} chuyên đề · 20 câu</small></div><span class="rw">▶ Làm</span></button>`:`<div class="lk"><span style="font-size:26px">👑</span><div>Đề tổng hợp cả vòng<small>Mở khi thuộc đủ ${TOP.length} chuyên đề</small></div></div>`;
  h+=`</div><div class="box"><div class="gl"><span>🥈 Đúng ${RWD.de[0]}–${RWD.de2[0]-1} câu</span><span class="rw">${thg(RWD.de[1],RWD.de[2])}</span></div><div class="gl"><span>🥇 Đúng ${RWD.de2[0]}–20 câu</span><span class="rw">${thg(RWD.de[1]+RWD.de2[1],RWD.de[2]+RWD.de2[2])}</span></div><div class="mu" style="font-size:14.5px;font-weight:700;margin-top:6px">Mỗi đề 6 câu Cơ bản, 10 câu Nâng cao, 4 câu Học sinh giỏi. ${dl.left?"":"Hôm nay hoặc tuần này đã hết lượt có thưởng, "+c_+" vẫn làm để luyện được."}</div></div>`;return h}
 function vSai(){const L=Object.entries(S.sai).filter(([k,x])=>!x.fx),by={};L.forEach(([k,x])=>{(by[x.tp]=by[x.tp]||[]).push(x)});
@@ -365,20 +388,28 @@ function vProg(){let h=top("📈 Tiến bộ"),rows="";for(let i=13;i>=0;i--){co
 function vParent(){const lg=S.log.slice(-25).reverse();return `<div class="box"><b>${esc(kidName())} · vòng ${S.vong} · đã thuộc ${thuocList().length}/${TOP.length} chuyên đề</b></div>`+vProg().replace(/^[\s\S]*?<\/div><div class="box">/,'<div class="box">')+`<div class="box"><b>Lần làm gần đây</b><table class="tbl"><tr><th>Lúc</th><th>Bài</th><th>Kết quả</th></tr>${lg.map(e=>`<tr><td>${dm(ymd(e.t))} ${new Date(e.t).toTimeString().slice(0,5)}</td><td>${esc(e.n)}</td><td>${e.c}/${e.m}</td></tr>`).join("")}</table></div>`}
 
 /* ---------- Làm bài ---------- */
+/* 10 câu ôn chặng: tối đa 6 dạng từng sai trong 3 chuyên đề của chặng (chưa sửa được trước, sai nhiều trước), còn lại chia đều các dạng khác ở mức Nâng cao */
+function onChang(i){const c=chang().find(x=>x.i===i);if(!c)return [];const da={},A=[];
+ Object.values(S.sai).filter(x=>c.tp.includes(x.tp)&&G[x.g]).sort((a,b)=>!!a.fx-!!b.fx||b.n-a.n).forEach(x=>{if(A.length<6&&!da[x.g]){const q=mkQ(x.g,x.lv,1+rnd(2e9),{tp:x.tp});if(q){da[x.g]=1;A.push(q)}}});
+ const L=[];for(let k=0;A.length+L.length<10;k++){const t=c.tp[k%3],gs=pickGens(TOPI[t],2),con=gs.filter(g=>!da[g]);L.push({t,lv:2,gs:con.length?con:gs})}
+ return A.concat(buildSet(L,L.length,"luot")).sort((a,b)=>a.lv-b.lv)}
 function startQuiz(o){/* o: {mode:'luot'|'kt'|'de'|'sai', t, lv, ch, list} */
- let L=[];if(o.mode==="gate"){L=[{t:o.t,lv:1,gs:BG[o.t].d[o.k].g},{t:o.t,lv:1,gs:BG[o.t].d[o.k].g}]}else if(o.mode==="luot"){const rl=realLv(o.lv);for(let i=0;i<10;i++)L.push({t:o.t,lv:rl})}
+ let L=[];if(o.mode==="gate"){const g=gateG(o);L=(g.length>1?shuffle(g):[g[0],g[0]]).map(x=>({t:o.t,lv:1,gs:[x]}))}else if(o.mode==="luot"){const rl=realLv(o.lv);for(let i=0;i<10;i++)L.push({t:o.t,lv:rl})}
  else if(o.mode==="kt"){const mix=S.vong>=2?[0,6,4]:[3,5,2];[1,2,3].forEach(l=>{for(let i=0;i<mix[l-1];i++)L.push({t:o.t,lv:l})})}
  else if(o.mode==="de"){const tps=o.ch?chang().find(c=>c.i===o.ch).tp:TOP.map(t=>t.id),mix=S.vong>=2?[2,10,8]:[6,10,4];let k=0;const ord=shuffle(tps);
   [1,2,3].forEach(l=>{for(let i=0;i<mix[l-1];i++)L.push({t:ord[(k++)%ord.length],lv:l})})}
- let qs;if(o.mode==="sai"){qs=o.list.map(x=>mkQ(x.g,x.lv,1+rnd(2e9),{tp:x.tp})).filter(Boolean)}else qs=buildSet(L,L.length,o.mode);
+ let qs;if(o.mode==="sai"){qs=o.list.map(x=>mkQ(x.g,x.lv,1+rnd(2e9),{tp:x.tp})).filter(Boolean)}else if(o.mode==="oc")qs=onChang(o.ch);else qs=buildSet(L,L.length,o.mode);
  if(o.mode!=="de")qs=o.mode==="kt"?qs:qs;if(o.mode==="kt"||o.mode==="de")qs=shuffle(qs).sort((a,b)=>a.lv-b.lv);
  if(!qs.length){toast("Chưa có câu cho phần này.");return}
  V={v:"quiz",o,qs,i:0,res:[],inp:"",sel:null,st:0,box:0,fb:null,t0:Date.now()};
  if(o.mode==="de"){clearInterval(TM);TM=setInterval(()=>{const e=$("#tmr");if(e)e.textContent=tmTxt()},1000)}render();window.scrollTo(0,0)}
 const tmTxt=()=>{const s=Math.floor((Date.now()-V.t0)/1000);return pad(Math.floor(s/60))+":"+pad(s%60)};
-const gateDem=()=>{const ok=V.res.filter(r=>r&&r.ok).length;return {ok,no:V.res.length-ok}},gateHet=()=>{const g=gateDem();return g.ok>=2||g.no>=3};
-const instant=()=>V.o.mode==="luot"||V.o.mode==="sai"||V.o.mode==="gate";
-function quizTitle(){const o=V.o;return o.mode==="gate"?"Làm thử dạng "+(o.k+1)+" · đúng "+gateDem().ok+"/2":o.mode==="luot"?LVN[o.lv]+" · Câu "+(V.i+1)+"/"+V.qs.length:o.mode==="kt"?"Kiểm tra · Câu "+(V.i+1)+"/"+V.qs.length:o.mode==="de"?(o.ch?"Chặng "+o.ch:"Đề tổng hợp")+" · "+(V.i+1)+"/"+V.qs.length:"Ôn câu sai · "+(V.i+1)+"/"+V.qs.length}
+/* 31/12/2026 (anh chọn): dạng có mấy kiểu câu thì phải đúng mỗi kiểu một câu (ít nhất 2 câu); sai 3 câu thì đọc lại */
+const gateG=o=>BG[o.t].d[o.k].g.filter(x=>G[x]),gateCan=o=>Math.max(2,gateG(o).length);
+const gateThieu=()=>gateG(V.o).filter(g=>!V.qs.some((q,i)=>q.g===g&&(V.res[i]||{}).ok));
+const gateDem=()=>{const c=V.res.filter(r=>r&&r.ok).length,g=gateG(V.o);return {ok:g.length>1?g.length-gateThieu().length:c,no:V.res.length-c}},gateHet=()=>{const g=gateDem();return g.ok>=gateCan(V.o)||g.no>=3};
+const instant=()=>/^(luot|sai|gate|oc)$/.test(V.o.mode);
+function quizTitle(){const o=V.o;return o.mode==="gate"?"Làm thử dạng "+(o.k+1)+" · đúng "+gateDem().ok+"/"+gateCan(o):o.mode==="luot"?LVN[o.lv]+" · Câu "+(V.i+1)+"/"+V.qs.length:o.mode==="kt"?"Kiểm tra · Câu "+(V.i+1)+"/"+V.qs.length:o.mode==="de"?(o.ch?"Chặng "+o.ch:"Đề tổng hợp")+" · "+(V.i+1)+"/"+V.qs.length:(o.mode==="oc"?"Ôn chặng "+o.ch:o.kd?"Khởi động":"Ôn câu sai")+" · "+(V.i+1)+"/"+V.qs.length}
 function qText(q){let b="";if(q.seq)b+=`<div class="seq">${q.seq.map(x=>x=="?"?'<span class="qm">?</span>':`<span>${sx(x)}</span>`).join("")}</div>`;
  if(q.eqs)b+=`<div class="eqs">${q.eqs.map(e=>`<div>${symH(esc(e))}</div>`).join("")}</div>`;let f="";try{f=FIG(q)}catch(e){}if(f)b+=f;if(q.img)b+=`<img class="qfig" src="${esc(q.img)}" alt="Hình của câu hỏi">`;
  const tg=q.k==="go"?"🔢 Gõ đáp án":q.k==="buoc"?"🪜 Điền từng bước":"✅ Chọn đáp án";
@@ -415,18 +446,19 @@ function submit(){const q=V.qs[V.i];let r={};
  if(instant()){V.fb=true;render()}else nextQ()}
 function nextQ(){V.fb=null;V.inp="";V.sel=null;V.sv=[];V.box=0;V.hint=false;
  if(V.o.mode==="gate"){if(gateHet())return finish();
-  if(V.i+1>=V.qs.length){let q=null;for(let z=0;z<9&&!q;z++){q=buildSet([{t:V.o.t,lv:1,gs:BG[V.o.t].d[V.o.k].g}],1,"gate")[0];if(q&&z<8&&V.qs.some(x=>cungCau(x,q)))q=null}if(!q)return finish();V.qs.push(q)}}
+  if(V.i+1>=V.qs.length){let q=null;for(let z=0;z<9&&!q;z++){q=buildSet([{t:V.o.t,lv:1,gs:[gateThieu()[0]||gateG(V.o)[0]]}],1,"gate")[0];if(q&&z<8&&V.qs.some(x=>cungCau(x,q)))q=null}if(!q)return finish();V.qs.push(q)}}
  if(V.i+1<V.qs.length){V.i++;render();window.scrollTo(0,0)}else finish()}
 function logQ(q,r){try{BANK.cau(KID,'tnc',(TOPI[q.tp]||{}).ten||'Toán nâng cao',(q.fig||q.figd||q.img?'[hình] ':'')+phang(String(q.vi||''))+(q.seq?' '+q.seq.map(x=>x=='?'?'?':phang(String(x))).join('  '):'')+(q.eqs?' '+q.eqs.map(x=>phang(String(x))).join(' ; '):''),phang(String(userAns(q,r))),phang(String(rightAns(q))),r.ok)}catch(e){}
  const d=today(),x=S.days[d]||[0,0,0];x[0]++;if(r.ok)x[1]++;S.days[d]=x;if(V.o.mode==="gate")return save();
  const sk=q.g+"|"+q.lv;if(!r.ok){const o=S.sai[sk]||{g:q.g,lv:q.lv,tp:q.tp,n:0};o.n++;o.t=Date.now();o.fx="";S.sai[sk]=o}else if(S.sai[sk]&&!S.sai[sk].fx&&V.o.mode!=="de"&&V.o.mode!=="kt"){S.sai[sk].fx=d;S.sai[sk].t=Date.now()}
  save()}
 function finish(){if(PT&&PT.giuXong)PT.giuXong();clearInterval(TM);let nho=0;const o=V.o,c=V.res.filter(r=>r.ok).length,n=V.qs.length,gifts=[];let msg="",kind="";
- if(o.mode==="gate"){const id=o.t,ok=c>=2;let kq="gno";
+ if(o.mode==="gate"){const id=o.t,ok=gateDem().ok>=gateCan(o);let kq="gno";
   if(ok){S.dg[id+"|"+o.k]=today();kq="gdg";if(dgTiep(id)<0){kq="gok";S.seen[id]=today();if(BK&&BK.add&&!PAR){try{BK.add(KID,{v:0,src:"gx",k:"gx",key:"gx|tnc-"+id,r:"Đã xem bài giảng: "+TOPI[id].ten})}catch(e){}}}}else S.gf[id+"|"+o.k]=1;
   S.log.push({id:Date.now().toString(36)+rnd(1e4),t:Date.now(),n:"Học "+TOPI[id].ten+", dạng "+(o.k+1),c,m:n,d:Math.round((Date.now()-V.t0)/1000)});
   save();V={v:"res",o,c,n,gifts,kind:kq,msg:"",qs:V.qs,res:V.res};render();window.scrollTo(0,0);return}
- const nm=o.mode==="luot"?TOPI[o.t].ten+" · "+LVN[o.lv]:o.mode==="kt"?"Kiểm tra: "+TOPI[o.t].ten:o.mode==="de"?(o.ch?"Đề chặng "+o.ch:"Đề tổng hợp cả vòng"):"Ôn câu sai";
+ const nm=o.mode==="luot"?TOPI[o.t].ten+" · "+LVN[o.lv]:o.mode==="kt"?"Kiểm tra: "+TOPI[o.t].ten:o.mode==="de"?(o.ch?"Đề chặng "+o.ch:"Đề tổng hợp cả vòng"):o.mode==="oc"?"Ôn chặng "+o.ch:o.kd?"Khởi động: câu từng sai":"Ôn câu sai";
+ if(o.mode==="oc")S.oc[chK(o.ch)]=today();if(o.mode==="de"&&o.ch)S.dc[chK(o.ch)]=today();if(o.kd&&S.hn&&S.hn.d===today())S.hn.kd=1;
  S.log.push({id:Date.now().toString(36)+rnd(1e4),t:Date.now(),n:nm,c,m:n,d:Math.round((Date.now()-V.t0)/1000)});if(S.log.length>300)S.log=S.log.slice(-300);
  const pass=c>=Math.ceil(n*.8);
  if(o.mode==="luot"){const k=tk(o.t),x=S.tp[k]||(S.tp[k]={}),st=x[o.lv]||(x[o.lv]={b:0,n:0,ok:""});st.n++;st.b=Math.max(st.b,c);const first=pass&&!st.ok;
@@ -449,13 +481,14 @@ function vRes(){const o=V.o,pct=V.c/V.n;let h=top(o.mode==="de"?"Kết quả đ�
  h+=`<div class="res"><div style="font-size:56px">${face}</div><div class="sc">${V.c}/${V.n}</div><div class="ms">${ms}</div></div>`;
  if(V.gifts.length){const ts=V.gifts.reduce((s,g)=>s+g[1],0),tx=V.gifts.reduce((s,g)=>s+g[2],0);h+=`<div class="gift">🎁<b>${SAO?"+"+ts+"⭐"+(tx?" +"+tx+"🪙":""):"+"+tx+"🪙"}</b>${V.gifts.map(g=>`<div class="gl"><span>${g[0]}</span><span class="rw">${SAO?"+"+g[1]+"⭐"+(g[2]?" +"+g[2]+"🪙":""):"+"+g[2]+"🪙"}</span></div>`).join("")}<div class="mu" style="font-size:14px;font-weight:700">${SAO?"Sao và xu đã vào kho chung.":"Xu đã vào kho của "+c_+"."}</div></div>`}
  else if(V.nho)h+=`<div class="box" style="text-align:center;font-weight:800">${V.nho>0?`🧠 ${C} <b>nhớ lâu</b> chuyên đề ${esc(TOPI[o.t].ten)} rồi! Hơn một tháng mà vẫn làm tốt.`:`Lâu rồi mới gặp lại nên quên một chút là bình thường. ${C} xem lại câu sai, vài hôm nữa mình thử lại nhé!`}</div>`;
+ else if(o.mode==="oc"||o.mode==="sai")h+=`<div class="box" style="text-align:center;font-weight:800">${o.kd?"🔥 Khởi động xong rồi, mình vào bài hôm nay nhé!":o.mode==="oc"?"🏁 Ôn xong chặng "+o.ch+"! "+(V.c<V.n?"Câu nào còn sai thì máy sẽ hỏi lại ở phần khởi động các ngày sau. ":"")+"Lần học tới mình làm đề chặng nhé.":V.c===V.n?"🌟 Sửa được hết rồi, giỏi lắm!":"Câu nào chưa đúng thì hôm khác mình làm lại nhé."}</div>`;
  else if(V.kind==="again")h+=`<div class="box" style="text-align:center;font-weight:800">✅ Đạt rồi! ${V.msg||(SAO||o.mode!=="luot"?"Phần thưởng của bài này "+c_+" đã nhận lần trước, lần này là luyện thêm cho chắc.":"Lần này là luyện thêm cho chắc.")}</div>`;
  else if(V.kind==="first"&&o.mode==="luot")h+=`<div class="box" style="text-align:center;font-weight:800">🎯 Đạt mức ${LVN[o.lv]}! ${["","Đã mở mức Nâng cao.","Đã mở mức Học sinh giỏi và bài Kiểm tra chuyên đề.",""][o.lv]}</div>`;
- else if(V.kind==="fail"&&o.mode!=="sai")h+=`<div class="box" style="text-align:center;font-weight:800">${o.mode==="de"?"Cần đúng từ "+RWD.de[0]+" câu để nhận thưởng.":"Cần đúng từ 8/10 để đạt. "+C+" xem lại câu sai rồi làm lượt mới nhé (số liệu mới)!"}</div>`;
+ else if(V.kind==="fail")h+=`<div class="box" style="text-align:center;font-weight:800">${o.mode==="de"?"Cần đúng từ "+RWD.de[0]+" câu để nhận thưởng.":"Cần đúng từ 8/10 để đạt. "+C+" xem lại câu sai rồi làm lượt mới nhé (số liệu mới)!"}</div>`;
  if(o.mode==="kt"&&V.kind==="first")h+=mcThe();
  if(V.kind==="first"&&o.mode==="luot"&&o.lv===2&&S.vong===1&&meoOf(o.t).length)h+=`<div class="gi-meo" style="text-align:center"><b>⚡ Mở khóa mẹo làm nhanh!</b>${C} đã vững cách làm bình thường. Có ${meoOf(o.t).length} mẹo mới của chuyên đề này.<button class="big vio" data-act="bai" data-v="${o.t}" data-k="meo">⚡ Xem mẹo</button></div>`;
- if(V.c<Math.ceil(V.n*.8)&&(o.mode==="luot"||o.mode==="kt")){const by={};V.qs.forEach((q,i)=>{if(!(V.res[i]||{}).ok){const k=dangOf(q.tp,q.g);by[k]=(by[k]||0)+1}});const k=Object.keys(by).sort((a,b)=>by[b]-by[a])[0]||0;
-  h+=`<button class="big w" data-act="bai" data-v="${o.t}" data-k="${k}">📖 Xem lại dạng hay sai: ${BG[o.t].d[k].t}</button>`}
+ if(V.c<Math.ceil(V.n*.8)&&/^(luot|kt|oc)$/.test(o.mode)){const by={};V.qs.forEach((q,i)=>{if(!(V.res[i]||{}).ok){const k=q.tp+"|"+dangOf(q.tp,q.g);by[k]=(by[k]||0)+1}});const [tp,k]=Object.keys(by).sort((a,b)=>by[b]-by[a])[0].split("|");
+  h+=`<button class="big w" data-act="bai" data-v="${tp}" data-k="${k}">📖 Xem lại dạng hay sai: ${BG[tp].d[k].t}</button>`}
  if(!instant()){h+=`<div class="sec">Từng câu</div><div class="lst">${V.qs.map((q,i)=>{const r=V.res[i]||{};return `<button data-act="rev" data-v="${i}"><span style="font-size:22px">${r.ok?"✅":"❌"}</span><div>Câu ${i+1} · ${LVN[q.lv]}<small>${esc(phang(q.vi).slice(0,70))}${q.vi.length>70?"…":""}</small></div><span class="rw">Xem</span></button>`}).join("")}</div>`}
  const t=o.t&&TOPI[o.t];let nx="";
  if(o.mode==="luot"&&V.kind==="fail")nx=`<button class="big" data-act="luot" data-v="${o.t}" data-l="${o.lv}">🔄 Làm lượt mới</button>`;
@@ -490,6 +523,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  if(a==="next"){const t=TOPI[v],ns=nextStep(t);if(ns.k==="bai")return go("bai",{t:v});if(ns.k==="kt")return startQuiz({mode:"kt",t:v});return startQuiz({mode:"luot",t:v,lv:ns.lv})}
  if(a==="luot")return startQuiz({mode:"luot",t:v,lv:+b.dataset.l});
  if(a==="kt")return startQuiz({mode:"kt",t:v});
+ if(a==="oc")return startQuiz({mode:"oc",ch:+v});
+ if(a==="kd"){const L=kdList();if(L.length)return startQuiz({mode:"sai",list:L,kd:1,t:v});go("home");return}
  if(a==="lock")return toast(b.dataset.l==="1"?C+" học hết các dạng trong bài giảng trước nhé!":"Phần này chưa mở. "+C+" làm đạt phần trước nhé!");
  if(a==="de")return startQuiz({mode:"de",ch:+v});
  if(a==="saitp"){const L=Object.values(S.sai).filter(x=>!x.fx&&(!v||x.tp===v)&&G[x.g]).sort((x,y)=>y.n-x.n).slice(0,10);if(!L.length)return;return startQuiz({mode:"sai",list:L})}
@@ -507,7 +542,7 @@ document.addEventListener("keydown",e=>{if(V.v!=="quiz"||V.fb){if(V.v==="quiz"&&
 if(window.PORTAL&&PORTAL.cho)PORTAL.cho();   /* 🎬 giữ màn chuyển tới khi có Bài hôm nay */
 render();initSync().then(()=>{flushPend();return docYeu()}).then(()=>{HNCHO=false;if(V.v==="home")render();if(window.PORTAL&&PORTAL.mounted)PORTAL.mounted()});if(BK&&BK.onChange){BK.onChange(flushPend);BK.onChange(()=>{if(V.v==="home")render()},150)}
 /* 💾 22/12/2026: trang tải lại giữa bài thì làm tiếp (index.html giuBai) */
-if(PT&&PT.giuBai)PT.giuBai(()=>V.v==="quiz"?V:null,(o,ms)=>{V=o;V.t0+=ms;if(V.o.mode==="de"){clearInterval(TM);TM=setInterval(()=>{const e=$("#tmr");if(e)e.textContent=tmTxt()},1000)}render()},o=>{const m=o.o.mode,t=TOPI[o.o.t];return m==="gate"?null:{ten:m==="luot"?t.ten+" · "+LVN[o.o.lv]:m==="kt"?"Kiểm tra: "+t.ten:m==="de"?(o.o.ch?"Đề chặng "+o.o.ch:"Đề tổng hợp"):"Ôn câu sai",i:(o.res||[]).filter(Boolean).length,n:o.qs.length}});
+if(PT&&PT.giuBai)PT.giuBai(()=>V.v==="quiz"?V:null,(o,ms)=>{V=o;V.t0+=ms;if(V.o.mode==="de"){clearInterval(TM);TM=setInterval(()=>{const e=$("#tmr");if(e)e.textContent=tmTxt()},1000)}render()},o=>{const m=o.o.mode,t=TOPI[o.o.t];return m==="gate"?null:{ten:m==="luot"?t.ten+" · "+LVN[o.o.lv]:m==="kt"?"Kiểm tra: "+t.ten:m==="de"?(o.o.ch?"Đề chặng "+o.o.ch:"Đề tổng hợp"):m==="oc"?"Ôn chặng "+o.o.ch:o.o.kd?"Khởi động":"Ôn câu sai",i:(o.res||[]).filter(Boolean).length,n:o.qs.length}});
 window.TNC_DBG={S:()=>S,V:()=>V,mkQ,buildSet,checkGo,TOP};
 };
 </script>

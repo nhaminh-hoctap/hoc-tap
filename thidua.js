@@ -1108,6 +1108,13 @@
     return lbSum(kid, L, p, 'Bạn') + '<div class="lb-grid"><section class="lb lb-en lb-nl"><div class="lb-hd"><span class="lb-e">📘</span><div><b>Tiếng Anh</b><small>' + (left ? 'Còn ' + left + ' việc · xong là mở rương 🎁' : 'Xong buổi học rồi! 🎉') + '</small></div><span class="lb-ct">' + (4 - left) + '/4</span></div>' +
       '<div class="lb-its">' + rows + '</div><button class="ms-it lb-go" type="button" data-app="tuvung"' + go.j + '>' + esc(go.t) + '</button></section></div>';
   }
+  /* 🧠 31/12/2026 (anh đồng ý theo khuyến nghị): Toán nâng cao của Anh Phong mời 3 buổi một tuần (thứ Ba, Năm, Bảy) ngay dưới bài Toán; chỉ mời, không tính vào số việc, cúp hay rương */
+  var TNC_NGAY = { anhphong: [2, 4, 6] };
+  function tncRow(kid) {
+    if ((TNC_NGAY[kid] || []).indexOf(new Date(today() + 'T12:00:00').getDay()) < 0) return '';
+    var n = 0; try { n = ((JSON.parse(localStorage.getItem('tnc-v1-' + kid) || '{}').days || {})[today()] || [0])[0] || 0; } catch (e) { }
+    return lbRow({ ok: n >= 5, ic: '🧠', t: 'Toán nâng cao<small>' + (n >= 5 ? 'Hôm nay làm ' + n + ' câu rồi, giỏi quá!' : 'Khoảng 10 phút, học thêm cho vui') + '</small>', app: 'toannc' });
+  }
   function learn5(kid) {   /* 🏆 16/12 tối: ba khối theo luật mới (không còn Ôn tập, rương tự mở khi đủ 10 cúp) */
     var L = tasks(kid), p = dayPts(kid, today()), main = L.filter(function (x) { return !x.bonus; }), done = main.filter(function (x) { return x.n >= x.of; }).length;
     var nw = L[0], pr = L[1], ls = L[2], tT = L[3], tV = L[4], open5 = p.t >= CHEST_MIN, app = appOf(kid), v = app === 'lop6' || app === 'lop7' ? 'Ngữ văn' : 'Tiếng Việt';
@@ -1142,7 +1149,7 @@
       var ok = x.n >= x.of, g = sg && sg[key], j = ' data-j="' + esc(JSON.stringify({ sel: app === 'lop6' ? (key === 'toan' ? '.tc6.toan .go' : '.tc6.van .go') : key === 'toan' ? '.tc.toan .tc-go' : '.tc:not(.toan) .tc-go', click: 1 })) + '"';
       var t = g && g.t ? esc(g.t) + (ok || g.s ? '<small>' + (ok ? 'Con làm xong hôm nay rồi, giỏi lắm!' : esc(g.s)) + '</small>' : '') : 'Bài tuần này trên lớp<small>Bấm để vào học</small>', R5 = subRule(kid);
       return '<section class="lb ' + cls + '"><div class="lb-hd"><span class="lb-e">' + ic + '</span><div><b>' + name + '</b><small>' + R5.day + '</small></div><span class="lb-ct">' + (ok ? '✓' : '0/1') + '</span></div>' +
-        '<div class="lb-its">' + lbRow({ ok: ok, nx: !ok && !nx, ic: key === 'toan' ? '📐' : '📖', t: t, c: R5.rw, cok: ok, app: app, j: j }) + '</div>' +
+        '<div class="lb-its">' + lbRow({ ok: ok, nx: !ok && !nx, ic: key === 'toan' ? '📐' : '📖', t: t, c: R5.rw, cok: ok, app: app, j: j }) + (key === 'toan' ? tncRow(kid) : '') + '</div>' +
         '<button class="ms-it lb-go' + (ok ? ' lt' : '') + '" type="button" data-app="' + app + '"' + j + '>' + (ok ? '▶ Học thêm bài' : '▶ Học bài ' + name) + '</button></section>';
     };
     return h + blk('lb-toan', subIc(kid), 'Toán', 'toan', tT) + blk('lb-tv', '📖', v, 'tv', tV) + '</div>';

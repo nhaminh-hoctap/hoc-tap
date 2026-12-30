@@ -78,7 +78,7 @@ Object.assign(G,{ledCut,plogCut,strHash,mRec,mergeKidVal,TV_GOP});
 
 /* ===== 1b. Năm môn nhỏ ===== */
 const NHO=G.NHO={};
-NHO.toannc=(()=>{const DEF=()=>({v:1,upd:0,vong:1,tp:{},kt:{},seen:{},gf:{},dg:{},yeu:null,hn:null,sai:{},log:[],days:{},pend:[],nho:{},nhoA:{}});
+NHO.toannc=(()=>{const DEF=()=>({v:1,upd:0,vong:1,tp:{},kt:{},seen:{},gf:{},dg:{},yeu:null,hn:null,sai:{},log:[],days:{},pend:[],nho:{},nhoA:{},oc:{},dc:{}});
 function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?y:!y?x:(x<y?x:y);n.upd=mx(a.upd,b.upd);n.vong=mx(a.vong,b.vong)||1;
  [a,b].forEach(z=>{
   for(const k in z.tp||{}){const x=n.tp[k]||(n.tp[k]={}),y=z.tp[k];for(const l in y){const p=x[l]||(x[l]={b:0,n:0,ok:""}),q=y[l];p.b=mx(p.b,q.b);p.n=mx(p.n,q.n);p.ok=mn(p.ok,q.ok)}}
@@ -86,6 +86,7 @@ function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?
   for(const k in z.seen||{})n.seen[k]=mn(n.seen[k],z.seen[k]);
   for(const k in z.gf||{})n.gf[k]=1;
   for(const k in z.nho||{})n.nho[k]=mn(n.nho[k],z.nho[k]);
+  ["oc","dc"].forEach(f=>{for(const k in z[f]||{})n[f][k]=mn(n[f][k],z[f][k])});
   for(const k in z.nhoA||{}){const x=n.nhoA[k]||"",y=z.nhoA[k];n.nhoA[k]=x>y?x:y}
   for(const k in z.dg||{})n.dg[k]=mn(n.dg[k],z.dg[k]);
   if(z.yeu&&!n.yeu)n.yeu=z.yeu;
@@ -93,6 +94,7 @@ function mergeS(a,b){const n=DEF(),mx=(x,y)=>Math.max(+x||0,+y||0),mn=(x,y)=>!x?
   for(const k in z.sai||{}){const x=n.sai[k],y=z.sai[k];if(!x||(y.t||0)>(x.t||0))n.sai[k]=Object.assign({},y)}
   for(const d in z.days||{}){const x=n.days[d]||[0,0,0],y=z.days[d];n.days[d]=[mx(x[0],y[0]),mx(x[1],y[1]),mx(x[2],y[2])]}
   (z.pend||[]).forEach(p=>{if(!n.pend.some(q=>q.key===p.key))n.pend.push(p)})});
+ if(n.hn&&[a,b].some(z=>z.hn&&z.hn.kd&&z.hn.d===n.hn.d))n.hn.kd=1;   /* đã làm mấy câu khởi động */
  const seen={};n.log=[...(a.log||[]),...(b.log||[])].filter(e=>e&&e.id&&!seen[e.id]&&(seen[e.id]=1)).sort((x,y)=>x.t-y.t).slice(-300);
  return n}
 return {k:"tnc-v1-",p:"tnc-",gop:mergeS}})();
