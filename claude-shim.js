@@ -44,7 +44,14 @@
           function wc(c) { var q = wq(c); q.id = c.id; q.doc = function (id) { return wd(id ? c.doc(id) : c.doc()); }; q.add = function (v) { return c.add(v); }; return q; }
           resolve({
             doc: function (p) { return wd(fs.doc(pre + p)); },
-            collection: function (p) { return wc(fs.collection(pre + p)); }
+            collection: function (p) { return wc(fs.collection(pre + p)); },
+            /* 31/12/2026: đọc, gộp, ghi trong một lần chốt trên máy chủ (gop.js GOP.tx); mất mạng thì báo lỗi, không xếp hàng ghi */
+            tx: function (f) {
+              return fs.runTransaction(function (t) {
+                var r = function (x) { return fs.doc(typeof x === 'string' ? pre + x : x.path); };
+                return f({ get: function (x) { return t.get(r(x)); }, set: function (x, v) { var y = r(x); td(y); t.set(y, v); } });
+              });
+            }
           });
         }).catch(function (e) { console.error('Đăng nhập Firebase lỗi', e); window.__fbError = e && (e.code || e.message); resolve(null); });
       } catch (e) { console.error(e); window.__fbError = String(e); resolve(null); }
