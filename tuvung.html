@@ -2227,7 +2227,7 @@ function renderStars(){
       return T('🏆 Thuộc chắc',(STAR.blockLow?`${STAR.blockLow} ⭐ / 50 từ · `:`Từ ${B} từ: `)+`${STAR.blockStars} ⭐ / 50 từ`,`Cứ thuộc chắc thêm đủ 50 từ (bất kỳ từ nào) là một mốc<br>`+(STAR.blockLow?`Đến ${B} từ: mỗi 50 từ = +${STAR.blockLow} ⭐ · sau đó`:`Đến ${B} từ: chưa có thưởng · từ ${B} từ trở đi`)+` mỗi 50 từ = +${STAR.blockStars} ⭐ và +150 🪙<br>`+
         `Đã thuộc chắc <b>${g.M}</b> từ · còn <b>${g.left}</b> từ nữa đến mốc ${g.next}`+(g.paid?` · đã thưởng ${g.paid} mốc`:''))})()+
     T('📘 Học từ mới',`+${STAR.newDone} ⭐ / ngày`,'1 lần/ngày')+
-    T('🔁 Ôn tập',`+${STAR.revDone} ⭐ / ngày`,`Đúng ngay ≥ 90%: +${STAR.revAcc}`)+
+    (c5(kd)?'':T('🔁 Ôn tập',`+${STAR.revDone} ⭐ / ngày`,`Đúng ngay ≥ 90%: +${STAR.revAcc}`))+
     T('🔥 Học liên tục',`+${STAR.streak7} ⭐ / 7 ngày`,`Ngày thứ 7, 14, 21: mỗi lần +${STAR.streak7}<br>ngày thứ 28: +${STAR.streak28}, rồi tính lại vòng mới`)+
     T(`🎯 Luyện thêm ${pracN(kd)} câu`,`+1 · +2 · +3 ⭐<br>bài ${PRAC_CUT+1}–${STAR.pracPerDay}: +${PRAC_CUT_STAR} ⭐`,`${kd.c1?'27 · 28 · 29–30':'45–46 · 47–48 · 49–50'} câu đúng<br>từ bài ${PRAC_CUT+1}: chỉ khi đúng ${kd.c1?'29–30':'49–50'} câu<br>≥ ${STAR.pracMinWords} từ khác nhau · tối đa ${STAR.pracPerDay} bài/ngày`)+
     T('🎧 Luyện nghe',`Dễ +${STAR.lsGood} · +${STAR.lsPerfect} ⭐<br>Khó +${STAR.lsHardGood} · +${STAR.lsHardPerfect} ⭐`,`Đúng 80–90% · 91–100%<br>tối đa ${STAR.lsPerDay} bài có sao mỗi ngày, tính chung cả Dễ và Khó`)+
@@ -2498,7 +2498,7 @@ function renderLsCard(){
   const kd=kid(),L=knownN(kd),lv=lsLevel(kd),st=lstatOf(kd);
   const good=Object.values(st).filter(goodEar).length;
   $('lsSub').textContent=`Dùng ${L} từ ${kd.nl?"đã biết":"bé đã học"} · 👂 Nghe tốt: ${good} từ`;
-  $('lsLv').innerHTML=['easy','hard'].map(k=>`<button class="${k===lv?'on':''}" data-k="${k}"><span class="ic">${LS_BY[k].ic}</span><span>${k==='easy'?'Dễ':'Khó'}<small>${k==='easy'?`Nhẹ nhàng · +${STAR.lsGood}…+${STAR.lsPerfect} ⭐`:`Thử thách · +${STAR.lsHardGood}…+${STAR.lsHardPerfect} ⭐ · +3 🪙`}</small></span></button>`).join('');
+  $('lsLv').innerHTML=['easy','hard'].map(k=>`<button class="${k===lv?'on':''}" data-k="${k}"><span class="ic">${LS_BY[k].ic}</span><span>${k==='easy'?'Dễ':'Khó'}<small>${k==='easy'?`Nhẹ nhàng · +${STAR.lsGood}…+${STAR.lsPerfect} ⭐`:`Thử thách · +${STAR.lsHardGood}…+${STAR.lsHardPerfect} ⭐`}</small></span></button>`).join('');
   $('lsLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=store.get('vocab_ls_lv',{});s[kd.id]=b.dataset.k;store.set('vocab_ls_lv',s);renderHome();
     if($('home').classList.contains('cmp')&&L>=4)startLS()}); // màn gọn: bấm Dễ / Khó là vào bài luôn
   $('lsGo').closest('.part').classList.toggle('lk',L<4);

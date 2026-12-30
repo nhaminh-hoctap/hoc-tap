@@ -944,6 +944,7 @@ function midTask(){if(P.parent)return false;var f=(APPS[P.app]||{}).file;
   if(f==='vuatv.html')return !!q1('#app [data-act="back"]');
   if(f==='lop6.html')return !!q1('[data-act="quit"]');
   if(f==='itmc.html')return !!(window.__midTask&&window.__midTask());
+  if(f==='nuoithu.html')return !!(window.__midTask&&window.__midTask());   /* đang Thủ thành, Phi đội, Săn boss, đấu thú: hỏi trước khi rời, không mất lượt oan */
   return !!(q1('#app .quizbar [data-act="exit"]')||q1('#app [data-act="dexit"]'))}
 function askLeave(go){if($('pLeave'))return;if(!midTask()){go();return}
   var mn=!!(P.kid&&BANK.mn&&BANK.mn(P.kid)),d=document.createElement('div');d.id='pLeave';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
@@ -1448,7 +1449,7 @@ function qlTim(){var i=$('qTim'),q=boDau(i.value).trim(),box=$('qKq');$('qThan')
 function openHow(fromPop){if(!CUR)return;if(!fromPop)pushNav({p:'how',kid:CUR});show('pHow');renderHow();window.scrollTo(0,0)}
 function renderHow(){var T=window.THIDUA;$('pHowBody').innerHTML=T?T.howHtml(CUR):''}
 /* 🏅 ô Luyện thi ITMC: đếm ngược tới ngày thi vòng Quốc gia */
-function enDoneHome(k){var T=window.THIDUA,t=(T&&T.tasks?T.tasks(k):[]).filter(function(x){return !x.bonus&&(x.app==='tuvung'||x.en)});return !!t.length&&t.every(function(x){return x.n>=x.of})}
+function enDoneHome(k){var T=window.THIDUA,t=T&&T.viecMo?T.viecMo(k):[];return !!t.length&&t.every(function(x){return x.n>=x.of})}
 function go(app){
   // mở thẳng ứng dụng trong trang (nhanh hơn tải lại); về trang chính thì tải lại trang cho sạch
   pushNav({p:'app',app:app});
