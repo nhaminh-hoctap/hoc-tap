@@ -980,7 +980,9 @@ function priN(kd){const G=SGK_PRI[kd.id],gOn=!!G&&today()>=G.from,ck=kd.id+(gOn?
   if(P){const ix={};kd.words.forEach(w=>{const k=norm(w.main);if(!(k in ix))ix[k]=w.n});if(LE_PRI[kd.id])LE_PRI[kd.id].w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)});if(gOn)G.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n)&&!kd.words[n-1].hide)out.push(n)});_sgkN[kd.id]=out.length;(PRI_TOP[kd.id]||[]).forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)});(UWN[kd.id]||[]).forEach(x=>{const n=uwStem(ix,x);if(n&&!out.includes(n))out.push(n)});P.w.forEach(x=>{const n=ix[norm(x)];if(n&&!out.includes(n))out.push(n)})}
   (kd.cm||[]).forEach(w=>{if(!out.includes(w.n))out.push(w.n)});   /* 🔗 cụm từ học trước vẫn tính là từ đã học */
   return _priN[ck]=out}
-function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.filter(w=>w.n>L&&srs[w.n]);/* 🧑 người lớn: từ đã biết (bài kiểm tra / Lọc nhanh) và từ đã học sau mốc */return priN(kd).filter(n=>n>L&&srs[n]).map(n=>kd.words[n-1]).filter(Boolean)}
+function aheadW(kd){const L=learned(kd),srs=srsOf(kd);if(kd.nl)return kd.words.filter(w=>w.n>L&&srs[w.n]);/* 🧑 người lớn: từ đã biết (bài kiểm tra / Lọc nhanh) và từ đã học sau mốc */const P=priN(kd).filter(n=>n>L&&srs[n]),z=new Set(P);for(const n in srs)if(+n>L&&!z.has(+n)&&daHoc(srs[n]))P.push(+n);return P.map(n=>kd.words[n-1]).filter(Boolean)}
+/* 31/12/2026: từ học trước theo danh sách ITMC con tự chọn (UWN) chỉ nằm trong priN khi tải được hồ sơ ITMC; chưa tải được thì từ đã thuộc (do, get, start…) bị đưa ra học lại như từ mới. Nay từ nào đã trả lời rồi (x) thì luôn tính là đã học. */
+function daHoc(s){return !!s&&!s.k0&&(+s.x||0)>0}
 function knownW(kd){if(kd.nl){const srs=srsOf(kd);return kd.words.filter(w=>srs[w.n]&&!srs[w.n].k0)}const srs=srsOf(kd);return kd.words.slice(0,learned(kd)).concat(aheadW(kd)).filter(w=>!w.hide&&!(srs[w.n]&&srs[w.n].k0))/* ⚡ k0: từ đã vượt */}   /* 🧑 người lớn (anh chốt 14/12/2026): chỉ từ đã học thật trong app, bỏ từ biết sẵn (k0) đoán qua bài test */
 function knownN(kd){return kd.nl?knownW(kd).length:learned(kd)} /* 🧑 người lớn: số từ đã học thật (mở Luyện thêm, Luyện nghe) */
 function lrnN(kd){const srs=srsOf(kd);let c=0;if(!kd.nl){const L=learned(kd);for(const k in srs)if(srs[k].k0&&+k<=L)c++;return L-c}/* ⚡ trừ từ đã vượt */for(const k in srs)if(!srs[k].k0)c++;return c} /* 🧑 người lớn: chỉ từ học thật trong app (hành trình, huy hiệu) */
@@ -992,7 +994,7 @@ function nextNew0(kd,per){if(kd.nl&&NLRAW&&NLRAW.packs)return nlNextNew(kd,per);
   const le=LE_PRI[kd.id];if(le&&today()>=le.from){const q=new Set(le.w.map(norm)),by={};kd.words.forEach(w=>{const k=norm(w.main);if(q.has(k)&&!by[k])by[k]=w});for(const x of le.w){if(out.length>=per)break;const w=by[norm(x)];if(w&&w.n>L&&!srs[w.n]&&!w.hide)out.push(w)}}
   if(P&&!priOff(kd)&&today()<=P.until&&today()>=(P.from||''))for(const n of SGK_ONLY.has(kd.id)?priN(kd).slice(0,_sgkN[kd.id]||0):priN(kd)){if(out.length>=per)break;if(n>L&&!srs[n])out.push(kd.words[n-1])}
   const pr=new Set(priN(kd));
-  for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if(w.hide||srs[w.n]&&(pr.has(w.n)||kd.nl||srs[w.n].k0))continue;if(!out.includes(w))out.push(w)}
+  for(let i=L;i<kd.words.length&&out.length<per;i++){const w=kd.words[i];if(w.hide||srs[w.n]&&(pr.has(w.n)||kd.nl||srs[w.n].k0||daHoc(srs[w.n])))continue;if(!out.includes(w))out.push(w)}
   return out}
 function nextNew(kd,per){const a=nextNew0(kd,per),c=cmDue(kd);if(!c||!a.length||a.includes(c))return a;if(a.length>=per)a.pop();a.push(c);return a}   /* 🔗 cụm từ thay chỗ một từ mới */
 /* ===== 🔗 CỤM TỪ (anh chốt 30/12/2026) =====
@@ -1048,7 +1050,7 @@ function cmDis(w,k,t){const kd=kid(),en=t==='vi2en'||t==='cloze'||t==='pic',m=no
 function cmGap(w){const a=optWord(w.main).split(' ');return {pre:a.slice(0,-1).join(' '),g:a[a.length-1]}}
 /* sau khi học: dời mốc "đã học đến" qua các từ vừa học và các từ ITMC đã học trước (liền nhau) */
 function advLearned(kd,ns){const s=new Set(ns),pr=new Set(priN(kd)),srs=srsOf(kd),L0=learned(kd);let L=L0;
-  const LE=kd.nl?nlCN(kd):kd.words.length;while(L<LE){const n=kd.words[L].n;if(s.has(n)||kd.words[L].hide||(srs[n]&&(pr.has(n)||kd.nl||srs[n].k0)))L++;else break}
+  const LE=kd.nl?nlCN(kd):kd.words.length;while(L<LE){const n=kd.words[L].n;if(s.has(n)||kd.words[L].hide||(srs[n]&&(pr.has(n)||kd.nl||srs[n].k0||daHoc(srs[n]))))L++;else break}
   if(L>L0)setLearned(kd,L)}
 const REVIEW_CAP=20; // mỗi lượt ôn tập 20 từ
 function reviewPlan(kd){
