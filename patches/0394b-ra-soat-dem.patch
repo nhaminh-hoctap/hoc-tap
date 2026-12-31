@@ -1,0 +1,199 @@
+diff --git a/lop-chung.js b/lop-chung.js
+index 19398d1..5c01791 100644
+--- a/lop-chung.js
++++ b/lop-chung.js
+@@ -135,7 +135,7 @@ function derive(){const M=viewDoc();const b=applyRounds(clone(M.base),M.rounds);
+   return p;}
+ function saveS(){lsSet(LS2,S);}
+-/* 31/12/2026: một máy mở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): lượt thẻ kia làm mà chưa gửi thì nhận vào đây, lần lưu sau không đè mất */
++/* 31/12/2026: một máy mở hai thẻ (ứng dụng ngoài màn hình chính và Chrome dùng chung bộ nhớ): lượt thẻ kia làm mà chưa gửi thì nhận vào đây, lần lưu sau không đè mất; lượt đã có trên kho (S.D) thì bỏ qua, không thì hai thẻ gửi qua gửi lại mãi */
+ window.addEventListener('storage',e=>{if(e.key!==LS2||!e.newValue)return;let L=null;try{L=JSON.parse(e.newValue).L}catch(x){}if(!L)return;let n=0;
+-  ['rounds','tests','drills'].forEach(k=>{const h=new Set(S.L[k].map(r=>r[0]+'|'+r[1]));(L[k]||[]).forEach(r=>{if(!h.has(r[0]+'|'+r[1])){S.L[k].push(r);n++}})});if(n){P=derive();scheduleFlush(1200)}});
++  ['rounds','tests','drills'].forEach(k=>{const D=S.D||{},h=new Set(S.L[k].concat(D[k]||[]).map(r=>r[0]+'|'+r[1]));(L[k]||[]).forEach(r=>{if(!h.has(r[0]+'|'+r[1])&&r[0]>(+D.resetAt||0)){S.L[k].push(r);n++}})});if(n){P=derive();scheduleFlush(1200)}});
+ function commit(){P=derive();saveS();renderSyncChip();scheduleFlush(250);}
+ function lcKn(){try{return window.MUC&&MUC.on()&&MUC.knTom?MUC.knTom():''}catch(e){return ''}}   /* 30/12/2026: điểm từng kỹ năng Tiếng Việt của lượt (muc.js knTom) */
+diff --git a/lop1.html b/lop1.html
+index e59d9c5..362667b 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -680,8 +680,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=393"></script>
+-<script src="giang.js?v=393"></script>
+-<script src="hinh.js?v=393"></script>
+-<script src="giang-l1.js?v=393"></script>
++<script src="lop-chung.js?v=394"></script>
++<script src="giang.js?v=394"></script>
++<script src="hinh.js?v=394"></script>
++<script src="giang-l1.js?v=394"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1294,7 +1294,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=393"></script>
+-<script src="muc-h.js?v=393"></script>
+-<script src="muc-l1.js?v=393"></script>
++<script src="muc.js?v=394"></script>
++<script src="muc-h.js?v=394"></script>
++<script src="muc-l1.js?v=394"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop2.html b/lop2.html
+index 888e9b9..9c5dee1 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -664,8 +664,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=393"></script>
+-<script src="giang.js?v=393"></script>
+-<script src="giang-l2.js?v=393"></script>
+-<script src="giang-tv2.js?v=393"></script>
++<script src="lop-chung.js?v=394"></script>
++<script src="giang.js?v=394"></script>
++<script src="giang-l2.js?v=394"></script>
++<script src="giang-tv2.js?v=394"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1498,11 +1498,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=393"></script>
+-<script src="muc-l2.js?v=393"></script>
+-<script src="muc-l2b.js?v=393"></script>
+-<script src="muc-h.js?v=393"></script>
+-<script src="muc-l2c.js?v=393"></script>
+-<script src="muc-tv.js?v=393"></script>
+-<script src="muc-tv2.js?v=393"></script>
++<script src="muc.js?v=394"></script>
++<script src="muc-l2.js?v=394"></script>
++<script src="muc-l2b.js?v=394"></script>
++<script src="muc-h.js?v=394"></script>
++<script src="muc-l2c.js?v=394"></script>
++<script src="muc-tv.js?v=394"></script>
++<script src="muc-tv2.js?v=394"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index 3c59002..30da3c4 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -671,10 +671,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=393"></script>
+-<script src="giang.js?v=393"></script>
+-<script src="hinh.js?v=393"></script>
+-<script src="giang-l3.js?v=393"></script>
+-<script src="giang-tv2.js?v=393"></script>
+-<script src="giang-tv3.js?v=393"></script>
++<script src="lop-chung.js?v=394"></script>
++<script src="giang.js?v=394"></script>
++<script src="hinh.js?v=394"></script>
++<script src="giang-l3.js?v=394"></script>
++<script src="giang-tv2.js?v=394"></script>
++<script src="giang-tv3.js?v=394"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1588,10 +1588,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=393"></script>
+-<script src="muc-l3.js?v=393"></script>
+-<script src="muc-h.js?v=393"></script>
+-<script src="muc-l3b.js?v=393"></script>
+-<script src="muc-tv.js?v=393"></script>
+-<script src="muc-tv3.js?v=393"></script>
++<script src="muc.js?v=394"></script>
++<script src="muc-l3.js?v=394"></script>
++<script src="muc-h.js?v=394"></script>
++<script src="muc-l3b.js?v=394"></script>
++<script src="muc-tv.js?v=394"></script>
++<script src="muc-tv3.js?v=394"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index 87d9597..661f81f 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -678,8 +678,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=393"></script>
+-<script src="giang.js?v=393"></script>
+-<script src="hinh.js?v=393"></script>
+-<script src="giang-l5.js?v=393"></script>
++<script src="lop-chung.js?v=394"></script>
++<script src="giang.js?v=394"></script>
++<script src="hinh.js?v=394"></script>
++<script src="giang-l5.js?v=394"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1181,7 +1181,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=393"></script>
+-<script src="muc-h.js?v=393"></script>
+-<script src="muc-l5.js?v=393"></script>
++<script src="muc.js?v=394"></script>
++<script src="muc-h.js?v=394"></script>
++<script src="muc-l5.js?v=394"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop6.html b/lop6.html
+index 284fa13..c71576b 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1875,11 +1875,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=393"></script>
+-<script src="muc-l6.js?v=393"></script>
+-<script src="muc-l6b.js?v=393"></script>
+-<script src="muc-l6c.js?v=393"></script>
+-<script src="giang.js?v=393"></script>
+-<script src="giang-l6.js?v=393"></script>
+-<script src="giang-v6.js?v=393"></script>
++<script src="hinh.js?v=394"></script>
++<script src="muc-l6.js?v=394"></script>
++<script src="muc-l6b.js?v=394"></script>
++<script src="muc-l6c.js?v=394"></script>
++<script src="giang.js?v=394"></script>
++<script src="giang-l6.js?v=394"></script>
++<script src="giang-v6.js?v=394"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index 8448f03..9b752a8 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -681,9 +681,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=393"></script>
+-<script src="giang.js?v=393"></script>
+-<script src="hinh.js?v=393"></script>
+-<script src="giang-l7.js?v=393"></script>
+-<script src="giang-v7.js?v=393"></script>
++<script src="lop-chung.js?v=394"></script>
++<script src="giang.js?v=394"></script>
++<script src="hinh.js?v=394"></script>
++<script src="giang-l7.js?v=394"></script>
++<script src="giang-v7.js?v=394"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1299,8 +1299,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=393"></script>
+-<script src="muc-h.js?v=393"></script>
+-<script src="muc-l7.js?v=393"></script>
+-<script src="muc-v7.js?v=393"></script>
++<script src="muc.js?v=394"></script>
++<script src="muc-h.js?v=394"></script>
++<script src="muc-l7.js?v=394"></script>
++<script src="muc-v7.js?v=394"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
