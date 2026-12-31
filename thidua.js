@@ -154,7 +154,7 @@
       if (db) try { tcKeep(n); } catch (e) { }
       if (!n.partial) try { restCalc(); } catch (e) { console.error(e); }
       if (n.partial && db && RETRY_N < 3) { RETRY_N++; setTimeout(function () { load(true).catch(function () { }); }, 4000 * RETRY_N); } else if (!n.partial) RETRY_N = 0;   // sửa 0064: tải thiếu thì tự tải lại (số sao, xu hiện đúng như máy khác)
-      if (!cached) try { await finalize(); } catch (e) { console.error(e); }
+      if (!cached) try { await finalize(); await buXu(); } catch (e) { console.error(e); }
       if (db && !cached) setTimeout(function () { snapLog().catch(function (e) { console.error(e); }); }, 1500);
       subs.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
       return D;
@@ -428,6 +428,16 @@
         var k2 = doc.good[gi], id2 = 'good-' + wk;
         if (await chuaTrao(k2, id2)) BANK.add(k2, { id: id2, v: GOOD, r: '💪 Làm tốt tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ' (' + doc.s[k2] + ' điểm)', src: 'cup', k: 'cup', key: id2 });
       }
+    }
+  }
+  /* 31/12/2026 anh chốt: bù xu hạng hai tuần 16/11, 23/11 đã mất tối 27/12 (Mun 40, Phong 20; Thanh Nghị anh đã cộng ngay hôm đó).
+     Mã dòng cố định nên cả nhà chỉ cộng một lần. Sau tối 27/12 anh đã tự cộng khoản này (đúng số xu, hoặc lời ghi có "hạng", "tuần", "bù") thì thôi */
+  var BU_XU = { moon: 40, anhphong: 20 }, BU_ID = 'bu-hang-1116', BU_T = Date.parse('2026-12-27T20:38:00+07:00');
+  async function buXu() {
+    if (D.partial || !BANK.db || !(await BANK.extReady)) return;
+    for (var k in BU_XU) {
+      if (KIDS.indexOf(k) < 0 || BANK.extList(k).some(function (e) { return e.src === 'px' && !e.void && e.t > BU_T && (e.k === 'px' + BU_XU[k] || /^px\d/.test(e.k || '') && /hạng|tuần|bù/i.test(e.r || '')); })) continue;
+      if (await chuaTrao(k, BU_ID)) BANK.add(k, { id: BU_ID, v: 0, r: '🎁 Bố mẹ thưởng ' + BU_XU[k] + ' xu: bù hạng tuần 16/11 và 23/11', src: 'px', k: 'px' + BU_XU[k], key: BU_ID });
     }
   }
   function cupsOf(kid) { return Object.keys(D.lg).filter(function (w) { return (D.lg[w].win || []).indexOf(kid) >= 0; }).length; }
@@ -710,13 +720,20 @@
     try { BANK.extList(kid).forEach(function (e) { var k = e && e.src === 'mn' && String(e.key || ''); if (!k || seen[k] || !/^mn\|tc\|/.test(k) || !/^mnx[1-9]/.test(e.k || '') || ymdOf(e.t) !== day) return; seen[k] = 1; n++; }); } catch (e) { }
     return n;
   }
+  /* 31/12/2026 anh chốt: nhiệm vụ và cúp "nghe 2 truyện" chỉ tính truyện nghe xong trong ngày (dòng 'mcu|truyen|', ghi lúc nghe xong); xu để dành từ hôm trước vẫn trả như cũ (mnTcN) nhưng không tính vào nhiệm vụ */
+  var NGHE_FROM = '2027-01-01';
+  function mnNghe(kid, day) {
+    if (day < NGHE_FROM) return mnTcN(kid, day); var seen = {};
+    try { BANK.extList(kid).forEach(function (e) { var k = e && e.src === 'mc' && String(e.key || ''); if (k && /^mcu\|truyen\|/.test(k) && ymdOf(e.t) === day) seen[k] = 1; }); } catch (e) { }
+    return Object.keys(seen).length;
+  }
   var MN2_FROM = '2026-12-15';
   function mnPts(kid, k) {
     var x = mnDays(kid)[k] || {}, q = 0, c = 0; ['so', 'chu', 'en', 'kp'].forEach(function (s) { if (x[s]) { q += x[s].q; c += x[s].c; } });
     /* 13/12/2026 bố mẹ chốt: bài học chính tối đa 11 điểm (Tiếng Anh 4, Số + Chữ cái 3, Khám phá 2, đúng từ 80% 1, rương 1), nghe Truyện cổ tích mỗi truyện +2, tối đa 2 truyện → đủ 15 */
     if (k >= MN2_FROM) {   /* 14/12/2026 bố mẹ chọn cách A (từ 15/12): 4 trạm 8 (Tiếng Anh 3, Số + Chữ 3, Khám phá 2), Ôn tập +2, đúng ngay từ 90% +1, rương +1, truyện thứ nhất +2, truyện thứ hai +1 → 15 */
       if (x.on) { q += x.on.q; c += x.on.c; }
-      var n = mnTcN(kid, k), p2 = { en: x.en ? 3 : 0, sub: x.so && x.chu ? 3 : 0, more: x.kp ? 2 : 0, on: x.on ? 2 : 0, acc: q >= 12 && c / q >= 0.9 ? 1 : 0, chest: x.chest ? 1 : 0, tc: (n >= 1 ? 2 : 0) + (n >= 2 ? 1 : 0), sq: q, goal: 4, q: q, pct: q ? Math.round(c / q * 100) : 0, mn: x };
+      var n = mnNghe(kid, k), p2 = { en: x.en ? 3 : 0, sub: x.so && x.chu ? 3 : 0, more: x.kp ? 2 : 0, on: x.on ? 2 : 0, acc: q >= 12 && c / q >= 0.9 ? 1 : 0, chest: x.chest ? 1 : 0, tc: (n >= 1 ? 2 : 0) + (n >= 2 ? 1 : 0), sq: q, goal: 4, q: q, pct: q ? Math.round(c / q * 100) : 0, mn: x };
       p2.t = p2.en + p2.sub + p2.more + p2.on + p2.acc + p2.chest + p2.tc; return p2;
     }
     var p = { en: x.en ? 4 : 0, sub: x.so && x.chu ? 3 : 0, more: x.kp ? 2 : 0, acc: q >= 12 && c / q >= 0.8 ? 1 : 0, chest: x.chest ? 1 : 0, tc: Math.min(2, mnTcN(kid, k)) * 2, sq: q, goal: 4, q: q, pct: q ? Math.round(c / q * 100) : 0, mn: x };
@@ -994,7 +1011,7 @@
         { ic: '🐶', t: 'Trạm Tiếng Anh', n: mx.en ? 1 : 0, of: 1, app: 'mamnon', st: 'en', en: true },
         { ic: '🌏', t: 'Trạm Khám phá', n: mx.kp ? 1 : 0, of: 1, app: 'mamnon', st: 'kp' },
         { ic: '🔁', t: 'Ôn tập của bé', n: mx.on ? 1 : 0, of: 1, app: 'mamnon', st: 'on', lock: !all4 && !mx.on },   /* 14/12/2026: mở khi xong 4 trạm */
-        { ic: '📚', t: 'Nghe 2 truyện cổ tích', lb: 'Truyện cổ tích', n: Math.min(mnTcN(kid, today()), 2), of: 2, app: 'truyen' },   /* 13/12/2026 bố mẹ: truyện cổ tích vào Nhiệm vụ hôm nay, rương vẫn chỉ cần 4 trạm */
+        { ic: '📚', t: 'Nghe 2 truyện cổ tích', lb: 'Truyện cổ tích', n: Math.min(mnNghe(kid, today()), 2), of: 2, app: 'truyen' },   /* 13/12/2026 bố mẹ: truyện cổ tích vào Nhiệm vụ hôm nay, rương vẫn chỉ cần 4 trạm */
         { ic: mx.chest ? '🪙' : '🎁', t: 'Mở rương báu', n: mx.chest ? 1 : 0, of: 1, app: 'mamnon', bonus: true, lock: !all4 && !mx.chest }
       ]; }
     var t = today(), r = D.vd[kid][t] || {}, ch = chestCheck(r, D.pl[kid], t, kid), sj = D.sj[kid][t] || { q: 0 }, g = D.goal[kid];

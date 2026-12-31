@@ -1803,6 +1803,8 @@ function payAll(){
   tcPay()}
 /* 📚 trả xu Truyện cổ tích; trả về các dòng vừa ghi để màn kết thúc báo cho bé */
 function tcPaidToday(){const t=today();let n=0;try{BK.extList(KID).forEach(e=>{if(e&&e.src==="mn"&&/^mn\|tc\|/.test(e.key||"")&&ymd(e.t)===t&&/^mnx[1-9]/.test(e.k||""))n++})}catch(e){}return Math.max(n,+S.tcd[t]||0)}
+/* 31/12/2026 anh chốt: nhiệm vụ nghe 2 truyện chỉ tính truyện nghe xong trong ngày (như mnNghe của thidua.js), không tính truyện hôm trước hôm nay mới trả xu */
+function tcNgheToday(){const t=today();if(t<"2027-01-01")return tcPaidToday();const s=new Set();try{BK.extList(KID).forEach(e=>{if(e&&e.src==="mc"&&/^mcu\|truyen\|/.test(e.key||"")&&ymd(e.t)===t)s.add(e.key)})}catch(e){}return s.size}
 function tcPay(){const out=[];if(!BK)return out;const t=today();
   TCL.forEach(x=>{if((S.tc[x.id]||0)<TC_PASS)return;const key=`mn|tc|${x.id}`;if(BK.has(KID,key))return;if(tcPaidToday()>=TCX.day)return;
     if(pay(key,TCX.story,`📚 Truyện ${x.t}`)){S.tcd[t]=(+S.tcd[t]||0)+1;out.push({x:TCX.story,w:"truyện "+x.t})}});
@@ -2280,7 +2282,7 @@ function tcEndHtml(){
   const lines=got.map(g=>(g.ch?"🎁 Con được ":g.md?["","🥉","🥈","🥇"][g.md]+" Con được ":"🪙 Con được ")+g.w+(g.x?` (+${g.x} xu)`:""));
   const msg=ok?(c===5?"Đúng hết! Con nghe truyện giỏi quá!":"Con nghe truyện giỏi lắm!"):"Con cần đúng 4 câu. Mình nghe lại truyện thật kỹ rồi trả lời nhé!";
   const nt=capped?"Hôm nay con đã được đủ xu của 3 truyện. Xu của truyện này để dành, mai con vào là nhận nhé!":"";
-  const nx=ok&&tcPaidToday()<2?tcNext():null;   /* nhiệm vụ hôm nay 2 truyện: còn thiếu thì có nút nghe luôn truyện kế tiếp */
+  const nx=ok&&tcNgheToday()<2?tcNext():null;   /* nhiệm vụ hôm nay 2 truyện: còn thiếu thì có nút nghe luôn truyện kế tiếp */
   SB.push([`Con đúng ${c} trên 5 câu.`,msg].concat(nx?["Con chạm nút màu xanh để nghe thêm một truyện nữa nhé."]:[],lines.map(l=>l.replace(/^\S+ /,"").replace(/\(\+(\d+) xu\)/,"thêm $1 xu")),nt?[nt]:[],ok?[mcLoi("truyen")]:[]));
   return `<div class="card end"><div class="em">${ok?(c===5?"🏆":"🌟"):"💪"}</div><h2>${ok?"Giỏi quá!":"Cố lên nào!"}</h2>
    <p>Con đúng <b>${c}/5</b> câu</p><p>${esc(msg)}</p>${lines.map(l=>`<p>${esc(l)}</p>`).join("")}${nt?`<p class="mu">${esc(nt)}</p>`:""}${ok?mcThe("truyen"):""}
@@ -2290,7 +2292,7 @@ function tclHtml(){
   const nx=tcNext(),pd=Math.min(tcPaidToday(),TCX.day);
   SB.push(["Truyện cổ tích của bé.",`Con đã nghe ${tcDone()} truyện.`,pd<TCX.day?`Hôm nay con nghe thêm ${TCX.day-pd} truyện nữa là được thêm xu.`:"Hôm nay con đã được đủ xu rồi, con vẫn nghe truyện được nhé.",(pd<2?`Nhiệm vụ hôm nay là nghe 2 truyện, con đã nghe ${pd} truyện.`:"Con đã xong nhiệm vụ nghe 2 truyện hôm nay."),mcLoi("truyen"),"Con chạm vào một bộ truyện để nghe nhé."]);
   return `<div class="pagehead">${TCM?'<span class="icon-btn" style="visibility:hidden"></span>':'<button class="icon-btn" data-act="back" aria-label="Quay lại">←</button>'}<h2>📚 Truyện cổ tích</h2><button class="spk" data-act="say" data-i="${SB.length-1}" aria-label="Nghe đọc">🔊</button></div>
-   <div class="tcmis">${Math.min(tcPaidToday(),2)>=2?"✅ Nhiệm vụ hôm nay: con đã nghe đủ 2 truyện. Giỏi quá!":`🎯 Nhiệm vụ hôm nay: nghe 2 truyện (con đã nghe ${Math.min(tcPaidToday(),2)}/2)`}</div>
+   <div class="tcmis">${tcNgheToday()>=2?"✅ Nhiệm vụ hôm nay: con đã nghe đủ 2 truyện. Giỏi quá!":`🎯 Nhiệm vụ hôm nay: nghe 2 truyện (con đã nghe ${Math.min(tcNgheToday(),2)}/2)`}</div>
    ${mcThe("truyen")}
    <button class="big-btn g tcnext" data-act="tcgo" data-id="${nx.id}">▶ Nghe truyện: ${esc(nx.t)}</button>
    <div class="tcg">${TC.map(b=>{const n=b.tr.filter(x=>(S.tc[x.id]||0)>=TC_PASS).length;return `<button class="tcb" data-act="tcbo" data-b="${b.id}"><span class="md">${tcMedal(b)}</span><span class="ic">${b.ic}</span><b>${esc(b.t)}</b><small>${n}/${b.tr.length} truyện</small></button>`}).join("")}</div>

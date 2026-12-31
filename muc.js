@@ -296,7 +296,10 @@
   var KY_N = 30;
   function kyMin() { return lop7() ? 45 : 40; }   /* lớp 7 như lớp 6 */
   function isKy(id) { return /^(t|w)ky$/.test(String(id || '')); }
-  function kyP(s) { return BANK.thi && typeof PERIODS !== 'undefined' ? BANK.thi(s === 'toan' ? 'toan' : 'tv') : -1; }
+  function kyP(s) { return BANK.thi && typeof PERIODS !== 'undefined' && kyDu(s) ? BANK.thi(s === 'toan' ? 'toan' : 'tv') : -1; }
+  /* 31/12/2026 anh chốt: bé mới, trước hôm nay chưa mở đủ 3 bài của môn thì chưa giao đề 30 câu, học bài trước đã */
+  var KY_BAI = 3;
+  function kyDu(s) { return Object.keys(moTruoc()).filter(function (id) { return isLesson(id) && REG[id].subj === s; }).length >= KY_BAI; }
   function kyLam(s) {   /* hôm nay: 0 chưa làm, 1 làm rồi mà chưa đạt, 2 đạt */
     var td = BANK.ymd(), x = 0, T = []; try { T = viewDoc().tests || []; } catch (e) { }
     T.forEach(function (r) { if ((r[2] === 'toan') === (s === 'toan') && r[3] >= KY_N && BANK.ymd(r[0]) === td) x = Math.max(x, r[4] >= ML().pass * r[3] - 1e-9 ? 2 : 1); });
@@ -407,10 +410,14 @@
     var p = mua(); if (p < 0) return []; var A = PERIODS.flatMap(function (q, i) { return perItems(s, i); }).filter(isLesson), up = A.slice(0, denTuan(s, A)), W = weekIds(s); return kyIds(s, p).filter(function (id) { return up.indexOf(id) >= 0 && W.indexOf(id) < 0; });
   }
   function nhanhOk(id) { return on() && isLesson(id) && !seenG(id) && !has(gKey(id) + '|x') && daDay(REG[id].subj).indexOf(id) >= 0; }
-  function trongL(s) {   /* bài chưa mở (tính lúc đầu ngày để cả ngày không đổi) */
-    var L = daDay(s); if (!L.length) return L; var t0 = dayStart(), m = {}, D = {}; try { D = viewDoc(); } catch (e) { }
+  function moTruoc() {   /* các bài đã mở trước hôm nay */
+    var t0 = dayStart(), m = {}, D = {}; try { D = viewDoc(); } catch (e) { }
     Object.keys((D.base && D.base.topics) || {}).forEach(function (id) { m[id] = 1; }); (D.rounds || []).forEach(function (r) { if (r[0] < t0) m[r[2]] = 1; });
     ext().forEach(function (e) { var x = /^gx\|((?:tÔ?|w)\d+)(\|n)?$/.exec(e.key || ''); if (x && !e.void && e.t < t0) m[x[1]] = 1; });
+    return m;
+  }
+  function trongL(s) {   /* bài chưa mở (tính lúc đầu ngày để cả ngày không đổi) */
+    var L = daDay(s); if (!L.length) return L; var m = moTruoc();
     return L.filter(function (id) { return !m[id] && hasLect(id); });
   }
   function yeuL(s, nay) {   /* bài sai ở đề còn phải ôn, đề mới nhất trước; nay: tính cả các lượt hôm nay */

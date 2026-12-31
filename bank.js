@@ -818,7 +818,7 @@
     return '<li><b>Mỗi bài</b>: Mức 1 Hiểu bài → Mức 2 Vận dụng → Mức 3 Thử thách → Kiểm tra bài, mỗi lượt 10 câu, đúng từ 8 câu là qua. Lần đầu qua: Mức 1 +' + ML.lv[0] + ', Mức 2 +' + ML.lv[1] + ', Mức 3 +' + ML.lv[2] + ' 🪙 (10/10 thêm +' + ML.full + ' 🪙); Kiểm tra bài +' + ML.kt + ' 🪙 và bài được tích ✓ thuộc. Làm lại để luyện thêm thì không có xu.</li>' +
       '<li><b>Đường tắt</b>: bài cũ đã đúng từ 90% hoặc bài vừa làm Mức 2 đúng cả 10 câu thì được vào thẳng Kiểm tra bài.</li>' +
       '<li><b>Đề chặng</b> (thuộc thêm 3 bài thì mở) và <b>đề cả chủ đề</b>, 20 câu: đúng từ ' + ML.de[0] + ' câu +' + ML.de[1] + ' 🪙, từ ' + ML.de2[0] + ' câu thêm +' + ML.de2[1] + ' 🪙 (tối đa ' + ML.deWeek + ' lần/tuần mỗi môn, mỗi ngày 1).</li>' +
-      '<li><b>Bài kiểm tra 30 câu</b> theo giai đoạn: lần đầu đúng từ ' + ML.ky[0] + ' câu +' + ML.ky[1] + ' 🪙. Ba tuần cuối mỗi giai đoạn, “Bài hôm nay” cho làm thử đề này: Toán vào thứ Tư, thứ Bảy; ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' vào thứ Năm, Chủ nhật.</li>' +
+      '<li><b>Bài kiểm tra 30 câu</b> theo giai đoạn: lần đầu đúng từ ' + ML.ky[0] + ' câu +' + ML.ky[1] + ' 🪙. Ba tuần cuối mỗi giai đoạn, “Bài hôm nay” cho làm thử đề này: Toán vào thứ Tư, thứ Bảy; ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' vào thứ Năm, Chủ nhật; học được ít nhất 3 bài của môn thì mới có đề.</li>' +
       '<li><b>Khởi động</b> 5 câu cũ trước bài Toán: +3 🪙, mỗi ngày một lần.</li>' +
       '<li><b>Mỗi ngày</b> 1 bài Toán và 1 bài ' + (k6 ? 'Ngữ văn' : 'Tiếng Việt') + ' chưa thuộc (hoặc 1 đề chặng, 1 đề 30 câu), đúng từ 80%: mỗi môn +2 🏆 +10 🪙 như cũ.</li>';
   };
