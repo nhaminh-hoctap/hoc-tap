@@ -2736,7 +2736,7 @@ async function syncFlush(){
     for(const k of keys){
       const docs=docsFor(k);
       for(const [id,str0] of Object.entries(docs)){
-        if(SYNC.last[id]===str0)continue;
+        if(SYNC.last[id]===str0||!soloMine(id))continue;
         if(!SYNC.replace&&lh[id]&&strHash(str0)===lh[id])continue;   // sửa 0062: phần này (thường là của bé khác) không đổi trên máy này từ lần đồng bộ trước -> không gửi, tránh bản cũ đè bản mới
         setSyncBadge('saving');
         jobs.push((async()=>{let str=str0;
@@ -2790,10 +2790,26 @@ function applySnapDocs(docsArr){
   const parts={},heads=[];
   docsArr.forEach(d=>{if(!d.exists)return;const x=d.data()||{};
     if(d.id.includes('~')){parts[d.id]=x.p;const h=d.id.split('~')[0];SYNC.parts[h]=Math.max(SYNC.parts[h]||0,+d.id.split('~')[1]+1)}else heads.push([d.id,x])});
-  return (async()=>{const docs=[];for(const [id,x] of heads){const v=await readDoc(id,x,parts);if(typeof v==='string')docs.push({id,v})}
+  return (async()=>{const docs=(await Promise.all(heads.map(async([id,x])=>({id,v:await readDoc(id,x,parts)})))).filter(d=>typeof d.v==='string');
     applyCloudDocs(docs);return heads.length})();
 }
 let syncUnsub=null,syncLoaded=false;
+/* 31/12/2026 anh chọn: mở từ trang bé thì chỉ tải và nghe phần của bé đang học, không tải phần của mọi bạn (trước đây mỗi lần mở cả bộ sync ~170 tài liệu, 1,2 triệu chữ).
+   Góc bố mẹ, hay mở không qua trang bé, vẫn tải cả bộ. SOLO = mã bé khi chỉ tải một bé. Phần của bạn khác còn trên máy có thể cũ: ở chế độ này không gửi, không sửa (gop.js tự gửi bù phần chưa kịp gửi).
+   Nghe bằng MỘT truy vấn (db.nhom, tối đa 30 tài liệu): nghe từng tài liệu thì máy yếu mất gấp nhiều lần. Dấu chung đã có trên máy thì thôi, dành chỗ cho các phần ~0, ~1 của tài liệu dài (thiếu phần nào readDoc đọc thêm). */
+let SOLO=null;
+const soloOf=db=>{const P=window.PORTAL;return db.nhom&&P&&P.kid&&!P.parent&&KID_IDS.includes(P.kid)&&!(P.mode==='sao'&&NF({id:P.kid}))?P.kid:null};
+const soloMine=id=>!SOLO||!id.includes('.')||id.endsWith('.'+SOLO);
+function soloQ(db){const ids=[],ph=[];SYNC_KEYS.forEach(k=>{if(KID_KEY_SET.has(k)||k==='vocab_nl_v1'){const id=k+'.'+SOLO,n=(docsFor(k)[id]||'').length;ids.push(id);if(n>CHUNK)for(let i=0;i*CHUNK<n;i++)ph.push(id+'~'+i)}
+    else if(k==='vocab_pin'||!store.get(k,false))ids.push(k)});
+  return db.nhom('sync',ids.concat(ph).slice(0,30))}
+/* 31/12/2026 anh đồng ý (bộ nhớ iPad, iPhone có thể đầy trước hè): bạn nào quá 30 ngày không dùng máy này thì bỏ bản chép tiếng Anh của bạn đó trên máy; trên kho còn nguyên, mở lại là tải về.
+   Chỉ bỏ phần đã khớp hẳn với kho (dấu lh), chỉ các sổ gộp được (MERGE_KEYS: không bao giờ tự xóa theo trên kho). */
+function soloGon(){if(!SOLO||SYNC.hold||SYNC.busy||SYNC.dirty.size)return;const D=store.get('portal_dung',null)||{},t=Date.now();if(!D._t||t-D._t<30*864e5)return;
+  let doi=false;MERGE_KEYS.forEach(k=>{const v=store.get(k,null);if(!v||typeof v!=='object')return;let c=false;
+    Object.keys(v).forEach(b=>{const id=k+'.'+b;if(b===SOLO||!KID_IDS.includes(b)||t-(+D[b]||0)<30*864e5||!lh[id]||strHash(JSON.stringify(v[b]))!==lh[id])return;delete v[b];delete lh[id];c=doi=true});
+    if(c)try{LS.setItem(k,JSON.stringify(v))}catch(e){}});
+  if(doi)try{localStorage.setItem(LH_KEY,JSON.stringify(lh))}catch(e){}}
 async function syncStart(){
   // trả về: 'cloud' (đã tải dữ liệu từ kho), 'empty' (kho trống - máy này sẽ đẩy lên), 'off' (không dùng được kho)
   let db=null;
@@ -2810,26 +2826,28 @@ async function syncStart(){
       if(!confirmed)SYNC.hold=true; // chưa chắc dữ liệu kho -> chưa ghi gì lên kho
       else if(snap){   /* 17/12/2026 (giả lập 1 tuần): phần trên máy chưa từng có trên kho (vd. bạn mới học lần đầu lúc chưa kết nối) trước đây chỉ được gửi khi có thay đổi tiếp theo → nay gửi ngay */
         const ids=new Set(snap.docs.map(d=>d.id.split('~')[0]));
-        SYNC_KEYS.forEach(k=>{if(Object.keys(docsFor(k)).some(id=>!ids.has(id)&&!lh[id]))SYNC.dirty.add(k)});
-        if(SYNC.dirty.size){clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncFlush,1500)}}
+        SYNC_KEYS.forEach(k=>{if(Object.keys(docsFor(k)).some(id=>soloMine(id)&&!ids.has(id)&&!lh[id]))SYNC.dirty.add(k)});
+        if(SYNC.dirty.size){clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncFlush,1500)}
+        setTimeout(soloGon,12000)}
       if(n>0){setSyncBadge(confirmed?'ok':'err',confirmed?'':'Chưa xác nhận được với kho — dữ liệu có thể chưa mới nhất');resolve('cloud')}
-      else if(confirmed){resolve('empty')}
+      else if(confirmed){resolve(SOLO?'cloud':'empty')}   // bé mới chưa có gì trên kho: không phải kho trống
       else{setSyncBadge('err','Chưa kết nối được kho dữ liệu — đang dùng dữ liệu trên máy');resolve('cloud')}};
     const tm=setTimeout(()=>finish(lastSnap,false),15000);
-    try{syncUnsub=db.collection('sync').onSnapshot(snap=>{
-        if(!done){lastSnap=snap;if(!snap.metadata.fromCache)finish(snap,true);return}
+    const nhan=snap=>{if(!done){lastSnap=snap;if(!snap.metadata.fromCache)finish(snap,true);return}
         onLiveSnap(snap)},
-      e=>{syncUnsub=null;if(!done)finish(lastSnap,false);else setSyncBadge('err','Mất kết nối đồng bộ')});
-    }catch(e){finish(null,false)}
+      nghe=q=>{syncUnsub=q.onSnapshot(nhan,e=>{syncUnsub=null;if(done)setSyncBadge('err','Mất kết nối đồng bộ');else if(SOLO){SOLO=null;try{nghe(db.collection('sync'))}catch(x){finish(null,false)}}else finish(lastSnap,false)})};
+    SOLO=soloOf(db);
+    try{nghe(SOLO?soloQ(db):db.collection('sync'))}catch(e){finish(null,false)}
   });
 }
-async function syncPullNow(){ // bấm nhãn đồng bộ: tải lại toàn bộ dữ liệu từ kho
+async function syncPullNow(){ // bấm nhãn đồng bộ: tải lại dữ liệu từ kho
   if(!SYNC.db){toast('Chưa kết nối được kho — hãy mở bằng link Claude và đăng nhập');return}
-  try{setSyncBadge('saving','Đang tải lại…');const snap=await withTimeout(SYNC.db.collection('sync').get(),15000);
+  try{setSyncBadge('saving','Đang tải lại…');const snap=await withTimeout((SOLO?soloQ(SYNC.db):SYNC.db.collection('sync')).get(),15000);
     await applySnapDocs(snap.docs);SYNC.hold=false;refreshAfterRemote();setSyncBadge('ok');toast('Đã tải dữ liệu mới nhất từ kho')}
   catch(e){setSyncBadge('err','Chưa tải được');toast('Chưa tải được dữ liệu, thử lại sau')}}
 function syncPushAll(){if(!SYNC.db)return;SYNC_KEYS.forEach(k=>SYNC.dirty.add(k));clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncFlush,300)}
 function refreshAfterRemote(){
+  if(!KIDS.length)return;   // danh sách từ chưa tải xong: lát nữa mở màn sẽ vẽ
   try{applyFixes()}catch(e){}
   if(!$('report').classList.contains('hide')){keepView('report',renderReport);return}
   /* 12/12/2026 sửa: Huy hiệu / Trang trí tên bị giật lên đầu trang khi đang kéo. Máy khác gửi dữ liệu là cả màn vẽ lại, các mục xổ xuống đóng lại, trang ngắn đi.
@@ -4798,6 +4816,7 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
 // ================= INIT =================
 (async function(){
   const cmF=fetch('cum.json',{cache:'no-cache'}).catch(()=>null);   /* 🔗 cụm từ */
+  const syncP=syncStart();   /* 31/12/2026: hỏi kho cùng lúc với tải danh sách từ, không chờ lần lượt */
   try{const nlF=window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')?fetch('words-nl.json',{cache:'no-cache'}).catch(()=>null):null,r=await fetch('words.json',{cache:'no-cache'});const raw=await r.json();try{CUM=await (await cmF).json()}catch(e){CUM=null}   /* 27/12/2026: tải hai danh sách cùng lúc cho nhanh */
     if(window.BANK&&BANK.KIDS&&BANK.KIDS.some(k=>k.words==='nl')){try{NLRAW=await (await nlF).json()}catch(e){NLRAW=null}   /* 🧑 người lớn */
       try{const P=window.PORTAL;if(!P||!P.kid||P.parent||(BANK.nl&&BANK.nl(P.kid))){nlcauLoad();nlnhLoad()}}catch(e){nlcauLoad();nlnhLoad()}}
@@ -4806,7 +4825,7 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
   if(KI>=KIDS.length)KI=0;
   uwLoad();   // 📖 từ con chưa biết trong ITMC
   // Đồng bộ: lấy dữ liệu trên kho về TRƯỚC các bước chạy một lần (để máy mới không xóa/ghi đè dữ liệu)
-  const syncMode=await syncStart();
+  const syncMode=await syncP;
   applyFixes();
   {const a=store.get('vocab_stars_v1',{});let ch=false;Object.values(a).forEach(s=>{if(!s||!s.led)return;const rm=s.led.filter(e=>e.k==='badge');if(rm.length){rm.forEach(e=>s.bal-=e.v);s.led=s.led.filter(e=>e.k!=='badge');ch=true}});if(ch)store.set('vocab_stars_v1',a)}
 
@@ -4828,7 +4847,7 @@ function sdEnd(){const kd=kid(),n=SDQ.qs.length,el=nlEl(),pct=Math.round(SDQ.ok/
   if(SAFE1&&!store.get('vocab_cfg_20261123',false)&&!SYNC.hold){ // bố mẹ chốt 23/11/2026: đặt lại số từ mới mỗi ngày (Hưng 3, các bạn khác 5), từ nay chỉ bố mẹ đổi
     KIDS.forEach(k=>{const l=logOf(k);l.per=k.nw||5;logSave(k,l)});store.set('vocab_cfg_20261123',true)}
   if(SAFE1&&!store.get('vocab_cfg_20261121',false)&&!SYNC.hold){ // bố mẹ chốt: Hưng (lớp 1) học 3 từ mới/ngày
-    KIDS.forEach(k=>{if(k.nw){const l=logOf(k);l.per=k.nw;logSave(k,l)}});store.set('vocab_cfg_20261121',true)}
+    KIDS.forEach(k=>{if(k.nw&&soloMine('.'+k.id)){const l=logOf(k);l.per=k.nw;logSave(k,l)}});store.set('vocab_cfg_20261121',true)}
   if(SAFE1&&!store.get('vocab_cfg_nl7',false)&&!SYNC.hold){ // bố mẹ đã sao lưu và đồng ý: Nhung có 272 từ khó (nhóm 7, từ 2201–2500) bị bài kiểm tra 13/12 ghi nhầm là đã biết → gỡ dấu, sau này máy vẫn dạy
     const k=KIDS.find(k=>k.id==='nhung');if(k&&nlOf(k).res){nlSet(k,o=>{o.ub=Object.assign({},o.ub,{7:Date.parse('2026-12-23')})});store.set('vocab_cfg_nl7',true)}}
   if(SAFE1&&!store.get('vocab_adj_tn240',false)&&!SYNC.hold){ // bố mẹ chỉnh: số sao hiện có của Thanh Nghị = −240 (điều chỉnh vào dòng số sao chuyển ban đầu)

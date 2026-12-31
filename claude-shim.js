@@ -45,6 +45,7 @@
           resolve({
             doc: function (p) { return wd(fs.doc(pre + p)); },
             collection: function (p) { return wc(fs.collection(pre + p)); },
+            nhom: function (p, ids) { return wq(fs.collection(pre + p).where(firebase.firestore.FieldPath.documentId(), 'in', ids)); },   /* 31/12/2026: một nhóm tài liệu (tối đa 30) bằng một truy vấn */
             /* 31/12/2026: đọc, gộp, ghi trong một lần chốt trên máy chủ (gop.js GOP.tx); mất mạng thì báo lỗi, không xếp hàng ghi */
             tx: function (f) {
               return fs.runTransaction(function (t) {

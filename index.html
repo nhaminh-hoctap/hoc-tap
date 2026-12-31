@@ -441,16 +441,16 @@ body{text-wrap-style:pretty}:is(h1,h2,h3,button,summary,small){text-wrap-style:b
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="claude-shim.js?v=398"></script>
-<script src="giongdoc.js?v=398"></script>
-<script src="gop.js?v=398"></script>
-<script src="bank.js?v=398"></script>
-<script src="thidua.js?v=398"></script>
-<script src="monhoc.js?v=398"></script>
-<script src="chat.js?v=398"></script>
-<script src="ruong.js?v=398"></script>
-<script src="linhan.js?v=398"></script>
-<script src="manhinh.js?v=398"></script>
+<script src="claude-shim.js?v=399"></script>
+<script src="giongdoc.js?v=399"></script>
+<script src="gop.js?v=399"></script>
+<script src="bank.js?v=399"></script>
+<script src="thidua.js?v=399"></script>
+<script src="monhoc.js?v=399"></script>
+<script src="chat.js?v=399"></script>
+<script src="ruong.js?v=399"></script>
+<script src="linhan.js?v=399"></script>
+<script src="manhinh.js?v=399"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1097,7 +1097,7 @@ function restBoxHtml(){var ids=BANK.restInfo().ids.filter(function(id){return !!
     ids.map(function(id){var k=kidById(id);return '<div class="rs-k" style="--kc:'+k.color+';--ks:'+(k.soft||'#F1F5F9')+'"><span class="rs-av">'+petE(k)+'</span><span class="rs-n"><b>'+esc(k.name)+'</b><small>'+esc(k.grade)+' · '+restWhy(id)+'</small></span><button class="restGo" data-k="'+id+'">▶ Con học lại!</button></div>'}).join('')+'</div></details>'}
 function restWelcome(id){var k=kidById(id);if(!k)return;var d=document.createElement('div');d.className='rs-toast';d.innerHTML='🎉 Chào mừng <b>'+esc(k.name)+'</b> quay lại! Cùng học tiếp nào!';document.body.appendChild(d);setTimeout(function(){d.classList.add('on')},30);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},400)},3600)}
 function petE(k){var T=window.THIDUA,p=T&&T.pet(k.id);return p?(T.picOf?T.picOf(p.e,'1em'):p.e):BANK.avOf(k.id)}
-function openKid(id,fromPop){if(!kidOk(id)){askPass(id,fromPop);return}kidTouch(id);var wb=REST_BACK===id&&BANK.resting(id);REST_BACK=null;if(wb&&window.THIDUA&&THIDUA.restSet){THIDUA.restSet(id,'hoc','be');setTimeout(function(){restWelcome(id)},300)}   /* 😴 bé bấm Con học lại! và nhập đúng mật khẩu */
+function openKid(id,fromPop){if(!kidOk(id)){askPass(id,fromPop);return}kidTouch(id);kidDung(id);var wb=REST_BACK===id&&BANK.resting(id);REST_BACK=null;if(wb&&window.THIDUA&&THIDUA.restSet){THIDUA.restSet(id,'hoc','be');setTimeout(function(){restWelcome(id)},300)}   /* 😴 bé bấm Con học lại! và nhập đúng mật khẩu */
   if(!fromPop){pushNav({p:'kid',kid:id});HOMEBACK=false}   /* 🪟 bấm chọn bé: cửa sổ bật lên chờ tới màn kết quả / lần về trang chính (mục 7) */
   CUR=id;P.kid=id;var k=kidById(id);
   document.documentElement.style.setProperty('--kid',k.color);
@@ -1303,6 +1303,8 @@ function mkReady(){return MKOK||!BANK.db||BANK.state==='off'||BANK.state==='err'
 var KOK=null;   /* 17/12/2026: nhớ cả trong trang, phòng khi máy không ghi được bộ nhớ */
 function kidOk(k){var o=lsGet('portal_kid_ok');if(!(o&&o.k===k))o=KOK;return !!(o&&o.k===k&&Date.now()-(+o.t||0)<MK_TTL)}
 function kidTouch(k){var o=lsGet('portal_kid_ok')||KOK;if(k&&o&&o.k===k){KOK={k:k,t:Date.now()};lsSet('portal_kid_ok',KOK)}}
+/* 31/12/2026: máy này có những bé nào dùng, lần cuối khi nào (_t: ngày bắt đầu ghi). tuvung.html (soloGon) dựa vào đây để bỏ bản chép tiếng Anh của bạn lâu không dùng máy */
+function kidDung(k){var o=lsGet('portal_dung')||{},t=Date.now();if(o._t&&t-(o[k]||0)<72e5)return;o._t=o._t||t;o[k]=t;lsSet('portal_dung',o)}
 function kidLock(){KOK=null;try{localStorage.removeItem('portal_kid_ok')}catch(e){}try{sessionStorage.removeItem('ls~portal_kid_ok')}catch(e){}}
 function askPass(id,fromPop){var k=kidById(id);if(!k)return;mkSub();
   CUR=null;KP={kid:id,st:'in',a:'',n1:'',pop:!!fromPop,bad:0,at:Date.now(),busy:false};
