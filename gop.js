@@ -324,7 +324,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const MUC={dongK:'số dòng thưởng một lần trong sổ sao, xu',tu:'số từ đã học',on:'số từ trong lịch ôn',ngay:'số ngày có học tiếng Anh',lt:'số bài Luyện thêm',lop:'số lượt học môn lớp',thi:'số bài kiểm tra môn lớp',tnc:'số câu Toán nâng cao đã gặp',ts:'số bài Tủ sách',ls:'số bài Lịch sử',vt:'số ván Vua tiếng Việt',mn:'số từ, chữ, số ở Vườn ươm',lon:'điểm lớn của thú',tieu:'xu thú đã tiêu'};
 G.soTom=(D,at)=>{const B=window.BANK,R={at,k:{},w:{}},u='data/users/gia-dinh/',co=x=>Object.keys(x||{}).length,jd=p=>J((D[p]||{}).json);
   const tv=(k,kid)=>{const p='sync/'+k+'.'+kid,x=D[p];if(!x)return null;let s=x.v;if(typeof s!=='string'){s='';for(let i=0;i<(+x.c||0);i++){const y=D[p+'~'+i];if(!y)return null;s+=y.p}}return J(s)};
-  const so={};Object.keys(D).forEach(p=>{const m=/^bankx\/([^/]+)\/e\//.exec(p);if(m)(so[m[1]]=so[m[1]]||[]).push(D[p]);const w=/^league\/(\d{4}-\d\d-\d\d)$/.exec(p);if(w&&D[p].s)R.w[w[1]]=D[p].s});
+  const so={};Object.keys(D).forEach(p=>{const m=/^bankx\/([^/]+)\/e\//.exec(p);if(m)(so[m[1]]=so[m[1]]||[]).push(D[p]);const w=/^league\/(\d{4}-\d\d-\d\d)$/.exec(p);if(w&&D[p].s){R.w[w[1]]=D[p].s;if(D[p].lai)(R.lai=R.lai||{})[w[1]]=D[p].lai}});
   B.KIDS.forEach(k=>{const id=k.id,o=R.k[id]={},E=(so[id]||[]).filter(e=>e&&!e.vo);const E0=E.filter(e=>!e.key);o.dong=E0.length;o.cu=E0.map(e=>+e.t||0);o.dongK=E.length-E0.length;   /* dòng có key: mã cố định, máy cũ ghi lại thì chỉ đổi giờ nên đếm theo tổng */
     const key={};E.forEach(e=>{if(e.key&&!e.void)(key[e.key]=key[e.key]||[]).push(e)});o.trung=Object.keys(key).filter(x=>key[x].length>1).map(x=>[Math.max(...key[x].map(e=>+e.t||0)),String(key[x][0].r||x).slice(0,80)]);
     const st=tv('vocab_stars_v1',id);if(st&&Array.isArray(st.led)){o.sao=ledSum(st.led)+(+st.cv||0);o.led=st.led.map(e=>[+e.t||0,+e.v||0]);o.xoa=(st.del||[]).length}
@@ -339,7 +339,8 @@ G.soLech=(T,N)=>{const L=[],ten=w=>{const a=w.split('-');return +a[2]+'/'+ +a[1]
     const cu=b.cu.filter(t=>t<=T.at).length;if(cu<a.dong)bao('số dòng cũ trong sổ sao, xu giảm từ '+a.dong+' còn '+cu);
     if(a.sao!=null&&b.sao!=null&&a.xoa===b.xoa){const them=b.led.reduce((x,e)=>e[0]>T.at?x+e[1]:x,0);if(b.sao<a.sao+them)bao('sao Từ vựng hụt '+(a.sao+them-b.sao)+' (đáng lẽ '+(a.sao+them)+', nay '+b.sao+')')}
     b.trung.forEach(x=>{if(x[0]>T.at)bao('một phần thưởng ghi hai lần: '+x[1])})});
-  Object.keys(T.w).forEach(w=>{const a=T.w[w],b=N.w[w]||{};Object.keys(a).forEach(id=>{if((+a[id]||0)!==(+b[id]||0))L.push([id,'điểm cúp tuần '+ten(w)+' đã chốt bị đổi từ '+(+a[id]||0)+' thành '+(+b[id]||0)])})});return L};
+  Object.keys(T.w).forEach(w=>{const a=T.w[w],b=N.w[w]||{};const lai=(N.lai||{})[w]||{};   /* lai: bài gửi muộn nên tính lại, điểm tăng là đúng (thidua.js tinhLai) */
+    Object.keys(a).forEach(id=>{if((+a[id]||0)!==(+b[id]||0)&&!(lai[id]!=null&&+b[id]>+a[id]))L.push([id,'điểm cúp tuần '+ten(w)+' đã chốt bị đổi từ '+(+a[id]||0)+' thành '+(+b[id]||0)])})});return L};
 /* phần cất lại cho lần sau: bỏ danh sách dài */
 G.soGon=R=>{const o=clone(R);Object.values(o.k).forEach(x=>{delete x.cu;delete x.led;delete x.trung});return o};
 })();

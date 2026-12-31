@@ -376,6 +376,28 @@
   }
   /* 27/12/2026: 20:38 một máy mới mở đọc thiếu, hỏi máy chủ không được mà vẫn chốt lại tuần 16/11 và 23/11, mất xu hạng tuần (Thanh Nghị 70, Mun 40, Phong 20) */
   function thieuTuan(w) { var L = D.lg[w]; return !!L && KIDS.some(function (k) { var c = +(L.s || {})[k] || 0; return c >= 10 && weekPts(k, w) < c / 2; }); }
+  /* cúp và sao "làm tốt" là luật riêng của nhà mình: chỉ so giữa các con trong nhà; xu xếp hạng tính cho cả 6 bạn (xpParts) */
+  function ketTuan(s) {
+    var FK = KIDS.filter(famOf), top = Math.max.apply(null, FK.map(function (k) { return s[k] || 0; }));
+    var win = top >= WIN_MIN ? FK.filter(function (k) { return s[k] === top; }) : [];
+    return { s: s, win: win, good: FK.filter(function (k) { return win.indexOf(k) < 0 && s[k] >= GOOD_MIN; }), sh: KIDS.filter(function (k) { return s[k] >= SHIELD_MIN; }) };
+  }
+  /* 31/12/2026 anh chốt: bài làm trong tuần (vd. tối Chủ nhật lúc mất mạng) mà gửi lên sau khi đã chốt thì tính lại điểm, hạng của tuần vừa chốt, cho đến khi chốt tuần kế tiếp.
+     Điểm chỉ tăng, không giảm (máy đọc thiếu không làm mất điểm). Từ tuần 28/12, khi cúp tuần không còn trao sao nên không phải thu lại sao của ai. lai: điểm lúc chốt lần đầu */
+  var TRE_FROM = '2026-12-28';
+  async function tinhLai(wk) {
+    var L = D.lg[wk], n = {}, D0 = D; if (!window.GOP || !L || !L.s) return;
+    KIDS.forEach(function (k) { var p = weekPts(k, wk); if (p > (+L.s[k] || 0)) n[k] = p; }); if (!Object.keys(n).length) return;
+    try {
+      var doi = [], x = await GOP.tx(BANK.db, async function (t) {
+        doi = []; var sn = await t.get('league/' + wk), o = sn.exists ? sn.data() : null; if (!o || !o.s) return null;
+        var s = Object.assign({}, o.s), lai = Object.assign({}, o.lai);
+        Object.keys(n).forEach(function (k) { var c = +s[k] || 0; if (n[k] > c) { if (lai[k] == null) lai[k] = c; s[k] = n[k]; doi.push([k, c, n[k]]); } });
+        if (!doi.length) return o; o = Object.assign({}, o, ketTuan(s), { lai: lai, lat: Date.now() }); t.set('league/' + wk, o); return o; });
+      if (x) { D0.lg[wk] = x; D.lg[wk] = x; }
+      doi.forEach(function (d) { BANK.log(d[0], 'doi', '🏆 Tính lại cúp tuần ' + dm(wk) + '–' + dm(addD(wk, 6)) + ': ' + d[1] + ' → ' + d[2] + ' điểm (bài học gửi lên sau khi đã chốt tuần)', { id: 'lai-' + wk + '-' + d[2], v: d[2] - d[1], app: 'tong' }); });
+    } catch (e) { }   /* mất mạng: lần mở sau tính lại */
+  }
   async function finalize() {
     var db = BANK.db; if (!db || D.partial) return; var cur = monday(today()), ext = null, D0 = D, thieu = false;   // sửa 0064: dữ liệu tải thiếu / bản cũ trong máy thì chưa chốt tuần, chưa trao cúp (tránh chốt sai người thắng)
     for (var wk = START; addD(wk, 7) <= cur; wk = addD(wk, 7)) {
@@ -388,13 +410,10 @@
         if (Object.keys(D.lg).some(function (w) { return w > wk; })) continue;   /* tuần sau đã chốt mà tuần này trống: không chốt lại tuần cũ, nhưng vẫn xét tiếp các tuần sau (31/12/2026: trước đây dừng hẳn, từ đó về sau không tuần nào được chốt nữa) */
         var gt = BANK.gioThat ? await BANK.gioThat() : null; if (gt && dayOf(gt) < addD(wk, 7) || D !== D0) return;   /* 31/12/2026: máy này chạy nhanh giờ, tuần thật ra chưa hết → không chốt */
         var s = {}; KIDS.forEach(function (k) { s[k] = weekPts(k, wk); });
-        /* cúp và sao "làm tốt" là luật riêng của nhà mình: chỉ so giữa các con trong nhà; xu xếp hạng tính cho cả 6 bạn (xpParts) */
-        var FK = KIDS.filter(famOf), top = Math.max.apply(null, FK.map(function (k) { return s[k] || 0; }));
-        var win = top >= WIN_MIN ? FK.filter(function (k) { return s[k] === top; }) : [];
-        doc = { wk: wk, s: s, win: win, good: FK.filter(function (k) { return win.indexOf(k) < 0 && s[k] >= GOOD_MIN; }), sh: KIDS.filter(function (k) { return s[k] >= SHIELD_MIN; }), at: Date.now() };
+        doc = Object.assign({ wk: wk, at: Date.now() }, ketTuan(s));
         try { await db.doc('league/' + wk).set(doc); } catch (e) { }
         D.lg[wk] = doc;
-      }
+      } else if (wk >= TRE_FROM && wk === addD(cur, -7) && !thieu) { await tinhLai(wk); if (D !== D0) return; doc = D.lg[wk]; }
       if (!(doc.win || []).length && !(doc.good || []).length) continue;
       if (ext === null) ext = await BANK.extReady;
       if (!ext) continue; // chưa đọc được kho sao: lần sau trao
