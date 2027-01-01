@@ -6,6 +6,7 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
 
 | Ngày | Bản sửa | Nội dung |
 |---|---|---|
+| 01/01/2027 | 0403 | 🧠 **Thưởng xu cho từ nhớ lâu (anh chốt 01/01/2027): cứ 50 từ +100 xu.** Các bé lớp 1–7, mỗi mốc một lần, không sao, không tính cúp; mốc đã đạt từ trước được trả khi mở tiếng Anh; quên rồi nhớ lại không thưởng lại. Ô 🧠 ở trang của bé hiện còn mấy từ tới mốc. `nhoGive` (tuvung.html), dòng sổ `nho\|<số từ>`. |
 | 01/01/2027 | 0402 | 🧠 **Lịch ôn từ tiếng Anh của Thanh Nghị gửi lên kho lại được.** Từ 10:39 ngày 27/12 một máy tắt giữa lúc gửi (cách gửi cũ, từng phần một), hai phần của lịch ôn khác giờ nhau nên mọi máy coi là chưa đọc được và không gửi nữa; bài vẫn nằm trên từng máy. Nay phần lệch giờ đã quá 2 phút mà ghép lại đọc được thì gộp và ghi lại cả tài liệu (`tvGui`, gop.js); mở trang chính là tự gửi bù. Không đổi sao, xu, quy tắc Nhớ lâu. |
 | 31/12/2026 | 0401 | 📱 **Vườn ươm (Sam, Soo) khi cầm ngang điện thoại thấy đủ ô trả lời, không phải kéo xuống.** Màn thấp thì hình hỏi nằm bên trái, ô trả lời bên phải, thu bớt lề và cỡ hình; phần Tinh mắt xếp 4 hoặc 6 ô một hàng. Mọi máy: chữ dưới hình trong ô trả lời hết viền bóng và lề thừa (trùng tên kiểu với bảng xếp hạng). iPad và điện thoại cầm dọc giữ cách xếp cũ. |
 | 31/12/2026 | 0400 | 🦕 **Quyển "Chuyện các loài khủng long" có bìa và đủ 24 tranh** (Gemini vẽ, Claude soát từng tranh theo truyện; `img/ts/klx*.webp`). |
