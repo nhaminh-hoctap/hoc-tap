@@ -274,11 +274,13 @@ G.may=(mon,kid,lay0,ms)=>{let T=null,ban=null,nua=false,khac=null;const K=NHO[mo
 
 /* ===== Từ vựng: gửi một sổ (một loại dữ liệu của một bé), trả về bản trên kho sau khi gộp ===== */
 const PHAN=60000;
-G.tvGui=(db,k,id,str,dev)=>G.tx(db,async t=>{const g='sync/'+id,s=await t.get(g);let cv=null,out=str,n=0;
-  if(s.exists){const d=s.data()||{};if(typeof d.v==='string')cv=d.v;else if(d.c){cv='';for(let i=0;i<d.c;i++){const x=await t.get(g+'~'+i),y=x.exists?x.data()||{}:{};if(typeof y.p!=='string'||(d.t&&y.t&&y.t!==d.t))throw loiMang();cv+=y.p}n=d.c}
+/* 01/01/2027: máy tắt giữa lúc gửi (cách gửi cũ, từng phần một) để lại các phần khác giờ nhau mãi mãi, từ đó không máy nào gửi được nữa (lịch ôn của Thanh Nghị từ 27/12).
+   Khác giờ mà vừa ghi trong 2 phút thì chờ máy kia ghi xong; lâu hơn mà ghép lại vẫn đọc được thì gộp như thường, lần ghi này chữa lại cả tài liệu. */
+G.tvGui=(db,k,id,str,dev)=>G.tx(db,async t=>{const g='sync/'+id,s=await t.get(g);let cv=null,out=str,n=0,lech=false;
+  if(s.exists){const d=s.data()||{};if(typeof d.v==='string')cv=d.v;else if(d.c){cv='';for(let i=0;i<d.c;i++){const x=await t.get(g+'~'+i),y=x.exists?x.data()||{}:{};if(typeof y.p!=='string')throw loiMang();if(d.t&&y.t&&y.t!==d.t){lech=true;if(Math.abs(Date.now()-Math.max(d.t,y.t))<120000)throw loiMang()}cv+=y.p}n=d.c}
     if(cv==null)throw loiMang();
     if(cv!==str){const a=J(cv),b=J(str);if(a==null||b==null)throw loiMang();const m=mergeKidVal(k,a,b);out=G.same(m,a)?cv:JSON.stringify(m)}}
-  if(out!==cv){const now=Date.now();n=0;if(out.length<=PHAN)t.set(g,{v:out,t:now,d:dev});
+  if(out!==cv||lech){const now=Date.now();n=0;if(out.length<=PHAN)t.set(g,{v:out,t:now,d:dev});
     else{n=Math.ceil(out.length/PHAN);for(let i=0;i<n;i++)t.set(g+'~'+i,{p:out.slice(i*PHAN,(i+1)*PHAN),t:now,d:dev});t.set(g,{c:n,t:now,d:dev})}}
   return {out,n}});
 /* đưa bản đã gộp về máy; trong lúc gửi bé vừa làm thêm (bản trên máy đã khác bản đem gửi) thì gộp tiếp, không đè mất */
