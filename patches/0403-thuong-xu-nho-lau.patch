@@ -1,0 +1,304 @@
+diff --git a/docs/NHAT-KY.md b/docs/NHAT-KY.md
+index f65f06a..84c54c4 100644
+--- a/docs/NHAT-KY.md
++++ b/docs/NHAT-KY.md
+@@ -7,4 +7,5 @@ Mới nhất ở trên. Mỗi bản sửa thêm một dòng: ngày · số patch
+ | Ngày | Bản sửa | Nội dung |
+ |---|---|---|
++| 01/01/2027 | 0403 | 🧠 **Thưởng xu cho từ nhớ lâu (anh chốt 01/01/2027): cứ 50 từ +100 xu.** Các bé lớp 1–7, mỗi mốc một lần, không sao, không tính cúp; mốc đã đạt từ trước được trả khi mở tiếng Anh; quên rồi nhớ lại không thưởng lại. Ô 🧠 ở trang của bé hiện còn mấy từ tới mốc. `nhoGive` (tuvung.html), dòng sổ `nho\|<số từ>`. |
+ | 01/01/2027 | 0402 | 🧠 **Lịch ôn từ tiếng Anh của Thanh Nghị gửi lên kho lại được.** Từ 10:39 ngày 27/12 một máy tắt giữa lúc gửi (cách gửi cũ, từng phần một), hai phần của lịch ôn khác giờ nhau nên mọi máy coi là chưa đọc được và không gửi nữa; bài vẫn nằm trên từng máy. Nay phần lệch giờ đã quá 2 phút mà ghép lại đọc được thì gộp và ghi lại cả tài liệu (`tvGui`, gop.js); mở trang chính là tự gửi bù. Không đổi sao, xu, quy tắc Nhớ lâu. |
+ | 31/12/2026 | 0401 | 📱 **Vườn ươm (Sam, Soo) khi cầm ngang điện thoại thấy đủ ô trả lời, không phải kéo xuống.** Màn thấp thì hình hỏi nằm bên trái, ô trả lời bên phải, thu bớt lề và cỡ hình; phần Tinh mắt xếp 4 hoặc 6 ô một hàng. Mọi máy: chữ dưới hình trong ô trả lời hết viền bóng và lề thừa (trùng tên kiểu với bảng xếp hạng). iPad và điện thoại cầm dọc giữ cách xếp cũ. |
+diff --git a/index.html b/index.html
+index 67ba33a..29e4da8 100644
+--- a/index.html
++++ b/index.html
+@@ -442,14 +442,14 @@ body{text-wrap-style:pretty}:is(h1,h2,h3,button,summary,small){text-wrap-style:b
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+-<script src="claude-shim.js?v=402"></script>
+-<script src="giongdoc.js?v=402"></script>
+-<script src="gop.js?v=402"></script>
+-<script src="bank.js?v=402"></script>
+-<script src="thidua.js?v=402"></script>
+-<script src="monhoc.js?v=402"></script>
+-<script src="chat.js?v=402"></script>
+-<script src="ruong.js?v=402"></script>
+-<script src="linhan.js?v=402"></script>
+-<script src="manhinh.js?v=402"></script>
++<script src="claude-shim.js?v=403"></script>
++<script src="giongdoc.js?v=403"></script>
++<script src="gop.js?v=403"></script>
++<script src="bank.js?v=403"></script>
++<script src="thidua.js?v=403"></script>
++<script src="monhoc.js?v=403"></script>
++<script src="chat.js?v=403"></script>
++<script src="ruong.js?v=403"></script>
++<script src="linhan.js?v=403"></script>
++<script src="manhinh.js?v=403"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+ <link rel="manifest" href="manifest.json">
+@@ -1222,5 +1222,5 @@ function wdPaint(){var el=$('pWords'),k=CUR&&kidById(CUR);if(!el||!k)return;el.c
+   if(k.nl){var ks=el.querySelector('small');if(n&&n.k)ks.insertAdjacentHTML('afterend','<i>biết sẵn '+f(n.k)+'</i>');
+     el.insertAdjacentHTML('beforeend','<div class="dp"><span class="e">💎</span><span><b>'+f(n?n.d:0)+'</b><small>từ hiểu sâu</small></span></div>')}
+-  else if(!k.mn)el.insertAdjacentHTML('beforeend','<div class="dp"><span class="e">🧠</span><span><b>'+f(n?n.l||0:0)+'</b><small>từ nhớ lâu</small><i>qua 5 lần ôn</i></span></div>');
++  else if(!k.mn)el.insertAdjacentHTML('beforeend','<div class="dp"><span class="e">🧠</span><span><b>'+f(n?n.l||0:0)+'</b><small>từ nhớ lâu</small><i>'+(n?'còn '+(50-(n.l||0)%50)+' từ: +100 🪙':'mỗi 50 từ +100 🪙')+'</i></span></div>');
+   if(k.mn&&n){el.children[0].onclick=function(){mnSay('Con đã học '+h+' từ tiếng Anh.',true)};el.children[1].onclick=function(){mnSay(c?'Con đã thuộc chắc '+c+' từ tiếng Anh. Giỏi quá!':'Con học thêm vài ngày nữa là có từ thuộc chắc nhé!',true)}}}
+ async function wdDoc(path){var sn=await BANK.db.doc(path).get();if(!sn.exists)return null;var x=sn.data()||{},s=x.json||x.v;   /* lỗi mạng thì báo lỗi, không trả về rỗng (getJSON) để khỏi hiện nhầm số 0 */
+diff --git a/lop1.html b/lop1.html
+index 45930f2..f6f3a99 100644
+--- a/lop1.html
++++ b/lop1.html
+@@ -680,8 +680,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=402"></script>
+-<script src="giang.js?v=402"></script>
+-<script src="hinh.js?v=402"></script>
+-<script src="giang-l1.js?v=402"></script>
++<script src="lop-chung.js?v=403"></script>
++<script src="giang.js?v=403"></script>
++<script src="hinh.js?v=403"></script>
++<script src="giang-l1.js?v=403"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1294,7 +1294,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=402"></script>
+-<script src="muc-h.js?v=402"></script>
+-<script src="muc-l1.js?v=402"></script>
++<script src="muc.js?v=403"></script>
++<script src="muc-h.js?v=403"></script>
++<script src="muc-l1.js?v=403"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop2.html b/lop2.html
+index 6123331..e948fc8 100644
+--- a/lop2.html
++++ b/lop2.html
+@@ -664,8 +664,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=402"></script>
+-<script src="giang.js?v=402"></script>
+-<script src="giang-l2.js?v=402"></script>
+-<script src="giang-tv2.js?v=402"></script>
++<script src="lop-chung.js?v=403"></script>
++<script src="giang.js?v=403"></script>
++<script src="giang-l2.js?v=403"></script>
++<script src="giang-tv2.js?v=403"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1498,11 +1498,11 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=402"></script>
+-<script src="muc-l2.js?v=402"></script>
+-<script src="muc-l2b.js?v=402"></script>
+-<script src="muc-h.js?v=402"></script>
+-<script src="muc-l2c.js?v=402"></script>
+-<script src="muc-tv.js?v=402"></script>
+-<script src="muc-tv2.js?v=402"></script>
++<script src="muc.js?v=403"></script>
++<script src="muc-l2.js?v=403"></script>
++<script src="muc-l2b.js?v=403"></script>
++<script src="muc-h.js?v=403"></script>
++<script src="muc-l2c.js?v=403"></script>
++<script src="muc-tv.js?v=403"></script>
++<script src="muc-tv2.js?v=403"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop3.html b/lop3.html
+index 74933eb..a8ca489 100644
+--- a/lop3.html
++++ b/lop3.html
+@@ -671,10 +671,10 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=402"></script>
+-<script src="giang.js?v=402"></script>
+-<script src="hinh.js?v=402"></script>
+-<script src="giang-l3.js?v=402"></script>
+-<script src="giang-tv2.js?v=402"></script>
+-<script src="giang-tv3.js?v=402"></script>
++<script src="lop-chung.js?v=403"></script>
++<script src="giang.js?v=403"></script>
++<script src="hinh.js?v=403"></script>
++<script src="giang-l3.js?v=403"></script>
++<script src="giang-tv2.js?v=403"></script>
++<script src="giang-tv3.js?v=403"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1588,10 +1588,10 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=402"></script>
+-<script src="muc-l3.js?v=402"></script>
+-<script src="muc-h.js?v=402"></script>
+-<script src="muc-l3b.js?v=402"></script>
+-<script src="muc-tv.js?v=402"></script>
+-<script src="muc-tv3.js?v=402"></script>
++<script src="muc.js?v=403"></script>
++<script src="muc-l3.js?v=403"></script>
++<script src="muc-h.js?v=403"></script>
++<script src="muc-l3b.js?v=403"></script>
++<script src="muc-tv.js?v=403"></script>
++<script src="muc-tv3.js?v=403"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop5.html b/lop5.html
+index ca9a17a..faa2510 100644
+--- a/lop5.html
++++ b/lop5.html
+@@ -678,8 +678,8 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=402"></script>
+-<script src="giang.js?v=402"></script>
+-<script src="hinh.js?v=402"></script>
+-<script src="giang-l5.js?v=402"></script>
++<script src="lop-chung.js?v=403"></script>
++<script src="giang.js?v=403"></script>
++<script src="hinh.js?v=403"></script>
++<script src="giang-l5.js?v=403"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1181,7 +1181,7 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=402"></script>
+-<script src="muc-h.js?v=402"></script>
+-<script src="muc-l5.js?v=402"></script>
++<script src="muc.js?v=403"></script>
++<script src="muc-h.js?v=403"></script>
++<script src="muc-l5.js?v=403"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/lop6.html b/lop6.html
+index 7d62527..ff24de4 100644
+--- a/lop6.html
++++ b/lop6.html
+@@ -1875,11 +1875,11 @@ window.LOP6_PLUS = window.LOP6_PLUS || {};
+ 
+ </script>
+-<script src="hinh.js?v=402"></script>
+-<script src="muc-l6.js?v=402"></script>
+-<script src="muc-l6b.js?v=402"></script>
+-<script src="muc-l6c.js?v=402"></script>
+-<script src="giang.js?v=402"></script>
+-<script src="giang-l6.js?v=402"></script>
+-<script src="giang-v6.js?v=402"></script>
++<script src="hinh.js?v=403"></script>
++<script src="muc-l6.js?v=403"></script>
++<script src="muc-l6b.js?v=403"></script>
++<script src="muc-l6c.js?v=403"></script>
++<script src="giang.js?v=403"></script>
++<script src="giang-l6.js?v=403"></script>
++<script src="giang-v6.js?v=403"></script>
+ <script>
+ /* ===== Thư viện dùng chung cho dữ liệu bài học ===== */
+diff --git a/lop7.html b/lop7.html
+index ca53484..e3d3a2f 100644
+--- a/lop7.html
++++ b/lop7.html
+@@ -681,9 +681,9 @@ details.pers-all[open]>summary{margin-bottom:14px}
+ <div class="scenery" id="scenery"></div>
+ <main class="app" id="app"></main>
+-<script src="lop-chung.js?v=402"></script>
+-<script src="giang.js?v=402"></script>
+-<script src="hinh.js?v=402"></script>
+-<script src="giang-l7.js?v=402"></script>
+-<script src="giang-v7.js?v=402"></script>
++<script src="lop-chung.js?v=403"></script>
++<script src="giang.js?v=403"></script>
++<script src="hinh.js?v=403"></script>
++<script src="giang-l7.js?v=403"></script>
++<script src="giang-v7.js?v=403"></script>
+ <script id="engine">
+ /* ================= TIỆN ÍCH ================= */
+@@ -1299,8 +1299,8 @@ UNITS.forEach(u=>{if(!u.review)return;const gens=[...u.from.flatMap(w=>REG[w].ge
+ 
+ </script>
+-<script src="muc.js?v=402"></script>
+-<script src="muc-h.js?v=402"></script>
+-<script src="muc-l7.js?v=402"></script>
+-<script src="muc-v7.js?v=402"></script>
++<script src="muc.js?v=403"></script>
++<script src="muc-h.js?v=403"></script>
++<script src="muc-l7.js?v=403"></script>
++<script src="muc-v7.js?v=403"></script>
+ <script>
+ /* ================= HÌNH MINH HỌA ================= */
+diff --git a/sw.js b/sw.js
+index 36abf1b..7260052 100644
+--- a/sw.js
++++ b/sw.js
+@@ -5,7 +5,7 @@
+    - Hình (img/): lưu riêng một lần, lần sau mở ngay không cần mạng (đổi hình thì đổi tên tệp)
+    - Dữ liệu học (Firestore) không đi qua đây: luôn đi thẳng tới máy chủ */
+-const V = 'hoc-tap-v402';
++const V = 'hoc-tap-v403';
+ const IMG = 'hoc-tap-hinh-v8';   // 13/12/2026: vẽ lại rồng nữ, phượng hoàng nữ (cấp 9 cầu vồng, ★5 trăng to), khủng long nữ cấp 9/★5, khủng long nam thêm hào quang → tải lại hình một lần
+-const CORE = ['./', 'index.html', 'claude-shim.js?v=402', 'giongdoc.js?v=402', 'gop.js?v=402', 'bank.js?v=402', 'thidua.js?v=402', 'monhoc.js?v=402', 'chat.js?v=402', 'ruong.js?v=402', 'linhan.js?v=402', 'manhinh.js?v=402', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=402', 'muc.js?v=402', 'muc-l2.js?v=402', 'muc-l3.js?v=402','muc-l6.js?v=402', 'giang.js?v=402', 'giang-l2.js?v=402', 'giang-tv2.js?v=402', 'giang-l3.js?v=402', 'giang-tv3.js?v=402', 'giang-l6.js?v=402', 'giang-v6.js?v=402', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'cum.json', 'pa.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
++const CORE = ['./', 'index.html', 'claude-shim.js?v=403', 'giongdoc.js?v=403', 'gop.js?v=403', 'bank.js?v=403', 'thidua.js?v=403', 'monhoc.js?v=403', 'chat.js?v=403', 'ruong.js?v=403', 'linhan.js?v=403', 'manhinh.js?v=403', 'tuvung.html', 'lop1.html', 'lop2.html', 'lop3.html', 'lop5.html', 'lop7.html', 'lop-chung.js?v=403', 'muc.js?v=403', 'muc-l2.js?v=403', 'muc-l3.js?v=403','muc-l6.js?v=403', 'giang.js?v=403', 'giang-l2.js?v=403', 'giang-tv2.js?v=403', 'giang-l3.js?v=403', 'giang-tv3.js?v=403', 'giang-l6.js?v=403', 'giang-v6.js?v=403', 'lop6.html', 'nuoithu.html', 'sanchoi.html', 'toannc.html', 'tnc-goc.js', 'tnc-l2.js', 'tnc-l3.js', 'tnc-l6.js', 'giang.js', 'giang-tnc2.js', 'giang-tnc3.js', 'giang-tnc6.js', 'tusach.html', 'lichsu.html', 'mamnon.html', 'lichsu-data.js', 'lichsu-dk.js', 'vuatv.html', 'vuatv-data.js', 'words.json', 'words-nl.json', 'nl-hoc.json', 'nl-nangcao.json', 'nl-cau.json', 'cau-vd.json', 'cum.json', 'pa.json', 'chinhta-loc.json', 'manifest.json', 'icon.png'];
+ 
+ /* 31/12/2026: ngoài danh sách trên, tệp nào máy này đã từng mở (có trong bản lưu trước) thì bản mới cũng tải sẵn, để lần mở đầu tiên
+diff --git a/thidua.js b/thidua.js
+index fb173e9..e6b39b8 100644
+--- a/thidua.js
++++ b/thidua.js
+@@ -1388,5 +1388,5 @@
+       li('🔥', 'Học liền 7 ngày', '+' + XU.streak) + (MN ? li('🔥', 'Ngày thứ 3, 10, 17… của chuỗi đủ 4 trạm', '+' + MNX.s3) : '');
+     var mf = MAST_XU_FROM[kid], ms = MN ? li('🔤', 'Thuộc một chữ cái', '+10') + li('🔢', 'Thuộc các số 0–10', '+10') + li('🌏', 'Xong một chủ đề Khám phá', '+30') + li('🐶', 'Mỗi 10 từ tiếng Anh thuộc chắc', '+40') + li('📚', 'Xong cả bộ 5 truyện: Đồng / Bạc / Vàng', '+20 / +15 / +15') + li('🏅', 'Huy hiệu mới: Đồng / Bạc / Vàng / Kim cương / Huyền thoại', '+3 / +6 / +12 / +25 / +50')
+-      : li('🏆', 'Thuộc chắc thêm 50 từ tiếng Anh' + (mf ? ' (mốc đầu có xu: ' + (mf + 50) + ' từ)' : ''), '+' + XU.mast) + li('🏅', 'Huy chương mới: Đồng / Bạc / Vàng / Kim cương / Huyền thoại', '+3 / +6 / +12 / +25 / +50') +
++      : li('🏆', 'Thuộc chắc thêm 50 từ tiếng Anh' + (mf ? ' (mốc đầu có xu: ' + (mf + 50) + ' từ)' : ''), '+' + XU.mast) + (NL ? '' : li('🧠', 'Nhớ lâu thêm 50 từ tiếng Anh (vẫn đúng sau một tháng)', '+100')) + li('🏅', 'Huy chương mới: Đồng / Bạc / Vàng / Kim cương / Huyền thoại', '+3 / +6 / +12 / +25 / +50') +
+         (B.TN && B.TN.kids.indexOf(kid) >= 0 ? li('⚡', 'Tính nhanh: thuộc một bảng nhân hoặc chia / đủ 8 bảng / vượt một mức', '+' + B.TN.table + ' / +' + B.TN.all + ' / +' + B.TN.level) : '') +
+         li('📜', 'Lịch sử: huy chương Đồng / Bạc / Vàng mỗi thời kỳ', '+20 / +15 / +15') + (NL ? li('🚀', 'Học nâng cao: xong cả một mảng', '+20') : '');
+diff --git a/tuvung.html b/tuvung.html
+index befda46..ce0eaf4 100644
+--- a/tuvung.html
++++ b/tuvung.html
+@@ -593,5 +593,5 @@ body.in-portal.parent #bkSave{display:none}
+     <div class="tabs" id="tabs"></div>
+     <div class="stat">
+-      <span class="pill" id="sStreak"></span><span class="pill" id="sMaster" title="Thuộc chắc: ôn đúng ít nhất 3 lần ở các mốc 1, 3, 7 ngày, lớp 1–3 đúng cả nghe và nghĩa, lớp 5–7 tự gõ đúng một lần. Nhớ lâu: qua 5 lần ôn cách xa dần"></span>
++      <span class="pill" id="sStreak"></span><span class="pill" id="sMaster" title="Thuộc chắc: ôn đúng ít nhất 3 lần ở các mốc 1, 3, 7 ngày, lớp 1–3 đúng cả nghe và nghĩa, lớp 5–7 tự gõ đúng một lần. Nhớ lâu: qua 5 lần ôn cách xa dần, cứ thêm 50 từ được 100 xu"></span>
+       <div class="lpbar"><div class="t" id="sLearned"></div><div class="b"><i id="sBar"></i></div></div>
+       <div><div class="hint" style="margin:0 0 2px">7 ngày qua</div><div class="dots" id="sDots"></div></div>
+@@ -1256,5 +1256,5 @@ function renderHome(){setTimeout(amPreKid,1500);
+   renderChest(kd);if(!PORTAL_PARENT())loadLeague().then(()=>{if(kid()!==kd)return;applyShields(kd);$('sStreak').textContent=streakTxt(kd)});
+   $('sLearned').textContent=kd.nl?`Đã biết và đã học ${Object.keys(srsOf(kd)).length.toLocaleString('vi-VN')}/${N.toLocaleString('vi-VN')} từ`:`Đã học ${LA}/${N} từ`;try{renderNlCard(kd);renderNl2(kd)}catch(e){console.warn(e)}
+-  $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3&&(kd.nl||!s.k0)).length} từ`+(kd.nl?` · 💎 Hiểu sâu ${sdDeepN(kd)} từ`:` · 🧠 Nhớ lâu ${Object.values(srsOf(kd)).filter(s=>s.b>=5&&!s.k0).length} từ`)+(focOn(kd)?' · 🏅 Tuần thi ITMC: ôn từ Toán ITMC đến hết 19/12':'');$('sBar').style.width=(LA/N*100).toFixed(1)+'%';
++  $('sMaster').textContent=`✅ Thuộc chắc ${Object.values(srsOf(kd)).filter(s=>s.b>=3&&(kd.nl||!s.k0)).length} từ`+(kd.nl?` · 💎 Hiểu sâu ${sdDeepN(kd)} từ`:` · 🧠 Nhớ lâu ${nhoCount(kd)} từ`)+(focOn(kd)?' · 🏅 Tuần thi ITMC: ôn từ Toán ITMC đến hết 19/12':'');$('sBar').style.width=(LA/N*100).toFixed(1)+'%';
+   const days=logOf(kd).days,shu=shUsed(kd);let dots='';for(let i=6;i>=0;i--){const dd=addDays(today(),-i),r=days[dd];dots+=`<i class="${dayDone(r)?'on':shu[dd]?'sh':(r&&(r.newDone||r.reviewDone))?'half':''}" title="${dd}${shu[dd]?' · khiên giữ chuỗi':''}"></i>`}$('sDots').innerHTML=dots;
+ 
+@@ -1277,4 +1277,5 @@ function renderHome(){setTimeout(amPreKid,1500);
+   {let ready=true;try{ready=!SYNC.db||syncLoaded}catch(e){ready=false}
+    if(ready&&L>0)try{if(mastCount(kd)>=50*(paidMiles(kd)+1)){const b0=ownStars(kd).bal;payMilestones(kd);S.earned=[];const v=ownStars(kd).bal-b0;if(v>0){const p=paidMiles(kd);setTimeout(()=>toast(`🏆 Giỏi quá! Thuộc chắc ${p*50} từ: `+(NF(kd)?'được thưởng xu 🪙':`+${v} ⭐`+(p*50>(BLOCK_SPLIT[kd.id]||0)?' và xu 🪙':'')),4500),600)}}}catch(e){}}
++  if(L>0){const x=nhoGive(kd);if(x)setTimeout(()=>toast(`🧠 Giỏi quá! Con nhớ lâu ${nhoCount(kd)} từ: +${x} 🪙`,4500),700)}
+   // review part
+   const rp=reviewPlan(kd);
+@@ -2146,4 +2147,5 @@ function finishSession(){
+   $('rWrong').querySelectorAll('.wchip').forEach(b=>b.onclick=()=>speak(b.dataset.m));
+   if((S.kind==='practice'||S.kind==='ls'||S.kind==='extra')&&S.credited)S.starNote=`📈 ${S.credited} từ lên mức nhớ`+(S.newMast&&S.kind!=='practice'?` · 🏆 ${S.newMast} từ vừa thuộc chắc!`:'')+(S.starNote?' · '+S.starNote:'');
++  {const x=nhoGive(kd);if(x)S.starNote=(S.starNote?S.starNote+' · ':'')+`🧠 Nhớ lâu ${nhoCount(kd)} từ: +${x} 🪙`}
+   {const h=new Date().getHours();if(h<7&&h>=4)bstatAdd(kd,'early');
+    if(S.kind==='review'&&firstTry>=10&&right===firstTry)bstatAdd(kd,'revPerfect');
+@@ -2230,4 +2232,5 @@ function renderStars(){
+       return T('🏆 Thuộc chắc',(STAR.blockLow?`${STAR.blockLow} ⭐ / 50 từ · `:`Từ ${B} từ: `)+`${STAR.blockStars} ⭐ / 50 từ`,`Cứ thuộc chắc thêm đủ 50 từ (bất kỳ từ nào) là một mốc<br>`+(STAR.blockLow?`Đến ${B} từ: mỗi 50 từ = +${STAR.blockLow} ⭐ · sau đó`:`Đến ${B} từ: chưa có thưởng · từ ${B} từ trở đi`)+` mỗi 50 từ = +${STAR.blockStars} ⭐ và +150 🪙<br>`+
+         `Đã thuộc chắc <b>${g.M}</b> từ · còn <b>${g.left}</b> từ nữa đến mốc ${g.next}`+(g.paid?` · đã thưởng ${g.paid} mốc`:''))})()+
++    T('🧠 Nhớ lâu',`+${NHO_XU} 🪙 / ${NHO_N} từ`,`Từ con vẫn trả lời đúng sau một tháng · mỗi mốc một lần<br>Đang nhớ lâu <b>${nhoCount(kd)}</b> từ`)+
+     T('📘 Học từ mới',`+${STAR.newDone} ⭐ / ngày`,'1 lần/ngày')+
+     (c5(kd)?'':T('🔁 Ôn tập',`+${STAR.revDone} ⭐ / ngày`,`Đúng ngay ≥ 90%: +${STAR.revAcc}`))+
+@@ -2394,4 +2397,11 @@ function masteryReward(kd,w){
+ }
+ 
++/* 🧠 01/01/2027 anh chốt: cứ 50 từ Nhớ lâu (mức 5) được +100 xu, mỗi mốc một lần, không sao, không tính cúp; mốc đã đạt từ trước cũng trả. Quên rồi nhớ lại không thưởng lại.
++   Dòng sổ src 'nc', k 'ncx100' (thidua.js ncXu cộng sẵn cho mọi bạn), key 'nho|<số từ>' */
++const NHO_N=50,NHO_XU=100,nhoCount=kd=>Object.values(srsOf(kd)).filter(s=>s&&s.b>=5&&!s.k0).length;
++function nhoGive(kd){if(kd.nl||kd.mn||PORTAL_PARENT()||!window.BANK||!BANK.add||(SYNC.db&&!syncLoaded))return 0;let n=0;
++  try{const huy=new Set(BANK.voidList(kd.id).map(e=>e.key));
++    for(let m=NHO_N,M=nhoCount(kd);m<=M;m+=NHO_N){const k='nho|'+m;if(!huy.has(k)&&!ncHas(kd,k)&&BANK.add(kd.id,{v:0,src:'nc',k:'ncx'+NHO_XU,key:k,r:`🧠 Nhớ lâu ${m} từ tiếng Anh (+${NHO_XU} xu)`}))n+=NHO_XU}}catch(e){}return n}
++
+ // ================= LUYỆN NGHE (bố mẹ chốt 06/12/2026: bỏ mọi bài nói, chỉ còn bài nghe, cả 6 bạn) =================
+ /* 08/12/2026 (bố mẹ yêu cầu): gọn lại chỉ còn 2 nút 🙂 Dễ và 🔥 Khó. Máy tự trộn dạng nghe theo lớp của từng bạn:
